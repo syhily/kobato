@@ -4,11 +4,9 @@ import type { AdminCommentListFilters, AdminPendingKind } from '@kobato/db/sqlit
 
 import {
   countAdminComments,
-  countAdminPendingDashboard as countAdminPendingDashboardOp,
   listAdminComments,
   listAdminPendingDashboard,
-  searchCommentAuthors,
-  searchPages,
+  countAdminPendingDashboard,
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
 
@@ -36,32 +34,6 @@ function makeDashboardExcerpt(raw: string | null): string {
     return trimmed
   }
   return `${codepoints.slice(0, DASHBOARD_EXCERPT_LIMIT).join('')}…`
-}
-
-export async function countAdminPendingDashboard(db: Database): Promise<{
-  all: number
-  approval: number
-  deletion: number
-}> {
-  return countAdminPendingDashboardOp(db)
-}
-
-export async function searchPageOptions(
-  db: Database,
-  q: string | undefined,
-  limit: number,
-  publicIds?: string[],
-): Promise<Array<{ key: string; title: string }>> {
-  return searchPages(db, q, limit, publicIds)
-}
-
-export async function searchAuthorOptions(
-  db: Database,
-  q: string | undefined,
-  limit: number,
-  ids?: number[],
-): Promise<Array<{ id: number; name: string }>> {
-  return searchCommentAuthors(db, q, limit, ids)
 }
 
 export async function loadAdminPendingDashboard(

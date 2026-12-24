@@ -6,14 +6,10 @@ import {
   adminTagUpsertOutputDto,
 } from '../../contracts/admin/tags'
 import { voidOutput } from '../../contracts/primitives'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminTagsContract = {
-  list: defineProcedure({ method: 'GET', path: '/admin/tags/list' })
-    .input(adminTagsListInput)
-    .output(adminTagsListOutputDto),
-  upsert: defineProcedure({ method: 'POST', path: '/admin/tags/upsert' })
-    .input(adminTagUpsertInput)
-    .output(adminTagUpsertOutputDto),
-  delete: defineProcedure({ method: 'POST', path: '/admin/tags/remove' }).input(adminTagIdInput).output(voidOutput),
+  list: defineQuery().input(adminTagsListInput).output(adminTagsListOutputDto),
+  upsert: defineMutation().input(adminTagUpsertInput).output(adminTagUpsertOutputDto),
+  delete: defineMutation().input(adminTagIdInput).output(voidOutput),
 }

@@ -1,8 +1,6 @@
 import { embeddedFontInputSchema, embeddedFontOutputSchema } from '../../contracts/public/fonts'
-import { defineProcedure } from '../define-procedure'
+import { defineQuery } from '../define-procedure'
 
 export const fontsContract = {
-  embedded: defineProcedure({ method: 'GET', path: '/fonts/embedded' }, { publicRead: true })
-    .input(embeddedFontInputSchema)
-    .output(embeddedFontOutputSchema),
+  embedded: defineQuery({ publicRead: true }).input(embeddedFontInputSchema).output(embeddedFontOutputSchema),
 }

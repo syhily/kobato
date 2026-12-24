@@ -19,46 +19,32 @@ import {
   uploadTicketOutputSchema,
   voidOutput,
 } from '../../contracts/primitives'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const accountSetupContract = {
-  status: defineProcedure({ method: 'GET', path: '/setup/status' }, { installGateExempt: true })
-    .input(setupStatusInput)
-    .output(setupStatusOutputSchema),
-  verifyToken: defineProcedure({ method: 'POST', path: '/setup/verify-token' }, { installGateExempt: true })
+  status: defineQuery({ installGateExempt: true }).input(setupStatusInput).output(setupStatusOutputSchema),
+  verifyToken: defineMutation({ installGateExempt: true })
     .input(setupVerifyTokenInput)
     .output(setupVerifyTokenOutputSchema),
-  install: defineProcedure({ method: 'POST', path: '/setup/install' }, { installGateExempt: true })
-    .input(setupInstallInput)
-    .output(authFlowOutputSchema),
-  restore: defineProcedure(
-    { method: 'POST', path: '/setup/restore' },
-    {
-      requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
-      installGateExempt: true,
-    },
-  )
+  install: defineMutation({ installGateExempt: true }).input(setupInstallInput).output(authFlowOutputSchema),
+  restore: defineMutation({
+    requestTimeoutMs: 30 * 60_000,
+    requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
+    installGateExempt: true,
+  })
     .input(setupRestoreInput)
     .output(setupRestoreOutputSchema),
   uploads: {
-    create: defineProcedure(
-      { method: 'POST', path: '/setup/uploads/create' },
-      { requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }, installGateExempt: true },
-    )
+    create: defineMutation({
+      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
+      installGateExempt: true,
+    })
       .input(setupUploadCreateInput)
       .output(uploadTicketOutputSchema),
-    append: defineProcedure(
-      { method: 'POST', path: '/setup/uploads/append' },
-      { requestTimeoutMs: TUS_APPEND_TIMEOUT_MS, installGateExempt: true },
-    )
+    append: defineMutation({ requestTimeoutMs: TUS_APPEND_TIMEOUT_MS, installGateExempt: true })
       .input(uploadAppendInputSchema)
       .output(uploadAppendOutputSchema),
-    status: defineProcedure({ method: 'POST', path: '/setup/uploads/status' }, { installGateExempt: true })
-      .input(uploadStatusInputSchema)
-      .output(uploadStatusOutputSchema),
-    terminate: defineProcedure({ method: 'POST', path: '/setup/uploads/terminate' }, { installGateExempt: true })
-      .input(uploadTerminateInputSchema)
-      .output(voidOutput),
+    status: defineMutation({ installGateExempt: true }).input(uploadStatusInputSchema).output(uploadStatusOutputSchema),
+    terminate: defineMutation({ installGateExempt: true }).input(uploadTerminateInputSchema).output(voidOutput),
   },
 }

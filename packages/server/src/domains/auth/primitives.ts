@@ -3,12 +3,13 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
+import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { findUserById, updateLastLogin } from '@kobato/db/sqlite/operations/identity/user'
 
 import { DomainError } from '../../infra/http/errors'
 import { getLogger } from '../../infra/logger'
 import { recordAuditEvent } from '../audit/services/record'
-import { recordSessionActivity, recordSessionLogin, revokeAllSessionsOfUser } from './services/sessions'
+import { recordSessionActivity, recordSessionLogin } from './services/sessions'
 import {
   type BlogSession,
   buildSessionWithSid,

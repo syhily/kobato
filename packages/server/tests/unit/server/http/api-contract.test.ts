@@ -1,15 +1,11 @@
 import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
 import { ProcedureContract } from '@orpc/contract'
+import { Procedure } from '@orpc/server'
 import { describe, expect, it } from 'vitest'
 
 import { apiRouter } from '../../../../src/http/api-router'
-
-interface ProcedureDef {
-  route: { method?: string; path?: string }
-  inputSchema: unknown
-  outputSchema: unknown
-}
 
 type Entry = [string, object]
 
@@ -19,7 +15,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function contractEntries(value: unknown, prefix = '', out: Entry[] = []): Entry[] {
   if (value instanceof ProcedureContract) {
-    out.push([prefix, unsafeCast<object>(value)])
+    out.push([prefix, value])
     return out
   }
   if (isRecord(value)) {
@@ -31,21 +27,26 @@ function contractEntries(value: unknown, prefix = '', out: Entry[] = []): Entry[
 }
 
 function implementedEntries(value: unknown, prefix = '', out: Entry[] = []): Entry[] {
-  if (!isRecord(value)) {
-    return out
-  }
-  if ('~orpc' in value && isRecord(value['~orpc']) && isRecord(value['~orpc'].meta) && 'route' in value['~orpc'].meta) {
+  if (value instanceof Procedure) {
     out.push([prefix, value])
     return out
   }
-  for (const [key, child] of Object.entries(value)) {
-    implementedEntries(child, prefix === '' ? key : `${prefix}.${key}`, out)
+  if (isRecord(value)) {
+    for (const [key, child] of Object.entries(value)) {
+      implementedEntries(child, prefix === '' ? key : `${prefix}.${key}`, out)
+    }
   }
   return out
 }
 
-function def(procedure: object): ProcedureDef {
-  return unsafeCast<{ '~orpc': ProcedureDef }>(procedure)['~orpc']
+interface ProcDef {
+  inputSchemas?: unknown[]
+  outputSchemas?: unknown[]
+  meta: Parameters<typeof getKobatoMeta>[0]['~orpc']['meta']
+}
+
+function def(procedure: object): { '~orpc': ProcDef } {
+  return unsafeCast<{ '~orpc': ProcDef }>(procedure)
 }
 
 describe('apiContract ⇄ apiRouter full parity', () => {
@@ -57,11 +58,11 @@ describe('apiContract ⇄ apiRouter full parity', () => {
     expect([...implemented.keys()].sort()).toEqual([...contracts.keys()].sort())
   })
 
-  it.each([...contracts.entries()])('%s keeps route and schema identity', (key) => {
+  it.each([...contracts.entries()])('%s keeps meta and schema identity', (key) => {
     const contract = contracts.get(key)!
     const procedure = implemented.get(key)!
-    expect(def(procedure).route).toEqual(def(contract).route)
-    expect(def(procedure).inputSchema).toBe(def(contract).inputSchema)
-    expect(def(procedure).outputSchema).toBe(def(contract).outputSchema)
+    expect(def(procedure)['~orpc'].inputSchemas?.[0]).toBe(def(contract)['~orpc'].inputSchemas?.[0])
+    expect(def(procedure)['~orpc'].outputSchemas?.[0]).toBe(def(contract)['~orpc'].outputSchemas?.[0])
+    expect(getKobatoMeta(def(procedure))).toEqual(getKobatoMeta(def(contract)))
   })
 })

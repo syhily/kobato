@@ -3,11 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findContentById } from '@kobato/db/sqlite/operations/content/entity-revision'
-import {
-  findLivePageBySlug as findLivePageBySlugOp,
-  listSitemapPages as listSitemapPagesOp,
-  type SitemapPageRow,
-} from '@kobato/db/sqlite/operations/content/page'
+import { listSitemapPages as listSitemapPagesOp, type SitemapPageRow } from '@kobato/db/sqlite/operations/content/page'
 
 import { isLive } from '../../content/schemas/live-gate'
 import { hydrateImageRefs } from '../../images/services/enhance'
@@ -15,10 +11,6 @@ import { toCmsPage } from '../projection'
 
 export function findPublicPageMetaBySlug(db: Database, slug: string) {
   return findPublicEntityMetaBySlug(db, 'page', slug)
-}
-
-export async function findLivePageBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
-  return findLivePageBySlugOp(db, slug)
 }
 
 export async function listSitemapPages(db: Database, now = new Date()): Promise<SitemapPageRow[]> {

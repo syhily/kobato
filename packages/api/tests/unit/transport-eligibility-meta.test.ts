@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { accountContract } from '../../src/account-contract'
 import { apiContract } from '../../src/contract'
-import { collectRpcMetadata, rpcPathsForMetaFlag } from '../../src/rpc/metadata'
-import { rpcPathsForMetaFlagIn } from '../../src/rpc/metadata-from-contract'
-import { TELEMETRY_EXCLUDED_RPC_PATHS } from '../../src/rpc/telemetry'
+import { getKobatoMeta } from '../../src/rpc/define-procedure'
+import { collectRpcMetadata, rpcPathsForMetaFlag, TELEMETRY_EXCLUDED_RPC_PATHS } from '../../src/rpc/metadata'
 
 function markedPaths(flag: 'installGateExempt' | 'telemetryExcluded'): string[] {
-  return collectRpcMetadata((meta, path) => {
+  return collectRpcMetadata(apiContract, (meta, path) => {
     if (typeof meta === 'object' && meta !== null && flag in meta && Reflect.get(meta, flag) === true) {
       return path
     }
@@ -45,28 +44,27 @@ describe('install-gate and telemetry metadata', () => {
   })
 
   it('composes independent metadata on RUM status instead of splitting declarations', () => {
-    expect(apiContract.public.observability.rumStatus['~orpc'].meta.kobato).toEqual({
+    expect(getKobatoMeta(apiContract.public.observability.rumStatus)).toEqual({
       publicRead: true,
       installGateExempt: true,
       telemetryExcluded: true,
+      httpMethod: 'GET',
     })
   })
 })
 
-describe('rpcPathsForMetaFlag and rpcPathsForMetaFlagIn', () => {
+describe('rpcPathsForMetaFlag', () => {
   it('yields exactly the /rpc/<group>/… paths of every procedure whose boolean meta flag is true', () => {
-    expect([...rpcPathsForMetaFlag('installGateExempt')].sort()).toEqual(markedPaths('installGateExempt'))
-    expect([...rpcPathsForMetaFlag('telemetryExcluded')].sort()).toEqual(markedPaths('telemetryExcluded'))
+    expect([...rpcPathsForMetaFlag('installGateExempt', apiContract)].sort()).toEqual(markedPaths('installGateExempt'))
+    expect([...rpcPathsForMetaFlag('telemetryExcluded', apiContract)].sort()).toEqual(markedPaths('telemetryExcluded'))
   })
 
   it('yields an empty set when the walked contract tree sets the flag on no procedure', () => {
-    expect(rpcPathsForMetaFlagIn(accountContract, 'publicRead').size).toBe(0)
+    expect(rpcPathsForMetaFlag('publicRead', accountContract).size).toBe(0)
   })
 
   it('answers only boolean-true flag keys', () => {
     // @ts-expect-error — requestTimeoutMs is a number override, not a boolean-true flag
-    expect(rpcPathsForMetaFlag('requestTimeoutMs').size).toBe(0)
-    // @ts-expect-error — requestTimeoutMs is a number override, not a boolean-true flag
-    expect(rpcPathsForMetaFlagIn(accountContract, 'requestTimeoutMs').size).toBe(0)
+    expect(rpcPathsForMetaFlag('requestTimeoutMs', apiContract).size).toBe(0)
   })
 })

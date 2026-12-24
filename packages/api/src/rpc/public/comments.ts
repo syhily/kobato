@@ -16,45 +16,25 @@ import {
   ownCommentMutationDto,
   replyCommentOutputSchema,
 } from '../../contracts/public/comments'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const commentsPublicContract = {
-  replyComment: defineProcedure({ method: 'POST', path: '/comments/reply' })
-    .input(commentReplySchema)
-    .output(replyCommentOutputSchema),
-  loadComments: defineProcedure({ method: 'GET', path: '/comments/list' }, { publicRead: true })
-    .input(commentListInputSchema)
-    .output(commentListOutputSchema),
-  getRaw: defineProcedure({ method: 'GET', path: '/comments/get-raw' })
-    .input(commentRidSchema)
-    .output(commentGetRawOutputSchema),
-  edit: defineProcedure({ method: 'POST', path: '/comments/edit' })
-    .input(commentEditInputSchema)
-    .output(ownCommentMutationDto),
-  preview: defineProcedure({ method: 'POST', path: '/comments/preview' })
-    .input(commentPreviewInputSchema)
-    .output(commentPreviewOutputSchema),
+  replyComment: defineMutation().input(commentReplySchema).output(replyCommentOutputSchema),
+  loadComments: defineQuery({ publicRead: true }).input(commentListInputSchema).output(commentListOutputSchema),
+  getRaw: defineQuery().input(commentRidSchema).output(commentGetRawOutputSchema),
+  edit: defineMutation().input(commentEditInputSchema).output(ownCommentMutationDto),
+  preview: defineMutation().input(commentPreviewInputSchema).output(commentPreviewOutputSchema),
 }
 
 export const commentsOwnContract = {
-  updateOwn: defineProcedure({ method: 'POST', path: '/comments/update-own' })
-    .input(commentUpdateOwnInputSchema)
-    .output(ownCommentMutationDto),
-  requestDeleteOwn: defineProcedure({ method: 'POST', path: '/comments/request-delete-own' })
-    .input(commentIdInputSchema)
-    .output(ownCommentMutationDto),
-  cancelDeleteOwn: defineProcedure({ method: 'POST', path: '/comments/cancel-delete-own' })
-    .input(commentIdInputSchema)
-    .output(ownCommentMutationDto),
+  updateOwn: defineMutation().input(commentUpdateOwnInputSchema).output(ownCommentMutationDto),
+  requestDeleteOwn: defineMutation().input(commentIdInputSchema).output(ownCommentMutationDto),
+  cancelDeleteOwn: defineMutation().input(commentIdInputSchema).output(ownCommentMutationDto),
 }
 
 export const commentsTokenContract = {
-  revokeToken: defineProcedure({ method: 'POST', path: '/comments/revoke-token' })
-    .input(commentRevokeTokenInputSchema)
-    .output(commentRevokeTokenOutputSchema),
-  myComments: defineProcedure({ method: 'GET', path: '/comments/my-comments' })
-    .input(commentMyCommentsInputSchema)
-    .output(myCommentsOutputSchema),
+  revokeToken: defineMutation().input(commentRevokeTokenInputSchema).output(commentRevokeTokenOutputSchema),
+  myComments: defineQuery().input(commentMyCommentsInputSchema).output(myCommentsOutputSchema),
 }
 
 export const commentsContract = {

@@ -20,6 +20,7 @@ import {
   listAdminPendingDashboard,
   searchCommentAuthors,
   searchPages,
+  countAdminPendingDashboard,
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import {
   adminUserIds,
@@ -33,6 +34,10 @@ import {
   updateCommentBodyAndContent,
   updateOwnCommentBody,
   updateOwnCommentBodyAndPending,
+  adminClearDeleteRequest,
+  bulkApprovePendingByUser,
+  bulkSoftDeleteCommentsByUser,
+  clearDeleteRequest,
 } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { metric } from '@kobato/db/sqlite/schema/metric'
@@ -42,14 +47,9 @@ import { eq, sql } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { countAdminPendingDashboard } from '../../../../../src/domains/comments/services/admin-query'
 import { countMyComments, listMyCommentEntities } from '../../../../../src/domains/comments/services/mine-comments'
 import {
-  adminClearDeleteRequest,
   approveCommentById,
-  bulkApprovePendingByUser,
-  bulkSoftDeleteCommentsByUser,
-  clearDeleteRequest,
   deleteCommentById,
   requestDeleteComment,
   softDeleteCommentById,

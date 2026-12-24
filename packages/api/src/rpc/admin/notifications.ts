@@ -5,16 +5,10 @@ import {
   adminSendDirectInput,
   adminSendOutput,
 } from '../../contracts/admin/notifications'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation } from '../define-procedure'
 
 export const adminNotificationsContract = {
-  sendDirect: defineProcedure({ method: 'POST', path: '/admin/notifications/send-direct' })
-    .input(adminSendDirectInput)
-    .output(adminSendOutput),
-  sendBroadcast: defineProcedure({ method: 'POST', path: '/admin/notifications/send-broadcast' })
-    .input(adminSendBroadcastInput)
-    .output(adminSendOutput),
-  recall: defineProcedure({ method: 'POST', path: '/admin/notifications/recall' })
-    .input(adminRecallNotificationInput)
-    .output(adminRecallNotificationOutput),
+  sendDirect: defineMutation().input(adminSendDirectInput).output(adminSendOutput),
+  sendBroadcast: defineMutation().input(adminSendBroadcastInput).output(adminSendOutput),
+  recall: defineMutation().input(adminRecallNotificationInput).output(adminRecallNotificationOutput),
 }

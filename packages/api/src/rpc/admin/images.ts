@@ -7,23 +7,14 @@ import {
   listImagesOutputDto,
 } from '../../contracts/admin/images'
 import { voidOutput } from '../../contracts/primitives'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminImagesContract = {
-  list: defineProcedure({ method: 'GET', path: '/admin/images/list' })
-    .input(adminImagesListInput)
-    .output(listImagesOutputDto),
-  delete: defineProcedure({ method: 'POST', path: '/admin/images/remove' }).input(adminImageIdInput).output(voidOutput),
-  updateNote: defineProcedure({ method: 'POST', path: '/admin/images/update-note' })
-    .input(adminImageNoteInput)
-    .output(adminImageMutationOutputDto),
-  recalculateThumbhash: defineProcedure({ method: 'POST', path: '/admin/images/recalculate-thumbhash' })
-    .input(adminImageIdInput)
-    .output(adminImageMutationOutputDto),
-  upload: defineProcedure(
-    { method: 'POST', path: '/admin/images/upload' },
-    { requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' } },
-  )
+  list: defineQuery().input(adminImagesListInput).output(listImagesOutputDto),
+  delete: defineMutation().input(adminImageIdInput).output(voidOutput),
+  updateNote: defineMutation().input(adminImageNoteInput).output(adminImageMutationOutputDto),
+  recalculateThumbhash: defineMutation().input(adminImageIdInput).output(adminImageMutationOutputDto),
+  upload: defineMutation({ requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' } })
     .input(adminImageUploadInput)
     .output(adminImageMutationOutputDto),
 }

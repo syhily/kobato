@@ -102,6 +102,7 @@ import {
   webmentionReceiveOutputSchema,
 } from '../../src/contracts/public/webmentions'
 import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
+import { getKobatoMeta } from '../../src/rpc/define-procedure'
 import { publicAnalyticsContract } from '../../src/rpc/public/analytics'
 import { avatarContract } from '../../src/rpc/public/avatar'
 import { brandingContract } from '../../src/rpc/public/branding'
@@ -134,7 +135,6 @@ import { webmentionsContract } from '../../src/rpc/public/webmentions'
 
 interface RouteSpec {
   method: 'GET' | 'POST'
-  path: string
   input?: unknown
   output: unknown
 }
@@ -150,7 +150,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       recordDeviceEnv: {
         method: 'POST',
-        path: '/analytics/env',
         input: deviceEnvBeaconSchema,
         output: deviceEnvBeaconOutputSchema,
       },
@@ -161,13 +160,11 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       rumStatus: {
         method: 'GET',
-        path: '/rum/status',
         input: publicRumStatusInputSchema,
         output: publicRumStatusOutputSchema,
       },
       rumIntake: {
         method: 'POST',
-        path: '/api/rum/intake/*',
         input: rumIntakeInputSchema,
         output: rumIntakeOutputSchema,
       },
@@ -176,8 +173,8 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   avatar: {
     contract: unsafeCast<Record<string, unknown>>(avatarContract),
     routes: {
-      find: { method: 'GET', path: '/avatar/find', input: avatarFindInputSchema, output: avatarFindOutputSchema },
-      image: { method: 'GET', path: '/images/avatar', input: avatarImageInputSchema, output: avatarImageOutputSchema },
+      find: { method: 'GET', input: avatarFindInputSchema, output: avatarFindOutputSchema },
+      image: { method: 'GET', input: avatarImageInputSchema, output: avatarImageOutputSchema },
     },
   },
   'comments/public': {
@@ -185,31 +182,26 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       replyComment: {
         method: 'POST',
-        path: '/comments/reply',
         input: commentReplySchema,
         output: replyCommentOutputSchema,
       },
       loadComments: {
         method: 'GET',
-        path: '/comments/list',
         input: commentListInputSchema,
         output: commentListOutputSchema,
       },
       getRaw: {
         method: 'GET',
-        path: '/comments/get-raw',
         input: commentRidSchema,
         output: commentGetRawOutputSchema,
       },
       edit: {
         method: 'POST',
-        path: '/comments/edit',
         input: commentEditInputSchema,
         output: ownCommentMutationDto,
       },
       preview: {
         method: 'POST',
-        path: '/comments/preview',
         input: commentPreviewInputSchema,
         output: commentPreviewOutputSchema,
       },
@@ -220,19 +212,16 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       updateOwn: {
         method: 'POST',
-        path: '/comments/update-own',
         input: commentUpdateOwnInputSchema,
         output: ownCommentMutationDto,
       },
       requestDeleteOwn: {
         method: 'POST',
-        path: '/comments/request-delete-own',
         input: commentIdInputSchema,
         output: ownCommentMutationDto,
       },
       cancelDeleteOwn: {
         method: 'POST',
-        path: '/comments/cancel-delete-own',
         input: commentIdInputSchema,
         output: ownCommentMutationDto,
       },
@@ -243,13 +232,11 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       revokeToken: {
         method: 'POST',
-        path: '/comments/revoke-token',
         input: commentRevokeTokenInputSchema,
         output: commentRevokeTokenOutputSchema,
       },
       myComments: {
         method: 'GET',
-        path: '/comments/my-comments',
         input: commentMyCommentsInputSchema,
         output: myCommentsOutputSchema,
       },
@@ -258,15 +245,15 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   likes: {
     contract: unsafeCast<Record<string, unknown>>(likesContract),
     routes: {
-      increase: { method: 'POST', path: '/likes/increase', input: likeIncreaseInput, output: likeIncreaseOutput },
-      decrease: { method: 'POST', path: '/likes/decrease', input: likeDecreaseInput, output: likeDecreaseOutput },
-      validate: { method: 'GET', path: '/likes/validate', input: likeValidateInput, output: likeValidateOutput },
+      increase: { method: 'POST', input: likeIncreaseInput, output: likeIncreaseOutput },
+      decrease: { method: 'POST', input: likeDecreaseInput, output: likeDecreaseOutput },
+      validate: { method: 'GET', input: likeValidateInput, output: likeValidateOutput },
     },
   },
   friends: {
     contract: unsafeCast<Record<string, unknown>>(friendsContract),
     routes: {
-      submit: { method: 'POST', path: '/friends/submit', input: applyFriendSchema, output: friendsApplyOutputSchema },
+      submit: { method: 'POST', input: applyFriendSchema, output: friendsApplyOutputSchema },
     },
   },
   notifications: {
@@ -274,32 +261,27 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       list: {
         method: 'GET',
-        path: '/notifications/list',
         input: listNotificationsInput,
         output: listNotificationsOutput,
       },
-      unreadCount: { method: 'GET', path: '/notifications/unread-count', output: unreadCountOutput },
+      unreadCount: { method: 'GET', output: unreadCountOutput },
       markRead: {
         method: 'POST',
-        path: '/notifications/mark-read',
         input: markNotificationsReadInput,
         output: unreadCountOutput,
       },
       markUnread: {
         method: 'POST',
-        path: '/notifications/mark-unread',
         input: markNotificationsUnreadInput,
         output: unreadCountOutput,
       },
       thread: {
         method: 'GET',
-        path: '/notifications/thread',
         input: notificationThreadInput,
         output: notificationThreadOutput,
       },
       reply: {
         method: 'POST',
-        path: '/notifications/reply',
         input: replyNotificationInput,
         output: replyNotificationOutput,
       },
@@ -310,19 +292,16 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       subscribe: {
         method: 'POST',
-        path: '/newsletter/subscribe',
         input: newsletterSubscribeSchema,
         output: newsletterOkOutputSchema,
       },
       confirm: {
         method: 'POST',
-        path: '/newsletter/confirm',
         input: newsletterConfirmSchema,
         output: newsletterOkOutputSchema,
       },
       unsubscribe: {
         method: 'POST',
-        path: '/newsletter/unsubscribe',
         input: newsletterUnsubscribeSchema,
         output: newsletterOkOutputSchema,
       },
@@ -333,7 +312,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       bootstrap: {
         method: 'GET',
-        path: '/content/bootstrap',
         input: contentBootstrapInputSchema,
         output: contentBootstrapOutputSchema,
       },
@@ -342,28 +320,24 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   'content/listings': {
     contract: unsafeCast<Record<string, unknown>>(contentListingsContract),
     routes: {
-      home: { method: 'GET', path: '/content/home', input: contentHomeInputSchema, output: contentHomeOutputSchema },
+      home: { method: 'GET', input: contentHomeInputSchema, output: contentHomeOutputSchema },
       postsList: {
         method: 'GET',
-        path: '/content/posts/list',
         input: contentPostsListInputSchema,
         output: contentPostsListOutputSchema,
       },
       search: {
         method: 'GET',
-        path: '/content/search',
         input: contentSearchInputSchema,
         output: contentSearchOutputSchema,
       },
       categoriesList: {
         method: 'GET',
-        path: '/content/categories/list',
         input: contentCategoriesListInputSchema,
         output: contentCategoriesListOutputSchema,
       },
       archives: {
         method: 'GET',
-        path: '/content/archives',
         input: contentArchivesInputSchema,
         output: contentArchivesOutputSchema,
       },
@@ -374,13 +348,11 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       postBySlug: {
         method: 'GET',
-        path: '/content/posts/bySlug',
         input: contentPostBySlugInputSchema,
         output: contentPostBySlugOutputSchema,
       },
       pageBySlug: {
         method: 'GET',
-        path: '/content/pages/bySlug',
         input: contentPageBySlugInputSchema,
         output: contentPageBySlugOutputSchema,
       },
@@ -391,7 +363,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       byKey: {
         method: 'GET',
-        path: '/content/comments/byKey',
         input: contentCommentsByKeyInputSchema,
         output: contentCommentsByKeyOutputSchema,
       },
@@ -400,8 +371,8 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   github: {
     contract: unsafeCast<Record<string, unknown>>(githubContract),
     routes: {
-      avatar: { method: 'GET', path: '/github/avatar', output: githubAvatarOutputSchema },
-      release: { method: 'GET', path: '/github/release', output: githubReleaseOutputSchema },
+      avatar: { method: 'GET', output: githubAvatarOutputSchema },
+      release: { method: 'GET', output: githubReleaseOutputSchema },
     },
   },
   images: {
@@ -409,14 +380,12 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       resolveThumbhash: {
         method: 'GET',
-        path: '/image/resolve-thumbhash',
         input: imageResolveThumbhashInputSchema,
         output: imageResolveThumbhashOutputSchema,
       },
-      og: { method: 'GET', path: '/images/og', input: ogImageInputSchema, output: ogImageOutputSchema },
+      og: { method: 'GET', input: ogImageInputSchema, output: ogImageOutputSchema },
       calendar: {
         method: 'GET',
-        path: '/images/calendar',
         input: calendarImageInputSchema,
         output: calendarImageOutputSchema,
       },
@@ -427,7 +396,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       asset: {
         method: 'GET',
-        path: '/branding/asset',
         input: brandingAssetInputSchema,
         output: brandingAssetOutputSchema,
       },
@@ -438,7 +406,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       embedded: {
         method: 'GET',
-        path: '/fonts/embedded',
         input: embeddedFontInputSchema,
         output: embeddedFontOutputSchema,
       },
@@ -449,7 +416,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       object: {
         method: 'GET',
-        path: '/storage/object',
         input: storageObjectInputSchema,
         output: storageObjectOutputSchema,
       },
@@ -458,20 +424,20 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   music: {
     contract: unsafeCast<Record<string, unknown>>(musicContract),
     routes: {
-      get: { method: 'GET', path: '/music/get', input: musicGetInputSchema, output: musicGetOutputSchema },
+      get: { method: 'GET', input: musicGetInputSchema, output: musicGetOutputSchema },
     },
   },
   feeds: {
     contract: unsafeCast<Record<string, unknown>>(feedsContract),
     routes: {
-      rss: { method: 'GET', path: '/feeds/rss', input: feedScopeInputSchema, output: feedOutputSchema },
-      atom: { method: 'GET', path: '/feeds/atom', input: feedScopeInputSchema, output: feedOutputSchema },
+      rss: { method: 'GET', input: feedScopeInputSchema, output: feedOutputSchema },
+      atom: { method: 'GET', input: feedScopeInputSchema, output: feedOutputSchema },
     },
   },
   sitemap: {
     contract: unsafeCast<Record<string, unknown>>(sitemapContract),
     routes: {
-      xml: { method: 'GET', path: '/sitemap/xml', input: sitemapInputSchema, output: sitemapOutputSchema },
+      xml: { method: 'GET', input: sitemapInputSchema, output: sitemapOutputSchema },
     },
   },
   webmentions: {
@@ -479,13 +445,11 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       list: {
         method: 'GET',
-        path: '/webmention/list',
         input: webmentionPublicListSchema,
         output: webmentionPublicListOutputSchema,
       },
       receive: {
         method: 'POST',
-        path: '/webmention',
         input: webmentionReceiveInputSchema,
         output: webmentionReceiveOutputSchema,
       },
@@ -505,10 +469,10 @@ describe('public contract shapes', () => {
     }
   })
 
-  it.each(Object.entries(CONTRACT_SPECS))('%s pins every method and path', (_name, spec) => {
+  it.each(Object.entries(CONTRACT_SPECS))('%s pins every http method', (_name, spec) => {
     const procs = procedures(spec.contract)
     for (const [key, route] of Object.entries(spec.routes)) {
-      expect(procs[key]['~orpc'].meta.route, `${key} route`).toEqual({ method: route.method, path: route.path })
+      expect(getKobatoMeta(procs[key])?.httpMethod, `${key} method`).toBe(route.method)
     }
   })
 

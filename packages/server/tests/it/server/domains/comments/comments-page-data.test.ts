@@ -7,18 +7,19 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { seedMetric } from '../../../../utils/db'
 import { regularSession } from '../../../../utils/session'
 
-const commentShared = await import('../../../../../src/domains/comments/services/shared')
 const commentPublicQuery = await import('../../../../../src/domains/comments/services/public-query')
 const likes = await import('../../../../../src/domains/comments/services/likes')
 const sidebar = await import('../../../../../src/http/pipelines/sidebar')
 
-const ensureCommentPage = vi.spyOn(commentShared, 'ensureCommentPage').mockImplementation(async () => seedMetric())
+const ensureMetricSpy = vi
+  .spyOn(await import('@kobato/db/sqlite/operations/system/metric'), 'ensureMetric')
+  .mockImplementation(async () => seedMetric())
 const loadCommentsSpy = vi.spyOn(commentPublicQuery, 'loadComments')
 vi.spyOn(commentPublicQuery, 'parseComments').mockImplementation(async () => [])
 const commentThreadFingerprint = vi
   .spyOn(commentPublicQuery, 'commentThreadFingerprint')
   .mockImplementation(async () => 'comments-fingerprint')
-const queryLikes = vi.spyOn(likes, 'queryLikes')
+const metricVoteUpSpy = vi.spyOn(await import('@kobato/db/sqlite/operations/engagement/like'), 'metricVoteUp')
 vi.spyOn(likes, 'startLikeTokenSweep')
 const loadSidebarData = vi.spyOn(sidebar, 'loadSidebarData')
 const { loadCommentsAndItems, loadDetailPageCritical } = await import('../../../../../src/http/pipelines/comments')
@@ -43,17 +44,17 @@ function deferred<T>() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  ensureCommentPage.mockResolvedValue(seedMetric())
+  ensureMetricSpy.mockResolvedValue(seedMetric())
 })
 
 describe('services/comments/page-data — comments/critical split', () => {
-  it('loadComments + queryLikes + loadSidebarData + fingerprint are all in flight before any of them resolves', async () => {
+  it('loadComments + metricVoteUpSpy + loadSidebarData + fingerprint are all in flight before any of them resolves', async () => {
     const commentsGate = deferred<Awaited<ReturnType<typeof commentPublicQuery.loadComments>>>()
     const likesGate = deferred<number>()
     const sidebarGate = deferred<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>()
     const fingerprintGate = deferred<string>()
     loadCommentsSpy.mockImplementation(() => commentsGate.promise)
-    queryLikes.mockImplementation(() => likesGate.promise)
+    metricVoteUpSpy.mockImplementation(() => likesGate.promise)
     loadSidebarData.mockImplementation(() => sidebarGate.promise)
     commentThreadFingerprint.mockImplementation(() => fingerprintGate.promise)
 
@@ -64,7 +65,7 @@ describe('services/comments/page-data — comments/critical split', () => {
 
     await vi.waitFor(() => {
       expect(loadCommentsSpy).toHaveBeenCalledOnce()
-      expect(queryLikes).toHaveBeenCalledOnce()
+      expect(metricVoteUpSpy).toHaveBeenCalledOnce()
       expect(loadSidebarData).toHaveBeenCalledOnce()
       expect(commentThreadFingerprint).toHaveBeenCalledOnce()
     })
@@ -108,7 +109,7 @@ describe('services/comments/page-data — comments/critical split', () => {
       roots_count: 0,
       comments: [],
     })
-    queryLikes.mockResolvedValue(0)
+    metricVoteUpSpy.mockResolvedValue(0)
     loadSidebarData.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
         recentPosts: [],
@@ -123,7 +124,7 @@ describe('services/comments/page-data — comments/critical split', () => {
     await loadDetailPageCritical(mockDb, session, POST_ONE_UPSERT, TEST_BLOG_SETTINGS_BUNDLE)
     await loadCommentsAndItems(mockDb, session, POST_ONE_UPSERT)
 
-    expect(ensureCommentPage).toHaveBeenCalledOnce()
+    expect(ensureMetricSpy).toHaveBeenCalledOnce()
     expect(commentPublicQuery.loadComments).toHaveBeenCalledWith(mockDb, session, POST_ONE_UPSERT, 0, {
       ensurePage: false,
     })

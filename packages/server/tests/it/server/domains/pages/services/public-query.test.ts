@@ -1,12 +1,12 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
+import { findLivePageBySlug } from '@kobato/db/sqlite/operations/content/page'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
-  findLivePageBySlug,
   findPageBySlug,
   findPublicPageMetaBySlug,
   listSitemapPages,

@@ -6,13 +6,14 @@ import type { RateLimitMiddlewareOptions } from '@orpc/ratelimit'
 import type { StandardHandlerInterceptor } from '@orpc/server/standard'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
-import { getKobatoMeta, getProcedureRoute } from '@kobato/api/rpc/define-procedure'
+import { getKobatoMeta, httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
 import { ratelimit } from '@orpc/ratelimit'
 import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError } from '@orpc/server'
 import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 import type { SessionUser } from '../domains/auth/session-storage'
 import type { CommentTokenCookie } from '../domains/comments/services/comment-token'
+import type { ContractImplementer } from './contract-implementation'
 import type { AuthedHandlerContext, HandlerContext } from './request-context'
 
 import { CSRF_HEADER, isCsrfValidationSkipped, isPathExempt, validateCsrfToken } from '../domains/auth/csrf'
@@ -38,7 +39,7 @@ import {
   readBucket,
   resourceRateLimiter,
 } from '../infra/rate-limit'
-import { composeGuardedImplementer, type ContractImplementer } from './contract-implementation'
+import { composeGuardedImplementer } from './contract-implementation'
 
 const root = os.$context<HandlerContext>()
 
@@ -63,7 +64,7 @@ export const kobatoTimeoutInterceptor: StandardHandlerInterceptor<HandlerContext
 
 export function isAllowedKobatoRpcMethod(method: string, procedure: { '~orpc': { meta: Meta } }): boolean {
   if (method === 'GET') {
-    return getProcedureRoute(procedure)?.method === 'GET'
+    return httpMethodOfProcedure(procedure) === 'GET'
   }
   return RPC_DEFAULT_ALLOW_METHODS.some((allowed: string) => allowed === method)
 }

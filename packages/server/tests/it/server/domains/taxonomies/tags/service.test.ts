@@ -1,7 +1,8 @@
+import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { tag } from '@kobato/db/sqlite/schema/taxonomy'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { findTagBySlug, resolveTagBySlugOrName } from '../../../../../../src/domains/taxonomies/tags/service'
+import { resolveTagBySlugOrName } from '../../../../../../src/domains/taxonomies/tags/service'
 import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
 
 const db = getTestDb()

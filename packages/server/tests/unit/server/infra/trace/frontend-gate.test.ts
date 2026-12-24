@@ -11,7 +11,7 @@ import type {
   TraceConfigResolution,
 } from '../../../../../src/infra/trace/config'
 
-import { activeFrontendRelay, activeFrontendRum, traceEnvironment } from '../../../../../src/infra/trace/config'
+import { traceEnvironment } from '../../../../../src/infra/trace/config'
 import { __resetTraceFacadeForTests } from '../../../../../src/infra/trace/facade'
 import {
   __resetFrontendGateForTests,
@@ -19,6 +19,8 @@ import {
   deactivateFrontendGate,
   verifiedFrontendBootstrap,
   verifiedFrontendRelay,
+  verifiedFrontendRelay as activeFrontendRelay,
+  verifiedFrontendBootstrap as activeFrontendRum,
 } from '../../../../../src/infra/trace/frontend-gate'
 import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '../../../../../src/infra/trace/runtime'
 

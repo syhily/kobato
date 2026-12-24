@@ -9,25 +9,15 @@ import {
   uploadTicketOutputSchema,
   voidOutput,
 } from '../../contracts/primitives'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation } from '../define-procedure'
 
 export const adminUploadsContract = {
-  create: defineProcedure(
-    { method: 'POST', path: '/admin/uploads/create' },
-    { requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' } },
-  )
+  create: defineMutation({ requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' } })
     .input(adminUploadCreateInput)
     .output(uploadTicketOutputSchema),
-  append: defineProcedure(
-    { method: 'POST', path: '/admin/uploads/append' },
-    { requestTimeoutMs: TUS_APPEND_TIMEOUT_MS },
-  )
+  append: defineMutation({ requestTimeoutMs: TUS_APPEND_TIMEOUT_MS })
     .input(uploadAppendInputSchema)
     .output(uploadAppendOutputSchema),
-  status: defineProcedure({ method: 'POST', path: '/admin/uploads/status' })
-    .input(uploadStatusInputSchema)
-    .output(uploadStatusOutputSchema),
-  terminate: defineProcedure({ method: 'POST', path: '/admin/uploads/terminate' })
-    .input(uploadTerminateInputSchema)
-    .output(voidOutput),
+  status: defineMutation().input(uploadStatusInputSchema).output(uploadStatusOutputSchema),
+  terminate: defineMutation().input(uploadTerminateInputSchema).output(voidOutput),
 }

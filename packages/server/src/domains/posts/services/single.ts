@@ -6,15 +6,10 @@ import {
   findEntityMetaBySlug,
   findPublicEntityMetaBySlug,
 } from '@kobato/db/sqlite/operations/content/entity-meta'
-import {
-  findLivePostBySlug as findLivePostBySlugOp,
-  findLivePostWithRevisionBySlugOrAlias,
-} from '@kobato/db/sqlite/operations/content/post'
+import { findLivePostWithRevisionBySlugOrAlias } from '@kobato/db/sqlite/operations/content/post'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
-import { toCmsPost } from '../projection'
-import { hydratePostImages } from '../repos/hydrate'
-import { resolveCategoryName } from '../repos/shared'
+import { toCmsPost, hydratePostImages, resolveCategoryName } from '../projection'
 
 export function findPostMetaById(db: Database, id: number) {
   return findEntityMetaById(db, 'post', id)
@@ -26,10 +21,6 @@ export function findPostMetaBySlug(db: Database, slug: string) {
 
 export function findPublicPostMetaBySlug(db: Database, slug: string) {
   return findPublicEntityMetaBySlug(db, 'post', slug)
-}
-
-export async function findLivePostBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
-  return findLivePostBySlugOp(db, slug)
 }
 
 export async function findPostBySlug(db: Database, slug: string): Promise<Post | null> {

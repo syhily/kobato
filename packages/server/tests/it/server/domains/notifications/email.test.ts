@@ -2,6 +2,7 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { countUnreadNotifications as unreadCount } from '@kobato/db/sqlite/operations/engagement/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -12,7 +13,6 @@ import {
   replyToThread,
   sendBroadcast,
   sendDirectMessage,
-  unreadCount,
 } from '../../../../../src/domains/notifications/service'
 import { createServerTranslator } from '../../../../../src/infra/i18n'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'

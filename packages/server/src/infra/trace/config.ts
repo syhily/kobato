@@ -7,7 +7,6 @@ import {
   normalizeObservabilityOrigin,
   OBSERVABILITY_ORGANIZATION_PATTERN,
 } from '../observability'
-import { verifiedFrontendBootstrap, verifiedFrontendRelay } from './frontend-gate'
 
 const log = getLogger('trace')
 
@@ -232,14 +231,6 @@ export function resolveTraceConfig(
 
 export function traceEnvironment(): TraceEnvironment {
   return import.meta.env.DEV === true && import.meta.env.PROD !== true ? 'development' : 'production'
-}
-
-export function activeFrontendRum(): FrontendRumBootstrap | null {
-  return verifiedFrontendBootstrap()
-}
-
-export function activeFrontendRelay(): FrontendRumRelay | null {
-  return verifiedFrontendRelay()
 }
 
 export function formatTraceDiagnostic(diagnostic: TraceConfigDiagnostic): string {

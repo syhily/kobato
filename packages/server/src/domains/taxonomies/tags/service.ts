@@ -5,10 +5,13 @@ import type { TagRow } from '@kobato/db/sqlite/types'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import {
+  countPostsByTaxonomy,
+  listPostTitlesByTag as listPostTitlesByTaxonomy,
+} from '@kobato/db/sqlite/operations/content/post-taxonomy'
+import {
   type AdminTagsListFilters,
   countAdminTags,
   deleteTag as deleteTagRow,
-  findTagBySlug as findTagBySlugOp,
   findTagNameSlugByNames,
   findTagById,
   findTagByName,
@@ -16,6 +19,7 @@ import {
   listAdminTagRows,
   listTagNameSlugRows,
   updateTag,
+  findTagBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
 import type { ViewerIdentity } from '../../auth/rbac'
@@ -23,7 +27,6 @@ import type { ViewerIdentity } from '../../auth/rbac'
 import { DomainError } from '../../../infra/http/errors'
 import { resolveSlug } from '../../../infra/slug/resolve'
 import { invalidateContent } from '../../content/invalidate'
-import { countPostsByTaxonomy, listPostTitlesByTaxonomy } from '../../posts/services/taxonomy'
 import {
   deleteAdminTaxonomy,
   ensureUniqueOnCreateTaxonomy,
@@ -128,10 +131,6 @@ export async function deleteAdminTag(db: Database, id: number, _viewer?: ViewerI
     invalidateContent({ entity: 'tag' })
   }
   return deleted
-}
-
-export async function findTagBySlug(db: Database, slug: string): Promise<TagRow | null> {
-  return findTagBySlugOp(db, slug)
 }
 
 export async function listAllTags(db: Database): Promise<Tag[]> {

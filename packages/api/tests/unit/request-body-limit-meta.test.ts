@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { apiContract } from '../../src/contract'
 import { collectRpcMetadata } from '../../src/rpc/metadata'
 
 const EXPECTED = new Map([
@@ -19,7 +20,7 @@ const EXPECTED = new Map([
 
 describe('requestBodyLimit metadata', () => {
   it('declares every first-party upload cap once on its procedure', () => {
-    const limits = collectRpcMetadata((meta, path) => {
+    const limits = collectRpcMetadata(apiContract, (meta, path) => {
       if (typeof meta !== 'object' || meta === null || !('requestBodyLimit' in meta)) {
         return undefined
       }

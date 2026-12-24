@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { findLiveOneTimeToken, deleteOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 
-import { sha256 } from '../../infra/crypto/tokens'
+import '../../infra/crypto/tokens'
 import { boxLog } from '../../infra/logger/box-console'
 import { registerProductStateReset } from '../../infra/test-state'
 
@@ -64,8 +64,4 @@ export async function isSetupTokenActive(db: Database): Promise<boolean> {
 
 export async function liveSetupToken(db: Database): Promise<string | null> {
   return readSetupToken(db)
-}
-
-export function setupTokenFingerprint(token: string): string {
-  return sha256(token)
 }

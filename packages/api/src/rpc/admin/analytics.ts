@@ -15,29 +15,17 @@ import {
   realtimeEventDto,
   viewsDto,
 } from '../../contracts/admin/analytics'
-import { defineProcedure } from '../define-procedure'
+import { defineQuery } from '../define-procedure'
 
 export const analyticsContract = {
-  counters: defineProcedure({ method: 'GET', path: '/analytics/counters' })
-    .input(analyticsQuerySchema)
-    .output(countersDto),
-  views: defineProcedure({ method: 'GET', path: '/analytics/views' }).input(analyticsQuerySchema).output(viewsDto),
-  heatmap: defineProcedure({ method: 'GET', path: '/analytics/heatmap' })
-    .input(analyticsQuerySchema)
-    .output(analyticsHeatmapOutputSchema),
-  metrics: defineProcedure({ method: 'GET', path: '/analytics/metrics' })
-    .input(analyticsMetricsInputSchema)
-    .output(analyticsMetricsOutputSchema),
-  export: defineProcedure({ method: 'GET', path: '/analytics/export' })
-    .input(analyticsQuerySchema)
-    .output(analyticsExportOutputSchema),
-  overview: defineProcedure({ method: 'GET', path: '/analytics/overview' })
-    .input(adminAnalyticsSearchInputSchema)
-    .output(adminAnalyticsOverviewOutputSchema),
-  mentions: defineProcedure({ method: 'GET', path: '/analytics/mentions' })
-    .input(adminAnalyticsSearchInputSchema)
-    .output(adminAnalyticsMentionsOutputSchema),
-  events: defineProcedure({ method: 'GET', path: '/analytics/events' }, { telemetryExcluded: true })
+  counters: defineQuery().input(analyticsQuerySchema).output(countersDto),
+  views: defineQuery().input(analyticsQuerySchema).output(viewsDto),
+  heatmap: defineQuery().input(analyticsQuerySchema).output(analyticsHeatmapOutputSchema),
+  metrics: defineQuery().input(analyticsMetricsInputSchema).output(analyticsMetricsOutputSchema),
+  export: defineQuery().input(analyticsQuerySchema).output(analyticsExportOutputSchema),
+  overview: defineQuery().input(adminAnalyticsSearchInputSchema).output(adminAnalyticsOverviewOutputSchema),
+  mentions: defineQuery().input(adminAnalyticsSearchInputSchema).output(adminAnalyticsMentionsOutputSchema),
+  events: defineQuery({ telemetryExcluded: true })
     .input(adminAnalyticsEventsInputSchema)
     .output(asyncIteratorObject(z.array(realtimeEventDto))),
 }

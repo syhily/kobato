@@ -10,12 +10,9 @@ import type { BlogSession } from '../../../../../src/domains/auth/session-storag
 import type { HandlerContext } from '../../../../../src/http/request-context'
 
 import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
-import {
-  __resetSetupTokenForTests,
-  getSetupToken,
-  setupTokenFingerprint,
-} from '../../../../../src/domains/auth/setup-token'
+import { __resetSetupTokenForTests, getSetupToken } from '../../../../../src/domains/auth/setup-token'
 import { setupRouter } from '../../../../../src/http/controllers/account/setup.controller'
+import { sha256 as setupTokenFingerprint } from '../../../../../src/infra/crypto/tokens'
 import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
 import { __resetRateLimitsForTests, tryKeyedRateLimit } from '../../../../../src/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'

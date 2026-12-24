@@ -14,10 +14,18 @@ import {
 
 import { queryMetadata } from '../../comments/services/likes'
 import { isLive } from '../../content/schemas/live-gate'
-import { buildPublicPostFilters } from '../repos/hydrate'
-import { listPostCards } from '../repos/listing'
+import { listPostCards } from '../projection'
 
 export type ListPublicPostsFilters = PublicPostFilters
+
+export function buildPublicPostFilters(
+  options?: PostVisibilityOptions,
+): Omit<PublicPostFilters, 'sortBy' | 'limit' | 'offset'> {
+  return {
+    includeHidden: options?.includeHidden ?? false,
+    includeScheduled: options?.includeScheduled ?? false,
+  }
+}
 
 export async function listPublicPosts(
   db: Database,

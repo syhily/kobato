@@ -7,7 +7,7 @@ import { ProcedureContract } from '@orpc/contract'
 
 import { apiContract } from '../contract'
 import { isRecord } from '../floor/utils/type-guards'
-import { getProcedureRoute } from '../rpc/define-procedure'
+import { httpMethodOfProcedure } from '../rpc/define-procedure'
 import { ANALYTICS_EVENT_HEADER } from './analytics-event'
 import { createKobatoClient, type KobatoFetch, type KobatoRpcUrl } from './create-client'
 import { DEFAULT_REQUEST_TIMEOUT_MS, requestTimeoutMsForProcedure } from './request-timeout'
@@ -55,7 +55,7 @@ function collectRetryableReadPaths(contract: Record<string, unknown>): ReadonlyS
     for (const [key, node] of Object.entries(tree)) {
       const path = [...prefix, key]
       if (node instanceof ProcedureContract) {
-        if (getProcedureRoute(node)?.method === 'GET') {
+        if (httpMethodOfProcedure(node) === 'GET') {
           paths.add(path.join('.'))
         }
       } else if (isRecord(node)) {

@@ -3,6 +3,7 @@ import type { RegistrationResponseJSON } from '@simplewebauthn/server'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
+import { findSafeUserById as findSafeAccountUser } from '@kobato/db/sqlite/operations/identity/user'
 
 import { formatUaLabel } from '../../../domains/analytics/ua-parse'
 import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
@@ -17,12 +18,7 @@ import {
 import { listSessionsByUser } from '../../../domains/auth/services/sessions'
 import { isMailLoginReady } from '../../../domains/auth/services/shared'
 import { revokeOwnSessionWithGuard } from '../../../domains/auth/session-guard'
-import {
-  findSafeAccountUser,
-  getAccountProfile,
-  updateAccountPassword,
-  updateAccountProfile,
-} from '../../../domains/users/services/account'
+import { getAccountProfile, updateAccountPassword, updateAccountProfile } from '../../../domains/users/services/account'
 import { createServerTranslator } from '../../../infra/i18n'
 import {
   tryPasskeyDeleteRateLimit,

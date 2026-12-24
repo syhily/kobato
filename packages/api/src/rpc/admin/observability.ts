@@ -6,16 +6,12 @@ import {
   observabilityTestConnectionInputSchema,
   observabilityTestConnectionOutputSchema,
 } from '../../contracts/admin/observability'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminObservabilityContract = {
-  testConnection: defineProcedure({ method: 'POST', path: '/admin/observability/test-connection' })
+  testConnection: defineMutation()
     .input(observabilityTestConnectionInputSchema)
     .output(observabilityTestConnectionOutputSchema),
-  provision: defineProcedure({ method: 'POST', path: '/admin/observability/provision' })
-    .input(observabilityProvisionInputSchema)
-    .output(observabilityProvisionOutputSchema),
-  status: defineProcedure({ method: 'GET', path: '/admin/observability/status' })
-    .input(observabilityStatusInputSchema)
-    .output(observabilityStatusOutputSchema),
+  provision: defineMutation().input(observabilityProvisionInputSchema).output(observabilityProvisionOutputSchema),
+  status: defineQuery().input(observabilityStatusInputSchema).output(observabilityStatusOutputSchema),
 }

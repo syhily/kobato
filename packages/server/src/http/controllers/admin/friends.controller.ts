@@ -1,8 +1,9 @@
 import type { UpsertFriendInput } from '@kobato/api/contracts/admin/friends'
 
 import { adminFriendsContract } from '@kobato/api/rpc/admin/friends'
+import { deleteFriend as deleteAdminFriend } from '@kobato/db/sqlite/operations/engagement/friend'
 
-import { deleteAdminFriend, listFriendsForAdmin, upsertAdminFriend } from '../../../domains/friends/service'
+import { listFriendsForAdmin, upsertAdminFriend } from '../../../domains/friends/service'
 import { implementAdmin } from '../../orpc-base'
 import { contentWrite } from '../../rpc-cache'
 import { makeSimpleEntityVerbs } from './entity-shared'

@@ -6,7 +6,7 @@ import { assertString } from '../../../../utils/assert'
 import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
-const findFontsByIds = vi.spyOn(await import('../../../../../src/domains/fonts/services/read'), 'findFontsByIds')
+const findFontsByIds = vi.spyOn(await import('@kobato/db/sqlite/operations/system/font'), 'findFontRowsByIds')
 
 const { resolveFontsForRender } = await import('../../../../../src/domains/fonts/services/render')
 

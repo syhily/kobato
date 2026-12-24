@@ -400,16 +400,18 @@ describe('users/services/admin — restoreUser', () => {
   })
 })
 
-describe('users/services/admin — findFirstAdmin', () => {
+describe('user — findFirstAdminUser', () => {
   it('returns the first non-deleted admin row', async () => {
+    const { findFirstAdminUser } = await import('@kobato/db/sqlite/operations/identity/user')
     await seedUser({ name: 'V', email: 'visitor-admin-query@example.com', role: 'visitor' })
     const a = await seedUser({ name: 'Admin', email: 'first-admin@example.com', role: 'admin' })
-    await expect(admin.findFirstAdmin(db)).resolves.toMatchObject({ id: a.id, role: 'admin' })
+    await expect(findFirstAdminUser(db)).resolves.toMatchObject({ id: a.id, role: 'admin' })
   })
 
   it('returns null when no admin exists', async () => {
+    const { findFirstAdminUser } = await import('@kobato/db/sqlite/operations/identity/user')
     await seedUser({ name: 'V', email: 'visitor-only@example.com', role: 'visitor' })
-    expect(await admin.findFirstAdmin(db)).toBeNull()
+    expect(await findFirstAdminUser(db)).toBeNull()
   })
 })
 

@@ -1,16 +1,21 @@
 import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '../contracts/primitives'
-import { collectRpcMetadata } from '../rpc/metadata'
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 
+export const REQUEST_TIMEOUT_PATH_PREFIXES_MS: ReadonlyArray<readonly [string, number]> = [
+  ['/rpc/admin/backup/uploadRestore', 30 * 60_000],
+  ['/rpc/admin/backup/uploadRestoreDecrypt', 30 * 60_000],
+  ['/rpc/admin/backup/create', 30 * 60_000],
+  ['/rpc/admin/backup/restore', 30 * 60_000],
+  ['/rpc/admin/branding/upload', 30 * 60_000],
+  ['/rpc/admin/fonts/upload', 30 * 60_000],
+  ['/rpc/admin/fonts/uploadCanvas', 30 * 60_000],
+  ['/rpc/admin/geoip/upload', 30 * 60_000],
+  ['/rpc/account/setup/restore', 30 * 60_000],
+]
+
 const REQUEST_TIMEOUT_OVERRIDES = [
-  ...collectRpcMetadata((meta, prefix) => {
-    const timeoutMs = meta?.requestTimeoutMs
-    if (timeoutMs === undefined) {
-      return undefined
-    }
-    return { prefix, timeoutMs }
-  }),
+  ...REQUEST_TIMEOUT_PATH_PREFIXES_MS.map(([prefix, timeoutMs]) => ({ prefix, timeoutMs })),
   ...Object.values(TUS_BASE_PATHS).map((prefix) => ({ prefix, timeoutMs: TUS_APPEND_TIMEOUT_MS })),
 ]
 

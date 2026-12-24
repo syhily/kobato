@@ -1,10 +1,8 @@
+import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  findCategoryBySlug,
-  resolveCategoryBySlugOrName,
-} from '../../../../../../../src/domains/taxonomies/categories/services/query'
+import { resolveCategoryBySlugOrName } from '../../../../../../../src/domains/taxonomies/categories/services/query'
 import { clearAllTables, getTestDb } from '../../../../../../utils/integration-db'
 
 const db = getTestDb()

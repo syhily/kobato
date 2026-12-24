@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { oc } from '@orpc/contract'
 import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
@@ -387,10 +387,10 @@ describe('commentTokenCookie oRPC middleware', () => {
 })
 
 const implementerContract = {
-  ping: defineProcedure({ method: 'POST', path: '/impl/ping' })
+  ping: defineMutation()
     .input(z.object({ msg: z.string().trim() }))
     .output(z.object({ ok: z.boolean() })),
-  boom: defineProcedure({ method: 'POST', path: '/impl/boom' })
+  boom: defineMutation()
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() })),
 }
@@ -404,7 +404,7 @@ const publicImplRouter = publicImpl.router({
 })
 
 const authedContract = {
-  me: defineProcedure({ method: 'POST', path: '/impl/me' })
+  me: defineMutation()
     .input(z.object({}))
     .output(z.object({ id: z.string().trim() })),
 }

@@ -217,7 +217,7 @@ describe('countPostsByTaxonomy — names narrowing', () => {
       { postId: p2.id, tagId: vue.id },
     ])
 
-    const { countPostsByTaxonomy } = await import('../../../../../src/domains/posts/services/taxonomy')
+    const { countPostsByTaxonomy } = await import('@kobato/db/sqlite/operations/content/post-taxonomy')
     const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'public', names: ['React'] })
 
     expect(counts.get('React')).toBe(1)
@@ -225,7 +225,7 @@ describe('countPostsByTaxonomy — names narrowing', () => {
   })
 
   it('returns an empty map for an empty names list without querying', async () => {
-    const { countPostsByTaxonomy } = await import('../../../../../src/domains/posts/services/taxonomy')
+    const { countPostsByTaxonomy } = await import('@kobato/db/sqlite/operations/content/post-taxonomy')
     const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'public', names: [] })
     expect(counts.size).toBe(0)
   })

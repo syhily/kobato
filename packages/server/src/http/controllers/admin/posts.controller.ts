@@ -2,6 +2,7 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
+import { findTagNamesByPostId as listTagNamesForPost } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
 import { getAnalyticsReader } from '../../../bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview } from '../../../domains/analytics/services/queries'
@@ -26,7 +27,6 @@ import {
   listPostsForAdmin,
 } from '../../../domains/posts/services/admin-query'
 import { findPostMetaById } from '../../../domains/posts/services/single'
-import { listTagNamesForPost } from '../../../domains/posts/services/taxonomy'
 import { formatWarningDescriptors } from '../../../infra/http/errors'
 import { createServerTranslator } from '../../../infra/i18n'
 import { implementAuthor, localizedOrpcError } from '../../orpc-base'

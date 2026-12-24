@@ -3,7 +3,7 @@ import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
 import { describe, expect, it } from 'vitest'
 
 const { toCmsPost } = await import('../../../../../src/domains/posts/projection')
-const { toClientPostFromMeta } = await import('../../../../../src/domains/posts/repos/shared')
+const { toClientPostFromMeta } = await import('../../../../../src/domains/posts/projection')
 
 function metaRow(overrides: Partial<PostMetaRow> = {}): PostMetaRow {
   const now = overrides.createdAt ?? new Date('2026-05-01T00:00:00.000Z')

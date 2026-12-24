@@ -195,12 +195,11 @@ describe('comments/services/admin-query — loadAllComments', () => {
   })
 })
 
-describe('comments/services/admin-query — searchPageOptions / searchAuthorOptions', () => {
-  it('delegates to the underlying repo functions', async () => {
-    const { searchPageOptions, searchAuthorOptions } =
-      await import('../../../../../src/domains/comments/services/admin-query')
-    expect(await searchPageOptions(db, undefined, 10)).toEqual([])
-    expect(await searchAuthorOptions(db, undefined, 10)).toEqual([])
+describe('comment-admin search queries', () => {
+  it('returns matching pages and authors', async () => {
+    const { searchPages, searchCommentAuthors } = await import('@kobato/db/sqlite/operations/engagement/comment-admin')
+    expect(await searchPages(db, undefined, 10)).toEqual([])
+    expect(await searchCommentAuthors(db, undefined, 10)).toEqual([])
   })
 })
 

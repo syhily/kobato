@@ -1,17 +1,16 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
 
-import { NOTIFICATION_RETENTION_DAYS, pruneNotifications } from '@kobato/db/sqlite/operations/engagement/notification'
+import {
+  NOTIFICATION_RETENTION_DAYS,
+  pruneNotifications,
+  markNotificationsRead as markRead,
+} from '@kobato/db/sqlite/operations/engagement/notification'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { count, eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  markRead,
-  recallMessage,
-  sendBroadcast,
-  sendDirectMessage,
-} from '../../../../../src/domains/notifications/service'
+import { recallMessage, sendBroadcast, sendDirectMessage } from '../../../../../src/domains/notifications/service'
 import { runDbMaintenance } from '../../../../../src/infra/db/maintenance'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
 import { assertArray, assertRecord } from '../../../../utils/assert'

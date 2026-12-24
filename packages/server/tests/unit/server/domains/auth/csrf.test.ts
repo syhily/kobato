@@ -8,9 +8,7 @@ import {
   isCsrfCookieValue,
   isPathExempt,
   mintCsrfCookieValue,
-  validateCsrfForAction,
   validateCsrfToken,
-  CSRF_HEADER,
 } from '../../../../../src/domains/auth/csrf'
 import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 import { makeSession } from '../../../../utils/session'
@@ -99,24 +97,6 @@ describe('isPathExempt (P1-6 segment boundary)', () => {
   it('does not exempt non-slash continuations such as file extensions', () => {
     seedCsrfSettings({ enabled: true, exemptPaths: ['/feed'] })
     expect(isPathExempt('/feed.xml')).toBe(false)
-  })
-})
-
-describe('validateCsrfForAction (security.csrf.enabled switch)', () => {
-  it('validates the header token while protection is enabled', () => {
-    seedCsrfSettings({ enabled: true, exemptPaths: [] })
-    const session = makeSession({ csrfToken: 'test-token' })
-    const ok = new Request('https://example.com/signin', { method: 'POST', headers: { [CSRF_HEADER]: 'test-token' } })
-    const bad = new Request('https://example.com/signin', { method: 'POST', headers: { [CSRF_HEADER]: 'wrong' } })
-    expect(validateCsrfForAction(session, ok, new FormData())).toBe(true)
-    expect(validateCsrfForAction(session, bad, new FormData())).toBe(false)
-  })
-
-  it('skips validation when protection is disabled', () => {
-    seedCsrfSettings({ enabled: false, exemptPaths: [] })
-    const session = makeSession()
-    const request = new Request('https://example.com/signin', { method: 'POST' })
-    expect(validateCsrfForAction(session, request, new FormData())).toBe(true)
   })
 })
 

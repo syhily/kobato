@@ -41,7 +41,7 @@ export async function findUserById(db: Database, id: number): Promise<User | nul
   return rows[0] ?? null
 }
 
-const safeUserColumns = {
+export const safeUserColumns = {
   id: user.id,
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
@@ -117,6 +117,20 @@ export async function hashAdminPassword(password: string): Promise<string> {
   return bcrypt.hash(password, PASSWORD_HASH_ROUNDS)
 }
 
+export function newAdminUserValues(name: string, email: string, password: string, link: string): NewUser {
+  return {
+    name,
+    email,
+    emailVerified: false,
+    link,
+    role: 'admin',
+    password,
+    badgeName: 'MOD',
+    badgeColor: '#007a82',
+    receiveEmail: true,
+  }
+}
+
 export function insertAdmin(
   db: Database,
   name: string,
@@ -124,17 +138,7 @@ export function insertAdmin(
   hashedPassword: string,
   options: InsertAdminOptions,
 ): SafeUser[] {
-  const admin: NewUser = {
-    name,
-    email,
-    emailVerified: false,
-    link: options.link,
-    role: 'admin',
-    password: hashedPassword,
-    badgeName: 'MOD',
-    badgeColor: '#007a82',
-    receiveEmail: true,
-  }
+  const admin = newAdminUserValues(name, email, hashedPassword, options.link)
   return db.insert(user).values(admin).returning(safeUserColumns).all()
 }
 

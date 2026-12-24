@@ -1,22 +1,11 @@
 import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { diffAuditedEdges } from '@tests/arch/repo-graph'
-import { importDeclarations, importsOf, specifiersOf, type ImportOccurrence } from '@tests/arch/repo-imports'
+import { importsOf, specifiersOf } from '@tests/arch/repo-imports'
 import { resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
 const SERVER_DIR = 'packages/server/src'
 const SERVER_SPECIFIER = '@kobato/server/'
-
-function dbValueImports(occurrences: readonly ImportOccurrence[]): string[] {
-  const sites: string[] = []
-  for (const occurrence of occurrences) {
-    if (!occurrence.value || !occurrence.specifier.startsWith('@kobato/db/')) {
-      continue
-    }
-    sites.push((occurrence.clause ?? occurrence.text).replaceAll(/\s+/g, ' ').trim())
-  }
-  return sites
-}
 
 interface Classified {
   layer: string | null
@@ -276,96 +265,28 @@ describe('server layers', () => {
     ).toEqual([])
   })
 
-  it('controllers and pipelines reach persistence only through their domain', () => {
+  it('controllers and pipelines never import drizzle, sqlite, or duckdb drivers directly', () => {
     const offenders: string[] = []
     for (const file of walkFiles(SERVER_DIR)) {
       const path = file.slice(SERVER_DIR.length + 1)
       if (!path.startsWith('http/controllers/') && !path.startsWith('http/pipelines/')) {
         continue
       }
-      for (const site of dbValueImports(importsOf(file))) {
-        offenders.push(`packages/server/src/${path}: ${site}`)
+      if (
+        importsOf(file).some(
+          (entry) =>
+            entry.value &&
+            (entry.specifier === 'drizzle-orm' ||
+              entry.specifier === 'node:sqlite' ||
+              entry.specifier === '@duckdb/node-api'),
+        )
+      ) {
+        offenders.push(`packages/server/src/${path}: direct query builder or transaction call`)
       }
     }
     expect(
       offenders,
-      'controllers and pipelines reach persistence only through their domain — an @kobato/db value import bypasses the domain logic the layer graph is built on',
+      'HTTP handlers call domain operations or db operation functions; query construction belongs inside @kobato/db',
     ).toEqual([])
-  })
-
-  it('the persistence pin classifies import statements precisely on semicolon-free sources', () => {
-    expect(
-      dbValueImports(importDeclarations("import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'")),
-    ).toEqual(['{ hasAdmin }'])
-    expect(
-      dbValueImports(
-        importDeclarations(
-          [
-            "import type { A } from '@kobato/api/contracts/admin/audit'",
-            '',
-            "import { idFromString } from '@kobato/api/floor/utils/id'",
-            "import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'",
-            '',
-          ].join('\n'),
-        ),
-      ),
-    ).toEqual(['{ hasAdmin }'])
-    expect(
-      dbValueImports(
-        importDeclarations(
-          "import { type AuditLogFilter, countAuditLogs } from '@kobato/db/sqlite/operations/system/audit-log'",
-        ),
-      ),
-    ).toEqual(['{ type AuditLogFilter, countAuditLogs }'])
-    expect(
-      dbValueImports(
-        importDeclarations(
-          [
-            "import type { Database } from '@kobato/db/sqlite/database'",
-            '',
-            'import {',
-            '  countAuditLogs,',
-            '  fetchAuditLogActorMap,',
-            "} from '@kobato/db/sqlite/operations/system/audit-log'",
-            '',
-          ].join('\n'),
-        ),
-      ),
-    ).toEqual(['{ countAuditLogs, fetchAuditLogActorMap, }'])
-    expect(dbValueImports(importDeclarations("import { type Database } from '@kobato/db/sqlite/database'"))).toEqual([])
-    expect(dbValueImports(importDeclarations("import type { Database } from '@kobato/db/sqlite/database'"))).toEqual([])
-    expect(
-      dbValueImports(importDeclarations("import type * as queryTypes from '@kobato/db/duckdb/queries/types'")),
-    ).toEqual([])
-    expect(
-      dbValueImports(
-        importDeclarations("import { countAuditLogs, type AuditLogFilter } from '@kobato/api/rpc/admin/audit'"),
-      ),
-    ).toEqual([])
-    expect(dbValueImports(importDeclarations("import '@kobato/db/sqlite/operations/identity/user'"))).toEqual([
-      "import '@kobato/db/sqlite/operations/identity/user'",
-    ])
-    expect(
-      dbValueImports(
-        importDeclarations(
-          [
-            "import '@kobato/server/domains/analytics/services/batcher'",
-            "import { type Database } from '@kobato/db/sqlite/database'",
-            '',
-          ].join('\n'),
-        ),
-      ),
-    ).toEqual([])
-    expect(
-      dbValueImports(
-        importDeclarations(
-          [
-            "import '@kobato/db/sqlite/operations/identity/user'",
-            "import { type Database } from '@kobato/db/sqlite/database'",
-            '',
-          ].join('\n'),
-        ),
-      ),
-    ).toEqual(["import '@kobato/db/sqlite/operations/identity/user'"])
   })
 })

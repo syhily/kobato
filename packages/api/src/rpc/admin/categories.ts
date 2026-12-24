@@ -8,19 +8,11 @@ import {
   adminCategoryUpsertOutputDto,
 } from '../../contracts/admin/categories'
 import { voidOutput } from '../../contracts/primitives'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminCategoriesContract = {
-  list: defineProcedure({ method: 'GET', path: '/admin/categories/list' })
-    .input(adminCategoriesListInput)
-    .output(adminCategoriesListOutputDto),
-  upsert: defineProcedure({ method: 'POST', path: '/admin/categories/upsert' })
-    .input(adminCategoryUpsertInput)
-    .output(adminCategoryUpsertOutputDto),
-  delete: defineProcedure({ method: 'POST', path: '/admin/categories/remove' })
-    .input(adminCategoryIdInput)
-    .output(voidOutput),
-  reorder: defineProcedure({ method: 'POST', path: '/admin/categories/reorder' })
-    .input(adminCategoriesReorderInput)
-    .output(adminCategoriesReorderOutputDto),
+  list: defineQuery().input(adminCategoriesListInput).output(adminCategoriesListOutputDto),
+  upsert: defineMutation().input(adminCategoryUpsertInput).output(adminCategoryUpsertOutputDto),
+  delete: defineMutation().input(adminCategoryIdInput).output(voidOutput),
+  reorder: defineMutation().input(adminCategoriesReorderInput).output(adminCategoriesReorderOutputDto),
 }

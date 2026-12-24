@@ -4,17 +4,17 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { countApprovedRepliesOfComment, findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
 import { findCommentWithUserAndTarget } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import {
-  adminClearDeleteRequest as adminClearDeleteRequestOp,
   approveCommentById as approveCommentByIdOp,
-  bulkApprovePendingByUser as bulkApprovePendingByUserOp,
-  bulkSoftDeleteCommentsByUser as bulkSoftDeleteCommentsByUserOp,
-  clearDeleteRequest as clearDeleteRequestOp,
   deleteCommentById as deleteCommentByIdOp,
   requestDeleteComment as requestDeleteCommentOp,
   softDeleteCommentById as softDeleteCommentByIdOp,
   updateCommentBodyAndContent,
   updateOwnCommentBody,
   updateOwnCommentBodyAndPending,
+  adminClearDeleteRequest,
+  clearDeleteRequest,
+  bulkApprovePendingByUser,
+  bulkSoftDeleteCommentsByUser,
 } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 
 import type { AuditContext } from '../../audit/types'
@@ -45,24 +45,8 @@ export async function softDeleteCommentById(db: Database, id: number): Promise<v
   await softDeleteCommentByIdOp(db, id)
 }
 
-export async function bulkApprovePendingByUser(db: Database, userId: number): Promise<number> {
-  return bulkApprovePendingByUserOp(db, userId)
-}
-
-export async function bulkSoftDeleteCommentsByUser(db: Database, userId: number): Promise<number> {
-  return bulkSoftDeleteCommentsByUserOp(db, userId)
-}
-
 export async function requestDeleteComment(db: Database, id: number, userId: number): Promise<void> {
   await requestDeleteCommentOp(db, id, userId)
-}
-
-export async function clearDeleteRequest(db: Database, id: number, userId: number): Promise<boolean> {
-  return clearDeleteRequestOp(db, id, userId)
-}
-
-export async function adminClearDeleteRequest(db: Database, id: number): Promise<boolean> {
-  return adminClearDeleteRequestOp(db, id)
 }
 
 export async function resolveCommentDeleteRequest(

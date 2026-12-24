@@ -3,6 +3,8 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { contentListingsContract } from '@kobato/api/rpc/public/content'
+import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
+import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
 import type { AuditContext } from '../../../domains/audit/types'
 import type { HandlerContext } from '../../request-context'
@@ -12,8 +14,7 @@ import {
   getClientPostsWithMetadata,
   listPublicPostCardsPaginated,
 } from '../../../domains/posts/services/public-query'
-import { findCategoryBySlug, listAllCategories } from '../../../domains/taxonomies/categories/services/query'
-import { findTagBySlug } from '../../../domains/taxonomies/tags/service'
+import { listAllCategories } from '../../../domains/taxonomies/categories/services/query'
 import { listingCalendarDay, listingEtag, listingRepresentation } from '../../../infra/http/etag'
 import { contentNotFound } from '../../content-not-found'
 import { implementPublic, resourceRateLimit } from '../../orpc-base'

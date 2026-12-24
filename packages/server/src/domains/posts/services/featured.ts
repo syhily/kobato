@@ -14,7 +14,7 @@ import {
 
 import { requireSettingsSection } from '../../../floor/settings/snapshot'
 import { entityPermalink } from '../../content/urls'
-import { listPostCards } from '../repos/listing'
+import { listPostCards } from '../projection'
 
 const FEATURE_POST_COUNT = 3
 

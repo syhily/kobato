@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 import { RPCHandler } from '@orpc/server/fetch'
 import { TimeoutHandlerPlugin } from '@orpc/server/plugins'
 import { describe, expect, it } from 'vitest'
@@ -14,13 +14,13 @@ import {
 import { makePublicCtx } from '../../../utils/mock-ctx'
 
 const contract = {
-  slow: defineProcedure({ method: 'POST', path: '/timeout-test/slow' }, { requestTimeoutMs: 20 })
+  slow: defineMutation({ requestTimeoutMs: 20 })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() })),
-  patient: defineProcedure({ method: 'POST', path: '/timeout-test/patient' }, { requestTimeoutMs: 1_800_000 })
+  patient: defineMutation({ requestTimeoutMs: 1_800_000 })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() })),
-  default_: defineProcedure({ method: 'POST', path: '/timeout-test/default' })
+  default_: defineMutation()
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() })),
 }

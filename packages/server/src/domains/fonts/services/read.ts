@@ -2,11 +2,7 @@ import type { AdminFontDto } from '@kobato/api/contracts/admin/fonts'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FontRow } from '@kobato/db/sqlite/types'
 
-import {
-  findFontByHash as findFontByHashOp,
-  findFontRowsByIds,
-  listFontRows,
-} from '@kobato/db/sqlite/operations/system/font'
+import { listFontRows } from '@kobato/db/sqlite/operations/system/font'
 
 export function toAdminFontDto(row: FontRow): AdminFontDto {
   return {
@@ -28,10 +24,6 @@ export async function listFonts(db: Database): Promise<AdminFontDto[]> {
   return rows.map(toAdminFontDto)
 }
 
-export async function findFontsByIds(db: Database, ids: readonly string[]): Promise<Map<string, FontRow>> {
-  return findFontRowsByIds(db, ids)
-}
-
 export function resolveSlotOrder(ids: readonly string[], byId: Map<string, FontRow>): FontRow[] {
   const out: FontRow[] = []
   for (const id of ids) {
@@ -41,8 +33,4 @@ export function resolveSlotOrder(ids: readonly string[], byId: Map<string, FontR
     }
   }
   return out
-}
-
-export async function findFontByHash(db: Database, hash: string): Promise<FontRow | null> {
-  return findFontByHashOp(db, hash)
 }

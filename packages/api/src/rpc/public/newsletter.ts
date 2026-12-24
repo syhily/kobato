@@ -4,16 +4,10 @@ import {
   newsletterSubscribeSchema,
   newsletterUnsubscribeSchema,
 } from '../../contracts/public/newsletter'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation } from '../define-procedure'
 
 export const newsletterContract = {
-  subscribe: defineProcedure({ method: 'POST', path: '/newsletter/subscribe' })
-    .input(newsletterSubscribeSchema)
-    .output(newsletterOkOutputSchema),
-  confirm: defineProcedure({ method: 'POST', path: '/newsletter/confirm' })
-    .input(newsletterConfirmSchema)
-    .output(newsletterOkOutputSchema),
-  unsubscribe: defineProcedure({ method: 'POST', path: '/newsletter/unsubscribe' })
-    .input(newsletterUnsubscribeSchema)
-    .output(newsletterOkOutputSchema),
+  subscribe: defineMutation().input(newsletterSubscribeSchema).output(newsletterOkOutputSchema),
+  confirm: defineMutation().input(newsletterConfirmSchema).output(newsletterOkOutputSchema),
+  unsubscribe: defineMutation().input(newsletterUnsubscribeSchema).output(newsletterOkOutputSchema),
 }

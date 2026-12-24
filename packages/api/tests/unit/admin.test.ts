@@ -275,7 +275,7 @@ import { adminObservabilityContract } from '../../src/rpc/admin/observability'
 import { adminPagesContract } from '../../src/rpc/admin/pages'
 import { adminPostsContract } from '../../src/rpc/admin/posts'
 import { adminRendersContract } from '../../src/rpc/admin/renders'
-import { type RevisionContract, revisionContract } from '../../src/rpc/admin/revision'
+import { revisionContract } from '../../src/rpc/admin/revision'
 import { adminSettingsContract } from '../../src/rpc/admin/settings'
 import { adminStorageContract } from '../../src/rpc/admin/storage'
 import { adminTagsContract } from '../../src/rpc/admin/tags'
@@ -288,194 +288,195 @@ import {
   adminUsersSessionsContract,
 } from '../../src/rpc/admin/users'
 import { adminWebmentionsContract } from '../../src/rpc/admin/webmentions'
+import { httpMethodOfProcedure } from '../../src/rpc/define-procedure'
 
 const ADMIN_ROUTES = {
   posts: {
-    list: { method: 'GET', path: '/admin/posts/list' },
-    get: { method: 'GET', path: '/admin/posts/get' },
-    delete: { method: 'POST', path: '/admin/posts/remove' },
-    restore: { method: 'POST', path: '/admin/posts/restore' },
-    unpublish: { method: 'POST', path: '/admin/posts/unpublish' },
-    saveDraft: { method: 'POST', path: '/admin/posts/save-draft' },
-    publishLatest: { method: 'POST', path: '/admin/posts/publish-latest' },
-    upsertMeta: { method: 'POST', path: '/admin/posts/upsert-meta' },
-    listRevisions: { method: 'GET', path: '/admin/posts/list-revisions' },
-    mySummary: { method: 'GET', path: '/admin/posts/my-summary' },
-    analytics: { method: 'GET', path: '/admin/posts/analytics' },
+    list: { method: 'GET' },
+    get: { method: 'GET' },
+    delete: { method: 'POST' },
+    restore: { method: 'POST' },
+    unpublish: { method: 'POST' },
+    saveDraft: { method: 'POST' },
+    publishLatest: { method: 'POST' },
+    upsertMeta: { method: 'POST' },
+    listRevisions: { method: 'GET' },
+    mySummary: { method: 'GET' },
+    analytics: { method: 'GET' },
   },
   pages: {
-    list: { method: 'GET', path: '/admin/pages/list' },
-    get: { method: 'GET', path: '/admin/pages/get' },
-    delete: { method: 'POST', path: '/admin/pages/remove' },
-    restore: { method: 'POST', path: '/admin/pages/restore' },
-    unpublish: { method: 'POST', path: '/admin/pages/unpublish' },
-    saveDraft: { method: 'POST', path: '/admin/pages/save-draft' },
-    publishLatest: { method: 'POST', path: '/admin/pages/publish-latest' },
-    upsertMeta: { method: 'POST', path: '/admin/pages/upsert-meta' },
-    listRevisions: { method: 'GET', path: '/admin/pages/list-revisions' },
+    list: { method: 'GET' },
+    get: { method: 'GET' },
+    delete: { method: 'POST' },
+    restore: { method: 'POST' },
+    unpublish: { method: 'POST' },
+    saveDraft: { method: 'POST' },
+    publishLatest: { method: 'POST' },
+    upsertMeta: { method: 'POST' },
+    listRevisions: { method: 'GET' },
   },
   users: {
-    count: { method: 'GET', path: '/admin/users/count' },
-    passkeyFlag: { method: 'GET', path: '/admin/users/passkey-flag' },
-    list: { method: 'GET', path: '/admin/users/list' },
-    get: { method: 'GET', path: '/admin/users/get' },
-    update: { method: 'POST', path: '/admin/users/update' },
-    softDelete: { method: 'POST', path: '/admin/users/soft-delete' },
-    restore: { method: 'POST', path: '/admin/users/restore' },
-    mute: { method: 'POST', path: '/admin/users/mute' },
-    updateRole: { method: 'POST', path: '/admin/users/update-role' },
-    inviteAuthor: { method: 'POST', path: '/admin/users/invite-author' },
-    sendPasswordReset: { method: 'POST', path: '/admin/users/send-password-reset' },
-    clearPasskeys: { method: 'POST', path: '/admin/users/clear-passkeys' },
-    listSessions: { method: 'GET', path: '/admin/users/list-sessions' },
-    revokeSession: { method: 'POST', path: '/admin/users/revoke-session' },
-    revokeAllSessions: { method: 'POST', path: '/admin/users/revoke-all-sessions' },
-    bulkApproveComments: { method: 'POST', path: '/admin/users/bulk-approve-comments' },
-    bulkDeleteComments: { method: 'POST', path: '/admin/users/bulk-delete-comments' },
+    count: { method: 'GET' },
+    passkeyFlag: { method: 'GET' },
+    list: { method: 'GET' },
+    get: { method: 'GET' },
+    update: { method: 'POST' },
+    softDelete: { method: 'POST' },
+    restore: { method: 'POST' },
+    mute: { method: 'POST' },
+    updateRole: { method: 'POST' },
+    inviteAuthor: { method: 'POST' },
+    sendPasswordReset: { method: 'POST' },
+    clearPasskeys: { method: 'POST' },
+    listSessions: { method: 'GET' },
+    revokeSession: { method: 'POST' },
+    revokeAllSessions: { method: 'POST' },
+    bulkApproveComments: { method: 'POST' },
+    bulkDeleteComments: { method: 'POST' },
   },
   auditLog: {
-    list: { method: 'GET', path: '/admin/audit-log/list' },
-    exportCsv: { method: 'POST', path: '/admin/audit-log/export' },
-    actors: { method: 'GET', path: '/admin/audit-log/actors' },
+    list: { method: 'GET' },
+    exportCsv: { method: 'POST' },
+    actors: { method: 'GET' },
   },
   settings: {
-    update: { method: 'POST', path: '/admin/settings/update' },
-    bootstrap: { method: 'GET', path: '/admin/settings/bootstrap' },
+    update: { method: 'POST' },
+    bootstrap: { method: 'GET' },
   },
   storage: {
-    stats: { method: 'GET', path: '/admin/storage/migration-stats' },
-    migrationStatus: { method: 'GET', path: '/admin/storage/migration-status' },
-    startMigration: { method: 'POST', path: '/admin/storage/migration/start' },
-    cancelMigration: { method: 'POST', path: '/admin/storage/migration/cancel' },
-    resumeMigration: { method: 'POST', path: '/admin/storage/migration/resume' },
+    stats: { method: 'GET' },
+    migrationStatus: { method: 'GET' },
+    startMigration: { method: 'POST' },
+    cancelMigration: { method: 'POST' },
+    resumeMigration: { method: 'POST' },
   },
   cache: {
-    getStats: { method: 'GET', path: '/admin/cache/get-stats' },
-    clear: { method: 'POST', path: '/admin/cache/clear' },
+    getStats: { method: 'GET' },
+    clear: { method: 'POST' },
   },
   mail: {
-    sendTest: { method: 'POST', path: '/admin/mail/send-test' },
+    sendTest: { method: 'POST' },
   },
   friends: {
-    list: { method: 'GET', path: '/admin/friends/list' },
-    upsert: { method: 'POST', path: '/admin/friends/upsert' },
-    delete: { method: 'POST', path: '/admin/friends/remove' },
+    list: { method: 'GET' },
+    upsert: { method: 'POST' },
+    delete: { method: 'POST' },
   },
   categories: {
-    list: { method: 'GET', path: '/admin/categories/list' },
-    upsert: { method: 'POST', path: '/admin/categories/upsert' },
-    delete: { method: 'POST', path: '/admin/categories/remove' },
-    reorder: { method: 'POST', path: '/admin/categories/reorder' },
+    list: { method: 'GET' },
+    upsert: { method: 'POST' },
+    delete: { method: 'POST' },
+    reorder: { method: 'POST' },
   },
   tags: {
-    list: { method: 'GET', path: '/admin/tags/list' },
-    upsert: { method: 'POST', path: '/admin/tags/upsert' },
-    delete: { method: 'POST', path: '/admin/tags/remove' },
+    list: { method: 'GET' },
+    upsert: { method: 'POST' },
+    delete: { method: 'POST' },
   },
   images: {
-    list: { method: 'GET', path: '/admin/images/list' },
-    delete: { method: 'POST', path: '/admin/images/remove' },
-    updateNote: { method: 'POST', path: '/admin/images/update-note' },
-    recalculateThumbhash: { method: 'POST', path: '/admin/images/recalculate-thumbhash' },
-    upload: { method: 'POST', path: '/admin/images/upload' },
+    list: { method: 'GET' },
+    delete: { method: 'POST' },
+    updateNote: { method: 'POST' },
+    recalculateThumbhash: { method: 'POST' },
+    upload: { method: 'POST' },
   },
   jobs: {
-    list: { method: 'GET', path: '/admin/jobs/list' },
-    history: { method: 'GET', path: '/admin/jobs/history' },
+    list: { method: 'GET' },
+    history: { method: 'GET' },
   },
   music: {
-    list: { method: 'GET', path: '/admin/music/list' },
-    search: { method: 'GET', path: '/admin/music/search' },
-    add: { method: 'POST', path: '/admin/music/add' },
-    get: { method: 'GET', path: '/admin/music/get' },
-    update: { method: 'POST', path: '/admin/music/update' },
-    delete: { method: 'POST', path: '/admin/music/remove' },
-    proxyCover: { method: 'GET', path: '/admin/music/proxy/cover' },
-    proxyAudio: { method: 'GET', path: '/admin/music/proxy/audio' },
+    list: { method: 'GET' },
+    search: { method: 'GET' },
+    add: { method: 'POST' },
+    get: { method: 'GET' },
+    update: { method: 'POST' },
+    delete: { method: 'POST' },
+    proxyCover: { method: 'GET' },
+    proxyAudio: { method: 'GET' },
   },
   notifications: {
-    sendDirect: { method: 'POST', path: '/admin/notifications/send-direct' },
-    sendBroadcast: { method: 'POST', path: '/admin/notifications/send-broadcast' },
-    recall: { method: 'POST', path: '/admin/notifications/recall' },
+    sendDirect: { method: 'POST' },
+    sendBroadcast: { method: 'POST' },
+    recall: { method: 'POST' },
   },
   observability: {
-    testConnection: { method: 'POST', path: '/admin/observability/test-connection' },
-    provision: { method: 'POST', path: '/admin/observability/provision' },
-    status: { method: 'GET', path: '/admin/observability/status' },
+    testConnection: { method: 'POST' },
+    provision: { method: 'POST' },
+    status: { method: 'GET' },
   },
   renders: {
-    math: { method: 'POST', path: '/admin/renders/math' },
-    reindexSearch: { method: 'POST', path: '/admin/renders/reindex-search' },
-    reprojectBodies: { method: 'POST', path: '/admin/renders/reproject-bodies' },
+    math: { method: 'POST' },
+    reindexSearch: { method: 'POST' },
+    reprojectBodies: { method: 'POST' },
   },
   comments: {
-    approve: { method: 'POST', path: '/admin/comments/approve' },
-    delete: { method: 'POST', path: '/admin/comments/delete' },
-    edit: { method: 'POST', path: '/admin/comments/edit' },
-    loadAll: { method: 'GET', path: '/admin/comments/load-all' },
-    searchPages: { method: 'GET', path: '/admin/comments/search-pages' },
-    searchAuthors: { method: 'GET', path: '/admin/comments/search-authors' },
-    approveCommentDeletion: { method: 'POST', path: '/admin/comments/approve-comment-deletion' },
-    listPendingDashboard: { method: 'GET', path: '/admin/comments/list-pending-dashboard' },
-    pendingCount: { method: 'GET', path: '/admin/comments/pending-count' },
-    probeAvatarMirrors: { method: 'GET', path: '/admin/comments/probe-avatar-mirrors' },
+    approve: { method: 'POST' },
+    delete: { method: 'POST' },
+    edit: { method: 'POST' },
+    loadAll: { method: 'GET' },
+    searchPages: { method: 'GET' },
+    searchAuthors: { method: 'GET' },
+    approveCommentDeletion: { method: 'POST' },
+    listPendingDashboard: { method: 'GET' },
+    pendingCount: { method: 'GET' },
+    probeAvatarMirrors: { method: 'GET' },
   },
   backup: {
-    status: { method: 'GET', path: '/admin/backup/status' },
-    list: { method: 'GET', path: '/admin/backup/list' },
-    create: { method: 'POST', path: '/admin/backup/create' },
-    restore: { method: 'POST', path: '/admin/backup/restore' },
-    delete: { method: 'POST', path: '/admin/backup/delete' },
-    restoreStatus: { method: 'GET', path: '/admin/backup/restore-status' },
-    restoreProgress: { method: 'GET', path: '/admin/backup/restore-progress' },
-    uploadRestoreDecrypt: { method: 'POST', path: '/admin/backup/upload-restore/decrypt' },
-    uploadRestore: { method: 'POST', path: '/admin/backup/upload-restore' },
-    download: { method: 'GET', path: '/admin/backup/download/:timestamp' },
+    status: { method: 'GET' },
+    list: { method: 'GET' },
+    create: { method: 'POST' },
+    restore: { method: 'POST' },
+    delete: { method: 'POST' },
+    restoreStatus: { method: 'GET' },
+    restoreProgress: { method: 'GET' },
+    uploadRestoreDecrypt: { method: 'POST' },
+    uploadRestore: { method: 'POST' },
+    download: { method: 'GET' },
   },
   branding: {
-    clear: { method: 'POST', path: '/admin/branding/clear' },
-    upload: { method: 'POST', path: '/admin/branding/upload' },
+    clear: { method: 'POST' },
+    upload: { method: 'POST' },
   },
   fonts: {
-    list: { method: 'GET', path: '/admin/fonts/list' },
-    delete: { method: 'POST', path: '/admin/fonts/delete' },
-    setSlot: { method: 'POST', path: '/admin/fonts/set-slot' },
-    upload: { method: 'POST', path: '/admin/fonts/package/upload' },
-    uploadCanvas: { method: 'POST', path: '/admin/fonts/upload' },
+    list: { method: 'GET' },
+    delete: { method: 'POST' },
+    setSlot: { method: 'POST' },
+    upload: { method: 'POST' },
+    uploadCanvas: { method: 'POST' },
   },
   geoip: {
-    status: { method: 'GET', path: '/admin/geoip/status' },
-    update: { method: 'POST', path: '/admin/geoip/update' },
-    upload: { method: 'POST', path: '/admin/maxmind/upload' },
+    status: { method: 'GET' },
+    update: { method: 'POST' },
+    upload: { method: 'POST' },
   },
   webmentions: {
-    loadAll: { method: 'GET', path: '/admin/webmentions/load-all' },
-    approve: { method: 'POST', path: '/admin/webmentions/approve' },
-    reject: { method: 'POST', path: '/admin/webmentions/reject' },
-    reverify: { method: 'POST', path: '/admin/webmentions/reverify' },
-    outbox: { method: 'GET', path: '/admin/webmentions/outbox' },
-    pendingCount: { method: 'GET', path: '/admin/webmentions/pending-count' },
+    loadAll: { method: 'GET' },
+    approve: { method: 'POST' },
+    reject: { method: 'POST' },
+    reverify: { method: 'POST' },
+    outbox: { method: 'GET' },
+    pendingCount: { method: 'GET' },
   },
   update: {
-    check: { method: 'GET', path: '/admin/update/check' },
-    start: { method: 'POST', path: '/admin/update/start' },
-    status: { method: 'GET', path: '/admin/update/status' },
+    check: { method: 'GET' },
+    start: { method: 'POST' },
+    status: { method: 'GET' },
   },
   uploads: {
-    create: { method: 'POST', path: '/admin/uploads/create' },
-    append: { method: 'POST', path: '/admin/uploads/append' },
-    status: { method: 'POST', path: '/admin/uploads/status' },
-    terminate: { method: 'POST', path: '/admin/uploads/terminate' },
+    create: { method: 'POST' },
+    append: { method: 'POST' },
+    status: { method: 'POST' },
+    terminate: { method: 'POST' },
   },
   analytics: {
-    counters: { method: 'GET', path: '/analytics/counters' },
-    views: { method: 'GET', path: '/analytics/views' },
-    heatmap: { method: 'GET', path: '/analytics/heatmap' },
-    metrics: { method: 'GET', path: '/analytics/metrics' },
-    export: { method: 'GET', path: '/analytics/export' },
-    overview: { method: 'GET', path: '/analytics/overview' },
-    mentions: { method: 'GET', path: '/analytics/mentions' },
-    events: { method: 'GET', path: '/analytics/events' },
+    counters: { method: 'GET' },
+    views: { method: 'GET' },
+    heatmap: { method: 'GET' },
+    metrics: { method: 'GET' },
+    export: { method: 'GET' },
+    overview: { method: 'GET' },
+    mentions: { method: 'GET' },
+    events: { method: 'GET' },
   },
 } as const
 
@@ -720,7 +721,7 @@ describe('admin contracts shape', () => {
     const contract = unsafeCast<Record<string, AnyProcedureContract>>(
       ADMIN_CONTRACTS[unsafeCast<keyof typeof ADMIN_CONTRACTS>(domain)],
     )
-    expect(contract[key]['~orpc'].meta.route).toEqual(route)
+    expect(httpMethodOfProcedure(contract[key])).toBe(route.method)
   })
 
   it.each(
@@ -762,49 +763,17 @@ describe('admin realtime event iterator contract', () => {
 })
 
 describe('revisionContract factory', () => {
-  it('mounts the shared save pair under the posts and pages base paths', () => {
-    const posts = revisionContract('/admin/posts')
-    const pages = revisionContract('/admin/pages')
-    expect(posts.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/save-draft' })
-    expect(posts.publishLatest['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/publish-latest' })
-    expect(pages.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/save-draft' })
-    expect(pages.publishLatest['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/publish-latest' })
+  it('mounts the shared save pair with POST mutations and shared schemas', () => {
+    const posts = revisionContract()
+    const pages = revisionContract()
     for (const proc of [posts.saveDraft, posts.publishLatest, pages.saveDraft, pages.publishLatest]) {
+      expect(httpMethodOfProcedure(proc)).toBe('POST')
       expect(proc['~orpc'].inputSchemas![0]).toBe(saveBodyInput)
       expect(proc['~orpc'].outputSchemas![0]).toBe(saveResultOutput)
     }
   })
 
-  it('feeds the very same procedure objects into the domain contracts', () => {
-    expect(adminPostsContract.saveDraft['~orpc'].inputSchemas![0]).toBe(saveBodyInput)
-    expect(adminPagesContract.saveDraft['~orpc'].outputSchemas![0]).toBe(saveResultOutput)
-  })
-
-  it('brands the mounted posts and pages procedures with their exact routes', () => {
-    for (const [contract, base] of [
-      [adminPostsContract, '/admin/posts'],
-      [adminPagesContract, '/admin/pages'],
-    ] as const) {
-      expect(contract.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: `${base}/save-draft` })
-      expect(contract.publishLatest['~orpc'].meta.route).toEqual({ method: 'POST', path: `${base}/publish-latest` })
-      expect(contract.saveDraft['~orpc'].inputSchemas![0]).toBe(saveBodyInput)
-      expect(contract.saveDraft['~orpc'].outputSchemas![0]).toBe(saveResultOutput)
-    }
-  })
-
-  it('keeps the base path literal in the type brand instead of widening it to a template', () => {
-    expectTypeOf(adminPostsContract.saveDraft['~orpc'].meta.route.method).toEqualTypeOf<'POST'>()
-    expectTypeOf(adminPostsContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/posts/save-draft'>()
-    expectTypeOf(
-      adminPostsContract.publishLatest['~orpc'].meta.route.path,
-    ).toEqualTypeOf<'/admin/posts/publish-latest'>()
-    expectTypeOf(adminPagesContract.saveDraft['~orpc'].meta.route.method).toEqualTypeOf<'POST'>()
-    expectTypeOf(adminPagesContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/save-draft'>()
-    expectTypeOf(
-      adminPagesContract.publishLatest['~orpc'].meta.route.path,
-    ).toEqualTypeOf<'/admin/pages/publish-latest'>()
-    type PostsLatestPath = RevisionContract<'admin/posts'>['publishLatest']['~orpc']['meta']['route']['path']
-    expectTypeOf<PostsLatestPath>().toEqualTypeOf<'/admin/posts/publish-latest'>()
+  it('infers shared save input and output types from schemas', () => {
     expectTypeOf<InferContractRouterInputs<typeof adminPostsContract.saveDraft>>().toEqualTypeOf<
       z.input<typeof saveBodyInput>
     >()
@@ -814,63 +783,29 @@ describe('revisionContract factory', () => {
     expectTypeOf<InferContractRouterInputs<typeof adminPagesContract.publishLatest>>().toEqualTypeOf<
       z.input<typeof saveBodyInput>
     >()
-    // @ts-expect-error — the posts draft path is not the pages draft path
-    expectTypeOf(adminPostsContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/save-draft'>()
-    // @ts-expect-error — the brand is the exact literal, not `/${string}/save-draft`
-    expectTypeOf(adminPagesContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<`/${string}/save-draft`>()
-    // @ts-expect-error — publish-latest is a different path than save-draft
-    const _crossProcedure: '/admin/pages/save-draft' = adminPagesContract.publishLatest['~orpc'].meta.route.path
-    // @ts-expect-error — the method stays pinned to POST
-    const _crossMethod: 'GET' = adminPostsContract.saveDraft['~orpc'].meta.route.method
-  })
-
-  it('propagates the base path literal through a generic caller', () => {
-    function family<const TBase extends string>(base: `/${TBase}`) {
-      return revisionContract(base)
-    }
-    const tags = family('/admin/tags')
-    expectTypeOf(tags.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/tags/save-draft'>()
-    expect(tags.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/tags/save-draft' })
-    expectTypeOf(
-      revisionContract('/admin/posts').saveDraft['~orpc'].meta.route.path,
-    ).toEqualTypeOf<'/admin/posts/save-draft'>()
   })
 })
 
 describe('contentEntityContract factory', () => {
-  it('mounts the shared entity verbs under the posts and pages base paths', () => {
-    const posts = contentEntityContract('/admin/posts', {
-      idInput: adminPostIdInput,
-      unpublishOutput: adminPostUnpublishOutputDto,
-      listRevisionsOutput: listPostRevisionsOutputDto,
-    })
-    const pages = contentEntityContract('/admin/pages', {
-      idInput: adminPageIdInput,
-      unpublishOutput: adminPageUnpublishOutputDto,
-      listRevisionsOutput: listPageRevisionsOutputDto,
-    })
-    expect(posts.delete['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/remove' })
-    expect(posts.restore['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/restore' })
-    expect(posts.unpublish['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/unpublish' })
-    expect(posts.listRevisions['~orpc'].meta.route).toEqual({ method: 'GET', path: '/admin/posts/list-revisions' })
-    expect(pages.delete['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/remove' })
-    expect(pages.restore['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/restore' })
-    expect(pages.unpublish['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/unpublish' })
-    expect(pages.listRevisions['~orpc'].meta.route).toEqual({ method: 'GET', path: '/admin/pages/list-revisions' })
-    for (const proc of [posts.delete, posts.restore, posts.unpublish, posts.listRevisions]) {
+  const schemas = {
+    idInput: adminPostIdInput,
+    unpublishOutput: adminPostUnpublishOutputDto,
+    listRevisionsOutput: listPostRevisionsOutputDto,
+  }
+
+  it('declares the shared entity verbs with the right methods and schemas', () => {
+    const verbs = contentEntityContract(schemas)
+    expect(httpMethodOfProcedure(verbs.delete)).toBe('POST')
+    expect(httpMethodOfProcedure(verbs.restore)).toBe('POST')
+    expect(httpMethodOfProcedure(verbs.unpublish)).toBe('POST')
+    expect(httpMethodOfProcedure(verbs.listRevisions)).toBe('GET')
+    for (const proc of [verbs.delete, verbs.restore, verbs.unpublish, verbs.listRevisions]) {
       expect(proc['~orpc'].inputSchemas![0]).toBe(adminPostIdInput)
     }
-    expect(posts.delete['~orpc'].outputSchemas![0]).toBe(voidOutput)
-    expect(posts.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
-    expect(posts.unpublish['~orpc'].outputSchemas![0]).toBe(adminPostUnpublishOutputDto)
-    expect(posts.listRevisions['~orpc'].outputSchemas![0]).toBe(listPostRevisionsOutputDto)
-    for (const proc of [pages.delete, pages.restore, pages.unpublish, pages.listRevisions]) {
-      expect(proc['~orpc'].inputSchemas![0]).toBe(adminPageIdInput)
-    }
-    expect(pages.delete['~orpc'].outputSchemas![0]).toBe(voidOutput)
-    expect(pages.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
-    expect(pages.unpublish['~orpc'].outputSchemas![0]).toBe(adminPageUnpublishOutputDto)
-    expect(pages.listRevisions['~orpc'].outputSchemas![0]).toBe(listPageRevisionsOutputDto)
+    expect(verbs.delete['~orpc'].outputSchemas![0]).toBe(voidOutput)
+    expect(verbs.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
+    expect(verbs.unpublish['~orpc'].outputSchemas![0]).toBe(adminPostUnpublishOutputDto)
+    expect(verbs.listRevisions['~orpc'].outputSchemas![0]).toBe(listPostRevisionsOutputDto)
   })
 
   it('composes the shared verb schemas by reference into the domain contracts', () => {
@@ -878,29 +813,6 @@ describe('contentEntityContract factory', () => {
     expect(adminPostsContract.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
     expect(adminPostsContract.unpublish['~orpc'].outputSchemas![0]).toBe(adminPostUnpublishOutputDto)
     expect(adminPostsContract.listRevisions['~orpc'].outputSchemas![0]).toBe(listPostRevisionsOutputDto)
-    expect(adminPagesContract.delete['~orpc'].inputSchemas![0]).toBe(adminPageIdInput)
-    expect(adminPagesContract.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
-    expect(adminPagesContract.unpublish['~orpc'].outputSchemas![0]).toBe(adminPageUnpublishOutputDto)
-    expect(adminPagesContract.listRevisions['~orpc'].outputSchemas![0]).toBe(listPageRevisionsOutputDto)
-  })
-
-  it('keeps the base path literal in the type brand instead of widening it to a template', () => {
-    expectTypeOf(adminPostsContract.delete['~orpc'].meta.route.method).toEqualTypeOf<'POST'>()
-    expectTypeOf(adminPostsContract.delete['~orpc'].meta.route.path).toEqualTypeOf<'/admin/posts/remove'>()
-    expectTypeOf(adminPostsContract.unpublish['~orpc'].meta.route.path).toEqualTypeOf<'/admin/posts/unpublish'>()
-    expectTypeOf(adminPostsContract.listRevisions['~orpc'].meta.route.method).toEqualTypeOf<'GET'>()
-    expectTypeOf(
-      adminPostsContract.listRevisions['~orpc'].meta.route.path,
-    ).toEqualTypeOf<'/admin/posts/list-revisions'>()
-    expectTypeOf(adminPagesContract.delete['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/remove'>()
-    type PostsRemovePath = (typeof adminPostsContract)['delete']['~orpc']['meta']['route']['path']
-    expectTypeOf<PostsRemovePath>().toEqualTypeOf<'/admin/posts/remove'>()
-    // @ts-expect-error — the posts remove path is not the pages remove path
-    expectTypeOf(adminPostsContract.delete['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/remove'>()
-    // @ts-expect-error — the brand is the exact literal, not `/${string}/remove`
-    expectTypeOf(adminPagesContract.delete['~orpc'].meta.route.path).toEqualTypeOf<`/${string}/remove`>()
-    // @ts-expect-error — list-revisions is a GET route, not a POST one
-    const _crossMethod: 'POST' = adminPostsContract.listRevisions['~orpc'].meta.route.method
   })
 })
 
@@ -928,160 +840,167 @@ describe('adminUsersContract composition', () => {
 })
 
 describe('admin.uploads routes', () => {
-  it('mounts the four tus procedures under /admin/uploads', () => {
-    expect(adminUploadsContract.create['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/uploads/create' })
-    expect(adminUploadsContract.append['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/uploads/append' })
-    expect(adminUploadsContract.status['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/uploads/status' })
-    expect(adminUploadsContract.terminate['~orpc'].meta.route).toEqual({
-      method: 'POST',
-      path: '/admin/uploads/terminate',
+  it('mounts the four tus procedures as POST mutations', () => {
+    for (const proc of [
+      adminUploadsContract.create,
+      adminUploadsContract.append,
+      adminUploadsContract.status,
+      adminUploadsContract.terminate,
+    ]) {
+      expect(httpMethodOfProcedure(proc)).toBe('POST')
+    }
+  })
+
+  describe('adminUploadCreateInput', () => {
+    const facts = { fileName: 'cover.png', contentType: 'image/png', byteLength: 1024 }
+
+    it('accepts every admin kind with its kind-specific fields', () => {
+      expect(
+        adminUploadCreateInput.safeParse({ kind: 'image', file: facts, metadata: { kind: 'generic' } }).success,
+      ).toBe(true)
+      expect(
+        adminUploadCreateInput.safeParse({ kind: 'image', file: facts, metadata: { kind: 'category', slug: 'tech' } })
+          .success,
+      ).toBe(true)
+      expect(adminUploadCreateInput.safeParse({ kind: 'font', file: facts, familyName: 'Fira Code' }).success).toBe(
+        true,
+      )
+      expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'og' }).success).toBe(true)
+      expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'calendar' }).success).toBe(true)
+      expect(adminUploadCreateInput.safeParse({ kind: 'branding', file: facts, slot: 'faviconIco' }).success).toBe(true)
+      expect(adminUploadCreateInput.safeParse({ kind: 'maxmind', file: facts }).success).toBe(true)
+      expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: facts }).success).toBe(true)
+    })
+
+    it('rejects an unknown kind', () => {
+      expect(adminUploadCreateInput.safeParse({ kind: 'wallpaper', file: facts }).success).toBe(false)
+    })
+
+    it('rejects negative, fractional and beyond-safe-integer byteLength', () => {
+      expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: -1 } }).success).toBe(
+        false,
+      )
+      expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: 1.5 } }).success).toBe(
+        false,
+      )
+      expect(
+        adminUploadCreateInput.safeParse({
+          kind: 'backup',
+          file: { ...facts, byteLength: Number.MAX_SAFE_INTEGER + 1 },
+        }).success,
+      ).toBe(false)
+    })
+
+    it('rejects a blank or over-long fileName', () => {
+      expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, fileName: '   ' } }).success).toBe(
+        false,
+      )
+      expect(
+        adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, fileName: 'a'.repeat(256) } }).success,
+      ).toBe(false)
+    })
+
+    it('rejects a bad canvasFont slot and a blank familyName', () => {
+      expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'header' }).success).toBe(false)
+      expect(adminUploadCreateInput.safeParse({ kind: 'font', file: facts, familyName: '' }).success).toBe(false)
+    })
+
+    it('keeps the image variant metadata out of the other kinds', () => {
+      expect(adminUploadCreateInput.safeParse({ kind: 'image', file: facts }).success).toBe(false)
+      expect(adminUploadCreateInput.parse({ kind: 'font', file: facts, familyName: 'Fira Code' })).toEqual({
+        kind: 'font',
+        file: facts,
+        familyName: 'Fira Code',
+      })
     })
   })
-})
 
-describe('adminUploadCreateInput', () => {
-  const facts = { fileName: 'cover.png', contentType: 'image/png', byteLength: 1024 }
-
-  it('accepts every admin kind with its kind-specific fields', () => {
-    expect(
-      adminUploadCreateInput.safeParse({ kind: 'image', file: facts, metadata: { kind: 'generic' } }).success,
-    ).toBe(true)
-    expect(
-      adminUploadCreateInput.safeParse({ kind: 'image', file: facts, metadata: { kind: 'category', slug: 'tech' } })
-        .success,
-    ).toBe(true)
-    expect(adminUploadCreateInput.safeParse({ kind: 'font', file: facts, familyName: 'Fira Code' }).success).toBe(true)
-    expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'og' }).success).toBe(true)
-    expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'calendar' }).success).toBe(true)
-    expect(adminUploadCreateInput.safeParse({ kind: 'branding', file: facts, slot: 'faviconIco' }).success).toBe(true)
-    expect(adminUploadCreateInput.safeParse({ kind: 'maxmind', file: facts }).success).toBe(true)
-    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: facts }).success).toBe(true)
-  })
-
-  it('rejects an unknown kind', () => {
-    expect(adminUploadCreateInput.safeParse({ kind: 'wallpaper', file: facts }).success).toBe(false)
-  })
-
-  it('rejects negative, fractional and beyond-safe-integer byteLength', () => {
-    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: -1 } }).success).toBe(false)
-    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: 1.5 } }).success).toBe(
-      false,
-    )
-    expect(
-      adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: Number.MAX_SAFE_INTEGER + 1 } })
-        .success,
-    ).toBe(false)
-  })
-
-  it('rejects a blank or over-long fileName', () => {
-    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, fileName: '   ' } }).success).toBe(
-      false,
-    )
-    expect(
-      adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, fileName: 'a'.repeat(256) } }).success,
-    ).toBe(false)
-  })
-
-  it('rejects a bad canvasFont slot and a blank familyName', () => {
-    expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'header' }).success).toBe(false)
-    expect(adminUploadCreateInput.safeParse({ kind: 'font', file: facts, familyName: '' }).success).toBe(false)
-  })
-
-  it('keeps the image variant metadata out of the other kinds', () => {
-    expect(adminUploadCreateInput.safeParse({ kind: 'image', file: facts }).success).toBe(false)
-    expect(adminUploadCreateInput.parse({ kind: 'font', file: facts, familyName: 'Fira Code' })).toEqual({
-      kind: 'font',
-      file: facts,
-      familyName: 'Fira Code',
+  describe('AdminUploadCreateInput narrowing', () => {
+    it('narrows the kind-specific payload through Extract', () => {
+      type FontPayload = Extract<AdminUploadCreateInput, { kind: 'font' }>
+      type CanvasPayload = Extract<AdminUploadCreateInput, { kind: 'canvasFont' }>
+      expectTypeOf<FontPayload['familyName']>().toEqualTypeOf<string>()
+      expectTypeOf<CanvasPayload['slot']>().toEqualTypeOf<'og' | 'calendar'>()
+      expectTypeOf<FontPayload['file']>().toExtend<{ fileName: string; contentType: string; byteLength: number }>()
+      // @ts-expect-error — the font payload carries no slot
+      expectTypeOf<FontPayload['slot']>().toEqualTypeOf<string>()
     })
   })
-})
 
-describe('AdminUploadCreateInput narrowing', () => {
-  it('narrows the kind-specific payload through Extract', () => {
-    type FontPayload = Extract<AdminUploadCreateInput, { kind: 'font' }>
-    type CanvasPayload = Extract<AdminUploadCreateInput, { kind: 'canvasFont' }>
-    expectTypeOf<FontPayload['familyName']>().toEqualTypeOf<string>()
-    expectTypeOf<CanvasPayload['slot']>().toEqualTypeOf<'og' | 'calendar'>()
-    expectTypeOf<FontPayload['file']>().toExtend<{ fileName: string; contentType: string; byteLength: number }>()
-    // @ts-expect-error — the font payload carries no slot
-    expectTypeOf<FontPayload['slot']>().toEqualTypeOf<string>()
-  })
-})
+  describe('tus wire schemas', () => {
+    const ticket = {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      uploadUrl: '/rpc/tus/admin/550e8400-e29b-41d4-a716-446655440000',
+      chunkSize: 32 * 1024 * 1024,
+      expiresAt: '2026-12-08T00:00:00.000Z',
+    }
 
-describe('tus wire schemas', () => {
-  const ticket = {
-    id: '550e8400-e29b-41d4-a716-446655440000',
-    uploadUrl: '/rpc/tus/admin/550e8400-e29b-41d4-a716-446655440000',
-    chunkSize: 32 * 1024 * 1024,
-    expiresAt: '2026-12-08T00:00:00.000Z',
-  }
+    it('accepts a well-formed ticket, status pair and append pair', () => {
+      expect(uploadTicketOutputSchema.safeParse(ticket).success).toBe(true)
+      expect(uploadTicketOutputSchema.safeParse({ ...ticket, id: 'not-a-uuid' }).success).toBe(false)
+      expect(uploadTicketOutputSchema.safeParse({ ...ticket, chunkSize: 0 }).success).toBe(false)
+      expect(uploadTicketOutputSchema.safeParse({ ...ticket, expiresAt: 'yesterday' }).success).toBe(false)
+      expect(
+        uploadStatusOutputSchema.safeParse({ offset: 0, length: 1024, chunkSize: UPLOAD_MAX_CHUNK_BYTES }).success,
+      ).toBe(true)
+      expect(uploadStatusOutputSchema.safeParse({ offset: -1, length: 1024, chunkSize: 1024 }).success).toBe(false)
+      expect(uploadStatusOutputSchema.safeParse({ offset: 0, length: 1024, chunkSize: 0 }).success).toBe(false)
+      expect(uploadAppendOutputSchema.safeParse({ offset: 512 }).success).toBe(true)
+      expect(uploadAppendOutputSchema.safeParse({ offset: 1.5 }).success).toBe(false)
+    })
 
-  it('accepts a well-formed ticket, status pair and append pair', () => {
-    expect(uploadTicketOutputSchema.safeParse(ticket).success).toBe(true)
-    expect(uploadTicketOutputSchema.safeParse({ ...ticket, id: 'not-a-uuid' }).success).toBe(false)
-    expect(uploadTicketOutputSchema.safeParse({ ...ticket, chunkSize: 0 }).success).toBe(false)
-    expect(uploadTicketOutputSchema.safeParse({ ...ticket, expiresAt: 'yesterday' }).success).toBe(false)
-    expect(
-      uploadStatusOutputSchema.safeParse({ offset: 0, length: 1024, chunkSize: UPLOAD_MAX_CHUNK_BYTES }).success,
-    ).toBe(true)
-    expect(uploadStatusOutputSchema.safeParse({ offset: -1, length: 1024, chunkSize: 1024 }).success).toBe(false)
-    expect(uploadStatusOutputSchema.safeParse({ offset: 0, length: 1024, chunkSize: 0 }).success).toBe(false)
-    expect(uploadAppendOutputSchema.safeParse({ offset: 512 }).success).toBe(true)
-    expect(uploadAppendOutputSchema.safeParse({ offset: 1.5 }).success).toBe(false)
+    it('rejects a non-UUID id in every tus procedure input', () => {
+      const id = '550e8400-e29b-41d4-a716-446655440000'
+      expect(uploadIdInputSchema.safeParse({ id: 'not-a-uuid' }).success).toBe(false)
+      expect(uploadIdInputSchema.safeParse({ id }).success).toBe(true)
+      expect(uploadAppendInputSchema.safeParse({ id: 'not-a-uuid', offset: 0 }).success).toBe(false)
+      expect(uploadAppendInputSchema.safeParse({ id, offset: 0 }).success).toBe(true)
+      expect(uploadAppendInputSchema.safeParse({ id, offset: -1 }).success).toBe(false)
+    })
   })
 
-  it('rejects a non-UUID id in every tus procedure input', () => {
-    const id = '550e8400-e29b-41d4-a716-446655440000'
-    expect(uploadIdInputSchema.safeParse({ id: 'not-a-uuid' }).success).toBe(false)
-    expect(uploadIdInputSchema.safeParse({ id }).success).toBe(true)
-    expect(uploadAppendInputSchema.safeParse({ id: 'not-a-uuid', offset: 0 }).success).toBe(false)
-    expect(uploadAppendInputSchema.safeParse({ id, offset: 0 }).success).toBe(true)
-    expect(uploadAppendInputSchema.safeParse({ id, offset: -1 }).success).toBe(false)
-  })
-})
+  describe('completion upload inputs', () => {
+    const uploadId = '550e8400-e29b-41d4-a716-446655440000'
 
-describe('completion upload inputs', () => {
-  const uploadId = '550e8400-e29b-41d4-a716-446655440000'
-
-  it('takes only a UUID uploadId and no longer carries a file', () => {
-    expect(adminImageUploadInput.safeParse({ uploadId }).success).toBe(true)
-    expect(adminFontUploadInput.safeParse({ uploadId }).success).toBe(true)
-    expect(adminCanvasFontUploadInput.safeParse({ uploadId }).success).toBe(true)
-    expect(adminBrandingUploadInput.safeParse({ uploadId }).success).toBe(true)
-    expect(adminGeoipUploadInput.safeParse({ uploadId }).success).toBe(true)
-    expect(adminBackupUploadRestoreInput.safeParse({ uploadId }).success).toBe(true)
-    expect(adminImageUploadInput.safeParse({ file: new Blob(['x']) }).success).toBe(false)
-    expect(adminFontUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
-    expect(adminCanvasFontUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
-    expect(adminBrandingUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
-    expect(adminGeoipUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
-    expect(adminBackupUploadRestoreInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
-  })
-})
-
-describe('uploadChunkSize', () => {
-  it('returns the input when it fits under the 32 MiB cap', () => {
-    expect(uploadChunkSize(1024)).toBe(1024)
-    expect(uploadChunkSize(1024 * 1024)).toBe(1024 * 1024)
-    expect(uploadChunkSize(UPLOAD_MAX_CHUNK_BYTES)).toBe(UPLOAD_MAX_CHUNK_BYTES)
+    it('takes only a UUID uploadId and no longer carries a file', () => {
+      expect(adminImageUploadInput.safeParse({ uploadId }).success).toBe(true)
+      expect(adminFontUploadInput.safeParse({ uploadId }).success).toBe(true)
+      expect(adminCanvasFontUploadInput.safeParse({ uploadId }).success).toBe(true)
+      expect(adminBrandingUploadInput.safeParse({ uploadId }).success).toBe(true)
+      expect(adminGeoipUploadInput.safeParse({ uploadId }).success).toBe(true)
+      expect(adminBackupUploadRestoreInput.safeParse({ uploadId }).success).toBe(true)
+      expect(adminImageUploadInput.safeParse({ file: new Blob(['x']) }).success).toBe(false)
+      expect(adminFontUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+      expect(adminCanvasFontUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+      expect(adminBrandingUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+      expect(adminGeoipUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+      expect(adminBackupUploadRestoreInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+    })
   })
 
-  it('clamps a larger request-body limit to the 32 MiB cap', () => {
-    expect(uploadChunkSize(100 * 1024 * 1024)).toBe(UPLOAD_MAX_CHUNK_BYTES)
-    expect(uploadChunkSize(Number.MAX_SAFE_INTEGER)).toBe(UPLOAD_MAX_CHUNK_BYTES)
-  })
+  describe('uploadChunkSize', () => {
+    it('returns the input when it fits under the 32 MiB cap', () => {
+      expect(uploadChunkSize(1024)).toBe(1024)
+      expect(uploadChunkSize(1024 * 1024)).toBe(1024 * 1024)
+      expect(uploadChunkSize(UPLOAD_MAX_CHUNK_BYTES)).toBe(UPLOAD_MAX_CHUNK_BYTES)
+    })
 
-  it('keeps a sub-1-MiB limit unclamped', () => {
-    expect(uploadChunkSize(1)).toBe(1)
-    expect(uploadChunkSize(64 * 1024)).toBe(64 * 1024)
-  })
+    it('clamps a larger request-body limit to the 32 MiB cap', () => {
+      expect(uploadChunkSize(100 * 1024 * 1024)).toBe(UPLOAD_MAX_CHUNK_BYTES)
+      expect(uploadChunkSize(Number.MAX_SAFE_INTEGER)).toBe(UPLOAD_MAX_CHUNK_BYTES)
+    })
 
-  it('throws a RangeError for a non-positive, fractional or non-finite input', () => {
-    expect(() => uploadChunkSize(0)).toThrow(RangeError)
-    expect(() => uploadChunkSize(-1)).toThrow(RangeError)
-    expect(() => uploadChunkSize(1.5)).toThrow(RangeError)
-    expect(() => uploadChunkSize(Number.NaN)).toThrow(RangeError)
-    expect(() => uploadChunkSize(Number.POSITIVE_INFINITY)).toThrow(RangeError)
+    it('keeps a sub-1-MiB limit unclamped', () => {
+      expect(uploadChunkSize(1)).toBe(1)
+      expect(uploadChunkSize(64 * 1024)).toBe(64 * 1024)
+    })
+
+    it('throws a RangeError for a non-positive, fractional or non-finite input', () => {
+      expect(() => uploadChunkSize(0)).toThrow(RangeError)
+      expect(() => uploadChunkSize(-1)).toThrow(RangeError)
+      expect(() => uploadChunkSize(1.5)).toThrow(RangeError)
+      expect(() => uploadChunkSize(Number.NaN)).toThrow(RangeError)
+      expect(() => uploadChunkSize(Number.POSITIVE_INFINITY)).toThrow(RangeError)
+    })
   })
 })

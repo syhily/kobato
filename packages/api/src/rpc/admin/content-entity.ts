@@ -2,7 +2,7 @@ import type { AnySchema } from '@orpc/contract'
 
 import { contentRestoreResultDto } from '../../contracts/admin/content-entity'
 import { voidOutput } from '../../contracts/primitives'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export interface ContentEntityVerbSchemas<
   TIdInput extends AnySchema,
@@ -15,23 +15,14 @@ export interface ContentEntityVerbSchemas<
 }
 
 export function contentEntityContract<
-  const TBase extends string,
   TIdInput extends AnySchema,
   TUnpublishOutput extends AnySchema,
   TListRevisionsOutput extends AnySchema,
->(basePath: `/${TBase}`, schemas: ContentEntityVerbSchemas<TIdInput, TUnpublishOutput, TListRevisionsOutput>) {
+>(schemas: ContentEntityVerbSchemas<TIdInput, TUnpublishOutput, TListRevisionsOutput>) {
   return {
-    delete: defineProcedure({ method: 'POST', path: `${basePath}/remove` })
-      .input(schemas.idInput)
-      .output(voidOutput),
-    restore: defineProcedure({ method: 'POST', path: `${basePath}/restore` })
-      .input(schemas.idInput)
-      .output(contentRestoreResultDto),
-    unpublish: defineProcedure({ method: 'POST', path: `${basePath}/unpublish` })
-      .input(schemas.idInput)
-      .output(schemas.unpublishOutput),
-    listRevisions: defineProcedure({ method: 'GET', path: `${basePath}/list-revisions` })
-      .input(schemas.idInput)
-      .output(schemas.listRevisionsOutput),
+    delete: defineMutation().input(schemas.idInput).output(voidOutput),
+    restore: defineMutation().input(schemas.idInput).output(contentRestoreResultDto),
+    unpublish: defineMutation().input(schemas.idInput).output(schemas.unpublishOutput),
+    listRevisions: defineQuery().input(schemas.idInput).output(schemas.listRevisionsOutput),
   }
 }

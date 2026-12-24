@@ -23,35 +23,11 @@ describe('structure conventions', () => {
     expect(offenders, 'tests live under tests/').toEqual([])
   })
 
-  it('prefixes admin route metadata paths with /admin (legacy analytics paths stay stable)', () => {
-    const adminRpcDir = 'packages/api/src/rpc/admin'
-    const legacyAnalyticsRoutes = new Set([
-      '/analytics/counters',
-      '/analytics/views',
-      '/analytics/heatmap',
-      '/analytics/metrics',
-      '/analytics/export',
-      '/analytics/overview',
-      '/analytics/mentions',
-      '/analytics/events',
-    ])
-    const offenders: string[] = []
-    for (const file of walkFiles(adminRpcDir, { extensions: ['.ts'] })) {
-      const source = readFileSync(file, 'utf8')
-      for (const match of source.matchAll(/path:\s*'([^']+)'/g)) {
-        if (match[1].startsWith('/admin/')) {
-          continue
-        }
-        if (file.slice(adminRpcDir.length + 1) === 'analytics.ts' && legacyAnalyticsRoutes.has(match[1])) {
-          continue
-        }
-        offenders.push(`${file}: ${match[1]}`)
-      }
-    }
-    expect(
-      offenders,
-      'deployed URLs are part of the public contract; new admin procedures stay under /admin/*',
-    ).toEqual([])
+  it('mounts admin procedures under the admin contract group', async () => {
+    const { adminContract } = await import('@kobato/api/admin-contract')
+    const { apiContract } = await import('@kobato/api/contract')
+    expect(apiContract.admin).toBe(adminContract)
+    expect(Object.keys(adminContract).length).toBeGreaterThan(0)
   })
 
   it('keeps the contracts dependency direction — audiences reach only downward; root modules stay audience-free', () => {

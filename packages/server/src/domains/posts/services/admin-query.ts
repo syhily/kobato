@@ -19,8 +19,7 @@ import type { ViewerIdentity } from '../../auth/rbac'
 import { toAdminRevisionDto } from '../../content/projection'
 import { listForAdmin } from '../../content/services/admin-list'
 import { assertOwnPostOr404 } from '../mutations'
-import { toAdminPostDto } from '../projection'
-import { resolveCategoryName } from '../repos/shared'
+import { toAdminPostDto, resolveCategoryName } from '../projection'
 
 export interface AdminPostsListResult {
   posts: AdminPostDto[]

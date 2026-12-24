@@ -2,9 +2,8 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
 
+import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import {
-  countUsers as countUsersOp,
-  findFirstAdminUser,
   findUserByEmail,
   restoreUserById,
   setUserMuted,
@@ -30,18 +29,9 @@ import { sendAuthorInvite, sendPasswordReset as sendPasswordResetEmail } from '.
 import { DomainError, descriptorFor } from '../../../infra/http/errors'
 import { getLogger } from '../../../infra/logger'
 import { tryPasswordResetByTargetRateLimit } from '../../../infra/rate-limit'
-import { revokeAllSessionsOfUser } from '../../auth/services/sessions'
 import { issueResetToken, mintSetupTokenValues } from '../../auth/verification-tokens'
 
 const log = getLogger('users.admin')
-
-export async function countUsers(db: Database): Promise<number> {
-  return countUsersOp(db)
-}
-
-export async function findFirstAdmin(db: Database): Promise<User | null> {
-  return findFirstAdminUser(db)
-}
 
 export function toAdminUserDto(row: AdminUserRow): AdminUserDto {
   return {

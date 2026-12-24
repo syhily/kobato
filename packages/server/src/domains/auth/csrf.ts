@@ -84,13 +84,3 @@ export function isCsrfValidationSkipped(): boolean {
   }
   return true
 }
-
-export function validateCsrfForAction(session: BlogSession, request: Request, formData: FormData): boolean {
-  if (isCsrfValidationSkipped()) {
-    return true
-  }
-  const fromHeader = request.headers.get(CSRF_HEADER)
-  const fromForm = formData.get('csrf_token')
-  const candidate = fromHeader ?? (typeof fromForm === 'string' ? fromForm : undefined)
-  return validateCsrfToken(session, candidate)
-}

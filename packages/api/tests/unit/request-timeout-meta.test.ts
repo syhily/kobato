@@ -1,12 +1,11 @@
 import { ProcedureContract } from '@orpc/contract'
-import { describe, expect, expectTypeOf, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import type { RpcProcedureMeta } from '../../src/rpc/define-procedure'
-
+import { REQUEST_TIMEOUT_PATH_PREFIXES_MS } from '../../src/client/request-timeout'
 import { apiContract } from '../../src/contract'
 import { TUS_APPEND_TIMEOUT_MS } from '../../src/contracts/primitives'
 import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { defineProcedure } from '../../src/rpc/define-procedure'
+import { defineMutation, getKobatoMeta } from '../../src/rpc/define-procedure'
 
 const EXPECTED = new Map([
   ['admin.backup.uploadRestore', 1_800_000],
@@ -51,13 +50,18 @@ describe('requestTimeoutMs metadata', () => {
     expect(new Map(marked)).toEqual(EXPECTED)
   })
 
-  it('pins the literal meta type and validates the declaration', () => {
-    expectTypeOf(apiContract.admin.backup.uploadRestore['~orpc'].meta.kobato).toExtend<RpcProcedureMeta>()
-    expectTypeOf(apiContract.account.setup.restore['~orpc'].meta.kobato.requestTimeoutMs).toEqualTypeOf<number>()
-    expect('requestTimeoutMs' in apiContract.public.observability.rumIntake['~orpc'].meta.kobato).toBe(false)
-    expect(() => defineProcedure({ method: 'POST', path: '/setup/other' }, { requestTimeoutMs: 0 })).toThrow(RangeError)
-    expect(() => defineProcedure({ method: 'POST', path: '/setup/other' }, { requestTimeoutMs: 1.5 })).toThrow(
-      RangeError,
-    )
+  it('reads timeout budgets and validates the declaration', () => {
+    expect(getKobatoMeta(apiContract.admin.backup.uploadRestore)?.requestTimeoutMs).toBe(1_800_000)
+    expect(getKobatoMeta(apiContract.public.observability.rumIntake)?.requestTimeoutMs).toBeUndefined()
+    expect(() => defineMutation({ requestTimeoutMs: 0 })).toThrow(RangeError)
+    expect(() => defineMutation({ requestTimeoutMs: 1.5 })).toThrow(RangeError)
+  })
+
+  it('keeps the client timeout prefix table in sync with procedure requestTimeoutMs metadata', () => {
+    const fromMeta = [...EXPECTED.entries()]
+      .filter(([, ms]) => ms !== TUS_APPEND_TIMEOUT_MS)
+      .map(([key, ms]) => [`/rpc/${key.replaceAll('.', '/')}`, ms] as [string, number])
+      .sort((a, b) => a[0].localeCompare(b[0]))
+    expect([...REQUEST_TIMEOUT_PATH_PREFIXES_MS].sort((a, b) => a[0].localeCompare(b[0]))).toEqual(fromMeta)
   })
 })

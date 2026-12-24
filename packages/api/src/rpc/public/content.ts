@@ -18,46 +18,35 @@ import {
   contentSearchInputSchema,
   contentSearchOutputSchema,
 } from '../../contracts/public/content'
-import { defineProcedure } from '../define-procedure'
+import { defineQuery } from '../define-procedure'
 
 export const contentBootstrapContract = {
-  bootstrap: defineProcedure(
-    { method: 'GET', path: '/content/bootstrap' },
-    { publicRead: true, installGateExempt: true },
-  )
+  bootstrap: defineQuery({ publicRead: true, installGateExempt: true })
     .input(contentBootstrapInputSchema)
     .output(contentBootstrapOutputSchema),
 }
 
 export const contentListingsContract = {
-  home: defineProcedure({ method: 'GET', path: '/content/home' }, { publicRead: true })
-    .input(contentHomeInputSchema)
-    .output(contentHomeOutputSchema),
-  postsList: defineProcedure({ method: 'GET', path: '/content/posts/list' }, { publicRead: true })
-    .input(contentPostsListInputSchema)
-    .output(contentPostsListOutputSchema),
-  search: defineProcedure({ method: 'GET', path: '/content/search' }, { publicRead: true })
-    .input(contentSearchInputSchema)
-    .output(contentSearchOutputSchema),
-  categoriesList: defineProcedure({ method: 'GET', path: '/content/categories/list' }, { publicRead: true })
+  home: defineQuery({ publicRead: true }).input(contentHomeInputSchema).output(contentHomeOutputSchema),
+  postsList: defineQuery({ publicRead: true }).input(contentPostsListInputSchema).output(contentPostsListOutputSchema),
+  search: defineQuery({ publicRead: true }).input(contentSearchInputSchema).output(contentSearchOutputSchema),
+  categoriesList: defineQuery({ publicRead: true })
     .input(contentCategoriesListInputSchema)
     .output(contentCategoriesListOutputSchema),
-  archives: defineProcedure({ method: 'GET', path: '/content/archives' }, { publicRead: true })
-    .input(contentArchivesInputSchema)
-    .output(contentArchivesOutputSchema),
+  archives: defineQuery({ publicRead: true }).input(contentArchivesInputSchema).output(contentArchivesOutputSchema),
 }
 
 export const contentDetailContract = {
-  postBySlug: defineProcedure({ method: 'GET', path: '/content/posts/bySlug' }, { publicRead: true })
+  postBySlug: defineQuery({ publicRead: true })
     .input(contentPostBySlugInputSchema)
     .output(contentPostBySlugOutputSchema),
-  pageBySlug: defineProcedure({ method: 'GET', path: '/content/pages/bySlug' }, { publicRead: true })
+  pageBySlug: defineQuery({ publicRead: true })
     .input(contentPageBySlugInputSchema)
     .output(contentPageBySlugOutputSchema),
 }
 
 export const contentCommentsContract = {
-  byKey: defineProcedure({ method: 'GET', path: '/content/comments/byKey' }, { publicRead: true })
+  byKey: defineQuery({ publicRead: true })
     .input(contentCommentsByKeyInputSchema)
     .output(contentCommentsByKeyOutputSchema),
 }

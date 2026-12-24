@@ -5,14 +5,10 @@ import {
   auditLogListInput,
   auditLogListOutput,
 } from '../../contracts/admin/audit'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminAuditContract = {
-  list: defineProcedure({ method: 'GET', path: '/admin/audit-log/list' })
-    .input(auditLogListInput)
-    .output(auditLogListOutput),
-  exportCsv: defineProcedure({ method: 'POST', path: '/admin/audit-log/export' })
-    .input(auditLogExportInput)
-    .output(auditLogExportOutput),
-  actors: defineProcedure({ method: 'GET', path: '/admin/audit-log/actors' }).output(auditLogActorsOutput),
+  list: defineQuery().input(auditLogListInput).output(auditLogListOutput),
+  exportCsv: defineMutation().input(auditLogExportInput).output(auditLogExportOutput),
+  actors: defineQuery().output(auditLogActorsOutput),
 }

@@ -1,3 +1,4 @@
+import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -7,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
 import { establishLoginSession } from '../../../../../src/domains/auth/primitives'
-import { revokeAllSessionsOfUser } from '../../../../../src/domains/auth/services/sessions'
 import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
 import { DomainError } from '../../../../../src/infra/http/errors'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'

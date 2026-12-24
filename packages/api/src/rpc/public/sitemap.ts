@@ -1,8 +1,6 @@
 import { sitemapInputSchema, sitemapOutputSchema } from '../../contracts/public/sitemap'
-import { defineProcedure } from '../define-procedure'
+import { defineQuery } from '../define-procedure'
 
 export const sitemapContract = {
-  xml: defineProcedure({ method: 'GET', path: '/sitemap/xml' }, { publicRead: true })
-    .input(sitemapInputSchema)
-    .output(sitemapOutputSchema),
+  xml: defineQuery({ publicRead: true }).input(sitemapInputSchema).output(sitemapOutputSchema),
 }

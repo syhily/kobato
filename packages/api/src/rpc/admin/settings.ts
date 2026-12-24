@@ -3,13 +3,9 @@ import {
   adminSettingsUpdateInput,
   adminSettingsUpdateOutput,
 } from '../../contracts/admin/settings'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminSettingsContract = {
-  update: defineProcedure({ method: 'POST', path: '/admin/settings/update' })
-    .input(adminSettingsUpdateInput)
-    .output(adminSettingsUpdateOutput),
-  bootstrap: defineProcedure({ method: 'GET', path: '/admin/settings/bootstrap' }).output(
-    adminSettingsBootstrapOutputSchema,
-  ),
+  update: defineMutation().input(adminSettingsUpdateInput).output(adminSettingsUpdateOutput),
+  bootstrap: defineQuery().output(adminSettingsBootstrapOutputSchema),
 }

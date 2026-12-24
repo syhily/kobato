@@ -6,16 +6,12 @@ import {
   ogImageInputSchema,
   ogImageOutputSchema,
 } from '../../contracts/public/images'
-import { defineProcedure } from '../define-procedure'
+import { defineQuery } from '../define-procedure'
 
 export const imagesContract = {
-  resolveThumbhash: defineProcedure({ method: 'GET', path: '/image/resolve-thumbhash' }, { publicRead: true })
+  resolveThumbhash: defineQuery({ publicRead: true })
     .input(imageResolveThumbhashInputSchema)
     .output(imageResolveThumbhashOutputSchema),
-  og: defineProcedure({ method: 'GET', path: '/images/og' }, { publicRead: true })
-    .input(ogImageInputSchema)
-    .output(ogImageOutputSchema),
-  calendar: defineProcedure({ method: 'GET', path: '/images/calendar' }, { publicRead: true })
-    .input(calendarImageInputSchema)
-    .output(calendarImageOutputSchema),
+  og: defineQuery({ publicRead: true }).input(ogImageInputSchema).output(ogImageOutputSchema),
+  calendar: defineQuery({ publicRead: true }).input(calendarImageInputSchema).output(calendarImageOutputSchema),
 }

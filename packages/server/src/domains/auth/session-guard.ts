@@ -1,12 +1,15 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { revokeSessionById as deleteSessionRow } from '@kobato/db/sqlite/operations/identity/session'
+import {
+  revokeSessionById as deleteSessionRow,
+  deleteSessionsOfUser as revokeAllSessionsOfUser,
+} from '@kobato/db/sqlite/operations/identity/session'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 
 import type { ViewerIdentity } from './rbac'
 
 import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { findSessionMeta, revokeAllSessionsOfUser } from './services/sessions'
+import { findSessionMeta } from './services/sessions'
 
 export interface SessionRevocation {
   targetUserId: number | null

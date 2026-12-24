@@ -8,7 +8,7 @@ import type { SafeUser } from './user'
 
 import { setting } from '../../schema/config'
 import { user, verification } from '../../schema/user'
-import { insertAdmin } from './user'
+import { newAdminUserValues, safeUserColumns } from './user'
 
 export type UserRoleUpdateOutcome =
   | { outcome: 'not-found' }
@@ -132,7 +132,11 @@ export function installInitialAdminWithSections(
   },
 ): SafeUser | null {
   return db.transaction((tx) => {
-    const users = insertAdmin(db, input.name, input.email, input.hashedPassword, { link: input.link })
+    const users = tx
+      .insert(user)
+      .values(newAdminUserValues(input.name, input.email, input.hashedPassword, input.link))
+      .returning(safeUserColumns)
+      .all()
     const admin = users[0]
     if (!admin) {
       return null

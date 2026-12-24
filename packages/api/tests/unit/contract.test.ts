@@ -11,12 +11,13 @@ import {
   likeValidateInput,
 } from '../../src/contracts/public/likes'
 import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
+import { getKobatoMeta } from '../../src/rpc/define-procedure'
 import { likesContract } from '../../src/rpc/public/likes'
 
 const LIKES_ROUTES = {
-  increase: { method: 'POST', path: '/likes/increase' },
-  decrease: { method: 'POST', path: '/likes/decrease' },
-  validate: { method: 'GET', path: '/likes/validate' },
+  increase: { method: 'POST' },
+  decrease: { method: 'POST' },
+  validate: { method: 'GET' },
 } as const
 
 function contractProcedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
@@ -31,8 +32,8 @@ describe('likesContract shape', () => {
     }
   })
 
-  it.each(Object.entries(LIKES_ROUTES))('%s pins the deployed method and path', (key, route) => {
-    expect(likesContract[unsafeCast<keyof typeof likesContract>(key)]['~orpc'].meta.route).toEqual(route)
+  it.each(Object.entries(LIKES_ROUTES))('%s pins the http method', (key, route) => {
+    expect(getKobatoMeta(likesContract[unsafeCast<keyof typeof likesContract>(key)])?.httpMethod).toBe(route.method)
   })
 
   it('composes the @kobato/api/contracts schemas by reference, never a copy', () => {

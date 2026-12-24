@@ -11,13 +11,10 @@ import type { NotificationRow } from '@kobato/db/sqlite/types'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import {
-  countUnreadNotifications,
   createNotificationWithRecipients,
   findNotificationById,
   listNotificationsForUser,
   listThreadNotifications,
-  markNotificationsRead,
-  markNotificationsUnread,
   recallNotification,
   type NewNotificationRow,
 } from '@kobato/db/sqlite/operations/engagement/notification'
@@ -203,18 +200,6 @@ export async function listInbox(
     ),
     nextCursor: rows.length > input.limit ? String(page[page.length - 1]!.message.id) : null,
   }
-}
-
-export function unreadCount(db: Database, userId: number): number {
-  return countUnreadNotifications(db, userId)
-}
-
-export function markRead(db: Database, userId: number, ids?: readonly number[]): number {
-  return markNotificationsRead(db, userId, ids)
-}
-
-export function markUnread(db: Database, userId: number, ids: readonly number[]): number {
-  return markNotificationsUnread(db, userId, ids)
 }
 
 async function loadThread(db: Database, threadId: number): Promise<NotificationRow[]> {

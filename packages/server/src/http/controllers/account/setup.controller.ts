@@ -1,6 +1,7 @@
 import type { SetupVerifyTokenError, SetupVerifyTokenOutput } from '@kobato/api/contracts/account/setup'
 
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
+import { findFirstAdminUser as findFirstAdmin } from '@kobato/db/sqlite/operations/identity/user'
 
 import type { AuthFlowError } from '../../../domains/auth/services/shared'
 
@@ -8,16 +9,11 @@ import { recordAuditEvent } from '../../../domains/audit/services/record'
 import { signUpAdminSchema } from '../../../domains/auth/schema'
 import { signUpInitialAdminWithSession } from '../../../domains/auth/services/setup'
 import { authFlowError, authFlowValidationError } from '../../../domains/auth/services/shared'
-import {
-  getSetupToken,
-  liveSetupToken,
-  setupTokenFingerprint,
-  verifySetupToken,
-} from '../../../domains/auth/setup-token'
+import { getSetupToken, liveSetupToken, verifySetupToken } from '../../../domains/auth/setup-token'
 import { peekRestoreJobPhase } from '../../../domains/backup/restore-machine'
 import { restoreSetupUploadedBackup, stageUploadedBackup } from '../../../domains/backup/upload-restore'
 import { refreshBlogSettings } from '../../../domains/settings/services/hydrate'
-import { findFirstAdmin } from '../../../domains/users/services/admin'
+import { sha256 as setupTokenFingerprint } from '../../../infra/crypto/tokens'
 import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
 import { getLogger } from '../../../infra/logger'
 import { tryKeyedRateLimit } from '../../../infra/rate-limit'

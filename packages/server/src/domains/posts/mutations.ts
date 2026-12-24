@@ -39,9 +39,8 @@ import { rescheduleScheduledPublish } from '../content/scheduled-publish'
 import { isLive, isPromoted } from '../content/schemas/live-gate'
 import { resolveContentLanguage } from '../content/schemas/meta-fields'
 import { rethrowSlugConflict } from '../content/slug-conflict'
-import { toAdminPostDto, toCmsPost } from './projection'
+import { resolveCategoryName, toAdminPostDto, toCmsPost } from './projection'
 import { runPostPublishHooks } from './publish-hooks'
-import { resolveCategoryName } from './repos/shared'
 import { indexPostFromRevision } from './services/search-index'
 
 const log = getLogger('posts.mutations')

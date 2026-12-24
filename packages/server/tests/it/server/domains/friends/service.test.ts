@@ -342,15 +342,15 @@ describe('friends/service — upsertAdminFriend (update)', () => {
   })
 })
 
-describe('friends/service — deleteAdminFriend', () => {
+describe('friend — deleteFriend', () => {
   it('deletes an existing row and returns true', async () => {
     const id = await seedFriend()
-    const { deleteAdminFriend } = await import('../../../../../src/domains/friends/service')
-    expect(await deleteAdminFriend(db, id)).toBe(true)
+    const { deleteFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
+    expect(await deleteFriend(db, id)).toBe(true)
   })
   it('returns false when the row does not exist', async () => {
-    const { deleteAdminFriend } = await import('../../../../../src/domains/friends/service')
-    expect(await deleteAdminFriend(db, 9999)).toBe(false)
+    const { deleteFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
+    expect(await deleteFriend(db, 9999)).toBe(false)
   })
 })
 

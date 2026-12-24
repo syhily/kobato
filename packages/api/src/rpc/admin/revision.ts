@@ -1,15 +1,11 @@
 import { saveBodyInput, saveResultOutput } from '../../contracts/admin/revision'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation } from '../define-procedure'
 
-export function revisionContract<const TBase extends string>(basePath: `/${TBase}`) {
+export function revisionContract() {
   return {
-    saveDraft: defineProcedure({ method: 'POST', path: `${basePath}/save-draft` })
-      .input(saveBodyInput)
-      .output(saveResultOutput),
-    publishLatest: defineProcedure({ method: 'POST', path: `${basePath}/publish-latest` })
-      .input(saveBodyInput)
-      .output(saveResultOutput),
+    saveDraft: defineMutation().input(saveBodyInput).output(saveResultOutput),
+    publishLatest: defineMutation().input(saveBodyInput).output(saveResultOutput),
   }
 }
 
-export type RevisionContract<TBase extends string = string> = ReturnType<typeof revisionContract<TBase>>
+export type RevisionContract = ReturnType<typeof revisionContract>

@@ -419,7 +419,7 @@ describe('taxonomies/categories — rename cascades to posts with zero post writ
     const { upsertAdminCategory } = await import('../../../../../src/domains/taxonomies/categories/services/mutate')
     await upsertAdminCategory(db, { id, name: 'New', cover: '', description: '' })
     const { listPublicPosts } = await import('../../../../../src/domains/posts/services/public-query')
-    const { listFeedPosts } = await import('../../../../../src/domains/posts/repos/listing')
+    const { listFeedPosts } = await import('../../../../../src/domains/posts/projection')
     const metas = await listPublicPosts(db, { categoryId: id })
     const posts = await listFeedPosts(db, metas)
     expect(posts[0]?.category).toBe('New')

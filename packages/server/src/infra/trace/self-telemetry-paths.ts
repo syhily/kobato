@@ -1,4 +1,4 @@
-import { TELEMETRY_EXCLUDED_RPC_PATHS } from '@kobato/api/rpc/telemetry'
+import { TELEMETRY_EXCLUDED_RPC_PATHS } from '@kobato/api/rpc/metadata'
 
 export const SELF_TELEMETRY_PATHS: ReadonlySet<string> = new Set(['/health', '/ready', ...TELEMETRY_EXCLUDED_RPC_PATHS])
 

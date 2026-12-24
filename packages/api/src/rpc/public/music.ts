@@ -1,8 +1,6 @@
 import { musicGetInputSchema, musicGetOutputSchema } from '../../contracts/public/music'
-import { defineProcedure } from '../define-procedure'
+import { defineQuery } from '../define-procedure'
 
 export const musicContract = {
-  get: defineProcedure({ method: 'GET', path: '/music/get' }, { publicRead: true })
-    .input(musicGetInputSchema)
-    .output(musicGetOutputSchema),
+  get: defineQuery({ publicRead: true }).input(musicGetInputSchema).output(musicGetOutputSchema),
 }

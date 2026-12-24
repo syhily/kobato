@@ -4,11 +4,11 @@ import { COMMON_ERROR_STATUSES } from '@orpc/client'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import z from 'zod'
 
-import { defineProcedure } from '../../src/rpc/define-procedure'
+import { defineMutation } from '../../src/rpc/define-procedure'
 import { apiErrorDataSchema, KOBATO_PROCEDURE_ERRORS } from '../../src/rpc/error-map'
 
 const contract = {
-  ping: defineProcedure({ method: 'POST', path: '/error-map/ping' }).input(z.object({})).output(z.string().trim()),
+  ping: defineMutation().input(z.object({})).output(z.string().trim()),
 }
 
 describe('rpc/error-map — the shared procedure error declaration', () => {
@@ -20,7 +20,7 @@ describe('rpc/error-map — the shared procedure error declaration', () => {
     }
   })
 
-  it('flows the error map onto every defineProcedure contract', () => {
+  it('flows the error map onto every procedure contract', () => {
     expect(contract.ping['~orpc'].errorMap.TOO_MANY_REQUESTS).toEqual({ data: apiErrorDataSchema })
     expect(contract.ping['~orpc'].errorMap.NOT_FOUND).toEqual({ data: apiErrorDataSchema })
   })

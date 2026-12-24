@@ -4,13 +4,11 @@ import {
   webmentionReceiveInputSchema,
   webmentionReceiveOutputSchema,
 } from '../../contracts/public/webmentions'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const webmentionsContract = {
-  list: defineProcedure({ method: 'GET', path: '/webmention/list' }, { publicRead: true })
-    .input(webmentionPublicListSchema)
-    .output(webmentionPublicListOutputSchema),
-  receive: defineProcedure({ method: 'POST', path: '/webmention' }, { csrfExempt: true, installGateExempt: true })
+  list: defineQuery({ publicRead: true }).input(webmentionPublicListSchema).output(webmentionPublicListOutputSchema),
+  receive: defineMutation({ csrfExempt: true, installGateExempt: true })
     .input(webmentionReceiveInputSchema)
     .output(webmentionReceiveOutputSchema),
 }

@@ -5,6 +5,9 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   createNotificationWithRecipients,
   notificationInboxQuery,
+  markNotificationsRead as markRead,
+  markNotificationsUnread as markUnread,
+  countUnreadNotifications as unreadCount,
 } from '@kobato/db/sqlite/operations/engagement/notification'
 import { listThreadParticipantIds } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
@@ -17,14 +20,11 @@ import type { SessionUser } from '../../../../../src/domains/auth/session-storag
 import {
   getThread,
   listInbox,
-  markRead,
-  markUnread,
   notifyAdmins,
   recallMessage,
   replyToThread,
   sendBroadcast,
   sendDirectMessage,
-  unreadCount,
 } from '../../../../../src/domains/notifications/service'
 import { DomainError } from '../../../../../src/infra/http/errors'
 import { assertArray, assertInstance } from '../../../../utils/assert'

@@ -8,7 +8,7 @@ import { contentBootstrapContract } from '@kobato/api/rpc/public/content'
 import { resolveFontsForRender } from '../../../domains/fonts/services/render'
 import { getInstallState } from '../../../domains/settings/install-gate'
 import { redactSecretsFromBundle } from '../../../domains/settings/services/masks'
-import { activeFrontendRum } from '../../../infra/trace/config'
+import { verifiedFrontendBootstrap as activeFrontendRum } from '../../../infra/trace/frontend-gate'
 import { implementPublic } from '../../orpc-base'
 
 function projectSettingsForDocument(bundle: BlogSettingsBundle): BlogSettingsBundle {

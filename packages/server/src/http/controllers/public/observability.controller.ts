@@ -6,7 +6,10 @@ import { getLogger } from '../../../infra/logger'
 import { OBSERVABILITY_ORGANIZATION_PATTERN } from '../../../infra/observability'
 import { tryRumIntakeRateLimit } from '../../../infra/rate-limit'
 import { safeFetch } from '../../../infra/safe-fetch'
-import { activeFrontendRum, activeFrontendRelay } from '../../../infra/trace/config'
+import {
+  verifiedFrontendBootstrap as activeFrontendRum,
+  verifiedFrontendRelay as activeFrontendRelay,
+} from '../../../infra/trace/frontend-gate'
 import { recordRumRelayOutcome } from '../../../infra/trace/metrics'
 import { implementPublic } from '../../orpc-base'
 

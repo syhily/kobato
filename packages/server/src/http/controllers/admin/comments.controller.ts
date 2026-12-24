@@ -1,15 +1,14 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
+import {
+  countAdminPendingDashboard,
+  searchCommentAuthors as searchAuthorOptions,
+  searchPages as searchPageOptions,
+} from '@kobato/db/sqlite/operations/engagement/comment-admin'
 
 import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
 import { asAdminCommentsWire, asCommentItemWire } from '../../../domains/comments/projection'
-import {
-  countAdminPendingDashboard,
-  loadAdminPendingDashboard,
-  loadAllComments,
-  searchAuthorOptions,
-  searchPageOptions,
-} from '../../../domains/comments/services/admin-query'
+import { loadAdminPendingDashboard, loadAllComments } from '../../../domains/comments/services/admin-query'
 import { probeAvatarMirrors as probeAvatarMirrorUrls } from '../../../domains/comments/services/avatar'
 import {
   approveComment,

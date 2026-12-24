@@ -1,14 +1,12 @@
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
+import { queryCounters as analyticsCounters } from '@kobato/db/duckdb/queries/counters'
+import { queryHeatmap as analyticsHeatmap } from '@kobato/db/duckdb/queries/heatmap'
+import { queryMetric as analyticsMetric } from '@kobato/db/duckdb/queries/metric'
+import { queryViews as analyticsViews } from '@kobato/db/duckdb/queries/views'
 
 import { getAnalyticsReader } from '../../../bootstrap/analytics-lifecycle'
 import { queryExportCsv } from '../../../domains/analytics/services/export'
-import {
-  analyticsCounters,
-  analyticsHeatmap,
-  analyticsMetric,
-  analyticsViews,
-  loadAnalyticsOverview,
-} from '../../../domains/analytics/services/queries'
+import { loadAnalyticsOverview } from '../../../domains/analytics/services/queries'
 import { parseAnalyticsSearch, resolveAnalyticsQuery } from '../../../domains/analytics/services/query-input'
 import { realtimeEventBatches } from '../../../domains/analytics/services/realtime'
 import { realtimeConnectionKey } from '../../../domains/analytics/services/realtime-connections'

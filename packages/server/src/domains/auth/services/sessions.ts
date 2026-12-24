@@ -3,7 +3,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { SessionRow } from '@kobato/db/sqlite/types'
 
 import {
-  deleteSessionsOfUser,
   findLiveSessionRow,
   listLiveSessionRows,
   listLiveSessionRowsByUser,
@@ -86,10 +85,6 @@ function sessionRowToMeta(row: SessionRow | null | undefined): SessionMeta | nul
 
 export async function findSessionMeta(db: Database, sid: string): Promise<SessionMeta | null> {
   return sessionRowToMeta(await findLiveSessionRow(db, sid))
-}
-
-export async function revokeAllSessionsOfUser(db: Database, userId: number, exceptSessionId?: string): Promise<number> {
-  return deleteSessionsOfUser(db, userId, exceptSessionId)
 }
 
 export async function listSessionsByUser(db: Database, userId: number): Promise<SessionMeta[]> {

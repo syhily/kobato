@@ -2,7 +2,7 @@ import type { AdminFontDto } from '@kobato/api/contracts/admin/fonts'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
-import { insertFont, updateFontPackage } from '@kobato/db/sqlite/operations/system/font'
+import { insertFont, updateFontPackage, findFontByHash } from '@kobato/db/sqlite/operations/system/font'
 import { createHash } from 'node:crypto'
 
 import { createInflight } from '../../../infra/cache/inflight'
@@ -10,7 +10,7 @@ import { DomainError, descriptorFor } from '../../../infra/http/errors'
 import { sliceFont } from '../slice'
 import { deleteStaleFontPackage, fontCssKey, putFont, type FontPackageFile } from '../storage'
 import { fontSplitAlgorithmVersion } from '../vendor/napi-split'
-import { findFontByHash, toAdminFontDto } from './read'
+import { toAdminFontDto } from './read'
 
 export function detectFontKind(buffer: Uint8Array): 'ttf' | 'otf' | null {
   if (buffer.length < 4) {

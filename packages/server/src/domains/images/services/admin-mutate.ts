@@ -19,9 +19,7 @@ import { toAdminImageDto } from './admin-read'
 
 const log = getLogger('images.service')
 
-export type ImageViewerContext = ViewerIdentity
-
-export async function deleteImage(db: Database, id: number, viewer?: ImageViewerContext): Promise<void> {
+export async function deleteImage(db: Database, id: number, viewer?: ViewerIdentity): Promise<void> {
   const existing = await findImageById(db, id)
   if (existing === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
@@ -51,7 +49,7 @@ export async function updateImageNote(
   db: Database,
   id: number,
   note: string | null,
-  viewer?: ImageViewerContext,
+  viewer?: ViewerIdentity,
 ): Promise<AdminImageDto> {
   const existing = await findImageById(db, id)
   if (existing === null) {
@@ -70,7 +68,7 @@ export async function updateImageNote(
 export async function recalculateImageThumbhash(
   db: Database,
   id: number,
-  viewer?: ImageViewerContext,
+  viewer?: ViewerIdentity,
 ): Promise<AdminImageDto> {
   const existing = await findAdminImageRowById(db, id)
   if (existing === null) {

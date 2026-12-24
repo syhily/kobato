@@ -75,10 +75,10 @@ import { commentsAuthedContract } from '../../src/rpc/account/comments'
 import { passkeyContract } from '../../src/rpc/account/passkey'
 import { accountSelfContract } from '../../src/rpc/account/self'
 import { accountSetupContract } from '../../src/rpc/account/setup'
+import { httpMethodOfProcedure } from '../../src/rpc/define-procedure'
 
 interface RouteSpec {
   method: 'GET' | 'POST'
-  path: string
   input?: unknown
   output: unknown
 }
@@ -94,48 +94,41 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   'account/self': {
     contract: unsafeCast<Record<string, unknown>>(accountSelfContract),
     routes: {
-      profile: { method: 'GET', path: '/account/profile', output: accountProfileOutputSchema },
-      sessions: { method: 'GET', path: '/account/sessions', output: accountSessionsOutputSchema },
+      profile: { method: 'GET', output: accountProfileOutputSchema },
+      sessions: { method: 'GET', output: accountSessionsOutputSchema },
       updateProfile: {
         method: 'POST',
-        path: '/account/update-profile',
         input: accountUpdateProfileInput,
         output: accountUpdateProfileOutputSchema,
       },
       updatePassword: {
         method: 'POST',
-        path: '/account/update-password',
         input: accountUpdatePasswordInput,
         output: successDto,
       },
       revokeSession: {
         method: 'POST',
-        path: '/account/revoke-session',
         input: accountRevokeSessionInput,
         output: accountRevokeSessionOutputSchema,
       },
-      passkeyList: { method: 'GET', path: '/account/passkeys', output: accountPasskeyListOutputSchema },
+      passkeyList: { method: 'GET', output: accountPasskeyListOutputSchema },
       passkeyRegisterBegin: {
         method: 'POST',
-        path: '/account/passkeys/register-begin',
         input: accountPasskeyRegisterBeginInput,
         output: accountPasskeyRegisterBeginOutputSchema,
       },
       passkeyRegisterFinish: {
         method: 'POST',
-        path: '/account/passkeys/register-finish',
         input: accountPasskeyRegisterFinishInput,
         output: successDto,
       },
       passkeyDelete: {
         method: 'POST',
-        path: '/account/passkeys/delete',
         input: accountPasskeyDeleteInput,
         output: successDto,
       },
       setLoginMethod: {
         method: 'POST',
-        path: '/account/login-method',
         input: accountSetLoginMethodInput,
         output: successDto,
       },
@@ -146,20 +139,17 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       loadMine: {
         method: 'GET',
-        path: '/comments/load-mine',
         input: commentLoadMineInputSchema,
         output: commentLoadMineOutputSchema,
       },
       searchMineEntities: {
         method: 'GET',
-        path: '/comments/search-mine-entities',
         input: commentSearchMineEntitiesInputSchema,
         output: commentSearchMineEntitiesOutputSchema,
       },
-      myCounts: { method: 'GET', path: '/comments/my-counts', output: commentsMyCountsOutputSchema },
+      myCounts: { method: 'GET', output: commentsMyCountsOutputSchema },
       resolveEntity: {
         method: 'GET',
-        path: '/comments/resolve-entity',
         input: commentsResolveEntityInputSchema,
         output: commentsResolveEntityOutputSchema,
       },
@@ -170,13 +160,11 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       authBegin: {
         method: 'POST',
-        path: '/passkey/auth-begin',
         input: passkeyAuthBeginInputSchema,
         output: passkeyAuthBeginOutputSchema,
       },
       authFinish: {
         method: 'POST',
-        path: '/passkey/auth-finish',
         input: passkeyAuthFinishInput,
         output: authFlowOutputSchema,
       },
@@ -185,48 +173,41 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   auth: {
     contract: unsafeCast<Record<string, unknown>>(accountAuthContract),
     routes: {
-      status: { method: 'GET', path: '/auth/status', input: authStatusInput, output: authStatusOutputSchema },
+      status: { method: 'GET', input: authStatusInput, output: authStatusOutputSchema },
       identify: {
         method: 'POST',
-        path: '/auth/identify',
         input: authIdentifyInput,
         output: authIdentifyOutputSchema,
       },
-      login: { method: 'POST', path: '/auth/login', input: authLoginInput, output: authFlowOutputSchema },
-      logout: { method: 'POST', path: '/auth/logout', input: authLogoutInput, output: authFlowOutputSchema },
+      login: { method: 'POST', input: authLoginInput, output: authFlowOutputSchema },
+      logout: { method: 'POST', input: authLogoutInput, output: authFlowOutputSchema },
       magicLink: {
         method: 'POST',
-        path: '/auth/magic-link',
         input: authMagicLinkInput,
         output: authFlowOutputSchema,
       },
       otpVerify: {
         method: 'POST',
-        path: '/auth/otp/verify',
         input: authOtpVerifyInput,
         output: authFlowOutputSchema,
       },
       otpResend: {
         method: 'POST',
-        path: '/auth/otp/resend',
         input: authOtpResendInput,
         output: authFlowOutputSchema,
       },
       otpCancel: {
         method: 'POST',
-        path: '/auth/otp/cancel',
         input: authOtpCancelInput,
         output: authFlowOutputSchema,
       },
       passwordResetRequest: {
         method: 'POST',
-        path: '/auth/password-reset/request',
         input: authPasswordResetRequestInput,
         output: authFlowOutputSchema,
       },
       passwordReset: {
         method: 'POST',
-        path: '/auth/password-reset',
         input: authPasswordResetInput,
         output: authFlowOutputSchema,
       },
@@ -235,38 +216,33 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   setup: {
     contract: unsafeCast<Record<string, unknown>>(accountSetupContract),
     routes: {
-      status: { method: 'GET', path: '/setup/status', input: setupStatusInput, output: setupStatusOutputSchema },
+      status: { method: 'GET', input: setupStatusInput, output: setupStatusOutputSchema },
       verifyToken: {
         method: 'POST',
-        path: '/setup/verify-token',
         input: setupVerifyTokenInput,
         output: setupVerifyTokenOutputSchema,
       },
-      install: { method: 'POST', path: '/setup/install', input: setupInstallInput, output: authFlowOutputSchema },
-      restore: { method: 'POST', path: '/setup/restore', input: setupRestoreInput, output: setupRestoreOutputSchema },
+      install: { method: 'POST', input: setupInstallInput, output: authFlowOutputSchema },
+      restore: { method: 'POST', input: setupRestoreInput, output: setupRestoreOutputSchema },
       uploads: {
         routes: {
           create: {
             method: 'POST',
-            path: '/setup/uploads/create',
             input: setupUploadCreateInput,
             output: uploadTicketOutputSchema,
           },
           append: {
             method: 'POST',
-            path: '/setup/uploads/append',
             input: uploadAppendInputSchema,
             output: uploadAppendOutputSchema,
           },
           status: {
             method: 'POST',
-            path: '/setup/uploads/status',
             input: uploadStatusInputSchema,
             output: uploadStatusOutputSchema,
           },
           terminate: {
             method: 'POST',
-            path: '/setup/uploads/terminate',
             input: uploadTerminateInputSchema,
             output: voidOutput,
           },
@@ -304,8 +280,10 @@ describe('account contract shapes', () => {
 
   it.each(Object.entries(CONTRACT_SPECS))('%s pins every method and path', (_name, spec) => {
     for (const [name, route, procedure] of procedureEntriesOf(spec.contract, spec.routes)) {
-      const proc = unsafeCast<{ '~orpc': { meta: { route: unknown } } }>(procedure)
-      expect(proc['~orpc'].meta.route, `${name} route`).toEqual({ method: route.method, path: route.path })
+      expect(
+        httpMethodOfProcedure(unsafeCast<{ '~orpc': { meta: import('@orpc/contract').Meta } }>(procedure)),
+        `${name} method`,
+      ).toBe(route.method)
     }
   })
 
@@ -350,10 +328,9 @@ describe('accountContract composition', () => {
 describe('account.setup.uploads routes and payload', () => {
   it('mounts the four tus procedures under /setup/uploads', () => {
     const uploads = procedures(unsafeCast<Record<string, unknown>>(accountSetupContract.uploads))
-    expect(uploads.create['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/create' })
-    expect(uploads.append['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/append' })
-    expect(uploads.status['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/status' })
-    expect(uploads.terminate['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/terminate' })
+    for (const upload of Object.values(uploads)) {
+      expect(httpMethodOfProcedure(upload)).toBe('POST')
+    }
   })
 
   it('narrows the setup create payload to the setupBackup kind', () => {

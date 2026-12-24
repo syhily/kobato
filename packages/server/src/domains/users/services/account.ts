@@ -1,18 +1,12 @@
 import type { AccountProfile } from '@kobato/api/contracts/account/self'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
-import {
-  findSafeUserById,
-  findUserById,
-  PASSWORD_HASH_ROUNDS,
-  updateUserById,
-} from '@kobato/db/sqlite/operations/identity/user'
+import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
+import { findUserById, PASSWORD_HASH_ROUNDS, updateUserById } from '@kobato/db/sqlite/operations/identity/user'
 import bcrypt from 'bcryptjs'
 
 import { DomainError, descriptorFor } from '../../../infra/http/errors'
 import { deleteAllCredentials } from '../../auth/passkey/service'
-import { revokeAllSessionsOfUser } from '../../auth/services/sessions'
 import { revokeTokensFor } from '../../auth/verification-tokens'
 
 export interface AccountProfileInput {
@@ -22,10 +16,6 @@ export interface AccountProfileInput {
   badgeColor?: string | null
   badgeTextColor?: string | null
   receiveEmail?: boolean
-}
-
-export async function findSafeAccountUser(db: Database, userId: number): Promise<SafeUser | null> {
-  return findSafeUserById(db, userId)
 }
 
 export async function getAccountProfile(db: Database, userId: number): Promise<AccountProfile> {

@@ -20,6 +20,7 @@ import {
   commentsByIds,
   latestDistinctCommentIds,
 } from '@kobato/db/sqlite/operations/engagement/comment-digest'
+import { ensureMetric as ensureCommentPage } from '@kobato/db/sqlite/operations/system/metric'
 import { createHash } from 'node:crypto'
 
 import type { BlogSession } from '../../auth/session-storage'
@@ -30,7 +31,6 @@ import { getLogger } from '../../../infra/logger'
 import { userSession } from '../../auth/primitives'
 import { toLatestComment } from '../projection'
 import { toCommentMarkdown } from './comment-body'
-import { ensureCommentPage } from './shared'
 
 const log = getLogger('comments.parse')
 

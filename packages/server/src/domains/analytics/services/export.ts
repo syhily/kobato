@@ -1,7 +1,7 @@
 import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
 import type { ResolvedAnalyticsQuery } from '@kobato/db/duckdb/queries/types'
 
-import { analyticsExportRows } from './queries'
+import { queryExportRows as analyticsExportRows } from '@kobato/db/duckdb/queries/export'
 
 const CSV_COLUMNS = ['path', 'views', 'visitors', 'referers'] as const
 

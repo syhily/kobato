@@ -13,7 +13,6 @@ import { findImagesByStoragePaths, updateImageStoragePath } from '@kobato/db/sql
 import {
   type AdminFriendsListFilters,
   countAdminFriends,
-  deleteFriend as deleteFriendRow,
   findFriendByHomepage,
   findFriendById,
   insertFriend,
@@ -214,10 +213,6 @@ async function relocatePosterForHomepage(
     log.warn('Failed to remove the previous friend poster object after moving it', { previousPath, error })
   })
   return poster
-}
-
-export async function deleteAdminFriend(db: Database, id: number): Promise<boolean> {
-  return deleteFriendRow(db, id)
 }
 
 export interface ApplyFriendInputs {

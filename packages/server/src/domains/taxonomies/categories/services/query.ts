@@ -2,19 +2,19 @@ import type { Category } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { CategoryRow } from '@kobato/db/sqlite/types'
 
+import { countPostsByTaxonomy } from '@kobato/db/sqlite/operations/content/post-taxonomy'
 import {
   type AdminCategoriesListFilters,
   findCategoryByName,
-  findCategoryBySlug as findCategoryBySlugOp,
   findCategoryNameSlugByNames,
   listAdminCategoryRows,
   listPublicCategoryRows,
+  findCategoryBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
 
 import type { AdminCategoriesListResult } from '../projection'
 
 import { hydrateImageRefs } from '../../../images/services/enhance'
-import { countPostsByTaxonomy } from '../../../posts/services/taxonomy'
 import { toAdminCategoryDto } from '../projection'
 
 export async function listCategoriesForAdmin(
@@ -76,10 +76,6 @@ export async function getCategoryLinks(db: Database, names: readonly string[]): 
     result[row.name] = `/cats/${row.slug}`
   }
   return result
-}
-
-export async function findCategoryBySlug(db: Database, slug: string): Promise<CategoryRow | null> {
-  return findCategoryBySlugOp(db, slug)
 }
 
 export async function resolveCategoryBySlugOrName(db: Database, value: string): Promise<CategoryRow | null> {

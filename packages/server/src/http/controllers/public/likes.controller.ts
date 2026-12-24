@@ -1,6 +1,11 @@
 import { likesContract } from '@kobato/api/rpc/public/likes'
+import {
+  consumeLikeAndDecrement,
+  metricVoteUp as queryLikes,
+  existsActiveLikeToken as validateLikeToken,
+} from '@kobato/db/sqlite/operations/engagement/like'
 
-import { decreaseLikes, increaseLikes, queryLikes, validateLikeToken } from '../../../domains/comments/services/likes'
+import { increaseLikes } from '../../../domains/comments/services/likes'
 import { resolveMetricTarget, safeResolveMetricTarget } from '../../../domains/comments/services/shared'
 import { DomainError, descriptorFor } from '../../../infra/http/errors'
 import { tryLikeIncreaseRateLimit } from '../../../infra/rate-limit'
@@ -19,7 +24,7 @@ const increaseLike = impl.increase.handler(async ({ input, context }) => {
 
 const decreaseLike = impl.decrease.handler(async ({ input, context }) => {
   const target = await resolveMetricTarget(context.db, input.key)
-  const consumed = await decreaseLikes(context.db, target, input.token)
+  const consumed = consumeLikeAndDecrement(context.db, target, input.token)
   if (!consumed) {
     throw new DomainError('BAD_REQUEST', descriptorFor('likes.error.stale'))
   }

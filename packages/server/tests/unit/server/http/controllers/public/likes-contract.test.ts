@@ -10,7 +10,7 @@ import { orpcInputValidationInterceptor } from '../../../../../../src/http/orpc-
 import { makePublicCtx } from '../../../../../utils/mock-ctx'
 
 interface ImplementedDef {
-  meta: { route?: { method?: string; path?: string } }
+  meta: Record<string, unknown>
   inputSchemas: readonly unknown[]
   outputSchemas: readonly unknown[]
   orderedMiddlewares: readonly unknown[]
@@ -27,8 +27,8 @@ describe('likesRouter ⇄ likesContract parity', () => {
     expect(Object.keys(likesRouter).sort()).toEqual(Object.keys(likesContract).sort())
   })
 
-  it.each(LIKE_KEYS)('%s keeps the contract route method and path', (key) => {
-    expect(def(likesRouter[key]).meta.route).toEqual(likesContract[key]['~orpc'].meta.route)
+  it.each(LIKE_KEYS)('%s keeps the contract meta', (key) => {
+    expect(def(likesRouter[key]).meta).toEqual(likesContract[key]['~orpc'].meta)
   })
 
   it.each(LIKE_KEYS)('%s validates through the contract schemas by reference', (key) => {

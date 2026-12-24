@@ -10,34 +10,22 @@ import {
   listFontsOutputDto,
   setFontSlotInputDto,
 } from '../../contracts/admin/fonts'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminFontsContract = {
-  list: defineProcedure({ method: 'GET', path: '/admin/fonts/list' })
-    .input(adminFontsListInput)
-    .output(listFontsOutputDto),
-  delete: defineProcedure({ method: 'POST', path: '/admin/fonts/delete' })
-    .input(adminFontDeleteInput)
-    .output(adminFontDeleteOutputDto),
-  setSlot: defineProcedure({ method: 'POST', path: '/admin/fonts/set-slot' })
-    .input(setFontSlotInputDto)
-    .output(adminFontSetSlotOutputDto),
-  upload: defineProcedure(
-    { method: 'POST', path: '/admin/fonts/package/upload' },
-    {
-      requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
-    },
-  )
+  list: defineQuery().input(adminFontsListInput).output(listFontsOutputDto),
+  delete: defineMutation().input(adminFontDeleteInput).output(adminFontDeleteOutputDto),
+  setSlot: defineMutation().input(setFontSlotInputDto).output(adminFontSetSlotOutputDto),
+  upload: defineMutation({
+    requestTimeoutMs: 30 * 60_000,
+    requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
+  })
     .input(adminFontUploadInput)
     .output(adminFontUploadOutputDto),
-  uploadCanvas: defineProcedure(
-    { method: 'POST', path: '/admin/fonts/upload' },
-    {
-      requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
-    },
-  )
+  uploadCanvas: defineMutation({
+    requestTimeoutMs: 30 * 60_000,
+    requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
+  })
     .input(adminCanvasFontUploadInput)
     .output(adminCanvasFontUploadOutputDto),
 }

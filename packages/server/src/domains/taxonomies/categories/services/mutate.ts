@@ -3,6 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { CategoryRow } from '@kobato/db/sqlite/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
+import { countPostsByTaxonomy, listPostTitlesByCategoryId } from '@kobato/db/sqlite/operations/content/post-taxonomy'
 import {
   deleteCategory as deleteCategoryRow,
   findCategoryById,
@@ -11,6 +12,7 @@ import {
   listPublicCategoryRows,
   reorderCategories as reorderCategoryRows,
   updateCategory,
+  findCategoryBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
 
 import type { OgWarmTarget } from '../../../content/render-warmup'
@@ -20,7 +22,6 @@ import { requireSettingsSection } from '../../../../floor/settings/snapshot'
 import { DomainError, descriptorFor } from '../../../../infra/http/errors'
 import { resolveSlug } from '../../../../infra/slug/resolve'
 import { invalidateContent } from '../../../content/invalidate'
-import { countPostsByTaxonomy, listPostTitlesByCategoryId } from '../../../posts/services/taxonomy'
 import {
   deleteAdminTaxonomy,
   ensureUniqueOnCreateTaxonomy,
@@ -28,7 +29,6 @@ import {
   taxonomyNotFound,
 } from '../../shared'
 import { toAdminCategoryDto } from '../projection'
-import { findCategoryBySlug } from './query'
 
 function categoryOgTarget(row: CategoryRow): OgWarmTarget {
   return {

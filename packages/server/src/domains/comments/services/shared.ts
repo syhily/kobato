@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { MetricRow } from '@kobato/db/sqlite/types'
 
-import { ensureMetric, findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
+import '@kobato/db/sqlite/types'
+import { findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
 
 import { DomainError, descriptorFor } from '../../../infra/http/errors'
 
@@ -38,11 +38,4 @@ export async function safeResolveMetricTarget(db: Database, key: string): Promis
     return null
   }
   return asCommentTarget(row.type, row.ownerId)
-}
-
-export async function ensureCommentPage(
-  db: Database,
-  target: { type: 'post' | 'page'; ownerId: number },
-): Promise<MetricRow> {
-  return ensureMetric(db, target)
 }

@@ -731,7 +731,7 @@ describe('posts/services/taxonomy — listPostTitlesByCategoryId / listPostTitle
       publishedAt: new Date('2099-01-01'),
     })
     await seedPost({ slug: 'other', title: 'Other', publishedRevisionId: 1, categoryId: lifeId })
-    const { listPostTitlesByCategoryId } = await import('../../../../../src/domains/posts/services/taxonomy')
+    const { listPostTitlesByCategoryId } = await import('@kobato/db/sqlite/operations/content/post-taxonomy')
     const titles = await listPostTitlesByCategoryId(db, techId)
     expect(titles.sort()).toEqual(['Hidden', 'Scheduled', 'Visible'])
   })
@@ -741,7 +741,8 @@ describe('posts/services/taxonomy — listPostTitlesByCategoryId / listPostTitle
     const draftPid = await seedPost({ slug: 'draft', title: 'Draft', published: false, publishedRevisionId: null })
     await linkTag(livePid, tid)
     await linkTag(draftPid, tid)
-    const { listPostTitlesByTaxonomy } = await import('../../../../../src/domains/posts/services/taxonomy')
+    const { listPostTitlesByTag: listPostTitlesByTaxonomy } =
+      await import('@kobato/db/sqlite/operations/content/post-taxonomy')
     expect(await listPostTitlesByTaxonomy(db, 'React')).toEqual(['Live'])
   })
 })

@@ -1,17 +1,19 @@
+import {
+  consumeLikeAndDecrement as decreaseLikes,
+  metricVoteUp as queryLikes,
+  existsActiveLikeToken as validateLikeToken,
+} from '@kobato/db/sqlite/operations/engagement/like'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { like, metric } from '@kobato/db/sqlite/schema/metric'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { bumpPageView, flushPageViews } from '../../../../../src/domains/analytics/services/pv-batcher'
 import {
-  decreaseLikes,
   increaseLikes,
   purgeStaleLikeTokens,
-  queryLikes,
   queryMetadata,
   resetLikeTokenSweep,
   startLikeTokenSweep,
-  validateLikeToken,
 } from '../../../../../src/domains/comments/services/likes'
 import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
@@ -80,18 +82,18 @@ describe('services/comments/likes — increaseLikes / decreaseLikes', () => {
     await seedMetricRow(POST_A)
     const { token } = await increaseLikes(db, POST_A)
 
-    await expect(decreaseLikes(db, POST_A, token)).resolves.toBe(true)
+    expect(decreaseLikes(db, POST_A, token)).toBe(true)
     expect(await queryLikes(db, POST_A)).toBe(0)
     expect(await validateLikeToken(db, POST_A, token)).toBe(false)
 
-    await expect(decreaseLikes(db, POST_A, token)).resolves.toBe(false)
+    expect(decreaseLikes(db, POST_A, token)).toBe(false)
     expect(await queryLikes(db, POST_A)).toBe(0)
   })
 
   it('reports false when the token does not exist', async () => {
     await seedMetricRow(POST_A, { voteUp: 3 })
 
-    await expect(decreaseLikes(db, POST_A, 'stale-token')).resolves.toBe(false)
+    expect(decreaseLikes(db, POST_A, 'stale-token')).toBe(false)
 
     expect(await queryLikes(db, POST_A)).toBe(3)
   })
@@ -161,7 +163,7 @@ describe('services/comments/likes — validateLikeToken', () => {
     expect(await validateLikeToken(db, POST_A, token)).toBe(true)
     expect(await validateLikeToken(db, POST_A, 'unknown')).toBe(false)
 
-    await decreaseLikes(db, POST_A, token)
+    decreaseLikes(db, POST_A, token)
     expect(await validateLikeToken(db, POST_A, token)).toBe(false)
   })
 })

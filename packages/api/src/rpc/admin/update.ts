@@ -6,16 +6,10 @@ import {
   updateCheckResultDto,
   updateJobStatusDto,
 } from '../../contracts/admin/update'
-import { defineProcedure } from '../define-procedure'
+import { defineMutation, defineQuery } from '../define-procedure'
 
 export const adminUpdateContract = {
-  check: defineProcedure({ method: 'GET', path: '/admin/update/check' })
-    .input(adminUpdateCheckInput)
-    .output(updateCheckResultDto),
-  start: defineProcedure({ method: 'POST', path: '/admin/update/start' })
-    .input(adminUpdateApplyInput)
-    .output(adminUpdateApplyOutputDto),
-  status: defineProcedure({ method: 'GET', path: '/admin/update/status' })
-    .input(adminUpdateStatusInput)
-    .output(updateJobStatusDto),
+  check: defineQuery().input(adminUpdateCheckInput).output(updateCheckResultDto),
+  start: defineMutation().input(adminUpdateApplyInput).output(adminUpdateApplyOutputDto),
+  status: defineQuery().input(adminUpdateStatusInput).output(updateJobStatusDto),
 }

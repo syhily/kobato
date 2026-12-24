@@ -1,64 +1,14 @@
-import type {
-  AnySchema,
-  ContractBuilder,
-  ContractBuilderWithInput,
-  ContractBuilderWithInputOutput,
-  ContractBuilderWithOutput,
-  ErrorMap,
-  InitialInputSchema,
-  InitialOutputSchema,
-  Meta,
-  ProcedureContract,
-  ProcedureContractDefinition,
-  RouterContract,
-} from '@orpc/contract'
+import type { Meta } from '@orpc/contract'
 
 import { defineMeta, oc } from '@orpc/contract'
 
 import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
 
-import { KOBATO_PROCEDURE_ERRORS, type KobatoProcedureErrors } from './error-map'
+import { KOBATO_PROCEDURE_ERRORS } from './error-map'
 
-export type HTTPMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS'
+export type HttpMethod = 'GET' | 'POST'
 
-export type HTTPPath = `/${string}`
-
-export interface ProcedureRoute<M extends HTTPMethod = HTTPMethod, P extends HTTPPath = HTTPPath> {
-  method: M
-  path: P
-}
-
-export type ProcedureRouteOf<T> = T extends {
-  '~orpc': { meta: { route: infer R extends ProcedureRoute } }
-}
-  ? R
-  : unknown
-
-export interface RouteBrand<M extends HTTPMethod, P extends HTTPPath> {
-  readonly '~orpc': { meta: { route: ProcedureRoute<M, P> } }
-}
-
-declare const defineProcedureRequired: unique symbol
-
-export interface UnbrandedContractRoute {
-  readonly [defineProcedureRequired]: 'declare this procedure with defineProcedure from @kobato/api/rpc/define-procedure'
-}
-
-type RouteBrandOf<T> =
-  ProcedureRouteOf<T> extends ProcedureRoute<infer M extends HTTPMethod, infer P extends HTTPPath>
-    ? RouteBrand<M, P>
-    : UnbrandedContractRoute
-
-export type ContractRouteDeclarations<T extends RouterContract> =
-  T extends ProcedureContract<
-    infer TInputSchema extends AnySchema,
-    infer TOutputSchema extends AnySchema,
-    infer TErrorMap extends ErrorMap
-  >
-    ? ProcedureContract<TInputSchema, TOutputSchema, TErrorMap> & RouteBrandOf<T>
-    : { [K in keyof T]: T[K] extends RouterContract ? ContractRouteDeclarations<T[K]> : never }
-
-export interface RpcProcedureMeta {
+export interface RpcProcedureOptions {
   readonly publicRead?: true
   readonly csrfExempt?: true
   readonly requestTimeoutMs?: number
@@ -71,95 +21,43 @@ export interface RpcProcedureMeta {
   readonly telemetryExcluded?: true
 }
 
-export const [routeMeta, getProcedureRoute] = defineMeta('route', (incoming: ProcedureRoute) => incoming)
-
-export const [kobatoMeta, getKobatoMeta] = defineMeta('kobato', (incoming: RpcProcedureMeta) => incoming)
-
-type NoErrors = KobatoProcedureErrors
-
-export type NoMeta = RpcProcedureMeta
-
-interface KobatoProcedureMeta<M extends HTTPMethod, P extends HTTPPath, TMeta> extends Meta {
-  route: ProcedureRoute<M, P>
-  kobato: TMeta
+export interface RpcProcedureMeta extends RpcProcedureOptions {
+  readonly httpMethod: HttpMethod
 }
 
-type DefinitionDef<
-  TInputSchema extends AnySchema,
-  TOutputSchema extends AnySchema,
-  M extends HTTPMethod,
-  P extends HTTPPath,
-  TMeta,
-> = ProcedureContractDefinition<TInputSchema, TOutputSchema, NoErrors> & {
-  meta: KobatoProcedureMeta<M, P, TMeta>
+const [kobatoMeta, readKobatoMeta] = defineMeta('kobato', (incoming: RpcProcedureMeta, current?: RpcProcedureMeta) => ({
+  ...current,
+  ...incoming,
+}))
+
+export function getKobatoMeta(procedure: { '~orpc': { meta: Meta } }): RpcProcedureMeta | undefined {
+  return readKobatoMeta(procedure)
 }
 
-export interface ProcedureDefinition<
-  M extends HTTPMethod,
-  P extends HTTPPath,
-  TMeta extends RpcProcedureMeta = NoMeta,
-> extends ContractBuilder<NoErrors> {
-  '~orpc': DefinitionDef<InitialInputSchema, InitialOutputSchema, M, P, TMeta>
-  input<U extends AnySchema>(schema: U): ProcedureDefinitionWithInput<M, P, TMeta, U>
-  output<U extends AnySchema>(schema: U): ProcedureDefinitionWithOutput<M, P, TMeta, U>
+export function httpMethodOfProcedure(procedure: { '~orpc': { meta: Meta } }): HttpMethod {
+  return getKobatoMeta(procedure)?.httpMethod ?? 'POST'
 }
 
-export interface ProcedureDefinitionWithInput<
-  M extends HTTPMethod,
-  P extends HTTPPath,
-  TMeta extends RpcProcedureMeta,
-  TInputSchema extends AnySchema,
-> extends ContractBuilderWithInput<TInputSchema, NoErrors> {
-  '~orpc': DefinitionDef<TInputSchema, InitialOutputSchema, M, P, TMeta>
-  output<U extends AnySchema>(schema: U): ProcedureDefinitionWithInputOutput<M, P, TMeta, TInputSchema, U>
-}
-
-export interface ProcedureDefinitionWithOutput<
-  M extends HTTPMethod,
-  P extends HTTPPath,
-  TMeta extends RpcProcedureMeta,
-  TOutputSchema extends AnySchema,
-> extends ContractBuilderWithOutput<TOutputSchema, NoErrors> {
-  '~orpc': DefinitionDef<InitialInputSchema, TOutputSchema, M, P, TMeta>
-  input<U extends AnySchema>(schema: U): ProcedureDefinitionWithInputOutput<M, P, TMeta, U, TOutputSchema>
-}
-
-export interface ProcedureDefinitionWithInputOutput<
-  M extends HTTPMethod,
-  P extends HTTPPath,
-  TMeta extends RpcProcedureMeta,
-  TInputSchema extends AnySchema,
-  TOutputSchema extends AnySchema,
-> extends ContractBuilderWithInputOutput<TInputSchema, TOutputSchema, NoErrors> {
-  '~orpc': DefinitionDef<TInputSchema, TOutputSchema, M, P, TMeta>
-}
-
-export function defineProcedure<const M extends HTTPMethod, const P extends HTTPPath>(route: {
-  method: M
-  path: P
-}): ProcedureDefinition<M, P>
-export function defineProcedure<
-  const M extends HTTPMethod,
-  const P extends HTTPPath,
-  const TMeta extends RpcProcedureMeta,
->(route: { method: M; path: P }, options: TMeta): ProcedureDefinition<M, P, TMeta>
-export function defineProcedure<const M extends HTTPMethod, const P extends HTTPPath>(
-  route: { method: M; path: P },
-  options?: RpcProcedureMeta,
-): ProcedureDefinition<M, P> {
+function buildRpcProcedure(method: HttpMethod, options: RpcProcedureOptions) {
   if (
-    options?.requestTimeoutMs !== undefined &&
+    options.requestTimeoutMs !== undefined &&
     (!Number.isInteger(options.requestTimeoutMs) || options.requestTimeoutMs <= 0)
   ) {
     throw new RangeError('requestTimeoutMs must be a positive integer')
   }
   if (
-    options?.requestBodyLimit !== undefined &&
+    options.requestBodyLimit !== undefined &&
     (!Number.isInteger(options.requestBodyLimit.maxBytes) || options.requestBodyLimit.maxBytes <= 0)
   ) {
     throw new RangeError('requestBodyLimit.maxBytes must be a positive integer')
   }
-  const builder = oc.meta(routeMeta(route), kobatoMeta(options ?? {})).errors(KOBATO_PROCEDURE_ERRORS)
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return builder as ProcedureDefinition<M, P>
+  return oc.meta(kobatoMeta({ ...options, httpMethod: method })).errors(KOBATO_PROCEDURE_ERRORS)
+}
+
+export function defineQuery(options: RpcProcedureOptions = {}) {
+  return buildRpcProcedure('GET', options)
+}
+
+export function defineMutation(options: RpcProcedureOptions = {}) {
+  return buildRpcProcedure('POST', options)
 }

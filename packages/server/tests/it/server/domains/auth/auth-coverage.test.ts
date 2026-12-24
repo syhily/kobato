@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
 import { establishLoginSession, logout, userSession } from '../../../../../src/domains/auth/primitives'
-import { requireRole, requireUserRole, isPostOwner, canEditPost } from '../../../../../src/domains/auth/rbac'
+import { canEditPost } from '../../../../../src/domains/auth/rbac'
 import { handleCredentialLogin } from '../../../../../src/domains/auth/services/credential'
 import { handleOtpCancel } from '../../../../../src/domains/auth/services/otp'
 import {
@@ -268,36 +268,6 @@ describe('auth/setup-token — getSetupToken & verify', () => {
 })
 
 describe('auth/rbac — predicates', () => {
-  it('requireUserRole throws on missing user', () => {
-    expect(() => requireUserRole(undefined, 'admin')).toThrow()
-  })
-
-  it('requireUserRole throws on insufficient role', () => {
-    expect(() =>
-      requireUserRole({ id: '1', name: 'T', email: 't@e.com', website: null, role: 'visitor' }, 'admin'),
-    ).toThrow()
-  })
-
-  it('requireUserRole passes for matching role', () => {
-    expect(() =>
-      requireUserRole({ id: '1', name: 'T', email: 't@e.com', website: null, role: 'admin' }, 'admin'),
-    ).not.toThrow()
-  })
-
-  it('requireRole delegates to requireUserRole', () => {
-    expect(() => requireRole(undefined, 'admin')).toThrow()
-    expect(() =>
-      requireRole({ id: '1', name: 'T', email: 't@e.com', website: null, role: 'admin' }, 'admin'),
-    ).not.toThrow()
-  })
-
-  it('isPostOwner compares authorId to viewer.id', () => {
-    const viewer = { id: '5', role: 'admin' as const }
-    expect(isPostOwner(viewer, { authorId: 5 })).toBe(true)
-    expect(isPostOwner(viewer, { authorId: 6 })).toBe(false)
-    expect(isPostOwner(viewer, { authorId: null })).toBe(false)
-  })
-
   it('canEditPost is true for admin OR owner', () => {
     const admin = { id: '1', role: 'admin' as const }
     const author = { id: '5', role: 'author' as const }

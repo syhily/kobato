@@ -1,4 +1,4 @@
-import { TELEMETRY_EXCLUDED_RPC_PATHS as SELF_TELEMETRY_PATHS } from '@kobato/api/rpc/telemetry'
+import { TELEMETRY_EXCLUDED_RPC_PATHS as SELF_TELEMETRY_PATHS } from '@kobato/api/rpc/metadata'
 
 const DROPPED_PATH_PREFIXES = ['/rum/', '/api/rum/intake', '/health', '/ready'] as const
 

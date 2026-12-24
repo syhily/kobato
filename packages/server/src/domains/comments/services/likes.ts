@@ -4,10 +4,7 @@ import type { EntityTarget } from '@kobato/db/sqlite/target'
 import { makeToken } from '@kobato/api/floor/auth/security'
 import {
   commentCountsByOwnerIds,
-  consumeLikeAndDecrement,
-  existsActiveLikeToken,
   metricsByOwnerIds,
-  metricVoteUp,
   purgeOldLikeTokens,
   recordLikeAndCount,
 } from '@kobato/db/sqlite/operations/engagement/like'
@@ -24,14 +21,6 @@ export async function increaseLikes(db: Database, target: EntityTarget): Promise
   const token = makeToken(64)
   const likes = await recordLikeAndCount(db, token, target)
   return { likes, token }
-}
-
-export async function decreaseLikes(db: Database, target: EntityTarget, token: string): Promise<boolean> {
-  return consumeLikeAndDecrement(db, target, token)
-}
-
-export async function queryLikes(db: Database, target: EntityTarget): Promise<number> {
-  return metricVoteUp(db, target)
 }
 
 export async function queryMetadata(
@@ -80,10 +69,6 @@ export async function queryMetadata(
     })
   }
   return out
-}
-
-export async function validateLikeToken(db: Database, target: EntityTarget, token: string): Promise<boolean> {
-  return existsActiveLikeToken(db, target, token)
 }
 
 export async function purgeStaleLikeTokens(db: Database): Promise<void> {
