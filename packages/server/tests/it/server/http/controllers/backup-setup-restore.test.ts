@@ -25,10 +25,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const mockIsSetupTokenActive = vi.fn<(db: Database) => Promise<boolean>>()
 const mockLiveSetupToken = vi.fn<() => Promise<string | null>>()
 const mockRestoreFromStagedBackup =
-  vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['restoreFromStagedBackup']>()
+  vi.fn<(typeof import('@kobato/server/domains/backup/restore'))['restoreFromStagedBackup']>()
 const mockAssertStagedBackupContainsAdmin =
-  vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['assertStagedBackupContainsAdmin']>()
-const mockStageBackup = vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['stageBackup']>()
+  vi.fn<(typeof import('@kobato/server/domains/backup/restore'))['assertStagedBackupContainsAdmin']>()
+const mockStageBackup = vi.fn<(typeof import('@kobato/server/domains/backup/restore'))['stageBackup']>()
 const mockStartRestoreJob =
   vi.fn<
     (
@@ -52,8 +52,8 @@ vi.mock(import('@kobato/server/domains/auth/setup-token'), async (importOriginal
   }
 })
 
-vi.mock('@kobato/server/domains/backup/services/restore', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/domains/backup/services/restore')>()
+vi.mock('@kobato/server/domains/backup/restore', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/domains/backup/restore')>()
   return {
     ...actual,
     stageBackup: (...args: Parameters<typeof mockStageBackup>) => mockStageBackup(...args),
@@ -112,7 +112,7 @@ async function seedAdmin(target: Database = db): Promise<number> {
 }
 
 async function makePasswordRequiredError(dir: string): Promise<Error> {
-  const restoreModule = await import('@kobato/server/domains/backup/services/restore')
+  const restoreModule = await import('@kobato/server/domains/backup/restore')
   const uploadPath = join(dir, 'upload.bin')
   writeFileSync(uploadPath, 'raw-encrypted-bytes')
   return new restoreModule.EncryptedBackupPasswordRequired(dir, uploadPath)

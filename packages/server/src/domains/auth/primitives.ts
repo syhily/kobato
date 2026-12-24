@@ -4,7 +4,6 @@ import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import { deleteSessionById, deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { updateLastLogin } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
-import { recordSessionActivity, recordSessionLogin } from '@kobato/server/domains/auth/services/sessions'
 import {
   type BlogSession,
   commitSessionWithMaxAge,
@@ -12,6 +11,7 @@ import {
   resolveSessionMaxAge,
   type SessionUser,
 } from '@kobato/server/domains/auth/session-storage'
+import { recordSessionActivity, recordSessionLogin } from '@kobato/server/domains/auth/sessions'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 

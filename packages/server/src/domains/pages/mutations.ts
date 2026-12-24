@@ -3,7 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PageMetaRow } from '@kobato/db/sqlite/types'
-import type { MetaWriteInput } from '@kobato/server/domains/content/schemas/meta-fields'
+import type { MetaWriteInput } from '@kobato/server/domains/content/meta-fields'
 
 import {
   createEntityWithSlug,
@@ -26,11 +26,11 @@ import {
   recordForceOverwriteAudit,
   saveBody,
   type RevisionLifecycle,
+  rethrowSlugConflict,
 } from '@kobato/server/domains/content/lifecycle'
+import { isLive } from '@kobato/server/domains/content/live-gate'
+import { resolveContentLanguage } from '@kobato/server/domains/content/meta-fields'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
-import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
 import { toAdminPageDto, toCmsPage } from '@kobato/server/domains/pages/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -58,10 +58,6 @@ function pageOgTarget(meta: PageMetaRow) {
     summary: meta.summary || requireSettingsSection('siteIdentity').description,
     cover: meta.cover,
   }
-}
-
-function findPageMetaById(db: Database, id: number): PageMetaRow | null {
-  return findEntityMetaById(db, 'page', id)
 }
 
 function rethrowPageSlugConflict(err: unknown, slug: string): never {
@@ -114,7 +110,7 @@ export async function updatePageMeta(db: Database, input: PageMetaWriteInput & {
   const id = input.id
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'page' })
-  const existing = findPageMetaById(db, id)
+  const existing = findEntityMetaById(db, 'page', id)
   assertPageExists(existing)
   const now = new Date()
   try {
@@ -151,7 +147,7 @@ export async function updatePageMeta(db: Database, input: PageMetaWriteInput & {
 }
 
 export async function deletePageMeta(db: Database, id: number): Promise<{ deleted: boolean }> {
-  const meta = findPageMetaById(db, id)
+  const meta = findEntityMetaById(db, 'page', id)
   assertPageExists(meta)
   const deleted = softDeleteEntityWithSlug(db, 'page', id)
   if (deleted) {
@@ -165,7 +161,7 @@ export async function restorePageMeta(
   db: Database,
   id: number,
 ): Promise<{ restored: boolean; warningDescriptors?: ErrorMessageDescriptor[] }> {
-  const meta = findPageMetaById(db, id)
+  const meta = findEntityMetaById(db, 'page', id)
   assertPageExists(meta)
   const result = restoreEntityReclaimingSlug(db, 'page', id)
   if (!result.restored || result.meta === null) {
@@ -197,7 +193,7 @@ export async function unpublishPageMeta(
   db: Database,
   id: number,
 ): Promise<{ unpublished: boolean; dto: AdminPageDto }> {
-  const existing = findPageMetaById(db, id)
+  const existing = findEntityMetaById(db, 'page', id)
   assertPageExists(existing)
   if (!existing.published) {
     return { unpublished: false, dto: toAdminPageDto(existing) }
@@ -213,7 +209,9 @@ export async function unpublishPageMeta(
 
 export const pageRevisionLifecycle: RevisionLifecycle<PageMetaRow, Page, { role: string }> = {
   entityType: 'page',
-  findMetaById: findPageMetaById,
+  findMetaById(db, id) {
+    return findEntityMetaById(db, 'page', id)
+  },
   findPublicMetaBySlug(db, slug) {
     return findPublicEntityMetaBySlug(db, 'page', slug)
   },

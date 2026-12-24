@@ -9,7 +9,7 @@ import { buildSessionWithSid, commitSession, getSession } from '@kobato/server/d
 import { liveSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '@kobato/server/domains/backup/restore-machine'
 import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/install-flow'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { __installDevHostStateForTests, __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'

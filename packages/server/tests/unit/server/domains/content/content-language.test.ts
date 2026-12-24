@@ -5,7 +5,7 @@ import {
   canonicalContentLanguage,
   isContentLanguageInput,
 } from '@kobato/api/floor/i18n/content-language'
-import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
+import { resolveContentLanguage } from '@kobato/server/domains/content/meta-fields'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'

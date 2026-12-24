@@ -8,7 +8,7 @@ import {
   deleteBackup,
   getBackupStream,
   isValidBackupStoragePath,
-} from '@kobato/server/domains/backup/services/backup'
+} from '@kobato/server/domains/backup/backup'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { assertInstance } from '@kobato/server/tests/utils/assert'

@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findContentById } from '@kobato/db/sqlite/operations/content/entity-revision'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
+import { isLive } from '@kobato/server/domains/content/live-gate'
 import { hydrateImageRefs } from '@kobato/server/domains/images/enhance'
 import { toCmsPage } from '@kobato/server/domains/pages/projection'
 

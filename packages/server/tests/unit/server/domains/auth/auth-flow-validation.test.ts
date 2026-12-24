@@ -1,5 +1,5 @@
 import { authValidationMessages, signUpAdminSchema } from '@kobato/server/domains/auth/schema'
-import { authFlowValidationError } from '@kobato/server/domains/auth/services/shared'
+import { authFlowValidationError } from '@kobato/server/domains/auth/shared'
 import { describe, expect, it } from 'vitest'
 
 const VALID_INPUT = { title: 'Blog', name: 'Ada', email: 'ada@example.com', password: 'Password1234' }

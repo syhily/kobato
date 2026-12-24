@@ -18,7 +18,7 @@ vi.mock('@kobato/server/infra/lexical/shiki', () => ({
   shikiTransformers: () => [],
 }))
 
-import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/services/lexical/canonicalize'
+import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/canonicalize'
 import { DomainError, toWireError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {

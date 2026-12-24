@@ -1,7 +1,7 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { analyzeDatabase } from '@kobato/db/sqlite/operations/system/maintenance'
-import { cleanupPreRestoreFiles, rollbackPreRestoreFiles } from '@kobato/server/domains/backup/services/restore'
+import { cleanupPreRestoreFiles, rollbackPreRestoreFiles } from '@kobato/server/domains/backup/restore'
 import { restartServer } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
 

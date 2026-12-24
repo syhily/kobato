@@ -3,12 +3,8 @@ import type { Readable } from 'node:stream'
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { isInMemoryPath } from '@kobato/db/sqlite/database'
 import { stagedContentDbHasLiveAdmin } from '@kobato/db/sqlite/operations/system/backup'
-import {
-  BackupDecryptionError,
-  createBackupDecipher,
-  isEncryptedBackup,
-} from '@kobato/server/domains/backup/services/crypto'
-import { isTarArchive, listTarEntriesInFile } from '@kobato/server/domains/backup/services/tar'
+import { BackupDecryptionError, createBackupDecipher, isEncryptedBackup } from '@kobato/server/domains/backup/crypto'
+import { isTarArchive, listTarEntriesInFile } from '@kobato/server/domains/backup/tar'
 import {
   ConfigFileError,
   CONFIG_FILE_NAME,

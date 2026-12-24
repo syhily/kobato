@@ -1,5 +1,5 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { MetaRowBase } from '@kobato/server/domains/content/schemas/meta-fields'
+import type { MetaRowBase } from '@kobato/server/domains/content/meta-fields'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'

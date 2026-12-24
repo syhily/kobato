@@ -8,7 +8,7 @@ import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/
 import { type BinarySlot } from '@kobato/server/assets/defaults'
 import { generateFaviconPack } from '@kobato/server/domains/assets/generate'
 import { deleteBrandingObject, ensureMatchesSlot, putBrandingObject } from '@kobato/server/domains/assets/storage'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { refreshBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { activeBackend } from '@kobato/server/infra/storage/registry'

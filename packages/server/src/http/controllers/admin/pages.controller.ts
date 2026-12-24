@@ -4,7 +4,7 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
-import { metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
+import { metaWriteInputFromWire } from '@kobato/server/domains/content/meta-fields'
 import {
   getPageDetailForAdmin,
   listPageRevisionsForAdmin,

@@ -8,8 +8,8 @@ import {
   getObservabilityRuntimeStatus,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/install-flow'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

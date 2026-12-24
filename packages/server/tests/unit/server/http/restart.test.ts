@@ -7,7 +7,7 @@ import { RESTART_REPLAY_STEPS } from '@kobato/server/bootstrap/start-kobato'
 import {
   __clearSectionChangeHandlersForTests,
   registerSectionChangeHandler,
-} from '@kobato/server/domains/settings/services/section-changes'
+} from '@kobato/server/domains/settings/section-changes'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import {
   configureRestart,

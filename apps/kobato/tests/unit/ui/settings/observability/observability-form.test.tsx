@@ -5,7 +5,7 @@ import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
+import { mergeSectionPatch } from '@kobato/server/domains/settings/merge-section-patch'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'

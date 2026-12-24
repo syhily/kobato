@@ -1,4 +1,4 @@
-import { createBackup, cleanupOldBackups } from '@kobato/server/domains/backup/services/backup'
+import { createBackup, cleanupOldBackups } from '@kobato/server/domains/backup/backup'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { jobDb, registerJob } from '@kobato/server/infra/job-registry'

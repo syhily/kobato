@@ -7,7 +7,7 @@ import {
   restoreFromStagedBackup,
   stageBackup,
   type RestoreOptions,
-} from '@kobato/server/domains/backup/services/restore'
+} from '@kobato/server/domains/backup/restore'
 import {
   isTarArchive,
   readCString,
@@ -15,7 +15,7 @@ import {
   TAR_BLOCK,
   tarEntryHeader,
   tarPaddingSize,
-} from '@kobato/server/domains/backup/services/tar'
+} from '@kobato/server/domains/backup/tar'
 import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'

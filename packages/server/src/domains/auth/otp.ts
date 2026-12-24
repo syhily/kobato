@@ -10,7 +10,7 @@ import {
   authFlowSuccess,
   type AuthFlowResult,
   type AuthFlowContext,
-} from '@kobato/server/domains/auth/services/shared'
+} from '@kobato/server/domains/auth/shared'
 import { issueOtpToken, verifyOtpToken } from '@kobato/server/domains/auth/verification-tokens'
 import { sendSignInOtp } from '@kobato/server/infra/email/sender'
 import { descriptorFor } from '@kobato/server/infra/http/errors'

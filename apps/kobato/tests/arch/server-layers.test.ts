@@ -49,7 +49,7 @@ function offendersOf(entries: typeof scanned): string[] {
 
 const RENDER_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   'feed/generator.tsx': [
-    'domains/content/services/body-html',
+    'domains/content/body-html',
     'domains/posts/feed',
     'domains/taxonomies/categories/query',
     'domains/taxonomies/tags/service',

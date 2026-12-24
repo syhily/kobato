@@ -2,7 +2,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { formatBytes } from '@kobato/api/floor/settings/format'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { apiRouter } from '@kobato/server/http/api-router'
 import { errorJsonResponse } from '@kobato/server/http/errors'

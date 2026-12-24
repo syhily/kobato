@@ -1,8 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  rewriteAssetReference,
-  rewriteLexicalBodyAssetUrls,
-} from '@kobato/server/domains/content/services/asset-url-backfill'
+import { rewriteAssetReference, rewriteLexicalBodyAssetUrls } from '@kobato/server/domains/content/asset-url-backfill'
 import { lexicalBodyWith, lexicalImage } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 

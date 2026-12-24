@@ -5,7 +5,7 @@ import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { isMemberOf, isRecord } from '@kobato/api/floor/utils/type-guards'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
+import { mergeSectionPatch } from '@kobato/server/domains/settings/merge-section-patch'
 import { ORPCError } from '@orpc/server'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
 

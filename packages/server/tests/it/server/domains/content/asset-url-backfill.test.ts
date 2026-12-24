@@ -10,7 +10,7 @@ import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
 import {
   backfillStorageAssetUrls,
   runAssetUrlBackfillOnceAtBoot,
-} from '@kobato/server/domains/content/services/asset-url-backfill'
+} from '@kobato/server/domains/content/asset-url-backfill'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody, lexicalBodyWith, lexicalImage, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'

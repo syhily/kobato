@@ -11,7 +11,7 @@ import type {
   SaveBodyInput,
   SaveBodyOutcome,
 } from '@kobato/server/domains/content/lifecycle'
-import type { MetaWriteInput } from '@kobato/server/domains/content/schemas/meta-fields'
+import type { MetaWriteInput } from '@kobato/server/domains/content/meta-fields'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -33,11 +33,15 @@ import { findCategoryById } from '@kobato/db/sqlite/operations/taxonomy/category
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { canEditPost } from '@kobato/server/domains/auth/rbac'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
-import { loadDraftPreviewBySlug, recordForceOverwriteAudit, saveBody } from '@kobato/server/domains/content/lifecycle'
+import {
+  loadDraftPreviewBySlug,
+  recordForceOverwriteAudit,
+  saveBody,
+  rethrowSlugConflict,
+} from '@kobato/server/domains/content/lifecycle'
+import { isLive, isPromoted } from '@kobato/server/domains/content/live-gate'
+import { resolveContentLanguage } from '@kobato/server/domains/content/meta-fields'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
-import { isLive, isPromoted } from '@kobato/server/domains/content/schemas/live-gate'
-import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
-import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
 import { resolveCategoryName, toAdminPostDto, toCmsPost } from '@kobato/server/domains/posts/projection'
 import { runPostPublishHooks } from '@kobato/server/domains/posts/publish-hooks'
 import { indexPostFromRevision } from '@kobato/server/domains/posts/search-index'
@@ -151,10 +155,6 @@ function rethrowPostSlugConflict(err: unknown, slug: string): never {
   rethrowSlugConflict(err, 'post', slug)
 }
 
-function findPostMetaById(db: Database, id: number): PostMetaRow | null {
-  return findEntityMetaById(db, 'post', id)
-}
-
 export async function createPostMeta(
   db: Database,
   input: PostMetaWriteInput,
@@ -209,7 +209,7 @@ export async function updatePostMeta(
   const id = input.id
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'post' })
-  const existing = findPostMetaById(db, id)
+  const existing = findEntityMetaById(db, 'post', id)
   assertOwnPostOr404(existing, viewer)
   if (input.categoryId != null && (await findCategoryById(db, input.categoryId)) === null) {
     throw new DomainError('BAD_REQUEST', descriptorFor('content.error.categoryNotFound'))
@@ -259,7 +259,7 @@ export async function updatePostMeta(
 }
 
 export async function deletePostMeta(db: Database, id: number, viewer?: ViewerIdentity): Promise<{ deleted: boolean }> {
-  const meta = findPostMetaById(db, id)
+  const meta = findEntityMetaById(db, 'post', id)
   assertOwnPostOr404(meta, viewer)
   const deleted = softDeleteEntityWithSlug(db, 'post', id)
   if (deleted) {
@@ -274,7 +274,7 @@ export async function restorePostMeta(
   id: number,
   viewer?: ViewerIdentity,
 ): Promise<{ restored: boolean; warningDescriptors?: ErrorMessageDescriptor[] }> {
-  const meta = findPostMetaById(db, id)
+  const meta = findEntityMetaById(db, 'post', id)
   assertOwnPostOr404(meta, viewer)
   const result = restoreEntityReclaimingSlug(db, 'post', id)
   if (!result.restored || result.meta === null) {
@@ -314,7 +314,7 @@ export async function unpublishPostMeta(
   id: number,
   viewer?: ViewerIdentity,
 ): Promise<{ unpublished: boolean; dto: AdminPostDto }> {
-  const existing = findPostMetaById(db, id)
+  const existing = findEntityMetaById(db, 'post', id)
   assertOwnPostOr404(existing, viewer)
   if (!existing.published) {
     const extras = await loadPostExtras(db, existing)
@@ -332,7 +332,9 @@ export async function unpublishPostMeta(
 
 export const postRevisionLifecycle: RevisionLifecycle<PostMetaRow, Post> = {
   entityType: 'post',
-  findMetaById: findPostMetaById,
+  findMetaById(db, id) {
+    return findEntityMetaById(db, 'post', id)
+  },
   findPublicMetaBySlug(db, slug) {
     return findPublicEntityMetaBySlug(db, 'post', slug)
   },

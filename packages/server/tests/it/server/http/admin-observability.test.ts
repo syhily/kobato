@@ -11,9 +11,9 @@ import {
   __resetObservabilityRuntimeForTests,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
-import { registerSectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
+import { hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/install-flow'
+import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'

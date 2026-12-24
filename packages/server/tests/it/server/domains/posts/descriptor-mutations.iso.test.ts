@@ -3,7 +3,7 @@ import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable, postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
+import { isLive } from '@kobato/server/domains/content/live-gate'
 import {
   createPostMeta,
   deletePostMeta,

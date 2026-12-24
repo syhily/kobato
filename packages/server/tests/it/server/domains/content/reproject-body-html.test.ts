@@ -1,6 +1,6 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
-import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/services/reproject-body-html'
+import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/reproject-body-html'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'

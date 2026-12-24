@@ -31,7 +31,13 @@ describe('public read runner — redirect passthrough', () => {
     const signal = redirect()
     const load = (): Promise<string | ContentRedirectSignal> => Promise.resolve(signal)
 
-    const verdict = await servePublicDetailRead(context, ETAG, load, () => readOf(ETAG))
+    const verdict = await servePublicDetailRead(
+      context,
+      ETAG,
+      load,
+      () => readOf(ETAG),
+      (value, etag) => ({ kind: 'served', etag, value }),
+    )
 
     expect(verdict).toBe(signal)
     expect(trackPageView).not.toHaveBeenCalled()
@@ -43,7 +49,13 @@ describe('public read runner — not-modified verdict', () => {
     const context = makePublicCtx()
     const load = vi.fn((): Promise<string> => Promise.resolve('listing'))
 
-    const verdict = await servePublicRead(context, ETAG, load, () => readOf(ETAG))
+    const verdict = await servePublicRead(
+      context,
+      ETAG,
+      load,
+      () => readOf(ETAG),
+      (value, etag) => ({ kind: 'served', etag, value }),
+    )
 
     expect(verdict).toEqual({ kind: 'not-modified', etag: ETAG })
     expect(load).toHaveBeenCalledTimes(1)
@@ -54,7 +66,13 @@ describe('public read runner — not-modified verdict', () => {
     const context = makePublicCtx()
     const load = (): Promise<string> => Promise.resolve('listing')
 
-    const verdict = await servePublicRead(context, OTHER_ETAG, load, () => readOf(ETAG))
+    const verdict = await servePublicRead(
+      context,
+      OTHER_ETAG,
+      load,
+      () => readOf(ETAG),
+      (value, etag) => ({ kind: 'served', etag, value }),
+    )
 
     expect(verdict).toEqual({ kind: 'served', etag: ETAG, value: 'payload' })
   })
@@ -66,11 +84,13 @@ describe('public read runner — served verdict', () => {
     const target: EntityTarget = { type: 'post', ownerId: 7 }
     const load = vi.fn((): Promise<string> => Promise.resolve('body-html'))
 
-    const verdict = await servePublicRead(context, OTHER_ETAG, load, (loaded) => ({
-      etag: ETAG,
-      target,
-      value: `${loaded}-resolved`,
-    }))
+    const verdict = await servePublicRead(
+      context,
+      OTHER_ETAG,
+      load,
+      (loaded) => ({ etag: ETAG, target, value: `${loaded}-resolved` }),
+      (value, etag) => ({ kind: 'served', etag, value }),
+    )
 
     expect(verdict).toEqual({ kind: 'served', etag: ETAG, value: 'body-html-resolved' })
     expect(load).toHaveBeenCalledTimes(1)
@@ -85,7 +105,13 @@ describe('public read runner — served verdict', () => {
     const context = makeAuthedCtx({ role: 'admin', clientAddress: '198.51.100.4' })
     const load = (): Promise<string> => Promise.resolve('listing')
 
-    await servePublicRead(context, OTHER_ETAG, load, () => readOf(ETAG))
+    await servePublicRead(
+      context,
+      OTHER_ETAG,
+      load,
+      () => readOf(ETAG),
+      (value, etag) => ({ kind: 'served', etag, value }),
+    )
 
     expect(trackPageView).toHaveBeenCalledTimes(1)
     expect(trackPageView).toHaveBeenCalledWith(context.requestFacts, null, {
@@ -100,7 +126,13 @@ describe('public read runner — nullable detail etags', () => {
     const context = makePublicCtx()
     const load = (): Promise<string> => Promise.resolve('draft-payload')
 
-    const verdict = await servePublicRead(context, '*', load, () => readOf(null))
+    const verdict = await servePublicRead(
+      context,
+      '*',
+      load,
+      () => readOf(null),
+      (value, etag) => ({ kind: 'served', etag, value }),
+    )
 
     expect(verdict).toEqual({ kind: 'served', etag: null, value: 'payload' })
     expect(trackPageView).toHaveBeenCalledTimes(1)

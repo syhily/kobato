@@ -1,10 +1,10 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { AuthFlowContext } from '@kobato/server/domains/auth/services/shared'
+import type { AuthFlowContext } from '@kobato/server/domains/auth/shared'
 
 import { findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
+import { sendMagicLink } from '@kobato/server/domains/auth/magic-link'
 import { isPasskeySigninUser } from '@kobato/server/domains/auth/passkey/gate'
-import { sendMagicLink } from '@kobato/server/domains/auth/services/magic-link'
-import { authFlowError, isMailLoginReady } from '@kobato/server/domains/auth/services/shared'
+import { authFlowError, isMailLoginReady } from '@kobato/server/domains/auth/shared'
 import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 import z from 'zod'
 

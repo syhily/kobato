@@ -1,12 +1,12 @@
-import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
+import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/auth/shared'
 
 import { findUserByEmail, verifyUserPassword } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { sendOtpAndStageSession } from '@kobato/server/domains/auth/otp'
 import { isPasskeySigninUser } from '@kobato/server/domains/auth/passkey/gate'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
 import { signInSchema } from '@kobato/server/domains/auth/schema'
-import { sendOtpAndStageSession } from '@kobato/server/domains/auth/services/otp'
-import { authFlowError, isMailLoginReady } from '@kobato/server/domains/auth/services/shared'
+import { authFlowError, isMailLoginReady } from '@kobato/server/domains/auth/shared'
 import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 
 export async function handleCredentialLogin(

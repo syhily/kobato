@@ -9,7 +9,7 @@ import {
   type ContentMetaIdentityFields,
   type ContentMetaRowFields,
   type ContentMetaWriteFields,
-} from '@kobato/server/domains/content/schemas/meta-fields'
+} from '@kobato/server/domains/content/meta-fields'
 import { describe, expect, it } from 'vitest'
 
 const IDENTITY_FIELDS: readonly (keyof ContentMetaIdentityFields)[] = [

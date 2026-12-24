@@ -4,10 +4,11 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import type { ContentType, PublishLatestResult, SaveDraftResult } from '@kobato/server/domains/content/schemas/revision'
-import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
+import type { MusicEmbedResolver } from '@kobato/server/domains/content/music-snapshot'
+import type { ContentType, PublishLatestResult, SaveDraftResult } from '@kobato/server/domains/content/revision'
 
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
+import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
 import {
   findContentById,
   findLatestDraft,
@@ -17,12 +18,12 @@ import {
   saveDraftRevision,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { collectLexicalHeadings, collectLexicalImageStoragePaths } from '@kobato/document/headless/collect'
+import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/canonicalize'
+import { syncLibraryImageBlocks } from '@kobato/server/domains/content/image-sync'
+import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/music-snapshot'
 import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
+import { isEquivalentToPublishedLatest } from '@kobato/server/domains/content/revision'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
-import { isEquivalentToPublishedLatest } from '@kobato/server/domains/content/schemas/revision'
-import { syncLibraryImageBlocks } from '@kobato/server/domains/content/services/image-sync'
-import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/services/lexical/canonicalize'
-import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/services/lexical/music-snapshot'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { computeBodyProjections, type BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger, type Logger } from '@kobato/server/infra/logger'
@@ -227,4 +228,11 @@ function projectSaveResult(result: SaveDraftResult | PublishLatestResult): SaveB
     }
   }
   return { status: 'saved', revision: toAdminRevisionDto(result.row) }
+}
+
+export function rethrowSlugConflict(err: unknown, entityType: ContentType, slug: string): never {
+  if (isUniqueConstraintError(err, `${entityType}.slug`) || isUniqueConstraintError(err, 'slug_registry.slug')) {
+    throw new DomainError('CONFLICT', descriptorFor('content.error.slugConflict', { slug }))
+  }
+  throw err
 }

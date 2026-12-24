@@ -19,7 +19,7 @@ const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog
 
 const { createPageMeta, deletePageMeta, restorePageMeta, pageRevisionLifecycle, unpublishPageMeta, updatePageMeta } =
   await import('@kobato/server/domains/pages/mutations')
-const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
+const { rethrowSlugConflict } = await import('@kobato/server/domains/content/lifecycle')
 const lifecycle = await import('@kobato/server/domains/content/lifecycle')
 
 const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')

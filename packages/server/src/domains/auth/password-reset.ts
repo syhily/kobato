@@ -21,7 +21,7 @@ import {
   authFlowSuccess,
   type AuthFlowResult,
   type AuthFlowContext,
-} from '@kobato/server/domains/auth/services/shared'
+} from '@kobato/server/domains/auth/shared'
 import { consumeToken, issueResetToken, revokeTokensFor } from '@kobato/server/domains/auth/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
 import { sendPasswordReset } from '@kobato/server/infra/email/sender'

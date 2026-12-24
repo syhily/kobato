@@ -2,7 +2,7 @@ import {
   cleanupPreRestoreFiles,
   recoverPreRestoreFiles,
   rollbackPreRestoreFiles,
-} from '@kobato/server/domains/backup/services/restore'
+} from '@kobato/server/domains/backup/restore'
 import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
 import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

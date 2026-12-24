@@ -14,7 +14,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { resolveSrcToStoragePath } from '@kobato/server/domains/images/resolve'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger } from '@kobato/server/infra/logger'
 import { getPublicBaseUrl, parseAssetUrl } from '@kobato/server/infra/storage/public-url'

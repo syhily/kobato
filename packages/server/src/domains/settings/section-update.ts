@@ -9,16 +9,13 @@ import type { SectionUpdateOptions } from '@kobato/server/domains/settings/secti
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
+import { refreshBlogSettings } from '@kobato/server/domains/settings/hydrate'
+import { mergeSectionPatch } from '@kobato/server/domains/settings/merge-section-patch'
+import { applySectionPatch, encryptSecretsInRow } from '@kobato/server/domains/settings/secrets-write'
+import { sectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
+import { assertSectionPatchKeys, INVALID_SETTINGS_DESCRIPTOR } from '@kobato/server/domains/settings/section-patch'
 import { SECTION_BEHAVIOURS } from '@kobato/server/domains/settings/sections/behaviours'
 import { validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
-import { applySectionPatch, encryptSecretsInRow } from '@kobato/server/domains/settings/services/secrets-write'
-import { sectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
-import {
-  assertSectionPatchKeys,
-  INVALID_SETTINGS_DESCRIPTOR,
-} from '@kobato/server/domains/settings/services/section-patch'
 import { DomainError, descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 

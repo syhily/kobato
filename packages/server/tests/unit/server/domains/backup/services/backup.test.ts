@@ -5,7 +5,7 @@ import {
   resetBackupEncryption,
   resolveStoredEncryptionPassword,
   wireBackupEncryption,
-} from '@kobato/server/domains/backup/services/backup'
+} from '@kobato/server/domains/backup/backup'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { afterEach, describe, expect, it } from 'vitest'
 

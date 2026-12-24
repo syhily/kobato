@@ -1,10 +1,10 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createBackupCipher, isEncryptedBackup } from '@kobato/server/domains/backup/services/crypto'
+import { createBackupCipher, isEncryptedBackup } from '@kobato/server/domains/backup/crypto'
 import {
   EncryptedBackupPasswordRequired,
   decompressedSizeGuard,
   stageBackup,
-} from '@kobato/server/domains/backup/services/restore'
+} from '@kobato/server/domains/backup/restore'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { extractBackupFile, unpackBackupPayload, packTar } from '@kobato/server/tests/utils/backup-buffer'
 import { existsSync, readFileSync, rmSync } from 'node:fs'

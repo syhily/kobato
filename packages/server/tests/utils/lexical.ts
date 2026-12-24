@@ -1,6 +1,6 @@
 import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
+import type { MusicEmbedResolver } from '@kobato/server/domains/content/music-snapshot'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 

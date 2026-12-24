@@ -6,7 +6,7 @@ import { emptyLexicalBody, lexicalBodyWith, lexicalImage, lexicalParagraph } fro
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const { syncLibraryImageBlocks } = await import('@kobato/server/domains/content/services/image-sync')
+const { syncLibraryImageBlocks } = await import('@kobato/server/domains/content/image-sync')
 
 const db = getTestDb()
 

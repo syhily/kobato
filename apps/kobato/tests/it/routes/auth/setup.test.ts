@@ -13,9 +13,9 @@ vi.mock('@kobato/sdk/browser/client', async () => {
   return createOrpcClientMockModule()
 })
 
-vi.mock('@kobato/server/domains/auth/services/setup', async () => {
-  const actual = await vi.importActual<typeof import('@kobato/server/domains/auth/services/setup')>(
-    '@kobato/server/domains/auth/services/setup',
+vi.mock('@kobato/server/domains/auth/setup', async () => {
+  const actual = await vi.importActual<typeof import('@kobato/server/domains/auth/setup')>(
+    '@kobato/server/domains/auth/setup',
   )
   return {
     ...actual,
@@ -27,7 +27,7 @@ const CSRF_TOKEN = 'setup-route-csrf-token'
 
 const db = getTestDb()
 
-const flows = await import('@kobato/server/domains/auth/services/setup')
+const flows = await import('@kobato/server/domains/auth/setup')
 const { __resetRateLimitsForTests, tryKeyedRateLimit } = await import('@kobato/server/infra/rate-limit')
 const route = await import('@/routes/auth/setup/index')
 

@@ -10,7 +10,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/post'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { queryMetadata } from '@kobato/server/domains/comments/services/likes'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
+import { isLive } from '@kobato/server/domains/content/live-gate'
 import {
   hydratePostImages,
   listPostCards,

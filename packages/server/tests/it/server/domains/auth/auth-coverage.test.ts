@@ -6,19 +6,19 @@ import { revokeSessionById } from '@kobato/db/sqlite/operations/identity/session
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { verification, user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { handleCredentialLogin } from '@kobato/server/domains/auth/credential'
+import { handleOtpCancel } from '@kobato/server/domains/auth/otp'
 import { establishLoginSession, logout, userSession } from '@kobato/server/domains/auth/primitives'
 import { canEditPost } from '@kobato/server/domains/auth/rbac'
-import { handleCredentialLogin } from '@kobato/server/domains/auth/services/credential'
-import { handleOtpCancel } from '@kobato/server/domains/auth/services/otp'
+import { revokeSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
+import { getRequestSession } from '@kobato/server/domains/auth/session-storage'
 import {
   recordSessionLogin,
   findSessionMeta,
   recordSessionActivity,
   listSessionsByUser,
   listAllSessions,
-} from '@kobato/server/domains/auth/services/sessions'
-import { revokeSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
-import { getRequestSession } from '@kobato/server/domains/auth/session-storage'
+} from '@kobato/server/domains/auth/sessions'
 import {
   getSetupToken,
   invalidateSetupToken,

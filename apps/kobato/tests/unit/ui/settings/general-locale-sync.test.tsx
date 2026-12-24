@@ -4,7 +4,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { publishLocaleChange } from '@kobato/sdk/document/locale-sync'
 import { LocaleSyncProvider } from '@kobato/sdk/document/LocaleSyncProvider'
-import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
+import { mergeSectionPatch } from '@kobato/server/domains/settings/merge-section-patch'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 // @vitest-environment happy-dom
 import { QueryClientProvider } from '@tanstack/react-query'

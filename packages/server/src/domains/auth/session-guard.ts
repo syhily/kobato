@@ -6,7 +6,7 @@ import {
   deleteSessionsOfUser as revokeAllSessionsOfUser,
 } from '@kobato/db/sqlite/operations/identity/session'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
-import { findSessionMeta } from '@kobato/server/domains/auth/services/sessions'
+import { findSessionMeta } from '@kobato/server/domains/auth/sessions'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface SessionRevocation {

@@ -1,4 +1,4 @@
-import { createBackup } from '@kobato/server/domains/backup/services/backup'
+import { createBackup } from '@kobato/server/domains/backup/backup'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { extractBackupFile, unpackTar } from '@kobato/server/tests/utils/backup-buffer'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

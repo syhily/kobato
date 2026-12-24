@@ -1,6 +1,6 @@
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
+import { hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
+import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'

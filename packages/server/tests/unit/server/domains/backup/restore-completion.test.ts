@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const lifecycleModule = await import('@kobato/server/infra/lifecycle')
-const restoreModule = await import('@kobato/server/domains/backup/services/restore')
+const restoreModule = await import('@kobato/server/domains/backup/restore')
 
 const restartServer = vi.spyOn(lifecycleModule, 'restartServer').mockResolvedValue(unsafeCast<never>(undefined))
 const rollbackPreRestoreFiles = vi.spyOn(restoreModule, 'rollbackPreRestoreFiles')

@@ -12,11 +12,7 @@ export interface PublicRead<E extends string | null, T> {
   readonly value: T
 }
 
-export type PublicReadServed<E extends string | null, T> =
-  | ContentNotModifiedSignal
-  | { readonly kind: 'served'; readonly etag: E; readonly value: T }
-
-export type PublicReadVerdict<E extends string | null, T> = ContentRedirectSignal | PublicReadServed<E, T>
+export type PublicReadResponse<R> = ContentNotModifiedSignal | R
 
 function trackServedPageView(context: HandlerContext, target: EntityTarget | null): void {
   trackPageView(context.requestFacts, target, {
@@ -25,37 +21,40 @@ function trackServedPageView(context: HandlerContext, target: EntityTarget | nul
   })
 }
 
-function settlePublicRead<E extends string | null, T>(
+function settlePublicRead<E extends string | null, V, R>(
   context: HandlerContext,
   ifNoneMatch: string | undefined,
-  read: PublicRead<E, T>,
-): PublicReadServed<E, T> {
+  read: PublicRead<E, V>,
+  toOk: (value: V, etag: E) => R,
+): PublicReadResponse<R> {
   if (read.etag !== null && etagHeaderMatches(ifNoneMatch, read.etag)) {
     return { kind: 'not-modified', etag: read.etag }
   }
 
   trackServedPageView(context, read.target)
-  return { kind: 'served', etag: read.etag, value: read.value }
+  return toOk(read.value, read.etag)
 }
 
-export async function servePublicRead<E extends string | null, T>(
+export async function servePublicRead<E extends string | null, T, R>(
   context: HandlerContext,
   ifNoneMatch: string | undefined,
   load: () => Promise<T>,
   toRead: (loaded: T) => PublicRead<E, T>,
-): Promise<PublicReadServed<E, T>> {
-  return settlePublicRead(context, ifNoneMatch, toRead(await load()))
+  toOk: (value: T, etag: E) => R,
+): Promise<PublicReadResponse<R>> {
+  return settlePublicRead(context, ifNoneMatch, toRead(await load()), toOk)
 }
 
-export async function servePublicDetailRead<E extends string | null, U, V = U>(
+export async function servePublicDetailRead<E extends string | null, U, V, R>(
   context: HandlerContext,
   ifNoneMatch: string | undefined,
   load: () => Promise<ContentRedirectSignal | U>,
   toRead: (loaded: U) => PublicRead<E, V>,
-): Promise<PublicReadVerdict<E, V>> {
+  toOk: (value: V, etag: E) => R,
+): Promise<ContentRedirectSignal | PublicReadResponse<R>> {
   const loaded = await load()
   if (isContentRedirectSignal(loaded)) {
     return loaded
   }
-  return settlePublicRead(context, ifNoneMatch, toRead(loaded))
+  return settlePublicRead(context, ifNoneMatch, toRead(loaded), toOk)
 }

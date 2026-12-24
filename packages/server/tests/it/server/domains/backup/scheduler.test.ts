@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const createBackup = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue({ path: '/backup' })
 const cleanupOldBackups = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue(undefined)
 
-vi.mock('@kobato/server/domains/backup/services/backup', () => ({
+vi.mock('@kobato/server/domains/backup/backup', () => ({
   createBackup: (...args: Parameters<typeof createBackup>) => createBackup(...args),
   cleanupOldBackups: (...args: Parameters<typeof cleanupOldBackups>) => cleanupOldBackups(...args),
   wireBackupSnapshots: vi.fn(),

@@ -13,8 +13,8 @@ import {
   listBackupStoragePaths,
 } from '@kobato/db/sqlite/operations/system/backup'
 import { vacuumDatabaseInto } from '@kobato/db/sqlite/operations/system/maintenance'
-import { createBackupCipher } from '@kobato/server/domains/backup/services/crypto'
-import { createTarReadStream } from '@kobato/server/domains/backup/services/tar'
+import { createBackupCipher } from '@kobato/server/domains/backup/crypto'
+import { createTarReadStream } from '@kobato/server/domains/backup/tar'
 import { CONFIG_FILE_NAME, resolveConfigFilePath } from '@kobato/server/infra/config'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { ActionFailure, DomainError, descriptorFor } from '@kobato/server/infra/http/errors'

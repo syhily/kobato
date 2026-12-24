@@ -4,7 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
+import { isLive } from '@kobato/server/domains/content/live-gate'
 import { loadPageDraftPreview } from '@kobato/server/domains/pages/mutations'
 import { findPageBySlug } from '@kobato/server/domains/pages/public-query'
 import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'

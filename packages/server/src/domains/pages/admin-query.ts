@@ -8,13 +8,9 @@ import {
   listPageMetas,
 } from '@kobato/db/sqlite/operations/content/entity-list'
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
-import {
-  findContentById,
-  findLatestRevision,
-  listRevisions,
-} from '@kobato/db/sqlite/operations/content/entity-revision'
-import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
-import { loadEngagementByOwnerIds } from '@kobato/server/domains/content/services/admin-list'
+import { listRevisions } from '@kobato/db/sqlite/operations/content/entity-revision'
+import { loadEngagementByOwnerIds } from '@kobato/server/domains/content/admin-list'
+import { toAdminRevisionDto, loadRevisionPairDtos } from '@kobato/server/domains/content/projection'
 import { toAdminPageDto } from '@kobato/server/domains/pages/projection'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
@@ -25,14 +21,6 @@ export interface AdminPagesListResult {
 }
 
 const DEFAULT_ADMIN_LIST_LIMIT = 100
-
-function assertPageAccess(db: Database, id: number) {
-  const meta = findEntityMetaById(db, 'page', id)
-  if (meta === null) {
-    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
-  }
-  return meta
-}
 
 export async function listPagesForAdmin(
   db: Database,
@@ -57,22 +45,21 @@ export async function listPagesForAdmin(
 }
 
 export async function getPageDetailForAdmin(db: Database, id: number): Promise<AdminPageDetailDto> {
-  const meta = assertPageAccess(db, id)
-  const [latest, published] = await Promise.all([
-    findLatestRevision(db, 'page', meta.id),
-    meta.publishedRevisionId === null
-      ? Promise.resolve(null)
-      : Promise.resolve(findContentById(db, meta.publishedRevisionId)),
-  ])
+  const meta = findEntityMetaById(db, 'page', id)
+  if (meta === null) {
+    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
+  }
+  const revisions = await loadRevisionPairDtos(db, 'page', meta)
   return {
     page: toAdminPageDto(meta),
-    latestRevision: latest === null ? null : toAdminRevisionDto(latest),
-    publishedRevision: published === null ? null : toAdminRevisionDto(published),
+    ...revisions,
   }
 }
 
 export async function listPageRevisionsForAdmin(db: Database, id: number): Promise<AdminRevisionDto[]> {
-  assertPageAccess(db, id)
+  if (findEntityMetaById(db, 'page', id) === null) {
+    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
+  }
   const rows = await listRevisions(db, 'page', id)
   return rows.map(toAdminRevisionDto)
 }

@@ -1,4 +1,4 @@
-import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
+import { mergeSectionPatch } from '@kobato/server/domains/settings/merge-section-patch'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 

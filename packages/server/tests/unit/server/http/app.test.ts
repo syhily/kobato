@@ -27,7 +27,7 @@ vi.mock('@kobato/server/http/api-router', () => ({
   apiRouter: { mock: true },
 }))
 
-vi.mock('@kobato/server/domains/settings/services/hydrate', () => ({
+vi.mock('@kobato/server/domains/settings/hydrate', () => ({
   hydrateBlogSettings: vi.fn(async () => null),
 }))
 

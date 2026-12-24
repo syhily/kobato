@@ -1,6 +1,6 @@
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
+import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
 import { assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

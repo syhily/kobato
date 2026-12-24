@@ -1,5 +1,5 @@
+import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { collectLexicalMusicPlayerIds } from '@kobato/document/headless/collect'
@@ -51,3 +51,5 @@ export async function snapshotMusicPlayerMeta(
     node.lyric = meta.lyric
   })
 }
+
+export type MusicEmbedResolver = (playerIds: readonly string[]) => Promise<Map<string, PublicMusicMeta>>

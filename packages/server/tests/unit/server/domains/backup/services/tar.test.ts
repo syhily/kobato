@@ -1,4 +1,4 @@
-import { isTarArchive } from '@kobato/server/domains/backup/services/tar'
+import { isTarArchive } from '@kobato/server/domains/backup/tar'
 import { packTar, unpackTar } from '@kobato/server/tests/utils/backup-buffer'
 import { describe, expect, it } from 'vitest'
 

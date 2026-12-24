@@ -19,7 +19,7 @@ import { findBackupByTimestamp } from '@kobato/db/sqlite/operations/system/backu
 import { notification } from '@kobato/db/sqlite/schema/notification'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
-import { createBackup, getBackupBuffer, wireBackupSnapshots } from '@kobato/server/domains/backup/services/backup'
+import { createBackup, getBackupBuffer, wireBackupSnapshots } from '@kobato/server/domains/backup/backup'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { extractBackupFile, unpackBackupPayload } from '@kobato/server/tests/utils/backup-buffer'
@@ -138,7 +138,7 @@ describe('backup and restore integration', () => {
       await closeAnalyticsDatabase(restoredAnalytics)
     }
 
-    const { stageBackup } = await import('@kobato/server/domains/backup/services/restore')
+    const { stageBackup } = await import('@kobato/server/domains/backup/restore')
     const staged = await stageBackup(buffer!)
     const { rmSync } = await import('node:fs')
     try {
@@ -200,11 +200,9 @@ describe('backup and restore integration', () => {
 
 describe('encrypted backups', () => {
   it('creates a .enc archive that round-trips through stageBackup with the password', async () => {
-    const { createBackup, isBackupEncrypted, listBackups } =
-      await import('@kobato/server/domains/backup/services/backup')
-    const { isEncryptedBackup } = await import('@kobato/server/domains/backup/services/crypto')
-    const { EncryptedBackupPasswordRequired, stageBackup } =
-      await import('@kobato/server/domains/backup/services/restore')
+    const { createBackup, isBackupEncrypted, listBackups } = await import('@kobato/server/domains/backup/backup')
+    const { isEncryptedBackup } = await import('@kobato/server/domains/backup/crypto')
+    const { EncryptedBackupPasswordRequired, stageBackup } = await import('@kobato/server/domains/backup/restore')
     const { readFileSync, rmSync } = await import('node:fs')
 
     const { fileName, timestamp } = await createBackup(db, null, { passwordOverride: 'correct horse battery staple' })
@@ -239,9 +237,8 @@ describe('encrypted backups', () => {
   })
 
   it('encrypts with the wired settings password when no per-run override is given', async () => {
-    const { wireBackupEncryption, resetBackupEncryption } =
-      await import('@kobato/server/domains/backup/services/backup')
-    const { stageBackup } = await import('@kobato/server/domains/backup/services/restore')
+    const { wireBackupEncryption, resetBackupEncryption } = await import('@kobato/server/domains/backup/backup')
+    const { stageBackup } = await import('@kobato/server/domains/backup/restore')
     const { rmSync } = await import('node:fs')
 
     wireBackupEncryption({ resolveEncryptionPassword: () => 'settings-password' })
@@ -259,9 +256,8 @@ describe('encrypted backups', () => {
   })
 
   it('a per-run override wins over the wired settings password', async () => {
-    const { wireBackupEncryption, resetBackupEncryption } =
-      await import('@kobato/server/domains/backup/services/backup')
-    const { stageBackup } = await import('@kobato/server/domains/backup/services/restore')
+    const { wireBackupEncryption, resetBackupEncryption } = await import('@kobato/server/domains/backup/backup')
+    const { stageBackup } = await import('@kobato/server/domains/backup/restore')
     const { rmSync } = await import('node:fs')
 
     wireBackupEncryption({ resolveEncryptionPassword: () => 'settings-password' })

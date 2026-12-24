@@ -5,6 +5,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { createBackup } from '@kobato/server/domains/backup/backup'
 import {
   parkEncryptedUpload,
   peekEncryptedUpload,
@@ -17,7 +18,6 @@ import {
   wireRestoreMachine,
 } from '@kobato/server/domains/backup/restore-machine'
 import { resetStagingProgress } from '@kobato/server/domains/backup/restore-progress'
-import { createBackup } from '@kobato/server/domains/backup/services/backup'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
@@ -35,8 +35,8 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
-const backupModule = await import('@kobato/server/domains/backup/services/backup')
-const restoreModule = await import('@kobato/server/domains/backup/services/restore')
+const backupModule = await import('@kobato/server/domains/backup/backup')
+const restoreModule = await import('@kobato/server/domains/backup/restore')
 const getBackupStream = vi.spyOn(backupModule, 'getBackupStream')
 const stageBackup = vi.spyOn(restoreModule, 'stageBackup')
 const restoreFromStagedBackup = vi.spyOn(restoreModule, 'restoreFromStagedBackup')

@@ -1,6 +1,6 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/services/lexical/music-snapshot'
+import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/music-snapshot'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import {
   lexicalBodyWith,

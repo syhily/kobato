@@ -2,12 +2,15 @@ import type { AdminMetaBaseDto } from '@kobato/api/contracts/admin/content-admin
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { MetaRowBase } from '@kobato/server/domains/content/schemas/meta-fields'
+import type { MetaRowBase } from '@kobato/server/domains/content/meta-fields'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { contentMetaDtoFields } from '@kobato/server/domains/content/schemas/meta-fields'
+import { findContentById, findLatestRevision } from '@kobato/db/sqlite/operations/content/entity-revision'
+import { contentMetaDtoFields } from '@kobato/server/domains/content/meta-fields'
 import { readStringArray } from '@kobato/server/infra/coerce'
 
 function readLexicalBody(value: unknown): LexicalEditorState {
@@ -92,5 +95,18 @@ export function toAdminMetaDto(
     authorName: row.authorName ?? null,
     commentCount: options.commentCount ?? 0,
     commentPublicId: options.commentPublicId ?? '',
+  }
+}
+
+export async function loadRevisionPairDtos(
+  db: Database,
+  entityType: EntityType,
+  meta: { id: number; publishedRevisionId: number | null },
+): Promise<{ latestRevision: AdminRevisionDto | null; publishedRevision: AdminRevisionDto | null }> {
+  const latest = await findLatestRevision(db, entityType, meta.id)
+  const published = meta.publishedRevisionId === null ? null : findContentById(db, meta.publishedRevisionId)
+  return {
+    latestRevision: latest === null ? null : toAdminRevisionDto(latest),
+    publishedRevision: published === null ? null : toAdminRevisionDto(published),
   }
 }

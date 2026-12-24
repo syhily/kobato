@@ -6,15 +6,11 @@ import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { countPostMetas, listPostMetas, type PostListFilters } from '@kobato/db/sqlite/operations/content/entity-list'
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
-import {
-  findContentById,
-  findLatestRevision,
-  listRevisions,
-} from '@kobato/db/sqlite/operations/content/entity-revision'
+import { listRevisions } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId, findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
-import { loadEngagementByOwnerIds } from '@kobato/server/domains/content/services/admin-list'
+import { loadEngagementByOwnerIds } from '@kobato/server/domains/content/admin-list'
+import { toAdminRevisionDto, loadRevisionPairDtos } from '@kobato/server/domains/content/projection'
 import { assertOwnPostOr404 } from '@kobato/server/domains/posts/mutations'
 import { toAdminPostDto, resolveCategoryName } from '@kobato/server/domains/posts/projection'
 
@@ -83,18 +79,14 @@ export async function getPostDetailForAdmin(
 ): Promise<AdminPostDetailDto> {
   const meta = findEntityMetaById(db, 'post', id)
   assertOwnPostOr404(meta, viewer)
-  const [latest, published, tagNames, categoryName] = await Promise.all([
-    findLatestRevision(db, 'post', meta.id),
-    meta.publishedRevisionId === null
-      ? Promise.resolve(null)
-      : Promise.resolve(findContentById(db, meta.publishedRevisionId)),
+  const [revisions, tagNames, categoryName] = await Promise.all([
+    loadRevisionPairDtos(db, 'post', meta),
     findTagNamesByPostId(db, meta.id),
     resolveCategoryName(db, meta.categoryId),
   ])
   return {
     post: toAdminPostDto(meta, { tags: tagNames, categoryName }),
-    latestRevision: latest === null ? null : toAdminRevisionDto(latest),
-    publishedRevision: published === null ? null : toAdminRevisionDto(published),
+    ...revisions,
   }
 }
 

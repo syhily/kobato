@@ -1,6 +1,6 @@
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { recordSessionLogin, listSessionsByUser } from '@kobato/server/domains/auth/services/sessions'
+import { recordSessionLogin, listSessionsByUser } from '@kobato/server/domains/auth/sessions'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 

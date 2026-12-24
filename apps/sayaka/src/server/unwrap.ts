@@ -51,11 +51,14 @@ export function notModifiedResponse(etag: string, locale: string, profile: 'deta
 
 type ListingResult<T> = ContentRedirectSignal | ContentNotModifiedSignal | { kind: 'ok'; etag: string; listing: T }
 
-export async function unwrapListing<T>(
-  promise: Promise<ListingResult<T>>,
+type ListingPayloadResult<T> = ContentNotModifiedSignal | { kind: 'ok'; etag: string; payload: T }
+
+async function unwrapOkContent<R extends { kind: 'ok'; etag: string | null }>(
+  promise: Promise<R | ContentSignal>,
   locale: string,
-): Promise<{ etag: string; listing: T }> {
-  let result
+  profile: 'detail' | 'listing',
+): Promise<R> {
+  let result: R | ContentSignal
   try {
     result = await promise
   } catch (error) {
@@ -65,32 +68,27 @@ export async function unwrapListing<T>(
     throw error
   }
   if (result.kind === 'not-modified') {
-    throw notModifiedResponse(result.etag, locale, 'listing')
+    throw notModifiedResponse(result.etag, locale, profile)
   }
   if (result.kind === 'redirect') {
     throw redirect(result.to, { status: result.status })
   }
-  return { etag: result.etag, listing: result.listing }
+  return result
 }
 
-type ListingPayloadResult<T> = ContentNotModifiedSignal | { kind: 'ok'; etag: string; payload: T }
+export async function unwrapListing<T>(
+  promise: Promise<ListingResult<T>>,
+  locale: string,
+): Promise<{ etag: string; listing: T }> {
+  const result = await unwrapOkContent(promise, locale, 'listing')
+  return { etag: result.etag, listing: result.listing }
+}
 
 export async function unwrapListingPayload<T>(
   promise: Promise<ListingPayloadResult<T>>,
   locale: string,
 ): Promise<{ etag: string; payload: T }> {
-  let result
-  try {
-    result = await promise
-  } catch (error) {
-    if (isOrpcNotFound(error)) {
-      notFound()
-    }
-    throw error
-  }
-  if (result.kind === 'not-modified') {
-    throw notModifiedResponse(result.etag, locale, 'listing')
-  }
+  const result = await unwrapOkContent(promise, locale, 'listing')
   return { etag: result.etag, payload: result.payload }
 }
 
@@ -98,21 +96,7 @@ export async function unwrapDetail<T, ETag extends string | null>(
   promise: Promise<ContentSignal | { kind: 'ok'; etag: ETag; payload: T }>,
   locale: string,
 ): Promise<{ etag: ETag; payload: T }> {
-  let result
-  try {
-    result = await promise
-  } catch (error) {
-    if (isOrpcNotFound(error)) {
-      notFound()
-    }
-    throw error
-  }
-  if (result.kind === 'not-modified') {
-    throw notModifiedResponse(result.etag, locale)
-  }
-  if (result.kind === 'redirect') {
-    throw redirect(result.to, { status: result.status })
-  }
+  const result = await unwrapOkContent(promise, locale, 'detail')
   return { etag: result.etag, payload: result.payload }
 }
 

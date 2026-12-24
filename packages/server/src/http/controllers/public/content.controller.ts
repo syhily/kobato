@@ -30,13 +30,13 @@ import { countPublicPosts } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
-import { resolveBodyHtml } from '@kobato/server/domains/content/services/body-html'
+import { resolveBodyHtml } from '@kobato/server/domains/content/body-html'
 import { resolveFontsForRender } from '@kobato/server/domains/fonts/render'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
 import { selectSidebarPosts } from '@kobato/server/domains/posts/featured'
 import { getClientPostsWithMetadata, listPublicPostCardsPaginated } from '@kobato/server/domains/posts/public-query'
 import { getInstallState } from '@kobato/server/domains/settings/install-gate'
-import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
+import { redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
 import { listAllCategories } from '@kobato/server/domains/taxonomies/categories/query'
 import { getTagsByNames, listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
@@ -173,7 +173,7 @@ async function scopedPostsListing({
 }
 
 const home = impl.home.handler(async ({ input, context }) => {
-  const verdict = await servePublicDetailRead(
+  return servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -194,14 +194,14 @@ const home = impl.home.handler(async ({ input, context }) => {
         zodSchema1,
       ),
     (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
+    (value, etag) => ({ kind: 'ok', etag, listing: value }),
   )
-  return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, listing: verdict.value } : verdict
 })
 
 const postsList = impl.posts.list.handler(async ({ input, context }) => {
   const db = context.db
 
-  const verdict = await servePublicDetailRead(
+  return servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -249,8 +249,8 @@ const postsList = impl.posts.list.handler(async ({ input, context }) => {
         zodSchema2,
       ),
     (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
+    (value, etag) => ({ kind: 'ok', etag, listing: value }),
   )
-  return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, listing: verdict.value } : verdict
 })
 
 const search = impl.use(resourceRateLimit).search.handler(async ({ input, context }) => {
@@ -259,7 +259,7 @@ const search = impl.use(resourceRateLimit).search.handler(async ({ input, contex
     clientAddress: context.clientAddress,
     requestFacts: context.requestFacts,
   }
-  const verdict = await servePublicDetailRead(
+  return servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -271,12 +271,12 @@ const search = impl.use(resourceRateLimit).search.handler(async ({ input, contex
         auditContext,
       }),
     (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
+    (value, etag) => ({ kind: 'ok', etag, listing: value }),
   )
-  return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, listing: verdict.value } : verdict
 })
 
 const categoriesList = impl.categories.list.handler(async ({ input, context }) => {
-  const verdict = await servePublicRead(
+  return servePublicRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -291,12 +291,12 @@ const categoriesList = impl.categories.list.handler(async ({ input, context }) =
         categoriesListPayloadSchema,
       ),
     (payload) => ({ etag: listingEtagFor(context, payload), target: null, value: payload }),
+    (value, etag) => ({ kind: 'ok', etag, payload: value }),
   )
-  return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, payload: verdict.value } : verdict
 })
 
 const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, context }) => {
-  const verdict = await servePublicRead(
+  return servePublicRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -322,8 +322,8 @@ const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, co
         archivesPayloadSchema,
       ),
     (payload) => ({ etag: listingEtagFor(context, payload), target: null, value: payload }),
+    (value, etag) => ({ kind: 'ok', etag, payload: value }),
   )
-  return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, payload: verdict.value } : verdict
 })
 
 interface CachedDetailEntry<T> {
@@ -393,7 +393,7 @@ async function loadPostDetailEntry(
 }
 
 const postBySlug = impl.posts.bySlug.handler(async ({ input, context }) => {
-  const verdict = await servePublicDetailRead(
+  return servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -406,8 +406,8 @@ const postBySlug = impl.posts.bySlug.handler(async ({ input, context }) => {
         zodSchema3,
       ),
     (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
+    (value, etag) => ({ kind: 'ok', etag, payload: value }),
   )
-  return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, payload: verdict.value } : verdict
 })
 
 async function loadPageDetailEntry(
@@ -459,7 +459,7 @@ async function loadPageDetailEntry(
 }
 
 const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
-  const verdict = await servePublicDetailRead(
+  return servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -472,8 +472,8 @@ const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
         zodSchema4,
       ),
     (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
+    (value, etag) => ({ kind: 'ok', etag, payload: value }),
   )
-  return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, payload: verdict.value } : verdict
 })
 
 const commentsByKey = impl.comments.byKey.handler(async ({ input, context }) => {

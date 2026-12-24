@@ -19,7 +19,7 @@ import {
   getObservabilityRuntimeStatus,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 import { safeBigInt } from '@kobato/server/infra/coerce'
 import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/errors'

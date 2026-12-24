@@ -20,7 +20,7 @@ import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const syncLibraryImageBlocks = vi.spyOn(
-  await import('@kobato/server/domains/content/services/image-sync'),
+  await import('@kobato/server/domains/content/image-sync'),
   'syncLibraryImageBlocks',
 )
 const findLatestRevision = vi.spyOn(
@@ -33,7 +33,7 @@ const computeBodyProjections = vi.spyOn(
 )
 
 const { loadDraftPreviewBySlug, saveBody } = await import('@kobato/server/domains/content/lifecycle')
-const { canonicalizeLexicalEditorState } = await import('@kobato/server/domains/content/services/lexical/canonicalize')
+const { canonicalizeLexicalEditorState } = await import('@kobato/server/domains/content/canonicalize')
 
 const db = getTestDb()
 

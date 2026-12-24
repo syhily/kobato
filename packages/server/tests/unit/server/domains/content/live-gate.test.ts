@@ -1,4 +1,4 @@
-import { isLive, isPromoted, type LiveMeta, type PromotedMeta } from '@kobato/server/domains/content/schemas/live-gate'
+import { isLive, isPromoted, type LiveMeta, type PromotedMeta } from '@kobato/server/domains/content/live-gate'
 import { describe, expect, it } from 'vitest'
 
 function liveMeta(overrides: Partial<LiveMeta> = {}): LiveMeta {

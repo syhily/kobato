@@ -679,7 +679,7 @@ describe('passkey — passkey login method blocks password login', () => {
   it('blocks credential login when loginMethod is passkey', async () => {
     await seedUser({ email: 'forced@example.com', loginMethod: 'passkey' })
 
-    const { handleCredentialLogin } = await import('@kobato/server/domains/auth/services/credential')
+    const { handleCredentialLogin } = await import('@kobato/server/domains/auth/credential')
     const result = await handleCredentialLogin(
       {
         db,

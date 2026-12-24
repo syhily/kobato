@@ -3,7 +3,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { authFlowMessage } from '@kobato/server/domains/auth/services/shared'
+import { authFlowMessage } from '@kobato/server/domains/auth/shared'
 import { serverMessagesFor } from '@kobato/server/floor/i18n/server-catalog'
 import { describe, expect, it } from 'vitest'
 

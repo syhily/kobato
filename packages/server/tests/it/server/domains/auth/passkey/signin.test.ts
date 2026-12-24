@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+import type { SigninFlowContext } from '@kobato/server/domains/auth/shared'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'

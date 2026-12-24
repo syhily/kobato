@@ -13,25 +13,25 @@ import { rescheduleGeoipUpdate } from '@kobato/server/domains/analytics/geoip/sc
 import { flipBrandingDrivers } from '@kobato/server/domains/assets/storage'
 import { rescheduleArchive } from '@kobato/server/domains/audit/services/scheduler'
 import { wireSessionStorageDb } from '@kobato/server/domains/auth/session-storage'
-import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
-import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
-import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
 import {
   BackupEncryptionMisconfiguredError,
   wireBackupEncryption,
   wireBackupSnapshots,
-} from '@kobato/server/domains/backup/services/backup'
-import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/services/restore'
+} from '@kobato/server/domains/backup/backup'
+import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
+import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
+import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
+import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
 import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/comments/services/likes'
 import {
   backfillStorageAssetUrls,
   runAssetUrlBackfillOnceAtBoot,
-} from '@kobato/server/domains/content/services/asset-url-backfill'
+} from '@kobato/server/domains/content/asset-url-backfill'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
-import { registerSectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
+import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
 import { wireS3Migration } from '@kobato/server/domains/storage/s3-migration'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/webmentions/enqueue'
 import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'

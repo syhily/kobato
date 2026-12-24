@@ -1,5 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { StagedBackup } from '@kobato/server/domains/backup/services/restore'
+import type { StagedBackup } from '@kobato/server/domains/backup/restore'
 
 import {
   claimEncryptedUploadForDecrypt,
@@ -7,19 +7,19 @@ import {
   parkEncryptedUpload,
   releaseEncryptedUpload,
 } from '@kobato/server/domains/backup/pending-uploads'
-import { withRestoreClaim } from '@kobato/server/domains/backup/restore-machine'
-import {
-  beginStagingProgress,
-  endStagingProgress,
-  reportStagingProgress,
-} from '@kobato/server/domains/backup/restore-progress'
 import {
   assertStagedBackupContainsAdmin,
   BackupPasswordError,
   EncryptedBackupPasswordRequired,
   restoreFromStagedBackup,
   stageBackup,
-} from '@kobato/server/domains/backup/services/restore'
+} from '@kobato/server/domains/backup/restore'
+import { withRestoreClaim } from '@kobato/server/domains/backup/restore-machine'
+import {
+  beginStagingProgress,
+  endStagingProgress,
+  reportStagingProgress,
+} from '@kobato/server/domains/backup/restore-progress'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { nodeReadableFromFetchBody } from '@kobato/server/infra/http/web-stream'
 import { getLogger } from '@kobato/server/infra/logger'

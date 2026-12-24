@@ -7,7 +7,7 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { migrateSecretsEncryption } = await import('@kobato/server/domains/settings/services/migrate-secrets')
+const { migrateSecretsEncryption } = await import('@kobato/server/domains/settings/migrate-secrets')
 
 const db = getTestDb()
 

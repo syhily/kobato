@@ -9,7 +9,7 @@ import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services
 import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
-import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
+import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/meta-fields'
 import {
   getPostDetailForAdmin,
   getPostsSummaryForAdmin,

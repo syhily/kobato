@@ -1,11 +1,12 @@
+import type { ErrorIssueWire } from '@kobato/api/contracts/primitives'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
-import { extractZodIssues } from '@kobato/server/domains/content/services/lexical/zod-issues'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/errors'
 import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
+import z from 'zod'
 
 export async function canonicalizeLexicalEditorState(input: unknown): Promise<LexicalEditorState> {
   try {
@@ -45,4 +46,11 @@ function stripServerFilledFields(state: LexicalEditorState): void {
       node.highlightedHtml = ''
     }
   })
+}
+
+function extractZodIssues(error: unknown): ErrorIssueWire[] | undefined {
+  if (!(error instanceof z.ZodError)) {
+    return undefined
+  }
+  return zodIssuesToWire(error.issues)
 }

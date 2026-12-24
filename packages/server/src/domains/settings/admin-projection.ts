@@ -3,8 +3,8 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle, SectionAdminOutput } from '@kobato/api/floor/settings/types'
 
 import { SECTION_REGISTRY, typedSectionAdminSchemas } from '@kobato/api/floor/settings/sections/registry'
+import { redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
 import { SECTION_BEHAVIOURS } from '@kobato/server/domains/settings/sections/behaviours'
-import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
 import { descriptorFor, DomainError, zodIssueText } from '@kobato/server/infra/http/errors'
 
 export function projectSectionForAdmin<Section extends SettingsSection>(

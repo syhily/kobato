@@ -1,21 +1,16 @@
 import type { AuthSigninViewAction, AuthStatusOutput } from '@kobato/api/contracts/account/auth'
-import type { AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
+import type { AuthFlowResult } from '@kobato/server/domains/auth/shared'
 
 import { AUTH_SIGNIN_VIEW_ACTIONS, AUTH_STATUS_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { handleCredentialLogin } from '@kobato/server/domains/auth/credential'
+import { handleIdentify } from '@kobato/server/domains/auth/identify'
+import { handleMagicLinkConsume } from '@kobato/server/domains/auth/magic-link'
+import { handleOtpCancel, handleOtpResend, handleOtpVerify, readLivePendingOtp } from '@kobato/server/domains/auth/otp'
+import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/auth/password-reset'
 import { logout } from '@kobato/server/domains/auth/primitives'
-import { handleCredentialLogin } from '@kobato/server/domains/auth/services/credential'
-import { handleIdentify } from '@kobato/server/domains/auth/services/identify'
-import { handleMagicLinkConsume } from '@kobato/server/domains/auth/services/magic-link'
-import {
-  handleOtpCancel,
-  handleOtpResend,
-  handleOtpVerify,
-  readLivePendingOtp,
-} from '@kobato/server/domains/auth/services/otp'
-import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/auth/services/password-reset'
 import { destroySession } from '@kobato/server/domains/auth/session-storage'
 import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
 import { hasApprovedComments } from '@kobato/server/domains/comments/services/public-query'
