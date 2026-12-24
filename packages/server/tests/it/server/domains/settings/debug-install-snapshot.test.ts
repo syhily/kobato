@@ -1,4 +1,4 @@
-import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/setup'
+import { signUpInitialAdminWithSession } from '@kobato/server/domains/identity/setup'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'

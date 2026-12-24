@@ -1,5 +1,5 @@
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'

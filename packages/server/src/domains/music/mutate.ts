@@ -2,7 +2,7 @@ import type { AdminMusicDto, MetingSource } from '@kobato/api/contracts/admin/mu
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow, NewMusic } from '@kobato/db/sqlite/types'
-import type { Actor } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/identity/service'
 import type { ProviderTrack } from '@kobato/server/domains/music/providers/types'
 import type { SafeFetchFailure } from '@kobato/server/infra/safe-fetch'
 

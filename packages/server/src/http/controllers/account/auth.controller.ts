@@ -1,19 +1,24 @@
 import type { AuthSigninViewAction, AuthStatusOutput } from '@kobato/api/contracts/account/auth'
-import type { AuthFlowResult } from '@kobato/server/domains/auth/shared'
+import type { AuthFlowResult } from '@kobato/server/domains/identity/shared'
 
 import { AUTH_SIGNIN_VIEW_ACTIONS, AUTH_STATUS_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { handleCredentialLogin } from '@kobato/server/domains/auth/credential'
-import { handleIdentify } from '@kobato/server/domains/auth/identify'
-import { handleMagicLinkConsume } from '@kobato/server/domains/auth/magic-link'
-import { handleOtpCancel, handleOtpResend, handleOtpVerify, readLivePendingOtp } from '@kobato/server/domains/auth/otp'
-import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/auth/password-reset'
-import { logout } from '@kobato/server/domains/auth/primitives'
-import { destroySession } from '@kobato/server/domains/auth/session-storage'
-import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { hasApprovedComments } from '@kobato/server/domains/engagement/comments/public-query'
+import { handleCredentialLogin } from '@kobato/server/domains/identity/credential'
+import { handleIdentify } from '@kobato/server/domains/identity/identify'
+import { handleMagicLinkConsume } from '@kobato/server/domains/identity/magic-link'
+import {
+  handleOtpCancel,
+  handleOtpResend,
+  handleOtpVerify,
+  readLivePendingOtp,
+} from '@kobato/server/domains/identity/otp'
+import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/identity/password-reset'
+import { logout } from '@kobato/server/domains/identity/primitives'
+import { destroySession } from '@kobato/server/domains/identity/session-storage'
+import { peekToken } from '@kobato/server/domains/identity/verification-tokens'
 import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'

@@ -9,7 +9,6 @@ import {
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
 import { rescheduleGeoipUpdate } from '@kobato/server/domains/analytics/geoip/scheduler'
 import { rescheduleArchive } from '@kobato/server/domains/audit/scheduler'
-import { wireSessionStorageDb } from '@kobato/server/domains/auth/session-storage'
 import {
   BackupEncryptionMisconfiguredError,
   wireBackupEncryption,
@@ -21,6 +20,7 @@ import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machin
 import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
 import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/engagement/likes'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/engagement/webmentions/enqueue'
+import { wireSessionStorageDb } from '@kobato/server/domains/identity/session-storage'
 import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
 import { wireS3Migration } from '@kobato/server/domains/media/storage/s3-migration'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
@@ -31,7 +31,7 @@ import {
   runAssetUrlBackfillOnceAtBoot,
 } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { clearLocalizedOutputs, wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
 import { isVitest } from '@kobato/server/infra/config'
@@ -52,7 +52,7 @@ import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import '@kobato/server/domains/analytics/batcher'
-import '@kobato/server/domains/analytics/pv-batcher'
+import '@kobato/server/domains/analytics/service'
 import '@kobato/server/domains/audit/batcher'
 import { setJobHandleGetter } from '@kobato/server/infra/job-registry'
 import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'

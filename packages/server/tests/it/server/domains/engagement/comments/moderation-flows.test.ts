@@ -4,13 +4,13 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
-import { toActor } from '@kobato/server/domains/auth/rbac'
 import {
   cancelOwnCommentDeletion,
   editOwnComment,
   requestOwnCommentDeletion,
   resolveCommentDeleteRequest,
 } from '@kobato/server/domains/engagement/comments/moderate'
+import { toActor } from '@kobato/server/domains/identity/service'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'

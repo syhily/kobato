@@ -23,7 +23,7 @@ import {
   updateStorageMigrationPhase,
   upsertStorageMigrationRow,
 } from '@kobato/db/sqlite/operations/system/storage'
-import { recordAuditEvent } from '@kobato/server/domains/audit/record'
+import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'

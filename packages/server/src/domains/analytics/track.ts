@@ -5,7 +5,7 @@ import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 import { isBot } from '@kobato/api/client/is-bot'
 import { pushAccessEvent } from '@kobato/server/domains/analytics/batcher'
 import { buildDeviceEnvServerRow, enrichEvent } from '@kobato/server/domains/analytics/enrich'
-import { bumpPageView } from '@kobato/server/domains/analytics/pv-batcher'
+import { bumpPageView } from '@kobato/server/domains/analytics/service'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 

@@ -2,8 +2,8 @@ import type { CommentReq } from '@kobato/api/contracts/public/comments'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { NewComment } from '@kobato/db/sqlite/types'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { CommentAndUser } from '@kobato/server/domains/engagement/comments/types'
+import type { BlogSession } from '@kobato/server/domains/identity/types'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -14,7 +14,6 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/comment'
 import { countApprovedCommentsByUser, insertComment } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { hasRegisteredAccount, insertCommentUser, updateLastLogin } from '@kobato/db/sqlite/operations/identity/user'
-import { userSession } from '@kobato/server/domains/auth/primitives'
 import { withCommentBadgeTextColor } from '@kobato/server/domains/engagement/comments/badge'
 import { canonicalizeCommentBody } from '@kobato/server/domains/engagement/comments/canonicalize'
 import { sendNewComment, sendNewReply } from '@kobato/server/domains/engagement/comments/email'
@@ -26,7 +25,8 @@ import {
   decideContentGate,
   decideEmailGate,
 } from '@kobato/server/domains/engagement/comments/policy'
-import { findEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
+import { userSession } from '@kobato/server/domains/identity/service'
+import { findEntityTargetByKey } from '@kobato/server/domains/publishing/query'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'

@@ -12,7 +12,7 @@ const db = getTestDb()
 
 const { onErrorHandler } = await import('@kobato/server/http/errors')
 const { createApiApp } = await import('@kobato/server/http/app')
-const { ensureCsrfToken } = await import('@kobato/server/domains/auth/csrf')
+const { ensureCsrfToken } = await import('@kobato/server/domains/identity/csrf')
 
 function makeApiApp() {
   const session = makeSession()

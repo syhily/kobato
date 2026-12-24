@@ -1,6 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminNotificationsContract } from '@kobato/api/rpc/admin/notifications'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 

@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 
-import { createSession } from '@kobato/server/domains/auth/session-storage'
+import { createSession } from '@kobato/server/domains/identity/session-storage'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 
 export interface MockCtxOptions {

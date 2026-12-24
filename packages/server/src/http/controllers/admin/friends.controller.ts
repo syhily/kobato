@@ -1,7 +1,7 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminFriendsContract } from '@kobato/api/rpc/admin/friends'
 import { deleteFriend } from '@kobato/db/sqlite/operations/engagement/friend'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { listFriendsForAdmin, upsertAdminFriend } from '@kobato/server/domains/friends/service'
 import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
 import { implementForAccess } from '@kobato/server/http/orpc-base'

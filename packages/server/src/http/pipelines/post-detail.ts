@@ -1,11 +1,11 @@
 import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { DetailPostShell, DraftMarker, Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Actor } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/identity/service'
 
+import { canonicalPostPath } from '@kobato/server/domains/publishing/model'
 import { loadPostDraftPreview } from '@kobato/server/domains/publishing/mutations'
 import { findPostBySlug } from '@kobato/server/domains/publishing/public-query'
-import { canonicalPostPath } from '@kobato/server/domains/publishing/urls'
 import { toClientPost, toDetailPostShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 

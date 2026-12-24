@@ -1,4 +1,6 @@
-import { type OgWarmTarget, wireContentRenderWarmup } from '@kobato/server/domains/publishing/render-warmup'
+import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
+
+import { wireContentRenderWarmup } from '@kobato/server/domains/publishing/render-warmup'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'

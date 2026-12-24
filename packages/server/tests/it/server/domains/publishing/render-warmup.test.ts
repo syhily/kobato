@@ -20,7 +20,7 @@ import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const warmMock = vi.spyOn(await import('@kobato/server/domains/publishing/render-warmup'), 'warmContentRenderCaches')
-const invalidateMock = vi.spyOn(await import('@kobato/server/domains/publishing/invalidate'), 'invalidateContent')
+const invalidateMock = vi.spyOn(await import('@kobato/server/domains/publishing/service'), 'invalidateContent')
 
 import '@kobato/server/render/warmup/content-cache'
 

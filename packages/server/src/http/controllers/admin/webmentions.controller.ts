@@ -1,6 +1,6 @@
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
 import { countWebmentions } from '@kobato/db/sqlite/operations/engagement/webmention'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { asAdminWebmentionWire } from '@kobato/server/domains/engagement/webmentions/projection'
 import { reverifyWebmention } from '@kobato/server/domains/engagement/webmentions/reverify'
 import {

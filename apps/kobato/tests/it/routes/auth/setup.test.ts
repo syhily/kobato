@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
+import { getSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { makeRouteContext } from '@tests/utils/context'
@@ -13,9 +13,9 @@ vi.mock('@kobato/sdk/browser/client', async () => {
   return createOrpcClientMockModule()
 })
 
-vi.mock('@kobato/server/domains/auth/setup', async () => {
-  const actual = await vi.importActual<typeof import('@kobato/server/domains/auth/setup')>(
-    '@kobato/server/domains/auth/setup',
+vi.mock('@kobato/server/domains/identity/setup', async () => {
+  const actual = await vi.importActual<typeof import('@kobato/server/domains/identity/setup')>(
+    '@kobato/server/domains/identity/setup',
   )
   return {
     ...actual,
@@ -27,7 +27,7 @@ const CSRF_TOKEN = 'setup-route-csrf-token'
 
 const db = getTestDb()
 
-const flows = await import('@kobato/server/domains/auth/setup')
+const flows = await import('@kobato/server/domains/identity/setup')
 const { __resetRateLimitsForTests, tryKeyedRateLimit } = await import('@kobato/server/infra/rate-limit')
 const route = await import('@/routes/auth/setup/index')
 

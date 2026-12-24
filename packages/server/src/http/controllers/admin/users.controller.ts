@@ -1,21 +1,20 @@
-import type { InviteAuthorResult } from '@kobato/server/domains/users/admin'
+import type { InviteAuthorResult } from '@kobato/server/domains/identity/users-admin'
 
 import { splitMergePatch } from '@kobato/api/contracts/primitives'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersContract } from '@kobato/api/rpc/admin/users'
 import { countUsers } from '@kobato/db/sqlite/operations/identity/user'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
-import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
-import { toActor } from '@kobato/server/domains/auth/rbac'
-import { revokeAllSessionsWithGuard, revokeSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
-import { listAllSessions } from '@kobato/server/domains/auth/sessions'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import {
   bulkApproveCommentsByUser,
   bulkDeleteCommentsByUser,
 } from '@kobato/server/domains/engagement/comments/moderate'
-import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
+import { isPasskeyEnabled } from '@kobato/server/domains/identity/passkey/gate'
+import { deleteAllCredentials } from '@kobato/server/domains/identity/passkey/service'
+import { toActor } from '@kobato/server/domains/identity/service'
+import { revokeAllSessionsWithGuard, revokeSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
+import { listAllSessions } from '@kobato/server/domains/identity/sessions'
 import {
   fetchAdminUserDto,
   listUsersForAdmin,
@@ -27,7 +26,8 @@ import {
   muteUser,
   sendPasswordResetToUser,
   updateUserRoleWithGuard,
-} from '@kobato/server/domains/users/admin'
+} from '@kobato/server/domains/identity/users-admin'
+import { resolveSiteOrigin } from '@kobato/server/domains/settings/service'
 import { implementForAccess, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'

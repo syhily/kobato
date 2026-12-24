@@ -18,7 +18,7 @@ const CSRF = 'cold-boot-csrf-token'
 
 const { onErrorHandler } = await import('@kobato/server/http/errors')
 const { createApiApp } = await import('@kobato/server/http/app')
-const { buildInstallSectionRows, seedInstallSections } = await import('@kobato/server/domains/settings/install-flow')
+const { buildInstallSectionRows, seedInstallSections } = await import('@kobato/server/domains/settings/service')
 
 function seedInstalledSite(overrides: { locale: 'zh-TW'; timeZone: string; maxRequestBodySize?: number }): void {
   const built = buildInstallSectionRows({

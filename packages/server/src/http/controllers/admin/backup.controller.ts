@@ -2,7 +2,7 @@ import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { StagedRestoreAfterReopen } from '@kobato/server/domains/backup/upload-restore'
 
 import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import {
   createManualBackup,
   deleteBackup,

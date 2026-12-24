@@ -1,6 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminFontsContract } from '@kobato/api/rpc/admin/fonts'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { uploadCanvasFont } from '@kobato/server/domains/media/fonts/canvas-upload'
 import { deleteFont, setFontSlot } from '@kobato/server/domains/media/fonts/mutate'
 import { listFonts, toAdminFontDto } from '@kobato/server/domains/media/fonts/read'

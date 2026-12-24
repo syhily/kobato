@@ -1,7 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { adminRendersContract } from '@kobato/api/rpc/admin/renders'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { reprojectBodyHtmlBatch } from '@kobato/server/domains/publishing/reproject-body-html'
 import { reindexSearchBatch } from '@kobato/server/domains/publishing/search-reindex'
 import { implementForAccess } from '@kobato/server/http/orpc-base'

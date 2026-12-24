@@ -1,0 +1,85 @@
+import type { BlogSession } from '@kobato/server/domains/identity/types'
+
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { serverConfig } from '@kobato/server/infra/config'
+import { getLogger } from '@kobato/server/infra/logger'
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+
+const CSRF_SESSION_KEY = 'csrfToken'
+
+export const CSRF_HEADER = 'x-csrf-token'
+
+export const CSRF_COOKIE_NAME = '__csrf'
+
+function generateAndStore(session: BlogSession): string {
+  const token = randomBytes(32).toString('hex')
+  session.cacheCsrfToken(token)
+  return token
+}
+
+export function ensureCsrfToken(session: BlogSession): string {
+  const existing = session.get(CSRF_SESSION_KEY)
+  if (existing) {
+    return existing
+  }
+  return generateAndStore(session)
+}
+
+const CSRF_COOKIE_VALUE_RE = /^[a-f0-9]{64}$/i
+
+export function isCsrfCookieValue(value: string): boolean {
+  return CSRF_COOKIE_VALUE_RE.test(value)
+}
+
+export function mintCsrfCookieValue(): string {
+  return randomBytes(32).toString('hex')
+}
+
+export function deriveStatelessCsrfToken(cookieValue: string): string {
+  return createHmac('sha256', serverConfig.security.sessionSecret[0]!).update(cookieValue).digest('hex')
+}
+
+export function buildCsrfCookieHeader(cookieValue: string): string {
+  const parts = [`${CSRF_COOKIE_NAME}=${cookieValue}`, 'Path=/', 'HttpOnly', 'SameSite=Lax']
+  if (import.meta.env.PROD) {
+    parts.push('Secure')
+  }
+  return parts.join('; ')
+}
+
+export function validateCsrfToken(session: BlogSession, headerValue: string | null | undefined): boolean {
+  const expected = session.get(CSRF_SESSION_KEY)
+  if (!expected || !headerValue) {
+    return false
+  }
+  const enc = new TextEncoder()
+  const expectedBuf = enc.encode(expected)
+  const headerBuf = enc.encode(headerValue)
+  if (expectedBuf.byteLength !== headerBuf.byteLength) {
+    return false
+  }
+  return timingSafeEqual(expectedBuf, headerBuf)
+}
+
+export function isPathExempt(path: string): boolean {
+  const exemptPaths = getBlogSettingsBundleSync()?.security?.csrf.exemptPaths ?? []
+  return exemptPaths.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
+}
+
+const log = getLogger('auth.csrf')
+
+let csrfDisabledWarned = false
+
+export function isCsrfValidationSkipped(): boolean {
+  const enabled = getBlogSettingsBundleSync()?.security?.csrf.enabled ?? true
+  if (enabled) {
+    return false
+  }
+  if (csrfDisabledWarned) {
+    log.debug('CSRF validation skipped: security.csrf.enabled is false')
+  } else {
+    csrfDisabledWarned = true
+    log.warn('CSRF protection is disabled (security.csrf.enabled=false); skipping token validation')
+  }
+  return true
+}

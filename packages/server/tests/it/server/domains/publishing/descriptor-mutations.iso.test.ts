@@ -33,10 +33,7 @@ const removePostSearchIndexMock = vi.spyOn(
   await import('@kobato/db/sqlite/operations/content/post-search'),
   'removePostSearchIndex',
 )
-const invalidateContentMock = vi.spyOn(
-  await import('@kobato/server/domains/publishing/invalidate'),
-  'invalidateContent',
-)
+const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/publishing/service'), 'invalidateContent')
 
 afterAll(() => {
   vi.restoreAllMocks()

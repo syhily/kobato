@@ -3,13 +3,12 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { computeSecretMasks } from '@kobato/server/domains/settings/masks'
 import {
   __clearSectionChangeHandlersForTests,
   registerSectionChangeHandler,
 } from '@kobato/server/domains/settings/section-changes'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
+import { refreshBlogSettings, updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'

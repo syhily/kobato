@@ -6,14 +6,7 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
-import type { Actor } from '@kobato/server/domains/auth/rbac'
-import type {
-  DraftPreviewResult,
-  RevisionLifecycle,
-  SaveBodyInput,
-  SaveBodyOutcome,
-} from '@kobato/server/domains/publishing/lifecycle'
-import type { ContentMetaWriteFields } from '@kobato/server/domains/publishing/meta-fields'
+import type { Actor } from '@kobato/server/domains/identity/service'
 
 import {
   createEntityWithSlug,
@@ -37,8 +30,11 @@ import {
   canPreviewPageDraft,
   canPreviewPostDraft,
 } from '@kobato/server/domains/publishing/access'
-import { invalidateContent } from '@kobato/server/domains/publishing/invalidate'
 import {
+  type DraftPreviewResult,
+  type RevisionLifecycle,
+  type SaveBodyInput,
+  type SaveBodyOutcome,
   loadDraftPreviewBySlug,
   recordForceOverwriteAudit,
   rethrowSlugConflict,
@@ -46,7 +42,11 @@ import {
   saveBody,
 } from '@kobato/server/domains/publishing/lifecycle'
 import { isLive, isPromoted } from '@kobato/server/domains/publishing/live-gate'
-import { mergedMetaPatch, resolveContentLanguage } from '@kobato/server/domains/publishing/meta-fields'
+import {
+  type ContentMetaWriteFields,
+  mergedMetaPatch,
+  resolveContentLanguage,
+} from '@kobato/server/domains/publishing/meta-fields'
 import {
   resolveCategoryName,
   toAdminPageDto,
@@ -54,9 +54,9 @@ import {
   toCmsPage,
   toCmsPost,
 } from '@kobato/server/domains/publishing/projection'
-import { runPostPublishHooks } from '@kobato/server/domains/publishing/publish-hooks'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/publishing/scheduled-publish'
 import { indexPostFromRevision } from '@kobato/server/domains/publishing/search-index'
+import { invalidateContent, runPostPublishHooks } from '@kobato/server/domains/publishing/service'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { computeBodyText } from '@kobato/server/infra/lexical/lexical-projection'

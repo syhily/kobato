@@ -1,5 +1,5 @@
 import { adminBrandingContract } from '@kobato/api/rpc/admin/branding'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { clearBrandingAsset, uploadBrandingAsset } from '@kobato/server/domains/media/branding/management'
 import { assertBrandingSlot } from '@kobato/server/domains/media/branding/storage'
 import { implementForAccess } from '@kobato/server/http/orpc-base'

@@ -2,20 +2,20 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
+import { getAccountProfile, updateAccountPassword, updateAccountProfile } from '@kobato/server/domains/identity/account'
+import { isPasskeyEnabled } from '@kobato/server/domains/identity/passkey/gate'
 import {
   deleteCredential,
   generateRegistrationOptions,
   listCredentials,
   setLoginMethod,
   verifyRegistrationResponse,
-} from '@kobato/server/domains/auth/passkey/service'
-import { toActor } from '@kobato/server/domains/auth/rbac'
-import { revokeOwnSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
-import { listSessionsByUser } from '@kobato/server/domains/auth/sessions'
-import { isMailLoginReady } from '@kobato/server/domains/auth/shared'
-import { getAccountProfile, updateAccountPassword, updateAccountProfile } from '@kobato/server/domains/users/account'
+} from '@kobato/server/domains/identity/passkey/service'
+import { toActor } from '@kobato/server/domains/identity/service'
+import { revokeOwnSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
+import { listSessionsByUser } from '@kobato/server/domains/identity/sessions'
+import { isMailLoginReady } from '@kobato/server/domains/identity/shared'
 import { implementForAccess, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {

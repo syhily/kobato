@@ -180,7 +180,7 @@ describe('production sources', () => {
         'packages/api/src/contracts/primitives.ts',
         'packages/sdk/src/browser/client.ts',
         'packages/api/src/floor/auth/roles.ts',
-        'packages/server/src/domains/auth/session-guard.ts',
+        'packages/server/src/domains/identity/session-guard.ts',
         'apps/kobato/src/routes/admin/settings/layout.tsx',
       ]),
     )

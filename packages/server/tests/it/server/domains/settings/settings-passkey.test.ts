@@ -13,7 +13,7 @@ beforeEach(async () => {
   await clearAllTables(db)
 })
 
-const { updateBlogSettingsSection } = await import('@kobato/server/domains/settings/section-update')
+const { updateBlogSettingsSection } = await import('@kobato/server/domains/settings/service')
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 
 describe('services/settings — passkey domain validation', () => {

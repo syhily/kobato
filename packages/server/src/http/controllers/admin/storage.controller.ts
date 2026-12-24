@@ -1,7 +1,7 @@
 import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage'
 
 import { adminStorageContract } from '@kobato/api/rpc/admin/storage'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import {
   cancelStorageMigration,
   getStorageMigrationStatus,

@@ -12,7 +12,7 @@ import {
   ensureMatchesSlot,
   putBrandingObject,
 } from '@kobato/server/domains/media/branding/storage'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/hydrate'
+import { refreshBlogSettings } from '@kobato/server/domains/settings/service'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { activeBackend } from '@kobato/server/infra/storage/registry'

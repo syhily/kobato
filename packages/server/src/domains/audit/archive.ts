@@ -7,7 +7,7 @@ import {
   listAuditLogPageForArchive,
   purgeAuditLogsBefore,
 } from '@kobato/db/sqlite/operations/system/audit-log'
-import { recordAuditEvent } from '@kobato/server/domains/audit/record'
+import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { toJsonSafe } from '@kobato/server/infra/json'
 import { getLogger } from '@kobato/server/infra/logger'

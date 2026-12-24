@@ -2,8 +2,8 @@ import type { UploadImageMetadata, UploadKind } from '@kobato/api/contracts/admi
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { toActor } from '@kobato/server/domains/auth/rbac'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
+import { toActor } from '@kobato/server/domains/identity/service'
 import {
   deleteImage,
   recalculateImageThumbhash,

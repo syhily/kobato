@@ -1,6 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { deleteAdminTag, listTagsForAdmin, upsertAdminTag } from '@kobato/server/domains/taxonomies/tags/service'
 import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
 import { implementForAccess } from '@kobato/server/http/orpc-base'

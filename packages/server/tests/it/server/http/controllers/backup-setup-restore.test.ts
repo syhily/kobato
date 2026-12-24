@@ -1,5 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+import type { BlogSession } from '@kobato/server/domains/identity/types'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -40,10 +40,10 @@ const mockWithRestoreClaim =
   vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['withRestoreClaim']>()
 const mockPeekRestoreJobPhase =
   vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['peekRestoreJobPhase']>()
-const mockRecordAuditEvent = vi.fn<(typeof import('@kobato/server/domains/audit/record'))['recordAuditEvent']>()
+const mockRecordAuditEvent = vi.fn<(typeof import('@kobato/server/domains/audit/service'))['recordAuditEvent']>()
 
-vi.mock(import('@kobato/server/domains/auth/setup-token'), async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/domains/auth/setup-token')>()
+vi.mock(import('@kobato/server/domains/identity/setup-token'), async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/domains/identity/setup-token')>()
   return {
     ...actual,
     isSetupTokenActive: (...args: Parameters<typeof mockIsSetupTokenActive>) => mockIsSetupTokenActive(...args),
@@ -74,7 +74,7 @@ vi.mock('@kobato/server/domains/backup/restore-machine', () => ({
   consumeRestoreJobReport: () => ({ phase: 'idle', startedAt: '' }),
 }))
 
-vi.mock('@kobato/server/domains/audit/record', () => ({
+vi.mock('@kobato/server/domains/audit/service', () => ({
   recordAuditEvent: (...args: Parameters<typeof mockRecordAuditEvent>) => mockRecordAuditEvent(...args),
   recordAuditEventFromContext: vi.fn(),
 }))

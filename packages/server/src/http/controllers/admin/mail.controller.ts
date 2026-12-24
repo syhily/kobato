@@ -1,5 +1,5 @@
 import { adminMailContract } from '@kobato/api/rpc/admin/mail'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { sendTestMail } from '@kobato/server/infra/email/sender'
 import { ORPCError } from '@orpc/server'

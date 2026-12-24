@@ -2,12 +2,15 @@ import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { isStorageMigrationActive } from '@kobato/server/domains/media/storage/s3-migration'
 import { projectSectionUpdateEnvelope } from '@kobato/server/domains/settings/admin-projection'
-import { backfillSettingsSections, hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
+import {
+  backfillSettingsSections,
+  hydrateBlogSettings,
+  updateBlogSettingsSection,
+} from '@kobato/server/domains/settings/service'
 import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 

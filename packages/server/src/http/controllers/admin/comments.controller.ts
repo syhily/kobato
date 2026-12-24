@@ -6,7 +6,7 @@ import {
   searchPages,
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { deleteCommentById } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { loadAdminPendingDashboard, loadAllComments } from '@kobato/server/domains/engagement/comments/admin-query'
 import { probeAvatarMirrors } from '@kobato/server/domains/engagement/comments/avatar'
 import {

@@ -1,6 +1,6 @@
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+import type { BlogSession } from '@kobato/server/domains/identity/types'
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'

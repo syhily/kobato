@@ -8,7 +8,7 @@ import type {
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
-import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { SessionUser } from '@kobato/server/domains/identity/types'
 import type { SystemNotificationMessage } from '@kobato/server/domains/notifications/message'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 

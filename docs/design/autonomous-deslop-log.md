@@ -127,6 +127,7 @@
 | （既有）`apps/kobato/tests/arch/server-layers.test.ts`                             | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite                                                                                                                                                     | 全程（M3 更新白名单与公开面规则） | 既有                           |
 | `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 | `apps/kobato/tests/arch/m2-content-surface.test.ts` + `package-dag.test.ts` 新断言 | 禁止 `public/content` 出现纯 `{ kind: 'ok', etag, payload/listing }` 信封；sayaka `src/server` 无 `unwrap.ts` 与 `unwrapListing`/`unwrapDetail`/`sinkUnhandledRejection`；Hono 与 `KobatoHonoOptions` 只在 `packages/sdk/src/server/` | M2 起（全程）                     | 是（内置违规 probe 样例）      |
+| `apps/kobato/tests/arch/server-layers.test.ts`（M3c 扩展） | 15 个域目录精确集合；跨域 import 仅允许 `service.ts`/`query.ts`/`types.ts`/`model.ts` | M3c 起（全程） | 是（内置跨域违规 probe） |
 | `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 
 ---
@@ -219,9 +220,18 @@
 - 全量验证：`/tmp/m3a.log` `EXIT=0`，1556 files / 15010 tests 通过，lint 0 warnings 0 errors，build 全绿。
 
 ### [M3b] 合并 engagement 与 media 域（阶段一子批次） — 完成于 2026-12-25
-- 改了什么：`comments/*` + `webmentions/*` 迁入 `engagement/comments/` 与 `engagement/webmentions/`（`likes.ts` 留在 `engagement/likes.ts`）；`images`/`assets`/`fonts`/`storage` 迁入 `media/{images,branding,fonts,storage}/`；同步迁移测试目录与所有 import、`server-layers` 白名单收紧为最小实际边集。
+
+- 改了什么：`comments/*` + `webmentions/*` 迁入 `engagement/comments/` 与 `engagement/webmentions/`（`likes.ts` 留在
+  `engagement/likes.ts`）；`images`/`assets`/`fonts`/`storage` 迁入
+  `media/{images,branding,fonts,storage}/`；同步迁移测试目录与所有 import、`server-layers` 白名单收紧为最小实际边集。
 - 外部兼容确认：公开 URL、权限、缓存与渲染行为未变。
 - 全量验证：`/tmp/m3b-r2.log` `EXIT=0`，1556 files / 15010 tests 通过，lint 0 warnings 0 errors，build 全绿。
+
+### [M3c] 合并 identity 域与跨域公开面收敛（阶段一子批次，完成 M3） — 完成于 2026-12-25
+- 改了什么：`auth` 与 `users` 合并为 `identity`（`users/admin.ts` → `identity/users-admin.ts`、`users/account.ts` → `identity/account.ts`）；跨域公开面收敛到各域 `service.ts`/`query.ts`/`types.ts`/`model.ts`（`audit/service.ts`、`settings/service.ts`、`identity/service.ts`+`identity/types.ts`、`media/query.ts`、`engagement/query.ts`、`analytics/service.ts`、`publishing/query.ts`+`publishing/model.ts`+`publishing/service.ts`+`publishing/types.ts`），全部为真实现迁移，零 `export *` 桶文件、零薄包装转发函数。`server-layers.test.ts` 新增 15 域精确目录与 allowlist 键集合断言、跨域 import 仅允许 `service.ts|query.ts|types.ts|model.ts` 断言（带违规正例探测），白名单收紧为最小实际边集；`audit-action-vocabulary.test.ts` recorder 路径更新为 `audit/service.ts`。
+- 外部兼容确认：公开 URL、鉴权、会话、设置更新语义未变。
+- 防复发护栏：`server-layers.test.ts` 两条新断言 + 正例 probe（15 域目录精确集合、跨域公开文件白名单）。
+- 全量验证：`/tmp/m3c-r2.log` `EXIT=0`，1556 files / 15013 tests 通过，lint 0 warnings 0 errors，build 全绿。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

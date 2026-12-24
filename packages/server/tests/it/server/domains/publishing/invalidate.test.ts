@@ -1,4 +1,4 @@
-import { invalidateContent } from '@kobato/server/domains/publishing/invalidate'
+import { invalidateContent } from '@kobato/server/domains/publishing/service'
 import { countEntryFiles, resolveCacheRoot, setItem } from '@kobato/server/infra/cache/file-store'
 import { __resetCacheCountersForTests, getCounter } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

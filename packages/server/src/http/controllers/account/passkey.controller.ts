@@ -1,6 +1,6 @@
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
-import { generateAuthenticationOptions } from '@kobato/server/domains/auth/passkey/service'
-import { signInWithPasskey } from '@kobato/server/domains/auth/passkey/signin'
+import { generateAuthenticationOptions } from '@kobato/server/domains/identity/passkey/service'
+import { signInWithPasskey } from '@kobato/server/domains/identity/passkey/signin'
 import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'

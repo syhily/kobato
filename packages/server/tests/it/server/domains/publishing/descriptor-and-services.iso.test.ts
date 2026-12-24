@@ -27,10 +27,7 @@ const { createPageMeta, deletePageMeta, restorePageMeta, pageRevisionLifecycle, 
 const { rethrowSlugConflict } = await import('@kobato/server/domains/publishing/lifecycle')
 const lifecycle = await import('@kobato/server/domains/publishing/lifecycle')
 
-const invalidateContentMock = vi.spyOn(
-  await import('@kobato/server/domains/publishing/invalidate'),
-  'invalidateContent',
-)
+const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/publishing/service'), 'invalidateContent')
 
 const db = getTestDb()
 

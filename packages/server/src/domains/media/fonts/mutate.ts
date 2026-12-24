@@ -7,7 +7,7 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { deleteFontRowById, findFontById, findFontRowsByIds } from '@kobato/db/sqlite/operations/system/font'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { deleteFontPackage } from '@kobato/server/domains/media/fonts/storage'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 async function readCurrentFonts(db: Database): Promise<FontsSettings> {

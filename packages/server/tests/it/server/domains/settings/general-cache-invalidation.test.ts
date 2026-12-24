@@ -1,8 +1,11 @@
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/install-flow'
 import { sectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
+import {
+  refreshBlogSettings,
+  buildInstallSectionRows,
+  seedInstallSections,
+  updateBlogSettingsSection,
+} from '@kobato/server/domains/settings/service'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'

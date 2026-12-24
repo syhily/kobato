@@ -2,6 +2,7 @@ import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { diffAuditedEdges } from '@tests/arch/repo-graph'
 import { importsOf, specifiersOf } from '@tests/arch/repo-imports'
 import { resolveImport } from '@tests/arch/workspace-specifier'
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const SERVER_DIR = 'packages/server/src'
@@ -55,27 +56,72 @@ const RENDER_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
     'domains/taxonomies/tags/service',
   ],
   'og/assets.ts': ['domains/media/branding/routes'],
-  'seo/listing-seo.ts': ['domains/publishing/urls'],
-  'warmup/content-cache.ts': ['domains/publishing/render-warmup'],
+  'seo/listing-seo.ts': ['domains/publishing/model'],
+  'warmup/content-cache.ts': ['domains/publishing/render-warmup', 'domains/publishing/types'],
 }
 
 const ALLOWED_CROSS_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   analytics: [],
   audit: [],
-  auth: ['audit', 'settings'],
   backup: [],
-  engagement: ['analytics', 'audit', 'auth', 'publishing'],
+  engagement: ['analytics', 'audit', 'identity', 'publishing'],
   friends: ['media'],
-  media: ['audit', 'auth', 'settings'],
-  music: ['auth'],
+  identity: ['audit', 'settings'],
+  media: ['audit', 'identity', 'settings'],
+  music: ['identity'],
   newsletter: [],
-  notifications: ['auth'],
+  notifications: ['identity'],
   observability: [],
-  publishing: ['auth', 'engagement', 'media', 'settings'],
+  publishing: ['engagement', 'identity', 'media', 'settings'],
   settings: [],
   taxonomies: ['media', 'publishing'],
   update: [],
-  users: ['auth'],
+}
+
+const EXPECTED_DOMAIN_NAMES = [
+  'analytics',
+  'audit',
+  'backup',
+  'engagement',
+  'friends',
+  'identity',
+  'media',
+  'music',
+  'newsletter',
+  'notifications',
+  'observability',
+  'publishing',
+  'settings',
+  'taxonomies',
+  'update',
+] as const
+
+const PUBLIC_DOMAIN_FILES = new Set(['service.ts', 'query.ts', 'types.ts', 'model.ts'])
+
+interface CrossDomainTarget {
+  sourceDomain: string
+  targetDomain: string
+  targetRelativePath: string
+}
+
+function crossDomainEntries(entries: readonly (typeof scanned)[number][]): CrossDomainTarget[] {
+  const out: CrossDomainTarget[] = []
+  for (const entry of entries) {
+    if (entry.source.domain === null) {
+      continue
+    }
+    const targetDomain = entry.target?.domain ?? null
+    if (targetDomain === null || targetDomain === entry.source.domain) {
+      continue
+    }
+    const rel = entry.serverRel.slice('domains/'.length).split('/').slice(1).join('/') + '.ts'
+    out.push({ sourceDomain: entry.source.domain, targetDomain, targetRelativePath: rel })
+  }
+  return out
+}
+
+function nonPublicSurfaceTargets(targets: readonly CrossDomainTarget[]): CrossDomainTarget[] {
+  return targets.filter((t) => !PUBLIC_DOMAIN_FILES.has(t.targetRelativePath))
 }
 
 describe('server layers', () => {
@@ -185,6 +231,38 @@ describe('server layers', () => {
       }
     }
     expect(unexpected, 'a new render→domains seam needs a RENDER_DOMAIN_IMPORTS row after auditing').toEqual([])
+  })
+
+  it('contains exactly the fifteen canonical domain directories and no legacy directories', () => {
+    const dirs = readdirSync(`${SERVER_DIR}/domains`, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+    expect(dirs).toEqual([...EXPECTED_DOMAIN_NAMES].sort())
+    expect(Object.keys(ALLOWED_CROSS_DOMAIN_IMPORTS).sort()).toEqual([...EXPECTED_DOMAIN_NAMES].sort())
+  })
+
+  it('rejects cross-domain imports to non-public files with a positive probe', () => {
+    const probe: CrossDomainTarget[] = [
+      { sourceDomain: 'media', targetDomain: 'identity', targetRelativePath: 'session-storage.ts' },
+      { sourceDomain: 'media', targetDomain: 'publishing', targetRelativePath: 'internal/mutate.ts' },
+    ]
+    expect(nonPublicSurfaceTargets(probe)).toHaveLength(2)
+    expect(
+      nonPublicSurfaceTargets([
+        { sourceDomain: 'media', targetDomain: 'identity', targetRelativePath: 'service.ts' },
+        { sourceDomain: 'media', targetDomain: 'publishing', targetRelativePath: 'query.ts' },
+        { sourceDomain: 'media', targetDomain: 'identity', targetRelativePath: 'types.ts' },
+        { sourceDomain: 'media', targetDomain: 'publishing', targetRelativePath: 'model.ts' },
+      ]),
+    ).toEqual([])
+  })
+
+  it('routes every cross-domain import through service.ts, query.ts, types.ts, or model.ts only', () => {
+    const offenders = nonPublicSurfaceTargets(crossDomainEntries(scanned)).map(
+      (t) => `domains/${t.sourceDomain} -> domains/${t.targetDomain}/${t.targetRelativePath}`,
+    )
+    expect(offenders).toEqual([])
   })
 
   it('keeps cross-domain imports within the audited allowlist', () => {

@@ -1,8 +1,11 @@
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/install-flow'
 import { migrateLegacySiteIdentityLocale } from '@kobato/server/domains/settings/locale-migration'
+import {
+  refreshBlogSettings,
+  buildInstallSectionRows,
+  seedInstallSections,
+} from '@kobato/server/domains/settings/service'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

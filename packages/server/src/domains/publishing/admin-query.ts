@@ -2,7 +2,7 @@ import type { AdminPageDetailDto, AdminPageDto } from '@kobato/api/contracts/adm
 import type { AdminPostDetailDto, AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Actor } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/identity/service'
 
 import {
   countPageMetas,

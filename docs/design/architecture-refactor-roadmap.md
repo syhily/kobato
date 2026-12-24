@@ -18,7 +18,7 @@
       管理端；权限矩阵收敛到契约元数据与统一 guard；消灭 domain 层可选 `viewer?` 跳过权限检查的隐患。
 - [x] **M2 战役二：读链路去信封与 SDK 边界净化**：内部 oRPC output 去掉重复的 `{ kind: 'ok', etag, ... }`
       业务信封；ETag/304/Cache 语义收拢到 HTTP 边界且不破坏外部 URL；Hono 服务端中间件迁出 `@kobato/sdk` 的公共模块面。
-- [ ] **M3 战役三：领域聚合重组（22 域 → 15 个正交域）**：合并 `posts`+`pages`+`content` 为
+- [x] **M3 战役三：领域聚合重组（22 域 → 15 个正交域）**：合并 `posts`+`pages`+`content` 为
       `publishing`，`comments`+点赞+`webmentions` 为 `engagement`，二进制资产统一进 `media`，`auth`+`users` 合并为
       `identity`；跨域 import 收敛到各域的 `service.ts` / `query.ts` 公开面。
 - [ ] **M4 战役四：跨表事务上移至领域服务与测试护栏转向契约**：`db` 层不再私自跨聚合写表；domain

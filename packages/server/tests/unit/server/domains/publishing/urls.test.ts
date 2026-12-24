@@ -5,7 +5,7 @@ import {
   entityPermalink,
   searchRootPath,
   trimSiteSuffix,
-} from '@kobato/server/domains/publishing/urls'
+} from '@kobato/server/domains/publishing/model'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 

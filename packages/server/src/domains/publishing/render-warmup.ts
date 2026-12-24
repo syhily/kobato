@@ -1,11 +1,6 @@
-import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
+import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
 
-export interface OgWarmTarget {
-  slug: string
-  title: string
-  summary: string
-  cover: string
-}
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 export type ContentRenderWarmup = (og: OgWarmTarget) => void
 

@@ -1,4 +1,4 @@
-import { canonicalPostPath } from '@kobato/server/domains/publishing/urls'
+import { canonicalPostPath } from '@kobato/server/domains/publishing/model'
 import { describe, expect, it } from 'vitest'
 
 describe('contract: post alias redirects', () => {

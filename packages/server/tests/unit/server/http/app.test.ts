@@ -1,4 +1,4 @@
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+import type { BlogSession } from '@kobato/server/domains/identity/types'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { Context } from 'hono'
@@ -27,7 +27,7 @@ vi.mock('@kobato/server/http/api-router', () => ({
   apiRouter: { mock: true },
 }))
 
-vi.mock('@kobato/server/domains/settings/hydrate', () => ({
+vi.mock('@kobato/server/domains/settings/service', () => ({
   hydrateBlogSettings: vi.fn(async () => null),
 }))
 

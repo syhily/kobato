@@ -5,7 +5,7 @@ import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
 import { enqueueWebmention } from '@kobato/server/domains/engagement/webmentions/inbox-enqueue'
 import { webmentionReceiveSchema } from '@kobato/server/domains/engagement/webmentions/schema'
 import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/engagement/webmentions/service'
-import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/query'
 import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 

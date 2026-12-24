@@ -11,8 +11,8 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
 import { withCommentBadgeTextColor } from '@kobato/server/domains/engagement/comments/badge'
-import { toEntityTarget } from '@kobato/server/domains/publishing/entity-target'
-import { entityPermalink } from '@kobato/server/domains/publishing/urls'
+import { entityPermalink } from '@kobato/server/domains/publishing/model'
+import { toEntityTarget } from '@kobato/server/domains/publishing/query'
 
 const DASHBOARD_EXCERPT_LIMIT = 120
 

@@ -1,7 +1,7 @@
-import type { Actor } from '@kobato/server/domains/auth/rbac'
-import type { BlogSession, BlogSessionData, SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { Actor } from '@kobato/server/domains/identity/service'
+import type { BlogSession, BlogSessionData, SessionUser } from '@kobato/server/domains/identity/types'
 
-import { createSession } from '@kobato/server/domains/auth/session-storage'
+import { createSession } from '@kobato/server/domains/identity/session-storage'
 
 export function makeSession(data: Partial<BlogSessionData> = {}): BlogSession {
   const session = createSession('test-session', data)

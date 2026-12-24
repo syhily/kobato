@@ -20,7 +20,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { hydrateImageRefs } from '@kobato/server/domains/media/images/enhance'
+import { hydrateImageRefs } from '@kobato/server/domains/media/query'
 import { contentMetaDtoFields } from '@kobato/server/domains/publishing/meta-fields'
 import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'

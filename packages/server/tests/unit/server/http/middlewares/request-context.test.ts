@@ -2,7 +2,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { deriveStatelessCsrfToken } from '@kobato/server/domains/auth/csrf'
+import { deriveStatelessCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
@@ -10,8 +10,8 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 const EXISTING_CSRF_COOKIE = 'a'.repeat(64)
 
-const sessionContextModule = await import('@kobato/server/domains/auth/primitives')
-const sessionStorageModule = await import('@kobato/server/domains/auth/session-storage')
+const sessionContextModule = await import('@kobato/server/domains/identity/primitives')
+const sessionStorageModule = await import('@kobato/server/domains/identity/session-storage')
 const clientAddressModule = await import('@kobato/api/client/client-address')
 
 describe('requestContextMiddleware', () => {

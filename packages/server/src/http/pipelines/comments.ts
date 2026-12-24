@@ -3,17 +3,17 @@ import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
-import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { BlogSession, SessionUser } from '@kobato/server/domains/identity/types'
 
 import { countEntityLikes } from '@kobato/db/sqlite/operations/engagement/like'
 import { ensureMetric } from '@kobato/db/sqlite/operations/system/metric'
-import { userSession } from '@kobato/server/domains/auth/primitives'
 import { asCommentItemsWire } from '@kobato/server/domains/engagement/comments/projection'
 import {
   commentThreadFingerprint,
   loadComments,
   parseComments,
 } from '@kobato/server/domains/engagement/comments/public-query'
+import { userSession } from '@kobato/server/domains/identity/service'
 import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
 
 function toCommentFormUser(user: SessionUser | undefined): CommentFormUser | undefined {

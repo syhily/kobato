@@ -2,7 +2,7 @@ import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsContract } from '@kobato/api/rpc/public/comments'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { verifyCommentAccess } from '@kobato/server/domains/engagement/comments/access'
 import { previewCommentContent } from '@kobato/server/domains/engagement/comments/canonicalize'
 import {
@@ -20,7 +20,7 @@ import {
   revokeCommentToken,
   verifyCommentOwnership,
 } from '@kobato/server/domains/engagement/comments/token-store'
-import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/query'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   commentPostRateLimit,

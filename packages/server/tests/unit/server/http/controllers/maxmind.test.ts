@@ -2,7 +2,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
+import { ensureCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'

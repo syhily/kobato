@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
-import type { Actor } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/identity/service'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { countApprovedRepliesOfComment, findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
@@ -17,13 +17,13 @@ import {
   bulkApprovePendingByUser,
   bulkSoftDeleteCommentsByUser,
 } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { isCommentOwner } from '@kobato/server/domains/auth/rbac'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { withCommentBadgeTextColor } from '@kobato/server/domains/engagement/comments/badge'
 import { canonicalizeCommentBody } from '@kobato/server/domains/engagement/comments/canonicalize'
 import { sendApprovedComment, sendNewComment } from '@kobato/server/domains/engagement/comments/email'
 import { decideOwnEdit } from '@kobato/server/domains/engagement/comments/policy'
-import { toEntityTarget } from '@kobato/server/domains/publishing/entity-target'
+import { isCommentOwner } from '@kobato/server/domains/identity/service'
+import { toEntityTarget } from '@kobato/server/domains/publishing/query'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

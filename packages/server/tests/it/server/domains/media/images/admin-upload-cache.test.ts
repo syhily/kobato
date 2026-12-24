@@ -10,12 +10,12 @@ const ADMIN_ACTOR = adminActor()
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const cache = await import('@kobato/server/domains/media/images/resolve')
+const cache = await import('@kobato/server/domains/media/query')
 const adminRead = await import('@kobato/server/domains/media/images/admin-read')
 const adminMutate = await import('@kobato/server/domains/media/images/admin-mutate')
 const upload = await import('@kobato/server/domains/media/images/upload')
-const resolve = await import('@kobato/server/domains/media/images/resolve')
-const enhance = await import('@kobato/server/domains/media/images/enhance')
+const resolve = await import('@kobato/server/domains/media/query')
+const enhance = await import('@kobato/server/domains/media/query')
 
 const db = getTestDb()
 

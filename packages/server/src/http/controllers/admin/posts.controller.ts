@@ -4,8 +4,8 @@ import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview, parseAnalyticsSearch } from '@kobato/server/domains/analytics/admin-query'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { toActor } from '@kobato/server/domains/auth/rbac'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
+import { toActor } from '@kobato/server/domains/identity/service'
 import { assertOwnPostOr404 } from '@kobato/server/domains/publishing/access'
 import {
   getPostDetailForAdmin,

@@ -4,7 +4,7 @@ import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+import type { BlogSession } from '@kobato/server/domains/identity/types'
 
 import { isSidebarWidgetEnabled } from '@kobato/api/floor/settings/presentation'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'

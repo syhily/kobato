@@ -17,7 +17,7 @@ import { importsOf } from '@tests/arch/repo-imports'
 import { resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
-const RECORD_MODULE_PATH = 'packages/server/src/domains/audit/record.ts'
+const RECORD_MODULE_PATH = 'packages/server/src/domains/audit/service.ts'
 const RULE = 'audit-action-not-declared'
 const SERVER_ROOT = 'packages/server/src/'
 
@@ -166,7 +166,7 @@ describe('tripwires', () => {
   it('flags an undeclared literal action', () => {
     const scan = scanWithNames(
       [
-        "import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'",
+        "import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'",
         'export function run(context: unknown) {',
         '  recordAuditEventFromContext(context, {',
         "    action: 'totally_made_up',",
@@ -184,7 +184,7 @@ describe('tripwires', () => {
   it('collects both branches of a ternary and honours lookup-table results without literals', () => {
     const scan = scanWithNames(
       [
-        "import { recordAuditEventFromContext as record } from '@kobato/server/domains/audit/record'",
+        "import { recordAuditEventFromContext as record } from '@kobato/server/domains/audit/service'",
         'const actions = { created: "login", deleted: "logout" }',
         'export function run(context: unknown, create: boolean) {',
         '  record(context, {',

@@ -1,6 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCategoriesContract } from '@kobato/api/rpc/admin/categories'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import {
   deleteAdminCategory,
   reorderAdminCategories,

@@ -1,5 +1,5 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
-import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { SessionUser } from '@kobato/server/domains/identity/types'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'

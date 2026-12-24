@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const sessionFile = resolve(process.cwd(), 'packages/server/src/domains/auth/session-storage.ts')
+const sessionFile = resolve(process.cwd(), 'packages/server/src/domains/identity/session-storage.ts')
 const source = readFileSync(sessionFile, 'utf8')
 
 describe('contract: session cookie configuration', () => {

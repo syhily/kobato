@@ -15,7 +15,7 @@ import {
   updateTag,
   findTagBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { invalidateContent } from '@kobato/server/domains/publishing/invalidate'
+import { invalidateContent } from '@kobato/server/domains/publishing/service'
 import {
   assertUniqueTaxonomyNameAndSlug,
   deleteUnusedTaxonomy,

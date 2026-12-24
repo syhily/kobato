@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { BlogSession, SessionUser } from '@kobato/server/domains/identity/types'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 

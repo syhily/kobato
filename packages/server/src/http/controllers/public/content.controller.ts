@@ -24,16 +24,16 @@ import { contentContract } from '@kobato/api/rpc/public/content'
 import { countPublicPosts } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { toActor } from '@kobato/server/domains/auth/rbac'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
+import { toActor } from '@kobato/server/domains/identity/service'
 import { resolveFontsForRender } from '@kobato/server/domains/media/fonts/render'
 import { resolveBodyHtml } from '@kobato/server/domains/publishing/body-html'
-import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
 import { selectSidebarPosts } from '@kobato/server/domains/publishing/featured'
 import {
   getClientPostsWithMetadata,
   listPublicPostCardsPaginated,
 } from '@kobato/server/domains/publishing/public-query'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/query'
 import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
 import { listAllCategories } from '@kobato/server/domains/taxonomies/categories/query'

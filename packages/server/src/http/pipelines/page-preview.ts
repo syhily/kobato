@@ -1,7 +1,7 @@
 import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { DetailPageShell, DraftMarker, Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Actor } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/identity/service'
 
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { isLive } from '@kobato/server/domains/publishing/live-gate'

@@ -7,7 +7,7 @@ import {
   updateImageNoteWithUploader,
   updateImageThumbhashWithUploader,
 } from '@kobato/db/sqlite/operations/content/image'
-import { canEditImage, type Actor } from '@kobato/server/domains/auth/rbac'
+import { canEditImage, type Actor } from '@kobato/server/domains/identity/service'
 import { toAdminImageDto } from '@kobato/server/domains/media/images/admin-read'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'

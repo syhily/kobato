@@ -5,7 +5,7 @@ import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminObservabilityContract } from '@kobato/api/rpc/admin/observability'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { currentObservabilityAssetFingerprint } from '@kobato/server/domains/observability/assets'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {
@@ -20,7 +20,7 @@ import {
   getObservabilityRuntimeStatus,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/errors'
 

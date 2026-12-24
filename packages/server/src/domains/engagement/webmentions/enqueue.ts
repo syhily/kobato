@@ -6,8 +6,8 @@ import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { rescheduleWebmentionOutbox } from '@kobato/server/domains/engagement/webmentions/scheduler'
 import { normalizeForMatch } from '@kobato/server/domains/engagement/webmentions/verify'
-import { wirePostPublishHook } from '@kobato/server/domains/publishing/publish-hooks'
-import { entityCommentUrl } from '@kobato/server/domains/publishing/urls'
+import { entityCommentUrl } from '@kobato/server/domains/publishing/model'
+import { wirePostPublishHook } from '@kobato/server/domains/publishing/service'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 export const MAX_OUTBOUND_LINKS_PER_POST = 50

@@ -1,19 +1,24 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
-import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
+import {
+  type ObservabilitySettingsSlice,
+  observabilityConnectionFingerprint,
+} from '@kobato/server/domains/observability/config'
 import {
   __resetObservabilityRuntimeForTests,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/install-flow'
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
+import {
+  hydrateBlogSettings,
+  buildInstallSectionRows,
+  seedInstallSections,
+} from '@kobato/server/domains/settings/service'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'

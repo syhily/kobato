@@ -10,9 +10,9 @@ import {
   ensureCsrfToken,
   isCsrfCookieValue,
   mintCsrfCookieValue,
-} from '@kobato/server/domains/auth/csrf'
-import { resolveSessionContext } from '@kobato/server/domains/auth/primitives'
-import { commitSessionWithMaxAge, SESSION_COOKIE_NAME } from '@kobato/server/domains/auth/session-storage'
+} from '@kobato/server/domains/identity/csrf'
+import { resolveSessionContext } from '@kobato/server/domains/identity/primitives'
+import { commitSessionWithMaxAge, SESSION_COOKIE_NAME } from '@kobato/server/domains/identity/session-storage'
 import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'

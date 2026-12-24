@@ -11,8 +11,8 @@ import {
   listPostMetasByIds,
   listVisibleLivePostIdsOrderedById,
 } from '@kobato/db/sqlite/operations/content/post-feature'
+import { entityPermalink } from '@kobato/server/domains/publishing/model'
 import { listPostCards } from '@kobato/server/domains/publishing/projection'
-import { entityPermalink } from '@kobato/server/domains/publishing/urls'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 const FEATURE_POST_COUNT = 3

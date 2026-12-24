@@ -1,5 +1,5 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
-import type { AuthFlowResult } from '@kobato/server/domains/auth/shared'
+import type { AuthFlowResult } from '@kobato/server/domains/identity/shared'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { AUTH_ACTION_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'

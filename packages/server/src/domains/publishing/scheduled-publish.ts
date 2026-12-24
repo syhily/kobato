@@ -1,5 +1,5 @@
 import { findNextScheduledPublishAt } from '@kobato/db/sqlite/operations/content/post-schedule'
-import { invalidateContent } from '@kobato/server/domains/publishing/invalidate'
+import { invalidateContent } from '@kobato/server/domains/publishing/service'
 import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 
