@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ViewerIdentity } from '../../../../../../src/domains/auth/rbac'
 import type { SimpleEntityVerbs } from '../../../../../../src/http/controllers/admin/entity-shared'
-import type { HandlerContext } from '../../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../../src/http/request-context'
 
 import { makeSimpleEntityVerbs } from '../../../../../../src/http/controllers/admin/entity-shared'
 import { makeAuthedCtx } from '../../../../../utils/mock-ctx'

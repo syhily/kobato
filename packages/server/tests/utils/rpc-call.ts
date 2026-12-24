@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { RPCHandler } from '@orpc/server/fetch'
 
-import type { HandlerContext } from '../../src/http/orpc-base'
+import type { HandlerContext } from '../../src/http/request-context'
 
 import { apiRouter } from '../../src/http/api-router'
 import { assertRecord } from './assert'

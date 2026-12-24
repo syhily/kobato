@@ -1,10 +1,10 @@
-import type { RequestContext } from '@kobato/server/http/request-context'
+import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { MakeRequestContextOptions } from '@kobato/server/tests/utils/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { stubRouteRequestContext } from '@tests/utils/orpc-client-mock'
 
-export function makeRouteContext(options: MakeRequestContextOptions = {}): RequestContext {
+export function makeRouteContext(options: MakeRequestContextOptions = {}): HandlerContext {
   return stubRouteRequestContext(options)
 }
 

@@ -4,7 +4,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import { adminObservabilityContract } from '@kobato/api/rpc/admin/observability'
 
 import type { ObservabilitySettingsSlice } from '../../../domains/observability/config'
-import type { AuthedHandlerContext } from '../../orpc-base'
+import type { AuthedHandlerContext } from '../../request-context'
 
 import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
 import { currentObservabilityAssetFingerprint } from '../../../domains/observability/assets'

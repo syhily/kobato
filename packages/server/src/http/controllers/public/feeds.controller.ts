@@ -3,7 +3,7 @@ import type { FeedOutput } from '@kobato/api/contracts/public/feeds'
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { feedsContract } from '@kobato/api/rpc/public/feeds'
 
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import { resolveCategoryBySlugOrName } from '../../../domains/taxonomies/categories/services/query'
 import { resolveTagBySlugOrName } from '../../../domains/taxonomies/tags/service'

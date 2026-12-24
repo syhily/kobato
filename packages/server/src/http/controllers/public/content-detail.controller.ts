@@ -10,7 +10,7 @@ import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { contentDetailContract } from '@kobato/api/rpc/public/content'
 
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import { resolveBodyHtml } from '../../../domains/content/services/body-html'
 import { listAllFriends } from '../../../domains/friends/service'

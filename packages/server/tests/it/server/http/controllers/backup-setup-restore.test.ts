@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BlogSession } from '../../../../../src/domains/auth/session-storage'
-import type { HandlerContext } from '../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../src/http/request-context'
 
 import { setupTokenFingerprint } from '../../../../../src/domains/auth/setup-token'
 import { setupRouter } from '../../../../../src/http/controllers/account/setup.controller'

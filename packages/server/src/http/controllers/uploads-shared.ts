@@ -2,7 +2,7 @@ import { uploadChunkSize } from '@kobato/api/contracts/primitives'
 import { ORPCError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
 
-import type { HandlerContext } from '../orpc-base'
+import type { HandlerContext } from '../request-context'
 
 import { getLogger } from '../../infra/logger'
 import {

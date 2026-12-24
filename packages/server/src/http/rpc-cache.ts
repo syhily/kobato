@@ -6,7 +6,7 @@ import { revalidate } from '@orpc/experimental-cache'
 import { os } from '@orpc/server'
 
 import type { RepresentationFingerprint } from '../infra/http/etag'
-import type { HandlerContext } from './orpc-base'
+import type { HandlerContext } from './request-context'
 
 import { rpcCacheStore, rpcCacheWaitUntil } from '../infra/cache/rpc-store'
 import { listingRepresentation, representationFromLocalization } from '../infra/http/etag'

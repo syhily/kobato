@@ -5,7 +5,7 @@ import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
 
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import {
   defaultAvatarPath,

@@ -6,7 +6,7 @@ import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/server'
 import { openAsBlob } from 'node:fs'
 
-import type { HandlerContext } from './orpc-base'
+import type { HandlerContext } from './request-context'
 
 import { isBrandingSlot } from '../domains/assets/services/storage'
 import { ActionFailure, descriptorFor, DomainError } from '../infra/http/errors'

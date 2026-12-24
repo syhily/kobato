@@ -1,9 +1,9 @@
-import type { RequestContext } from '@kobato/server/http/request-context'
+import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { MakeRequestContextOptions } from '@kobato/server/tests/utils/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { apiRouter } from '@kobato/server/http/api-router'
-import { type HandlerContext, orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
+import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { createRouterClient } from '@orpc/server'
 import { vi } from 'vitest'
@@ -49,20 +49,9 @@ function makeStubNode(path: string[]): StubCall {
 
 const stubOrpc = makeStubNode([])
 
-export function stubRouteRequestContext(options: MakeRequestContextOptions = {}): RequestContext {
+export function stubRouteRequestContext(options: MakeRequestContextOptions = {}): HandlerContext {
   const requestContext = makeRequestContext(options)
-  state.context = {
-    request: options.request ?? new Request('http://localhost/'),
-    requestFacts: requestContext.requestFacts,
-    session: requestContext.session,
-    viewer: requestContext.viewer,
-    clientAddress: requestContext.clientAddress,
-    responseHeaders: new Headers(),
-    markSessionDirty: () => requestContext.markSessionDirty(),
-    db: requestContext.db,
-    settings: requestContext.settings,
-    localization: requestContext.localization,
-  }
+  state.context = requestContext
   return requestContext
 }
 

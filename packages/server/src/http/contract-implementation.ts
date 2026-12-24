@@ -1,5 +1,5 @@
 import type { AnySchema, ErrorMap, ProcedureContract, RouterContract } from '@orpc/contract'
-import type { AnyMiddleware, Context, Procedure, RouterImplementerWithMiddlewares } from '@orpc/server'
+import type { AnyMiddleware, Procedure, RouterImplementerWithMiddlewares } from '@orpc/server'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { implement } from '@orpc/server'
@@ -15,33 +15,41 @@ export type ContractImplementation<T extends RouterContract> =
 
 export type ContractImplementer<
   T extends RouterContract,
-  TInitialContext extends Context,
-  TInjectedContext extends Context,
+  TInitialContext extends object,
+  TInjectedContext extends object,
 > = RouterImplementerWithMiddlewares<T, TInitialContext, TInjectedContext>
 
-type ChainableImplementer = {
-  use(middleware: AnyMiddleware): ChainableImplementer
+interface ChainNode {
+  use(middleware: AnyMiddleware): ChainNode
 }
 
-function composeSingleMountImplementer(chain: ChainableImplementer, bare: ChainableImplementer): ChainableImplementer {
-  const composed: Record<string, unknown> = { ...chain }
-  const bareTree = unsafeCast<Record<string, unknown>>(bare)
-  composed.router = bareTree.router
-  composed.use = (middleware: AnyMiddleware) => composeSingleMountImplementer(chain.use(middleware), bare)
-  return unsafeCast<ChainableImplementer>(composed)
-}
-
-export function contractImplementer<
-  T extends RouterContract,
-  TInitialContext extends Context,
-  TInjectedContext extends Context,
->(contract: T, middlewares: readonly AnyMiddleware[]): ContractImplementer<T, TInitialContext, TInjectedContext> {
-  const bare = implement(contract)
-  const chain = middlewares.reduce(
-    (current: ChainableImplementer, middleware) => current.use(middleware),
-    implement(contract),
+/**
+ * Builds an oRPC implementer whose procedures all run `guards` first.
+ *
+ * oRPC's router-level `.router()` re-prepends its internal `middlewares` onto already-built procedures
+ * (duplicating them when procedures were also built via `.use()`). We therefore derive every leaf from
+ * a chain carrying `guards` once, and build the router tree through an unguarded builder's `router`
+ * method (which only attaches the hidden contract).
+ */
+export function composeGuardedImplementer<
+  TContract extends RouterContract,
+  TInitialContext extends object,
+  TInjectedContext extends object,
+>(
+  contract: TContract,
+  guards: readonly AnyMiddleware[],
+): ContractImplementer<TContract, TInitialContext, TInjectedContext> {
+  const bare = unsafeCast<{ router(router: unknown): unknown }>(implement(contract))
+  const chain = unsafeCast<ChainNode>(
+    guards.reduce((acc: ChainNode, guard) => acc.use(guard), unsafeCast<ChainNode>(bare)),
   )
-  return unsafeCast<ContractImplementer<T, TInitialContext, TInjectedContext>>(
-    composeSingleMountImplementer(chain, bare),
-  )
+  const node: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(chain)) {
+    if (typeof value !== 'function') {
+      node[key] = value
+    }
+  }
+  node.use = (middleware: AnyMiddleware) => composeGuardedImplementer(contract, [...guards, middleware])
+  node.router = bare.router.bind(bare)
+  return unsafeCast<ContractImplementer<TContract, TInitialContext, TInjectedContext>>(node)
 }

@@ -8,7 +8,7 @@ import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BlogSession } from '../../../../../src/domains/auth/session-storage'
-import type { HandlerContext } from '../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../src/http/request-context'
 
 import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
 import {

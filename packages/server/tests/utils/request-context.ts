@@ -4,7 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import type { BlogSession, SessionUser } from '../../src/domains/auth/session-storage'
-import type { RequestContext } from '../../src/http/request-context'
+import type { HandlerContext } from '../../src/http/request-context'
 import type { LocalizationOverride } from './lazy-app-accessors'
 
 import { extractRequestFacts } from '../../src/http/request/request-facts'
@@ -33,10 +33,12 @@ export function makeRequestContext({
   localization,
   settings,
   markSessionDirty = () => undefined,
-}: MakeRequestContextOptions = {}): RequestContext {
+}: MakeRequestContextOptions = {}): HandlerContext {
   const resolvedUser = user === undefined ? (unsafeCast<SessionUser | undefined>(session?.data?.user) ?? null) : user
   const accessors = lazyAppAccessors({ localization, settings })
   return {
+    request,
+    responseHeaders: new Headers(),
     session,
     viewer: resolvedUser,
     clientAddress,

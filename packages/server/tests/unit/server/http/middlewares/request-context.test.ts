@@ -4,7 +4,7 @@ import { Hono } from 'hono'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Env } from '../../../../../src/http/hono-env'
-import type { RequestContext } from '../../../../../src/http/request-context'
+import type { HandlerContext } from '../../../../../src/http/request-context'
 
 import { deriveStatelessCsrfToken } from '../../../../../src/domains/auth/csrf'
 import { getTestDatabaseHandle } from '../../../../utils/integration-db'
@@ -64,7 +64,7 @@ describe('requestContextMiddleware', () => {
 
   it('sets c.var.requestContext with the derived fields', async () => {
     const { app, session, user } = await buildApp()
-    let captured: RequestContext | undefined
+    let captured: HandlerContext | undefined
     app.get('/posts/x', (c) => {
       captured = c.var.requestContext
       return c.json({ ok: true })

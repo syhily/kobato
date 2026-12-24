@@ -13,7 +13,7 @@ import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 import type { SessionUser } from '../domains/auth/session-storage'
 import type { CommentTokenCookie } from '../domains/comments/services/comment-token'
-import type { RequestContext } from './request-context'
+import type { AuthedHandlerContext, HandlerContext } from './request-context'
 
 import { CSRF_HEADER, isCsrfValidationSkipped, isPathExempt, validateCsrfToken } from '../domains/auth/csrf'
 import { isPasskeyEnabled } from '../domains/auth/passkey/gate'
@@ -38,16 +38,7 @@ import {
   readBucket,
   resourceRateLimiter,
 } from '../infra/rate-limit'
-import { contractImplementer, type ContractImplementer } from './contract-implementation'
-
-export interface HandlerContext extends Omit<RequestContext, 'url' | 'cspNonce'> {
-  request: Request
-  responseHeaders: Headers
-}
-
-export interface AuthedHandlerContext extends Omit<HandlerContext, 'viewer'> {
-  viewer: SessionUser
-}
+import { composeGuardedImplementer, type ContractImplementer } from './contract-implementation'
 
 const root = os.$context<HandlerContext>()
 
@@ -159,12 +150,7 @@ function ensureViewer(context: HandlerContext): SessionUser {
 
 const requireAuth = root.middleware(({ context, next }) => {
   const viewer = ensureViewer(context)
-  return next({
-    context: {
-      ...context,
-      viewer,
-    } satisfies AuthedHandlerContext,
-  })
+  return next({ context: { viewer } })
 })
 
 function requireRole(role: Role) {
@@ -173,12 +159,7 @@ function requireRole(role: Role) {
     if (!hasAtLeast(viewer.role, role)) {
       throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
     }
-    return next({
-      context: {
-        ...context,
-        viewer,
-      } satisfies AuthedHandlerContext,
-    })
+    return next({ context: { viewer } })
   })
 }
 
@@ -248,19 +229,19 @@ export const commentTokenCookie = root.middleware(async ({ context, next }) => {
 export function implementPublic<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, HandlerContext> {
-  return contractImplementer<T, HandlerContext, HandlerContext>(contract, [domainErrorGuard])
+  return composeGuardedImplementer<T, HandlerContext, HandlerContext>(contract, [domainErrorGuard])
 }
 
 export function implementAuthed<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return contractImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [requireAuth, domainErrorGuard])
+  return composeGuardedImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [requireAuth, domainErrorGuard])
 }
 
 export function implementAuthor<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return contractImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [
+  return composeGuardedImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [
     requireRole('author'),
     domainErrorGuard,
   ])
@@ -269,7 +250,7 @@ export function implementAuthor<T extends RouterContract>(
 export function implementAdmin<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return contractImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [
+  return composeGuardedImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [
     requireRole('admin'),
     domainErrorGuard,
   ])

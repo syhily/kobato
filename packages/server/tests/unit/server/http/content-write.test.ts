@@ -1,7 +1,7 @@
 import { call, os } from '@orpc/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HandlerContext } from '../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../src/http/request-context'
 
 import { LISTING_READ_CACHE, contentWrite, rpcReadCache } from '../../../../src/http/rpc-cache'
 import { resetRpcCacheStore, rpcCacheStore } from '../../../../src/infra/cache/rpc-store'

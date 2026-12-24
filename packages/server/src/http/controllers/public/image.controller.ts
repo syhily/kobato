@@ -12,7 +12,7 @@ import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { imagesContract } from '@kobato/api/rpc/public/images'
 import { isValid, parse, format } from 'date-fns'
 
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import { isLive } from '../../../domains/content/schemas/live-gate'
 import { resolveImageRef } from '../../../domains/images/services/resolve'

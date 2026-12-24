@@ -30,7 +30,7 @@ export interface UploadTicket {
 export function createRpcApp(db: Database, session: BlogSession): { app: Hono<Env>; csrf: Record<string, string> } {
   const app = new Hono<Env>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', makeRequestContext({ db, session }))
+    c.set('requestContext', makeRequestContext({ db, session, request: c.req.raw }))
     await next()
   })
   app.route('/', createApiApp())

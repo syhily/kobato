@@ -10,7 +10,6 @@ import {
 import { Hono, type Context } from 'hono'
 
 import type { Env } from './hono-env'
-import type { HandlerContext } from './orpc-base'
 
 import { hydrateBlogSettings } from '../domains/settings/services/hydrate'
 import { resolveAppLocalization } from '../floor/settings/app-localization'
@@ -93,27 +92,15 @@ export function createApiApp(): Hono<Env> {
   )
 
   app.use('/rpc/*', async (c, next) => {
-    const responseHeaders = new Headers()
-    const rc = c.var.requestContext
-    const context: HandlerContext = {
-      request: c.req.raw,
-      requestFacts: rc.requestFacts,
-      session: rc.session,
-      viewer: rc.viewer,
-      clientAddress: rc.clientAddress,
-      responseHeaders,
-      markSessionDirty: rc.markSessionDirty,
-      db: rc.db,
-      settings: rc.settings,
-      localization: rc.localization,
-    }
+    const context = c.var.requestContext
+    context.request = c.req.raw
     const result = await handler.handle(c.req.raw, { prefix: '/rpc', context })
     if (!result.matched) {
       await next()
       return
     }
     const merged = new Headers(result.response.headers)
-    responseHeaders.forEach((value, key) => {
+    context.responseHeaders.forEach((value, key) => {
       if (key.toLowerCase() === 'set-cookie') {
         merged.append(key, value)
       } else {

@@ -32,6 +32,10 @@ const verbs = makeSimpleEntityVerbs({
 
 const upsert = authorImpl.upsert.use(contentWrite).handler(verbs.upsert)
 
-const remove = adminImpl.delete.use(contentWrite).handler(verbs.delete)
+const deleteForAuthor = authorImpl.delete.handler(verbs.delete)
+const deleteForAdmin = adminImpl.delete.use(contentWrite).handler(verbs.delete)
 
-export const adminTagsRouter = authorImpl.router({ list, upsert, delete: remove })
+export const adminTagsRouter = {
+  ...authorImpl.router({ list, upsert, delete: deleteForAuthor }),
+  delete: deleteForAdmin,
+}

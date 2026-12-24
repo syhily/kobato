@@ -5,7 +5,9 @@ import type { BlogSession, SessionUser } from '../domains/auth/session-storage'
 import type { AppLocalization } from '../floor/settings/app-localization'
 import type { RequestFacts } from '../infra/http/request-facts'
 
-export interface RequestContext {
+export interface HandlerContext {
+  request: Request
+  responseHeaders: Headers
   session: BlogSession
   viewer: SessionUser | null
   clientAddress: string
@@ -16,4 +18,8 @@ export interface RequestContext {
   readonly settings: BlogSettingsBundle | null
   readonly localization: AppLocalization
   markSessionDirty: () => void
+}
+
+export type AuthedHandlerContext = Omit<HandlerContext, 'viewer'> & {
+  viewer: SessionUser
 }

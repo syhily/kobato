@@ -9,7 +9,7 @@ import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
 import { notModifiedVerdict } from '@kobato/api/floor/utils/resource-verdict'
 
 import type { StoredLocalObject } from '../domains/storage/local-object'
-import type { HandlerContext } from './orpc-base'
+import type { HandlerContext } from './request-context'
 
 import { openStoredLocalObject } from '../domains/storage/local-object'
 

@@ -9,7 +9,7 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 
 import type { ViewerIdentity } from '../../../domains/auth/rbac'
-import type { AuthedHandlerContext, HandlerContext } from '../../orpc-base'
+import type { AuthedHandlerContext, HandlerContext } from '../../request-context'
 
 import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
 import { localizedOrpcError } from '../../orpc-base'

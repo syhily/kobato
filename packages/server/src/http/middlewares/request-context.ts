@@ -3,7 +3,7 @@ import { defineMiddleware } from 'hono/handler'
 import { randomBytes } from 'node:crypto'
 
 import type { Env } from '../hono-env'
-import type { RequestContext } from '../request-context'
+import type { HandlerContext } from '../request-context'
 
 import { getDb } from '../../bootstrap/db-lifecycle'
 import {
@@ -23,7 +23,7 @@ import { isPublicReadRpcPath } from '../request/public-read-rpc-path'
 import { extractRequestFacts } from '../request/request-facts'
 
 export interface DerivedRequest {
-  requestContext: RequestContext
+  requestContext: HandlerContext
   isSessionDirty(): boolean
 }
 
@@ -44,7 +44,9 @@ export async function deriveRequestContext(input: {
 
   const rawUrl = new URL(request.url)
   const appSnapshot = createLazyAppSnapshot()
-  const requestContext: RequestContext = {
+  const requestContext: HandlerContext = {
+    request,
+    responseHeaders: new Headers(),
     session: sessionCtx.session,
     viewer: sessionCtx.user ?? null,
     clientAddress: getClientAddress(request, input.directRemoteAddress, serverConfig.security.trustedProxies),

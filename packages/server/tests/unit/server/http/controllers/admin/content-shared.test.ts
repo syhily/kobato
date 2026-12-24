@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UpsertMetaInputBase } from '../../../../../../src/domains/content/entities/descriptor'
 import type { EntityMutations } from '../../../../../../src/domains/content/entities/mutate'
 import type { ContentEntityVerbs } from '../../../../../../src/http/controllers/admin/content-shared'
-import type { HandlerContext } from '../../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../../src/http/request-context'
 
 import { pageMutations } from '../../../../../../src/domains/pages/descriptor'
 import { postMutations } from '../../../../../../src/domains/posts/descriptor'

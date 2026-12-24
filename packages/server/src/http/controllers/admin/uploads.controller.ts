@@ -12,7 +12,7 @@ import { formatBytes } from '@kobato/api/floor/settings/format'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 
 import type { ImageUploadRejection } from '../../../domains/images/services/upload'
-import type { AuthedHandlerContext } from '../../orpc-base'
+import type { AuthedHandlerContext } from '../../request-context'
 
 import { isBrandingSlot } from '../../../domains/assets/services/storage'
 import { checkImageUpload } from '../../../domains/images/services/upload'

@@ -3,7 +3,7 @@ import { call } from '@orpc/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { MusicProvider } from '../../../../../src/domains/music/providers/types'
-import type { HandlerContext } from '../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../src/http/request-context'
 
 import { __setProviderForTests } from '../../../../../src/domains/music/providers/registry'
 import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'

@@ -5,7 +5,7 @@ import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/pri
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-import type { HandlerContext } from '../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../src/http/request-context'
 
 import {
   TusUploadHandlerPlugin,

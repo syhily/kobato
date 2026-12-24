@@ -3,7 +3,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HandlerContext } from '../../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../../src/http/request-context'
 
 import { contentBootstrap } from '../../../../../../src/http/controllers/public/content-bootstrap.controller'
 import { isAllowedKobatoRpcMethod, orpcInputValidationInterceptor } from '../../../../../../src/http/orpc-base'

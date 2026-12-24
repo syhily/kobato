@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
-import type { HandlerContext } from '../../src/http/orpc-base'
+import type { HandlerContext } from '../../src/http/request-context'
 import type { LocalizationOverride } from './lazy-app-accessors'
 
 import { extractRequestFacts } from '../../src/http/request/request-facts'
@@ -64,6 +64,8 @@ export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
     session: makeSessionStub(sessionUser, opts.sessionId ?? 'session-1', opts.csrfToken),
     viewer: sessionUser,
     clientAddress: opts.clientAddress ?? '127.0.0.1',
+    url: new URL(opts.url ?? 'http://localhost/rpc'),
+    cspNonce: 'mock-nonce',
     responseHeaders: new Headers(),
     markSessionDirty: opts.markSessionDirty ?? (() => undefined),
     db: opts.db ?? unsafeCast<Database>({}),
@@ -87,6 +89,8 @@ export function makePublicCtx(opts: MockCtxOptions = {}): HandlerContext {
     session: makeSessionStub(undefined, opts.sessionId ?? 'session-1', opts.csrfToken),
     viewer: null,
     clientAddress: opts.clientAddress ?? '127.0.0.1',
+    url: new URL(opts.url ?? 'http://localhost/rpc'),
+    cspNonce: 'mock-nonce',
     responseHeaders: new Headers(),
     markSessionDirty: opts.markSessionDirty ?? (() => undefined),
     db: opts.db ?? unsafeCast<Database>({}),

@@ -127,7 +127,7 @@ describe('public.analytics.recordDeviceEnv', () => {
   it('rejects declared and streamed bodies past the 4 KiB cap at the RPC perimeter', async () => {
     const app = new Hono<Env>()
     app.use('*', async (c, next) => {
-      c.set('requestContext', makeRequestContext({ db }))
+      c.set('requestContext', makeRequestContext({ db, request: c.req.raw }))
       await next()
     })
     app.route('/', createApiApp())

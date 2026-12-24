@@ -3,7 +3,7 @@ import { likesContract } from '@kobato/api/rpc/public/likes'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, it } from 'vitest'
 
-import type { HandlerContext } from '../../../../../../src/http/orpc-base'
+import type { HandlerContext } from '../../../../../../src/http/request-context'
 
 import { likesRouter } from '../../../../../../src/http/controllers/public/likes.controller'
 import { orpcInputValidationInterceptor } from '../../../../../../src/http/orpc-base'

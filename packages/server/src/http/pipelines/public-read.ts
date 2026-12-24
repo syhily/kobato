@@ -5,7 +5,7 @@ import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
-import type { HandlerContext } from '../orpc-base'
+import type { HandlerContext } from '../request-context'
 
 import { trackPageView } from '../../domains/analytics/track'
 

@@ -15,7 +15,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import z from 'zod'
 
 import type { ContractImplementation } from '../../../../src/http/contract-implementation'
-import type { AuthedHandlerContext, HandlerContext } from '../../../../src/http/orpc-base'
+import type { AuthedHandlerContext, HandlerContext } from '../../../../src/http/request-context'
 
 import { apiRouter } from '../../../../src/http/api-router'
 import { adminPagesRouter } from '../../../../src/http/controllers/admin/pages.controller'

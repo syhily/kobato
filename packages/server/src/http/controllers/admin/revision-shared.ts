@@ -5,7 +5,7 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 
 import type { ContentEntityAdapter, SaveBodyOutcome, SaveBodyResult } from '../../../domains/content/lifecycle'
 import type { ContractImplementer } from '../../contract-implementation'
-import type { AuthedHandlerContext, HandlerContext } from '../../orpc-base'
+import type { AuthedHandlerContext, HandlerContext } from '../../request-context'
 
 import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
 import { saveBody } from '../../../domains/content/lifecycle'

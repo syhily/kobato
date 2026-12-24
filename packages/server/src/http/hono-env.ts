@@ -1,11 +1,11 @@
 import type { Env as HonoPinoEnv } from 'hono-pino'
 
-import type { RequestContext } from './request-context'
+import type { HandlerContext } from './request-context'
 
 type BaseEnv = {
   Variables: {
     requestId: string
-    requestContext: RequestContext
+    requestContext: HandlerContext
   }
 }
 

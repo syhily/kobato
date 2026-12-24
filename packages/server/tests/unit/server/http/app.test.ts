@@ -7,8 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BlogSession } from '../../../../src/domains/auth/session-storage'
 import type { Env } from '../../../../src/http/hono-env'
-import type { HandlerContext } from '../../../../src/http/orpc-base'
-import type { RequestContext } from '../../../../src/http/request-context'
+import type { HandlerContext } from '../../../../src/http/request-context'
 
 import { createLazyAppSnapshot } from '../../../../src/floor/settings/app-localization'
 import { extractRequestFacts } from '../../../../src/http/request/request-facts'
@@ -64,12 +63,13 @@ describe('createApiApp', () => {
         'requestContext',
         requestContextOverride ??
           unsafeCast<Env['Variables']['requestContext']>({
+            request: c.req.raw,
+            responseHeaders: new Headers(),
             session: { id: 'session-1' },
             viewer: null,
             clientAddress: '127.0.0.1',
             requestFacts: extractRequestFacts(c.req.raw),
             db: {},
-            pool: {},
           }),
       )
       await next()
@@ -126,9 +126,11 @@ describe('createApiApp', () => {
     expect(assertRecord(capturedContext).responseHeaders).toBeInstanceOf(Headers)
   })
 
-  it('projects the request context onto the handler context field for field', async () => {
+  it('passes the shared request context instance straight to the oRPC handler', async () => {
     const snapshot = createLazyAppSnapshot()
-    const requestContext: RequestContext = {
+    const requestContext: HandlerContext = {
+      request: new Request('http://localhost/rpc/test', { method: 'POST' }),
+      responseHeaders: new Headers(),
       session: unsafeCast<BlogSession>({ id: 'session-1' }),
       viewer: null,
       clientAddress: '127.0.0.1',
@@ -144,15 +146,7 @@ describe('createApiApp', () => {
     const res = await matchRpc(app)
 
     expect(res.status).toBe(200)
-    const captured = assertRecord(capturedContext)
-    const requestContextKeys = unsafeCast<readonly (keyof RequestContext)[]>(Object.keys(requestContext))
-    const sharedKeys = requestContextKeys.filter((key) => key !== 'url' && key !== 'cspNonce')
-    for (const key of sharedKeys) {
-      expect(captured[key], key).toBe(requestContext[key])
-    }
-    expect(Object.keys(captured), 'url').not.toContain('url')
-    expect(Object.keys(captured), 'cspNonce').not.toContain('cspNonce')
-    expect(Object.keys(captured).sort(), 'projected keys').toEqual([...sharedKeys, 'request', 'responseHeaders'].sort())
+    expect(capturedContext).toBe(requestContext)
   })
 
   it('rejects oversized requests with the custom error body', async () => {

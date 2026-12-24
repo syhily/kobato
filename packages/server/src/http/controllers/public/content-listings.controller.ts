@@ -5,7 +5,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { contentListingsContract } from '@kobato/api/rpc/public/content'
 
 import type { AuditContext } from '../../../domains/audit/types'
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import {
   countPublicPosts,

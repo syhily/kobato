@@ -1,7 +1,7 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
 
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
 import { proxyMusicAsset } from '../../../domains/music/services/proxy'

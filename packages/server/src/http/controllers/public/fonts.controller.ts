@@ -3,7 +3,7 @@ import type { EmbeddedFontOutput } from '@kobato/api/contracts/public/fonts'
 import { EMBEDDED_FONT_ROUTE_PREFIX, parseAssetUrlPath } from '@kobato/api/floor/assets/asset-url'
 import { fontsContract } from '@kobato/api/rpc/public/fonts'
 
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import { lookupStoredLocalObject } from '../../../domains/storage/local-object'
 import { s3StorageRedirect } from '../../../domains/storage/redirect'

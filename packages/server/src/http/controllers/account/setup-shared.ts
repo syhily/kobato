@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { os } from '@orpc/server'
 
 import type { BlogSession } from '../../../domains/auth/session-storage'
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import { liveSetupToken, setupTokenFingerprint } from '../../../domains/auth/setup-token'
 import { getInstallState } from '../../../domains/settings/install-gate'

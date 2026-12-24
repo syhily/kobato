@@ -4,7 +4,7 @@ import { AUTH_ACTION_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/aut
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 
 import type { AuthFlowResult, SigninFlowContext } from '../../../domains/auth/services/shared'
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 export function authFlowContext(context: HandlerContext): SigninFlowContext {
   return {

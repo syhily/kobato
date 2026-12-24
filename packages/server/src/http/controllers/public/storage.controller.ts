@@ -3,7 +3,7 @@ import type { StorageObjectOutput } from '@kobato/api/contracts/public/storage'
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { storageContract } from '@kobato/api/rpc/public/storage'
 
-import type { HandlerContext } from '../../orpc-base'
+import type { HandlerContext } from '../../request-context'
 
 import { resolveImageVariant } from '../../../domains/storage/image-variant'
 import { lookupStoredLocalObject } from '../../../domains/storage/local-object'
