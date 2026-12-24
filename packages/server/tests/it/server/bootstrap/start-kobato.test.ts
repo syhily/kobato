@@ -5,7 +5,7 @@ import { deleteOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { runBootSteps } from '@kobato/server/bootstrap/boot-steps'
 import { BOOT_STEPS, startKobato } from '@kobato/server/bootstrap/start-kobato'
-import { buildSessionWithSid, commitSession, getSession } from '@kobato/server/domains/auth/session-storage'
+import { commitSession, createSession, getSession } from '@kobato/server/domains/auth/session-storage'
 import { liveSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '@kobato/server/domains/backup/restore-machine'
 import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
@@ -125,7 +125,7 @@ describe('bootstrap/start-kobato over the real engine', () => {
       .insert(userTable)
       .values({ name: 'Boot Order', email: 'boot@example.com', password: 'not-a-real-hash', role: 'admin' })
       .returning({ id: userTable.id })
-    const session = buildSessionWithSid(crypto.randomUUID(), {
+    const session = createSession(crypto.randomUUID(), {
       user: {
         id: String(seeded!.id),
         name: 'Boot Order',

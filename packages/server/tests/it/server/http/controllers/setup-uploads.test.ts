@@ -4,7 +4,7 @@ import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_BASE_PATHS, UPLOAD_INCOMPLETE_TTL_MS, uploadChunkSize } from '@kobato/api/contracts/primitives'
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { buildSessionWithSid } from '@kobato/server/domains/auth/session-storage'
+import { createSession } from '@kobato/server/domains/auth/session-storage'
 import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
 import { __resetRateLimitsForTests, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
@@ -116,7 +116,7 @@ describe('setup uploads — procedures', () => {
       const { app, csrf, token } = await verifiedApp()
       const ticket = await rpcTicket(await rpcPost(app, `${UPLOADS_BASE}/create`, csrf, setupUploadPayload(1024)))
       const other = createApp(
-        buildSessionWithSid('other-session', {
+        createSession('other-session', {
           csrfToken: 'other-csrf',
           setupTokenVerified: true,
           setupTokenVerifiedFor: setupTokenFingerprint(token),

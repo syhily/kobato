@@ -3,7 +3,7 @@ import type { BlogSessionData } from '@kobato/server/domains/auth/session-storag
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
-  buildSessionWithSid,
+  createSession,
   commitSession,
   destroySession,
   getSession,
@@ -86,7 +86,7 @@ function createOracleStorage() {
 
 describe('BlogSession container', () => {
   it('exposes the sid and initial data', () => {
-    const session = buildSessionWithSid('sid-1', { csrfToken: 'tok', otpFailCount: 2 })
+    const session = createSession('sid-1', { csrfToken: 'tok', otpFailCount: 2 })
     expect(session.id).toBe('sid-1')
     expect(session.get('csrfToken')).toBe('tok')
     expect(session.get('otpFailCount')).toBe(2)
@@ -95,7 +95,7 @@ describe('BlogSession container', () => {
   })
 
   it('reflects set/unset in later reads and the data snapshot', () => {
-    const session = buildSessionWithSid('sid-2', {})
+    const session = createSession('sid-2', {})
     session.set('csrfToken', 'fresh')
     expect(session.get('csrfToken')).toBe('fresh')
     expect(session.data).toEqual({ csrfToken: 'fresh' })
@@ -105,7 +105,7 @@ describe('BlogSession container', () => {
   })
 
   it('returns an isolated snapshot from data', () => {
-    const session = buildSessionWithSid('sid-3', { csrfToken: 'tok' })
+    const session = createSession('sid-3', { csrfToken: 'tok' })
     const snapshot = session.data
     snapshot.csrfToken = 'mutated'
     expect(session.get('csrfToken')).toBe('tok')
@@ -128,7 +128,7 @@ describe('getSession', () => {
   })
 
   it('loads the row for a validly signed sid', async () => {
-    const setCookie = await commitSession(buildSessionWithSid('sid-live', {}))
+    const setCookie = await commitSession(createSession('sid-live', {}))
     rows.set('sid-live', { data: { csrfToken: 'live-tok' }, expires: new Date(Date.now() + 60_000) })
     const session = await getSession(cookiePair(setCookie))
     expect(session.id).toBe('sid-live')
@@ -136,7 +136,7 @@ describe('getSession', () => {
   })
 
   it('rejects a non-record payload and starts fresh', async () => {
-    const setCookie = await commitSession(buildSessionWithSid('sid-weird', {}))
+    const setCookie = await commitSession(createSession('sid-weird', {}))
     rows.set('sid-weird', { data: 'not-a-record', expires: new Date(Date.now() + 60_000) })
     const session = await getSession(cookiePair(setCookie))
     expect(session.id).toBe('')
@@ -144,7 +144,7 @@ describe('getSession', () => {
   })
 
   it('does not resurrect a signed sid whose row is gone; the next commit mints a new id', async () => {
-    const setCookie = await commitSession(buildSessionWithSid('sid-stale', { csrfToken: 'x' }))
+    const setCookie = await commitSession(createSession('sid-stale', { csrfToken: 'x' }))
     rows.delete('sid-stale')
 
     const session = await getSession(cookiePair(setCookie))
@@ -162,7 +162,7 @@ describe('getSession', () => {
   })
 
   it('treats an expired row as absent', async () => {
-    const setCookie = await commitSession(buildSessionWithSid('sid-expired', {}))
+    const setCookie = await commitSession(createSession('sid-expired', {}))
     rows.set('sid-expired', { data: { csrfToken: 'old' }, expires: new Date(Date.now() - 1000) })
     const session = await getSession(cookiePair(setCookie))
     expect(session.id).toBe('')
@@ -172,7 +172,7 @@ describe('getSession', () => {
 
 describe('commitSession', () => {
   it('mints a UUID for an id-less session and issues a parseable cookie', async () => {
-    const session = buildSessionWithSid('', { csrfToken: 'tok' })
+    const session = createSession('', { csrfToken: 'tok' })
     const setCookie = await commitSession(session)
     expect(setCookie).toMatch(new RegExp(`^${SESSION_COOKIE_NAME}=`))
     expect(setCookie).toContain(`Max-Age=${SESSION_MAX_AGE}`)
@@ -192,7 +192,7 @@ describe('commitSession', () => {
 
   it('updates the existing row for an id-ed session', async () => {
     rows.set('sid-keep', { data: {}, expires: new Date(Date.now() + 60_000) })
-    const setCookie = await commitSession(buildSessionWithSid('sid-keep', { csrfToken: 'rotated' }))
+    const setCookie = await commitSession(createSession('sid-keep', { csrfToken: 'rotated' }))
     expect(rows.get('sid-keep')?.data).toEqual({ csrfToken: 'rotated' })
     const reparsed = await getSession(cookiePair(setCookie))
     expect(reparsed.id).toBe('sid-keep')
@@ -200,7 +200,7 @@ describe('commitSession', () => {
 
   it('derives the row expiry and the cookie Max-Age from the maxAge option', async () => {
     const before = Date.now()
-    const setCookie = await commitSession(buildSessionWithSid('sid-maxage', {}), { maxAge: 3600 })
+    const setCookie = await commitSession(createSession('sid-maxage', {}), { maxAge: 3600 })
     expect(setCookie).toContain('Max-Age=3600')
     const expires = rows.get('sid-maxage')?.expires
     expect(expires).toBeDefined()
@@ -212,7 +212,7 @@ describe('commitSession', () => {
 describe('destroySession', () => {
   it('deletes the row and returns an already-expired cookie', async () => {
     rows.set('sid-gone', { data: {}, expires: new Date(Date.now() + 60_000) })
-    const setCookie = await destroySession(buildSessionWithSid('sid-gone', {}))
+    const setCookie = await destroySession(createSession('sid-gone', {}))
     expect(rows.has('sid-gone')).toBe(false)
     expect(setCookie).toMatch(new RegExp(`^${SESSION_COOKIE_NAME}=;`))
     expect(setCookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT')
@@ -220,7 +220,7 @@ describe('destroySession', () => {
   })
 
   it('skips the delete for an id-less session', async () => {
-    const setCookie = await destroySession(buildSessionWithSid('', {}))
+    const setCookie = await destroySession(createSession('', {}))
     expect(setCookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT')
   })
 })
@@ -232,7 +232,7 @@ describe('react-router session storage wire compatibility', () => {
     oracleSession.set('csrfToken', 'tok')
     const oracleSetCookie = await oracle.commitSession(oracleSession)
 
-    const mineSetCookie = await commitSession(buildSessionWithSid('sid-fixed', { csrfToken: 'tok' }))
+    const mineSetCookie = await commitSession(createSession('sid-fixed', { csrfToken: 'tok' }))
     expect(mineSetCookie).toBe(oracleSetCookie)
     expect(rows.get('sid-fixed')?.data).toEqual({ csrfToken: 'tok' })
   })
@@ -242,7 +242,7 @@ describe('react-router session storage wire compatibility', () => {
     const oracleSession = await oracle.getSession(cookiePair(await createOracleCookie().serialize('sid-fixed')))
     const oracleSetCookie = await oracle.commitSession(oracleSession, { maxAge: 3600 })
 
-    const mineSetCookie = await commitSession(buildSessionWithSid('sid-fixed', {}), { maxAge: 3600 })
+    const mineSetCookie = await commitSession(createSession('sid-fixed', {}), { maxAge: 3600 })
     expect(mineSetCookie).toBe(oracleSetCookie)
   })
 
@@ -253,7 +253,7 @@ describe('react-router session storage wire compatibility', () => {
     const oracleSetCookie = await oracle.destroySession(oracleSession)
 
     rows.set('sid-gone', { data: {}, expires: new Date(Date.now() + 60_000) })
-    const mineSetCookie = await destroySession(buildSessionWithSid('sid-gone', {}))
+    const mineSetCookie = await destroySession(createSession('sid-gone', {}))
     expect(mineSetCookie).toBe(oracleSetCookie)
     expect(rows.has('sid-gone')).toBe(false)
   })

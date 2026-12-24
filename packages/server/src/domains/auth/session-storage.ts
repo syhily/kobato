@@ -1,15 +1,14 @@
-import type { Role } from '@kobato/api/floor/auth/roles'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { isRole } from '@kobato/api/floor/auth/roles'
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { deleteSessionById, readLiveSessionData, upsertSession } from '@kobato/db/sqlite/operations/identity/session'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { serverConfig } from '@kobato/server/infra/config'
 import { createSignedCookie } from '@kobato/server/infra/http/signed-cookie'
 import { getLogger } from '@kobato/server/infra/logger'
 import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
+import z from 'zod'
 
 const log = getLogger('auth.session-storage')
 
@@ -24,30 +23,34 @@ function requireDb(): Database {
   return resolveDbSlot.require('session storage used before wireSessionStorageDb')()
 }
 
-export interface SessionUser {
-  id: string
-  name: string
-  email: string
-  website: string | null
-  role: Role
-}
+const sessionUserSchema = z.object({
+  id: verbatimStringSchema,
+  name: verbatimStringSchema,
+  email: verbatimStringSchema,
+  website: z.nullable(verbatimStringSchema),
+  role: z.enum(['visitor', 'author', 'admin']),
+})
 
-export interface PendingOtpUser {
-  userId: string
-  email: string
-  expiresAt: number
-  sentAt: number
-}
+const pendingOtpUserSchema = z.object({
+  userId: verbatimStringSchema,
+  email: verbatimStringSchema,
+  expiresAt: z.number(),
+  sentAt: z.number(),
+})
 
-export interface BlogSessionData {
-  user?: SessionUser
-  pendingOtpUser?: PendingOtpUser
-  otpFailCount?: number
-  csrfToken?: string
-  absoluteExpiry?: number
-  setupTokenVerified?: boolean
-  setupTokenVerifiedFor?: string
-}
+const sessionDataSchema = z.object({
+  user: z.optional(sessionUserSchema).catch(() => undefined),
+  pendingOtpUser: z.optional(pendingOtpUserSchema).catch(() => undefined),
+  otpFailCount: z.optional(z.number()).catch(() => undefined),
+  csrfToken: z.optional(verbatimStringSchema).catch(() => undefined),
+  absoluteExpiry: z.optional(z.number()).catch(() => undefined),
+  setupTokenVerified: z.optional(z.boolean()).catch(() => undefined),
+  setupTokenVerifiedFor: z.optional(verbatimStringSchema).catch(() => undefined),
+})
+
+export type SessionUser = z.output<typeof sessionUserSchema>
+export type PendingOtpUser = z.output<typeof pendingOtpUserSchema>
+export type BlogSessionData = z.output<typeof sessionDataSchema>
 
 export interface BlogSession {
   readonly id: string
@@ -63,66 +66,15 @@ export interface BlogSession {
   clear(): void
 }
 
-function isSessionUser(value: unknown): value is SessionUser {
-  return (
-    isRecord(value) &&
-    typeof value.id === 'string' &&
-    typeof value.name === 'string' &&
-    typeof value.email === 'string' &&
-    (typeof value.website === 'string' || value.website === null) &&
-    isRole(value.role)
-  )
-}
-
-function isPendingOtpUser(value: unknown): value is PendingOtpUser {
-  return (
-    isRecord(value) &&
-    typeof value.userId === 'string' &&
-    typeof value.email === 'string' &&
-    typeof value.expiresAt === 'number' &&
-    typeof value.sentAt === 'number'
-  )
-}
-
-function assignField<K extends keyof BlogSessionData>(
-  target: BlogSessionData,
-  key: K,
-  value: unknown,
-  guard: (value: unknown) => value is BlogSessionData[K],
-): void {
-  if (guard(value)) {
-    target[key] = value
-  }
-}
-
-function isNumber(value: unknown): value is number {
-  return typeof value === 'number'
-}
-
-function isString(value: unknown): value is string {
-  return typeof value === 'string'
-}
-
-function isBoolean(value: unknown): value is boolean {
-  return typeof value === 'boolean'
-}
-
-function sessionDataFromRecord(raw: Record<string, unknown>): BlogSessionData {
-  const data: BlogSessionData = {}
-  assignField(data, 'user', raw.user, isSessionUser)
-  assignField(data, 'pendingOtpUser', raw.pendingOtpUser, isPendingOtpUser)
-  assignField(data, 'otpFailCount', raw.otpFailCount, isNumber)
-  assignField(data, 'csrfToken', raw.csrfToken, isString)
-  assignField(data, 'absoluteExpiry', raw.absoluteExpiry, isNumber)
-  assignField(data, 'setupTokenVerified', raw.setupTokenVerified, isBoolean)
-  assignField(data, 'setupTokenVerifiedFor', raw.setupTokenVerifiedFor, isString)
-  return data
-}
-
-function createBlogSession(initialData: BlogSessionData = {}, initialId = ''): BlogSession {
+export function createSession(sid = '', initialData: BlogSessionData = {}): BlogSession {
   let current: BlogSessionData = { ...initialData }
-  let currentId = initialId
+  let currentId = sid
   let dirty = false
+  const resetData = (next: BlogSessionData): void => {
+    const csrfToken = current.csrfToken
+    current = csrfToken === undefined ? next : { ...next, csrfToken }
+    dirty = true
+  }
   return {
     get id() {
       return currentId
@@ -154,21 +106,11 @@ function createBlogSession(initialData: BlogSessionData = {}, initialId = ''): B
       dirty = false
     },
     rotateIdentity(user: SessionUser, absoluteExpiry: number): void {
-      const csrfToken = current.csrfToken
-      current = { user, absoluteExpiry }
-      if (csrfToken !== undefined) {
-        current.csrfToken = csrfToken
-      }
+      resetData({ user, absoluteExpiry })
       currentId = crypto.randomUUID()
-      dirty = true
     },
     clear() {
-      const csrfToken = current.csrfToken
-      current = {}
-      if (csrfToken !== undefined) {
-        current.csrfToken = csrfToken
-      }
-      dirty = true
+      resetData({})
     },
   }
 }
@@ -194,26 +136,26 @@ const sessionCookie = createSignedCookie({
 })
 
 async function writeSession(id: string, data: BlogSessionData, expires: Date | undefined): Promise<void> {
-  const payload = data
   const expiresAt = expires ?? new Date(Date.now() + resolveSessionMaxAge() * 1000)
   const userId = data.user ? idFromString(data.user.id) : null
-  await upsertSession(requireDb(), { id, userId, data: payload, expiresAt })
+  await upsertSession(requireDb(), { id, userId, data, expiresAt })
 }
 
 export async function getSession(cookieHeader: string | null): Promise<BlogSession> {
   const sid = await sessionCookie.parse(cookieHeader)
   if (sid === null) {
-    return createBlogSession()
+    return createSession()
   }
-  const data = await readLiveSessionData(requireDb(), sid)
-  if (data === null) {
-    return createBlogSession()
+  const raw = await readLiveSessionData(requireDb(), sid)
+  if (raw === null) {
+    return createSession()
   }
-  if (!isRecord(data)) {
+  const parsed = sessionDataSchema.safeParse(raw)
+  if (!parsed.success) {
     log.warn('session parse failed', { id: sid })
-    return createBlogSession()
+    return createSession()
   }
-  return createBlogSession(sessionDataFromRecord(data), sid)
+  return createSession(sid, parsed.data)
 }
 
 export async function commitSession(session: BlogSession, options?: { maxAge?: number }): Promise<string> {
@@ -240,8 +182,4 @@ export async function commitSessionWithMaxAge(session: BlogSession): Promise<str
 
 export async function getRequestSession(request: Request): Promise<BlogSession> {
   return getSession(request.headers.get('Cookie'))
-}
-
-export function buildSessionWithSid(sid: string, data: BlogSessionData): BlogSession {
-  return createBlogSession(data, sid)
 }

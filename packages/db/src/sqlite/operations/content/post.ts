@@ -61,33 +61,6 @@ export async function countPublicPosts(
   return rows[0]?.count ?? 0
 }
 
-export interface SitemapPostRow {
-  slug: string
-  firstPublishedAt: Date | null
-  publishedAt: Date
-}
-
-export async function listSitemapPosts(db: Database, now = new Date()): Promise<SitemapPostRow[]> {
-  return db
-    .select({
-      slug: postMetaTable.slug,
-      firstPublishedAt: postMetaTable.firstPublishedAt,
-      publishedAt: postMetaTable.publishedAt,
-    })
-    .from(postMetaTable)
-    .where(liveEntityWhere(postMetaTable, { asOf: now }))
-    .orderBy(desc(postMetaTable.firstPublishedAt))
-}
-
-export async function findLivePostBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
-  const rows = await db
-    .select({ id: postMetaTable.id, title: postMetaTable.title })
-    .from(postMetaTable)
-    .where(and(eq(postMetaTable.slug, slug), liveEntityWhere(postMetaTable)))
-    .limit(1)
-  return rows[0] ?? null
-}
-
 export interface PostWithRevision {
   meta: PostMetaRow
   revision: ContentRow | null

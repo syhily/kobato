@@ -657,11 +657,11 @@ describe('posts/services/featured — selectSidebarPosts', () => {
   })
 })
 
-describe('posts/services/public-query — listSitemapPosts', () => {
+describe('posts/services/public-query — listSitemapEntityRows', () => {
   it('returns rows with slug + dates for published posts', async () => {
     await seedPost({ slug: 'sm', publishedRevisionId: 1 })
-    const { listSitemapPosts } = await import('@kobato/db/sqlite/operations/content/post')
-    const rows = await listSitemapPosts(db)
+    const { listSitemapEntityRows } = await import('@kobato/db/sqlite/operations/content/entity-meta')
+    const rows = await listSitemapEntityRows(db, 'post')
     expect(rows[0]?.slug).toBe('sm')
   })
 })

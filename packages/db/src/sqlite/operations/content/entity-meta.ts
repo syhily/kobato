@@ -6,7 +6,7 @@ import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { type SQL, and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
+import { type SQL, and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 
 export type AnyMetaRow = PostMetaRow | PageMetaRow
 
@@ -120,6 +120,43 @@ export function updateEntityMetaById(
     .returning()
     .all()
   return rows[0] ?? null
+}
+
+export interface EntitySitemapRow {
+  slug: string
+  firstPublishedAt: Date | null
+  publishedAt: Date
+}
+
+export async function findLiveEntityBySlug(
+  db: Database,
+  entityType: EntityType,
+  slug: string,
+): Promise<{ id: number; title: string } | null> {
+  const table = metaTableFor(entityType)
+  const rows = await db
+    .select({ id: table.id, title: table.title })
+    .from(table)
+    .where(and(eq(table.slug, slug), liveEntityWhere(table)))
+    .limit(1)
+  return rows[0] ?? null
+}
+
+export async function listSitemapEntityRows(
+  db: Database,
+  entityType: EntityType,
+  now = new Date(),
+): Promise<EntitySitemapRow[]> {
+  const table = metaTableFor(entityType)
+  return db
+    .select({
+      slug: table.slug,
+      firstPublishedAt: table.firstPublishedAt,
+      publishedAt: table.publishedAt,
+    })
+    .from(table)
+    .where(liveEntityWhere(table, { asOf: now }))
+    .orderBy(desc(table.firstPublishedAt))
 }
 
 export function postTagNameCondition(tagName: string): SQL {

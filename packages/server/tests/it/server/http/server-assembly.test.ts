@@ -10,7 +10,7 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/auth/csrf'
-import { buildSessionWithSid, commitSession } from '@kobato/server/domains/auth/session-storage'
+import { commitSession, createSession } from '@kobato/server/domains/auth/session-storage'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
@@ -90,7 +90,7 @@ async function seedAdminSession(): Promise<{ cookie: string; userId: number }> {
     .values({ name: 'Admin', email: 'admin@example.com', password: 'not-a-real-hash', role: 'admin' })
     .returning({ id: userTable.id })
   const setCookie = await commitSession(
-    buildSessionWithSid(crypto.randomUUID(), {
+    createSession(crypto.randomUUID(), {
       user: {
         id: String(admin!.id),
         name: 'Admin',

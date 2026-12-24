@@ -1,7 +1,10 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { findLivePageBySlug, listSitemapPages } from '@kobato/db/sqlite/operations/content/page'
+import {
+  findLiveEntityBySlug,
+  findPublicEntityMetaBySlug,
+  listSitemapEntityRows,
+} from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { findPageBySlug } from '@kobato/server/domains/pages/public-query'
@@ -75,7 +78,7 @@ describe('pages services/public-query', () => {
   it('finds a live page by slug with the slim projection', async () => {
     await seedPage({ slug: 'hello', title: 'Hello' })
 
-    const live = await findLivePageBySlug(db, 'hello')
+    const live = await findLiveEntityBySlug(db, 'page', 'hello')
     expect(live).toMatchObject({ title: 'Hello' })
     expect(typeof assertRecord(live).id).toBe('number')
   })
@@ -83,7 +86,7 @@ describe('pages services/public-query', () => {
   it('lists sitemap pages with slug + timestamps only', async () => {
     await seedPage({ slug: 'hello' })
 
-    const rows = await listSitemapPages(db)
+    const rows = await listSitemapEntityRows(db, 'page')
     expect(rows).toHaveLength(1)
     expect(rows[0]?.slug).toBe('hello')
     expect(rows[0]?.firstPublishedAt).toEqual(new Date('2024-01-01'))

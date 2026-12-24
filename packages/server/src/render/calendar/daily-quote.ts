@@ -1,11 +1,12 @@
 import type { BlogSettingsBundle, CustomQuote, DailyQuoteSource } from '@kobato/api/floor/settings/types'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { LOCAL_QUOTES } from '@kobato/server/render/calendar/local-quotes'
 import { format } from 'date-fns'
+import z from 'zod'
 
 const log = getLogger('calendar')
 
@@ -26,15 +27,29 @@ export function pickForDate(bank: readonly DailyQuote[], date: Date): DailyQuote
   return bank[(hash >>> 0) % bank.length]
 }
 
-function parseJson(body: ArrayBuffer): unknown {
-  return JSON.parse(new TextDecoder().decode(body))
-}
+const shanbayQuoteSchema = z
+  .object({ translation: verbatimStringSchema, author: verbatimStringSchema })
+  .transform(({ translation, author }) => ({ content: translation, author }))
 
-function isShanbayPayload(value: unknown): value is { translation: string; author: string } {
-  if (!isRecord(value)) {
-    return false
+const optionalAuthorNameSchema = z.nullish(verbatimStringSchema)
+const oneQuoteListSchema = z
+  .array(z.object({ forward: verbatimStringSchema, words_info: optionalAuthorNameSchema }))
+  .min(1)
+const oneQuoteSchema = z
+  .object({ data: z.object({ content_list: oneQuoteListSchema }) })
+  .transform(({ data }) => ({ content: data.content_list[0]!.forward, author: data.content_list[0]!.words_info ?? '' }))
+
+const hitokotoQuoteSchema = z
+  .object({ hitokoto: verbatimStringSchema, from: optionalAuthorNameSchema })
+  .transform(({ hitokoto, from }) => ({ content: hitokoto, author: from ?? '' }))
+
+function parseQuote<T>(body: ArrayBuffer, schema: z.ZodType<T>): T {
+  const json: unknown = JSON.parse(new TextDecoder().decode(body))
+  const result = schema.safeParse(json)
+  if (!result.success) {
+    throw new Error('bad-payload')
   }
-  return typeof value.translation === 'string' && typeof value.author === 'string'
+  return result.data
 }
 
 async function fetchShanbay(date: Date): Promise<DailyQuote> {
@@ -43,21 +58,7 @@ async function fetchShanbay(date: Date): Promise<DailyQuote> {
   if (!res.ok) {
     throw new Error(res.reason)
   }
-  const parsed: unknown = parseJson(res.body)
-  if (!isShanbayPayload(parsed)) {
-    throw new Error('bad-payload')
-  }
-  return { content: parsed.translation, author: parsed.author }
-}
-
-function isOnePayload(
-  value: unknown,
-): value is { data: { content_list: { forward: string; words_info?: unknown }[] } } {
-  if (!isRecord(value) || !isRecord(value.data) || !Array.isArray(value.data.content_list)) {
-    return false
-  }
-  const first: unknown = value.data.content_list[0]
-  return isRecord(first) && typeof first.forward === 'string'
+  return parseQuote(res.body, shanbayQuoteSchema)
 }
 
 async function fetchOne(): Promise<DailyQuote> {
@@ -69,16 +70,7 @@ async function fetchOne(): Promise<DailyQuote> {
   if (!res.ok) {
     throw new Error(res.reason)
   }
-  const parsed: unknown = parseJson(res.body)
-  if (!isOnePayload(parsed)) {
-    throw new Error('bad-payload')
-  }
-  const first = parsed.data.content_list[0]
-  return { content: first.forward, author: typeof first.words_info === 'string' ? first.words_info : '' }
-}
-
-function isHitokotoPayload(value: unknown): value is { hitokoto: string; from?: unknown } {
-  return isRecord(value) && typeof value.hitokoto === 'string'
+  return parseQuote(res.body, oneQuoteSchema)
 }
 
 async function fetchHitokoto(): Promise<DailyQuote> {
@@ -86,11 +78,7 @@ async function fetchHitokoto(): Promise<DailyQuote> {
   if (!res.ok) {
     throw new Error(res.reason)
   }
-  const parsed: unknown = parseJson(res.body)
-  if (!isHitokotoPayload(parsed)) {
-    throw new Error('bad-payload')
-  }
-  return { content: parsed.hitokoto, author: typeof parsed.from === 'string' ? parsed.from : '' }
+  return parseQuote(res.body, hitokotoQuoteSchema)
 }
 
 const REMOTE_PROVIDERS: Record<Exclude<DailyQuoteSource, 'custom' | 'local'>, (date: Date) => Promise<DailyQuote>> = {

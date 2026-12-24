@@ -1,8 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { findLivePageBySlug } from '@kobato/db/sqlite/operations/content/page'
-import { findLivePostBySlug } from '@kobato/db/sqlite/operations/content/post'
+import { findLiveEntityBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { entityPermalink } from '@kobato/server/domains/content/urls'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
@@ -52,7 +51,7 @@ export async function resolveWebmentionTarget(db: Database, rawTarget: string): 
     return null
   }
 
-  const entity = type === 'post' ? await findLivePostBySlug(db, slug) : await findLivePageBySlug(db, slug)
+  const entity = await findLiveEntityBySlug(db, type, slug)
   if (entity === null) {
     return null
   }

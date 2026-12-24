@@ -1,6 +1,6 @@
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { resolveSessionContext } from '@kobato/server/domains/auth/primitives'
-import { buildSessionWithSid, commitSession } from '@kobato/server/domains/auth/session-storage'
+import { commitSession, createSession } from '@kobato/server/domains/auth/session-storage'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -15,7 +15,7 @@ async function writeSessionWithRawData(
   rawData: (typeof sessionTable.$inferInsert)['data'],
 ): Promise<{ cookie: string; sid: string }> {
   const sid = crypto.randomUUID()
-  const setCookie = await commitSession(buildSessionWithSid(sid, {}))
+  const setCookie = await commitSession(createSession(sid, {}))
   await db.update(sessionTable).set({ data: rawData }).where(eq(sessionTable.id, sid))
   return { cookie: setCookie.split(';')[0]!, sid }
 }

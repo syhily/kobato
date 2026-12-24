@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { CommentTokenCookie, CommentTokenCookieEntry } from '@kobato/server/domains/comments/comment-token'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import {
   findLiveOneTimeTokenPayloads,
   insertOneTimeToken,
@@ -10,42 +10,20 @@ import {
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { randomUUID } from 'node:crypto'
+import z from 'zod'
 
 const log = getLogger('comments.token')
 
 const TOKEN_KEY_PREFIX = 'comment:token:'
 
-export interface CommentTokenPayload {
-  commentId: string
-  userId: string
-  pageKey: string
-  createdAt: number
-}
+const commentTokenPayloadSchema = z.object({
+  commentId: verbatimStringSchema,
+  userId: verbatimStringSchema,
+  pageKey: verbatimStringSchema,
+  createdAt: z.number(),
+})
 
-function isCommentTokenPayload(value: unknown): value is CommentTokenPayload {
-  if (!isRecord(value)) {
-    return false
-  }
-  return (
-    typeof value.commentId === 'string' &&
-    typeof value.userId === 'string' &&
-    typeof value.pageKey === 'string' &&
-    typeof value.createdAt === 'number'
-  )
-}
-
-function decodeTokenPayload(raw: unknown): CommentTokenPayload | null {
-  try {
-    if (!isCommentTokenPayload(raw)) {
-      log.warn('Invalid comment token payload shape')
-      return null
-    }
-    return raw
-  } catch (error) {
-    log.warn('Failed to parse comment token payload', { error })
-    return null
-  }
-}
+export type CommentTokenPayload = z.output<typeof commentTokenPayloadSchema>
 
 export async function issueCommentToken(
   db: Database,
@@ -106,10 +84,12 @@ export async function cleanupExpiredTokens(
     if (raw === undefined) {
       continue
     }
-    const payload = decodeTokenPayload(raw)
-    if (!payload) {
+    const parsed = commentTokenPayloadSchema.safeParse(raw)
+    if (!parsed.success) {
+      log.warn('Invalid comment token payload shape')
       continue
     }
+    const payload = parsed.data
     if (!cleaned[pageKey]) {
       cleaned[pageKey] = []
     }

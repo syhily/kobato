@@ -1,5 +1,8 @@
-import { findEntityMetaById, findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { listSitemapPages } from '@kobato/db/sqlite/operations/content/page'
+import {
+  findEntityMetaById,
+  findPublicEntityMetaBySlug,
+  listSitemapEntityRows,
+} from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import {
@@ -71,7 +74,7 @@ describe('pages/services/public-query — findPublicPageMetaBySlug', () => {
   })
 })
 
-describe('pages/services/public-query — listSitemapPages', () => {
+describe('pages/services/public-query — listSitemapEntityRows', () => {
   it('returns published, non-deleted pages with revision', async () => {
     const rev = await seedRevision(0)
     await seedPage({ slug: 'live', published: true, publishedRevisionId: rev.id })
@@ -79,7 +82,7 @@ describe('pages/services/public-query — listSitemapPages', () => {
     await seedPage({ slug: 'unpub', published: false, publishedRevisionId: rev.id })
     await seedPage({ slug: 'deleted', published: true, publishedRevisionId: rev.id, deletedAt: new Date() })
 
-    const rows = await listSitemapPages(db)
+    const rows = await listSitemapEntityRows(db, 'page')
     expect(rows.map((r) => r.slug)).toEqual(['live'])
   })
 
@@ -89,7 +92,7 @@ describe('pages/services/public-query — listSitemapPages', () => {
     future.setHours(future.getHours() + 24)
     await seedPage({ slug: 'future', published: true, publishedRevisionId: rev.id, publishedAt: future })
 
-    expect(await listSitemapPages(db)).toHaveLength(0)
+    expect(await listSitemapEntityRows(db, 'page')).toHaveLength(0)
   })
 })
 

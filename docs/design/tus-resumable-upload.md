@@ -90,7 +90,7 @@ Components:
 | `packages/api`    | `contracts/primitives.ts`                                                                              | tus wire constants, base paths, chunk and staging-quota rules                                          |
 |                   | `contracts/admin/uploads.ts`, `rpc/admin/uploads.ts`                                                   | typed create payloads and `admin.uploads.*` contract                                                   |
 |                   | `contracts/account/setup.ts`, `rpc/account/setup.ts`                                                   | `account.setup.uploads.*` contract                                                                     |
-| `packages/server` | `infra/uploads/staged-uploads.ts`, `infra/uploads/sweep.ts`                                            | staging store, atomic quota reservation with idle eviction, bounded turn wait, typed claim, expiry job |
+| `packages/server` | `infra/uploads/staged-uploads.ts`                                                                      | staging store, atomic quota reservation with idle eviction, bounded turn wait, typed claim, expiry job |
 |                   | `http/plugins/tus-upload-handler-plugin.ts`                                                            | tus wire → procedures                                                                                  |
 |                   | `http/staged-upload-claim.ts`                                                                          | http-layer claim: handler context, repeated role check, store outcome → localized oRPC error           |
 |                   | `http/middlewares/tus-response.ts`                                                                     | protocol headers on every response, including pre-oRPC rejections                                      |
@@ -493,16 +493,16 @@ budget, while image/font/MaxMind/branding must stay within the source bounds abo
 post-parse processing peak. File names, content types and all kind-specific fields come from the claimed payload, never
 from new client-supplied completion fields.
 
-### 6.5 Housekeeping (`infra/uploads/sweep.ts`)
+### 6.5 Housekeeping (`infra/uploads/staged-uploads.ts`)
 
-`registerJob({ name: 'uploads.staged-sweep', nextDelayMs: () => 60 * 60_000, run })`. The run tries to take each
-candidate's per-id mutex without waiting; a busy id is skipped. After acquisition it re-reads the sidecar and deletes
-only if `expiresAt` has actually passed, closing the scan/delete race. `expiresAt` is the sliding value of §6.1, so an
-incomplete upload disappears 72 hours after its last byte and a complete one 7 days after completion. Orphan data files,
-sidecars without data files and temporary files are removed only after a one-hour age grace period, so an in-progress
-atomic create can never be treated as an orphan. Quota scans include even those fresh orphans by actual size. The module
-is imported for its side effect from `bootstrap/start-kobato.ts` and listed in
-`packages/server/tests/unit/server/infra/job-registry-parity.test.ts`.
+`registerJob({ name: 'uploads.staged-sweep', nextDelayMs: () => 60 * 60_000, run })` (registered at the bottom of
+`infra/uploads/staged-uploads.ts`). The run tries to take each candidate's per-id mutex without waiting; a busy id is
+skipped. After acquisition it re-reads the sidecar and deletes only if `expiresAt` has actually passed, closing the
+scan/delete race. `expiresAt` is the sliding value of §6.1, so an incomplete upload disappears 72 hours after its last
+byte and a complete one 7 days after completion. Orphan data files, sidecars without data files and temporary files are
+removed only after a one-hour age grace period, so an in-progress atomic create can never be treated as an orphan. Quota
+scans include even those fresh orphans by actual size. The module is imported for its side effect from
+`bootstrap/start-kobato.ts` and listed in `packages/server/tests/unit/server/infra/job-registry-parity.test.ts`.
 
 ### 6.6 Wiring and configuration
 
@@ -514,7 +514,7 @@ is imported for its side effect from `bootstrap/start-kobato.ts` and listed in
 | `http/api-router.ts`               | mount `admin.uploads` and the setup `uploads` router                                                                                                                                                                                                             |
 | `http/middlewares/install-gate.ts` | also pass `/rpc/tus/account/setup` and `/rpc/tus/account/setup/*`                                                                                                                                                                                                |
 | `http/middlewares/cors.ts`         | `allowHeaders` += `Tus-Resumable, Upload-Offset, Upload-Length, Upload-Metadata`; expose `Location, Upload-Offset, Upload-Length, Upload-Expires, X-Kobato-Upload-Chunk-Size, Tus-Resumable, Tus-Version, Tus-Extension, Tus-Max-Size`; `allowMethods` += `HEAD` |
-| `bootstrap/start-kobato.ts`        | import `@kobato/server/infra/uploads/sweep`                                                                                                                                                                                                                      |
+| `bootstrap/start-kobato.ts`        | import `@kobato/server/infra/uploads/staged-uploads`                                                                                                                                                                                                             |
 
 No per-route body-limit exemption is added: tus PATCH requests stay under `dynamicBodyLimit`. It both compares a
 supplied `Content-Length` with `limits.maxRequestBodySize` and counts streamed bytes when the split front removes that

@@ -38,7 +38,7 @@ import '@kobato/server/domains/content/scheduled-publish'
 import '@kobato/server/domains/webmentions/scheduler'
 import '@kobato/server/infra/cache/kv-maintenance'
 import '@kobato/server/infra/db/maintenance'
-import '@kobato/server/infra/uploads/sweep'
+import '@kobato/server/infra/uploads/staged-uploads'
 
 installZodMessageIds()
 

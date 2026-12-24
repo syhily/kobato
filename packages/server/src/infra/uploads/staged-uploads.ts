@@ -1,7 +1,7 @@
 import type { FileHandle } from 'node:fs/promises'
 
-import { setupUploadCreateInput, type SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
-import { adminUploadCreateInput, type AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
+import { setupUploadCreateInput } from '@kobato/api/contracts/account/setup'
+import { adminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import {
   TUS_BASE_PATHS,
   UPLOAD_COMPLETE_TTL_MS,
@@ -12,8 +12,9 @@ import {
   UPLOAD_STAGING_MAX_COUNT,
   UPLOAD_TURN_WAIT_MS,
 } from '@kobato/api/contracts/primitives'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { uploadsDir } from '@kobato/server/infra/data-paths'
+import { registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { randomUUID } from 'node:crypto'
@@ -29,9 +30,26 @@ const APPEND_IDLE_TIMEOUT_MS = 60_000
 const SIDECAR_SUFFIX = '.json'
 
 export type UploadScope = keyof typeof TUS_BASE_PATHS
-export type StagedUploadPayload = AdminUploadCreateInput | SetupUploadCreateInput
 export type StagedUploadAdmissionReason = 'owner_cap' | 'staging_full'
 export type StagedUploadAppendFailure = 'idle_timeout' | 'over_length'
+
+const isoDateSchema = z.iso.datetime()
+const uploadScopeSchema = z.enum(['admin', 'account-setup'])
+const stagedUploadPayloadSchema = z.union([adminUploadCreateInput, setupUploadCreateInput])
+
+const stagedUploadSidecarSchema = z.object({
+  v: z.literal(1),
+  id: verbatimStringSchema,
+  scope: uploadScopeSchema,
+  ownerKey: verbatimStringSchema,
+  payload: stagedUploadPayloadSchema,
+  createdAt: isoDateSchema,
+  expiresAt: isoDateSchema,
+  completedAt: isoDateSchema.optional(),
+})
+
+export type StagedUploadPayload = z.output<typeof stagedUploadPayloadSchema>
+export type StagedUploadSidecar = z.output<typeof stagedUploadSidecarSchema>
 
 export interface StagedUploadRecord {
   v: 1
@@ -86,17 +104,6 @@ export class StagedUploadAppendError extends Error {
   }
 }
 
-export interface StagedUploadSidecar {
-  v: 1
-  id: string
-  scope: UploadScope
-  ownerKey: string
-  payload: StagedUploadPayload
-  createdAt: string
-  expiresAt: string
-  completedAt?: string
-}
-
 function assertUploadId(id: string): void {
   if (!UPLOAD_ID_PATTERN.test(id)) {
     throw new StagedUploadInvalidIdError(id)
@@ -111,50 +118,18 @@ function tmpPath(base: string): string {
   return path.join(uploadsDir(), `.${base}.${randomUUID()}.tmp`)
 }
 
-function isUploadScope(value: unknown): value is UploadScope {
-  return value === 'admin' || value === 'account-setup'
-}
-
-function parseIsoDate(value: unknown): value is string {
-  return typeof value === 'string' && Number.isFinite(Date.parse(value))
-}
-
-const stagedUploadPayloadSchema = z.union([adminUploadCreateInput, setupUploadCreateInput])
-
 function parseSidecar(raw: string, id: string): StagedUploadSidecar | null {
-  let parsed: unknown
+  let json: unknown
   try {
-    parsed = JSON.parse(raw)
+    json = JSON.parse(raw)
   } catch {
     return null
   }
-  if (!isRecord(parsed)) {
+  const result = stagedUploadSidecarSchema.safeParse(json)
+  if (!result.success || result.data.id !== id) {
     return null
   }
-  const { scope, ownerKey, payload, createdAt, expiresAt, completedAt } = parsed
-  const payloadResult = stagedUploadPayloadSchema.safeParse(payload)
-  if (
-    parsed.v !== 1 ||
-    parsed.id !== id ||
-    !isUploadScope(scope) ||
-    typeof ownerKey !== 'string' ||
-    !payloadResult.success ||
-    !parseIsoDate(createdAt) ||
-    !parseIsoDate(expiresAt) ||
-    !(completedAt === undefined || parseIsoDate(completedAt))
-  ) {
-    return null
-  }
-  return {
-    v: 1,
-    id,
-    scope,
-    ownerKey,
-    payload: payloadResult.data,
-    createdAt,
-    expiresAt,
-    completedAt,
-  }
+  return result.data
 }
 
 async function readSidecar(id: string): Promise<StagedUploadSidecar | null> {
@@ -756,3 +731,11 @@ export async function sweepStagedUploads(now: Date = new Date()): Promise<number
   }
   return removed
 }
+
+registerJob({
+  name: 'uploads.staged-sweep',
+  nextDelayMs: () => 60 * 60_000,
+  run: async () => {
+    await sweepStagedUploads(new Date())
+  },
+})
