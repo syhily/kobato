@@ -9,7 +9,7 @@ import {
   postRevisionLifecycle,
   updatePostMeta,
 } from '@kobato/server/domains/posts/mutations'
-import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categories/services/mutate'
+import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categories/mutate'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'

@@ -30,7 +30,7 @@ const passthroughRandomBytes = randomBytesMock.getMockImplementation()!
 
 const mem = makeMemoryBackend()
 
-const { checkImageUpload, uploadImage } = await import('@kobato/server/domains/images/services/upload')
+const { checkImageUpload, uploadImage } = await import('@kobato/server/domains/images/upload')
 const { upsertImageByStoragePath, insertImage } = await import('@kobato/db/sqlite/operations/content/image')
 const upsertImageByStoragePathMock = vi.mocked(upsertImageByStoragePath)
 const insertImageMock = vi.mocked(insertImage)

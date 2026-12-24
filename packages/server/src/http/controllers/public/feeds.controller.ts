@@ -3,7 +3,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { feedsContract } from '@kobato/api/rpc/public/feeds'
-import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/services/query'
+import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/query'
 import { resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'

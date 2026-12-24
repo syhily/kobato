@@ -32,7 +32,7 @@ describe('taxonomy cache invalidation', () => {
   })
 
   it('clears the whole feed bucket when a category is renamed', async () => {
-    const { upsertAdminCategory } = await import('@kobato/server/domains/taxonomies/categories/services/mutate')
+    const { upsertAdminCategory } = await import('@kobato/server/domains/taxonomies/categories/mutate')
     const { set } = await import('@kobato/server/infra/cache/registry')
     const created = await upsertAdminCategory(db, { name: 'FeedCat', cover: '', description: '' })
 

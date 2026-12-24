@@ -7,7 +7,7 @@ import {
   isSvgSlot,
   putBrandingObject,
   s3KeyForSlot,
-} from '@kobato/server/domains/assets/services/storage'
+} from '@kobato/server/domains/assets/storage'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

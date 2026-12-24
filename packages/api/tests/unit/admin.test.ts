@@ -271,12 +271,7 @@ import { adminStorageContract } from '@kobato/api/rpc/admin/storage'
 import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
 import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
-import {
-  adminUsersAdminContract,
-  adminUsersContract,
-  adminUsersCrudContract,
-  adminUsersSessionsContract,
-} from '@kobato/api/rpc/admin/users'
+import { adminUsersContract } from '@kobato/api/rpc/admin/users'
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
 import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
 import {
@@ -699,10 +694,6 @@ const ADMIN_CONTRACTS = {
   analytics: analyticsContract,
 } as const
 
-function procedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
-  return unsafeCast<Record<string, AnyProcedureContract>>(router)
-}
-
 describe('admin contracts shape', () => {
   it.each(Object.entries(ADMIN_CONTRACTS))('%s exposes exactly its deployed procedures', (domain, contract) => {
     expect(Object.keys(contract)).toEqual(Object.keys(ADMIN_ROUTES[unsafeCast<keyof typeof ADMIN_ROUTES>(domain)]))
@@ -814,26 +805,27 @@ describe('contentEntityContract factory', () => {
   })
 })
 
-describe('adminUsersContract composition', () => {
-  it('is the flat crud + admin + sessions merge of the three controller groups', () => {
-    expect(Object.keys(adminUsersContract)).toEqual([
-      ...Object.keys(adminUsersCrudContract),
-      ...Object.keys(adminUsersAdminContract),
-      ...Object.keys(adminUsersSessionsContract),
+describe('adminUsersContract shape', () => {
+  it('exposes the flat admin users procedure table', () => {
+    expect(Object.keys(adminUsersContract).sort()).toEqual([
+      'bulkApproveComments',
+      'bulkDeleteComments',
+      'clearPasskeys',
+      'count',
+      'get',
+      'inviteAuthor',
+      'list',
+      'listSessions',
+      'mute',
+      'passkeyFlag',
+      'restore',
+      'revokeAllSessions',
+      'revokeSession',
+      'sendPasswordReset',
+      'softDelete',
+      'update',
+      'updateRole',
     ])
-  })
-
-  it('composes the very same procedure objects as the sub-contracts', () => {
-    const merged = procedures(unsafeCast<Record<string, unknown>>(adminUsersContract))
-    for (const [key, proc] of Object.entries(adminUsersCrudContract)) {
-      expect(merged[key]).toBe(proc)
-    }
-    for (const [key, proc] of Object.entries(adminUsersAdminContract)) {
-      expect(merged[key]).toBe(proc)
-    }
-    for (const [key, proc] of Object.entries(adminUsersSessionsContract)) {
-      expect(merged[key]).toBe(proc)
-    }
   })
 })
 

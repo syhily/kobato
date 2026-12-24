@@ -1,6 +1,8 @@
 import type { SetupVerifyTokenError, SetupVerifyTokenOutput } from '@kobato/api/contracts/account/setup'
 import type { AuthFlowError } from '@kobato/server/domains/auth/services/shared'
 
+import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
+import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
 import { findFirstAdminUser as findFirstAdmin } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
@@ -13,7 +15,12 @@ import { restoreSetupUploadedBackup, stageUploadedBackup } from '@kobato/server/
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { setupGuard, verifiedForLiveToken } from '@kobato/server/http/controllers/account/setup-shared'
-import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import {
+  admitStagedUpload,
+  stagedUploadProcedures,
+  stagedUploadTicket,
+} from '@kobato/server/http/controllers/uploads-shared'
+import { implementPublic, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -150,11 +157,35 @@ const restore = restoreImpl.restore.handler(async ({ input, context, signal }) =
   })
 })
 
-export const setupRouter = {
-  ...implementPublic({
-    status: accountSetupContract.status,
-    verifyToken: accountSetupContract.verifyToken,
-    install: accountSetupContract.install,
-  }).router({ status, verifyToken, install }),
-  ...restoreImpl.router({ restore }),
-}
+const uploadsImpl = implementPublic(accountSetupContract).uploads.use(setupGuard)
+
+const createUploadImpl = uploadsImpl.use(rateLimitByIp('setupUploadCreate', { windowSeconds: 3600, maxAttempts: 5 }))
+
+const createUpload = createUploadImpl.create.handler(async ({ input, context }) => {
+  if (input.file.byteLength > BACKUP_FILE_MAX_BYTES) {
+    throw localizedOrpcErrorDescriptor(context, 'PAYLOAD_TOO_LARGE', descriptorFor('backup.error.uploadTooLarge'))
+  }
+  const record = await admitStagedUpload(context, {
+    scope: 'account-setup',
+    ownerKey: context.session.id,
+    payload: input,
+  })
+  return stagedUploadTicket(record, TUS_BASE_PATHS['account-setup'])
+})
+
+const stagedUploads = stagedUploadProcedures({
+  scope: 'account-setup',
+  ownerKey: (context) => context.session.id,
+})
+
+const appendUpload = uploadsImpl.append.handler(stagedUploads.append)
+const statusUpload = uploadsImpl.status.handler(stagedUploads.status)
+const terminateUpload = uploadsImpl.terminate.handler(stagedUploads.terminate)
+
+export const setupRouter = implementPublic(accountSetupContract).router({
+  status,
+  verifyToken,
+  install,
+  restore,
+  uploads: { create: createUpload, append: appendUpload, status: statusUpload, terminate: terminateUpload },
+})

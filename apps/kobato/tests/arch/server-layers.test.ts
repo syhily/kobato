@@ -51,10 +51,10 @@ const RENDER_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   'feed/generator.tsx': [
     'domains/content/services/body-html',
     'domains/posts/services/feed',
-    'domains/taxonomies/categories/services/query',
+    'domains/taxonomies/categories/query',
     'domains/taxonomies/tags/service',
   ],
-  'og/assets.ts': ['domains/assets/services/routes'],
+  'og/assets.ts': ['domains/assets/routes'],
   'seo/listing-seo.ts': ['domains/content/urls'],
   'seo/sitemap.ts': ['domains/pages/services/public-query', 'domains/posts/services/public-query'],
   'warmup/content-cache.ts': ['domains/content/render-warmup'],

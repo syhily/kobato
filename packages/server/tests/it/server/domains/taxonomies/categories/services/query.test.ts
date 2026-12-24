@@ -1,6 +1,6 @@
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
-import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/services/query'
+import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/query'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -15,7 +15,7 @@ async function seedCategory(name: string, slug: string): Promise<typeof category
   return rows[0]!
 }
 
-describe('server/domains/taxonomies/categories/services/query — findCategoryBySlug', () => {
+describe('server/domains/taxonomies/categories/query — findCategoryBySlug', () => {
   it('returns the row when present', async () => {
     const seeded = await seedCategory('技术', 'tech')
 
@@ -33,7 +33,7 @@ describe('server/domains/taxonomies/categories/services/query — findCategoryBy
   })
 })
 
-describe('server/domains/taxonomies/categories/services/query — resolveCategoryBySlugOrName', () => {
+describe('server/domains/taxonomies/categories/query — resolveCategoryBySlugOrName', () => {
   it('prefers the slug hit over a name hit on another row', async () => {
     const bySlug = await seedCategory('技术', 'tech')
     await seedCategory('tech', 'tech-as-name')

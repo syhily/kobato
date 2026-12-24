@@ -6,10 +6,10 @@ import { makeSimpleEntityVerbs } from '@kobato/server/http/controllers/admin/ent
 import { implementAdmin, implementAuthor } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 
-const authorImpl = implementAuthor(adminTagsContract)
+const impl = implementAuthor(adminTagsContract)
 const adminImpl = implementAdmin(adminTagsContract)
 
-const list = authorImpl.list.handler(({ input, context }) =>
+const list = impl.list.handler(({ input, context }) =>
   listTagsForAdmin(context.db, { q: input.q, offset: input.offset, limit: input.limit }),
 )
 
@@ -29,12 +29,8 @@ const verbs = makeSimpleEntityVerbs({
   remove: deleteAdminTag,
 })
 
-const upsert = authorImpl.upsert.use(contentWrite).handler(verbs.upsert)
+const upsert = impl.upsert.use(contentWrite).handler(verbs.upsert)
 
-const deleteForAuthor = authorImpl.delete.handler(verbs.delete)
 const deleteForAdmin = adminImpl.delete.use(contentWrite).handler(verbs.delete)
 
-export const adminTagsRouter = {
-  ...authorImpl.router({ list, upsert, delete: deleteForAuthor }),
-  delete: deleteForAdmin,
-}
+export const adminTagsRouter = impl.router({ list, upsert, delete: deleteForAdmin })

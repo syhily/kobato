@@ -7,7 +7,7 @@ import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { adminCommentsRouter } from '@kobato/server/http/controllers/admin/comments.controller'
-import { contentCommentsByKey } from '@kobato/server/http/controllers/public/content-comments.controller'
+import { publicContentRouter } from '@kobato/server/http/controllers/public/content.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -163,7 +163,7 @@ describe('adminCommentsRouter.edit', () => {
     expect(row!.content).toContain('moderated')
 
     const publicComments = await call(
-      contentCommentsByKey,
+      publicContentRouter.comments.byKey,
       { pageKey: 'pk-moderator-edit' },
       { context: makePublicCtx({ db }) },
     )

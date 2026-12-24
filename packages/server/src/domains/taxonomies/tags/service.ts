@@ -5,14 +5,10 @@ import type { TagRow } from '@kobato/db/sqlite/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import {
-  countPostsByTaxonomy,
-  listPostTitlesByTag as listPostTitlesByTaxonomy,
-} from '@kobato/db/sqlite/operations/content/post-taxonomy'
+import { countPostsByTaxonomy } from '@kobato/db/sqlite/operations/content/post-taxonomy'
 import {
   type AdminTagsListFilters,
   countAdminTags,
-  deleteTag as deleteTagRow,
   findTagNameSlugByNames,
   findTagById,
   findTagByName,
@@ -24,9 +20,8 @@ import {
 } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
 import {
-  deleteAdminTaxonomy,
-  ensureUniqueOnCreateTaxonomy,
-  ensureUniqueOnUpdateTaxonomy,
+  assertUniqueTaxonomyNameAndSlug,
+  deleteUnusedTaxonomy,
   taxonomyNotFound,
 } from '@kobato/server/domains/taxonomies/shared'
 import { DomainError } from '@kobato/server/infra/http/errors'
@@ -79,13 +74,7 @@ export async function upsertAdminTag(
   const slug = resolveSlug(input.slug, input.name, { entity: 'taxonomy' })
 
   if (input.id === undefined) {
-    await ensureUniqueOnCreateTaxonomy(
-      (name) => findTagByName(db, name),
-      (slug) => findTagBySlug(db, slug),
-      input.name,
-      slug,
-      'tag',
-    )
+    await assertUniqueTaxonomyNameAndSlug(db, 'tag', { name: input.name, slug })
     const row = await insertTag(db, { name: input.name, slug, ogImage: input.ogImage ?? '' })
     invalidateContent({ entity: 'tag' })
     const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'admin', name: row.name })
@@ -100,16 +89,7 @@ export async function upsertAdminTag(
   if (existing === null) {
     throw taxonomyNotFound('tag')
   }
-  await ensureUniqueOnUpdateTaxonomy(
-    (name) => findTagByName(db, name),
-    (slug) => findTagBySlug(db, slug),
-    input.id,
-    input.name,
-    existing.name,
-    slug,
-    existing.slug,
-    'tag',
-  )
+  await assertUniqueTaxonomyNameAndSlug(db, 'tag', { id: input.id, name: input.name, slug })
   const updated = await updateTag(db, input.id, { name: input.name, slug, ogImage: input.ogImage })
   if (updated === null) {
     throw taxonomyNotFound('tag')
@@ -120,11 +100,7 @@ export async function upsertAdminTag(
 }
 
 export async function deleteAdminTag(db: Database, id: number, _viewer?: ViewerIdentity): Promise<boolean> {
-  const deleted = await deleteAdminTaxonomy(id, 'tag', {
-    findById: (id) => findTagById(db, id),
-    deleteRow: (id) => deleteTagRow(db, id),
-    listPostTitles: (row) => listPostTitlesByTaxonomy(db, row.name),
-  })
+  const deleted = await deleteUnusedTaxonomy(db, 'tag', id)
   if (deleted) {
     invalidateContent({ entity: 'tag' })
   }

@@ -1,7 +1,6 @@
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { adminUsersCrudRouter } from '@kobato/server/http/controllers/admin/users-crud.controller'
-import { adminUsersSessionsRouter } from '@kobato/server/http/controllers/admin/users-sessions.controller'
+import { adminUsersRouter } from '@kobato/server/http/controllers/admin/users.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -78,7 +77,7 @@ describe('adminUsersRouter.list', () => {
   it('lists the seeded users through the real aggregation query', async () => {
     const id = await seedUser({ name: 'u', email: 'u@example.test', role: 'visitor' })
 
-    const res = await call(adminUsersCrudRouter.list, { offset: 0, limit: 20 }, { context: ctxFor(999) })
+    const res = await call(adminUsersRouter.list, { offset: 0, limit: 20 }, { context: ctxFor(999) })
 
     expect(res.total).toBe(1)
     expect(res.hasMore).toBe(false)
@@ -97,16 +96,12 @@ describe('adminUsersRouter.list', () => {
     await seedUser({ name: 'findable', email: 'findable@example.test' })
     await seedUser({ name: 'other', email: 'other@example.test' })
 
-    const matched = await call(
-      adminUsersCrudRouter.list,
-      { offset: 0, limit: 20, q: 'findable' },
-      { context: ctxFor(999) },
-    )
+    const matched = await call(adminUsersRouter.list, { offset: 0, limit: 20, q: 'findable' }, { context: ctxFor(999) })
     expect(matched.total).toBe(1)
     expect(matched.users[0]!.name).toBe('findable')
 
     const missed = await call(
-      adminUsersCrudRouter.list,
+      adminUsersRouter.list,
       { offset: 0, limit: 20, q: 'no-such-user' },
       { context: ctxFor(999) },
     )
@@ -119,7 +114,7 @@ describe('adminUsersRouter.get', () => {
   it('returns the admin DTO for a seeded user', async () => {
     const id = await seedUser({ name: 'Target', email: 'target@example.test', role: 'author' })
 
-    const res = await call(adminUsersCrudRouter.get, { id: String(id) }, { context: ctxFor(999) })
+    const res = await call(adminUsersRouter.get, { id: String(id) }, { context: ctxFor(999) })
 
     expect(res.user.id).toBe(String(id))
     expect(res.user.email).toBe('target@example.test')
@@ -127,7 +122,7 @@ describe('adminUsersRouter.get', () => {
   })
 
   it('throws NOT_FOUND when the user does not exist', async () => {
-    await expect(call(adminUsersCrudRouter.get, { id: '999' }, { context: ctxFor(1) })).rejects.toMatchObject({
+    await expect(call(adminUsersRouter.get, { id: '999' }, { context: ctxFor(1) })).rejects.toMatchObject({
       code: 'NOT_FOUND',
     })
   })
@@ -137,9 +132,9 @@ describe('adminUsersRouter.softDelete', () => {
   it('refuses with FORBIDDEN when the viewer is the same user', async () => {
     const id = await seedUser({ role: 'visitor' })
 
-    await expect(
-      call(adminUsersCrudRouter.softDelete, { id: String(id) }, { context: ctxFor(id) }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    await expect(call(adminUsersRouter.softDelete, { id: String(id) }, { context: ctxFor(id) })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
 
     const awaited1 = await userRow(id)
     expect(awaited1.deletedAt).toBeNull()
@@ -148,9 +143,9 @@ describe('adminUsersRouter.softDelete', () => {
   it('refuses with CONFLICT when removing the last admin', async () => {
     const id = await seedUser({ role: 'admin' })
 
-    await expect(
-      call(adminUsersCrudRouter.softDelete, { id: String(id) }, { context: ctxFor(999) }),
-    ).rejects.toMatchObject({ code: 'CONFLICT' })
+    await expect(call(adminUsersRouter.softDelete, { id: String(id) }, { context: ctxFor(999) })).rejects.toMatchObject(
+      { code: 'CONFLICT' },
+    )
 
     const awaited2 = await userRow(id)
     expect(awaited2.deletedAt).toBeNull()
@@ -160,7 +155,7 @@ describe('adminUsersRouter.softDelete', () => {
     const id = await seedUser({ role: 'visitor' })
     await seedSession('doomed-session', id)
 
-    const res = await call(adminUsersCrudRouter.softDelete, { id: String(id) }, { context: ctxFor(999) })
+    const res = await call(adminUsersRouter.softDelete, { id: String(id) }, { context: ctxFor(999) })
 
     expect(res).toBeUndefined()
     const awaited3 = await userRow(id)
@@ -171,15 +166,15 @@ describe('adminUsersRouter.softDelete', () => {
 
 describe('adminUsersRouter.update', () => {
   it('throws NOT_FOUND when the target user does not exist', async () => {
-    await expect(
-      call(adminUsersCrudRouter.update, { id: '99', name: 'X' }, { context: ctxFor(1) }),
-    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(call(adminUsersRouter.update, { id: '99', name: 'X' }, { context: ctxFor(1) })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
   })
 
   it('persists the patch on a seeded user', async () => {
     const id = await seedUser({ name: 'Before' })
 
-    const res = await call(adminUsersCrudRouter.update, { id: String(id), name: 'X' }, { context: ctxFor(999) })
+    const res = await call(adminUsersRouter.update, { id: String(id), name: 'X' }, { context: ctxFor(999) })
 
     expect(res).toEqual({ success: true })
     const awaited4 = await userRow(id)
@@ -192,7 +187,7 @@ describe('adminUsersRouter.revokeAllSessions', () => {
     const id = await seedUser({ role: 'admin' })
     await seedSession('own-session', id)
 
-    const res = await call(adminUsersSessionsRouter.revokeAllSessions, { userId: String(id) }, { context: ctxFor(id) })
+    const res = await call(adminUsersRouter.revokeAllSessions, { userId: String(id) }, { context: ctxFor(id) })
 
     expect(res).toEqual({ success: true })
     expect(await sessionRow('own-session')).toBeUndefined()
@@ -204,7 +199,7 @@ describe('adminUsersRouter.revokeAllSessions', () => {
     await seedSession('target-session', targetId)
 
     await expect(
-      call(adminUsersSessionsRouter.revokeAllSessions, { userId: String(targetId) }, { context: ctxFor(actorId) }),
+      call(adminUsersRouter.revokeAllSessions, { userId: String(targetId) }, { context: ctxFor(actorId) }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
     expect(await sessionRow('target-session')).toBeDefined()
@@ -216,7 +211,7 @@ describe('adminUsersRouter.revokeAllSessions', () => {
     await seedSession('visitor-session', targetId)
 
     const res = await call(
-      adminUsersSessionsRouter.revokeAllSessions,
+      adminUsersRouter.revokeAllSessions,
       { userId: String(targetId) },
       { context: ctxFor(actorId) },
     )

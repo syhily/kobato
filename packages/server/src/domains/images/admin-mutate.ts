@@ -9,7 +9,7 @@ import {
   updateImageThumbhashWithUploader,
 } from '@kobato/db/sqlite/operations/content/image'
 import { canEditImage, type ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import { toAdminImageDto } from '@kobato/server/domains/images/services/admin-read'
+import { toAdminImageDto } from '@kobato/server/domains/images/admin-read'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'

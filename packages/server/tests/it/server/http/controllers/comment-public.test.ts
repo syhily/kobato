@@ -30,9 +30,9 @@ afterAll(() => {
 const publicQuery = await import('@kobato/server/domains/comments/services/public-query')
 const loadCommentsSpy = vi.spyOn(publicQuery, 'loadComments')
 const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
-const { commentsPublicRouter } = await import('@kobato/server/http/controllers/public/comments-public.controller')
-const commentsRouter = commentsPublicRouter
-const { commentsTokenRouter } = await import('@kobato/server/http/controllers/public/comments-token.controller')
+const { publicCommentsRouter } = await import('@kobato/server/http/controllers/public/comments.controller')
+const commentsRouter = publicCommentsRouter
+
 const { likesRouter } = await import('@kobato/server/http/controllers/public/likes.controller')
 
 const db = getTestDb()
@@ -311,7 +311,7 @@ describe('commentsRouter.replyComment', () => {
     expect(cookie).toContain('__comment_tokens=')
 
     const restored = await call(
-      commentsTokenRouter.myComments,
+      publicCommentsRouter.myComments,
       { page_key: 'pub-reply' },
       { context: makePublicCtxWithCookie(cookie!) },
     )

@@ -1,7 +1,7 @@
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { adminUsersCrudRouter } from '@kobato/server/http/controllers/admin/users-crud.controller'
+import { adminUsersRouter } from '@kobato/server/http/controllers/admin/users.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -45,7 +45,7 @@ describe('admin users-crud controller', () => {
       const id = await seedUser()
 
       const res = await call(
-        adminUsersCrudRouter.update,
+        adminUsersRouter.update,
         { id: String(id), name: 'Alice', link: 'https://example.com' },
         { context: makeAuthedCtx({ role: 'admin', db }) },
       )
@@ -66,7 +66,7 @@ describe('admin users-crud controller', () => {
 
       await expect(
         call(
-          adminUsersCrudRouter.update,
+          adminUsersRouter.update,
           { id: String(id), link: 'javascript:alert(1)' },
           {
             context: makeAuthedCtx({ role: 'admin', db }),
@@ -82,7 +82,7 @@ describe('admin users-crud controller', () => {
       const id = await seedUser({ link: 'https://keep.example.com', badgeName: 'VIP' })
 
       const res = await call(
-        adminUsersCrudRouter.update,
+        adminUsersRouter.update,
         { id: String(id), link: null, badgeName: null },
         { context: makeAuthedCtx({ role: 'admin', db }) },
       )
@@ -97,7 +97,7 @@ describe('admin users-crud controller', () => {
       const id = await seedUser({ email: 'keep@example.com', link: 'https://keep.example.com' })
 
       const res = await call(
-        adminUsersCrudRouter.update,
+        adminUsersRouter.update,
         { id: String(id), name: 'Alice' },
         { context: makeAuthedCtx({ role: 'admin', db }) },
       )

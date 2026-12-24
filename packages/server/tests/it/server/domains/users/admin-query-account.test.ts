@@ -10,8 +10,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const admin = await import('@kobato/server/domains/users/services/admin')
-const account = await import('@kobato/server/domains/users/services/account')
+const admin = await import('@kobato/server/domains/users/admin')
+const account = await import('@kobato/server/domains/users/account')
 const adminQuery = await import('@kobato/db/sqlite/operations/identity/user-admin')
 const userOps = await import('@kobato/db/sqlite/operations/identity/user')
 

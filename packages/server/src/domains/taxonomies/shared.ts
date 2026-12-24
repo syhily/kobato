@@ -1,5 +1,14 @@
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
+import type { Database } from '@kobato/db/sqlite/database'
 
+import { listPostTitlesByCategoryId, listPostTitlesByTag } from '@kobato/db/sqlite/operations/content/post-taxonomy'
+import {
+  deleteCategory,
+  findCategoryById,
+  findCategoryByName,
+  findCategoryBySlug,
+} from '@kobato/db/sqlite/operations/taxonomy/category'
+import { deleteTag, findTagById, findTagByName, findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export type TaxonomyEntityKind = 'category' | 'tag'
@@ -34,62 +43,47 @@ export function taxonomyNotFound(entity: TaxonomyEntityKind): DomainError {
   return new DomainError('NOT_FOUND', descriptorFor('taxonomy.error.notFound', { entity }))
 }
 
-export async function ensureUniqueOnCreateTaxonomy<T extends { id: number }>(
-  findByName: (name: string) => Promise<T | null>,
-  findBySlug: (slug: string) => Promise<T | null>,
-  name: string,
-  slug: string,
+function taxonomyOps(entity: TaxonomyEntityKind) {
+  return entity === 'category'
+    ? {
+        findById: findCategoryById,
+        findByName: findCategoryByName,
+        findBySlug: findCategoryBySlug,
+        deleteRow: deleteCategory,
+        listPostTitles: (db: Database, row: { id: number }) => listPostTitlesByCategoryId(db, row.id),
+      }
+    : {
+        findById: findTagById,
+        findByName: findTagByName,
+        findBySlug: findTagBySlug,
+        deleteRow: deleteTag,
+        listPostTitles: (db: Database, row: { id: number; name: string }) => listPostTitlesByTag(db, row.name),
+      }
+}
+
+export async function assertUniqueTaxonomyNameAndSlug(
+  db: Database,
   entity: TaxonomyEntityKind,
+  input: { id?: number; name: string; slug: string },
 ): Promise<void> {
-  const dupName = await findByName(name)
-  if (dupName !== null) {
-    throw duplicateName(name, entity)
+  const ops = taxonomyOps(entity)
+  const dupName = await ops.findByName(db, input.name)
+  if (dupName !== null && dupName.id !== input.id) {
+    throw duplicateName(input.name, entity)
   }
-  const dupSlug = await findBySlug(slug)
-  if (dupSlug !== null) {
-    throw duplicateSlug(slug)
+  const dupSlug = await ops.findBySlug(db, input.slug)
+  if (dupSlug !== null && dupSlug.id !== input.id) {
+    throw duplicateSlug(input.slug)
   }
 }
 
-export async function ensureUniqueOnUpdateTaxonomy<T extends { id: number }>(
-  findByName: (name: string) => Promise<T | null>,
-  findBySlug: (slug: string) => Promise<T | null>,
-  id: number,
-  newName: string,
-  existingName: string,
-  newSlug: string,
-  existingSlug: string,
-  entity: TaxonomyEntityKind,
-): Promise<void> {
-  if (newName !== existingName) {
-    const dupName = await findByName(newName)
-    if (dupName !== null && dupName.id !== id) {
-      throw duplicateName(newName, entity)
-    }
-  }
-  if (newSlug !== existingSlug) {
-    const dupSlug = await findBySlug(newSlug)
-    if (dupSlug !== null && dupSlug.id !== id) {
-      throw duplicateSlug(newSlug)
-    }
-  }
-}
-
-export async function deleteAdminTaxonomy<T extends { id: number; name: string }>(
-  id: number,
-  entity: TaxonomyEntityKind,
-  deps: {
-    findById: (id: number) => Promise<T | null>
-    deleteRow: (id: number) => Promise<boolean>
-    listPostTitles: (row: T) => Promise<string[]>
-  },
-): Promise<boolean> {
-  const existing = await deps.findById(id)
+export async function deleteUnusedTaxonomy(db: Database, entity: TaxonomyEntityKind, id: number): Promise<boolean> {
+  const ops = taxonomyOps(entity)
+  const existing = await ops.findById(db, id)
   if (existing === null) {
     return false
   }
-
-  const titles = await deps.listPostTitles(existing)
+  const titles = await ops.listPostTitles(db, existing)
   if (titles.length > 0) {
     const params: ErrorMessageParams = {
       entity,
@@ -99,7 +93,5 @@ export async function deleteAdminTaxonomy<T extends { id: number; name: string }
     }
     throw new DomainError('CONFLICT', descriptorFor('taxonomy.error.blockedByPosts', params))
   }
-
-  const removed = await deps.deleteRow(id)
-  return removed
+  return ops.deleteRow(db, id)
 }

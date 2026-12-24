@@ -8,7 +8,7 @@ import { SmtpCapture } from '@kobato/server/tests/utils/smtp-capture'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-const { inviteAuthorWithRollback } = await import('@kobato/server/domains/users/services/admin')
+const { inviteAuthorWithRollback } = await import('@kobato/server/domains/users/admin')
 
 const db = getTestDb()
 const capture = new SmtpCapture()

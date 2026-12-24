@@ -4,7 +4,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
-import { isBrandingSlot } from '@kobato/server/domains/assets/services/storage'
+import { isBrandingSlot } from '@kobato/server/domains/assets/storage'
 import { localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

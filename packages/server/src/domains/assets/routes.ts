@@ -7,7 +7,7 @@ import {
   DEFAULT_SVG_ETAG,
   type SvgSlot,
 } from '@kobato/server/assets/defaults'
-import { fetchBrandingObject, SLOT_CONTENT_TYPE } from '@kobato/server/domains/assets/services/storage'
+import { fetchBrandingObject, SLOT_CONTENT_TYPE } from '@kobato/server/domains/assets/storage'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { NODE_ENV } from '@kobato/server/infra/config'
 

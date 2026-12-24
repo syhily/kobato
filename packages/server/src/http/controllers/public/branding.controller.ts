@@ -1,6 +1,6 @@
 import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/etag'
 import { brandingContract } from '@kobato/api/rpc/public/branding'
-import { ASSET_ROUTES, resolveSiteAsset } from '@kobato/server/domains/assets/services/routes'
+import { ASSET_ROUTES, resolveSiteAsset } from '@kobato/server/domains/assets/routes'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementPublic } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'

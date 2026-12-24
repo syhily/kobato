@@ -10,7 +10,7 @@ import {
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
 import { rescheduleGeoipUpdate } from '@kobato/server/domains/analytics/geoip/scheduler'
-import { flipBrandingDrivers } from '@kobato/server/domains/assets/services/storage'
+import { flipBrandingDrivers } from '@kobato/server/domains/assets/storage'
 import { rescheduleArchive } from '@kobato/server/domains/audit/services/scheduler'
 import { wireSessionStorageDb } from '@kobato/server/domains/auth/session-storage'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'

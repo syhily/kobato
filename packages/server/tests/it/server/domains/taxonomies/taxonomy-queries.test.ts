@@ -22,7 +22,7 @@ describe('listAllCategories', () => {
       sortOrder: 0,
     })
 
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/query')
     const cats = await listAllCategories(db)
 
     expect(cats).toHaveLength(1)
@@ -50,7 +50,7 @@ describe('listAllCategories', () => {
       })
       .returning()
 
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/query')
     const cats = await listAllCategories(db)
 
     expect(cats[0].coverThumbhash).toBe('cover-hash')
@@ -58,7 +58,7 @@ describe('listAllCategories', () => {
   })
 
   it('empty result → empty array', async () => {
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/query')
     const cats = await listAllCategories(db)
     expect(cats).toEqual([])
   })
@@ -80,7 +80,7 @@ describe('listAllCategories', () => {
       { slug: 'norev-c', title: 'NoRev', categoryId: gatedCat.id },
     ])
 
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/query')
     const cats = await listAllCategories(db)
     expect(cats.find((c) => c.name === 'GatedCat')?.counts).toBe(1)
   })
@@ -93,7 +93,7 @@ describe('getCategoryLinks', () => {
       { name: 'Life', slug: 'life', cover: '', description: '', sortOrder: 0 },
     ])
 
-    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/query')
     const links = await getCategoryLinks(db, ['Tech', 'Life'])
 
     expect(links.Tech).toBe('/cats/tech')
@@ -101,7 +101,7 @@ describe('getCategoryLinks', () => {
   })
 
   it('filters out null/empty names', async () => {
-    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/query')
     const links = await getCategoryLinks(db, ['', unsafeCast<string>(null), unsafeCast<string>(undefined)])
     expect(Object.keys(links)).toHaveLength(0)
   })
@@ -109,7 +109,7 @@ describe('getCategoryLinks', () => {
   it('deduplicates names', async () => {
     await db.insert(category).values({ name: 'Tech', slug: 'tech', cover: '', description: '', sortOrder: 0 })
 
-    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/query')
     const links = await getCategoryLinks(db, ['Tech', 'Tech', 'Tech'])
 
     expect(Object.keys(links)).toHaveLength(1)

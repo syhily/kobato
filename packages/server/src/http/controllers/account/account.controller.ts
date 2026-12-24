@@ -17,11 +17,7 @@ import {
 import { listSessionsByUser } from '@kobato/server/domains/auth/services/sessions'
 import { isMailLoginReady } from '@kobato/server/domains/auth/services/shared'
 import { revokeOwnSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
-import {
-  getAccountProfile,
-  updateAccountPassword,
-  updateAccountProfile,
-} from '@kobato/server/domains/users/services/account'
+import { getAccountProfile, updateAccountPassword, updateAccountProfile } from '@kobato/server/domains/users/account'
 import { implementAuthed, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {

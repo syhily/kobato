@@ -5,23 +5,19 @@ import type { OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
 import type { UpsertCategoryInputs } from '@kobato/server/domains/taxonomies/categories/projection'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { countPostsByTaxonomy, listPostTitlesByCategoryId } from '@kobato/db/sqlite/operations/content/post-taxonomy'
+import { countPostsByTaxonomy } from '@kobato/db/sqlite/operations/content/post-taxonomy'
 import {
-  deleteCategory as deleteCategoryRow,
   findCategoryById,
-  findCategoryByName,
   insertCategory,
   listPublicCategoryRows,
   reorderCategories as reorderCategoryRows,
   updateCategory,
-  findCategoryBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
 import { toAdminCategoryDto } from '@kobato/server/domains/taxonomies/categories/projection'
 import {
-  deleteAdminTaxonomy,
-  ensureUniqueOnCreateTaxonomy,
-  ensureUniqueOnUpdateTaxonomy,
+  assertUniqueTaxonomyNameAndSlug,
+  deleteUnusedTaxonomy,
   taxonomyNotFound,
 } from '@kobato/server/domains/taxonomies/shared'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
@@ -41,13 +37,7 @@ export async function upsertAdminCategory(db: Database, input: UpsertCategoryInp
   const slug = resolveSlug(input.slug, input.name, { entity: 'taxonomy' })
 
   if (input.id === undefined) {
-    await ensureUniqueOnCreateTaxonomy(
-      (name) => findCategoryByName(db, name),
-      (slug) => findCategoryBySlug(db, slug),
-      input.name,
-      slug,
-      'category',
-    )
+    await assertUniqueTaxonomyNameAndSlug(db, 'category', { name: input.name, slug })
     const row = await insertCategory(db, {
       name: input.name,
       slug,
@@ -65,16 +55,7 @@ export async function upsertAdminCategory(db: Database, input: UpsertCategoryInp
   if (existing === null) {
     throw taxonomyNotFound('category')
   }
-  await ensureUniqueOnUpdateTaxonomy(
-    (name) => findCategoryByName(db, name),
-    (slug) => findCategoryBySlug(db, slug),
-    input.id,
-    input.name,
-    existing.name,
-    slug,
-    existing.slug,
-    'category',
-  )
+  await assertUniqueTaxonomyNameAndSlug(db, 'category', { id: input.id, name: input.name, slug })
   const updated = await updateCategory(db, input.id, {
     name: input.name,
     slug,
@@ -123,11 +104,7 @@ export async function reorderAdminCategories(db: Database, orderedIds: readonly 
 }
 
 export async function deleteAdminCategory(db: Database, id: number): Promise<boolean> {
-  const result = await deleteAdminTaxonomy(id, 'category', {
-    findById: (id) => findCategoryById(db, id),
-    deleteRow: (id) => deleteCategoryRow(db, id),
-    listPostTitles: (row) => listPostTitlesByCategoryId(db, row.id),
-  })
+  const result = await deleteUnusedTaxonomy(db, 'category', id)
   if (result) {
     invalidateContent({ entity: 'category' })
   }

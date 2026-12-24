@@ -886,15 +886,15 @@ Revisit C2 if parallel uploads, S3-direct multipart or multi-instance locking ev
 (`fileSchema`, `packages/api/src/contracts/primitives.ts:88-92`), implemented through `implementAuthor`/`implementAdmin`
 and served by `RPCHandler` (`packages/server/src/http/app.ts:29-39`).
 
-| Procedure                    | Canonical RPC path                | Limit (contract constant)                                           | Server consumption                                                                                                  |
-| ---------------------------- | --------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `admin.images.upload`        | `/rpc/admin/images/upload`        | `settings.upload.maxBytes` (default body limit 10 MiB)              | `arrayBuffer()` (`controllers/admin/images.controller.ts:61`) → sharp (`domains/images/services/upload.ts:111-146`) |
-| `admin.fonts.upload`         | `/rpc/admin/fonts/package/upload` | `FONT_MAX_BYTES` 60 MiB (`contracts/admin/fonts.ts:4`)              | `arrayBuffer()` → sha256 → slicer (`domains/fonts/services/upload.ts:69-104`)                                       |
-| `admin.fonts.uploadCanvas`   | `/rpc/admin/fonts/upload`         | `CANVAS_FONT_MAX_BYTES` 60 MiB (`contracts/admin/fonts.ts:5`)       | `arrayBuffer()` → `writeFile` (`domains/fonts/services/canvas-upload.ts:19`)                                        |
-| `admin.branding.upload`      | `/rpc/admin/branding/upload`      | `BRANDING_UPLOAD_MAX_BYTES` 2 MiB (`contracts/admin/branding.ts:5`) | `arrayBuffer()` (`controllers/admin/branding.controller.ts:33`)                                                     |
-| `admin.geoip.upload`         | `/rpc/admin/maxmind/upload`       | `MAXMIND_MAX_BYTES` 100 MiB (`contracts/admin/geoip.ts:4`)          | `arrayBuffer()` → validate → rename (`domains/analytics/geoip/upload.ts:13-28`)                                     |
-| `admin.backup.uploadRestore` | `/rpc/admin/backup/uploadRestore` | `BACKUP_FILE_MAX_BYTES` 500 MiB (`contracts/account/setup.ts:5`)    | `file.stream()` into the restore stager (`domains/backup/upload-restore.ts:45-57`)                                  |
-| `account.setup.restore`      | `/rpc/account/setup/restore`      | `BACKUP_FILE_MAX_BYTES` 500 MiB                                     | same as above, with a setup-token guard (`controllers/account/setup.controller.ts:119-168`)                         |
+| Procedure                    | Canonical RPC path                | Limit (contract constant)                                           | Server consumption                                                                                         |
+| ---------------------------- | --------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `admin.images.upload`        | `/rpc/admin/images/upload`        | `settings.upload.maxBytes` (default body limit 10 MiB)              | `arrayBuffer()` (`controllers/admin/images.controller.ts:61`) → sharp (`domains/images/upload.ts:111-146`) |
+| `admin.fonts.upload`         | `/rpc/admin/fonts/package/upload` | `FONT_MAX_BYTES` 60 MiB (`contracts/admin/fonts.ts:4`)              | `arrayBuffer()` → sha256 → slicer (`domains/fonts/upload.ts:69-104`)                                       |
+| `admin.fonts.uploadCanvas`   | `/rpc/admin/fonts/upload`         | `CANVAS_FONT_MAX_BYTES` 60 MiB (`contracts/admin/fonts.ts:5`)       | `arrayBuffer()` → `writeFile` (`domains/fonts/canvas-upload.ts:19`)                                        |
+| `admin.branding.upload`      | `/rpc/admin/branding/upload`      | `BRANDING_UPLOAD_MAX_BYTES` 2 MiB (`contracts/admin/branding.ts:5`) | `arrayBuffer()` (`controllers/admin/branding.controller.ts:33`)                                            |
+| `admin.geoip.upload`         | `/rpc/admin/maxmind/upload`       | `MAXMIND_MAX_BYTES` 100 MiB (`contracts/admin/geoip.ts:4`)          | `arrayBuffer()` → validate → rename (`domains/analytics/geoip/upload.ts:13-28`)                            |
+| `admin.backup.uploadRestore` | `/rpc/admin/backup/uploadRestore` | `BACKUP_FILE_MAX_BYTES` 500 MiB (`contracts/account/setup.ts:5`)    | `file.stream()` into the restore stager (`domains/backup/upload-restore.ts:45-57`)                         |
+| `account.setup.restore`      | `/rpc/account/setup/restore`      | `BACKUP_FILE_MAX_BYTES` 500 MiB                                     | same as above, with a setup-token guard (`controllers/account/setup.controller.ts:119-168`)                |
 
 Client callers (8), all under `apps/kobato/src/ui`: `editor/page-editor-upload.ts:19`,
 `design/components/image-edit/UploadImageDialog.tsx:152`, `fonts/FontUploadButton.tsx:43`, `settings/FontsForm.tsx:26`,
@@ -1127,7 +1127,7 @@ copy is still made:
 
 1. **Per kind, at creation.** `Upload-Length` is checked against the existing limit before any byte is transferred, with
    the existing localized error. Today the kind-specific limits are checked after the whole request has been parsed
-   (`packages/server/src/domains/fonts/services/upload.ts:79`,
+   (`packages/server/src/domains/fonts/upload.ts:79`,
    `packages/server/src/http/controllers/admin/images.controller.ts:52`); only the generic body limit can answer early,
    and only when the request carries `Content-Length`.
 2. **Per request.** The chunk size is derived from `limits.maxRequestBodySize` and the existing `dynamicBodyLimit`

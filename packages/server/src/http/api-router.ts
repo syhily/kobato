@@ -1,11 +1,10 @@
 import type { apiContract } from '@kobato/api/contract'
 import type { ContractImplementation } from '@kobato/server/http/contract-implementation'
 
-import { accountRouter } from '@kobato/server/http/controllers/account/account.controller'
+import { accountRouter as accountSelfRouter } from '@kobato/server/http/controllers/account/account.controller'
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
 import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
 import { passkeyRouter } from '@kobato/server/http/controllers/account/passkey.controller'
-import { setupUploadsRouter } from '@kobato/server/http/controllers/account/setup-uploads.controller'
 import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
 import { analyticsRouter } from '@kobato/server/http/controllers/admin/analytics.controller'
 import { auditLogRouter } from '@kobato/server/http/controllers/admin/audit.controller'
@@ -31,20 +30,13 @@ import { adminStorageRouter } from '@kobato/server/http/controllers/admin/storag
 import { adminTagsRouter } from '@kobato/server/http/controllers/admin/tags.controller'
 import { adminUpdateRouter } from '@kobato/server/http/controllers/admin/update.controller'
 import { adminUploadsRouter } from '@kobato/server/http/controllers/admin/uploads.controller'
-import { adminUsersAdminRouter } from '@kobato/server/http/controllers/admin/users-admin.controller'
-import { adminUsersCrudRouter } from '@kobato/server/http/controllers/admin/users-crud.controller'
-import { adminUsersSessionsRouter } from '@kobato/server/http/controllers/admin/users-sessions.controller'
+import { adminUsersRouter } from '@kobato/server/http/controllers/admin/users.controller'
 import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
 import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
 import { avatarRouter } from '@kobato/server/http/controllers/public/avatar.controller'
 import { brandingRouter } from '@kobato/server/http/controllers/public/branding.controller'
-import { commentsOwnRouter } from '@kobato/server/http/controllers/public/comments-own.controller'
-import { commentsPublicRouter } from '@kobato/server/http/controllers/public/comments-public.controller'
-import { commentsTokenRouter } from '@kobato/server/http/controllers/public/comments-token.controller'
-import { contentBootstrap } from '@kobato/server/http/controllers/public/content-bootstrap.controller'
-import { contentCommentsByKey } from '@kobato/server/http/controllers/public/content-comments.controller'
-import { contentDetailRouter } from '@kobato/server/http/controllers/public/content-detail.controller'
-import { contentListingsRouter } from '@kobato/server/http/controllers/public/content-listings.controller'
+import { publicCommentsRouter } from '@kobato/server/http/controllers/public/comments.controller'
+import { publicContentRouter } from '@kobato/server/http/controllers/public/content.controller'
 import { feedsRouter } from '@kobato/server/http/controllers/public/feeds.controller'
 import { fontsRouter } from '@kobato/server/http/controllers/public/fonts.controller'
 import { friendsRouter } from '@kobato/server/http/controllers/public/friends.controller'
@@ -61,17 +53,8 @@ import { webmentionPublicRouter } from '@kobato/server/http/controllers/public/w
 
 export const apiRouter = {
   public: {
-    content: {
-      bootstrap: contentBootstrap,
-      home: contentListingsRouter.home,
-      posts: { list: contentListingsRouter.postsList, bySlug: contentDetailRouter.postBySlug },
-      pages: { bySlug: contentDetailRouter.pageBySlug },
-      comments: { byKey: contentCommentsByKey },
-      search: contentListingsRouter.search,
-      categories: { list: contentListingsRouter.categoriesList },
-      archives: contentListingsRouter.archives,
-    },
-    comments: { ...commentsPublicRouter, ...commentsOwnRouter, ...commentsTokenRouter },
+    content: publicContentRouter,
+    comments: publicCommentsRouter,
     likes: likesRouter,
     friends: friendsRouter,
     notifications: notificationsRouter,
@@ -90,14 +73,14 @@ export const apiRouter = {
     sitemap: sitemapRouter,
   },
   account: {
-    ...accountRouter,
+    ...accountSelfRouter,
     auth: authRouter,
-    setup: { ...setupRouter, uploads: setupUploadsRouter },
+    setup: setupRouter,
     comments: commentsAuthedRouter,
     passkey: passkeyRouter,
   },
   admin: {
-    users: { ...adminUsersCrudRouter, ...adminUsersAdminRouter, ...adminUsersSessionsRouter },
+    users: adminUsersRouter,
     auditLog: auditLogRouter,
     settings: adminSettingsRouter,
     storage: adminStorageRouter,

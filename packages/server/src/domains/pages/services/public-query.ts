@@ -5,7 +5,7 @@ import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content
 import { findContentById } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { listSitemapPages as listSitemapPagesOp, type SitemapPageRow } from '@kobato/db/sqlite/operations/content/page'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
+import { hydrateImageRefs } from '@kobato/server/domains/images/enhance'
 import { toCmsPage } from '@kobato/server/domains/pages/projection'
 
 export function findPublicPageMetaBySlug(db: Database, slug: string) {

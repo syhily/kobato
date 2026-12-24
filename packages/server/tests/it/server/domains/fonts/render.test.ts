@@ -7,7 +7,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const findFontsByIds = vi.spyOn(await import('@kobato/db/sqlite/operations/system/font'), 'findFontRowsByIds')
 
-const { resolveFontsForRender } = await import('@kobato/server/domains/fonts/services/render')
+const { resolveFontsForRender } = await import('@kobato/server/domains/fonts/render')
 
 const db = getTestDb()
 

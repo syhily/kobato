@@ -2,7 +2,7 @@ import { image } from '@kobato/db/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const { resolveImageRef } = await import('@kobato/server/domains/images/services/resolve')
+const { resolveImageRef } = await import('@kobato/server/domains/images/resolve')
 
 const db = getTestDb()
 

@@ -98,24 +98,14 @@ import {
   webmentionReceiveInputSchema,
   webmentionReceiveOutputSchema,
 } from '@kobato/api/contracts/public/webmentions'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
 import { publicAnalyticsContract } from '@kobato/api/rpc/public/analytics'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
 import { brandingContract } from '@kobato/api/rpc/public/branding'
-import {
-  commentsContract,
-  commentsOwnContract,
-  commentsPublicContract,
-  commentsTokenContract,
-} from '@kobato/api/rpc/public/comments'
-import {
-  contentBootstrapContract,
-  contentCommentsContract,
-  contentContract,
-  contentDetailContract,
-  contentListingsContract,
-} from '@kobato/api/rpc/public/content'
+import { commentsContract } from '@kobato/api/rpc/public/comments'
+import { contentContract } from '@kobato/api/rpc/public/content'
 import { feedsContract } from '@kobato/api/rpc/public/feeds'
 import { fontsContract } from '@kobato/api/rpc/public/fonts'
 import { friendsContract } from '@kobato/api/rpc/public/friends'
@@ -129,21 +119,10 @@ import { publicObservabilityContract } from '@kobato/api/rpc/public/observabilit
 import { sitemapContract } from '@kobato/api/rpc/public/sitemap'
 import { storageContract } from '@kobato/api/rpc/public/storage'
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
-import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
+import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
-interface RouteSpec {
-  method: 'GET' | 'POST'
-  input?: unknown
-  output: unknown
-}
-
-interface ContractSpec {
-  contract: Record<string, unknown>
-  routes: Record<string, RouteSpec>
-}
-
-const CONTRACT_SPECS: Record<string, ContractSpec> = {
+const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes: Record<string, SpecNode> }> = {
   analytics: {
     contract: unsafeCast<Record<string, unknown>>(publicAnalyticsContract),
     routes: {
@@ -174,71 +153,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     routes: {
       find: { method: 'GET', input: avatarFindInputSchema, output: avatarFindOutputSchema },
       image: { method: 'GET', input: avatarImageInputSchema, output: avatarImageOutputSchema },
-    },
-  },
-  'comments/public': {
-    contract: unsafeCast<Record<string, unknown>>(commentsPublicContract),
-    routes: {
-      replyComment: {
-        method: 'POST',
-        input: commentReplySchema,
-        output: replyCommentOutputSchema,
-      },
-      loadComments: {
-        method: 'GET',
-        input: commentListInputSchema,
-        output: commentListOutputSchema,
-      },
-      getRaw: {
-        method: 'GET',
-        input: commentRidSchema,
-        output: commentGetRawOutputSchema,
-      },
-      edit: {
-        method: 'POST',
-        input: commentEditInputSchema,
-        output: ownCommentMutationDto,
-      },
-      preview: {
-        method: 'POST',
-        input: commentPreviewInputSchema,
-        output: commentPreviewOutputSchema,
-      },
-    },
-  },
-  'comments/own': {
-    contract: unsafeCast<Record<string, unknown>>(commentsOwnContract),
-    routes: {
-      updateOwn: {
-        method: 'POST',
-        input: commentUpdateOwnInputSchema,
-        output: ownCommentMutationDto,
-      },
-      requestDeleteOwn: {
-        method: 'POST',
-        input: commentIdInputSchema,
-        output: ownCommentMutationDto,
-      },
-      cancelDeleteOwn: {
-        method: 'POST',
-        input: commentIdInputSchema,
-        output: ownCommentMutationDto,
-      },
-    },
-  },
-  'comments/token': {
-    contract: unsafeCast<Record<string, unknown>>(commentsTokenContract),
-    routes: {
-      revokeToken: {
-        method: 'POST',
-        input: commentRevokeTokenInputSchema,
-        output: commentRevokeTokenOutputSchema,
-      },
-      myComments: {
-        method: 'GET',
-        input: commentMyCommentsInputSchema,
-        output: myCommentsOutputSchema,
-      },
     },
   },
   likes: {
@@ -303,67 +217,6 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
         method: 'POST',
         input: newsletterUnsubscribeSchema,
         output: newsletterOkOutputSchema,
-      },
-    },
-  },
-  'content/bootstrap': {
-    contract: unsafeCast<Record<string, unknown>>(contentBootstrapContract),
-    routes: {
-      bootstrap: {
-        method: 'GET',
-        input: contentBootstrapInputSchema,
-        output: contentBootstrapOutputSchema,
-      },
-    },
-  },
-  'content/listings': {
-    contract: unsafeCast<Record<string, unknown>>(contentListingsContract),
-    routes: {
-      home: { method: 'GET', input: contentHomeInputSchema, output: contentHomeOutputSchema },
-      postsList: {
-        method: 'GET',
-        input: contentPostsListInputSchema,
-        output: contentPostsListOutputSchema,
-      },
-      search: {
-        method: 'GET',
-        input: contentSearchInputSchema,
-        output: contentSearchOutputSchema,
-      },
-      categoriesList: {
-        method: 'GET',
-        input: contentCategoriesListInputSchema,
-        output: contentCategoriesListOutputSchema,
-      },
-      archives: {
-        method: 'GET',
-        input: contentArchivesInputSchema,
-        output: contentArchivesOutputSchema,
-      },
-    },
-  },
-  'content/detail': {
-    contract: unsafeCast<Record<string, unknown>>(contentDetailContract),
-    routes: {
-      postBySlug: {
-        method: 'GET',
-        input: contentPostBySlugInputSchema,
-        output: contentPostBySlugOutputSchema,
-      },
-      pageBySlug: {
-        method: 'GET',
-        input: contentPageBySlugInputSchema,
-        output: contentPageBySlugOutputSchema,
-      },
-    },
-  },
-  'content/comments': {
-    contract: unsafeCast<Record<string, unknown>>(contentCommentsContract),
-    routes: {
-      byKey: {
-        method: 'GET',
-        input: contentCommentsByKeyInputSchema,
-        output: contentCommentsByKeyOutputSchema,
       },
     },
   },
@@ -454,53 +307,215 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
       },
     },
   },
+  comments: {
+    contract: commentsContract,
+    routes: {
+      replyComment: {
+        method: 'POST',
+        input: commentReplySchema,
+        output: replyCommentOutputSchema,
+      },
+      loadComments: {
+        method: 'GET',
+        input: commentListInputSchema,
+        output: commentListOutputSchema,
+      },
+      getRaw: {
+        method: 'GET',
+        input: commentRidSchema,
+        output: commentGetRawOutputSchema,
+      },
+      edit: {
+        method: 'POST',
+        input: commentEditInputSchema,
+        output: ownCommentMutationDto,
+      },
+      preview: {
+        method: 'POST',
+        input: commentPreviewInputSchema,
+        output: commentPreviewOutputSchema,
+      },
+      updateOwn: {
+        method: 'POST',
+        input: commentUpdateOwnInputSchema,
+        output: ownCommentMutationDto,
+      },
+      requestDeleteOwn: {
+        method: 'POST',
+        input: commentIdInputSchema,
+        output: ownCommentMutationDto,
+      },
+      cancelDeleteOwn: {
+        method: 'POST',
+        input: commentIdInputSchema,
+        output: ownCommentMutationDto,
+      },
+      revokeToken: {
+        method: 'POST',
+        input: commentRevokeTokenInputSchema,
+        output: commentRevokeTokenOutputSchema,
+      },
+      myComments: {
+        method: 'GET',
+        input: commentMyCommentsInputSchema,
+        output: myCommentsOutputSchema,
+      },
+    },
+  },
+  content: {
+    contract: contentContract,
+    routes: {
+      bootstrap: {
+        method: 'GET',
+        input: contentBootstrapInputSchema,
+        output: contentBootstrapOutputSchema,
+      },
+      home: { method: 'GET', input: contentHomeInputSchema, output: contentHomeOutputSchema },
+      posts: {
+        routes: {
+          list: {
+            method: 'GET',
+            input: contentPostsListInputSchema,
+            output: contentPostsListOutputSchema,
+          },
+          bySlug: {
+            method: 'GET',
+            input: contentPostBySlugInputSchema,
+            output: contentPostBySlugOutputSchema,
+          },
+        },
+      },
+      pages: {
+        routes: {
+          bySlug: {
+            method: 'GET',
+            input: contentPageBySlugInputSchema,
+            output: contentPageBySlugOutputSchema,
+          },
+        },
+      },
+      comments: {
+        routes: {
+          byKey: {
+            method: 'GET',
+            input: contentCommentsByKeyInputSchema,
+            output: contentCommentsByKeyOutputSchema,
+          },
+        },
+      },
+      search: {
+        method: 'GET',
+        input: contentSearchInputSchema,
+        output: contentSearchOutputSchema,
+      },
+      categories: {
+        routes: {
+          list: {
+            method: 'GET',
+            input: contentCategoriesListInputSchema,
+            output: contentCategoriesListOutputSchema,
+          },
+        },
+      },
+      archives: {
+        method: 'GET',
+        input: contentArchivesInputSchema,
+        output: contentArchivesOutputSchema,
+      },
+    },
+  },
 }
 
-function procedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
-  return unsafeCast<Record<string, AnyProcedureContract>>(router)
+interface RouteSpec {
+  method: 'GET' | 'POST'
+  input?: unknown
+  output: unknown
+}
+
+type SpecNode = RouteSpec | { routes: Record<string, SpecNode> }
+
+function isSpecBranch(value: SpecNode): value is { routes: Record<string, SpecNode> } {
+  return 'routes' in value
+}
+
+function flatSpecKeys(routes: Record<string, SpecNode>, prefix = ''): string[] {
+  return Object.entries(routes).flatMap(([key, value]) =>
+    isSpecBranch(value) ? flatSpecKeys(value.routes, `${prefix}${key}.`) : [`${prefix}${key}`],
+  )
+}
+
+function flatSpecEntries(routes: Record<string, SpecNode>, prefix = ''): Array<[string, RouteSpec]> {
+  const out: Array<[string, RouteSpec]> = []
+  for (const [key, value] of Object.entries(routes)) {
+    if (isSpecBranch(value)) {
+      out.push(...flatSpecEntries(value.routes, `${prefix}${key}.`))
+    } else {
+      out.push([`${prefix}${key}`, value])
+    }
+  }
+  return out
+}
+
+function leafAt(tree: unknown, keys: readonly string[]): unknown {
+  let current: unknown = tree
+  for (const k of keys) {
+    if (!isRecord(current)) {
+      throw new Error('expected nested contract')
+    }
+    current = current[k]
+  }
+  return current
+}
+
+function leafKeys(tree: Record<string, unknown>, prefix = ''): string[] {
+  return Object.entries(tree).flatMap(([key, value]) => {
+    if (value instanceof ProcedureContract) {
+      return [`${prefix}${key}`]
+    }
+    if (!isRecord(value)) {
+      throw new Error('expected contract node')
+    }
+    return leafKeys(value, `${prefix}${key}.`)
+  })
 }
 
 describe('public contract shapes', () => {
-  it.each(Object.entries(CONTRACT_SPECS))('%s exposes exactly its deployed procedures', (_name, spec) => {
-    expect(Object.keys(spec.contract)).toEqual(Object.keys(spec.routes))
-    for (const procedure of Object.values(spec.contract)) {
-      expect(procedure instanceof ProcedureContract).toBe(true)
-    }
+  it.each(Object.entries(CONTRACT_SPECS))('%s exposes exactly its deployed procedure keys', (_name, spec) => {
+    const contractKeys = leafKeys(isRecord(spec.contract) ? spec.contract : {})
+    expect(contractKeys).toEqual(flatSpecKeys(spec.routes))
   })
 
-  it.each(Object.entries(CONTRACT_SPECS))('%s pins every http method', (_name, spec) => {
-    const procs = procedures(spec.contract)
-    for (const [key, route] of Object.entries(spec.routes)) {
-      expect(getKobatoMeta(procs[key])?.httpMethod, `${key} method`).toBe(route.method)
-    }
-  })
-
-  it.each(Object.entries(CONTRACT_SPECS))('%s composes the contracts schemas by reference', (_name, spec) => {
-    const procs = procedures(spec.contract)
-    for (const [key, route] of Object.entries(spec.routes)) {
-      if (route.input !== undefined) {
-        expect(procs[key]['~orpc'].inputSchemas?.[0], `${key} input`).toBe(route.input)
-      } else {
-        expect(procs[key]['~orpc'].inputSchemas?.[0], `${key} has no input schema`).toBeUndefined()
-      }
-      expect(procs[key]['~orpc'].outputSchemas?.[0], `${key} output`).toBe(route.output)
+  it.each(Object.entries(CONTRACT_SPECS))('%s pins every http method and schema reference', (_name, spec) => {
+    for (const [key, route] of flatSpecEntries(spec.routes)) {
+      const proc = unsafeCast<
+        Parameters<typeof getKobatoMeta>[0] & {
+          '~orpc': { meta: import('@orpc/contract').Meta; inputSchemas?: unknown[]; outputSchemas?: unknown[] }
+        }
+      >(leafAt(spec.contract, key.split('.')))
+      expect(getKobatoMeta(proc)?.httpMethod, `${key} method`).toBe(route.method)
+      expect(proc['~orpc'].inputSchemas?.[0], `${key} input`).toBe(route.input)
+      expect(proc['~orpc'].outputSchemas?.[0], `${key} output`).toBe(route.output)
     }
   })
 })
 
 describe('composed public domain contracts', () => {
-  it('commentsContract merges the anonymous, own-write, and token surfaces flat', () => {
+  it('exposes commentsContract as one flat 10-procedure table', () => {
     expect(Object.keys(commentsContract)).toEqual([
-      ...Object.keys(commentsPublicContract),
-      ...Object.keys(commentsOwnContract),
-      ...Object.keys(commentsTokenContract),
+      'replyComment',
+      'loadComments',
+      'getRaw',
+      'edit',
+      'preview',
+      'updateOwn',
+      'requestDeleteOwn',
+      'cancelDeleteOwn',
+      'revokeToken',
+      'myComments',
     ])
-    expect(commentsContract.replyComment).toBe(commentsPublicContract.replyComment)
-    expect(commentsContract.updateOwn).toBe(commentsOwnContract.updateOwn)
-    expect(commentsContract.myComments).toBe(commentsTokenContract.myComments)
   })
 
-  it('contentContract mirrors the apiRouter.public.content nesting', () => {
+  it('exposes contentContract with the nested content route tree', () => {
     expect(Object.keys(contentContract)).toEqual([
       'bootstrap',
       'home',
@@ -511,12 +526,6 @@ describe('composed public domain contracts', () => {
       'categories',
       'archives',
     ])
-    expect(contentContract.bootstrap).toBe(contentBootstrapContract.bootstrap)
-    expect(contentContract.posts.list).toBe(contentListingsContract.postsList)
-    expect(contentContract.posts.bySlug).toBe(contentDetailContract.postBySlug)
-    expect(contentContract.pages.bySlug).toBe(contentDetailContract.pageBySlug)
-    expect(contentContract.comments.byKey).toBe(contentCommentsContract.byKey)
-    expect(contentContract.categories.list).toBe(contentListingsContract.categoriesList)
   })
 })
 

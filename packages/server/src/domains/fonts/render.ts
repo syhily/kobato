@@ -3,7 +3,7 @@ import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { findFontRowsByIds as findFontsByIds } from '@kobato/db/sqlite/operations/system/font'
-import { resolveSlotOrder } from '@kobato/server/domains/fonts/services/read'
+import { resolveSlotOrder } from '@kobato/server/domains/fonts/read'
 import { getLogger } from '@kobato/server/infra/logger'
 import { resolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 

@@ -1,7 +1,7 @@
 import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { commentsPublicContract } from '@kobato/api/rpc/public/comments'
+import { commentsContract } from '@kobato/api/rpc/public/comments'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
 import { verifyCommentAccess } from '@kobato/server/domains/comments/services/access'
@@ -10,24 +10,42 @@ import {
   parseCommentTokensCookie,
   serializeCommentTokensCookie,
 } from '@kobato/server/domains/comments/services/comment-token'
-import { applyOwnCommentEdit } from '@kobato/server/domains/comments/services/moderate'
+import {
+  applyOwnCommentEdit,
+  cancelOwnCommentDeletion,
+  editOwnComment,
+  requestOwnCommentDeletion,
+} from '@kobato/server/domains/comments/services/moderate'
 import { createComment } from '@kobato/server/domains/comments/services/mutate'
-import { loadCommentMarkdown, loadComments, parseComments } from '@kobato/server/domains/comments/services/public-query'
+import {
+  loadCommentMarkdown,
+  loadComments,
+  parseComments,
+  listCommentsByIds,
+} from '@kobato/server/domains/comments/services/public-query'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
-import { appendCommentToken, issueCommentToken } from '@kobato/server/domains/comments/services/token-store'
+import {
+  appendCommentToken,
+  issueCommentToken,
+  cleanupExpiredTokens,
+  revokeCommentToken,
+  verifyCommentOwnership,
+} from '@kobato/server/domains/comments/services/token-store'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
+  implementPublic,
+  implementAuthed,
   commentPostRateLimit,
   commentTokenCookie,
   localizedOrpcError,
-  implementPublic,
   rateLimitByIp,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
 
-const impl = implementPublic(commentsPublicContract)
+const impl = implementPublic(commentsContract)
+const authedImpl = implementAuthed(commentsContract)
 
 const replyImpl = impl.use(commentPostRateLimit)
 
@@ -72,7 +90,7 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
   return { comment: asCommentItemWire(comment) }
 })
 
-const list = impl.loadComments.handler(async ({ input, context }) => {
+const loadCommentsHandler = impl.loadComments.handler(async ({ input, context }) => {
   const target = await resolveMetricTarget(context.db, input.page_key)
   const comments = await loadComments(context.db, context.session, target, input.offset)
   if (comments === null) {
@@ -121,10 +139,71 @@ const preview = impl.preview.use(rateLimitByIp('comment-preview', 'resource')).h
   return { content }
 })
 
-export const commentsPublicRouter = impl.router({
+const updateOwn = authedImpl.updateOwn.handler(async ({ input, context }) => {
+  const commentId = input.commentId ? idFromString(input.commentId) : 0
+  if (commentId === 0) {
+    throw localizedOrpcError(context, 'BAD_REQUEST', 'comments.error.commentIdRequired')
+  }
+  const updated = await editOwnComment(context.db, input.commentId, input.body, context.viewer, context)
+  return { comment: asCommentItemWire(updated) }
+})
+
+const requestDeleteOwn = authedImpl.requestDeleteOwn.handler(async ({ input, context }) => {
+  const updated = await requestOwnCommentDeletion(context.db, input.commentId, context.viewer, context)
+  return { comment: asCommentItemWire(updated) }
+})
+
+const cancelDeleteOwn = authedImpl.cancelDeleteOwn.handler(async ({ input, context }) => {
+  const updated = await cancelOwnCommentDeletion(context.db, input.commentId, context.viewer, context)
+  return { comment: asCommentItemWire(updated) }
+})
+
+const revokeToken = impl.revokeToken.use(commentTokenCookie).handler(async ({ input, context }) => {
+  const { cleaned, token: targetToken } = await verifyCommentOwnership(
+    context.db,
+    context.commentTokens.cookie,
+    input.rid,
+  )
+  if (targetToken !== null) {
+    await revokeCommentToken(context.db, targetToken)
+  }
+  const next: typeof cleaned = {}
+  for (const [pageKey, entries] of Object.entries(cleaned)) {
+    const filtered = entries.filter((e) => e.token !== targetToken)
+    if (filtered.length > 0) {
+      next[pageKey] = filtered
+    }
+  }
+  context.commentTokens.refreshed = next
+  return { success: true }
+})
+
+const myComments = impl.myComments.use(commentTokenCookie).handler(async ({ input, context }) => {
+  const { cleaned, validEntries } = await cleanupExpiredTokens(context.db, context.commentTokens.cookie)
+  const commentIds: number[] = []
+  for (const entry of validEntries) {
+    if (entry.payload.pageKey === input.page_key) {
+      commentIds.push(idFromString(entry.payload.commentId))
+    }
+  }
+  const comments = await listCommentsByIds(context.db, commentIds)
+  const expiresAt: Record<string, number> = {}
+  for (const entry of validEntries) {
+    expiresAt[entry.payload.commentId] = entry.expiresAt
+  }
+  context.commentTokens.refreshed = cleaned
+  return { comments: asCommentItemsWire(comments), expiresAt }
+})
+
+export const publicCommentsRouter = impl.router({
   replyComment,
-  loadComments: list,
+  loadComments: loadCommentsHandler,
   getRaw,
   edit,
   preview,
+  updateOwn,
+  requestDeleteOwn,
+  cancelDeleteOwn,
+  revokeToken,
+  myComments,
 })

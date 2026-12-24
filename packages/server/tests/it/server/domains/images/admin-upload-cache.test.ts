@@ -7,12 +7,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const cache = await import('@kobato/server/domains/images/services/resolve')
-const adminRead = await import('@kobato/server/domains/images/services/admin-read')
-const adminMutate = await import('@kobato/server/domains/images/services/admin-mutate')
-const upload = await import('@kobato/server/domains/images/services/upload')
-const resolve = await import('@kobato/server/domains/images/services/resolve')
-const enhance = await import('@kobato/server/domains/images/services/enhance')
+const cache = await import('@kobato/server/domains/images/resolve')
+const adminRead = await import('@kobato/server/domains/images/admin-read')
+const adminMutate = await import('@kobato/server/domains/images/admin-mutate')
+const upload = await import('@kobato/server/domains/images/upload')
+const resolve = await import('@kobato/server/domains/images/resolve')
+const enhance = await import('@kobato/server/domains/images/enhance')
 
 const db = getTestDb()
 

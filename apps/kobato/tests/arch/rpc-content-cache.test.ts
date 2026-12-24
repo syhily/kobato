@@ -46,16 +46,26 @@ describe('rpc content cache wiring', () => {
     }
   })
 
-  it('the public document reads run through rpcReadCache', () => {
-    expect(countOccurrences(readRaw(`${CONTROLLERS}/public/content-listings.controller.ts`), 'rpcReadCache(')).toBe(4)
-    expect(countOccurrences(readRaw(`${CONTROLLERS}/public/content-detail.controller.ts`), 'rpcReadCache(')).toBe(2)
-  })
-
-  it('bootstrap and comments stay uncached', () => {
-    const content = readRaw(`${CONTROLLERS}/public/content-bootstrap.controller.ts`)
-    const comments = readRaw(`${CONTROLLERS}/public/content-comments.controller.ts`)
-    expect(countOccurrences(content, 'rpcReadCache(')).toBe(0)
-    expect(countOccurrences(comments, 'rpcReadCache(')).toBe(0)
+  it('the public document reads run through rpcReadCache and bootstrap/comments stay uncached', () => {
+    const source = readRaw(`${CONTROLLERS}/public/content.controller.ts`)
+    const sliceBetween = (start: string, end: string): string => {
+      const from = source.indexOf(start)
+      const to = source.indexOf(end)
+      expect(from, start).toBeGreaterThan(-1)
+      expect(to, end).toBeGreaterThan(from)
+      return source.slice(from, to)
+    }
+    const listingBlock = sliceBetween('const home = impl.home.handler(', 'async function loadPostDetailEntry')
+    const detailBlock = sliceBetween(
+      'const postBySlug = impl.posts.bySlug.handler(',
+      'const commentsByKey = impl.comments.byKey.handler(',
+    )
+    const bootstrapBlock = sliceBetween('const bootstrap = impl.bootstrap.handler(', 'const home = impl.home.handler(')
+    const commentsBlock = source.slice(source.indexOf('const commentsByKey = impl.comments.byKey.handler('))
+    expect(countOccurrences(listingBlock, 'rpcReadCache(')).toBe(4)
+    expect(countOccurrences(detailBlock, 'rpcReadCache(')).toBe(2)
+    expect(countOccurrences(bootstrapBlock, 'rpcReadCache(')).toBe(0)
+    expect(countOccurrences(commentsBlock, 'rpcReadCache(')).toBe(0)
   })
 
   it('restore and admin clear-all reset the rpc read cache', () => {

@@ -6,8 +6,8 @@ import {
   deleteAdminCategory,
   reorderAdminCategories,
   upsertAdminCategory,
-} from '@kobato/server/domains/taxonomies/categories/services/mutate'
-import { listCategoriesForAdmin } from '@kobato/server/domains/taxonomies/categories/services/query'
+} from '@kobato/server/domains/taxonomies/categories/mutate'
+import { listCategoriesForAdmin } from '@kobato/server/domains/taxonomies/categories/query'
 import { makeSimpleEntityVerbs } from '@kobato/server/http/controllers/admin/entity-shared'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'

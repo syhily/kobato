@@ -8,7 +8,7 @@ import { hydratePublishedRevisions } from '@kobato/db/sqlite/operations/content/
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { readRevisionProjection, toAdminMetaDto } from '@kobato/server/domains/content/projection'
-import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
+import { hydrateImageRefs } from '@kobato/server/domains/images/enhance'
 import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { readStringArray } from '@kobato/server/infra/coerce'

@@ -9,8 +9,8 @@ import {
   insertImage,
   upsertImageByStoragePath,
 } from '@kobato/db/sqlite/operations/content/image'
+import { toAdminImageDto } from '@kobato/server/domains/images/admin-read'
 import { type ImageKindSpec, buildObjectKey } from '@kobato/server/domains/images/key'
-import { toAdminImageDto } from '@kobato/server/domains/images/services/admin-read'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
