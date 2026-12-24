@@ -1,8 +1,8 @@
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
-import { queryCounters as analyticsCounters } from '@kobato/db/duckdb/queries/counters'
-import { queryHeatmap as analyticsHeatmap } from '@kobato/db/duckdb/queries/heatmap'
-import { queryMetric as analyticsMetric } from '@kobato/db/duckdb/queries/metric'
-import { queryViews as analyticsViews } from '@kobato/db/duckdb/queries/views'
+import { queryCounters } from '@kobato/db/duckdb/queries/counters'
+import { queryHeatmap } from '@kobato/db/duckdb/queries/heatmap'
+import { queryMetric } from '@kobato/db/duckdb/queries/metric'
+import { queryViews } from '@kobato/db/duckdb/queries/views'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { queryExportCsv } from '@kobato/server/domains/analytics/export'
 import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/queries'
@@ -13,18 +13,14 @@ import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(analyticsContract)
 
-const counters = impl.counters.handler(({ input }) =>
-  analyticsCounters(getAnalyticsReader(), resolveAnalyticsQuery(input)),
-)
+const counters = impl.counters.handler(({ input }) => queryCounters(getAnalyticsReader(), resolveAnalyticsQuery(input)))
 
-const views = impl.views.handler(({ input }) => analyticsViews(getAnalyticsReader(), resolveAnalyticsQuery(input)))
+const views = impl.views.handler(({ input }) => queryViews(getAnalyticsReader(), resolveAnalyticsQuery(input)))
 
-const heatmap = impl.heatmap.handler(({ input }) =>
-  analyticsHeatmap(getAnalyticsReader(), resolveAnalyticsQuery(input)),
-)
+const heatmap = impl.heatmap.handler(({ input }) => queryHeatmap(getAnalyticsReader(), resolveAnalyticsQuery(input)))
 
 const metrics = impl.metrics.handler(({ input }) =>
-  analyticsMetric(getAnalyticsReader(), resolveAnalyticsQuery(input), input.type, input.limit),
+  queryMetric(getAnalyticsReader(), resolveAnalyticsQuery(input), input.type, input.limit),
 )
 
 const exportCsv = impl.export.handler(({ input }) => queryExportCsv(getAnalyticsReader(), resolveAnalyticsQuery(input)))
@@ -34,7 +30,7 @@ const overview = impl.overview.handler(({ input }) =>
 )
 
 const mentions = impl.mentions.handler(async ({ input }) => {
-  const referers = await analyticsMetric(
+  const referers = await queryMetric(
     getAnalyticsReader(),
     parseAnalyticsSearch(new URLSearchParams(input.search)),
     'referer',

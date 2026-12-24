@@ -11,6 +11,7 @@ import {
 } from '@kobato/api/floor/assets/images'
 import { findImagesByStoragePaths, updateImageStoragePath } from '@kobato/db/sqlite/operations/content/image'
 import {
+  deleteFriend,
   type AdminFriendsListFilters,
   countAdminFriends,
   findFriendByHomepage,
@@ -272,4 +273,8 @@ export async function listAllFriends(db: Database): Promise<Friend[]> {
   }))
   await hydrateFriendImages(db, friends)
   return friends
+}
+
+export async function deleteAdminFriend(db: Database, id: number): Promise<boolean> {
+  return deleteFriend(db, id)
 }

@@ -17,8 +17,6 @@ const DELETE_MISS_ALLOWLIST: Record<string, string> = {
     'pages controller composes its own delete-miss and audit handlers explicitly',
   'packages/server/src/http/controllers/admin/posts.controller.ts':
     'posts controller composes its own delete-miss and audit handlers explicitly',
-  'packages/server/src/http/controllers/admin/entity-shared.ts':
-    'audited verb module: makeSimpleEntityVerbs owns the delete-miss-then-audit choreography for simple admin entities',
   'packages/server/src/http/controllers/admin/users.controller.ts':
     'clearPasskeys guards the admin-user refetch that follows credential deletion (passkeys_cleared), not a simple entity delete miss',
 }

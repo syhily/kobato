@@ -1,5 +1,4 @@
-import type { AdminCategoryUpsertInput } from '@kobato/api/contracts/admin/categories'
-
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCategoriesContract } from '@kobato/api/rpc/admin/categories'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import {
@@ -8,35 +7,44 @@ import {
   upsertAdminCategory,
 } from '@kobato/server/domains/taxonomies/categories/mutate'
 import { listCategoriesForAdmin } from '@kobato/server/domains/taxonomies/categories/query'
-import { makeSimpleEntityVerbs } from '@kobato/server/http/controllers/admin/entity-shared'
+import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementAdmin(adminCategoriesContract)
+const auditActions = simpleEntityAuditActions('category')
 
 const list = impl.list.handler(({ input, context }) => listCategoriesForAdmin(context.db, { q: input.q }))
 
-const verbs = makeSimpleEntityVerbs({
-  entity: 'category',
-  key: 'category',
-  notFoundMessage: 'taxonomy.error.notFound',
-  notFoundParams: { entity: 'category' },
-  passViewer: false,
-  domainInput: (id, input: AdminCategoryUpsertInput) => ({
+const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) => {
+  const id = input.id !== undefined ? idFromString(input.id) : undefined
+  const category = await upsertAdminCategory(context.db, {
     id,
     name: input.name,
     slug: input.slug,
     cover: input.cover,
     og: input.og,
     description: input.description ?? '',
-  }),
-  upsert: upsertAdminCategory,
-  remove: deleteAdminCategory,
+  })
+  recordAuditEventFromContext(context, {
+    action: id === undefined ? auditActions.created : auditActions.updated,
+    resourceType: 'category',
+    resourceId: category.id,
+  })
+  return { category }
 })
 
-const upsert = impl.upsert.use(contentWrite).handler(verbs.upsert)
-
-const remove = impl.delete.use(contentWrite).handler(verbs.delete)
+const remove = impl.delete.use(contentWrite).handler(async ({ input, context }) => {
+  if (!(await deleteAdminCategory(context.db, idFromString(input.id)))) {
+    throw new DomainError('NOT_FOUND', descriptorFor('taxonomy.error.notFound', { entity: 'category' }))
+  }
+  recordAuditEventFromContext(context, {
+    action: auditActions.deleted,
+    resourceType: 'category',
+    resourceId: input.id,
+  })
+})
 
 const reorder = impl.reorder.use(contentWrite).handler(async ({ input, context }) => {
   const categories = await reorderAdminCategories(context.db, input.orderedIds)

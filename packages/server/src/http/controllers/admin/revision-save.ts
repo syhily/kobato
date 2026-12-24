@@ -4,7 +4,7 @@ import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/services/read'
+import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/query'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 

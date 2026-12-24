@@ -33,12 +33,12 @@ vi.spyOn(await import('@kobato/server/infra/image/process'), 'processImageBuffer
   unsafeCast<never>(processImageBufferMock),
 )
 
-const read = await import('@kobato/server/domains/music/services/read')
+const read = await import('@kobato/server/domains/music/query')
 const musicOps = await import('@kobato/db/sqlite/operations/content/music')
-const searchService = await import('@kobato/server/domains/music/services/search')
-const addMod = await import('@kobato/server/domains/music/services/write/add')
-const metadataMod = await import('@kobato/server/domains/music/services/write/metadata')
-const deleteMod = await import('@kobato/server/domains/music/services/write/delete')
+const searchService = await import('@kobato/server/domains/music/search')
+const addMod = await import('@kobato/server/domains/music/mutate')
+const metadataMod = await import('@kobato/server/domains/music/mutate')
+const deleteMod = await import('@kobato/server/domains/music/mutate')
 const registry = await import('@kobato/server/domains/music/providers/registry')
 const neteaseProvider = await import('@kobato/server/domains/music/providers/netease')
 const tencentProvider = await import('@kobato/server/domains/music/providers/tencent')
@@ -411,10 +411,6 @@ describe('music/providers/registry — getProvider', () => {
 
   it('returns the tencent provider', () => {
     expect(registry.getProvider('tencent')).toBe(tencentProvider.tencentProvider)
-  })
-
-  it('throws for unknown provider', () => {
-    expect(() => registry.getProvider('unknown')).toThrow(/Unknown music provider/)
   })
 })
 

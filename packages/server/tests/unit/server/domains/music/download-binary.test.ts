@@ -1,4 +1,4 @@
-import { downloadBinary } from '@kobato/server/domains/music/services/write/shared'
+import { downloadBinary } from '@kobato/server/domains/music/mutate'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('node:dns/promises', () => ({

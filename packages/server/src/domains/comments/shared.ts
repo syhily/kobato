@@ -1,6 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import '@kobato/db/sqlite/types'
 import { findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 

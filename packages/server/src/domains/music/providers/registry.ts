@@ -4,19 +4,15 @@ import type { MusicProvider } from '@kobato/server/domains/music/providers/types
 import { neteaseProvider } from '@kobato/server/domains/music/providers/netease'
 import { tencentProvider } from '@kobato/server/domains/music/providers/tencent'
 
-const providers = new Map<string, MusicProvider>([
-  ['netease', neteaseProvider],
-  ['tencent', tencentProvider],
-])
+const providers: Record<MetingSource, MusicProvider> = {
+  netease: neteaseProvider,
+  tencent: tencentProvider,
+}
 
-export function getProvider(source: string): MusicProvider {
-  const provider = providers.get(source)
-  if (!provider) {
-    throw new Error(`Unknown music provider: ${source}`)
-  }
-  return provider
+export function getProvider(source: MetingSource): MusicProvider {
+  return providers[source]
 }
 
 export function __setProviderForTests(source: MetingSource, provider: MusicProvider | null): void {
-  providers.set(source, provider ?? (source === 'netease' ? neteaseProvider : tencentProvider))
+  providers[source] = provider ?? (source === 'netease' ? neteaseProvider : tencentProvider)
 }

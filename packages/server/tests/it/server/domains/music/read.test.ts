@@ -9,7 +9,7 @@ const safeResolveAssetUrl = vi
   .mockImplementation((path: string) => `https://cdn.example.com/${path}`)
 
 const { DEFAULT_MUSIC_COVER_URL, getMusicMetaForPlayer, getPublicMusicMetasByIds } =
-  await import('@kobato/server/domains/music/services/read')
+  await import('@kobato/server/domains/music/query')
 
 const db = getTestDb()
 

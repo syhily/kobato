@@ -10,7 +10,7 @@ vi.mock('node:crypto', async (importOriginal) => {
 })
 
 const { generateUniquePlayerId, downloadBinary, MAX_AUDIO_BYTES, MAX_COVER_BYTES, PLAYER_ID_RETRY_LIMIT } =
-  await import('@kobato/server/domains/music/services/write/shared')
+  await import('@kobato/server/domains/music/mutate')
 
 const db = getTestDb()
 

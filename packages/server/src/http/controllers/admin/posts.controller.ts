@@ -3,7 +3,7 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { findTagNamesByPostId as listTagNamesForPost } from '@kobato/db/sqlite/operations/taxonomy/tag'
+import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/queries'
 import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/query-input'
@@ -130,7 +130,7 @@ const mySummary = impl.mySummary.handler(({ context }) =>
 const analytics = impl.analytics.handler(async ({ input, context }) => {
   const meta = findEntityMetaById(context.db, 'post', input.postId)
   assertOwnPostOr404(meta, context.viewer)
-  const tags = await listTagNamesForPost(context.db, input.postId)
+  const tags = await findTagNamesByPostId(context.db, input.postId)
   const post = toAdminPostDto(meta, { tags })
   const overview = await loadAnalyticsOverview(getAnalyticsReader(), {
     ...parseAnalyticsSearch(new URLSearchParams(input.search)),

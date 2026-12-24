@@ -14,10 +14,10 @@ import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const searchMusic = vi
-  .spyOn(await import('@kobato/server/domains/music/services/search'), 'searchMusic')
+  .spyOn(await import('@kobato/server/domains/music/search'), 'searchMusic')
   .mockImplementation(() => unsafeCast<never>(Promise.resolve({ results: [] })))
 const addMusic = vi
-  .spyOn(await import('@kobato/server/domains/music/services/write/add'), 'addMusic')
+  .spyOn(await import('@kobato/server/domains/music/mutate'), 'addMusic')
   .mockImplementation(() => unsafeCast<never>(Promise.resolve(undefined)))
 
 const mem = makeMemoryBackend()
