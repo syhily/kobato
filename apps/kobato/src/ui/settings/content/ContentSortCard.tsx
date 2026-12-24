@@ -15,14 +15,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function ContentSortCard({ content }: { content: ContentSettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<
-    ContentSettings,
-    {
-      postSort: 'asc' | 'desc'
-      postSortBy: 'publishedAt' | 'updatedAt'
-      postFeatureEnabled: boolean
-    }
-  >({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'content',
     source: content,
     toState: (source) => ({

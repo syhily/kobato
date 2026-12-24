@@ -4,16 +4,15 @@ import { geoipDbPath, setGeoipDbPathOverrideForTests } from '@kobato/server/doma
 import { serverConfig } from '@kobato/server/infra/config'
 import { isPathInside } from '@kobato/server/infra/data-paths'
 import { getLogger } from '@kobato/server/infra/logger'
-import { sharedInstance } from '@kobato/server/infra/shared-instance'
+import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { Reader } from '@maxmind/geoip2-node'
 import { existsSync } from 'node:fs'
 
 const log = getLogger('analytics.geoip')
 
-const readerCache = sharedInstance<{ readerPromise?: Promise<ReaderModel | null> }>(
-  'domains/analytics/geoip.reader-cache',
-  () => ({}),
-)
+type ReaderCacheState = { readerPromise?: Promise<ReaderModel | null> }
+const readerCacheKey = defineSharedInstance<ReaderCacheState>('domains/analytics/geoip.reader-cache')
+const readerCache = sharedInstance(readerCacheKey, (): ReaderCacheState => ({}))
 
 export function __setMaxmindDbPathForTests(path: string | null): void {
   if (setGeoipDbPathOverrideForTests(path)) {

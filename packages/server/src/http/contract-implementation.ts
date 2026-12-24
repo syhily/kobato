@@ -1,3 +1,4 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ProcedureContract, type AnySchema, type ErrorMap, type RouterContract } from '@orpc/contract'
 import { implement, type AnyMiddleware, type Procedure, type RouterImplementerWithMiddlewares } from '@orpc/server'
@@ -20,33 +21,38 @@ export type ContractImplementation<T extends RouterContract> =
 interface RouterChain {
   use(middleware: AnyMiddleware): RouterChain
   router(router: unknown): unknown
+  readonly [key: string]: unknown
 }
 
-/**
- * Attaches `guards` and `.use()` middlewares through a native router-level chain so they run
- * before input validation (`inputSchemasLengthAtUse` unset). `bareChain` stays middleware-free
- * forever: `.router()` delegates to it so oRPC only attaches the hidden contract and never
- * re-prepends middlewares onto leaves that already carry them.
- */
+function isRouterChain(value: unknown): value is RouterChain {
+  return isRecord(value) && 'use' in value && 'router' in value
+}
+
+function childChain(chain: RouterChain, key: string): RouterChain {
+  const child: unknown = Reflect.get(chain, key)
+  if (!isRouterChain(child)) {
+    throw new Error(`oRPC implementer chain missing route segment '${key}'`)
+  }
+  return child
+}
+
 function buildImplementer(
   contract: RouterContract,
   guardedChain: RouterChain,
   bareChain: RouterChain,
 ): Record<string, unknown> {
   const node: Record<string, unknown> = {}
-  const guardedRecord = unsafeCast<Record<string, unknown>>(guardedChain)
-  const bareRecord = unsafeCast<Record<string, unknown>>(bareChain)
 
   if (!(contract instanceof ProcedureContract)) {
     for (const [key, child] of Object.entries(contract)) {
       if (child instanceof ProcedureContract) {
-        node[key] = guardedRecord[key]
-      } else if (typeof child === 'object' && child !== null) {
-        node[key] = buildImplementer(
-          child as RouterContract,
-          unsafeCast<RouterChain>(guardedRecord[key]),
-          unsafeCast<RouterChain>(bareRecord[key]),
-        )
+        const leaf: unknown = Reflect.get(guardedChain, key)
+        if (typeof leaf !== 'object' || leaf === null) {
+          throw new Error(`oRPC implementer missing procedure segment '${key}'`)
+        }
+        node[key] = leaf
+      } else if (isRecord(child)) {
+        node[key] = buildImplementer(child, childChain(guardedChain, key), childChain(bareChain, key))
       }
     }
   }
@@ -69,12 +75,14 @@ export function composeGuardedImplementer<
   contract: TContract,
   guards: readonly AnyMiddleware[],
 ): RouterImplementerWithMiddlewares<TContract, TInitialContext, TInjectedContext> {
-  const bareChain = unsafeCast<RouterChain>(implement(contract))
+  const bareChain: unknown = implement(contract)
+  if (!isRouterChain(bareChain)) {
+    throw new Error('contract root is not an oRPC router implementer')
+  }
   let guardedChain = bareChain
   for (const guard of guards) {
     guardedChain = guardedChain.use(guard)
   }
-  return unsafeCast<RouterImplementerWithMiddlewares<TContract, TInitialContext, TInjectedContext>>(
-    buildImplementer(contract, guardedChain, bareChain),
-  )
+  const node = buildImplementer(contract, guardedChain, bareChain)
+  return unsafeCast<RouterImplementerWithMiddlewares<TContract, TInitialContext, TInjectedContext>>(node)
 }

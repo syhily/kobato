@@ -20,7 +20,7 @@ import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
 
 export type MyCommentFilterFieldKey = 'status' | 'page' | 'text'
 
-export interface MyCommentsFilterQuery {
+export type MyCommentsFilterQuery = {
   status?: Exclude<MyCommentsStatus, 'all'>
   q?: string
   entity?: string

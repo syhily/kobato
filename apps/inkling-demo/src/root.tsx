@@ -12,7 +12,10 @@ import { createIntl, createIntlCache } from 'react-intl'
 import { Links, Outlet, Scripts } from 'react-router'
 
 const intl = createIntl({ locale: 'en-US', messages: uiMessagesEnUS }, createIntlCache())
-const t: InklingTranslate = (id, params) => intl.formatMessage({ id }, params) as string
+const t: InklingTranslate = (id, params) => {
+  const formatted = intl.formatMessage({ id }, params)
+  return typeof formatted === 'string' ? formatted : String(formatted)
+}
 const hostValue: InklingHostValue = { locale: 'en-US', t, resolvedTheme: 'light' }
 
 export function Layout({ children }: { children: ReactNode }) {

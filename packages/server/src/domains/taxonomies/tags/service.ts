@@ -139,7 +139,7 @@ export async function getTagsByNames(db: Database, names: readonly string[]): Pr
     return []
   }
 
-  const tagMap = new Map(
+  const tagMap = new Map<string, Tag>(
     tagRows.map((r) => [
       r.name,
       {
@@ -147,11 +147,14 @@ export async function getTagsByNames(db: Database, names: readonly string[]): Pr
         slug: r.slug,
         counts: countsMap.get(r.name) ?? 0,
         permalink: `/tags/${r.slug}`,
-      } as Tag,
+      },
     ]),
   )
 
-  return uniqueNames.map((name) => tagMap.get(name)).filter((t): t is Tag => t !== undefined)
+  return uniqueNames.flatMap((name) => {
+    const tag = tagMap.get(name)
+    return tag === undefined ? [] : [tag]
+  })
 }
 
 export async function resolveTagBySlugOrName(db: Database, value: string): Promise<TagRow | null> {

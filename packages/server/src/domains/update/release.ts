@@ -8,6 +8,15 @@ import {
   updateFeedUrl,
 } from '@kobato/server/infra/distribution/update-feed'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import z from 'zod'
+
+const latestReleaseSchema = z.object({
+  tagName: z.string().trim().min(1),
+  htmlUrl: z.string().trim().min(1),
+  name: z.string().trim(),
+  publishedAt: z.string().trim().min(1),
+  assetsBaseUrl: z.string().trim().min(1),
+})
 
 export interface LatestRelease {
   tagName: string
@@ -45,7 +54,7 @@ async function fetchGitHubLatest(): Promise<LatestRelease> {
     throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.repositoryInvalid'))
   }
   const { owner, repo } = parsed
-  return through('githubRelease', { owner, repo, endpoint: 'releases/latest' }, async () => {
+  return through('githubRelease', { owner, repo, endpoint: 'releases/latest' }, latestReleaseSchema, async () => {
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, {
       signal: AbortSignal.timeout(30_000),
     })

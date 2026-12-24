@@ -6,7 +6,6 @@ import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { type SQL, and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 
-export type AnyNewMeta = NewPostMeta & NewPageMeta
 export type AnyMetaRow = PostMetaRow | PageMetaRow
 
 export class SlugOccupiedError extends Error {
@@ -80,12 +79,10 @@ export function insertEntityMeta(db: Database, entityType: 'post', values: NewPo
 export function insertEntityMeta(db: Database, entityType: 'page', values: NewPageMeta): PageMetaRow
 export function insertEntityMeta(db: Database, entityType: EntityType, values: NewPostMeta | NewPageMeta): AnyMetaRow
 export function insertEntityMeta(db: Database, entityType: EntityType, values: NewPostMeta | NewPageMeta): AnyMetaRow {
-  const table = metaTableFor(entityType)
-  const rows = db
-    .insert(table)
-    .values(values as AnyNewMeta)
-    .returning()
-    .all()
+  const rows =
+    entityType === 'post'
+      ? db.insert(postMetaTable).values(values).returning().all()
+      : db.insert(pageMetaTable).values(values).returning().all()
   return rows[0]!
 }
 

@@ -1,4 +1,4 @@
-import type { O2Context, TraceState } from '@kobato/pack/trace/lib'
+import type { O2Context, SearchResponse, TraceState } from '@kobato/pack/trace/lib'
 import type { BrowserContext, Page } from '@playwright/test'
 
 import {
@@ -42,6 +42,7 @@ import {
   LOG_STREAM,
   o2Context,
   o2Json,
+  o2NameListSchema,
   observabilityDashboardPath,
   RETENTION_DAYS,
   resolveFromRepo,
@@ -312,7 +313,73 @@ interface LogRow {
   [key: string]: unknown
 }
 
-async function waitForRows<Row extends Record<string, unknown> = Record<string, unknown>>(
+const traceRowSchema: z.ZodType<TraceRow> = z.looseObject({
+  trace_id: z.string().trim().optional(),
+  span_id: z.string().trim().optional(),
+  reference_parent_span_id: z.string().trim().optional(),
+  operation_name: z.string().trim().optional(),
+  http_route: z.string().trim().optional(),
+  request_method: z.string().trim().optional(),
+  duration: z.number().optional(),
+  status_code: z.number().optional(),
+  http_response_status_code: z.number().optional(),
+  span_status: z.string().trim().optional(),
+  start_time: z.number().optional(),
+  _timestamp: z.number().optional(),
+  service_name: z.string().trim().optional(),
+})
+
+const rumRowSchema: z.ZodType<RumRow> = z.looseObject({
+  type: z.string().trim().optional(),
+  view_name: z.string().trim().optional(),
+  view_loading_type: z.string().trim().optional(),
+  resource_type: z.string().trim().optional(),
+  resource_url: z.string().trim().optional(),
+  resource_duration: z.number().optional(),
+  error_type: z.string().trim().optional(),
+  error_source: z.string().trim().optional(),
+  error_code: z.string().trim().optional(),
+  error_message: z.string().trim().optional(),
+  view_inp_us: z.number().nullish(),
+})
+
+// oxlint-disable-next-line zod/prefer-string-schema-with-trim -- raw log message text is verbatim
+const plainBodyText = z.string()
+const logRowSchema: z.ZodType<LogRow> = z.looseObject({
+  _timestamp: z.number().optional(),
+  body: plainBodyText,
+  severity: z.string().trim().optional(),
+  severity_number: z.number().optional(),
+  log_scope: z.string().trim().optional(),
+  http_request_method: z.string().trim().optional(),
+  http_response_status_code: z.number().optional(),
+  service_name: z.string().trim().optional(),
+  service_version: z.string().trim().optional(),
+  deployment_environment: z.string().trim().optional(),
+  trace_id: z.string().trim().optional(),
+  span_id: z.string().trim().optional(),
+})
+
+const recordRowSchema: z.ZodType<Record<string, unknown>> = z.record(z.string(), z.json())
+const traceSearchSchema: z.ZodType<SearchResponse<TraceRow>> = z.looseObject({
+  hits: z.array(traceRowSchema).optional(),
+  total: z.number().optional(),
+})
+const rumSearchSchema: z.ZodType<SearchResponse<RumRow>> = z.looseObject({
+  hits: z.array(rumRowSchema).optional(),
+  total: z.number().optional(),
+})
+const logSearchSchema: z.ZodType<SearchResponse<LogRow>> = z.looseObject({
+  hits: z.array(logRowSchema).optional(),
+  total: z.number().optional(),
+})
+const recordSearchSchema: z.ZodType<SearchResponse> = z.looseObject({
+  hits: z.array(recordRowSchema).optional(),
+  total: z.number().optional(),
+})
+
+async function waitForRows<Row extends Record<string, unknown>>(
+  envelopeSchema: z.ZodType<SearchResponse<Row>>,
   ctx: O2Context,
   type: 'logs' | 'traces' | 'metrics',
   sql: string,
@@ -324,7 +391,7 @@ async function waitForRows<Row extends Record<string, unknown> = Record<string, 
   let lastError = ''
   while (Date.now() < deadline) {
     try {
-      const result = await search<Row>(ctx, { type, sql, startTimeMs, size: 1000 })
+      const result = await search(ctx, { type, sql, startTimeMs, size: 1000 }, envelopeSchema)
       const rows = result.hits ?? []
       if (predicate(rows)) {
         return rows
@@ -342,12 +409,16 @@ function stringifyAll(rows: Array<Record<string, unknown>>): string {
 }
 
 async function scanForbiddenFields(ctx: O2Context, startTimeMs: number): Promise<string[]> {
-  const rum = await search(ctx, {
-    type: 'logs',
-    sql: 'SELECT * FROM "_rumdata" LIMIT 1000',
-    startTimeMs,
-    size: 1000,
-  })
+  const rum = await search(
+    ctx,
+    {
+      type: 'logs',
+      sql: 'SELECT * FROM "_rumdata" LIMIT 1000',
+      startTimeMs,
+      size: 1000,
+    },
+    rumSearchSchema,
+  )
   const keys = new Set<string>()
   for (const row of rum.hits ?? []) {
     for (const key of Object.keys(row)) {
@@ -688,7 +759,11 @@ async function syntheticPanelRow(
   assert(query !== undefined, `missing query ${panelId}`)
   const filtered = query.replace("WHERE type = 'view'", `WHERE type = 'view' AND application_id = '${applicationId}'`)
   assert(filtered !== query, `panel ${panelId} has no view filter to scope`)
-  const result = await search(ctx, { type: 'logs', sql: filtered, startTimeMs: runStart, size: 100 })
+  const result = await search(
+    ctx,
+    { type: 'logs', sql: filtered, startTimeMs: runStart, size: 100 },
+    recordSearchSchema,
+  )
   const row = result.hits?.[0]
   assert(row !== undefined, `panel ${panelId} returned no synthetic row`)
   return row
@@ -707,7 +782,7 @@ async function panelRow(
   assert(query !== undefined, `missing query ${panelId}`)
   const type =
     query.fields.stream_type === 'traces' ? 'traces' : query.fields.stream_type === 'metrics' ? 'metrics' : 'logs'
-  const result = await search(ctx, { type, sql: query.query, startTimeMs: runStart, size: 100 })
+  const result = await search(ctx, { type, sql: query.query, startTimeMs: runStart, size: 100 }, recordSearchSchema)
   const row = result.hits?.[0]
   assert(row !== undefined, `panel ${panelId} returned no row`)
   return row
@@ -724,12 +799,16 @@ async function restartOpenObserve(state: TraceState): Promise<void> {
 }
 
 async function readRumRowsSince(ctx: O2Context, sinceMs: number): Promise<RumRow[]> {
-  const result = await search(ctx, {
-    type: 'logs',
-    sql: `SELECT * FROM "_rumdata" WHERE _timestamp >= ${sinceMs * 1000} LIMIT 1000`,
-    startTimeMs: sinceMs,
-    size: 1000,
-  })
+  const result = await search(
+    ctx,
+    {
+      type: 'logs',
+      sql: `SELECT * FROM "_rumdata" WHERE _timestamp >= ${sinceMs * 1000} LIMIT 1000`,
+      startTimeMs: sinceMs,
+      size: 1000,
+    },
+    rumSearchSchema,
+  )
   return result.hits ?? []
 }
 
@@ -991,7 +1070,8 @@ async function main(): Promise<void> {
       const onBrowserSamples = await measureBrowserNavigation(context, origin, 3)
 
       log('==> waiting for traces and RUM data in OpenObserve')
-      const traceRows = await waitForRows<TraceRow>(
+      const traceRows = await waitForRows(
+        traceSearchSchema,
         ctx,
         'traces',
         `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} LIMIT 1000`,
@@ -1005,6 +1085,7 @@ async function main(): Promise<void> {
       let rumRows: RumRow[]
       try {
         rumRows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'logs',
           `SELECT * FROM "_rumdata" WHERE type IN ('view', 'resource', 'error') LIMIT 1000`,
@@ -1023,14 +1104,16 @@ async function main(): Promise<void> {
 
       const privacyProbe = await ingestUnknownFieldRumEvent(state, rumToken, fx)
 
-      const jobRows = await waitForRows<TraceRow>(
+      const jobRows = await waitForRows(
+        traceSearchSchema,
         ctx,
         'traces',
         `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'job.run' AND job_task_key = 'scheduled-publish' LIMIT 50`,
         runStart,
         (rows) => rows.length > 0,
       )
-      const imageRows = await waitForRows<TraceRow>(
+      const imageRows = await waitForRows(
+        traceSearchSchema,
         ctx,
         'traces',
         `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'image.worker' LIMIT 50`,
@@ -1043,6 +1126,7 @@ async function main(): Promise<void> {
       let queueMetricRows: Array<Record<string, unknown>> = []
       try {
         imageMetricRows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'metrics',
           `SELECT * FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationCount}" LIMIT 100`,
@@ -1050,6 +1134,7 @@ async function main(): Promise<void> {
           (rows) => rows.length > 0,
         )
         queueMetricRows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'metrics',
           `SELECT * FROM "${TRACE_METRIC_STREAMS.imageQueueDurationCount}" LIMIT 100`,
@@ -1059,6 +1144,7 @@ async function main(): Promise<void> {
       } catch {}
       try {
         metricRows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'metrics',
           `SELECT * FROM "${TRACE_METRIC_STREAMS.httpServerDurationCount}" LIMIT 1000`,
@@ -1073,7 +1159,8 @@ async function main(): Promise<void> {
         logStreams.some((stream) => stream.name === LOG_STREAM),
         `no ${LOG_STREAM} stream: ${logStreams.map((stream) => stream.name).join(', ')}`,
       )
-      const logRows = await waitForRows<LogRow>(
+      const logRows = await waitForRows(
+        logSearchSchema,
         ctx,
         'logs',
         `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${runStart * 1000} LIMIT 1000`,
@@ -1127,6 +1214,7 @@ async function main(): Promise<void> {
         )
         assert(res.status === 202, `the intake relay returned ${res.status}`)
         await waitForRows(
+          recordSearchSchema,
           ctx,
           'logs',
           `SELECT * FROM "_rumdata" WHERE view_id = '${viewId}' LIMIT 10`,
@@ -1279,6 +1367,7 @@ async function main(): Promise<void> {
 
       await check('metric rows carry no trace_id/span_id labels', async () => {
         const rows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'metrics',
           `SELECT * FROM "${TRACE_METRIC_STREAMS.httpServerDurationCount}" LIMIT 100`,
@@ -1298,6 +1387,7 @@ async function main(): Promise<void> {
 
       await check('metric streams carry delta increments, not cumulative snapshots', async () => {
         const countRows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'metrics',
           `SELECT value FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationCount}"`,
@@ -1305,18 +1395,23 @@ async function main(): Promise<void> {
           (rows) => rows.length > 0,
         )
         const sumRows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'metrics',
           `SELECT value FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationSum}"`,
           runStart,
           (rows) => rows.length > 0,
         )
-        const gauge = await search(ctx, {
-          type: 'metrics',
-          sql: `SELECT value FROM "${TRACE_METRIC_STREAMS.eventLoopDelay}"`,
-          startTimeMs: runStart,
-          size: 1000,
-        })
+        const gauge = await search(
+          ctx,
+          {
+            type: 'metrics',
+            sql: `SELECT value FROM "${TRACE_METRIC_STREAMS.eventLoopDelay}"`,
+            startTimeMs: runStart,
+            size: 1000,
+          },
+          recordSearchSchema,
+        )
         const counts = countRows.map((row) => Number(row.value))
         const sums = sumRows.map((row) => Number(row.value))
         assertAllPositive(counts, 'image execution count')
@@ -1454,6 +1549,7 @@ async function main(): Promise<void> {
 
       await check('unknown RUM fields are deleted by default (fail-closed)', async () => {
         const rows = await waitForRows(
+          recordSearchSchema,
           ctx,
           'logs',
           `SELECT * FROM "_rumdata" WHERE view_id = '${privacyProbe.viewId}' LIMIT 10`,
@@ -1496,12 +1592,12 @@ async function main(): Promise<void> {
       })
 
       await check('RUM privacy pipeline is installed and enabled', async () => {
-        const functions = await o2Json<{ list?: Array<{ name?: string }> }>(ctx, '/functions')
+        const functions = await o2Json(ctx, '/functions', o2NameListSchema)
         assert(
           (functions.list ?? []).some((entry) => entry.name === RUM_PRIVACY_FUNCTION_NAME),
           'privacy function missing',
         )
-        const pipelines = await o2Json<{ list?: Array<{ name?: string; enabled?: boolean }> }>(ctx, '/pipelines')
+        const pipelines = await o2Json(ctx, '/pipelines', o2NameListSchema)
         const pipeline = (pipelines.list ?? []).find((entry) => entry.name === RUM_PRIVACY_PIPELINE_NAME)
         assert(pipeline !== undefined, 'privacy pipeline missing')
         assert(pipeline?.enabled !== false, 'privacy pipeline is disabled')
@@ -1564,15 +1660,23 @@ async function main(): Promise<void> {
                   ? 'metrics'
                   : 'logs'
             try {
-              let result = await search(ctx, {
-                type,
-                sql: query.query,
-                startTimeMs: runStart,
-                size: 100,
-              })
+              let result = await search(
+                ctx,
+                {
+                  type,
+                  sql: query.query,
+                  startTimeMs: runStart,
+                  size: 100,
+                },
+                recordSearchSchema,
+              )
               if ((result.hits ?? []).length === 0 && required.has(panel.id) && !allowedEmpty.has(panel.id)) {
                 await sleep(1500)
-                result = await search(ctx, { type, sql: query.query, startTimeMs: runStart, size: 100 })
+                result = await search(
+                  ctx,
+                  { type, sql: query.query, startTimeMs: runStart, size: 100 },
+                  recordSearchSchema,
+                )
               }
               ran += 1
               if ((result.hits ?? []).length > 0) {
@@ -1612,12 +1716,16 @@ async function main(): Promise<void> {
         haystacks.push(stringifyAll(rumRows))
         for (const stream of metricTables) {
           try {
-            const result = await search(ctx, {
-              type: 'metrics',
-              sql: `SELECT * FROM "${stream.name}" LIMIT 1000`,
-              startTimeMs: runStart,
-              size: 1000,
-            })
+            const result = await search(
+              ctx,
+              {
+                type: 'metrics',
+                sql: `SELECT * FROM "${stream.name}" LIMIT 1000`,
+                startTimeMs: runStart,
+                size: 1000,
+              },
+              recordSearchSchema,
+            )
             haystacks.push(stringifyAll(result.hits ?? []))
           } catch {}
         }
@@ -1689,40 +1797,50 @@ async function main(): Promise<void> {
         await restartOpenObserve(state)
         server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
         await fetchManual(origin, { redirect: 'follow' }, 10_000)
-        const after = await waitForRows<TraceRow>(
+        const after = await waitForRows(
+          traceSearchSchema,
           ctx,
           'traces',
           `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${o2RestartAt * 1000} LIMIT 200`,
           o2RestartAt,
           (rows) => rows.length > 0,
         )
-        const outageWindow = await search<TraceRow>(ctx, {
-          type: 'traces',
-          sql: `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${outageStart * 1000} AND start_time < ${o2RestartAt * 1000} LIMIT 1000`,
-          startTimeMs: outageStart,
-          endTimeMs: o2RestartAt,
-          size: 1000,
-        })
+        const outageWindow = await search(
+          ctx,
+          {
+            type: 'traces',
+            sql: `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${outageStart * 1000} AND start_time < ${o2RestartAt * 1000} LIMIT 1000`,
+            startTimeMs: outageStart,
+            endTimeMs: o2RestartAt,
+            size: 1000,
+          },
+          recordSearchSchema,
+        )
         assert(after.length > 0, 'no new trace arrived after the restart')
         assert(
           (outageWindow.hits ?? []).length === 0,
           `${outageWindow.hits?.length ?? 0} outage-window spans were replayed after restart`,
         )
 
-        const logsAfter = await waitForRows<LogRow>(
+        const logsAfter = await waitForRows(
+          logSearchSchema,
           ctx,
           'logs',
           `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${o2RestartAt * 1000} LIMIT 200`,
           o2RestartAt,
           (rows) => rows.length > 0,
         )
-        const outageLogs = await search<LogRow>(ctx, {
-          type: 'logs',
-          sql: `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${outageStart * 1000} AND _timestamp < ${o2RestartAt * 1000} LIMIT 1000`,
-          startTimeMs: outageStart,
-          endTimeMs: o2RestartAt,
-          size: 1000,
-        })
+        const outageLogs = await search(
+          ctx,
+          {
+            type: 'logs',
+            sql: `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${outageStart * 1000} AND _timestamp < ${o2RestartAt * 1000} LIMIT 1000`,
+            startTimeMs: outageStart,
+            endTimeMs: o2RestartAt,
+            size: 1000,
+          },
+          recordSearchSchema,
+        )
         assert(logsAfter.length > 0, 'no new server log arrived after the restart')
         assert(
           (outageLogs.hits ?? []).length === 0,
@@ -1831,6 +1949,7 @@ async function main(): Promise<void> {
         )
 
         const afterRestore = await waitForRows(
+          recordSearchSchema,
           ctx,
           'logs',
           `SELECT * FROM "_rumdata" WHERE _timestamp >= ${quiescence.quiescedAt * 1000} AND type = 'view' LIMIT 1000`,

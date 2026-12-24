@@ -77,8 +77,8 @@ describe('integration / admin settings', () => {
       ctx,
     )
     expect(updateRes.status).toBe(200)
-    const updateBody = await parseRpcJson<{ section: { maxRequestBodySize: number } }>(updateRes)
-    expect(updateBody.section.maxRequestBodySize).toBe(5 * 1024 * 1024)
+    const updateBody = await parseRpcJson<{ value: { maxRequestBodySize: number } }>(updateRes)
+    expect(updateBody.value.maxRequestBodySize).toBe(5 * 1024 * 1024)
 
     const bundle = await hydrateBlogSettings(db)
     expect(bundle?.limits?.maxRequestBodySize).toBe(5 * 1024 * 1024)

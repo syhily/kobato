@@ -29,11 +29,11 @@ describe('settings section registry derivations', () => {
     }
   })
 
-  it('lists one admin output schema per section, preferring the admin schema', () => {
-    expect(sectionAdminOutputSchemas).toHaveLength(SETTINGS_SECTIONS.length)
-    SETTINGS_SECTIONS.forEach((section, index) => {
+  it('maps each section to its admin output schema, preferring the admin schema', () => {
+    expect(Object.keys(sectionAdminOutputSchemas)).toEqual([...SETTINGS_SECTIONS])
+    for (const section of SETTINGS_SECTIONS) {
       const meta: SectionMeta = SECTION_REGISTRY[section]
-      expect(sectionAdminOutputSchemas[index]).toBe(meta.adminSchema ?? meta.schema)
-    })
+      expect(sectionAdminOutputSchemas[section]).toBe(meta.adminSchema ?? meta.schema)
+    }
   })
 })

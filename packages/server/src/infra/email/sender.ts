@@ -83,14 +83,17 @@ const TRANSPORT_REGISTRY: Record<MailConfig['transport'], TransportRegistryEntry
   },
 }
 
+function isMailTransport(value: string): value is MailConfig['transport'] {
+  return value === 'smtp' || value === 'mailgun'
+}
+
 function resolveTransportEntry(mail: MailConfig): TransportRegistryEntry {
   const transport = mail.transport ?? 'smtp'
-  const entry = (TRANSPORT_REGISTRY as Record<string, TransportRegistryEntry>)[transport]
-  if (entry === undefined) {
+  if (!isMailTransport(transport)) {
     log.warn('Unknown mail transport, falling back to SMTP', { transport })
     return TRANSPORT_REGISTRY.smtp
   }
-  return entry
+  return TRANSPORT_REGISTRY[transport]
 }
 
 export function checkMailReady(

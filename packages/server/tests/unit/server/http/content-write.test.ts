@@ -5,6 +5,9 @@ import { resetRpcCacheStore, rpcCacheStore } from '@kobato/server/infra/cache/rp
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call, os } from '@orpc/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.object({ value: z.number() })
 
 beforeEach(() => {
   resetRpcCacheStore()
@@ -29,9 +32,9 @@ describe('contentWrite', () => {
     const context = makePublicCtx()
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
     await call(write, undefined, { context })
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(2)
   })
@@ -40,9 +43,9 @@ describe('contentWrite', () => {
     const context = makePublicCtx()
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
     await expect(call(failingWrite, undefined, { context })).rejects.toThrow('boom')
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(1)
   })

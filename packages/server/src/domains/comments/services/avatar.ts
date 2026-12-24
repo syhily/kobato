@@ -6,15 +6,23 @@ import { encodedEmail } from '@kobato/api/floor/auth/security'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { findEmailById } from '@kobato/db/sqlite/operations/identity/user'
 import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { AVATAR_STATUS, type AvatarEntry, get, set, through } from '@kobato/server/infra/cache/registry'
+import { AVATAR_STATUS, get, set, through } from '@kobato/server/infra/cache/registry'
+import z from 'zod'
+
+const avatarEntrySchema = z.object({
+  status: z.union([z.literal(0), z.literal(1)]),
+  buffer: z.instanceof(Buffer).nullable(),
+})
 import { isNumeric } from '@kobato/server/infra/coerce'
 import { compressImage, imageWidth } from '@kobato/server/infra/image/compress'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { Buffer } from 'node:buffer'
-import z from 'zod'
+
+const zodSchema1 = verbatimStringSchema
 
 const MAX_REDIRECT_HOPS = 5
 const FETCH_TIMEOUT_MS = 30_000
@@ -257,7 +265,7 @@ export async function resolveAvatarForEmail(email: string): Promise<string> {
     (source) => (source === 'qq' && isQQEmail(email)) || (source === 'github' && comments.githubToken),
   )
   if (prewarmable) {
-    const cached = await get<'avatar', AvatarEntry>('avatar', { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash })
+    const cached = await get('avatar', { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash }, avatarEntrySchema)
     if (cached === null) {
       const buffer = await fetchAvatarByChain({ email, hash }, DEFAULT_AVATAR_SIZE_BUCKET)
       await set(
@@ -299,7 +307,7 @@ export async function serveAvatar(db: Database, hash: string, size: number): Pro
     return { kind: 'redirect' }
   }
 
-  const cached = await get<'avatar', AvatarEntry>('avatar', { size, email: canonical })
+  const cached = await get('avatar', { size, email: canonical }, avatarEntrySchema)
   if (cached !== null) {
     if (cached.status === AVATAR_STATUS.NO_AVATAR) {
       return { kind: 'redirect' }
@@ -332,7 +340,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 }
 
 export async function fetchGithubAvatarDataUrl(): Promise<string> {
-  return through('githubAvatar', {}, async () => {
+  return through('githubAvatar', {}, zodSchema1.trim(), async () => {
     try {
       const res = await fetch(GITHUB_AVATAR_URL, { signal: AbortSignal.timeout(30_000) })
       if (!res.ok) {

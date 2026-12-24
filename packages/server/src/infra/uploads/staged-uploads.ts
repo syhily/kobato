@@ -252,7 +252,7 @@ function releaseRecord(usage: RegistryUsage, sidecar: StagedUploadSidecar): void
 
 async function scanUsage(): Promise<RegistryUsage> {
   const usage: RegistryUsage = { ownerCounts: new Map(), globalCount: 0, reservedBytes: 0, records: [] }
-  const entries = await readdir(uploadsDir()).catch(() => [] as string[])
+  const entries = await readdir(uploadsDir()).catch((): string[] => [])
   const committed = new Set<string>()
   const dataCandidates: string[] = []
   for (const entry of entries) {
@@ -570,7 +570,7 @@ async function pumpAppend(
       await handle.write(chunk, 0, chunk.length, position)
       return true
     } catch (error) {
-      failure ??= { kind: 'failed', error: error as unknown }
+      failure ??= { kind: 'failed', error }
       return false
     }
   }
@@ -583,7 +583,7 @@ async function pumpAppend(
       try {
         result = await reader.read()
       } catch (error) {
-        failure ??= { kind: 'failed', error: error as unknown }
+        failure ??= { kind: 'failed', error }
         break
       }
       clearTimeout(idleTimer)
@@ -741,7 +741,7 @@ async function sweepOrphanData(id: string, now: Date): Promise<number> {
 
 export async function sweepStagedUploads(now: Date = new Date()): Promise<number> {
   const dir = uploadsDir()
-  const entries = await readdir(dir).catch(() => [] as string[])
+  const entries = await readdir(dir).catch((): string[] => [])
   let removed = 0
   for (const entry of entries) {
     if (entry.endsWith(SIDECAR_SUFFIX) && UPLOAD_ID_PATTERN.test(entry.slice(0, -SIDECAR_SUFFIX.length))) {

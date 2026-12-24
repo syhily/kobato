@@ -1,5 +1,5 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
+import type { SectionAdminOutput, SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 import type z from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
@@ -13,6 +13,7 @@ import {
   type FieldError,
   type FieldErrors,
   type FieldPath,
+  type FieldPathValue,
   type FieldValues,
   type Resolver,
   type UseFormReturn,
@@ -25,21 +26,16 @@ import { useSettingsMutation } from '@/ui/settings/use-settings-mutation'
 
 const log = getLogger('settings.card')
 
-interface UseSettingsCardBaseOptions<TSource extends object, TState extends FieldValues> {
-  source: TSource
-  toState: (source: TSource) => TState
+interface UseSettingsCardBaseOptions<Section extends SettingsSection, TState extends FieldValues> {
+  section: Section
+  source: SectionAdminOutput<Section>
+  toState: (source: SectionAdminOutput<Section>) => TState
+  fromState: (state: TState) => SettingsSectionPatch<Section>
   schema?: z.ZodType<TState, any>
-  onSaved?: (section: TSource) => void
+  onSaved?: (section: SectionAdminOutput<Section>) => void
 }
 
-type UseSettingsCardOptions<TSource extends object, TState extends FieldValues> = {
-  [Section in SettingsSection]: UseSettingsCardBaseOptions<TSource, TState> & {
-    section: Section
-    fromState: (state: TState) => SettingsSectionPatch<Section>
-  }
-}[SettingsSection]
-
-interface UseSettingsCardResult<TSource extends object, TState extends FieldValues> {
+interface UseSettingsCardResult<TSource, TState extends FieldValues> {
   form: UseFormReturn<TState>
   isSaving: boolean
   save: (field?: string) => Promise<boolean>
@@ -83,29 +79,29 @@ function assignChild(container: PathContainer, key: string, value: unknown): voi
 function buildZodErrors<T extends FieldValues>(
   issues: { code: string; message: string; path: PropertyKey[] }[],
 ): FieldErrors<T> {
-  const errors: Record<string, unknown> = {}
+  const errors: FieldErrors<T> = {}
   for (const issue of issues) {
     if (issue.path.length === 0) {
-      errors.root = { type: issue.code, message: issue.message } satisfies FieldError
+      Reflect.set(errors, 'root', { type: issue.code, message: issue.message } satisfies FieldError)
       continue
     }
-    let current: PathContainer = errors
+    let current: object = errors
     for (let i = 0; i < issue.path.length - 1; i++) {
       const key = pathKey(issue.path[i])
       const nextKey = issue.path[i + 1]
-      const existing = childAt(current, key)
+      const existing: unknown = Reflect.get(current, key)
       const next: PathContainer = isPathContainer(existing) ? existing : typeof nextKey === 'number' ? [] : {}
       if (next !== existing) {
-        assignChild(current, key, next)
+        Reflect.set(current, key, next)
       }
       current = next
     }
-    assignChild(current, pathKey(issue.path[issue.path.length - 1] ?? 'root'), {
+    Reflect.set(current, pathKey(issue.path[issue.path.length - 1] ?? 'root'), {
       type: issue.code,
       message: issue.message,
     } satisfies FieldError)
   }
-  return unsafeCast<FieldErrors<T>>(errors)
+  return errors
 }
 
 function firstErrorMessage(node: unknown): string | undefined {
@@ -179,19 +175,20 @@ function sparseDiff(base: unknown, next: unknown): unknown {
 function sparseSectionPatch<Section extends SettingsSection>(
   base: SettingsSectionPatch<Section>,
   next: SettingsSectionPatch<Section>,
-): SettingsSectionPatch<Section> | undefined {
-  return unsafeCast<SettingsSectionPatch<Section> | undefined>(sparseDiff(base, next))
+): SettingsSectionPatch<Section> | undefined
+function sparseSectionPatch(base: unknown, next: unknown) {
+  return sparseDiff(base, next)
 }
 
-export function useSettingsCard<TSource extends object, TState extends FieldValues>({
+export function useSettingsCard<Section extends SettingsSection, TState extends FieldValues>({
   section,
   source,
   toState,
   fromState,
   schema,
   onSaved,
-}: UseSettingsCardOptions<TSource, TState>): UseSettingsCardResult<TSource, TState> {
-  const [savedSource, setSavedSource] = useState<TSource | null>(null)
+}: UseSettingsCardBaseOptions<Section, TState>): UseSettingsCardResult<SectionAdminOutput<Section>, TState> {
+  const [savedSource, setSavedSource] = useState<SectionAdminOutput<Section> | null>(null)
   const { commit, isPending, status } = useSettingsMutation()
   const { localizeMessage, t } = useI18n()
   const localizeIssues = useCallback(
@@ -236,7 +233,7 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
     lastCommittedRef.current = lastCommitted
   }, [lastCommitted])
 
-  const [lastSourceSnapshot, setLastSourceSnapshot] = useState<TSource>(source)
+  const [lastSourceSnapshot, setLastSourceSnapshot] = useState<SectionAdminOutput<Section>>(source)
   if (source !== lastSourceSnapshot) {
     setLastSourceSnapshot(source)
 
@@ -294,10 +291,9 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
                 }
                 const result = await commit(section, patch)
                 if (result.ok) {
-                  const savedSection = unsafeCast<TSource>(result.section)
-                  setSavedSource(savedSection)
+                  setSavedSource(result.value)
                   setLastCommitted(submittedRaw)
-                  onSaved?.(savedSection)
+                  onSaved?.(result.value)
                   resolve(true)
                 } else {
                   setSavedSource(null)
@@ -327,7 +323,10 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
       if (!Object.is(getPathValue(getValues(), field), submitted)) {
         return
       }
-      setValue(unsafeCast<FieldPath<TState>>(field), unsafeCast<never>(getPathValue(base, field)))
+      setValue(
+        unsafeCast<FieldPath<TState>>(field),
+        unsafeCast<FieldPathValue<TState, FieldPath<TState>>>(getPathValue(base, field)),
+      )
     },
     [getValues, setValue],
   )
@@ -362,10 +361,9 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
         try {
           const result = await commit(section, patch)
           if (result.ok) {
-            const savedSection = unsafeCast<TSource>(result.section)
-            setSavedSource(savedSection)
+            setSavedSource(result.value)
             setLastCommitted(scoped)
-            onSaved?.(savedSection)
+            onSaved?.(result.value)
             return true
           }
           revertField(field, base, submitted)

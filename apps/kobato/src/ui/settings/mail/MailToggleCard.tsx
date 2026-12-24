@@ -12,10 +12,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function MailToggleCard({ mail }: { mail: MailLoaderShape }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<
-    MailLoaderShape,
-    { enabled: boolean; notificationEmails: boolean }
-  >({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'mail',
     source: mail,
     toState: (source) => ({

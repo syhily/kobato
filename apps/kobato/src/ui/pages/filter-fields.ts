@@ -29,7 +29,7 @@ export function deriveStatusFields(status: string): FilterQueryPatch {
   return deriveStatusQueryFields(status, PAGE_STATUS_FIELDS)
 }
 
-export interface PagesFilterQuery {
+export type PagesFilterQuery = {
   deletedStatus?: 'all' | 'deleted' | 'normal'
   published?: boolean
   authorId?: string

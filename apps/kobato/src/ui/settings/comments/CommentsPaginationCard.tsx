@@ -1,5 +1,3 @@
-import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
-
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 import { type CommentsFormProps } from '@/ui/settings/comments/model'
@@ -11,7 +9,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function CommentsPaginationCard({ comments }: CommentsFormProps) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<CommentsLoaderShape, { size: number }>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'comments',
     source: comments,
     toState: (source) => ({ size: source.comments.size }),

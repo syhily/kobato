@@ -1,6 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { Buffer } from 'node:buffer'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
 
 const fileStoreMock = vi.hoisted(() => ({
   getItemWithExpiry: vi.fn<(bucket: string, key: string) => Promise<{ value: unknown; expiresAtMs: number } | null>>(),
@@ -36,6 +38,22 @@ import {
   wipeCacheForRestore,
 } from '@kobato/server/infra/cache/registry'
 import { rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
+
+const foundFlagSchema = z.object({ found: z.boolean() })
+const metaFieldSchema = z.object({ meta: z.number() })
+const jsonMirrorSchema = z.looseObject({
+  count: z.number().nullable(),
+  at: z.string().trim(),
+  nested: z.record(z.string(), z.json()),
+})
+const stringArraySchema = z.array(z.string().trim())
+
+const zodSchema1 = z.object({ rss: z.string().trim(), atom: z.string().trim() })
+const zodSchema2 = z.union([z.string().trim(), stringArraySchema, z.record(z.string(), z.json())])
+const zodSchema3 = z.instanceof(Buffer)
+const zodSchema4 = stringArraySchema
+const zodSchema5 = z.object({ status: z.union([z.literal(0), z.literal(1)]), buffer: z.instanceof(Buffer).nullable() })
+const zodSchema6 = verbatimStringSchema
 
 const REVISIONS = representationRevisionsFor(TEST_BLOG_SETTINGS_BUNDLE)
 
@@ -81,6 +99,7 @@ describe('cache registry — through', () => {
     const value = await through(
       'feed',
       { scope: 'all', locale: 'zh-CN', version: APP_VERSION, settingsRevision: REVISIONS.feed },
+      zodSchema1,
       loader,
       { onHit },
     )
@@ -99,7 +118,7 @@ describe('cache registry — through', () => {
     const now = mockNow('2026-01-01T00:00:00.000Z')
     const loader = vi.fn().mockResolvedValue(['a', 'b'])
 
-    const value = await through('sitemap', { settingsRevision: 'rev' }, loader)
+    const value = await through('sitemap', { settingsRevision: 'rev' }, zodSchema2, loader)
 
     expect(value).toEqual(['a', 'b'])
     expect(loader).toHaveBeenCalledTimes(1)
@@ -119,8 +138,8 @@ describe('cache registry — through', () => {
         }),
     )
 
-    const first = through('sitemap', { settingsRevision: 'rev' }, loader)
-    const second = through('sitemap', { settingsRevision: 'rev' }, loader)
+    const first = through('sitemap', { settingsRevision: 'rev' }, zodSchema2, loader)
+    const second = through('sitemap', { settingsRevision: 'rev' }, zodSchema2, loader)
     await vi.waitFor(() => {
       expect(loader).toHaveBeenCalledTimes(1)
     })
@@ -136,7 +155,7 @@ describe('cache registry — through', () => {
     fileStoreMock.getItemWithExpiry.mockRejectedValue(new Error('disk down'))
     const loader = vi.fn().mockResolvedValue('<xml/>')
 
-    const value = await through('sitemap', { settingsRevision: 'sitemap-rev' }, loader)
+    const value = await through('sitemap', { settingsRevision: 'sitemap-rev' }, zodSchema2, loader)
 
     expect(value).toBe('<xml/>')
     expect(loader).toHaveBeenCalledTimes(1)
@@ -157,7 +176,7 @@ describe('cache registry — through', () => {
     )
     const loader = vi.fn().mockResolvedValue(['c1'])
 
-    await expect(through('sitemap', { settingsRevision: 'rev' }, loader)).resolves.toEqual(['c1'])
+    await expect(through('sitemap', { settingsRevision: 'rev' }, zodSchema2, loader)).resolves.toEqual(['c1'])
     expect(fileStoreMock.setItem).toHaveBeenCalledTimes(1)
     releaseWrite('["c1"]')
   })
@@ -184,7 +203,7 @@ describe('cache registry — through', () => {
       settingsRevision: 'rev',
     } as const
 
-    await expect(through('calendar', params, loader)).resolves.toBe(rendered)
+    await expect(through('calendar', params, zodSchema3, loader)).resolves.toBe(rendered)
 
     let flushed = false
     const flushing = __flushCacheWritesForTests().then(() => {
@@ -197,7 +216,7 @@ describe('cache registry — through', () => {
     await expect(flushing).resolves.toBeUndefined()
     await expect(__flushCacheWritesForTests()).resolves.toBeUndefined()
 
-    await expect(through('calendar', params, loader)).resolves.toBe(rendered)
+    await expect(through('calendar', params, zodSchema3, loader)).resolves.toBe(rendered)
     expect(loader).toHaveBeenCalledTimes(1)
   })
 
@@ -208,7 +227,7 @@ describe('cache registry — through', () => {
     process.on('unhandledRejection', onUnhandled)
     try {
       const loader = vi.fn().mockResolvedValue(['c1'])
-      const value = await through('sitemap', { settingsRevision: 'rev' }, loader)
+      const value = await through('sitemap', { settingsRevision: 'rev' }, zodSchema2, loader)
       expect(value).toEqual(['c1'])
       await new Promise((resolve) => setImmediate(resolve))
     } finally {
@@ -224,14 +243,19 @@ describe('cache registry — through', () => {
     const loader = vi.fn().mockResolvedValue(Buffer.from('png'))
 
     await expect(
-      through('og', { slug: 'post-x', title: 'T', summary: 'S', cover: '', settingsRevision: REVISIONS.og }, loader),
+      through(
+        'og',
+        { slug: 'post-x', title: 'T', summary: 'S', cover: '', settingsRevision: REVISIONS.og },
+        zodSchema3,
+        loader,
+      ),
     ).resolves.toEqual(Buffer.from('png'))
   })
 
   it('skips the write when cacheWhen rejects the loader value', async () => {
     const loader = vi.fn().mockResolvedValue([])
 
-    const value = await through('searchResult', { generation: 3, parts: ['like', 'foo'] }, loader)
+    const value = await through('searchResult', { generation: 3, parts: ['like', 'foo'] }, zodSchema4, loader)
 
     expect(value).toEqual([])
     expect(fileStoreMock.setItem).not.toHaveBeenCalled()
@@ -247,6 +271,7 @@ describe('cache registry — devBypass', () => {
     const value = await through(
       'og',
       { slug: 'post-x', title: 'T', summary: 'S', cover: '', settingsRevision: REVISIONS.og },
+      zodSchema3,
       loader,
     )
 
@@ -271,6 +296,7 @@ describe('cache registry — devBypass', () => {
         version: APP_VERSION,
         settingsRevision: REVISIONS.calendar,
       },
+      zodSchema3,
       loader,
     )
 
@@ -377,7 +403,7 @@ describe('cache registry — avatar sentinel codec', () => {
       value: Buffer.from([AVATAR_STATUS.NO_AVATAR]),
       expiresAtMs: 0,
     })
-    await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
+    await expect(get('avatar', { size: 80, email: 'a@b.c' }, zodSchema5)).resolves.toEqual({
       status: AVATAR_STATUS.NO_AVATAR,
       buffer: null,
     })
@@ -388,7 +414,7 @@ describe('cache registry — avatar sentinel codec', () => {
       value: Buffer.concat([Buffer.from([AVATAR_STATUS.HAVE_AVATAR]), Buffer.from('png')]),
       expiresAtMs: 0,
     })
-    await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
+    await expect(get('avatar', { size: 80, email: 'a@b.c' }, zodSchema5)).resolves.toEqual({
       status: AVATAR_STATUS.HAVE_AVATAR,
       buffer: Buffer.from('png'),
     })
@@ -396,7 +422,7 @@ describe('cache registry — avatar sentinel codec', () => {
 
   it('reads an unknown sentinel byte as a miss', async () => {
     fileStoreMock.getItemRawWithExpiry.mockResolvedValueOnce({ value: Buffer.from([7, 1, 2, 3]), expiresAtMs: 0 })
-    await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toBeNull()
+    await expect(get('avatar', { size: 80, email: 'a@b.c' }, zodSchema5)).resolves.toBeNull()
   })
 })
 
@@ -405,8 +431,8 @@ describe('cache registry — get / set / remove / clear', () => {
     fileStoreMock.getItemWithExpiry.mockResolvedValue({ value: { found: false }, expiresAtMs: 0 })
 
     const [a, b] = await Promise.all([
-      get('sitemap', { settingsRevision: 'rev' }),
-      get('sitemap', { settingsRevision: 'rev' }),
+      get('sitemap', { settingsRevision: 'rev' }, foundFlagSchema),
+      get('sitemap', { settingsRevision: 'rev' }, foundFlagSchema),
     ])
 
     expect(a).toEqual({ found: false })
@@ -495,8 +521,12 @@ describe('cache registry — L1 memory tier', () => {
   it('serves a disk hit from L1 on the next read', async () => {
     fileStoreMock.getItemWithExpiry.mockResolvedValue({ value: { meta: 1 }, expiresAtMs: 0 })
 
-    await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toEqual({ meta: 1 })
-    await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toEqual({ meta: 1 })
+    await expect(get('sitemap', { settingsRevision: 'rev' }, metaFieldSchema)).resolves.toEqual({
+      meta: 1,
+    })
+    await expect(get('sitemap', { settingsRevision: 'rev' }, metaFieldSchema)).resolves.toEqual({
+      meta: 1,
+    })
 
     expect(fileStoreMock.getItemWithExpiry).toHaveBeenCalledTimes(1)
   })
@@ -507,11 +537,11 @@ describe('cache registry — L1 memory tier', () => {
       expiresAtMs: 0,
     })
 
-    await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
+    await expect(get('avatar', { size: 80, email: 'a@b.c' }, zodSchema5)).resolves.toEqual({
       status: AVATAR_STATUS.HAVE_AVATAR,
       buffer: Buffer.from('png'),
     })
-    await get('avatar', { size: 80, email: 'a@b.c' })
+    await get('avatar', { size: 80, email: 'a@b.c' }, zodSchema5)
 
     expect(fileStoreMock.getItemRawWithExpiry).toHaveBeenCalledTimes(1)
   })
@@ -519,7 +549,7 @@ describe('cache registry — L1 memory tier', () => {
   it('mirrors the decoded binary shape, not the raw write value', async () => {
     await set('avatar', { size: 80, email: 'a@b.c' }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: null })
 
-    await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
+    await expect(get('avatar', { size: 80, email: 'a@b.c' }, zodSchema5)).resolves.toEqual({
       status: AVATAR_STATUS.NO_AVATAR,
       buffer: null,
     })
@@ -541,7 +571,7 @@ describe('cache registry — L1 memory tier', () => {
       count: unknown
       at: unknown
       nested: Record<string, unknown>
-    }>(await get('sitemap', { settingsRevision: 'rev' }))
+    }>(await get('sitemap', { settingsRevision: 'rev' }, jsonMirrorSchema))
 
     expect(cached.count).toBeNull()
     expect(cached.at).toBe('2026-01-01T00:00:00.000Z')
@@ -559,7 +589,7 @@ describe('cache registry — L1 memory tier', () => {
       expect(options.expiresAtMs).toBe(Date.now() + 300_000)
 
       vi.setSystemTime(new Date(options.expiresAtMs))
-      await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toBeNull()
+      await expect(get('sitemap', { settingsRevision: 'rev' }, zodSchema6.trim())).resolves.toBeNull()
       expect(fileStoreMock.getItemWithExpiry).toHaveBeenCalledTimes(1)
     } finally {
       vi.useRealTimers()
@@ -574,9 +604,9 @@ describe('cache registry — L1 memory tier', () => {
         .mockResolvedValueOnce({ value: 'v', expiresAtMs: Date.now() + 1_000 })
         .mockResolvedValue(null)
 
-      await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toBe('v')
+      await expect(get('sitemap', { settingsRevision: 'rev' }, zodSchema6.trim())).resolves.toBe('v')
       vi.setSystemTime(new Date('2026-01-01T00:00:01.000Z'))
-      await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toBeNull()
+      await expect(get('sitemap', { settingsRevision: 'rev' }, zodSchema6.trim())).resolves.toBeNull()
 
       expect(fileStoreMock.getItemWithExpiry).toHaveBeenCalledTimes(2)
     } finally {
@@ -587,7 +617,7 @@ describe('cache registry — L1 memory tier', () => {
   it('mirrors a successful write so a later read never touches disk', async () => {
     await set('sitemap', { settingsRevision: 'rev' }, ['cat'])
 
-    await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toEqual(['cat'])
+    await expect(get('sitemap', { settingsRevision: 'rev' }, stringArraySchema)).resolves.toEqual(['cat'])
     expect(fileStoreMock.getItemWithExpiry).not.toHaveBeenCalled()
   })
 
@@ -596,7 +626,7 @@ describe('cache registry — L1 memory tier', () => {
 
     await set('sitemap', { settingsRevision: 'rev' }, ['cat'])
 
-    await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toBeNull()
+    await expect(get('sitemap', { settingsRevision: 'rev' }, zodSchema6.trim())).resolves.toBeNull()
     expect(fileStoreMock.getItemWithExpiry).toHaveBeenCalledTimes(1)
   })
 
@@ -608,7 +638,7 @@ describe('cache registry — L1 memory tier', () => {
 
     clear('sitemap')
 
-    await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toBeNull()
+    await expect(get('sitemap', { settingsRevision: 'rev' }, zodSchema6.trim())).resolves.toBeNull()
     expect(fileStoreMock.getItemWithExpiry).toHaveBeenCalledTimes(1)
   })
 
@@ -630,10 +660,10 @@ describe('cache registry — L1 memory tier', () => {
 
     clearLocalizedOutputs()
 
-    await expect(get('feed', feed)).resolves.toBeNull()
-    await expect(get('calendar', calendar)).resolves.toBeNull()
-    await expect(get('og', og)).resolves.toBeNull()
-    await expect(get('sitemap', sitemap)).resolves.toBeNull()
+    await expect(get('feed', feed, zodSchema1)).resolves.toBeNull()
+    await expect(get('calendar', calendar, zodSchema3)).resolves.toBeNull()
+    await expect(get('og', og, zodSchema3)).resolves.toBeNull()
+    await expect(get('sitemap', sitemap, zodSchema6.trim())).resolves.toBeNull()
     expect(fileStoreMock.getItemWithExpiry).toHaveBeenCalledTimes(2)
     expect(fileStoreMock.getItemRawWithExpiry).toHaveBeenCalledTimes(2)
   })
@@ -645,7 +675,7 @@ describe('cache registry — L1 memory tier', () => {
 
     await wipeCacheForRestore()
 
-    await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toBeNull()
+    await expect(get('sitemap', { settingsRevision: 'rev' }, zodSchema6.trim())).resolves.toBeNull()
     expect(fileStoreMock.wipeCache).toHaveBeenCalledTimes(1)
     await rpcCacheStore().getOrSet('rpc-restore-probe', rpcLoader, { tags: ['content'] })
     expect(rpcLoader).toHaveBeenCalledTimes(2)

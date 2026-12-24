@@ -8,17 +8,13 @@ import { PlusIcon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
 import { moveFieldArrayOnDragEnd, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
-import { type FooterNavItemRowState } from '@/ui/settings/navigation/row-model'
 import { SortableFooterNavRow } from '@/ui/settings/navigation/SortableFooterNavRow'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function FooterNavCard({ navigation, socials }: { navigation: NavigationSettings; socials: SocialItem[] }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<
-    NavigationSettings,
-    { footerNavItems: FooterNavItemRowState[] }
-  >({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'navigation',
     source: navigation,
     toState: (source) => ({

@@ -11,10 +11,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function MailgunConfigCard({ mail }: { mail: MailLoaderShape }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps, display } = useSettingsCard<
-    MailLoaderShape,
-    { mailgunDomain: string; mailgunApiKey: string }
-  >({
+  const { form, flushOnBlur, settingGroupProps, display } = useSettingsCard({
     section: 'mail',
     source: mail,
     toState: (source) => ({

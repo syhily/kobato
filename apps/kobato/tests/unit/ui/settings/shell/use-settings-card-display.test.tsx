@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
@@ -15,17 +16,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
-interface Source {
-  title: string
-  description: string
-}
-
-interface State {
-  title: string
-}
+type Source = NonNullable<typeof TEST_BLOG_SETTINGS_BUNDLE.siteIdentity>
+const BASE: Source = structuredClone(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!)
 
 function Harness({ source }: { source: Source }) {
-  const { form, save, display } = useSettingsCard<Source, State>({
+  const { form, save, display } = useSettingsCard({
     section: 'general',
     source,
     toState: (s) => ({ title: s.title }),
@@ -52,12 +47,12 @@ describe('useSettingsCard — response-authoritative display', () => {
 
   beforeEach(() => {
     stub = installSettingsUpdateStub({
-      answer: () => ({ warnings: [], section: { title: 'Server Merged', description: 'World' } }),
+      answer: (call) => ({ warnings: [], section: { ...BASE, ...call.payload, title: 'Server Merged' } }),
     })
   })
 
   it('adopts the save response as the new display baseline (no client-side projection)', async () => {
-    renderUi(<Harness source={{ title: 'Hello', description: 'World' }} />)
+    renderUi(<Harness source={{ ...BASE, title: 'Hello', description: 'World' }} />)
     expect(screen.getByTestId('display-title').textContent).toBe('Hello')
 
     fireEvent.click(screen.getByRole('button', { name: 'save' }))

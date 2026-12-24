@@ -1,4 +1,4 @@
-import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 export interface OgWarmTarget {
   slug: string
@@ -9,7 +9,8 @@ export interface OgWarmTarget {
 
 export type ContentRenderWarmup = (og: OgWarmTarget) => void
 
-const slot = sharedInstance('domains/content.render-warmup', () => new CallbackSlot<ContentRenderWarmup>())
+const renderWarmupKey = defineSharedInstance<CallbackSlot<ContentRenderWarmup>>('domains/content.render-warmup')
+const slot = sharedInstance(renderWarmupKey, () => new CallbackSlot<ContentRenderWarmup>())
 
 export function wireContentRenderWarmup(next: ContentRenderWarmup): void {
   slot.set(next)

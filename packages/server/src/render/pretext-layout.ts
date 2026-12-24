@@ -16,7 +16,11 @@ if (globalThis.OffscreenCanvas === undefined) {
       return this.canvas.getContext(kind)
     }
   }
-  ;(globalThis as Record<string, unknown>).OffscreenCanvas = NapiOffscreenCanvas
+  Object.defineProperty(globalThis, 'OffscreenCanvas', {
+    value: NapiOffscreenCanvas,
+    configurable: true,
+    writable: true,
+  })
 }
 
 const ELLIPSIS = '…'

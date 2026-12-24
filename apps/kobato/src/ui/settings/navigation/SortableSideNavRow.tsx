@@ -1,4 +1,4 @@
-import type { NavigationSettings } from '@kobato/api/floor/settings/types'
+import type { UseFormReturn } from 'react-hook-form'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -13,7 +13,6 @@ import { Field, FieldLabel } from '@/ui/design/components/field'
 import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
 import { SettingsCheckbox } from '@/ui/settings/shell/SettingsCheckbox'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
-import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function SortableSideNavRow({
   field,
@@ -25,7 +24,7 @@ export function SortableSideNavRow({
 }: {
   field: SideNavRow
   index: number
-  form: ReturnType<typeof useSettingsCard<NavigationSettings, { sideNavRows: SideNavRow[] }>>['form']
+  form: UseFormReturn<{ sideNavRows: SideNavRow[] }>
   flushOnBlur: () => void
   save: () => unknown
   onRemove: (index: number) => void

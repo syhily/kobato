@@ -66,6 +66,7 @@ const engine = new ManagedEngine<DatabaseHandle>(
   {
     open: () => openDatabase(resolveDatabasePath()),
     close: closeDatabase,
+    isHandle: isSqliteEngine,
   },
   'handle',
 )
@@ -230,4 +231,11 @@ export function getDb(): Database {
 
 export function getDatabaseHandle(): DatabaseHandle {
   return engine.get()
+}
+
+function isSqliteEngine(value: unknown): value is DatabaseHandle {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  return 'db' in value && 'client' in value && 'path' in value && 'closed' in value
 }

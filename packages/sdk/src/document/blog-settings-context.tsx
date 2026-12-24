@@ -1,4 +1,3 @@
-import type { BundleKey } from '@kobato/api/floor/settings/sections/registry'
 import type {
   AssetsSettings,
   BlogSettingsBundle,
@@ -19,47 +18,38 @@ function makeCtx<T>(displayName: string): Context<T | undefined> {
   return ctx
 }
 
-const siteIdentityContext = makeCtx<SiteIdentitySettings>('siteIdentityContext')
-const assetsContext = makeCtx<AssetsSettings>('assetsContext')
-const navigationContext = makeCtx<NavigationSettings>('navigationContext')
-const socialsContext = makeCtx<SocialsSettings>('socialsContext')
-const contentContext = makeCtx<ContentSettings>('contentContext')
-const sidebarContext = makeCtx<SidebarSettings>('sidebarContext')
-const seoContext = makeCtx<SeoSettings>('seoContext')
-const fontsContext = makeCtx<FontsSettings>('fontsContext')
-
-const SECTION_CONTEXTS: ReadonlyArray<readonly [BundleKey, Context<any>]> = [
-  ['siteIdentity', siteIdentityContext],
-  ['assets', assetsContext],
-  ['navigation', navigationContext],
-  ['socials', socialsContext],
-  ['content', contentContext],
-  ['sidebar', sidebarContext],
-  ['seo', seoContext],
-  ['fonts', fontsContext],
-]
+const SiteIdentityContext = makeCtx<SiteIdentitySettings>('siteIdentityContext')
+const AssetsContext = makeCtx<AssetsSettings>('assetsContext')
+const NavigationContext = makeCtx<NavigationSettings>('navigationContext')
+const SocialsContext = makeCtx<SocialsSettings>('socialsContext')
+const ContentContext = makeCtx<ContentSettings>('contentContext')
+const SidebarContext = makeCtx<SidebarSettings>('sidebarContext')
+const SeoContext = makeCtx<SeoSettings>('seoContext')
+const FontsContext = makeCtx<FontsSettings>('fontsContext')
 
 interface BlogSettingsProviderProps {
   value: BlogSettingsBundle | undefined
   children: ReactNode
 }
 
-type Slice = NonNullable<BlogSettingsBundle[BundleKey]>
-function getSlice(value: BlogSettingsBundle | undefined, key: BundleKey): Slice | undefined {
-  return value === undefined ? undefined : ((value[key] ?? undefined) as Slice | undefined)
-}
-
 export function BlogSettingsProvider({ value, children }: BlogSettingsProviderProps) {
-  let tree: ReactNode = children
-  for (const [key, Context] of SECTION_CONTEXTS) {
-    const slice = getSlice(value, key)
-    tree = (
-      <Context key={key} value={slice}>
-        {tree}
-      </Context>
-    )
-  }
-  return tree
+  return (
+    <SiteIdentityContext value={value?.siteIdentity ?? undefined}>
+      <AssetsContext value={value?.assets ?? undefined}>
+        <NavigationContext value={value?.navigation ?? undefined}>
+          <SocialsContext value={value?.socials ?? undefined}>
+            <ContentContext value={value?.content ?? undefined}>
+              <SidebarContext value={value?.sidebar ?? undefined}>
+                <SeoContext value={value?.seo ?? undefined}>
+                  <FontsContext value={value?.fonts ?? undefined}>{children}</FontsContext>
+                </SeoContext>
+              </SidebarContext>
+            </ContentContext>
+          </SocialsContext>
+        </NavigationContext>
+      </AssetsContext>
+    </SiteIdentityContext>
+  )
 }
 
 function useSection<T>(name: string, context: Context<T | undefined>): T {
@@ -76,39 +66,39 @@ function useSectionOptional<T>(context: Context<T | undefined>): T | undefined {
 }
 
 export function useSiteIdentity(): SiteIdentitySettings {
-  return useSection('useSiteIdentity', siteIdentityContext)
+  return useSection('useSiteIdentity', SiteIdentityContext)
 }
 
 export function useAssetsSettings(): AssetsSettings {
-  return useSection('useAssetsSettings', assetsContext)
+  return useSection('useAssetsSettings', AssetsContext)
 }
 export function useAssetsSettingsOptional(): AssetsSettings | undefined {
-  return useSectionOptional(assetsContext)
+  return useSectionOptional(AssetsContext)
 }
 
 export function useNavigationSettings(): NavigationSettings {
-  return useSection('useNavigationSettings', navigationContext)
+  return useSection('useNavigationSettings', NavigationContext)
 }
 
 export function useSocialsSettings(): SocialsSettings {
-  return useSection('useSocialsSettings', socialsContext)
+  return useSection('useSocialsSettings', SocialsContext)
 }
 
 export function useContentSettings(): ContentSettings {
-  return useSection('useContentSettings', contentContext)
+  return useSection('useContentSettings', ContentContext)
 }
 
 export function useSidebarSettings(): SidebarSettings {
-  return useSection('useSidebarSettings', sidebarContext)
+  return useSection('useSidebarSettings', SidebarContext)
 }
 
 export function useSeoSettingsOptional(): SeoSettings | undefined {
-  return useSectionOptional(seoContext)
+  return useSectionOptional(SeoContext)
 }
 
 export function useFontsSettings(): FontsSettings {
-  return useSection('useFontsSettings', fontsContext)
+  return useSection('useFontsSettings', FontsContext)
 }
 export function useFontsSettingsOptional(): FontsSettings | undefined {
-  return useSectionOptional(fontsContext)
+  return useSectionOptional(FontsContext)
 }

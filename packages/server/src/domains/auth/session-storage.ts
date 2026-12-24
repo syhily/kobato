@@ -9,11 +9,12 @@ import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapsho
 import { serverConfig } from '@kobato/server/infra/config'
 import { createSignedCookie } from '@kobato/server/infra/http/signed-cookie'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const log = getLogger('auth.session-storage')
 
-const resolveDbSlot = sharedInstance('domains/auth.session-storage.db', () => new CallbackSlot<() => Database>())
+const sessionDbKey = defineSharedInstance<CallbackSlot<() => Database>>('domains/auth.session-storage.db')
+const resolveDbSlot = sharedInstance(sessionDbKey, () => new CallbackSlot<() => Database>())
 
 export function wireSessionStorageDb(deps: { getDb: () => Database }): void {
   resolveDbSlot.set(deps.getDb)

@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { getLogger } from '@kobato/server/infra/logger'
-import { sharedInstance } from '@kobato/server/infra/shared-instance'
+import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 export type RestorePhase = 'idle' | 'draining' | 'restoring' | 'completed' | 'failed'
 
@@ -181,7 +181,8 @@ export class RestoreMachine {
   }
 }
 
-const defaultMachine = sharedInstance('domains/backup.restore-machine', () => new RestoreMachine())
+const defaultMachineKey = defineSharedInstance<RestoreMachine>('domains/backup.restore-machine')
+const defaultMachine = sharedInstance(defaultMachineKey, () => new RestoreMachine())
 
 export function wireRestoreMachine(d: RestoreMachineDeps): void {
   defaultMachine.wire(d)

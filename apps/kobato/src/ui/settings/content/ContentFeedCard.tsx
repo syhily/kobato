@@ -13,10 +13,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function ContentFeedCard({ content }: { content: ContentSettings }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard<
-    ContentSettings,
-    { feedFull: boolean; feedSize: number }
-  >({
+  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard({
     section: 'content',
     source: content,
     toState: (source) => ({

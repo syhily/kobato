@@ -11,7 +11,7 @@ import type {
 import type { Span } from '@kobato/server/infra/trace/facade'
 import type { ImageOperation, ImageSizeBucket } from '@kobato/server/infra/trace/sanitize'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
 import { domainErrorFromWire } from '@kobato/server/infra/http/errors'
@@ -105,25 +105,30 @@ export class WorkerPool {
   }
 
   async process(input: ProcessImageInput, operation: ImageOperation = 'unspecified'): Promise<ProcessedImage> {
-    return this.submit({ type: 'process', input }, operation)
+    const result = await this.submit({ type: 'process', input }, operation)
+    if (!isProcessedImage(result)) {
+      throw new Error('process job answered with a transform result')
+    }
+    return result
   }
 
   async transform(input: TransformImageInput, operation: ImageOperation): Promise<TransformedImage> {
-    return this.submit({ type: 'transform', input }, operation)
+    const result = await this.submit({ type: 'transform', input }, operation)
+    if (!isTransformedImage(result)) {
+      throw new Error('transform job answered with an unprocessed image result')
+    }
+    return result
   }
 
-  private async submit<T extends ProcessedImage | TransformedImage>(
-    job: WorkerJob,
-    operation: ImageOperation,
-  ): Promise<T> {
+  private async submit(job: WorkerJob, operation: ImageOperation): Promise<ProcessedImage | TransformedImage> {
     if (this.stopped) {
       throw new Error('process pool has been stopped')
     }
     if (!this.started) {
       await this.start()
     }
-    return new Promise<T>((resolve, reject) => {
-      this.enqueueJob(job, operation, (value) => resolve(unsafeCast<T>(value)), reject)
+    return new Promise<ProcessedImage | TransformedImage>((resolve, reject) => {
+      this.enqueueJob(job, operation, resolve, reject)
       this.drain()
     })
   }
@@ -393,3 +398,11 @@ onDevHostDispose('infra/image/process-pool', () => {
   void stopProcessPool()
   unregisterShutdownHook(stopProcessPool)
 })
+
+function isProcessedImage(value: unknown): value is ProcessedImage {
+  return isRecord(value) && 'buffer' in value && !('kind' in value)
+}
+
+function isTransformedImage(value: unknown): value is TransformedImage {
+  return isRecord(value) && (value.kind === 'image' || value.kind === 'passthrough')
+}

@@ -8,6 +8,9 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.array(z.string().trim())
 
 const db = getTestDb()
 
@@ -103,7 +106,7 @@ describe('services/search — searchPosts', () => {
 
 async function waitForCachedSearch(query: string, generation: number): Promise<void> {
   await vi.waitFor(async () => {
-    expect(await get('searchResult', { generation, parts: likeCacheKeyParts(query) })).not.toBeNull()
+    expect(await get('searchResult', { generation, parts: likeCacheKeyParts(query) }, zodSchema1)).not.toBeNull()
   })
 }
 
@@ -144,9 +147,11 @@ describe('services/search — searchResult cache rows (real registry)', () => {
     expect(result.hits).toEqual(['gen-post'])
 
     await vi.waitFor(async () => {
-      expect(await get('searchResult', { generation: 0, parts: likeCacheKeyParts('generation') })).not.toBeNull()
+      expect(
+        await get('searchResult', { generation: 0, parts: likeCacheKeyParts('generation') }, zodSchema1),
+      ).not.toBeNull()
     })
-    expect(await get('searchResult', { generation: 1, parts: likeCacheKeyParts('generation') })).toBeNull()
+    expect(await get('searchResult', { generation: 1, parts: likeCacheKeyParts('generation') }, zodSchema1)).toBeNull()
     expect(existsSync(path.join(resolveCacheRoot(), 'searchResult', '_generation'))).toBe(false)
   })
 
@@ -173,7 +178,9 @@ describe('services/search — searchResult cache rows (real registry)', () => {
 
     await searchPosts(db, 'hit probe', 10)
     await vi.waitFor(async () => {
-      expect(await get('searchResult', { generation: 0, parts: likeCacheKeyParts('hit probe') })).not.toBeNull()
+      expect(
+        await get('searchResult', { generation: 0, parts: likeCacheKeyParts('hit probe') }, zodSchema1),
+      ).not.toBeNull()
     })
     await searchPosts(db, 'hit probe', 10)
 

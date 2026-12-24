@@ -2,7 +2,7 @@ import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { PublicRead } from '@kobato/server/http/pipelines/public-read'
 
-import { servePublicRead } from '@kobato/server/http/pipelines/public-read'
+import { servePublicDetailRead, servePublicRead } from '@kobato/server/http/pipelines/public-read'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -31,7 +31,7 @@ describe('public read runner — redirect passthrough', () => {
     const signal = redirect()
     const load = (): Promise<string | ContentRedirectSignal> => Promise.resolve(signal)
 
-    const verdict = await servePublicRead(context, ETAG, load, () => readOf(ETAG))
+    const verdict = await servePublicDetailRead(context, ETAG, load, () => readOf(ETAG))
 
     expect(verdict).toBe(signal)
     expect(trackPageView).not.toHaveBeenCalled()

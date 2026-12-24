@@ -14,7 +14,7 @@ interface SeoFormProps {
 
 function SeoTocCard({ seo }: { seo: SeoSettings }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<SeoSettings, { tocMin: number; tocMax: number }>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'seo',
     source: seo,
     toState: (source) => ({
@@ -68,7 +68,7 @@ function SeoTocCard({ seo }: { seo: SeoSettings }) {
 
 function SeoOgCard({ seo }: { seo: SeoSettings }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<SeoSettings, { ogWidth: number; ogHeight: number }>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'seo',
     source: seo,
     toState: (source) => ({

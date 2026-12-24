@@ -107,10 +107,10 @@ describe('integration / branding settings', () => {
     )
     expect(updateRes.status).toBe(200)
     const updateBody = await parseRpcJson<{
-      section: { asset: { host: string }; secretAccessKeyMask: string | null }
+      value: { asset: { host: string }; secretAccessKeyMask: string | null }
     }>(updateRes)
-    expect(updateBody.section.asset.host).toBe('updated.example.com')
-    expect(updateBody.section).toHaveProperty('secretAccessKeyMask')
+    expect(updateBody.value.asset.host).toBe('updated.example.com')
+    expect(updateBody.value).toHaveProperty('secretAccessKeyMask')
 
     const bundle = await hydrateBlogSettings(db)
     expect(bundle?.assets?.asset.host).toBe('updated.example.com')

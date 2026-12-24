@@ -13,6 +13,8 @@ function adapter(opened: Handle[]) {
       return handle
     }),
     close,
+    isHandle: (value: unknown): value is Handle =>
+      typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string',
   }
 }
 

@@ -1,25 +1,26 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type z from 'zod'
 
 export interface Inflight {
-  <T>(key: string, run: () => Promise<T>): Promise<T>
+  run<T>(key: string, run: () => Promise<T>, schema: z.ZodType<T>): Promise<T>
   size(): number
   has(key: string): boolean
 }
 
 export function createInflight(): Inflight {
   const requests = new Map<string, Promise<unknown>>()
-  const inflight = <T>(key: string, run: () => Promise<T>): Promise<T> => {
-    const pending = requests.get(key)
-    if (pending !== undefined) {
-      return unsafeCast(pending)
-    }
-    const started = run().finally(() => {
-      requests.delete(key)
-    })
-    requests.set(key, started)
-    return started
+  return {
+    run<T>(key: string, run: () => Promise<T>, schema: z.ZodType<T>): Promise<T> {
+      const pending = requests.get(key)
+      if (pending !== undefined) {
+        return pending.then((value: unknown) => schema.parse(value))
+      }
+      const started: Promise<T> = run().finally(() => {
+        requests.delete(key)
+      })
+      requests.set(key, started)
+      return started
+    },
+    size: () => requests.size,
+    has: (key: string) => requests.has(key),
   }
-  inflight.size = () => requests.size
-  inflight.has = (key: string) => requests.has(key)
-  return inflight
 }

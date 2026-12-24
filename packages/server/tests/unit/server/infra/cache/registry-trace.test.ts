@@ -1,8 +1,10 @@
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
 
 const fileStoreMock = vi.hoisted(() => ({
   getItemWithExpiry: vi.fn<(bucket: string, key: string) => Promise<{ value: unknown; expiresAtMs: number } | null>>(),
@@ -25,6 +27,17 @@ import { get, through } from '@kobato/server/infra/cache/registry'
 import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf, pointValue } from '@kobato/test/in-memory-metric-reader'
+
+const strValueSchema = z.string().trim()
+const boolValueSchema = z.boolean()
+// oxlint-disable-next-line zod/prefer-string-schema-with-trim -- object key schema
+const keyStringSchema = z.string()
+const stringRecordSchema = z.record(keyStringSchema, strValueSchema)
+const stringOrRecordSchema = z.union([stringRecordSchema, strValueSchema])
+const boolRecordSchema = z.record(keyStringSchema, boolValueSchema)
+const boolOrStringSchema = z.union([boolRecordSchema, strValueSchema])
+
+const zodSchema1 = verbatimStringSchema
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',
@@ -88,7 +101,12 @@ describe('cache registry trace — lookup boundary', () => {
   it('records a hit with bucket/result/coalesced and never the key or params', async () => {
     fileStoreMock.getItemWithExpiry.mockResolvedValue({ value: { secret: 'cached-payload' }, expiresAtMs: 0 })
 
-    const value = await through('sitemap', { settingsRevision: 'secret-revision' }, async () => 'loaded')
+    const value = await through(
+      'sitemap',
+      { settingsRevision: 'secret-revision' },
+      stringOrRecordSchema,
+      async () => 'loaded',
+    )
     await handle.forceFlush()
 
     expect(value).toEqual({ secret: 'cached-payload' })
@@ -116,8 +134,8 @@ describe('cache registry trace — lookup boundary', () => {
     })
     const loader = vi.fn(async () => 'loaded')
 
-    const first = get('sitemap', { settingsRevision: 'rev' })
-    const second = get('sitemap', { settingsRevision: 'rev' })
+    const first = get('sitemap', { settingsRevision: 'rev' }, zodSchema1.trim())
+    const second = get('sitemap', { settingsRevision: 'rev' }, zodSchema1.trim())
     release()
     await Promise.all([first, second])
     await handle.forceFlush()
@@ -137,7 +155,12 @@ describe('cache registry trace — lookup boundary', () => {
     try {
       fileStoreMock.setItem.mockRejectedValue(new Error('disk down'))
 
-      const value = await through('sitemap', { settingsRevision: 'secret-revision' }, async () => 'secret-payload')
+      const value = await through(
+        'sitemap',
+        { settingsRevision: 'secret-revision' },
+        zodSchema1.trim(),
+        async () => 'secret-payload',
+      )
       expect(value).toBe('secret-payload')
 
       await new Promise((resolve) => setImmediate(resolve))
@@ -167,7 +190,7 @@ describe('cache registry trace — lookup boundary', () => {
   it('records the cache lookup count metric with the same closed attributes', async () => {
     fileStoreMock.getItemWithExpiry.mockResolvedValue(null)
 
-    await through('sitemap', { settingsRevision: 'rev' }, async () => 'loaded')
+    await through('sitemap', { settingsRevision: 'rev' }, zodSchema1.trim(), async () => 'loaded')
     await handle.forceFlush()
 
     const metrics = await reader.collectResourceMetrics()
@@ -184,8 +207,8 @@ describe('cache registry trace — lookup boundary', () => {
     fileStoreMock.getItemWithExpiry.mockResolvedValue({ value: { cached: true }, expiresAtMs: 0 })
     const loader = vi.fn(async () => 'loaded')
 
-    await through('sitemap', { settingsRevision: 'rev' }, loader)
-    const second = await through('sitemap', { settingsRevision: 'rev' }, loader)
+    await through('sitemap', { settingsRevision: 'rev' }, boolOrStringSchema, loader)
+    const second = await through('sitemap', { settingsRevision: 'rev' }, boolOrStringSchema, loader)
     await handle.forceFlush()
 
     expect(second).toEqual({ cached: true })

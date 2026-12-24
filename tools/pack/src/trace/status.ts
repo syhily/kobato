@@ -7,6 +7,7 @@ import {
   log,
   o2Context,
   o2Json,
+  o2NameListSchema,
   readState,
   stateFilePath,
   waitForOpenObserve,
@@ -49,9 +50,7 @@ async function main(): Promise<void> {
       log(`  ${stream.name}: retention ${suffix}`)
     }
   }
-  const pipelines = await o2Json<{ list?: Array<{ name?: string; enabled?: boolean }> }>(ctx, '/pipelines').catch(
-    () => ({ list: [] }),
-  )
+  const pipelines = await o2Json(ctx, '/pipelines', o2NameListSchema).catch(() => ({ list: [] }))
   const privacy = (pipelines.list ?? []).find((entry) => entry.name === RUM_PRIVACY_PIPELINE_NAME)
   log(`RUM privacy pipeline: ${privacy === undefined ? 'missing' : privacy.enabled === false ? 'disabled' : 'enabled'}`)
 }

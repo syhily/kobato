@@ -36,12 +36,7 @@ export function SearchReindexCard() {
 
     try {
       while (true) {
-        const data = (await orpc.admin.renders.reindexSearch({ batchSize: 5, offset })) as {
-          processed: number
-          failed: number
-          total: number
-          nextOffset: number | null
-        }
+        const data = await orpc.admin.renders.reindexSearch({ batchSize: 5, offset })
         total = data.total
         processed += data.processed
         failed += data.failed

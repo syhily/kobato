@@ -12,7 +12,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function CsrfToggleCard({ security }: { security: SecuritySettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<SecuritySettings, { enabled: boolean }>({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'security',
     source: security,
     toState: (source) => ({ enabled: source.csrf.enabled }),

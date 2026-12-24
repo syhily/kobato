@@ -67,8 +67,7 @@ export function defineCard<
     throw new Error(`[defineCard] '${spec.nodeType}': a card with this nodeType is already declared`)
   }
   const node = assembleCardNodeOnce<LexicalNode, HostCardSpecWithParts<Spec, Transient, Nested>>(spec)
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  registerHostCard({ nodeType: spec.nodeType, spec: spec as HostCardSpec<NodeType> })
+  registerHostCard({ nodeType: spec.nodeType, spec: requireHostSpec(spec) })
   const host: HostCard<NodeType, HostCardSpecWithParts<Spec, Transient, Nested>> = {
     nodeType: spec.nodeType,
     node,
@@ -77,4 +76,15 @@ export function defineCard<
     host.markdownTransformer = createCardTransformer({ card: spec.nodeType, nodeClass: node, ...spec.markdownFence })
   }
   return host
+}
+
+function requireHostSpec(value: unknown): HostCardSpec {
+  if (!isHostSpec(value)) {
+    throw new Error('host card spec must declare render')
+  }
+  return value
+}
+
+function isHostSpec(value: unknown): value is HostCardSpec {
+  return typeof value === 'object' && value !== null && 'render' in value && typeof value.render === 'function'
 }

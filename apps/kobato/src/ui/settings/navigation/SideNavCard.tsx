@@ -8,17 +8,13 @@ import { PlusIcon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
 import { moveFieldArrayOnDragEnd, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
-import { type SideNavRow } from '@/ui/settings/navigation/row-model'
 import { SortableSideNavRow } from '@/ui/settings/navigation/SortableSideNavRow'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function SideNavCard({ navigation }: { navigation: NavigationSettings }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard<
-    NavigationSettings,
-    { sideNavRows: SideNavRow[] }
-  >({
+  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard({
     section: 'navigation',
     source: navigation,
     toState: (source) => ({

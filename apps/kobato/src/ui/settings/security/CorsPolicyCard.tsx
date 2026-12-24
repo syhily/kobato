@@ -6,7 +6,7 @@ import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { Controller, useFieldArray } from 'react-hook-form'
 
 import { FieldLabel } from '@/ui/design/components/field'
-import { type OriginRow, MAX_ORIGINS } from '@/ui/settings/security/model'
+import { MAX_ORIGINS } from '@/ui/settings/security/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
@@ -16,10 +16,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function CorsPolicyCard({ security }: { security: SecuritySettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save, flushOnBlur } = useSettingsCard<
-    SecuritySettings,
-    { enabled: boolean; origins: OriginRow[] }
-  >({
+  const { form, settingGroupProps, save, flushOnBlur } = useSettingsCard({
     section: 'security',
     source: security,
     toState: (source) => ({

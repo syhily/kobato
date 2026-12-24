@@ -29,6 +29,7 @@ const engine = new ManagedEngine<AnalyticsHandle>(
       })
     },
     close: closeAnalyticsDatabase,
+    isHandle: isDuckDbEngine,
   },
   'analyticsHandle',
 )
@@ -119,4 +120,11 @@ export async function snapshotAnalyticsTo(stagingPath: string): Promise<boolean>
 export async function closeAnalyticsForRestore(): Promise<void> {
   analyticsMaintenanceJob.stop()
   await engine.closeForSwap()
+}
+
+function isDuckDbEngine(value: unknown): value is AnalyticsHandle {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  return 'instance' in value && 'writer' in value && 'reader' in value && 'path' in value
 }

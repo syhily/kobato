@@ -24,6 +24,10 @@ import { through } from '@kobato/server/infra/cache/registry'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { isValid, parse, format } from 'date-fns'
+import { Buffer } from 'node:buffer'
+import z from 'zod'
+
+const zodSchema1 = z.instanceof(Buffer)
 
 const impl = implementPublic(imagesContract)
 
@@ -88,6 +92,7 @@ async function ogAnswer(input: OgImageInput, context: HandlerContext): Promise<O
       cover: entity.cover,
       settingsRevision: localization.revisions.og,
     },
+    zodSchema1,
     () => drawOpenGraph({ title: entity.title, summary, cover: entity.cover }, settings),
   )
   return resourceAnswer(
@@ -152,6 +157,7 @@ async function calendarAnswer(input: CalendarImageInput, context: HandlerContext
       version: APP_VERSION,
       settingsRevision: localization.revisions.calendar,
     },
+    zodSchema1,
     () => renderCalendar(date, theme, localization.locale, settings),
   )
   const etag = await contentEtag(buffer)

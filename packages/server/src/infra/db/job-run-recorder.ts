@@ -11,7 +11,7 @@ import {
   type JobRunRow,
 } from '@kobato/db/sqlite/operations/system/job-run'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const log = getLogger('job-run-recorder')
 
@@ -25,12 +25,14 @@ export interface JobFailureNotice {
   error: string | null
 }
 
-const resolveDbSlot = sharedInstance('infra/job-run-recorder.db', () => new CallbackSlot<() => Database>())
-const notifyFailureSlot = sharedInstance(
+const dbSlotKey = defineSharedInstance<CallbackSlot<() => Database>>('infra/job-run-recorder.db')
+const resolveDbSlot = sharedInstance(dbSlotKey, () => new CallbackSlot<() => Database>())
+const notifierSlotKey = defineSharedInstance<CallbackSlot<(info: JobFailureNotice) => void>>(
   'infra/job-run-recorder.notifier',
-  () => new CallbackSlot<(info: JobFailureNotice) => void>(),
 )
-const lastFailureNoticeAt = sharedInstance('infra/job-run-recorder.notice-times', () => new Map<string, number>())
+const notifyFailureSlot = sharedInstance(notifierSlotKey, () => new CallbackSlot<(info: JobFailureNotice) => void>())
+const noticeTimesKey = defineSharedInstance<Map<string, number>>('infra/job-run-recorder.notice-times')
+const lastFailureNoticeAt = sharedInstance(noticeTimesKey, () => new Map<string, number>())
 
 export function wireJobFailureNotifier(cb: (info: JobFailureNotice) => void): void {
   notifyFailureSlot.set(cb)

@@ -3,6 +3,15 @@ import { get } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.object({
+  tagName: z.string().trim(),
+  htmlUrl: z.string().trim(),
+  name: z.string().trim(),
+  publishedAt: z.string().trim(),
+  assetsBaseUrl: z.string().trim(),
+})
 
 const db = getTestDb()
 
@@ -20,7 +29,7 @@ function releasePayload(tag: string) {
 
 async function waitForCached(): Promise<void> {
   await vi.waitFor(async () => {
-    expect(await get('githubRelease', RELEASE_PARAMS)).not.toBeNull()
+    expect(await get('githubRelease', RELEASE_PARAMS, zodSchema1)).not.toBeNull()
   })
 }
 
@@ -79,7 +88,7 @@ describe('update/release — fetchLatestRelease cache', () => {
     await expect(fetchLatestRelease()).rejects.toMatchObject({
       descriptor: { messageKey: 'update.error.releaseFetchFailed' },
     })
-    expect(await get('githubRelease', RELEASE_PARAMS)).toBeNull()
+    expect(await get('githubRelease', RELEASE_PARAMS, zodSchema1)).toBeNull()
 
     const retry = await fetchLatestRelease()
     expect(retry.tagName).toBe('v6.5.0')

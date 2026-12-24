@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   deleteDevHostValue,
   onDevHostDispose,
@@ -10,6 +9,7 @@ import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/inf
 export interface EngineAdapter<THandle> {
   open(): THandle | Promise<THandle>
   close(handle: THandle): void | Promise<void>
+  isHandle(value: unknown): value is THandle
 }
 
 export class ManagedEngine<THandle> {
@@ -31,7 +31,7 @@ export class ManagedEngine<THandle> {
 
   private devHostHandle(): THandle | undefined {
     const cached = readDevHostValue(this.key)
-    return cached !== null && typeof cached === 'object' ? unsafeCast<THandle>(cached) : undefined
+    return this.adapter.isHandle(cached) ? cached : undefined
   }
 
   async init(): Promise<THandle> {

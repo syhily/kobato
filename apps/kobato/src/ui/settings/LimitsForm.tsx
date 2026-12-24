@@ -21,7 +21,7 @@ const BOUNDS = {
 
 function LimitsRequestCard({ limits }: { limits: LimitsSettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, flushOnBlur } = useSettingsCard<LimitsSettings, { maxRequestBodySize: number }>({
+  const { form, settingGroupProps, flushOnBlur } = useSettingsCard({
     section: 'limits',
     source: limits,
     toState: (source) => ({ maxRequestBodySize: source.maxRequestBodySize }),
@@ -62,7 +62,7 @@ function LimitsRequestCard({ limits }: { limits: LimitsSettings }) {
 
 function LimitsSessionCard({ limits }: { limits: LimitsSettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, flushOnBlur } = useSettingsCard<LimitsSettings, { sessionMaxAge: number }>({
+  const { form, settingGroupProps, flushOnBlur } = useSettingsCard({
     section: 'limits',
     source: limits,
     toState: (source) => ({ sessionMaxAge: source.sessionMaxAge }),
@@ -103,10 +103,7 @@ function LimitsSessionCard({ limits }: { limits: LimitsSettings }) {
 
 function LimitsAuditCard({ limits }: { limits: LimitsSettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, flushOnBlur } = useSettingsCard<
-    LimitsSettings,
-    { auditLogDbRetentionDays: number; auditLogArchiveRetentionDays: number }
-  >({
+  const { form, settingGroupProps, flushOnBlur } = useSettingsCard({
     section: 'limits',
     source: limits,
     toState: (source) => ({

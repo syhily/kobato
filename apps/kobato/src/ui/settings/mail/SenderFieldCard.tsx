@@ -10,7 +10,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function SenderFieldCard({ mail }: { mail: MailLoaderShape }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<MailLoaderShape, { sender: string }>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'mail',
     source: mail,
     toState: (source) => ({ sender: source.mail.sender }),

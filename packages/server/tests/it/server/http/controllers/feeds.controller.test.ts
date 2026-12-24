@@ -18,6 +18,9 @@ import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.object({ rss: z.string().trim(), atom: z.string().trim() })
 
 const generateFeeds = vi.spyOn(await import('@kobato/server/render/feed/generator'), 'generateFeeds')
 
@@ -51,7 +54,7 @@ function feedParams(scope: string, locale: AppLocale = 'zh-CN') {
 
 async function waitForCachedFeed(scope: string, locale: AppLocale = 'zh-CN'): Promise<void> {
   await vi.waitFor(async () => {
-    const cached = await get<'feed', { rss: string; atom: string }>('feed', feedParams(scope, locale))
+    const cached = await get('feed', feedParams(scope, locale), zodSchema1)
     expect(cached?.rss).toContain('<rss')
   })
 }
@@ -208,11 +211,11 @@ describe('public.feeds — conditional requests and caching', () => {
     await seedFeedPost('tech-post', categoryId, tagId)
     await callFeed('/public/feeds/rss', { category: 'tech' })
     await waitForCachedFeed('cat:tech')
-    expect(await get('feed', feedParams('all'))).toBeNull()
+    expect(await get('feed', feedParams('all'), zodSchema1)).toBeNull()
 
     await callFeed('/public/feeds/atom', { tag: 'tech' })
     await vi.waitFor(async () => {
-      const cached = await get<'feed', { rss: string; atom: string }>('feed', feedParams('tag:tech'))
+      const cached = await get('feed', feedParams('tag:tech'), zodSchema1)
       expect(cached?.atom).toContain('<feed')
     })
     expect(await countEntryFiles('feed')).toBe(2)
@@ -226,7 +229,7 @@ describe('public.feeds — conditional requests and caching', () => {
     const en = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', {}))
     expect(en.contentLanguage).toBe('en-US')
     await waitForCachedFeed('all', 'en-US')
-    expect(await get('feed', feedParams('all', 'zh-CN'))).toBeNull()
+    expect(await get('feed', feedParams('all', 'zh-CN'), zodSchema1)).toBeNull()
   })
 })
 

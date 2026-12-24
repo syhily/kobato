@@ -2,6 +2,7 @@ import type { ExportDOMOptions, ExportDOMOutput } from '@kobato/document/nodes/b
 import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 import type { DOMConversionMap, LexicalEditor, SerializedLexicalNode } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { cleanBasicHtml } from '@kobato/document/html/clean-basic-html/index'
 import {
   getNestedEditorSpecs,
@@ -219,7 +220,7 @@ export function generateDecoratorNode<
 
     constructor(data: Partial<DecoratorNodeValueMap<Props>> | Record<string, unknown> = {}, key?: string) {
       super(key)
-      const dataset = data as Record<string, unknown>
+      const dataset: Record<string, unknown> = { ...data }
       internalProps.forEach((prop) => {
         this[prop.privateName] = dataset[prop.name] ?? prop.default
       })
@@ -261,8 +262,7 @@ export function generateDecoratorNode<
         obj[prop.name] = prop.default
         return obj
       }, {})
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      return defaults as DecoratorNodeValueMap<Props>
+      return unsafeCast<DecoratorNodeValueMap<Props>>(defaults)
     }
 
     static get urlTransformMap() {
@@ -295,12 +295,12 @@ export function generateDecoratorNode<
     appendNestedEditorDataset<T extends Record<string, unknown>>(dataset: T): T {
       const specs = getNestedEditorSpecs(this)
       if (specs.length > 0) {
-        const target = dataset as Record<string, unknown>
+        const target = dataset
         const self = this.getLatest()
         specs.forEach((spec) => {
-          target[spec.name] = self[`__${spec.name}`]
+          Reflect.set(target, spec.name, self[`__${spec.name}`])
           if (spec.exposeInitialStateInDataset !== false) {
-            target[`${spec.name}InitialState`] = self[`__${spec.name}InitialState`]
+            Reflect.set(target, `${spec.name}InitialState`, self[`__${spec.name}InitialState`])
           }
         })
       }
@@ -310,10 +310,10 @@ export function generateDecoratorNode<
     appendTransientDataset<T extends Record<string, unknown>>(dataset: T): T {
       const specs = getTransientPropSpecs(this)
       if (specs.length > 0) {
-        const target = dataset as Record<string, unknown>
+        const target = dataset
         specs.forEach((spec) => {
           if (spec.datasetKey) {
-            target[spec.datasetKey] = this[getTransientPropPrivateName(spec)]
+            Reflect.set(target, spec.datasetKey, this[getTransientPropPrivateName(spec)])
           }
         })
       }
@@ -339,18 +339,17 @@ export function generateDecoratorNode<
           return obj
         }, {}),
       }
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      return this.serializeNestedEditorHtml(dataset) as unknown as TSerialized
+      return unsafeCast<TSerialized>(this.serializeNestedEditorHtml(dataset))
     }
 
     serializeNestedEditorHtml<T extends Record<string, unknown>>(json: T): T {
-      const target = json as Record<string, unknown>
+      const target = json
       getNestedEditorSpecs(this).forEach((spec) => {
         const editor: unknown = this[`__${spec.name}`]
         if (isLexicalEditor(editor)) {
           editor.getEditorState().read(() => {
             const html = $generateHtmlFromNodes(editor, null)
-            target[spec.serializedKey] = cleanBasicHtml(html, spec.cleanBasicHtml)
+            Reflect.set(target, spec.serializedKey, cleanBasicHtml(html, spec.cleanBasicHtml))
           })
         }
       })
@@ -364,8 +363,7 @@ export function generateDecoratorNode<
 
       const context = createRenderContext(options)
       return defaultRenderFn(
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-        this as unknown as GeneratedDecoratorNodeInstance<GeneratedDataset, TOutput, TSerialized>,
+        unsafeCast<GeneratedDecoratorNodeInstance<GeneratedDataset, TOutput, TSerialized>>(this),
         context,
       )
     }
@@ -415,10 +413,7 @@ export function generateDecoratorNode<
     )
   })
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return GeneratedDecoratorNode as unknown as GeneratedDecoratorNodeClass<
-    DecoratorNodeValueMap<Props>,
-    TOutput,
-    TSerialized
-  >
+  return unsafeCast<GeneratedDecoratorNodeClass<DecoratorNodeValueMap<Props>, TOutput, TSerialized>>(
+    GeneratedDecoratorNode,
+  )
 }

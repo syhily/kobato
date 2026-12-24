@@ -102,10 +102,7 @@ function StorageStatusCard({
 
 function AssetsDomainCard({ assets }: { assets: AssetsLoaderShape }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save, flushOnBlur } = useSettingsCard<
-    AssetsLoaderShape,
-    { assetHost: string; assetScheme: 'http' | 'https' }
-  >({
+  const { form, settingGroupProps, save, flushOnBlur } = useSettingsCard({
     section: 'assets',
     source: assets,
     toState: (source) => ({
@@ -167,18 +164,7 @@ function AssetsDomainCard({ assets }: { assets: AssetsLoaderShape }) {
 function S3ConfigCard({ assets }: { assets: AssetsLoaderShape }) {
   const { t } = useI18n()
   const locked = assets.storage.enabled
-  const { form, settingGroupProps, display, save, flushOnBlur } = useSettingsCard<
-    AssetsLoaderShape,
-    {
-      endpoint: string
-      region: string
-      bucket: string
-      accessKeyId: string
-      secretAccessKey: string
-      forcePathStyle: boolean
-      urlTemplate: string
-    }
-  >({
+  const { form, settingGroupProps, display, save, flushOnBlur } = useSettingsCard({
     section: 'assets',
     source: assets,
     toState: (source) => ({

@@ -1,8 +1,10 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import type { SECTION_REGISTRY, sectionAdminOutputSchemas } from '@kobato/api/floor/settings/sections/registry'
 import type z from 'zod'
 
 type SectionOutput<Section extends SettingsSection> = z.output<(typeof SECTION_REGISTRY)[Section]['schema']>
+
+export type SectionAdminOutput<Section extends SettingsSection> = z.output<(typeof sectionAdminOutputSchemas)[Section]>
 
 export type SiteIdentitySettings = SectionOutput<'general'>
 export type NavigationSettings = SectionOutput<'navigation'>

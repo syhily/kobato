@@ -1,5 +1,4 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { OBSERVABILITY_SOURCE_ASSETS_DIR } from '@kobato/pack/dist/paths'
 import { runCommand, type CommandOutcome } from '@kobato/pack/instance/process'
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
@@ -53,6 +52,12 @@ export interface TraceState {
   port: number
   createdAt: string
 }
+
+/* oxlint-disable zod/prefer-string-schema-with-trim -- external O2 API strings preserve exact wire text */
+const plainNumberOptional = z.number().optional()
+const verbatimText = z.string()
+const verbatimTextOptional = z.string().optional()
+/* oxlint-enable zod/prefer-string-schema-with-trim */
 
 export const traceStateSchema = z.strictObject({
   version: z.literal(1),
@@ -475,10 +480,61 @@ async function o2Request(ctx: O2Context, path: string, init: RequestInit = {}): 
   return res
 }
 
-export async function o2Json<T>(ctx: O2Context, path: string, init: RequestInit = {}): Promise<T> {
+export async function o2Json<S extends z.ZodType>(
+  ctx: O2Context,
+  path: string,
+  schema: S,
+  init: RequestInit = {},
+): Promise<z.output<S>> {
   const res = await o2Request(ctx, path, init)
-  return unsafeCast<T>(await res.json())
+  const body: unknown = await res.json()
+  return schema.parse(body)
 }
+
+const rumTokenSchema = z.object({ data: z.object({ rum_token: verbatimTextOptional }).optional() })
+const streamInfoSchema = z.object({
+  name: verbatimText,
+  stream_type: verbatimText,
+  settings: z.object({ data_retention: plainNumberOptional }).optional(),
+})
+export const o2StreamListSchema: z.ZodType<{ list?: StreamInfo[] }> = z.object({
+  list: z.array(streamInfoSchema).optional(),
+})
+export const o2NameListSchema = z.object({
+  list: z.array(z.object({ name: verbatimTextOptional, enabled: z.boolean().optional() })).optional(),
+})
+
+const functionRecordSchema = z.object({
+  name: verbatimText,
+  function: verbatimText,
+  transType: plainNumberOptional,
+})
+const functionRecordsSchema = z.object({ list: z.array(functionRecordSchema).optional() })
+
+const pipelineRecordSchema: z.ZodType<PipelineRecord> = z.object({
+  pipeline_id: verbatimTextOptional,
+  version: plainNumberOptional,
+  enabled: z.boolean().optional(),
+  name: verbatimText,
+  description: verbatimText,
+  source: z.record(z.string(), z.json()),
+  nodes: z.array(z.json()),
+  edges: z.array(z.json()),
+})
+const pipelineRecordsSchema = z.object({ list: z.array(pipelineRecordSchema).optional() })
+const pipelineIdSchema = z.object({ id: verbatimTextOptional })
+
+const dashboardListSchema = z.object({
+  dashboards: z
+    .array(
+      z.object({
+        hash: verbatimTextOptional,
+        v8: z.object({ dashboardId: verbatimTextOptional, title: verbatimTextOptional }).optional(),
+      }),
+    )
+    .optional(),
+})
+const dashboardIdSchema = z.object({ v8: z.object({ dashboardId: verbatimTextOptional }).optional() })
 
 export interface StreamInfo {
   name: string
@@ -487,7 +543,7 @@ export interface StreamInfo {
 }
 
 export async function listStreams(ctx: O2Context, type: 'logs' | 'traces' | 'metrics'): Promise<StreamInfo[]> {
-  const data = await o2Json<{ list?: StreamInfo[] }>(ctx, `/streams?type=${type}`)
+  const data = await o2Json(ctx, `/streams?type=${type}`, o2StreamListSchema)
   return data.list ?? []
 }
 
@@ -508,15 +564,12 @@ export async function getRumToken(ctx: O2Context): Promise<string | null> {
   if (!result.ok) {
     return null
   }
-  const body = unsafeCast<{ data?: { rum_token?: string } }>(await result.json())
-  return body.data?.rum_token ?? null
+  const parsed = rumTokenSchema.safeParse(await result.json())
+  return parsed.success ? (parsed.data.data?.rum_token ?? null) : null
 }
 
 export async function createRumToken(ctx: O2Context): Promise<string> {
-  const body = await o2Json<{ data?: { rum_token?: string } }>(ctx, '/rumtoken', {
-    method: 'POST',
-    body: '{}',
-  })
+  const body = await o2Json(ctx, '/rumtoken', rumTokenSchema, { method: 'POST', body: '{}' })
   const token = body.data?.rum_token
   if (token === undefined || token === '') {
     throw new TraceToolError('OpenObserve did not return a RUM token')
@@ -531,7 +584,7 @@ export interface FunctionRecord {
 }
 
 export async function upsertFunction(ctx: O2Context, transform: FunctionRecord): Promise<void> {
-  const list = await o2Json<{ list?: FunctionRecord[] }>(ctx, '/functions')
+  const list = await o2Json(ctx, '/functions', functionRecordsSchema)
   const exists = (list.list ?? []).some((entry) => entry.name === transform.name)
   const path = exists ? `/functions/${encodeURIComponent(transform.name)}` : '/functions'
   await o2Request(ctx, path, {
@@ -552,10 +605,10 @@ export interface PipelineRecord {
 }
 
 export async function upsertPipeline(ctx: O2Context, pipeline: PipelineRecord): Promise<string> {
-  const list = await o2Json<{ list?: PipelineRecord[] }>(ctx, '/pipelines')
+  const list = await o2Json(ctx, '/pipelines', pipelineRecordsSchema)
   const existing = (list.list ?? []).find((entry) => entry.name === pipeline.name)
   if (existing?.pipeline_id !== undefined) {
-    const current = await o2Json<PipelineRecord>(ctx, `/pipelines/${encodeURIComponent(existing.pipeline_id)}`)
+    const current = await o2Json(ctx, `/pipelines/${encodeURIComponent(existing.pipeline_id)}`, pipelineRecordSchema)
     await o2Request(ctx, '/pipelines', {
       method: 'PUT',
       body: JSON.stringify({
@@ -566,7 +619,7 @@ export async function upsertPipeline(ctx: O2Context, pipeline: PipelineRecord): 
     })
     return existing.pipeline_id
   }
-  const created = await o2Json<{ id?: string }>(ctx, '/pipelines', {
+  const created = await o2Json(ctx, '/pipelines', pipelineIdSchema, {
     method: 'POST',
     body: JSON.stringify(pipeline),
   })
@@ -581,15 +634,8 @@ export interface DashboardSummary {
   title: string
 }
 
-interface DashboardListResponse {
-  dashboards?: Array<{
-    hash?: string
-    v8?: { dashboardId?: string; title?: string }
-  }>
-}
-
 export async function listDashboards(ctx: O2Context): Promise<Array<DashboardSummary & { hash?: string }>> {
-  const data = await o2Json<DashboardListResponse>(ctx, '/dashboards?folder=default')
+  const data = await o2Json(ctx, '/dashboards?folder=default', dashboardListSchema)
   return (data.dashboards ?? []).flatMap((entry) => {
     const id = entry.v8?.dashboardId
     const title = entry.v8?.title
@@ -605,7 +651,7 @@ export async function upsertDashboard(ctx: O2Context, body: Record<string, unkno
   const dashboards = await listDashboards(ctx)
   const existing = dashboards.find((dashboard) => dashboard.title === title)
   if (existing === undefined) {
-    const created = await o2Json<{ v8?: { dashboardId?: string } }>(ctx, '/dashboards?folder=default', {
+    const created = await o2Json(ctx, '/dashboards?folder=default', dashboardIdSchema, {
       method: 'POST',
       body: JSON.stringify(body),
     })
@@ -639,6 +685,7 @@ export interface SearchResponse<Row extends Record<string, unknown> = Record<str
 export async function search<Row extends Record<string, unknown> = Record<string, unknown>>(
   ctx: O2Context,
   options: SearchOptions,
+  envelopeSchema: z.ZodType<SearchResponse<Row>>,
 ): Promise<SearchResponse<Row>> {
   const now = Date.now()
   const body = {
@@ -650,10 +697,12 @@ export async function search<Row extends Record<string, unknown> = Record<string
       size: options.size ?? 100,
     },
   }
-  return o2Json<SearchResponse<Row>>(ctx, `/_search?type=${options.type}`, {
+  const res = await o2Request(ctx, `/_search?type=${options.type}`, {
     method: 'POST',
     body: JSON.stringify(body),
   })
+  const raw: unknown = await res.json()
+  return envelopeSchema.parse(raw)
 }
 
 export function resolveFromRepo(relative: string): string {

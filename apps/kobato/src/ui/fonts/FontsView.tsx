@@ -198,9 +198,9 @@ function LibraryFontRow({ font, onDelete }: { font: AdminFontDto; onDelete: (fon
     data: { type: 'library', fontId: font.id } satisfies LibraryDragData,
   })
   const { 'aria-describedby': _removed, ...dragAttributes } = attributes
-  const style = {
-    '--sortable-transform': CSS.Transform.toString(transform),
-  } as { [key: `--${string}`]: string | undefined }
+  const style: { [key: `--${string}`]: string | undefined } = {
+    '--sortable-transform': CSS.Transform.toString(transform) ?? undefined,
+  }
   return (
     <li
       ref={setNodeRef}

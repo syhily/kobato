@@ -1,7 +1,6 @@
-import type { AdminFontDto } from '@kobato/api/contracts/admin/fonts'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
+import { adminFontDto, type AdminFontDto, FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { insertFont, updateFontPackage, findFontByHash } from '@kobato/db/sqlite/operations/system/font'
 import { toAdminFontDto } from '@kobato/server/domains/fonts/read'
 import { sliceFont } from '@kobato/server/domains/fonts/slice'
@@ -85,7 +84,7 @@ export async function uploadFont(db: Database, input: UploadFontInput): Promise<
   validateFontTableBounds(buffer)
 
   const hash = sha256Hex(buffer)
-  return uploadInflight(hash, () => uploadFontExclusive(db, input, trimmedFamily, hash))
+  return uploadInflight.run(hash, () => uploadFontExclusive(db, input, trimmedFamily, hash), adminFontDto)
 }
 
 async function uploadFontExclusive(

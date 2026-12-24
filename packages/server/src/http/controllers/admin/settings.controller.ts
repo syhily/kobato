@@ -30,7 +30,8 @@ const update = impl.update.handler(async ({ input, context }) => {
   const masks = computeSecretMasks(bundle)
   const translator = createServerTranslator(context.localization.locale)
   return {
-    section: projectSectionForAdmin(input.section, bundle, masks),
+    section: input.section,
+    value: projectSectionForAdmin(input.section, bundle, masks),
     warnings: warnings.map((warning) => translator.format(warning.messageKey, warning.params)),
   }
 })

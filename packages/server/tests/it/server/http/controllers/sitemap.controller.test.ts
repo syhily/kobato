@@ -74,7 +74,12 @@ describe('public.sitemap.xml', () => {
     expect(answer.etag).toMatch(/^"[0-9a-f]{32}"$/)
     expect(answer.body).toContain('<urlset')
     expect(answer.body).toContain('/posts/hello')
-    expect(throughSpy).toHaveBeenCalledWith('sitemap', { settingsRevision: REVISIONS.sitemap }, expect.any(Function))
+    expect(throughSpy).toHaveBeenCalledWith(
+      'sitemap',
+      { settingsRevision: REVISIONS.sitemap },
+      expect.any(Object),
+      expect.any(Function),
+    )
   })
 
   it('serves the second call from the cache entry without rebuilding', async () => {

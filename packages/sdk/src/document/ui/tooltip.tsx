@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type ButtonHTMLAttributes,
   type JSX,
-  type ElementType,
+  createElement,
   createContext,
   use,
 } from 'react'
@@ -78,19 +78,18 @@ function TooltipTrigger({
   className,
   ...rest
 }: TooltipTriggerProps) {
-  const Comp = as as ElementType
   return (
     <BaseTooltip.Trigger
       closeOnClick={closeOnClick}
-      render={
-        <Comp
-          type={as === 'button' ? type : undefined}
-          className={cn(tooltipTriggerVariants({ variant }), className)}
-          {...rest}
-        >
-          {children}
-        </Comp>
-      }
+      render={createElement(
+        as,
+        {
+          ...rest,
+          type: as === 'button' ? type : undefined,
+          className: cn(tooltipTriggerVariants({ variant }), className),
+        },
+        children,
+      )}
     />
   )
 }

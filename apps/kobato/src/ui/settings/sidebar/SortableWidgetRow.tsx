@@ -1,4 +1,5 @@
-import type { SidebarSettings, SidebarWidget } from '@kobato/api/floor/settings/types'
+import type { SidebarWidget } from '@kobato/api/floor/settings/types'
+import type { UseFormReturn } from 'react-hook-form'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -9,7 +10,6 @@ import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
-import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 import { WIDGET_HINT_IDS, WIDGET_LABEL_IDS } from '@/ui/settings/sidebar/model'
 
 export function SortableWidgetRow({
@@ -21,7 +21,7 @@ export function SortableWidgetRow({
 }: {
   widget: SidebarWidget
   index: number
-  form: ReturnType<typeof useSettingsCard<SidebarSettings, { widgets: SidebarWidget[] }>>['form']
+  form: UseFormReturn<{ widgets: SidebarWidget[] }>
   save: () => unknown
   flushOnBlur: () => void
 }) {

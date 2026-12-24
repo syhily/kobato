@@ -11,18 +11,13 @@ import { SettingsSecretInput, secretFieldStrings } from '@/ui/settings/shell/Set
 import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
-interface FormState {
-  encryptionEnabled: boolean
-  password: string
-}
-
 interface BackupEncryptionCardProps {
   backup: BackupLoaderShape
 }
 
 export function BackupEncryptionCard({ backup }: BackupEncryptionCardProps) {
   const { t } = useI18n()
-  const { form, flushOnBlur, save, display, settingGroupProps } = useSettingsCard<BackupLoaderShape, FormState>({
+  const { form, flushOnBlur, save, display, settingGroupProps } = useSettingsCard({
     section: 'backup',
     source: backup,
     toState: (source) => ({ encryptionEnabled: source.encryption.enabled, password: '' }),

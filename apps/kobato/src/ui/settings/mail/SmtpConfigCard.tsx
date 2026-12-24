@@ -14,18 +14,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function SmtpConfigCard({ mail }: { mail: MailLoaderShape }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps, display, save } = useSettingsCard<
-    MailLoaderShape,
-    {
-      smtpHost: string
-      smtpPort: number
-      smtpUser: string
-      smtpPass: string
-      smtpSecure: boolean
-      smtpRequireTls: boolean
-      smtpRejectUnauthorized: boolean
-    }
-  >({
+  const { form, flushOnBlur, settingGroupProps, display, save } = useSettingsCard({
     section: 'mail',
     source: mail,
     toState: (source) => ({

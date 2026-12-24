@@ -3,7 +3,7 @@ import { geoipDbPath, geoipMetaPath } from '@kobato/server/domains/analytics/geo
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { nodeReadableFromFetchBody } from '@kobato/server/infra/http/web-stream'
 import { getLogger } from '@kobato/server/infra/logger'
-import { sharedInstance } from '@kobato/server/infra/shared-instance'
+import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { Reader } from '@maxmind/geoip2-node'
 import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -24,13 +24,12 @@ function geoipDownloadUrl(version: string): string {
   return `https://cdn.jsdelivr.net/npm/${GEOIP_PACKAGE}@${version}/GeoLite2-City.mmdb.gz`
 }
 
-const writeGate = sharedInstance<{ writeChain: Promise<void>; inflightUpdate: Promise<GeoipUpdateResult> | null }>(
-  'domains/analytics/geoip.write-gate',
-  () => ({
-    writeChain: Promise.resolve(),
-    inflightUpdate: null,
-  }),
-)
+type GeoipWriteGateState = { writeChain: Promise<void>; inflightUpdate: Promise<GeoipUpdateResult> | null }
+const writeGateKey = defineSharedInstance<GeoipWriteGateState>('domains/analytics/geoip.write-gate')
+const writeGate = sharedInstance(writeGateKey, () => ({
+  writeChain: Promise.resolve(),
+  inflightUpdate: null,
+}))
 
 export function withGeoipWriteLock<T>(fn: () => Promise<T>): Promise<T> {
   const result = writeGate.writeChain.then(fn, fn)

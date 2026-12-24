@@ -88,10 +88,7 @@ function FontUploadRow({ slot, label, family }: { slot: 'og' | 'calendar'; label
 
 function FontsCanvasCard({ fonts }: { fonts: FontsSettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, display, flushOnBlur } = useSettingsCard<
-    FontsSettings,
-    { ogFamily: string; calendarFamily: string }
-  >({
+  const { form, settingGroupProps, display, flushOnBlur } = useSettingsCard({
     section: 'fonts',
     source: fonts,
     toState: (source) => ({

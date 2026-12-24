@@ -1,7 +1,10 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { StubHandler, StubRoute } from '@kobato/sdk/testing/stub-kobato'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { isMemberOf, isRecord } from '@kobato/api/floor/utils/type-guards'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
 import { ORPCError } from '@orpc/server'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
@@ -11,7 +14,12 @@ export interface SettingsCommitCall {
   payload: Record<string, unknown>
 }
 
-export type SettingsUpdateAnswer = (call: SettingsCommitCall) => unknown
+interface RawSectionAnswer {
+  warnings: string[]
+  section: unknown
+}
+
+export type SettingsUpdateAnswer = (call: SettingsCommitCall) => RawSectionAnswer | Promise<RawSectionAnswer>
 
 export interface SettingsUpdateStub extends StubbedKobato {
   commits: SettingsCommitCall[]
@@ -20,7 +28,7 @@ export interface SettingsUpdateStub extends StubbedKobato {
 
 export interface SettingsUpdateStubOptions {
   answer?: SettingsUpdateAnswer
-  base?: object
+  base?: Record<string, unknown>
   handlers?: Partial<Record<StubRoute, StubHandler>>
 }
 
@@ -31,26 +39,36 @@ export function settingsUpdateFailure(message = '设置保存失败'): never {
   })
 }
 
-function patchEchoAnswer(call: SettingsCommitCall) {
-  return { warnings: [], section: call.payload }
-}
-
-function storedSectionAnswer(base: object): SettingsUpdateAnswer {
-  return (call) => ({ warnings: [], section: mergeSectionPatch(base, call.payload) })
+function defaultSectionBase(section: SettingsSection): Record<string, unknown> | null {
+  const key = SECTION_REGISTRY[section].key
+  for (const candidateKey of Object.keys(TEST_BLOG_SETTINGS_BUNDLE)) {
+    if (candidateKey === key) {
+      const value: unknown = Reflect.get(TEST_BLOG_SETTINGS_BUNDLE, key)
+      return isRecord(value) ? value : null
+    }
+  }
+  return null
 }
 
 export function installSettingsUpdateStub(options: SettingsUpdateStubOptions = {}): SettingsUpdateStub {
-  const fallback = options.base === undefined ? patchEchoAnswer : storedSectionAnswer(options.base)
+  const fallback: SettingsUpdateAnswer = (call) => {
+    const base = options.base ?? defaultSectionBase(call.section) ?? {}
+    return { warnings: [], section: mergeSectionPatch(base, call.payload) }
+  }
   let answer = options.answer ?? fallback
   const commits: SettingsCommitCall[] = []
   const stub = installStubKobato({
-    'admin.settings.update': (input) => {
-      const call: SettingsCommitCall = {
-        section: unsafeCast<SettingsSection>(input.section),
-        payload: unsafeCast<Record<string, unknown>>(input.payload),
+    'admin.settings.update': async (input: unknown) => {
+      if (!isRecord(input) || !isMemberOf(SETTINGS_SECTIONS, input.section) || !isRecord(input.payload)) {
+        throw new Error('invalid settings update stub input')
       }
+      const call: SettingsCommitCall = { section: input.section, payload: input.payload }
       commits.push(call)
-      return answer(call)
+      const raw = await answer(call)
+      const sectionPatch = isRecord(raw.section) ? raw.section : {}
+      const base = options.base ?? defaultSectionBase(call.section) ?? {}
+      const value = mergeSectionPatch(base, sectionPatch)
+      return { section: call.section, value, warnings: raw.warnings }
     },
     ...options.handlers,
   })

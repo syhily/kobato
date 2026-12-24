@@ -4,6 +4,9 @@ import { CONTENT_CACHE_TAG, DETAIL_READ_CACHE, LISTING_READ_CACHE, rpcReadCache 
 import { resetRpcCacheStore, rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.object({ value: z.number() })
 
 beforeEach(() => {
   resetRpcCacheStore()
@@ -14,8 +17,8 @@ describe('rpcReadCache', () => {
     const context = makePublicCtx()
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    const first = await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
-    const second = await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    const first = await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
+    const second = await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(1)
     expect(second).toEqual(first)
@@ -25,8 +28,8 @@ describe('rpcReadCache', () => {
     const context = makeAuthedCtx()
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(2)
   })
@@ -36,8 +39,8 @@ describe('rpcReadCache', () => {
     const en = makePublicCtx({ localization: { locale: 'en-US', timeZone: 'Asia/Shanghai' } })
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(zh, 'listing', ['k'], LISTING_READ_CACHE, loader)
-    await rpcReadCache(en, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(zh, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
+    await rpcReadCache(en, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(2)
   })
@@ -52,8 +55,8 @@ describe('rpcReadCache', () => {
     })
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(base, 'listing', ['k'], LISTING_READ_CACHE, loader)
-    await rpcReadCache(changed, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(base, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
+    await rpcReadCache(changed, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(2)
   })
@@ -71,11 +74,11 @@ describe('rpcReadCache', () => {
     })
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(base, 'detail', ['k'], DETAIL_READ_CACHE, loader)
-    await rpcReadCache(listingChanged, 'detail', ['k'], DETAIL_READ_CACHE, loader)
+    await rpcReadCache(base, 'detail', ['k'], DETAIL_READ_CACHE, loader, zodSchema1)
+    await rpcReadCache(listingChanged, 'detail', ['k'], DETAIL_READ_CACHE, loader, zodSchema1)
     expect(loader).toHaveBeenCalledTimes(1)
 
-    await rpcReadCache(detailChanged, 'detail', ['k'], DETAIL_READ_CACHE, loader)
+    await rpcReadCache(detailChanged, 'detail', ['k'], DETAIL_READ_CACHE, loader, zodSchema1)
     expect(loader).toHaveBeenCalledTimes(2)
   })
 
@@ -83,8 +86,8 @@ describe('rpcReadCache', () => {
     const context = makePublicCtx()
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(context, 'listing', ['a', 1], LISTING_READ_CACHE, loader)
-    await rpcReadCache(context, 'listing', ['a', 2], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['a', 1], LISTING_READ_CACHE, loader, zodSchema1)
+    await rpcReadCache(context, 'listing', ['a', 2], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(2)
   })
@@ -93,9 +96,9 @@ describe('rpcReadCache', () => {
     const context = makePublicCtx()
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
     await rpcCacheStore().revalidate({ tags: [CONTENT_CACHE_TAG] })
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(2)
   })
@@ -104,9 +107,9 @@ describe('rpcReadCache', () => {
     const context = makePublicCtx()
     const loader = vi.fn(async () => ({ value: 1 }))
 
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
     await rpcCacheStore().revalidate({ tags: ['unrelated'] })
-    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(loader).toHaveBeenCalledTimes(1)
   })
@@ -122,8 +125,10 @@ describe('rpcReadCache', () => {
       return { value: calls }
     }
 
-    await expect(rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)).rejects.toThrow('boom')
-    const second = await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader)
+    await expect(rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)).rejects.toThrow(
+      'boom',
+    )
+    const second = await rpcReadCache(context, 'listing', ['k'], LISTING_READ_CACHE, loader, zodSchema1)
 
     expect(calls).toBe(2)
     expect(second).toEqual({ value: 2 })

@@ -16,10 +16,7 @@ interface AssetsFormProps {
 
 function AssetsUploadCard({ assets }: { assets: AssetsLoaderShape }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<
-    AssetsLoaderShape,
-    { maxBytes: number; jpegQuality: number }
-  >({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'assets',
     source: assets,
     toState: (source) => ({
@@ -73,7 +70,7 @@ function AssetsUploadCard({ assets }: { assets: AssetsLoaderShape }) {
 
 function AssetsRobotsTxtCard({ assets }: { assets: AssetsLoaderShape }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<AssetsLoaderShape, { robotsTxt: string }>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'assets',
     source: assets,
     toState: (source) => ({ robotsTxt: source.branding.robotsTxt }),

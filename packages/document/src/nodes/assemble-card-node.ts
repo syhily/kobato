@@ -9,6 +9,7 @@ import type { CardDeclaration } from '@kobato/document/nodes/cards/card-declarat
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getTransientPropPrivateName } from '@kobato/document/nodes/base/card-specs'
 import { ensureLexicalNodeOwnMethods } from '@kobato/document/nodes/base/ensure-node-own-methods'
 import { defineFieldAccessor } from '@kobato/document/nodes/base/generate-decorator-node'
@@ -40,7 +41,7 @@ export function assembleCardNode<
   TNode extends LexicalNode,
   D extends CardAssemblyDeclaration = CardAssemblyDeclaration,
 >(declaration: D & { baseNode: new (...args: any[]) => TNode }): CardNodeClass<TNode, D> {
-  const baseNode = declaration.baseNode as new (...args: any[]) => LexicalNode
+  const baseNode: new (...args: any[]) => LexicalNode = declaration.baseNode
   class AssembledCardNode extends baseNode {
     static nestedEditors = declaration.nestedEditors
     static transientProps = declaration.transientProps
@@ -61,8 +62,7 @@ export function assembleCardNode<
 
   ensureLexicalNodeOwnMethods(AssembledCardNode)
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return AssembledCardNode as unknown as CardNodeClass<TNode, D>
+  return unsafeCast<CardNodeClass<TNode, D>>(AssembledCardNode)
 }
 
 // oxlint-disable-next-line no-var
@@ -75,8 +75,7 @@ export function assembleCardNodeOnce<
   assembledCardNodeCache ??= new WeakMap()
   const cached = assembledCardNodeCache.get(declaration)
   if (cached) {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    return cached as unknown as CardNodeClass<TNode, D>
+    return unsafeCast<CardNodeClass<TNode, D>>(cached)
   }
   const assembled = assembleCardNode(declaration)
   assembledCardNodeCache.set(declaration, assembled)

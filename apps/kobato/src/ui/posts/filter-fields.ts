@@ -32,7 +32,7 @@ export function deriveStatusFields(status: string): FilterQueryPatch {
   return deriveStatusQueryFields(status, POST_STATUS_FIELDS)
 }
 
-export interface PostsFilterQuery {
+export type PostsFilterQuery = {
   deletedStatus?: 'all' | 'deleted' | 'normal'
   published?: boolean
   visible?: boolean

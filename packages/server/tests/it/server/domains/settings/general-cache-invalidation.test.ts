@@ -1,3 +1,4 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
@@ -7,9 +8,16 @@ import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'
 import { get, set, through } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { Buffer } from 'node:buffer'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.object({ rss: z.string().trim(), atom: z.string().trim() })
+const zodSchema2 = z.instanceof(Buffer)
+const zodSchema3 = verbatimStringSchema
+const zodSchema4 = z.array(z.string().trim())
 
 const db = getTestDb()
 
@@ -175,8 +183,8 @@ describe('settings sections — section-scoped representation generations', () =
     await updateBlogSettingsSection(db, 'content', { feed: { size: 5 } }, null)
     const after = feedParams()
     expect(after.settingsRevision).not.toBe(before.settingsRevision)
-    expect(await get('feed', after)).toBeNull()
-    expect(await get('feed', before)).toBeNull()
+    expect(await get('feed', after, zodSchema1)).toBeNull()
+    expect(await get('feed', before, zodSchema1)).toBeNull()
   })
 
   it('an unrelated save keeps feed/calendar rows addressable', async () => {
@@ -190,9 +198,12 @@ describe('settings sections — section-scoped representation generations', () =
     await updateBlogSettingsSection(db, 'security', { csrf: { enabled: false } }, null)
     await updateBlogSettingsSection(db, 'backup', { retention: { days: 31 } }, null)
 
-    expect(await get('feed', feed)).toEqual({ rss: '<rss/>', atom: '<feed/>' })
-    expect(await get('calendar', calendar)).toEqual(Buffer.from('png'))
-    expect(await get('sitemap', sitemap)).toBe('<urlset/>')
+    expect(await get('feed', feed, zodSchema1)).toEqual({
+      rss: '<rss/>',
+      atom: '<feed/>',
+    })
+    expect(await get('calendar', calendar, zodSchema2)).toEqual(Buffer.from('png'))
+    expect(await get('sitemap', sitemap, zodSchema3.trim())).toBe('<urlset/>')
   })
 
   it('drops every settings-derived bucket variant on a real section update', async () => {
@@ -213,11 +224,11 @@ describe('settings sections — section-scoped representation generations', () =
     const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null)
     expect(result.warnings).toEqual([])
 
-    expect(await get('feed', feed)).toBeNull()
-    expect(await get('feed', { ...feed, locale: 'en-US' })).toBeNull()
-    expect(await get('calendar', calendar)).toBeNull()
-    expect(await get('calendar', { ...calendar, theme: 'dark', locale: 'zh-TW' })).toBeNull()
-    expect(await get('searchResult', { generation: 1, parts: ['hit'] })).toEqual(['tag:1'])
+    expect(await get('feed', feed, zodSchema1)).toBeNull()
+    expect(await get('feed', { ...feed, locale: 'en-US' }, zodSchema1)).toBeNull()
+    expect(await get('calendar', calendar, zodSchema2)).toBeNull()
+    expect(await get('calendar', { ...calendar, theme: 'dark', locale: 'zh-TW' }, zodSchema2)).toBeNull()
+    expect(await get('searchResult', { generation: 1, parts: ['hit'] }, zodSchema4)).toEqual(['tag:1'])
 
     for (const bucket of ['feed', 'calendar', 'og', 'sitemap'] as const) {
       expect(await countEntryFiles(bucket)).toBe(0)
@@ -231,7 +242,7 @@ describe('settings sections — section-scoped representation generations', () =
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    const pendingFeed = through('feed', before, async () => {
+    const pendingFeed = through('feed', before, zodSchema1, async () => {
       await gate
       settled = true
       return { rss: '<stale/>', atom: '<stale/>' }
@@ -244,13 +255,19 @@ describe('settings sections — section-scoped representation generations', () =
     release()
     await pendingFeed
     await vi.waitFor(async () => {
-      expect(await get('feed', before)).toEqual({ rss: '<stale/>', atom: '<stale/>' })
+      expect(await get('feed', before, zodSchema1)).toEqual({
+        rss: '<stale/>',
+        atom: '<stale/>',
+      })
     })
 
     const after = feedParams()
     expect(after.settingsRevision).not.toBe(before.settingsRevision)
-    expect(await get('feed', before)).toEqual({ rss: '<stale/>', atom: '<stale/>' })
-    expect(await get('feed', after)).toBeNull()
+    expect(await get('feed', before, zodSchema1)).toEqual({
+      rss: '<stale/>',
+      atom: '<stale/>',
+    })
+    expect(await get('feed', after, zodSchema1)).toBeNull()
   })
 
   it('routes a bucket-clear failure into the save warning channel', async () => {

@@ -175,10 +175,7 @@ function MaxMindRemoteUpdateRow() {
 
 export function AnalyticsForm({ analytics }: AnalyticsFormProps) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<
-    AnalyticsSettings,
-    { trackAdmin: boolean; keepBotRows: boolean; geoipAutoUpdate: boolean }
-  >({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'analytics',
     source: analytics,
     toState: (source) => ({

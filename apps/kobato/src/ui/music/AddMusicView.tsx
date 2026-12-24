@@ -1,5 +1,7 @@
 import type { MetingSearchHit, MetingSource } from '@kobato/api/contracts/admin/music'
 
+import { METING_SOURCES } from '@kobato/api/contracts/admin/music'
+import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { transitions } from '@kobato/sdk/document/motion'
@@ -188,7 +190,7 @@ export function AddMusicView() {
             <Select
               items={SOURCE_OPTIONS.map((item) => ({ value: item.value, label: t(item.labelId) }))}
               value={source}
-              onValueChange={(value) => setSource((value ?? 'netease') as MetingSource)}
+              onValueChange={(value) => setSource(isMemberOf(METING_SOURCES, value) ? value : 'netease')}
             >
               <div className="w-28">
                 <SelectTrigger id="add-music-source-full" size="sm" variant="dim" full />

@@ -1,5 +1,10 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { createInflight } from '@kobato/server/infra/cache/inflight'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.number()
+const zodSchema2 = verbatimStringSchema
 
 describe('infra/cache/inflight — createInflight', () => {
   it('dedupes concurrent calls for the same key into a single promise', async () => {
@@ -12,8 +17,8 @@ describe('infra/cache/inflight — createInflight', () => {
         resolveLoader = resolve
       })
 
-    const a = inflight('k', loader)
-    const b = inflight('k', loader)
+    const a = inflight.run('k', loader, zodSchema1)
+    const b = inflight.run('k', loader, zodSchema1)
     expect(runs).toBe(1)
     expect(inflight.size()).toBe(1)
 
@@ -26,7 +31,7 @@ describe('infra/cache/inflight — createInflight', () => {
 
   it('releases the entry once the underlying promise settles', async () => {
     const inflight = createInflight()
-    const result = inflight('k', () => Promise.resolve(7))
+    const result = inflight.run('k', () => Promise.resolve(7), zodSchema1)
     expect(inflight.size()).toBe(1)
     await result
     expect(inflight.size()).toBe(0)
@@ -34,7 +39,7 @@ describe('infra/cache/inflight — createInflight', () => {
 
   it('releases the entry on rejection too (no permanent stickiness)', async () => {
     const inflight = createInflight()
-    const failing = inflight('k', () => Promise.reject(new Error('boom')))
+    const failing = inflight.run('k', () => Promise.reject(new Error('boom')), zodSchema1)
     await expect(failing).rejects.toThrow('boom')
     expect(inflight.size()).toBe(0)
   })
@@ -44,14 +49,22 @@ describe('infra/cache/inflight — createInflight', () => {
     let aRuns = 0
     let bRuns = 0
     await Promise.all([
-      inflight('a', async () => {
-        aRuns += 1
-        return 'A'
-      }),
-      inflight('b', async () => {
-        bRuns += 1
-        return 'B'
-      }),
+      inflight.run(
+        'a',
+        async () => {
+          aRuns += 1
+          return 'A'
+        },
+        zodSchema2.trim(),
+      ),
+      inflight.run(
+        'b',
+        async () => {
+          bRuns += 1
+          return 'B'
+        },
+        zodSchema2.trim(),
+      ),
     ])
     expect(aRuns).toBe(1)
     expect(bRuns).toBe(1)

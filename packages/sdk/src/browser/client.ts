@@ -1,7 +1,7 @@
 import { createKobatoClient } from '@kobato/api/client/create-client'
 import { useInsertionEffect } from 'react'
 
-const csrfStore = { token: null as string | null }
+const csrfStore: { token: string | null } = { token: null }
 
 export function setCsrfToken(token: string) {
   csrfStore.token = token

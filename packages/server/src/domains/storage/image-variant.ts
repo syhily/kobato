@@ -9,6 +9,9 @@ import { getLogger } from '@kobato/server/infra/logger'
 import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import z from 'zod'
+
+const zodSchema1 = z.instanceof(Buffer)
 
 const log = getLogger('storage.image-variant')
 
@@ -79,7 +82,7 @@ export async function resolveImageVariant(
   const quality = request.quality ?? DEFAULT_VARIANT_QUALITY
   const variant = `${source.etag}:${request.width}x${request.height}:${quality}:${format}:v${IMAGE_VARIANT_PIPELINE_VERSION}`
   try {
-    const cached = await through('imageVariant', { source: key, variant }, async () => {
+    const cached = await through('imageVariant', { source: key, variant }, zodSchema1, async () => {
       const transformed = await transformImageBuffer(
         { buffer: await readFile(source.absPath), width: request.width, height: request.height, quality, format },
         'storage.variant',

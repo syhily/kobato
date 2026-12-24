@@ -71,8 +71,10 @@ export const cva =
 
     const { variants, defaultVariants } = config
 
-    const propsRecord = props as Record<string, unknown> | undefined
-    const defaultVariantsRecord = defaultVariants as Record<string, unknown> | undefined
+    const propsRecord: Readonly<Record<string, unknown>> | undefined = props ? { ...props } : undefined
+    const defaultVariantsRecord: Readonly<Record<string, unknown>> | undefined = defaultVariants
+      ? { ...defaultVariants }
+      : undefined
     const getVariantClassNames = Object.keys(variants).map((variant) => {
       const variantProp = propsRecord?.[variant]
       const defaultVariantProp = defaultVariantsRecord?.[variant]
@@ -98,7 +100,7 @@ export const cva =
       }, {})
 
     const getCompoundVariantClassNames = config?.compoundVariants?.reduce(
-      (acc, { class: cvClass, className: cvClassName, ...compoundVariantOptions }) =>
+      (acc: ClassValue[], { class: cvClass, className: cvClassName, ...compoundVariantOptions }) =>
         Object.entries(compoundVariantOptions).every(([key, value]) =>
           Array.isArray(value)
             ? value.includes(
@@ -114,7 +116,7 @@ export const cva =
         )
           ? acc.concat(cvClass, cvClassName)
           : acc,
-      [] as ClassValue[],
+      [],
     )
 
     return cx(base, getVariantClassNames, getCompoundVariantClassNames, props?.class, props?.className)

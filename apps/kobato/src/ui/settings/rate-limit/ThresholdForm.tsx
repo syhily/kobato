@@ -235,7 +235,7 @@ function BucketTable({
 
 export function ThresholdForm({ rateLimit }: RateLimitFormProps) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<RateLimitSettings, RateLimitSettings>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'rateLimit',
     source: rateLimit,
     toState: (source) => source,

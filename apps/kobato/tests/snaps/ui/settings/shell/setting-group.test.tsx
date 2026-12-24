@@ -1,3 +1,4 @@
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { Database, FileText, Mail, Settings } from 'lucide-react'
@@ -168,17 +169,10 @@ describe('snapshot: SettingsNav', () => {
 })
 
 describe('snapshot: useSettingsCard', () => {
-  interface Source {
-    title: string
-  }
-  interface State {
-    title: string
-  }
-
   function TestCard() {
-    const { form, display, settingGroupProps } = useSettingsCard<Source, State>({
+    const { form, display, settingGroupProps } = useSettingsCard({
       section: 'general',
-      source: { title: 'Hello' },
+      source: { ...structuredClone(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!), title: 'Hello' },
       toState: (s) => ({ title: s.title }),
       fromState: (state) => ({ title: state.title }),
     })

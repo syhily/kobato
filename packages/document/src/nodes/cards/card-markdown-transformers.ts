@@ -120,7 +120,28 @@ function galleryImageEntry(image: object, field: string, index: number): Gallery
       )
     }
   }
-  return entry as GalleryImage
+  return {
+    ...(entry.src !== undefined ? { src: optionalStringField(entry, 'src') } : {}),
+    ...(entry.fileName !== undefined ? { fileName: optionalStringField(entry, 'fileName') } : {}),
+    ...(entry.alt !== undefined ? { alt: optionalStringField(entry, 'alt') } : {}),
+    ...(entry.caption !== undefined ? { caption: optionalStringField(entry, 'caption') } : {}),
+    ...(entry.href !== undefined ? { href: optionalStringField(entry, 'href') } : {}),
+    ...(entry.previewSrc !== undefined ? { previewSrc: optionalStringField(entry, 'previewSrc') } : {}),
+    ...(entry.title !== undefined ? { title: optionalStringField(entry, 'title') } : {}),
+    ...(entry.width !== undefined ? { width: requiredNumberField(entry, 'width') } : {}),
+    ...(entry.height !== undefined ? { height: requiredNumberField(entry, 'height') } : {}),
+    ...(entry.row !== undefined ? { row: requiredNumberField(entry, 'row') } : {}),
+  }
+}
+
+function optionalStringField(entry: Record<string, unknown>, key: string): string | undefined {
+  const value = entry[key]
+  return typeof value === 'string' ? value : undefined
+}
+
+function requiredNumberField(entry: Record<string, unknown>, key: string): number | undefined {
+  const value = entry[key]
+  return typeof value === 'number' ? value : undefined
 }
 
 function galleryImages(value: unknown, field: string): GalleryImage[] {

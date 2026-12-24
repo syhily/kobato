@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
@@ -23,9 +24,9 @@ import z from 'zod'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 const toastMock = vi.mocked(toast)
 
-interface Source {
-  title: string
-}
+type Source = NonNullable<typeof TEST_BLOG_SETTINGS_BUNDLE.siteIdentity>
+const BASE: Source = structuredClone(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!)
+const src = (title: string): Source => ({ ...BASE, title })
 
 interface State {
   title: string
@@ -75,11 +76,11 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('stays clean after saving a value the schema trims — no repeat PATCH on later flushes', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, flushOnBlur } = useSettingsCard<Source, State>(makeCardProps(source, trimmedTitleSchema))
+      const { form, flushOnBlur } = useSettingsCard(makeCardProps(source, trimmedTitleSchema))
       return <input aria-label="title" {...form.register('title')} onBlur={flushOnBlur} />
     }
 
-    renderUi(<Harness source={{ title: 'Hello' }} />)
+    renderUi(<Harness source={src('Hello')} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: '  Typed  ' } })
@@ -94,7 +95,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('keeps the invalid input and its error when validation rejects a whole-card save', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, save } = useSettingsCard<Source, State>(makeCardProps(source, requiredTitleSchema))
+      const { form, save } = useSettingsCard(makeCardProps(source, requiredTitleSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} />
@@ -111,7 +112,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
       )
     }
 
-    renderUi(<Harness source={{ title: 'Hello' }} />)
+    renderUi(<Harness source={src('Hello')} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: '' } })
@@ -126,7 +127,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('keeps the invalid input and its error through a blur-triggered flush', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, flushOnBlur } = useSettingsCard<Source, State>(makeCardProps(source, minTwoTitleSchema))
+      const { form, flushOnBlur } = useSettingsCard(makeCardProps(source, minTwoTitleSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} onBlur={flushOnBlur} />
@@ -135,7 +136,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
       )
     }
 
-    renderUi(<Harness source={{ title: 'Hello' }} />)
+    renderUi(<Harness source={src('Hello')} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'A' } })
@@ -149,7 +150,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('localizes a custom issue through its own params bag ({label})', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, save } = useSettingsCard<Source, State>(makeCardProps(source, s3FieldRequiredSchema))
+      const { form, save } = useSettingsCard(makeCardProps(source, s3FieldRequiredSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} />
@@ -165,7 +166,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
       )
     }
 
-    renderUi(<Harness source={{ title: 'Hello' }} />)
+    renderUi(<Harness source={src('Hello')} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'bad' } })
@@ -178,7 +179,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('localizes a Zod default issue when the schema leaves the message slot empty', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, save } = useSettingsCard<Source, State>(makeCardProps(source, maxLengthSchema))
+      const { form, save } = useSettingsCard(makeCardProps(source, maxLengthSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} />
@@ -194,7 +195,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
       )
     }
 
-    renderUi(<Harness source={{ title: 'Hello' }} />)
+    renderUi(<Harness source={src('Hello')} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'abcdef' } })
@@ -206,23 +207,28 @@ describe('useSettingsCard — schema-aware save baseline', () => {
   })
 })
 
-interface ToggleSource {
-  title: string
-  enabled: boolean
-}
+type ToggleSource = NonNullable<typeof TEST_BLOG_SETTINGS_BUNDLE.observability>
 
 interface ToggleState {
   title: string
   enabled: boolean
 }
 
+const toggleSource = (title: string, enabled: boolean): ToggleSource => ({
+  observability: {
+    ...structuredClone(TEST_BLOG_SETTINGS_BUNDLE.observability!.observability),
+    endpoint: title,
+    enabled,
+  },
+})
+
 function makeToggleProps(source: ToggleSource, schema?: z.ZodType<ToggleState, any>) {
   return {
-    section: 'general' as const,
+    section: 'observability' as const,
     source,
     schema,
-    toState: (s: ToggleSource): ToggleState => ({ title: s.title, enabled: s.enabled }),
-    fromState: (state: ToggleState) => ({ title: state.title, enabled: state.enabled }),
+    toState: (s: ToggleSource): ToggleState => ({ title: s.observability.endpoint, enabled: s.observability.enabled }),
+    fromState: (state: ToggleState) => ({ observability: { endpoint: state.title, enabled: state.enabled } }),
   }
 }
 
@@ -241,7 +247,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
 
   it('a switch save commits ONLY its own field — a sibling’s half-typed text never rides along', async () => {
     function Harness({ source }: { source: ToggleSource }) {
-      const { form, save, flushOnBlur } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source))
+      const { form, save, flushOnBlur } = useSettingsCard(makeToggleProps(source))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} onBlur={flushOnBlur} />
@@ -258,23 +264,26 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
       )
     }
 
-    renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
+    renderUi(<Harness source={toggleSource('Hello', false)} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'Half typed' } })
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
 
     await waitFor(() => expect(stub.commits).toHaveLength(1))
-    expect(stub.commits[0]).toEqual({ section: 'general', payload: { enabled: true } })
+    expect(stub.commits[0]).toEqual({ section: 'observability', payload: { observability: { enabled: true } } })
 
     fireEvent.blur(input)
     await waitFor(() => expect(stub.commits).toHaveLength(2))
-    expect(stub.commits[1]).toEqual({ section: 'general', payload: { title: 'Half typed' } })
+    expect(stub.commits[1]).toEqual({
+      section: 'observability',
+      payload: { observability: { endpoint: 'Half typed' } },
+    })
   })
 
   it('a rejected field save rolls back only the trigger field and preserves sibling edits', async () => {
     function Harness({ source }: { source: ToggleSource }) {
-      const { form, save } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source, rejectEnabledSchema))
+      const { form, save } = useSettingsCard(makeToggleProps(source, rejectEnabledSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} />
@@ -291,7 +300,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
       )
     }
 
-    renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
+    renderUi(<Harness source={toggleSource('Hello', false)} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'Half typed' } })
@@ -305,7 +314,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
 
   it('rolls a server-rejected field commit back to the committed value, and a later flush never re-posts it', async () => {
     function Harness({ source }: { source: ToggleSource }) {
-      const { form, save, flushOnBlur } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source))
+      const { form, save, flushOnBlur } = useSettingsCard(makeToggleProps(source))
       const enabled = useWatch({ control: form.control, name: 'enabled' })
       return (
         <div>
@@ -332,26 +341,29 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
       }
       return { warnings: [], section: {} }
     })
-    renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
+    renderUi(<Harness source={toggleSource('Hello', false)} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'Half typed' } })
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
 
     await waitFor(() => expect(stub.commits).toHaveLength(1))
-    expect(stub.commits[0]).toEqual({ section: 'general', payload: { enabled: true } })
+    expect(stub.commits[0]).toEqual({ section: 'observability', payload: { observability: { enabled: true } } })
     await waitFor(() => expect(screen.getByTestId('enabled')).toHaveTextContent('false'))
     expect(input).toHaveValue('Half typed')
 
     fireEvent.blur(input)
     await waitFor(() => expect(stub.commits).toHaveLength(2))
-    expect(stub.commits[1]).toEqual({ section: 'general', payload: { title: 'Half typed' } })
+    expect(stub.commits[1]).toEqual({
+      section: 'observability',
+      payload: { observability: { endpoint: 'Half typed' } },
+    })
   })
 
   it('does not clobber a newer edit when the in-flight field commit is rejected', async () => {
     const gate = deferred<null>()
     function Harness({ source }: { source: ToggleSource }) {
-      const { form, save } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source))
+      const { form, save } = useSettingsCard(makeToggleProps(source))
       const enabled = useWatch({ control: form.control, name: 'enabled' })
       return (
         <div>
@@ -387,7 +399,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
       }
       return { warnings: [], section: {} }
     })
-    renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
+    renderUi(<Harness source={toggleSource('Hello', false)} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
     await waitFor(() => expect(stub.commits).toHaveLength(1))
@@ -398,7 +410,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
 
   it('a control that fired without moving its value commits nothing', async () => {
     function Harness({ source }: { source: ToggleSource }) {
-      const { save } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source))
+      const { save } = useSettingsCard(makeToggleProps(source))
       return (
         <button
           type="button"
@@ -411,30 +423,29 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
       )
     }
 
-    renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
+    renderUi(<Harness source={toggleSource('Hello', false)} />)
     fireEvent.click(screen.getByRole('button', { name: 'reselect' }))
     await settleSaveChains()
     expect(stub.commits).toHaveLength(0)
   })
 })
 
-interface TwoFieldSource {
-  title: string
-  other: string
-}
+type TwoFieldSource = Source
 
 interface TwoFieldState {
   title: string
   other: string
 }
 
+const twoFieldSource = (title: string, other: string): TwoFieldSource => ({ ...BASE, title, description: other })
+
 function makeTwoFieldProps(source: TwoFieldSource, schema?: z.ZodType<TwoFieldState, any>) {
   return {
     section: 'general' as const,
     source,
     schema,
-    toState: (s: TwoFieldSource): TwoFieldState => ({ title: s.title, other: s.other }),
-    fromState: (state: TwoFieldState) => ({ title: state.title, other: state.other }),
+    toState: (s: TwoFieldSource): TwoFieldState => ({ title: s.title, other: s.description }),
+    fromState: (state: TwoFieldState) => ({ title: state.title, description: state.other }),
   }
 }
 
@@ -457,9 +468,7 @@ function FlushHarness({
   schema?: z.ZodType<TwoFieldState, any>
   results: boolean[]
 }) {
-  const { form, save, flush, flushOnBlur } = useSettingsCard<TwoFieldSource, TwoFieldState>(
-    makeTwoFieldProps(source, schema),
-  )
+  const { form, save, flush, flushOnBlur } = useSettingsCard(makeTwoFieldProps(source, schema))
   return (
     <div>
       <input aria-label="title" {...form.register('title')} onBlur={flushOnBlur} />
@@ -497,7 +506,7 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
 
   it('resolves true for a clean card without posting', async () => {
     const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
+    renderUi(<FlushHarness source={twoFieldSource('Hello', 'x')} results={results} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
     await waitFor(() => expect(results).toEqual([true]))
@@ -506,9 +515,9 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
 
   it('dedupes two concurrent flushes into a single POST', async () => {
     const gate = deferred<null>()
-    stub.respond(() => gate.promise.then(() => ({ warnings: [], section: { title: 'New' } })))
+    stub.respond(() => gate.promise.then(() => ({ warnings: [], section: { ...BASE, title: 'New' } })))
     const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
+    renderUi(<FlushHarness source={twoFieldSource('Hello', 'x')} results={results} />)
 
     fireEvent.change(screen.getByRole('textbox', { name: 'title' }), { target: { value: 'New' } })
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
@@ -531,7 +540,7 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
       return { warnings: [], section: call.payload }
     })
     const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
+    renderUi(<FlushHarness source={twoFieldSource('Hello', 'x')} results={results} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'save-other' }))
     await waitFor(() => expect(stub.commits).toHaveLength(1))
@@ -557,7 +566,7 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
       return { warnings: [], section: call.payload }
     })
     const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
+    renderUi(<FlushHarness source={twoFieldSource('Hello', 'x')} results={results} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'First' } })
@@ -575,7 +584,7 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
 
   it('reports false on a validation failure WITHOUT resetting unsaved input', async () => {
     const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} schema={tooShortFlushSchema} results={results} />)
+    renderUi(<FlushHarness source={twoFieldSource('Hello', 'x')} schema={tooShortFlushSchema} results={results} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'A' } })
@@ -597,7 +606,7 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
       return { warnings: [], section: {} }
     })
     const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
+    renderUi(<FlushHarness source={twoFieldSource('Hello', 'x')} results={results} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'Retry me' } })

@@ -7,6 +7,10 @@ import { getLogger } from '@kobato/server/infra/logger'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { format } from 'date-fns'
+import { Buffer } from 'node:buffer'
+import z from 'zod'
+
+const zodSchema1 = z.instanceof(Buffer)
 
 const log = getLogger('render.warmup')
 
@@ -14,7 +18,7 @@ function warmContentCaches(og: OgWarmTarget): void {
   const snapshot = getBlogSettingsSnapshotSync()
   const localization = resolveAppLocalization(snapshot)
 
-  void through('og', { ...og, settingsRevision: localization.revisions.og }, () =>
+  void through('og', { ...og, settingsRevision: localization.revisions.og }, zodSchema1, () =>
     drawOpenGraph(og, snapshot.bundle),
   ).catch((err: unknown) => {
     log.warn('OG render warmup failed', {
@@ -35,6 +39,7 @@ function warmContentCaches(og: OgWarmTarget): void {
         version: APP_VERSION,
         settingsRevision: localization.revisions.calendar,
       },
+      zodSchema1,
       () => renderCalendar(today, theme, localization.locale, snapshot.bundle),
     ).catch((err: unknown) => {
       log.warn('calendar render warmup failed', {

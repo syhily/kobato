@@ -147,7 +147,7 @@ const homeExtraSchema: z.ZodType<HomeExtra> = z.looseObject({
   sidebar: homeSidebarPayloadSchema,
 })
 
-const homeListingPageLoaderDataSchema: z.ZodType<ListingPageLoaderData<HomeExtra>> = z.looseObject({
+export const homeListingPageLoaderDataSchema: z.ZodType<ListingPageLoaderData<HomeExtra>> = z.looseObject({
   ...listingPageShape,
   extra: homeExtraSchema,
 })
@@ -220,7 +220,7 @@ export interface PostDetailPayload {
   critical: DetailCriticalPayload
 }
 
-const postDetailPayloadSchema: z.ZodType<PostDetailPayload> = z.looseObject({
+export const postDetailPayloadSchema: z.ZodType<PostDetailPayload> = z.looseObject({
   post: detailPostShellSchema,
   bodyHtml: verbatimStringSchema,
   visibleTags: z.array(clientTagSchema),
@@ -252,7 +252,7 @@ export interface PageDetailPayload {
   critical: DetailCriticalPayload
 }
 
-const pageDetailPayloadSchema: z.ZodType<PageDetailPayload> = z.looseObject({
+export const pageDetailPayloadSchema: z.ZodType<PageDetailPayload> = z.looseObject({
   page: detailPageShellSchema,
   bodyHtml: verbatimStringSchema,
   friends: z.array(friendSchema),
@@ -297,12 +297,19 @@ export const contentCategoriesListInputSchema = z.object({
   ifNoneMatch: z.string().trim().optional(),
 })
 
+export const categoriesListPayloadSchema = z.object({ categories: z.array(categorySchema) })
+
+export const archivesPayloadSchema = z.object({
+  resolvedPosts: z.array(listingPostCardWithMetadataSchema),
+  listingNowIso: z.string().trim(),
+})
+
 export const contentCategoriesListOutputSchema = z.union([
   contentNotModifiedSignalSchema,
   z.object({
     kind: z.literal('ok'),
     etag: z.string().trim(),
-    payload: z.object({ categories: z.array(categorySchema) }),
+    payload: categoriesListPayloadSchema,
   }),
 ])
 export type ContentCategoriesListOutput = z.output<typeof contentCategoriesListOutputSchema>
@@ -316,10 +323,7 @@ export const contentArchivesOutputSchema = z.union([
   z.object({
     kind: z.literal('ok'),
     etag: z.string().trim(),
-    payload: z.object({
-      resolvedPosts: z.array(listingPostCardWithMetadataSchema),
-      listingNowIso: z.string().trim(),
-    }),
+    payload: archivesPayloadSchema,
   }),
 ])
 export type ContentArchivesOutput = z.output<typeof contentArchivesOutputSchema>

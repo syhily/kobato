@@ -38,13 +38,7 @@ export function BodyProjectionCard() {
 
     try {
       while (true) {
-        const data = (await orpc.admin.renders.reprojectBodies({ batchSize: 5, offset })) as {
-          processed: number
-          failed: number
-          rewritten: number
-          total: number
-          nextOffset: number | null
-        }
+        const data = await orpc.admin.renders.reprojectBodies({ batchSize: 5, offset })
         total = data.total
         processed += data.processed
         rewritten += data.rewritten

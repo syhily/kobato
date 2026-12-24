@@ -2,6 +2,7 @@ import type { AvatarSource } from '@kobato/api/floor/assets/avatar'
 
 import { GRAVATAR_MIRROR_URLS } from '@kobato/api/floor/assets/gravatar'
 import { encodedEmail } from '@kobato/api/floor/auth/security'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { user } from '@kobato/db/sqlite/schema/user'
 import {
@@ -29,6 +30,10 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.object({ status: z.union([z.literal(0), z.literal(1)]), buffer: z.instanceof(Buffer).nullable() })
+const zodSchema2 = verbatimStringSchema
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 __setDnsLookupForTests(dnsSeam)
@@ -120,7 +125,7 @@ function mockFetch(responses: Array<Response | (() => Response)>) {
 }
 
 async function cachedAvatar(size: number, email: string): Promise<AvatarEntry | null> {
-  return get<'avatar', AvatarEntry>('avatar', { size, email })
+  return get('avatar', { size, email }, zodSchema1)
 }
 
 describe('domains/comments/services/avatar — resolveAvatarSize', () => {
@@ -477,7 +482,7 @@ describe('domains/comments/services/avatar — fetchGithubAvatarDataUrl', () => 
 
     const first = await fetchGithubAvatarDataUrl()
     await vi.waitFor(async () => {
-      expect(await get('githubAvatar', {})).toBe('data:image/png;base64,iVBORw==')
+      expect(await get('githubAvatar', {}, zodSchema2.trim())).toBe('data:image/png;base64,iVBORw==')
     })
     const second = await fetchGithubAvatarDataUrl()
 
@@ -494,7 +499,7 @@ describe('domains/comments/services/avatar — fetchGithubAvatarDataUrl', () => 
 
     expect(await fetchGithubAvatarDataUrl()).toBe('')
     await vi.waitFor(async () => {
-      expect(await get('githubAvatar', {})).toBe('')
+      expect(await get('githubAvatar', {}, zodSchema2.trim())).toBe('')
     })
     expect(await fetchGithubAvatarDataUrl()).toBe('')
     expect(fetchFn).toHaveBeenCalledTimes(1)
@@ -521,7 +526,7 @@ describe('domains/comments/services/avatar — fetchGithubAvatarDataUrl', () => 
 
     expect(await fetchGithubAvatarDataUrl()).toBe('data:image/png;base64,iVBORw==')
     await vi.waitFor(async () => {
-      expect(await get('githubAvatar', {})).toBe('data:image/png;base64,iVBORw==')
+      expect(await get('githubAvatar', {}, zodSchema2.trim())).toBe('data:image/png;base64,iVBORw==')
     })
 
     vi.setSystemTime(new Date(start.getTime() + 6 * 60 * 1000))

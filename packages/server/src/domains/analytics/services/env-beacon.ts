@@ -21,7 +21,7 @@ import {
   writeDeadLetter,
 } from '@kobato/server/infra/db/insert-batcher'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const BATCHER_NAME = 'DeviceEnvBeaconBatcher'
 
@@ -95,10 +95,10 @@ function deserializeFromDeadLetter(line: string): DeviceEnvClientRow | null {
   return deserializeDeadLetterJsonLine(line, reviveClientRow)
 }
 
-const writerSlot = sharedInstance(
+const envBeaconWriterKey = defineSharedInstance<CallbackSlot<() => AnalyticsWriter>>(
   'domains/analytics.device-env-beacon.writer',
-  () => new CallbackSlot<() => AnalyticsWriter>(),
 )
+const writerSlot = sharedInstance(envBeaconWriterKey, () => new CallbackSlot<() => AnalyticsWriter>())
 
 export function wireDeviceEnvBeaconBatcher(deps: { getWriter: () => AnalyticsWriter }): void {
   writerSlot.set(deps.getWriter)

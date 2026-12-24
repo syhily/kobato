@@ -1,7 +1,6 @@
 import type { Dirent } from 'node:fs'
 
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isInMemoryPath } from '@kobato/db/sqlite/database'
 import { serverConfig } from '@kobato/server/infra/config'
 import { Buffer } from 'node:buffer'
@@ -152,13 +151,14 @@ export interface StoredEntry<T> {
   expiresAtMs: number
 }
 
-export async function getItemWithExpiry<T>(bucket: string, fullKey: string): Promise<StoredEntry<T> | null> {
+export async function getItemWithExpiry(bucket: string, fullKey: string): Promise<StoredEntry<unknown> | null> {
   const envelope = await readEnvelope(bucket, fullKey)
   if (envelope === null) {
     return null
   }
-  const parsed: unknown = JSON.parse(envelope.payload.toString('utf8'))
-  return { value: unsafeCast<T>(parsed), expiresAtMs: envelope.expiresAtMs }
+  const text: string = envelope.payload.toString('utf8')
+  const value: unknown = JSON.parse(text)
+  return { value, expiresAtMs: envelope.expiresAtMs }
 }
 
 export async function setItem(

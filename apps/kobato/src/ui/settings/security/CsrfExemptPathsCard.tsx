@@ -5,7 +5,7 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
-import { type ExemptPathRow, MAX_EXEMPT_PATHS } from '@/ui/settings/security/model'
+import { MAX_EXEMPT_PATHS } from '@/ui/settings/security/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
@@ -14,7 +14,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function CsrfExemptPathsCard({ security }: { security: SecuritySettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, flushOnBlur } = useSettingsCard<SecuritySettings, { exemptPaths: ExemptPathRow[] }>({
+  const { form, settingGroupProps, flushOnBlur } = useSettingsCard({
     section: 'security',
     source: security,
     toState: (source) => ({

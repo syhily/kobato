@@ -13,17 +13,11 @@ import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
 import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-import {
-  type DailyQuoteState,
-  isQuoteRow,
-  MAX_CUSTOM_QUOTES,
-  MIN_CUSTOM_QUOTES,
-  SOURCE_OPTIONS,
-} from '@/ui/settings/sidebar/model'
+import { isQuoteRow, MAX_CUSTOM_QUOTES, MIN_CUSTOM_QUOTES, SOURCE_OPTIONS } from '@/ui/settings/sidebar/model'
 
 export function DailyQuoteCard({ sidebar }: { sidebar: SidebarSettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save, isSaving } = useSettingsCard<SidebarSettings, DailyQuoteState>({
+  const { form, settingGroupProps, save, isSaving } = useSettingsCard({
     section: 'sidebar',
     source: sidebar,
     toState: (source) => ({

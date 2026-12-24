@@ -8,7 +8,7 @@ export function startRouteWarmup(chunks: string | string[]): void {
     return
   }
 
-  const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection
+  const connection = readNavigatorConnection(navigator)
   if (connection?.saveData) {
     return
   }
@@ -59,5 +59,21 @@ export function startRouteWarmup(chunks: string | string[]): void {
       }
     }
     document.addEventListener('visibilitychange', onVisible)
+  }
+}
+
+function readNavigatorConnection(nav: Navigator): NetworkInformationLike | undefined {
+  if (!('connection' in nav)) {
+    return undefined
+  }
+  const value: unknown = Reflect.get(nav, 'connection')
+  if (typeof value !== 'object' || value === null) {
+    return undefined
+  }
+  const saveData: unknown = Reflect.get(value, 'saveData')
+  const effectiveType: unknown = Reflect.get(value, 'effectiveType')
+  return {
+    ...(typeof saveData === 'boolean' ? { saveData } : {}),
+    ...(typeof effectiveType === 'string' ? { effectiveType } : {}),
   }
 }

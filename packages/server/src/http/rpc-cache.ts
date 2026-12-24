@@ -1,9 +1,9 @@
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { RepresentationFingerprint } from '@kobato/server/infra/http/etag'
 import type { CacheStore } from '@orpc/experimental-cache'
+import type z from 'zod'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { rpcCacheStore, rpcCacheWaitUntil } from '@kobato/server/infra/cache/rpc-store'
 import { listingRepresentation, representationFromLocalization } from '@kobato/server/infra/http/etag'
 import { revalidate } from '@orpc/experimental-cache'
@@ -58,6 +58,7 @@ export async function rpcReadCache<T>(
   keyParts: readonly (string | number | boolean | null)[],
   policy: RpcReadCachePolicy,
   load: () => Promise<T>,
+  schema: z.ZodType<T>,
 ): Promise<T> {
   if (context.viewer !== null) {
     return load()
@@ -78,5 +79,9 @@ export async function rpcReadCache<T>(
     swr: policy.swrMs ?? 0,
     waitUntil: rpcCacheWaitUntil,
   })
-  return unsafeCast<T>(entry.output)
+  const parsed = schema.safeParse(entry.output)
+  if (!parsed.success) {
+    return load()
+  }
+  return parsed.data
 }

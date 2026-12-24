@@ -11,7 +11,16 @@ import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
-import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import {
+  archivesPayloadSchema,
+  categoriesListPayloadSchema,
+  contentRedirectSignalSchema,
+  homeListingPageLoaderDataSchema,
+  isContentRedirectSignal,
+  pageDetailPayloadSchema,
+  postDetailPayloadSchema,
+} from '@kobato/api/contracts/public/content'
+import { listingPageLoaderDataSchema } from '@kobato/api/floor/catalog/schema'
 import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
 import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
 import { parseThemeCookie } from '@kobato/api/floor/settings/presentation'
@@ -38,7 +47,7 @@ import { loadHomeData } from '@kobato/server/http/pipelines/home'
 import { listingPipeline } from '@kobato/server/http/pipelines/listing'
 import { loadPagePreview } from '@kobato/server/http/pipelines/page-preview'
 import { loadPostPreview } from '@kobato/server/http/pipelines/post-detail'
-import { servePublicRead } from '@kobato/server/http/pipelines/public-read'
+import { servePublicDetailRead, servePublicRead } from '@kobato/server/http/pipelines/public-read'
 import { searchPipeline } from '@kobato/server/http/pipelines/search'
 import { selectSidebarTags, sidebarSelection } from '@kobato/server/http/pipelines/sidebar-select'
 import { DETAIL_READ_CACHE, rpcReadCache, LISTING_READ_CACHE } from '@kobato/server/http/rpc-cache'
@@ -51,6 +60,26 @@ import {
   listingRepresentation,
 } from '@kobato/server/infra/http/etag'
 import { verifiedFrontendBootstrap } from '@kobato/server/infra/trace/frontend-gate'
+import z from 'zod'
+
+const zodSchema1 = z.union([homeListingPageLoaderDataSchema, contentRedirectSignalSchema])
+const zodSchema2 = z.union([listingPageLoaderDataSchema, contentRedirectSignalSchema])
+const zodSchema3 = z.union([
+  z.object({
+    etag: z.string().trim().nullable(),
+    target: z.object({ type: z.enum(['post', 'page']), ownerId: z.int() }),
+    payload: postDetailPayloadSchema,
+  }),
+  contentRedirectSignalSchema,
+])
+const zodSchema4 = z.union([
+  z.object({
+    etag: z.string().trim().nullable(),
+    target: z.object({ type: z.enum(['post', 'page']), ownerId: z.int() }),
+    payload: pageDetailPayloadSchema,
+  }),
+  contentRedirectSignalSchema,
+])
 
 const impl = implementPublic(contentContract)
 
@@ -144,19 +173,25 @@ async function scopedPostsListing({
 }
 
 const home = impl.home.handler(async ({ input, context }) => {
-  const verdict = await servePublicRead(
+  const verdict = await servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
-      rpcReadCache(context, 'listing', ['content.home', input.num ?? null], LISTING_READ_CACHE, () =>
-        loadHomeData({
-          db: context.db,
-          session: context.session,
-          num: input.num,
-          locale: context.localization.locale,
-          settings: context.settings,
-          revision: context.localization.revisions.listing,
-        }),
+      rpcReadCache(
+        context,
+        'listing',
+        ['content.home', input.num ?? null],
+        LISTING_READ_CACHE,
+        () =>
+          loadHomeData({
+            db: context.db,
+            session: context.session,
+            num: input.num,
+            locale: context.localization.locale,
+            settings: context.settings,
+            revision: context.localization.revisions.listing,
+          }),
+        zodSchema1,
       ),
     (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
   )
@@ -166,7 +201,7 @@ const home = impl.home.handler(async ({ input, context }) => {
 const postsList = impl.posts.list.handler(async ({ input, context }) => {
   const db = context.db
 
-  const verdict = await servePublicRead(
+  const verdict = await servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -211,6 +246,7 @@ const postsList = impl.posts.list.handler(async ({ input, context }) => {
             ogImageUrl: category.og ?? `/images/og/cats/${category.slug}.png`,
           })
         },
+        zodSchema2,
       ),
     (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
   )
@@ -223,7 +259,7 @@ const search = impl.use(resourceRateLimit).search.handler(async ({ input, contex
     clientAddress: context.clientAddress,
     requestFacts: context.requestFacts,
   }
-  const verdict = await servePublicRead(
+  const verdict = await servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -244,9 +280,16 @@ const categoriesList = impl.categories.list.handler(async ({ input, context }) =
     context,
     input.ifNoneMatch,
     () =>
-      rpcReadCache(context, 'listing', ['content.categories.list'], LISTING_READ_CACHE, async () => ({
-        categories: await listAllCategories(context.db),
-      })),
+      rpcReadCache(
+        context,
+        'listing',
+        ['content.categories.list'],
+        LISTING_READ_CACHE,
+        async () => ({
+          categories: await listAllCategories(context.db),
+        }),
+        categoriesListPayloadSchema,
+      ),
     (payload) => ({ etag: listingEtagFor(context, payload), target: null, value: payload }),
   )
   return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, payload: verdict.value } : verdict
@@ -257,20 +300,27 @@ const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, co
     context,
     input.ifNoneMatch,
     () =>
-      rpcReadCache(context, 'listing', ['content.archives'], LISTING_READ_CACHE, async () => {
-        const db = context.db
-        const listingNowIso = new Date().toISOString()
-        const posts = await listPublicPostCardsPaginated(db, 1, 10_000, {
-          includeHidden: true,
-          includeScheduled: false,
-        })
-        const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
-          likes: true,
-          views: true,
-          comments: false,
-        })
-        return { resolvedPosts, listingNowIso }
-      }),
+      rpcReadCache(
+        context,
+        'listing',
+        ['content.archives'],
+        LISTING_READ_CACHE,
+        async () => {
+          const db = context.db
+          const listingNowIso = new Date().toISOString()
+          const posts = await listPublicPostCardsPaginated(db, 1, 10_000, {
+            includeHidden: true,
+            includeScheduled: false,
+          })
+          const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
+            likes: true,
+            views: true,
+            comments: false,
+          })
+          return { resolvedPosts, listingNowIso }
+        },
+        archivesPayloadSchema,
+      ),
     (payload) => ({ etag: listingEtagFor(context, payload), target: null, value: payload }),
   )
   return verdict.kind === 'served' ? { kind: 'ok', etag: verdict.etag, payload: verdict.value } : verdict
@@ -343,12 +393,17 @@ async function loadPostDetailEntry(
 }
 
 const postBySlug = impl.posts.bySlug.handler(async ({ input, context }) => {
-  const verdict = await servePublicRead(
+  const verdict = await servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
-      rpcReadCache(context, 'detail', ['content.posts.bySlug', input.slug], DETAIL_READ_CACHE, () =>
-        loadPostDetailEntry(context, input.slug),
+      rpcReadCache(
+        context,
+        'detail',
+        ['content.posts.bySlug', input.slug],
+        DETAIL_READ_CACHE,
+        () => loadPostDetailEntry(context, input.slug),
+        zodSchema3,
       ),
     (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
   )
@@ -404,7 +459,7 @@ async function loadPageDetailEntry(
 }
 
 const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
-  const verdict = await servePublicRead(
+  const verdict = await servePublicDetailRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -414,6 +469,7 @@ const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
         ['content.pages.bySlug', input.slug, input.draft ?? false],
         DETAIL_READ_CACHE,
         () => loadPageDetailEntry(context, input.slug, input.draft === true),
+        zodSchema4,
       ),
     (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
   )

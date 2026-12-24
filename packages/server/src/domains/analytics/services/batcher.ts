@@ -27,7 +27,7 @@ import {
   writeDeadLetter,
 } from '@kobato/server/infra/db/insert-batcher'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const BATCHER_NAME = 'AccessLogBatcher'
 
@@ -111,10 +111,10 @@ function deadLetterPath(): string {
   return ANALYTICS_DEAD_LETTER_PATH
 }
 
-const writerSlot = sharedInstance(
+const accessLogWriterKey = defineSharedInstance<CallbackSlot<() => AnalyticsWriter>>(
   'domains/analytics.access-log-batcher.writer',
-  () => new CallbackSlot<() => AnalyticsWriter>(),
 )
+const writerSlot = sharedInstance(accessLogWriterKey, () => new CallbackSlot<() => AnalyticsWriter>())
 
 export function wireAccessLogBatcher(deps: { getWriter: () => AnalyticsWriter }): void {
   writerSlot.set(deps.getWriter)

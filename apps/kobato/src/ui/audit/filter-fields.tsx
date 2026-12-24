@@ -11,7 +11,7 @@ import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
 
 export type AuditLogFilterFieldKey = 'action' | 'resourceType' | 'actor' | 'ip' | 'date'
 
-export interface AuditFilterQuery {
+export type AuditFilterQuery = {
   action?: string
   resourceType?: string
   actorId?: string

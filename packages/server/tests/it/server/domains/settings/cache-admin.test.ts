@@ -1,6 +1,7 @@
 import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { session } from '@kobato/db/sqlite/schema/session'
 import { clearAdminCache, getAdminCacheStats } from '@kobato/server/infra/cache/admin-ops'
@@ -12,6 +13,10 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = verbatimStringSchema
+const zodSchema2 = z.array(z.string().trim())
 
 const db = getTestDb()
 
@@ -116,14 +121,14 @@ describe('service: cache admin', () => {
 
   it('drops the L1 memory tier as part of the admin clear', async () => {
     await set('sitemap', { settingsRevision: 'rev' }, '<urlset/>')
-    expect(await get('sitemap', { settingsRevision: 'rev' })).toBe('<urlset/>')
+    expect(await get('sitemap', { settingsRevision: 'rev' }, zodSchema1.trim())).toBe('<urlset/>')
     expect(await countEntryFiles('sitemap')).toBe(1)
 
     const result = await clearAdminCache(db, 'sitemap')
 
     expect(result.total).toBe(1)
     expect(await countEntryFiles('sitemap')).toBe(0)
-    expect(await get('sitemap', { settingsRevision: 'rev' })).toBeNull()
+    expect(await get('sitemap', { settingsRevision: 'rev' }, zodSchema1.trim())).toBeNull()
   })
 
   it('aggregates counts when clearing all buckets', async () => {
@@ -185,7 +190,7 @@ describe('service: cache admin', () => {
         started = resolve
       })
       const lateParams = { generation: startGeneration, parts: ['late-stale-hash'] }
-      const pending = through('searchResult', lateParams, async () => {
+      const pending = through('searchResult', lateParams, zodSchema2, async () => {
         started()
         await gate
         return ['late-value']
@@ -200,13 +205,13 @@ describe('service: cache admin', () => {
       await pending
 
       await vi.waitFor(async () => {
-        expect(await get('searchResult', lateParams)).toEqual(['late-value'])
+        expect(await get('searchResult', lateParams, zodSchema2)).toEqual(['late-value'])
       })
 
       const nextGeneration = await getCounter('searchResult')
       expect(nextGeneration).toBe(startGeneration + 1)
       expect(await readGeneration('searchResult')).toBe(nextGeneration)
-      expect(await get('searchResult', { ...lateParams, generation: nextGeneration })).toBeNull()
+      expect(await get('searchResult', { ...lateParams, generation: nextGeneration }, zodSchema2)).toBeNull()
     },
   )
 

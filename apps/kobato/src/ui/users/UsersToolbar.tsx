@@ -1,5 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
@@ -20,6 +21,11 @@ const ROLE_OPTIONS: { value: RoleFilter; labelId: UiMessageId }[] = [
   { value: 'visitor', labelId: 'common.role.visitor' },
   { value: 'normal', labelId: 'admin.users.role.normal' },
 ]
+
+const SORT_VALUES = ['recent', 'commentCount'] as const satisfies readonly SortOrder[]
+function isSortOrder(value: unknown): value is SortOrder {
+  return isMemberOf(SORT_VALUES, value)
+}
 
 const SORT_OPTIONS: { value: SortOrder; labelId: UiMessageId }[] = [
   { value: 'recent', labelId: 'admin.users.sort.recent' },
@@ -91,7 +97,7 @@ export function UsersToolbar({
               <Select
                 items={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) }))}
                 value={sortBy}
-                onValueChange={(value) => onSortByChange((value ?? 'recent') as SortOrder)}
+                onValueChange={(value) => onSortByChange(isSortOrder(value) ? value : 'recent')}
               >
                 <SelectTrigger full>
                   <SelectValue />

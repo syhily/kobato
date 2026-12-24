@@ -15,7 +15,6 @@ import {
   TIME_FORMAT_AUTO,
   TIME_FORMAT_CUSTOM,
   toFormValues,
-  type GeneralFormValues,
   type TimeZoneItem,
 } from '@/ui/settings/general/form-schema'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
@@ -38,7 +37,7 @@ export function GeneralTimeZoneCard({
   const { t } = useI18n()
   const { flushAllAndWait, runTransaction } = useSettingsFlushContext()
   const localeTriggerRef = useRef<HTMLButtonElement | null>(null)
-  const { form, settingGroupProps, flushOnBlur, save } = useSettingsCard<SiteIdentitySettings, GeneralFormValues>({
+  const { form, settingGroupProps, flushOnBlur, save } = useSettingsCard({
     section: 'general',
     source: siteIdentity,
     schema: generalFormSchema,

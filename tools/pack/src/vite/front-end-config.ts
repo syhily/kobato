@@ -1,4 +1,4 @@
-import type { ConfigEnv, Plugin, PluginOption, PreviewOptions, ServerOptions, UserConfigFnObject } from 'vite'
+import type { ConfigEnv, PluginOption, PreviewOptions, ServerOptions, UserConfigFnObject } from 'vite'
 
 import { appDefines, readAppPackage } from '@kobato/pack/vite/app-metadata'
 import { inlinePackageDataPlugin } from '@kobato/pack/vite/inline-package-data'
@@ -72,7 +72,7 @@ export function frontEndConfig(options: FrontEndConfigOptions): UserConfigFnObje
         sanitizeEngineAliasPlugin(),
         inlinePackageDataPlugin(),
         reactCompilerPlugin(),
-        ...(reactRouter() as Plugin[]),
+        reactRouter(),
         tailwindcss(),
         ...(options.plugins?.trailing ?? []),
       ],

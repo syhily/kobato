@@ -69,7 +69,7 @@ describe('roundtrip', () => {
     const value = { title: 'Kobato 小鸟', tags: ['a', null, 3], nested: { ok: true } }
     const text = await setItem('feed', 'feed:xml:en:1:home', value)
     expect(text).toBe(JSON.stringify(value))
-    await expect(getItemWithExpiry<typeof value>('feed', 'feed:xml:en:1:home')).resolves.toEqual({
+    await expect(getItemWithExpiry('feed', 'feed:xml:en:1:home')).resolves.toEqual({
       value,
       expiresAtMs: 0,
     })
@@ -100,7 +100,9 @@ describe('expiry', () => {
     expect(stored?.expiresAtMs).toBe(Date.parse('2026-01-01T00:00:05.000Z'))
 
     vi.setSystemTime(new Date('2026-01-01T00:00:04.999Z'))
-    await expect(getItemWithExpiry('calendar', 'calendar:ttl')).resolves.toMatchObject({ value: { day: 1 } })
+    await expect(getItemWithExpiry('calendar', 'calendar:ttl')).resolves.toMatchObject({
+      value: { day: 1 },
+    })
 
     vi.setSystemTime(new Date('2026-01-01T00:00:05.000Z'))
     await expect(getItemWithExpiry('calendar', 'calendar:ttl')).resolves.toBeNull()

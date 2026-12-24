@@ -2,6 +2,7 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createCookieJar, type CookieJar } from '@kobato/pack/instance/cookie-jar'
 import { fetchManual, SUITE_FETCH_TIMEOUT_MS } from '@kobato/pack/instance/process'
+import z from 'zod'
 
 export interface SuiteClientOptions {
   readonly timeoutMs?: number | null
@@ -211,6 +212,8 @@ export class SuiteClient {
   }
 }
 
+const rpcEnvelopeSchema = z.looseObject({ json: z.json().optional() })
+
 function unwrapRpcJson<T>(res: Response, path: string): Promise<T> {
   return res
     .clone()
@@ -220,7 +223,11 @@ function unwrapRpcJson<T>(res: Response, path: string): Promise<T> {
       if (!isRecord(parsed)) {
         throw new Error(`rpc ${path}: response is not an oRPC envelope`)
       }
-      return unsafeCast<T>(parsed.json)
+      const envelope = rpcEnvelopeSchema.safeParse(parsed)
+      if (!envelope.success) {
+        throw new Error(`rpc ${path}: response is missing the oRPC json field`)
+      }
+      return unsafeCast<T>(envelope.data.json)
     })
 }
 

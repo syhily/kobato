@@ -18,7 +18,7 @@ export function PasskeyToggleCard({ security }: { security: SecuritySettings }) 
   const website = siteIdentity?.website ?? ''
   const domainValid = isValidPasskeyDomain(website)
 
-  const { form, settingGroupProps, save } = useSettingsCard<SecuritySettings, { enabled: boolean }>({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'security',
     source: security,
     toState: (source) => ({ enabled: source.passkey?.enabled ?? false }),

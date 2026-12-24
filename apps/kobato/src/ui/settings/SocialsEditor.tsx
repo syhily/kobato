@@ -37,7 +37,7 @@ function toFormState(source: SocialsSettings): { rows: SocialRow[] } {
 
 export function SocialsEditor({ socials }: SocialsEditorProps) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<SocialsSettings, { rows: SocialRow[] }>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'socials',
     source: socials,
     toState: toFormState,

@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { globalSlot } from '@kobato/server/infra/global-slot'
 
 const SHARED_INSTANCES_SLOT = Symbol.for('kobato.server.shared-instances')
@@ -11,12 +10,22 @@ function sharedInstances(): Map<string, unknown> {
   return globalSlot(SHARED_INSTANCES_SLOT, () => new Map<string, unknown>(), isUnknownMap)
 }
 
-export function sharedInstance<T>(key: string, create: () => T): T {
+export interface SharedInstanceKey<T> {
+  readonly id: string
+  readonly valueType?: T
+}
+
+export function defineSharedInstance<T>(id: string): SharedInstanceKey<T> {
+  return { id }
+}
+
+export function sharedInstance<T>(token: SharedInstanceKey<T>, create: () => T): T
+export function sharedInstance<T>(token: SharedInstanceKey<T>, create: () => T) {
   const instances = sharedInstances()
-  if (!instances.has(key)) {
-    instances.set(key, create())
+  if (!instances.has(token.id)) {
+    instances.set(token.id, create())
   }
-  return unsafeCast<T>(instances.get(key))
+  return instances.get(token.id)
 }
 
 export class CallbackSlot<T extends (...args: never[]) => unknown> {

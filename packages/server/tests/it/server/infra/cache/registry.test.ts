@@ -1,5 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
@@ -15,7 +16,13 @@ import {
 } from '@kobato/server/infra/cache/registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { Buffer } from 'node:buffer'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const zodSchema1 = z.object({ rss: z.string().trim(), atom: z.string().trim() })
+const zodSchema2 = verbatimStringSchema
+const zodSchema3 = z.instanceof(Buffer)
 
 const db = getTestDb()
 
@@ -63,9 +70,12 @@ describe('cache registry (integration)', () => {
     const loader = vi.fn().mockResolvedValue({ rss: '<rss/>', atom: '<atom/>' })
     const params = feedParams()
 
-    const first = await through('feed', params, loader)
-    await waitForEntry(() => get('feed', params), { rss: '<rss/>', atom: '<atom/>' })
-    const second = await through('feed', params, loader)
+    const first = await through('feed', params, zodSchema1, loader)
+    await waitForEntry(() => get('feed', params, zodSchema1), {
+      rss: '<rss/>',
+      atom: '<atom/>',
+    })
+    const second = await through('feed', params, zodSchema1, loader)
 
     expect(first).toEqual({ rss: '<rss/>', atom: '<atom/>' })
     expect(second).toEqual(first)
@@ -73,44 +83,65 @@ describe('cache registry (integration)', () => {
   })
 
   it('clear deletes only the targeted bucket', async () => {
-    await through('feed', feedParams(), async () => 'feed-xml')
-    await through('sitemap', { settingsRevision: 'sitemap-rev' }, async () => '<urlset/>')
-    await waitForEntry(() => get('feed', feedParams()), 'feed-xml')
-    await waitForEntry(() => get('sitemap', { settingsRevision: 'sitemap-rev' }), '<urlset/>')
+    await through('feed', feedParams(), zodSchema1, async () => ({
+      rss: 'feed-xml',
+      atom: 'feed-xml',
+    }))
+    await through('sitemap', { settingsRevision: 'sitemap-rev' }, zodSchema2.trim(), async () => '<urlset/>')
+    await waitForEntry(() => get('feed', feedParams(), zodSchema1), {
+      rss: 'feed-xml',
+      atom: 'feed-xml',
+    })
+    await waitForEntry(() => get('sitemap', { settingsRevision: 'sitemap-rev' }, zodSchema2.trim()), '<urlset/>')
 
     clear('feed')
 
-    expect(await get('feed', feedParams())).toBeNull()
-    expect(await get('sitemap', { settingsRevision: 'sitemap-rev' })).toEqual('<urlset/>')
+    expect(await get('feed', feedParams(), zodSchema1)).toBeNull()
+    expect(await get('sitemap', { settingsRevision: 'sitemap-rev' }, zodSchema2.trim())).toEqual('<urlset/>')
   })
 
   it('a feed-relevant settings write moves the key — the previous generation is unreachable', async () => {
     const before = feedParams()
-    await through('feed', before, async () => ({ rss: '<old/>', atom: '<old/>' }))
-    await waitForEntry(() => get('feed', before), { rss: '<old/>', atom: '<old/>' })
+    await through('feed', before, zodSchema1, async () => ({
+      rss: '<old/>',
+      atom: '<old/>',
+    }))
+    await waitForEntry(() => get('feed', before, zodSchema1), {
+      rss: '<old/>',
+      atom: '<old/>',
+    })
 
     setBlogSettingsBundleForTests(withChangedFeedSettings())
     const after = feedParams()
     expect(after.settingsRevision).not.toBe(before.settingsRevision)
 
-    expect(await get('feed', after)).toBeNull()
+    expect(await get('feed', after, zodSchema1)).toBeNull()
     const loader = vi.fn().mockResolvedValue({ rss: '<new/>', atom: '<new/>' })
-    expect(await through('feed', after, loader)).toEqual({ rss: '<new/>', atom: '<new/>' })
+    expect(await through('feed', after, zodSchema1, loader)).toEqual({
+      rss: '<new/>',
+      atom: '<new/>',
+    })
     expect(loader).toHaveBeenCalledTimes(1)
 
-    expect(await get('feed', before)).toEqual({ rss: '<old/>', atom: '<old/>' })
+    expect(await get('feed', before, zodSchema1)).toEqual({
+      rss: '<old/>',
+      atom: '<old/>',
+    })
   })
 
   it('an UNRELATED settings write keeps the key — no needless invalidation', async () => {
     const params = feedParams()
     const loader = vi.fn().mockResolvedValue({ rss: '<rss/>', atom: '<atom/>' })
-    await through('feed', params, loader)
-    await waitForEntry(() => get('feed', params), { rss: '<rss/>', atom: '<atom/>' })
+    await through('feed', params, zodSchema1, loader)
+    await waitForEntry(() => get('feed', params, zodSchema1), {
+      rss: '<rss/>',
+      atom: '<atom/>',
+    })
 
     setBlogSettingsBundleForTests(withChangedSecuritySettings())
     expect(feedParams().settingsRevision).toBe(params.settingsRevision)
 
-    const again = await through('feed', params, loader)
+    const again = await through('feed', params, zodSchema1, loader)
     expect(again).toEqual({ rss: '<rss/>', atom: '<atom/>' })
     expect(loader).toHaveBeenCalledTimes(1)
   })
@@ -121,29 +152,38 @@ describe('cache registry (integration)', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    const pending = through('feed', before, async () => {
+    const pending = through('feed', before, zodSchema1, async () => {
       await gate
       return { rss: '<stale/>', atom: '<stale/>' }
     })
 
     setBlogSettingsBundleForTests(withChangedFeedSettings())
     const after = feedParams()
-    const fresh = await through('feed', after, async () => ({ rss: '<fresh/>', atom: '<fresh/>' }))
+    const fresh = await through('feed', after, zodSchema1, async () => ({
+      rss: '<fresh/>',
+      atom: '<fresh/>',
+    }))
     expect(fresh).toEqual({ rss: '<fresh/>', atom: '<fresh/>' })
-    await waitForEntry(() => get('feed', after), fresh)
+    await waitForEntry(() => get('feed', after, zodSchema1), fresh)
 
     clearLocalizedOutputs()
 
     release()
     await pending
     await vi.waitFor(async () => {
-      expect(await get('feed', before)).toEqual({ rss: '<stale/>', atom: '<stale/>' })
+      expect(await get('feed', before, zodSchema1)).toEqual({
+        rss: '<stale/>',
+        atom: '<stale/>',
+      })
     })
 
-    expect(await get('feed', after)).toBeNull()
+    expect(await get('feed', after, zodSchema1)).toBeNull()
 
     const retry = vi.fn().mockResolvedValue({ rss: '<fresh-2/>', atom: '<fresh-2/>' })
-    expect(await through('feed', after, retry)).toEqual({ rss: '<fresh-2/>', atom: '<fresh-2/>' })
+    expect(await through('feed', after, zodSchema1, retry)).toEqual({
+      rss: '<fresh-2/>',
+      atom: '<fresh-2/>',
+    })
     expect(retry).toHaveBeenCalledTimes(1)
   })
 
@@ -153,7 +193,7 @@ describe('cache registry (integration)', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    const pending = through('feed', feedParams(), async () => {
+    const pending = through('feed', feedParams(), zodSchema1, async () => {
       await gate
       settled = true
       return { rss: '<late/>', atom: '<late/>' }
@@ -198,12 +238,12 @@ describe('cache registry (integration)', () => {
       settingsRevision: representationRevisionsFor(getBlogSettingsBundleSync()).og,
     }
 
-    await through('og', params, loader)
-    await waitForEntry(() => get('og', params), Buffer.from('png-1'))
+    await through('og', params, zodSchema3, loader)
+    await waitForEntry(() => get('og', params, zodSchema3), Buffer.from('png-1'))
     loader.mockResolvedValue(Buffer.from('png-2'))
-    await through('og', params, loader)
+    await through('og', params, zodSchema3, loader)
 
     expect(loader).toHaveBeenCalledTimes(2)
-    await waitForEntry(() => get('og', params), Buffer.from('png-2'))
+    await waitForEntry(() => get('og', params, zodSchema3), Buffer.from('png-2'))
   })
 })

@@ -11,7 +11,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function ContentFootnotesCard({ content }: { content: ContentSettings }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps } = useSettingsCard<ContentSettings, { footnotesSectionTitle: string }>({
+  const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'content',
     source: content,
     toState: (source) => ({

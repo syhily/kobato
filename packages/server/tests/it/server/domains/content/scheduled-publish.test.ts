@@ -14,8 +14,8 @@ import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/le
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
-import '@kobato/server/render/warmup/content-cache'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import '@kobato/server/render/warmup/content-cache'
 
 const db = getTestDb()
 

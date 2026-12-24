@@ -22,7 +22,7 @@ const log = getLogger('images.service')
 type ActiveBackend = ReturnType<typeof activeBackend>['backend']
 
 async function deleteObjectUnlessClaimed(db: Database, backend: ActiveBackend, objectKey: string): Promise<void> {
-  const claimed = await findImagesByStoragePaths(db, [objectKey]).catch(() => [] as ImageRow[])
+  const claimed: ImageRow[] = await findImagesByStoragePaths(db, [objectKey]).catch(() => [])
   if (claimed.length === 0) {
     await Promise.allSettled([backend.delete(objectKey)])
   }

@@ -73,7 +73,7 @@ export function useI18n(): I18nValue {
     },
     [intl],
   )
-  const tRich = useCallback<I18nValue['tRich']>((id, params) => intl.formatMessage({ id }, params) as ReactNode, [intl])
+  const tRich = useCallback<I18nValue['tRich']>((id, params) => intl.formatMessage({ id }, params), [intl])
   if (locale === null) {
     throw new Error('useI18n() requires the root <I18nProvider> (see src/root.tsx).')
   }

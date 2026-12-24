@@ -4,7 +4,6 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { trackPageView } from '@kobato/server/domains/analytics/track'
 
 export interface PublicRead<E extends string | null, T> {
@@ -13,14 +12,11 @@ export interface PublicRead<E extends string | null, T> {
   readonly value: T
 }
 
-export type PublicReadVerdict<E extends string | null, T, Loaded> =
-  | Extract<Loaded, ContentRedirectSignal>
+export type PublicReadServed<E extends string | null, T> =
   | ContentNotModifiedSignal
   | { readonly kind: 'served'; readonly etag: E; readonly value: T }
 
-function isServedRead<Loaded>(value: Loaded): value is Exclude<Loaded, ContentRedirectSignal> {
-  return !isContentRedirectSignal(value)
-}
+export type PublicReadVerdict<E extends string | null, T> = ContentRedirectSignal | PublicReadServed<E, T>
 
 function trackServedPageView(context: HandlerContext, target: EntityTarget | null): void {
   trackPageView(context.requestFacts, target, {
@@ -29,22 +25,37 @@ function trackServedPageView(context: HandlerContext, target: EntityTarget | nul
   })
 }
 
-export async function servePublicRead<E extends string | null, T, Loaded>(
+function settlePublicRead<E extends string | null, T>(
   context: HandlerContext,
   ifNoneMatch: string | undefined,
-  load: () => Promise<Loaded>,
-  toRead: (loaded: Exclude<Loaded, ContentRedirectSignal>) => PublicRead<E, T>,
-): Promise<PublicReadVerdict<E, T, Loaded>> {
-  const loaded = await load()
-  if (!isServedRead(loaded)) {
-    return unsafeCast<Extract<Loaded, ContentRedirectSignal>>(loaded)
-  }
-
-  const read = toRead(loaded)
+  read: PublicRead<E, T>,
+): PublicReadServed<E, T> {
   if (read.etag !== null && etagHeaderMatches(ifNoneMatch, read.etag)) {
     return { kind: 'not-modified', etag: read.etag }
   }
 
   trackServedPageView(context, read.target)
   return { kind: 'served', etag: read.etag, value: read.value }
+}
+
+export async function servePublicRead<E extends string | null, T>(
+  context: HandlerContext,
+  ifNoneMatch: string | undefined,
+  load: () => Promise<T>,
+  toRead: (loaded: T) => PublicRead<E, T>,
+): Promise<PublicReadServed<E, T>> {
+  return settlePublicRead(context, ifNoneMatch, toRead(await load()))
+}
+
+export async function servePublicDetailRead<E extends string | null, U, V = U>(
+  context: HandlerContext,
+  ifNoneMatch: string | undefined,
+  load: () => Promise<ContentRedirectSignal | U>,
+  toRead: (loaded: U) => PublicRead<E, V>,
+): Promise<PublicReadVerdict<E, V>> {
+  const loaded = await load()
+  if (isContentRedirectSignal(loaded)) {
+    return loaded
+  }
+  return settlePublicRead(context, ifNoneMatch, toRead(loaded))
 }

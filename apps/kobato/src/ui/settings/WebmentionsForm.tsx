@@ -16,7 +16,7 @@ interface WebmentionsFormProps {
 
 function WebmentionReceiveCard({ webmentions }: WebmentionsFormProps) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<WebmentionsSettings, { receiveEnabled: boolean }>({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'webmentions',
     source: webmentions,
     toState: (source) => ({ receiveEnabled: source.webmention.receiveEnabled }),
@@ -62,7 +62,7 @@ function WebmentionReceiveCard({ webmentions }: WebmentionsFormProps) {
 
 function WebmentionDisplayCard({ webmentions }: WebmentionsFormProps) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<WebmentionsSettings, { displayOnPosts: boolean }>({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'webmentions',
     source: webmentions,
     toState: (source) => ({ displayOnPosts: source.webmention.displayOnPosts }),

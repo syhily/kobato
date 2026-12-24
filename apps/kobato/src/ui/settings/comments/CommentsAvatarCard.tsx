@@ -1,5 +1,4 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -10,7 +9,7 @@ import { Controller } from 'react-hook-form'
 
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
-import { type AvatarCardState, type CommentsFormProps } from '@/ui/settings/comments/model'
+import { type CommentsFormProps } from '@/ui/settings/comments/model'
 import { SortableSourceRow } from '@/ui/settings/comments/SortableSourceRow'
 import { GRAVATAR_MIRROR_PRESETS } from '@/ui/settings/gravatar-mirror-presets'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
@@ -22,26 +21,24 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function CommentsAvatarCard({ comments }: CommentsFormProps) {
   const { t } = useI18n()
-  const { form, flushOnBlur, save, display, settingGroupProps } = useSettingsCard<CommentsLoaderShape, AvatarCardState>(
-    {
-      section: 'comments',
-      source: comments,
-      toState: (source) => ({
-        sources: [...source.comments.avatar.sources],
-        avatarMirror: source.comments.avatar.mirror,
-        githubToken: '',
-      }),
-      fromState: (state) => ({
-        comments: {
-          avatar: {
-            mirror: state.avatarMirror,
-            sources: state.sources,
-          },
-          ...secretFieldPatch(state.githubToken, 'githubToken'),
+  const { form, flushOnBlur, save, display, settingGroupProps } = useSettingsCard({
+    section: 'comments',
+    source: comments,
+    toState: (source) => ({
+      sources: [...source.comments.avatar.sources],
+      avatarMirror: source.comments.avatar.mirror,
+      githubToken: '',
+    }),
+    fromState: (state) => ({
+      comments: {
+        avatar: {
+          mirror: state.avatarMirror,
+          sources: state.sources,
         },
-      }),
-    },
-  )
+        ...secretFieldPatch(state.githubToken, 'githubToken'),
+      },
+    }),
+  })
 
   const sensors = useSortableSensors()
 

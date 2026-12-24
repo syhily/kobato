@@ -21,13 +21,6 @@ import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { SettingsSecretInput, secretFieldPatch, secretFieldStrings } from '@/ui/settings/shell/SettingsSecretInput'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
-interface ConnectionFormState {
-  endpoint: string
-  organization: string
-  username: string
-  password: string
-}
-
 interface ObservabilityConnectionCardProps {
   observability: ObservabilitySettings
   passwordMask: string | null
@@ -45,7 +38,7 @@ export function ObservabilityConnectionCard({
   const [outcome, setOutcome] = useState<ObservabilityTestConnectionOutput | null>(null)
   const [flushBlocked, setFlushBlocked] = useState(false)
 
-  const { form, flush, flushOnBlur, settingGroupProps } = useSettingsCard<ObservabilitySettings, ConnectionFormState>({
+  const { form, flush, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'observability',
     source: observability,
     toState: (source) => ({

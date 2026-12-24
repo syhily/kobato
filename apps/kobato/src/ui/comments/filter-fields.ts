@@ -58,7 +58,7 @@ export const STATUS_OPTIONS = [
   { value: 'deleteRequested', labelId: 'admin.comments.filter.status.deleteRequested' },
 ] as const satisfies readonly { value: Exclude<AdminCommentStatus, 'all'>; labelId: UiMessageId }[]
 
-export interface CommentsFilterQuery {
+export type CommentsFilterQuery = {
   pageKey?: string
   userId?: string
   status?: Exclude<AdminCommentStatus, 'all'>

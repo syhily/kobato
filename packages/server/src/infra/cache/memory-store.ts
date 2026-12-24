@@ -1,6 +1,6 @@
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 
-import { sharedInstance } from '@kobato/server/infra/shared-instance'
+import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Buffer } from 'node:buffer'
 
@@ -124,7 +124,8 @@ export class MemoryCacheStore {
   }
 }
 
-const cache = sharedInstance('infra/cache.memory-store', () => new MemoryCacheStore())
+const cacheInstanceKey = defineSharedInstance<MemoryCacheStore>('infra/cache.memory-store')
+const cache = sharedInstance(cacheInstanceKey, () => new MemoryCacheStore())
 
 export function getMemoryItem(id: CacheBucketId, key: string): unknown {
   return cache.get(id, key)

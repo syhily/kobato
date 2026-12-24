@@ -13,14 +13,14 @@ describe('admin settings write (HTTP e2e)', () => {
 
     const renamed = 'E2E Renamed Site'
     try {
-      const updatedAnswer = await admin.rpc<{ section: unknown }>(
+      const updatedAnswer = await admin.rpc<{ value: unknown }>(
         '/admin/settings/update',
         { section: 'general', payload: { title: renamed } },
         { csrfToken },
       )
       expect(updatedAnswer.status).toBe(200)
       const updated = await updatedAnswer.json()
-      expect(JSON.stringify(updated.section)).toContain(renamed)
+      expect(JSON.stringify(updated.value)).toContain(renamed)
 
       const anon = new SuiteClient(env.publicBaseUrl, { timeoutMs: null })
       const home = await anon.get('/')

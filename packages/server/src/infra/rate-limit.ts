@@ -4,7 +4,7 @@ import type { RateLimiter, RateLimitResult as RateLimitDecision } from '@orpc/ra
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
-import { sharedInstance } from '@kobato/server/infra/shared-instance'
+import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { createHash } from 'node:crypto'
 import { isIPv6 } from 'node:net'
@@ -93,7 +93,8 @@ export class RateLimitWindowStore {
   }
 }
 
-const windows = sharedInstance('infra/rate-limit.windows', () => new RateLimitWindowStore())
+const windowsInstanceKey = defineSharedInstance<RateLimitWindowStore>('infra/rate-limit.windows')
+const windows = sharedInstance(windowsInstanceKey, () => new RateLimitWindowStore())
 
 function hashEmail(email: string): string {
   const normalized = email.trim().toLowerCase()

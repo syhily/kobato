@@ -19,7 +19,7 @@ import { CONFIG_FILE_NAME, resolveConfigFilePath } from '@kobato/server/infra/co
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { ActionFailure, DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { activeBackend, allBackends, backendFor } from '@kobato/server/infra/storage/registry'
 import { randomBytes } from 'node:crypto'
 import { chmodSync, statSync } from 'node:fs'
@@ -98,8 +98,11 @@ async function reconcileBackups(db: Database): Promise<void> {
   }
 }
 
-const snapshotAnalyticsSlot = sharedInstance(
+const snapshotAnalyticsKey = defineSharedInstance<CallbackSlot<(stagingPath: string) => Promise<boolean>>>(
   'domains/backup.snapshot-analytics',
+)
+const snapshotAnalyticsSlot = sharedInstance(
+  snapshotAnalyticsKey,
   () => new CallbackSlot<(stagingPath: string) => Promise<boolean>>(),
 )
 
@@ -107,10 +110,10 @@ export function wireBackupSnapshots(deps: { snapshotAnalyticsTo: (stagingPath: s
   snapshotAnalyticsSlot.set(deps.snapshotAnalyticsTo)
 }
 
-const encryptionPasswordSlot = sharedInstance(
+const encryptionPasswordKey = defineSharedInstance<CallbackSlot<() => string | null>>(
   'domains/backup.encryption-password',
-  () => new CallbackSlot<() => string | null>(),
 )
+const encryptionPasswordSlot = sharedInstance(encryptionPasswordKey, () => new CallbackSlot<() => string | null>())
 
 export function wireBackupEncryption(deps: { resolveEncryptionPassword: () => string | null }): void {
   encryptionPasswordSlot.set(deps.resolveEncryptionPassword)

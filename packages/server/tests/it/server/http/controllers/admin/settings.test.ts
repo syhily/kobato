@@ -68,14 +68,15 @@ describe('adminSettingsRouter.update', () => {
       { context: adminCtx() },
     )
 
-    expect(res.section).toMatchObject({
+    expect(res.value).toMatchObject({
       mail: {
         enabled: false,
         sender: 'noreply@example.com',
         smtpPassMask: '1234',
       },
     })
-    expect(unsafeCast<{ mail: Record<string, unknown> }>(res.section).mail).not.toHaveProperty('smtpPass')
+    expect(res.section).toBe('mail')
+    expect(JSON.stringify(res.value)).not.toContain('smtp-secret-1234')
 
     const [row] = await db.select().from(setting).where(eq(setting.scope, 'blog.mail'))
     expect(unsafeCast<{ mail: { smtpPass: string } }>(row.data).mail.smtpPass).toMatch(/^enc2:/)

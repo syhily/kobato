@@ -81,11 +81,8 @@ export function createServerTranslator(locale: AppLocale): ServerTranslator {
     },
     formatRich(id, params) {
       const message = requireMessage(id)
-      const formatted = intl.formatMessage(
-        { id, defaultMessage: message },
-        params as Parameters<typeof intl.formatMessage>[1],
-      )
-      return formatted as ReactNode
+      const formatted: ReactNode = intl.formatMessage({ id, defaultMessage: message }, params)
+      return formatted
     },
   }
 

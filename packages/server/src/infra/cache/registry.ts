@@ -1,11 +1,8 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
-import type { JsonValue } from '@kobato/server/infra/json'
-import type z from 'zod'
 
 import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import {
   bumpGeneration,
@@ -33,6 +30,7 @@ import { withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
+import z from 'zod'
 
 const log = getLogger('cache')
 
@@ -208,12 +206,21 @@ function decodeAndMirrorBinary(
   return value
 }
 
-async function readEntry<V = unknown>(id: CacheBucketId, key: string): Promise<V | null> {
+async function readEntry<V>(id: CacheBucketId, key: string, schema: z.ZodType<V>): Promise<V | null> {
   const behavior = BEHAVIORS[id]
+  const check = (raw: unknown): V | null => {
+    if (raw === null || raw === undefined) {
+      return null
+    }
+    const result = schema.safeParse(raw)
+    return result.success ? result.data : null
+  }
   const memoryHit = getMemoryItem(id, key)
   if (memoryHit !== undefined) {
-    // Cache boundary erases types per bucket; V is the caller's bucket type parameter.
-    return unsafeCast<V>(memoryHit)
+    const value = check(memoryHit)
+    if (value !== null) {
+      return value
+    }
   }
   try {
     if (behavior.kind === 'binary') {
@@ -221,27 +228,20 @@ async function readEntry<V = unknown>(id: CacheBucketId, key: string): Promise<V
       if (stored === null) {
         return null
       }
-      return unsafeCast<V | null>(decodeAndMirrorBinary(id, key, behavior.decode, stored.value, stored.expiresAtMs))
+      const decoded = decodeAndMirrorBinary(id, key, behavior.decode, stored.value, stored.expiresAtMs)
+      return check(decoded)
     }
-    const stored = await getItemWithExpiry<JsonValue>(id, key)
-    if (stored === null) {
+    const stored = await getItemWithExpiry(id, key)
+    if (stored === null || stored.value === null) {
       return null
     }
-    const parsed = stored.value
-    if (parsed === null) {
+    const value = check(stored.value)
+    if (value === null) {
+      await removeItem(id, key)
       return null
     }
-    if (behavior.schema !== undefined) {
-      const result = behavior.schema.safeParse(parsed)
-      if (!result.success) {
-        await removeItem(id, key)
-        return null
-      }
-      setMemoryItem(id, key, result.data, { expiresAtMs: stored.expiresAtMs })
-      return unsafeCast<V>(result.data)
-    }
-    setMemoryItem(id, key, parsed, { expiresAtMs: stored.expiresAtMs })
-    return unsafeCast<V>(parsed)
+    setMemoryItem(id, key, value, { expiresAtMs: stored.expiresAtMs })
+    return value
   } catch (error) {
     log.warn('cache read failed; treating as a miss', { bucket: id, error })
     return null
@@ -305,6 +305,7 @@ export async function __flushCacheWritesForTests(): Promise<void> {
 export async function through<K extends CacheBucketId, V>(
   id: K,
   params: CacheParamsMap[K],
+  schema: z.ZodType<V>,
   loader: () => Promise<V>,
   options: { onHit?: (value: V) => void } = {},
 ): Promise<V> {
@@ -318,7 +319,7 @@ export async function through<K extends CacheBucketId, V>(
   return withSpanAsync('cache.lookup', { attributes: { 'cache.bucket': id } }, async (span) => {
     try {
       if (!bypassRead) {
-        const hit = await readEntry<V>(id, key)
+        const hit = await readEntry(id, key, schema)
         if (hit !== null) {
           result = 'hit'
           options.onHit?.(hit)
@@ -326,22 +327,25 @@ export async function through<K extends CacheBucketId, V>(
         }
       }
       coalesced = inflight.has(joinKey)
-      const value = await inflight(joinKey, async () => {
-        if (!bypassRead) {
-          const hit = await readEntry<V>(id, key)
-          if (hit !== null) {
-            result = 'hit'
-            options.onHit?.(hit)
-            return hit
+      return await inflight.run(
+        joinKey,
+        async () => {
+          if (!bypassRead) {
+            const hit = await readEntry(id, key, schema)
+            if (hit !== null) {
+              result = 'hit'
+              options.onHit?.(hit)
+              return hit
+            }
           }
-        }
-        const loaded = await loader()
-        if (behavior.cacheWhen === undefined || behavior.cacheWhen(loaded)) {
-          writeAfterLoad(id, key, slot, joinKey, loaded)
-        }
-        return loaded
-      })
-      return value
+          const loaded = await loader()
+          if (behavior.cacheWhen === undefined || behavior.cacheWhen(loaded)) {
+            writeAfterLoad(id, key, slot, joinKey, loaded)
+          }
+          return loaded
+        },
+        schema,
+      )
     } finally {
       span.setAttributes({ 'cache.result': result, 'cache.coalesced': coalesced })
       span.setStatus('ok')
@@ -350,7 +354,11 @@ export async function through<K extends CacheBucketId, V>(
   })
 }
 
-export async function get<K extends CacheBucketId, V>(id: K, params: CacheParamsMap[K]): Promise<V | null> {
+export async function get<K extends CacheBucketId, V>(
+  id: K,
+  params: CacheParamsMap[K],
+  schema: z.ZodType<V>,
+): Promise<V | null> {
   const { key } = keyFor(id, params)
   const joinKey = `read:${id}:${key}`
   let result: 'hit' | 'miss' = 'miss'
@@ -358,7 +366,7 @@ export async function get<K extends CacheBucketId, V>(id: K, params: CacheParams
 
   return withSpanAsync('cache.lookup', { attributes: { 'cache.bucket': id } }, async (span) => {
     try {
-      const value = await inflight(joinKey, () => readEntry<V>(id, key))
+      const value = await inflight.run<V | null>(joinKey, () => readEntry(id, key, schema), schema.nullable())
       result = value === null ? 'miss' : 'hit'
       return value
     } finally {

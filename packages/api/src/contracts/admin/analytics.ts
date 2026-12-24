@@ -1,4 +1,4 @@
-import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
+import type { DateRange } from '@kobato/api/floor/utils/date-range'
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { adminPostDto } from '@kobato/api/contracts/admin/posts'
@@ -6,8 +6,6 @@ import { optionalSafeBoolean } from '@kobato/api/contracts/primitives'
 import { PRESET_KEYS, TIME_UNITS } from '@kobato/api/floor/utils/date-range'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-export const PRESET_KEY_VALUES = [...PRESET_KEYS] as [PresetKey, ...PresetKey[]]
 
 export const METRIC_TYPES = [
   'country',
@@ -31,8 +29,6 @@ export const METRIC_TYPES = [
 ] as const
 
 export type MetricType = (typeof METRIC_TYPES)[number]
-
-export const METRIC_TYPE_VALUES = [...METRIC_TYPES] as [MetricType, ...MetricType[]]
 
 export const METRIC_GROUPS = ['location', 'referer', 'time', 'device', 'browser'] as const
 export type MetricGroup = (typeof METRIC_GROUPS)[number]
@@ -65,7 +61,7 @@ const dimensionFilter = z
   .optional()
 
 export const analyticsQuerySchema = z.object({
-  preset: z.enum(PRESET_KEY_VALUES).optional(),
+  preset: z.enum(PRESET_KEYS).optional(),
   startAt: z.coerce.number().int().nonnegative().optional(),
   endAt: z.coerce.number().int().nonnegative().optional(),
   entityType: z.enum(['post', 'page']).optional(),
@@ -141,13 +137,13 @@ export const metricRowDto = z.object({
 })
 export type MetricRow = z.output<typeof metricRowDto>
 
-export const initialMetricsSchema = z.partialRecord(z.enum(METRIC_TYPE_VALUES), z.array(metricRowDto))
+export const initialMetricsSchema = z.partialRecord(z.enum(METRIC_TYPES), z.array(metricRowDto))
 export type InitialMetrics = z.output<typeof initialMetricsSchema>
 
 type _InitialMetricsParity = Assert<Equals<InitialMetrics, Partial<Record<MetricType, MetricRow[]>>>>
 
 export const analyticsMetricsInputSchema = analyticsQuerySchema.extend({
-  type: z.enum(METRIC_TYPE_VALUES),
+  type: z.enum(METRIC_TYPES),
   limit: z.coerce.number().int().min(1).max(500).default(20),
 })
 export type AnalyticsMetricsInput = z.output<typeof analyticsMetricsInputSchema>

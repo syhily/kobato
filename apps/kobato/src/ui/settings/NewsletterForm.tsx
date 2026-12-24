@@ -15,15 +15,9 @@ interface NewsletterFormProps {
   newsletter: NewsletterSettings
 }
 
-interface FormState {
-  enabled: boolean
-  fromName: string
-  subjectPrefix: string
-}
-
 export function NewsletterForm({ newsletter }: NewsletterFormProps) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard<NewsletterSettings, FormState>({
+  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard({
     section: 'newsletter',
     source: newsletter,
     toState: (source) => ({

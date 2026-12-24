@@ -5,7 +5,7 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
-import { generalFormSchema, toFormValues, type GeneralFormValues } from '@/ui/settings/general/form-schema'
+import { generalFormSchema, toFormValues } from '@/ui/settings/general/form-schema'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
@@ -14,7 +14,7 @@ import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function GeneralIdentityCard({ siteIdentity }: { siteIdentity: SiteIdentitySettings }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, flushOnBlur } = useSettingsCard<SiteIdentitySettings, GeneralFormValues>({
+  const { form, settingGroupProps, flushOnBlur } = useSettingsCard({
     section: 'general',
     source: siteIdentity,
     schema: generalFormSchema,

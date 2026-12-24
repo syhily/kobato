@@ -24,10 +24,7 @@ export function ProviderSelectCard({
   onTransportSaved: (transport: MailLoaderShape['mail']['transport']) => void
 }) {
   const { t } = useI18n()
-  const { form, settingGroupProps, save } = useSettingsCard<
-    MailLoaderShape,
-    { transport: MailLoaderShape['mail']['transport'] }
-  >({
+  const { form, settingGroupProps, save } = useSettingsCard({
     section: 'mail',
     source: mail,
     toState: (source) => ({ transport: source.mail.transport }),

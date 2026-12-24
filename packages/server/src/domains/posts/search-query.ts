@@ -3,6 +3,9 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { searchPostSlugs } from '@kobato/db/sqlite/operations/content/post-search'
 import { getCounter, through } from '@kobato/server/infra/cache/registry'
 import { getLogger } from '@kobato/server/infra/logger'
+import z from 'zod'
+
+const zodSchema1 = z.array(z.string().trim())
 
 export function searchPostOptions(): { includeHidden: boolean; includeScheduled: boolean } {
   return { includeHidden: true, includeScheduled: import.meta.env.DEV }
@@ -42,6 +45,7 @@ export async function searchPosts(
   const allSlugs = await through(
     'searchResult',
     { generation, parts: likeCacheKeyParts(trimmed) },
+    zodSchema1,
     () => runLikeSearch(db, trimmed),
     {
       onHit: (cached) =>

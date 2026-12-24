@@ -1,5 +1,5 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { BackupSettings } from '@kobato/api/floor/settings/types'
+import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Controller, useWatch } from 'react-hook-form'
@@ -13,17 +13,6 @@ import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
 import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-
-interface FormState {
-  scheduledEnabled: boolean
-  frequency: 'daily' | 'weekly' | 'monthly'
-  hour: number
-  minute: BackupSettings['scheduled']['minute']
-  dayOfWeek?: number
-  dayOfMonth?: number
-  retentionEnabled: boolean
-  retentionDays: number
-}
 
 const WEEKDAY_LABEL_IDS: readonly UiMessageId[] = [
   'admin.settings.backup.schedule.weekday.mon',
@@ -42,17 +31,17 @@ const FREQUENCY_OPTIONS: readonly { value: 'daily' | 'weekly' | 'monthly'; label
   { value: 'monthly', labelId: 'admin.settings.backup.schedule.frequency.monthly' },
 ]
 
-function asBackupMinute(value: string | null): BackupSettings['scheduled']['minute'] {
+function asBackupMinute(value: string | null): BackupLoaderShape['scheduled']['minute'] {
   return value === '30' ? 30 : 0
 }
 
 interface BackupScheduleFormProps {
-  backup: BackupSettings
+  backup: BackupLoaderShape
 }
 
 export function BackupScheduleForm({ backup }: BackupScheduleFormProps) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard<BackupSettings, FormState>({
+  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard({
     section: 'backup',
     source: backup,
     toState: (source) => ({

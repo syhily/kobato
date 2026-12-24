@@ -135,7 +135,7 @@ export function ObservabilityReportingCard({
   onStatusInvalidated,
 }: ObservabilityReportingCardProps) {
   const { t, locale } = useI18n()
-  const { form, flushOnBlur, save, settingGroupProps } = useSettingsCard<ObservabilitySettings, ReportingFormState>({
+  const { form, flushOnBlur, save, settingGroupProps } = useSettingsCard({
     section: 'observability',
     source: observability,
     toState: (source) => ({

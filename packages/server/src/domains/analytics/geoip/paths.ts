@@ -1,8 +1,9 @@
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { sharedInstance } from '@kobato/server/infra/shared-instance'
+import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import path from 'node:path'
 
-const pathState = sharedInstance<{ override: string | null }>('domains/analytics/geoip.path-state', () => ({
+const pathStateKey = defineSharedInstance<{ override: string | null }>('domains/analytics/geoip.path-state')
+const pathState = sharedInstance(pathStateKey, () => ({
   override: null,
 }))
 

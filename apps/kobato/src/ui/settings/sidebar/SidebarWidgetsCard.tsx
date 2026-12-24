@@ -1,4 +1,4 @@
-import type { SidebarSettings, SidebarWidget } from '@kobato/api/floor/settings/types'
+import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -13,14 +13,12 @@ import { SortableWidgetRow } from '@/ui/settings/sidebar/SortableWidgetRow'
 
 export function SidebarWidgetsCard({ sidebar }: { sidebar: SidebarSettings }) {
   const { t } = useI18n()
-  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard<SidebarSettings, { widgets: SidebarWidget[] }>(
-    {
-      section: 'sidebar',
-      source: sidebar,
-      toState: (source) => ({ widgets: [...source.sidebar.widgets] }),
-      fromState: (state) => ({ sidebar: { widgets: state.widgets } }),
-    },
-  )
+  const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard({
+    section: 'sidebar',
+    source: sidebar,
+    toState: (source) => ({ widgets: [...source.sidebar.widgets] }),
+    fromState: (state) => ({ sidebar: { widgets: state.widgets } }),
+  })
 
   const sensors = useSortableSensors()
 

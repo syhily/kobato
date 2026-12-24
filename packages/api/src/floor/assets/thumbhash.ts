@@ -283,10 +283,11 @@ export function rgbaToDataURL(w: number, h: number, rgba: ArrayLike<number>): st
 
   bytes.push(b >> 8, b & 255, a >> 8, a & 255, 0, 0, 0, 0, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130)
 
-  for (const [start, endInit] of [
+  const ranges: Array<readonly [number, number]> = [
     [12, 29],
     [37, 41 + idat],
-  ] as [number, number][]) {
+  ]
+  for (const [start, endInit] of ranges) {
     let c = ~0
     for (let i = start; i < endInit; i++) {
       c ^= bytes[i]

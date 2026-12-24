@@ -1,5 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AnyMetaRow, AnyNewMeta } from '@kobato/db/sqlite/operations/content/entity-meta'
+import type { AnyMetaRow } from '@kobato/db/sqlite/operations/content/entity-meta'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow, NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
@@ -8,6 +8,8 @@ import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
 import { metaTableFor, SlugOccupiedError } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable, postSearchIndex } from '@kobato/db/sqlite/schema/content'
+import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
+import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
@@ -82,12 +84,11 @@ export function createEntityWithSlug(db: Database, input: CreateEntityWithSlugIn
 export function createEntityWithSlug(db: Database, input: CreateEntityWithSlugInput): AnyMetaRow {
   return db.transaction((tx) => {
     reserveSlugTx(tx, input.entityType, input.slug, undefined)
-    const table = metaTableFor(input.entityType)
-    const inserted = tx
-      .insert(table)
-      .values(input.values as AnyNewMeta)
-      .returning()
-      .all()[0]!
+    const values = input.values
+    const inserted =
+      input.entityType === 'post'
+        ? tx.insert(postMetaTable).values(values).returning().all()[0]!
+        : tx.insert(pageMetaTable).values(values).returning().all()[0]!
     if (input.entityType === 'post') {
       syncPostTagsTx(tx, inserted.id, input.tagSeeds ?? [])
     }

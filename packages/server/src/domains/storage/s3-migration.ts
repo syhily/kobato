@@ -7,7 +7,6 @@ import {
   storageMigrationVerificationDto,
   type StorageMigrationDirection,
   type StorageMigrationInFlightPhase,
-  type StorageMigrationPersistedPhase,
   type StorageMigrationPhase,
   type StorageMigrationStatus,
   type StorageMigrationVerification,
@@ -30,7 +29,7 @@ import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/se
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { sharedInstance } from '@kobato/server/infra/shared-instance'
+import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { isSameAssetsStorageTarget } from '@kobato/server/infra/storage/assets-storage-config'
 import {
   createS3BackendFromConfig,
@@ -87,7 +86,8 @@ interface MigrationState {
   hooks: S3MigrationHooks | null
 }
 
-const migrationState = sharedInstance('domains/storage/s3-migration.state', (): MigrationState => ({
+const s3MigrationStateKey = defineSharedInstance<MigrationState>('domains/storage/s3-migration.state')
+const migrationState = sharedInstance(s3MigrationStateKey, (): MigrationState => ({
   running: null,
   targetS3BackendFactory: createS3BackendFromConfig,
   sourceS3BackendFactory: createS3BackendFromConfig,
@@ -273,7 +273,7 @@ export async function startStorageMigration(db: Database, input: StartMigrationI
       direction,
       targetStorage: targetConfig === null ? null : serializeStorageConfig(targetConfig),
       sourceStorage: sourceConfig === null ? null : serializeStorageConfig(sourceConfig),
-      phase: 'copying' as StorageMigrationPersistedPhase,
+      phase: 'copying' as const,
       cursor: null,
       copiedObjects: 0,
       copiedBytes: 0,

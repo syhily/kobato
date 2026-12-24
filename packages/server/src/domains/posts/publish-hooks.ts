@@ -4,7 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const log = getLogger('posts.publish-hooks')
 
@@ -20,7 +20,8 @@ export type PostPublishHook = (
   warnings: ErrorMessageDescriptor[],
 ) => Promise<void>
 
-const slot = sharedInstance('domains/posts.publish-hook', () => new CallbackSlot<PostPublishHook>())
+const postPublishHookKey = defineSharedInstance<CallbackSlot<PostPublishHook>>('domains/posts.publish-hook')
+const slot = sharedInstance(postPublishHookKey, () => new CallbackSlot<PostPublishHook>())
 
 export function wirePostPublishHook(hook: PostPublishHook): void {
   slot.set(hook)

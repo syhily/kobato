@@ -1,4 +1,5 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { SectionAdminOutput } from '@kobato/api/floor/settings/types'
 import type { Assert } from '@kobato/api/floor/utils/type-equals'
 
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
@@ -21,7 +22,6 @@ import { seoSection } from '@kobato/api/floor/settings/sections/seo'
 import { sidebarSection } from '@kobato/api/floor/settings/sections/sidebar'
 import { socialsSection } from '@kobato/api/floor/settings/sections/socials'
 import { webmentionsSection } from '@kobato/api/floor/settings/sections/webmentions'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import z from 'zod'
 
 export interface SectionMeta<S extends z.ZodType = z.ZodType, A extends z.ZodType = z.ZodType> {
@@ -99,19 +99,71 @@ export function adminSchemaOf(section: SettingsSection): z.ZodType {
   return meta.adminSchema ?? meta.schema
 }
 
-export const settingsBundleShape = unsafeCast<SettingsBundleShape>(
-  Object.fromEntries(
-    SETTINGS_SECTIONS.map((section) => [SECTION_REGISTRY[section].key, SECTION_REGISTRY[section].schema] as const),
-  ),
-)
+export const settingsBundleShape = {
+  siteIdentity: generalSection.schema,
+  assets: assetsSection.schema,
+  navigation: navigationSection.schema,
+  socials: socialsSection.schema,
+  content: contentSection.schema,
+  sidebar: sidebarSection.schema,
+  comments: commentsSection.schema,
+  webmentions: webmentionsSection.schema,
+  seo: seoSection.schema,
+  mail: mailSection.schema,
+  newsletter: newsletterSection.schema,
+  cache: cacheSection.schema,
+  rateLimit: rateLimitSection.schema,
+  fonts: fontsSection.schema,
+  backup: backupSection.schema,
+  limits: limitsSection.schema,
+  analytics: analyticsSection.schema,
+  security: securitySection.schema,
+  observability: observabilitySection.schema,
+} satisfies SettingsBundleShape
 
-const blogBundleEntries: Array<[BundleKey, z.ZodType]> = []
+export const blogSettingsBundleShape = {
+  siteIdentity: z.union([settingsBundleShape.siteIdentity, z.null()]),
+  assets: z.union([settingsBundleShape.assets, z.null()]),
+  navigation: z.union([settingsBundleShape.navigation, z.null()]),
+  socials: z.union([settingsBundleShape.socials, z.null()]),
+  content: z.union([settingsBundleShape.content, z.null()]),
+  sidebar: z.union([settingsBundleShape.sidebar, z.null()]),
+  comments: z.union([settingsBundleShape.comments, z.null()]),
+  webmentions: z.union([settingsBundleShape.webmentions, z.null()]),
+  seo: z.union([settingsBundleShape.seo, z.null()]),
+  mail: z.union([settingsBundleShape.mail, z.null()]),
+  newsletter: z.union([settingsBundleShape.newsletter, z.null()]),
+  cache: z.union([settingsBundleShape.cache, z.null()]),
+  rateLimit: z.union([settingsBundleShape.rateLimit, z.null()]),
+  fonts: z.union([settingsBundleShape.fonts, z.null()]),
+  backup: z.union([settingsBundleShape.backup, z.null()]),
+  limits: z.union([settingsBundleShape.limits, z.null()]),
+  analytics: z.union([settingsBundleShape.analytics, z.null()]),
+  security: z.union([settingsBundleShape.security, z.null()]),
+  observability: z.union([settingsBundleShape.observability, z.null()]),
+} satisfies BlogSettingsBundleShape
 
-for (const key of BUNDLE_KEYS) {
-  // oxlint-disable-next-line zod/no-dynamic-schema-value -- the union is derived from settingsBundleShape so a key cannot be half-added
-  blogBundleEntries.push([key, z.union([settingsBundleShape[key], z.null()])])
-}
+export const sectionAdminOutputSchemas = {
+  general: generalSection.schema,
+  assets: assetsSection.adminSchema,
+  navigation: navigationSection.schema,
+  socials: socialsSection.schema,
+  content: contentSection.schema,
+  sidebar: sidebarSection.schema,
+  comments: commentsSection.adminSchema,
+  webmentions: webmentionsSection.schema,
+  seo: seoSection.schema,
+  mail: mailSection.adminSchema,
+  newsletter: newsletterSection.schema,
+  cache: cacheSection.schema,
+  rateLimit: rateLimitSection.schema,
+  fonts: fontsSection.schema,
+  backup: backupSection.adminSchema,
+  limits: limitsSection.schema,
+  analytics: analyticsSection.schema,
+  security: securitySection.schema,
+  observability: observabilitySection.schema,
+} satisfies { [Section in SettingsSection]: z.ZodType }
 
-export const blogSettingsBundleShape = unsafeCast<BlogSettingsBundleShape>(Object.fromEntries(blogBundleEntries))
-
-export const sectionAdminOutputSchemas: readonly z.ZodType[] = SETTINGS_SECTIONS.map(adminSchemaOf)
+export const typedSectionAdminSchemas: { [Section in SettingsSection]: z.ZodType<SectionAdminOutput<Section>> } =
+  sectionAdminOutputSchemas

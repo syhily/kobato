@@ -1,7 +1,6 @@
 import type { RumBeforeSend, RumEvent, RumEventDomainContext } from '@openobserve/browser-rum-slim'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import type { RumBudgetStore } from '@/rum/rum-budget'
 import type { RumRouteContext } from '@/rum/rum-route'
@@ -729,8 +728,39 @@ export function projectRumEvent(event: unknown, scope: RumEventScope, codeHint: 
   return toRumEvent(common)
 }
 
-function toRumEvent(value: Projected): RumEvent {
-  return unsafeCast<RumEvent>(value)
+function toRumEvent(value: Projected): RumEvent | null {
+  return isRumEventShape(value) ? value : null
+}
+
+function isRumEventShape(value: Projected): value is RumEvent {
+  const type = value.type
+  if (type !== 'view' && type !== 'view_update' && type !== 'resource' && type !== 'error' && type !== 'long_task') {
+    return false
+  }
+  if (
+    typeof value.date !== 'number' ||
+    !isRecord(value.application) ||
+    !isRecord(value.session) ||
+    !isRecord(value.view)
+  ) {
+    return false
+  }
+  if (
+    type === 'resource' &&
+    (!isRecord(value.resource) || typeof value.resource.url !== 'string' || typeof value.resource.type !== 'string')
+  ) {
+    return false
+  }
+  if (
+    type === 'error' &&
+    (!isRecord(value.error) || typeof value.error.message !== 'string' || typeof value.error.source !== 'string')
+  ) {
+    return false
+  }
+  if (type === 'long_task' && (!isRecord(value.long_task) || typeof value.long_task.duration !== 'number')) {
+    return false
+  }
+  return true
 }
 
 function readSessionId(event: unknown): string | null {
