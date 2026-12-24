@@ -1,5 +1,3 @@
-import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
-
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
@@ -40,10 +38,6 @@ const get = impl.get.handler(({ input, context }) =>
   getPostDetailForAdmin(context.db, idFromString(input.id), context.viewer),
 )
 
-function projectPost(post: AdminPostDto): { post: AdminPostDto } {
-  return { post }
-}
-
 const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, context }) => {
   const meta = {
     ...metaWriteInputFromWire(input),
@@ -62,7 +56,7 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
     resourceType: 'post',
     resourceId: dto.id,
   })
-  return projectPost(dto)
+  return { post: dto }
 })
 
 const deletePost = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
@@ -93,7 +87,7 @@ const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, inp
   if (unpublished) {
     recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'post', resourceId: input.id })
   }
-  return projectPost(dto)
+  return { post: dto }
 })
 
 const saveDraft = impl.saveDraft.handler(({ input, context }) =>

@@ -47,6 +47,42 @@ export function metaWriteInputFromWire(input: UpsertMetaBaseInput): Omit<Content
   return { ...fields, publishedAt: metaDateFromWire(publishedAt) }
 }
 
+export function mergedMetaPatch(
+  input: ContentMetaWriteFields,
+  existing: ContentMetaRowFields,
+  slug: string,
+  contentLanguage: string | null | undefined,
+  now: Date,
+): {
+  slug: string
+  title: string
+  summary: string
+  cover: string
+  og: string | null
+  commentsEnabled: boolean
+  webmentionsEnabled: boolean
+  showToc: boolean
+  showUpdated: boolean
+  contentLanguage: string | null
+  publishedAt: Date
+  published?: false
+} {
+  return {
+    slug,
+    title: input.title,
+    summary: input.summary ?? existing.summary,
+    cover: input.cover ?? existing.cover,
+    og: input.og === undefined ? existing.og : input.og,
+    commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
+    webmentionsEnabled: input.webmentionsEnabled ?? existing.webmentionsEnabled,
+    showToc: input.showToc ?? existing.showToc,
+    showUpdated: input.showUpdated ?? existing.showUpdated,
+    contentLanguage: contentLanguage === undefined ? existing.contentLanguage : contentLanguage,
+    publishedAt: input.publishedAt === undefined ? existing.publishedAt : (input.publishedAt ?? now),
+    ...(input.publishedAt === null ? { published: false } : {}),
+  }
+}
+
 export function contentMetaDtoFields(row: ContentMetaRowFields): ContentMetaIdentityFields {
   return {
     slug: row.slug,
@@ -72,5 +108,3 @@ export interface MetaRowBase extends ContentMetaRowFields {
   firstPublishedAt: Date | null
   authorId: number | null
 }
-
-export type MetaWriteInput = ContentMetaWriteFields

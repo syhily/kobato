@@ -3,7 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PageMetaRow } from '@kobato/db/sqlite/types'
-import type { MetaWriteInput } from '@kobato/server/domains/content/meta-fields'
+import type { ContentMetaWriteFields } from '@kobato/server/domains/content/meta-fields'
 
 import {
   createEntityWithSlug,
@@ -23,12 +23,13 @@ import {
   type SaveBodyOutcome,
   loadDraftPreviewBySlug,
   recordForceOverwriteAudit,
+  restoreSlugWarningDescriptors,
   saveBody,
   type RevisionLifecycle,
   rethrowSlugConflict,
 } from '@kobato/server/domains/content/lifecycle'
 import { isLive } from '@kobato/server/domains/content/live-gate'
-import { resolveContentLanguage } from '@kobato/server/domains/content/meta-fields'
+import { mergedMetaPatch, resolveContentLanguage } from '@kobato/server/domains/content/meta-fields'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
 import { toAdminPageDto, toCmsPage } from '@kobato/server/domains/pages/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
@@ -36,7 +37,7 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
-export interface PageMetaWriteInput extends MetaWriteInput {
+export interface PageMetaWriteInput extends ContentMetaWriteFields {
   showFriends?: boolean
 }
 
@@ -109,18 +110,7 @@ export async function updatePageMeta(db: Database, input: PageMetaWriteInput & {
       slug,
       slugChanged: existing.slug !== slug,
       patch: {
-        slug,
-        title: input.title,
-        summary: input.summary ?? existing.summary,
-        cover: input.cover ?? existing.cover,
-        og: input.og === undefined ? existing.og : input.og,
-        commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
-        webmentionsEnabled: input.webmentionsEnabled ?? existing.webmentionsEnabled,
-        showToc: input.showToc ?? existing.showToc,
-        showUpdated: input.showUpdated ?? existing.showUpdated,
-        contentLanguage: contentLanguage === undefined ? existing.contentLanguage : contentLanguage,
-        publishedAt: input.publishedAt === undefined ? existing.publishedAt : (input.publishedAt ?? now),
-        ...(input.publishedAt === null ? { published: false } : {}),
+        ...mergedMetaPatch(input, existing, slug, contentLanguage, now),
         showFriends: input.showFriends ?? existing.showFriends,
       },
     })
@@ -156,25 +146,12 @@ export async function restorePageMeta(
   if (!result.restored || result.meta === null) {
     return { restored: result.restored }
   }
-  const restoredMeta = result.meta
-  let slugWarning: ErrorMessageDescriptor | undefined
-  if (result.slugConflict !== undefined) {
-    slugWarning = descriptorFor('content.warning.slugTakenOnRestore', {
-      slug: restoredMeta.slug,
-      occupant: result.slugConflict.occupantType,
-      target: 'page',
-    })
-  } else if (result.slugStolen === true) {
-    slugWarning = descriptorFor('content.warning.slugStolenOnRestore', {
-      slug: restoredMeta.slug,
-      target: 'page',
-    })
-  }
+  const slugWarnings = restoreSlugWarningDescriptors('page', result.meta.slug, result)
   invalidateContent({ entity: 'page' })
   rescheduleScheduledPublish()
   return {
     restored: result.restored,
-    ...(slugWarning === undefined ? {} : { warningDescriptors: [slugWarning] }),
+    ...(slugWarnings.length === 0 ? {} : { warningDescriptors: slugWarnings }),
   }
 }
 

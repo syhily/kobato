@@ -11,7 +11,7 @@ import type {
   SaveBodyInput,
   SaveBodyOutcome,
 } from '@kobato/server/domains/content/lifecycle'
-import type { MetaWriteInput } from '@kobato/server/domains/content/meta-fields'
+import type { ContentMetaWriteFields } from '@kobato/server/domains/content/meta-fields'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -35,11 +35,12 @@ import { invalidateContent } from '@kobato/server/domains/content/invalidate'
 import {
   loadDraftPreviewBySlug,
   recordForceOverwriteAudit,
+  restoreSlugWarningDescriptors,
   saveBody,
   rethrowSlugConflict,
 } from '@kobato/server/domains/content/lifecycle'
 import { isLive, isPromoted } from '@kobato/server/domains/content/live-gate'
-import { resolveContentLanguage } from '@kobato/server/domains/content/meta-fields'
+import { mergedMetaPatch, resolveContentLanguage } from '@kobato/server/domains/content/meta-fields'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
 import { resolveCategoryName, toAdminPostDto, toCmsPost } from '@kobato/server/domains/posts/projection'
 import { runPostPublishHooks } from '@kobato/server/domains/posts/publish-hooks'
@@ -51,7 +52,7 @@ import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 const log = getLogger('posts.mutations')
 
-export interface PostMetaWriteInput extends MetaWriteInput {
+export interface PostMetaWriteInput extends ContentMetaWriteFields {
   visible?: boolean
   pinnedAt?: Date | null
   categoryId?: number | null
@@ -211,18 +212,7 @@ export async function updatePostMeta(
       slug,
       slugChanged: existing.slug !== slug,
       patch: {
-        slug,
-        title: input.title,
-        summary: input.summary ?? existing.summary,
-        cover: input.cover ?? existing.cover,
-        og: input.og === undefined ? existing.og : input.og,
-        commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
-        webmentionsEnabled: input.webmentionsEnabled ?? existing.webmentionsEnabled,
-        showToc: input.showToc ?? existing.showToc,
-        showUpdated: input.showUpdated ?? existing.showUpdated,
-        contentLanguage: contentLanguage === undefined ? existing.contentLanguage : contentLanguage,
-        publishedAt: input.publishedAt === undefined ? existing.publishedAt : (input.publishedAt ?? now),
-        ...(input.publishedAt === null ? { published: false } : {}),
+        ...mergedMetaPatch(input, existing, slug, contentLanguage, now),
         visible: input.visible ?? existing.visible,
         pinnedAt:
           input.pinnedAt === undefined
@@ -270,20 +260,7 @@ export async function restorePostMeta(
     return { restored: result.restored }
   }
   const restoredMeta = result.meta
-  let slugWarning: ErrorMessageDescriptor | undefined
-  if (result.slugConflict !== undefined) {
-    slugWarning = descriptorFor('content.warning.slugTakenOnRestore', {
-      slug: restoredMeta.slug,
-      occupant: result.slugConflict.occupantType,
-      target: 'post',
-    })
-  } else if (result.slugStolen === true) {
-    slugWarning = descriptorFor('content.warning.slugStolenOnRestore', {
-      slug: restoredMeta.slug,
-      target: 'post',
-    })
-  }
-
+  const slugWarnings = restoreSlugWarningDescriptors('post', restoredMeta.slug, result)
   let restoreWarning: ErrorMessageDescriptor | undefined
   invalidateContent({ entity: 'post' })
   if (isPromoted(restoredMeta) && result.publishedRevision !== null) {
@@ -294,7 +271,7 @@ export async function restorePostMeta(
   }
   rescheduleScheduledPublish()
 
-  const warnings = [slugWarning, restoreWarning].filter((part): part is ErrorMessageDescriptor => part !== undefined)
+  const warnings = restoreWarning === undefined ? slugWarnings : [...slugWarnings, restoreWarning]
   return { restored: result.restored, ...(warnings.length === 0 ? {} : { warningDescriptors: warnings }) }
 }
 

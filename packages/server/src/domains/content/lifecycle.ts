@@ -2,6 +2,7 @@ import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { RestoreEntityResult } from '@kobato/db/sqlite/operations/content/entity-lifecycle'
 import type { PublishRevisionResult, SaveRevisionResult } from '@kobato/db/sqlite/operations/content/entity-revision'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
@@ -242,4 +243,24 @@ export function rethrowSlugConflict(err: unknown, entityType: EntityType, slug: 
     throw new DomainError('CONFLICT', descriptorFor('content.error.slugConflict', { slug }))
   }
   throw err
+}
+
+export function restoreSlugWarningDescriptors(
+  entityType: EntityType,
+  slug: string,
+  result: RestoreEntityResult,
+): ErrorMessageDescriptor[] {
+  if (result.slugConflict !== undefined) {
+    return [
+      descriptorFor('content.warning.slugTakenOnRestore', {
+        slug,
+        occupant: result.slugConflict.occupantType,
+        target: entityType,
+      }),
+    ]
+  }
+  if (result.slugStolen === true) {
+    return [descriptorFor('content.warning.slugStolenOnRestore', { slug, target: entityType })]
+  }
+  return []
 }

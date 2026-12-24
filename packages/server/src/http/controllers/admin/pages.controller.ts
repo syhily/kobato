@@ -1,5 +1,3 @@
-import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
-
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
@@ -31,10 +29,6 @@ const list = impl.list.handler(({ input, context }) => listPagesForAdmin(context
 
 const get = impl.get.handler(({ input, context }) => getPageDetailForAdmin(context.db, idFromString(input.id)))
 
-function projectPage(page: AdminPageDto): { page: AdminPageDto } {
-  return { page }
-}
-
 const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, context }) => {
   const meta = { ...metaWriteInputFromWire(input), showFriends: input.showFriends }
   const dto =
@@ -46,7 +40,7 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
     resourceType: 'page',
     resourceId: dto.id,
   })
-  return projectPage(dto)
+  return { page: dto }
 })
 
 const deletePage = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
@@ -77,7 +71,7 @@ const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, inp
   if (unpublished) {
     recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'page', resourceId: input.id })
   }
-  return projectPage(dto)
+  return { page: dto }
 })
 
 const saveDraft = impl.saveDraft.handler(({ input, context }) =>
