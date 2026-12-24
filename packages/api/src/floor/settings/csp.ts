@@ -39,6 +39,8 @@ export function buildCspHeader({ bundle, nonce, isDev }: CspInput): string {
   return directives.join('; ')
 }
 
+export const HSTS_HEADER_VALUE = 'max-age=15552000; includeSubDomains'
+
 export function siteUsesHttps(bundle: BlogSettingsBundle | null): boolean {
   return URL.parse(bundle?.siteIdentity?.website ?? '')?.protocol === 'https:'
 }

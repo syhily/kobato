@@ -1,11 +1,17 @@
-import { isWordPressDecoyPath } from '@kobato/api/floor/utils/wp-decoy'
+import { isWordPressDecoyPath, NOT_WORDPRESS_STATUS_TEXT } from '@kobato/api/floor/utils/wp-decoy'
+import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 
 // @vitest-environment node
-import type { Env } from '@/server/hono-env'
 
-import { honoWpDecoyMiddleware, NOT_WORDPRESS_STATUS_TEXT } from '@/server/wp-decoy'
+const perimeter = createKobatoHono({
+  kobatoOrigin: 'http://127.0.0.1:8787',
+  kobatoRpcUrl: 'http://127.0.0.1:8787/rpc',
+  requestTimeoutMs: 1000,
+  trustedProxies: [],
+  getLogger: () => ({ error: () => undefined }),
+})
 
 describe('isWordPressDecoyPath', () => {
   it('flags WordPress and php probes', () => {
@@ -21,10 +27,10 @@ describe('isWordPressDecoyPath', () => {
   })
 })
 
-describe('honoWpDecoyMiddleware', () => {
+describe('perimeter.wpDecoy (shared sdk middleware)', () => {
   it('answers 404 Not WordPress for decoy paths', async () => {
-    const app = new Hono<Env>()
-    app.use(honoWpDecoyMiddleware)
+    const app = new Hono()
+    app.use(perimeter.wpDecoy)
     app.get('/xmlrpc.php', (c) => c.text('unreachable'))
     const response = await app.request('/xmlrpc.php')
     expect(response.status).toBe(404)

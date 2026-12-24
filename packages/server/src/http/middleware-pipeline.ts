@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { Context, Hono } from 'hono'
 
-import { siteUsesHttps } from '@kobato/api/floor/settings/csp'
+import { HSTS_HEADER_VALUE, siteUsesHttps } from '@kobato/api/floor/settings/csp'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { corsMiddleware } from '@kobato/server/http/middlewares/cors'
@@ -36,7 +36,7 @@ export function configureMiddleware(app: Hono<Env>, options: KobatoPipelineOptio
   app.use(async (c, next) => {
     await next()
     if (siteUsesHttps(getBlogSettingsBundleSync())) {
-      c.res.headers.set('Strict-Transport-Security', 'max-age=15552000; includeSubDomains')
+      c.res.headers.set('Strict-Transport-Security', HSTS_HEADER_VALUE)
     }
   })
 

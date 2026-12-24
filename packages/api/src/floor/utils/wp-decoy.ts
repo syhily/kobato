@@ -12,3 +12,5 @@ export function isWordPressDecoyPath(pathname: string): boolean {
     pathname.endsWith('.php')
   )
 }
+
+export const NOT_WORDPRESS_STATUS_TEXT = 'Not WordPress'

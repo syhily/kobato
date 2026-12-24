@@ -15,7 +15,7 @@
   文件全量全绿后分 5 commit 提交；M0 盘点已写入 roadmap 并提交于 `f7338d13a`）。
 - **Stage 1 状态**：**已完成**（roadmap M0～M7 全部完成并勾选提交，阶段一于 2026-12-25 完成，立即转入 Stage 2 自主去
   SLOP 循环）
-- **Stage 2 已完成的真实源码迭代数**：`3` / `8`（S1、S2、S3 完成）（下限，达到且全部满足 completionCriterion 才允许
+- **Stage 2 已完成的真实源码迭代数**：`4` / `8`（S1、S2、S3、S4 种子全部完成，进入 A～F 纯自主挖掘阶段）（下限，达到且全部满足 completionCriterion 才允许
   `UpdateGoal complete`）
 - **累计回退次数**：`0`
 
@@ -35,7 +35,7 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-（当前无进行中子批次；下一个做 S4：cookieRelay Set-Cookie 语义修复与 wp-decoy/trailing-slash/HSTS 合并，随后进入 A～F 维度轮换自主挖掘）
+（当前无进行中子批次；S1～S4 已完成，开始 A～F 轮换自主挖掘）
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -54,49 +54,98 @@
 - Commits：<commit hashes 列表>
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
+### [S4] sayaka cookieRelay 去 HTML 过滤与 perimeter 重复中间件合并（维度 D） — 完成于 2026-12-25
+
+- 证据起点：`apps/sayaka/src/server/cookie-relay.ts` 只在 `isHtmlContentType(c.res)` 时才转发后端返回的 `Set-Cookie`，
+  导致 session 轮换/CSRF cookie 在 302/303/JSON/404/500 等非 HTML 响应中被静默丢弃；sayaka 与 server 各有一份 20 行逐字相同的
+  `wp-decoy.ts`（`honoWpDecoyMiddleware` + `NOT_WORDPRESS_STATUS_TEXT`）和两份 95% 重复的 `trailing-slash.ts`（25 行规范化循环重复）；
+  `'max-age=15552000; includeSubDomains'` 字面量在 server `middleware-pipeline.ts`、sayaka `perimeter.ts`、kobato `spa-shell.ts` 三处重复。
+- 改了什么：
+  - `cookie-relay.ts` 删除 `isHtmlContentType` 函数与 Content-Type 过滤，只要有 `ctx.responseHeaders.getSetCookie()` 就对所有状态码与
+    Content-Type 转发，并与 `c.res.headers` 已有 `Set-Cookie` 按完整字符串去重；无 `ctx.sayaka`（直连 forward 代理路径）不附加 cookie。
+  - **wp-decoy 单一来源**：`isWordPressDecoyPath` 与新增 `NOT_WORDPRESS_STATUS_TEXT` 常量统一在
+    `packages/api/src/floor/utils/wp-decoy.ts`；共享 Hono 中间件 `wpDecoyMiddleware` 放 `packages/sdk/src/server/wp-decoy.ts` 并挂到
+    `KobatoHono.wpDecoy`。删除 `apps/sayaka/src/server/wp-decoy.ts`，sayaka `perimeter.ts` 直接挂 `perimeter.wpDecoy`；server 的
+    `http/middlewares/wp-decoy.ts` 保留纯薄壳（复用 floor 纯函数与常量，零 re-export 桶文件）。
+  - **trailing-slash 规范化规则单一来源**：新增纯函数 `trailingSlashRedirectTarget(pathname, search, method, policy)` 在
+    `packages/api/src/floor/utils/trailing-slash.ts`（`TrailingSlashPolicy` 支持 `skipPrefixes`/`skipExact` 参数化排除路径）。
+    `sdk/src/server/trailing-slash.ts` 导出 `createTrailingSlashNormaliser(policy)` 并挂到 `KobatoHono.trailingSlashNormaliser(policy)`；
+    删除 `apps/sayaka/src/server/trailing-slash.ts`，sayaka 传 `{ skipPrefixes: ['/rpc/'] }` 保持原排除边界；server
+    `http/middlewares/trailing-slash.ts` 改为调用同一纯函数并传 `{ skipPrefixes: ['/rpc/'], skipExact: ['/health', '/ready'] }`（两端外部跳转行为各自不变）。
+  - **HSTS 常量单一来源**：`HSTS_HEADER_VALUE` 放 `packages/api/src/floor/settings/csp.ts`，server `middleware-pipeline.ts`、
+    sayaka `perimeter.ts`、kobato `spa-shell.ts` 三处统一引用。保持 `packages/server` 永不 import `@kobato/sdk` 的 DAG 红线。
+- 量化变化：删除 2 个 sayaka 镜像 middleware 文件（`wp-decoy.ts`、`trailing-slash.ts`），新增 3 个共享小模块
+  （api floor 纯函数 1 个 + sdk server middleware 2 个），改动约 15 个源码/测试文件。
+- 外部兼容确认：Cookie 转发范围扩大是本次明确修复目标（非 HTML 响应不再丢 Set-Cookie），公开页面 URL、301 Location（尾斜杠跳转保留 query）、
+  404 `Not WordPress` body/statusText、HSTS 值均不变。
+- 防复发护栏：新增 `apps/kobato/tests/arch/s4-perimeter-dedup.test.ts`（含正例 probe）：断言 sayaka 本地镜像 middleware 文件不存在且
+  用 `perimeter.wpDecoy`/`perimeter.trailingSlashNormaliser`、两端 trailing-slash middleware 只调 `trailingSlashRedirectTarget` 而不含正则循环、
+  全生产树 HSTS `max-age=15552000` 字面量只在 `csp.ts`、`cookieRelay` 不含 `isHtmlContentType`/`text/html` 过滤。
+- 全量验证日志路径与结果：第 1 次 `/tmp/s4-r1.log` 全测试仅 `structure-conventions` 抓到 server `wp-decoy.ts` 里的一行
+  `export { NOT_WORDPRESS_STATUS_TEXT }` re-export（已删 re-export 行）；第 2 次 `/tmp/s4-r2.log` `EXIT=0`，1550 files / 14863 tests
+  全部通过，lint 0 warnings 0 errors，build 全绿。
+- Commits：见本次 git log（`refactor(perimeter)` 主题提交）。
+
+
+
 ### [S3] 业务错误体系统一为单一 `DomainError` 并收敛错误边界翻译（维度 C/D） — 完成于 2026-12-25
 
-- 证据起点：`DomainError`（7 个 code + retryable）、`ActionFailure`（数字 status + headers）、`LocalizedHttpException`（继承
-  Hono `HTTPException`）、`localizedOrpcError`/`localizedOrpcErrorDescriptor`（controller 中 60+ 处手搓 `ORPCError`）四套业务错误并存；
-  `BackupPasswordError`、`StorageObjectNotFound` 继承 `ActionFailure`；`domainErrorGuard`/`toWireError`/`isKnownError` 写多分支
-  `instanceof`；`isKnownError` 靠 `error.cause instanceof ValidationError` 暗号识别校验错误，且 `toWireError` 会把已是 wire 结构的
-  `data.issues` 当原始 `$ZodIssue` 二次转换而丢失 `messageKey`。
+- 证据起点：`DomainError`（7 个 code + retryable）、`ActionFailure`（数字 status +
+  headers）、`LocalizedHttpException`（继承 Hono
+  `HTTPException`）、`localizedOrpcError`/`localizedOrpcErrorDescriptor`（controller 中 60+ 处手搓
+  `ORPCError`）四套业务错误并存； `BackupPasswordError`、`StorageObjectNotFound` 继承
+  `ActionFailure`；`domainErrorGuard`/`toWireError`/`isKnownError` 写多分支 `instanceof`；`isKnownError` 靠
+  `error.cause instanceof ValidationError` 暗号识别校验错误，且 `toWireError` 会把已是 wire 结构的 `data.issues` 当原始
+  `$ZodIssue` 二次转换而丢失 `messageKey`。
 - 改了什么：
-  - **单一 `DomainError`**（`infra/http/errors.ts`）：`DomainErrorCode` 扩到 `keyof typeof COMMON_ERROR_STATUSES`（23 个标准码），新增
-    `.status` getter、`headers` 字段与 `DomainErrorOptions { retryable?, headers? }`（第 4 参，替代原 boolean `retryable` 位置参数）。
-    删除 `ActionFailure` 类（全仓 76 处构造及测试引用迁移为 `DomainError`）、`BackupPasswordError` 子类（改抛 `DomainError` +
-    `descriptor.messageKey === 'backup.error.passwordWrong'` 判别）、`LocalizedHttpException` 与 `localizedHttpException`（
-    `request-timeout.ts` 和 `dynamic-body-limit.ts` 改抛 `DomainError`，`dynamic-body-limit` 默认 `onError` 与测试对齐生产
-    `errorJsonResponse(c, 413, ...)` 契约）。`StorageObjectNotFound` 改为继承 `DomainError`（单一基类）。
-  - **错误边界唯一转换**：删除 controller 与 `staged-upload-claim.ts` 中全部 `localizedOrpcError`/`localizedOrpcErrorDescriptor`
-    直抛（改抛 `new DomainError(code, descriptorFor(key, params))`），`orpc-base.ts` 删除这两个导出函数，收敛出唯一
-    `toLocalizedOrpcError`（处理 `DomainError` → 按 context 本地化翻译 `toWireError` + 透传 `headers` 到 `responseHeaders` →
-    `orpcErrorFromWire`；处理带 `orpcValidationIssues` 的 `ORPCError`）。`domainErrorGuard`（procedure middleware）与
-    `domainErrorBoundaryInterceptor`（server `interceptors` 首位；`clientInterceptors` 亦用同一函数保证测试直接构造 RPCHandler 行为一致）
-    共用这一个函数；`domainErrorGuard` 在 `AUTH_GUARD_CHAINS` 中放到 `requireAuth`/`requireRole` 外层使 auth guard 的 `DomainError`
-    也被统一翻译；`kobatoTimeoutInterceptor`/`kobatoCsrfInterceptor` 自包含地通过 `toLocalizedOrpcError` 输出 `DomainError` 转换结果。
-  - **ratelimit 本地化与 headers 兼得**：`rateLimitMiddleware` 包装 `ratelimit` middleware，仅捕获库默认抛出的无 descriptor
-    `TOO_MANY_REQUESTS` `ORPCError` 并转成带本地化 `descriptor` 的错误，保留 `RateLimitHandlerPlugin` 的 `ratelimit-*`/`Retry-After` 头注入。
-  - **校验错误识别去 cause 暗号**：`orpcValidationIssues` 入参改 `unknown` 并用 `isRecord` 收窄，识别 `cause.issues` 或 `data.issues`
-    数组而不再依赖 `cause instanceof ValidationError`；`isKnownError` 与 `toWireError` 的 `ORPCError` 分支统一以
-    `orpcValidationIssues(error) !== undefined` 判定。新增顶层 Zod schema `carriedIssueSchema` 区分已序列化的 `ErrorIssueWire`
-    （保留原 `messageKey`/`params` 重新本地化）与原始 `$ZodIssue`（走 `zodIssueToWire`），消除二次转换丢 `messageKey` 的隐患，全程零 `as`。
-  - **顺带清理手搓审计**：`users.controller.ts` 的 `update`（`user_updated` 含 `details.fields`）和 `clearPasskeys`（`passkeys_cleared`）
-    迁移到契约 `auditMeta`（`packages/api/src/rpc/admin/users.ts`），删除 controller 手搓 `recordAuditEventFromContext`。
-- 量化变化：改动约 90 个文件；净删平行错误类/子类 5 个、`orpc-base.ts` 手搓 ORPCError 导出函数 2 个、controller `localizedOrpcError` 调用 60+ 处。
-- 外部兼容确认：业务错误 wire 结构 `{ error: { code, message, descriptor, issues? } }`（HTTP）和 oRPC `{ code, message, data: { descriptor, issues? } }`
-  及 HTTP 状态码、403/401/404/409/410/413/429/502/503 状态语义、`Retry-After`/`ratelimit-*` 头、本地化文案、`mailFailedRolledBack` 脱敏全部保持不变。
+  - **单一 `DomainError`**（`infra/http/errors.ts`）：`DomainErrorCode` 扩到 `keyof typeof COMMON_ERROR_STATUSES`（23
+    个标准码），新增 `.status` getter、`headers` 字段与 `DomainErrorOptions { retryable?, headers? }`（第 4 参，替代原
+    boolean `retryable` 位置参数）。
+    删除 `ActionFailure` 类（全仓 76 处构造及测试引用迁移为 `DomainError`）、`BackupPasswordError` 子类（改抛
+    `DomainError` + `descriptor.messageKey === 'backup.error.passwordWrong'` 判别）、`LocalizedHttpException` 与
+    `localizedHttpException`（ `request-timeout.ts` 和 `dynamic-body-limit.ts` 改抛 `DomainError`，`dynamic-body-limit`
+    默认 `onError` 与测试对齐生产 `errorJsonResponse(c, 413, ...)` 契约）。`StorageObjectNotFound` 改为继承
+    `DomainError`（单一基类）。
+  - **错误边界唯一转换**：删除 controller 与 `staged-upload-claim.ts` 中全部
+    `localizedOrpcError`/`localizedOrpcErrorDescriptor` 直抛（改抛
+    `new DomainError(code, descriptorFor(key, params))`），`orpc-base.ts` 删除这两个导出函数，收敛出唯一
+    `toLocalizedOrpcError`（处理 `DomainError` → 按 context 本地化翻译 `toWireError` + 透传 `headers` 到
+    `responseHeaders` → `orpcErrorFromWire`；处理带 `orpcValidationIssues` 的
+    `ORPCError`）。`domainErrorGuard`（procedure middleware）与 `domainErrorBoundaryInterceptor`（server `interceptors`
+    首位；`clientInterceptors` 亦用同一函数保证测试直接构造 RPCHandler 行为一致）
+    共用这一个函数；`domainErrorGuard` 在 `AUTH_GUARD_CHAINS` 中放到 `requireAuth`/`requireRole` 外层使 auth guard 的
+    `DomainError` 也被统一翻译；`kobatoTimeoutInterceptor`/`kobatoCsrfInterceptor` 自包含地通过 `toLocalizedOrpcError`
+    输出 `DomainError` 转换结果。
+  - **ratelimit 本地化与 headers 兼得**：`rateLimitMiddleware` 包装 `ratelimit` middleware，仅捕获库默认抛出的无
+    descriptor `TOO_MANY_REQUESTS` `ORPCError` 并转成带本地化 `descriptor` 的错误，保留 `RateLimitHandlerPlugin` 的
+    `ratelimit-*`/`Retry-After` 头注入。
+  - **校验错误识别去 cause 暗号**：`orpcValidationIssues` 入参改 `unknown` 并用 `isRecord` 收窄，识别 `cause.issues` 或
+    `data.issues` 数组而不再依赖 `cause instanceof ValidationError`；`isKnownError` 与 `toWireError` 的 `ORPCError`
+    分支统一以 `orpcValidationIssues(error) !== undefined` 判定。新增顶层 Zod schema `carriedIssueSchema` 区分已序列化的
+    `ErrorIssueWire` （保留原 `messageKey`/`params` 重新本地化）与原始 `$ZodIssue`（走
+    `zodIssueToWire`），消除二次转换丢 `messageKey` 的隐患，全程零 `as`。
+  - **顺带清理手搓审计**：`users.controller.ts` 的 `update`（`user_updated` 含 `details.fields`）和
+    `clearPasskeys`（`passkeys_cleared`）
+    迁移到契约 `auditMeta`（`packages/api/src/rpc/admin/users.ts`），删除 controller 手搓
+    `recordAuditEventFromContext`。
+- 量化变化：改动约 90 个文件；净删平行错误类/子类 5 个、`orpc-base.ts` 手搓 ORPCError 导出函数 2 个、controller
+  `localizedOrpcError` 调用 60+ 处。
+- 外部兼容确认：业务错误 wire 结构 `{ error: { code, message, descriptor, issues? } }`（HTTP）和 oRPC
+  `{ code, message, data: { descriptor, issues? } }` 及 HTTP 状态码、403/401/404/409/410/413/429/502/503
+  状态语义、`Retry-After`/`ratelimit-*` 头、本地化文案、`mailFailedRolledBack` 脱敏全部保持不变。
 - 防复发护栏：
-  - 新增 `apps/kobato/tests/arch/s3-domain-error-surface.test.ts`（含正例 probe）：禁 `ActionFailure`/`LocalizedHttpException`/
-    `localizedHttpException`/`localizedOrpcError`/`localizedOrpcErrorDescriptor`/`BackupPasswordError` 任何源码引用；禁 domain/controller
-    出现继承自非 `DomainError` 或白名单外 `extends Error` 的业务错误类（显式白名单 5 个纯内部技术信号类并写明理由）。
-  - 更新 `admin-delete-miss-choreography.test.ts` 探测器匹配 `throw new DomainError`（正例 probe 同步更新），`DELETE_MISS_ALLOWLIST` 清空为 `{}`。
-- 全量验证日志路径与结果：第 1 次 `/tmp/s3-r1.log` 全测试仅 `admin-delete-miss-choreography` 白名单因正则仍 pin `localizedOrpcError` 失败
-  （更新探测器为正则匹配新抛法并顺手迁移 `users.controller` 两处手搓审计）；第 2 次 `/tmp/s3-r2.log` `EXIT=0`，1549 files / 14863 tests
-  全部通过，lint 0 warnings 0 errors，build 全绿。
+  - 新增 `apps/kobato/tests/arch/s3-domain-error-surface.test.ts`（含正例 probe）：禁
+    `ActionFailure`/`LocalizedHttpException`/
+    `localizedHttpException`/`localizedOrpcError`/`localizedOrpcErrorDescriptor`/`BackupPasswordError` 任何源码引用；禁
+    domain/controller 出现继承自非 `DomainError` 或白名单外 `extends Error` 的业务错误类（显式白名单 5
+    个纯内部技术信号类并写明理由）。
+  - 更新 `admin-delete-miss-choreography.test.ts` 探测器匹配 `throw new DomainError`（正例 probe
+    同步更新），`DELETE_MISS_ALLOWLIST` 清空为 `{}`。
+- 全量验证日志路径与结果：第 1 次 `/tmp/s3-r1.log` 全测试仅 `admin-delete-miss-choreography` 白名单因正则仍 pin
+  `localizedOrpcError` 失败
+  （更新探测器为正则匹配新抛法并顺手迁移 `users.controller` 两处手搓审计）；第 2 次 `/tmp/s3-r2.log` `EXIT=0`，1549
+  files / 14863 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
 - Commits：见本次 git log（`refactor(errors)` 主题提交）。
-
-
 
 ### [S2] 管理面板设置数据源统一 TanStack Query、权限 `handle.minRole` 收敛与 bootstrap 缓存统一（维度 B） — 完成于 2026-12-25
 
@@ -563,14 +612,14 @@
 > 每次立项一个阶段二迭代（S 种子也归入对应字母维度），完成后给对应维度计数
 > +1。连续两次立项不得选同一个维度，优先选当前计数最低且近期没做的维度。
 
-| 维度 | 范围摘要                                                                                                                 | 已立项迭代次数 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| A    | 跨层传输与控制流暗号（特殊 header 劫持响应、异常 cause 藏对象、全局 Map 配对、绕过框架的 monkey-patch）                  | 1（S1）        |
-| B    | 状态所有权与缓存双源（模块级可变变量 vs DB、React state vs Query cache、多层缓存失效不一致、section-changes 隐式副作用） | 1（S2）        |
+| 维度 | 范围摘要                                                                                                                   | 已立项迭代次数 |
+| ---- | -------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| A    | 跨层传输与控制流暗号（特殊 header 劫持响应、异常 cause 藏对象、全局 Map 配对、绕过框架的 monkey-patch）                    | 1（S1）        |
+| B    | 状态所有权与缓存双源（模块级可变变量 vs DB、React state vs Query cache、多层缓存失效不一致、section-changes 隐式副作用）   | 1（S2）        |
 | C    | 鉴权/安全边界与隐式信任（信任前端传 role/ownerId、重复实现的 SSRF/路径/限流规则；S3 错误边界跨 C/D 记 0.5 不计，统一记 D） | 0              |
-| D    | 假抽象、镜像双胞胎与错误放置层（A/B 只差少数字段的两套 CRUD、过度分层、domain 调 client 工具）                           | 1（S3）        |
-| E    | 数据模型与序列化冗余（Row→Domain→Wire 三份同构手抄映射、各资源重复分页筛选解析器）                                       | 0              |
-| F    | 前端交互/契约现代化（URL search params 重复编解码、storage JSON 无 Zod 解析、useEffect 异步竞态）                        | 0              |
+| D    | 假抽象、镜像双胞胎与错误放置层（A/B 只差少数字段的两套 CRUD、过度分层、domain 调 client 工具）                             | 1（S3）        |
+| E    | 数据模型与序列化冗余（Row→Domain→Wire 三份同构手抄映射、各资源重复分页筛选解析器）                                         | 0              |
+| F    | 前端交互/契约现代化（URL search params 重复编解码、storage JSON 无 Zod 解析、useEffect 异步竞态）                          | 0              |
 
 ---
 
@@ -578,8 +627,6 @@
 
 > 每条只写**已读代码确认的现象与出处文件**，不写未经核实的猜测。立项后才移入第 3 节。
 
-- sayaka `cookie-relay.ts` 仅 `isHtmlContentType` 才转发 `Set-Cookie`；sayaka/server 的 `wp-decoy.ts` 20
-  行逐字重复、`trailing-slash.ts` 95% 重复（种子 S4）。
 - i18n `ui/en-US.ts`（3344 行）等 4 个巨型文件强绑同一 `UiMessages` 类型，且每个错误 descriptor 都带英文
   `fallbackMessage` 上 wire（可作为后期候选，优先级低于 1～6 结构问题）。
 - `useSettingsCard` 之外仍可能存在手写受控表单字符串拼接、`filter-fields.ts` 系列重复 URL 编解码逻辑（待实证后再立项）。

@@ -1,7 +1,7 @@
 import type { Context, Hono } from 'hono'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { buildCspHeader, siteUsesHttps } from '@kobato/api/floor/settings/csp'
+import { buildCspHeader, HSTS_HEADER_VALUE, siteUsesHttps } from '@kobato/api/floor/settings/csp'
 import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { pinoLogger } from 'hono-pino'
 import { compress } from 'hono/compress'
@@ -17,9 +17,7 @@ import { cookieRelay } from '@/server/cookie-relay'
 import { ACCEPT_CH_HEADER } from '@/server/csp'
 import { getLogger, rootLogger } from '@/server/logger'
 import { createSayakaRequestContext, sayakaRequestContext } from '@/server/request-context'
-import { trailingSlashNormaliser } from '@/server/trailing-slash'
 import { webmentionLinkHeader } from '@/server/webmention-link'
-import { honoWpDecoyMiddleware } from '@/server/wp-decoy'
 
 const log = getLogger('perimeter')
 
@@ -46,7 +44,7 @@ const documentResponseHeaders = defineMiddleware<Env>(async (c, next) => {
   const isDev = import.meta.env.DEV
   c.res.headers.set('Content-Security-Policy', buildCspHeader({ bundle: ctx.bundle, nonce: ctx.cspNonce, isDev }))
   if (siteUsesHttps(ctx.bundle)) {
-    c.res.headers.set('Strict-Transport-Security', 'max-age=15552000; includeSubDomains')
+    c.res.headers.set('Strict-Transport-Security', HSTS_HEADER_VALUE)
   }
   c.res.headers.set('Accept-CH', ACCEPT_CH_HEADER)
   const webmentionLink = webmentionLinkHeader(ctx.bundle)
@@ -82,8 +80,8 @@ export function configurePerimeter(app: Hono<Env>): void {
   app.use(compress())
   app.use(documentResponseHeaders)
   app.use(cookieRelay)
-  app.use(trailingSlashNormaliser)
-  app.use(honoWpDecoyMiddleware)
+  app.use(perimeter.trailingSlashNormaliser({ skipPrefixes: ['/rpc/'] }))
+  app.use(perimeter.wpDecoy)
   app.use(perimeter.forwardKobatoFamilies)
   app.use(perimeter.rumIntakeRelay)
   app.use(perimeter.webmentionReceive)

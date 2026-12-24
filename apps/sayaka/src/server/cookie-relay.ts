@@ -2,17 +2,21 @@ import { defineMiddleware } from 'hono/handler'
 
 import type { Env } from '@/server/hono-env'
 
-export function isHtmlContentType(response: Response): boolean {
-  return response.headers.get('Content-Type')?.trim().toLowerCase().startsWith('text/html') === true
-}
-
 export const cookieRelay = defineMiddleware<Env>(async (c, next) => {
   await next()
   const ctx = c.var.sayaka
-  if (!ctx || !isHtmlContentType(c.res)) {
+  if (!ctx) {
     return
   }
-  for (const cookie of ctx.responseHeaders.getSetCookie()) {
-    c.res.headers.append('Set-Cookie', cookie)
+  const cookies = ctx.responseHeaders.getSetCookie()
+  if (cookies.length === 0) {
+    return
+  }
+  const existing = new Set(c.res.headers.getSetCookie())
+  for (const cookie of cookies) {
+    if (!existing.has(cookie)) {
+      c.res.headers.append('Set-Cookie', cookie)
+      existing.add(cookie)
+    }
   }
 })

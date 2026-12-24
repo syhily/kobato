@@ -1,5 +1,6 @@
 import type { Context } from 'hono'
 
+import { HSTS_HEADER_VALUE } from '@kobato/api/floor/settings/csp'
 import { randomBytes } from 'node:crypto'
 
 export interface SpaShellEnv {
@@ -18,7 +19,6 @@ export interface SpaShellHandlerOptions {
   isHttps: () => boolean
 }
 
-const HSTS_HEADER = 'max-age=15552000; includeSubDomains'
 const SCRIPT_TAG = /<script(?=[\s>])([^>]*)>/gi
 const CARRIES_NONCE = /(?<![\w-])nonce\s*=/i
 
@@ -47,7 +47,7 @@ export function createSpaShellHandler(options: SpaShellHandlerOptions): SpaShell
       'Cache-Control': 'no-store',
     }
     if (options.isHttps()) {
-      headers['Strict-Transport-Security'] = HSTS_HEADER
+      headers['Strict-Transport-Security'] = HSTS_HEADER_VALUE
     }
     if (method === 'HEAD') {
       return c.body(null, 200, headers)
