@@ -1,10 +1,11 @@
+import { isWordPressDecoyPath } from '@kobato/api/floor/utils/wp-decoy'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 
 // @vitest-environment node
 import type { Env } from '@/server/hono-env'
 
-import { honoWpDecoyMiddleware, isWordPressDecoyPath, NOT_WORDPRESS_STATUS_TEXT } from '@/server/wp-decoy'
+import { honoWpDecoyMiddleware, NOT_WORDPRESS_STATUS_TEXT } from '@/server/wp-decoy'
 
 describe('isWordPressDecoyPath', () => {
   it('flags WordPress and php probes', () => {

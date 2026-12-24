@@ -11,10 +11,9 @@ import type {
   ProcessImageInput,
   ProcessedImage,
   TransformImageInput,
-  TransformedImage,
   WorkerErrResponse,
+  TransformedImage,
   WorkerJob,
-  WorkerOkResponse,
   WorkerRequest,
   WorkerResponse,
 } from './process-worker'
@@ -227,8 +226,7 @@ export class WorkerPool {
     worker.currentJobId = null
 
     if (msg.ok) {
-      const ok = msg as WorkerOkResponse
-      const result = ok.result
+      const result = msg.result
       const normalized =
         'kind' in result && result.kind === 'passthrough'
           ? result
@@ -237,7 +235,7 @@ export class WorkerPool {
       entry.resolve(normalized)
     } else {
       this.settleTelemetry(entry, 'error')
-      entry.reject(rehydrateError(msg as WorkerErrResponse))
+      entry.reject(rehydrateError(msg))
     }
     this.drain()
   }

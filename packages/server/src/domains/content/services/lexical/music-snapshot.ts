@@ -39,19 +39,17 @@ export async function snapshotMusicPlayerMeta(
     if (node.type !== 'music-player') {
       return
     }
-    const record = node as Record<string, unknown>
-    const playerId = record.playerId
-    if (typeof playerId !== 'string' || playerId === '') {
+    if (node.playerId === '') {
       return
     }
-    const meta = metas.get(playerId)
+    const meta = metas.get(node.playerId)
     if (meta === undefined) {
       return
     }
-    record.name = meta.name
-    record.artist = meta.artist
-    record.cover = toOriginRelativeAssetUrl(meta.pic)
-    record.audioUrl = toOriginRelativeAssetUrl(meta.url)
-    record.lyric = meta.lyric
+    node.name = meta.name
+    node.artist = meta.artist
+    node.cover = toOriginRelativeAssetUrl(meta.pic)
+    node.audioUrl = toOriginRelativeAssetUrl(meta.url)
+    node.lyric = meta.lyric
   })
 }

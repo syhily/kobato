@@ -1,7 +1,7 @@
-import type { SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
-import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { FileHandle } from 'node:fs/promises'
 
+import { setupUploadCreateInput, type SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
+import { adminUploadCreateInput, type AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import {
   TUS_BASE_PATHS,
   UPLOAD_COMPLETE_TTL_MS,
@@ -13,10 +13,10 @@ import {
   UPLOAD_TURN_WAIT_MS,
 } from '@kobato/api/contracts/primitives'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { randomUUID } from 'node:crypto'
 import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import z from 'zod'
 
 import { uploadsDir } from '../data-paths'
 import { getLogger } from '../logger'
@@ -120,6 +120,8 @@ function parseIsoDate(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value))
 }
 
+const stagedUploadPayloadSchema = z.union([adminUploadCreateInput, setupUploadCreateInput])
+
 function parseSidecar(raw: string, id: string): StagedUploadSidecar | null {
   let parsed: unknown
   try {
@@ -131,14 +133,13 @@ function parseSidecar(raw: string, id: string): StagedUploadSidecar | null {
     return null
   }
   const { scope, ownerKey, payload, createdAt, expiresAt, completedAt } = parsed
+  const payloadResult = stagedUploadPayloadSchema.safeParse(payload)
   if (
     parsed.v !== 1 ||
     parsed.id !== id ||
     !isUploadScope(scope) ||
     typeof ownerKey !== 'string' ||
-    !isRecord(payload) ||
-    !isRecord(payload.file) ||
-    typeof payload.file.byteLength !== 'number' ||
+    !payloadResult.success ||
     !parseIsoDate(createdAt) ||
     !parseIsoDate(expiresAt) ||
     !(completedAt === undefined || parseIsoDate(completedAt))
@@ -150,7 +151,7 @@ function parseSidecar(raw: string, id: string): StagedUploadSidecar | null {
     id,
     scope,
     ownerKey,
-    payload: unsafeCast<StagedUploadPayload>(payload),
+    payload: payloadResult.data,
     createdAt,
     expiresAt,
     completedAt,

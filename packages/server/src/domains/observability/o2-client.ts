@@ -123,7 +123,8 @@ function parseJson(result: Extract<SafeFetchResult, { ok: true }>, operation: O2
     return { value: null }
   }
   try {
-    return { value: JSON.parse(text) as unknown }
+    const value: unknown = JSON.parse(text)
+    return { value }
   } catch {
     throw new O2ClientError('invalid-response', operation, result.response.status)
   }
@@ -170,7 +171,8 @@ function recordList(value: unknown, key: string): Record<string, unknown>[] {
   if (!isRecord(value) || !Array.isArray(value[key])) {
     return []
   }
-  return (value[key] as unknown[]).filter(isRecord)
+  const list = value[key]
+  return Array.isArray(list) ? list.filter(isRecord) : []
 }
 
 function titleOf(body: Record<string, unknown>): string {
@@ -248,7 +250,8 @@ export function createO2Client(config: O2ClientConfig): O2Client {
     if (!isRecord(value) || !Array.isArray(value.data)) {
       return null
     }
-    const entries = (value.data as unknown[]).filter(isRecord)
+    const list = value.data
+    const entries = Array.isArray(list) ? list.filter(isRecord) : []
     for (const entry of entries) {
       if (entry.identifier === organization) {
         return 'exists'
@@ -262,7 +265,8 @@ export function createO2Client(config: O2ClientConfig): O2Client {
     if (!isRecord(value) || !Array.isArray(value.dashboards)) {
       return []
     }
-    return (value.dashboards as unknown[]).flatMap((entry) => {
+    const dashboards = value.dashboards
+    return (Array.isArray(dashboards) ? dashboards : []).flatMap((entry) => {
       if (!isRecord(entry) || !isRecord(entry.v8)) {
         return []
       }
@@ -293,7 +297,8 @@ export function createO2Client(config: O2ClientConfig): O2Client {
       if (!isRecord(value) || !Array.isArray(value.data)) {
         return []
       }
-      return (value.data as unknown[]).flatMap((entry) => {
+      const list = value.data
+      return (Array.isArray(list) ? list : []).flatMap((entry) => {
         if (!isRecord(entry) || typeof entry.identifier !== 'string') {
           return []
         }

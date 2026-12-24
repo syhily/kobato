@@ -97,15 +97,14 @@ function projectAdminCommentBase(
 
 export function asCommentItemWire(comment: CommentItem | CommentAndUser): CommentItemWire {
   const wire = withCommentBadgeTextColor(projectPublicCommentBase(comment))
-  const item = comment as CommentItem
-  if (item.children !== undefined) {
-    wire.children = item.children.map((c) => asCommentItemWire(c))
+  if ('children' in comment && comment.children !== undefined) {
+    wire.children = comment.children.map((c) => asCommentItemWire(c))
   }
-  if (item.childrenTruncated !== undefined) {
-    wire.childrenTruncated = item.childrenTruncated
+  if ('childrenTruncated' in comment && comment.childrenTruncated !== undefined) {
+    wire.childrenTruncated = comment.childrenTruncated
   }
-  if (item.childrenTotal !== undefined) {
-    wire.childrenTotal = item.childrenTotal
+  if ('childrenTotal' in comment && comment.childrenTotal !== undefined) {
+    wire.childrenTotal = comment.childrenTotal
   }
   return wire
 }

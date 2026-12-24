@@ -1,4 +1,4 @@
-import { isWordPressDecoyPath } from '@kobato/server/http/middlewares/wp-decoy'
+import { isWordPressDecoyPath } from '@kobato/api/floor/utils/wp-decoy'
 import { describe, expect, it } from 'vitest'
 
 describe('isWordPressDecoyPath', () => {

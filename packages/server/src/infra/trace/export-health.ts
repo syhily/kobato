@@ -67,21 +67,22 @@ interface ExporterLike {
 const EXPORT_RESULT_SUCCESS = 0
 
 export function observeExporter<T extends ExporterLike>(exporter: T, token: object, signal: ExportSignal): T {
-  const innerForceFlush = exporter.forceFlush?.bind(exporter)
-  const wrapped: ExporterLike = {
-    export(items, resultCallback) {
-      exporter.export(items, (result) => {
-        try {
-          recordExportOutcome(token, signal, result.code === EXPORT_RESULT_SUCCESS, result.error)
-        } catch {}
-        resultCallback(result)
-      })
+  return new Proxy(exporter, {
+    get(target, prop, receiver) {
+      if (prop === 'export') {
+        return (items: unknown, resultCallback: (result: ExportResultLike) => void) => {
+          target.export(items, (result) => {
+            try {
+              recordExportOutcome(token, signal, result.code === EXPORT_RESULT_SUCCESS, result.error)
+            } catch {}
+            resultCallback(result)
+          })
+        }
+      }
+      const value: unknown = Reflect.get(target, prop, receiver)
+      return typeof value === 'function' ? value.bind(target) : value
     },
-    shutdown: () => exporter.shutdown(),
-    ...(innerForceFlush !== undefined ? { forceFlush: () => innerForceFlush() } : {}),
-  }
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return wrapped as T
+  })
 }
 
 export function __resetExportHealthForTests(): void {
