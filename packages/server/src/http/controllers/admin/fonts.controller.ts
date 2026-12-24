@@ -5,7 +5,7 @@ import { uploadCanvasFont } from '@kobato/server/domains/fonts/canvas-upload'
 import { deleteFont, setFontSlot } from '@kobato/server/domains/fonts/mutate'
 import { listFonts, toAdminFontDto } from '@kobato/server/domains/fonts/read'
 import { uploadFont } from '@kobato/server/domains/fonts/upload'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { getLogger } from '@kobato/server/infra/logger'
 import { resetCanvasFont, resetFontCache } from '@kobato/server/render/canvas-fonts'
@@ -13,7 +13,7 @@ import { readFile } from 'node:fs/promises'
 
 const log = getLogger('fonts.controller')
 
-const impl = implementAdmin(adminFontsContract)
+const impl = implementForAccess(adminFontsContract, 'admin')
 
 const list = impl.list.handler(async ({ context }) => ({ fonts: await listFonts(context.db) }))
 

@@ -1,7 +1,7 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import type { DetailPageShell, DraftMarker, Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { isLive } from '@kobato/server/domains/content/live-gate'
@@ -21,12 +21,12 @@ export async function loadPagePreview({
   db,
   slug,
   wantsDraftPreview,
-  viewer,
+  actor,
 }: {
   db: Database
   slug: string
   wantsDraftPreview: boolean
-  viewer: ViewerIdentity | null | undefined
+  actor: Actor | null
 }): Promise<PagePreviewResult | ContentRedirectSignal> {
   const postMeta = findPublicEntityMetaBySlug(db, 'post', slug)
 
@@ -42,8 +42,8 @@ export async function loadPagePreview({
   let draftMarker: DraftMarker = null
 
   const needsDraftLookup = sourcePage === undefined || (wantsDraftPreview && publishedPage !== undefined)
-  if (needsDraftLookup && viewer) {
-    const draftPreview = await loadPageDraftPreview(db, slug, viewer ?? undefined)
+  if (needsDraftLookup && actor !== null) {
+    const draftPreview = await loadPageDraftPreview(db, slug, actor)
     if (draftPreview !== null) {
       if (sourcePage === undefined) {
         sourcePage = draftPreview.preview

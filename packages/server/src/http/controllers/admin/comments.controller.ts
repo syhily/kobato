@@ -12,9 +12,9 @@ import { probeAvatarMirrors } from '@kobato/server/domains/comments/avatar'
 import { approveComment, resolveCommentDeleteRequest, updateComment } from '@kobato/server/domains/comments/moderate'
 import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
 import { loadCommentMarkdown } from '@kobato/server/domains/comments/public-query'
-import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
-const impl = implementAdmin(adminCommentsContract)
+const impl = implementForAccess(adminCommentsContract, 'admin')
 
 const approve = impl.approve.handler(async ({ input, context }) => {
   await approveComment(context.db, input.commentId)

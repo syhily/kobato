@@ -9,10 +9,10 @@ import {
   startStorageMigration,
 } from '@kobato/server/domains/storage/s3-migration'
 import { getLocalStorageMigrationStats, type MigrationStats } from '@kobato/server/domains/storage/stats'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { isS3Primary } from '@kobato/server/infra/storage/registry'
 
-const impl = implementAdmin(adminStorageContract)
+const impl = implementForAccess(adminStorageContract, 'admin')
 
 const stats = impl.stats.handler(async ({ context }): Promise<{ s3Primary: boolean } & MigrationStats> => {
   const counts = await getLocalStorageMigrationStats(context.db)

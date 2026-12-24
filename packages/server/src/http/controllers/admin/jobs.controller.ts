@@ -10,11 +10,11 @@ import {
 import { adminJobsContract } from '@kobato/api/rpc/admin/jobs'
 import { getStorageMigrationStatus } from '@kobato/server/domains/storage/s3-migration'
 import { queueTaskStats } from '@kobato/server/domains/webmentions/queue-stats'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { latestJobRunsByTask, listJobRuns } from '@kobato/server/infra/db/job-run-recorder'
 import { getSchedulerTaskState } from '@kobato/server/infra/job-registry'
 
-const impl = implementAdmin(adminJobsContract)
+const impl = implementForAccess(adminJobsContract, 'admin')
 
 function toJobRunDto(row: JobRunRow): JobRunDto {
   return {

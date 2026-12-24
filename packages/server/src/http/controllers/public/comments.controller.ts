@@ -20,9 +20,9 @@ import {
 import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
-  implementPublic,
   commentPostRateLimit,
   commentTokenCookie,
+  implementForAccess,
   localizedOrpcError,
   rateLimitByIp,
   resourceRateLimit,
@@ -30,7 +30,7 @@ import {
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
 
-const impl = implementPublic(commentsContract)
+const impl = implementForAccess(commentsContract, 'public')
 
 const replyImpl = impl.use(commentPostRateLimit)
 

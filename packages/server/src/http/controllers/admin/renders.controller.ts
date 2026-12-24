@@ -4,7 +4,7 @@ import { adminRendersContract } from '@kobato/api/rpc/admin/renders'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/reproject-body-html'
 import { reindexSearchBatch } from '@kobato/server/domains/posts/search-reindex'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import katex from 'katex'
@@ -14,7 +14,7 @@ interface RenderMathOutput {
   error: ErrorMessageDescriptor | null
 }
 
-const impl = implementAdmin(adminRendersContract)
+const impl = implementForAccess(adminRendersContract, 'admin')
 
 const math = impl.math.handler(async ({ input }): Promise<RenderMathOutput> => {
   if (input.tex.trim() === '') {

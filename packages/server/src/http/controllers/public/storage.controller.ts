@@ -14,11 +14,11 @@ import {
   mediaBufferBody,
   mediaFileAnswer,
 } from '@kobato/server/http/media-resource'
-import { implementPublic, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 
-const impl = implementPublic(storageContract)
+const impl = implementForAccess(storageContract, 'public')
 
 const STORAGE_ROUTE_PREFIX = '/storage/'
 

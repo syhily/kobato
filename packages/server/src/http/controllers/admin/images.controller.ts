@@ -3,15 +3,16 @@ import type { UploadImageMetadata, UploadKind } from '@kobato/api/contracts/admi
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import { deleteImage, recalculateImageThumbhash, updateImageNote } from '@kobato/server/domains/images/admin-mutate'
 import { listImagesForAdmin } from '@kobato/server/domains/images/admin-read'
 import { checkImageUpload, uploadImage } from '@kobato/server/domains/images/upload'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { implementAuthor, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { readFile } from 'node:fs/promises'
 
-const impl = implementAuthor(adminImagesContract)
+const impl = implementForAccess(adminImagesContract, 'author')
 
 function uploadKindOf(metadata: UploadImageMetadata): UploadKind {
   switch (metadata.kind) {
@@ -34,7 +35,7 @@ const list = impl.list.handler(({ input, context }) =>
 )
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  await deleteImage(context.db, idFromString(input.id), context.viewer)
+  await deleteImage(context.db, idFromString(input.id), toActor(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'image_deleted',
     resourceType: 'image',
@@ -43,7 +44,7 @@ const remove = impl.delete.handler(async ({ input, context }) => {
 })
 
 const updateNote = impl.updateNote.handler(async ({ input, context }) => {
-  const image = await updateImageNote(context.db, idFromString(input.id), input.note ?? null, context.viewer)
+  const image = await updateImageNote(context.db, idFromString(input.id), input.note ?? null, toActor(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'image_note_updated',
     resourceType: 'image',
@@ -53,7 +54,7 @@ const updateNote = impl.updateNote.handler(async ({ input, context }) => {
 })
 
 const recalculateThumbhash = impl.recalculateThumbhash.handler(async ({ input, context }) => {
-  const image = await recalculateImageThumbhash(context.db, idFromString(input.id), context.viewer)
+  const image = await recalculateImageThumbhash(context.db, idFromString(input.id), toActor(context.viewer))
   return { image }
 })
 

@@ -4,11 +4,11 @@ import { deleteFriend } from '@kobato/db/sqlite/operations/engagement/friend'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { listFriendsForAdmin, upsertAdminFriend } from '@kobato/server/domains/friends/service'
 import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-const impl = implementAdmin(adminFriendsContract)
+const impl = implementForAccess(adminFriendsContract, 'admin')
 const auditActions = simpleEntityAuditActions('friend')
 
 const list = impl.list.handler(({ input, context }) =>

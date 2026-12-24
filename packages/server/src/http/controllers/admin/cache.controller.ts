@@ -1,9 +1,9 @@
 import { adminCacheContract } from '@kobato/api/rpc/admin/cache'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { clearAdminCache, getAdminCacheStats } from '@kobato/server/infra/cache/admin-ops'
 
-const impl = implementAdmin(adminCacheContract)
+const impl = implementForAccess(adminCacheContract, 'admin')
 
 const getStats = impl.getStats.handler(({ context }) => getAdminCacheStats(context.db))
 

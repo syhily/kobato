@@ -7,11 +7,11 @@ import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-ob
 import { s3StorageRedirect } from '@kobato/server/domains/storage/redirect'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { mediaAnswerOutput, mediaFileAnswer } from '@kobato/server/http/media-resource'
-import { implementPublic, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 
-const impl = implementPublic(fontsContract)
+const impl = implementForAccess(fontsContract, 'public')
 
 function badPath(context: HandlerContext): never {
   throw localizedOrpcError(context, 'BAD_REQUEST', 'error.api.badRequest')

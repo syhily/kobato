@@ -1,11 +1,11 @@
 import { githubContract } from '@kobato/api/rpc/public/github'
 import { fetchGithubAvatarDataUrl } from '@kobato/server/domains/comments/avatar'
 import { fetchLatestRelease } from '@kobato/server/domains/update/release'
-import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { ORPCError } from '@orpc/server'
 
-const impl = implementPublic(githubContract)
+const impl = implementForAccess(githubContract, 'public')
 
 const avatar = impl.avatar.use(resourceRateLimit).handler(async () => {
   return { avatar: await fetchGithubAvatarDataUrl() }

@@ -6,11 +6,11 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/like'
 import { findEntityTargetByKey, resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
 import { increaseLikes } from '@kobato/server/domains/content/likes'
-import { implementPublic, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'
 
-const impl = implementPublic(likesContract)
+const impl = implementForAccess(likesContract, 'public')
 
 const increaseLike = impl.increase.handler(async ({ input, context }) => {
   const limit = await tryLikeIncreaseRateLimit(context.clientAddress)

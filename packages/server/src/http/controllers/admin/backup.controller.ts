@@ -34,7 +34,7 @@ import {
   stageUploadedBackup,
   startRestoreFromStaged,
 } from '@kobato/server/domains/backup/upload-restore'
-import { implementAdmin, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -47,20 +47,23 @@ const log = getLogger('backup.controller')
 
 const DECRYPT_RATE_LIMIT_BUCKET = { windowSeconds: 3600, maxAttempts: 30 }
 
-const impl = implementAdmin({
-  status: adminBackupContract.status,
-  list: adminBackupContract.list,
-  create: adminBackupContract.create,
-  restore: adminBackupContract.restore,
-  delete: adminBackupContract.delete,
-  restoreStatus: adminBackupContract.restoreStatus,
-  restoreProgress: adminBackupContract.restoreProgress,
-  download: adminBackupContract.download,
-})
-const uploadImpl = implementAdmin({ uploadRestore: adminBackupContract.uploadRestore }).use(
+const impl = implementForAccess(
+  {
+    status: adminBackupContract.status,
+    list: adminBackupContract.list,
+    create: adminBackupContract.create,
+    restore: adminBackupContract.restore,
+    delete: adminBackupContract.delete,
+    restoreStatus: adminBackupContract.restoreStatus,
+    restoreProgress: adminBackupContract.restoreProgress,
+    download: adminBackupContract.download,
+  },
+  'admin',
+)
+const uploadImpl = implementForAccess({ uploadRestore: adminBackupContract.uploadRestore }, 'admin').use(
   rateLimitByIp('backupRestoreUpload', { windowSeconds: 3600, maxAttempts: 30 }),
 )
-const decryptImpl = implementAdmin({ uploadRestoreDecrypt: adminBackupContract.uploadRestoreDecrypt }).use(
+const decryptImpl = implementForAccess({ uploadRestoreDecrypt: adminBackupContract.uploadRestoreDecrypt }, 'admin').use(
   rateLimitByIp('backupRestoreDecrypt', DECRYPT_RATE_LIMIT_BUCKET),
 )
 

@@ -15,7 +15,7 @@ import { destroySession } from '@kobato/server/domains/auth/session-storage'
 import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
 import { hasApprovedComments } from '@kobato/server/domains/comments/public-query'
 import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
-import { implementPublic } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const VIEW_ACTIONS: readonly string[] = AUTH_SIGNIN_VIEW_ACTIONS
@@ -29,7 +29,7 @@ function sessionCsrfToken(context: { session: { get(key: string): unknown } }): 
   return typeof token === 'string' ? token : null
 }
 
-const status = implementPublic(accountAuthContract).status.handler(
+const status = implementForAccess(accountAuthContract, 'public').status.handler(
   async ({ input, context }): Promise<AuthStatusOutput> => {
     const { session, db, viewer, localization } = context
     const redirectTo = safeRedirectPath(input.redirectTo ?? null, AUTH_STATUS_REDIRECT_FALLBACK, context.request.url)
@@ -107,11 +107,11 @@ const status = implementPublic(accountAuthContract).status.handler(
   },
 )
 
-const identify = implementPublic(accountAuthContract).identify.handler(async ({ input, context }) =>
+const identify = implementForAccess(accountAuthContract, 'public').identify.handler(async ({ input, context }) =>
   handleIdentify(context, input.email, safeActionRedirect(input.redirectTo, context)),
 )
 
-const login = implementPublic(accountAuthContract).login.handler(async ({ input, context }) => {
+const login = implementForAccess(accountAuthContract, 'public').login.handler(async ({ input, context }) => {
   const result: AuthFlowResult = await handleCredentialLogin(
     context,
     { email: input.email, password: input.password },
@@ -120,7 +120,7 @@ const login = implementPublic(accountAuthContract).login.handler(async ({ input,
   return authFlowOutputOf(result, context)
 })
 
-const logoutFlow = implementPublic(accountAuthContract).logout.handler(async ({ input, context }) => {
+const logoutFlow = implementForAccess(accountAuthContract, 'public').logout.handler(async ({ input, context }) => {
   const { session } = context
   const user = session.get('user')
   await logout(session)
@@ -135,43 +135,45 @@ const logoutFlow = implementPublic(accountAuthContract).logout.handler(async ({ 
   return { type: 'redirect' as const, to: safeActionRedirect(input.redirectTo, context) }
 })
 
-const magicLink = implementPublic(accountAuthContract).magicLink.handler(async ({ input, context }) => {
+const magicLink = implementForAccess(accountAuthContract, 'public').magicLink.handler(async ({ input, context }) => {
   const result = await handleMagicLinkConsume(context, input.token, safeActionRedirect(input.redirectTo, context))
   return authFlowOutputOf(result, context)
 })
 
-const otpVerify = implementPublic(accountAuthContract).otpVerify.handler(async ({ input, context }) => {
+const otpVerify = implementForAccess(accountAuthContract, 'public').otpVerify.handler(async ({ input, context }) => {
   const result = await handleOtpVerify(context, input.code, safeActionRedirect(input.redirectTo, context))
   return authFlowOutputOf(result, context)
 })
 
-const otpResend = implementPublic(accountAuthContract).otpResend.handler(async ({ context }) => {
+const otpResend = implementForAccess(accountAuthContract, 'public').otpResend.handler(async ({ context }) => {
   const result = await handleOtpResend(context)
   return authFlowOutputOf(result, context)
 })
 
-const otpCancel = implementPublic(accountAuthContract).otpCancel.handler(async ({ input, context }) => {
+const otpCancel = implementForAccess(accountAuthContract, 'public').otpCancel.handler(async ({ input, context }) => {
   const result = await handleOtpCancel(context, safeActionRedirect(input.redirectTo, context))
   return authFlowOutputOf(result, context)
 })
 
-const passwordResetRequest = implementPublic(accountAuthContract).passwordResetRequest.handler(
+const passwordResetRequest = implementForAccess(accountAuthContract, 'public').passwordResetRequest.handler(
   async ({ input, context }) => {
     const result = await requestPasswordReset(context, input.email, { hasApprovedComments })
     return authFlowOutputOf(result, context)
   },
 )
 
-const passwordReset = implementPublic(accountAuthContract).passwordReset.handler(async ({ input, context }) => {
-  const result = await resetPasswordWithToken(
-    context,
-    { token: input.token, password: input.password, purpose: input.purpose },
-    safeActionRedirect(input.redirectTo, context),
-  )
-  return authFlowOutputOf(result, context)
-})
+const passwordReset = implementForAccess(accountAuthContract, 'public').passwordReset.handler(
+  async ({ input, context }) => {
+    const result = await resetPasswordWithToken(
+      context,
+      { token: input.token, password: input.password, purpose: input.purpose },
+      safeActionRedirect(input.redirectTo, context),
+    )
+    return authFlowOutputOf(result, context)
+  },
+)
 
-export const authRouter = implementPublic(accountAuthContract).router({
+export const authRouter = implementForAccess(accountAuthContract, 'public').router({
   status,
   identify,
   login,

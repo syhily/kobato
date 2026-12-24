@@ -11,11 +11,12 @@ import {
   setLoginMethod,
   verifyRegistrationResponse,
 } from '@kobato/server/domains/auth/passkey/service'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import { revokeOwnSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
 import { listSessionsByUser } from '@kobato/server/domains/auth/sessions'
 import { isMailLoginReady } from '@kobato/server/domains/auth/shared'
 import { getAccountProfile, updateAccountPassword, updateAccountProfile } from '@kobato/server/domains/users/account'
-import { implementAuthed, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
   tryPasskeyDeleteRateLimit,
@@ -25,7 +26,7 @@ import {
   tryRateLimit,
 } from '@kobato/server/infra/rate-limit'
 
-const impl = implementAuthed(accountSelfContract)
+const impl = implementForAccess(accountSelfContract, 'authenticated')
 
 const profile = impl.profile.handler(async ({ context }) => {
   const { db, viewer } = context
@@ -86,7 +87,7 @@ const updatePassword = impl.updatePassword.handler(async ({ input, context }) =>
 const revokeSession = impl.revokeSession.handler(async ({ input, context }) => {
   const { viewer, session, db } = context
   const currentSession = input.id === session.id
-  const { targetUserId } = await revokeOwnSessionWithGuard(db, input.id, viewer)
+  const { targetUserId } = await revokeOwnSessionWithGuard(db, input.id, toActor(viewer))
   if (targetUserId !== null) {
     recordAuditEventFromContext(context, {
       action: 'session_revoked',

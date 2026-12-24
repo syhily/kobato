@@ -3,11 +3,11 @@ import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { deleteAdminTag, listTagsForAdmin, upsertAdminTag } from '@kobato/server/domains/taxonomies/tags/service'
 import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
-import { implementAuthor } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-const impl = implementAuthor(adminTagsContract)
+const impl = implementForAccess(adminTagsContract, 'author')
 const auditActions = simpleEntityAuditActions('tag')
 
 const list = impl.list.handler(({ input, context }) =>
@@ -16,16 +16,12 @@ const list = impl.list.handler(({ input, context }) =>
 
 const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) => {
   const id = input.id !== undefined ? idFromString(input.id) : undefined
-  const tag = await upsertAdminTag(
-    context.db,
-    {
-      id,
-      name: input.name,
-      slug: input.slug,
-      ogImage: input.ogImage,
-    },
-    context.viewer,
-  )
+  const tag = await upsertAdminTag(context.db, {
+    id,
+    name: input.name,
+    slug: input.slug,
+    ogImage: input.ogImage,
+  })
   recordAuditEventFromContext(context, {
     action: id === undefined ? auditActions.created : auditActions.updated,
     resourceType: 'tag',

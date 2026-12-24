@@ -29,6 +29,7 @@ import { contentContract } from '@kobato/api/rpc/public/content'
 import { countPublicPosts } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import { resolveBodyHtml } from '@kobato/server/domains/content/body-html'
 import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
 import { resolveFontsForRender } from '@kobato/server/domains/fonts/render'
@@ -41,7 +42,7 @@ import { listAllCategories } from '@kobato/server/domains/taxonomies/categories/
 import { getTagsByNames, listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { loadDetailPageCritical, loadCommentsAndItems } from '@kobato/server/http/pipelines/comments'
 import { loadHomeData } from '@kobato/server/http/pipelines/home'
 import { listingPipeline } from '@kobato/server/http/pipelines/listing'
@@ -82,7 +83,7 @@ const cachedPageDetailSchema = z.union([
   contentRedirectSignalSchema,
 ])
 
-const impl = implementPublic(contentContract)
+const impl = implementForAccess(contentContract, 'public')
 
 function projectSettingsForDocument(bundle: BlogSettingsBundle): BlogSettingsBundle {
   return { ...redactSecretsFromBundle(bundle), observability: null }
@@ -360,7 +361,7 @@ async function loadPostDetailEntry(
   const preview = await loadPostPreview({
     db,
     slug,
-    viewer: context.viewer,
+    actor: context.viewer === null ? null : toActor(context.viewer),
   })
   if (isContentRedirectSignal(preview)) {
     return preview
@@ -435,7 +436,7 @@ async function loadPageDetailEntry(
     db,
     slug,
     wantsDraftPreview,
-    viewer: context.viewer,
+    actor: context.viewer === null ? null : toActor(context.viewer),
   })
   if (isContentRedirectSignal(preview)) {
     return preview

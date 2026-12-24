@@ -1,7 +1,7 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import type { DetailPostShell, DraftMarker, Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 
 import { canonicalPostPath } from '@kobato/server/domains/content/urls'
 import { loadPostDraftPreview } from '@kobato/server/domains/posts/mutations'
@@ -18,17 +18,17 @@ export interface PostPreviewResult {
 export async function loadPostPreview({
   db,
   slug,
-  viewer,
+  actor,
 }: {
   db: Database
   slug: string
-  viewer: ViewerIdentity | null | undefined
+  actor: Actor | null
 }): Promise<PostPreviewResult | ContentRedirectSignal> {
   let sourcePost = (await findPostBySlug(db, slug)) ?? undefined
   let draftMarker: DraftMarker = null
 
-  if (sourcePost === undefined && viewer) {
-    const preview = await loadPostDraftPreview(db, slug, viewer)
+  if (sourcePost === undefined && actor !== null) {
+    const preview = await loadPostDraftPreview(db, slug, actor)
     if (preview !== null) {
       sourcePost = preview.preview
       draftMarker = 'draft'

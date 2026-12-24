@@ -1,8 +1,8 @@
 import { adminAuditContract } from '@kobato/api/rpc/admin/audit'
 import { exportAuditLogCsv, listAuditLogActors, listAuditLogPage } from '@kobato/server/domains/audit/query'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 
-const impl = implementAdmin(adminAuditContract)
+const impl = implementForAccess(adminAuditContract, 'admin')
 
 const list = impl.list.handler(({ input, context }) => listAuditLogPage(context.db, input))
 

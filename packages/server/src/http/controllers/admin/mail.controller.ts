@@ -1,10 +1,10 @@
 import { adminMailContract } from '@kobato/api/rpc/admin/mail'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { sendTestMail } from '@kobato/server/infra/email/sender'
 import { ORPCError } from '@orpc/server'
 
-const impl = implementAdmin(adminMailContract)
+const impl = implementForAccess(adminMailContract, 'admin')
 
 const sendTest = impl.sendTest.handler(async ({ input, context }) => {
   const result = await sendTestMail(input.to)

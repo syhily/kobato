@@ -1,10 +1,10 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
 import { confirm, subscribe, unsubscribe } from '@kobato/server/domains/newsletter/service'
-import { implementPublic, localizedOrpcError, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { tryNewsletterSubscribeByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 
-const impl = implementPublic(newsletterContract).use(resourceRateLimit)
+const impl = implementForAccess(newsletterContract, 'public').use(resourceRateLimit)
 
 const subscribeProc = impl.subscribe.handler(async ({ input, context }) => {
   const byEmail = await tryNewsletterSubscribeByEmailRateLimit(input.email)

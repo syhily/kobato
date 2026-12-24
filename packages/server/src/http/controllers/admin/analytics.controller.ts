@@ -12,9 +12,9 @@ import {
 } from '@kobato/server/domains/analytics/admin-query'
 import { realtimeEventBatches } from '@kobato/server/domains/analytics/realtime'
 import { realtimeConnectionKey } from '@kobato/server/domains/analytics/realtime-connections'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 
-const impl = implementAdmin(analyticsContract)
+const impl = implementForAccess(analyticsContract, 'admin')
 
 const counters = impl.counters.handler(({ input }) => queryCounters(getAnalyticsReader(), resolveAnalyticsQuery(input)))
 

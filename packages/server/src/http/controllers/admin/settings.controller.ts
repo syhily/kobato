@@ -8,10 +8,10 @@ import { backfillSettingsSections, hydrateBlogSettings } from '@kobato/server/do
 import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
 import { isStorageMigrationActive } from '@kobato/server/domains/storage/s3-migration'
-import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
-const impl = implementAdmin(adminSettingsContract)
+const impl = implementForAccess(adminSettingsContract, 'admin')
 
 const update = impl.update.handler(async ({ input, context }) => {
   const editorId = idFromString(context.viewer.id)

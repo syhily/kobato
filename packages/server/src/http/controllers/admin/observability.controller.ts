@@ -21,7 +21,7 @@ import {
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/errors'
 
 function readSavedSite(context: AuthedHandlerContext): ObservabilitySettingsSlice | null {
@@ -75,7 +75,7 @@ async function provisionAfterConnectionTest(
   }
 }
 
-const impl = implementAdmin(adminObservabilityContract)
+const impl = implementForAccess(adminObservabilityContract, 'admin')
 
 const testConnection = impl.testConnection.handler(async ({ context }) => {
   const site = requireSavedSite(context)

@@ -47,6 +47,15 @@ export function uploadRequiresAdmin(payload: UploadCreateInput): boolean {
   return payload.kind !== 'setupBackup' && (payload.kind !== 'image' || payload.metadata.kind !== 'generic')
 }
 
+export function assertUploadRoleAllowed(
+  context: HandlerContext,
+  payload: UploadCreateInput,
+): asserts context is HandlerContext & { viewer: NonNullable<HandlerContext['viewer']> } {
+  if (uploadRequiresAdmin(payload) && (context.viewer === null || !hasAtLeast(context.viewer.role, 'admin'))) {
+    throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
+  }
+}
+
 function hasPayloadKind<K extends UploadCreateInput['kind']>(
   payload: UploadCreateInput,
   kind: K,
@@ -94,12 +103,7 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
         if (record.size !== record.payload.file.byteLength) {
           throw localizedOrpcError(context, 'CONFLICT', 'uploads.error.incomplete')
         }
-        if (
-          uploadRequiresAdmin(record.payload) &&
-          (context.viewer === null || !hasAtLeast(context.viewer.role, 'admin'))
-        ) {
-          throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
-        }
+        assertUploadRoleAllowed(context, record.payload)
         if (record.payload.kind === 'branding') {
           assertBrandingSlot(record.payload.slot)
         }

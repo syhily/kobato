@@ -5,6 +5,7 @@ import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview, parseAnalyticsSearch } from '@kobato/server/domains/analytics/admin-query'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
 import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/meta-fields'
 import {
@@ -24,18 +25,18 @@ import {
 } from '@kobato/server/domains/posts/mutations'
 import { toAdminPostDto } from '@kobato/server/domains/posts/projection'
 import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
-import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
-const impl = implementAuthor(adminPostsContract)
+const impl = implementForAccess(adminPostsContract, 'author')
 const actions = CONTENT_AUDIT_ACTIONS.post
 
-const list = impl.list.handler(({ input, context }) => listPostsForAdmin(context.db, input, context.viewer))
+const list = impl.list.handler(({ input, context }) => listPostsForAdmin(context.db, input, toActor(context.viewer)))
 
 const get = impl.get.handler(({ input, context }) =>
-  getPostDetailForAdmin(context.db, idFromString(input.id), context.viewer),
+  getPostDetailForAdmin(context.db, idFromString(input.id), toActor(context.viewer)),
 )
 
 const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, context }) => {
@@ -47,10 +48,11 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
     alias: input.alias,
     pinnedAt: metaDateFromWire(input.pinnedAt),
   }
+  const actor = toActor(context.viewer)
   const dto =
     input.id === undefined
-      ? await createPostMeta(context.db, meta, idFromString(context.viewer.id), context.viewer)
-      : await updatePostMeta(context.db, { ...meta, id: idFromString(input.id) }, context.viewer)
+      ? await createPostMeta(context.db, meta, actor.id, actor)
+      : await updatePostMeta(context.db, { ...meta, id: idFromString(input.id) }, actor)
   recordAuditEventFromContext(context, {
     action: input.id === undefined ? actions.created : actions.metaUpdated,
     resourceType: 'post',
@@ -60,7 +62,7 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
 })
 
 const deletePost = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await deletePostMeta(context.db, idFromString(input.id), context.viewer)
+  const result = await deletePostMeta(context.db, idFromString(input.id), toActor(context.viewer))
   if (!result.deleted) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'post' })
   }
@@ -68,7 +70,7 @@ const deletePost = impl.delete.use(contentWrite).handler(async ({ context, input
 })
 
 const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await restorePostMeta(context.db, idFromString(input.id), context.viewer)
+  const result = await restorePostMeta(context.db, idFromString(input.id), toActor(context.viewer))
   if (!result.restored) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'post' })
   }
@@ -83,7 +85,7 @@ const restore = impl.restore.use(contentWrite).handler(async ({ context, input }
 })
 
 const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, input }) => {
-  const { dto, unpublished } = await unpublishPostMeta(context.db, idFromString(input.id), context.viewer)
+  const { dto, unpublished } = await unpublishPostMeta(context.db, idFromString(input.id), toActor(context.viewer))
   if (unpublished) {
     recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'post', resourceId: input.id })
   }
@@ -94,7 +96,6 @@ const saveDraft = impl.saveDraft.handler(({ input, context }) =>
   runRevisionSave(context, {
     input,
     mode: 'draft',
-    viewer: context.viewer,
     auditAction: 'post_draft_saved',
     resourceType: 'post',
     save: savePostBody,
@@ -105,7 +106,6 @@ const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, con
   runRevisionSave(context, {
     input,
     mode: 'publish',
-    viewer: context.viewer,
     auditAction: 'post_published',
     resourceType: 'post',
     save: savePostBody,
@@ -113,7 +113,7 @@ const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, con
 )
 
 const listRevisions = impl.listRevisions.handler(async ({ context, input }) => ({
-  revisions: await listPostRevisionsForAdmin(context.db, idFromString(input.id), context.viewer),
+  revisions: await listPostRevisionsForAdmin(context.db, idFromString(input.id), toActor(context.viewer)),
 }))
 
 const mySummary = impl.mySummary.handler(({ context }) =>
@@ -122,7 +122,7 @@ const mySummary = impl.mySummary.handler(({ context }) =>
 
 const analytics = impl.analytics.handler(async ({ input, context }) => {
   const meta = findEntityMetaById(context.db, 'post', input.postId)
-  assertOwnPostOr404(meta, context.viewer)
+  assertOwnPostOr404(meta, toActor(context.viewer))
   const tags = await findTagNamesByPostId(context.db, input.postId)
   const post = toAdminPostDto(meta, { tags })
   const overview = await loadAnalyticsOverview(getAnalyticsReader(), {

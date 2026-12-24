@@ -240,27 +240,3 @@ export function implementForAccess<T extends RouterContract, TAccess extends Rpc
   type Injected = TAccess extends 'public' ? HandlerContext : AuthedHandlerContext
   return composeGuardedImplementer<T, HandlerContext, Injected>(contract, AUTH_GUARD_CHAINS, defaultAccess)
 }
-
-export function implementPublic<T extends RouterContract>(
-  contract: T,
-): ContractImplementer<T, HandlerContext, HandlerContext> {
-  return implementForAccess(contract, 'public')
-}
-
-export function implementAuthed<T extends RouterContract>(
-  contract: T,
-): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return implementForAccess(contract, 'authenticated')
-}
-
-export function implementAuthor<T extends RouterContract>(
-  contract: T,
-): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return implementForAccess(contract, 'author')
-}
-
-export function implementAdmin<T extends RouterContract>(
-  contract: T,
-): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return implementForAccess(contract, 'admin')
-}

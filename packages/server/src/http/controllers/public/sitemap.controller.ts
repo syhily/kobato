@@ -1,14 +1,14 @@
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { sitemapContract } from '@kobato/api/rpc/public/sitemap'
-import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { through } from '@kobato/server/infra/cache/registry'
 import { buildSitemapXml } from '@kobato/server/render/seo/sitemap'
 
 const cachedSitemapXmlSchema = verbatimStringSchema.trim()
 
-const impl = implementPublic(sitemapContract)
+const impl = implementForAccess(sitemapContract, 'public')
 
 const SITEMAP_CONTENT_TYPE = 'application/xml; charset=utf-8'
 const SITEMAP_CACHE_CONTROL = 'public, no-cache'

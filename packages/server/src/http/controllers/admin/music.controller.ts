@@ -3,11 +3,12 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import { addMusic, deleteMusic, updateMusicMetadata } from '@kobato/server/domains/music/mutate'
 import { findMusicDtoById, listMusicForAdmin, proxyMusicAsset, searchMusic } from '@kobato/server/domains/music/query'
-import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
-const impl = implementAuthor(adminMusicContract)
+const impl = implementForAccess(adminMusicContract, 'author')
 
 const list = impl.list.handler(({ input, context }) =>
   listMusicForAdmin(context.db, {
@@ -50,10 +51,7 @@ const update = impl.update.handler(async ({ input, context }) => {
       album: input.album,
       lyric: input.lyric ?? null,
     },
-    {
-      id: context.viewer.id,
-      role: context.viewer.role,
-    },
+    toActor(context.viewer),
   )
   recordAuditEventFromContext(context, {
     action: 'music_updated',
@@ -72,10 +70,7 @@ const get = impl.get.handler(async ({ input, context }) => {
 })
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  await deleteMusic(context.db, idFromString(input.id), {
-    id: context.viewer.id,
-    role: context.viewer.role,
-  })
+  await deleteMusic(context.db, idFromString(input.id), toActor(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'music_deleted',
     resourceType: 'music',

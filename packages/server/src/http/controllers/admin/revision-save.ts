@@ -1,9 +1,11 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 import type { SaveBodyInput, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/content/lifecycle'
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/query'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
@@ -25,18 +27,18 @@ export async function runRevisionSave(
       publishedAt?: string
     }
     mode: 'draft' | 'publish'
-    viewer?: AuthedHandlerContext['viewer']
     auditAction: AuditAction
     resourceType: string
     save: (
       db: AuthedHandlerContext['db'],
       input: SaveBodyInput,
       mode: 'draft' | 'publish',
-      viewer?: AuthedHandlerContext['viewer'],
+      actor: Actor,
     ) => Promise<SaveBodyOutcome>
   },
 ): Promise<SaveBodyResult> {
   const { input } = options
+  const actor = toActor(context.viewer)
   const result = await options.save(
     context.db,
     {
@@ -45,11 +47,11 @@ export async function runRevisionSave(
       resolveMusicEmbeds: (playerIds) => getPublicMusicMetasByIds(context.db, playerIds),
       expectedClientRevisionToken: input.expectedClientRevisionToken ?? undefined,
       force: input.force,
-      authorId: idFromString(context.viewer.id),
+      authorId: actor.id,
       publishedAt: input.publishedAt !== undefined ? new Date(input.publishedAt) : undefined,
     },
     options.mode,
-    options.viewer,
+    actor,
   )
   if (result.status === 'saved') {
     recordAuditEventFromContext(context, {

@@ -1,8 +1,8 @@
 import { musicContract } from '@kobato/api/rpc/public/music'
 import { getMusicMetaForPlayer } from '@kobato/server/domains/music/query'
-import { implementPublic, localizedOrpcError, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError, resourceRateLimit } from '@kobato/server/http/orpc-base'
 
-const impl = implementPublic(musicContract).use(resourceRateLimit)
+const impl = implementForAccess(musicContract, 'public').use(resourceRateLimit)
 
 const get = impl.get.handler(async ({ input, context }) => {
   const meta = await getMusicMetaForPlayer(context.db, input.id)

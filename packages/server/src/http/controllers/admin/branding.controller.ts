@@ -2,14 +2,14 @@ import { adminBrandingContract } from '@kobato/api/rpc/admin/branding'
 import { clearBrandingAsset, uploadBrandingAsset } from '@kobato/server/domains/assets/management'
 import { assertBrandingSlot } from '@kobato/server/domains/assets/storage'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { getLogger } from '@kobato/server/infra/logger'
 import { readFile } from 'node:fs/promises'
 
 const log = getLogger('branding.controller')
 
-const impl = implementAdmin(adminBrandingContract)
+const impl = implementForAccess(adminBrandingContract, 'admin')
 
 const clear = impl.clear.handler(async ({ input, context }) => {
   const slot = assertBrandingSlot(input.slot)

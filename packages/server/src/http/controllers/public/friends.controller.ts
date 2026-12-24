@@ -1,8 +1,8 @@
 import { friendsContract } from '@kobato/api/rpc/public/friends'
 import { applyFriend } from '@kobato/server/domains/friends/service'
-import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
 
-const impl = implementPublic(friendsContract).use(resourceRateLimit)
+const impl = implementForAccess(friendsContract, 'public').use(resourceRateLimit)
 
 const submit = impl.submit.handler(async ({ input, context }) => {
   await applyFriend(context.db, {

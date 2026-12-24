@@ -9,9 +9,9 @@ import {
   listAdminWebmentions,
   rejectWebmention,
 } from '@kobato/server/domains/webmentions/service'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 
-const impl = implementAdmin(adminWebmentionsContract)
+const impl = implementForAccess(adminWebmentionsContract, 'admin')
 
 const loadAll = impl.loadAll.handler(async ({ input, context }) => {
   return listAdminWebmentions(context.db, input)

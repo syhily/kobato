@@ -8,11 +8,11 @@ import {
 } from '@kobato/server/domains/taxonomies/categories/mutate'
 import { listCategoriesForAdmin } from '@kobato/server/domains/taxonomies/categories/query'
 import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-const impl = implementAdmin(adminCategoriesContract)
+const impl = implementForAccess(adminCategoriesContract, 'admin')
 const auditActions = simpleEntityAuditActions('category')
 
 const list = impl.list.handler(({ input, context }) => listCategoriesForAdmin(context.db, { q: input.q }))

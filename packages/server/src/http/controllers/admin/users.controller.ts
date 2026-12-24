@@ -8,6 +8,7 @@ import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import { revokeAllSessionsWithGuard, revokeSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
 import { listAllSessions } from '@kobato/server/domains/auth/sessions'
 import { bulkApproveCommentsByUser, bulkDeleteCommentsByUser } from '@kobato/server/domains/comments/moderate'
@@ -24,12 +25,12 @@ import {
   sendPasswordResetToUser,
   updateUserRoleWithGuard,
 } from '@kobato/server/domains/users/admin'
-import { implementAdmin, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { tryInviteByEmailRateLimit, tryInviteRateLimit } from '@kobato/server/infra/rate-limit'
 
-const impl = implementAdmin(adminUsersContract)
+const impl = implementForAccess(adminUsersContract, 'admin')
 
 // CRUD
 
@@ -214,7 +215,7 @@ const listSessions = impl.listSessions.handler(async ({ context }) => {
 
 const revokeSession = impl.revokeSession.handler(async ({ input, context }) => {
   const currentSession = input.sessionId === context.session.id
-  const result = await revokeSessionWithGuard(context.db, input.sessionId, context.viewer)
+  const result = await revokeSessionWithGuard(context.db, input.sessionId, toActor(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'session_revoked',
     resourceType: 'session',
@@ -231,7 +232,7 @@ const revokeAllSessions = impl.revokeAllSessions.handler(async ({ input, context
   } catch {
     throw localizedOrpcError(context, 'BAD_REQUEST', 'account.error.invalidUserId')
   }
-  await revokeAllSessionsWithGuard(context.db, targetId, context.viewer)
+  await revokeAllSessionsWithGuard(context.db, targetId, toActor(context.viewer))
   recordAuditEventFromContext(context, {
     action: 'session_revoked',
     resourceType: 'session',

@@ -17,12 +17,12 @@ import {
   updatePageMeta,
 } from '@kobato/server/domains/pages/mutations'
 import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
-import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
-const impl = implementAdmin(adminPagesContract)
+const impl = implementForAccess(adminPagesContract, 'admin')
 const actions = CONTENT_AUDIT_ACTIONS.page
 
 const list = impl.list.handler(({ input, context }) => listPagesForAdmin(context.db, input))

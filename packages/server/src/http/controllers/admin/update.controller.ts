@@ -2,9 +2,9 @@ import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { getUpdateJobStatus } from '@kobato/server/domains/update/job'
 import { applyUpdate, checkForUpdate } from '@kobato/server/domains/update/service'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 
-const impl = implementAdmin(adminUpdateContract)
+const impl = implementForAccess(adminUpdateContract, 'admin')
 
 const check = impl.check.handler(() => checkForUpdate())
 

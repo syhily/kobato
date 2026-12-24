@@ -2,10 +2,10 @@ import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/etag'
 import { brandingContract } from '@kobato/api/rpc/public/branding'
 import { ASSET_ROUTES, resolveSiteAsset } from '@kobato/server/domains/assets/routes'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { implementPublic } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 
-const impl = implementPublic(brandingContract)
+const impl = implementForAccess(brandingContract, 'public')
 
 const asset = impl.asset.handler(async ({ input }) => {
   if (!(input.path in ASSET_ROUTES)) {

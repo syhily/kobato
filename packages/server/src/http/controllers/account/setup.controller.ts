@@ -20,7 +20,7 @@ import {
   stagedUploadProcedures,
   stagedUploadTicket,
 } from '@kobato/server/http/controllers/uploads-shared'
-import { implementPublic, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { sha256 } from '@kobato/server/infra/crypto/tokens'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -40,7 +40,7 @@ function verifyError(flow: AuthFlowError, status?: 429): SetupVerifyTokenError {
   }
 }
 
-const status = implementPublic(accountSetupContract).status.handler(async ({ context }) => {
+const status = implementForAccess(accountSetupContract, 'public').status.handler(async ({ context }) => {
   try {
     await getSetupToken(context.db)
   } catch {}
@@ -55,7 +55,7 @@ const status = implementPublic(accountSetupContract).status.handler(async ({ con
   }
 })
 
-const verifyToken = implementPublic(accountSetupContract).verifyToken.handler(
+const verifyToken = implementForAccess(accountSetupContract, 'public').verifyToken.handler(
   async ({ input, context }): Promise<SetupVerifyTokenOutput> => {
     const { exceeded } = await tryKeyedRateLimit(
       `rate-limit:setup-verify:${context.clientAddress}`,
@@ -77,7 +77,7 @@ const verifyToken = implementPublic(accountSetupContract).verifyToken.handler(
   },
 )
 
-const install = implementPublic(accountSetupContract).install.handler(async ({ input, context }) => {
+const install = implementForAccess(accountSetupContract, 'public').install.handler(async ({ input, context }) => {
   if (context.session.get('setupTokenVerified') !== true) {
     return authFlowOutputOf(authFlowError('auth.setup.error.tokenNotVerified'), context)
   }
@@ -103,7 +103,7 @@ const install = implementPublic(accountSetupContract).install.handler(async ({ i
   return authFlowOutputOf(result, context)
 })
 
-const restoreImpl = implementPublic({ restore: accountSetupContract.restore })
+const restoreImpl = implementForAccess({ restore: accountSetupContract.restore }, 'public')
   .use(setupGuard)
   .use(rateLimitByIp('setupRestore', { windowSeconds: 3600, maxAttempts: 5 }))
 
@@ -157,7 +157,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context, signal }) =
   })
 })
 
-const uploadsImpl = implementPublic(accountSetupContract).uploads.use(setupGuard)
+const uploadsImpl = implementForAccess(accountSetupContract, 'public').uploads.use(setupGuard)
 
 const createUploadImpl = uploadsImpl.use(rateLimitByIp('setupUploadCreate', { windowSeconds: 3600, maxAttempts: 5 }))
 
@@ -182,7 +182,7 @@ const appendUpload = uploadsImpl.append.handler(stagedUploads.append)
 const statusUpload = uploadsImpl.status.handler(stagedUploads.status)
 const terminateUpload = uploadsImpl.terminate.handler(stagedUploads.terminate)
 
-export const setupRouter = implementPublic(accountSetupContract).router({
+export const setupRouter = implementForAccess(accountSetupContract, 'public').router({
   status,
   verifyToken,
   install,

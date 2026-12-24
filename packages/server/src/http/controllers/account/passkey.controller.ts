@@ -2,11 +2,11 @@ import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { generateAuthenticationOptions } from '@kobato/server/domains/auth/passkey/service'
 import { signInWithPasskey } from '@kobato/server/domains/auth/passkey/signin'
 import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
-import { implementPublic, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryPasskeyAuthBeginRateLimit } from '@kobato/server/infra/rate-limit'
 
-const authBegin = implementPublic(passkeyContract)
+const authBegin = implementForAccess(passkeyContract, 'public')
   .authBegin.use(passkeyGuard)
   .handler(async ({ input, context }) => {
     const limit = await tryPasskeyAuthBeginRateLimit(context.clientAddress)
@@ -17,7 +17,7 @@ const authBegin = implementPublic(passkeyContract)
     return { options }
   })
 
-const authFinish = implementPublic(passkeyContract).authFinish.handler(async ({ input, context }) => {
+const authFinish = implementForAccess(passkeyContract, 'public').authFinish.handler(async ({ input, context }) => {
   const result = await signInWithPasskey(
     context,
     { response: input.response, challenge: input.challenge },
@@ -26,7 +26,7 @@ const authFinish = implementPublic(passkeyContract).authFinish.handler(async ({ 
   return authFlowOutputOf(result, context)
 })
 
-export const passkeyRouter = implementPublic(passkeyContract).router({
+export const passkeyRouter = implementForAccess(passkeyContract, 'public').router({
   authBegin,
   authFinish,
 })

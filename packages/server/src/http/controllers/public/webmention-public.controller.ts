@@ -6,19 +6,19 @@ import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-
 import { enqueueWebmention } from '@kobato/server/domains/webmentions/inbox-enqueue'
 import { webmentionReceiveSchema } from '@kobato/server/domains/webmentions/schema'
 import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/webmentions/service'
-import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 const INVALID_WEBMENTION_MESSAGE = 'Invalid webmention request: source and target must be valid http(s) URLs'
 const DISABLED_WEBMENTION_MESSAGE = 'This endpoint no longer accepts webmentions'
 
-const list = implementPublic(webmentionsContract).list.handler(async ({ input, context }) => {
+const list = implementForAccess(webmentionsContract, 'public').list.handler(async ({ input, context }) => {
   const target = await resolveEntityTargetByKey(context.db, input.page_key)
   const webmentions = await loadPublicWebmentionsForTarget(context.db, target)
   return { webmentions }
 })
 
-const receive = implementPublic(webmentionsContract)
+const receive = implementForAccess(webmentionsContract, 'public')
   .receive.use(rateLimitByIp('webmention', 'resource'))
   .handler(async ({ input, context }): Promise<WebmentionReceiveOutput> => {
     if (context.settings === null) {
@@ -35,7 +35,7 @@ const receive = implementPublic(webmentionsContract)
     return { kind: 'accepted' }
   })
 
-export const webmentionPublicRouter = implementPublic(webmentionsContract).router({
+export const webmentionPublicRouter = implementForAccess(webmentionsContract, 'public').router({
   list,
   receive,
 })

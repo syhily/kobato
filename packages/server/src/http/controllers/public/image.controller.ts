@@ -17,7 +17,7 @@ import { isLive } from '@kobato/server/domains/content/live-gate'
 import { resolveImageRef } from '@kobato/server/domains/images/resolve'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { implementPublic, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
@@ -29,7 +29,7 @@ import z from 'zod'
 
 const renderedImageBufferSchema = z.instanceof(Buffer)
 
-const impl = implementPublic(imagesContract)
+const impl = implementForAccess(imagesContract, 'public')
 
 const OG_CACHE_CONTROL = 'public, max-age=3600'
 const CALENDAR_CACHE_CONTROL = 'public, no-cache'

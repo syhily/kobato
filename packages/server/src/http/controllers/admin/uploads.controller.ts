@@ -9,7 +9,6 @@ import { BRANDING_UPLOAD_MAX_BYTES } from '@kobato/api/contracts/admin/branding'
 import { CANVAS_FONT_MAX_BYTES, FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { MAXMIND_MAX_BYTES } from '@kobato/api/contracts/admin/geoip'
 import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
-import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import { assertBrandingSlot } from '@kobato/server/domains/assets/storage'
@@ -21,30 +20,22 @@ import {
   stagedUploadProcedures,
   stagedUploadTicket,
 } from '@kobato/server/http/controllers/uploads-shared'
-import {
-  implementAuthed,
-  localizedOrpcError,
-  localizedOrpcErrorDescriptor,
-  rateLimitByIp,
-} from '@kobato/server/http/orpc-base'
-import { uploadRequiresAdmin } from '@kobato/server/http/staged-upload-claim'
+import { implementForAccess, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { assertUploadRoleAllowed } from '@kobato/server/http/staged-upload-claim'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 
-const impl = implementAuthed({
-  append: adminUploadsContract.append,
-  status: adminUploadsContract.status,
-  terminate: adminUploadsContract.terminate,
-})
-
-const createImpl = implementAuthed({ create: adminUploadsContract.create }).use(
-  rateLimitByIp('uploadCreate', { windowSeconds: 3600, maxAttempts: 120 }),
+const impl = implementForAccess(
+  {
+    append: adminUploadsContract.append,
+    status: adminUploadsContract.status,
+    terminate: adminUploadsContract.terminate,
+  },
+  'authenticated',
 )
 
-function ensureCreateRole(context: AuthedHandlerContext, input: AdminUploadCreateInput): void {
-  if (uploadRequiresAdmin(input) && !hasAtLeast(context.viewer.role, 'admin')) {
-    throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
-  }
-}
+const createImpl = implementForAccess({ create: adminUploadsContract.create }, 'authenticated').use(
+  rateLimitByIp('uploadCreate', { windowSeconds: 3600, maxAttempts: 120 }),
+)
 
 function overLimit(
   byteLength: number,
@@ -81,7 +72,7 @@ function createRejection(input: AdminUploadCreateInput): ImageUploadRejection | 
 }
 
 const create = createImpl.create.handler(async ({ input, context }) => {
-  ensureCreateRole(context, input)
+  assertUploadRoleAllowed(context, input)
   if (input.kind === 'branding') {
     assertBrandingSlot(input.slot)
   }

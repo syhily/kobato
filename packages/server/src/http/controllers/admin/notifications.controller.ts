@@ -2,9 +2,9 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminNotificationsContract } from '@kobato/api/rpc/admin/notifications'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 
-const impl = implementAdmin(adminNotificationsContract)
+const impl = implementForAccess(adminNotificationsContract, 'admin')
 
 const sendDirect = impl.sendDirect.handler(({ input, context }) => {
   const row = sendDirectMessage(context.db, idFromString(context.viewer.id), idFromString(input.userId), {

@@ -6,7 +6,7 @@ import { feedsContract } from '@kobato/api/rpc/public/feeds'
 import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/query'
 import { resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
@@ -15,7 +15,7 @@ import z from 'zod'
 
 const cachedFeedPairSchema = z.object({ rss: z.string().trim(), atom: z.string().trim() })
 
-const impl = implementPublic(feedsContract)
+const impl = implementForAccess(feedsContract, 'public')
 
 const CONTENT_TYPES = {
   rss: 'application/xml; charset=utf-8',

@@ -6,9 +6,9 @@ import {
   markNotificationsUnread,
 } from '@kobato/db/sqlite/operations/engagement/notification'
 import { getThread, listInbox, replyToThread } from '@kobato/server/domains/notifications/service'
-import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, notificationReplyRateLimit, resourceRateLimit } from '@kobato/server/http/orpc-base'
 
-const impl = implementAuthed(accountNotificationsContract)
+const impl = implementForAccess(accountNotificationsContract, 'authenticated')
 
 const list = impl.list.handler(({ input, context }) =>
   listInbox(context.db, idFromString(context.viewer.id), {

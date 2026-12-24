@@ -11,11 +11,11 @@ import {
   resolveAvatarSize,
   serveAvatar,
 } from '@kobato/server/domains/comments/avatar'
-import { implementPublic, localizedOrpcError, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, localizedOrpcError, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 
-const impl = implementPublic(avatarContract)
+const impl = implementForAccess(avatarContract, 'public')
 
 const AVATAR_CACHE_CONTROL = 'public, max-age=604800'
 

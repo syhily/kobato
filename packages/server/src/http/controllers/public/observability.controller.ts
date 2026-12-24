@@ -1,7 +1,7 @@
 import type { RumIntakeOutput } from '@kobato/api/contracts/public/observability'
 
 import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
-import { implementPublic } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { getLogger } from '@kobato/server/infra/logger'
 import { OBSERVABILITY_ORGANIZATION_PATTERN } from '@kobato/server/infra/observability'
 import { tryRumIntakeRateLimit } from '@kobato/server/infra/rate-limit'
@@ -37,12 +37,12 @@ function intakeError(
   return { kind: 'error', status, message, ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }) }
 }
 
-const rumStatus = implementPublic(publicObservabilityContract).rumStatus.handler(({ context }) => {
+const rumStatus = implementForAccess(publicObservabilityContract, 'public').rumStatus.handler(({ context }) => {
   context.responseHeaders.set('Cache-Control', 'no-store')
   return { enabled: verifiedFrontendBootstrap() !== null }
 })
 
-const rumIntake = implementPublic(publicObservabilityContract).rumIntake.handler(
+const rumIntake = implementForAccess(publicObservabilityContract, 'public').rumIntake.handler(
   async ({ input, context }): Promise<RumIntakeOutput> => {
     const relay = verifiedFrontendRelay()
     if (relay === null) {
@@ -101,7 +101,7 @@ const rumIntake = implementPublic(publicObservabilityContract).rumIntake.handler
   },
 )
 
-export const publicObservabilityRouter = implementPublic(publicObservabilityContract).router({
+export const publicObservabilityRouter = implementForAccess(publicObservabilityContract, 'public').router({
   rumStatus,
   rumIntake,
 })
