@@ -1,17 +1,21 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   finishJobRun,
   latestJobRunsByTask,
   listJobRuns,
-  resetJobFailureNotifier,
+  __resetJobRunRecorderForTests,
   startJobRun,
   wireJobFailureNotifier,
 } from '../../../../../src/infra/db/job-run-recorder'
 
 describe('infra/db/job-run-recorder — unwired', () => {
+  beforeEach(() => {
+    __resetJobRunRecorderForTests()
+  })
+
   afterEach(() => {
-    resetJobFailureNotifier()
+    __resetJobRunRecorderForTests()
   })
 
   it('startJobRun throws before the boot wired the recorder', () => {

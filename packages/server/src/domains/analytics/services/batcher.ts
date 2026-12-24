@@ -19,6 +19,7 @@ import {
   writeDeadLetter,
 } from '../../../infra/db/insert-batcher'
 import { getLogger } from '../../../infra/logger'
+import { CallbackSlot, sharedInstance } from '../../../infra/shared-instance'
 
 const BATCHER_NAME = 'AccessLogBatcher'
 
@@ -53,17 +54,17 @@ function deserializeFromDeadLetter(line: string): AccessLogItem | null {
   })
 }
 
-let resolveWriter: (() => AnalyticsWriter) | null = null
+const writerSlot = sharedInstance(
+  'domains/analytics.access-log-batcher.writer',
+  () => new CallbackSlot<() => AnalyticsWriter>(),
+)
 
 export function wireAccessLogBatcher(deps: { getWriter: () => AnalyticsWriter }): void {
-  resolveWriter = deps.getWriter
+  writerSlot.set(deps.getWriter)
 }
 
 function requireWriter(): AnalyticsWriter {
-  if (resolveWriter === null) {
-    throw new Error('AccessLogBatcher used before wireAccessLogBatcher')
-  }
-  return resolveWriter()
+  return writerSlot.require('AccessLogBatcher used before wireAccessLogBatcher')()
 }
 
 class AccessLogBatcher extends InsertBatcher<AccessLogItem, AnalyticsWriter> {

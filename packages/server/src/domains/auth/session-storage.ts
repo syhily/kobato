@@ -10,20 +10,18 @@ import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
 import { serverConfig } from '../../infra/config'
 import { createSignedCookie } from '../../infra/http/signed-cookie'
 import { getLogger } from '../../infra/logger'
+import { CallbackSlot, sharedInstance } from '../../infra/shared-instance'
 
 const log = getLogger('auth.session-storage')
 
-let resolveDb: (() => Database) | null = null
+const resolveDbSlot = sharedInstance('domains/auth.session-storage.db', () => new CallbackSlot<() => Database>())
 
 export function wireSessionStorageDb(deps: { getDb: () => Database }): void {
-  resolveDb = deps.getDb
+  resolveDbSlot.set(deps.getDb)
 }
 
 function requireDb(): Database {
-  if (resolveDb === null) {
-    throw new Error('session storage used before wireSessionStorageDb')
-  }
-  return resolveDb()
+  return resolveDbSlot.require('session storage used before wireSessionStorageDb')()
 }
 
 export interface SessionUser {

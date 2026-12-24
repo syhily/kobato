@@ -7,11 +7,94 @@ import { isIPv6 } from 'node:net'
 
 import { getBlogSettingsBundleSync } from '../floor/settings/snapshot'
 import { getLogger } from './logger'
+import { sharedInstance } from './shared-instance'
 import { registerProductStateReset } from './test-state'
 
 const log = getLogger('rate-limit')
 
 const RATE_LIMIT_NAMESPACE = 'rate-limit:'
+
+const MAX_ENTRIES = 10_000
+
+interface WindowEntry {
+  count: number
+  resetAt: number
+}
+
+interface WindowResult extends RateLimitResult {
+  limit: number
+  remaining: number
+  reset: number
+}
+
+export interface RateLimitResult {
+  count: number
+  exceeded: boolean
+}
+
+export class RateLimitWindowStore {
+  private readonly entries = new Map<string, WindowEntry>()
+
+  consume(key: string, bucket: RateLimitBucket): WindowResult {
+    const now = Date.now()
+    const live = this.entries.get(key)
+    if (live !== undefined && now < live.resetAt) {
+      live.count += 1
+    } else {
+      if (live === undefined) {
+        this.ensureCapacity(now)
+      }
+      this.entries.set(key, { count: 1, resetAt: now + bucket.windowSeconds * 1000 })
+    }
+    const entry = this.entries.get(key)!
+    return {
+      count: entry.count,
+      exceeded: entry.count > bucket.maxAttempts,
+      limit: bucket.maxAttempts,
+      remaining: Math.max(0, bucket.maxAttempts - entry.count),
+      reset: entry.resetAt,
+    }
+  }
+
+  entryCount(): number {
+    this.sweepExpired(Date.now())
+    return this.entries.size
+  }
+
+  keys(): string[] {
+    return [...this.entries.keys()]
+  }
+
+  clear(): void {
+    this.entries.clear()
+  }
+
+  private sweepExpired(now: number): void {
+    for (const [key, entry] of this.entries) {
+      if (now >= entry.resetAt) {
+        this.entries.delete(key)
+      }
+    }
+  }
+
+  private ensureCapacity(now: number): void {
+    if (this.entries.size < MAX_ENTRIES) {
+      return
+    }
+    this.sweepExpired(now)
+    if (this.entries.size < MAX_ENTRIES) {
+      return
+    }
+    const excess = this.entries.size - MAX_ENTRIES + 1
+    const byResetAt = [...this.entries.entries()].sort((a, b) => a[1].resetAt - b[1].resetAt)
+    for (const [key] of byResetAt.slice(0, excess)) {
+      this.entries.delete(key)
+    }
+    log.warn('rate-limit counter map full; evicted the oldest windows', { evicted: excess, size: this.entries.size })
+  }
+}
+
+const windows = sharedInstance('infra/rate-limit.windows', () => new RateLimitWindowStore())
 
 function hashEmail(email: string): string {
   const normalized = email.trim().toLowerCase()
@@ -49,73 +132,8 @@ export function readBucket(name: keyof RateLimitSettings): RateLimitBucket {
   return FALLBACK_RATE_LIMITS[name]
 }
 
-export interface RateLimitResult {
-  count: number
-  exceeded: boolean
-}
-
-interface WindowEntry {
-  count: number
-  resetAt: number
-}
-
-const entries = new Map<string, WindowEntry>()
-
-const MAX_ENTRIES = 10_000
-
-function sweepExpired(now: number): void {
-  for (const [key, entry] of entries) {
-    if (now >= entry.resetAt) {
-      entries.delete(key)
-    }
-  }
-}
-
-function ensureCapacity(now: number): void {
-  if (entries.size < MAX_ENTRIES) {
-    return
-  }
-  sweepExpired(now)
-  if (entries.size < MAX_ENTRIES) {
-    return
-  }
-  const excess = entries.size - MAX_ENTRIES + 1
-  const byResetAt = [...entries.entries()].sort((a, b) => a[1].resetAt - b[1].resetAt)
-  for (const [key] of byResetAt.slice(0, excess)) {
-    entries.delete(key)
-  }
-  log.warn('rate-limit counter map full; evicted the oldest windows', { evicted: excess, size: entries.size })
-}
-
-interface WindowResult extends RateLimitResult {
-  limit: number
-  remaining: number
-  reset: number
-}
-
-async function consumeWindow(key: string, bucket: RateLimitBucket): Promise<WindowResult> {
-  const now = Date.now()
-  const live = entries.get(key)
-  if (live !== undefined && now < live.resetAt) {
-    live.count += 1
-  } else {
-    if (live === undefined) {
-      ensureCapacity(now)
-    }
-    entries.set(key, { count: 1, resetAt: now + bucket.windowSeconds * 1000 })
-  }
-  const entry = entries.get(key)!
-  return {
-    count: entry.count,
-    exceeded: entry.count > bucket.maxAttempts,
-    limit: bucket.maxAttempts,
-    remaining: Math.max(0, bucket.maxAttempts - entry.count),
-    reset: entry.resetAt,
-  }
-}
-
 export async function tryKeyedRateLimit(key: string, bucket: RateLimitBucket): Promise<RateLimitResult> {
-  const { count, exceeded } = await consumeWindow(key, bucket)
+  const { count, exceeded } = windows.consume(key, bucket)
   return { count, exceeded }
 }
 
@@ -123,7 +141,7 @@ export class BucketRateLimiter implements RateLimiter {
   constructor(private readonly resolveBucket: () => RateLimitBucket) {}
 
   async limit(key: string): Promise<RateLimitDecision> {
-    const decision = await consumeWindow(`${RATE_LIMIT_NAMESPACE}${key}`, this.resolveBucket())
+    const decision = windows.consume(`${RATE_LIMIT_NAMESPACE}${key}`, this.resolveBucket())
     return {
       success: !decision.exceeded,
       limit: decision.limit,
@@ -138,18 +156,17 @@ export const passThroughRateLimiter: RateLimiter = {
 }
 
 export function rateLimitEntryCount(): number {
-  sweepExpired(Date.now())
-  return entries.size
+  return windows.entryCount()
 }
 
 export function __resetRateLimitsForTests(): void {
-  entries.clear()
+  windows.clear()
 }
 
 registerProductStateReset(__resetRateLimitsForTests)
 
 export function __rateLimitKeysForTests(): string[] {
-  return [...entries.keys()]
+  return windows.keys()
 }
 
 function byIp(bucket: keyof RateLimitSettings, ns: string) {

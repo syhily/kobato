@@ -16,6 +16,7 @@ import {
   writeDeadLetter,
 } from '../../../infra/db/insert-batcher'
 import { getLogger } from '../../../infra/logger'
+import { CallbackSlot, sharedInstance } from '../../../infra/shared-instance'
 
 const BATCHER_NAME = 'DeviceEnvBeaconBatcher'
 
@@ -60,17 +61,17 @@ function deserializeFromDeadLetter(line: string): DeviceEnvClientRow | null {
   })
 }
 
-let resolveWriter: (() => AnalyticsWriter) | null = null
+const writerSlot = sharedInstance(
+  'domains/analytics.device-env-beacon.writer',
+  () => new CallbackSlot<() => AnalyticsWriter>(),
+)
 
 export function wireDeviceEnvBeaconBatcher(deps: { getWriter: () => AnalyticsWriter }): void {
-  resolveWriter = deps.getWriter
+  writerSlot.set(deps.getWriter)
 }
 
 function requireWriter(): AnalyticsWriter {
-  if (resolveWriter === null) {
-    throw new Error('DeviceEnvBeaconBatcher used before wireDeviceEnvBeaconBatcher')
-  }
-  return resolveWriter()
+  return writerSlot.require('DeviceEnvBeaconBatcher used before wireDeviceEnvBeaconBatcher')()
 }
 
 async function filterAlreadyStored(writer: AnalyticsWriter, rows: DeviceEnvClientRow[]): Promise<DeviceEnvClientRow[]> {

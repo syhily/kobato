@@ -24,6 +24,7 @@ import { CONFIG_FILE_NAME, resolveConfigFilePath } from '../../../infra/config'
 import { finishJobRun, startJobRun } from '../../../infra/db/job-run-recorder'
 import { ActionFailure, DomainError, descriptorFor } from '../../../infra/http/errors'
 import { getLogger } from '../../../infra/logger'
+import { CallbackSlot, sharedInstance } from '../../../infra/shared-instance'
 import { activeBackend, allBackends, backendFor } from '../../../infra/storage/registry'
 import { createBackupCipher } from './crypto'
 import { createTarReadStream } from './tar'
@@ -98,20 +99,26 @@ async function reconcileBackups(db: Database): Promise<void> {
   }
 }
 
-let snapshotAnalytics: ((stagingPath: string) => Promise<boolean>) | null = null
+const snapshotAnalyticsSlot = sharedInstance(
+  'domains/backup.snapshot-analytics',
+  () => new CallbackSlot<(stagingPath: string) => Promise<boolean>>(),
+)
 
 export function wireBackupSnapshots(deps: { snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean> }): void {
-  snapshotAnalytics = deps.snapshotAnalyticsTo
+  snapshotAnalyticsSlot.set(deps.snapshotAnalyticsTo)
 }
 
-let encryptionPasswordResolver: (() => string | null) | null = null
+const encryptionPasswordSlot = sharedInstance(
+  'domains/backup.encryption-password',
+  () => new CallbackSlot<() => string | null>(),
+)
 
 export function wireBackupEncryption(deps: { resolveEncryptionPassword: () => string | null }): void {
-  encryptionPasswordResolver = deps.resolveEncryptionPassword
+  encryptionPasswordSlot.set(deps.resolveEncryptionPassword)
 }
 
 export function resetBackupEncryption(): void {
-  encryptionPasswordResolver = null
+  encryptionPasswordSlot.clear()
 }
 
 export class BackupEncryptionMisconfiguredError extends Error {
@@ -125,10 +132,10 @@ export class BackupEncryptionMisconfiguredError extends Error {
 }
 
 function requireEncryptionPasswordResolver(): () => string | null {
-  if (encryptionPasswordResolver === null) {
+  if (!encryptionPasswordSlot.has()) {
     throw new Error('backup encryption resolved before wireBackupEncryption')
   }
-  return encryptionPasswordResolver
+  return encryptionPasswordSlot.require('backup encryption ran before wireBackupEncryption')
 }
 
 export function resolveStoredEncryptionPassword(): string | null {
@@ -203,15 +210,16 @@ async function createBackupUnchecked(
   vacuumDatabaseInto(db, stagingPath)
   restrictStagingFile(stagingPath)
 
-  const snapshot = snapshotAnalytics
-  if (snapshot === null) {
+  if (!snapshotAnalyticsSlot.has()) {
     throw new Error('createBackup ran before wireBackupSnapshots')
   }
 
   try {
     const entries: { name: string; path: string; size: number }[] = []
     try {
-      if (await snapshot(analyticsStagingPath)) {
+      if (
+        await snapshotAnalyticsSlot.require('backup snapshots ran before wireBackupSnapshots')(analyticsStagingPath)
+      ) {
         restrictStagingFile(analyticsStagingPath)
         entries.push({ name: 'analytics.duckdb', path: analyticsStagingPath, size: 0 })
       }

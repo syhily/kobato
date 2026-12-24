@@ -1,3 +1,5 @@
+import { CallbackSlot, sharedInstance } from '../../infra/shared-instance'
+
 export interface OgWarmTarget {
   slug: string
   title: string
@@ -7,16 +9,12 @@ export interface OgWarmTarget {
 
 export type ContentRenderWarmup = (og: OgWarmTarget) => void
 
-let impl: ContentRenderWarmup | null = null
+const slot = sharedInstance('domains/content.render-warmup', () => new CallbackSlot<ContentRenderWarmup>())
 
 export function wireContentRenderWarmup(next: ContentRenderWarmup): void {
-  impl = next
+  slot.set(next)
 }
 
 export function warmContentRenderCaches(og: OgWarmTarget): void {
-  const warm = impl
-  if (warm === null) {
-    throw new Error('content render warm-up ran before wireContentRenderWarmup')
-  }
-  warm(og)
+  slot.require('content render warm-up ran before wireContentRenderWarmup')(og)
 }

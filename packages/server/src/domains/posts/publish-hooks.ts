@@ -4,6 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { getLogger } from '../../infra/logger'
+import { CallbackSlot, sharedInstance } from '../../infra/shared-instance'
 
 const log = getLogger('posts.publish-hooks')
 
@@ -19,10 +20,10 @@ export type PostPublishHook = (
   warnings: ErrorMessageDescriptor[],
 ) => Promise<void>
 
-let impl: PostPublishHook | null = null
+const slot = sharedInstance('domains/posts.publish-hook', () => new CallbackSlot<PostPublishHook>())
 
 export function wirePostPublishHook(hook: PostPublishHook): void {
-  impl = hook
+  slot.set(hook)
 }
 
 export async function runPostPublishHooks(
@@ -31,11 +32,9 @@ export async function runPostPublishHooks(
   body: LexicalEditorState,
   warnings: ErrorMessageDescriptor[],
 ): Promise<void> {
-  if (impl === null) {
-    throw new Error('post-publish hooks ran before wirePostPublishHook')
-  }
+  const hook = slot.require('post-publish hooks ran before wirePostPublishHook')
   try {
-    await impl(db, meta, body, warnings)
+    await hook(db, meta, body, warnings)
   } catch (err: unknown) {
     log.warn('post publish hook failed', { postId: meta.id, error: err })
     warnings.push(POST_PUBLISH_HOOK_WARNING)

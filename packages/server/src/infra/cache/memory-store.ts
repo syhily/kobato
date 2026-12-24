@@ -2,6 +2,7 @@ import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 
 import { Buffer } from 'node:buffer'
 
+import { sharedInstance } from '../shared-instance'
 import { registerProductStateReset } from '../test-state'
 
 interface MemoryBudget {
@@ -34,24 +35,9 @@ interface BucketStore {
   bytes: number
 }
 
-const stores = new Map<CacheBucketId, BucketStore>()
-
-function storeFor(id: CacheBucketId): BucketStore {
-  let store = stores.get(id)
-  if (store === undefined) {
-    store = { entries: new Map(), bytes: 0 }
-    stores.set(id, store)
-  }
-  return store
-}
-
-function evict(store: BucketStore, key: string): void {
-  const entry = store.entries.get(key)
-  if (entry === undefined) {
-    return
-  }
-  store.entries.delete(key)
-  store.bytes -= entry.bytes
+export interface MemoryEntryMeta {
+  expiresAtMs: number
+  bytes?: number
 }
 
 function estimateBytes(value: unknown): number {
@@ -65,61 +51,96 @@ function estimateBytes(value: unknown): number {
   }
 }
 
-export function getMemoryItem(id: CacheBucketId, key: string): unknown {
-  const store = stores.get(id)
-  const entry = store?.entries.get(key)
-  if (store === undefined || entry === undefined) {
-    return undefined
+export class MemoryCacheStore {
+  private readonly stores = new Map<CacheBucketId, BucketStore>()
+
+  get(id: CacheBucketId, key: string): unknown {
+    const store = this.stores.get(id)
+    const entry = store?.entries.get(key)
+    if (store === undefined || entry === undefined) {
+      return undefined
+    }
+    if (entry.expiresAtMs !== 0 && entry.expiresAtMs <= Date.now()) {
+      this.evict(store, key)
+      return undefined
+    }
+    store.entries.delete(key)
+    store.entries.set(key, entry)
+    return entry.value
   }
-  if (entry.expiresAtMs !== 0 && entry.expiresAtMs <= Date.now()) {
-    evict(store, key)
-    return undefined
+
+  set(id: CacheBucketId, key: string, value: unknown, meta: MemoryEntryMeta): void {
+    if (value === null || value === undefined) {
+      return
+    }
+    const { expiresAtMs } = meta
+    if (expiresAtMs !== 0 && expiresAtMs <= Date.now()) {
+      return
+    }
+    const budget = BUCKET_BUDGETS[id]
+    if (budget.maxEntries === 0 || budget.maxBytes === 0) {
+      return
+    }
+    const size = meta.bytes ?? estimateBytes(value)
+    const store = this.storeFor(id)
+    this.evict(store, key)
+    if (size > MAX_ENTRY_BYTES || size > budget.maxBytes) {
+      return
+    }
+    while (store.entries.size >= budget.maxEntries || store.bytes + size > budget.maxBytes) {
+      const oldest = store.entries.keys().next()
+      if (oldest.done) {
+        break
+      }
+      this.evict(store, oldest.value)
+    }
+    store.entries.set(key, { value, expiresAtMs, bytes: size })
+    store.bytes += size
   }
-  store.entries.delete(key)
-  store.entries.set(key, entry)
-  return entry.value
+
+  clearBucket(id: CacheBucketId): void {
+    this.stores.delete(id)
+  }
+
+  wipe(): void {
+    this.stores.clear()
+  }
+
+  private storeFor(id: CacheBucketId): BucketStore {
+    let store = this.stores.get(id)
+    if (store === undefined) {
+      store = { entries: new Map(), bytes: 0 }
+      this.stores.set(id, store)
+    }
+    return store
+  }
+
+  private evict(store: BucketStore, key: string): void {
+    const entry = store.entries.get(key)
+    if (entry === undefined) {
+      return
+    }
+    store.entries.delete(key)
+    store.bytes -= entry.bytes
+  }
 }
 
-export interface MemoryEntryMeta {
-  expiresAtMs: number
-  bytes?: number
+const cache = sharedInstance('infra/cache.memory-store', () => new MemoryCacheStore())
+
+export function getMemoryItem(id: CacheBucketId, key: string): unknown {
+  return cache.get(id, key)
 }
 
 export function setMemoryItem(id: CacheBucketId, key: string, value: unknown, meta: MemoryEntryMeta): void {
-  if (value === null || value === undefined) {
-    return
-  }
-  const { expiresAtMs } = meta
-  if (expiresAtMs !== 0 && expiresAtMs <= Date.now()) {
-    return
-  }
-  const budget = BUCKET_BUDGETS[id]
-  if (budget.maxEntries === 0 || budget.maxBytes === 0) {
-    return
-  }
-  const size = meta.bytes ?? estimateBytes(value)
-  const store = storeFor(id)
-  evict(store, key)
-  if (size > MAX_ENTRY_BYTES || size > budget.maxBytes) {
-    return
-  }
-  while (store.entries.size >= budget.maxEntries || store.bytes + size > budget.maxBytes) {
-    const oldest = store.entries.keys().next()
-    if (oldest.done) {
-      break
-    }
-    evict(store, oldest.value)
-  }
-  store.entries.set(key, { value, expiresAtMs, bytes: size })
-  store.bytes += size
+  cache.set(id, key, value, meta)
 }
 
 export function clearMemoryBucket(id: CacheBucketId): void {
-  stores.delete(id)
+  cache.clearBucket(id)
 }
 
 export function wipeMemoryCache(): void {
-  stores.clear()
+  cache.wipe()
 }
 
 export function __resetMemoryCacheForTests(): void {
