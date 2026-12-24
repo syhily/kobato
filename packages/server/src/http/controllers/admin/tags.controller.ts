@@ -3,12 +3,11 @@ import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { deleteAdminTag, listTagsForAdmin, upsertAdminTag } from '@kobato/server/domains/taxonomies/tags/service'
 import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
-import { implementAdmin, implementAuthor } from '@kobato/server/http/orpc-base'
+import { implementAuthor } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementAuthor(adminTagsContract)
-const adminImpl = implementAdmin(adminTagsContract)
 const auditActions = simpleEntityAuditActions('tag')
 
 const list = impl.list.handler(({ input, context }) =>
@@ -35,7 +34,7 @@ const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) 
   return { tag }
 })
 
-const remove = adminImpl.delete.use(contentWrite).handler(async ({ input, context }) => {
+const remove = impl.delete.use(contentWrite).handler(async ({ input, context }) => {
   if (!(await deleteAdminTag(context.db, idFromString(input.id)))) {
     throw new DomainError('NOT_FOUND', descriptorFor('taxonomy.error.notFound', { entity: 'tag' }))
   }
