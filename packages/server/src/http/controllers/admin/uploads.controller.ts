@@ -12,7 +12,7 @@ import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
-import { isBrandingSlot } from '@kobato/server/domains/assets/storage'
+import { assertBrandingSlot } from '@kobato/server/domains/assets/storage'
 import { checkImageUpload } from '@kobato/server/domains/images/upload'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
@@ -27,7 +27,7 @@ import {
   localizedOrpcErrorDescriptor,
   rateLimitByIp,
 } from '@kobato/server/http/orpc-base'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementAuthed({
   append: adminUploadsContract.append,
@@ -82,8 +82,8 @@ function createRejection(input: AdminUploadCreateInput): ImageUploadRejection | 
 
 const create = createImpl.create.handler(async ({ input, context }) => {
   ensureCreateRole(context, input)
-  if (input.kind === 'branding' && !isBrandingSlot(input.slot)) {
-    throw new ActionFailure(400, descriptorFor('branding.error.unknownSlot'))
+  if (input.kind === 'branding') {
+    assertBrandingSlot(input.slot)
   }
   const rejection = createRejection(input)
   if (rejection !== null) {

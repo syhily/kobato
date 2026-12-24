@@ -1,11 +1,9 @@
-import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { adminBrandingContract } from '@kobato/api/rpc/admin/branding'
 import { clearBrandingAsset, uploadBrandingAsset } from '@kobato/server/domains/assets/management'
-import { isBrandingSlot } from '@kobato/server/domains/assets/storage'
+import { assertBrandingSlot } from '@kobato/server/domains/assets/storage'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { readFile } from 'node:fs/promises'
 
@@ -14,10 +12,7 @@ const log = getLogger('branding.controller')
 const impl = implementAdmin(adminBrandingContract)
 
 const clear = impl.clear.handler(async ({ input, context }) => {
-  const slot = input.slot
-  if (!isBrandingSlot(slot)) {
-    throw new ActionFailure(400, descriptorFor('branding.error.unknownSlot'))
-  }
+  const slot = assertBrandingSlot(input.slot)
   await clearBrandingAsset(context.db, slot)
   recordAuditEventFromContext(context, {
     action: 'branding_cleared',
@@ -33,11 +28,7 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
     context,
     { id: input.uploadId, scope: 'admin', kind: 'branding', ownerKey: context.viewer.id, signal },
     async (claimed) => {
-      const rawSlot: string = claimed.payload.slot
-      if (!isBrandingSlot(rawSlot)) {
-        throw new Error(`unknown branding slot ${rawSlot}`)
-      }
-      const slot: BrandingSlot = rawSlot
+      const slot = assertBrandingSlot(claimed.payload.slot)
       const buffer = await readFile(claimed.path)
       const ref = await uploadBrandingAsset(context.db, slot, buffer)
       return { slot, ref, size: buffer.length }

@@ -5,7 +5,7 @@ import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { uploadTicketOutputSchema } from '@kobato/api/contracts/primitives'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { commitSession, createSession } from '@kobato/server/domains/auth/session-storage'
@@ -16,13 +16,17 @@ import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { Hono } from 'hono'
 import { requestId } from 'hono/request-id'
 import { expect } from 'vitest'
+import z from 'zod'
 
-export interface UploadTicket {
-  id: string
-  uploadUrl: string
-  chunkSize: number
-  expiresAt: string
-}
+export type UploadTicket = z.output<typeof uploadTicketOutputSchema>
+
+const rpcTicketEnvelopeSchema = z.object({ json: uploadTicketOutputSchema })
+const rpcFailureEnvelopeSchema = z.object({
+  json: z.object({
+    code: z.string().trim(),
+    data: z.object({ descriptor: z.object({ messageKey: z.string().trim() }).optional() }).optional(),
+  }),
+})
 
 export function createRpcApp(db: Database, session: BlogSession): { app: Hono<Env>; csrf: Record<string, string> } {
   const app = new Hono<Env>()
@@ -49,11 +53,11 @@ export async function rpcPost(
 
 export async function rpcTicket(res: Response): Promise<UploadTicket> {
   expect(res.status).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(await res.json()).json
+  return rpcTicketEnvelopeSchema.parse(await res.json()).json
 }
 
 export async function rpcFailure(res: Response): Promise<{ code: string; messageKey?: string }> {
-  const body = unsafeCast<{ json: { code: string; data?: { descriptor?: { messageKey: string } } } }>(await res.json())
+  const body = rpcFailureEnvelopeSchema.parse(await res.json())
   return { code: body.json.code, messageKey: body.json.data?.descriptor?.messageKey }
 }
 
@@ -69,7 +73,7 @@ export async function createUploadTicket(
   })
   const body = await res.text()
   expect(res.status, body).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(JSON.parse(body)).json
+  return rpcTicketEnvelopeSchema.parse(JSON.parse(body)).json
 }
 
 export async function seedAdminSession(

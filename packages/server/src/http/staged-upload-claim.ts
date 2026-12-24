@@ -3,9 +3,9 @@ import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { isBrandingSlot } from '@kobato/server/domains/assets/storage'
+import { assertBrandingSlot } from '@kobato/server/domains/assets/storage'
 import { localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { ActionFailure, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   type StagedUploadRecord,
@@ -74,12 +74,6 @@ function ensureClaimRole(context: HandlerContext, payload: UploadCreateInput): v
   }
 }
 
-function ensureClaimablePayload(payload: UploadCreateInput): void {
-  if (payload.kind === 'branding' && !isBrandingSlot(payload.slot)) {
-    throw new ActionFailure(400, descriptorFor('branding.error.unknownSlot'))
-  }
-}
-
 export async function claimedFile<K extends UploadCreateInput['kind']>(claimed: ClaimedStagedUpload<K>): Promise<File> {
   return new File([await openAsBlob(claimed.path, { type: claimed.contentType })], claimed.fileName, {
     type: claimed.contentType,
@@ -110,7 +104,9 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
           throw localizedOrpcError(context, 'CONFLICT', 'uploads.error.incomplete')
         }
         ensureClaimRole(context, record.payload)
-        ensureClaimablePayload(record.payload)
+        if (record.payload.kind === 'branding') {
+          assertBrandingSlot(record.payload.slot)
+        }
         if (!hasPayloadKind(record.payload, access.kind)) {
           throw new Error(`payload kind ${record.payload.kind} does not match ${access.kind}`)
         }

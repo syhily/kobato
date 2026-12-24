@@ -1,3 +1,6 @@
+import type { AuditContext } from '@kobato/server/domains/audit/types'
+import type { StagedRestoreAfterReopen } from '@kobato/server/domains/backup/upload-restore'
+
 import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import {
@@ -61,13 +64,35 @@ const decryptImpl = implementAdmin({ uploadRestoreDecrypt: adminBackupContract.u
   rateLimitByIp('backupRestoreDecrypt', DECRYPT_RATE_LIMIT_BUCKET),
 )
 
+function assertValidBackupKey(key: string): void {
+  if (!isValidBackupKey(key)) {
+    throw new ActionFailure(400, descriptorFor('backup.error.invalidKey'))
+  }
+}
+
+function assertRestoreNotRunning(): void {
+  const phase = peekRestoreJobPhase().phase
+  if (phase === 'draining' || phase === 'restoring') {
+    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+  }
+}
+
+function recordRestoredAudit(context: AuditContext): StagedRestoreAfterReopen {
+  return (_db, fileName) => {
+    recordAuditEventFromContext(context, {
+      action: 'backup_restored',
+      resourceType: 'backup',
+      resourceId: fileName,
+    })
+  }
+}
+
 const status = impl.status.handler(async () => {
   return { primaryDriver: activeBackend().driver }
 })
 
 const list = impl.list.handler(async ({ input, context }) => {
-  const result = await listBackups(context.db, input?.limit, input?.continuationToken)
-  return result
+  return listBackups(context.db, input?.limit, input?.continuationToken)
 })
 
 const create = impl.create.handler(async ({ input, context }) => {
@@ -81,9 +106,7 @@ const create = impl.create.handler(async ({ input, context }) => {
 })
 
 const delete_ = impl.delete.handler(async ({ input, context }) => {
-  if (!isValidBackupKey(input.key)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.invalidKey'))
-  }
+  assertValidBackupKey(input.key)
   await deleteBackup(context.db, input.key)
   recordAuditEventFromContext(context, {
     action: 'backup_deleted',
@@ -94,12 +117,9 @@ const delete_ = impl.delete.handler(async ({ input, context }) => {
 })
 
 const restore = impl.restore.handler(async ({ input, context }) => {
-  if (!isValidBackupKey(input.key)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.invalidKey'))
-  }
+  assertValidBackupKey(input.key)
   const encrypted = await isBackupEncrypted(context.db, input.key)
-  const trimmedPassword = input.password?.trim()
-  const explicitPassword = trimmedPassword !== undefined && trimmedPassword !== '' ? trimmedPassword : null
+  const explicitPassword = input.password?.trim() || null
   const password = explicitPassword ?? (encrypted ? resolveStoredEncryptionPassword() : null)
   if (encrypted && password === null) {
     return { passwordRequired: true }
@@ -171,21 +191,12 @@ const restoreProgress = impl.restoreProgress.handler(async () => {
 
 const uploadRestoreDecrypt = decryptImpl.uploadRestoreDecrypt.handler(async ({ input, context }) => {
   return decryptParkedUploadAndRestore(input, {
-    afterReopen: (_db, fileName) => {
-      recordAuditEventFromContext(context, {
-        action: 'backup_restored',
-        resourceType: 'backup',
-        resourceId: fileName,
-      })
-    },
+    afterReopen: recordRestoredAudit(context),
   })
 })
 
 const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context, signal }) => {
-  const restorePhase = peekRestoreJobPhase().phase
-  if (restorePhase === 'draining' || restorePhase === 'restoring') {
-    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
-  }
+  assertRestoreNotRunning()
   const { staged, fileName } = await claimStagedUpload(
     context,
     { id: input.uploadId, scope: 'admin', kind: 'backup', ownerKey: context.viewer.id, signal },
@@ -198,13 +209,7 @@ const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context, 
     return staged
   }
   const outcome = await startRestoreFromStaged(staged, fileName, {
-    afterReopen: (_db, restoredFileName) => {
-      recordAuditEventFromContext(context, {
-        action: 'backup_restored',
-        resourceType: 'backup',
-        resourceId: restoredFileName,
-      })
-    },
+    afterReopen: recordRestoredAudit(context),
   })
   if (outcome === 'busy') {
     throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
@@ -213,9 +218,7 @@ const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context, 
 })
 
 const download = impl.download.handler(async ({ input, context }) => {
-  if (!isValidBackupKey(input.key)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.invalidKey'))
-  }
+  assertValidBackupKey(input.key)
   const { stream, byteSize, encrypted, fileName } = await getBackupStream(context.db, input.key)
   const safeFileName = fileName.replace(/[^A-Za-z0-9._-]/g, '_')
   context.responseHeaders.set('Content-Type', encrypted ? 'application/octet-stream' : 'application/gzip')

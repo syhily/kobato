@@ -23,6 +23,13 @@ export function isBrandingSlot(value: unknown): value is BrandingSlot {
   return typeof value === 'string' && BRANDING_SLOT_SET.has(value)
 }
 
+export function assertBrandingSlot(value: string): BrandingSlot {
+  if (!isBrandingSlot(value)) {
+    throw new ActionFailure(400, descriptorFor('branding.error.unknownSlot'))
+  }
+  return value
+}
+
 export function isSvgSlot(slot: BrandingSlot): slot is SvgSlot {
   return isMemberOf(SVG_SLOTS, slot)
 }
