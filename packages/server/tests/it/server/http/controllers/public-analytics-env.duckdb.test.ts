@@ -6,7 +6,7 @@ import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { flushDeviceEnvBeacons } from '@kobato/server/domains/analytics/services/env-beacon'
+import { flushDeviceEnvBeacons } from '@kobato/server/domains/analytics/env-beacon'
 import { createApiApp } from '@kobato/server/http/app'
 import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'

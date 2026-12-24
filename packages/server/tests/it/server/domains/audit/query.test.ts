@@ -5,7 +5,7 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const query = await import('@kobato/server/domains/audit/services/query')
+const query = await import('@kobato/server/domains/audit/query')
 
 const db = getTestDb()
 

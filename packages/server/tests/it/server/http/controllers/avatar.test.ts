@@ -92,7 +92,7 @@ describe('avatarRouter.image', () => {
   })
 
   it('threads the ?s= size query into the domain default bucket', async () => {
-    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const sizeSpy = await import('@kobato/server/domains/comments/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'redirect' })
     try {
@@ -107,7 +107,7 @@ describe('avatarRouter.image', () => {
   })
 
   it('answers a rendered PNG with the avatar profile and a strong content etag', async () => {
-    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const sizeSpy = await import('@kobato/server/domains/comments/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) })
     try {
@@ -130,7 +130,7 @@ describe('avatarRouter.image', () => {
   })
 
   it('answers not-modified for a matching If-None-Match and re-serves the PNG otherwise', async () => {
-    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const sizeSpy = await import('@kobato/server/domains/comments/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) })
     try {

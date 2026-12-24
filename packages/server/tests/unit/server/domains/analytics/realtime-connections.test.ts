@@ -1,7 +1,4 @@
-import {
-  acquireRealtimeConnection,
-  realtimeConnectionKey,
-} from '@kobato/server/domains/analytics/services/realtime-connections'
+import { acquireRealtimeConnection, realtimeConnectionKey } from '@kobato/server/domains/analytics/realtime-connections'
 import { describe, expect, it } from 'vitest'
 
 describe('realtimeConnectionKey', () => {

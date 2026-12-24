@@ -1,5 +1,5 @@
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { asAdminWebmentionWire } from '@kobato/server/domains/webmentions/projection'
 import { reverifyWebmention } from '@kobato/server/domains/webmentions/reverify'
 import {

@@ -6,7 +6,7 @@ import type z from 'zod'
 
 import { type CommentItemWire, type LatestComment, commentBaseDto } from '@kobato/api/contracts/public/comments'
 import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
-import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
+import { toCommentMarkdown } from '@kobato/server/domains/comments/comment-body'
 import { entityPermalink, trimSiteSuffix } from '@kobato/server/domains/content/urls'
 
 type _publicWireKeyParity = Assert<

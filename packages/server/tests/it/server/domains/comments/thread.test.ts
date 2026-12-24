@@ -1,6 +1,6 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
-import { canonicalizeCommentBody } from '@kobato/server/domains/comments/services/canonicalize'
+import { canonicalizeCommentBody } from '@kobato/server/domains/comments/canonicalize'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'

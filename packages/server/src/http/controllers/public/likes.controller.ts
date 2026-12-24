@@ -4,8 +4,8 @@ import {
   metricVoteUp as queryLikes,
   existsActiveLikeToken as validateLikeToken,
 } from '@kobato/db/sqlite/operations/engagement/like'
-import { increaseLikes } from '@kobato/server/domains/comments/services/likes'
-import { resolveMetricTarget, safeResolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
+import { increaseLikes } from '@kobato/server/domains/comments/likes'
+import { resolveMetricTarget, safeResolveMetricTarget } from '@kobato/server/domains/comments/shared'
 import { implementPublic, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'

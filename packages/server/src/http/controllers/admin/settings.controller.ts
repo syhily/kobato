@@ -1,7 +1,7 @@
 import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { projectSectionForAdmin } from '@kobato/server/domains/settings/admin-projection'
 import { backfillSettingsSections, hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'

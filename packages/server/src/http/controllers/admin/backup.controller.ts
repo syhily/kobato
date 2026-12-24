@@ -1,5 +1,5 @@
 import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import {
   createManualBackup,
   deleteBackup,

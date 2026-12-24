@@ -1,11 +1,9 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
-import { liveEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { liveEntityWhere, postTagNameCondition } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { postTag } from '@kobato/db/sqlite/schema/post-tag'
-import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 
 export interface PublicPostFilters {
@@ -27,13 +25,7 @@ export function buildPublicPostsWhere(filters: PublicPostFilters, now = new Date
     conditions.push(eq(postMetaTable.categoryId, filters.categoryId))
   }
   if (filters.tag) {
-    conditions.push(
-      sql`EXISTS (
-        SELECT 1 FROM ${postTag}
-        INNER JOIN ${tagTable} ON ${eq(postTag.tagId, tagTable.id)}
-        WHERE ${eq(postTag.postId, postMetaTable.id)} AND ${eq(tagTable.name, filters.tag)}
-      )`,
-    )
+    conditions.push(postTagNameCondition(filters.tag))
   }
   return and(...conditions)!
 }

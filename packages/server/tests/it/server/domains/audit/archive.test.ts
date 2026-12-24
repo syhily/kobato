@@ -59,7 +59,7 @@ function commandInput(call: number): SentCommandInput {
 }
 
 const { archiveExpiredAuditLogs, cleanupExpiredArchives, deleteArchivedRows } =
-  await import('@kobato/server/domains/audit/services/archive')
+  await import('@kobato/server/domains/audit/archive')
 
 describe('audit/archive', () => {
   beforeEach(async () => {

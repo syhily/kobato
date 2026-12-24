@@ -5,12 +5,9 @@ import { runAnalyticsBlobMigrationAtBoot } from '@kobato/db/duckdb/blob-migratio
 import { checkpointAnalyticsDatabase, closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { runAccessLogRetention } from '@kobato/db/duckdb/maintenance'
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
-import { wireAnalyticsQueryTelemetry } from '@kobato/server/domains/analytics/services/analytics-sql'
-import { accessLogBatcherToken, wireAccessLogBatcher } from '@kobato/server/domains/analytics/services/batcher'
-import {
-  deviceEnvBeaconBatcherToken,
-  wireDeviceEnvBeaconBatcher,
-} from '@kobato/server/domains/analytics/services/env-beacon'
+import { wireAnalyticsQueryTelemetry } from '@kobato/server/domains/analytics/analytics-sql'
+import { accessLogBatcherToken, wireAccessLogBatcher } from '@kobato/server/domains/analytics/batcher'
+import { deviceEnvBeaconBatcherToken, wireDeviceEnvBeaconBatcher } from '@kobato/server/domains/analytics/env-beacon'
 import { getBatcher } from '@kobato/server/infra/db/batcher-registry'
 import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { registerJob } from '@kobato/server/infra/job-registry'

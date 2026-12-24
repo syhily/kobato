@@ -1,6 +1,6 @@
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminCategoriesRouter } from '@kobato/server/http/controllers/admin/categories.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'

@@ -4,7 +4,7 @@ import type { AuthFlowResult } from '@kobato/server/domains/auth/shared'
 import { AUTH_SIGNIN_VIEW_ACTIONS, AUTH_STATUS_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { handleCredentialLogin } from '@kobato/server/domains/auth/credential'
 import { handleIdentify } from '@kobato/server/domains/auth/identify'
 import { handleMagicLinkConsume } from '@kobato/server/domains/auth/magic-link'
@@ -13,7 +13,7 @@ import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/dom
 import { logout } from '@kobato/server/domains/auth/primitives'
 import { destroySession } from '@kobato/server/domains/auth/session-storage'
 import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
-import { hasApprovedComments } from '@kobato/server/domains/comments/services/public-query'
+import { hasApprovedComments } from '@kobato/server/domains/comments/public-query'
 import {
   authFlowContext,
   safeActionRedirect,

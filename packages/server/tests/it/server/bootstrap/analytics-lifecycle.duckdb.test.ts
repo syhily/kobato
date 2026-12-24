@@ -11,7 +11,7 @@ import {
   runAnalyticsMaintenance,
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { flushAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/services/batcher'
+import { flushAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'

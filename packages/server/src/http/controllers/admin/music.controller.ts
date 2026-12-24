@@ -2,7 +2,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { proxyMusicAsset } from '@kobato/server/domains/music/services/proxy'
 import { findMusicDtoById, listMusicForAdmin } from '@kobato/server/domains/music/services/read'
 import { searchMusic } from '@kobato/server/domains/music/services/search'

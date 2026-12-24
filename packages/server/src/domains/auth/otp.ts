@@ -3,7 +3,7 @@ import type { BlogSession, PendingOtpUser } from '@kobato/server/domains/auth/se
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEvent } from '@kobato/server/domains/audit/record'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
 import {
   authFlowError,

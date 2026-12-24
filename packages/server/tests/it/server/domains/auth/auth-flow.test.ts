@@ -1,7 +1,7 @@
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/setup'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'

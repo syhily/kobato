@@ -1,7 +1,7 @@
 import { adminGeoipContract } from '@kobato/api/rpc/admin/geoip'
 import { getGeoipDbStatus, runRemoteGeoipUpdate } from '@kobato/server/domains/analytics/geoip/update'
 import { uploadGeoipDatabase } from '@kobato/server/domains/analytics/geoip/upload'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { getLogger } from '@kobato/server/infra/logger'

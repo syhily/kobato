@@ -2,7 +2,7 @@ import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmen
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'

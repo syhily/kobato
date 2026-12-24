@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { parseCommentTokensCookie } from '@kobato/server/domains/comments/services/comment-token'
+import { parseCommentTokensCookie } from '@kobato/server/domains/comments/comment-token'
 import {
   commentTokenCookie,
   implementAuthed,

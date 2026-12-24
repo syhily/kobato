@@ -5,7 +5,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { __resetSetupTokenForTests, getSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'

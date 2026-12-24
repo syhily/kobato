@@ -13,7 +13,7 @@ import {
   PASSWORD_HASH_ROUNDS,
   updateUserById,
 } from '@kobato/db/sqlite/operations/identity/user'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEvent } from '@kobato/server/domains/audit/record'
 import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
 import {

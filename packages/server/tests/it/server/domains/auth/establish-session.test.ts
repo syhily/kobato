@@ -2,7 +2,7 @@ import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqli
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { DomainError } from '@kobato/server/infra/http/errors'

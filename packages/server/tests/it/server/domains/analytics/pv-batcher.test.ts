@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 async function freshBatcher() {
-  const mod = await import('@kobato/server/domains/analytics/services/pv-batcher')
+  const mod = await import('@kobato/server/domains/analytics/pv-batcher')
   await resetAllBatchers()
   return mod
 }

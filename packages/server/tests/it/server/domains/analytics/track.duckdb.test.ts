@@ -10,8 +10,8 @@ import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { flushAccessLog } from '@kobato/server/domains/analytics/services/batcher'
-import { flushPageViews } from '@kobato/server/domains/analytics/services/pv-batcher'
+import { flushAccessLog } from '@kobato/server/domains/analytics/batcher'
+import { flushPageViews } from '@kobato/server/domains/analytics/pv-batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAccessEvents, closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'

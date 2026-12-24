@@ -22,7 +22,7 @@ const jobMocks = {
 
 const { RPCHandler } = await import('@orpc/server/fetch')
 const { adminUpdateRouter } = await import('@kobato/server/http/controllers/admin/update.controller')
-const auditModule = await import('@kobato/server/domains/audit/services/record')
+const auditModule = await import('@kobato/server/domains/audit/record')
 const recordAuditSpy = vi.spyOn(auditModule, 'recordAuditEventFromContext')
 const handler = new RPCHandler(adminUpdateRouter)
 

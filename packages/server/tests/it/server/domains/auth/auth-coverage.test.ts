@@ -5,7 +5,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { verification, user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { handleCredentialLogin } from '@kobato/server/domains/auth/credential'
 import { handleOtpCancel } from '@kobato/server/domains/auth/otp'
 import { establishLoginSession, logout, userSession } from '@kobato/server/domains/auth/primitives'

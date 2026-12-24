@@ -7,7 +7,7 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/auth/password-reset'
 import {
   issueOtpToken,

@@ -1,5 +1,5 @@
 import { publicAnalyticsContract } from '@kobato/api/rpc/public/analytics'
-import { pushDeviceEnvBeacon } from '@kobato/server/domains/analytics/services/env-beacon'
+import { pushDeviceEnvBeacon } from '@kobato/server/domains/analytics/env-beacon'
 import { implementPublic, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { tryDeviceEnvBeaconRateLimit } from '@kobato/server/infra/rate-limit'
 

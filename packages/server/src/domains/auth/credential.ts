@@ -1,7 +1,7 @@
 import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/auth/shared'
 
 import { findUserByEmail, verifyUserPassword } from '@kobato/db/sqlite/operations/identity/user'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEvent } from '@kobato/server/domains/audit/record'
 import { sendOtpAndStageSession } from '@kobato/server/domains/auth/otp'
 import { isPasskeySigninUser } from '@kobato/server/domains/auth/passkey/gate'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'

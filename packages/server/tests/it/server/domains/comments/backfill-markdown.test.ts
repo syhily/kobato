@@ -7,16 +7,16 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/server/domains/comments/services/comment-body', async (importOriginal) => {
-  const original = await importOriginal<typeof import('@kobato/server/domains/comments/services/comment-body')>()
+vi.mock('@kobato/server/domains/comments/comment-body', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@kobato/server/domains/comments/comment-body')>()
   return {
     ...original,
     toCommentMarkdown: vi.fn((body: string): string => original.toCommentMarkdown(body)),
   }
 })
 
-const { backfillCommentMarkdown } = await import('@kobato/server/domains/comments/services/backfill-markdown')
-const commentBody = await import('@kobato/server/domains/comments/services/comment-body')
+const { backfillCommentMarkdown } = await import('@kobato/server/domains/comments/backfill-markdown')
+const commentBody = await import('@kobato/server/domains/comments/comment-body')
 
 const db = getTestDb()
 

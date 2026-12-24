@@ -2,35 +2,32 @@ import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsContract } from '@kobato/api/rpc/public/comments'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
-import { verifyCommentAccess } from '@kobato/server/domains/comments/services/access'
-import { previewCommentContent } from '@kobato/server/domains/comments/services/canonicalize'
-import {
-  parseCommentTokensCookie,
-  serializeCommentTokensCookie,
-} from '@kobato/server/domains/comments/services/comment-token'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
+import { verifyCommentAccess } from '@kobato/server/domains/comments/access'
+import { previewCommentContent } from '@kobato/server/domains/comments/canonicalize'
+import { parseCommentTokensCookie, serializeCommentTokensCookie } from '@kobato/server/domains/comments/comment-token'
 import {
   applyOwnCommentEdit,
   cancelOwnCommentDeletion,
   editOwnComment,
   requestOwnCommentDeletion,
-} from '@kobato/server/domains/comments/services/moderate'
-import { createComment } from '@kobato/server/domains/comments/services/mutate'
+} from '@kobato/server/domains/comments/moderate'
+import { createComment } from '@kobato/server/domains/comments/mutate'
+import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
 import {
   loadCommentMarkdown,
   loadComments,
   parseComments,
   listCommentsByIds,
-} from '@kobato/server/domains/comments/services/public-query'
-import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
+} from '@kobato/server/domains/comments/public-query'
+import { resolveMetricTarget } from '@kobato/server/domains/comments/shared'
 import {
   appendCommentToken,
   issueCommentToken,
   cleanupExpiredTokens,
   revokeCommentToken,
   verifyCommentOwnership,
-} from '@kobato/server/domains/comments/services/token-store'
+} from '@kobato/server/domains/comments/token-store'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   implementPublic,

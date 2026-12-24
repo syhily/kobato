@@ -9,7 +9,7 @@ import {
   type PublicPostFilters,
 } from '@kobato/db/sqlite/operations/content/post'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { queryMetadata } from '@kobato/server/domains/comments/services/likes'
+import { queryMetadata } from '@kobato/server/domains/comments/likes'
 import { isLive } from '@kobato/server/domains/content/live-gate'
 import {
   hydratePostImages,

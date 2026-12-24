@@ -1,7 +1,7 @@
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminCategoriesRouter } from '@kobato/server/http/controllers/admin/categories.controller'
 import { adminPostsRouter } from '@kobato/server/http/controllers/admin/posts.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'

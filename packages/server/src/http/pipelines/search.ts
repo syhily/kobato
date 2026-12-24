@@ -6,7 +6,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 
 import { SEARCH_KEYWORD_MAX_LENGTH, isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { searchRootPath } from '@kobato/server/domains/content/urls'
 import { getClientPostsWithMetadata, listPostCardsBySlugs } from '@kobato/server/domains/posts/public-query'
 import { searchPostOptions, searchPosts } from '@kobato/server/domains/posts/search-query'

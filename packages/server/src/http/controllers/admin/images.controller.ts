@@ -1,6 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { deleteImage, recalculateImageThumbhash, updateImageNote } from '@kobato/server/domains/images/admin-mutate'
 import { listImagesForAdmin } from '@kobato/server/domains/images/admin-read'

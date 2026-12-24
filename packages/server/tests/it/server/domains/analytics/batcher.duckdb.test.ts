@@ -6,7 +6,7 @@ import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/services/batcher'
+import { replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/batcher'
 import { initAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

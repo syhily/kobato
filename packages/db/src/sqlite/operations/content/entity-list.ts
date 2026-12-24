@@ -2,11 +2,9 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { likeEscape } from '@kobato/db/sqlite/like-escape'
-import { promotedEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { postTagNameCondition, promotedEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { postTag } from '@kobato/db/sqlite/schema/post-tag'
-import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { and, asc, desc, eq, getColumns, isNotNull, isNull, not, or, sql, type SQL } from 'drizzle-orm'
 
@@ -26,14 +24,6 @@ export interface PostListFilters extends EntityListFiltersBase {
   sortBy?: 'publishedAt' | 'updatedAt'
   sortOrder?: 'asc' | 'desc'
   lifecycle?: 'draft' | 'published'
-}
-
-function tagMembershipCondition(tagName: string): SQL {
-  return sql`EXISTS (
-    SELECT 1 FROM ${postTag}
-    INNER JOIN ${tagTable} ON ${eq(postTag.tagId, tagTable.id)}
-    WHERE ${eq(postTag.postId, postMetaTable.id)} AND ${eq(tagTable.name, tagName)}
-  )`
 }
 
 function buildBaseListWhere(
@@ -75,7 +65,7 @@ function buildPostListWhere(filters: PostListFilters): SQL | undefined {
     extras.push(eq(postMetaTable.categoryId, filters.categoryId))
   }
   if (filters.tag) {
-    extras.push(tagMembershipCondition(filters.tag))
+    extras.push(postTagNameCondition(filters.tag))
   }
   if (filters.visible !== undefined) {
     extras.push(eq(postMetaTable.visible, filters.visible))

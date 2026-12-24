@@ -4,7 +4,7 @@ import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observab
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { adminObservabilityContract } from '@kobato/api/rpc/admin/observability'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { currentObservabilityAssetFingerprint } from '@kobato/server/domains/observability/assets'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {

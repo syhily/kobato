@@ -5,7 +5,7 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { findSafeUserById as findSafeAccountUser } from '@kobato/db/sqlite/operations/identity/user'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import {
   deleteCredential,

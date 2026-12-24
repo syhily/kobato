@@ -1,7 +1,7 @@
 import type { AdminCategoryUpsertInput } from '@kobato/api/contracts/admin/categories'
 
 import { adminCategoriesContract } from '@kobato/api/rpc/admin/categories'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import {
   deleteAdminCategory,
   reorderAdminCategories,

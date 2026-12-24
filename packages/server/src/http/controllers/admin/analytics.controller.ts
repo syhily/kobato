@@ -4,11 +4,11 @@ import { queryHeatmap as analyticsHeatmap } from '@kobato/db/duckdb/queries/heat
 import { queryMetric as analyticsMetric } from '@kobato/db/duckdb/queries/metric'
 import { queryViews as analyticsViews } from '@kobato/db/duckdb/queries/views'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { queryExportCsv } from '@kobato/server/domains/analytics/services/export'
-import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/queries'
-import { parseAnalyticsSearch, resolveAnalyticsQuery } from '@kobato/server/domains/analytics/services/query-input'
-import { realtimeEventBatches } from '@kobato/server/domains/analytics/services/realtime'
-import { realtimeConnectionKey } from '@kobato/server/domains/analytics/services/realtime-connections'
+import { queryExportCsv } from '@kobato/server/domains/analytics/export'
+import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/queries'
+import { parseAnalyticsSearch, resolveAnalyticsQuery } from '@kobato/server/domains/analytics/query-input'
+import { realtimeEventBatches } from '@kobato/server/domains/analytics/realtime'
+import { realtimeConnectionKey } from '@kobato/server/domains/analytics/realtime-connections'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(analyticsContract)

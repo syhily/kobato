@@ -4,6 +4,8 @@ import type { NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '@kobato
 
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
+import { postTag } from '@kobato/db/sqlite/schema/post-tag'
+import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { type SQL, and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 
 export type AnyMetaRow = PostMetaRow | PageMetaRow
@@ -118,4 +120,12 @@ export function updateEntityMetaById(
     .returning()
     .all()
   return rows[0] ?? null
+}
+
+export function postTagNameCondition(tagName: string): SQL {
+  return sql`EXISTS (
+    SELECT 1 FROM ${postTag}
+    INNER JOIN ${tagTable} ON ${eq(postTag.tagId, tagTable.id)}
+    WHERE ${eq(postTag.postId, postMetaTable.id)} AND ${eq(tagTable.name, tagName)}
+  )`
 }

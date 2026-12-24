@@ -5,7 +5,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
 import { adminSettingsRouter } from '@kobato/server/http/controllers/admin/settings.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'

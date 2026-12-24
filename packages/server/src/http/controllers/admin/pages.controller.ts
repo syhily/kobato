@@ -2,7 +2,7 @@ import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
 import { metaWriteInputFromWire } from '@kobato/server/domains/content/meta-fields'
 import {

@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const recordAuditEventFromContext = vi.hoisted(() => vi.fn())
 
-vi.mock('@kobato/server/domains/audit/services/record', () => ({ recordAuditEventFromContext }))
+vi.mock('@kobato/server/domains/audit/record', () => ({ recordAuditEventFromContext }))
 
 interface FakeDto {
   id: string

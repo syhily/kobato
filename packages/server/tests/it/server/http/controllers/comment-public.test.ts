@@ -5,9 +5,9 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { serializeCommentTokensCookie } from '@kobato/server/domains/comments/services/comment-token'
-import { approveCommentById } from '@kobato/server/domains/comments/services/moderate'
-import { issueCommentToken } from '@kobato/server/domains/comments/services/token-store'
+import { serializeCommentTokensCookie } from '@kobato/server/domains/comments/comment-token'
+import { approveCommentById } from '@kobato/server/domains/comments/moderate'
+import { issueCommentToken } from '@kobato/server/domains/comments/token-store'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
@@ -18,7 +18,7 @@ import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const emailModule = await import('@kobato/server/domains/comments/services/email')
+const emailModule = await import('@kobato/server/domains/comments/email')
 vi.spyOn(emailModule, 'sendApprovedComment')
 vi.spyOn(emailModule, 'sendNewComment')
 vi.spyOn(emailModule, 'sendNewReply')
@@ -27,7 +27,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const publicQuery = await import('@kobato/server/domains/comments/services/public-query')
+const publicQuery = await import('@kobato/server/domains/comments/public-query')
 const loadCommentsSpy = vi.spyOn(publicQuery, 'loadComments')
 const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
 const { publicCommentsRouter } = await import('@kobato/server/http/controllers/public/comments.controller')

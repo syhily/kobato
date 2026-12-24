@@ -3,7 +3,7 @@ import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
 import { deleteSessionById, deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { updateLastLogin } from '@kobato/db/sqlite/operations/identity/user'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEvent } from '@kobato/server/domains/audit/record'
 import {
   type BlogSession,
   commitSessionWithMaxAge,

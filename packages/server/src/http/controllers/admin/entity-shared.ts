@@ -9,7 +9,7 @@ import type { MergedContext, ORPCErrorConstructorMap, ProcedureHandler } from '@
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 export type EntityVerbContext = MergedContext<HandlerContext, AuthedHandlerContext>

@@ -6,7 +6,7 @@ import {
   listMyCommentEntities,
   loadMineCommentsPage,
   resolveCommentEntity,
-} from '@kobato/server/domains/comments/services/mine-comments'
+} from '@kobato/server/domains/comments/mine-comments'
 import { implementAuthed } from '@kobato/server/http/orpc-base'
 
 const impl = implementAuthed(commentsAuthedContract)

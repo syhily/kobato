@@ -1,4 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
@@ -10,11 +11,9 @@ import { and, desc, eq, inArray } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 
-export type ContentType = 'page' | 'post'
-
 export class MissingContentOwnerError extends Error {
   constructor(
-    readonly entityType: ContentType,
+    readonly entityType: EntityType,
     readonly ownerId: number,
   ) {
     super(`${entityType} meta row ${ownerId} not found`)
@@ -79,7 +78,7 @@ export async function hydratePublishedRevisions(
   return map
 }
 
-export async function findLatestRevision(db: Database, type: ContentType, ownerId: number): Promise<ContentRow | null> {
+export async function findLatestRevision(db: Database, type: EntityType, ownerId: number): Promise<ContentRow | null> {
   const rows = await db
     .select()
     .from(contentTable)
@@ -89,7 +88,7 @@ export async function findLatestRevision(db: Database, type: ContentType, ownerI
   return rows[0] ?? null
 }
 
-export async function findLatestDraft(db: Database, type: ContentType, ownerId: number): Promise<ContentRow | null> {
+export async function findLatestDraft(db: Database, type: EntityType, ownerId: number): Promise<ContentRow | null> {
   const rows = await db
     .select()
     .from(contentTable)
@@ -101,7 +100,7 @@ export async function findLatestDraft(db: Database, type: ContentType, ownerId: 
 
 export async function listRevisions(
   db: Database,
-  type: ContentType,
+  type: EntityType,
   ownerId: number,
   limit = 100,
 ): Promise<ContentRow[]> {
@@ -120,7 +119,7 @@ interface LockedMeta {
 
 export function lockMetaAndLoadLatest(
   tx: Parameters<Parameters<Database['transaction']>[0]>[0],
-  type: ContentType,
+  type: EntityType,
   ownerId: number,
 ): { meta: LockedMeta; latest: ContentRow | undefined } {
   const metaTable = type === 'page' ? pageMetaTable : postMetaTable
@@ -172,16 +171,11 @@ function isEquivalentToPublishedLatest(latest: ContentRow | undefined, input: Sa
 
 function writeRevisionRow(
   tx: Parameters<Parameters<Database['transaction']>[0]>[0],
-  type: ContentType,
+  type: EntityType,
   latest: ContentRow | undefined,
   input: SaveRevisionInput,
   status: 'draft' | 'published',
 ): SaveRevisionResult {
-  const conflict = checkTokenConflict(latest, input)
-  if (conflict !== null) {
-    return conflict
-  }
-
   const now = new Date()
   const nextToken = randomUUID()
   const projectionColumns =
@@ -231,16 +225,14 @@ function writeRevisionRow(
   return { status: 'saved', row: inserted[0]! }
 }
 
-export function saveDraftRevision(db: Database, type: ContentType, input: SaveRevisionInput): SaveRevisionResult {
+export function saveDraftRevision(db: Database, type: EntityType, input: SaveRevisionInput): SaveRevisionResult {
   const metaTable = type === 'page' ? pageMetaTable : postMetaTable
   return db.transaction((tx) => {
     const { latest } = lockMetaAndLoadLatest(tx, type, input.ownerId)
-
     const conflict = checkTokenConflict(latest, input)
     if (conflict !== null) {
       return conflict
     }
-
     if (isEquivalentToPublishedLatest(latest, input)) {
       return { status: 'saved' as const, row: latest }
     }
@@ -256,12 +248,16 @@ export function saveDraftRevision(db: Database, type: ContentType, input: SaveRe
 
 export function publishLatestRevision(
   db: Database,
-  type: ContentType,
+  type: EntityType,
   input: PublishRevisionInput,
 ): PublishRevisionResult {
   const metaTable = type === 'page' ? pageMetaTable : postMetaTable
   return db.transaction((tx) => {
     const { meta, latest } = lockMetaAndLoadLatest(tx, type, input.ownerId)
+    const conflict = checkTokenConflict(latest, input)
+    if (conflict !== null) {
+      return conflict
+    }
 
     const written = writeRevisionRow(tx, type, latest, input, 'published')
     if (written.status === 'conflict') {

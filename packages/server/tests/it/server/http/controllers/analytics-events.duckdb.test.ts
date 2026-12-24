@@ -4,7 +4,7 @@ import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { __getRealtimeConnectionCountForTests } from '@kobato/server/domains/analytics/services/realtime-connections'
+import { __getRealtimeConnectionCountForTests } from '@kobato/server/domains/analytics/realtime-connections'
 import { analyticsRouter } from '@kobato/server/http/controllers/admin/analytics.controller'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import {

@@ -11,7 +11,7 @@ import {
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
 import { rescheduleGeoipUpdate } from '@kobato/server/domains/analytics/geoip/scheduler'
 import { flipBrandingDrivers } from '@kobato/server/domains/assets/storage'
-import { rescheduleArchive } from '@kobato/server/domains/audit/services/scheduler'
+import { rescheduleArchive } from '@kobato/server/domains/audit/scheduler'
 import { wireSessionStorageDb } from '@kobato/server/domains/auth/session-storage'
 import {
   BackupEncryptionMisconfiguredError,
@@ -22,7 +22,7 @@ import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/do
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
 import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
 import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
-import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/comments/services/likes'
+import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/comments/likes'
 import {
   backfillStorageAssetUrls,
   runAssetUrlBackfillOnceAtBoot,
@@ -53,9 +53,9 @@ import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
-import '@kobato/server/domains/analytics/services/batcher'
-import '@kobato/server/domains/analytics/services/pv-batcher'
-import '@kobato/server/domains/audit/services/batcher'
+import '@kobato/server/domains/analytics/batcher'
+import '@kobato/server/domains/analytics/pv-batcher'
+import '@kobato/server/domains/audit/batcher'
 import { setJobHandleGetter } from '@kobato/server/infra/job-registry'
 import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'

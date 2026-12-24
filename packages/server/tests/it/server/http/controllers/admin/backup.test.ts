@@ -4,7 +4,7 @@ import type { PutStreamInput, StorageBackend } from '@kobato/server/infra/storag
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { createBackup } from '@kobato/server/domains/backup/backup'
 import {
   parkEncryptedUpload,

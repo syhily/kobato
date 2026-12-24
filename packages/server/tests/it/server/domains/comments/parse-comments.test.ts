@@ -3,7 +3,7 @@ import type { CommentAndUser, CommentItem } from '@kobato/server/domains/comment
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { describe, expect, it } from 'vitest'
 
-const { parseComments, MAX_THREAD_CHILDREN } = await import('@kobato/server/domains/comments/services/public-query')
+const { parseComments, MAX_THREAD_CHILDREN } = await import('@kobato/server/domains/comments/public-query')
 
 function row(overrides: Omit<Partial<CommentAndUser>, 'id'> & { id: number }): CommentAndUser {
   const { id, ...rest } = overrides

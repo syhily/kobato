@@ -8,14 +8,10 @@ import {
 } from '@kobato/db/sqlite/operations/system/audit-log'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import {
-  archiveExpiredAuditLogs,
-  cleanupExpiredArchives,
-  runArchiveJob,
-} from '@kobato/server/domains/audit/services/archive'
-import { flushAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/services/batcher'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
-import { rescheduleArchive } from '@kobato/server/domains/audit/services/scheduler'
+import { archiveExpiredAuditLogs, cleanupExpiredArchives, runArchiveJob } from '@kobato/server/domains/audit/archive'
+import { flushAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/batcher'
+import { recordAuditEvent } from '@kobato/server/domains/audit/record'
+import { rescheduleArchive } from '@kobato/server/domains/audit/scheduler'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'

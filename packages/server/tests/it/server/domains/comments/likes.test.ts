@@ -5,14 +5,14 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/like'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { like, metric } from '@kobato/db/sqlite/schema/metric'
-import { bumpPageView, flushPageViews } from '@kobato/server/domains/analytics/services/pv-batcher'
+import { bumpPageView, flushPageViews } from '@kobato/server/domains/analytics/pv-batcher'
 import {
   increaseLikes,
   purgeStaleLikeTokens,
   queryMetadata,
   resetLikeTokenSweep,
   startLikeTokenSweep,
-} from '@kobato/server/domains/comments/services/likes'
+} from '@kobato/server/domains/comments/likes'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

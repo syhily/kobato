@@ -40,8 +40,7 @@ const mockWithRestoreClaim =
   vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['withRestoreClaim']>()
 const mockPeekRestoreJobPhase =
   vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['peekRestoreJobPhase']>()
-const mockRecordAuditEvent =
-  vi.fn<(typeof import('@kobato/server/domains/audit/services/record'))['recordAuditEvent']>()
+const mockRecordAuditEvent = vi.fn<(typeof import('@kobato/server/domains/audit/record'))['recordAuditEvent']>()
 
 vi.mock(import('@kobato/server/domains/auth/setup-token'), async (importOriginal) => {
   const actual = await importOriginal<typeof import('@kobato/server/domains/auth/setup-token')>()
@@ -75,7 +74,7 @@ vi.mock('@kobato/server/domains/backup/restore-machine', () => ({
   consumeRestoreJobReport: () => ({ phase: 'idle', startedAt: '' }),
 }))
 
-vi.mock('@kobato/server/domains/audit/services/record', () => ({
+vi.mock('@kobato/server/domains/audit/record', () => ({
   recordAuditEvent: (...args: Parameters<typeof mockRecordAuditEvent>) => mockRecordAuditEvent(...args),
   recordAuditEventFromContext: vi.fn(),
 }))

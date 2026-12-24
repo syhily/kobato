@@ -124,7 +124,9 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   const imageSources = collectLexicalImageStoragePaths(body)
   const headings = collectLexicalHeadings(body, { toSlug: deriveSlug })
 
-  const overwriteContext = input.force === true ? await findLatestRevision(db, lifecycle.entityType, meta.id) : null
+  const needsLatest = input.force === true || mode === 'draft'
+  const latestRevision = needsLatest ? await findLatestRevision(db, lifecycle.entityType, meta.id) : null
+  const overwriteContext = input.force === true ? latestRevision : null
   const repoInput = {
     ownerId: meta.id,
     body: compactLexicalEditorState(body),
@@ -135,11 +137,8 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
     force: input.force,
   }
 
-  const latestForProjectionCheck =
-    overwriteContext ??
-    (mode === 'draft' ? ((await findLatestRevision(db, lifecycle.entityType, meta.id)) ?? undefined) : null)
   let projections: BodyProjections | null = null
-  if (!(mode === 'draft' && isEquivalentToPublishedLatest(latestForProjectionCheck ?? undefined, repoInput))) {
+  if (!(mode === 'draft' && isEquivalentToPublishedLatest(latestRevision ?? undefined, repoInput))) {
     try {
       projections = await computeBodyProjections(body)
     } catch (err: unknown) {

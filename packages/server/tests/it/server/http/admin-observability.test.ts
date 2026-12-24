@@ -4,7 +4,7 @@ import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observab
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {

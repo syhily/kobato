@@ -4,12 +4,8 @@ import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import {
-  buildAuditContext,
-  recordAuditEvent,
-  recordAuditEventFromContext,
-} from '@kobato/server/domains/audit/services/record'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
+import { buildAuditContext, recordAuditEvent, recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __clearLogCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'

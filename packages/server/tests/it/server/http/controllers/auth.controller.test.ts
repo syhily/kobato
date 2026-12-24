@@ -5,7 +5,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { issueResetToken, issueSignInLinkToken } from '@kobato/server/domains/auth/verification-tokens'
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'

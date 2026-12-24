@@ -9,11 +9,7 @@ import { metricVoteUp as queryLikes } from '@kobato/db/sqlite/operations/engagem
 import { ensureMetric as ensureCommentPage } from '@kobato/db/sqlite/operations/system/metric'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { asCommentItemsWire } from '@kobato/server/domains/comments/projection'
-import {
-  commentThreadFingerprint,
-  loadComments,
-  parseComments,
-} from '@kobato/server/domains/comments/services/public-query'
+import { commentThreadFingerprint, loadComments, parseComments } from '@kobato/server/domains/comments/public-query'
 import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
 
 function toCommentFormUser(user: SessionUser | undefined): CommentFormUser | undefined {

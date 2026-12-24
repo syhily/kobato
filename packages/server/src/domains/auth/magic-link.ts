@@ -1,7 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { recordAuditEvent } from '@kobato/server/domains/audit/record'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
 import { type AuthFlowContext, authFlowError, type AuthFlowResult } from '@kobato/server/domains/auth/shared'
 import { consumeToken, issueSignInLinkToken } from '@kobato/server/domains/auth/verification-tokens'
