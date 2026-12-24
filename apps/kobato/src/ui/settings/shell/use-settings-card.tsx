@@ -19,16 +19,64 @@ import {
 } from 'react-hook-form'
 import { toast } from 'sonner'
 
+import { buildSectionPatch, readSectionPath } from '@/ui/settings/shell/section-path'
 import { useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'
 import { useSettingsMutation } from '@/ui/settings/use-settings-mutation'
 
 const log = getLogger('settings.card')
 
-interface UseSettingsCardBaseOptions<Section extends SettingsSection, TState extends FieldValues> {
+type DotNestedKey<T, Depth extends readonly unknown[] = [1, 2, 3, 4]> = Depth extends readonly [unknown, ...infer Rest]
+  ? {
+      [K in keyof T & string]: NonNullable<T[K]> extends FieldValues
+        ? K | `${K}.${DotNestedKey<NonNullable<T[K]>, Rest>}`
+        : K
+    }[keyof T & string]
+  : keyof T & string
+
+type PathState<T, P extends string> = P extends `${infer Head}.${infer Tail}`
+  ? Head extends keyof T
+    ? PathState<NonNullable<T[Head]>, Tail>
+    : never
+  : P extends keyof T
+    ? NonNullable<T[P]>
+    : never
+
+interface PathSliceOptions<Section extends SettingsSection, P extends string> {
   section: Section
   source: SectionAdminOutput<Section>
+  path: P
+  toState?: never
+  fromState?: never
+  schema?: z.ZodType<PathState<SectionAdminOutput<Section>, P>, any>
+  onSaved?: (section: SectionAdminOutput<Section>) => void
+}
+
+interface WholeSectionOptions<Section extends SettingsSection> {
+  section: Section
+  source: SectionAdminOutput<Section>
+  path?: never
+  toState?: never
+  fromState?: never
+  schema?: z.ZodType<SectionAdminOutput<Section>, any>
+  onSaved?: (section: SectionAdminOutput<Section>) => void
+}
+
+interface MappedStateOptions<Section extends SettingsSection, TState extends FieldValues> {
+  section: Section
+  source: SectionAdminOutput<Section>
+  path?: never
   toState: (source: SectionAdminOutput<Section>) => TState
   fromState: (state: TState) => SettingsSectionPatch<Section>
+  schema?: z.ZodType<TState, any>
+  onSaved?: (section: SectionAdminOutput<Section>) => void
+}
+
+type AnyUseSettingsCardOptions<Section extends SettingsSection, TState extends FieldValues> = {
+  section: Section
+  source: SectionAdminOutput<Section>
+  path?: string
+  toState?: (source: SectionAdminOutput<Section>) => TState
+  fromState?: (state: TState) => SettingsSectionPatch<Section>
   schema?: z.ZodType<TState, any>
   onSaved?: (section: SectionAdminOutput<Section>) => void
 }
@@ -178,14 +226,49 @@ function sparseSectionPatch(base: unknown, next: unknown) {
   return sparseDiff(base, next)
 }
 
+export function useSettingsCard<Section extends SettingsSection, P extends DotNestedKey<SectionAdminOutput<Section>>>(
+  options: PathSliceOptions<Section, P>,
+): UseSettingsCardResult<SectionAdminOutput<Section>, PathState<SectionAdminOutput<Section>, P> & FieldValues>
+export function useSettingsCard<Section extends SettingsSection>(
+  options: WholeSectionOptions<Section>,
+): UseSettingsCardResult<SectionAdminOutput<Section>, SectionAdminOutput<Section> & FieldValues>
+export function useSettingsCard<Section extends SettingsSection, TState extends FieldValues>(
+  options: MappedStateOptions<Section, TState>,
+): UseSettingsCardResult<SectionAdminOutput<Section>, TState>
 export function useSettingsCard<Section extends SettingsSection, TState extends FieldValues>({
   section,
   source,
-  toState,
-  fromState,
+  path,
+  toState: toStateOpt,
+  fromState: fromStateOpt,
   schema,
   onSaved,
-}: UseSettingsCardBaseOptions<Section, TState>): UseSettingsCardResult<SectionAdminOutput<Section>, TState> {
+}: AnyUseSettingsCardOptions<Section, TState>): UseSettingsCardResult<SectionAdminOutput<Section>, TState> {
+  const toState = useCallback(
+    (src: SectionAdminOutput<Section>): TState => {
+      if (toStateOpt !== undefined) {
+        return toStateOpt(src)
+      }
+      if (path !== undefined) {
+        return unsafeCast<TState>(readSectionPath(src, path))
+      }
+      return unsafeCast<TState>(src)
+    },
+    [toStateOpt, path],
+  )
+  const fromState = useCallback(
+    (state: TState): SettingsSectionPatch<Section> => {
+      if (fromStateOpt !== undefined) {
+        return fromStateOpt(state)
+      }
+      if (path !== undefined) {
+        return unsafeCast<SettingsSectionPatch<Section>>(buildSectionPatch(state, path))
+      }
+      return unsafeCast<SettingsSectionPatch<Section>>(state)
+    },
+    [fromStateOpt, path],
+  )
+
   const [savedSource, setSavedSource] = useState<SectionAdminOutput<Section> | null>(null)
   const { commit, isPending, status } = useSettingsMutation()
   const { localizeMessage, t } = useI18n()

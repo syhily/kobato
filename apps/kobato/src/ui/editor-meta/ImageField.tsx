@@ -2,6 +2,7 @@ import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
@@ -9,7 +10,6 @@ import { ImageOffIcon, ImagePlusIcon, LinkIcon, SparklesIcon, XIcon } from 'luci
 import { type ReactNode, type DragEvent, useState } from 'react'
 
 import { djb2Short } from '@/lib/hash'
-import { Badge } from '@/ui/design/components/badge'
 import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
 import { useErroredSrc } from '@/ui/design/lib/use-errored-src'
 import { ImageLibraryPicker } from '@/ui/editor/pickers/ImageLibraryPicker'

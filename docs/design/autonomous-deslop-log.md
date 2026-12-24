@@ -10,10 +10,10 @@
 
 ## 1. 当前阶段与进度计数器
 
-- **当前阶段**：`Stage 1`（取值：`Stage 1` = 执行 `architecture-refactor-roadmap.md`；`Stage 2` = 自主 Loop）
+- **当前阶段**：`Stage 2`（取值：`Stage 1` = 执行 `architecture-refactor-roadmap.md`；`Stage 2` = 自主 Loop）
 - **Mega Batch 5 / Mega Batch 6 基线收尾状态**：已完成（Mega Batch 5 全量全绿后分 5 commit 提交；Mega Batch 6 56
   文件全量全绿后分 5 commit 提交；M0 盘点已写入 roadmap 并提交于 `f7338d13a`）。
-- **Stage 1 状态**：未完成（对应 roadmap 的 M0～M7，以 roadmap 勾选为准）
+- **Stage 1 状态**：**已完成**（roadmap M0～M7 全部完成并勾选提交，阶段一于 2026-12-25 完成，立即转入 Stage 2 自主去 SLOP 循环）
 - **Stage 2 已完成的真实源码迭代数**：`0` / `8`（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
 - **累计回退次数**：`0`
 
@@ -33,9 +33,11 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [M6.1] 目标：合并纯 UI 原语到 `@kobato/sdk/document/ui/*`（业务复合组件留 app），删除 app
-  内平行原语文件并加禁止劈叉架构测试 | 计划触碰的目录：`packages/sdk/src/document/ui`、`apps/kobato/src` |
-  当前子步骤：迁移原语与批量替换 import | 已连续全量失败次数：0
+- [阶段二 S1] 目标：公开二进制（OG/日历/头像 PNG、字体分片、storage 资源 Range、品牌文件）与 RSS/Atom XML 退出 oRPC RPC
+  序列化改为后端 Hono 纯 HTTP 资源路由，删除 `RESOURCE_STREAM_HEADER`、流队列偷换、`leaked-response.ts` 暗号，sayaka
+  保持公开 URL 不变做流式反向代理 |
+  计划触碰的目录：`packages/api/src/client`、`packages/server/src/http`、`packages/server/src/domains`、`apps/sayaka/src` |
+  当前子步骤：阶段一完成后进入阶段二 | 已连续全量失败次数：0
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -374,7 +376,31 @@
   `packages/server/tests/it/server/http/meta-audit.test.ts` 行为测试（成功写 created/updated/条件 details、失败 404
   绝不写审计）；原有 middleware 单次挂载测试全绿。
 - 全量验证：第 1 次全量（`/tmp/m7.log`）仅 3 个 pin 内建 `orderedMiddlewares` 恰好 1 个的单测失败（audit middleware
-  挂在全局链上），已改为按 meta 声明按需挂载并复测 6 个测试文件全绿；第 2 次全量 `/tmp/m7-r2.log` `EXIT=0`，1557 files / 15020 tests 通过，lint 0 warnings 0 errors，build 全绿。roadmap M7 已勾选。
+  挂在全局链上），已改为按 meta 声明按需挂载并复测 6 个测试文件全绿；第 2 次全量 `/tmp/m7-r2.log` `EXIT=0`，1557 files /
+  15020 tests 通过，lint 0 warnings 0 errors，build 全绿。roadmap M7 已勾选。
+
+### [M6] 管理端组件原语统一与设置表单去样板（阶段一里程碑，完成全部 M0～M7） — 完成于 2026-12-25
+
+- 改了什么（M6.1 + M6.2）：
+  - **M6.1**：把 13 个零 app 依赖纯 UI
+    原语（`badge`、`card`、`checkbox`、`combobox`、`empty`、`field`、`input-group`、`popover`、`radio-group`、`select`、`separator`、`table`、`tooltip-text`）从
+    `apps/kobato/src/ui/design/components/` `git mv` 到 `packages/sdk/src/document/ui/`，代码逐字节不动（`calendar.tsx`
+    依赖 app 侧 `react-day-picker` 不在 sdk 依赖中，保留在
+    app；`sidebar`/`upload-*`/`ConfirmDialog`/`filter-bar`/`list`/`image-edit` 等业务复合组件保留在 app）。迁移约 105
+    个消费文件（kobato 源码与测试）import 至 `@kobato/sdk/document/ui/<name>`。
+  - **M6.2**：`useSettingsCard` 新增类型推导的 `path` 切片模式与整段默认模式（`toState`/`fromState`
+    变可选），内部路径读写/包装收敛到 `section-path.ts`（仅用集中 `unsafeCast`，无 `as`），支持点路径（如
+    `'sidebar.dailyQuote'`），`ContentPaginationCard` 去掉 `pagPosts` 等改名并直接用 `posts/category/tags/search`
+    原生字段名，`LimitsForm`/`ThresholdForm`/`CsrfToggleCard`/`CommentsPaginationCard`/`CommentsTokenCard`/`MailToggleCard`/`WebmentionsForm`/`NewsletterForm`/`DailyQuoteCard`/`AnalyticsForm`/`ProviderSelectCard`
+    等全部去掉纯改名 `toState/fromState`；保留非受控 `defaultValues` 语义、`chainRef` 串行队列与失败回滚。
+  - 将 5 个 `SettingsInput`/`Select`/`Switch`/`Checkbox`/`Combobox` 壳文件合并为单一 `settings-controls.tsx`（导出
+    Input/Textarea/Select/Switch/Checkbox/Combobox 六个控件），抽取共享 `runFieldCommit` 消除重复的 async try/catch
+    commit 样板，删除 5 个旧壳文件。
+- 防复发护栏：新增 `apps/kobato/tests/arch/ui-primitives-surface.test.ts`（含正例 probe：禁
+  `@/ui/design/components/<同名原语>` 回流、13 个原语必须存在 sdk 且 app 对应文件不存在、5 个旧 Settings
+  壳文件不得再出现或 import、`ContentPaginationCard` 无 `pagPosts`/`toState`）。
+- 外部兼容确认：组件源码逐字节迁移，kobato/sayaka Tailwind 编译契约测试与 token 镜像测试通过，UI 快照测试通过。
+- 全量验证：`/tmp/m6.log` `EXIT=0`，1558 files / 15025 tests 通过，lint 0 warnings 0 errors，build 全绿。roadmap M6 已勾选。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

@@ -4,6 +4,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Card, CardContent, CardHeader, CardTitle } from '@kobato/sdk/document/ui/card'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
@@ -13,7 +14,6 @@ import { useAnalyticsDashboardState } from '@/ui/analytics/analytics-state-conte
 import { AnalyticsQueryState } from '@/ui/analytics/AnalyticsQueryState'
 import { useAnalyticsQueryData } from '@/ui/analytics/use-analytics-query'
 import { buildAnalyticsInput, type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
-import { Card, CardContent, CardHeader, CardTitle } from '@/ui/design/components/card'
 
 const CARDS: { key: keyof CountersDto; labelId: UiMessageId; icon: typeof MousePointerClickIcon }[] = [
   { key: 'visits', labelId: 'admin.analytics.metric.visits', icon: MousePointerClickIcon },

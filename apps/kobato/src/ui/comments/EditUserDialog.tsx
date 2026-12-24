@@ -5,6 +5,7 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -19,7 +20,6 @@ import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { Checkbox } from '@/ui/design/components/checkbox'
 import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 

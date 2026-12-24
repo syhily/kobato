@@ -66,7 +66,7 @@ function collectCallSites(): { file: string; offenders: { line: number; reason: 
   const results: { file: string; offenders: { line: number; reason: string }[] }[] = []
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
-    if (!source.includes('@/ui/design/components/select')) {
+    if (!source.includes('@kobato/sdk/document/ui/select')) {
       continue
     }
     const stripped = stripComments(source)

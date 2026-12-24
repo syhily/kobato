@@ -7,11 +7,11 @@ import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { LogOutIcon, MonitorIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-import { Badge } from '@/ui/design/components/badge'
 import { maskIp } from '@/ui/design/lib/mask'
 
 const DATE_FORMAT = 'yyyy-LL-dd HH:mm'

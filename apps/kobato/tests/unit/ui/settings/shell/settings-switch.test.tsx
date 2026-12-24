@@ -3,7 +3,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
+import { SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 
 describe('ui/admin/settings/shell/SettingsSwitch', () => {
   it('calls the upstream handler with the new value, then save', () => {

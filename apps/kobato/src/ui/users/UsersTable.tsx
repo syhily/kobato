@@ -8,6 +8,7 @@ import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { Table, TableCell, TableHead, TableHeader, TableRow } from '@kobato/sdk/document/ui/table'
 import { useDocumentClock } from '@kobato/sdk/document/use-document-clock'
 import { SearchIcon } from 'lucide-react'
 import { memo } from 'react'
@@ -17,7 +18,6 @@ import {
   AdminInfiniteListBody,
   type AdminInfiniteListBodyList,
 } from '@/ui/design/components/list/AdminInfiniteListBody'
-import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 
 const DATE_FORMAT = 'yyyy-LL-dd'

@@ -3,7 +3,18 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('sonner', async (importOriginal) => importOriginal<typeof import('sonner')>())
 
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@kobato/sdk/document/ui/card'
+import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -19,29 +30,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@kobato/sdk/document/ui/dropdown-menu'
-import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
-import { Input } from '@kobato/sdk/document/ui/input'
-import { Label } from '@kobato/sdk/document/ui/label'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@kobato/sdk/document/ui/sheet'
-import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
-import { Switch } from '@kobato/sdk/document/ui/switch'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
-import { Textarea } from '@kobato/sdk/document/ui/textarea'
-import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
-import { renderToHtml } from '@tests/utils/render'
-
-import { Badge } from '@/ui/design/components/badge'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/ui/design/components/card'
-import { Checkbox } from '@/ui/design/components/checkbox'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/sdk/document/ui/empty'
 import {
   Field,
   FieldContent,
@@ -51,7 +40,9 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
-} from '@/ui/design/components/field'
+} from '@kobato/sdk/document/ui/field'
+import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
+import { Input } from '@kobato/sdk/document/ui/input'
 import {
   InputGroup,
   InputGroupAddon,
@@ -59,11 +50,29 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from '@/ui/design/components/input-group'
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { RadioGroup, RadioGroupItem } from '@/ui/design/components/radio-group'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
-import { Separator } from '@/ui/design/components/separator'
+} from '@kobato/sdk/document/ui/input-group'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
+import { RadioGroup, RadioGroupItem } from '@kobato/sdk/document/ui/radio-group'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
+import { Separator } from '@kobato/sdk/document/ui/separator'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@kobato/sdk/document/ui/sheet'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { Switch } from '@kobato/sdk/document/ui/switch'
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@kobato/sdk/document/ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
+import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
+import { renderToHtml } from '@tests/utils/render'
+
 import {
   Sidebar,
   SidebarContent,
@@ -74,15 +83,6 @@ import {
   SidebarProvider,
 } from '@/ui/design/components/sidebar'
 import { Toaster } from '@/ui/design/components/sonner'
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/ui/design/components/table'
 
 describe('snapshot: Button primitives', () => {
   it('renders the default variant', () => {

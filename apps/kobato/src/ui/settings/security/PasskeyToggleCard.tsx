@@ -3,13 +3,13 @@ import type { SecuritySettings } from '@kobato/api/floor/settings/types'
 import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { FieldLabel } from '@kobato/sdk/document/ui/field'
 import { Controller } from 'react-hook-form'
 
-import { FieldLabel } from '@/ui/design/components/field'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
+import { SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function PasskeyToggleCard({ security }: { security: SecuritySettings }) {

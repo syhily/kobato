@@ -7,7 +7,7 @@ import { Label } from '@kobato/sdk/document/ui/label'
 import { useFieldArray, useWatch } from 'react-hook-form'
 
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 interface SocialsEditorProps {

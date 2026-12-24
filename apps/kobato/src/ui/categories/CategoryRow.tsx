@@ -4,11 +4,11 @@ import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Image } from '@kobato/sdk/document/ui/image'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { TooltipText } from '@kobato/sdk/document/ui/tooltip-text'
 import { ExternalLinkIcon, GripVerticalIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { Fragment, memo } from 'react'
 import { Link } from 'react-router'
 
-import { TooltipText } from '@/ui/design/components/tooltip-text'
 import { useSortableRow } from '@/ui/design/lib/sortable'
 
 interface CategoryRowProps {

@@ -1,4 +1,6 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Card, CardContent } from '@kobato/sdk/document/ui/card'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
 
 import { useAnalyticsDashboardState } from '@/ui/analytics/analytics-state-context'
@@ -6,8 +8,6 @@ import { Heatmap } from '@/ui/analytics/Heatmap'
 import { HEATMAP_METRIC_LABEL_IDS } from '@/ui/analytics/metric-labels'
 import { type AnalyticsScope, type HeatmapMetric } from '@/ui/analytics/use-analytics-state'
 import { ViewsChart } from '@/ui/analytics/ViewsChart'
-import { Card, CardContent } from '@/ui/design/components/card'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 
 const METRIC_OPTIONS: readonly HeatmapMetric[] = ['visits', 'visitors']
 

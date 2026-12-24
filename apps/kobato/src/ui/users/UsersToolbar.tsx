@@ -4,15 +4,15 @@ import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
+import { Separator } from '@kobato/sdk/document/ui/separator'
 import { FilterIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import type { RoleFilter, SortOrder } from '@/ui/users/use-users-filters'
 
 import { LabelledCheckbox } from '@/ui/design/components/form/LabelledCheckbox'
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
-import { Separator } from '@/ui/design/components/separator'
 
 const ROLE_OPTIONS: { value: RoleFilter; labelId: UiMessageId }[] = [
   { value: 'all', labelId: 'admin.users.role.all' },

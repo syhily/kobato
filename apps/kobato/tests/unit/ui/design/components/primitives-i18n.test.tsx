@@ -11,11 +11,11 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { Dialog, DialogContent, DialogTitle } from '@kobato/sdk/document/ui/dialog'
 import { Sheet, SheetContent, SheetTitle } from '@kobato/sdk/document/ui/sheet'
+import { Table, TableBody, TableCell, TableRow } from '@kobato/sdk/document/ui/table'
 import { renderWithI18n } from '@tests/utils/i18n-render'
 
 import { SidebarProvider, SidebarTrigger } from '@/ui/design/components/sidebar'
 import { Toaster } from '@/ui/design/components/sonner'
-import { Table, TableBody, TableCell, TableRow } from '@/ui/design/components/table'
 
 function render(node: ReactElement, locale: AppLocale) {
   return renderWithI18n(node, { locale })

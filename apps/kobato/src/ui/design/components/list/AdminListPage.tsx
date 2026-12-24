@@ -1,6 +1,5 @@
+import { Card, CardContent } from '@kobato/sdk/document/ui/card'
 import { type ReactNode } from 'react'
-
-import { Card, CardContent } from '@/ui/design/components/card'
 
 function AdminListPageRoot({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-6">{children}</div>

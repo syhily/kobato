@@ -1,14 +1,14 @@
 import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { useCallback } from 'react'
 import { Controller } from 'react-hook-form'
 
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
+import { SettingsSelect } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 const TRANSPORT_OPTIONS: { value: MailLoaderShape['mail']['transport']; label: string }[] = [
@@ -27,11 +27,8 @@ export function ProviderSelectCard({
   const { form, settingGroupProps, save } = useSettingsCard({
     section: 'mail',
     source: mail,
-    toState: (source) => ({ transport: source.mail.transport }),
-    fromState: (state) => ({
-      mail: { transport: state.transport },
-    }),
     onSaved: useCallback((section: MailLoaderShape) => onTransportSaved(section.mail.transport), [onTransportSaved]),
+    path: 'mail',
   })
 
   return (

@@ -2,12 +2,11 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { TooltipText } from '@kobato/sdk/document/ui/tooltip-text'
 import { ExternalLinkIcon, EyeIcon, EyeOffIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { memo } from 'react'
-
-import { Badge } from '@/ui/design/components/badge'
-import { TooltipText } from '@/ui/design/components/tooltip-text'
 
 interface FriendRowProps {
   friend: AdminFriendDto

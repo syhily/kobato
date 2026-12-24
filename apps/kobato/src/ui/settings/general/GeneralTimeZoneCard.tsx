@@ -3,11 +3,11 @@ import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useLocaleSyncPublish } from '@kobato/sdk/document/LocaleSyncProvider'
+import { ComboboxContent, ComboboxItem, ComboboxTrigger, ComboboxValue } from '@kobato/sdk/document/ui/combobox'
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { useEffect, useMemo, useRef } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 
-import { ComboboxContent, ComboboxItem, ComboboxTrigger, ComboboxValue } from '@/ui/design/components/combobox'
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { I18N_SETTINGS_ENABLED } from '@/ui/settings/feature-flags'
 import {
   DEFAULT_TIME_FORMAT_PATTERN,
@@ -20,10 +20,8 @@ import {
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsCombobox } from '@/ui/settings/shell/SettingsCombobox'
+import { SettingsCombobox, SettingsInput, SettingsSelect } from '@/ui/settings/shell/settings-controls'
 import { useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
-import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 import { useLocaleSwitch } from '@/ui/settings/use-locale-switch'
 

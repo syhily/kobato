@@ -1,14 +1,13 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { XIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-
-import { Badge } from '@/ui/design/components/badge'
 
 export interface TagsFieldProps {
   values: string[]

@@ -5,6 +5,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -20,7 +21,6 @@ import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { Checkbox } from '@/ui/design/components/checkbox'
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 

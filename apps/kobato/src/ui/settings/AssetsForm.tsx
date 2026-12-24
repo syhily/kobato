@@ -6,7 +6,7 @@ import { useWatch } from 'react-hook-form'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput, SettingsTextarea } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput, SettingsTextarea } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 import { StorageCards } from '@/ui/settings/storage/StorageCards'
 
@@ -19,13 +19,7 @@ function AssetsUploadCard({ assets }: { assets: AssetsLoaderShape }) {
   const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'assets',
     source: assets,
-    toState: (source) => ({
-      maxBytes: source.upload.maxBytes,
-      jpegQuality: source.upload.jpegQuality,
-    }),
-    fromState: (state) => ({
-      upload: { maxBytes: state.maxBytes, jpegQuality: state.jpegQuality },
-    }),
+    path: 'upload',
   })
 
   return (
@@ -73,8 +67,7 @@ function AssetsRobotsTxtCard({ assets }: { assets: AssetsLoaderShape }) {
   const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'assets',
     source: assets,
-    toState: (source) => ({ robotsTxt: source.branding.robotsTxt }),
-    fromState: (state) => ({ branding: { robotsTxt: state.robotsTxt } }),
+    path: 'branding',
   })
   const robotsTxt = useWatch({ control: form.control, name: 'robotsTxt' })
 

@@ -1,14 +1,13 @@
 import type { NewsletterSettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { FieldLabel } from '@kobato/sdk/document/ui/field'
 import { Controller } from 'react-hook-form'
 
-import { FieldLabel } from '@/ui/design/components/field'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
+import { SettingsInput, SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 interface NewsletterFormProps {
@@ -20,14 +19,7 @@ export function NewsletterForm({ newsletter }: NewsletterFormProps) {
   const { form, flushOnBlur, settingGroupProps, save } = useSettingsCard({
     section: 'newsletter',
     source: newsletter,
-    toState: (source) => ({
-      enabled: source.newsletter.enabled,
-      fromName: source.newsletter.fromName,
-      subjectPrefix: source.newsletter.subjectPrefix,
-    }),
-    fromState: (state) => ({
-      newsletter: { enabled: state.enabled, fromName: state.fromName, subjectPrefix: state.subjectPrefix },
-    }),
+    path: 'newsletter',
   })
 
   return (

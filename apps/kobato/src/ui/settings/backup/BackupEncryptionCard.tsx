@@ -1,14 +1,14 @@
 import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { FieldLabel } from '@kobato/sdk/document/ui/field'
 import { Controller, useWatch } from 'react-hook-form'
 
-import { FieldLabel } from '@/ui/design/components/field'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
+import { SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 import { SettingsSecretInput, secretFieldStrings } from '@/ui/settings/shell/SettingsSecretInput'
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 interface BackupEncryptionCardProps {

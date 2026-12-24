@@ -2,12 +2,12 @@ import type { MetricGroup, MetricRow, MetricType } from '@kobato/api/contracts/a
 
 import { METRIC_GROUP_TABS } from '@kobato/api/contracts/admin/analytics'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Card } from '@kobato/sdk/document/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
 
 import { METRIC_TYPE_LABEL_IDS } from '@/ui/analytics/metric-labels'
 import { MetricList } from '@/ui/analytics/MetricList'
 import { type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
-import { Card } from '@/ui/design/components/card'
 
 export interface MetricsGroupProps {
   group: MetricGroup

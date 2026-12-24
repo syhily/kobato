@@ -1,16 +1,15 @@
 import type { ContentSettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { FieldLabel } from '@kobato/sdk/document/ui/field'
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { Controller } from 'react-hook-form'
 
-import { FieldLabel } from '@/ui/design/components/field'
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SORT_BY_ITEMS, SORT_DIR_ITEMS } from '@/ui/settings/content/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
+import { SettingsSelect, SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function ContentSortCard({ content }: { content: ContentSettings }) {

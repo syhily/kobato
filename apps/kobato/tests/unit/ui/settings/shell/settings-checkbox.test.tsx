@@ -3,7 +3,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { SettingsCheckbox } from '@/ui/settings/shell/SettingsCheckbox'
+import { SettingsCheckbox } from '@/ui/settings/shell/settings-controls'
 
 describe('ui/admin/settings/shell/SettingsCheckbox', () => {
   it('calls the upstream handler with the new value, then save', () => {

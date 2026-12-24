@@ -3,6 +3,7 @@ import type { MetricRow } from '@kobato/api/contracts/admin/analytics'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@kobato/sdk/document/ui/card'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useQuery } from '@tanstack/react-query'
@@ -12,7 +13,6 @@ import { useAnalyticsDashboardState } from '@/ui/analytics/analytics-state-conte
 import { AnalyticsQueryState } from '@/ui/analytics/AnalyticsQueryState'
 import { useAnalyticsQueryData } from '@/ui/analytics/use-analytics-query'
 import { buildAnalyticsInput, type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/ui/design/components/card'
 
 const LazyLocationsMapInner = lazy(() =>
   import('@/ui/analytics/LocationsMapInner').then((module) => ({

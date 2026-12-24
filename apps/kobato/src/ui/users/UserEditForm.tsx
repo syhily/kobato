@@ -3,14 +3,14 @@ import type { AdminUserDto, AdminUserUpdateInput } from '@kobato/api/contracts/a
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kobato/sdk/document/ui/card'
+import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { SaveIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/design/components/card'
-import { Checkbox } from '@/ui/design/components/checkbox'
 import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 import { invalidateUsersCache } from '@/ui/users/users-cache'
 

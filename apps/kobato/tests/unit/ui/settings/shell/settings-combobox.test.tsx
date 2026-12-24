@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 
+import { ComboboxContent, ComboboxTrigger, ComboboxValue } from '@kobato/sdk/document/ui/combobox'
 import { fireEvent, screen } from '@testing-library/react'
 import { renderWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it } from 'vitest'
 
-import { ComboboxContent, ComboboxTrigger, ComboboxValue } from '@/ui/design/components/combobox'
-import { SettingsCombobox } from '@/ui/settings/shell/SettingsCombobox'
+import { SettingsCombobox } from '@/ui/settings/shell/settings-controls'
 
 describe('settings combobox defaults', () => {
   it('falls back to the localized placeholder and empty copy when no props are given', async () => {

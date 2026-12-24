@@ -9,7 +9,7 @@ import { generalFormSchema, toFormValues } from '@/ui/settings/general/form-sche
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function GeneralIdentityCard({ siteIdentity }: { siteIdentity: SiteIdentitySettings }) {

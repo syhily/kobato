@@ -2,16 +2,16 @@ import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { UploadIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
+import { SettingsSelect } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 import { isQuoteRow, MAX_CUSTOM_QUOTES, MIN_CUSTOM_QUOTES, SOURCE_OPTIONS } from '@/ui/settings/sidebar/model'
 
@@ -20,13 +20,7 @@ export function DailyQuoteCard({ sidebar }: { sidebar: SidebarSettings }) {
   const { form, settingGroupProps, save, isSaving } = useSettingsCard({
     section: 'sidebar',
     source: sidebar,
-    toState: (source) => ({
-      source: source.sidebar.dailyQuote.source,
-      customQuotes: source.sidebar.dailyQuote.customQuotes.map((quote) => ({ ...quote })),
-    }),
-    fromState: (state) => ({
-      sidebar: { dailyQuote: { source: state.source, customQuotes: state.customQuotes } },
-    }),
+    path: 'sidebar.dailyQuote',
   })
 
   const fileInputRef = useRef<HTMLInputElement>(null)

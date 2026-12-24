@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from '@kobato/sdk/document/ui/alert-dialog'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { DownloadIcon, SearchIcon } from 'lucide-react'
@@ -19,7 +20,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
 import { buildAuditFilterCodec } from '@/ui/audit/filter-fields'
-import { Checkbox } from '@/ui/design/components/checkbox'
 import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'

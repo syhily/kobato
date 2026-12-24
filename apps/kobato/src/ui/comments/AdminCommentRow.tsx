@@ -9,13 +9,12 @@ import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { CommentContentHtml } from '@kobato/sdk/document/CommentContentHtml'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Image } from '@kobato/sdk/document/ui/image'
 import { CheckIcon, ImageIcon, LinkIcon, ReplyIcon, SquarePenIcon, Trash2Icon, UserIcon, XIcon } from 'lucide-react'
 
 import type { CommentActions } from '@/ui/comments/use-comments-controller'
-
-import { Badge } from '@/ui/design/components/badge'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 

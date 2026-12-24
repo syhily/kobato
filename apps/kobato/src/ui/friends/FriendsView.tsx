@@ -5,13 +5,13 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
-import { Checkbox } from '@/ui/design/components/checkbox'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import {
   AdminInfiniteListBody,

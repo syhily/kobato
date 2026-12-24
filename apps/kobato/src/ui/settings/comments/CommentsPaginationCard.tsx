@@ -4,7 +4,7 @@ import { type CommentsFormProps } from '@/ui/settings/comments/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function CommentsPaginationCard({ comments }: CommentsFormProps) {
@@ -12,12 +12,7 @@ export function CommentsPaginationCard({ comments }: CommentsFormProps) {
   const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'comments',
     source: comments,
-    toState: (source) => ({ size: source.comments.size }),
-    fromState: (state) => ({
-      comments: {
-        size: state.size,
-      },
-    }),
+    path: 'comments',
   })
 
   return (

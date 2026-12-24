@@ -14,7 +14,7 @@ import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 interface FontsFormProps {

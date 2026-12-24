@@ -5,7 +5,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 interface LimitsFormProps {
@@ -24,10 +24,6 @@ function LimitsRequestCard({ limits }: { limits: LimitsSettings }) {
   const { form, settingGroupProps, flushOnBlur } = useSettingsCard({
     section: 'limits',
     source: limits,
-    toState: (source) => ({ maxRequestBodySize: source.maxRequestBodySize }),
-    fromState: (state) => ({
-      maxRequestBodySize: state.maxRequestBodySize,
-    }),
   })
 
   return (

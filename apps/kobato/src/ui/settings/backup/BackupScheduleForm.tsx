@@ -2,16 +2,14 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { FieldLabel } from '@kobato/sdk/document/ui/field'
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { Controller, useWatch } from 'react-hook-form'
 
-import { FieldLabel } from '@/ui/design/components/field'
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
-import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
+import { SettingsInput, SettingsSelect, SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 const WEEKDAY_LABEL_IDS: readonly UiMessageId[] = [

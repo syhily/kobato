@@ -3,7 +3,6 @@ import type { FragmentInstance, Key, ReactNode, Ref } from 'react'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
-
 import {
   Empty,
   EmptyContent,
@@ -11,13 +10,14 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@/ui/design/components/empty'
+} from '@kobato/sdk/document/ui/empty'
+import { TableBody, TableCell, TableFooter, TableRow } from '@kobato/sdk/document/ui/table'
+
 import {
   AdminInfiniteListFooter,
   adminInfiniteListFooterVisible,
 } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
-import { TableBody, TableCell, TableFooter, TableRow } from '@/ui/design/components/table'
 
 export interface AdminInfiniteListBodyList<Row> {
   rows: Row[]

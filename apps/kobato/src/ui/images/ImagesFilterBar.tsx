@@ -3,13 +3,12 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { FunnelIcon, FunnelPlusIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import type { ActiveImageFilter, ImageFilterField } from '@/ui/images/use-images-reducer'
-
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 
 interface ImagesFilterBarProps {
   filters: ActiveImageFilter[]

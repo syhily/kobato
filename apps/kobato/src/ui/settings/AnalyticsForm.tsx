@@ -10,19 +10,19 @@ import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { FieldLabel } from '@kobato/sdk/document/ui/field'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCwIcon, UploadIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { Controller } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { FieldLabel } from '@/ui/design/components/field'
 import { UploadStatus } from '@/ui/design/components/upload-status'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
+import { SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 interface AnalyticsFormProps {
@@ -178,18 +178,7 @@ export function AnalyticsForm({ analytics }: AnalyticsFormProps) {
   const { form, settingGroupProps, save } = useSettingsCard({
     section: 'analytics',
     source: analytics,
-    toState: (source) => ({
-      trackAdmin: source.analytics.trackAdmin,
-      keepBotRows: source.analytics.keepBotRows,
-      geoipAutoUpdate: source.analytics.geoipAutoUpdate,
-    }),
-    fromState: (state) => ({
-      analytics: {
-        trackAdmin: state.trackAdmin,
-        keepBotRows: state.keepBotRows,
-        geoipAutoUpdate: state.geoipAutoUpdate,
-      },
-    }),
+    path: 'analytics',
   })
 
   return (

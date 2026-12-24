@@ -1,4 +1,4 @@
-import { Checkbox } from '@/ui/design/components/checkbox'
+import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 
 export interface LabelledCheckboxProps {
   id: string

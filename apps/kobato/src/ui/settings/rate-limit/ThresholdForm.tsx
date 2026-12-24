@@ -4,15 +4,15 @@ import { rateLimitBounds, rateLimitDefaults } from '@kobato/api/floor/settings/r
 import { rateLimitBucketsSchema } from '@kobato/api/floor/settings/sections/rate-limit'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@kobato/sdk/document/ui/table'
 import { ChevronDownIcon, InfoIcon, RotateCcwIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
 import { ADVANCED_GROUPS, ALL_KEYS, BUCKET_META, COMMON_KEYS, type BucketKey } from '@/ui/settings/rate-limit/constants'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 interface RateLimitFormProps {
@@ -238,8 +238,6 @@ export function ThresholdForm({ rateLimit }: RateLimitFormProps) {
   const { form, flushOnBlur, settingGroupProps } = useSettingsCard({
     section: 'rateLimit',
     source: rateLimit,
-    toState: (source) => source,
-    fromState: (state) => ({ ...state }),
     schema: rateLimitBucketsSchema,
   })
   const [showAdvanced, setShowAdvanced] = useState(false)

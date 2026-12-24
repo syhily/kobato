@@ -7,11 +7,11 @@ import { type DateRange, type PresetKey, PRESET_KEYS } from '@kobato/api/floor/u
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
 import { useState } from 'react'
 
 import { getClientTimezone } from '@/ui/analytics/use-analytics-state'
 import { Calendar } from '@/ui/design/components/calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
 
 const PRESET_LABEL_IDS: Record<PresetKey, UiMessageId> = {
   'last-1h': 'admin.analytics.preset.last1h',

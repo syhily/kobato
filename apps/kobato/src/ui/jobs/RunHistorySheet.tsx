@@ -4,6 +4,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { formatDuration } from '@kobato/api/floor/settings/format'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Sheet,
@@ -15,7 +16,6 @@ import {
 } from '@kobato/sdk/document/ui/sheet'
 import { useState } from 'react'
 
-import { Badge } from '@/ui/design/components/badge'
 import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { RUN_STATUS_META, jobRunErrorLabelId, useFormatAdminDate } from '@/ui/jobs/meta'

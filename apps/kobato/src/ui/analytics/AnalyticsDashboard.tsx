@@ -2,6 +2,7 @@ import type { CountersDto, MetricRow, MetricType } from '@kobato/api/contracts/a
 
 import { METRIC_GROUPS } from '@kobato/api/contracts/admin/analytics'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Card } from '@kobato/sdk/document/ui/card'
 import { Switch } from '@kobato/sdk/document/ui/switch'
 
 import { AnalyticsStateProvider } from '@/ui/analytics/analytics-state-context'
@@ -13,7 +14,6 @@ import { LocationsMap } from '@/ui/analytics/LocationsMap'
 import { MetricsGroup } from '@/ui/analytics/MetricsGroup'
 import { TrendTabs } from '@/ui/analytics/TrendTabs'
 import { type AnalyticsScope, type AnalyticsState } from '@/ui/analytics/use-analytics-state'
-import { Card } from '@/ui/design/components/card'
 
 export interface AnalyticsDashboardData {
   counters: CountersDto

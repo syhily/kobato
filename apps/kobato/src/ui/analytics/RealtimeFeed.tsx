@@ -2,10 +2,10 @@ import type { RealtimeEvent } from '@kobato/api/contracts/admin/analytics'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Card, CardContent, CardHeader, CardTitle } from '@kobato/sdk/document/ui/card'
 import { useMemo } from 'react'
 
 import { useEventStream } from '@/ui/analytics/use-event-stream'
-import { Card, CardContent, CardHeader, CardTitle } from '@/ui/design/components/card'
 
 export function RealtimeFeed({ className }: { className?: string }) {
   const { t } = useI18n()

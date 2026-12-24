@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 
+import { Table } from '@kobato/sdk/document/ui/table'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { makeList } from '@tests/utils/admin-list-fixture'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
@@ -13,7 +14,6 @@ import type {
 } from '@/ui/design/components/list/AdminInfiniteListBody'
 
 import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
-import { Table } from '@/ui/design/components/table'
 
 interface Probe {
   id: string

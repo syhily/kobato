@@ -1,10 +1,18 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxTrigger,
+  ComboboxValue,
+} from '@kobato/sdk/document/ui/combobox'
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@kobato/sdk/document/ui/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 
@@ -18,16 +26,8 @@ import type {
   TextFilterField,
 } from '@/ui/design/components/filter-bar/types'
 
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxItem,
-  ComboboxTrigger,
-  ComboboxValue,
-} from '@/ui/design/components/combobox'
 import { DateRangeCalendarPicker } from '@/ui/design/components/filter-bar/calendar-picker'
 import { SearchableOptionList } from '@/ui/design/components/filter-bar/option-list'
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
 export function OptionsValueEditor<K extends string>({
   field,
   value,

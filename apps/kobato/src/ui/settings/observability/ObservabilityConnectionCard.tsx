@@ -17,7 +17,7 @@ import { ObservabilityProvisionSummaryLines } from '@/ui/settings/observability/
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 import { SettingsSecretInput, secretFieldPatch, secretFieldStrings } from '@/ui/settings/shell/SettingsSecretInput'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 

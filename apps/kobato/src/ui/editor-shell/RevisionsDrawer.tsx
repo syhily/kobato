@@ -7,6 +7,7 @@ import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@kobato/sdk/document/ui/sheet'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
@@ -14,7 +15,6 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon, CheckIcon, HistoryIcon, RefreshCcwIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Badge } from '@/ui/design/components/badge'
 import { diffBodies, DiffPanel } from '@/ui/editor/lexical-body-diff'
 
 export interface RevisionHistoryDrawerProps {

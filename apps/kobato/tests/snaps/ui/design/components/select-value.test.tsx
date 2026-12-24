@@ -1,7 +1,6 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { renderToHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
-
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 
 describe('Select value label resolution', () => {
   it('renders the selected item label when `items` is provided', () => {

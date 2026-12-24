@@ -6,11 +6,11 @@ import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Badge } from '@kobato/sdk/document/ui/badge'
 import { ChevronRightIcon } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useState } from 'react'
 
 import { AUDIT_ACTION_LABELS, RESOURCE_TYPE_OPTIONS } from '@/ui/audit/filter-fields'
-import { Badge } from '@/ui/design/components/badge'
 interface AuditLogRowProps {
   row: AuditLogItemDto
 }

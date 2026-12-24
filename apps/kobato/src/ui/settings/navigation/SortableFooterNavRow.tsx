@@ -5,9 +5,9 @@ import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Label } from '@kobato/sdk/document/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { Trash2Icon } from 'lucide-react'
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
 import {
   asFooterNavType,

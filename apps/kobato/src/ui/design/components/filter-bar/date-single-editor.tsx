@@ -5,6 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@kobato/sdk/document/ui/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
 import { CalendarIcon, CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
 
@@ -16,7 +17,6 @@ import {
   type SingleDateFilterOperator,
   type SingleDateFilterValue,
 } from '@/ui/design/components/filter-bar/date-filter'
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
 export function parseDateInput(value: string): Date | undefined {
   if (!value) {
     return undefined

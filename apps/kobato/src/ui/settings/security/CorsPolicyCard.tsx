@@ -2,16 +2,15 @@ import type { SecuritySettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { FieldLabel } from '@kobato/sdk/document/ui/field'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { Controller, useFieldArray } from 'react-hook-form'
 
-import { FieldLabel } from '@/ui/design/components/field'
 import { MAX_ORIGINS } from '@/ui/settings/security/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
-import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
+import { SettingsInput, SettingsSwitch } from '@/ui/settings/shell/settings-controls'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
 export function CorsPolicyCard({ security }: { security: SecuritySettings }) {

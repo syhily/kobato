@@ -3,16 +3,15 @@ import type { UseFormReturn } from 'react-hook-form'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Field, FieldLabel } from '@kobato/sdk/document/ui/field'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { Trash2Icon } from 'lucide-react'
 import { Controller } from 'react-hook-form'
 
 import type { SideNavRow } from '@/ui/settings/navigation/row-model'
 
-import { Field, FieldLabel } from '@/ui/design/components/field'
 import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
-import { SettingsCheckbox } from '@/ui/settings/shell/SettingsCheckbox'
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsCheckbox, SettingsInput } from '@/ui/settings/shell/settings-controls'
 
 export function SortableSideNavRow({
   field,

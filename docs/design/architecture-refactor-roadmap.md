@@ -10,7 +10,7 @@
       `viewer?` 参数清单）。
 - [x] **M5 后台任务与批处理生命周期统一**：所有定时任务、周期
       flush、批处理器收敛到一个注册/调度入口；批处理只保留一套通用队列与 dead-letter 重放机制；关停顺序集中管理。
-- [ ] **M6 管理端组件原语统一与设置表单去样板**：两套平行 base-ui
+- [x] **M6 管理端组件原语统一与设置表单去样板**：两套平行 base-ui
       原语合并为单一组件层；`SettingsInput/Select/Switch/Checkbox/Combobox` 壳收敛；`useSettingsCard` 取消
       `toState/fromState`。
 - [x] **M7 审计发射与横切关注点统一**：审计事件改为统一声明点或领域事件发射；审计 `action` 测试改为文案映射完整性断言。

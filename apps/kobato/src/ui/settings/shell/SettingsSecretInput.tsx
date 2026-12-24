@@ -1,7 +1,7 @@
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 import type { ComponentProps } from 'react'
 
-import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
+import { SettingsInput } from '@/ui/settings/shell/settings-controls'
 
 type SettingsInputProps = ComponentProps<typeof SettingsInput>
 

@@ -4,6 +4,7 @@ import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kobato/sdk/document/ui/card'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { startRegistration } from '@simplewebauthn/browser'
@@ -13,7 +14,6 @@ import { useState } from 'react'
 import { useRevalidator } from 'react-router'
 
 import { useWebAuthnSupported } from '@/ui/auth/AdminCredentialsForm'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/design/components/card'
 
 const DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 

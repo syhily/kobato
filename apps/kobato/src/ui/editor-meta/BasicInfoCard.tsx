@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Card, CardContent, CardHeader, CardTitle } from '@kobato/sdk/document/ui/card'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { Textarea } from '@kobato/sdk/document/ui/textarea'
 
@@ -10,7 +11,6 @@ import type {
   SidebarSaveStatus,
 } from '@/ui/editor-shell/editor-shell-types'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/ui/design/components/card'
 import { PublishStatusRow } from '@/ui/editor-meta/PublishStatusRow'
 
 export interface BasicInfoCardProps {
