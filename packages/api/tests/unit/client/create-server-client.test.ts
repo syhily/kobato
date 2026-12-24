@@ -352,6 +352,68 @@ describe('api/client/create-server-client — bounded request timeout', () => {
   })
 })
 
+describe('api/client/create-server-client — retry-after recovery', () => {
+  function rpcErrorResponse(status: number, retryAfter: string): Response {
+    return new Response(JSON.stringify({ json: { defined: false, code: 'SERVICE_UNAVAILABLE', message: 'retry' } }), {
+      status,
+      headers: { 'content-type': 'application/json', 'retry-after': retryAfter },
+    })
+  }
+
+  it('retries once after the Retry-After delay when the upstream answers 503 with a short hint', async () => {
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      fetch: async () => {
+        attempts += 1
+        if (attempts === 1) {
+          return rpcErrorResponse(503, '0.05')
+        }
+        return new Response(JSON.stringify({ json: null }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      },
+    })
+
+    await expect(client.public.content.bootstrap()).resolves.toBeNull()
+    expect(attempts).toBe(2)
+  })
+
+  it('does not wait out a Retry-After hint that exceeds the configured wait budget', async () => {
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      retryAfterWaitBudgetMs: 100,
+      fetch: async () => {
+        attempts += 1
+        return rpcErrorResponse(503, '30')
+      },
+    })
+
+    await expect(client.public.content.bootstrap()).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' })
+    expect(attempts).toBe(1)
+  })
+
+  it('disables retry-after retries when retryAfterWaitBudgetMs is zero', async () => {
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      retryAfterWaitBudgetMs: 0,
+      fetch: async () => {
+        attempts += 1
+        return rpcErrorResponse(503, '0')
+      },
+    })
+
+    await expect(client.public.content.bootstrap()).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' })
+    expect(attempts).toBe(1)
+  })
+})
+
 describe('api/client/create-server-client — resource stream capture', () => {
   function streamResponse(init: { status?: number; etag?: string; compressed?: boolean }): Response {
     const body = new ReadableStream<Uint8Array>({

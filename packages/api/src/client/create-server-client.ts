@@ -9,7 +9,7 @@ import {
   RESOURCE_STREAM_HEADER,
   resourceStreamKey,
 } from '@kobato/api/client/resource-stream'
-import { TimeoutLinkPlugin } from '@orpc/client/plugins'
+import { RetryAfterLinkPlugin, TimeoutLinkPlugin } from '@orpc/client/plugins'
 
 export interface KobatoServerClientOptions {
   url: KobatoRpcUrl
@@ -17,6 +17,7 @@ export interface KobatoServerClientOptions {
   clientAddress?: string
   analyticsEventId?: string
   requestTimeoutMs?: number
+  retryAfterWaitBudgetMs?: number
   fetch?: KobatoFetch
 }
 
@@ -41,6 +42,8 @@ const FORWARDED_HEADER_NAMES = new Set([
 const FORWARDED_HEADER_PREFIX = 'sec-ch-ua-'
 
 const CAPTURED_HEADER_DENYLIST = new Set(['set-cookie', 'content-encoding', 'content-length', RESOURCE_STREAM_HEADER])
+
+export const DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS = 5_000
 
 function forwardedHeaders(
   request: Request,
@@ -81,9 +84,16 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
   const resourceStreams = new Map<string, KobatoResourceStream>()
   const requestHeaders = forwardedHeaders(options.request, options.clientAddress, options.analyticsEventId)
   const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
+  const retryAfterWaitBudgetMs = options.retryAfterWaitBudgetMs ?? DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS
   const client = createKobatoClient({
     url: options.url,
-    plugins: [new TimeoutLinkPlugin({ timeout: ({ path }) => requestTimeoutMsForProcedure(path, requestTimeoutMs) })],
+    plugins: [
+      new RetryAfterLinkPlugin({
+        maxAttempts: retryAfterWaitBudgetMs > 0 ? 2 : 1,
+        timeout: Math.max(0, retryAfterWaitBudgetMs),
+      }),
+      new TimeoutLinkPlugin({ timeout: ({ path }) => requestTimeoutMsForProcedure(path, requestTimeoutMs) }),
+    ],
     fetch: async (requestUrl, init, fetchOptions, path) => {
       const initWithSignal = Object.assign({}, init, {
         signal: composeSignals(options.request.signal, fetchOptions.signal),
