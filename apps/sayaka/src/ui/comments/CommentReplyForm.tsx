@@ -12,6 +12,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
+import { CommentMarkdownEditor } from '@kobato/sdk/document/CommentMarkdownEditor'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Input } from '@kobato/sdk/document/ui/input'
@@ -19,7 +20,6 @@ import { useMutation } from '@tanstack/react-query'
 import { PencilIcon } from 'lucide-react'
 import { type FocusEvent, type SyntheticEvent, useRef, useState } from 'react'
 
-import { CommentMarkdownEditor } from '@/ui/comments/CommentMarkdownEditor'
 import { useCommentGuest } from '@/ui/comments/use-comment-guest'
 export interface CommentReplyFormProps {
   commentKey: string

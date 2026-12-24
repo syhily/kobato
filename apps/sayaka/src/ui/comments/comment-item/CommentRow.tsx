@@ -1,6 +1,7 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
 import { cn } from '@kobato/sdk/document/cn'
+import { CommentContentHtml } from '@kobato/sdk/document/CommentContentHtml'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { XIcon } from 'lucide-react'
 import { useState, type ReactNode, useSyncExternalStore } from 'react'
@@ -24,7 +25,6 @@ import {
   nestedCommentLiClass,
   rootCommentLiClass,
 } from '@/ui/comments/comment-item/presentation'
-import { CommentContentHtml } from '@/ui/comments/CommentContentHtml'
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
 interface CommentRowProps {
@@ -77,11 +77,11 @@ export function CommentRow({ comment, depth, pending, children }: CommentRowProp
               <div className="my-1.5 flex w-full items-center gap-1.5 rounded-md border border-status-warn-border/30 bg-status-warn-bg px-2.5 py-1 text-xs text-status-warn-fg">
                 <span>{t('public.comments.awaitingModeration')}</span>
               </div>
-              <CommentContentHtml content={comment.content} />
+              <CommentContentHtml content={comment.content} variant="plain" />
             </div>
           )}
           {(!isPending || flags.isMine) && (
-            <CommentContentHtml content={comment.content} className={commentContentClass(depth)} />
+            <CommentContentHtml content={comment.content} className={commentContentClass(depth)} variant="plain" />
           )}
           {editing === 'admin' && (
             <InlineEditForm comment={comment} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />

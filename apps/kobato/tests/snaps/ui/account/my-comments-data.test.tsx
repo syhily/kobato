@@ -50,7 +50,7 @@ queryMocks.queryClient = {
   cancelQueries: vi.fn(),
 }
 
-vi.mock('@/ui/design/components/CommentMarkdownEditor', () => ({
+vi.mock('@kobato/sdk/document/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: () => <div data-testid="comment-body-editor">CommentMarkdownEditor</div>,
 }))
 

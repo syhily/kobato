@@ -22,7 +22,7 @@ vi.mock('@/ui/comments/use-comment-guest', () => ({
   }),
 }))
 
-vi.mock('@/ui/comments/CommentMarkdownEditor', () => ({
+vi.mock('@kobato/sdk/document/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: ({ value }: { value: string }) => (
     <textarea data-test="comment-body-editor" data-comment-editor defaultValue={value} />
   ),

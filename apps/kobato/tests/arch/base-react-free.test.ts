@@ -116,7 +116,7 @@ const BROWSER_HOOK_TRIPWIRE_CASES = [
   { specifier: '@/ui/design/components/card', typeOnly: false, banned: true },
   { specifier: '@/ui/design/lib/use-logout', typeOnly: false, banned: true },
   { specifier: '@kobato/inkling', typeOnly: false, banned: true },
-  { specifier: '@/ui/design/components/CommentMarkdownEditor', typeOnly: false, banned: true },
+  { specifier: '@/ui/design/components/ConfirmDialog', typeOnly: false, banned: true },
   { specifier: '@kobato/document/headless/collect', typeOnly: true, banned: true },
   { specifier: '@kobato/api/floor/i18n/messages/ui/en-US', typeOnly: true, banned: true },
   { specifier: '@kobato/api/floor/i18n/fallback-messages', typeOnly: false, banned: true },

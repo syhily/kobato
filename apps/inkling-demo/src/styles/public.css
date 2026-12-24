@@ -1,7 +1,7 @@
 @layer theme, base, inkling, components, utilities;
 @import 'tailwindcss' source(none);
 @import './tailwind.css';
-@import './typeset.css';
+@import '../../../../packages/sdk/src/styles/typeset.css';
 @import '@kobato/sdk/styles/cards.css';
 @import '@kobato/inkling/styles/cards.css';
 

@@ -7,6 +7,7 @@ import { idStr } from '@kobato/api/floor/utils/id'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
+import { CommentContentHtml } from '@kobato/sdk/document/CommentContentHtml'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
 import { Button } from '@kobato/sdk/document/ui/button'
@@ -16,7 +17,6 @@ import { CheckIcon, ImageIcon, LinkIcon, ReplyIcon, SquarePenIcon, Trash2Icon, U
 import type { CommentActions } from '@/ui/comments/use-comments-controller'
 
 import { Badge } from '@/ui/design/components/badge'
-import { CommentContentHtml } from '@/ui/design/components/CommentContentHtml'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 

@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const STYLES = resolve(process.cwd(), 'apps/kobato/src/ui/design/styles')
-const SHARED_VARIANT = resolve(process.cwd(), 'packages/sdk/src/styles/dark-variant.css')
+const SHARED_STYLES = resolve(process.cwd(), 'packages/sdk/src/styles')
+const SHARED_VARIANT = resolve(SHARED_STYLES, 'dark-variant.css')
 
 const read = (name: string) => readFileSync(resolve(STYLES, name), 'utf8')
 
@@ -18,9 +19,8 @@ describe('dark variant contract', () => {
   })
 
   it('keeps exactly one @custom-variant dark definition across the style entries', () => {
-    for (const name of ['tailwind.css', 'typeset.css']) {
-      expect(read(name)).not.toContain('@custom-variant dark')
-    }
+    expect(read('tailwind.css')).not.toContain('@custom-variant dark')
+    expect(readFileSync(resolve(SHARED_STYLES, 'typeset.css'), 'utf8')).not.toContain('@custom-variant dark')
   })
 
   it('the token partial registers the variant before its utility compile', () => {
@@ -36,8 +36,9 @@ describe('dark variant contract', () => {
   })
 
   it('the variant import is never wrapped in a cascade layer', () => {
-    for (const name of ['tailwind.css', 'typeset.css']) {
-      expect(read(name)).not.toMatch(/@import\s+'\.\/dark-variant\.css'\s+layer\(/)
-    }
+    expect(read('tailwind.css')).not.toMatch(/@import\s+'\.\/dark-variant\.css'\s+layer\(/)
+    expect(readFileSync(resolve(SHARED_STYLES, 'typeset.css'), 'utf8')).not.toMatch(
+      /@import\s+'\.\/dark-variant\.css'\s+layer\(/,
+    )
   })
 })

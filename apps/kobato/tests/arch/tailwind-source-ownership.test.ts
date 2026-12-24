@@ -116,7 +116,7 @@ describe('Tailwind source ownership', () => {
     expect(entries).toEqual(['admin.css'])
   })
 
-  it('keeps the kobato and demo surface entries on their own token and typeset sheets', () => {
+  it('keeps the kobato and demo surface entries on their own token sheet and the shared typeset sheet', () => {
     const entries = {
       'apps/kobato/src/styles/admin.css': '../ui/design/styles',
       'apps/inkling-demo/src/styles/public.css': '.',
@@ -128,7 +128,7 @@ describe('Tailwind source ownership', () => {
         `${file}: the surface's token sheet is the document's only token emission, imported non-reference`,
       ).toContain(`@import '${sheets}/tailwind.css';`)
       expect(source, `${file}: the typeset sheet rides the surface compile`).toContain(
-        `@import '${sheets}/typeset.css';`,
+        "@import '../../../../packages/sdk/src/styles/typeset.css';",
       )
       expect(source, `${file}: no reference import survives the design-system merge`).not.toContain(' reference;')
       const tokenSheet = readRaw(`${posixDirname(file)}/${sheets}/tailwind.css`)
@@ -139,13 +139,13 @@ describe('Tailwind source ownership', () => {
     }
   })
 
-  it('keeps the sayaka surface entry on its own token and typeset copies', () => {
+  it('keeps the sayaka surface entry on its own token sheet and the shared typeset sheet', () => {
     const source = readRaw('apps/sayaka/src/styles/public.css')
     expect(
       source,
       'the forked token sheet is the only token emission on the public document, so it is imported non-reference',
     ).toMatch(/^@import '\.\.\/ui\/design\/styles\/tokens\.css';$/m)
-    expect(source).toMatch(/^@import '\.\.\/ui\/design\/styles\/typeset\.css';$/m)
+    expect(source).toContain("@import '../../../../packages/sdk/src/styles/typeset.css';")
     expect(
       /^@import '@kobato\/sdk\/styles\/base-defaults\.css';$/m.test(
         readRaw('apps/sayaka/src/ui/design/styles/tokens.css'),

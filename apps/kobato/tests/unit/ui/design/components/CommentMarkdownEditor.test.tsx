@@ -1,14 +1,13 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
+// @vitest-environment happy-dom
+import { CommentMarkdownEditor } from '@kobato/sdk/document/CommentMarkdownEditor'
 import { ORPCError } from '@orpc/server'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-// @vitest-environment happy-dom
-import { CommentMarkdownEditor } from '@/ui/design/components/CommentMarkdownEditor'
 
 const toastSpy = vi.hoisted(() => ({ toastApiError: vi.fn() }))
 

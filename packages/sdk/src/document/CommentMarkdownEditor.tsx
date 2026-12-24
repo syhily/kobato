@@ -1,19 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { LucideIcon } from 'lucide-react'
 
-import { cn } from '@kobato/sdk/document/cn'
-import {
-  applyMarkdownAction,
-  MARKDOWN_ACTIONS,
-  type MarkdownAction,
-} from '@kobato/sdk/document/comment-markdown-insert'
-import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { toastApiError } from '@kobato/sdk/document/toast-api-error'
-import { Button } from '@kobato/sdk/document/ui/button'
-import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
-import { Textarea } from '@kobato/sdk/document/ui/textarea'
-import { useCommentPreview } from '@kobato/sdk/document/use-comment-preview'
 import {
   BoldIcon,
   CodeIcon,
@@ -27,7 +14,16 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { CommentContentHtml } from '@/ui/comments/CommentContentHtml'
+import { cn } from './cn'
+import { applyMarkdownAction, MARKDOWN_ACTIONS, type MarkdownAction } from './comment-markdown-insert'
+import { CommentContentHtml } from './CommentContentHtml'
+import { useI18n } from './I18nProvider'
+import { toastApiError } from './toast-api-error'
+import { Button } from './ui/button'
+import { Skeleton } from './ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
+import { Textarea } from './ui/textarea'
+import { useCommentPreview } from './use-comment-preview'
 
 const TOOLBAR_ITEMS: Record<MarkdownAction, { icon: LucideIcon; labelId: UiMessageId }> = {
   bold: { icon: BoldIcon, labelId: 'public.comments.toolbarBold' },
@@ -189,10 +185,7 @@ export function CommentMarkdownEditor({
               </div>
             </div>
           ) : (
-            <CommentContentHtml
-              content={preview.content}
-              className="comment-content typeset typeset-comment min-h-24 px-3 py-2"
-            />
+            <CommentContentHtml content={preview.content} variant="editor" />
           )}
         </TabsContent>
       </Tabs>

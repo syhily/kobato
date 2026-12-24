@@ -3,6 +3,7 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
+import { CommentMarkdownEditor } from '@kobato/sdk/document/CommentMarkdownEditor'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
@@ -20,7 +21,6 @@ import { SaveIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { CommentMarkdownEditor } from '@/ui/design/components/CommentMarkdownEditor'
 import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
 export interface EditCommentDialogProps {

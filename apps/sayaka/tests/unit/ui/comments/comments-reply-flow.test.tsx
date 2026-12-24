@@ -14,7 +14,7 @@ import { Comments } from '@/ui/comments/Comments'
 
 mockTanstackQuery()
 
-vi.mock('@/ui/comments/CommentMarkdownEditor', () => ({
+vi.mock('@kobato/sdk/document/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: ({ ariaLabel }: { ariaLabel: string }) => (
     <textarea data-comment-editor data-testid="composer" aria-label={ariaLabel} />
   ),
