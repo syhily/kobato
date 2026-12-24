@@ -1,6 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
@@ -46,14 +47,10 @@ export function useWebAuthnSupported(): boolean {
 }
 
 function isAuthBeginResponse(value: unknown): value is { options: PublicKeyCredentialRequestOptionsJSON } {
-  if (typeof value !== 'object' || value === null || !('options' in value)) {
+  if (!isRecord(value) || !isRecord(value.options)) {
     return false
   }
-  const opts = (value as { options: unknown }).options
-  if (typeof opts !== 'object' || opts === null) {
-    return false
-  }
-  return typeof (opts as { challenge?: unknown }).challenge === 'string'
+  return typeof value.options.challenge === 'string'
 }
 
 function extractAuthOptions(value: unknown): PublicKeyCredentialRequestOptionsJSON {

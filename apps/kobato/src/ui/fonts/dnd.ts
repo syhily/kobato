@@ -1,26 +1,27 @@
 import type { FontSlot } from '@kobato/api/contracts/admin/fonts'
 
+import { isMemberOf, isRecord } from '@kobato/api/floor/utils/type-guards'
+
 export type LibraryDragData = { type: 'library'; fontId: string }
 export type SlotItemDragData = { type: 'slotItem'; slot: FontSlot; fontId: string }
 export type SlotDropData = { type: 'slot'; slot: FontSlot }
 export type DragData = LibraryDragData | SlotItemDragData
 
-const FONT_SLOTS: ReadonlySet<string> = new Set(['global', 'post', 'code'])
+const FONT_SLOTS = ['global', 'post', 'code'] as const
 
 function isFontSlot(value: unknown): value is FontSlot {
-  return typeof value === 'string' && FONT_SLOTS.has(value)
+  return isMemberOf(FONT_SLOTS, value)
 }
 
 export function isDragData(value: unknown): value is DragData {
-  if (!value || typeof value !== 'object') {
+  if (!isRecord(value)) {
     return false
   }
-  const v = value as { type?: unknown; fontId?: unknown; slot?: unknown }
-  if (v.type === 'library') {
-    return typeof v.fontId === 'string'
+  if (value.type === 'library') {
+    return typeof value.fontId === 'string'
   }
-  if (v.type === 'slotItem') {
-    return typeof v.fontId === 'string' && isFontSlot(v.slot)
+  if (value.type === 'slotItem') {
+    return typeof value.fontId === 'string' && isFontSlot(value.slot)
   }
   return false
 }
@@ -30,11 +31,7 @@ export function isSlotItemData(value: unknown): value is SlotItemDragData {
 }
 
 export function isSlotDropData(value: unknown): value is SlotDropData {
-  if (!value || typeof value !== 'object') {
-    return false
-  }
-  const v = value as { type?: unknown; slot?: unknown }
-  return v.type === 'slot' && isFontSlot(v.slot)
+  return isRecord(value) && value.type === 'slot' && isFontSlot(value.slot)
 }
 
 export const libDragId = (fontId: string) => `lib:${fontId}` as const

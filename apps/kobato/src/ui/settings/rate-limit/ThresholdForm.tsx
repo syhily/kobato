@@ -113,8 +113,7 @@ function AttemptsEditCell({
 }) {
   const fieldName = `${bucketKey}.maxAttempts` as const
   const currentValue = useWatch({ control: form.control, name: fieldName })
-  const error = (form.formState.errors[bucketKey] as { maxAttempts?: { message?: string } } | undefined)?.maxAttempts
-    ?.message
+  const error = form.getFieldState(fieldName, form.formState).error?.message
 
   return (
     <div className="w-16">

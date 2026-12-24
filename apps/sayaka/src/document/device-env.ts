@@ -1,5 +1,7 @@
 import type { DeviceEnvBeacon } from '@kobato/api/contracts/public/analytics'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+
 export type DeviceEnvStaticFields = Pick<
   DeviceEnvBeacon,
   | 'screenW'
@@ -29,14 +31,21 @@ export type DeviceEnvDynamicFields = Pick<
   | 'netSaveData'
 >
 
-interface NavigatorWithExtras extends Navigator {
-  deviceMemory?: number
-  connection?: {
-    effectiveType?: string
-    downlink?: number
-    rtt?: number
-    saveData?: boolean
-  }
+interface NavigatorConnectionLike {
+  effectiveType?: unknown
+  downlink?: unknown
+  rtt?: unknown
+  saveData?: unknown
+}
+
+function readDeviceMemory(nav: Navigator): number | undefined {
+  const value: unknown = Reflect.get(nav, 'deviceMemory')
+  return finiteOrUndefined(value)
+}
+
+function readConnection(nav: Navigator): NavigatorConnectionLike | undefined {
+  const raw: unknown = Reflect.get(nav, 'connection')
+  return isRecord(raw) ? raw : undefined
 }
 
 const isEffectiveType = (value: unknown): value is NonNullable<DeviceEnvDynamicFields['netEffectiveType']> =>
@@ -65,11 +74,20 @@ function hasBrowserGlobals(): boolean {
   return typeof window !== 'undefined' && typeof navigator !== 'undefined'
 }
 
+function definedOnly<T extends Record<string, unknown>>(fields: T): T {
+  for (const key of Object.keys(fields)) {
+    if (fields[key] === undefined) {
+      Reflect.deleteProperty(fields, key)
+    }
+  }
+  return fields
+}
+
 export function collectStaticEnv(): DeviceEnvStaticFields {
   if (!hasBrowserGlobals()) {
     return {}
   }
-  const nav = navigator as NavigatorWithExtras
+  const nav = globalThis.navigator
   const screen = window.screen
 
   const pointer =
@@ -88,66 +106,47 @@ export function collectStaticEnv(): DeviceEnvStaticFields {
     timezone = undefined
   }
 
-  const screenW = finiteOrUndefined(screen?.width)
-  const screenH = finiteOrUndefined(screen?.height)
-  const availW = finiteOrUndefined(screen?.availWidth)
-  const availH = finiteOrUndefined(screen?.availHeight)
-  const colorDepth = finiteOrUndefined(screen?.colorDepth)
-  const touchPoints = finiteOrUndefined(nav.maxTouchPoints)
-  const locale = nonEmptyString(nav.language)
-  const hardwareConcurrency = finiteOrUndefined(nav.hardwareConcurrency)
-  const deviceMemory = finiteOrUndefined(nav.deviceMemory)
-
-  return {
-    ...(screenW === undefined ? {} : { screenW }),
-    ...(screenH === undefined ? {} : { screenH }),
-    ...(availW === undefined ? {} : { availW }),
-    ...(availH === undefined ? {} : { availH }),
-    ...(colorDepth === undefined ? {} : { colorDepth }),
-    ...(touchPoints === undefined ? {} : { touchPoints }),
-    ...(pointer === undefined ? {} : { pointer }),
-    ...(hover === undefined ? {} : { hover }),
-    ...(locale === undefined ? {} : { locale }),
-    ...(timezone === undefined ? {} : { timezone }),
-    ...(hardwareConcurrency === undefined ? {} : { hardwareConcurrency }),
-    ...(deviceMemory === undefined ? {} : { deviceMemory }),
-  }
+  return definedOnly({
+    screenW: finiteOrUndefined(screen?.width),
+    screenH: finiteOrUndefined(screen?.height),
+    availW: finiteOrUndefined(screen?.availWidth),
+    availH: finiteOrUndefined(screen?.availHeight),
+    colorDepth: finiteOrUndefined(screen?.colorDepth),
+    touchPoints: finiteOrUndefined(nav.maxTouchPoints),
+    pointer,
+    hover,
+    locale: nonEmptyString(nav.language),
+    timezone,
+    hardwareConcurrency: finiteOrUndefined(nav.hardwareConcurrency),
+    deviceMemory: readDeviceMemory(nav),
+  })
 }
 
 export function collectDynamicEnv(): DeviceEnvDynamicFields {
   if (!hasBrowserGlobals()) {
     return {}
   }
-  const nav = navigator as NavigatorWithExtras
-  const connection = nav.connection
+  const connection = readConnection(navigator)
 
-  const viewportW = finiteOrUndefined(window.innerWidth)
-  const viewportH = finiteOrUndefined(window.innerHeight)
-  const dpr = finiteOrUndefined(window.devicePixelRatio)
-  const colorScheme =
-    mediaMatches('(prefers-color-scheme: dark)') === true
-      ? 'dark'
-      : mediaMatches('(prefers-color-scheme: light)') === true
-        ? 'light'
-        : undefined
-  const reducedMotion = mediaMatches('(prefers-reduced-motion: reduce)')
   const effectiveType = connection?.effectiveType
   const netEffectiveType = isEffectiveType(effectiveType) ? effectiveType : undefined
-  const netDownlink = finiteOrUndefined(connection?.downlink)
-  const netRtt = finiteOrUndefined(connection?.rtt)
-  const netSaveData = typeof connection?.saveData === 'boolean' ? connection.saveData : undefined
 
-  return {
-    ...(viewportW === undefined ? {} : { viewportW }),
-    ...(viewportH === undefined ? {} : { viewportH }),
-    ...(dpr === undefined ? {} : { dpr }),
-    ...(colorScheme === undefined ? {} : { colorScheme }),
-    ...(reducedMotion === undefined ? {} : { reducedMotion }),
-    ...(netEffectiveType === undefined ? {} : { netEffectiveType }),
-    ...(netDownlink === undefined ? {} : { netDownlink }),
-    ...(netRtt === undefined ? {} : { netRtt }),
-    ...(netSaveData === undefined ? {} : { netSaveData }),
-  }
+  return definedOnly({
+    viewportW: finiteOrUndefined(window.innerWidth),
+    viewportH: finiteOrUndefined(window.innerHeight),
+    dpr: finiteOrUndefined(window.devicePixelRatio),
+    colorScheme:
+      mediaMatches('(prefers-color-scheme: dark)') === true
+        ? 'dark'
+        : mediaMatches('(prefers-color-scheme: light)') === true
+          ? 'light'
+          : undefined,
+    reducedMotion: mediaMatches('(prefers-reduced-motion: reduce)'),
+    netEffectiveType,
+    netDownlink: finiteOrUndefined(connection?.downlink),
+    netRtt: finiteOrUndefined(connection?.rtt),
+    netSaveData: typeof connection?.saveData === 'boolean' ? connection.saveData : undefined,
+  })
 }
 
 export function buildDeviceEnvBeacon(eventId: string, includeStatic: boolean): DeviceEnvBeacon {

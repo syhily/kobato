@@ -1,10 +1,11 @@
+import type { Config as DOMPurifyConfig } from 'dompurify'
+
 import { toSlug } from '@kobato/api/floor/utils/slug'
-import DOMPurify, { type Config as DOMPurifyConfig, type WindowLike } from 'dompurify'
 
 import type { ExportDOMDom, ExportDOMOptions, ExportPolicyKey, ImageOptimizationOptions } from './export-dom'
 
 import { createHeadingIdTracker } from '../../utils/heading-id-tracker'
-import { sanitizeHtml } from '../../utils/sanitize-html'
+import { sanitizeHtml, sanitizeHtmlWithConfig } from '../../utils/sanitize-html'
 import { cleanDOM } from './utils/clean-dom'
 import { isLocalContentImage as isLocalContentImageImpl } from './utils/content-image-url'
 import { escapeHtml } from './utils/escape-html'
@@ -168,7 +169,6 @@ export function createRenderContext(options: ExportDOMOptions): RenderContext {
     resolvedWindow = candidate
     return candidate
   }
-  let boundDOMPurify: ReturnType<typeof DOMPurify> | undefined
 
   const context: RenderContext = {
     ...pickVerbatimOptions(options),
@@ -196,9 +196,7 @@ export function createRenderContext(options: ExportDOMOptions): RenderContext {
         cleanDOM(container, config.allowedTags, context)
         return container.innerHTML
       }
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      boundDOMPurify ??= DOMPurify(resolveWindow() as unknown as WindowLike)
-      return boundDOMPurify.sanitize(html, config)
+      return sanitizeHtmlWithConfig(html, config, resolveWindow())
     },
     trackIdAttribute,
     toSlug: options.toSlug ?? toSlug,

@@ -9,10 +9,17 @@ import { createPurifySanitizer } from './purify-core'
 
 let cachedSanitizer: ReturnType<typeof createPurifySanitizer> | undefined
 
+function isWindowLike(value: unknown): value is WindowLike {
+  return typeof value === 'object' && value !== null && 'DOMParser' in value && typeof value.DOMParser === 'function'
+}
+
 function getSanitizer(): ReturnType<typeof createPurifySanitizer> {
   if (!cachedSanitizer) {
     const dom = new JSDOM('')
-    cachedSanitizer = createPurifySanitizer(createDOMPurify(dom.window as WindowLike))
+    if (!isWindowLike(dom.window)) {
+      throw new Error('JSDOM window does not satisfy DOMPurify WindowLike')
+    }
+    cachedSanitizer = createPurifySanitizer(createDOMPurify(dom.window))
   }
   return cachedSanitizer
 }

@@ -29,21 +29,11 @@ import { ResetPasswordForm } from '@/ui/auth/ResetPasswordForm'
 import type { Route } from './+types/signin'
 
 function hasMessage(data: unknown): data is { message: string } {
-  return (
-    typeof data === 'object' &&
-    data !== null &&
-    'message' in data &&
-    typeof (data as Record<string, unknown>).message === 'string'
-  )
+  return isRecord(data) && typeof data.message === 'string'
 }
 
 function hasError(data: unknown): data is { error: string } {
-  return (
-    typeof data === 'object' &&
-    data !== null &&
-    'error' in data &&
-    typeof (data as Record<string, unknown>).error === 'string'
-  )
+  return isRecord(data) && typeof data.error === 'string'
 }
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {

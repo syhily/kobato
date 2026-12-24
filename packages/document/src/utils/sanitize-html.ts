@@ -51,6 +51,14 @@ function replaceScriptAndIframePlaceholders(html: string, window?: SanitizeWindo
   return doc.body.innerHTML
 }
 
+export function sanitizeHtmlWithConfig(
+  html: string,
+  config: Parameters<ReturnType<typeof DOMPurify>['sanitize']>[1],
+  window: SanitizeWindow,
+): string {
+  return DOMPurify(requireWindowLike(window)).sanitize(html, config)
+}
+
 export function sanitizeHtml(html = '', options: SanitizeHtmlOptions = {}, window?: SanitizeWindow): string {
   const resolvedOptions = {
     replaceJS: true,

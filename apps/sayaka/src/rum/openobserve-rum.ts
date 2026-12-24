@@ -82,7 +82,7 @@ function isRumRuntimeState(value: unknown): value is RumRuntimeState {
 }
 
 function runtime(): RumRuntimeState {
-  const existing = Reflect.get(globalThis, RUM_RUNTIME_KEY) as unknown
+  const existing: unknown = Reflect.get(globalThis, RUM_RUNTIME_KEY)
   if (isRumRuntimeState(existing)) {
     return existing
   }
@@ -104,7 +104,7 @@ function runtime(): RumRuntimeState {
 }
 
 export function __resetRumForTests(): void {
-  const existing = Reflect.get(globalThis, RUM_RUNTIME_KEY) as unknown
+  const existing: unknown = Reflect.get(globalThis, RUM_RUNTIME_KEY)
   if (isRumRuntimeState(existing)) {
     stopStatusPolling(existing)
   }

@@ -16,33 +16,30 @@ import {
 
 export type NestedEditorProvenance = 'nested-editor' | 'caption-editor'
 
-interface ProvenanceMarkedKeyboardEvent extends KeyboardEvent {
-  _fromNested?: boolean
-  _fromCaptionEditor?: boolean
-}
+const PROVENANCE_KEYS = {
+  'nested-editor': '_fromNested',
+  'caption-editor': '_fromCaptionEditor',
+} as const
 
 export function markEventFromNested(event: KeyboardEvent): KeyboardEvent {
-  const marked = event as ProvenanceMarkedKeyboardEvent
-  marked._fromNested = true
-  return marked
+  Reflect.set(event, '_fromNested', true)
+  return event
 }
 
 export function markEventFromCaptionEditor(event: KeyboardEvent): KeyboardEvent {
-  const marked = event as ProvenanceMarkedKeyboardEvent
-  marked._fromCaptionEditor = true
-  return marked
+  Reflect.set(event, '_fromCaptionEditor', true)
+  return event
 }
 
 export function getEventProvenance(event: KeyboardEvent | null | undefined): NestedEditorProvenance | null {
   if (!event) {
     return null
   }
-  const marked = event as ProvenanceMarkedKeyboardEvent
-  if (marked._fromNested) {
-    return 'nested-editor'
-  }
-  if (marked._fromCaptionEditor) {
-    return 'caption-editor'
+  for (const provenance of ['nested-editor', 'caption-editor'] as const) {
+    const flag: unknown = Reflect.get(event, PROVENANCE_KEYS[provenance])
+    if (flag === true) {
+      return provenance
+    }
   }
   return null
 }

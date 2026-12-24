@@ -14,10 +14,13 @@ import type {
   ContentSignal,
 } from '@kobato/api/contracts/public/content'
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
+import type { ListingPageLoaderData, PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
 import { commonErrorStatus } from '@kobato/api/client/rpc-serialization'
 import { ORPCError } from '@orpc/client'
-import { redirect } from 'react-router'
+import { data, redirect } from 'react-router'
+
+import type { SayakaRequestContext } from '@/server/request-context'
 
 import { CACHE_PROFILES } from '@/server/headers'
 
@@ -248,4 +251,16 @@ export function streamDetailExtras(
     comments: client.public.content.comments.byKey({ pageKey: commentKey }),
     webmentions: client.public.webmentions.list({ page_key: commentKey }).then((r) => r.webmentions),
   }
+}
+
+export async function respondListing<T extends ListingPageLoaderData>(
+  ctx: SayakaRequestContext,
+  promise: Promise<ListingResult<T>>,
+) {
+  const listingPromise = sinkUnhandledRejection(promise)
+  const boot = await ctx.bootstrap()
+  const { etag, listing } = await unwrapListing(listingPromise, boot.i18n.locale)
+  return data({ ...listing, eid: ctx.analyticsEventId } satisfies PublicListingLoaderData, {
+    headers: { ETag: etag },
+  })
 }

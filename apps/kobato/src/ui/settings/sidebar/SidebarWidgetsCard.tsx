@@ -51,7 +51,7 @@ export function SidebarWidgetsCard({ sidebar }: { sidebar: SidebarSettings }) {
               {rows.fields.map((widget, index) => (
                 <SortableWidgetRow
                   key={widget.type}
-                  widget={widget as SidebarWidget}
+                  widget={widget}
                   index={index}
                   form={form}
                   save={() => save('widgets')}

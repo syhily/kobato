@@ -187,7 +187,7 @@ export function parseUaFields(ua: string, hints?: UaClientHints): ParsedUaFields
 
   const parsedHints = withHints ? hintsParser.parse(toRawHints(withHints), {}) : {}
   const result = detector.detect(ua, parsedHints)
-  const bot = detector.parseBot(ua, {}) as { name?: string; category?: string }
+  const bot = detector.parseBot(ua, {})
 
   const osName = result.os?.name || null
   const clientName = result.client?.name || null

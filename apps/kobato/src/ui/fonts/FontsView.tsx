@@ -13,6 +13,7 @@ import {
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { formatBytes } from '@kobato/api/floor/settings/format'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { cn } from '@kobato/sdk/document/cn'
@@ -92,9 +93,7 @@ export function FontsView() {
   const sensors = useSortableSensors()
 
   const collisionDetection: CollisionDetection = (args) => {
-    const activeData = args.active.data.current
-    const activeType =
-      activeData && typeof activeData === 'object' ? (activeData as { type?: unknown }).type : undefined
+    const activeType = isRecord(args.active.data.current) ? args.active.data.current.type : undefined
     if (activeType === 'library') {
       const within = pointerWithin(args)
       return within.length > 0 ? within : []

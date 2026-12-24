@@ -1,3 +1,5 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+
 import type { GalleryImage } from '../../../../types/gallery'
 import type { RenderContext } from '../../render-context'
 
@@ -21,11 +23,11 @@ interface GalleryNodeData {
 }
 
 function isValidImage(image: unknown, context: RenderContext): image is ValidGalleryImage {
-  if (typeof image !== 'object' || image === null) {
+  if (!isRecord(image)) {
     return false
   }
 
-  const candidate = image as Partial<ValidGalleryImage>
+  const candidate = image
   const width = candidate.width
   const height = candidate.height
   const row = candidate.row

@@ -111,8 +111,10 @@ const NAMED_MENU_COMMANDS: Record<Exclude<CardMenuCommand, 'insert'>, AnyLexical
 
 const hostInsertCommands = new Map<string, AnyLexicalCommand>()
 
+const BUILTIN_COMMAND_MAP = new Map<string, AnyLexicalCommand>(Object.entries(BUILTIN_INSERT_COMMANDS))
+
 export function resolveCardInsertCommand(nodeType: string): AnyLexicalCommand {
-  const builtin = (BUILTIN_INSERT_COMMANDS as Partial<Record<string, AnyLexicalCommand>>)[nodeType]
+  const builtin = BUILTIN_COMMAND_MAP.get(nodeType)
   if (builtin !== undefined) {
     return builtin
   }
