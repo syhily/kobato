@@ -4,14 +4,13 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { ReactElement, ReactNode } from 'react'
 
+import { ComposeNotificationDialog } from '@kobato/sdk/browser/notifications/ComposeNotificationDialog'
 import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { ComposeNotificationDialog } from '@/ui/design/components/notifications/ComposeNotificationDialog'
 
 let userSearch: { users: AdminUserDto[]; total: number }
 let userSearchFailure: string | null

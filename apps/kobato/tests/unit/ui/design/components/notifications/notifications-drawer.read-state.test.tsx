@@ -50,7 +50,7 @@ vi.mock('@tanstack/react-query', async () => {
   }
 })
 
-const { NotificationsDrawer } = await import('@/ui/design/components/notifications/NotificationsDrawer')
+const { NotificationsDrawer } = await import('@kobato/sdk/browser/notifications/NotificationsDrawer')
 const { orpcQuery } = await import('@kobato/sdk/browser/orpc-query')
 const { cachedNotificationItems, cachedUnreadNotificationCount, makeNotificationItem, seedNotificationTab } =
   await import('@kobato/sdk/testing/notifications')

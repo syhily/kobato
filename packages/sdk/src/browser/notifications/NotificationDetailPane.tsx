@@ -1,4 +1,5 @@
 import type { NotificationDto } from '@kobato/api/contracts/public/notifications'
+import type { ReactElement } from 'react'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
@@ -23,21 +24,32 @@ import { useNow } from '@kobato/sdk/document/use-now'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon, ExternalLinkIcon, Loader2Icon, SendIcon, Undo2Icon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { toast } from 'sonner'
 
-interface NotificationDetailPaneProps {
+export type RenderNotificationActionLink = (href: string) => ReactElement
+
+// oxlint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label -- rendered as the render target of Button, which supplies the label text
+const defaultRenderActionLink: RenderNotificationActionLink = (href) => <a href={href} />
+
+export interface NotificationDetailPaneProps {
   item: NotificationDto
   isAdmin: boolean
   onBack: () => void
   onClose: () => void
+  renderActionLink?: RenderNotificationActionLink
 }
 
 export function isForkReply(currentThreadId: string, resultThreadId: string): boolean {
   return resultThreadId !== currentThreadId
 }
 
-export function NotificationDetailPane({ item, isAdmin, onBack, onClose }: NotificationDetailPaneProps) {
+export function NotificationDetailPane({
+  item,
+  isAdmin,
+  onBack,
+  onClose,
+  renderActionLink = defaultRenderActionLink,
+}: NotificationDetailPaneProps) {
   const { locale, t } = useI18n()
   const { timeZone } = useSiteIdentity()
   const invalidate = useInvalidateNotifications()
@@ -139,7 +151,7 @@ export function NotificationDetailPane({ item, isAdmin, onBack, onClose }: Notif
         </div>
         {item.actionUrl !== null ? (
           <div className="mt-3">
-            <Button variant="outline" size="sm" onClick={onClose} render={<Link to={item.actionUrl} />}>
+            <Button variant="outline" size="sm" onClick={onClose} render={renderActionLink(item.actionUrl)}>
               <ExternalLinkIcon className="size-3.5" /> {t('notifications.detail.openAction')}
             </Button>
           </div>
@@ -208,7 +220,7 @@ function ReplyComposer({ threadId }: { threadId: string }) {
   return (
     <div className="border-t p-3">
       <div className="flex items-end gap-2">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Textarea
             value={body}
             onChange={(event) => setBody(event.target.value)}

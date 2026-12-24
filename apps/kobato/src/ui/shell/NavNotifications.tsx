@@ -1,8 +1,8 @@
+import { warmNotificationsDrawerChunk } from '@kobato/sdk/browser/notifications/LazyNotificationsDrawer'
+import { NotificationBadge } from '@kobato/sdk/browser/notifications/NotificationBadge'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { BellIcon } from 'lucide-react'
 
-import { warmNotificationsDrawerChunk } from '@/ui/design/components/notifications/LazyNotificationsDrawer'
-import { NotificationBadge } from '@/ui/design/components/notifications/NotificationBadge'
 import { SidebarMenuItem } from '@/ui/design/components/sidebar'
 
 interface NavNotificationsProps {

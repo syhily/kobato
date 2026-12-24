@@ -15,7 +15,7 @@ function render(ui: ReactElement) {
   })
 }
 
-const { LazyNotificationsDrawer } = await import('@/ui/design/components/notifications/LazyNotificationsDrawer')
+const { LazyNotificationsDrawer } = await import('@kobato/sdk/browser/notifications/LazyNotificationsDrawer')
 
 beforeEach(() => {
   control.query.data = { count: 0 }
@@ -37,7 +37,7 @@ describe('ui/shared/notifications/LazyNotificationsDrawer', () => {
   })
 
   it('mounts the drawer on first open and keeps it mounted after close', async () => {
-    await import('@/ui/design/components/notifications/NotificationsDrawer')
+    await import('@kobato/sdk/browser/notifications/NotificationsDrawer')
 
     const { rerender } = render(
       <LazyNotificationsDrawer open={false} onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />,

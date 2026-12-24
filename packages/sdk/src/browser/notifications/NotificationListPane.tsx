@@ -1,11 +1,10 @@
 import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
-import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { formatNotificationTime, notificationMeta } from '@kobato/sdk/document/notification-meta'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
@@ -22,7 +21,7 @@ interface NotificationListPaneProps {
   onFocusHandled: () => void
 }
 
-const EMPTY_COPY_IDS: Record<NotificationTab, UiMessageId> = {
+const EMPTY_COPY_IDS: Record<NotificationTab, Parameters<I18nValue['t']>[0]> = {
   all: 'notifications.empty.all',
   unread: 'notifications.empty.unread',
   direct: 'notifications.empty.direct',

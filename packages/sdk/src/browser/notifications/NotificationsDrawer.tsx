@@ -1,9 +1,8 @@
 import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
-import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@kobato/sdk/document/ui/sheet'
@@ -12,21 +11,22 @@ import { useMutation } from '@tanstack/react-query'
 import { CheckCheckIcon, SquarePenIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { ComposeNotificationDialog } from '@/ui/design/components/notifications/ComposeNotificationDialog'
-import { NotificationBadge } from '@/ui/design/components/notifications/NotificationBadge'
-import { NotificationDetailPane } from '@/ui/design/components/notifications/NotificationDetailPane'
-import { NotificationListPane } from '@/ui/design/components/notifications/NotificationListPane'
+import { ComposeNotificationDialog } from './ComposeNotificationDialog'
+import { NotificationBadge } from './NotificationBadge'
+import { NotificationDetailPane, type RenderNotificationActionLink } from './NotificationDetailPane'
+import { NotificationListPane } from './NotificationListPane'
 
-interface NotificationsDrawerProps {
+export interface NotificationsDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   isAdmin: boolean
   unreadCount: number | null
+  renderActionLink?: RenderNotificationActionLink
 }
 
 const TAB_VALUES: readonly NotificationTab[] = ['all', 'unread', 'direct', 'announce']
 
-const TAB_LABEL_IDS: Record<NotificationTab, UiMessageId> = {
+const TAB_LABEL_IDS: Record<NotificationTab, Parameters<I18nValue['t']>[0]> = {
   all: 'notifications.tab.all',
   unread: 'notifications.tab.unread',
   direct: 'notifications.tab.direct',
@@ -37,7 +37,13 @@ function isNotificationTab(value: unknown): value is NotificationTab {
   return TAB_VALUES.some((tab) => tab === value)
 }
 
-export function NotificationsDrawer({ open, onOpenChange, isAdmin, unreadCount }: NotificationsDrawerProps) {
+export function NotificationsDrawer({
+  open,
+  onOpenChange,
+  isAdmin,
+  unreadCount,
+  renderActionLink,
+}: NotificationsDrawerProps) {
   const { t } = useI18n()
   const [tab, setTab] = useState<NotificationTab>('all')
   const [selected, setSelected] = useState<NotificationDto | null>(null)
@@ -78,9 +84,7 @@ export function NotificationsDrawer({ open, onOpenChange, isAdmin, unreadCount }
               <div className="flex-1">
                 <SheetTitle size="base">
                   {t('public.chrome.notifications')}
-                  <span className="ml-2">
-                    <NotificationBadge count={unreadCount ?? 0} />
-                  </span>
+                  <NotificationBadge count={unreadCount ?? 0} className="ml-2" />
                 </SheetTitle>
               </div>
               {isAdmin ? (
@@ -136,6 +140,7 @@ export function NotificationsDrawer({ open, onOpenChange, isAdmin, unreadCount }
             isAdmin={isAdmin}
             onBack={() => setSelected(null)}
             onClose={() => closeDrawer(false)}
+            renderActionLink={renderActionLink}
           />
         )}
       </SheetContent>

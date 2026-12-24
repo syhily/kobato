@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 
+import { NotificationBadge } from '@kobato/sdk/browser/notifications/NotificationBadge'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-
-import { NotificationBadge } from '@/ui/design/components/notifications/NotificationBadge'
 
 describe('ui/shared/notifications/NotificationBadge', () => {
   it('renders nothing at zero', () => {

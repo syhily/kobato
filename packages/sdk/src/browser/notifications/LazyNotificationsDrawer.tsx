@@ -1,19 +1,22 @@
 import { Suspense, lazy, useState } from 'react'
 
-interface LazyNotificationsDrawerProps {
+import type { RenderNotificationActionLink } from './NotificationDetailPane'
+
+export interface LazyNotificationsDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   isAdmin: boolean
   unreadCount: number | null
+  renderActionLink?: RenderNotificationActionLink
 }
 
 const NotificationsDrawer = lazy(() =>
-  import('@/ui/notifications/NotificationsDrawer').then((module) => ({
+  import('./NotificationsDrawer').then((module) => ({
     default: module.NotificationsDrawer,
   })),
 )
 
-export const warmNotificationsDrawerChunk = () => void import('@/ui/notifications/NotificationsDrawer')
+export const warmNotificationsDrawerChunk = () => void import('./NotificationsDrawer')
 
 export function LazyNotificationsDrawer({ open, ...rest }: LazyNotificationsDrawerProps) {
   const [everOpened, setEverOpened] = useState(open)

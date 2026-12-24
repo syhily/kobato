@@ -31,8 +31,8 @@ vi.mock('react-router', async () => {
 
 const control = mockTanstackQuery()
 
-const { NotificationsDrawer } = await import('@/ui/design/components/notifications/NotificationsDrawer')
-const { isForkReply } = await import('@/ui/design/components/notifications/NotificationDetailPane')
+const { NotificationsDrawer } = await import('@kobato/sdk/browser/notifications/NotificationsDrawer')
+const { isForkReply } = await import('@kobato/sdk/browser/notifications/NotificationDetailPane')
 
 function render(ui: ReactElement) {
   return rtlRender(ui, {

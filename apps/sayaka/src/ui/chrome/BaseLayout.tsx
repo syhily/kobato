@@ -1,10 +1,12 @@
 import type { NavigationItem } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 
+import { LazyNotificationsDrawer } from '@kobato/sdk/browser/notifications/LazyNotificationsDrawer'
 import { useUnreadNotificationCount } from '@kobato/sdk/browser/use-notifications'
 import { useNavigationSettings } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 
@@ -13,7 +15,6 @@ import { Header } from '@/ui/chrome/Header'
 import { LazyUserMenu } from '@/ui/chrome/LazyUserMenu'
 import { ScrollTopButton } from '@/ui/chrome/ScrollTopButton'
 import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
-import { LazyNotificationsDrawer } from '@/ui/notifications/LazyNotificationsDrawer'
 
 export interface BaseLayoutProps {
   navigation?: NavigationItem[]
@@ -76,6 +77,7 @@ export function BaseLayout({ navigation, footer, currentUser, pathname, search, 
           onOpenChange={setNotificationsOpen}
           isAdmin={currentUser.role === 'admin'}
           unreadCount={unreadCount}
+          renderActionLink={(href) => <Link to={href} />}
         />
       ) : null}
     </div>

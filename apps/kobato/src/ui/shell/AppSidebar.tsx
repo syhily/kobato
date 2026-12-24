@@ -1,9 +1,10 @@
+import { LazyNotificationsDrawer } from '@kobato/sdk/browser/notifications/LazyNotificationsDrawer'
 import { useUnreadNotificationCount } from '@kobato/sdk/browser/use-notifications'
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 import type { AdminShellProps } from '@/ui/shell/AdminShell'
 
-import { LazyNotificationsDrawer } from '@/ui/design/components/notifications/LazyNotificationsDrawer'
 import { Sidebar } from '@/ui/design/components/sidebar'
 import { AppSidebarContent } from '@/ui/shell/AppSidebarContent'
 import { AppSidebarFooter } from '@/ui/shell/AppSidebarFooter'
@@ -50,6 +51,7 @@ export function AppSidebar({
         onOpenChange={setNotificationsOpen}
         isAdmin={currentUser.role === 'admin'}
         unreadCount={unreadCount}
+        renderActionLink={(href) => <Link to={href} />}
       />
     </Sidebar>
   )
