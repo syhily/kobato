@@ -2,7 +2,7 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import { extractAssetUrls, probeRpc } from '@kobato/pack/instance/split-smoke-probes'
+import { extractAssetUrls } from '@kobato/pack/instance/split-smoke-probes'
 import { createHash } from 'node:crypto'
 
 export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
@@ -81,15 +81,15 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
   })
   await check(
     ctx,
-    'OG images for the seeded post and category answer through sayaka byte-identical to their procedure answers',
+    'OG images for the seeded post and category answer through sayaka byte-identical to kobato direct',
     async () => {
       if (ctx.seededPost === null) {
         throw new Error('skipped: post seeding failed')
       }
-      for (const [path, rpc] of [
-        [`/images/og/${ctx.seededPost.slug}.png`, '/public/images/og'],
-        [`/images/og/cats/${ctx.seededPost.categorySlug}.png`, '/public/images/og'],
-      ] as const) {
+      for (const path of [
+        `/images/og/${ctx.seededPost.slug}.png`,
+        `/images/og/cats/${ctx.seededPost.categorySlug}.png`,
+      ]) {
         const page = await fetchManual(`${ctx.sayakaOrigin}${path}`)
         if (page.status !== 200) {
           throw new Error(`${path} answered ${page.status}`)
@@ -110,28 +110,20 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
         if (againDigest !== firstDigest) {
           throw new Error(`${path} render is not byte-stable`)
         }
-        const input = path.includes('/cats/')
-          ? { slug: ctx.seededPost.categorySlug, category: true }
-          : { slug: ctx.seededPost.slug }
-        const wire = await probeRpc(ctx.kobatoOrigin, rpc, {}, input)
-        if (wire.status !== 200) {
-          throw new Error(`${rpc} answered ${wire.status}`)
+        const direct = await fetchManual(`${ctx.kobatoOrigin}${path}`)
+        if (direct.status !== 200) {
+          throw new Error(`kobato direct ${path} answered ${direct.status}`)
         }
-        const form = await wire.res.formData()
-        const blob = form.get('0')
-        if (!(blob instanceof Blob)) {
-          throw new TypeError(`${rpc} carried no binary part`)
-        }
-        const wireBytes = new Uint8Array(await blob.arrayBuffer())
+        const wireBytes = new Uint8Array(await direct.arrayBuffer())
         const pageBytes = new Uint8Array(await page.arrayBuffer())
         if (
           wireBytes.length !== pageBytes.length ||
           createHash('sha256').update(wireBytes).digest('hex') !== createHash('sha256').update(pageBytes).digest('hex')
         ) {
-          throw new Error(`${path} body diverged from the ${rpc} answer`)
+          throw new Error(`${path} body diverged from kobato direct`)
         }
       }
-      return 'post + category OG byte-identical to their procedure answers, byte-stable across renders'
+      return 'post + category OG byte-identical to kobato direct, byte-stable across renders'
     },
   )
   await check(ctx, 'OG fallback for an unknown slug redirects to the branding open-graph image', async () => {
@@ -144,7 +136,7 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
   })
   await check(
     ctx,
-    'calendar image through sayaka is byte-identical to its procedure answer and answers a conditional 304',
+    'calendar image through sayaka is byte-identical to kobato direct and answers a conditional 304',
     async () => {
       const page = await fetchManual(`${ctx.sayakaOrigin}/images/calendar/2026/0617.png`)
       if (page.status !== 200) {
@@ -163,25 +155,18 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
       if (etag === null) {
         throw new Error('no etag on the calendar answer')
       }
-      const wire = await probeRpc(
-        ctx.kobatoOrigin,
-        '/public/images/calendar',
-        {},
-        { year: '2026', time: '0617', theme: 'light' },
-      )
-      const form = await wire.res.formData()
-      const blob = form.get('0')
-      if (!(blob instanceof Blob)) {
-        throw new TypeError('procedure carried no binary part')
+      const direct = await fetchManual(`${ctx.kobatoOrigin}/images/calendar/2026/0617.png`)
+      if (direct.status !== 200) {
+        throw new Error(`kobato direct calendar answered ${direct.status}`)
       }
       const wireDigest = createHash('sha256')
-        .update(new Uint8Array(await blob.arrayBuffer()))
+        .update(new Uint8Array(await direct.arrayBuffer()))
         .digest('hex')
       const pageDigest = createHash('sha256')
         .update(new Uint8Array(await page.arrayBuffer()))
         .digest('hex')
       if (wireDigest !== pageDigest) {
-        throw new Error('calendar body diverged from the procedure answer')
+        throw new Error('calendar body diverged from kobato direct answer')
       }
       const conditional = await fetchManual(
         `${ctx.sayakaOrigin}/images/calendar/2026/0617.png`,
@@ -199,7 +184,7 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
       if (badDate.status !== 404) {
         throw new Error(`bad calendar date answered ${badDate.status}`)
       }
-      return '200 byte-identical to the procedure answer, conditional 304, dark keyed independently, bad date 404'
+      return '200 byte-identical to kobato direct, conditional 304, dark keyed independently, bad date 404'
     },
   )
   await check(ctx, 'avatar image through sayaka answers the default-avatar redirect for an unknown hash', async () => {

@@ -127,7 +127,7 @@ describe('instance/client/http — suite client — rpc', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(form, { status: 200 }))
     const client = new SuiteClient('https://kobato.test')
 
-    const answer = await client.rpc('/public/images/og', { slug: 'p' })
+    const answer = await client.rpc('/admin/backup/download', { key: 'p' })
     const binary = await answer.res.formData()
     expect(binary.get('0')).toBeInstanceOf(Blob)
   })

@@ -26,46 +26,35 @@ const FORWARDER_FAMILIES = "const FORWARDED_FAMILIES = ['/rpc', '/admin', '/edit
 const ROUTES_FILE = 'apps/sayaka/src/routes.ts'
 const PERIMETER_FILE = 'apps/sayaka/src/server/perimeter.ts'
 
-const SAYAKA_ROUTE_ROWS = [
-  "route('feed', 'routes/feed.ts')",
-  "route('feed/atom', 'routes/feed-atom.ts')",
-  "route('cats/:slug/feed', 'routes/category/feed.ts')",
-  "route('cats/:slug/feed/atom', 'routes/category/feed-atom.ts')",
-  "route('tags/:slug/feed', 'routes/tag/feed.ts')",
-  "route('tags/:slug/feed/atom', 'routes/tag/feed-atom.ts')",
-  "route('sitemap.xml', 'routes/sitemap-xml.ts')",
+const SAYAKA_DOCUMENT_ROUTE_ROWS = [
   "route('robots.txt', 'routes/robots-txt.ts')",
   "route('manifest.webmanifest', 'routes/manifest-webmanifest.ts')",
   "route('tags', 'routes/tags.ts')",
   "route('search', 'routes/search.ts')",
-  "route('favicon.svg', 'routes/branding-asset.ts', { id: 'branding-favicon-svg' })",
-  "route('favicon.ico', 'routes/branding-asset.ts', { id: 'branding-favicon-ico' })",
-  "route('logo.svg', 'routes/branding-asset.ts', { id: 'branding-logo' })",
-  "route('logo-dark.svg', 'routes/branding-asset.ts', { id: 'branding-logo-dark' })",
-  "route('logo-large.svg', 'routes/branding-asset.ts', { id: 'branding-logo-large' })",
-  "route('logo-large-dark.svg', 'routes/branding-asset.ts', { id: 'branding-logo-large-dark' })",
-  "route('apple-touch-icon.png', 'routes/branding-asset.ts', { id: 'branding-apple-touch-icon' })",
-  "route('images/icon-192.png', 'routes/branding-asset.ts', { id: 'branding-icon-192' })",
-  "route('images/icon-512.png', 'routes/branding-asset.ts', { id: 'branding-icon-512' })",
-  "route('images/open-graph.png', 'routes/branding-asset.ts', { id: 'branding-open-graph' })",
-  "route('images/blog-poster.png', 'routes/branding-asset.ts', { id: 'branding-blog-poster' })",
-  "route('images/blog-poster-dark.png', 'routes/branding-asset.ts', { id: 'branding-blog-poster-dark' })",
-  "route('images/default-avatar.png', 'routes/branding-asset.ts', { id: 'branding-default-avatar' })",
-  "route('images/default-music-cover.png', 'routes/branding-asset.ts', { id: 'branding-default-music-cover' })",
-  "route('images/og/:filename', 'routes/images-og.ts')",
-  "route('images/og/cats/:filename', 'routes/images-og-category.ts')",
-  "route('images/calendar/:year/:filename', 'routes/images-calendar.ts')",
-  "route('images/calendar/dark/:year/:filename', 'routes/images-calendar-dark.ts')",
-  "route('images/avatar/:filename', 'routes/images-avatar.ts')",
-  "route('fonts/embedded/*', 'routes/fonts-embedded.ts')",
-  "route('storage/*', 'routes/storage.ts')",
+]
+
+const SAYAKA_RESOURCE_ROUTE_LOADERS = [
+  'routes/feed.ts',
+  'routes/feed-atom.ts',
+  'routes/sitemap-xml.ts',
+  'routes/branding-asset.ts',
+  'routes/images-og.ts',
+  'routes/images-og-category.ts',
+  'routes/images-calendar.ts',
+  'routes/images-calendar-dark.ts',
+  'routes/images-avatar.ts',
+  'routes/fonts-embedded.ts',
+  'routes/storage.ts',
+  'server/resource-response.ts',
+  'server/png-route.ts',
 ]
 
 const PERIMETER_HANDLER_ROWS = ['app.use(perimeter.rumIntakeRelay)', 'app.use(perimeter.webmentionReceive)']
 
 describe('sayaka public surface — forwarding is final', () => {
-  it('forwards exactly the /rpc and /admin+/editor path families and nothing else', () => {
+  it('forwards the /rpc, /admin, /editor families plus public HTTP resource paths', () => {
     expect(read(FORWARDER_FILE)).toContain(FORWARDER_FAMILIES)
+    expect(read(FORWARDER_FILE)).toContain('isPublicResourcePath(c.req.path)')
   })
 
   it('keeps no forwarding module of its own — the forwarder is @kobato/sdk', () => {
@@ -85,9 +74,15 @@ describe('sayaka public surface — forwarding is final', () => {
     expect(perimeter).not.toContain('/api/rum/intake')
   })
 
-  it('registers every document-like and binary public URL family as a sayaka route', () => {
+  it('serves binary, feed and sitemap URLs by proxying to kobato plain HTTP, not React Router loaders', () => {
     const routes = read(ROUTES_FILE)
-    const missing = SAYAKA_ROUTE_ROWS.filter((row) => !routes.includes(row))
-    expect(missing).toEqual([])
+    for (const row of SAYAKA_DOCUMENT_ROUTE_ROWS) {
+      expect(routes).toContain(row)
+    }
+    for (const loader of SAYAKA_RESOURCE_ROUTE_LOADERS) {
+      expect(existsSync(join(REPO_ROOT, 'apps/sayaka/src', loader))).toBe(false)
+    }
+    expect(routes).not.toContain('routes/storage.ts')
+    expect(routes).not.toContain('routes/feed.ts')
   })
 })

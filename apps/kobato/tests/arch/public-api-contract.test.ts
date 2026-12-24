@@ -35,15 +35,6 @@ const PUBLIC_ROUTE_MANIFEST: Record<string, string> = {
   'observability.rumStatus': 'GET /observability.rumStatus',
   'observability.rumIntake': 'POST /observability.rumIntake',
   'webmentions.receive': 'POST /webmentions.receive',
-  'feeds.rss': 'GET /feeds.rss',
-  'feeds.atom': 'GET /feeds.atom',
-  'sitemap.xml': 'GET /sitemap.xml',
-  'images.og': 'GET /images.og',
-  'images.calendar': 'GET /images.calendar',
-  'avatar.image': 'GET /avatar.image',
-  'branding.asset': 'GET /branding.asset',
-  'fonts.embedded': 'GET /fonts.embedded',
-  'storage.object': 'GET /storage.object',
 }
 
 const PUBLIC_POST_PROCEDURES: readonly string[] = [
@@ -84,7 +75,7 @@ function flatten(value: unknown, prefix = '', out: Map<string, ContractProcedure
 describe('public API contract seam', () => {
   const publicProcedures = flatten(publicContract)
 
-  it('exposes exactly the seventeen public domains', () => {
+  it('exposes exactly the twelve RPC-backed public domains (binary, feed and sitemap URLs are plain HTTP)', () => {
     expect(Object.keys(publicContract)).toEqual([
       'content',
       'comments',
@@ -96,13 +87,8 @@ describe('public API contract seam', () => {
       'github',
       'images',
       'music',
-      'branding',
-      'fonts',
-      'storage',
       'analytics',
       'observability',
-      'feeds',
-      'sitemap',
     ])
   })
 

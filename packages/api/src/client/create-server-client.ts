@@ -4,11 +4,6 @@ import type { RouterContractClient } from '@orpc/contract'
 
 import { createKobatoClient, type KobatoFetch, type KobatoRpcUrl } from '@kobato/api/client/create-client'
 import { DEFAULT_REQUEST_TIMEOUT_MS, requestTimeoutMsForProcedure } from '@kobato/api/client/request-timeout'
-import {
-  type KobatoResourceStream,
-  RESOURCE_STREAM_HEADER,
-  resourceStreamKey,
-} from '@kobato/api/client/resource-stream'
 import { apiContract } from '@kobato/api/contract'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
@@ -29,7 +24,6 @@ export interface KobatoServerClientOptions {
 export interface KobatoServerClient {
   client: RouterContractClient<typeof apiContract>
   responseHeaders: Headers
-  takeResourceStream: (procedure: string) => KobatoResourceStream | null
 }
 
 // oxlint-disable-next-line zod/no-dynamic-schema-value -- Headers is a platform global, not an import
@@ -49,8 +43,6 @@ const FORWARDED_HEADER_NAMES = new Set([
 ])
 
 const FORWARDED_HEADER_PREFIX = 'sec-ch-ua-'
-
-const CAPTURED_HEADER_DENYLIST = new Set(['set-cookie', 'content-encoding', 'content-length', RESOURCE_STREAM_HEADER])
 
 export const ANALYTICS_EVENT_HEADER = 'x-kobato-analytics-event'
 const DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS = 5_000
@@ -146,12 +138,7 @@ function createReadRetryAfterPlugin(
               if (attempt >= 2 || (response.status !== 429 && response.status !== 503)) {
                 return settle(response)
               }
-              if (
-                waitBudgetMs <= 0 ||
-                !isRetryableReadProcedure(interceptorOptions.path) ||
-                signal?.aborted ||
-                response.headers[RESOURCE_STREAM_HEADER] !== undefined
-              ) {
+              if (waitBudgetMs <= 0 || !isRetryableReadProcedure(interceptorOptions.path) || signal?.aborted) {
                 return settle(response)
               }
               const retryAfterMs = parseRetryAfterMs(response.headers)
@@ -196,19 +183,8 @@ function composeSignals(inbound: AbortSignal, perCall: AbortSignal | undefined):
   return perCall === undefined ? inbound : AbortSignal.any([inbound, perCall])
 }
 
-function capturedStreamHeaders(response: Headers): Headers {
-  const headers = new Headers()
-  response.forEach((value, name) => {
-    if (!CAPTURED_HEADER_DENYLIST.has(name.toLowerCase())) {
-      headers.append(name, value)
-    }
-  })
-  return headers
-}
-
 export function createKobatoServerClient(options: KobatoServerClientOptions): KobatoServerClient {
   const responseHeaders = new Headers()
-  const resourceStreams = new Map<string, KobatoResourceStream[]>()
   const requestHeaders = forwardedHeaders(options.request, options.clientAddress, options.analyticsEventId)
   const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
   const retryAfterWaitBudgetMs = options.retryAfterWaitBudgetMs ?? DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS
@@ -232,22 +208,6 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
         options.fetch !== undefined
           ? await options.fetch(requestUrl, initWithSignal, fetchOptions, path)
           : await globalThis.fetch(requestUrl, initWithSignal)
-      if (response.headers.has(RESOURCE_STREAM_HEADER)) {
-        const key = resourceStreamKey(path)
-        const declared = Number.parseInt(response.headers.get(RESOURCE_STREAM_HEADER) ?? '', 10)
-        const stream: KobatoResourceStream = {
-          status: Number.isInteger(declared) && declared >= 200 && declared <= 599 ? declared : response.status,
-          headers: capturedStreamHeaders(response.headers),
-          body: response.body ?? new ReadableStream<Uint8Array>({ start: (controller) => controller.close() }),
-        }
-        const queue = resourceStreams.get(key)
-        if (queue === undefined) {
-          resourceStreams.set(key, [stream])
-        } else {
-          queue.push(stream)
-        }
-        return new Response(null, { status: 200, headers: { 'content-type': 'application/json' } })
-      }
       const headersCollector = callHeadersSchema.safeParse(fetchOptions.context)
       if (headersCollector.success && headersCollector.data.responseHeaders !== undefined) {
         const etag = response.headers.get('etag')
@@ -259,22 +219,5 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
     },
     getHeaders: () => requestHeaders,
   })
-  return {
-    client,
-    responseHeaders,
-    takeResourceStream: (procedure) => {
-      const queue = resourceStreams.get(procedure)
-      if (queue === undefined) {
-        return null
-      }
-      const captured = queue.shift()
-      if (captured === undefined) {
-        return null
-      }
-      if (queue.length === 0) {
-        resourceStreams.delete(procedure)
-      }
-      return captured
-    },
-  }
+  return { client, responseHeaders }
 }

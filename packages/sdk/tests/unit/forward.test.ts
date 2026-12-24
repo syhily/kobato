@@ -191,15 +191,39 @@ describe('createForwardKobatoFamilies', () => {
     expect(headers.get('x-forwarded-proto')).toBe('http')
   })
 
-  it('passes the request through when the path is not forwarded', async () => {
-    const fetchMock = vi.fn()
+  it('forwards public plain-HTTP resource URLs like /feed and /storage/* to kobato', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', fetchMock)
+    fetchMock.mockResolvedValueOnce(
+      new Response('rss-body', { status: 200, headers: { 'content-type': 'application/xml' } }),
+    )
+    const app = makeApp()
+    const response = await app.request('/feed', {}, socketEnv('203.0.1.1'))
+    expect(response.status).toBe(200)
+    expect(await response.text()).toBe('rss-body')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const upstreamUrl = fetchMock.mock.calls[0]?.[0]
+    expect(upstreamUrl).toBe('http://127.0.0.1:4321/feed')
+
+    fetchMock.mockResolvedValueOnce(new Response('slice', { status: 206 }))
+    const ranged = await app.request(
+      '/storage/images/a.jpg',
+      { headers: { range: 'bytes=0-4' } },
+      socketEnv('203.0.1.1'),
+    )
+    expect(ranged.status).toBe(206)
+    const secondInit = fetchMock.mock.calls[1]?.[1]
+    expect(new Headers(secondInit?.headers).get('range')).toBe('bytes=0-4')
+  })
+
+  it('passes non-resource document paths through when the path is not forwarded', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
     vi.stubGlobal('fetch', fetchMock)
     const app = makeApp()
-    const response = await app.request('/feed', {}, socketEnv('203.0.113.9'))
+    const response = await app.request('/posts/hello', {}, socketEnv('203.0.1.1'))
     expect(response.status).toBe(404)
     expect(fetchMock).not.toHaveBeenCalled()
   })
-
   it('answers 502 with a short plain-text body when the upstream is unreachable', async () => {
     vi.stubGlobal(
       'fetch',

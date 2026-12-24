@@ -4,6 +4,7 @@ import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { getDirectRemoteAddress, visitorAddress } from '@kobato/api/client/client-address'
 import { boundedUpstreamSignal, requestTimeoutMsForUrl } from '@kobato/api/client/request-timeout'
+import { isPublicResourcePath } from '@kobato/api/floor/assets/resource-routes'
 import { defineMiddleware } from 'hono/handler'
 
 type ForwardOptions = Pick<KobatoHonoOptions, 'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'>
@@ -143,9 +144,9 @@ export function createForwardKobatoFamilies<E extends BlankEnv = BlankEnv>(
 ): MiddlewareHandler<E> {
   const log = options.getLogger('forward')
   return defineMiddleware<E>(async (c, next) => {
-    if (!isForwardedPath(c.req.path)) {
-      return next()
+    if (isForwardedPath(c.req.path) || isPublicResourcePath(c.req.path)) {
+      return forwardToKobato(c, options, log)
     }
-    return forwardToKobato(c, options, log)
+    return next()
   })
 }

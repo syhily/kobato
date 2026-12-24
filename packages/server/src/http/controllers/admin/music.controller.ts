@@ -1,10 +1,8 @@
-import type { HandlerContext } from '@kobato/server/http/request-context'
-
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
 import { toActor } from '@kobato/server/domains/identity/service'
 import { addMusic, deleteMusic, updateMusicMetadata } from '@kobato/server/domains/music/mutate'
-import { findMusicDtoById, listMusicForAdmin, proxyMusicAsset, searchMusic } from '@kobato/server/domains/music/query'
+import { findMusicDtoById, listMusicForAdmin, searchMusic } from '@kobato/server/domains/music/query'
 import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 const impl = implementForAccess(adminMusicContract, 'author')
@@ -62,24 +60,6 @@ const remove = impl.delete.handler(async ({ input, context }) => {
   await deleteMusic(context.db, idFromString(input.id), toActor(context.viewer))
 })
 
-async function proxy(
-  kind: 'cover' | 'audio',
-  input: { source: 'netease' | 'tencent'; sourceId: string },
-  context: HandlerContext,
-) {
-  const result = await proxyMusicAsset(input.source, input.sourceId, kind)
-  context.responseHeaders.set('Content-Type', result.contentType)
-  context.responseHeaders.set('Cache-Control', 'private, max-age=300')
-  if (result.attachment) {
-    context.responseHeaders.set('Content-Disposition', 'attachment')
-  }
-  return result.body
-}
-
-const proxyCover = impl.proxyCover.handler(({ input, context }) => proxy('cover', input, context))
-
-const proxyAudio = impl.proxyAudio.handler(({ input, context }) => proxy('audio', input, context))
-
 export const adminMusicRouter = impl.router({
   list,
   search,
@@ -87,6 +67,4 @@ export const adminMusicRouter = impl.router({
   get,
   update,
   delete: remove,
-  proxyCover,
-  proxyAudio,
 })

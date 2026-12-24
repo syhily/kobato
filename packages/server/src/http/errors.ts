@@ -6,7 +6,6 @@ import type { Context } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { recoverLeakedResponse } from '@kobato/server/http/leaked-response'
 import { isTusPath, withTusResponseHeaders } from '@kobato/server/http/middlewares/tus-response'
 import {
   codeForStatus,
@@ -22,7 +21,7 @@ import { HTTPException } from 'hono/http-exception'
 
 const log = getLogger('http.error')
 
-function httpStatusOf(status: number): ContentfulStatusCode {
+export function httpStatusOf(status: number): ContentfulStatusCode {
   switch (status) {
     case 400:
     case 401:
@@ -104,10 +103,6 @@ function withTusProtocolHeaders(c: Context<Env>, response: Response): Response {
 }
 
 export function onErrorHandler(err: Error, c: Context<Env>): Response {
-  const leaked = recoverLeakedResponse(err, c)
-  if (leaked !== undefined) {
-    return withTusProtocolHeaders(c, leaked)
-  }
   if (!isKnownError(err)) {
     log.error('unexpected', { requestId: c.var.requestId, error: err })
   }

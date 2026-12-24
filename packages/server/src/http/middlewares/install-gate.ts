@@ -1,6 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
+import { isBrandingAssetPath } from '@kobato/api/floor/assets/resource-routes'
 import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { errorJsonResponse } from '@kobato/server/http/errors'
 import { matchesTusBase } from '@kobato/server/http/middlewares/tus-response'
@@ -31,6 +32,7 @@ export function honoInstallGateMiddleware(policy?: InstallGatePolicy) {
     const pathname = c.var.requestContext.url.pathname
     if (
       pathname === '/ready' ||
+      isBrandingAssetPath(pathname) ||
       isInstallGateExemptRpcPath(c.req.path) ||
       matchesTusBase(c.req.path, SETUP_TUS_BASE_PATH)
     ) {

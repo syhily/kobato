@@ -7,8 +7,6 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 const EXPECTED_KEYS = [
   'public.analytics.recordDeviceEnv',
   'admin.backup.download',
-  'admin.music.proxyCover',
-  'admin.music.proxyAudio',
   'public.webmentions.receive',
   'public.observability.rumIntake',
 ]

@@ -27,7 +27,6 @@ export function makeSayakaLoaderArgs<Params extends Record<string, string>>(inpu
     cspNonce: 'nonce-under-test',
     client: input.stub.client,
     responseHeaders: new Headers(),
-    takeResourceStream: input.stub.takeResourceStream,
     analyticsEventId: STUB_ANALYTICS_EVENT_ID,
   })
   const provider = new RouterContextProvider()

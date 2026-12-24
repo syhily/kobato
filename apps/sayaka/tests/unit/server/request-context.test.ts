@@ -33,7 +33,6 @@ function makeContext(client: unknown): { ctx: SayakaRequestContext; provider: Ro
     client: unsafeCast<SayakaRequestContext['client']>(client),
     responseHeaders: new Headers(),
     analyticsEventId: 'event-id',
-    takeResourceStream: () => null,
   })
   const provider = new RouterContextProvider()
   provider.set(sayakaRequestContext, ctx)

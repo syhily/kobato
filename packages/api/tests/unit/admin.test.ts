@@ -121,8 +121,6 @@ import {
   adminMusicAddInput,
   adminMusicIdInput,
   adminMusicListInput,
-  adminMusicProxyInput,
-  adminMusicProxyOutput,
   adminMusicSearchInput,
   adminMusicUpdateInput,
   getMusicOutputDto,
@@ -388,8 +386,6 @@ const ADMIN_ROUTES = {
     get: { method: 'GET' },
     update: { method: 'POST' },
     delete: { method: 'POST' },
-    proxyCover: { method: 'GET' },
-    proxyAudio: { method: 'GET' },
   },
   notifications: {
     sendDirect: { method: 'POST' },
@@ -579,8 +575,6 @@ const ADMIN_SCHEMAS = {
     get: { input: adminMusicIdInput, output: getMusicOutputDto },
     update: { input: adminMusicUpdateInput, output: updateMusicOutputDto },
     delete: { input: adminMusicIdInput, output: voidOutput },
-    proxyCover: { input: adminMusicProxyInput, output: adminMusicProxyOutput },
-    proxyAudio: { input: adminMusicProxyInput, output: adminMusicProxyOutput },
   },
   notifications: {
     sendDirect: { input: adminSendDirectInput, output: adminSendOutput },

@@ -151,13 +151,9 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
       expect(awaited2.status).toBe(403)
     })
 
-    it('lets the explicit no-CSRF media/download procedures reach their auth guards', async () => {
+    it('lets the explicit no-CSRF download procedure reach its auth guard', async () => {
       const app = makeApiApp()
-      const music = await app.request(
-        '/rpc/admin/music/proxyCover?data=%7B%22json%22%3A%7B%22source%22%3A%22netease%22%2C%22sourceId%22%3A%221%22%7D%7D',
-      )
       const backup = await app.request('/rpc/admin/backup/download?data=%7B%22json%22%3A%7B%22key%22%3A%221%22%7D%7D')
-      expect(music.status).toBe(401)
       expect(backup.status).toBe(401)
     })
 

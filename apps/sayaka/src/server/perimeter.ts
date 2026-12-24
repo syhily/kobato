@@ -92,7 +92,7 @@ export function configurePerimeter(app: Hono<Env>): void {
 export function buildLoadContext(c: Context<Env>): RouterContextProvider {
   const clientAddress = perimeter.visitorAddress(c.req.raw, perimeter.getDirectRemoteAddress(c))
   const analyticsEventId = randomUUID()
-  const { client, responseHeaders, takeResourceStream } = createKobatoServerClient({
+  const { client, responseHeaders } = createKobatoServerClient({
     url: sayakaConfig.kobatoRpcUrl,
     request: c.req.raw,
     clientAddress,
@@ -102,7 +102,6 @@ export function buildLoadContext(c: Context<Env>): RouterContextProvider {
     cspNonce: randomBytes(16).toString('base64'),
     client,
     responseHeaders,
-    takeResourceStream,
     analyticsEventId,
   })
   c.set('sayaka', sayaka)

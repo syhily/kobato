@@ -2,6 +2,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { requestResource } from '@kobato/server/tests/utils/resource-http'
 import { call } from '@orpc/server'
 import { Buffer } from 'node:buffer'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -44,51 +45,47 @@ describe('avatarRouter.find', () => {
   })
 })
 
-describe('avatarRouter.image', () => {
+describe('plain HTTP GET /images/avatar/:filename', () => {
   beforeEach(() => {
     clearRateLimits()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   })
 
-  const callImage = (input: { hash: string; size?: string; ifNoneMatch?: string }, clientAddress?: string) =>
-    call(avatarRouter.image, input, {
-      context: makePublicCtx({ db, ...(clientAddress === undefined ? {} : { clientAddress }) }),
+  const callImage = (hash: string, size?: string, ifNoneMatch?: string, clientAddress?: string) =>
+    requestResource(`/images/avatar/${hash}.png${size === undefined ? '' : `?s=${size}`}`, {
+      db,
+      headers: ifNoneMatch === undefined ? {} : { 'if-none-match': ifNoneMatch },
+      ...(clientAddress === undefined ? {} : { clientAddress }),
     })
 
-  it('answers the default-avatar redirect envelope for an unknown hash', async () => {
-    const answer = await callImage({ hash: 'abcdef0123456789' })
-    expect(answer).toEqual({
-      kind: 'redirect',
-      location: '/images/default-avatar.png',
-      cacheControl: null,
-    })
-  })
-
-  it('redirects an empty hash without touching the avatar chain', async () => {
-    const answer = await callImage({ hash: '' })
-    expect(answer).toMatchObject({ kind: 'redirect' })
+  it('redirects unknown and empty hashes to the default avatar with 302', async () => {
+    const unknown = await callImage('abcdef0123456789')
+    expect(unknown.status).toBe(302)
+    expect(unknown.headers.get('location')).toBe('/images/default-avatar.png')
+    const empty = await callImage('')
+    expect(empty.status).toBe(302)
+    expect(empty.headers.get('location')).toBe('/images/default-avatar.png')
   })
 
   it('buckets the per-avatar key on the lowercased hash — five per second', async () => {
     for (let i = 0; i < 5; i += 1) {
-      const awaited1 = await callImage({ hash: 'ABCDEF0123456789' })
-      expect(awaited1.kind).toBe('redirect')
+      const res = await callImage('ABCDEF0123456789')
+      expect(res.status).toBe(302)
     }
-    await expect(callImage({ hash: 'abcdef0123456789' })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
-    const awaited2 = await callImage({ hash: 'fedcba9876543210' })
-    expect(awaited2.kind).toBe('redirect')
+    const limited = await callImage('abcdef0123456789')
+    expect(limited.status).toBe(429)
+    const other = await callImage('fedcba9876543210')
+    expect(other.status).toBe(302)
   })
 
   it('keeps distinct hashes on independent keyed windows behind one IP bucket', async () => {
     for (let i = 0; i < 5; i += 1) {
-      const awaited3 = await callImage({ hash: '1111111111111111' }, '203.0.113.9')
-      expect(awaited3.kind).toBe('redirect')
+      await callImage('1111111111111111', undefined, undefined, '203.0.113.9')
     }
-    await expect(callImage({ hash: '1111111111111111' }, '203.0.113.9')).rejects.toMatchObject({
-      code: 'TOO_MANY_REQUESTS',
-    })
-    const awaited4 = await callImage({ hash: '2222222222222222' }, '203.0.113.9')
-    expect(awaited4.kind).toBe('redirect')
+    const limited = await callImage('1111111111111111', undefined, undefined, '203.0.113.9')
+    expect(limited.status).toBe(429)
+    const other = await callImage('2222222222222222', undefined, undefined, '203.0.113.9')
+    expect(other.status).toBe(302)
   })
 
   it('threads the ?s= size query into the domain default bucket', async () => {
@@ -96,58 +93,50 @@ describe('avatarRouter.image', () => {
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'redirect' })
     try {
-      await callImage({ hash: 'abc', size: '256' })
+      await callImage('abc', '256')
       expect(serve.mock.calls[0]?.slice(1, 3)).toEqual(['abc', 256])
       serve.mockClear()
-      await callImage({ hash: 'abc' })
+      await callImage('abc')
       expect(serve.mock.calls[0]?.slice(1, 3)).toEqual(['abc', 128])
     } finally {
       serve.mockRestore()
     }
   })
 
-  it('answers a rendered PNG with the avatar profile and a strong content etag', async () => {
+  it('answers a rendered PNG with the avatar headers and a strong content etag', async () => {
     const sizeSpy = await import('@kobato/server/domains/engagement/comments/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) })
     try {
-      const answer = await callImage({ hash: 'abcdef0123456789' })
-      expect(answer).toMatchObject({
-        kind: 'ok',
-        contentType: 'image/png',
-        cacheControl: 'public, max-age=604800',
-        contentLanguage: null,
-      })
-      if (answer.kind !== 'ok') {
-        throw new Error('expected an ok answer')
-      }
-      expect(answer.etag).toMatch(/^"[0-9a-f]{32}"$/)
-      const bytes = new Uint8Array(await answer.body.arrayBuffer())
-      expect(Array.from(bytes)).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+      const res = await callImage('abcdef0123456789')
+      expect(res.status).toBe(200)
+      expect(res.headers.get('content-type')).toBe('image/png')
+      expect(res.headers.get('cache-control')).toBe('public, max-age=604800')
+      expect(res.headers.get('content-language')).toBeNull()
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+      const etag = res.headers.get('etag') ?? ''
+      expect(etag).toMatch(/^"[0-9a-f]{32}"$/)
+      expect(Array.from(new Uint8Array(await res.arrayBuffer()))).toEqual([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      ])
     } finally {
       serve.mockRestore()
     }
   })
 
-  it('answers not-modified for a matching If-None-Match and re-serves the PNG otherwise', async () => {
+  it('answers 304 for a matching If-None-Match and re-serves the PNG otherwise', async () => {
     const sizeSpy = await import('@kobato/server/domains/engagement/comments/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) })
     try {
-      const first = await callImage({ hash: 'abcdef0123456789' })
-      if (first.kind !== 'ok') {
-        throw new Error('expected an ok answer')
-      }
-      const cached = await callImage({ hash: 'abcdef0123456789', ifNoneMatch: first.etag })
-      expect(cached).toEqual({
-        kind: 'not-modified',
-        etag: first.etag,
-        contentType: 'image/png',
-        cacheControl: 'public, max-age=604800',
-        contentLanguage: null,
-      })
-      const stale = await callImage({ hash: 'abcdef0123456789', ifNoneMatch: '"stale"' })
-      expect(stale.kind).toBe('ok')
+      const first = await callImage('abcdef0123456789')
+      const etag = first.headers.get('etag') ?? ''
+      const cached = await callImage('abcdef0123456789', undefined, etag)
+      expect(cached.status).toBe(304)
+      expect(cached.headers.get('etag')).toBe(etag)
+      expect(await cached.text()).toBe('')
+      const stale = await callImage('abcdef0123456789', undefined, '"stale"')
+      expect(stale.status).toBe(200)
     } finally {
       serve.mockRestore()
     }

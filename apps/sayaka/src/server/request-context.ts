@@ -1,5 +1,4 @@
 import type { KobatoServerClient } from '@kobato/api/client/create-server-client'
-import type { KobatoResourceStream } from '@kobato/api/client/resource-stream'
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { LoaderFunctionArgs } from 'react-router'
@@ -10,7 +9,6 @@ export interface SayakaRequestContext {
   cspNonce: string
   client: KobatoServerClient['client']
   responseHeaders: Headers
-  takeResourceStream: (procedure: string) => KobatoResourceStream | null
   bundle: BlogSettingsBundle | null
   analyticsEventId: string
   bootstrap: () => Promise<ContentBootstrapOutput>
@@ -30,7 +28,6 @@ export function createSayakaRequestContext(input: {
   cspNonce: string
   client: KobatoServerClient['client']
   responseHeaders: Headers
-  takeResourceStream: KobatoServerClient['takeResourceStream']
   analyticsEventId: string
 }): SayakaRequestContext {
   let bootstrapPromise: Promise<ContentBootstrapOutput> | null = null
@@ -38,7 +35,6 @@ export function createSayakaRequestContext(input: {
     cspNonce: input.cspNonce,
     client: input.client,
     responseHeaders: input.responseHeaders,
-    takeResourceStream: input.takeResourceStream,
     analyticsEventId: input.analyticsEventId,
     bundle: null,
     bootstrap: () => {

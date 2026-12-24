@@ -2,6 +2,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { getClientAddress, getDirectRemoteAddress } from '@kobato/api/client/client-address'
+import { isCookieExemptResourcePath } from '@kobato/api/floor/assets/resource-routes'
 import { getDb } from '@kobato/server/bootstrap/db-lifecycle'
 import {
   buildCsrfCookieHeader,
@@ -65,7 +66,7 @@ export interface RequestContextMiddlewareOptions {
 export function createRequestContextMiddleware(options: RequestContextMiddlewareOptions = {}) {
   const cookieExemptPrefixes = options.cookieExemptPrefixes ?? []
   const isCookieExemptPath = (pathname: string): boolean =>
-    cookieExemptPrefixes.some((prefix) => pathname.startsWith(prefix))
+    isCookieExemptResourcePath(pathname) || cookieExemptPrefixes.some((prefix) => pathname.startsWith(prefix))
   return defineMiddleware<Env>(async (c, next) => {
     const derived = await deriveRequestContext({
       request: c.req.raw,

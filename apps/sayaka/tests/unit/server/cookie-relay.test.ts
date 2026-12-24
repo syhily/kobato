@@ -15,7 +15,6 @@ function makeContext(responseHeaders: Headers): SayakaRequestContext {
     client: unsafeCast<SayakaRequestContext['client']>({}),
     responseHeaders,
     analyticsEventId: 'event-id',
-    takeResourceStream: () => null,
   })
 }
 

@@ -3,7 +3,6 @@ import type { apiContract } from '@kobato/api/contract'
 import type { RouterContractClient } from '@orpc/contract'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 
@@ -11,14 +10,6 @@ interface CapturedCall {
   url: string
   method: string
   headers: Headers
-}
-
-async function readAllChunks(body: ReadableStream<Uint8Array>): Promise<string[]> {
-  const chunks: string[] = []
-  for await (const chunk of body) {
-    chunks.push(new TextDecoder().decode(chunk))
-  }
-  return chunks
 }
 
 function makeCapturingFetch(
@@ -316,48 +307,6 @@ describe('api/client/create-server-client — bounded request timeout', () => {
       client.admin.backup.uploadRestore({ uploadId: '01890a5d-ac96-774b-bcce-b302099be80c' }),
     ).resolves.toEqual({ accepted: true })
   })
-
-  it('releases the timeout once headers arrive so a streamed body is never cut', async () => {
-    let drain!: () => void
-    const gate = new Promise<void>((resolve) => {
-      drain = resolve
-    })
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(new TextEncoder().encode('first'))
-        void gate.then(() => {
-          controller.enqueue(new TextEncoder().encode('second'))
-          controller.close()
-        })
-      },
-    })
-    const hold = createKobatoServerClient({
-      url: 'https://kobato.internal/rpc',
-      request: inboundRequest(),
-      requestTimeoutMs: 25,
-      fetch: async () => {
-        await flush(5)
-        return new Response(body, {
-          status: 200,
-          headers: [
-            [RESOURCE_STREAM_HEADER, '200'],
-            ['content-type', 'font/woff2'],
-          ],
-        })
-      },
-    })
-
-    await hold.client.public.fonts.embedded({ path: '/fonts/embedded/x' })
-    await flush(60)
-    drain()
-    const captured = hold.takeResourceStream('public.fonts.embedded')
-    expect(captured).not.toBeNull()
-    const chunks: string[] = []
-    for await (const chunk of captured!.body) {
-      chunks.push(new TextDecoder().decode(chunk))
-    }
-    expect(chunks).toEqual(['first', 'second'])
-  })
 })
 
 describe('api/client/create-server-client — retry-after recovery', () => {
@@ -555,139 +504,5 @@ describe('api/client/create-server-client — retry-after recovery', () => {
     )
     expect(outcome).toBe('TimeoutError')
     expect(attempts).toBe(1)
-  })
-})
-
-describe('api/client/create-server-client — resource stream capture', () => {
-  function streamResponse(init: { status?: number; etag?: string; compressed?: boolean }): Response {
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(new TextEncoder().encode('first'))
-        controller.enqueue(new TextEncoder().encode('second'))
-        controller.close()
-      },
-    })
-    return new Response(body, {
-      status: init.status ?? 200,
-      headers: [
-        [RESOURCE_STREAM_HEADER, String(init.status ?? 200)],
-        ['content-type', 'font/woff2'],
-        ['cache-control', 'public, max-age=31536000, immutable'],
-        ['accept-ranges', 'bytes'],
-        ...(init.compressed === true
-          ? unsafeCast<[string, string][]>([
-              ['content-encoding', 'gzip'],
-              ['content-length', '28'],
-            ])
-          : []),
-        ...(init.etag === undefined ? [] : [unsafeCast<[string, string]>(['etag', init.etag])]),
-        ['set-cookie', '__csrf=should-not-leak; Path=/'],
-      ],
-    })
-  }
-
-  async function callEmbedded(fetch: KobatoServerClientOptions['fetch']) {
-    const hold = createKobatoServerClient({
-      url: 'https://kobato.internal/rpc',
-      request: inboundRequest(),
-      fetch,
-    })
-    const output = await hold.client.public.fonts.embedded({ path: '/fonts/embedded/x' })
-    return { hold, output }
-  }
-
-  it('captures a marker response as the resource stream and answers the call with a stub', async () => {
-    const { hold, output } = await callEmbedded(async () => streamResponse({ status: 206, etag: '"7-100"' }))
-    expect(output).toBeUndefined()
-    const captured = hold.takeResourceStream('public.fonts.embedded')
-    expect(captured).not.toBeNull()
-    expect(captured!.status).toBe(206)
-    expect(captured!.headers.get('content-type')).toBe('font/woff2')
-    expect(captured!.headers.get('etag')).toBe('"7-100"')
-    expect(captured!.headers.get(RESOURCE_STREAM_HEADER)).toBeNull()
-    expect(captured!.headers.getSetCookie()).toEqual([])
-    const chunks: string[] = []
-    for await (const chunk of captured!.body) {
-      chunks.push(new TextDecoder().decode(chunk))
-    }
-    expect(chunks).toEqual(['first', 'second'])
-    expect(hold.takeResourceStream('public.fonts.embedded')).toBeNull()
-  })
-
-  it('never carries content-encoding or content-length in the captured headers', async () => {
-    const { hold } = await callEmbedded(async () => streamResponse({ status: 200, etag: '"8-100"', compressed: true }))
-    const captured = hold.takeResourceStream('public.fonts.embedded')
-    expect(captured).not.toBeNull()
-    expect(captured!.headers.get('content-encoding')).toBeNull()
-    expect(captured!.headers.get('content-length')).toBeNull()
-    expect(captured!.headers.get('content-type')).toBe('font/woff2')
-    expect(captured!.headers.get('etag')).toBe('"8-100"')
-    const chunks: string[] = []
-    for await (const chunk of captured!.body) {
-      chunks.push(new TextDecoder().decode(chunk))
-    }
-    expect(chunks).toEqual(['first', 'second'])
-  })
-
-  it('queues repeated captures of the same procedure in order without cancelling any stream', async () => {
-    const bodies: ReadableStream<Uint8Array>[] = []
-    const hold = createKobatoServerClient({
-      url: 'https://kobato.internal/rpc',
-      request: inboundRequest(),
-      fetch: async () => {
-        const response = streamResponse({})
-        bodies.push(response.body!)
-        return response
-      },
-    })
-    await hold.client.public.fonts.embedded({ path: '/fonts/embedded/x' })
-    await hold.client.public.fonts.embedded({ path: '/fonts/embedded/x' })
-    expect(bodies).toHaveLength(2)
-
-    const first = hold.takeResourceStream('public.fonts.embedded')
-    const second = hold.takeResourceStream('public.fonts.embedded')
-    expect(first!.body).toBe(bodies[0])
-    expect(second!.body).toBe(bodies[1])
-    expect(hold.takeResourceStream('public.fonts.embedded')).toBeNull()
-    await expect(readAllChunks(first!.body)).resolves.toEqual(['first', 'second'])
-    await expect(readAllChunks(second!.body)).resolves.toEqual(['first', 'second'])
-  })
-
-  it('answers a plain envelope response without touching the capture', async () => {
-    const { hold, output } = await callEmbedded(
-      async () =>
-        new Response(
-          JSON.stringify({
-            json: { kind: 'redirect', location: 'https://assets.example.com/x', cacheControl: 'public, max-age=300' },
-          }),
-          { status: 200, headers: { 'content-type': 'application/json' } },
-        ),
-    )
-    expect(output).toEqual({
-      kind: 'redirect',
-      location: 'https://assets.example.com/x',
-      cacheControl: 'public, max-age=300',
-    })
-    expect(hold.takeResourceStream('public.fonts.embedded')).toBeNull()
-  })
-
-  it('keys captures by procedure path so parallel calls do not collide', async () => {
-    const hold = createKobatoServerClient({
-      url: 'https://kobato.internal/rpc',
-      request: inboundRequest(),
-      fetch: async (_request, _init, _options, _path) => {
-        const response = streamResponse({ status: 200 })
-        return response
-      },
-    })
-    const [fonts, storage] = await Promise.all([
-      hold.client.public.fonts.embedded({ path: '/fonts/embedded/x' }),
-      hold.client.public.storage.object({ path: '/storage/images/x.jpg' }),
-    ])
-    expect(fonts).toBeUndefined()
-    expect(storage).toBeUndefined()
-    expect(hold.takeResourceStream('public.fonts.embedded')).not.toBeNull()
-    expect(hold.takeResourceStream('public.storage.object')).not.toBeNull()
-    expect(hold.takeResourceStream('public.fonts.embedded')).toBeNull()
   })
 })

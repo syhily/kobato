@@ -13,8 +13,9 @@
 - **当前阶段**：`Stage 2`（取值：`Stage 1` = 执行 `architecture-refactor-roadmap.md`；`Stage 2` = 自主 Loop）
 - **Mega Batch 5 / Mega Batch 6 基线收尾状态**：已完成（Mega Batch 5 全量全绿后分 5 commit 提交；Mega Batch 6 56
   文件全量全绿后分 5 commit 提交；M0 盘点已写入 roadmap 并提交于 `f7338d13a`）。
-- **Stage 1 状态**：**已完成**（roadmap M0～M7 全部完成并勾选提交，阶段一于 2026-12-25 完成，立即转入 Stage 2 自主去 SLOP 循环）
-- **Stage 2 已完成的真实源码迭代数**：`0` / `8`（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
+- **Stage 1 状态**：**已完成**（roadmap M0～M7 全部完成并勾选提交，阶段一于 2026-12-25 完成，立即转入 Stage 2 自主去
+  SLOP 循环）
+- **Stage 2 已完成的真实源码迭代数**：`1` / `8`（S1 完成）（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
 - **累计回退次数**：`0`
 
 ---
@@ -33,11 +34,7 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [阶段二 S1] 目标：公开二进制（OG/日历/头像 PNG、字体分片、storage 资源 Range、品牌文件）与 RSS/Atom XML 退出 oRPC RPC
-  序列化改为后端 Hono 纯 HTTP 资源路由，删除 `RESOURCE_STREAM_HEADER`、流队列偷换、`leaked-response.ts` 暗号，sayaka
-  保持公开 URL 不变做流式反向代理 |
-  计划触碰的目录：`packages/api/src/client`、`packages/server/src/http`、`packages/server/src/domains`、`apps/sayaka/src` |
-  当前子步骤：阶段一完成后进入阶段二 | 已连续全量失败次数：0
+（当前无进行中子批次；下一个做 S2）
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -57,7 +54,60 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
-（暂无）
+### [S1] 公开二进制、Feed 与音乐代理退出 oRPC 序列化，收敛到纯 HTTP 资源路由（维度 A） — 完成于 2026-12-25
+
+- 证据起点：`packages/api/src/client/resource-stream.ts` 定义 `x-kobato-resource-stream` 暗号；
+  `create-server-client.ts` 在 custom fetch 里拦截带暗号响应、把字节流塞进 `Map<procedure, queue>` 并伪造
+  `new Response(null, { status: 200, content-type: 'application/json' })` 骗过 oRPC；sayaka
+  `resource-response.ts` 用 `takeStream()` 从队列 `shift()` 配对流（并发/乱序下有 A 字节流错配 B headers
+  的隐患）；`http/leaked-response.ts` 用 `err.cause instanceof Response` 捞暗号。上述机制支撑了 9 组 RPC 资源契约
+  （feeds/sitemap/storage/fonts/branding/images.og/images.calendar/avatar.image/admin.music.proxy*）与
+  sayaka 15 个资源 route loader。
+- 改了什么：
+  - 新建 `packages/server/src/http/public-resources.ts`：后端 Hono 直接在规范公开 URL 上返回原生 `Response`
+    （`/feed`、`/feed/atom`、`/cats/:slug/feed[/atom]`、`/tags/:slug/feed[/atom]`、`/sitemap.xml`、14 个品牌路径、
+    `/images/og[/cats]/:file.png`、`/images/calendar[/dark]/:year/:file.png`、`/images/avatar/:hash.png`、
+    `/fonts/embedded/*`、`/storage/*`），原生支持 ETag/304、Range/206/416、Content-Type/Content-Disposition、
+    `no-transform` 与 302 重定向；音乐封面/音频代理由 `admin.music.proxyCover/proxyAudio` 迁到纯 HTTP
+    `/admin/music/proxy/{cover,audio}?source=...&sourceId=...`（`DomainError` 表达 401/403/400，SSRF/Content-Disposition
+    规则保持 `proxyMusicAsset` 原逻辑）。
+  - 删除流旁路与错误暗号：`resource-stream.ts`、`RESOURCE_STREAM_HEADER`、`create-server-client.ts` 的流队列与伪造
+    `Response` 分支、`takeResourceStream`（client、sayaka request-context/perimeter、`stub-kobato` 全部移除）、
+    `http/leaked-response.ts` 与 `recoverLeakedResponse`（含 `onErrorHandler` 分支）、`http/media-resource.ts`、
+    `http/pipelines/resource-read.ts`。
+  - 删除孤儿 RPC 契约与 schema：`public.{feeds,sitemap,storage,fonts,branding}` 五个契约模块与对应
+    `contracts/public/*` 文件、6 个资源 controller、`public.images.og/calendar`、`public.avatar.image`、
+    `admin.music.proxyCover/proxyAudio`、`primitives.ts` 中 `resourceRepresentationSchema`/`resourceOkSchema`/
+    `resourceNotModifiedSchema`/`resourceBinaryOkSchema`/`resourceRedirectSchema`/`rangeNotSatisfiableSchema`/
+    `streamOutputSchema`/`mediaResourceOutputSchema`/`resourceOutputSchema`、`notModifiedVerdict`（`s3StorageRedirect`
+    改为返回 `{ location, cacheControl }` 而非 RPC envelope）。
+  - sayaka 边缘层零重写反向代理：`packages/api/src/floor/assets/resource-routes.ts` 只放共享纯函数
+    `isPublicResourcePath` / `isCookieExemptResourcePath` / `isBrandingAssetPath` 与 `musicProxyHttpUrl`；
+    `packages/sdk/src/server/forward.ts` 对 `isPublicResourcePath(c.req.path)` 原路径透传到 `kobatoOrigin`
+    （透传 Range/If-None-Match/Accept 与响应头），删除 sayaka 15 个资源 route loader、`resource-response.ts`、
+    `png-route.ts`，`routes.ts` 只剩文档类路由；`site-files.ts` 的 `robotsTxt`/`manifest` 直接返回 `Response`。
+  - 外部缓存/门禁细节保护：公开资源路径与音乐代理路径加入 `isCookieExemptResourcePath`（接入
+    `createRequestContextMiddleware`），避免公开资源响应被种 `__csrf`/`__session` cookie 破坏 CDN 缓存；品牌文件路径加入
+    `honoInstallGateMiddleware` 豁免（保留旧 `branding` 的 `installGateExempt: true` 语义，安装页在装好前能加载 favicon/logo）；
+    `runResource` 统一在边界用 `hydrateBlogSettings` 与 `toWireError` 输出纯文本状态/消息，二进制响应补 `nosniff`。
+  - 音乐 `query.ts` 的 `coverUrl`/`previewUrl` 改为 `musicProxyHttpUrl` 标准 query URL，domain 不再 import
+    `rpc-serialization`；`tools/pack` 的 split smoke 改为比对 sayaka 与 kobato 直连的纯 HTTP 响应字节与 header。
+- 量化变化：约 110 个文件变更，净删约 4200 行（删除文件 40+ 个，其中 controller/契约/loader 源码文件 31+ 个）。
+- 外部兼容确认：sayaka 所有公开 URL 字符串不变（feed/sitemap/品牌/OG/日历/头像/字体/storage），`Content-Type`、
+  `Cache-Control`（含 OG `contentLanguage: null` 不带 `Content-Language`）、ETag、Range/206/416、302 Location、
+  404/400/429/503 状态码均与旧路由一致；公开二进制与 feed 改为强 ETag 直接 HTTP 传输，不再经过 oRPC multipart/Blob 序列化。
+- 防复发护栏：
+  - 新增 `apps/kobato/tests/arch/s1-http-resources.test.ts`（内置正例违规 probe）：禁 `RESOURCE_STREAM_HEADER`、
+    `x-kobato-resource-stream`、`resource-stream`、`takeResourceStream`、`recoverLeakedResponse`；禁 contracts/domain/
+    controller/sayaka 出现 Blob `{ kind: 'ok' }` 或 `{ kind: 'redirect', cacheControl }` RPC 资源信封；禁 domain import
+    `rpc-serialization`；禁 `create-server-client.ts` 伪造 `new Response(null)`；要求 `http/public-resources.ts` 挂规范公开路径。
+  - `apps/sayaka/tests/arch/public-surface.test.ts` 更新为断言 sayaka 不再存在资源 route loader，改由 forward 代理。
+  - `request-context.test.ts` 断言公开资源路径匿名 GET 零 `Set-Cookie`；`media-stream-compression.test.ts` 在真实压缩中间件下
+    断言纯 HTTP 304/ETag/206 并发多路流各自配对、无串流。
+- 全量验证日志路径与结果：第 1 次 `/tmp/s1-batch.log`（lint 发现 cookie 豁免未接线等 5 处，修复并补测试）；第 2 次
+  `/tmp/s1-r2.log` 全测试跑完仅 3 处旧 domain 列表/`/feed` 不转发字面量 pin 失败；修正后第 3 次 `/tmp/s1-r3.log`
+  `EXIT=0`，1546 files / 14846 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
+- Commits：见本次 git log（`refactor(resources)` 主题提交）。
 
 ---
 
@@ -123,6 +173,7 @@
 | `apps/kobato/tests/arch/server-layers.test.ts`（M3c 扩展）                         | 15 个域目录精确集合；跨域 import 仅允许 `service.ts`/`query.ts`/`types.ts`/`model.ts`                                                                                                                                                 | M3c 起（全程）                    | 是（内置跨域违规 probe）       |
 | `apps/kobato/tests/arch/db-transaction-boundaries.test.ts`                         | 无 async 事务回调、operations 无 `NodeSQLiteDatabase` 假 tx 类型、`entity-meta` 不引 tag 表、`slug-registry`/`post-tag` 单表写、JSON 列 `$type` 完整                                                                                  | M4.1 起（全程）                   | 是（内置违规 probe）           |
 | `apps/kobato/tests/arch/runtime-boundaries.test.ts`                                | `infra/runtime.ts` 不引上层；session-storage 无 `CallbackSlot`/全局 DB slot；db-lifecycle 不直调业务 wiring                                                                                                                           | M4.2 起                           | 是                             |
+| `apps/kobato/tests/arch/s1-http-resources.test.ts` + `apps/sayaka/tests/arch/public-surface.test.ts` | 禁流暗号/流队列/`recoverLeakedResponse`、禁 RPC Blob/redirect 资源信封、domain 禁引 `rpc-serialization`、公开资源直接挂规范 URL、sayaka 资源走 forward 而非 RR loader | S1 起（全程）                     | 是（内置 5 个违规 probe）      |
 | `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 
 ---
@@ -400,7 +451,8 @@
   `@/ui/design/components/<同名原语>` 回流、13 个原语必须存在 sdk 且 app 对应文件不存在、5 个旧 Settings
   壳文件不得再出现或 import、`ContentPaginationCard` 无 `pagPosts`/`toState`）。
 - 外部兼容确认：组件源码逐字节迁移，kobato/sayaka Tailwind 编译契约测试与 token 镜像测试通过，UI 快照测试通过。
-- 全量验证：`/tmp/m6.log` `EXIT=0`，1558 files / 15025 tests 通过，lint 0 warnings 0 errors，build 全绿。roadmap M6 已勾选。
+- 全量验证：`/tmp/m6.log` `EXIT=0`，1558 files / 15025 tests 通过，lint 0 warnings 0 errors，build 全绿。roadmap M6
+  已勾选。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 
@@ -409,7 +461,7 @@
 
 | 维度 | 范围摘要                                                                                                                 | 已立项迭代次数 |
 | ---- | ------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| A    | 跨层传输与控制流暗号（特殊 header 劫持响应、异常 cause 藏对象、全局 Map 配对、绕过框架的 monkey-patch）                  | 0              |
+| A    | 跨层传输与控制流暗号（特殊 header 劫持响应、异常 cause 藏对象、全局 Map 配对、绕过框架的 monkey-patch）                  | 1（S1）        |
 | B    | 状态所有权与缓存双源（模块级可变变量 vs DB、React state vs Query cache、多层缓存失效不一致、section-changes 隐式副作用） | 0              |
 | C    | 鉴权/安全边界与隐式信任（信任前端传 role/ownerId、重复实现的 SSRF/路径/限流规则）                                        | 0              |
 | D    | 假抽象、镜像双胞胎与错误放置层（A/B 只差少数字段的两套 CRUD、过度分层、domain 调 client 工具）                           | 0              |
@@ -422,9 +474,6 @@
 
 > 每条只写**已读代码确认的现象与出处文件**，不写未经核实的猜测。立项后才移入第 3 节。
 
-- 公开二进制/feed 走 oRPC 信封 + `RESOURCE_STREAM_HEADER` 队列偷换（种子
-  S1，证据：`create-server-client.ts:230-245`、`image.controller.ts:102,168`、`feeds.controller.ts:63`、`media-resource.ts`、`sayaka/server/unwrap.ts:222-260`）。→
-  进阶段二后第 1 个做。
 - 管理端双缓存源（`admin/settings/layout.tsx` clientLoader + Outlet context vs `useSettingsCard` 的 `savedSource` 本地
   state）与 20 处重复 `guardLoader`（种子 S2）。
 - `ActionFailure` / `LocalizedHttpException` / `DomainError` / `localizedOrpcError` 四套错误类并存，且

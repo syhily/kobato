@@ -27,7 +27,6 @@ function makeContext(client?: Partial<SayakaRequestContext['client']>): SayakaRe
     cspNonce: 'nonce',
     client: unsafeCast<SayakaRequestContext['client']>(client ?? baseClient),
     responseHeaders: new Headers(),
-    takeResourceStream: () => null,
     analyticsEventId: 'event-id',
   })
 }
@@ -63,7 +62,6 @@ describe('fetchContent upstream boundary mapping', () => {
       cspNonce: 'nonce',
       client: unsafeCast<SayakaRequestContext['client']>(client),
       responseHeaders: new Headers(),
-      takeResourceStream: () => null,
       analyticsEventId: 'event-id',
     })
     const error = await fetchContent(ctx, async () => ({ kind: 'not-modified', etag: 'W/"abc"' })).catch(
@@ -128,7 +126,6 @@ describe('home loader', () => {
       cspNonce: 'nonce',
       client: unsafeCast<SayakaRequestContext['client']>(client),
       responseHeaders: new Headers(),
-      takeResourceStream: () => null,
       analyticsEventId: 'event-id',
     })
     const provider = new RouterContextProvider()

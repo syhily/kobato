@@ -23,15 +23,6 @@ const EXPECTED_PUBLIC_READ_PATHS: readonly string[] = [
   '/rpc/public/images/resolveThumbhash',
   '/rpc/public/music/get',
   '/rpc/public/observability/rumStatus',
-  '/rpc/public/feeds/rss',
-  '/rpc/public/feeds/atom',
-  '/rpc/public/sitemap/xml',
-  '/rpc/public/images/og',
-  '/rpc/public/images/calendar',
-  '/rpc/public/avatar/image',
-  '/rpc/public/branding/asset',
-  '/rpc/public/fonts/embedded',
-  '/rpc/public/storage/object',
 ]
 
 const REMOVED_LEGACY_ALIASES: readonly string[] = [

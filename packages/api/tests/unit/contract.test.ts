@@ -66,13 +66,8 @@ describe('apiContract composition', () => {
       'github',
       'images',
       'music',
-      'branding',
-      'fonts',
-      'storage',
       'analytics',
       'observability',
-      'feeds',
-      'sitemap',
     ])
     expect(Object.keys(apiContract.admin)).toHaveLength(26)
   })

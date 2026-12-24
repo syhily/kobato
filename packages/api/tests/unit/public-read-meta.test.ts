@@ -22,15 +22,6 @@ const PUBLIC_READ_KEYS: readonly string[] = [
   'images.resolveThumbhash',
   'music.get',
   'observability.rumStatus',
-  'feeds.rss',
-  'feeds.atom',
-  'sitemap.xml',
-  'images.og',
-  'images.calendar',
-  'avatar.image',
-  'branding.asset',
-  'fonts.embedded',
-  'storage.object',
 ]
 
 function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unknown> {

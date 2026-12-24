@@ -1,71 +1,53 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import { probeRpc, strongEtag } from '@kobato/pack/instance/split-smoke-probes'
+import { strongEtag } from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runSyndicationPhase(ctx: SmokeContext): Promise<void> {
   let feedEtag: string | null = null
   await check(
     ctx,
-    'feeds served by sayaka are byte-identical to the public.feeds procedure answers (all, atom, category, tag)',
+    'feeds served by sayaka are byte-identical to kobato plain HTTP feeds (all, atom, category, tag)',
     async () => {
       if (ctx.seededPost === null) {
         throw new Error('skipped: post seeding failed')
       }
       const cases = [
-        { path: '/feed', rpc: '/public/feeds/rss', input: {} },
-        { path: '/feed/atom', rpc: '/public/feeds/atom', input: {} },
-        {
-          path: `/cats/${ctx.seededPost.categorySlug}/feed`,
-          rpc: '/public/feeds/rss',
-          input: { category: ctx.seededPost.categorySlug },
-        },
-        {
-          path: `/tags/${ctx.seededPost.tagSlug}/feed/atom`,
-          rpc: '/public/feeds/atom',
-          input: { tag: ctx.seededPost.tagSlug },
-        },
+        { path: '/feed' },
+        { path: '/feed/atom' },
+        { path: `/cats/${ctx.seededPost.categorySlug}/feed` },
+        { path: `/tags/${ctx.seededPost.tagSlug}/feed/atom` },
       ]
       for (const item of cases) {
         const page = await fetchManual(`${ctx.sayakaOrigin}${item.path}`)
         if (page.status !== 200) {
           throw new Error(`${item.path} answered ${page.status}`)
         }
-        const wire = await probeRpc(ctx.kobatoOrigin, item.rpc, {}, item.input)
-        if (wire.status !== 200) {
-          throw new Error(`${item.rpc} answered ${wire.status}`)
+        const direct = await fetchManual(`${ctx.kobatoOrigin}${item.path}`)
+        if (direct.status !== 200) {
+          throw new Error(`kobato direct ${item.path} answered ${direct.status}`)
         }
-        const answer = await wire.json()
-        if (
-          !isRecord(answer) ||
-          answer.kind !== 'ok' ||
-          typeof answer.body !== 'string' ||
-          typeof answer.etag !== 'string' ||
-          typeof answer.contentType !== 'string'
-        ) {
-          throw new Error(`${item.rpc} did not answer an ok resource signal`)
-        }
-        if (page.headers.get('content-type') !== answer.contentType) {
-          throw new Error(
-            `${item.path} content-type ${page.headers.get('content-type')}, procedure named ${answer.contentType}`,
-          )
+        if (page.headers.get('content-type') !== direct.headers.get('content-type')) {
+          throw new Error(`${item.path} content-type diverged from kobato direct`)
         }
         const pageBody = await page.text()
-        if (pageBody !== answer.body) {
-          throw new Error(`${item.path} body diverged from the ${item.rpc} answer`)
+        if (pageBody !== (await direct.text())) {
+          throw new Error(`${item.path} body diverged from kobato direct plain HTTP answer`)
         }
-        if (page.headers.get('etag') === null || strongEtag(page.headers.get('etag')!) !== strongEtag(answer.etag)) {
-          throw new Error(`${item.path} etag ${page.headers.get('etag')} vs procedure ${answer.etag}`)
+        if (
+          page.headers.get('etag') === null ||
+          strongEtag(page.headers.get('etag')!) !== strongEtag(direct.headers.get('etag') ?? '')
+        ) {
+          throw new Error(`${item.path} etag diverged from kobato direct`)
         }
-        if (answer.body.includes(ctx.seededPost.scopedSlug) === false) {
+        if (pageBody.includes(ctx.seededPost.scopedSlug) === false) {
           throw new Error(`${item.path} body does not contain the category/tag-scoped post`)
         }
       }
       const fresh = await fetchManual(`${ctx.sayakaOrigin}/feed`)
       feedEtag = fresh.headers.get('etag')
-      return '4 feeds byte-identical to their procedure answers (200 etags arrive as the weak form of the strong tag)'
+      return '4 feeds byte-identical to kobato direct plain HTTP answers'
     },
   )
   await check(ctx, 'conditional feed request at sayaka answers 304 with the etag', async () => {
@@ -85,31 +67,27 @@ export async function runSyndicationPhase(ctx: SmokeContext): Promise<void> {
     }
     return '304 with etag'
   })
-  await check(ctx, '/sitemap.xml served by sayaka matches the public.sitemap.xml procedure answer', async () => {
+  await check(ctx, '/sitemap.xml served by sayaka matches kobato direct plain HTTP answer', async () => {
     const page = await fetchManual(`${ctx.sayakaOrigin}/sitemap.xml`)
     if (page.status !== 200) {
       throw new Error(`got ${page.status}`)
     }
-    const wire = await probeRpc(ctx.kobatoOrigin, '/public/sitemap/xml')
-    if (wire.status !== 200) {
-      throw new Error(`procedure answered ${wire.status}`)
-    }
-    const answer = await wire.json()
-    if (!isRecord(answer) || answer.kind !== 'ok' || typeof answer.body !== 'string') {
-      throw new Error('procedure did not answer an ok resource signal')
+    const direct = await fetchManual(`${ctx.kobatoOrigin}/sitemap.xml`)
+    if (direct.status !== 200) {
+      throw new Error(`kobato direct answered ${direct.status}`)
     }
     const body = await page.text()
-    if (body !== answer.body || !body.includes('<urlset')) {
-      throw new Error('sitemap body diverged from the procedure answer')
+    if (body !== (await direct.text()) || !body.includes('<urlset')) {
+      throw new Error('sitemap body diverged from kobato direct answer')
     }
     if (page.headers.get('content-type') !== 'application/xml; charset=utf-8') {
       throw new Error(`content-type ${page.headers.get('content-type')}`)
     }
     if (
       page.headers.get('etag') === null ||
-      strongEtag(page.headers.get('etag')!) !== strongEtag(String(answer.etag))
+      strongEtag(page.headers.get('etag')!) !== strongEtag(direct.headers.get('etag') ?? '')
     ) {
-      throw new Error('sitemap etag diverged from the procedure answer')
+      throw new Error('sitemap etag diverged from kobato direct answer')
     }
     return 'body, content type, and etag match'
   })

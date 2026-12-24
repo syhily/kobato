@@ -74,7 +74,6 @@ export const STUB_BOOTSTRAP: ContentBootstrapOutput = {
 
 export interface StubKobato {
   client: KobatoServerClient['client']
-  takeResourceStream: KobatoServerClient['takeResourceStream']
   calls: StubCall[]
   setInboundRequest: (request: Request) => void
 }
@@ -160,7 +159,7 @@ export function createStubKobato(handlers: Partial<Record<StubRoute, StubHandler
   const calls: StubCall[] = []
   const rpcHandler = buildStubRpcHandler(stubRoutes(handlers), calls)
   let inboundRequest = new Request('http://sayaka.test/')
-  const { client, takeResourceStream } = createKobatoServerClient({
+  const { client } = createKobatoServerClient({
     url: 'http://kobato.test/rpc',
     request: inboundRequest,
     fetch: async (requestUrl, init) => {
@@ -174,7 +173,6 @@ export function createStubKobato(handlers: Partial<Record<StubRoute, StubHandler
   })
   return {
     client,
-    takeResourceStream,
     calls,
     setInboundRequest: (request) => {
       inboundRequest = request

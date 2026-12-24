@@ -1,12 +1,5 @@
-import { resourceOutputSchema } from '@kobato/api/contracts/primitives'
 import { deviceEnvBeaconOutputSchema, deviceEnvBeaconSchema } from '@kobato/api/contracts/public/analytics'
-import {
-  avatarFindInputSchema,
-  avatarFindOutputSchema,
-  avatarImageInputSchema,
-  avatarImageOutputSchema,
-} from '@kobato/api/contracts/public/avatar'
-import { brandingAssetInputSchema, brandingAssetOutputSchema } from '@kobato/api/contracts/public/branding'
+import { avatarFindInputSchema, avatarFindOutputSchema } from '@kobato/api/contracts/public/avatar'
 import {
   commentEditInputSchema,
   commentListInputSchema,
@@ -42,17 +35,11 @@ import {
   contentSearchInputSchema,
   contentSearchOutputSchema,
 } from '@kobato/api/contracts/public/content'
-import { feedOutputSchema, feedScopeInputSchema } from '@kobato/api/contracts/public/feeds'
-import { embeddedFontInputSchema, embeddedFontOutputSchema } from '@kobato/api/contracts/public/fonts'
 import { applyFriendSchema, friendsApplyOutputSchema } from '@kobato/api/contracts/public/friends'
 import { githubAvatarOutputSchema, githubReleaseOutputSchema } from '@kobato/api/contracts/public/github'
 import {
-  calendarImageInputSchema,
-  calendarImageOutputSchema,
   imageResolveThumbhashInputSchema,
   imageResolveThumbhashOutputSchema,
-  ogImageInputSchema,
-  ogImageOutputSchema,
 } from '@kobato/api/contracts/public/images'
 import {
   likeDecreaseInput,
@@ -75,8 +62,6 @@ import {
   rumIntakeInputSchema,
   rumIntakeOutputSchema,
 } from '@kobato/api/contracts/public/observability'
-import { sitemapInputSchema, sitemapOutputSchema } from '@kobato/api/contracts/public/sitemap'
-import { storageObjectInputSchema, storageObjectOutputSchema } from '@kobato/api/contracts/public/storage'
 import {
   webmentionPublicListOutputSchema,
   webmentionPublicListSchema,
@@ -89,11 +74,8 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
 import { publicAnalyticsContract } from '@kobato/api/rpc/public/analytics'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
-import { brandingContract } from '@kobato/api/rpc/public/branding'
 import { commentsContract } from '@kobato/api/rpc/public/comments'
 import { contentContract } from '@kobato/api/rpc/public/content'
-import { feedsContract } from '@kobato/api/rpc/public/feeds'
-import { fontsContract } from '@kobato/api/rpc/public/fonts'
 import { friendsContract } from '@kobato/api/rpc/public/friends'
 import { githubContract } from '@kobato/api/rpc/public/github'
 import { imagesContract } from '@kobato/api/rpc/public/images'
@@ -101,8 +83,6 @@ import { likesContract } from '@kobato/api/rpc/public/likes'
 import { musicContract } from '@kobato/api/rpc/public/music'
 import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
 import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
-import { sitemapContract } from '@kobato/api/rpc/public/sitemap'
-import { storageContract } from '@kobato/api/rpc/public/storage'
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
@@ -137,7 +117,6 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
     contract: unsafeCast<Record<string, unknown>>(avatarContract),
     routes: {
       find: { method: 'GET', input: avatarFindInputSchema, output: avatarFindOutputSchema },
-      image: { method: 'GET', input: avatarImageInputSchema, output: avatarImageOutputSchema },
     },
   },
   likes: {
@@ -189,61 +168,12 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
         input: imageResolveThumbhashInputSchema,
         output: imageResolveThumbhashOutputSchema,
       },
-      og: { method: 'GET', input: ogImageInputSchema, output: ogImageOutputSchema },
-      calendar: {
-        method: 'GET',
-        input: calendarImageInputSchema,
-        output: calendarImageOutputSchema,
-      },
-    },
-  },
-  branding: {
-    contract: unsafeCast<Record<string, unknown>>(brandingContract),
-    routes: {
-      asset: {
-        method: 'GET',
-        input: brandingAssetInputSchema,
-        output: brandingAssetOutputSchema,
-      },
-    },
-  },
-  fonts: {
-    contract: unsafeCast<Record<string, unknown>>(fontsContract),
-    routes: {
-      embedded: {
-        method: 'GET',
-        input: embeddedFontInputSchema,
-        output: embeddedFontOutputSchema,
-      },
-    },
-  },
-  storage: {
-    contract: unsafeCast<Record<string, unknown>>(storageContract),
-    routes: {
-      object: {
-        method: 'GET',
-        input: storageObjectInputSchema,
-        output: storageObjectOutputSchema,
-      },
     },
   },
   music: {
     contract: unsafeCast<Record<string, unknown>>(musicContract),
     routes: {
       get: { method: 'GET', input: musicGetInputSchema, output: musicGetOutputSchema },
-    },
-  },
-  feeds: {
-    contract: unsafeCast<Record<string, unknown>>(feedsContract),
-    routes: {
-      rss: { method: 'GET', input: feedScopeInputSchema, output: feedOutputSchema },
-      atom: { method: 'GET', input: feedScopeInputSchema, output: feedOutputSchema },
-    },
-  },
-  sitemap: {
-    contract: unsafeCast<Record<string, unknown>>(sitemapContract),
-    routes: {
-      xml: { method: 'GET', input: sitemapInputSchema, output: sitemapOutputSchema },
     },
   },
   webmentions: {
@@ -482,39 +412,5 @@ describe('public contracts schema sanity (spot checks)', () => {
     expect(isContentRedirectSignal({ kind: 'redirect', to: '/', status: 303 })).toBe(false)
     expect(isContentRedirectSignal({ pageNum: 1, totalPage: 2 })).toBe(false)
     expect(isContentRedirectSignal(null)).toBe(false)
-  })
-
-  it('keeps the feed scope input to category, tag, and ifNoneMatch', () => {
-    expect(feedScopeInputSchema.safeParse({}).success).toBe(true)
-    expect(feedScopeInputSchema.safeParse({ category: 'tech' }).success).toBe(true)
-    expect(feedScopeInputSchema.safeParse({ tag: 'ai', ifNoneMatch: 'W/"x"' }).success).toBe(true)
-    expect(feedScopeInputSchema.safeParse({ category: 'a', tag: 'b' }).success).toBe(true)
-    expect(feedScopeInputSchema.parse({ scope: 'tech', category: 'tech' })).toEqual({ category: 'tech' })
-    expect(feedOutputSchema).toBe(resourceOutputSchema)
-    expect(sitemapOutputSchema).toBe(resourceOutputSchema)
-  })
-
-  it('resourceOutputSchema answers exactly the ok / not-modified cases', () => {
-    expect(
-      resourceOutputSchema.safeParse({
-        kind: 'ok',
-        body: '<rss/>',
-        etag: '"abc"',
-        contentType: 'application/xml; charset=utf-8',
-        cacheControl: 'public, no-cache',
-        contentLanguage: 'zh-CN',
-      }).success,
-    ).toBe(true)
-    expect(
-      resourceOutputSchema.safeParse({
-        kind: 'not-modified',
-        etag: '"abc"',
-        contentType: 'application/xml; charset=utf-8',
-        cacheControl: 'public, no-cache',
-        contentLanguage: null,
-      }).success,
-    ).toBe(true)
-    expect(resourceOutputSchema.safeParse({ kind: 'redirect', to: '/' }).success).toBe(false)
-    expect(resourceOutputSchema.safeParse({ kind: 'ok', body: '<rss/>' }).success).toBe(false)
   })
 })

@@ -42,7 +42,6 @@ function makeArgs(overrides: Partial<ContentBootstrapOutput>): { args: LoaderArg
     client: unsafeCast<SayakaRequestContext['client']>(client),
     responseHeaders: new Headers(),
     analyticsEventId: 'event-id',
-    takeResourceStream: () => null,
   })
   const provider = new RouterContextProvider()
   provider.set(sayakaRequestContext, ctx)

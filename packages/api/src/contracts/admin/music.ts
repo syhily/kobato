@@ -1,4 +1,4 @@
-import { binaryOutput, idString, isoDateTime, nullableIdString } from '@kobato/api/contracts/primitives'
+import { idString, isoDateTime, nullableIdString } from '@kobato/api/contracts/primitives'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -98,12 +98,3 @@ export type AdminMusicUpdateInput = z.output<typeof adminMusicUpdateInput>
 
 export const adminMusicIdInput = z.object({ id: z.string().trim().min(1) })
 export type AdminMusicIdInput = z.output<typeof adminMusicIdInput>
-
-export const adminMusicProxyInput = z.object({
-  source: metingSource,
-  sourceId: z.string().trim().min(1),
-})
-export type AdminMusicProxyInput = z.output<typeof adminMusicProxyInput>
-
-export const adminMusicProxyOutput = binaryOutput
-export type AdminMusicProxyOutput = z.output<typeof adminMusicProxyOutput>

@@ -1,10 +1,7 @@
-import type { ResourceRepresentation } from '@kobato/api/contracts/primitives'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { PUBLIC_REVALIDATED_CACHE_CONTROL, contentEtag, notModifiedVerdict } from '@kobato/api/floor/utils/etag'
-
-import { unwrapResource } from '@/server/resource-response'
+import { PUBLIC_REVALIDATED_CACHE_CONTROL, contentEtag, etagHeaderMatches } from '@kobato/api/floor/utils/etag'
 
 const MANIFEST_CACHE_CONTROL = 'public, no-cache'
 const REDIRECT_CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800, immutable'
@@ -44,15 +41,13 @@ export async function robotsTxtResponse(bundle: BlogSettingsBundle | null): Prom
     const website = bundle?.siteIdentity?.website ?? ''
     body = website ? `User-agent: *\nAllow: /\nSitemap: ${website}/sitemap.xml` : 'User-agent: *\nAllow: /\n'
   }
-  return unwrapResource(
-    Promise.resolve({
-      kind: 'ok',
-      body,
-      contentType: ROBOTS_CONTENT_TYPE,
-      cacheControl: PUBLIC_REVALIDATED_CACHE_CONTROL,
-      contentLanguage: null,
-    }),
-  )
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'Content-Type': ROBOTS_CONTENT_TYPE,
+      'Cache-Control': PUBLIC_REVALIDATED_CACHE_CONTROL,
+    },
+  })
 }
 
 export async function manifestResponse(
@@ -83,15 +78,15 @@ export async function manifestResponse(
     theme_color: '#ffffff',
     background_color: '#ffffff',
   })
-  const representation: ResourceRepresentation = {
-    contentType: MANIFEST_CONTENT_TYPE,
-    cacheControl: MANIFEST_CACHE_CONTROL,
-    contentLanguage: locale,
-  }
   const etag = await contentEtag(body)
-  return unwrapResource(
-    Promise.resolve(
-      notModifiedVerdict(ifNoneMatch, etag, representation) ?? { kind: 'ok', ...representation, etag, body },
-    ),
-  )
+  const headers = new Headers({
+    'Content-Type': MANIFEST_CONTENT_TYPE,
+    'Cache-Control': MANIFEST_CACHE_CONTROL,
+    'Content-Language': locale,
+    ETag: etag,
+  })
+  if (ifNoneMatch !== undefined && etagHeaderMatches(ifNoneMatch, etag)) {
+    return new Response(null, { status: 304, headers })
+  }
+  return new Response(body, { status: 200, headers })
 }

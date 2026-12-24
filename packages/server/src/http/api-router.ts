@@ -35,11 +35,8 @@ import { adminUsersRouter } from '@kobato/server/http/controllers/admin/users.co
 import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
 import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
 import { avatarRouter } from '@kobato/server/http/controllers/public/avatar.controller'
-import { brandingRouter } from '@kobato/server/http/controllers/public/branding.controller'
 import { publicCommentsRouter } from '@kobato/server/http/controllers/public/comments.controller'
 import { publicContentRouter } from '@kobato/server/http/controllers/public/content.controller'
-import { feedsRouter } from '@kobato/server/http/controllers/public/feeds.controller'
-import { fontsRouter } from '@kobato/server/http/controllers/public/fonts.controller'
 import { friendsRouter } from '@kobato/server/http/controllers/public/friends.controller'
 import { githubRouter } from '@kobato/server/http/controllers/public/github.controller'
 import { imageRouter } from '@kobato/server/http/controllers/public/image.controller'
@@ -47,8 +44,6 @@ import { likesRouter } from '@kobato/server/http/controllers/public/likes.contro
 import { musicRouter } from '@kobato/server/http/controllers/public/music.controller'
 import { newsletterRouter } from '@kobato/server/http/controllers/public/newsletter.controller'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
-import { sitemapRouter } from '@kobato/server/http/controllers/public/sitemap.controller'
-import { storageRouter } from '@kobato/server/http/controllers/public/storage.controller'
 import { webmentionPublicRouter } from '@kobato/server/http/controllers/public/webmention-public.controller'
 
 export const apiRouter = {
@@ -63,13 +58,8 @@ export const apiRouter = {
     github: githubRouter,
     images: imageRouter,
     music: musicRouter,
-    branding: brandingRouter,
-    fonts: fontsRouter,
-    storage: storageRouter,
     analytics: publicAnalyticsRouter,
     observability: publicObservabilityRouter,
-    feeds: feedsRouter,
-    sitemap: sitemapRouter,
   },
   account: {
     ...accountRouter,

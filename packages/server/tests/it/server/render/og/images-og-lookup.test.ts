@@ -5,8 +5,7 @@ import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import '@kobato/server/render/og/render'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { call } from '@orpc/server'
+import { requestResource } from '@kobato/server/tests/utils/resource-http'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -79,17 +78,15 @@ async function seedPage(opts: { slug: string; title?: string; publishedAt?: Date
   return pageId
 }
 
-const { imageRouter } = await import('@kobato/server/http/controllers/public/image.controller')
-
 async function requestOg(slug: string) {
-  return call(imageRouter.og, { slug }, { context: makePublicCtx({ db }) })
+  return requestResource(`/images/og/${encodeURIComponent(slug)}.png`, { db })
 }
 
-async function ogBytes(answer: { kind: string; body?: Blob }): Promise<Uint8Array | null> {
-  if (answer.kind !== 'ok' || !(answer.body instanceof Blob)) {
+async function ogBytes(response: Response): Promise<Uint8Array | null> {
+  if (response.status !== 200) {
     return null
   }
-  return new Uint8Array(await answer.body.arrayBuffer())
+  return new Uint8Array(await response.arrayBuffer())
 }
 
 describe('OG image slug resolution', () => {
@@ -113,7 +110,7 @@ describe('OG image slug resolution', () => {
 
   it('falls back when slug matches neither post nor page', async () => {
     const answer = await requestOg('nonexistent')
-    expect(answer.kind).toBe('redirect')
+    expect(answer.status).toBe(302)
     expect(drawSpy).not.toHaveBeenCalled()
   })
 
@@ -121,14 +118,14 @@ describe('OG image slug resolution', () => {
     await seedPost({ slug: 'draft-post', published: false, withRevision: false })
 
     const awaited2 = await requestOg('draft-post')
-    expect(awaited2.kind).toBe('redirect')
+    expect(awaited2.status).toBe(302)
   })
 
   it('falls back when page is scheduled (publishedAt in the future)', async () => {
     await seedPage({ slug: 'scheduled-page', publishedAt: new Date('2099-01-01') })
 
     const awaited3 = await requestOg('scheduled-page')
-    expect(awaited3.kind).toBe('redirect')
+    expect(awaited3.status).toBe(302)
   })
 
   it('uses post data when both post and page match (post wins)', async () => {
@@ -143,6 +140,6 @@ describe('OG image slug resolution', () => {
 
   it('falls back for an empty slug', async () => {
     const awaited4 = await requestOg('')
-    expect(awaited4.kind).toBe('redirect')
+    expect(awaited4.status).toBe(302)
   })
 })

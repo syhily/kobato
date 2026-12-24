@@ -1,4 +1,3 @@
-import type { ResourceRedirect } from '@kobato/api/contracts/primitives'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
@@ -52,7 +51,7 @@ export function s3StorageRedirect(
   key: string,
   search: string,
   settings: BlogSettingsBundle | null,
-): ResourceRedirect | 'unavailable' | null {
+): { location: string; cacheControl: string } | 'unavailable' | null {
   if (!isS3Primary()) {
     return null
   }
@@ -61,7 +60,6 @@ export function s3StorageRedirect(
     return 'unavailable'
   }
   return {
-    kind: 'redirect',
     location: buildRedirectLocation(`${base}/${encodeKeyForUrl(key)}`, search, settings),
     cacheControl: STORAGE_REDIRECT_CACHE_CONTROL,
   }

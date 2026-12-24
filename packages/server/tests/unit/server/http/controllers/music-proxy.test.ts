@@ -1,11 +1,9 @@
 import type { MusicProvider } from '@kobato/server/domains/music/providers/types'
-import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setMusicProvider } from '@kobato/server/domains/music/providers/registry'
 import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
-import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { call } from '@orpc/server'
+import { requestResource } from '@kobato/server/tests/utils/resource-http'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const search = vi.fn<MusicProvider['search']>()
@@ -17,8 +15,8 @@ const resolveAudioUrl = vi.fn<MusicProvider['resolveAudioUrl']>()
 setMusicProvider('netease', { source: 'netease', search, getTrack, getLyric, resolveCoverUrl, resolveAudioUrl })
 
 const ROUTES = [
-  { route: 'proxyCover', contentType: 'image/jpeg' },
-  { route: 'proxyAudio', contentType: 'audio/mpeg' },
+  { route: 'cover', path: '/admin/music/proxy/cover', contentType: 'image/jpeg' },
+  { route: 'audio', path: '/admin/music/proxy/audio', contentType: 'audio/mpeg' },
 ] as const
 
 beforeAll(() => {
@@ -30,13 +28,15 @@ afterAll(() => {
   setMusicProvider('netease', null)
 })
 
-async function proxy(route: 'proxyCover' | 'proxyAudio', context: HandlerContext = makeAuthedCtx()) {
-  const { adminMusicRouter } = await import('@kobato/server/http/controllers/admin/music.controller')
-  const body = await call(adminMusicRouter[route], { source: 'netease', sourceId: '123' }, { context })
-  return new Response(body, { headers: context.responseHeaders })
+async function proxy(
+  path: string,
+  query = 'source=netease&sourceId=123',
+  viewer: 'author' | 'anonymous' | 'visitor' = 'author',
+) {
+  return requestResource(`${path}?${query}`, { viewer })
 }
 
-describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
+describe.each(ROUTES)('plain HTTP music proxy $route', ({ route, path, contentType }) => {
   beforeEach(() => {
     vi.unstubAllGlobals()
     getTrack.mockClear()
@@ -55,7 +55,7 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
   })
 
   it('resolves the URL for a single track on request', async () => {
-    const resolveUrl = route === 'proxyCover' ? resolveCoverUrl : resolveAudioUrl
+    const resolveUrl = route === 'cover' ? resolveCoverUrl : resolveAudioUrl
     resolveUrl.mockResolvedValueOnce(unsafeCast<never>(`https://up.example.com/${route}`))
     vi.stubGlobal(
       'fetch',
@@ -66,23 +66,26 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
         body: new ReadableStream(),
       })),
     )
-    const res = await proxy(route)
+    const res = await proxy(path)
     expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toBe(contentType)
+    expect(res.headers.get('cache-control')).toBe('private, max-age=300')
     expect(getTrack).toHaveBeenCalledWith('123')
     expect(resolveUrl).toHaveBeenCalledTimes(1)
   })
 
   it('rejects an upstream URL pointing at an internal address without fetching it', async () => {
-    const resolveUrl = route === 'proxyCover' ? resolveCoverUrl : resolveAudioUrl
+    const resolveUrl = route === 'cover' ? resolveCoverUrl : resolveAudioUrl
     resolveUrl.mockResolvedValueOnce(unsafeCast<never>('http://169.254.169.254/latest/meta-data'))
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
-    await expect(proxy(route)).rejects.toMatchObject({ code: 'BAD_GATEWAY' })
+    const res = await proxy(path)
+    expect(res.status).toBe(502)
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('serves an unexpected upstream content type as an opaque download', async () => {
-    const resolveUrl = route === 'proxyCover' ? resolveCoverUrl : resolveAudioUrl
+    const resolveUrl = route === 'cover' ? resolveCoverUrl : resolveAudioUrl
     resolveUrl.mockResolvedValueOnce(unsafeCast<never>(`https://up.example.com/${route}`))
     vi.stubGlobal(
       'fetch',
@@ -93,30 +96,26 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
         body: new ReadableStream(),
       })),
     )
-    const res = await proxy(route)
+    const res = await proxy(path)
     expect(res.headers.get('content-type')).toBe('application/octet-stream')
     expect(res.headers.get('content-disposition')).toBe('attachment')
   })
 
-  it('rejects an unknown source parameter with 400', async () => {
-    const { adminMusicRouter } = await import('@kobato/server/http/controllers/admin/music.controller')
-    await expect(
-      call(
-        adminMusicRouter[route],
-        { source: unsafeCast<never>('spotify'), sourceId: '123' },
-        { context: makeAuthedCtx() },
-      ),
-    ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+  it('rejects an unknown source parameter with 400 and does not call the provider', async () => {
+    const res = await proxy(path, 'source=spotify&sourceId=123')
+    expect(res.status).toBe(400)
     expect(getTrack).not.toHaveBeenCalled()
   })
 
   it('rejects anonymous callers with 401', async () => {
-    await expect(proxy(route, makePublicCtx())).rejects.toMatchObject({ code: 'UNAUTHORIZED' })
+    const res = await proxy(path, 'source=netease&sourceId=123', 'anonymous')
+    expect(res.status).toBe(401)
     expect(getTrack).not.toHaveBeenCalled()
   })
 
   it('rejects under-privileged callers with 403', async () => {
-    await expect(proxy(route, makeAuthedCtx({ role: 'visitor' }))).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    const res = await requestResource(`${path}?source=netease&sourceId=123`, { viewer: 'visitor' })
+    expect(res.status).toBe(403)
     expect(getTrack).not.toHaveBeenCalled()
   })
 })

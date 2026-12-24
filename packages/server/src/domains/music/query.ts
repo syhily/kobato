@@ -4,10 +4,9 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
-import { serializeKobatoRpcQueryInput } from '@kobato/api/client/rpc-serialization'
+import { musicProxyHttpUrl } from '@kobato/api/floor/assets/resource-routes'
 import { clampOffset } from '@kobato/api/floor/catalog/listing'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { ADMIN_MUSIC_PROXY_AUDIO_RPC_PATH, ADMIN_MUSIC_PROXY_COVER_RPC_PATH } from '@kobato/api/rpc/admin/music'
 import {
   type AdminMusicListFilters,
   countAdminMusic,
@@ -114,11 +113,6 @@ function clampLimit(value: number | undefined): number {
   return Math.max(1, Math.min(100, Math.floor(value)))
 }
 
-function proxyUrl(path: string, source: MetingSource, sourceId: string): string {
-  const data = encodeURIComponent(serializeKobatoRpcQueryInput({ source, sourceId }))
-  return `${path}?data=${data}`
-}
-
 export async function searchMusic(
   source: MetingSource,
   keyword: string,
@@ -135,8 +129,8 @@ export async function searchMusic(
       name: hit.name,
       artist: hit.artist,
       album: hit.album,
-      coverUrl: proxyUrl(ADMIN_MUSIC_PROXY_COVER_RPC_PATH, source, hit.sourceId),
-      previewUrl: proxyUrl(ADMIN_MUSIC_PROXY_AUDIO_RPC_PATH, source, hit.sourceId),
+      coverUrl: musicProxyHttpUrl('cover', source, hit.sourceId),
+      previewUrl: musicProxyHttpUrl('audio', source, hit.sourceId),
     })),
     hasMore,
   }

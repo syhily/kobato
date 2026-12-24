@@ -314,6 +314,25 @@ describe('requestContextMiddleware', () => {
     expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
   })
 
+  it('anonymous GET on public binary/feed resource paths mints no CSRF cookie', async () => {
+    for (const path of [
+      '/feed',
+      '/feed/atom',
+      '/sitemap.xml',
+      '/favicon.svg',
+      '/images/avatar/abc.png',
+      '/storage/images/a.jpg',
+      '/fonts/embedded/' + 'a'.repeat(64) + '/a.woff2',
+    ]) {
+      const { app, session } = await buildApp({}, { presetCsrfToken: false })
+      app.get(path, (c) => c.json({ ok: true }))
+      const res = await app.request(path)
+      expect(res.headers.getSetCookie()).toEqual([])
+      expect(session.get('csrfToken')).toBeUndefined()
+      expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+    }
+  })
+
   it('anonymous GET on a former public-asset path now mints the anonymous cookie', async () => {
     const { app } = await buildApp({}, { presetCsrfToken: false })
     app.get('/assets/main.js', (c) => c.json({ ok: true }))

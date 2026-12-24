@@ -3,8 +3,6 @@ import {
   adminMusicAddInput,
   adminMusicIdInput,
   adminMusicListInput,
-  adminMusicProxyInput,
-  adminMusicProxyOutput,
   adminMusicSearchInput,
   adminMusicUpdateInput,
   getMusicOutputDto,
@@ -15,9 +13,6 @@ import {
 import { voidOutput } from '@kobato/api/contracts/primitives'
 import { auditMeta } from '@kobato/api/rpc/audit-meta'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
-
-export const ADMIN_MUSIC_PROXY_COVER_RPC_PATH = '/rpc/admin/music/proxyCover'
-export const ADMIN_MUSIC_PROXY_AUDIO_RPC_PATH = '/rpc/admin/music/proxyAudio'
 
 export const adminMusicContract = {
   list: defineQuery({ access: 'author' }).input(adminMusicListInput).output(listMusicOutputDto),
@@ -53,10 +48,4 @@ export const adminMusicContract = {
         resourceId: (input) => input.id,
       }),
     ),
-  proxyCover: defineQuery({ access: 'author', csrfExempt: true })
-    .input(adminMusicProxyInput)
-    .output(adminMusicProxyOutput),
-  proxyAudio: defineQuery({ access: 'author', csrfExempt: true })
-    .input(adminMusicProxyInput)
-    .output(adminMusicProxyOutput),
 }

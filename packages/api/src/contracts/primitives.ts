@@ -81,66 +81,6 @@ export const optionalSafeBoolean = safeBoolean.optional()
 export const successDto = z.object({ success: z.boolean() })
 export type SuccessOutput = z.output<typeof successDto>
 
-const resourceRepresentationSchema = z.object({
-  contentType: z.string().trim(),
-  cacheControl: z.string().trim(),
-  contentLanguage: z.string().trim().nullable(),
-  vary: z.string().trim().optional(),
-})
-export type ResourceRepresentation = z.output<typeof resourceRepresentationSchema>
-
-const resourceOkSchema = resourceRepresentationSchema.extend({
-  kind: z.literal('ok'),
-  body: verbatimStringSchema,
-  etag: z.string().trim(),
-})
-export type ResourceOk = z.output<typeof resourceOkSchema>
-
-export const resourceNotModifiedSchema = resourceRepresentationSchema.extend({
-  kind: z.literal('not-modified'),
-  etag: z.string().trim(),
-})
-export type ResourceNotModified = z.output<typeof resourceNotModifiedSchema>
-
-export const resourceBinaryOkSchema = resourceRepresentationSchema.extend({
-  kind: z.literal('ok'),
-  // oxlint-disable-next-line zod/no-dynamic-schema-value -- Blob is a platform global, not an import
-  body: z.instanceof(Blob),
-  etag: z.string().trim().optional(),
-})
-export type ResourceBinaryOk = z.output<typeof resourceBinaryOkSchema>
-
-export const resourceRedirectSchema = z.object({
-  kind: z.literal('redirect'),
-  location: z.string().trim(),
-  cacheControl: z.string().trim().nullable(),
-})
-export type ResourceRedirect = z.output<typeof resourceRedirectSchema>
-
-const rangeNotSatisfiableSchema = resourceRepresentationSchema.extend({
-  kind: z.literal('range-not-satisfiable'),
-  etag: z.string().trim(),
-  contentRange: z.string().trim(),
-})
-export type RangeNotSatisfiable = z.output<typeof rangeNotSatisfiableSchema>
-
-const streamOutputSchema = z.custom<ReadableStream<Uint8Array>>(
-  (value) => value instanceof ReadableStream,
-  'expected a readable stream',
-)
-export type StreamOutput = z.output<typeof streamOutputSchema>
-
-export const mediaResourceOutputSchema = z.union([
-  resourceNotModifiedSchema,
-  resourceRedirectSchema,
-  rangeNotSatisfiableSchema,
-  streamOutputSchema,
-])
-export type MediaResourceOutput = z.output<typeof mediaResourceOutputSchema>
-
-export const resourceOutputSchema = z.union([resourceNotModifiedSchema, resourceOkSchema])
-export type ResourceOutput = z.output<typeof resourceOutputSchema>
-
 export const okDto = z.object({ ok: z.literal(true) })
 export type OkOutput = z.output<typeof okDto>
 

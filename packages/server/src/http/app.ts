@@ -16,6 +16,7 @@ import {
   orpcInputValidationInterceptor,
 } from '@kobato/server/http/orpc-base'
 import { TusUploadHandlerPlugin } from '@kobato/server/http/plugins/tus-upload-handler-plugin'
+import { createPublicResourcesApp } from '@kobato/server/http/public-resources'
 import { resolveMaxBodySize } from '@kobato/server/http/request/max-body-size'
 import { RPC_BODY_LIMITS } from '@kobato/server/http/request/rpc-body-limits'
 import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
@@ -60,6 +61,8 @@ const handler = new RPCHandler(apiRouter, {
 
 export function createApiApp(): Hono<Env> {
   const app = new Hono<Env>()
+
+  app.route('/', createPublicResourcesApp())
 
   app.use('/rpc/*', async (c, next) => {
     await hydrateBlogSettings(c.var.requestContext.db)

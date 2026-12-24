@@ -84,7 +84,6 @@ describe('HTTP resource surface', () => {
     for (const retired of RETIRED_JSON_ROUTES) {
       expect(pipeline).not.toContain(retired)
     }
-    expect(pipeline).not.toContain('/admin/music/proxy/')
     expect(pipeline).not.toContain('/api/admin/backup/download/')
   })
 })
