@@ -3,7 +3,6 @@ import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { isBrandingSlot } from '@kobato/server/domains/assets/storage'
 import { localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
@@ -43,8 +42,8 @@ function orpcErrorStatus(error: unknown): number {
   if (!(error instanceof ORPCError)) {
     return 500
   }
-  const entry = typedEntries(COMMON_ERROR_STATUSES).find(([k]) => k === error.code)
-  return entry?.[1] ?? 500
+  const status: unknown = Reflect.get(COMMON_ERROR_STATUSES, error.code)
+  return typeof status === 'number' ? status : 500
 }
 
 function hasPayloadKind<K extends UploadCreateInput['kind']>(

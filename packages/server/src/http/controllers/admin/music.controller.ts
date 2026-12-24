@@ -4,9 +4,7 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { addMusic, deleteMusic, updateMusicMetadata } from '@kobato/server/domains/music/mutate'
-import { proxyMusicAsset } from '@kobato/server/domains/music/proxy'
-import { findMusicDtoById, listMusicForAdmin } from '@kobato/server/domains/music/query'
-import { searchMusic } from '@kobato/server/domains/music/search'
+import { findMusicDtoById, listMusicForAdmin, proxyMusicAsset, searchMusic } from '@kobato/server/domains/music/query'
 import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 const impl = implementAuthor(adminMusicContract)
@@ -21,7 +19,7 @@ const list = impl.list.handler(({ input, context }) =>
   }),
 )
 
-const search = impl.search.handler(({ input, context: _context }) =>
+const search = impl.search.handler(({ input }) =>
   searchMusic(input.source ?? 'netease', input.keyword, input.limit, input.offset),
 )
 

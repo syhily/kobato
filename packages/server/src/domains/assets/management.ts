@@ -1,4 +1,4 @@
-import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
+import type { BrandingObjectRef, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
@@ -12,6 +12,7 @@ import { refreshBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { activeBackend } from '@kobato/server/infra/storage/registry'
+import z from 'zod'
 
 const log = getLogger('branding.management')
 
@@ -61,19 +62,18 @@ export async function clearBrandingAsset(db: Database, slot: BrandingSlot): Prom
   await Promise.all(
     slotsToClear.map((s) => {
       const ref: unknown = Reflect.get(branding, s)
-      const driver = isRecord(ref) && (ref.driver === 's3' || ref.driver === 'local') ? ref.driver : 's3'
+      const driver: StorageDriver = isRecord(ref) ? storageDriverSchema.parse(ref.driver) : 's3'
       return deleteBrandingObject(s, driver)
     }),
   )
   await persistBrandingDelete(db, slotsToClear)
 }
 
+const storageDriverSchema = z.enum(['s3', 'local']).catch('s3')
+
 async function readAssetsRow(db: Database): Promise<Record<string, unknown>> {
   const existing = findSettingByScope(db, SECTION_REGISTRY.assets.scope)
-  if (!existing) {
-    throw new ActionFailure(409, descriptorFor('assets.error.settingsNotInstalled'))
-  }
-  if (!isRecord(existing.data)) {
+  if (!existing || !isRecord(existing.data)) {
     throw new ActionFailure(409, descriptorFor('assets.error.settingsNotInstalled'))
   }
   return { ...existing.data }

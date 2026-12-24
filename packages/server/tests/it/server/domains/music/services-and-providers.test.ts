@@ -35,7 +35,7 @@ vi.spyOn(await import('@kobato/server/infra/image/process'), 'processImageBuffer
 
 const read = await import('@kobato/server/domains/music/query')
 const musicOps = await import('@kobato/db/sqlite/operations/content/music')
-const searchService = await import('@kobato/server/domains/music/search')
+const searchService = await import('@kobato/server/domains/music/query')
 const addMod = await import('@kobato/server/domains/music/mutate')
 const metadataMod = await import('@kobato/server/domains/music/mutate')
 const deleteMod = await import('@kobato/server/domains/music/mutate')

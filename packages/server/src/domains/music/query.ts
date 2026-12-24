@@ -1,10 +1,12 @@
-import type { AdminMusicDto, ListMusicOutput } from '@kobato/api/contracts/admin/music'
+import type { AdminMusicDto, ListMusicOutput, MetingSource, SearchMusicOutput } from '@kobato/api/contracts/admin/music'
 import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
+import { serializeKobatoRpcQueryInput } from '@kobato/api/client/rpc-serialization'
 import { clampOffset } from '@kobato/api/floor/catalog/listing'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { ADMIN_MUSIC_PROXY_AUDIO_RPC_PATH, ADMIN_MUSIC_PROXY_COVER_RPC_PATH } from '@kobato/api/rpc/admin/music'
 import {
   type AdminMusicListFilters,
   countAdminMusic,
@@ -14,7 +16,10 @@ import {
   listAdminMusicRows,
 } from '@kobato/db/sqlite/operations/content/music'
 import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
+import { getProvider } from '@kobato/server/domains/music/providers/registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 
 export interface ListMusicInput {
@@ -102,4 +107,83 @@ function clampLimit(value: number | undefined): number {
     return fallback
   }
   return Math.max(1, Math.min(100, Math.floor(value)))
+}
+
+function proxyUrl(path: string, source: MetingSource, sourceId: string): string {
+  const data = encodeURIComponent(serializeKobatoRpcQueryInput({ source, sourceId }))
+  return `${path}?data=${data}`
+}
+
+export async function searchMusic(
+  source: MetingSource,
+  keyword: string,
+  limit?: number,
+  offset?: number,
+): Promise<SearchMusicOutput> {
+  const provider = getProvider(source)
+  const safeLimit = limit ?? 10
+  const { hits, hasMore } = await provider.search(keyword, safeLimit, offset ?? 0)
+  return {
+    results: hits.map((hit) => ({
+      source,
+      sourceId: hit.sourceId,
+      name: hit.name,
+      artist: hit.artist,
+      album: hit.album,
+      coverUrl: proxyUrl(ADMIN_MUSIC_PROXY_COVER_RPC_PATH, source, hit.sourceId),
+      previewUrl: proxyUrl(ADMIN_MUSIC_PROXY_AUDIO_RPC_PATH, source, hit.sourceId),
+    })),
+    hasMore,
+  }
+}
+
+const SOURCE_REFERERS: Record<MetingSource, string> = {
+  netease: 'https://music.163.com/',
+  tencent: 'https://y.qq.com/',
+}
+
+const MAX_PROXY_BYTES = 50 * 1024 * 1024
+
+export interface MusicProxyResult {
+  body: ReadableStream<Uint8Array>
+  contentType: string
+  attachment: boolean
+}
+
+export async function proxyMusicAsset(
+  source: MetingSource,
+  sourceId: string,
+  kind: 'cover' | 'audio',
+): Promise<MusicProxyResult> {
+  const provider = getProvider(source)
+  const track = await provider.getTrack(sourceId)
+  if (track === null) {
+    throw new ActionFailure(404, descriptorFor('music.error.notFoundOrDeleted'))
+  }
+  const targetUrl = kind === 'cover' ? await provider.resolveCoverUrl(track) : await provider.resolveAudioUrl(track)
+  const result = await safeFetch(targetUrl, {
+    stream: true,
+    timeoutMs: 30_000,
+    maxBytes: MAX_PROXY_BYTES,
+    operation: 'music.proxy',
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      Referer: SOURCE_REFERERS[source],
+    },
+  })
+  if (!result.ok) {
+    const status = result.reason === 'http-error' && result.status !== null ? result.status : 502
+    throw new ActionFailure(status, descriptorFor('music.error.upstreamUnavailable'))
+  }
+  if (result.response.body === null) {
+    throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+  }
+  const upstreamType = result.response.headers.get('content-type') ?? ''
+  const playable = upstreamType.startsWith('image/') || upstreamType.startsWith('audio/')
+  return {
+    body: result.response.body,
+    contentType: playable ? upstreamType : 'application/octet-stream',
+    attachment: !playable,
+  }
 }

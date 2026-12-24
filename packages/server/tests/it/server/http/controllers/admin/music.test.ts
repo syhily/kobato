@@ -14,7 +14,7 @@ import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const searchMusic = vi
-  .spyOn(await import('@kobato/server/domains/music/search'), 'searchMusic')
+  .spyOn(await import('@kobato/server/domains/music/query'), 'searchMusic')
   .mockImplementation(() => unsafeCast<never>(Promise.resolve({ results: [] })))
 const addMusic = vi
   .spyOn(await import('@kobato/server/domains/music/mutate'), 'addMusic')
