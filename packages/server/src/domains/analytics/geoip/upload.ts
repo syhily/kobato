@@ -2,9 +2,9 @@ import { Reader } from '@maxmind/geoip2-node'
 import { mkdir, rename, stat } from 'node:fs/promises'
 import path from 'node:path'
 
-import { MAXMIND_DB_PATH } from '../../../infra/data-paths'
 import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
 import { resetGeoReader } from './lookup'
+import { geoipDbPath } from './paths'
 import { withGeoipWriteLock, writeGeoipMetaBestEffort } from './update'
 
 export async function uploadGeoipDatabase(sourcePath: string, fileName: string): Promise<{ size: number }> {
@@ -17,14 +17,15 @@ export async function uploadGeoipDatabase(sourcePath: string, fileName: string):
     throw new ActionFailure(400, descriptorFor('common.error.uploadEmpty'))
   }
 
+  const targetPath = geoipDbPath()
   const installed = await withGeoipWriteLock(async () => {
-    await mkdir(path.dirname(MAXMIND_DB_PATH), { recursive: true })
+    await mkdir(path.dirname(targetPath), { recursive: true })
     try {
       await Reader.open(sourcePath)
     } catch {
       return false
     }
-    await rename(sourcePath, MAXMIND_DB_PATH)
+    await rename(sourcePath, targetPath)
     resetGeoReader()
     await writeGeoipMetaBestEffort({ version: null, source: 'upload', updatedAt: new Date().toISOString() })
     return true

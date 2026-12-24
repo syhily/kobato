@@ -10,10 +10,11 @@ import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 import z from 'zod'
 
-import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '../../../infra/data-paths'
 import { DomainError, descriptorFor } from '../../../infra/http/errors'
 import { getLogger } from '../../../infra/logger'
+import { sharedInstance } from '../../../infra/shared-instance'
 import { resetGeoReader } from './lookup'
+import { geoipDbPath, geoipMetaPath } from './paths'
 
 const log = getLogger('analytics.geoip-update')
 
@@ -27,11 +28,14 @@ function geoipDownloadUrl(version: string): string {
   return `https://cdn.jsdelivr.net/npm/${GEOIP_PACKAGE}@${version}/GeoLite2-City.mmdb.gz`
 }
 
-let writeChain: Promise<void> = Promise.resolve()
+const writeGate = sharedInstance('domains/analytics/geoip.write-gate', () => ({
+  writeChain: Promise.resolve() as Promise<void>,
+  inflightUpdate: null as Promise<GeoipUpdateResult> | null,
+}))
 
 export function withGeoipWriteLock<T>(fn: () => Promise<T>): Promise<T> {
-  const result = writeChain.then(fn, fn)
-  writeChain = result.then(
+  const result = writeGate.writeChain.then(fn, fn)
+  writeGate.writeChain = result.then(
     () => undefined,
     () => undefined,
   )
@@ -52,7 +56,7 @@ const metaSchema = z.object({
 
 export async function readGeoipMeta(): Promise<GeoipDbMeta | null> {
   try {
-    const parsed = metaSchema.safeParse(JSON.parse(await readFile(MAXMIND_META_PATH, 'utf8')))
+    const parsed = metaSchema.safeParse(JSON.parse(await readFile(geoipMetaPath(), 'utf8')))
     return parsed.success ? parsed.data : null
   } catch {
     return null
@@ -60,8 +64,8 @@ export async function readGeoipMeta(): Promise<GeoipDbMeta | null> {
 }
 
 export async function writeGeoipMeta(meta: GeoipDbMeta): Promise<void> {
-  await mkdir(path.dirname(MAXMIND_META_PATH), { recursive: true })
-  await writeFile(MAXMIND_META_PATH, JSON.stringify(meta))
+  await mkdir(path.dirname(geoipMetaPath()), { recursive: true })
+  await writeFile(geoipMetaPath(), JSON.stringify(meta))
 }
 
 export async function writeGeoipMetaBestEffort(meta: GeoipDbMeta): Promise<void> {
@@ -84,7 +88,7 @@ export interface GeoipDbStatus {
 export async function getGeoipDbStatus(): Promise<GeoipDbStatus> {
   const meta = await readGeoipMeta()
   return {
-    installed: existsSync(MAXMIND_DB_PATH),
+    installed: existsSync(geoipDbPath()),
     version: meta?.version ?? null,
     source: meta?.source ?? null,
     updatedAt: meta?.updatedAt ?? null,
@@ -137,8 +141,8 @@ async function installRemoteDb(version: string): Promise<void> {
     )
   }
 
-  await mkdir(path.dirname(MAXMIND_DB_PATH), { recursive: true })
-  const tmpPath = `${MAXMIND_DB_PATH}.download`
+  await mkdir(path.dirname(geoipDbPath()), { recursive: true })
+  const tmpPath = `${geoipDbPath()}.download`
   let received = 0
   try {
     await pipeline(
@@ -163,7 +167,7 @@ async function installRemoteDb(version: string): Promise<void> {
     } catch {
       throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipInvalid'))
     }
-    await rename(tmpPath, MAXMIND_DB_PATH)
+    await rename(tmpPath, geoipDbPath())
   } catch (err) {
     await rm(tmpPath, { force: true }).catch(() => undefined)
     if (isTimeoutError(err)) {
@@ -184,7 +188,7 @@ export interface GeoipUpdateResult {
 
 async function checkAndInstallRemote(): Promise<GeoipUpdateResult> {
   const latest = await fetchLatestGeoipVersion()
-  const installed = existsSync(MAXMIND_DB_PATH)
+  const installed = existsSync(geoipDbPath())
   const previousMeta = await readGeoipMeta()
   const previousVersion = previousMeta?.version ?? null
 
@@ -196,23 +200,21 @@ async function checkAndInstallRemote(): Promise<GeoipUpdateResult> {
   log.info('GeoIP database installed from remote', {
     fromVersion: previousVersion,
     toVersion: latest,
-    path: MAXMIND_DB_PATH,
+    path: geoipDbPath(),
   })
   return { status: 'updated', version: latest, previousVersion }
 }
 
-let inflight: Promise<GeoipUpdateResult> | null = null
-
 export function runRemoteGeoipUpdate(): Promise<GeoipUpdateResult> {
-  inflight ??= withGeoipWriteLock(checkAndInstallRemote).finally(() => {
-    inflight = null
+  writeGate.inflightUpdate ??= withGeoipWriteLock(checkAndInstallRemote).finally(() => {
+    writeGate.inflightUpdate = null
   })
-  return inflight
+  return writeGate.inflightUpdate
 }
 
 export async function runScheduledGeoipUpdate(): Promise<void> {
   await withGeoipWriteLock(async () => {
-    if (existsSync(MAXMIND_DB_PATH)) {
+    if (existsSync(geoipDbPath())) {
       const meta = await readGeoipMeta()
       if (meta?.source !== 'remote') {
         log.debug('GeoIP auto-update skipped; database was installed manually')

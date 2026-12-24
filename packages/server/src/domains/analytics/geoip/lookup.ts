@@ -1,27 +1,28 @@
 import type { City, ReaderModel } from '@maxmind/geoip2-node'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Reader } from '@maxmind/geoip2-node'
 import { existsSync } from 'node:fs'
 
 import { serverConfig } from '../../../infra/config'
-import { MAXMIND_DB_PATH, isPathInside } from '../../../infra/data-paths'
-import { deleteDevHostValue, readDevHostValue, writeDevHostValue } from '../../../infra/dev-host-state'
+import { isPathInside } from '../../../infra/data-paths'
 import { getLogger } from '../../../infra/logger'
+import { sharedInstance } from '../../../infra/shared-instance'
+import { geoipDbPath, setGeoipDbPathOverrideForTests } from './paths'
 
 const log = getLogger('analytics.geoip')
 
-const READER_KEY = 'domains/analytics/geoip/lookup.reader'
-
-let readerPromise: Promise<ReaderModel | null> | undefined
-let dbPathForTests: string | null = null
+const readerCache = sharedInstance('domains/analytics/geoip.reader-cache', () => ({
+  readerPromise: undefined as Promise<ReaderModel | null> | undefined,
+}))
 
 export function __setMaxmindDbPathForTests(path: string | null): void {
-  dbPathForTests = path
+  if (setGeoipDbPathOverrideForTests(path)) {
+    resetGeoReader()
+  }
 }
 
 function activeDbPath(): string {
-  return dbPathForTests ?? MAXMIND_DB_PATH
+  return geoipDbPath()
 }
 
 async function openReader(): Promise<ReaderModel | null> {
@@ -44,8 +45,7 @@ async function openReader(): Promise<ReaderModel | null> {
 }
 
 function memoizedReader(): Promise<ReaderModel | null> | undefined {
-  const carried = readDevHostValue(READER_KEY)
-  return carried instanceof Promise ? unsafeCast<Promise<ReaderModel | null>>(carried) : readerPromise
+  return readerCache.readerPromise
 }
 
 export function getGeoReader(): Promise<ReaderModel | null> {
@@ -53,21 +53,21 @@ export function getGeoReader(): Promise<ReaderModel | null> {
   if (memoized !== undefined) {
     return memoized
   }
-  readerPromise = openReader().catch((err: unknown) => {
-    readerPromise = undefined
-    deleteDevHostValue(READER_KEY)
+  const pending = openReader().catch((err: unknown) => {
+    if (readerCache.readerPromise === pending) {
+      readerCache.readerPromise = undefined
+    }
     log.warn('MaxMind reader failed to open; will retry on next lookup', {
       err: err instanceof Error ? err.message : String(err),
     })
     return null
   })
-  writeDevHostValue(READER_KEY, readerPromise)
-  return readerPromise
+  readerCache.readerPromise = pending
+  return pending
 }
 
 export function resetGeoReader(): void {
-  readerPromise = undefined
-  deleteDevHostValue(READER_KEY)
+  readerCache.readerPromise = undefined
 }
 
 export async function lookupCity(ip: string): Promise<City | null> {
