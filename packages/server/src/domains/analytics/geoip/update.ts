@@ -4,6 +4,7 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { nodeReadableFromFetchBody } from '@kobato/server/infra/http/web-stream'
 import { getLogger } from '@kobato/server/infra/logger'
 import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { createTaskQueue, type TaskQueue } from '@kobato/server/infra/task-queue'
 import { Reader } from '@maxmind/geoip2-node'
 import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -24,20 +25,15 @@ function geoipDownloadUrl(version: string): string {
   return `https://cdn.jsdelivr.net/npm/${GEOIP_PACKAGE}@${version}/GeoLite2-City.mmdb.gz`
 }
 
-type GeoipWriteGateState = { writeChain: Promise<void>; inflightUpdate: Promise<GeoipUpdateResult> | null }
+type GeoipWriteGateState = { queue: TaskQueue; inflightUpdate: Promise<GeoipUpdateResult> | null }
 const writeGateKey = defineSharedInstance<GeoipWriteGateState>('domains/analytics/geoip.write-gate')
 const writeGate = sharedInstance(writeGateKey, () => ({
-  writeChain: Promise.resolve(),
+  queue: createTaskQueue(),
   inflightUpdate: null,
 }))
 
 export function withGeoipWriteLock<T>(fn: () => Promise<T>): Promise<T> {
-  const result = writeGate.writeChain.then(fn, fn)
-  writeGate.writeChain = result.then(
-    () => undefined,
-    () => undefined,
-  )
-  return result
+  return writeGate.queue.enqueue(fn)
 }
 
 export interface GeoipDbMeta {

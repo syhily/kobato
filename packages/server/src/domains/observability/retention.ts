@@ -8,6 +8,7 @@ import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { isTraceMetricStreamName } from '@kobato/server/floor/settings/telemetry/metrics'
 import { RUM_STREAM_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'
 import { getLogger } from '@kobato/server/infra/logger'
+import { createTaskQueue } from '@kobato/server/infra/task-queue'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const log = getLogger('observability.retention')
@@ -43,7 +44,7 @@ async function applyRetention(site: ObservabilitySettingsSlice, retentionDays: n
   return applied
 }
 
-let queue: Promise<unknown> = Promise.resolve()
+const retentionQueue = createTaskQueue()
 
 async function sync(): Promise<void> {
   const site = getBlogSettingsBundleSync()?.observability?.observability ?? null
@@ -57,25 +58,25 @@ async function sync(): Promise<void> {
 }
 
 export function syncObservabilityRetention(): Promise<void> {
-  const task = queue.then(sync).catch((error: unknown) => {
-    if (error instanceof O2ClientError) {
+  return retentionQueue
+    .enqueue(() => sync())
+    .catch((error: unknown) => {
+      if (error instanceof O2ClientError) {
+        log.warn('OpenObserve stream retention sync failed; the configured policy is retried on the next pass', {
+          kind: error.kind,
+          operation: error.operation,
+          status: error.status,
+        })
+        return
+      }
       log.warn('OpenObserve stream retention sync failed; the configured policy is retried on the next pass', {
-        kind: error.kind,
-        operation: error.operation,
-        status: error.status,
+        error: error instanceof Error ? error.name : typeof error,
       })
-      return
-    }
-    log.warn('OpenObserve stream retention sync failed; the configured policy is retried on the next pass', {
-      error: error instanceof Error ? error.name : typeof error,
     })
-  })
-  queue = task
-  return task
 }
 
 export function __resetObservabilityRetentionForTests(): void {
-  queue = Promise.resolve()
+  retentionQueue.clear()
 }
 
 registerProductStateReset(__resetObservabilityRetentionForTests)

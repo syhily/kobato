@@ -16,6 +16,7 @@ import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-sc
 import { uploadsDir } from '@kobato/server/infra/data-paths'
 import { registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
+import { createTaskQueue } from '@kobato/server/infra/task-queue'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { randomUUID } from 'node:crypto'
 import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -343,23 +344,14 @@ async function admit(
   }
 }
 
-let registryTail: Promise<unknown> = Promise.resolve()
-
-function withRegistryLock<T>(run: () => Promise<T>): Promise<T> {
-  const result = registryTail.then(run, run)
-  registryTail = result.then(
-    () => undefined,
-    () => undefined,
-  )
-  return result
-}
+const registryQueue = createTaskQueue()
 
 export async function createStagedUpload(input: {
   scope: UploadScope
   ownerKey: string
   payload: StagedUploadPayload
 }): Promise<StagedUploadRecord> {
-  return withRegistryLock(async () => {
+  return registryQueue.enqueue(async () => {
     const declaredLength = input.payload.file.byteLength
     const now = new Date()
     const id = randomUUID()
@@ -389,7 +381,7 @@ const turns = new Map<string, Promise<void>>()
 
 export function __resetStagedUploadsForTests(): void {
   turns.clear()
-  registryTail = Promise.resolve()
+  registryQueue.clear()
 }
 
 registerProductStateReset(__resetStagedUploadsForTests)

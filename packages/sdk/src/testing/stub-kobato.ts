@@ -6,7 +6,7 @@ import { createKobatoServerClient } from '@kobato/api/client/create-server-clien
 import { apiContract } from '@kobato/api/contract'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { os } from '@orpc/server'
+import { os, type AnyRouter } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 
 type ContractLeafPaths<T> = {
@@ -24,7 +24,7 @@ export interface StubCall {
 
 export type StubHandler = (input: Record<string, unknown>) => unknown
 
-export const STUB_BOOTSTRAP = unsafeCast<ContentBootstrapOutput>({
+export const STUB_BOOTSTRAP: ContentBootstrapOutput = {
   admin: false,
   currentUser: null,
   blogSettings: null,
@@ -34,7 +34,7 @@ export const STUB_BOOTSTRAP = unsafeCast<ContentBootstrapOutput>({
   installState: 'installed',
   i18n: { locale: 'zh-CN', revision: 'rev', messages: {} },
   rum: null,
-})
+}
 
 export interface StubKobato {
   client: KobatoServerClient['client']
@@ -46,21 +46,23 @@ function buildStubRpcHandler(routes: Partial<Record<StubRoute, StubHandler>>, ca
   const root: Record<string, unknown> = {}
   for (const [path, handle] of Object.entries(routes)) {
     const segments = path.split('.')
+    const routePath = unsafeCast<StubRoute>(path)
     let node = root
     for (const segment of segments.slice(0, -1)) {
-      const next: unknown = node[segment] ?? {}
-      if (!isRecord(next)) {
+      const next: unknown = node[segment]
+      if (next !== undefined && !isRecord(next)) {
         throw new Error(`stub route segment ${segment} collides with a non-object node`)
       }
-      node[segment] = next
-      node = next
+      const nextNode: Record<string, unknown> = isRecord(next) ? next : {}
+      node[segment] = nextNode
+      node = nextNode
     }
     node[segments[segments.length - 1]!] = os.handler(({ input }) => {
-      calls.push({ path: unsafeCast<StubRoute>(path), input: unsafeCast<Record<string, unknown>>(input) })
-      return handle!(unsafeCast<Record<string, unknown>>(input))
+      calls.push({ path: routePath, input: unsafeCast<Record<string, unknown>>(input) })
+      return handle(unsafeCast<Record<string, unknown>>(input))
     })
   }
-  return new RPCHandler(unsafeCast<never>(root))
+  return new RPCHandler(unsafeCast<AnyRouter>(root))
 }
 
 function stubRoutes(handlers: Partial<Record<StubRoute, StubHandler>>): Partial<Record<StubRoute, StubHandler>> {
@@ -111,7 +113,7 @@ export function installStubKobatoFetch(handlers: Partial<Record<StubRoute, StubH
     return result.response ?? new Response('no matching stub procedure', { status: 404 })
   }
   const previous = globalThis.fetch
-  globalThis.fetch = stubFetch as typeof globalThis.fetch
+  globalThis.fetch = stubFetch
   return {
     calls,
     requests,

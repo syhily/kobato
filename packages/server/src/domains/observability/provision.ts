@@ -13,6 +13,7 @@ import {
 } from '@kobato/server/floor/settings/telemetry/pipeline'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
+import { createTaskQueue } from '@kobato/server/infra/task-queue'
 
 const log = getLogger('observability.provision')
 
@@ -150,12 +151,10 @@ async function provisionInternal(deps: ProvisionDeps): Promise<ProvisionResult> 
   }
 }
 
-let queue: Promise<unknown> = Promise.resolve()
+const provisionQueue = createTaskQueue()
 
 export function runObservabilityProvisioning(deps: ProvisionDeps): Promise<ProvisionResult> {
-  const task = queue.then(() => provisionInternal(deps))
-  queue = task.catch(() => undefined)
-  return task
+  return provisionQueue.enqueue(() => provisionInternal(deps))
 }
 
 export interface BootProvisionOptions {
