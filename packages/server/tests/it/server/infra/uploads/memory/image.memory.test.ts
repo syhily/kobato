@@ -2,13 +2,13 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { uploadImage } from '@kobato/server/domains/media/images/upload'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { seedAssetsRow } from '@kobato/server/tests/utils/assets-settings'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { writeFileBytes } from '@kobato/server/tests/utils/byte-file'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -19,7 +19,7 @@ import {
 } from '@kobato/server/tests/utils/memory-probe'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
@@ -74,7 +74,7 @@ afterAll(async () => {
 beforeEach(async () => {
   setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   setBlogSettingsBundleForTests({
     ...TEST_BLOG_SETTINGS_BUNDLE,
     assets: { ...TEST_BLOG_SETTINGS_BUNDLE.assets!, upload: { maxBytes: IMAGE_MAX_BYTES, jpegQuality: JPEG_QUALITY } },
@@ -85,7 +85,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
   resetStorageBackends()
   mem.reset()

@@ -5,10 +5,10 @@ import { resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
 import { readGeoipMeta } from '@kobato/server/domains/analytics/geoip/update'
 import { uploadGeoipDatabase } from '@kobato/server/domains/analytics/geoip/upload'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -19,7 +19,7 @@ import {
 } from '@kobato/server/tests/utils/memory-probe'
 import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
@@ -67,14 +67,14 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
   auth = await seedAdminSession(db, 'maxmind-memory-csrf')
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
   await rm(MAXMIND_DB_PATH, { force: true })
   await rm(MAXMIND_META_PATH, { force: true })

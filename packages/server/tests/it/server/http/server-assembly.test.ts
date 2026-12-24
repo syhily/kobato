@@ -8,16 +8,16 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { commitSession, createSession } from '@kobato/server/domains/identity/session-storage'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { ORPCError, ResponseError } from '@orpc/client'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
@@ -51,13 +51,13 @@ afterAll(async () => {
 beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   resetBlogSettingsForTests()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 function assemblyClient(inbound: Request, clientAddress?: string) {
@@ -159,7 +159,7 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
     const boot = await probe.client.public.content.bootstrap()
     expect(boot.currentUser).toEqual({ id: String(userId), name: 'Admin', email: 'admin@example.com', role: 'admin' })
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     expect(await db.select().from(auditLog).where(eq(auditLog.action, 'logout'))).toHaveLength(0)
   })
 })

@@ -5,16 +5,11 @@ import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { RESTORE_TEMP_PREFIX } from '@kobato/server/domains/backup/restore'
 import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
 import { createTarReadStream, tarPaddingSize } from '@kobato/server/domains/backup/tar'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import {
-  clearAllTables,
-  createTestDatabaseFile,
-  getTestDatabaseHandle,
-  getTestDb,
-} from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, createTestDatabaseFile, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -24,7 +19,7 @@ import {
   writeLine,
 } from '@kobato/server/tests/utils/memory-probe'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   pollUntil,
@@ -34,7 +29,7 @@ import {
   type UploadTicket,
 } from '@kobato/server/tests/utils/tus-harness'
 import { createWriteStream } from 'node:fs'
-import { mkdtemp, open, readdir, readFile, rm, stat } from 'node:fs/promises'
+import { mkdtemp, open, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
@@ -105,7 +100,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
   auth = await seedAdminSession(db, 'backup-memory-csrf')
@@ -115,7 +110,7 @@ afterEach(async () => {
   try {
     await waitRestoreSettled()
   } catch {}
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 
@@ -189,7 +184,7 @@ describe('backup upload memory', () => {
     await waitRestoreSettled()
     db = getTestDb()
     await clearAllTables(db)
-    initAllBatchers(getTestDatabaseHandle())
+    resetTaskQueues()
     auth = await seedAdminSession(db, 'backup-memory-csrf')
 
     const sensitivityBaseline = await settledBaseline()

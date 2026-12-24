@@ -6,11 +6,11 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { assertFormData, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
@@ -33,13 +33,13 @@ const MAILGUN_URL = 'https://api.mailgun.net/v3/mail.test/messages'
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   clearRateLimits()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 async function seedViewer(): Promise<number> {
@@ -81,7 +81,7 @@ async function userRow(id: number) {
 }
 
 async function auditRowsFor(action: string) {
-  await flushAuditLog()
+  await drainRuntimeTasks()
   return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 

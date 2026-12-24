@@ -6,11 +6,10 @@ import { checkpointAnalyticsDatabase, closeAnalyticsDatabase, openAnalyticsDatab
 import { runAccessLogRetention } from '@kobato/db/duckdb/maintenance'
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
 import { wireAnalyticsQueryTelemetry } from '@kobato/server/domains/analytics/analytics-sql'
-import { accessLogBatcherToken, wireAccessLogBatcher } from '@kobato/server/domains/analytics/batcher'
-import { deviceEnvBeaconBatcherToken, wireDeviceEnvBeaconBatcher } from '@kobato/server/domains/analytics/env-beacon'
-import { getBatcher } from '@kobato/server/infra/db/batcher-registry'
+import { accessLogQueueToken, wireAccessLogBatcher } from '@kobato/server/domains/analytics/batcher'
+import { deviceEnvQueueToken, wireDeviceEnvBeaconBatcher } from '@kobato/server/domains/analytics/env-beacon'
 import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
-import { registerJob } from '@kobato/server/infra/job-registry'
+import { pauseTaskQueues, registerJob, resumeTaskQueues } from '@kobato/server/infra/job-registry'
 import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
 import { copyFile } from 'node:fs/promises'
@@ -95,17 +94,13 @@ export async function snapshotAnalyticsTo(stagingPath: string): Promise<boolean>
     return false
   }
   return withAnalyticsMutationLock(async () => {
-    const batchers = [getBatcher(accessLogBatcherToken), getBatcher(deviceEnvBeaconBatcherToken)]
-    for (const batcher of batchers) {
-      await batcher?.pause?.()
-    }
+    const tokens = [accessLogQueueToken, deviceEnvQueueToken]
+    await pauseTaskQueues(tokens)
     try {
       await checkpointAnalyticsDatabase(handle)
       await copyFile(handle.path, stagingPath)
     } finally {
-      for (const batcher of batchers) {
-        batcher?.resume?.()
-      }
+      resumeTaskQueues(tokens)
     }
     return true
   })

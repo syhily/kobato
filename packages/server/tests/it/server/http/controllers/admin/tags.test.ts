@@ -1,16 +1,15 @@
 import { tag } from '@kobato/db/sqlite/schema/taxonomy'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminTagsRouter } from '@kobato/server/http/controllers/admin/tags.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { authorSession, emptySession } from '@kobato/server/tests/utils/session'
 import { createRpcApp, rpcFailure, rpcPost } from '@kobato/server/tests/utils/tus-harness'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
 const db = getTestDb()
 
 let adminId = 0
@@ -34,13 +33,13 @@ async function seedTag(name: string, slug: string): Promise<number> {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   adminId = await seedAdmin()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 describe('adminTagsRouter.list', () => {

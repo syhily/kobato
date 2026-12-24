@@ -3,13 +3,13 @@ import type { FontRow } from '@kobato/db/sqlite/schema/font'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { adminFontsRouter } from '@kobato/server/http/controllers/admin/fonts.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import {
@@ -36,15 +36,15 @@ beforeEach(async () => {
   setStorageBackend('local', memory.backend)
   clearSectionChangeHandlers()
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
   resetStorageBackends()
   memory.reset()
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 
@@ -124,7 +124,7 @@ describe('adminFontsRouter.delete', () => {
       expect(memory.store.has(key)).toBe(false)
     }
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'font_deleted'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('font')
@@ -153,7 +153,7 @@ describe('adminFontsRouter.setSlot', () => {
     const settingsRows = await db.select().from(setting).where(eq(setting.scope, 'blog.fonts'))
     expect(settingsRows[0]?.data).toMatchObject({ post: [seeded.id] })
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'font_slot_updated'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('font')
@@ -197,7 +197,7 @@ describe('adminFontsRouter.upload', () => {
     expect(res.font.totalBytes).toBeGreaterThan(0)
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'font_uploaded'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.details).toMatchObject({ familyName: 'Fira Code' })

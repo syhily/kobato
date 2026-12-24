@@ -5,15 +5,15 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { userSession } from '@kobato/server/domains/identity/service'
 import { issueResetToken, issueSignInLinkToken } from '@kobato/server/domains/identity/verification-tokens'
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
 import { call } from '@orpc/server'
@@ -28,13 +28,13 @@ const TEST_PASSWORD = 'correcthorsebatterystaple'
 beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   clearRateLimits()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 let ipCounter = 0
@@ -70,7 +70,7 @@ async function seedLoginUser(): Promise<number> {
 }
 
 async function auditRowsFor(action: string) {
-  await flushAuditLog()
+  await drainRuntimeTasks()
   return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 

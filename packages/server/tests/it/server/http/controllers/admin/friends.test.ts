@@ -3,12 +3,12 @@ import type { Env } from '@kobato/server/http/hono-env'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { createApiApp } from '@kobato/server/http/app'
 import { adminFriendsRouter } from '@kobato/server/http/controllers/admin/friends.controller'
 import { onErrorHandler } from '@kobato/server/http/errors'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
@@ -77,13 +77,13 @@ async function seedFriend(website: string, visible: boolean): Promise<number> {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   adminId = await seedAdmin()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 describe('adminFriendsRouter.list', () => {

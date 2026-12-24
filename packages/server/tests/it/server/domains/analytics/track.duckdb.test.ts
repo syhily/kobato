@@ -7,14 +7,13 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { flushAccessLog } from '@kobato/server/domains/analytics/batcher'
-import { flushPageViews } from '@kobato/server/domains/analytics/service'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { capturedLogs, clearCapturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAccessEvents, closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
@@ -22,7 +21,7 @@ const db = getTestDb()
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
 adoptAnalyticsHandle(analyticsHandle)
 
-const { flushTrackedEvents, trackPageView } = await import('@kobato/server/domains/analytics/track')
+const { trackPageView } = await import('@kobato/server/domains/analytics/track')
 
 async function track(
   facts: RequestFacts,
@@ -30,7 +29,7 @@ async function track(
   options?: TrackPageViewOptions,
 ): Promise<string | null> {
   const id = trackPageView(facts, target, { ...options, settings: getBlogSettingsBundleSync() })
-  await flushTrackedEvents()
+  await drainRuntimeTasks()
   return id
 }
 
@@ -54,7 +53,7 @@ const CHROME_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
 
 beforeEach(async () => {
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await clearAllTables(db)
   await clearAccessEvents(analyticsHandle)
   await analyticsHandle.writer.run('DELETE FROM device_env_server')
@@ -63,10 +62,8 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await flushTrackedEvents()
-  await flushPageViews()
-  await flushAccessLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 afterAll(async () => {
@@ -75,19 +72,19 @@ afterAll(async () => {
 })
 
 async function pvOfPostTarget(): Promise<number> {
-  await flushPageViews()
+  await drainRuntimeTasks()
   const row = await findMetricByTarget(db, POST_TARGET)
   return row?.pv ?? 0
 }
 
 async function accessLogRows(): Promise<Record<string, unknown>[]> {
-  await flushAccessLog()
+  await drainRuntimeTasks()
   const result = await analyticsHandle.reader.runAndReadAll('SELECT * FROM access_events')
   return result.getRowObjects()
 }
 
 async function deviceEnvRows(): Promise<Record<string, unknown>[]> {
-  await flushAccessLog()
+  await drainRuntimeTasks()
   const result = await analyticsHandle.reader.runAndReadAll(`
     SELECT
       event_id::VARCHAR AS eventId,
@@ -160,7 +157,7 @@ describe('analytics/track — trackPageView', () => {
     expect(await track(makeFacts({ userAgent: CHROME_UA, analyticsEventId: eventId }), POST_TARGET)).toBe(eventId)
 
     expect(await pvOfPostTarget()).toBe(1)
-    await flushAccessLog()
+    await drainRuntimeTasks()
     const rows = await analyticsHandle.reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, blob1 AS path, index1 FROM access_events',
     )
@@ -229,8 +226,12 @@ describe('analytics/track — trackPageView', () => {
   })
 
   it('never throws on internal failure (defensive try/catch)', async () => {
-    await resetAllBatchers()
-    expect(await track(makeFacts({ userAgent: CHROME_UA }), null)).toBe('00000000-0000-4000-8000-0000000000ab')
-    expect(capturedLogs().some((e) => e.level === 'error')).toBe(true)
+    await disposeAllTaskQueues()
+    try {
+      expect(await track(makeFacts({ userAgent: CHROME_UA }), null)).toBe('00000000-0000-4000-8000-0000000000ab')
+      expect(capturedLogs().some((e) => e.level === 'error')).toBe(true)
+    } finally {
+      resetTaskQueues()
+    }
   })
 })

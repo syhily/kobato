@@ -4,13 +4,13 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminImagesRouter } from '@kobato/server/http/controllers/admin/images.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import {
@@ -53,15 +53,15 @@ beforeEach(async () => {
   setStorageBackend('s3', memory.backend)
   vi.clearAllMocks()
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
   resetStorageBackends()
   memory.reset()
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 
@@ -145,7 +145,7 @@ describe('adminImagesRouter.delete', () => {
     expect(memory.deletedKeys).toContain(seeded.storagePath)
     expect(memory.store.has(seeded.storagePath)).toBe(false)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'image_deleted'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('image')
@@ -169,7 +169,7 @@ describe('adminImagesRouter.updateNote', () => {
     const [row] = await db.select().from(image).where(eq(image.id, seeded.id))
     expect(row!.note).toBe('Updated note')
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'image_note_updated'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('image')

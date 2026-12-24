@@ -1,12 +1,12 @@
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/identity/setup'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -16,12 +16,12 @@ const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 function buildRequest(): Request {
@@ -98,7 +98,7 @@ describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1,
     expect(sessions).toHaveLength(1)
     expect(sessions[0]!.userId).toBe(admin.id)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const logins = await db.select().from(auditLog).where(eq(auditLog.action, 'login'))
     expect(logins).toHaveLength(1)
     expect(logins[0]!.actorId).toBe(admin.id)

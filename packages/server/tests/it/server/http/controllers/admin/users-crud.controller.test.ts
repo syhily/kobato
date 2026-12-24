@@ -1,23 +1,22 @@
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminUsersRouter } from '@kobato/server/http/controllers/admin/users.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
 const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
 })
 
 async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Promise<number> {
@@ -55,7 +54,7 @@ describe('admin users-crud controller', () => {
       expect(row.name).toBe('Alice')
       expect(row.link).toBe('https://example.com')
 
-      await flushAuditLog()
+      await drainRuntimeTasks()
       const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'user_updated'))
       expect(auditRows).toHaveLength(1)
       expect(auditRows[0]!.resourceId).toBe(String(id))

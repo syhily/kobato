@@ -5,11 +5,11 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { adminSettingsRouter } from '@kobato/server/http/controllers/admin/settings.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
@@ -45,14 +45,14 @@ function withLocale<T extends ReturnType<typeof adminCtx>>(context: T, locale: A
 beforeEach(async () => {
   clearSectionChangeHandlers()
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await seedBaselineSettings()
   adminId = await seedAdmin()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 describe('adminSettingsRouter.update', () => {
@@ -81,7 +81,7 @@ describe('adminSettingsRouter.update', () => {
     const [row] = await db.select().from(setting).where(eq(setting.scope, 'blog.mail'))
     expect(unsafeCast<{ mail: { smtpPass: string } }>(row.data).mail.smtpPass).toMatch(/^enc2:/)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'settings_updated'))
     expect(auditRows).toHaveLength(1)
     expect(auditRows[0]!.resourceType).toBe('setting')

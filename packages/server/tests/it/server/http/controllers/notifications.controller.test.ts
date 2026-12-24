@@ -1,11 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc } from '@kobato/server/tests/utils/rpc-call'
@@ -25,7 +25,7 @@ async function seedUser(role: 'admin' | 'visitor', name: string): Promise<number
 }
 
 beforeEach(async () => {
-  await flushAuditLog()
+  await drainRuntimeTasks()
   await clearAllTables(db)
   clearRateLimits()
 })
@@ -238,7 +238,7 @@ describe('integration / notifications controller', () => {
       unsafeCast<{ recalledAt: string }>(recalled.json.json).recalledAt,
     )
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const auditRows = db.select().from(auditLog).where(eq(auditLog.action, 'notification_broadcast_recalled')).all()
     expect(auditRows).toHaveLength(1)
     expect(auditRows[0]!.resourceId).toBe(item.id)
@@ -259,7 +259,7 @@ describe('integration / notifications controller', () => {
     const recalled = await callJson('/admin/notifications/recall', { id: String(row.id) }, adminCtx)
     expect(recalled.status).toBe(200)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = db.select().from(auditLog).where(eq(auditLog.action, 'notification_admin_recalled')).all()
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceId).toBe(String(row.id))

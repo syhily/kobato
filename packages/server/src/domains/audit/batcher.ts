@@ -4,15 +4,15 @@ import type { AuditEventInput, AuditEventRecord } from '@kobato/server/domains/a
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { insertAuditLogRows } from '@kobato/db/sqlite/operations/system/audit-log'
-import { AUDIT_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
-import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
+  BatchQueue,
   type FlushResult,
-  InsertBatcher,
   replayDeadLetter,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
-} from '@kobato/server/infra/db/insert-batcher'
+} from '@kobato/server/infra/batch-queue'
+import { AUDIT_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
+import { jobDb, registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import z from 'zod'
 
@@ -71,27 +71,13 @@ function toRow(e: AuditEventRecord): NewAuditLog {
   }
 }
 
-class AuditLogBatcher extends InsertBatcher<AuditEventRecord> {
-  constructor(private readonly auditDb: Database) {
-    super({ flushIntervalMs: 500, flushThreshold: 50 }, 'audit.batcher', () => auditDb)
-  }
-
-  protected insertBatch(db: Database, events: AuditEventRecord[]): void {
-    insertAuditLogRows(db, events.map(toRow))
-  }
-
-  protected async onInsertFailed(events: AuditEventRecord[], _error: unknown): Promise<FlushResult> {
-    return insertPerRow(this.auditDb, events)
-  }
-}
-
-async function insertPerRow(db: Database, events: AuditEventRecord[]): Promise<FlushResult> {
+async function insertAuditPerRowFallback(events: AuditEventRecord[]): Promise<FlushResult> {
   const failedEvents: AuditEventRecord[] = []
   let successCount = 0
 
   for (const e of events) {
     try {
-      insertAuditLogRows(db, [toRow(e)])
+      insertAuditLogRows(jobDb(), [toRow(e)])
       successCount++
     } catch (rowErr) {
       failedEvents.push(e)
@@ -113,23 +99,32 @@ async function insertPerRow(db: Database, events: AuditEventRecord[]): Promise<F
   return { committed: successCount, deadLettered: failedEvents.length }
 }
 
-const auditLogBatcherToken = registerBatcher('AuditLogBatcher', (handle) => new AuditLogBatcher(handle.db), {
-  replayDeadLetter: () => replayDeadLetterAuditLog(),
-})
+const auditLogQueueToken = registerTaskQueue(
+  'AuditLogBatcher',
+  () =>
+    new BatchQueue<AuditEventRecord, Database>(
+      { flushIntervalMs: 500, flushThreshold: 50 },
+      'audit.batcher',
+      jobDb,
+      (db, events) => {
+        insertAuditLogRows(db, events.map(toRow))
+      },
+      async (events) => insertAuditPerRowFallback(events),
+    ),
+  {
+    replayDeadLetter: () => replayDeadLetterAuditLog(),
+  },
+)
 
 export function pushAuditEvent(event: AuditEventInput): void {
-  requireBatcher(auditLogBatcherToken).push(event)
+  requireTaskQueue(auditLogQueueToken).push(event)
 }
 
-export function flushAuditLog(): Promise<FlushResult> {
-  const batcher = getBatcher(auditLogBatcherToken)
-  if (!batcher) {
-    return Promise.resolve({ committed: 0, deadLettered: 0 })
-  }
-  return batcher.flush()
+export function drainAuditLog(): Promise<FlushResult> {
+  return requireTaskQueue(auditLogQueueToken).drain()
 }
 
 export async function replayDeadLetterAuditLog(path?: string): Promise<{ replayed: number; failed: number }> {
-  const batcher = requireBatcher(auditLogBatcherToken)
-  return replayDeadLetter(path ?? deadLetterPath(), auditEventRecordSchema, (events) => batcher.ingest(events), log)
+  const queue = requireTaskQueue(auditLogQueueToken)
+  return replayDeadLetter(path ?? deadLetterPath(), auditEventRecordSchema, (events) => queue.ingest(events), log)
 }

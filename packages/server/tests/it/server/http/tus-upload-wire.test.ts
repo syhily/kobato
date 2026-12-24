@@ -4,12 +4,12 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { tusResponseMiddleware } from '@kobato/server/http/middlewares/tus-response'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { capturedLogs, clearCapturedLogs } from '@kobato/server/infra/logger'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   adminUploadPayload,
   armStagedUploadsForTests,
@@ -50,13 +50,13 @@ afterAll(async () => {
 beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 

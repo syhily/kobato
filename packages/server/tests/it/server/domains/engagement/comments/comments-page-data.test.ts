@@ -7,7 +7,6 @@ import { drizzle } from 'drizzle-orm/node-sqlite'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const commentPublicQuery = await import('@kobato/server/domains/engagement/comments/public-query')
-const likes = await import('@kobato/server/domains/engagement/likes')
 const sidebar = await import('@kobato/server/http/pipelines/sidebar')
 
 const ensureMetricSpy = vi
@@ -19,7 +18,6 @@ const commentThreadFingerprint = vi
   .spyOn(commentPublicQuery, 'commentThreadFingerprint')
   .mockImplementation(async () => 'comments-fingerprint')
 const countEntityLikesSpy = vi.spyOn(await import('@kobato/db/sqlite/operations/engagement/like'), 'countEntityLikes')
-vi.spyOn(likes, 'startLikeTokenSweep')
 const loadSidebarData = vi.spyOn(sidebar, 'loadSidebarData')
 const { loadCommentsAndItems, loadDetailPageCritical } = await import('@kobato/server/http/pipelines/comments')
 

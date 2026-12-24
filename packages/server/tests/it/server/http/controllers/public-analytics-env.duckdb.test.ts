@@ -3,13 +3,13 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { flushDeviceEnvBeacons } from '@kobato/server/domains/analytics/env-beacon'
 import { createApiApp } from '@kobato/server/http/app'
 import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { call } from '@orpc/server'
@@ -21,20 +21,20 @@ const db = getTestDb()
 let analyticsHandle: AnalyticsHandle
 
 beforeEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   if (analyticsHandle?.closed === false) {
     await closeTestAnalyticsDb(analyticsHandle)
   }
   analyticsHandle = await createTestAnalyticsDb()
   resetAnalyticsEngine()
   adoptAnalyticsHandle(analyticsHandle)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await analyticsHandle.writer.run('DELETE FROM device_env_client')
   clearRateLimits()
 })
 
 afterAll(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
@@ -46,7 +46,7 @@ async function record(input: unknown, clientAddress = '127.0.0.1') {
 }
 
 async function deviceEnvRows(): Promise<Record<string, unknown>[]> {
-  await flushDeviceEnvBeacons()
+  await drainRuntimeTasks()
   const result = await analyticsHandle.reader.runAndReadAll(`
     SELECT event_id::VARCHAR AS eventId, screen_w AS screenW, dpr, pointer,
       color_scheme AS colorScheme, net_effective_type AS netEffectiveType,

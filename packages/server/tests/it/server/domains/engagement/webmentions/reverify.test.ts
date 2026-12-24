@@ -7,19 +7,18 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
-import { runWebmentionReverifyBatch, reverifyWebmention } from '@kobato/server/domains/engagement/webmentions/reverify'
+import { reverifyWebmention, runWebmentionReverifyBatch } from '@kobato/server/domains/engagement/webmentions/reverify'
 import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const db = getTestDb()
 const mockFetch = installFetch()
 
@@ -380,12 +379,12 @@ describe('integration / manual re-verification (admin)', () => {
 
 describe('integration / admin reverify procedure (audit + wire)', () => {
   beforeEach(() => {
-    initAllBatchers(getTestDatabaseHandle())
+    resetTaskQueues()
   })
 
   afterEach(async () => {
-    await flushAuditLog()
-    await resetAllBatchers()
+    await drainRuntimeTasks()
+    resetTaskQueues()
   })
 
   async function seedAdmin(): Promise<number> {
@@ -424,7 +423,7 @@ describe('integration / admin reverify procedure (audit + wire)', () => {
     expect(wire.lastError).toBeNull()
     expect(wire.id).toBe(id.toString())
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const audits = await db.select().from(auditLog).where(eq(auditLog.action, 'webmention_verified'))
     expect(audits).toHaveLength(1)
     expect(audits[0]!.resourceType).toBe('webmention')

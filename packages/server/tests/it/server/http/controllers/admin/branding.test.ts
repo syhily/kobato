@@ -2,12 +2,12 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminBrandingRouter } from '@kobato/server/http/controllers/admin/branding.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import {
@@ -16,7 +16,7 @@ import {
   stagedFileExists,
   stageUploadForTests,
 } from '@kobato/server/tests/utils/staged-uploads'
-import { call, ORPCError } from '@orpc/server'
+import { ORPCError, call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -54,15 +54,15 @@ async function seedAdmin(): Promise<number> {
 
 beforeEach(async () => {
   setStorageBackend('s3', mem.backend)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await clearAllTables(db)
   seedAssetsRow()
   uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
   resetStorageBackends()
   mem.reset()
   await disarmStagedUploadsForTests(uploadsRoot)
@@ -74,7 +74,7 @@ describe('adminBrandingRouter.clear', () => {
     const res = await call(adminBrandingRouter.clear, { slot: 'logoSvg' }, { context: makeAuthedCtx({ db }) })
     expect(res).toEqual({ slot: 'logoSvg', success: true })
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'branding_cleared'))
     expect(rows).toHaveLength(1)
     expect(rows[0].resourceType).toBe('branding')
@@ -91,7 +91,7 @@ describe('adminBrandingRouter.clear', () => {
       data: { descriptor: { messageKey: 'branding.error.unknownSlot' } },
     })
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'branding_cleared'))
     expect(rows).toHaveLength(0)
   })
@@ -134,7 +134,7 @@ describe('adminBrandingRouter.upload', () => {
     expect(stored.some((entry) => entry.body.equals(Buffer.from(SVG, 'utf8')))).toBe(true)
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'branding_uploaded'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceId).toBe('faviconSvg')

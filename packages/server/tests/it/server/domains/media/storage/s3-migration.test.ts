@@ -11,14 +11,14 @@ import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
 import { backfillStorageAssetUrls } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { DEFAULT_PRIVATE_CACHE_CONTROL, DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalImage } from '@kobato/server/tests/utils/lexical'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
@@ -119,7 +119,7 @@ beforeEach(async () => {
   s3Probe.send.mockReset()
   s3Probe.send.mockResolvedValue({})
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   wireTestHooks()
 })
 
@@ -131,7 +131,7 @@ afterEach(async () => {
   s3Mem.reset()
   targetMem.reset()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  await resetAllBatchers()
+  resetTaskQueues()
 })
 
 function seedObject(target: { store: Map<string, { body: Buffer; contentType: string }> }, key: string): void {

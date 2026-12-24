@@ -2,15 +2,14 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
 import { makeRouteContext } from '@tests/utils/context'
 import { orpcStubCookies } from '@tests/utils/orpc-client-mock'
 import { eq, sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 vi.mock('@kobato/sdk/browser/client', async () => {
   const { createOrpcClientMockModule } = await import('@tests/utils/orpc-client-mock')
   return createOrpcClientMockModule()
@@ -35,15 +34,15 @@ async function action(args: Record<string, unknown> & { request: Request }): Pro
 }
 
 beforeEach(async () => {
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await clearAllTables(db)
   const { clearRateLimits } = await import('@kobato/server/infra/rate-limit')
   clearRateLimits()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 async function readMintedSetupToken(): Promise<string> {

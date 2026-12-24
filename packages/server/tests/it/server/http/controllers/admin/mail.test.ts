@@ -1,18 +1,16 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const { adminMailRouter } = await import('@kobato/server/http/controllers/admin/mail.controller')
 
 const mail = await createCaptureMailFixture()
 
 beforeEach(() => {
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
 })
 
 afterAll(async () => {
@@ -22,7 +20,7 @@ afterAll(async () => {
 afterEach(async () => {
   mail.restore()
   vi.unstubAllGlobals()
-  await resetAllBatchers()
+  resetTaskQueues()
 })
 
 describe('adminMailRouter.sendTest', () => {

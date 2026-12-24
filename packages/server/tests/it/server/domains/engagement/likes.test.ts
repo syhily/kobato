@@ -5,16 +5,12 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/like'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { like, metric } from '@kobato/db/sqlite/schema/metric'
-import { bumpPageView, flushPageViews } from '@kobato/server/domains/analytics/service'
-import {
-  increaseLikes,
-  purgeStaleLikeTokens,
-  resetLikeTokenSweep,
-  startLikeTokenSweep,
-} from '@kobato/server/domains/engagement/likes'
+import { bumpPageView } from '@kobato/server/domains/analytics/service'
+import { increaseLikes, purgeStaleLikeTokens } from '@kobato/server/domains/engagement/likes'
 import { queryMetadata } from '@kobato/server/domains/engagement/query'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
@@ -24,8 +20,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  resetLikeTokenSweep()
-  await resetAllBatchers()
+  resetTaskQueues()
 })
 
 const POST_A = { type: 'post' as const, ownerId: 1 }
@@ -138,8 +133,7 @@ describe('domains/engagement/likes — queryMetadata', () => {
 
   it('merges the unflushed page-view delta into views, without double-counting after the flush', async () => {
     await seedMetricRow(POST_A, { pv: 100, publicId: 'uuid-a' })
-    initAllBatchers(getTestDatabaseHandle())
-
+    resetTaskQueues()
     bumpPageView(POST_A)
     bumpPageView(POST_A)
     bumpPageView(POST_B)
@@ -148,7 +142,7 @@ describe('domains/engagement/likes — queryMetadata', () => {
     expect(merged.get('post:1')?.views).toBe(102)
     expect(merged.get('post:2')?.views).toBe(1)
 
-    await flushPageViews()
+    await drainRuntimeTasks()
     const flushed = await queryMetadata(db, [POST_A], { likes: true, views: true, comments: false })
     expect(flushed.get('post:1')?.views).toBe(102)
   })
@@ -196,7 +190,8 @@ describe('domains/engagement/likes — purgeStaleLikeTokens', () => {
 })
 
 describe('domains/engagement/likes — sweep timer', () => {
-  it('purges stale tokens on the hourly tick, starts idempotently, and stops on reset', async () => {
+  it('runs on the unified job registry schedule and stops when disarmed', async () => {
+    const { rescheduleJobByName, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
     const seedStaleToken = async (token: string) => {
       const deletedAt = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000)
       await db.insert(like).values({ token, type: 'post', ownerId: 1, deletedAt, updatedAt: deletedAt })
@@ -205,19 +200,20 @@ describe('domains/engagement/likes — sweep timer', () => {
     vi.useFakeTimers()
     try {
       await seedStaleToken('sweep-me')
-      startLikeTokenSweep(db)
-      startLikeTokenSweep(db)
+      rescheduleJobByName('engagement.like-token-sweep')
+      rescheduleJobByName('engagement.like-token-sweep')
 
-      await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
-      const awaited2 = await likeRows()
-      expect(awaited2.map((r) => r.token)).not.toContain('sweep-me')
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000 + 50)
+      const rows = await likeRows()
+      expect(rows.map((r) => r.token)).not.toContain('sweep-me')
 
-      resetLikeTokenSweep()
+      stopAllScheduledJobs()
       await seedStaleToken('after-reset')
       await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
-      const awaited3 = await likeRows()
-      expect(awaited3.map((r) => r.token)).toContain('after-reset')
+      const remaining = await likeRows()
+      expect(remaining.map((r) => r.token)).toContain('after-reset')
     } finally {
+      stopAllScheduledJobs()
       vi.useRealTimers()
     }
   })

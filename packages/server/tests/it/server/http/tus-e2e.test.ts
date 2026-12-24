@@ -2,10 +2,10 @@ import { TUS_VERSION } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { readStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   adminUploadPayload,
   armStagedUploadsForTests,
@@ -48,7 +48,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
   rmSync(OG_FONT_PATH, { force: true })
@@ -56,7 +56,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 

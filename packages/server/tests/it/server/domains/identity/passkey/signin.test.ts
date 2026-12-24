@@ -8,14 +8,14 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { generateAuthenticationOptions } from '@kobato/server/domains/identity/passkey/service'
 import { signInWithPasskey } from '@kobato/server/domains/identity/passkey/signin'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -98,15 +98,15 @@ function request(): Request {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   clearRateLimits()
   vi.clearAllMocks()
   setBlogSettingsBundleForTests(PASSKEY_ON)
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
@@ -237,7 +237,7 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
     const [cred] = await db.select().from(passkeyCredential).where(eq(passkeyCredential.credentialId, 'cred-1'))
     expect(cred!.counter).toBe(1)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const logins = await db.select().from(auditLog).where(eq(auditLog.action, 'login'))
     expect(logins).toHaveLength(1)
     expect(logins[0]!.actorId).toBe(userId)

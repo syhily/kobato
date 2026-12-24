@@ -5,26 +5,25 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminCommentsRouter } from '@kobato/server/http/controllers/admin/comments.controller'
 import { publicContentRouter } from '@kobato/server/http/controllers/public/content.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
 const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 let seq = 0
@@ -89,7 +88,7 @@ function adminCtx(adminId: number) {
 }
 
 async function auditRowsFor(action: string) {
-  await flushAuditLog()
+  await drainRuntimeTasks()
   return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 

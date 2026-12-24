@@ -6,11 +6,10 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { ensureCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { resetFontCache } from '@kobato/server/render/canvas-fonts'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { adminSession } from '@kobato/server/tests/utils/session'
 import {
@@ -50,12 +49,12 @@ beforeEach(async () => {
       fonts: { ...TEST_BLOG_SETTINGS_BUNDLE.fonts, og: { family: 'OPPO Sans' } },
     }),
   )
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 

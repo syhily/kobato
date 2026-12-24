@@ -6,16 +6,15 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
 import { appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
 import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
-import { ANALYTICS_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
-import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
+  BatchQueue,
   type FlushResult,
-  InsertBatcher,
   replayDeadLetter,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
-} from '@kobato/server/infra/db/insert-batcher'
-import { getLogger } from '@kobato/server/infra/logger'
+} from '@kobato/server/infra/batch-queue'
+import { ANALYTICS_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
+import { registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/job-registry'
 import { randomUUID } from 'node:crypto'
 import z from 'zod'
 
@@ -99,55 +98,52 @@ function requireWriter(): AnalyticsWriter {
   return getAccessLogWriter()
 }
 
-class AccessLogBatcher extends InsertBatcher<AccessLogItem, AnalyticsWriter> {
-  constructor() {
-    super({ flushIntervalMs: 1000, flushThreshold: 100 }, 'analytics.batcher', requireWriter)
+async function writeAccessLogItems(writer: AnalyticsWriter, items: AccessLogItem[]): Promise<void> {
+  if (items.length === 0) {
+    return
   }
-
-  protected async insertBatch(writer: AnalyticsWriter, items: AccessLogItem[]): Promise<void> {
-    if (items.length === 0) {
-      return
+  await runInAnalyticsWriterTransaction(writer, async () => {
+    await appendAccessEvents(
+      writer,
+      items.map((item) => item.event),
+    )
+    const envRows = items.flatMap((item) => (item.envServer === null ? [] : [item.envServer]))
+    if (envRows.length > 0) {
+      await appendDeviceEnvServerRows(writer, envRows)
     }
-    await runInAnalyticsWriterTransaction(writer, async () => {
-      await appendAccessEvents(
-        writer,
-        items.map((item) => item.event),
-      )
-      const envRows = items.flatMap((item) => (item.envServer === null ? [] : [item.envServer]))
-      if (envRows.length > 0) {
-        await appendDeviceEnvServerRows(writer, envRows)
-      }
-    })
-  }
-
-  protected async onInsertFailed(items: AccessLogItem[]): Promise<FlushResult> {
-    await writeDeadLetter(items, serializeDeadLetterJsonLines, deadLetterPath(), this.log)
-    return { committed: 0, deadLettered: items.length }
-  }
+  })
 }
 
-export const accessLogBatcherToken = registerBatcher(BATCHER_NAME, () => new AccessLogBatcher(), {
-  replayDeadLetter: () => replayDeadLetterAccessLog(),
-})
+async function writeAccessDeadLetter(items: AccessLogItem[]): Promise<FlushResult> {
+  await writeDeadLetter(items, serializeDeadLetterJsonLines, deadLetterPath(), log)
+  return { committed: 0, deadLettered: items.length }
+}
+
+import { getLogger } from '@kobato/server/infra/logger'
+const log = getLogger('analytics.batcher')
+
+export const accessLogQueueToken = registerTaskQueue(
+  BATCHER_NAME,
+  () =>
+    new BatchQueue<AccessLogItem, AnalyticsWriter>(
+      { flushIntervalMs: 1000, flushThreshold: 100 },
+      'analytics.batcher',
+      requireWriter,
+      writeAccessLogItems,
+      writeAccessDeadLetter,
+    ),
+  { replayDeadLetter: () => replayDeadLetterAccessLog() },
+)
 
 export function pushAccessEvent(item: AccessLogItem): void {
-  requireBatcher(accessLogBatcherToken).push(item)
+  requireTaskQueue(accessLogQueueToken).push(item)
 }
 
-export function flushAccessLog(): Promise<FlushResult> {
-  const batcher = getBatcher(accessLogBatcherToken)
-  if (!batcher) {
-    return Promise.resolve({ committed: 0, deadLettered: 0 })
-  }
-  return batcher.flush()
+export function drainAccessLog(): Promise<FlushResult> {
+  return requireTaskQueue(accessLogQueueToken).drain()
 }
 
 export async function replayDeadLetterAccessLog(path?: string): Promise<{ replayed: number; failed: number }> {
-  const batcher = requireBatcher(accessLogBatcherToken)
-  return replayDeadLetter(
-    path ?? deadLetterPath(),
-    accessLogItemSchema,
-    (items) => batcher.ingest(items),
-    getLogger('analytics.batcher'),
-  )
+  const queue = requireTaskQueue(accessLogQueueToken)
+  return replayDeadLetter(path ?? deadLetterPath(), accessLogItemSchema, (items) => queue.ingest(items), log)
 }

@@ -2,22 +2,21 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { listPublicFriends } from '@kobato/server/domains/friends/service'
 import { adminFriendsRouter } from '@kobato/server/http/controllers/admin/friends.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch } from '@kobato/test/fetch'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const db = getTestDb()
 
 const mockFetch = installFetch()
@@ -201,12 +200,12 @@ describe('integration / friends apply', () => {
 
 describe('integration / friends apply → admin approve', () => {
   beforeEach(() => {
-    initAllBatchers(getTestDatabaseHandle())
+    resetTaskQueues()
   })
 
   afterEach(async () => {
-    await flushAuditLog()
-    await resetAllBatchers()
+    await drainRuntimeTasks()
+    resetTaskQueues()
   })
 
   it('flips visible on approve and the friend appears in listPublicFriends', async () => {

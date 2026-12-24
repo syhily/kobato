@@ -1,23 +1,18 @@
 import type { EnrichedAccessEvent } from '@kobato/db/duckdb/access-events'
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
-import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 import type { AccessLogItem } from '@kobato/server/domains/analytics/batcher'
 
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
+import { drainAccessLog, pushAccessEvent, replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/batcher'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let analyticsHandle: AnalyticsHandle
-
-import { flushAccessLog, pushAccessEvent, replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/batcher'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-
-let handle: DatabaseHandle
 
 function makeEvent(overrides: Partial<EnrichedAccessEvent> = {}): EnrichedAccessEvent {
   return {
@@ -75,33 +70,32 @@ function makeItem(
 describe('analytics batcher (DuckDB appender)', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
-    await resetAllBatchers()
+    resetTaskQueues()
     if (analyticsHandle?.closed === false) {
       await closeTestAnalyticsDb(analyticsHandle)
     }
-    handle = getTestDatabaseHandle()
     analyticsHandle = await createTestAnalyticsDb()
     resetAnalyticsEngine()
     adoptAnalyticsHandle(analyticsHandle)
     await analyticsHandle.writer.run('DELETE FROM access_events')
     await analyticsHandle.writer.run('DELETE FROM device_env_server')
-    initAllBatchers(handle)
+    resetTaskQueues()
   })
 
   afterAll(async () => {
-    await resetAllBatchers()
+    resetTaskQueues()
     resetAnalyticsEngine()
     await closeTestAnalyticsDb(analyticsHandle)
   })
 
   it('flushes an empty batch immediately', async () => {
-    const result = await flushAccessLog()
+    const result = await drainAccessLog()
     expect(result).toEqual({ committed: 0, deadLettered: 0 })
   })
 
   it('pushes and flushes events into DuckDB access_events', async () => {
     pushAccessEvent(makeItem())
-    const result = await flushAccessLog()
+    const result = await drainAccessLog()
     expect(result).toEqual({ committed: 1, deadLettered: 0 })
 
     const rows = await analyticsHandle.reader.runAndReadAll(
@@ -119,7 +113,7 @@ describe('analytics batcher (DuckDB appender)', () => {
 
   it('writes the paired device_env_server row in the same flush', async () => {
     pushAccessEvent(makeItem())
-    await flushAccessLog()
+    await drainAccessLog()
 
     const rows = await analyticsHandle.reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, platform, arch, accept_language AS acceptLanguage FROM device_env_server',
@@ -144,7 +138,7 @@ describe('analytics batcher (DuckDB appender)', () => {
       makeEnvServer({ eventId: '00000000-0000-4000-8000-0000000000ee' }),
     )
     pushAccessEvent(item)
-    const failed = await flushAccessLog()
+    const failed = await drainAccessLog()
     expect(failed.deadLettered).toBe(1)
     expect(failed.committed).toBe(0)
 
@@ -158,7 +152,7 @@ describe('analytics batcher (DuckDB appender)', () => {
       makeEnvServer({ eventId: '00000000-0000-4000-8000-0000000000bb' }),
     )
     pushAccessEvent(retryItem)
-    expect(await flushAccessLog()).toEqual({ committed: 1, deadLettered: 0 })
+    expect(await drainAccessLog()).toEqual({ committed: 1, deadLettered: 0 })
     const retried = await analyticsHandle.reader.runAndReadAll(
       `SELECT count(*) AS c FROM access_events WHERE blob1 = '/must-not-orphan'`,
     )
@@ -167,15 +161,15 @@ describe('analytics batcher (DuckDB appender)', () => {
 
   it('skips the sidecar append for a legacy item (envServer null)', async () => {
     pushAccessEvent(makeItem({}, null))
-    await flushAccessLog()
+    await drainAccessLog()
 
     const rows = await analyticsHandle.reader.runAndReadAll('SELECT count(*) AS c FROM device_env_server')
     expect(rows.getRowObjects()[0]?.c).toBe(0n)
   })
 
   it('throws when pushing before initialization', async () => {
-    await resetAllBatchers()
-    expect(() => pushAccessEvent(makeItem())).toThrow('not initialized')
+    await disposeAllTaskQueues()
+    expect(() => pushAccessEvent(makeItem())).toThrow('not active')
   })
 
   it('replays dead-letter events (none on disk → no-op)', async () => {
@@ -193,7 +187,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     )
     try {
       expect(await replayDeadLetterAccessLog(path)).toEqual({ replayed: 1, failed: 0 })
-      await flushAccessLog()
+      await drainAccessLog()
 
       const rows = await analyticsHandle.reader.runAndReadAll(
         'SELECT event_id::VARCHAR AS eventId, blob1 AS path FROM access_events',

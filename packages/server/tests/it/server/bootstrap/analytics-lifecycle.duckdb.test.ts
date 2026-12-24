@@ -11,11 +11,10 @@ import {
   runAnalyticsMaintenance,
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { flushAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/batcher'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { drainAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/batcher'
+import { resetTaskQueues, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -60,19 +59,19 @@ async function accessLogPaths(handle: AnalyticsHandle): Promise<unknown[]> {
 }
 
 beforeEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   if (analyticsHandle?.closed === false) {
     await closeTestAnalyticsDb(analyticsHandle)
   }
   analyticsHandle = await createTestAnalyticsDb()
   resetAnalyticsEngine()
   adoptAnalyticsHandle(analyticsHandle)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   stagingDir = mkdtempSync(join(tmpdir(), 'kobato-snapshot-'))
 })
 
 afterAll(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   resetAnalyticsEngine()
   if (analyticsHandle?.closed === false) {
     await closeTestAnalyticsDb(analyticsHandle)
@@ -84,7 +83,7 @@ describe('snapshotAnalyticsTo', () => {
   it('archives a consistent copy: the staged file opens and carries every pre-snapshot row', async () => {
     pushAccessEvent({ event: makeEvent({ path: '/a' }), envServer: null })
     pushAccessEvent({ event: makeEvent({ path: '/b' }), envServer: null })
-    await flushAccessLog()
+    await drainAccessLog()
 
     const stagingPath = join(stagingDir, 'analytics.duckdb')
     expect(await snapshotAnalyticsTo(stagingPath)).toBe(true)
@@ -112,7 +111,7 @@ describe('snapshotAnalyticsTo', () => {
     pushAccessEvent({ event: makeEvent({ path: '/before' }), envServer: null })
     expect(await snapshotAnalyticsTo(join(stagingDir, 'analytics.duckdb'))).toBe(true)
 
-    await flushAccessLog()
+    await drainAccessLog()
     expect(await accessLogPaths(analyticsHandle)).toEqual(['/before', '/during'])
   })
 
@@ -121,7 +120,7 @@ describe('snapshotAnalyticsTo', () => {
     await expect(snapshotAnalyticsTo(stagingPath)).rejects.toThrow()
 
     pushAccessEvent({ event: makeEvent({ path: '/after-failure' }), envServer: null })
-    const result = await flushAccessLog()
+    const result = await drainAccessLog()
     expect(result).toEqual({ committed: 1, deadLettered: 0 })
     expect(await accessLogPaths(analyticsHandle)).toEqual(['/after-failure'])
   })
@@ -132,7 +131,7 @@ describe('snapshotAnalyticsTo', () => {
       envServer: null,
     })
     pushAccessEvent({ event: makeEvent({ path: '/new', ts: new Date() }), envServer: null })
-    await flushAccessLog()
+    await drainAccessLog()
 
     const realWriter = analyticsHandle.writer
     const decorated = unsafeCast<DuckDbEngine['writer']>(Object.create(realWriter))

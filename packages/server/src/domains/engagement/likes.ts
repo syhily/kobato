@@ -3,11 +3,8 @@ import type { EntityTarget } from '@kobato/db/sqlite/target'
 
 import { makeToken } from '@kobato/api/floor/auth/security'
 import { purgeOldLikeTokens, recordLikeAndCount } from '@kobato/db/sqlite/operations/engagement/like'
-import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
-import { getLogger } from '@kobato/server/infra/logger'
+import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
 import { startOfDay, subDays } from 'date-fns'
-
-const log = getLogger('content.likes')
 
 export async function increaseLikes(db: Database, target: EntityTarget): Promise<{ likes: number; token: string }> {
   const token = makeToken(64)
@@ -22,29 +19,10 @@ export async function purgeStaleLikeTokens(db: Database): Promise<void> {
 
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000
 
-let sweepTimer: NodeJS.Timeout | undefined
-let sweepDb: Database | undefined
-
-export function startLikeTokenSweep(db: Database): void {
-  if (sweepTimer !== undefined) {
-    return
-  }
-  sweepDb = db
-  sweepTimer = setInterval(() => {
-    if (sweepDb) {
-      void purgeStaleLikeTokens(sweepDb).catch((err) => {
-        log.warn('background sweep failed', { error: err })
-      })
-    }
-  }, SWEEP_INTERVAL_MS)
-  sweepTimer.unref?.()
-}
-
-export function resetLikeTokenSweep(): void {
-  if (sweepTimer !== undefined) {
-    clearInterval(sweepTimer)
-    sweepTimer = undefined
-  }
-}
-
-onDevHostDispose('domains/content/likes', resetLikeTokenSweep)
+registerJob({
+  name: 'engagement.like-token-sweep',
+  nextDelayMs: () => SWEEP_INTERVAL_MS,
+  run: async () => {
+    await purgeStaleLikeTokens(jobDb())
+  },
+})

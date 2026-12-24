@@ -31,7 +31,7 @@ function schedule(raw: RawAccessEvent): void {
   void pending.finally(() => inflightTracks.delete(pending))
 }
 
-export async function flushTrackedEvents(): Promise<void> {
+export async function drainInflightTracks(): Promise<void> {
   while (inflightTracks.size > 0) {
     await Promise.allSettled(inflightTracks)
   }

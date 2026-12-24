@@ -8,12 +8,12 @@ import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { accountRouter } from '@kobato/server/http/controllers/account/account.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import bcrypt from 'bcryptjs'
@@ -46,13 +46,13 @@ const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   clearRateLimits()
   vi.clearAllMocks()
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
 })
 
 const PASSKEY_ON: BlogSettingsBundle = {
@@ -170,7 +170,7 @@ async function seedRegChallenge(challenge: string, userId: number, deviceName: s
 }
 
 async function auditRowsFor(action: string): Promise<(typeof auditLog.$inferSelect)[]> {
-  await flushAuditLog()
+  await drainRuntimeTasks()
   return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 

@@ -1,10 +1,10 @@
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -14,7 +14,7 @@ import {
   writeLine,
 } from '@kobato/server/tests/utils/memory-probe'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
@@ -60,7 +60,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
   await rm(OG_FONT_PATH, { force: true })
@@ -68,7 +68,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 

@@ -2,11 +2,11 @@ import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqli
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -15,12 +15,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 beforeEach(() => {
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 async function seedUser(overrides: Record<string, unknown> = {}): Promise<number> {
@@ -102,7 +102,7 @@ describe('establishLoginSession', () => {
 
     const result = await establishLoginSession(db, emptySession(), dbUser, buildRequest(), '203.0.113.3')
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
 
     const events = await db.select().from(auditLog).where(eq(auditLog.resourceId, result.sid)).limit(1)
     expect(events).toHaveLength(1)

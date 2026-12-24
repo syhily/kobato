@@ -5,11 +5,11 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { issueResetToken } from '@kobato/server/domains/identity/verification-tokens'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { makeRouteContext } from '@tests/utils/context'
 import { orpcStubCookies } from '@tests/utils/orpc-client-mock'
@@ -31,7 +31,7 @@ const { clientAction } = await import('@/routes/auth/signin')
 let testSession: BlogSession
 
 beforeEach(async () => {
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await clearAllTables(db)
   await db.insert(user).values({
     name: 'Gatekeeper',
@@ -46,8 +46,8 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 async function seedUser(overrides: Record<string, unknown> = {}) {
@@ -137,7 +137,7 @@ describe('routes/signin — password-reset session-revocation (real db + tokens)
       .where(and(eq(verification.purpose, 'password-reset'), eq(verification.userId, admin.id)))
     expect(tokens).toHaveLength(0)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const completes = await db.select().from(auditLog).where(eq(auditLog.action, 'password_reset_complete'))
     expect(completes).toHaveLength(1)
     expect(completes[0]!.resourceId).toBe(String(admin.id))

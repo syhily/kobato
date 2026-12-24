@@ -14,7 +14,6 @@ import { rescheduleBackup } from '@kobato/server/bootstrap/schedulers/backup-sch
 import { rescheduleGeoipUpdate } from '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
 import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
-import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/engagement/likes'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/engagement/webmentions/enqueue'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
@@ -22,21 +21,21 @@ import { runAssetUrlBackfillOnceAtBoot } from '@kobato/server/domains/publishing
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
 import { clearLocalizedOutputs, wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
 import { isVitest } from '@kobato/server/infra/config'
-import {
-  flushAllBatchers,
-  initAllBatchers,
-  replayAllDeadLetters,
-  resetAllBatchers,
-} from '@kobato/server/infra/db/batcher-registry'
 import { sweepOrphanedJobRuns } from '@kobato/server/infra/db/job-run-recorder'
 import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
+import {
+  disposeAllTaskQueues,
+  drainAllTaskQueues,
+  initTaskQueues,
+  replayTaskQueueDeadLetters,
+  setJobHandleGetter,
+} from '@kobato/server/infra/job-registry'
 import '@kobato/server/domains/analytics/batcher'
 import '@kobato/server/domains/analytics/service'
 import '@kobato/server/domains/audit/batcher'
-import { setJobHandleGetter } from '@kobato/server/infra/job-registry'
 import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
@@ -65,8 +64,7 @@ async function migrateContentDatabase(db: Database): Promise<void> {
 function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
   setJobHandleGetter({ getDatabaseHandle: () => engine.get() })
   wireWebmentionPostPublishHook()
-  initAllBatchers(handle)
-  startLikeTokenSweep(handle.db)
+  initTaskQueues()
   return handle
 }
 
@@ -116,7 +114,7 @@ async function runBoot(): Promise<void> {
 
     if (!isVitest()) {
       await initAnalyticsDatabase(getDb())
-      void replayAllDeadLetters()
+      void replayTaskQueueDeadLetters()
       await sweepStaleRestoreDirs()
     }
 
@@ -152,9 +150,8 @@ async function runBoot(): Promise<void> {
 }
 
 async function prepareDatabaseForRestore(): Promise<void> {
-  await flushAllBatchers()
-  await resetAllBatchers()
-  resetLikeTokenSweep()
+  await drainAllTaskQueues()
+  await disposeAllTaskQueues()
   await engine.closeForSwap()
   await closeAnalyticsForRestore()
 }

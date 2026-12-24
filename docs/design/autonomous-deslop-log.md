@@ -33,9 +33,7 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [M5] 目标：后台任务与批处理生命周期统一（roadmap 6.3） |
-  计划触碰的目录：`packages/server/src/infra`、`packages/server/src/domains/{analytics,audit,identity}`、`packages/server/src/bootstrap`、`packages/server/tests` |
-  当前子步骤：实证勘察 | 已连续全量失败次数：0
+- [M7] 目标：审计发射与横切关注点统一（roadmap 6.5：契约 meta 声明审计 + `auditEventMiddleware` 统一在 handler 成功返回后发射，清理常规 CRUD 手抄审计块，改写 `audit-action-vocabulary` 78 计数 pin） | 计划触碰的目录：`packages/api/src/rpc`、`packages/api/src/contracts/admin`、`packages/server/src/http`、`packages/server/src/domains/audit` | 当前子步骤：契约 meta 与中间件落地、先迁 tags/categories/friends | 已连续全量失败次数：0
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -324,6 +322,18 @@
   `unsafeCast`、走 `rpcEnvelopeSchema` + `serializer.deserialize`；`stub-kobato.ts` 无 `loaderData<T>`；全测试目录禁
   `parseRpcJson<` 与 `loaderData<` 泛型调用）。
 - 外部兼容确认：纯测试与测试工具边界重构，生产代码零行为改动；roadmap 第 0 节 **M4** 已勾选。
+
+### [M5] 后台任务与批处理生命周期统一（阶段一里程碑） — 完成于 2026-12-25
+
+- 改了什么：
+  - 新建 `infra/batch-queue.ts`：`BatchQueue<T,W>`（数组成员队列）与 `CounterBatchQueue`（计数累加队列）共享 `DrainLoop` 状态机，统一缓冲、阈值触发、延迟 tick、并发去重、pause/drain、失败归还/重试、buffer 上限丢弃告警和 dead-letter 落盘/重放。删除 `infra/db/insert-batcher.ts` 与 `infra/db/batcher-registry.ts` 两个平行模块。
+  - 队列生命周期并入 `infra/job-registry.ts`（`registerTaskQueue`/`drainAllTaskQueues`/`pauseTaskQueues`/`resumeTaskQueues`/`resetTaskQueues`/`disposeAllTaskQueues`/`replayTaskQueueDeadLetters`）；唯一 shutdown hook（priority 1000）按固定顺序“停 jobs timer → 停队列 timer → 排空全部队列”执行（DB/engine close hook 在 priority 0 之后运行），4 个 batcher 模块零 `registerShutdownHook`。
+  - 4 个 batcher 改为 `BatchQueue`/`CounterBatchQueue` 实例注册，writer 惰性读取当前 DB handle（`jobDb()`）或当前 analytics writer（`engine.get().writer`），换库无需销毁重建队列；删除 `likes.ts` 私有 `setInterval` 改为 `registerJob('engagement.like-token-sweep')`。
+  - 测试迁移约 68 个文件：删除约 300 处 `initAllBatchers`/`resetAllBatchers` 散点样板，新增 `tests/utils/drain-tasks.ts` 的 `drainRuntimeTasks()`（排空 in-flight 采集 + 全部队列），删除 `flushAuditLog`/`flushAccessLog`/`flushPageViews`/`flushDeviceEnvBeacons`/`flushTrackedEvents` 测试专用导出包装（需要精确 `FlushResult` 断言的测试用公开的 `drainAuditLog`/`drainAccessLog`/`drainDeviceEnvBeacons`）。
+- 量化变化：删除 2 个 infra 平行模块 + 2 个 pin 旧内部类的测试文件，新增 `batch-queue.ts`、`batch-queue.test.ts`、`task-queue-lifecycle.test.ts`。
+- 防复发护栏：`apps/kobato/tests/arch/runtime-boundaries.test.ts` 新增 M5 断言与正例 probe（`batcher-registry`/`insert-batcher` 文件与 import 不存在、`batch-queue.ts` 与 `domains/**` 零 `registerShutdownHook`、测试不 import 旧 batcher 模块或 `flushXxx` 包装）；`batch-queue.test.ts` pin 住构造 `BatchQueue` 不改写 `lifecycle` hooks。
+- 全量验证：第 1 次全量（`/tmp/m5.log`）仅 `job-registry-parity.test.ts` 未 import `likes.ts`（`server-wiring-inventory` 要求所有 registerJob 模块在 parity 测试 import 列表内）；已补 import，第 2 次全量 `/tmp/m5-r2.log` `EXIT=0`，1556 files / 15014 tests 通过，lint 0 warnings 0 errors，build 全绿。roadmap M5 已勾选。
+
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

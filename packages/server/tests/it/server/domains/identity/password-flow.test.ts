@@ -7,7 +7,6 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/identity/password-reset'
 import {
   issueOtpToken,
@@ -16,12 +15,13 @@ import {
   issueSignInLinkToken,
   peekToken,
 } from '@kobato/server/domains/identity/verification-tokens'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { listRateLimitKeys, clearRateLimits } from '@kobato/server/infra/rate-limit'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { clearRateLimits, listRateLimitKeys } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'
 import { and, eq, sql } from 'drizzle-orm'
@@ -73,7 +73,7 @@ async function resetTokenRow(userId: number) {
 }
 
 async function auditRowsFor(action: string) {
-  await flushAuditLog()
+  await drainRuntimeTasks()
   return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 
@@ -110,7 +110,7 @@ async function resetLinkFromMail(): Promise<URL> {
 }
 
 beforeEach(async () => {
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await clearAllTables(db)
   clearRateLimits()
   vi.clearAllMocks()
@@ -119,8 +119,8 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
   mail.restore()
 })
 

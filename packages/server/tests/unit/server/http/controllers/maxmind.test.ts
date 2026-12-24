@@ -5,9 +5,8 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ensureCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { adminSession } from '@kobato/server/tests/utils/session'
@@ -42,12 +41,12 @@ beforeEach(async () => {
   rmSync(MAXMIND_DB_PATH, { force: true })
   rmSync(`${MAXMIND_DB_PATH}.upload`, { force: true })
   rmSync(MAXMIND_META_PATH, { force: true })
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 

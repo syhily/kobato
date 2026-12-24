@@ -5,7 +5,7 @@ import type { DeviceEnvClientRow, DeviceEnvServerRow } from '@kobato/db/duckdb/d
 import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
-import { settleAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -27,7 +27,7 @@ export async function closeTestAnalyticsDb(handle: AnalyticsHandle): Promise<voi
   if (index !== -1) {
     handles.splice(index, 1)
   }
-  await settleAllBatchers()
+  await drainRuntimeTasks()
   await closeAnalyticsDatabase(handle)
 }
 

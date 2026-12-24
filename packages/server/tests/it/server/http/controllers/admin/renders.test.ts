@@ -2,10 +2,10 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { content, postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminRendersRouter } from '@kobato/server/http/controllers/admin/renders.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
@@ -52,12 +52,12 @@ async function seedPublishedPost(plainText: string): Promise<number> {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 describe('adminRendersRouter.math', () => {
@@ -124,7 +124,7 @@ describe('adminRendersRouter.reindexSearch', () => {
     expect(byPostId.get(first)).toContain('Alpha body text')
     expect(byPostId.get(second)).toContain('Beta body text')
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'search_reindexed'))
     expect(auditRows).toHaveLength(2)
   })
@@ -175,7 +175,7 @@ describe('adminRendersRouter.reprojectBodies', () => {
     const again = await call(adminRendersRouter.reprojectBodies, {}, { context: adminCtx(admin) })
     expect(again).toEqual({ processed: 2, failed: 0, rewritten: 0, total: 2, nextOffset: null })
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'body_projection_rebuilt'))
     expect(auditRows).toHaveLength(3)
     expect(auditRows[0]!.resourceType).toBe('cache')

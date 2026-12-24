@@ -1,12 +1,10 @@
-import type { Database } from '@kobato/db/sqlite/database'
 import type z from 'zod'
 
 import { toJsonSafe } from '@kobato/server/infra/json'
-import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger, type Logger } from '@kobato/server/infra/logger'
 import { appendFile, readFile, rename, writeFile } from 'node:fs/promises'
 
-export interface InsertBatcherOptions {
+export interface BatchQueueOptions {
   flushIntervalMs: number
   flushThreshold: number
   maxBufferSize?: number
@@ -19,41 +17,42 @@ export interface FlushResult {
   deadLettered: number
 }
 
-export abstract class FlushLoop<Pending, Result> {
+const EMPTY_FLUSH: FlushResult = { committed: 0, deadLettered: 0 }
+
+interface DrainStrategy<Batch, Result> {
+  takePending(): Batch | null
+  writePending(batch: Batch): Result | Promise<Result>
+  onWriteFailed(batch: Batch, error: unknown): Result | Promise<Result>
+}
+
+class DrainLoop<Batch, Result> {
   private timer: NodeJS.Timeout | null = null
   private flushing: Promise<Result> | null = null
   private paused = false
   protected readonly log: Logger
-  private readonly shutdownHook: () => Promise<void>
 
   constructor(
     private readonly flushIntervalMs: number,
     scope: string,
     private readonly emptyResult: Result,
+    private readonly strategy: DrainStrategy<Batch, Result>,
   ) {
     this.log = getLogger(scope)
-    this.shutdownHook = async () => {
-      await this.flushForTeardown()
-    }
-    registerShutdownHook(this.shutdownHook, 100)
   }
 
-  dispose(): void {
-    unregisterShutdownHook(this.shutdownHook)
+  stopTimer(): void {
     if (this.timer !== null) {
       clearTimeout(this.timer)
       this.timer = null
     }
-    this.takePending()
   }
 
-  protected abstract takePending(): Pending | null
+  dispose(): void {
+    this.stopTimer()
+    this.strategy.takePending()
+  }
 
-  protected abstract writePending(pending: Pending): Result | Promise<Result>
-
-  protected abstract onWriteFailed(pending: Pending, error: unknown): Result | Promise<Result>
-
-  protected armFlushTimer(): void {
+  armFlushTimer(): void {
     if (this.paused) {
       return
     }
@@ -78,7 +77,7 @@ export abstract class FlushLoop<Pending, Result> {
     if (this.flushing !== null) {
       await this.flushing
     }
-    await this.drain()
+    await this.drainLoop()
   }
 
   resume(): void {
@@ -93,18 +92,18 @@ export abstract class FlushLoop<Pending, Result> {
     if (this.paused) {
       return this.emptyResult
     }
-    return this.drain()
+    return this.drainLoop()
   }
 
-  async flushForTeardown(): Promise<Result> {
-    return this.drain()
+  async drain(): Promise<Result> {
+    return this.drainLoop()
   }
 
   settle(): Promise<Result> {
     return (this.flushing ?? Promise.resolve(this.emptyResult)).catch(() => this.emptyResult)
   }
 
-  private async drain(): Promise<Result> {
+  private async drainLoop(): Promise<Result> {
     if (this.flushing) {
       return this.flushing
     }
@@ -112,23 +111,23 @@ export abstract class FlushLoop<Pending, Result> {
       clearTimeout(this.timer)
       this.timer = null
     }
-    const pending = this.takePending()
+    const pending = this.strategy.takePending()
     if (pending === null) {
       return this.emptyResult
     }
     this.flushing = (async () => {
-      let current: Pending = pending
+      let current: Batch = pending
       try {
         for (;;) {
           let result: Result
           try {
-            result = await this.writePending(current)
+            result = await this.strategy.writePending(current)
           } catch (error) {
-            const failed = await this.onWriteFailed(current, error)
+            const failed = await this.strategy.onWriteFailed(current, error)
             this.armFlushTimer()
             return failed
           }
-          const more = this.takePending()
+          const more = this.strategy.takePending()
           if (more === null) {
             return result
           }
@@ -142,22 +141,28 @@ export abstract class FlushLoop<Pending, Result> {
   }
 }
 
-export abstract class InsertBatcher<T, W = Database> extends FlushLoop<T[], FlushResult> {
+export class BatchQueue<T, W = unknown> implements DrainStrategy<T[], FlushResult> {
+  private readonly loop: DrainLoop<T[], FlushResult>
   private buffer: T[] = []
   private readonly maxBufferSize: number
   private dropped = 0
   private overflowing = false
 
+  private readonly log: Logger
+
   constructor(
-    private readonly opts: InsertBatcherOptions,
+    private readonly options: BatchQueueOptions,
     scope: string,
     private readonly resolveWriter: () => W,
+    private readonly writeBatch: (writer: W, items: T[]) => void | Promise<void>,
+    private readonly onFailure: (items: T[], error: unknown) => Promise<FlushResult>,
   ) {
-    super(opts.flushIntervalMs, scope, { committed: 0, deadLettered: 0 })
-    this.maxBufferSize = opts.maxBufferSize ?? DEFAULT_MAX_BUFFER_SIZE
+    this.maxBufferSize = options.maxBufferSize ?? DEFAULT_MAX_BUFFER_SIZE
+    this.log = getLogger(scope)
+    this.loop = new DrainLoop<T[], FlushResult>(options.flushIntervalMs, scope, EMPTY_FLUSH, this)
   }
 
-  protected takePending(): T[] | null {
+  takePending(): T[] | null {
     if (this.buffer.length === 0) {
       return null
     }
@@ -166,25 +171,22 @@ export abstract class InsertBatcher<T, W = Database> extends FlushLoop<T[], Flus
     return snapshot
   }
 
-  protected async writePending(pending: T[]): Promise<FlushResult> {
-    await this.insertBatch(this.resolveWriter(), pending)
-    this.log.debug('flushed batch', { count: pending.length })
-    return { committed: pending.length, deadLettered: 0 }
+  writePending(items: T[]): Promise<FlushResult> {
+    return Promise.resolve(this.writeBatch(this.resolveWriter(), items)).then(() => {
+      this.log.debug('flushed batch', { count: items.length })
+      return { committed: items.length, deadLettered: 0 }
+    })
   }
 
-  protected async onWriteFailed(pending: T[], error: unknown): Promise<FlushResult> {
+  onWriteFailed(items: T[], error: unknown): Promise<FlushResult> {
     this.log.error('batch insert failed', {
       err: error instanceof Error ? error.message : String(error),
-      count: pending.length,
+      count: items.length,
     })
-    return this.onInsertFailed(pending, error)
+    return this.onFailure(items, error)
   }
 
-  protected abstract insertBatch(writer: W, events: T[]): void | Promise<void>
-
-  protected abstract onInsertFailed(events: T[], error: unknown): Promise<FlushResult>
-
-  push(event: T): void {
+  push(item: T): void {
     if (this.buffer.length >= this.maxBufferSize) {
       this.dropped += 1
       if (!this.overflowing) {
@@ -197,18 +199,127 @@ export abstract class InsertBatcher<T, W = Database> extends FlushLoop<T[], Flus
       return
     }
     this.overflowing = false
-    this.buffer.push(event)
-
-    if (this.buffer.length >= this.opts.flushThreshold) {
+    this.buffer.push(item)
+    if (this.buffer.length >= this.options.flushThreshold) {
       void this.flush()
       return
     }
-
-    this.armFlushTimer()
+    this.loop.armFlushTimer()
   }
 
-  ingest(events: T[]): void | Promise<void> {
-    return this.insertBatch(this.resolveWriter(), events)
+  ingest(items: T[]): void | Promise<void> {
+    return this.writeBatch(this.resolveWriter(), items)
+  }
+
+  flush(): Promise<FlushResult> {
+    return this.loop.flush()
+  }
+
+  drain(): Promise<FlushResult> {
+    return this.loop.drain()
+  }
+
+  pause(): Promise<void> {
+    return this.loop.pause()
+  }
+
+  resume(): void {
+    this.loop.resume()
+  }
+
+  settle(): Promise<FlushResult> {
+    return this.loop.settle()
+  }
+
+  dispose(): void {
+    this.loop.dispose()
+  }
+
+  stopTimer(): void {
+    this.loop.stopTimer()
+  }
+}
+
+export class CounterBatchQueue {
+  private readonly loop: DrainLoop<Map<string, number>, void>
+  private buffer = new Map<string, number>()
+  private readonly log: Logger
+
+  constructor(
+    private readonly options: BatchQueueOptions,
+    scope: string,
+    writeCounts: (counts: Map<string, number>) => void | Promise<void>,
+  ) {
+    this.log = getLogger(scope)
+    this.loop = new DrainLoop<Map<string, number>, void>(options.flushIntervalMs, scope, undefined, {
+      takePending: () => {
+        if (this.buffer.size === 0) {
+          return null
+        }
+        const snapshot = this.buffer
+        this.buffer = new Map()
+        return snapshot
+      },
+      writePending: async (pending) => {
+        await writeCounts(pending)
+        this.log.debug('flushed counters', { keys: pending.size })
+      },
+      onWriteFailed: (pending, error) => {
+        this.log.error('counter flush failed; counts retry with the next batch', {
+          err: error instanceof Error ? error.message : String(error),
+          keys: pending.size,
+        })
+        for (const [key, count] of pending) {
+          this.buffer.set(key, (this.buffer.get(key) ?? 0) + count)
+        }
+        this.loop.armFlushTimer()
+      },
+    })
+  }
+
+  increment(key: string): void {
+    const next = (this.buffer.get(key) ?? 0) + 1
+    this.buffer.set(key, next)
+    if (next >= this.options.flushThreshold) {
+      void this.flush()
+      return
+    }
+    this.loop.armFlushTimer()
+  }
+
+  pendingDelta(key: string): number {
+    return this.buffer.get(key) ?? 0
+  }
+
+  flush(): Promise<void> {
+    return this.loop.flush()
+  }
+
+  drain(): Promise<void> {
+    return this.loop.drain()
+  }
+
+  pause(): Promise<void> {
+    return this.loop.pause()
+  }
+
+  resume(): void {
+    this.loop.resume()
+  }
+
+  settle(): Promise<void> {
+    return this.loop.settle()
+  }
+
+  dispose(): void {
+    if (this.buffer.size > 0) {
+      this.log.warn('counter batcher dropped with unflushed counts', { keys: this.buffer.size })
+    }
+    this.loop.dispose()
+  }
+
+  stopTimer(): void {
+    this.loop.dispose()
   }
 }
 

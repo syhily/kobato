@@ -4,12 +4,12 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { fontCssKey } from '@kobato/server/domains/media/fonts/storage'
 import { uploadFont } from '@kobato/server/domains/media/fonts/upload'
 import { fontSplitAlgorithmVersion } from '@kobato/server/domains/media/fonts/vendor/napi-split'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { writeFileBytes } from '@kobato/server/tests/utils/byte-file'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -20,7 +20,7 @@ import {
 } from '@kobato/server/tests/utils/memory-probe'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
@@ -71,14 +71,14 @@ afterAll(async () => {
 beforeEach(async () => {
   setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
   auth = await seedAdminSession(db, 'font-package-memory-csrf')
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   await disarmStagedUploadsForTests(uploadsRoot)
   resetStorageBackends()
   mem.reset()

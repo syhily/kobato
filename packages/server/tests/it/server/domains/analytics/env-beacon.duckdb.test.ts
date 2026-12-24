@@ -1,17 +1,15 @@
 import type { DeviceEnvBeacon } from '@kobato/api/contracts/public/analytics'
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
-import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import {
-  flushDeviceEnvBeacons,
+  drainDeviceEnvBeacons,
   pushDeviceEnvBeacon,
   replayDeadLetterDeviceEnv,
   toDeviceEnvClientRow,
 } from '@kobato/server/domains/analytics/env-beacon'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -33,24 +31,22 @@ function makeBeacon(overrides: Partial<DeviceEnvBeacon> = {}): DeviceEnvBeacon {
 }
 
 let analyticsHandle: AnalyticsHandle
-let handle: DatabaseHandle
 
 beforeEach(async () => {
   vi.clearAllMocks()
-  await resetAllBatchers()
+  resetTaskQueues()
   if (analyticsHandle?.closed === false) {
     await closeTestAnalyticsDb(analyticsHandle)
   }
-  handle = getTestDatabaseHandle()
   analyticsHandle = await createTestAnalyticsDb()
   resetAnalyticsEngine()
   adoptAnalyticsHandle(analyticsHandle)
   await analyticsHandle.writer.run('DELETE FROM device_env_client')
-  initAllBatchers(handle)
+  resetTaskQueues()
 })
 
 afterAll(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
@@ -89,12 +85,12 @@ describe('toDeviceEnvClientRow', () => {
 
 describe('DeviceEnvBeaconBatcher', () => {
   it('flushes an empty batch immediately', async () => {
-    expect(await flushDeviceEnvBeacons()).toEqual({ committed: 0, deadLettered: 0 })
+    expect(await drainDeviceEnvBeacons()).toEqual({ committed: 0, deadLettered: 0 })
   })
 
   it('writes a beacon into device_env_client', async () => {
     pushDeviceEnvBeacon(makeBeacon())
-    expect(await flushDeviceEnvBeacons()).toEqual({ committed: 1, deadLettered: 0 })
+    expect(await drainDeviceEnvBeacons()).toEqual({ committed: 1, deadLettered: 0 })
 
     const rows = await analyticsHandle.reader.runAndReadAll(`
       SELECT
@@ -125,7 +121,7 @@ describe('DeviceEnvBeaconBatcher', () => {
   it('drops duplicate event ids within one batch, keeping the first row', async () => {
     pushDeviceEnvBeacon(makeBeacon({ viewportW: 100 }))
     pushDeviceEnvBeacon(makeBeacon({ viewportW: 200 }))
-    const result = await flushDeviceEnvBeacons()
+    const result = await drainDeviceEnvBeacons()
     expect(result.deadLettered).toBe(0)
 
     const rows = await analyticsHandle.reader.runAndReadAll(
@@ -137,11 +133,11 @@ describe('DeviceEnvBeaconBatcher', () => {
   it('skips rows already stored and still appends the rest of the batch', async () => {
     const otherId = '00000000-0000-4000-8000-0000000000bf'
     pushDeviceEnvBeacon(makeBeacon({ viewportW: 100 }))
-    await flushDeviceEnvBeacons()
+    await drainDeviceEnvBeacons()
 
     pushDeviceEnvBeacon(makeBeacon({ viewportW: 200 }))
     pushDeviceEnvBeacon(makeBeacon({ eventId: otherId, viewportW: 300 }))
-    const result = await flushDeviceEnvBeacons()
+    const result = await drainDeviceEnvBeacons()
     expect(result.deadLettered).toBe(0)
 
     const rows = await analyticsHandle.reader.runAndReadAll(
@@ -154,8 +150,8 @@ describe('DeviceEnvBeaconBatcher', () => {
   })
 
   it('throws when pushing before initialization', async () => {
-    await resetAllBatchers()
-    expect(() => pushDeviceEnvBeacon(makeBeacon())).toThrow('not initialized')
+    await disposeAllTaskQueues()
+    expect(() => pushDeviceEnvBeacon(makeBeacon())).toThrow('not active')
   })
 
   it('replays its own dead-letter file', async () => {
@@ -165,7 +161,7 @@ describe('DeviceEnvBeaconBatcher', () => {
     writeFileSync(path, `${JSON.stringify({ ...row, timestamp: row.timestamp.getTime() })}\n`, 'utf-8')
     try {
       expect(await replayDeadLetterDeviceEnv(path)).toEqual({ replayed: 1, failed: 0 })
-      await flushDeviceEnvBeacons()
+      await drainDeviceEnvBeacons()
 
       const rows = await analyticsHandle.reader.runAndReadAll(
         'SELECT event_id::VARCHAR AS eventId, has_static AS hasStatic FROM device_env_client',

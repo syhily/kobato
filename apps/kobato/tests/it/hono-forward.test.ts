@@ -6,10 +6,10 @@ import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { postChunked } from '@kobato/test/post-chunked'
 import { Hono } from 'hono'
 import { requestId } from 'hono/request-id'
@@ -58,12 +58,12 @@ afterAll(async () => {
 beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   resetBlogSettingsForTests()
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
 })
 
 describe('sayaka-style forwarder in front of the kobato RPC perimeter', () => {

@@ -4,7 +4,6 @@ import type { PutStreamInput, StorageBackend } from '@kobato/server/infra/storag
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { createBackup } from '@kobato/server/domains/backup/backup'
 import {
   parkEncryptedUpload,
@@ -19,12 +18,13 @@ import {
 } from '@kobato/server/domains/backup/restore-machine'
 import { resetStagingProgress } from '@kobato/server/domains/backup/restore-progress'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
 import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { ORPCError, call } from '@orpc/server'
@@ -63,7 +63,7 @@ const enginePaths = { database: join(engineDir, 'kobato.db'), analytics: join(en
 beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   wireBackupEncryption({ resolveEncryptionPassword: () => null })
   setStorageBackend('s3', s3Memory.backend)
   setStorageBackend('local', localMemory.backend)
@@ -84,8 +84,8 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
   resetRestoreMachine()
   resetPendingEncryptedUploads()
   resetStagingProgress()
@@ -152,7 +152,7 @@ describe('adminBackupRouter.create', () => {
     expect(stored).toBeDefined()
     expect(stored!.body.subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]))
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_created'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('backup')
@@ -197,7 +197,7 @@ describe('adminBackupRouter.create', () => {
     const res = await first
     expect(s3Memory.store.has(`backup/${res.fileName}`)).toBe(true)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_created'))
     expect(rows).toHaveLength(1)
   })
@@ -225,7 +225,7 @@ describe('adminBackupRouter.delete', () => {
     expect(s3Memory.deletedKeys).toEqual([storageKey])
     expect(s3Memory.store.has(storageKey)).toBe(false)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_deleted'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('backup')
@@ -257,7 +257,7 @@ describe('adminBackupRouter.restore', () => {
       readFileSync(enginePaths.database).equals(s3Memory.store.get(`backup/${created.fileName}`)!.body.subarray(0, 0)),
     ).toBe(false)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_restored'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('backup')
@@ -651,7 +651,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
       )
       await vi.waitFor(() => expect(restoreDeps.complete).toHaveBeenCalledWith(true, undefined))
 
-      await flushAuditLog()
+      await drainRuntimeTasks()
       const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_restored'))
       expect(rows).toHaveLength(1)
       expect(rows[0].resourceType).toBe('backup')

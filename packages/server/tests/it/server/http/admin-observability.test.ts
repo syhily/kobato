@@ -8,7 +8,6 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
 import {
   type ObservabilitySettingsSlice,
@@ -24,10 +23,11 @@ import {
   buildInstallSectionRows,
   seedInstallSections,
 } from '@kobato/server/domains/settings/service'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
@@ -173,7 +173,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   resetBlogSettingsForTests()
   resetObservabilityRuntime()
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   runtimeMock.startTraceRuntime.mockReset()
   runtimeMock.stopTraceRuntime.mockReset()
   runtimeMock.startTraceRuntime.mockResolvedValue({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })
@@ -191,8 +191,8 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
   vi.unstubAllGlobals()
   resetBlogSettingsForTests()
   resetObservabilityRuntime()
@@ -255,7 +255,7 @@ describe('admin.observability.testConnection', () => {
     expect(savedSite()?.verifiedFingerprint).toBe(observabilityConnectionFingerprint({ ...SITE }))
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalled()
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const tested = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_connection_tested'))
     expect(tested).toHaveLength(1)
     expect(tested[0]?.details).toMatchObject({ provision: 'failed' })
@@ -292,7 +292,7 @@ describe('admin.observability.testConnection', () => {
       makeAuthedCtx({ db, userId: '1', role: 'admin' }),
     )
     expect(response.status).toBe(200)
-    await flushAuditLog()
+    await drainRuntimeTasks()
 
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_connection_tested'))
     expect(rows).toHaveLength(1)
@@ -328,7 +328,7 @@ describe('admin.observability.provision', () => {
     expect(site?.rumClientToken).toBe('rum-new')
     expect(site?.provisionedFingerprint).toBe(result.provisionedFingerprint)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_assets_provisioned'))
     expect(rows).toHaveLength(1)
   })

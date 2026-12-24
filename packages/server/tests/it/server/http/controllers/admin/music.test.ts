@@ -2,17 +2,16 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminMusicRouter } from '@kobato/server/http/controllers/admin/music.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const searchMusic = vi
   .spyOn(await import('@kobato/server/domains/music/query'), 'searchMusic')
   .mockImplementation(() => unsafeCast<never>(Promise.resolve({ results: [] })))
@@ -28,12 +27,12 @@ beforeEach(async () => {
   setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   vi.clearAllMocks()
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
   resetStorageBackends()
   mem.reset()
 })
@@ -150,7 +149,7 @@ describe('adminMusicRouter.update', () => {
     const [row] = await db.select().from(music).where(eq(music.id, seeded.id))
     expect(row).toMatchObject({ name: 'Updated Song', artist: 'Artist', album: '', lyric: null })
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'music_updated'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('music')
@@ -194,7 +193,7 @@ describe('adminMusicRouter.delete', () => {
     expect(mem.store.has(seeded.audioStoragePath)).toBe(false)
     expect(mem.store.has(seeded.coverStoragePath)).toBe(false)
 
-    await flushAuditLog()
+    await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'music_deleted'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('music')

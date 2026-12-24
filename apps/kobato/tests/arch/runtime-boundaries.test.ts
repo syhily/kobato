@@ -197,3 +197,85 @@ describe('M4.4b test RPC and loader boundaries are Zod-bridged without unsafeCas
     expect(offenders).toEqual([])
   })
 })
+
+const SHUTDOWN_HOOK_IMPORT = /from\s+'@kobato\/server\/infra\/lifecycle'/
+
+function hasDisallowedBatchPattern(source: string, allowShutdownHook: boolean): boolean {
+  if (source.includes('infra/db/batcher-registry') || source.includes('infra/db/insert-batcher')) {
+    return true
+  }
+  if (!allowShutdownHook && SHUTDOWN_HOOK_IMPORT.test(source) && source.includes('registerShutdownHook')) {
+    return true
+  }
+  return false
+}
+
+describe('M5 unified task queue and lifecycle boundaries', () => {
+  it('detects legacy batcher imports and domain shutdown hooks with positive probes', () => {
+    expect(
+      hasDisallowedBatchPattern("import { initAllBatchers } from '@kobato/server/infra/db/batcher-registry'", true),
+    ).toBe(true)
+    expect(
+      hasDisallowedBatchPattern("import { registerShutdownHook } from '@kobato/server/infra/lifecycle'", false),
+    ).toBe(true)
+    expect(
+      hasDisallowedBatchPattern("import { registerShutdownHook } from '@kobato/server/infra/lifecycle'", true),
+    ).toBe(false)
+    expect(hasDisallowedBatchPattern("import { registerJob } from '@kobato/server/infra/job-registry'", false)).toBe(
+      false,
+    )
+  })
+
+  it('deleted legacy batcher modules do not exist and batch-queue never imports lifecycle shutdown hooks', () => {
+    expect(
+      offendersIfPresent([
+        'packages/server/src/infra/db/batcher-registry.ts',
+        'packages/server/src/infra/db/insert-batcher.ts',
+      ]),
+    ).toEqual([])
+    const queueSrc = readFileSync('packages/server/src/infra/batch-queue.ts', 'utf8')
+    expect(queueSrc).not.toContain('registerShutdownHook')
+    expect(queueSrc).not.toContain('@kobato/server/infra/lifecycle')
+  })
+
+  it('domains and batch-queue modules never registerShutdownHook directly', () => {
+    const offenders: string[] = []
+    for (const file of walkTsFiles('packages/server/src/domains')) {
+      const source = readFileSync(file, 'utf8')
+      if (source.includes('registerShutdownHook')) {
+        offenders.push(file)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('tests do not import legacy batcher registry or specific test-only flushXxx wrappers', () => {
+    const legacyNames = [
+      'flushAuditLog',
+      'flushPageViews',
+      'flushAccessLog',
+      'flushTrackedEvents',
+      'flushDeviceEnvBeacons',
+      'initAllBatchers',
+      'resetAllBatchers',
+      'flushAllBatchers',
+    ]
+    const offenders: string[] = []
+    for (const root of ['packages/server/tests', 'apps/kobato/tests']) {
+      for (const file of walkTsFiles(root)) {
+        if (file.endsWith('/runtime-boundaries.test.ts')) {
+          continue
+        }
+        const source = readFileSync(file, 'utf8')
+        if (source.includes('infra/db/batcher-registry') || source.includes('infra/db/insert-batcher')) {
+          offenders.push(file)
+          continue
+        }
+        if (legacyNames.some((name) => new RegExp(`\\bimport\\s*\\{[^}]*\\b${name}\\b`).test(source))) {
+          offenders.push(file)
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+})

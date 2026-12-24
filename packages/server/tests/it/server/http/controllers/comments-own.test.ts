@@ -3,12 +3,11 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
 const db = getTestDb()
 
 beforeEach(async () => {
@@ -67,11 +66,11 @@ function ctxFor(userId: number) {
 
 describe('publicCommentsRouter — delete-request wire shape', () => {
   beforeEach(() => {
-    initAllBatchers(getTestDatabaseHandle())
+    resetTaskQueues()
   })
 
   afterEach(async () => {
-    await resetAllBatchers()
+    resetTaskQueues()
   })
 
   it('requestDeleteOwn returns the wire comment with the flag set', async () => {
@@ -108,11 +107,11 @@ describe('publicCommentsRouter — delete-request wire shape', () => {
 
 describe('commentsAuthedRouter.updateOwn', () => {
   beforeEach(() => {
-    initAllBatchers(getTestDatabaseHandle())
+    resetTaskQueues()
   })
 
   afterEach(async () => {
-    await resetAllBatchers()
+    resetTaskQueues()
   })
 
   it('returns the updated wire comment', async () => {

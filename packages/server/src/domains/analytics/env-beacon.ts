@@ -3,15 +3,15 @@ import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvClientRow } from '@kobato/db/duckdb/device-env'
 
 import { appendDeviceEnvClientRows, existingDeviceEnvEventIds } from '@kobato/db/duckdb/device-env'
-import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
-import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
+  BatchQueue,
   type FlushResult,
-  InsertBatcher,
   replayDeadLetter,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
-} from '@kobato/server/infra/db/insert-batcher'
+} from '@kobato/server/infra/batch-queue'
+import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
+import { registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import z from 'zod'
 
@@ -109,47 +109,43 @@ async function filterAlreadyStored(writer: AnalyticsWriter, rows: DeviceEnvClien
   return fresh
 }
 
-class DeviceEnvBeaconBatcher extends InsertBatcher<DeviceEnvClientRow, AnalyticsWriter> {
-  constructor() {
-    super({ flushIntervalMs: 1000, flushThreshold: 100 }, 'analytics.env-beacon', requireWriter)
-  }
+const log = getLogger('analytics.env-beacon')
 
-  protected async insertBatch(writer: AnalyticsWriter, rows: DeviceEnvClientRow[]): Promise<void> {
-    const fresh = await filterAlreadyStored(writer, rows)
-    if (fresh.length === 0) {
-      return
-    }
-    await appendDeviceEnvClientRows(writer, fresh)
+async function writeDeviceEnvRows(writer: AnalyticsWriter, rows: DeviceEnvClientRow[]): Promise<void> {
+  const fresh = await filterAlreadyStored(writer, rows)
+  if (fresh.length === 0) {
+    return
   }
-
-  protected async onInsertFailed(rows: DeviceEnvClientRow[]): Promise<FlushResult> {
-    await writeDeadLetter(rows, serializeDeadLetterJsonLines, deadLetterPath(), this.log)
-    return { committed: 0, deadLettered: rows.length }
-  }
+  await appendDeviceEnvClientRows(writer, fresh)
 }
 
-export const deviceEnvBeaconBatcherToken = registerBatcher(BATCHER_NAME, () => new DeviceEnvBeaconBatcher(), {
-  replayDeadLetter: () => replayDeadLetterDeviceEnv(),
-})
+async function writeEnvDeadLetter(rows: DeviceEnvClientRow[]): Promise<FlushResult> {
+  await writeDeadLetter(rows, serializeDeadLetterJsonLines, deadLetterPath(), log)
+  return { committed: 0, deadLettered: rows.length }
+}
+
+export const deviceEnvQueueToken = registerTaskQueue(
+  BATCHER_NAME,
+  () =>
+    new BatchQueue<DeviceEnvClientRow, AnalyticsWriter>(
+      { flushIntervalMs: 1000, flushThreshold: 100 },
+      'analytics.env-beacon',
+      requireWriter,
+      writeDeviceEnvRows,
+      writeEnvDeadLetter,
+    ),
+  { replayDeadLetter: () => replayDeadLetterDeviceEnv() },
+)
 
 export function pushDeviceEnvBeacon(beacon: DeviceEnvBeacon): void {
-  requireBatcher(deviceEnvBeaconBatcherToken).push(toDeviceEnvClientRow(beacon))
+  requireTaskQueue(deviceEnvQueueToken).push(toDeviceEnvClientRow(beacon))
 }
 
-export function flushDeviceEnvBeacons(): Promise<FlushResult> {
-  const batcher = getBatcher(deviceEnvBeaconBatcherToken)
-  if (!batcher) {
-    return Promise.resolve({ committed: 0, deadLettered: 0 })
-  }
-  return batcher.flush()
+export function drainDeviceEnvBeacons(): Promise<FlushResult> {
+  return requireTaskQueue(deviceEnvQueueToken).drain()
 }
 
 export async function replayDeadLetterDeviceEnv(path?: string): Promise<{ replayed: number; failed: number }> {
-  const batcher = requireBatcher(deviceEnvBeaconBatcherToken)
-  return replayDeadLetter(
-    path ?? deadLetterPath(),
-    deviceEnvClientRowSchema,
-    (rows) => batcher.ingest(rows),
-    getLogger('analytics.env-beacon'),
-  )
+  const queue = requireTaskQueue(deviceEnvQueueToken)
+  return replayDeadLetter(path ?? deadLetterPath(), deviceEnvClientRowSchema, (rows) => queue.ingest(rows), log)
 }

@@ -4,11 +4,11 @@ import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { buildAuditContext, recordAuditEvent, recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearCapturedLogs } from '@kobato/server/infra/logger'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -34,22 +34,21 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 describe('audit/service', () => {
   describe('recordAuditEvent', () => {
     it('tags L3 fields and lands the row through the real batcher', async () => {
-      initAllBatchers(getTestDatabaseHandle())
-
+      resetTaskQueues()
       recordAuditEvent({
         action: 'post_deleted',
         resourceType: 'post',
         resourceId: '1',
         details: { email: 'user@example.com', title: 'Hello' },
       })
-      await flushAuditLog()
+      await drainRuntimeTasks()
 
       const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'post_deleted'))
       expect(rows).toHaveLength(1)
@@ -61,12 +60,11 @@ describe('audit/service', () => {
     })
 
     it('queues the event and lands the row only when flushed', async () => {
-      initAllBatchers(getTestDatabaseHandle())
-
+      resetTaskQueues()
       expect(() => recordAuditEvent({ action: 'post_deleted', resourceType: 'post' })).not.toThrow()
       expect(await db.select().from(auditLog)).toHaveLength(0)
 
-      await flushAuditLog()
+      await drainRuntimeTasks()
       expect(await db.select().from(auditLog)).toHaveLength(1)
     })
   })
@@ -107,8 +105,7 @@ describe('audit/service', () => {
 
   describe('recordAuditEventFromContext', () => {
     it('combines buildAuditContext and recordAuditEvent into one real row', async () => {
-      initAllBatchers(getTestDatabaseHandle())
-
+      resetTaskQueues()
       const [actor] = await db
         .insert(userTable)
         .values({ name: 'Author', email: `author-${crypto.randomUUID()}@example.com`, password: 'p', role: 'author' })
@@ -125,7 +122,7 @@ describe('audit/service', () => {
         resourceType: 'post',
         resourceId: '7',
       })
-      await flushAuditLog()
+      await drainRuntimeTasks()
 
       const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'post_published'))
       expect(rows).toHaveLength(1)

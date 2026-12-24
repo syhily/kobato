@@ -10,13 +10,12 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { rescheduleArchive } from '@kobato/server/bootstrap/schedulers/audit-scheduler'
 import { archiveExpiredAuditLogs, cleanupExpiredArchives, runArchiveJob } from '@kobato/server/domains/audit/archive'
-import { flushAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/batcher'
+import { drainAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/batcher'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { disposeAllTaskQueues, resetTaskQueues, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
@@ -27,7 +26,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await resetAllBatchers()
+  resetTaskQueues()
   stopAllScheduledJobs()
   vi.useRealTimers()
 })
@@ -140,22 +139,21 @@ describe('audit/repos/query — fetchAuditLogActors', () => {
   })
 })
 
-describe('audit/repos/batcher — flushAuditLog', () => {
+describe('audit/repos/batcher — drainAuditLog', () => {
   it('returns zeros when the batcher is not initialized', async () => {
-    await resetAllBatchers()
-    expect(await flushAuditLog()).toEqual({ committed: 0, deadLettered: 0 })
+    expect(await drainAuditLog()).toEqual({ committed: 0, deadLettered: 0 })
   })
 
   it('pushAuditEvent throws when the batcher is not initialized', async () => {
-    await resetAllBatchers()
+    await disposeAllTaskQueues()
     expect(() => pushAuditEvent({ action: 'login', resourceType: 'session' })).toThrow(/initialized/)
   })
 
   it('flushes pushed events via COPY and writes them to the audit_log table', async () => {
-    initAllBatchers(getTestDatabaseHandle())
+    resetTaskQueues()
     pushAuditEvent({ action: 'login', resourceType: 'session' })
     pushAuditEvent({ action: 'logout', resourceType: 'session' })
-    const result = await flushAuditLog()
+    const result = await drainAuditLog()
     expect(result.committed).toBe(2)
     const rows = await db.select().from(auditLog).orderBy(auditLog.id)
     expect(rows).toHaveLength(2)
@@ -165,13 +163,11 @@ describe('audit/repos/batcher — flushAuditLog', () => {
 
 describe('audit/services/record — recordAuditEvent', () => {
   it('accepts the event without throwing once the batcher is initialized', async () => {
-    initAllBatchers(getTestDatabaseHandle())
     expect(() => recordAuditEvent({ action: 'login', resourceType: 'session' })).not.toThrow()
   })
 
   it('routes the event into the batcher when initialized', async () => {
     const u = await seedUser('admin', 'Recorder', 'recorder@example.com')
-    initAllBatchers(getTestDatabaseHandle())
     recordAuditEvent({
       action: 'login',
       resourceType: 'session',
@@ -181,7 +177,7 @@ describe('audit/services/record — recordAuditEvent', () => {
       ipAddress: '127.0.0.1',
       userAgent: 'jest',
     })
-    const result = await flushAuditLog()
+    const result = await drainAuditLog()
     expect(result.committed).toBe(1)
     const rows = await db.select().from(auditLog)
     expect(rows).toHaveLength(1)
@@ -236,7 +232,7 @@ describe('audit/services/archive — cleanupExpiredArchives', () => {
 
 describe('audit/services/archive — runArchiveJob', () => {
   it('runs end-to-end in purge-only mode without throwing', async () => {
-    initAllBatchers(getTestDatabaseHandle())
+    resetTaskQueues()
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       assets: {

@@ -1,14 +1,14 @@
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { bumpPageView } from '@kobato/server/domains/analytics/service'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
 const db = getTestDb()
 
 async function freshBatcher() {
   const mod = await import('@kobato/server/domains/analytics/service')
-  await resetAllBatchers()
+  resetTaskQueues()
   return mod
 }
 
@@ -36,19 +36,23 @@ describe('analytics/pv-batcher', () => {
     await clearAllTables(db)
   })
 
+  afterEach(() => {
+    resetTaskQueues()
+  })
+
   afterEach(async () => {
     healMetricUpdates()
-    await resetAllBatchers()
+    resetTaskQueues()
   })
 
   it('throws when bumpPageView is called before init', async () => {
-    const { bumpPageView } = await freshBatcher()
-    expect(() => bumpPageView({ type: 'post', ownerId: 1 })).toThrow('PageViewBatcher not initialized')
+    await disposeAllTaskQueues()
+    expect(() => bumpPageView({ type: 'post', ownerId: 1 })).toThrow('PageViewBatcher queue is not active')
+    resetTaskQueues()
   })
 
   it('adds the snapshot back to the new buffer on flush failure (no double-count, no loss)', async () => {
-    const { bumpPageView, flushPageViews } = await freshBatcher()
-    initAllBatchers(getTestDatabaseHandle())
+    const { bumpPageView, drainPageViews } = await freshBatcher()
     await ensureMetric(db, { type: 'post', ownerId: 1 })
     await ensureMetric(db, { type: 'post', ownerId: 2 })
 
@@ -58,7 +62,7 @@ describe('analytics/pv-batcher', () => {
     bumpPageView({ type: 'post', ownerId: 1 })
     bumpPageView({ type: 'post', ownerId: 2 })
 
-    const flushPromise = flushPageViews()
+    const flushPromise = drainPageViews()
 
     bumpPageView({ type: 'post', ownerId: 1 })
     bumpPageView({ type: 'post', ownerId: 2 })
@@ -69,31 +73,29 @@ describe('analytics/pv-batcher', () => {
     expect(await pvOf('post', 2)).toBe(0)
 
     healMetricUpdates()
-    await flushPageViews()
+    await drainPageViews()
 
     expect(await pvOf('post', 1)).toBe(3)
     expect(await pvOf('post', 2)).toBe(2)
   })
 
   it('clears the buffer after a successful flush', async () => {
-    const { bumpPageView, flushPageViews } = await freshBatcher()
-    initAllBatchers(getTestDatabaseHandle())
+    const { bumpPageView, drainPageViews } = await freshBatcher()
     await ensureMetric(db, { type: 'post', ownerId: 1 })
 
     bumpPageView({ type: 'post', ownerId: 1 })
-    await flushPageViews()
+    await drainPageViews()
     expect(await pvOf('post', 1)).toBe(1)
 
-    await flushPageViews()
+    await drainPageViews()
     expect(await pvOf('post', 1)).toBe(1)
   })
 
   it('reports the unflushed delta via pendingViewDelta, and zero after the flush lands', async () => {
-    const { bumpPageView, flushPageViews, pendingViewDelta } = await freshBatcher()
+    const { bumpPageView, drainPageViews, pendingViewDelta } = await freshBatcher()
 
     expect(pendingViewDelta({ type: 'post', ownerId: 1 })).toBe(0)
 
-    initAllBatchers(getTestDatabaseHandle())
     await ensureMetric(db, { type: 'post', ownerId: 1 })
 
     bumpPageView({ type: 'post', ownerId: 1 })
@@ -101,7 +103,7 @@ describe('analytics/pv-batcher', () => {
     expect(pendingViewDelta({ type: 'post', ownerId: 1 })).toBe(2)
     expect(pendingViewDelta({ type: 'post', ownerId: 2 })).toBe(0)
 
-    await flushPageViews()
+    await drainPageViews()
     expect(pendingViewDelta({ type: 'post', ownerId: 1 })).toBe(0)
     expect(await pvOf('post', 1)).toBe(2)
   })

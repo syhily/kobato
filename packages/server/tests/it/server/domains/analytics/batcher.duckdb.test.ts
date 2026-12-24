@@ -4,13 +4,10 @@ import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/batcher'
-import { initAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { drizzle } from 'drizzle-orm/node-sqlite'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 let analyticsHandle: AnalyticsHandle
@@ -85,14 +82,6 @@ function stageDeadLetter(lines: string[]): string {
 }
 
 describe('replayDeadLetter', () => {
-  initAllBatchers({
-    db: drizzle.mock(),
-    client: new DatabaseSync(':memory:'),
-    path: ':memory:',
-    inMemory: true,
-    closed: false,
-  })
-
   it('returns replayed=0 failed=0 when file does not exist', async () => {
     const result = await replayDeadLetterAccessLog(join(deadLetterDir, 'nonexistent.jsonl'))
     expect(result).toEqual({ replayed: 0, failed: 0 })

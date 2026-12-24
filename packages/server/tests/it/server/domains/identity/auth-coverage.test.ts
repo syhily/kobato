@@ -5,12 +5,11 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
 import { revokeVerificationsFor } from '@kobato/db/sqlite/operations/identity/verification'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
-import { verification, user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
+import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { handleCredentialLogin } from '@kobato/server/domains/identity/credential'
 import { handleOtpCancel } from '@kobato/server/domains/identity/otp'
 import { establishLoginSession, logout } from '@kobato/server/domains/identity/primitives'
-import { userSession, canEditPost } from '@kobato/server/domains/identity/service'
+import { canEditPost, userSession } from '@kobato/server/domains/identity/service'
 import { revokeSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
 import { getRequestSession } from '@kobato/server/domains/identity/session-storage'
 import {
@@ -36,25 +35,26 @@ import {
   purgeExpired,
   verifyOtpToken,
 } from '@kobato/server/domains/identity/verification-tokens'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
 
 beforeEach(async () => {
-  initAllBatchers(getTestDatabaseHandle())
+  resetTaskQueues()
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 
 afterEach(async () => {
   vi.useRealTimers()
-  await flushAuditLog()
-  await resetAllBatchers()
+  await drainRuntimeTasks()
+  resetTaskQueues()
 })
 
 async function seedUser(role: 'admin' | 'visitor' | 'author' = 'admin', email = 'a@example.com') {
