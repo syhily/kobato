@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { stat } from 'node:fs/promises'
 
 import type { AnalyticsHandle } from './connection'
@@ -22,7 +21,11 @@ async function countRetentionRows(handle: AnalyticsHandle): Promise<bigint> {
   let total = 0n
   for (const table of ANALYTICS_TABLES) {
     const result = await reader.runAndReadAll(`SELECT count(*) AS c FROM ${table}`)
-    total += unsafeCast<bigint>(result.getRowObjects()[0]?.c ?? 0n)
+    const rawCount: unknown = result.getRowObjects()[0]?.c
+    total +=
+      typeof rawCount === 'bigint' || typeof rawCount === 'number' || typeof rawCount === 'string'
+        ? BigInt(rawCount)
+        : 0n
   }
   return total
 }

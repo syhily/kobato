@@ -12,6 +12,7 @@ import type { BlogSession } from '../../../../../src/domains/auth/session-storag
 import type { HandlerContext } from '../../../../../src/http/orpc-base'
 
 import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
+import { userSession } from '../../../../../src/domains/auth/primitives'
 import { issueResetToken, issueSignInLinkToken } from '../../../../../src/domains/auth/verification-tokens'
 import { authRouter } from '../../../../../src/http/controllers/account/auth.controller'
 import { isPublicReadRpcPath } from '../../../../../src/http/request/public-read-rpc-path'
@@ -53,7 +54,7 @@ function ctxWithSession(
   return {
     ...base,
     session,
-    viewer: session.get('user') ?? null,
+    viewer: userSession(session) ?? null,
     markSessionDirty: opts.markSessionDirty ?? (() => base.markSessionDirty()),
   }
 }

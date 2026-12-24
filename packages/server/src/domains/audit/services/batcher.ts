@@ -2,7 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { NewAuditLog } from '@kobato/db/sqlite/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { databaseOf } from '@kobato/db/sqlite/database'
 import { insertAuditLogRows } from '@kobato/db/sqlite/operations/system/audit-log'
 
@@ -30,10 +30,40 @@ function deadLetterPath(): string {
 
 function deserializeFromDeadLetter(line: string): AuditEventRecord | null {
   return deserializeDeadLetterJsonLine(line, (raw) => {
-    if (typeof raw.createdAt === 'number') {
-      raw.createdAt = new Date(raw.createdAt)
+    if (typeof raw.action !== 'string' || typeof raw.resourceType !== 'string') {
+      return null
     }
-    return unsafeCast<AuditEventRecord>(raw)
+    const record: AuditEventRecord = {
+      action: raw.action,
+      resourceType: raw.resourceType,
+    }
+    if (typeof raw.actorId === 'number' || typeof raw.actorId === 'string' || raw.actorId === null) {
+      record.actorId = raw.actorId
+    }
+    if (typeof raw.actorRole === 'string' || raw.actorRole === null) {
+      record.actorRole = raw.actorRole
+    }
+    if (typeof raw.resourceId === 'string' || raw.resourceId === null) {
+      record.resourceId = raw.resourceId
+    }
+    if (isRecord(raw.details)) {
+      record.details = raw.details
+    }
+    if (typeof raw.ipAddress === 'string' || raw.ipAddress === null) {
+      record.ipAddress = raw.ipAddress
+    }
+    if (typeof raw.userAgent === 'string' || raw.userAgent === null) {
+      record.userAgent = raw.userAgent
+    }
+    if (raw.createdAt !== undefined) {
+      const createdAt =
+        typeof raw.createdAt === 'number' || typeof raw.createdAt === 'string' ? new Date(raw.createdAt) : null
+      if (createdAt === null || Number.isNaN(createdAt.getTime())) {
+        return null
+      }
+      record.createdAt = createdAt
+    }
+    return record
   })
 }
 

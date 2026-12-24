@@ -10,7 +10,7 @@ import {
   UUID,
   VARCHAR,
 } from '@duckdb/node-api'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { fromKeyValues, typedKeys } from '@kobato/api/floor/utils/type-guards'
 
 import type { AnalyticsWriter } from './connection'
 
@@ -46,10 +46,10 @@ export const doublesMap = {
 export type BlobsKey = keyof typeof blobsMap
 export type BlobName = (typeof blobsMap)[BlobsKey]
 
-const BLOB_KEYS = unsafeCast<BlobsKey[]>(Object.keys(blobsMap).sort((a, b) => Number(a.slice(4)) - Number(b.slice(4))))
+const BLOB_KEYS = typedKeys(blobsMap).sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)))
 
-export const blobColumns = unsafeCast<{ [N in BlobName]: BlobsKey }>(
-  Object.fromEntries(BLOB_KEYS.map((slot) => [blobsMap[slot], slot])),
+export const blobColumns: { [N in BlobName]: BlobsKey } = fromKeyValues(
+  BLOB_KEYS.map((slot) => [blobsMap[slot], slot] as const),
 )
 
 export interface EnrichedAccessEvent {

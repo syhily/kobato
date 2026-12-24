@@ -4,7 +4,7 @@ import { createInflight } from '../../../../../src/infra/cache/inflight'
 
 describe('infra/cache/inflight — createInflight', () => {
   it('dedupes concurrent calls for the same key into a single promise', async () => {
-    const inflight = createInflight<number>()
+    const inflight = createInflight()
     let runs = 0
     let resolveLoader: ((value: number) => void) | undefined
     const loader = () =>
@@ -26,7 +26,7 @@ describe('infra/cache/inflight — createInflight', () => {
   })
 
   it('releases the entry once the underlying promise settles', async () => {
-    const inflight = createInflight<number>()
+    const inflight = createInflight()
     const result = inflight('k', () => Promise.resolve(7))
     expect(inflight.size()).toBe(1)
     await result
@@ -34,14 +34,14 @@ describe('infra/cache/inflight — createInflight', () => {
   })
 
   it('releases the entry on rejection too (no permanent stickiness)', async () => {
-    const inflight = createInflight<number>()
+    const inflight = createInflight()
     const failing = inflight('k', () => Promise.reject(new Error('boom')))
     await expect(failing).rejects.toThrow('boom')
     expect(inflight.size()).toBe(0)
   })
 
   it('treats different keys as independent', async () => {
-    const inflight = createInflight<string>()
+    const inflight = createInflight()
     let aRuns = 0
     let bRuns = 0
     await Promise.all([

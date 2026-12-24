@@ -98,8 +98,13 @@ export async function establishLoginSession(
   return { sid, setCookie }
 }
 
+function isSessionUserWithRole(user: { role?: Role } | undefined): user is SessionUser {
+  return user?.role !== undefined
+}
+
 export function userSession(session: BlogSession): SessionUser | undefined {
-  return session.get('user')
+  const user = session.get('user')
+  return isSessionUserWithRole(user) ? user : undefined
 }
 
 export async function logout(session: BlogSession): Promise<void> {
@@ -111,10 +116,10 @@ export async function resolveSessionContext(
   request: Request,
 ): Promise<SessionContext & { dirty: boolean }> {
   const session = await getRequestSession(request)
-  let user = userSession(session)
+  let user = session.get('user')
   let dirty = false
 
-  if (user && typeof (user as { role?: Role }).role !== 'string') {
+  if (user && typeof user.role !== 'string') {
     let dbUser: Awaited<ReturnType<typeof findUserById>> = null
     try {
       dbUser = await findUserById(db, idFromString(user.id))
@@ -141,13 +146,23 @@ export async function resolveSessionContext(
     dirty = true
   }
 
+  if (user && user.role === undefined) {
+    session.unset('user')
+    user = undefined
+    dirty = true
+  }
+
   if (user) {
-    const absoluteExpiry = session.get('absoluteExpiry') as number | undefined
+    const absoluteExpiry = session.get('absoluteExpiry')
     if (absoluteExpiry !== undefined && Date.now() > absoluteExpiry) {
       session.unset('user')
       user = undefined
       dirty = true
     }
+  }
+
+  if (!isSessionUserWithRole(user)) {
+    return { session, user: undefined, dirty }
   }
 
   if (user) {

@@ -3,7 +3,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { deleteSessionById, readLiveSessionData, upsertSession } from '@kobato/db/sqlite/operations/identity/session'
 
 import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
@@ -39,8 +38,10 @@ export interface PendingOtpUser {
   sentAt: number
 }
 
+export type StoredSessionUser = Omit<SessionUser, 'role'> & { role?: Role }
+
 export interface BlogSessionData {
-  user?: SessionUser
+  user?: StoredSessionUser
   pendingOtpUser?: PendingOtpUser
   otpFailCount?: number
   csrfToken?: string
@@ -48,8 +49,6 @@ export interface BlogSessionData {
   setupTokenVerified?: boolean
   setupTokenVerifiedFor?: string
 }
-
-type BlogSessionValue = BlogSessionData[keyof BlogSessionData]
 
 export interface BlogSession {
   readonly id: string
@@ -59,25 +58,74 @@ export interface BlogSession {
   unset(name: keyof BlogSessionData): void
 }
 
-function createBlogSession(initialData: BlogSessionData = {}, id = ''): BlogSession {
-  const map = new Map<string, BlogSessionValue>(
-    Object.entries(unsafeCast<Record<string, BlogSessionValue>>(initialData)),
+function isSessionUser(value: unknown): value is StoredSessionUser {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.email === 'string' &&
+    (typeof value.website === 'string' || value.website === null) &&
+    (value.role === undefined || value.role === 'visitor' || value.role === 'author' || value.role === 'admin')
   )
+}
+
+function isPendingOtpUser(value: unknown): value is PendingOtpUser {
+  return (
+    isRecord(value) &&
+    typeof value.userId === 'string' &&
+    typeof value.email === 'string' &&
+    typeof value.expiresAt === 'number' &&
+    typeof value.sentAt === 'number'
+  )
+}
+
+function sessionDataFromRecord(raw: Record<string, unknown>): BlogSessionData {
+  const data: Record<string, unknown> = { ...raw }
+  if (raw.user !== undefined && isSessionUser(raw.user)) {
+    data.user = raw.user
+  } else {
+    delete data.user
+  }
+  if (raw.pendingOtpUser !== undefined && isPendingOtpUser(raw.pendingOtpUser)) {
+    data.pendingOtpUser = raw.pendingOtpUser
+  } else {
+    delete data.pendingOtpUser
+  }
+  if (typeof raw.otpFailCount !== 'number') {
+    delete data.otpFailCount
+  }
+  if (typeof raw.csrfToken !== 'string') {
+    delete data.csrfToken
+  }
+  if (typeof raw.absoluteExpiry !== 'number') {
+    delete data.absoluteExpiry
+  }
+  if (typeof raw.setupTokenVerified !== 'boolean') {
+    delete data.setupTokenVerified
+  }
+  if (typeof raw.setupTokenVerifiedFor !== 'string') {
+    delete data.setupTokenVerifiedFor
+  }
+  return data as BlogSessionData
+}
+
+function createBlogSession(initialData: BlogSessionData = {}, id = ''): BlogSession {
+  let current: BlogSessionData = { ...initialData }
   return {
     get id() {
       return id
     },
     get data() {
-      return unsafeCast<BlogSessionData>(Object.fromEntries(map))
+      return { ...current }
     },
     get<Key extends keyof BlogSessionData>(name: Key): BlogSessionData[Key] | undefined {
-      return unsafeCast<BlogSessionData[Key] | undefined>(map.get(name))
+      return current[name]
     },
     set<Key extends keyof BlogSessionData>(name: Key, value: BlogSessionData[Key]): void {
-      map.set(name, value)
+      current[name] = value
     },
     unset(name: keyof BlogSessionData): void {
-      map.delete(name)
+      delete current[name]
     },
   }
 }
@@ -122,7 +170,7 @@ export async function getSession(cookieHeader: string | null): Promise<BlogSessi
     log.warn('session parse failed', { id: sid })
     return createBlogSession()
   }
-  return createBlogSession(unsafeCast<BlogSessionData>(data), sid)
+  return createBlogSession(sessionDataFromRecord(data), sid)
 }
 
 export async function commitSession(session: BlogSession, options?: { maxAge?: number }): Promise<string> {

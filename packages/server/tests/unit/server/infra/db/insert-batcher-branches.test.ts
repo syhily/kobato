@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import {
+  deserializeDeadLetterJsonLine,
   DEFAULT_MAX_BUFFER_SIZE,
   InsertBatcher,
   type FlushResult,
@@ -394,5 +395,22 @@ describe('server/infra/db/insert-batcher — buffer cap', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('deserializeDeadLetterJsonLine', () => {
+  it('passes object JSON to revive and rejects null or primitive JSON lines', async () => {
+    const calls: unknown[] = []
+    const revive = (raw: Record<string, unknown>): string | null => {
+      calls.push(raw)
+      return typeof raw.id === 'string' ? raw.id : ''
+    }
+    expect(deserializeDeadLetterJsonLine('{"id":"a"}', revive)).toBe('a')
+    expect(deserializeDeadLetterJsonLine('null', revive)).toBeNull()
+    expect(deserializeDeadLetterJsonLine('42', revive)).toBeNull()
+    expect(deserializeDeadLetterJsonLine('"str"', revive)).toBeNull()
+    expect(deserializeDeadLetterJsonLine('[1,2]', revive)).toBeNull()
+    expect(deserializeDeadLetterJsonLine('{broken', revive)).toBeNull()
+    expect(calls).toEqual([{ id: 'a' }])
   })
 })

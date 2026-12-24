@@ -1,9 +1,7 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { and, asc, desc, eq, getColumns, isNotNull, isNull, not, or, sql, type SQL } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 import type { PageMetaRow, PostMetaRow } from '../../types'
-import type { AnyMetaRow } from './entity-meta'
 
 import { sqliteOf } from '../../database'
 import { likeEscape } from '../../like-escape'
@@ -97,11 +95,25 @@ function buildPostListWhere(filters: PostListFilters): SQL | undefined {
 
 async function listEntityMetasWhere(
   db: Database,
+  table: typeof postMetaTable,
+  where: SQL | undefined,
+  orderBy: SQL,
+  filters: EntityListFiltersBase,
+): Promise<(PostMetaRow & { authorName: string | null })[]>
+async function listEntityMetasWhere(
+  db: Database,
+  table: typeof pageMetaTable,
+  where: SQL | undefined,
+  orderBy: SQL,
+  filters: EntityListFiltersBase,
+): Promise<(PageMetaRow & { authorName: string | null })[]>
+async function listEntityMetasWhere(
+  db: Database,
   table: typeof postMetaTable | typeof pageMetaTable,
   where: SQL | undefined,
   orderBy: SQL,
   filters: EntityListFiltersBase,
-): Promise<(AnyMetaRow & { authorName: string | null })[]> {
+): Promise<Array<(PostMetaRow | PageMetaRow) & { authorName: string | null }>> {
   const base = sqliteOf(db)
     .select({ ...getColumns(table), authorName: user.name })
     .from(table)
@@ -138,9 +150,7 @@ export async function listPostMetas(
 ): Promise<(PostMetaRow & { authorName: string | null })[]> {
   const col = filters.sortBy === 'updatedAt' ? postMetaTable.updatedAt : postMetaTable.firstPublishedAt
   const orderBy = filters.sortOrder === 'asc' ? asc(col) : desc(col)
-  return unsafeCast<(PostMetaRow & { authorName: string | null })[]>(
-    await listEntityMetasWhere(db, postMetaTable, buildPostListWhere(filters), orderBy, filters),
-  )
+  return listEntityMetasWhere(db, postMetaTable, buildPostListWhere(filters), orderBy, filters)
 }
 
 export async function countPostMetas(db: Database, filters: PostListFilters): Promise<number> {
@@ -151,14 +161,12 @@ export async function listPageMetas(
   db: Database,
   filters: EntityListFiltersBase,
 ): Promise<(PageMetaRow & { authorName: string | null })[]> {
-  return unsafeCast<(PageMetaRow & { authorName: string | null })[]>(
-    await listEntityMetasWhere(
-      db,
-      pageMetaTable,
-      buildBaseListWhere(pageMetaTable, filters, []),
-      desc(pageMetaTable.updatedAt),
-      filters,
-    ),
+  return listEntityMetasWhere(
+    db,
+    pageMetaTable,
+    buildBaseListWhere(pageMetaTable, filters, []),
+    desc(pageMetaTable.updatedAt),
+    filters,
   )
 }
 

@@ -3,9 +3,10 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { AssetsSettings } from '@kobato/api/floor/settings/types'
 import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { createHash } from 'node:crypto'
 import { Readable, Transform } from 'node:stream'
+import { ReadableStream as NodeReadableStream } from 'node:stream/web'
 
 import type { PutObjectInput, PutStreamInput, StorageBackend, StoredObjectMeta, StreamWithMeta } from '../backend'
 
@@ -104,17 +105,24 @@ function installDeleteObjectsMd5Fallback(_sdk: AwsSdk, client: S3ClientInstance)
       if (context.commandName !== 'DeleteObjectsCommand') {
         return next(args)
       }
-      const request = unsafeCast<{ headers: Record<string, string>; body?: unknown }>(args.request)
-      for (const header of Object.keys(request.headers)) {
+      if (!isRecord(args.request)) {
+        return next(args)
+      }
+      const request = args.request
+      const headers: Record<string, unknown> = isRecord(request.headers) ? { ...request.headers } : {}
+      for (const header of Object.keys(headers)) {
         const lower = header.toLowerCase()
         if (lower.startsWith('x-amz-checksum-') || lower.startsWith('x-amz-sdk-checksum-')) {
-          delete request.headers[header]
+          delete headers[header]
         }
       }
       if (request.body !== undefined && request.body !== null) {
-        const body = Buffer.from(unsafeCast<string | Uint8Array>(request.body))
-        request.headers['Content-MD5'] = createHash('md5').update(body).digest('base64')
+        if (typeof request.body === 'string' || request.body instanceof Uint8Array) {
+          const body = Buffer.from(request.body)
+          headers['Content-MD5'] = createHash('md5').update(body).digest('base64')
+        }
       }
+      args.request = { ...request, headers }
       return next(args)
     }
   client.middlewareStack.addRelativeTo(middleware, {
@@ -154,9 +162,35 @@ function parseS3Contents(contents: _Object[] | undefined): StoredObjectMeta[] {
   return objects
 }
 
+function s3ErrorMetadata(error: unknown): {
+  name: string
+  statusCode: number | undefined
+  causeCode: string | undefined
+} {
+  if (!isRecord(error)) {
+    return { name: '', statusCode: undefined, causeCode: undefined }
+  }
+  const meta = isRecord(error.$metadata) ? error.$metadata : undefined
+  const cause = isRecord(error.cause) ? error.cause : undefined
+  return {
+    name: typeof error.name === 'string' ? error.name : '',
+    statusCode: typeof meta?.httpStatusCode === 'number' ? meta.httpStatusCode : undefined,
+    causeCode: typeof cause?.code === 'string' ? cause.code : undefined,
+  }
+}
+
+function asReadableBody(body: unknown): Readable {
+  if (body instanceof Readable) {
+    return body
+  }
+  if (body instanceof NodeReadableStream) {
+    return Readable.fromWeb(body)
+  }
+  throw new Error('S3 response body is not a readable stream')
+}
+
 function isS3NotFoundError(error: unknown): boolean {
-  const name = unsafeCast<{ name?: string }>(error).name
-  const statusCode = unsafeCast<{ $metadata?: { httpStatusCode?: number } }>(error).$metadata?.httpStatusCode
+  const { name, statusCode } = s3ErrorMetadata(error)
   return name === 'NoSuchKey' || name === 'NotFound' || statusCode === 404
 }
 
@@ -222,7 +256,7 @@ async function getObjectBuffer(ctx: S3StorageContext, key: string, maxSize = MAX
   if (contentLength !== undefined && contentLength > maxSize) {
     throw new ActionFailure(413, descriptorFor('storage.error.objectTooLarge', { size: contentLength, max: maxSize }))
   }
-  const stream = unsafeCast<Readable>(response.Body)
+  const stream = asReadableBody(response.Body)
   const chunks: Buffer[] = []
   let received = 0
   return new Promise((resolve, reject) => {
@@ -246,7 +280,7 @@ async function getObjectStream(ctx: S3StorageContext, key: string): Promise<Read
   if (response.Body === undefined) {
     throw new StorageObjectNotFound(key)
   }
-  return unsafeCast<Readable>(response.Body)
+  return asReadableBody(response.Body)
 }
 
 async function getObjectStreamWithMeta(ctx: S3StorageContext, key: string): Promise<StreamWithMeta> {
@@ -256,7 +290,7 @@ async function getObjectStreamWithMeta(ctx: S3StorageContext, key: string): Prom
     throw new StorageObjectNotFound(key)
   }
   return {
-    body: unsafeCast<Readable>(response.Body),
+    body: asReadableBody(response.Body),
     contentType: response.ContentType,
     cacheControl: response.CacheControl,
   }
@@ -409,7 +443,7 @@ export async function validateS3Config(storage: S3StorageConfig): Promise<S3Vali
     await client.send(new sdk.HeadBucketCommand({ Bucket: storage.bucket }))
     return { ok: true }
   } catch (error) {
-    const statusCode = unsafeCast<{ $metadata?: { httpStatusCode?: number } }>(error).$metadata?.httpStatusCode
+    const { statusCode } = s3ErrorMetadata(error)
     if (statusCode === 403) {
       try {
         await client.send(new sdk.ListObjectsV2Command({ Bucket: storage.bucket, MaxKeys: 1 }))
@@ -427,8 +461,7 @@ export async function validateS3Config(storage: S3StorageConfig): Promise<S3Vali
 }
 
 export function classifyS3ValidationError(error: unknown): ErrorMessageDescriptor {
-  const name = unsafeCast<{ name?: string }>(error).name ?? ''
-  const statusCode = unsafeCast<{ $metadata?: { httpStatusCode?: number } }>(error).$metadata?.httpStatusCode
+  const { name, statusCode, causeCode } = s3ErrorMetadata(error)
   if (statusCode === 404 || name === 'NotFound' || name === 'NoSuchBucket') {
     return descriptorFor('storage.error.bucketMissing')
   }
@@ -444,7 +477,6 @@ export function classifyS3ValidationError(error: unknown): ErrorMessageDescripto
   if (name === 'TimeoutError' || name === 'ECONNREFUSED' || name === 'ENOTFOUND' || name === 'ETIMEDOUT') {
     return descriptorFor('storage.error.endpointUnreachable')
   }
-  const causeCode = unsafeCast<{ cause?: { code?: string } }>(error).cause?.code
   if (
     causeCode === 'ECONNREFUSED' ||
     causeCode === 'ENOTFOUND' ||

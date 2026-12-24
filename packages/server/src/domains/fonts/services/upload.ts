@@ -59,7 +59,7 @@ function sha256Hex(buffer: Uint8Array): string {
   return createHash('sha256').update(buffer).digest('hex')
 }
 
-const uploadInflight = createInflight<AdminFontDto>()
+const uploadInflight = createInflight()
 
 export interface UploadFontInput {
   buffer: Uint8Array

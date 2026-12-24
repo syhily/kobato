@@ -4,7 +4,6 @@ import type z from 'zod'
 
 import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 
@@ -73,14 +72,25 @@ export interface AvatarEntry {
   buffer: Buffer | null
 }
 
+function isAvatarEntry(value: unknown): value is AvatarEntry {
+  if (typeof value !== 'object' || value === null || !('status' in value) || !('buffer' in value)) {
+    return false
+  }
+  const status = value.status
+  const buffer = value.buffer
+  return (
+    (status === AvatarStatus.NO_AVATAR || status === AvatarStatus.HAVE_AVATAR) &&
+    (buffer === null || Buffer.isBuffer(buffer))
+  )
+}
+
 function encodeAvatar(value: unknown): Buffer {
-  const entry = unsafeCast<AvatarEntry>(value)
-  if (entry.status === AvatarStatus.NO_AVATAR || entry.buffer === null) {
+  if (!isAvatarEntry(value) || value.status === AvatarStatus.NO_AVATAR || value.buffer === null) {
     return Buffer.from([AvatarStatus.NO_AVATAR])
   }
-  const out = Buffer.allocUnsafe(entry.buffer.length + 1)
+  const out = Buffer.allocUnsafe(value.buffer.length + 1)
   out[0] = AvatarStatus.HAVE_AVATAR
-  entry.buffer.copy(out, 1)
+  value.buffer.copy(out, 1)
   return out
 }
 
@@ -88,12 +98,12 @@ function decodeAvatar(raw: Buffer): AvatarEntry | null {
   if (raw.length === 0) {
     return null
   }
-  const sentinel = unsafeCast<AvatarStatus>(raw[0])
+  const sentinel: number = raw[0]!
   if (sentinel === AvatarStatus.NO_AVATAR) {
     return { status: AvatarStatus.NO_AVATAR, buffer: null }
   }
   if (sentinel === AvatarStatus.HAVE_AVATAR) {
-    return { status: AvatarStatus.HAVE_AVATAR, buffer: unsafeCast<Buffer>(raw.subarray(1)) }
+    return { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from(raw.subarray(1)) }
   }
   return null
 }
@@ -192,11 +202,13 @@ function decodeAndMirrorBinary(
   return value
 }
 
-async function readEntry(id: CacheBucketId, key: string): Promise<unknown> {
+async function readEntry<V = unknown>(id: CacheBucketId, key: string): Promise<V | null> {
   const behavior = BEHAVIORS[id]
   const memoryHit = getMemoryItem(id, key)
   if (memoryHit !== undefined) {
-    return memoryHit
+    // Cache boundary erases types per bucket; V is the caller's bucket type parameter.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    return memoryHit as V
   }
   try {
     if (behavior.kind === 'binary') {
@@ -204,7 +216,8 @@ async function readEntry(id: CacheBucketId, key: string): Promise<unknown> {
       if (stored === null) {
         return null
       }
-      return decodeAndMirrorBinary(id, key, behavior.decode, stored.value, stored.expiresAtMs)
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- decoded binary matches the bucket's cached value type
+      return decodeAndMirrorBinary(id, key, behavior.decode, stored.value, stored.expiresAtMs) as V | null
     }
     const stored = await getItemWithExpiry<JsonValue>(id, key)
     if (stored === null) {
@@ -221,10 +234,12 @@ async function readEntry(id: CacheBucketId, key: string): Promise<unknown> {
         return null
       }
       setMemoryItem(id, key, result.data, { expiresAtMs: stored.expiresAtMs })
-      return result.data
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- schema-validated value matches the bucket's cached value type
+      return result.data as V
     }
     setMemoryItem(id, key, parsed, { expiresAtMs: stored.expiresAtMs })
-    return parsed
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- JSON-decoded value matches the bucket's cached value type
+    return parsed as V
   } catch (error) {
     log.warn('cache read failed; treating as a miss', { bucket: id, error })
     return null
@@ -238,7 +253,14 @@ async function writeEntry(id: CacheBucketId, key: string, slot: ResolvedSlot, va
     const expiresAtMs = ttlSeconds ? Math.round(Date.now() + ttlSeconds * 1000) : 0
     const schemaValidated = behavior.schema !== undefined
     if (behavior.kind === 'binary') {
-      const encode = behavior.encode ?? ((blob: unknown) => unsafeCast<Buffer>(blob))
+      const encode =
+        behavior.encode ??
+        ((blob: unknown): Buffer =>
+          Buffer.isBuffer(blob)
+            ? blob
+            : (() => {
+                throw new Error('binary cache bucket requires an encode function')
+              })())
       const encoded = encode(value)
       await setItemRaw(id, key, encoded, { expiresAtMs })
       if (!schemaValidated) {
@@ -246,9 +268,10 @@ async function writeEntry(id: CacheBucketId, key: string, slot: ResolvedSlot, va
       }
       return
     }
-    const text = await setItem(id, key, unsafeCast<JsonValue>(value), { expiresAtMs })
+    const text = await setItem(id, key, value, { expiresAtMs })
     if (!schemaValidated) {
-      setMemoryItem(id, key, unsafeCast<JsonValue>(JSON.parse(text)), {
+      const parsedJson: unknown = JSON.parse(text)
+      setMemoryItem(id, key, parsedJson, {
         expiresAtMs,
         bytes: Buffer.byteLength(text, 'utf8'),
       })
@@ -258,7 +281,7 @@ async function writeEntry(id: CacheBucketId, key: string, slot: ResolvedSlot, va
   }
 }
 
-const inflight = createInflight<unknown>()
+const inflight = createInflight()
 
 const pendingWrites = new Map<string, Promise<void>>()
 
@@ -293,21 +316,21 @@ export async function through<K extends CacheBucketId, V>(
   return withSpanAsync('cache.lookup', { attributes: { 'cache.bucket': id } }, async (span) => {
     try {
       if (!bypassRead) {
-        const hit = await readEntry(id, key)
+        const hit = await readEntry<V>(id, key)
         if (hit !== null) {
           result = 'hit'
-          options.onHit?.(unsafeCast<V>(hit))
-          return unsafeCast<V>(hit)
+          options.onHit?.(hit)
+          return hit
         }
       }
       coalesced = inflight.has(joinKey)
       const value = await inflight(joinKey, async () => {
         if (!bypassRead) {
-          const hit = await readEntry(id, key)
+          const hit = await readEntry<V>(id, key)
           if (hit !== null) {
             result = 'hit'
-            options.onHit?.(unsafeCast<V>(hit))
-            return unsafeCast<V>(hit)
+            options.onHit?.(hit)
+            return hit
           }
         }
         const loaded = await loader()
@@ -316,7 +339,7 @@ export async function through<K extends CacheBucketId, V>(
         }
         return loaded
       })
-      return unsafeCast<V>(value)
+      return value
     } finally {
       span.setAttributes({ 'cache.result': result, 'cache.coalesced': coalesced })
       span.setStatus('ok')
@@ -333,9 +356,9 @@ export async function get<K extends CacheBucketId, V>(id: K, params: CacheParams
 
   return withSpanAsync('cache.lookup', { attributes: { 'cache.bucket': id } }, async (span) => {
     try {
-      const value = await inflight(joinKey, () => readEntry(id, key))
+      const value = await inflight(joinKey, () => readEntry<V>(id, key))
       result = value === null ? 'miss' : 'hit'
-      return unsafeCast<V | null>(value)
+      return value
     } finally {
       span.setAttributes({ 'cache.result': result, 'cache.coalesced': coalesced })
       span.setStatus('ok')

@@ -12,7 +12,6 @@ import type {
 import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
 import { consumeLiveOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import {
@@ -37,6 +36,17 @@ import { DomainError, descriptorFor } from '../../../infra/http/errors'
 import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('auth.passkey')
+
+type PasskeyTransport = 'ble' | 'hybrid' | 'internal' | 'nfc' | 'usb'
+
+const PASSKEY_TRANSPORTS = new Set<string>(['ble', 'hybrid', 'internal', 'nfc', 'usb'])
+
+function passkeyTransports(value: unknown): PasskeyTransport[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+  return value.filter((item): item is PasskeyTransport => typeof item === 'string' && PASSKEY_TRANSPORTS.has(item))
+}
 
 const CHALLENGE_TTL_SECONDS = 300
 const REG_CHALLENGE_PREFIX = 'passkey:reg-challenge:'
@@ -103,7 +113,7 @@ export async function generateRegistrationOptions(
     },
     excludeCredentials: existing.map((c) => ({
       id: c.credentialId,
-      transports: unsafeCast<('ble' | 'hybrid' | 'internal' | 'nfc' | 'usb')[] | undefined>(c.transports) ?? [],
+      transports: passkeyTransports(c.transports),
     })),
   })
 
@@ -155,7 +165,7 @@ export async function verifyRegistrationResponse(
       credentialId: credential.id,
       publicKey: Buffer.from(credential.publicKey),
       counter: credential.counter,
-      transports: unsafeCast<string[] | undefined>(credential.transports) ?? [],
+      transports: credential.transports ?? [],
       deviceName: input.deviceName ?? null,
       backedUp: verification.registrationInfo.credentialBackedUp ?? false,
     })
@@ -187,7 +197,7 @@ export async function generateAuthenticationOptions(db: Database, email?: string
       const creds = await listCredentialIdsForUser(db, targetUser.id)
       allowCredentials = creds.map((c) => ({
         id: c.credentialId,
-        transports: unsafeCast<('ble' | 'hybrid' | 'internal' | 'nfc' | 'usb')[] | undefined>(c.transports) ?? [],
+        transports: passkeyTransports(c.transports),
       }))
     }
   }
@@ -238,7 +248,7 @@ export async function verifyAuthenticationResponse(
       id: cred.credentialId,
       publicKey: new Uint8Array(cred.publicKey),
       counter: cred.counter,
-      transports: unsafeCast<('ble' | 'hybrid' | 'internal' | 'nfc' | 'usb')[] | undefined>(cred.transports) ?? [],
+      transports: passkeyTransports(cred.transports),
     },
     requireUserVerification: true,
   })

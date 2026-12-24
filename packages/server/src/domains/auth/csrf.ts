@@ -19,7 +19,7 @@ function generateAndStore(session: BlogSession): string {
 }
 
 export function ensureCsrfToken(session: BlogSession): string {
-  const existing = session.get(CSRF_SESSION_KEY) as string | undefined
+  const existing = session.get(CSRF_SESSION_KEY)
   if (existing) {
     return existing
   }

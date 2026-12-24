@@ -1,21 +1,23 @@
-export interface Inflight<T> {
-  (key: string, run: () => Promise<T>): Promise<T>
+export interface Inflight {
+  <T>(key: string, run: () => Promise<T>): Promise<T>
   size(): number
   has(key: string): boolean
 }
 
-export function createInflight<T>(): Inflight<T> {
-  const requests = new Map<string, Promise<T>>()
-  const inflight = (key: string, run: () => Promise<T>): Promise<T> => {
-    let pending = requests.get(key)
+export function createInflight(): Inflight {
+  const requests = new Map<string, Promise<unknown>>()
+  const inflight = <T>(key: string, run: () => Promise<T>): Promise<T> => {
+    const pending = requests.get(key)
     if (pending !== undefined) {
-      return pending
+      // Callers sharing an in-flight key share one loader result type.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      return pending as Promise<T>
     }
-    pending = run().finally(() => {
+    const started = run().finally(() => {
       requests.delete(key)
     })
-    requests.set(key, pending)
-    return pending
+    requests.set(key, started)
+    return started
   }
   inflight.size = () => requests.size
   inflight.has = (key: string) => requests.has(key)

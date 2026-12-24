@@ -19,8 +19,6 @@ import { type FileHandle, mkdir, open, readFile, readdir, rename, rm, stat, unli
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import type { JsonValue } from '../json'
-
 import { serverConfig } from '../config'
 
 const MAGIC = Buffer.from('KBC1', 'latin1')
@@ -165,7 +163,7 @@ export async function getItemWithExpiry<T>(bucket: string, fullKey: string): Pro
 export async function setItem(
   bucket: string,
   fullKey: string,
-  value: JsonValue,
+  value: unknown,
   opts: FileStoreSetOptions = {},
 ): Promise<string> {
   const text = JSON.stringify(value)

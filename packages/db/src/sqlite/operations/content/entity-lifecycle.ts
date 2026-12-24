@@ -1,6 +1,5 @@
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 
 import type { Database } from '../../database'
@@ -108,7 +107,7 @@ export function updateEntityWithSlug(db: Database, input: UpdateEntityWithSlugIn
     const table = metaTableFor(input.entityType)
     const updated = tx
       .update(table)
-      .set({ ...unsafeCast<AnyNewMeta>(input.patch), updatedAt: new Date() })
+      .set({ ...input.patch, updatedAt: new Date() })
       .where(eq(table.id, input.id))
       .returning()
       .all()[0]
@@ -133,7 +132,7 @@ export function softDeleteEntityWithSlug(db: Database, entityType: EntityType, e
     const table = metaTableFor(entityType)
     const deleted = tx
       .update(table)
-      .set(unsafeCast<AnyNewMeta>({ deletedAt: new Date(), updatedAt: new Date() }))
+      .set({ deletedAt: new Date(), updatedAt: new Date() })
       .where(and(eq(table.id, entityId), isNull(table.deletedAt)))
       .returning({ id: table.id })
       .all()
@@ -167,7 +166,7 @@ export function restoreEntityReclaimingSlug(
     const table = metaTableFor(entityType)
     const restoredRows = tx
       .update(table)
-      .set(unsafeCast<AnyNewMeta>({ deletedAt: null, updatedAt: new Date() }))
+      .set({ deletedAt: null, updatedAt: new Date() })
       .where(eq(table.id, entityId))
       .returning({ id: table.id })
       .all()

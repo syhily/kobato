@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { appendFile, readFile, rename, writeFile } from 'node:fs/promises'
 
 import { toJsonSafe } from '../json'
@@ -222,8 +222,8 @@ export function deserializeDeadLetterJsonLine<T>(
   revive: (raw: Record<string, unknown>) => T | null,
 ): T | null {
   try {
-    const raw = unsafeCast<Record<string, unknown>>(JSON.parse(line))
-    return revive(raw)
+    const raw: unknown = JSON.parse(line)
+    return isRecord(raw) ? revive(raw) : null
   } catch {
     return null
   }

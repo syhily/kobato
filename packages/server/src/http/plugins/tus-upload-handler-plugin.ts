@@ -8,7 +8,7 @@ import type {
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 import type { HandlerContext } from '../orpc-base'
 
@@ -24,8 +24,12 @@ const TUS_OFFSET_PATTERN = /^\d+$/
 export const tusRequestBodySymbol = Symbol('kobato.tusRequestBody')
 
 export function tusRequestBody(context: HandlerContext): ReadableStream<Uint8Array> | undefined {
-  const body = unsafeCast<{ [tusRequestBodySymbol]?: unknown }>(context)[tusRequestBodySymbol]
-  return body instanceof ReadableStream ? unsafeCast<ReadableStream<Uint8Array>>(body) : undefined
+  const body: unknown = Reflect.get(context, tusRequestBodySymbol)
+  if (!(body instanceof ReadableStream)) {
+    return undefined
+  }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- stream is written by this plugin from upload request bodies only
+  return body as ReadableStream<Uint8Array>
 }
 
 export interface TusUploadMount {
@@ -78,8 +82,16 @@ function tusErrorOf(result: Extract<StandardHandlerHandleResult, { matched: true
   }
 }
 
-function tusOutput(result: Extract<StandardHandlerHandleResult, { matched: true }>): unknown {
-  return unsafeCast<{ json: unknown }>(result.response.body).json
+function tusOutput(
+  result: Extract<StandardHandlerHandleResult, { matched: true }>,
+): Record<string, unknown> | undefined {
+  const body: unknown = result.response.body
+  return isRecord(body) && isRecord(body.json) ? body.json : undefined
+}
+
+function tusOffsetOf(output: Record<string, unknown> | undefined, key: string): number | undefined {
+  const value = output?.[key]
+  return typeof value === 'number' ? value : undefined
 }
 
 export class TusUploadHandlerPlugin implements StandardHandlerPlugin<HandlerContext> {
@@ -141,10 +153,7 @@ export class TusUploadHandlerPlugin implements StandardHandlerPlugin<HandlerCont
 
     const stream = request.method === 'PATCH' ? await request.resolveBody('octet-stream') : undefined
     const offset = request.method === 'PATCH' ? Number(requestHeaderOf(request, 'upload-offset')) : 0
-    const context =
-      stream === undefined
-        ? outerContext
-        : unsafeCast<HandlerContext>({ ...outerContext, [tusRequestBodySymbol]: stream })
+    const context = stream === undefined ? outerContext : { ...outerContext, [tusRequestBodySymbol]: stream }
     const releaseStream = (): void => {
       if (stream instanceof ReadableStream) {
         void stream.cancel().catch(() => undefined)
@@ -152,18 +161,17 @@ export class TusUploadHandlerPlugin implements StandardHandlerPlugin<HandlerCont
     }
     let result: StandardHandlerHandleResult
     try {
-      result = await interceptorOptions.next(
-        unsafeCast<TusRoutingOptions>({
-          ...interceptorOptions,
-          context,
-          request: {
-            ...request,
-            method: 'POST',
-            url: target,
-            resolveBody: async () => ({ json: request.method === 'PATCH' ? { id, offset } : { id } }),
-          },
-        }),
-      )
+      const nextOptions = {
+        ...interceptorOptions,
+        context,
+        request: {
+          ...request,
+          method: 'POST' as const,
+          url: target,
+          resolveBody: async () => ({ json: request.method === 'PATCH' ? { id, offset } : { id } }),
+        },
+      }
+      result = await interceptorOptions.next(nextOptions)
     } catch (error) {
       releaseStream()
       throw error
@@ -177,18 +185,21 @@ export class TusUploadHandlerPlugin implements StandardHandlerPlugin<HandlerCont
       return tusErrorOf(result)
     }
     if (request.method === 'HEAD') {
-      const output = unsafeCast<{ offset: number; length: number; chunkSize: number }>(tusOutput(result))
+      const output = tusOutput(result)
+      const offset = tusOffsetOf(output, 'offset') ?? 0
+      const length = tusOffsetOf(output, 'length') ?? 0
+      const chunkSize = tusOffsetOf(output, 'chunkSize') ?? 0
       return tusAnswer(200, {
-        'upload-offset': String(output.offset),
-        'upload-length': String(output.length),
-        [UPLOAD_CHUNK_SIZE_HEADER]: String(output.chunkSize),
+        'upload-offset': String(offset),
+        'upload-length': String(length),
+        [UPLOAD_CHUNK_SIZE_HEADER]: String(chunkSize),
         'cache-control': 'no-store',
         'tus-resumable': TUS_VERSION,
       })
     }
     if (request.method === 'PATCH') {
-      const output = unsafeCast<{ offset: number }>(tusOutput(result))
-      return tusAnswer(204, { 'upload-offset': String(output.offset), 'tus-resumable': TUS_VERSION })
+      const offset = tusOffsetOf(tusOutput(result), 'offset') ?? 0
+      return tusAnswer(204, { 'upload-offset': String(offset), 'tus-resumable': TUS_VERSION })
     }
     return tusAnswer(204, { 'tus-resumable': TUS_VERSION })
   }

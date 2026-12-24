@@ -6,7 +6,6 @@ import type { RateLimitMiddlewareOptions } from '@orpc/ratelimit'
 import type { StandardHandlerInterceptor } from '@orpc/server/standard'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta, getProcedureRoute } from '@kobato/api/rpc/define-procedure'
 import { ratelimit } from '@orpc/ratelimit'
 import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError } from '@orpc/server'
@@ -75,7 +74,7 @@ export function isAllowedKobatoRpcMethod(method: string, procedure: { '~orpc': {
   if (method === 'GET') {
     return getProcedureRoute(procedure)?.method === 'GET'
   }
-  return RPC_DEFAULT_ALLOW_METHODS.includes(unsafeCast(method))
+  return RPC_DEFAULT_ALLOW_METHODS.some((allowed: string) => allowed === method)
 }
 
 export function localizedOrpcError(

@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { and, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm'
 
 import type { Database } from '../../database'
@@ -119,7 +118,7 @@ export function updateEntityMetaById(
   const table = metaTableFor(entityType)
   const rows = sqliteOf(db)
     .update(table)
-    .set({ ...unsafeCast<AnyNewMeta>(patch), updatedAt: new Date() })
+    .set({ ...patch, updatedAt: new Date() })
     .where(eq(table.id, id))
     .returning()
     .all()
@@ -131,7 +130,7 @@ export function softDeleteEntityMeta(db: Database, entityType: EntityType, id: n
   const now = new Date()
   const rows = sqliteOf(db)
     .update(table)
-    .set(unsafeCast<AnyNewMeta>({ deletedAt: now, updatedAt: now }))
+    .set({ deletedAt: now, updatedAt: now })
     .where(and(eq(table.id, id), isNull(table.deletedAt)))
     .returning({ id: table.id })
     .all()
@@ -142,7 +141,7 @@ export function restoreEntityMeta(db: Database, entityType: EntityType, id: numb
   const table = metaTableFor(entityType)
   const rows = sqliteOf(db)
     .update(table)
-    .set(unsafeCast<AnyNewMeta>({ deletedAt: null, updatedAt: new Date() }))
+    .set({ deletedAt: null, updatedAt: new Date() })
     .where(eq(table.id, id))
     .returning({ id: table.id })
     .all()
