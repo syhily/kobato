@@ -249,7 +249,9 @@ function bundleWithLimit(maxRequestBodySize: number): BlogSettingsBundle {
 async function headOffset(path: string, auth: Record<string, string>): Promise<string> {
   const res = await fetch(`${baseUrl}${path}`, { method: 'HEAD', headers: { ...TUS, ...auth } })
   expect(res.status).toBe(200)
-  return unsafeCast<string>(res.headers.get('upload-offset'))
+  const offset = res.headers.get('upload-offset')
+  expect(offset).not.toBeNull()
+  return offset ?? ''
 }
 
 describe('tus wire — chunk and body-limit matrix over a real listener', () => {

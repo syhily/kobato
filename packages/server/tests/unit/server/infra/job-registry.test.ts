@@ -1,4 +1,7 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type { Database, SqliteEngine } from '@kobato/db/sqlite/database'
+
+import { drizzle } from 'drizzle-orm/node-sqlite'
+import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const {
@@ -13,6 +16,11 @@ const {
 } = await import('@kobato/server/infra/job-registry')
 const { __installDevHostStateForTests, __resetDevHostStateForTests } =
   await import('@kobato/server/infra/dev-host-state')
+
+const fakeClient = new DatabaseSync(':memory:')
+function fakeHandle(db: Database): SqliteEngine {
+  return { db, client: fakeClient, path: ':memory:', inMemory: true, closed: false }
+}
 
 describe('job registry', () => {
   beforeEach(() => {
@@ -37,19 +45,21 @@ describe('job registry', () => {
   })
 
   it('exposes the wired db lazily', () => {
-    const dbA = {}
-    const dbB = {}
-    let current = { db: dbA }
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>(current) })
+    const client = new DatabaseSync(':memory:')
+    const dbA: Database = drizzle({ client })
+    const dbB: Database = drizzle({ client })
+    const baseHandle = { client, path: ':memory:', inMemory: true, closed: false }
+    let current = { ...baseHandle, db: dbA }
+    setJobHandleGetter({ getDatabaseHandle: () => current })
 
     expect(jobDb()).toBe(dbA)
-    current = { db: dbB }
+    current = { ...baseHandle, db: dbB }
     expect(jobDb()).toBe(dbB)
   })
 
   it('arms every registered job exactly once per start', () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     const run = vi.fn()
     registerJob({ name: 'test.job-a', nextDelayMs: () => 1_000, run })
     registerJob({ name: 'test.job-b', nextDelayMs: () => 2_000, run })
@@ -65,8 +75,8 @@ describe('job registry', () => {
   })
 
   it('a registration handle arms a registered-but-unarmed job', () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     const run = vi.fn()
     const job = registerJob({ name: 'test.arm-later', nextDelayMs: () => 1_000, run })
 
@@ -79,8 +89,8 @@ describe('job registry', () => {
   })
 
   it('a handle re-times an armed job', async () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     const run = vi.fn()
     const nextDelayMs = vi.fn().mockReturnValueOnce(5_000).mockReturnValue(1_000)
     const job = registerJob({ name: 'test.single', nextDelayMs, run })
@@ -96,8 +106,8 @@ describe('job registry', () => {
   })
 
   it('startAllRegisteredJobs re-times an armed job from a fresh delay evaluation', async () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     const run = vi.fn()
     const nextDelayMs = vi.fn().mockReturnValueOnce(5_000).mockReturnValue(1_000)
     registerJob({ name: 'test.retimed', nextDelayMs, run })
@@ -114,8 +124,8 @@ describe('job registry', () => {
   })
 
   it('a run that settles after the handle stopped does not resurrect the stopped instance', async () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     let release!: () => void
     const gate = new Promise<void>((resolve) => {
       release = resolve
@@ -135,8 +145,8 @@ describe('job registry', () => {
   })
 
   it('stop disarms the job but keeps the registration so a later reschedule re-arms it', () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     const run = vi.fn()
     const job = registerJob({ name: 'test.stopped', nextDelayMs: () => 1_000, run })
     job.reschedule()
@@ -152,8 +162,8 @@ describe('job registry', () => {
   })
 
   it('startAllRegisteredJobs arms every registered job, including one that was stopped', () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     const runA = vi.fn()
     const runB = vi.fn()
     const jobA = registerJob({ name: 'test.all-a', nextDelayMs: () => 1_000, run: runA })
@@ -175,8 +185,8 @@ describe('job registry', () => {
   })
 
   it('re-registering a name replaces the entry and keeps an armed job armed exactly once', () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     const runV1 = vi.fn()
     const runV2 = vi.fn()
     registerJob({ name: 'test.replaced', nextDelayMs: () => 10_000, run: runV1 })
@@ -194,8 +204,8 @@ describe('job registry', () => {
   })
 
   it('re-registering an unarmed name leaves the entry unarmed', () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const db: Database = drizzle.mock()
+    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
     registerJob({ name: 'test.unarmed', nextDelayMs: () => 1_000, run: vi.fn() })
 
     registerJob({ name: 'test.unarmed', nextDelayMs: () => 1_000, run: vi.fn() })
@@ -203,9 +213,9 @@ describe('job registry', () => {
   })
 
   it('carries the registered entries, armed instances included, to a re-evaluated registry under the dev host', async () => {
-    const db = {}
+    const db: Database = drizzle.mock()
     const run = vi.fn()
-    const handle = { getDatabaseHandle: () => unsafeCast<never>({ db }) }
+    const handle = { getDatabaseHandle: () => fakeHandle(db) }
     __installDevHostStateForTests()
     vi.resetModules()
     const first = await import('@kobato/server/infra/job-registry')

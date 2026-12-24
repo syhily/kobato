@@ -1,13 +1,16 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type { Database } from '@kobato/db/sqlite/database'
+
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { drizzle } from 'drizzle-orm/node-sqlite'
+import { DatabaseSync } from 'node:sqlite'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const runArchiveJob = vi
   .spyOn(await import('@kobato/server/domains/audit/archive'), 'runArchiveJob')
-  .mockResolvedValue(unsafeCast<never>(undefined))
-const db = {}
+  .mockResolvedValue(undefined)
+const db: Database = drizzle.mock()
 
 const ADVANCE_TO_NEXT_RUN_MS = 86_400_000 + 1_000
 
@@ -15,9 +18,18 @@ const { rescheduleArchive } = await import('@kobato/server/domains/audit/schedul
 const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
 const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
 
+const auditSchedulerClient = new DatabaseSync(':memory:')
+const auditHandle = (database: Database) => ({
+  db: database,
+  client: auditSchedulerClient,
+  path: ':memory:',
+  inMemory: true,
+  closed: false,
+})
+
 let currentDb = db
-setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
-wireJobRunRecorder({ getDb: () => unsafeCast<never>(currentDb) })
+setJobHandleGetter({ getDatabaseHandle: () => auditHandle(currentDb) })
+wireJobRunRecorder({ getDb: () => currentDb })
 
 function seedHydratedSettings() {
   setBlogSettingsBundleForTests({
@@ -57,7 +69,7 @@ describe('audit scheduler', () => {
     seedHydratedSettings()
     await rescheduleArchive()
 
-    const freshDb = {}
+    const freshDb: Database = drizzle.mock()
     currentDb = freshDb
 
     await vi.advanceTimersByTimeAsync(ADVANCE_TO_NEXT_RUN_MS)

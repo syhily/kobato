@@ -6,10 +6,9 @@ import { ExportResultCode } from '@opentelemetry/core'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const recorder = await import('@kobato/server/infra/db/job-run-recorder')
-const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => unsafeCast<never>(42))
-const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => unsafeCast<never>(undefined))
+const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => 42)
+const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => undefined)
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { registerJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
@@ -34,8 +33,8 @@ let spans: ReadableSpan[]
 let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 
 beforeEach(async () => {
-  vi.stubEnv('DEV', unsafeCast<never>(true))
-  vi.stubEnv('PROD', unsafeCast<never>(false))
+  vi.stubEnv('DEV', true)
+  vi.stubEnv('PROD', false)
   __resetTraceFacadeForTests()
   spans = []
   const harnessed = {

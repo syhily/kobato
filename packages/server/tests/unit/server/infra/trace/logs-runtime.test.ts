@@ -5,7 +5,6 @@ import type {
 } from '@kobato/server/infra/trace/config'
 import type { LogRecordExporter, ReadableLogRecord } from '@opentelemetry/sdk-logs'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { __resetLogSinkForTests, pushLogLine } from '@kobato/server/infra/logger/sink'
@@ -334,8 +333,8 @@ describe('trace runtime — log pipeline lifecycle', () => {
   })
 
   it('installs the sink and exports in a production build', async () => {
-    vi.stubEnv('DEV', unsafeCast<never>(false))
-    vi.stubEnv('PROD', unsafeCast<never>(true))
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('PROD', true)
 
     const handle = await startWithLogs()
     expect(handle.started).toBe(true)

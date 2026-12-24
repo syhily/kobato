@@ -1,6 +1,5 @@
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __getLifecycleContainer } from '@kobato/server/infra/lifecycle'
 import { __resetExportHealthForTests, lastExportFailure } from '@kobato/server/infra/trace/export-health'
 import {
@@ -66,8 +65,8 @@ function createExporterHarness(): ExporterHarness {
 let harness: ExporterHarness
 
 beforeEach(() => {
-  vi.stubEnv('DEV', unsafeCast<never>(true))
-  vi.stubEnv('PROD', unsafeCast<never>(false))
+  vi.stubEnv('DEV', true)
+  vi.stubEnv('PROD', false)
   __resetTraceFacadeForTests()
   __resetExportHealthForTests()
   harness = createExporterHarness()
@@ -114,8 +113,8 @@ describe('trace runtime — activation gates', () => {
   })
 
   it('starts in a production build when the settings resolution is active', async () => {
-    vi.stubEnv('DEV', unsafeCast<never>(false))
-    vi.stubEnv('PROD', unsafeCast<never>(true))
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('PROD', true)
 
     const handle = await startTraceRuntime({ resolution: activeResolution(), spanExporter: harness.exporter })
 

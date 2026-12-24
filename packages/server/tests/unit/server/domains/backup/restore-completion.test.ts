@@ -1,6 +1,5 @@
 import type { RestoreCompletionDeps } from '@kobato/server/domains/backup/restore-completion'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,7 +9,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const lifecycleModule = await import('@kobato/server/infra/lifecycle')
 const restoreModule = await import('@kobato/server/domains/backup/restore')
 
-const restartServer = vi.spyOn(lifecycleModule, 'restartServer').mockResolvedValue(unsafeCast<never>(undefined))
+const restartServer = vi.spyOn(lifecycleModule, 'restartServer').mockResolvedValue(undefined)
 const rollbackPreRestoreFiles = vi.spyOn(restoreModule, 'rollbackPreRestoreFiles')
 const cleanupPreRestoreFiles = vi.spyOn(restoreModule, 'cleanupPreRestoreFiles')
 

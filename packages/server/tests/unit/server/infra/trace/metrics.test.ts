@@ -37,8 +37,8 @@ function spanHarness(): SpanExporter {
 let reader: TestMetricReader
 
 beforeEach(() => {
-  vi.stubEnv('DEV', unsafeCast<never>(true))
-  vi.stubEnv('PROD', unsafeCast<never>(false))
+  vi.stubEnv('DEV', true)
+  vi.stubEnv('PROD', false)
   __resetTraceFacadeForTests()
   reader = new TestMetricReader()
 })

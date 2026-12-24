@@ -1,11 +1,14 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type { Database } from '@kobato/db/sqlite/database'
+
+import { drizzle } from 'drizzle-orm/node-sqlite'
+import { DatabaseSync } from 'node:sqlite'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const db = {}
+const db: Database = drizzle.mock()
 
 const purgeExpired = vi
   .spyOn(await import('@kobato/server/domains/auth/verification-tokens'), 'purgeExpired')
-  .mockResolvedValue(unsafeCast<never>(0))
+  .mockResolvedValue(0)
 
 const PINNED_NOW = new Date('2026-01-15T12:00:00.000Z')
 
@@ -15,9 +18,18 @@ const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-rec
 const { nextDailyMaintenanceDelayMs } = await import('@kobato/server/infra/job-timing')
 await import('@kobato/server/domains/auth/token-purge-scheduler')
 
+const purgeClient = new DatabaseSync(':memory:')
+const engineHandle = (database: Database) => ({
+  db: database,
+  client: purgeClient,
+  path: ':memory:',
+  inMemory: true,
+  closed: false,
+})
+
 let currentDb = db
-setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
-wireJobRunRecorder({ getDb: () => unsafeCast<never>(currentDb) })
+setJobHandleGetter({ getDatabaseHandle: () => engineHandle(currentDb) })
+wireJobRunRecorder({ getDb: () => currentDb })
 
 const advanceToNextRun = () => vi.advanceTimersByTimeAsync(nextDailyMaintenanceDelayMs() + 1)
 
@@ -38,7 +50,7 @@ describe('auth token-purge scheduler', () => {
     startAllRegisteredJobs()
     expect(purgeExpired).not.toHaveBeenCalled()
 
-    const freshDb = {}
+    const freshDb: Database = drizzle.mock()
     currentDb = freshDb
 
     await advanceToNextRun()

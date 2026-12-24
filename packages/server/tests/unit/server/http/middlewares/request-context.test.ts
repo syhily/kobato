@@ -24,7 +24,7 @@ describe('requestContextMiddleware', () => {
   })
   const commitSessionWithMaxAge = vi
     .spyOn(sessionStorageModule, 'commitSessionWithMaxAge')
-    .mockResolvedValue(unsafeCast<never>('__session=abc'))
+    .mockResolvedValue('__session=abc')
   const getClientAddress = vi.spyOn(clientAddressModule, 'getClientAddress').mockReturnValue('192.168.1.1')
 
   afterEach(() => {

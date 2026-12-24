@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const sendAdminNotification = vi
   .spyOn(await import('@kobato/server/infra/email/admin-notification'), 'sendAdminNotification')
-  .mockImplementation(async () => unsafeCast<never>({ ok: true }))
+  .mockImplementation(async () => ({ ok: true }))
 const { sendNewFriendApplication } = await import('@kobato/server/domains/friends/email')
 
 afterAll(() => {

@@ -30,10 +30,10 @@ const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/serve
 const { rescheduleBackup } = await import('@kobato/server/domains/backup/scheduler')
 const hooksRegisteredByTheScheduler = lifecycle.__getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
 
-const { getTestDb } = await import('@kobato/server/tests/utils/integration-db')
+const { getTestDb, getTestDatabaseHandle } = await import('@kobato/server/tests/utils/integration-db')
 const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
 const testDb = getTestDb()
-setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: testDb }) })
+setJobHandleGetter({ getDatabaseHandle: getTestDatabaseHandle })
 wireJobRunRecorder({ getDb: () => testDb })
 
 function bundleWith(backup: Record<string, unknown>): typeof TEST_BLOG_SETTINGS_BUNDLE {

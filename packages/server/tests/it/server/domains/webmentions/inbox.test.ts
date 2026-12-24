@@ -16,7 +16,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sendNewWebmention = vi
   .spyOn(await import('@kobato/server/domains/webmentions/email'), 'sendNewWebmention')
-  .mockImplementation(async () => unsafeCast<never>({ ok: true }))
+  .mockImplementation(async () => ({ ok: true }))
 
 const db = getTestDb()
 const mockFetch = installFetch()

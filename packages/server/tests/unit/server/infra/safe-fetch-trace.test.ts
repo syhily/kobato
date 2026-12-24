@@ -37,15 +37,15 @@ let spans: ReadableSpan[]
 let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 
 beforeEach(async () => {
-  vi.stubEnv('DEV', unsafeCast<never>(true))
-  vi.stubEnv('PROD', unsafeCast<never>(false))
+  vi.stubEnv('DEV', true)
+  vi.stubEnv('PROD', false)
   __resetTraceFacadeForTests()
   exporter = new InMemorySpanExporter()
   spans = []
   const harnessed = {
-    export(batch: ReadableSpan[], cb: (result: { code: number }) => void) {
+    export(batch: ReadableSpan[], cb: Parameters<InMemorySpanExporter['export']>[1]) {
       spans.push(...batch)
-      return exporter.export(batch, unsafeCast<never>(cb))
+      return exporter.export(batch, cb)
     },
     shutdown: () => exporter.shutdown(),
     forceFlush: () => exporter.forceFlush(),

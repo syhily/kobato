@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { SQL, isNull } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
@@ -25,9 +24,7 @@ function createFakeQuery(rows: unknown[]) {
     }
   }
   return {
-    query: unsafeCast<Parameters<typeof import('@kobato/db/sqlite/operations/system/list').applyPage>[0]>(
-      new FakePageQuery(),
-    ),
+    query: new FakePageQuery(),
     calls,
   }
 }

@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   flushAllBatchers,
   getBatcher,
@@ -9,9 +8,17 @@ import {
   settleAllBatchers,
 } from '@kobato/server/infra/db/batcher-registry'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { drizzle } from 'drizzle-orm/node-sqlite'
+import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const handle = unsafeCast<never>({ db: {}, client: {}, path: ':memory:', inMemory: true, closed: false })
+const handle = {
+  db: drizzle.mock(),
+  client: new DatabaseSync(':memory:'),
+  path: ':memory:',
+  inMemory: true,
+  closed: false,
+}
 
 function fakeBatcher() {
   return { flush: vi.fn(async () => ({ committed: 0, deadLettered: 0 })) }

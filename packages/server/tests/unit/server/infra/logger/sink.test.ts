@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { logger, root } from '@kobato/server/infra/logger'
 import {
   __resetLogSinkForTests,
@@ -54,8 +53,8 @@ describe('log sink slot', () => {
   })
 
   it('installs and forwards in a production build — there is no build gate', () => {
-    vi.stubEnv('DEV', unsafeCast<never>(false))
-    vi.stubEnv('PROD', unsafeCast<never>(true))
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('PROD', true)
     const sinkPush58 = vi.fn()
     const sink: LogSink = { push: sinkPush58 }
 

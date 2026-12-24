@@ -88,8 +88,8 @@ function scriptedDelegate(runInSpan: (span: Span, fn: () => unknown) => unknown)
 
 beforeEach(() => {
   __resetTraceFacadeForTests()
-  vi.stubEnv('DEV', unsafeCast<never>(true))
-  vi.stubEnv('PROD', unsafeCast<never>(false))
+  vi.stubEnv('DEV', true)
+  vi.stubEnv('PROD', false)
 })
 
 afterEach(() => {
@@ -496,8 +496,8 @@ describe('trace facade — delegate lifecycle failures', () => {
 
 describe('trace facade — installation is runtime-owned, not build-gated', () => {
   it('installs and routes in a production build (the settings gate lives upstream)', () => {
-    vi.stubEnv('DEV', unsafeCast<never>(false))
-    vi.stubEnv('PROD', unsafeCast<never>(true))
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('PROD', true)
     const { delegate, startSpan } = recordingDelegate()
 
     expect(installTraceDelegate(delegate)).toBe(true)
@@ -508,7 +508,7 @@ describe('trace facade — installation is runtime-owned, not build-gated', () =
   })
 
   it('stays inert until a delegate is installed', () => {
-    vi.stubEnv('PROD', unsafeCast<never>(true))
+    vi.stubEnv('PROD', true)
 
     expect(isTraceDelegateInstalled()).toBe(false)
     expect(isTraceActive()).toBe(false)
