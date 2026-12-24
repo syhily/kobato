@@ -13,12 +13,8 @@ import { rateLimitEntryCount } from '../rate-limit'
 import { clearBucketDir, clearBucketEntries, statBucket } from './file-store'
 import { bumpCounter, evictBucketMemory, isCounterBucket, resolveCacheSlot } from './registry'
 
-function cacheTranslator() {
-  return createServerTranslator(resolveAppLocalization().locale)
-}
-
 export function getCacheBuckets(): CacheBucket[] {
-  const t = cacheTranslator()
+  const t = createServerTranslator(resolveAppLocalization().locale)
   return CACHE_DECLARATIONS.map((declaration) => {
     const slot = resolveCacheSlot(declaration.id)
     return {
@@ -74,7 +70,7 @@ async function countReservedBucket(db: Database, id: ReservedCacheBucketId): Pro
 }
 
 export async function snapshotReservedBuckets(db: Database): Promise<ReservedCacheBucketStats[]> {
-  const t = cacheTranslator()
+  const t = createServerTranslator(resolveAppLocalization().locale)
   return Promise.all(
     RESERVED_CACHE_BUCKETS.map(async (bucket) => ({
       id: bucket.id,

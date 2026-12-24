@@ -218,9 +218,6 @@ export const tryNewsletterSubscribeByEmailRateLimit = (email: string): Promise<R
 
 const NOTIFICATION_REPLY_BUCKET: RateLimitBucket = { windowSeconds: 60, maxAttempts: 10 }
 
-export const tryNotificationReplyRateLimit = (userId: number | string): Promise<RateLimitResult> =>
-  tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}notification-reply:${userId}`, NOTIFICATION_REPLY_BUCKET)
-
 export const notificationReplyRateLimiter = new BucketRateLimiter(() => NOTIFICATION_REPLY_BUCKET)
 
 const BACKUP_RESTORE_PASSWORD_BUCKET: RateLimitBucket = { windowSeconds: 60 * 60, maxAttempts: 10 }

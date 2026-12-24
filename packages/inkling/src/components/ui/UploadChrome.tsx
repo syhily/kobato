@@ -1,4 +1,4 @@
-import { type CSSProperties, type Ref, useCallback, useRef } from 'react'
+import { type Ref, useCallback, useRef } from 'react'
 
 import type { DragHandlerLike, FileInputRef } from './cards/card-ui-types'
 import type { MediaPlaceholderSize, PlaceholderIconName } from './MediaPlaceholder'
@@ -6,9 +6,6 @@ import type { MediaPlaceholderSize, PlaceholderIconName } from './MediaPlacehold
 import { cx } from '../../utils/cx'
 import { MediaPlaceholder } from './MediaPlaceholder'
 import { ProgressBar } from './ProgressBar'
-export function uploadProgressStyle(progress?: number): CSSProperties {
-  return { width: `${progress?.toFixed(0) ?? '0'}%` }
-}
 export interface UploadFileInputProps {
   name: string
   fileInputRef?: Ref<HTMLInputElement>

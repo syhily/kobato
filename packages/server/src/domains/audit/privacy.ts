@@ -7,34 +7,17 @@ const L3_CLOSE = '{/E}'
 
 const AUDIT_L3_KEYS = new Set([...L3_KEYS].filter((k) => k !== 'name'))
 
-function tagL3(value: string): string {
-  if (value === '') {
-    return value
-  }
-  return `${L3_OPEN}${value}${L3_CLOSE}`
-}
-
-function isAlreadyTagged(value: string): boolean {
+export function isL3Tagged(value: string): boolean {
   return value.startsWith(L3_OPEN) && value.endsWith(L3_CLOSE)
 }
 
-function shouldTagKey(key: string): boolean {
-  return AUDIT_L3_KEYS.has(key)
-}
-
-function tagValue(key: string, value: unknown): unknown {
-  if (typeof value !== 'string') {
-    return value
-  }
-  if (!shouldTagKey(key) || isAlreadyTagged(value)) {
-    return value
-  }
-  return tagL3(value)
+function tagL3(value: string): string {
+  return value === '' || isL3Tagged(value) ? value : `${L3_OPEN}${value}${L3_CLOSE}`
 }
 
 export function tagL3InDetails(details: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
-  if (details === undefined || details === null) {
-    return details
+  if (details === undefined) {
+    return undefined
   }
 
   const out: Record<string, unknown> = {}
@@ -45,27 +28,16 @@ export function tagL3InDetails(details: Record<string, unknown> | undefined): Re
 }
 
 function tagValueRecursive(key: string, value: unknown): unknown {
-  if (value === null || value === undefined) {
-    return value
-  }
-
   if (typeof value === 'string') {
-    return tagValue(key, value)
+    return AUDIT_L3_KEYS.has(key) ? tagL3(value) : value
   }
-
   if (Array.isArray(value)) {
     return value.map((item) => tagValueRecursive(key, item))
   }
-
   if (isRecord(value)) {
     return tagL3InDetails(value)
   }
-
   return value
-}
-
-export function isL3Tagged(value: string): boolean {
-  return value.startsWith(L3_OPEN) && value.endsWith(L3_CLOSE)
 }
 
 export function stripL3Markers(value: unknown): unknown {

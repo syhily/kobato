@@ -20,8 +20,6 @@ export function normalizeKobatoImageLayout(value: unknown): KobatoImageLayout {
   return value === 'left' || value === 'right' ? value : 'center'
 }
 
-export const KOBATO_IMAGE_EXTRA_KEYS = ['thumbhash', 'storagePath', 'imageId', 'layout'] as const
-
 export const KOBATO_IMAGE_PROPERTIES = [
   { name: 'src', default: '', urlType: 'url', redactDataUrl: true },
   { name: 'caption', default: '', urlType: 'html', wordCount: true },

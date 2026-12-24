@@ -41,11 +41,6 @@ export async function findUserById(db: Database, id: number): Promise<User | nul
   return rows[0] ?? null
 }
 
-export function findUserByIdForUpdate(db: Database, id: number): User | null {
-  const rows = sqliteOf(db).select().from(user).where(eq(user.id, id)).limit(1).all()
-  return rows[0] ?? null
-}
-
 const safeUserColumns = {
   id: user.id,
   createdAt: user.createdAt,
@@ -143,21 +138,6 @@ export function insertAdmin(
   return sqliteOf(db).insert(user).values(admin).returning(safeUserColumns).all()
 }
 
-export function insertAuthor(db: Database, name: string, email: string): User[] {
-  const author: NewUser = {
-    name,
-    email,
-    emailVerified: false,
-    link: '',
-    role: 'author',
-    password: '',
-    badgeName: 'AUTHOR',
-    badgeColor: '#007a82',
-    receiveEmail: true,
-  }
-  return sqliteOf(db).insert(user).values(author).returning().all()
-}
-
 export async function insertCommentUser(
   db: Database,
   name: string,
@@ -244,11 +224,6 @@ export function countAdmins(db: Database): number {
     .where(and(eq(user.role, 'admin'), isNull(user.deletedAt)))
     .all()
   return rows[0]?.count ?? 0
-}
-
-export function updateUserRole(db: Database, id: number, role: 'admin' | 'author' | 'visitor' | null): User | null {
-  const updated = sqliteOf(db).update(user).set({ role }).where(eq(user.id, id)).returning().all()
-  return updated[0] ?? null
 }
 
 export async function countUsers(db: Database): Promise<number> {

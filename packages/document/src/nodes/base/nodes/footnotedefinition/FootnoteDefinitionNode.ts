@@ -59,10 +59,6 @@ export class BaseFootnoteDefinitionNode extends generateDecoratorNode({
   }
 }
 
-export const $createBaseFootnoteDefinitionNode = (dataset: FootnoteDefinitionData = {}) => {
-  return new BaseFootnoteDefinitionNode(dataset)
-}
-
 export function $isFootnoteDefinitionNode(node: unknown): node is BaseFootnoteDefinitionNode {
   return node instanceof BaseFootnoteDefinitionNode
 }

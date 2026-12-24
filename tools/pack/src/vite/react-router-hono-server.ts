@@ -1,9 +1,10 @@
 import type { Config as ReactRouterConfig } from '@react-router/dev/config'
-import type { Plugin, UserConfig, ViteDevServer } from 'vite'
+import type { Plugin, UserConfig } from 'vite'
 
 import honoDevServer from '@hono/vite-dev-server'
 import nodeAdapter from '@hono/vite-dev-server/node'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { invokeConfigureServerHook } from '@kobato/pack/vite/dev-server-hook'
 import { exposeViteDevServer, forceDevMode, remoteAddressMiddleware } from '@kobato/pack/vite/hono-dev-host'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -31,18 +32,11 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
     enforce: 'post',
     async config(config, _env) {
       pluginConfig = resolvePluginConfig(config, options)
-
       if (!pluginConfig) {
         return
       }
 
-      const isEnvironmentApiEnabled = unsafeCast<{ v8_viteEnvironmentApi?: boolean }>(
-        pluginConfig.future,
-      ).v8_viteEnvironmentApi
-
-      const serverEntryPoint = pluginConfig.serverEntryPoint
-
-      const baseConfig = {
+      return {
         define: {
           'import.meta.env.REACT_ROUTER_HONO_SERVER_BUILD_DIRECTORY': JSON.stringify(pluginConfig.buildDirectory),
           'import.meta.env.REACT_ROUTER_HONO_SERVER_ASSETS_DIR': JSON.stringify(pluginConfig.assetsDir),
@@ -52,74 +46,13 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
           noExternal: [],
         },
       } satisfies UserConfig
-
-      if (!isEnvironmentApiEnabled && !pluginConfig.isSsrBuild) {
-        return baseConfig
-      }
-
-      let reactRouterBuildFile = pluginConfig.serverBuildFile
-
-      if (reactRouterBuildFile === 'index.js') {
-        reactRouterBuildFile = 'assets/server-build.js'
-      }
-
-      const ssrConfig = {
-        build: {
-          rolldownOptions: {
-            input: serverEntryPoint,
-            output: {
-              entryFileNames: (chunk) => {
-                unsafeCast<{ facadeModuleId?: string }>(chunk).facadeModuleId = '\0virtual:react-router/server-build'
-                return 'index.js'
-              },
-              chunkFileNames: (chunk) => {
-                if (chunk.name === 'server-build') {
-                  return reactRouterBuildFile
-                }
-                return 'assets/[name]-[hash].js'
-              },
-              codeSplitting: {
-                groups: [
-                  {
-                    debugName: 'route-entry-chunks',
-                    name: (id, ctx) => {
-                      if (ctx.getModuleInfo(id)?.importers.some((importer) => importer.includes(serverEntryPoint))) {
-                        return path.basename(id, path.extname(id))
-                      }
-                      return null
-                    },
-                  },
-                ],
-              },
-            },
-          },
-        },
-      } satisfies Omit<UserConfig, 'plugins'>
-
-      if (isEnvironmentApiEnabled) {
-        return {
-          ...baseConfig,
-          environments: {
-            ssr: unsafeCast<UserConfig['environments'] extends Record<string, infer V> ? V : never>(ssrConfig),
-          },
-        }
-      }
-
-      return {
-        ...baseConfig,
-        ...ssrConfig,
-      }
     },
     async configureServer(server) {
       forceDevMode()
 
       exposeViteDevServer(server)
 
-      if (!pluginConfig) {
-        return
-      }
-
-      if (devServerPlugin) {
+      if (!pluginConfig || devServerPlugin) {
         return
       }
 
@@ -154,51 +87,48 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
       })
 
       server.middlewares.use(remoteAddressMiddleware())
-
-      if (typeof devServerPlugin.configureServer === 'function') {
-        await unsafeCast<(server: ViteDevServer) => void | Promise<void>>(devServerPlugin.configureServer)(server)
-      } else {
-        throw new Error('Cannot apply dev server plugin configureServer hook')
-      }
+      await invokeConfigureServerHook(devServerPlugin, server)
     },
   }
 }
 
-type ReactRouterPluginContext = {
+interface ReactRouterPluginContext {
   reactRouterConfig: Required<ReactRouterConfig>
-  environmentBuildContext: { name: 'client' | 'ssr' } | null
   rootDirectory: string
-  entryClientFilePath: string
-  entryServerFilePath: string
+}
+
+function isReactRouterPluginContext(value: unknown): value is ReactRouterPluginContext {
+  if (!isRecord(value) || !isRecord(value.reactRouterConfig) || typeof value.rootDirectory !== 'string') {
+    return false
+  }
+  const rr = value.reactRouterConfig
+  return (
+    typeof rr.appDirectory === 'string' &&
+    typeof rr.buildDirectory === 'string' &&
+    typeof rr.serverBuildFile === 'string' &&
+    typeof rr.basename === 'string'
+  )
 }
 
 function resolvePluginConfig(config: UserConfig, options: ReactRouterHonoServerPluginOptions) {
-  if (!('__reactRouterPluginContext' in config)) {
+  const rawContext: unknown = isRecord(config) ? Reflect.get(config, '__reactRouterPluginContext') : undefined
+  if (!isReactRouterPluginContext(rawContext)) {
     return null
   }
 
-  const { reactRouterConfig, environmentBuildContext, rootDirectory } = unsafeCast<ReactRouterPluginContext>(
-    config.__reactRouterPluginContext,
-  )
+  const { reactRouterConfig, rootDirectory } = rawContext
   const buildDirectory = path.relative(rootDirectory, reactRouterConfig.buildDirectory)
   const appDirectory = path.relative(rootDirectory, reactRouterConfig.appDirectory)
-  const isSsrBuild = environmentBuildContext?.name === 'ssr'
   const assetsDir = config.build?.assetsDir || 'assets'
   const serverEntryPoint = options.serverEntryPoint || findDefaultServerEntry(rootDirectory, appDirectory)
-  const serverBuildFile = reactRouterConfig.serverBuildFile
-  const basename = reactRouterConfig.basename
-  const future = reactRouterConfig.future
 
   return {
     rootDirectory,
     buildDirectory,
     appDirectory,
-    isSsrBuild,
     assetsDir,
     serverEntryPoint,
-    serverBuildFile,
-    basename,
-    future,
+    basename: reactRouterConfig.basename,
   }
 }
 

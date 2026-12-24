@@ -3,7 +3,7 @@ import type { Plugin, ViteDevServer } from 'vite'
 
 import honoDevServer from '@hono/vite-dev-server'
 import nodeAdapter from '@hono/vite-dev-server/node'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { invokeConfigureServerHook } from '@kobato/pack/vite/dev-server-hook'
 import process from 'node:process'
 
 export const VITE_DEV_SERVER_SLOT = Symbol.for('kobato.vite-dev-server')
@@ -42,14 +42,6 @@ export function remoteAddressMiddleware() {
   }
 }
 
-async function applyHonoDevServer(plugin: Plugin, server: ViteDevServer): Promise<void> {
-  if (typeof plugin.configureServer === 'function') {
-    await unsafeCast<(server: ViteDevServer) => void | Promise<void>>(plugin.configureServer)(server)
-    return
-  }
-  throw new Error('Cannot apply dev server plugin configureServer hook')
-}
-
 const VITE_INTERNAL_REQUESTS: readonly RegExp[] = [/^\/@/, /^\/node_modules\//, /^\/\.vite\//, /\?import(\?.*)?$/]
 
 export interface HonoDevHostOptions {
@@ -76,7 +68,7 @@ export function honoDevHost(options: HonoDevHostOptions): Plugin {
       exposeViteDevServer(server)
       markDevHost()
       server.middlewares.use(remoteAddressMiddleware())
-      return applyHonoDevServer(devServerPlugin, server)
+      return invokeConfigureServerHook(devServerPlugin, server)
     },
   }
 }

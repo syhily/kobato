@@ -6,7 +6,6 @@ import type { Span } from './facade'
 
 import { isTraceActive, runInSpan, startSpan } from './facade'
 import { addHttpServerActive, recordHttpServer } from './metrics'
-import { takeRoutePattern } from './route-registry'
 import { isSelfTelemetryPath } from './self-telemetry-paths'
 
 const REACT_ROUTER_ROUTE = 'react_router'
@@ -29,11 +28,7 @@ function trackRespondingRoute(c: Context): () => string {
   return () => matchedRoutes(c).at(deepest)?.path ?? ''
 }
 
-function resolveRouteTemplate(c: Context, respondingRoute: string): string {
-  const reactRouterPattern = takeRoutePattern(c.req.raw)
-  if (reactRouterPattern !== undefined) {
-    return reactRouterPattern
-  }
+function resolveRouteTemplate(respondingRoute: string): string {
   return isCatchAllRoute(respondingRoute) ? REACT_ROUTER_ROUTE : respondingRoute
 }
 
@@ -44,7 +39,7 @@ interface RequestOutcome {
 
 function recordResponse(span: Span, c: Context, respondingRoute: () => string): RequestOutcome {
   const status = c.res.status
-  const route = resolveRouteTemplate(c, respondingRoute())
+  const route = resolveRouteTemplate(respondingRoute())
   span.setAttributes({
     'http.request.method': c.req.method,
     'http.route': route,
@@ -60,7 +55,7 @@ function recordResponse(span: Span, c: Context, respondingRoute: () => string): 
 }
 
 function recordThrown(span: Span, c: Context, error: unknown, respondingRoute: () => string): RequestOutcome {
-  const route = resolveRouteTemplate(c, respondingRoute())
+  const route = resolveRouteTemplate(respondingRoute())
   span.setAttributes({
     'http.request.method': c.req.method,
     'http.route': route,

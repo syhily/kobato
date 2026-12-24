@@ -58,23 +58,3 @@ export async function reindexSearchBatch(db: Database, input: ReindexBatchInput 
 
   return { processed, failed, total, nextOffset }
 }
-
-export async function reindexSearchToCompletion(
-  db: Database,
-): Promise<{ processed: number; failed: number; total: number }> {
-  let offset = 0
-  let processed = 0
-  let failed = 0
-  let total = 0
-  for (;;) {
-    const batch = await reindexSearchBatch(db, { offset, batchSize: 50 })
-    processed += batch.processed
-    failed += batch.failed
-    total = batch.total
-    if (batch.nextOffset === null) {
-      break
-    }
-    offset = batch.nextOffset
-  }
-  return { processed, failed, total }
-}

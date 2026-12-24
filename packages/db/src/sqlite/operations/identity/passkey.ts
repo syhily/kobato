@@ -67,22 +67,6 @@ export async function listCredentialMetasForUser(db: Database, userId: number): 
     .orderBy(passkeyCredential.createdAt)
 }
 
-export async function deletePasskeyCredential(db: Database, credentialId: string, userId: number): Promise<boolean> {
-  const result = await sqliteOf(db)
-    .delete(passkeyCredential)
-    .where(and(eq(passkeyCredential.credentialId, credentialId), eq(passkeyCredential.userId, userId)))
-    .returning({ id: passkeyCredential.id })
-  return result.length > 0
-}
-
-export async function deleteAllPasskeyCredentialsForUser(db: Database, userId: number): Promise<number> {
-  const result = await sqliteOf(db)
-    .delete(passkeyCredential)
-    .where(eq(passkeyCredential.userId, userId))
-    .returning({ id: passkeyCredential.id })
-  return result.length
-}
-
 export function deletePasskeyCredentialsAndMaybeRevertLogin(
   db: Database,
   input: { credentialId?: string; userId: number },

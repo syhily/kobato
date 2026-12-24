@@ -1,8 +1,9 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { findLiveOneTimeToken, deleteOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
 
+import { sha256 } from '../../infra/crypto/tokens'
 import { boxLog } from '../../infra/logger/box-console'
 import { registerProductStateReset } from '../../infra/test-state'
 
@@ -13,11 +14,7 @@ let tokenInvalidated = false
 
 async function readSetupToken(db: Database): Promise<string | null> {
   const payload = await findLiveOneTimeToken(db, TOKEN_KEY)
-  try {
-    return typeof payload === 'string' ? payload : null
-  } catch {
-    return null
-  }
+  return typeof payload === 'string' ? payload : null
 }
 
 export async function getSetupToken(db: Database): Promise<string> {
@@ -70,5 +67,5 @@ export async function liveSetupToken(db: Database): Promise<string | null> {
 }
 
 export function setupTokenFingerprint(token: string): string {
-  return createHash('sha256').update(token).digest('hex')
+  return sha256(token)
 }
