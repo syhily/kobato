@@ -1,10 +1,10 @@
 import type { EditorState, LexicalEditor, LexicalNode } from 'lexical'
 
+import { typedDefault } from '@kobato/api/floor/utils/type-guards'
 import { $canShowPlaceholderCurry } from '@lexical/text'
 
-import type { DecoratorNodeProperty, NestedEditorSpec } from '../../card-specs'
-
 import MINIMAL_NODES from '../../../MinimalNodes'
+import { type DecoratorNodeProperty, type NestedEditorSpec } from '../../card-specs'
 import { generateDecoratorNode, type DecoratorNodeData } from '../../generate-decorator-node'
 import { normalizeCardWidth, type CardWidth } from '../../utils/card-widths'
 import { parseHeaderNode } from './parsers/header-parser'
@@ -40,8 +40,8 @@ const headerProperties = [
   { name: 'accentColor', default: '#FF1A75' },
   { name: 'alignment', default: 'center' },
   { name: 'backgroundColor', default: '#000000' },
-  { name: 'backgroundImageWidth', default: null as number | null },
-  { name: 'backgroundImageHeight', default: null as number | null },
+  { name: 'backgroundImageWidth', default: typedDefault<number | null>(null) },
+  { name: 'backgroundImageHeight', default: typedDefault<number | null>(null) },
   { name: 'backgroundSize', default: 'cover' },
   { name: 'textColor', default: '#FFFFFF' },
   { name: 'buttonColor', default: '#ffffff' },

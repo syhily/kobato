@@ -35,7 +35,7 @@ export function reserveSlugTx(
     .limit(1)
     .all()[0]
   if (cross !== undefined && cross.entityType !== entityType) {
-    throw new SlugOccupiedError(slug, cross.entityType as EntityType)
+    throw new SlugOccupiedError(slug, cross.entityType)
   }
 }
 
@@ -183,7 +183,7 @@ export function restoreEntityReclaimingSlug(
         .limit(1)
         .all()[0]
       if (existing !== undefined && !(existing.entityType === entityType && existing.entityId === entityId)) {
-        result.slugConflict = { occupantType: existing.entityType as EntityType }
+        result.slugConflict = { occupantType: existing.entityType }
       } else {
         try {
           tx.insert(slugRegistry).values({ slug: meta.slug, entityType, entityId }).run()

@@ -5,6 +5,7 @@ import { enUS, zhCN, zhHK, zhTW } from 'date-fns/locale'
 
 import type { AppLocale } from '../i18n/locales'
 
+import { isSupportedLocale } from '../i18n/locales'
 import { createBoundedMap } from '../utils/memo'
 
 const DATE_FNS_LOCALES = {
@@ -15,7 +16,7 @@ const DATE_FNS_LOCALES = {
 } as const satisfies Record<AppLocale, DateFnsLocale>
 
 export function dateFnsLocaleFor(locale: string): DateFnsLocale {
-  return (DATE_FNS_LOCALES as Record<string, DateFnsLocale>)[locale] ?? enUS
+  return isSupportedLocale(locale) ? DATE_FNS_LOCALES[locale] : enUS
 }
 
 const FORMATTER_CACHE_CAP = 32

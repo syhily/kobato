@@ -1,9 +1,17 @@
+export function typedDefault<T>(value: T): T {
+  return value
+}
+
 export function isDefined<T>(value: T | undefined): value is T {
   return value !== undefined
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function isMemberOf<const T extends readonly unknown[]>(list: T, value: unknown): value is T[number] {
+  return list.some((item) => item === value)
 }
 
 export function isNonEmptyArray<T>(value: readonly T[]): value is [T, ...T[]] {

@@ -79,8 +79,8 @@ export async function metricsByOwnerIds(db: Database, type: EntityType, ownerIds
     .from(metric)
     .where(and(eq(metric.type, type), inArray(metric.ownerId, ownerIds)))
   return rows.map((r) => ({
-    type: r.type as EntityType,
-    ownerId: r.ownerId as number,
+    type: r.type,
+    ownerId: r.ownerId,
     publicId: r.publicId,
     like: r.like,
     view: r.view,

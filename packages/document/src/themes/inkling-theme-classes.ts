@@ -11,6 +11,6 @@ export interface InklingThemeClasses extends EditorThemeClasses {
 export type InklingCustomThemeKey = 'atLink' | 'atLinkIcon' | 'atLinkSearch' | 'tk' | 'tkHighlighted'
 
 export function themeClassList(theme: EditorThemeClasses, key: InklingCustomThemeKey): string[] {
-  const value = (theme as InklingThemeClasses)[key]
-  return (value || '').split(' ').filter(Boolean)
+  const value: unknown = Reflect.get(theme, key)
+  return (typeof value === 'string' ? value : '').split(' ').filter(Boolean)
 }

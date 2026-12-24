@@ -1,3 +1,4 @@
+import { isMemberOf } from '../utils/type-guards'
 export const SUPPORTED_LOCALES = ['en-US', 'zh-HK', 'zh-TW', 'zh-CN'] as const
 
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number]
@@ -31,7 +32,7 @@ function aliasKey(value: string): string {
 }
 
 export function isSupportedLocale(value: string): value is AppLocale {
-  return (SUPPORTED_LOCALES as readonly string[]).includes(value)
+  return isMemberOf(SUPPORTED_LOCALES, value)
 }
 
 export function isKnownLocaleValue(value: string): boolean {

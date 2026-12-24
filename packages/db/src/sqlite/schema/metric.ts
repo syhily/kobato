@@ -12,7 +12,9 @@ export const metric = sqliteTable(
       .notNull()
       .$defaultFn(() => new Date()),
     deletedAt: integer('deleted_at', { mode: 'timestamp_ms' }),
-    type: text('type').$type<'post' | 'page'>().notNull(),
+    type: text('type', { enum: ['post', 'page'] })
+      .$type<'post' | 'page'>()
+      .notNull(),
     ownerId: integer('owner_id').notNull(),
     publicId: text('public_id')
       .notNull()
@@ -36,7 +38,9 @@ export const like = sqliteTable(
     updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).$defaultFn(() => new Date()),
     deletedAt: integer('deleted_at', { mode: 'timestamp_ms' }),
     token: text('token'),
-    type: text('type').$type<'post' | 'page'>().notNull(),
+    type: text('type', { enum: ['post', 'page'] })
+      .$type<'post' | 'page'>()
+      .notNull(),
     ownerId: integer('owner_id').notNull(),
   },
   (table) => [index('idx_like_token').on(table.token), index('idx_like_owner').on(table.type, table.ownerId)],

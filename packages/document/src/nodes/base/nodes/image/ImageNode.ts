@@ -1,11 +1,18 @@
 import type { EditorState, LexicalEditor, NodeKey } from 'lexical'
 import type { ComponentType } from 'react'
 
-import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '../../card-specs'
+import { typedDefault } from '@kobato/api/floor/utils/type-guards'
+
 import type { CardImportSpec } from '../../import-spec'
 
 import { strOr } from '../../../../utils/value-guards'
-import { transientInitialFileProp, transientTriggerFileDialogProp } from '../../card-specs'
+import {
+  type DecoratorNodeProperty,
+  type NestedEditorSpec,
+  type TransientPropSpec,
+  transientInitialFileProp,
+  transientTriggerFileDialogProp,
+} from '../../card-specs'
 import {
   generateDecoratorNode,
   redactDataUrlValue,
@@ -53,8 +60,8 @@ const imageProperties = [
   { name: 'title', default: '' },
   { name: 'alt', default: '' },
   { name: 'cardWidth', default: 'regular' },
-  { name: 'width', default: null as number | null },
-  { name: 'height', default: null as number | null },
+  { name: 'width', default: typedDefault<number | null>(null) },
+  { name: 'height', default: typedDefault<number | null>(null) },
   { name: 'href', default: '', urlType: 'url' },
 ] as const satisfies readonly DecoratorNodeProperty[]
 

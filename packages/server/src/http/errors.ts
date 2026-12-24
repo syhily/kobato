@@ -8,7 +8,6 @@ import { HTTPException } from 'hono/http-exception'
 
 import type { ServerTranslator } from '../infra/i18n'
 import type { Env } from './hono-env'
-import type { RequestContext } from './request-context'
 
 import {
   codeForStatus,
@@ -48,8 +47,7 @@ function httpStatusOf(status: number): ContentfulStatusCode {
 }
 
 function requestTranslator(c: Context<Env>): ServerTranslator {
-  const rc = c.var.requestContext as Partial<RequestContext> | undefined
-  return createServerTranslator(rc?.localization?.locale ?? DEFAULT_LOCALE)
+  return createServerTranslator(c.var.requestContext?.localization?.locale ?? DEFAULT_LOCALE)
 }
 
 function respond(c: Context<Env>, wire: WireError): Response {

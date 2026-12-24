@@ -1,7 +1,6 @@
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
-import type { EntityType } from '../../target'
 import type { PendingCommentRow } from './comment'
 
 import { sqliteOf } from '../../database'
@@ -27,17 +26,21 @@ export async function pendingComments(db: Database, limit: number): Promise<Pend
     .where(eq(comment.isPending, true))
     .orderBy(desc(comment.id))
     .limit(limit)
-  return rows
-    .filter((r) => r.type !== null && r.ownerId !== null)
-    .map((r) => ({
-      id: r.id,
-      type: r.type as EntityType,
-      ownerId: r.ownerId as number,
-      slug: r.slug,
-      title: r.title,
-      author: r.author,
-      authorLink: r.authorLink,
-    }))
+  return rows.flatMap((r) =>
+    r.type !== null && r.ownerId !== null
+      ? [
+          {
+            id: r.id,
+            type: r.type,
+            ownerId: r.ownerId,
+            slug: r.slug,
+            title: r.title,
+            author: r.author,
+            authorLink: r.authorLink,
+          },
+        ]
+      : [],
+  )
 }
 
 export async function adminUserIds(db: Database): Promise<number[]> {
@@ -89,15 +92,19 @@ export async function commentsByIds(db: Database, ids: number[], limit: number):
     .where(inArray(comment.id, ids))
     .orderBy(desc(comment.id))
     .limit(limit)
-  return rows
-    .filter((r) => r.type !== null && r.ownerId !== null)
-    .map((r) => ({
-      id: r.id,
-      type: r.type as EntityType,
-      ownerId: r.ownerId as number,
-      slug: r.slug,
-      title: r.title,
-      author: r.author,
-      authorLink: r.authorLink,
-    }))
+  return rows.flatMap((r) =>
+    r.type !== null && r.ownerId !== null
+      ? [
+          {
+            id: r.id,
+            type: r.type,
+            ownerId: r.ownerId,
+            slug: r.slug,
+            title: r.title,
+            author: r.author,
+            authorLink: r.authorLink,
+          },
+        ]
+      : [],
+  )
 }

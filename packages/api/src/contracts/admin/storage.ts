@@ -6,6 +6,7 @@ import {
   isSafeStorageEndpoint,
   isSafeStorageUrlTemplate,
 } from '../../floor/settings/sections/assets'
+import { isMemberOf } from '../../floor/utils/type-guards'
 
 export const STORAGE_MIGRATION_IN_FLIGHT_PHASES = ['copying', 'switching', 'catching-up'] as const
 export type StorageMigrationInFlightPhase = (typeof STORAGE_MIGRATION_IN_FLIGHT_PHASES)[number]
@@ -19,7 +20,7 @@ export const STORAGE_MIGRATION_PERSISTED_PHASES = [
 export type StorageMigrationPersistedPhase = (typeof STORAGE_MIGRATION_PERSISTED_PHASES)[number]
 
 export function isStorageMigrationInFlightPhase(phase: string): phase is StorageMigrationInFlightPhase {
-  return (STORAGE_MIGRATION_IN_FLIGHT_PHASES as readonly string[]).includes(phase)
+  return isMemberOf(STORAGE_MIGRATION_IN_FLIGHT_PHASES, phase)
 }
 
 export const storageMigrationPhaseDto = z.enum(['idle', ...STORAGE_MIGRATION_PERSISTED_PHASES, 'interrupted'])

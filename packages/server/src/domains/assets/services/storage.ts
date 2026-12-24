@@ -4,7 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { BRANDING_SLOTS, brandingObjectRef, type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { createBoundedMap } from '@kobato/api/floor/utils/memo'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { isMemberOf, isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { createHash } from 'node:crypto'
 
@@ -26,7 +26,7 @@ export function isBrandingSlot(value: unknown): value is BrandingSlot {
 }
 
 export function isSvgSlot(slot: BrandingSlot): slot is SvgSlot {
-  return (SVG_SLOTS as readonly string[]).includes(slot)
+  return isMemberOf(SVG_SLOTS, slot)
 }
 
 export const SLOT_CONTENT_TYPE: Readonly<Record<BrandingSlot, string>> = {

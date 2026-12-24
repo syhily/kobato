@@ -118,7 +118,7 @@ async function findPostWithRevisionWhere(db: Database, where: SQL): Promise<Post
     return null
   }
   const { post, content } = rows[0]
-  return { meta: post as PostMetaRow, revision: content as ContentRow | null }
+  return { meta: post, revision: content }
 }
 
 export async function findLivePostWithRevisionBySlugOrAlias(

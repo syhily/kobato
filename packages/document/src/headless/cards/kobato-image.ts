@@ -1,5 +1,5 @@
 import { getImageSrcset } from '@kobato/api/floor/assets/images'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { isRecord, typedDefault } from '@kobato/api/floor/utils/type-guards'
 
 import type { DecoratorNodeProperty } from '../../nodes/base/card-specs'
 import type { CardImportSpec } from '../../nodes/base/import-spec'
@@ -28,8 +28,8 @@ export const KOBATO_IMAGE_PROPERTIES = [
   { name: 'title', default: '' },
   { name: 'alt', default: '' },
   { name: 'cardWidth', default: 'regular' },
-  { name: 'width', default: null as number | null },
-  { name: 'height', default: null as number | null },
+  { name: 'width', default: typedDefault<number | null>(null) },
+  { name: 'height', default: typedDefault<number | null>(null) },
   { name: 'href', default: '', urlType: 'url' },
   { name: 'thumbhash', default: '' },
   { name: 'storagePath', default: '' },

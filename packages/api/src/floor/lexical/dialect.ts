@@ -48,7 +48,7 @@ function walkNodes(root: JsonObject, visit: (node: JsonObject) => void): void {
     visit(node)
     const children: unknown = node.children
     if (Array.isArray(children)) {
-      for (const child of children as unknown[]) {
+      for (const child of children) {
         if (isRecord(child)) {
           stack.push(child)
         }
@@ -97,13 +97,7 @@ function stripNode(node: JsonObject): void {
   }
 }
 
-const hasObjectRoot = (value: unknown): value is { root: JsonObject } =>
-  value !== null &&
-  typeof value === 'object' &&
-  'root' in value &&
-  (value as JsonObject).root !== null &&
-  typeof (value as JsonObject).root === 'object' &&
-  !Array.isArray((value as JsonObject).root)
+const hasObjectRoot = (value: unknown): value is { root: JsonObject } => isRecord(value) && isRecord(value.root)
 
 export function normalizeLexicalDialect(value: unknown): unknown {
   if (!hasObjectRoot(value)) {

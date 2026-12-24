@@ -1,6 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { isSupportedLocale } from '@kobato/api/floor/i18n/locales'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 export const SETTINGS_LOCALE_CHANNEL = 'kobato.settings.locale'
 
@@ -51,23 +52,19 @@ export function publishLocaleChange(locale: AppLocale, origin: string, revision?
 }
 
 function parseAnnouncement(data: unknown, origin: string): LocaleChangeAnnouncement | null {
-  if (typeof data !== 'object' || data === null) {
+  if (!isRecord(data)) {
     return null
   }
-  const message = data as Partial<LocaleChangeMessage>
-  if (message.kind !== MESSAGE_KIND) {
+  if (data.kind !== MESSAGE_KIND || typeof data.source !== 'string' || data.source === origin) {
     return null
   }
-  if (typeof message.source !== 'string' || message.source === origin) {
-    return null
-  }
-  const locale = message.locale
-  if (typeof locale !== 'string' || !(SUPPORTED_LOCALES as readonly string[]).includes(locale)) {
+  const locale = data.locale
+  if (typeof locale !== 'string' || !isSupportedLocale(locale)) {
     return null
   }
   return {
-    locale: locale as AppLocale,
-    ...(typeof message.revision === 'string' ? { revision: message.revision } : {}),
+    locale,
+    ...(typeof data.revision === 'string' ? { revision: data.revision } : {}),
   }
 }
 

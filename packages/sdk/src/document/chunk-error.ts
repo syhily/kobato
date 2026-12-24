@@ -18,12 +18,12 @@ export function isChunkLoadError(error: unknown): boolean {
     return false
   }
 
-  const name = (error as { name?: unknown }).name
+  const name = typeof error === 'object' && error !== null && 'name' in error ? error.name : undefined
   if (typeof name === 'string' && name === 'ChunkLoadError') {
     return true
   }
 
-  const message = (error as { message?: unknown }).message
+  const message = typeof error === 'object' && error !== null && 'message' in error ? error.message : undefined
   if (typeof message !== 'string') {
     return false
   }

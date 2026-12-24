@@ -118,7 +118,7 @@ export const assetsSchema = z
       if (typeof fieldValue !== 'string' || fieldValue.trim() === '') {
         ctx.addIssue({
           code: 'custom',
-          path: ['storage', key as string],
+          path: ['storage', key],
           message: assetsValidationMessages.s3FieldRequired,
           params: { label },
         })

@@ -1,9 +1,16 @@
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '../../card-specs'
+import { typedDefault } from '@kobato/api/floor/utils/type-guards'
+
 import type { CardImportSpec } from '../../import-spec'
 
-import { transientInitialFileProp, transientTriggerFileDialogProp } from '../../card-specs'
+import {
+  type DecoratorNodeProperty,
+  type NestedEditorSpec,
+  type TransientPropSpec,
+  transientInitialFileProp,
+  transientTriggerFileDialogProp,
+} from '../../card-specs'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
@@ -28,13 +35,13 @@ const videoProperties = [
   { name: 'caption', default: '', urlType: 'html', wordCount: true },
   { name: 'fileName', default: '' },
   { name: 'mimeType', default: '' },
-  { name: 'width', default: null as number | null },
-  { name: 'height', default: null as number | null },
+  { name: 'width', default: typedDefault<number | null>(null) },
+  { name: 'height', default: typedDefault<number | null>(null) },
   { name: 'duration', default: 0 },
   { name: 'thumbnailSrc', default: '', urlType: 'url' },
   { name: 'customThumbnailSrc', default: '', urlType: 'url' },
-  { name: 'thumbnailWidth', default: null as number | null },
-  { name: 'thumbnailHeight', default: null as number | null },
+  { name: 'thumbnailWidth', default: typedDefault<number | null>(null) },
+  { name: 'thumbnailHeight', default: typedDefault<number | null>(null) },
   { name: 'cardWidth', default: 'regular' },
   { name: 'loop', default: false },
 ] as const satisfies readonly DecoratorNodeProperty[]

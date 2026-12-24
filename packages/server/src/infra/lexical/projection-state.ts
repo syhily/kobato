@@ -1,6 +1,7 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 import { KOBATO_HOST_CARD_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
 import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/document/headless/cards/music-player'
 
 export interface ProjectionStateOptions {
@@ -33,7 +34,7 @@ function rewriteChildren(children: LexicalNodeJson[], options: ProjectionStateOp
 }
 
 function substituteHostCard(node: LexicalNodeJson, options: ProjectionStateOptions): LexicalNodeJson | null {
-  if (!(KOBATO_HOST_CARD_NODE_TYPES as readonly string[]).includes(node.type)) {
+  if (!isMemberOf(KOBATO_HOST_CARD_NODE_TYPES, node.type)) {
     return node
   }
   if (options.renderableHostCardTypes?.has(node.type) === true) {
