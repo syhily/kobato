@@ -630,13 +630,16 @@ export interface SearchOptions {
   size?: number
 }
 
-export interface SearchResponse {
-  hits?: Array<Record<string, unknown>>
+export interface SearchResponse<Row extends Record<string, unknown> = Record<string, unknown>> {
+  hits?: Row[]
   total?: number
   [key: string]: unknown
 }
 
-export async function search(ctx: O2Context, options: SearchOptions): Promise<SearchResponse> {
+export async function search<Row extends Record<string, unknown> = Record<string, unknown>>(
+  ctx: O2Context,
+  options: SearchOptions,
+): Promise<SearchResponse<Row>> {
   const now = Date.now()
   const body = {
     query: {
@@ -647,7 +650,7 @@ export async function search(ctx: O2Context, options: SearchOptions): Promise<Se
       size: options.size ?? 100,
     },
   }
-  return o2Json<SearchResponse>(ctx, `/_search?type=${options.type}`, {
+  return o2Json<SearchResponse<Row>>(ctx, `/_search?type=${options.type}`, {
     method: 'POST',
     body: JSON.stringify(body),
   })

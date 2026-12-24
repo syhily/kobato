@@ -1,5 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
 const SHARP_BINDING_PLATFORMS = [
   'darwin-arm64',
   'darwin-x64',
@@ -71,8 +69,15 @@ function isMuslLinux(): boolean {
   if (typeof process.report?.getReport !== 'function') {
     return false
   }
-  const report = unsafeCast<{ header?: { glibcVersionRuntime?: string } }>(process.report.getReport())
-  return report.header?.glibcVersionRuntime === undefined
+  const report = process.report.getReport()
+  if (typeof report !== 'object' || report === null || !('header' in report)) {
+    return true
+  }
+  const header = report.header
+  if (typeof header !== 'object' || header === null || !('glibcVersionRuntime' in header)) {
+    return true
+  }
+  return header.glibcVersionRuntime === undefined
 }
 
 function napiTriple(): string {

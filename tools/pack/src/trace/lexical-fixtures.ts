@@ -1,6 +1,4 @@
-import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { lexicalEditorStateObjectSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {
   return { type, version: 1, children, direction: 'ltr', format: '', indent: 0, ...extra }
@@ -11,11 +9,11 @@ function text(value: string, extra: Record<string, unknown> = {}) {
 }
 
 export function emptyLexicalBody(): LexicalEditorState {
-  return unsafeCast<LexicalEditorState>({ root: element('root', []) })
+  return lexicalEditorStateObjectSchema.parse({ root: element('root', []) })
 }
 
 export function lexicalBodyWith(children: unknown[]): LexicalEditorState {
-  return unsafeCast<LexicalEditorState>({ root: element('root', children) })
+  return lexicalEditorStateObjectSchema.parse({ root: element('root', children) })
 }
 
 export function lexicalParagraph(value: string) {

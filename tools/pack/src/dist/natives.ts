@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { fail } from '@kobato/pack/instance/process'
 import {
   canvasTriple,
@@ -30,14 +30,10 @@ export interface StagedNativeFile {
 async function readPackageJson(dir: string): Promise<PackageJson | null> {
   try {
     const parsed: unknown = JSON.parse(await readFile(join(dir, 'package.json'), 'utf-8'))
-    if (typeof parsed !== 'object' || parsed === null) {
+    if (!isRecord(parsed) || typeof parsed.name !== 'string' || typeof parsed.version !== 'string') {
       return null
     }
-    const candidate = unsafeCast<Record<string, unknown>>(parsed)
-    if (typeof candidate.name !== 'string' || typeof candidate.version !== 'string') {
-      return null
-    }
-    return unsafeCast<PackageJson>(parsed)
+    return { name: parsed.name, version: parsed.version }
   } catch {
     return null
   }

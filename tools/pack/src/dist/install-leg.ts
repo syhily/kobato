@@ -1,6 +1,6 @@
 import type { ReleaseApp } from '@kobato/server/infra/distribution/layout'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { fail, fetchManual, runCommand, writeLine } from '@kobato/pack/instance/process'
 import { prepareRelease, type ReleaseSource } from '@kobato/pack/instance/release-instance'
 import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
@@ -91,10 +91,10 @@ async function restamp(source: string, dest: string, version: string): Promise<v
   await cp(source, dest, { recursive: true, dereference: true })
   const manifestPath = join(dest, 'manifest.json')
   const manifest: unknown = JSON.parse(await readFile(manifestPath, 'utf-8'))
-  if (typeof manifest !== 'object' || manifest === null) {
+  if (!isRecord(manifest)) {
     fail(`${manifestPath} is not an object`)
   }
-  const stamped = { ...unsafeCast<Record<string, unknown>>(manifest), version }
+  const stamped = { ...manifest, version }
   await writeFile(manifestPath, `${JSON.stringify(stamped, null, 2)}\n`)
 }
 

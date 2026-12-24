@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 import { fontShardBindingSpec } from './native-bindings'
 import { nativeRequire } from './native-require'
@@ -26,8 +26,8 @@ export async function checkNatives(): Promise<void> {
   const { runDuckDbSelfCheck } = await import('@kobato/db/duckdb/self-check')
   await runDuckDbSelfCheck()
 
-  const fontShardBinding = unsafeCast<{ fontSplit?: unknown }>(nativeRequire(fontShardBindingSpec()))
-  if (typeof fontShardBinding.fontSplit !== 'function') {
+  const fontShardBinding = nativeRequire(fontShardBindingSpec())
+  if (!isRecord(fontShardBinding) || typeof fontShardBinding.fontSplit !== 'function') {
     throw new TypeError('font-shard addon loaded but fontSplit export is missing')
   }
 }

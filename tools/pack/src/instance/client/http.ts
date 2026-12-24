@@ -217,10 +217,10 @@ function unwrapRpcJson<T>(res: Response, path: string): Promise<T> {
     .text()
     .then((text) => {
       const parsed: unknown = text.length === 0 ? {} : JSON.parse(text)
-      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      if (!isRecord(parsed)) {
         throw new Error(`rpc ${path}: response is not an oRPC envelope`)
       }
-      return unsafeCast<T>('json' in parsed ? parsed.json : undefined)
+      return unsafeCast<T>(parsed.json)
     })
 }
 

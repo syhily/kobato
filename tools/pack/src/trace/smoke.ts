@@ -1,6 +1,12 @@
 import type { O2Context, TraceState } from '@kobato/pack/trace/lib'
 import type { BrowserContext, Page } from '@playwright/test'
 
+import {
+  observabilityStatusOutputSchema,
+  type ObservabilityStatusOutput,
+  type observabilityTestConnectionOutputSchema,
+} from '@kobato/api/contracts/admin/observability'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
 import { SuiteClient, type StagedPost } from '@kobato/pack/instance/client/http'
@@ -58,6 +64,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
 import sharp from 'sharp'
+import z from 'zod'
+
+const observabilityStatusEnvelopeSchema = z.object({ json: observabilityStatusOutputSchema })
 
 const DATA_TIMEOUT_MS = 60_000
 const DEV_SHUTDOWN_TIMEOUT_MS = 20_000
@@ -104,29 +113,7 @@ function fixtureNeedles(fx: SmokeFixtures): Array<{ field: string; value: string
   return Object.entries(fx).map(([field, value]) => ({ field, value: String(value) }))
 }
 
-interface ObservabilityStatus {
-  runtime: { phase: 'disabled' | 'unverified' | 'invalid' | 'running' | 'failed'; lastError: string | null }
-  verified: boolean
-  provisioned: boolean
-  provisionedCurrent: boolean
-  version: string | null
-}
-
-interface ObservabilityTestConnectionResult {
-  ok: true
-  version: string | null
-  organization: 'created' | 'exists'
-  provision:
-    | {
-        status: 'succeeded'
-        organization: 'created' | 'exists'
-        rumToken: 'created' | 'exists'
-        pipeline: 'installed'
-        dashboards: number
-        provisionedFingerprint: string
-      }
-    | { status: 'failed'; descriptor: { messageKey: string } }
-}
+type ObservabilityTestConnectionResult = z.output<typeof observabilityTestConnectionOutputSchema>
 
 async function saveObservabilitySettings(session: AdminSession, patch: Record<string, unknown>): Promise<void> {
   const result = await session.client.rpc<{ warnings: string[] }>(
@@ -139,23 +126,25 @@ async function saveObservabilitySettings(session: AdminSession, patch: Record<st
   assert(saved.warnings.length === 0, `observability save returned warnings: ${saved.warnings.join('; ')}`)
 }
 
-async function readObservabilityStatus(session: AdminSession): Promise<ObservabilityStatus> {
+async function readObservabilityStatus(session: AdminSession): Promise<ObservabilityStatusOutput> {
   const data = encodeURIComponent(JSON.stringify({ json: {} }))
   const res = await session.client.get(`/rpc/admin/observability/status?data=${data}`, {
     headers: { accept: 'application/json', 'x-csrf-token': session.csrfToken },
   })
   assert(res.status === 200, `observability status returned ${res.status}`)
-  const body = unsafeCast<{ json: ObservabilityStatus }>(await res.json())
-  return body.json
+  const body: unknown = await res.json()
+  const parsed = observabilityStatusEnvelopeSchema.safeParse(body)
+  assert(parsed.success, `observability status response has unexpected shape`)
+  return parsed.data.json
 }
 
 async function waitForRuntimePhase(
   session: AdminSession,
-  expected: ObservabilityStatus['runtime']['phase'],
+  expected: ObservabilityStatusOutput['runtime']['phase'],
   timeoutMs = 90_000,
-): Promise<ObservabilityStatus> {
+): Promise<ObservabilityStatusOutput> {
   const deadline = Date.now() + timeoutMs
-  let last: ObservabilityStatus | null = null
+  let last: ObservabilityStatusOutput | null = null
   while (Date.now() < deadline) {
     last = await readObservabilityStatus(session).catch(() => null)
     if (last?.runtime.phase === expected) {
@@ -323,19 +312,19 @@ interface LogRow {
   [key: string]: unknown
 }
 
-async function waitForRows(
+async function waitForRows<Row extends Record<string, unknown> = Record<string, unknown>>(
   ctx: O2Context,
   type: 'logs' | 'traces' | 'metrics',
   sql: string,
   startTimeMs: number,
-  predicate: (rows: Array<Record<string, unknown>>) => boolean,
+  predicate: (rows: Row[]) => boolean,
   timeoutMs = DATA_TIMEOUT_MS,
-): Promise<Array<Record<string, unknown>>> {
+): Promise<Row[]> {
   const deadline = Date.now() + timeoutMs
   let lastError = ''
   while (Date.now() < deadline) {
     try {
-      const result = await search(ctx, { type, sql, startTimeMs, size: 1000 })
+      const result = await search<Row>(ctx, { type, sql, startTimeMs, size: 1000 })
       const rows = result.hits ?? []
       if (predicate(rows)) {
         return rows
@@ -639,6 +628,52 @@ function assertAllPositive(values: number[], label: string): void {
   }
 }
 
+interface DashboardPanelQuery {
+  query: string
+  fields: { stream_type: string }
+}
+
+interface DashboardPanel {
+  id: string
+  queries: DashboardPanelQuery[]
+}
+
+function isDashboardPanelQuery(value: unknown): value is DashboardPanelQuery {
+  return (
+    isRecord(value) &&
+    typeof value.query === 'string' &&
+    isRecord(value.fields) &&
+    typeof value.fields.stream_type === 'string'
+  )
+}
+
+function isDashboardPanel(value: unknown): value is DashboardPanel {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    Array.isArray(value.queries) &&
+    value.queries.every(isDashboardPanelQuery)
+  )
+}
+
+async function readDashboardPanels(dashboard: string): Promise<DashboardPanel[]> {
+  const raw: unknown = JSON.parse(await readFile(observabilityDashboardPath(`${dashboard}.json`), 'utf-8'))
+  if (!isRecord(raw) || !Array.isArray(raw.tabs)) {
+    throw new Error(`dashboard ${dashboard} has no tabs`)
+  }
+  const panels: DashboardPanel[] = []
+  for (const tab of raw.tabs) {
+    if (isRecord(tab) && Array.isArray(tab.panels)) {
+      for (const panel of tab.panels) {
+        if (isDashboardPanel(panel)) {
+          panels.push(panel)
+        }
+      }
+    }
+  }
+  return panels
+}
+
 async function syntheticPanelRow(
   ctx: O2Context,
   dashboard: string,
@@ -646,10 +681,8 @@ async function syntheticPanelRow(
   applicationId: string,
   runStart: number,
 ): Promise<Record<string, unknown>> {
-  const body = unsafeCast<{
-    tabs: Array<{ panels: Array<{ id: string; queries: Array<{ query: string }> }> }>
-  }>(JSON.parse(await readFile(observabilityDashboardPath(`${dashboard}.json`), 'utf-8')))
-  const panel = body.tabs.flatMap((tab) => tab.panels).find((entry) => entry.id === panelId)
+  const panels = await readDashboardPanels(dashboard)
+  const panel = panels.find((entry) => entry.id === panelId)
   assert(panel !== undefined, `missing panel ${panelId}`)
   const query = panel.queries[0]?.query
   assert(query !== undefined, `missing query ${panelId}`)
@@ -667,12 +700,8 @@ async function panelRow(
   panelId: string,
   runStart: number,
 ): Promise<Record<string, unknown>> {
-  const body = unsafeCast<{
-    tabs: Array<{
-      panels: Array<{ id: string; queries: Array<{ query: string; fields: { stream_type: string } }> }>
-    }>
-  }>(JSON.parse(await readFile(observabilityDashboardPath(`${dashboard}.json`), 'utf-8')))
-  const panel = body.tabs.flatMap((tab) => tab.panels).find((entry) => entry.id === panelId)
+  const panels = await readDashboardPanels(dashboard)
+  const panel = panels.find((entry) => entry.id === panelId)
   assert(panel !== undefined, `missing panel ${panelId}`)
   const query = panel.queries[0]
   assert(query !== undefined, `missing query ${panelId}`)
@@ -701,7 +730,7 @@ async function readRumRowsSince(ctx: O2Context, sinceMs: number): Promise<RumRow
     startTimeMs: sinceMs,
     size: 1000,
   })
-  return (result.hits ?? []) as RumRow[]
+  return result.hits ?? []
 }
 
 function rumRowSignature(rows: RumRow[]): string {
@@ -962,20 +991,20 @@ async function main(): Promise<void> {
       const onBrowserSamples = await measureBrowserNavigation(context, origin, 3)
 
       log('==> waiting for traces and RUM data in OpenObserve')
-      const traceRows = (await waitForRows(
+      const traceRows = await waitForRows<TraceRow>(
         ctx,
         'traces',
         `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} LIMIT 1000`,
         runStart,
         (rows) =>
-          rows.some((row) => (row as TraceRow).operation_name === 'http.server') &&
-          rows.some((row) => (row as TraceRow).operation_name === 'orpc.public.content.bootstrap') &&
-          rows.some((row) => (row as TraceRow).operation_name === 'db.sqlite.query'),
-      )) as TraceRow[]
+          rows.some((row) => row.operation_name === 'http.server') &&
+          rows.some((row) => row.operation_name === 'orpc.public.content.bootstrap') &&
+          rows.some((row) => row.operation_name === 'db.sqlite.query'),
+      )
 
       let rumRows: RumRow[]
       try {
-        rumRows = (await waitForRows(
+        rumRows = await waitForRows(
           ctx,
           'logs',
           `SELECT * FROM "_rumdata" WHERE type IN ('view', 'resource', 'error') LIMIT 1000`,
@@ -984,7 +1013,7 @@ async function main(): Promise<void> {
             rows.some((row) => row.type === 'view') &&
             rows.some((row) => row.type === 'resource') &&
             rows.some((row) => row.type === 'error'),
-        )) as RumRow[]
+        )
       } catch (error) {
         if (consoleErrors.length > 0) {
           warn(`browser console errors: ${consoleErrors.join(' | ').slice(0, 1000)}`)
@@ -994,20 +1023,20 @@ async function main(): Promise<void> {
 
       const privacyProbe = await ingestUnknownFieldRumEvent(state, rumToken, fx)
 
-      const jobRows = (await waitForRows(
+      const jobRows = await waitForRows<TraceRow>(
         ctx,
         'traces',
         `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'job.run' AND job_task_key = 'scheduled-publish' LIMIT 50`,
         runStart,
         (rows) => rows.length > 0,
-      )) as TraceRow[]
-      const imageRows = (await waitForRows(
+      )
+      const imageRows = await waitForRows<TraceRow>(
         ctx,
         'traces',
         `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'image.worker' LIMIT 50`,
         runStart,
         (rows) => rows.length > 0,
-      )) as TraceRow[]
+      )
 
       let metricRows: Array<Record<string, unknown>> = []
       let imageMetricRows: Array<Record<string, unknown>> = []
@@ -1044,13 +1073,13 @@ async function main(): Promise<void> {
         logStreams.some((stream) => stream.name === LOG_STREAM),
         `no ${LOG_STREAM} stream: ${logStreams.map((stream) => stream.name).join(', ')}`,
       )
-      const logRows = (await waitForRows(
+      const logRows = await waitForRows<LogRow>(
         ctx,
         'logs',
         `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${runStart * 1000} LIMIT 1000`,
         runStart,
         (rows) => rows.some((row) => typeof row.trace_id === 'string' && typeof row.span_id === 'string'),
-      )) as LogRow[]
+      )
 
       log('')
       log('== checks ==')
@@ -1108,7 +1137,7 @@ async function main(): Promise<void> {
       })
 
       await check('server waterfall: Hono → RR → oRPC → SQLite → SSR', () => {
-        const names = new Set(traceRows.map((row) => row.operation_name))
+        const names = new Set(traceRows.map((row) => row.operation_name).filter((name) => name !== undefined))
         for (const required of [
           'http.server',
           'rr.document',
@@ -1125,7 +1154,7 @@ async function main(): Promise<void> {
       })
 
       await check('real admin login, admin SPA navigation, editor save and image upload', () => {
-        const names = new Set(traceRows.map((row) => row.operation_name))
+        const names = new Set(traceRows.map((row) => row.operation_name).filter((name) => name !== undefined))
         for (const required of ['orpc.admin.images.upload', 'orpc.admin.posts.upsertMeta']) {
           assert(names.has(required), `missing span ${required}`)
         }
@@ -1220,10 +1249,7 @@ async function main(): Promise<void> {
       await check('sanitized browser error', () => {
         const errors = rumRows.filter((row) => row.type === 'error')
         assert(errors.length > 0, 'no RUM error events reached OpenObserve')
-        assert(
-          !stringifyAll(errors as Array<Record<string, unknown>>).includes(fx.error),
-          'the raw error message leaked into OpenObserve',
-        )
+        assert(!stringifyAll(errors).includes(fx.error), 'the raw error message leaked into OpenObserve')
         return `${errors.length} error event(s): ${errors.map((row) => row.error_type ?? '?').join(',')}`
       })
 
@@ -1331,10 +1357,9 @@ async function main(): Promise<void> {
             `kobato_logs has no projected column ${column}`,
           )
         }
-        const severities = [
-          ...new Set(logRows.map((row) => row.severity).filter((value) => value !== undefined)),
-        ].sort()
-        return `${logRows.length} rows in kobato_logs; severities=${severities.join(',')}; ${requiredColumns.length} columns verified`
+        const severities = logRows.map((row) => row.severity).filter((value): value is string => value !== undefined)
+        const uniqueSeverities = [...new Set(severities)].sort((a, b) => a.localeCompare(b))
+        return `${logRows.length} rows in kobato_logs; severities=${uniqueSeverities.join(',')}; ${requiredColumns.length} columns verified`
       })
 
       await check('HTTP response log correlates with its http.server span by trace and span id', () => {
@@ -1406,7 +1431,7 @@ async function main(): Promise<void> {
           }
         }
 
-        const text = stringifyAll(logRows as Array<Record<string, unknown>>)
+        const text = stringifyAll(logRows)
         for (const { field, value } of fixtureNeedles(fx)) {
           assert(!text.includes(value), `fixture leaked into server logs: ${field}`)
         }
@@ -1526,12 +1551,8 @@ async function main(): Promise<void> {
         let withRows = 0
         const zeroRows: string[] = []
         for (const file of files) {
-          const body = unsafeCast<{
-            tabs: Array<{
-              panels: Array<{ id: string; queries: Array<{ query: string; fields: { stream_type: string } }> }>
-            }>
-          }>(JSON.parse(await readFile(observabilityDashboardPath(`${file}.json`), 'utf-8')))
-          for (const panel of body.tabs.flatMap((tab) => tab.panels)) {
+          const panels = await readDashboardPanels(file)
+          for (const panel of panels) {
             const query = panel.queries[0]
             if (query === undefined) {
               continue
@@ -1668,40 +1689,40 @@ async function main(): Promise<void> {
         await restartOpenObserve(state)
         server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
         await fetchManual(origin, { redirect: 'follow' }, 10_000)
-        const after = (await waitForRows(
+        const after = await waitForRows<TraceRow>(
           ctx,
           'traces',
           `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${o2RestartAt * 1000} LIMIT 200`,
           o2RestartAt,
           (rows) => rows.length > 0,
-        )) as TraceRow[]
-        const outageWindow = (await search(ctx, {
+        )
+        const outageWindow = await search<TraceRow>(ctx, {
           type: 'traces',
           sql: `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${outageStart * 1000} AND start_time < ${o2RestartAt * 1000} LIMIT 1000`,
           startTimeMs: outageStart,
           endTimeMs: o2RestartAt,
           size: 1000,
-        })) as { hits?: TraceRow[] }
+        })
         assert(after.length > 0, 'no new trace arrived after the restart')
         assert(
           (outageWindow.hits ?? []).length === 0,
           `${outageWindow.hits?.length ?? 0} outage-window spans were replayed after restart`,
         )
 
-        const logsAfter = (await waitForRows(
+        const logsAfter = await waitForRows<LogRow>(
           ctx,
           'logs',
           `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${o2RestartAt * 1000} LIMIT 200`,
           o2RestartAt,
           (rows) => rows.length > 0,
-        )) as LogRow[]
-        const outageLogs = (await search(ctx, {
+        )
+        const outageLogs = await search<LogRow>(ctx, {
           type: 'logs',
           sql: `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${outageStart * 1000} AND _timestamp < ${o2RestartAt * 1000} LIMIT 1000`,
           startTimeMs: outageStart,
           endTimeMs: o2RestartAt,
           size: 1000,
-        })) as { hits?: LogRow[] }
+        })
         assert(logsAfter.length > 0, 'no new server log arrived after the restart')
         assert(
           (outageLogs.hits ?? []).length === 0,

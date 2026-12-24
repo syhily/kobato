@@ -3,7 +3,6 @@ import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/server'
 import { openAsBlob } from 'node:fs'
 
@@ -50,14 +49,11 @@ function orpcErrorStatus(error: unknown): number {
   return entry?.[1] ?? 500
 }
 
-function narrowPayloadForKind<K extends UploadCreateInput['kind']>(
+function hasPayloadKind<K extends UploadCreateInput['kind']>(
   payload: UploadCreateInput,
   kind: K,
-): Extract<UploadCreateInput, { kind: K }> {
-  if (payload.kind !== kind) {
-    throw new Error(`payload kind ${payload.kind} does not match ${kind}`)
-  }
-  return unsafeCast<Extract<UploadCreateInput, { kind: K }>>(payload)
+): payload is Extract<UploadCreateInput, { kind: K }> {
+  return payload.kind === kind
 }
 
 function isDefinitiveDomainRejection(error: unknown): boolean {
@@ -118,12 +114,15 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
         }
         ensureClaimRole(context, record.payload)
         ensureClaimablePayload(record.payload)
+        if (!hasPayloadKind(record.payload, access.kind)) {
+          throw new Error(`payload kind ${record.payload.kind} does not match ${access.kind}`)
+        }
         const claimed: ClaimedStagedUpload<K> = {
           path: stagedUploadPath(record.id),
           fileName: record.payload.file.fileName,
           contentType: record.payload.file.contentType,
           length: record.payload.file.byteLength,
-          payload: narrowPayloadForKind<K>(record.payload, access.kind),
+          payload: record.payload,
         }
         let result: T
         try {
