@@ -150,6 +150,48 @@ describe('ui/admin/comments/useCommentsController page patches', () => {
   })
 })
 
+describe('comment page patches — idempotency and missing-row guards', () => {
+  it('leaves data and counts untouched when removing a comment that is not in the cached pages', () => {
+    const data = makeData(
+      makePage([makeAdminComment({ id: '1', isPending: true })], {
+        statusCounts: { all: 1, pending: 1, approved: 0, deleteRequested: 0 },
+      }),
+    )
+    expect(removeCommentFromPages(data, 'missing-id')).toBe(data)
+  })
+
+  it('does not double-count approvals when the comment is already approved', () => {
+    const approved = makeAdminComment({ isPending: false })
+    const data = makeData(
+      makePage([approved], {
+        statusCounts: { all: 1, pending: 0, approved: 1, deleteRequested: 0 },
+      }),
+    )
+    expect(approveCommentInPages(data, approved.id)).toBe(data)
+  })
+
+  it('moves a pending comment with deleteRequested out of deleteRequested and keeps approved consistent', () => {
+    const requested = makeAdminComment({ isPending: true, deleteRequestedAt: '2024-01-02T00:00:00.000Z' })
+    const data = makeData(
+      makePage([requested], {
+        statusCounts: { all: 1, pending: 0, approved: 0, deleteRequested: 1 },
+      }),
+    )
+    const next = approveCommentInPages(data, requested.id)
+    expect(next.pages[0]!.statusCounts).toEqual({ all: 1, pending: 0, approved: 0, deleteRequested: 1 })
+  })
+
+  it('ignores clearing a delete request that is already null', () => {
+    const plain = makeAdminComment({ isPending: false, deleteRequestedAt: null })
+    const data = makeData(
+      makePage([plain], {
+        statusCounts: { all: 1, pending: 0, approved: 1, deleteRequested: 0 },
+      }),
+    )
+    expect(clearDeleteRequestInPages(data, plain.id, false)).toEqual(data)
+  })
+})
+
 describe('ui/admin/comments/useCommentsController hook', () => {
   function useCommentsPage() {
     return useListPage({

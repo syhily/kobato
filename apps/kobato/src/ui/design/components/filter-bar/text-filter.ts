@@ -7,15 +7,19 @@ export interface TextFilterOperatorOption {
   label: string
 }
 
-export interface TextFilterValue {
-  op: string
+export interface TextFilterValue<T extends string = string> {
+  op: T
   value: string
 }
 
-export function parseTextFilterValue(
+function isOperator<T extends string>(value: string, operators: readonly { value: T }[]): value is T {
+  return operators.some((operator) => operator.value === value)
+}
+
+export function parseTextFilterValue<T extends string>(
   raw: string | undefined,
-  operators: readonly { value: string }[],
-): TextFilterValue | null {
+  operators: readonly { value: T }[],
+): TextFilterValue<T> | null {
   if (!raw) {
     return null
   }
@@ -28,7 +32,7 @@ export function parseTextFilterValue(
     if (typeof op !== 'string' || typeof value !== 'string') {
       return null
     }
-    if (!operators.some((o) => o.value === op)) {
+    if (!isOperator(op, operators)) {
       return null
     }
     return { op, value }

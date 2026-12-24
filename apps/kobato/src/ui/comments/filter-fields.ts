@@ -2,7 +2,6 @@ import type { AdminCommentStatus, CommentTextMatch } from '@kobato/api/contracts
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { CalendarIcon, FileTextIcon, ListChecksIcon, SearchIcon, UserIcon } from 'lucide-react'
 
@@ -13,6 +12,7 @@ import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 import {
   DEFAULT_SINGLE_DATE_OPERATOR,
   isSingleDateFilterOperator,
+  parseSingleDateFilter,
   resolveSingleDateFilterBounds,
   singleDateFilterLabel,
 } from '@/ui/design/components/filter-bar/date-filter'
@@ -41,7 +41,7 @@ export interface TextFilterValue {
 
 export function parseTextFilter(value: string | undefined): TextFilterValue | null {
   const parsed = parseTextFilterValue(value, TEXT_FILTER_OPERATORS)
-  return parsed ? { op: unsafeCast<TextFilterOperator>(parsed.op), value: parsed.value } : null
+  return parsed ?? null
 }
 
 export function textFilterLabel(v: TextFilterValue, t: I18nValue['t']): string {
@@ -136,7 +136,7 @@ export function buildCommentFilterFields(t: I18nValue['t']): FilterFieldSpec<Com
         value: operator.value,
         label: t(operator.labelId),
       })),
-      toQuery: ({ op, value }) => (value ? { q: value, match: unsafeCast<TextFilterOperator>(op) } : {}),
+      toQuery: ({ op, value }) => (value ? { q: value, match: op } : {}),
     },
     {
       key: 'date',
@@ -218,25 +218,17 @@ export function commentFiltersToSearch(
     } else if (filter.field === 'author' && filter.value) {
       next.set('userId', filter.value)
     } else if (filter.field === 'text' && filter.value) {
-      try {
-        const text = unsafeCast<{ value?: string; op?: string }>(JSON.parse(filter.value))
-        if (text.value) {
-          next.set('q', text.value)
-          if (text.op) {
-            next.set('match', text.op)
-          }
-        }
-      } catch {}
+      const text = parseTextFilter(filter.value)
+      if (text?.value) {
+        next.set('q', text.value)
+        next.set('match', text.op)
+      }
     } else if (filter.field === 'date' && filter.value) {
-      try {
-        const range = unsafeCast<{ date?: string; op?: string }>(JSON.parse(filter.value))
-        if (range.date) {
-          next.set('date', range.date)
-        }
-        if (range.op) {
-          next.set('dateOp', range.op)
-        }
-      } catch {}
+      const range = parseSingleDateFilter(filter.value)
+      if (range) {
+        next.set('date', range.date)
+        next.set('dateOp', range.op)
+      }
     }
   }
   const serialized = next.toString()

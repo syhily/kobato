@@ -5,7 +5,6 @@ import type { ShouldRevalidateFunctionArgs } from 'react-router'
 import { bundleFromMatches, i18nFromMatches, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { setCsrfToken } from '@kobato/sdk/browser/client'
 import { makeQueryClient } from '@kobato/sdk/browser/query-client'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { DocumentProviders } from '@kobato/sdk/document/DocumentProviders'
@@ -18,7 +17,7 @@ import { useIosNoZoomOnFocus } from '@kobato/sdk/document/use-ios-no-zoom'
 import { RouteWarmupScript } from '@kobato/warmup/RouteWarmupScript'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
-import { type ReactNode, Suspense, lazy, useLayoutEffect, useMemo, useState } from 'react'
+import { type ReactNode, Suspense, lazy, useMemo, useState } from 'react'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, useRouteLoaderData } from 'react-router'
 
 import { documentFactsFrom } from '@/document/document-facts'
@@ -145,10 +144,6 @@ export type RouteHandle = {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
-  useLayoutEffect(() => {
-    setCsrfToken(loaderData.csrfToken)
-  }, [loaderData.csrfToken])
-
   const rum = loaderData.rum ?? null
 
   const consentRequired = rum?.clientIdentity === 'forward'

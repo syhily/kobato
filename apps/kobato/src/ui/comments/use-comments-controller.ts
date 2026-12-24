@@ -1,7 +1,6 @@
-import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { AdminCommentWire as AdminComment, AdminCommentsLoadAllOutput } from '@kobato/api/contracts/admin/comments'
 
 import { idStr } from '@kobato/api/floor/utils/id'
-import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
@@ -20,7 +19,7 @@ export interface StatusCounts {
   deleteRequested: number
 }
 
-export type AdminCommentsPage = Awaited<ReturnType<typeof orpc.admin.comments.loadAll>>
+export type AdminCommentsPage = AdminCommentsLoadAllOutput
 export type AdminCommentsData = InfiniteData<AdminCommentsPage, number>
 
 export interface CommentList {
@@ -37,43 +36,76 @@ export interface CommentList {
 
 const ZERO_STATUS_COUNTS: StatusCounts = { all: 0, pending: 0, approved: 0, deleteRequested: 0 }
 
-export function removeCommentFromPages(data: AdminCommentsData, id: string): AdminCommentsData {
-  const removed = data.pages.flatMap((page) => page.comments).find((comment) => idStr(comment.id) === id)
-  return {
-    ...data,
-    pages: data.pages.map((page) => {
-      const statusCounts = { ...page.statusCounts, all: Math.max(0, page.statusCounts.all - 1) }
-      if (removed) {
-        if (removed.deleteRequestedAt !== null) {
-          statusCounts.deleteRequested = Math.max(0, statusCounts.deleteRequested - 1)
-        } else if (removed.isPending) {
-          statusCounts.pending = Math.max(0, statusCounts.pending - 1)
-        } else {
-          statusCounts.approved = Math.max(0, statusCounts.approved - 1)
-        }
-      }
-      return {
-        ...page,
-        comments: page.comments.filter((comment) => idStr(comment.id) !== id),
-        statusCounts,
-      }
-    }),
+function commentBucketOf(comment: Pick<AdminComment, 'isPending' | 'deleteRequestedAt'>): keyof StatusCounts {
+  if (comment.deleteRequestedAt != null) {
+    return 'deleteRequested'
   }
+  return comment.isPending ? 'pending' : 'approved'
 }
 
-export function approveCommentInPages(data: AdminCommentsData, id: string): AdminCommentsData {
+function moveStatusCount(
+  counts: StatusCounts,
+  from: keyof StatusCounts | null,
+  to: keyof StatusCounts | null,
+): StatusCounts {
+  if (from === to) {
+    return counts
+  }
+  const next = { ...counts }
+  if (from !== null) {
+    next[from] = Math.max(0, next[from] - 1)
+  }
+  if (to !== null) {
+    next[to] += 1
+  }
+  return next
+}
+
+export function removeCommentFromPages(data: AdminCommentsData, id: string): AdminCommentsData {
+  const removed = data.pages.flatMap((page) => page.comments).find((comment) => idStr(comment.id) === id)
+  if (removed === undefined) {
+    return data
+  }
   return {
     ...data,
     pages: data.pages.map((page) => ({
       ...page,
-      comments: page.comments.map((comment) => (idStr(comment.id) === id ? { ...comment, isPending: false } : comment)),
+      comments: page.comments.filter((comment) => idStr(comment.id) !== id),
       statusCounts: {
-        ...page.statusCounts,
-        pending: Math.max(0, page.statusCounts.pending - 1),
-        approved: page.statusCounts.approved + 1,
+        ...moveStatusCount(page.statusCounts, commentBucketOf(removed), null),
+        all: Math.max(0, page.statusCounts.all - 1),
       },
     })),
   }
+}
+
+export function approveCommentInPages(data: AdminCommentsData, id: string): AdminCommentsData {
+  let changed = false
+  const pages = data.pages.map((page) => {
+    let pageChanged = false
+    const statusCounts = page.comments.reduce<StatusCounts>((counts, comment) => {
+      if (idStr(comment.id) !== id) {
+        return counts
+      }
+      const from = commentBucketOf(comment)
+      const nextComment = { ...comment, isPending: false }
+      const to = commentBucketOf(nextComment)
+      if (from !== to) {
+        pageChanged = true
+      }
+      return moveStatusCount(counts, from, to)
+    }, page.statusCounts)
+    if (!pageChanged) {
+      return page
+    }
+    changed = true
+    return {
+      ...page,
+      comments: page.comments.map((comment) => (idStr(comment.id) === id ? { ...comment, isPending: false } : comment)),
+      statusCounts,
+    }
+  })
+  return changed ? { ...data, pages } : data
 }
 
 export function updateCommentBodyInPages(
@@ -95,21 +127,16 @@ export function clearDeleteRequestInPages(data: AdminCommentsData, id: string, i
   return {
     ...data,
     pages: data.pages.map((page) => {
-      const statusCounts = {
-        ...page.statusCounts,
-        deleteRequested: Math.max(0, page.statusCounts.deleteRequested - 1),
-      }
-      if (isPending) {
-        statusCounts.pending = page.statusCounts.pending + 1
-      } else {
-        statusCounts.approved = page.statusCounts.approved + 1
+      const hit = page.comments.find((comment) => idStr(comment.id) === id)
+      if (hit?.deleteRequestedAt == null) {
+        return page
       }
       return {
         ...page,
         comments: page.comments.map((comment) =>
           idStr(comment.id) === id ? { ...comment, deleteRequestedAt: null } : comment,
         ),
-        statusCounts,
+        statusCounts: moveStatusCount(page.statusCounts, 'deleteRequested', isPending ? 'pending' : 'approved'),
       }
     }),
   }

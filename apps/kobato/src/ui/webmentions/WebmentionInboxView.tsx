@@ -1,9 +1,8 @@
-import type { AdminWebmentionWire } from '@kobato/api/contracts/admin/webmentions'
+import type { AdminWebmentionWire, AdminWebmentionsLoadAllOutput } from '@kobato/api/contracts/admin/webmentions'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -43,7 +42,7 @@ function isStatusFilter(value: unknown): value is StatusFilter {
   return typeof value === 'string' && (value === 'all' || value in STATUS_META)
 }
 
-export type AdminWebmentionsPage = Awaited<ReturnType<typeof orpc.admin.webmentions.loadAll>>
+export type AdminWebmentionsPage = AdminWebmentionsLoadAllOutput
 export type AdminWebmentionsData = InfiniteData<AdminWebmentionsPage, number>
 
 export function moderateMentionInPages(

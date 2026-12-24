@@ -18,7 +18,7 @@ import { useChunkErrorRecovery, useReloadOnChunkError } from '@kobato/sdk/docume
 import { useIosNoZoomOnFocus } from '@kobato/sdk/document/use-ios-no-zoom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
-import { type ReactNode, useLayoutEffect, useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, useRouteLoaderData } from 'react-router'
 
 import { documentFactsFrom } from '@/document/document-facts'
@@ -113,11 +113,7 @@ export type RouteHandle = {
   postFonts?: boolean
 }
 
-export default function App({ loaderData }: Route.ComponentProps) {
-  useLayoutEffect(() => {
-    setCsrfToken(loaderData.csrfToken)
-  }, [loaderData.csrfToken])
-
+export default function App() {
   useIosNoZoomOnFocus()
   useChunkErrorRecovery()
   const [queryClient] = useState(() => makeQueryClient())

@@ -80,13 +80,12 @@ describe('removeCommentFromPages', () => {
     expect(next.pages[0]!.comments[0]!.id).toBe('2')
   })
 
-  it('still decrements the aggregate count when the id is not found', () => {
+  it('keeps data and counts unchanged when the id is not found', () => {
     const comments = [mockComment({ id: '1' })]
     const data = makeData(comments, { all: 1, pending: 1, approved: 0, deleteRequested: 0 })
 
     const next = removeCommentFromPages(data, '999')
-    expect(next.pages[0]!.comments).toHaveLength(1)
-    expect(next.pages[0]!.statusCounts.all).toBe(0)
+    expect(next).toBe(data)
   })
 
   it('decrements the bucket matching the removed comment state', () => {

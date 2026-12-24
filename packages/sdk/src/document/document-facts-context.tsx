@@ -6,6 +6,8 @@ import { createContext, use } from 'react'
 
 import type { I18nMessages } from './I18nProvider'
 
+import { useCsrfTokenSync } from '../browser/client'
+
 export interface DocumentFontFace {
   family: string
   href: string
@@ -39,6 +41,7 @@ export interface DocumentFactsProviderProps {
 const DocumentFactsContext = createContext<DocumentFacts | null>(null)
 
 export function DocumentFactsProvider({ value, children }: DocumentFactsProviderProps) {
+  useCsrfTokenSync(value.csrfToken)
   return <DocumentFactsContext value={value}>{children}</DocumentFactsContext>
 }
 

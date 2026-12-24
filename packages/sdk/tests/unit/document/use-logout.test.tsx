@@ -18,6 +18,7 @@ const assignMock = vi.fn()
 Object.defineProperty(window.location, 'assign', { configurable: true, writable: true, value: assignMock })
 
 function renderLogout(csrfToken: string | undefined) {
+  setCsrfToken('')
   const facts: DocumentFacts = documentFactsFor({ csrfToken })
   return renderHook(() => useLogout(), {
     wrapper: ({ children }: { children: ReactNode }) => (
@@ -32,7 +33,9 @@ afterEach(() => {
 })
 
 describe('document/useLogout', () => {
-  it('calls account.auth.logout and navigates to the server-sanitized target', async () => {
+  it('reads the CSRF token from document facts without callers setting a global token', async () => {
+    const { orpc } = await import('../../../src/browser/client')
+    expect(orpc).toBeDefined()
     const stub = installStubKobatoFetch({ 'account.auth.logout': () => ({ type: 'redirect', to: '/admin' }) })
     try {
       const { result } = renderLogout('root-csrf-token')
@@ -89,6 +92,24 @@ describe('document/useLogout', () => {
       expect(stub.calls).toHaveLength(1)
       expect(stub.requests[0]?.csrfToken).toBe('root-csrf-token')
       expect(assignMock).toHaveBeenCalledWith('/posts/hello')
+    } finally {
+      stub.restore()
+    }
+  })
+
+  it('sends an updated CSRF token when the document facts provider value changes', async () => {
+    const stub = installStubKobatoFetch({ 'account.auth.logout': () => ({ type: 'redirect', to: '/' }) })
+    try {
+      let currentToken = 'csrf-one'
+      const Wrapper = ({ children }: { children: ReactNode }) => (
+        <DocumentFactsProvider value={documentFactsFor({ csrfToken: currentToken })}>{children}</DocumentFactsProvider>
+      )
+      const { result, rerender } = renderHook(() => useLogout(), { wrapper: Wrapper })
+      currentToken = 'csrf-two'
+      rerender()
+      await result.current('/next')
+
+      expect(stub.requests.at(-1)?.csrfToken).toBe('csrf-two')
     } finally {
       stub.restore()
     }
