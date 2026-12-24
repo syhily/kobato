@@ -1,5 +1,6 @@
-import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
 import { describe, expect, it } from 'vitest'
+
+import { getSidebarWidgetCount } from '../../../../src/floor/settings/presentation'
 
 describe('getSidebarWidgetCount', () => {
   const baseSettings = {

@@ -1,7 +1,8 @@
 import type { FileUploader, FileUploaderInput } from '@kobato/document/types/host-integration-config'
 
-import { normalizeFileUploader } from '@kobato/inkling/utils/file-uploader'
 import { describe, expect, it, vi } from 'vitest'
+
+import { normalizeFileUploader } from '../../../src/utils/file-uploader'
 
 const validHook: FileUploader['useFileUpload'] = () => ({
   upload: () => Promise.resolve([{ url: 'https://cdn.example.com/a.png' }]),

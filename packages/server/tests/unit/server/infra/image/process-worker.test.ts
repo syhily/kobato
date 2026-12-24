@@ -85,7 +85,7 @@ import {
   WorkerDomainError,
   type ProcessImageInput,
   type TransformImageInput,
-} from '@kobato/server/infra/image/process-worker'
+} from '../../../../../src/infra/image/process-worker'
 
 async function run(input: Partial<ProcessImageInput> = {}) {
   return processImageInWorker({

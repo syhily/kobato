@@ -1,6 +1,7 @@
-import { $appendEmptyParagraph } from '@kobato/document/utils/initial-document'
 import { $generateNodesFromDOM } from '@lexical/html'
 import { $getRoot, $insertNodes, $setSelection, type EditorState, type LexicalEditor, type LexicalNode } from 'lexical'
+
+import { $appendEmptyParagraph } from './initial-document'
 
 export function _$generateNodesFromHTML(editor: LexicalEditor, html: string): LexicalNode[] {
   const parser = new DOMParser()

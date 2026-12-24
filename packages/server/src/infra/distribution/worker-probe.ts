@@ -1,5 +1,6 @@
-import { getProcessPool, stopProcessPool } from '@kobato/server/infra/image/process-pool'
 import sharp from 'sharp'
+
+import { getProcessPool, stopProcessPool } from '../image/process-pool'
 
 const SOURCE_WIDTH = 64
 const SOURCE_HEIGHT = 48

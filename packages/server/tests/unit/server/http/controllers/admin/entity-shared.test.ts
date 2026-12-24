@@ -1,16 +1,18 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import type { SimpleEntityVerbs } from '@kobato/server/http/controllers/admin/entity-shared'
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { makeSimpleEntityVerbs } from '@kobato/server/http/controllers/admin/entity-shared'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ViewerIdentity } from '../../../../../../src/domains/auth/rbac'
+import type { SimpleEntityVerbs } from '../../../../../../src/http/controllers/admin/entity-shared'
+import type { HandlerContext } from '../../../../../../src/http/orpc-base'
+
+import { makeSimpleEntityVerbs } from '../../../../../../src/http/controllers/admin/entity-shared'
+import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 
 const recordAuditEventFromContext = vi.hoisted(() => vi.fn())
 
-vi.mock('@kobato/server/domains/audit/services/record', () => ({ recordAuditEventFromContext }))
+vi.mock('../../../../../../src/domains/audit/services/record', () => ({ recordAuditEventFromContext }))
 
 interface FakeDto {
   id: string

@@ -1,7 +1,8 @@
-import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
-
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+
+import type { ContentType } from './schemas/revision'
+
+import { DomainError, descriptorFor } from '../../infra/http/errors'
 
 export function rethrowSlugConflict(err: unknown, entityType: ContentType, slug: string): never {
   if (isUniqueConstraintError(err, `${entityType}.slug`) || isUniqueConstraintError(err, 'slug_registry.slug')) {

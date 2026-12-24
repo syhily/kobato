@@ -1,10 +1,12 @@
 import type { AnalyticsQuery, AnalyticsReader } from '@kobato/db/duckdb/connection'
 import type { AnalyticsOperation } from '@kobato/db/duckdb/query'
-import type { DbOutcome } from '@kobato/server/infra/trace/sanitize'
 
 import { executeAnalyticsQuery, setAnalyticsQueryExecutor } from '@kobato/db/duckdb/query'
-import { withSpanAsync } from '@kobato/server/infra/trace/facade'
-import { recordDbOperation } from '@kobato/server/infra/trace/metrics'
+
+import type { DbOutcome } from '../../../infra/trace/sanitize'
+
+import { withSpanAsync } from '../../../infra/trace/facade'
+import { recordDbOperation } from '../../../infra/trace/metrics'
 
 export async function runAnalyticsQuery(
   reader: AnalyticsReader,

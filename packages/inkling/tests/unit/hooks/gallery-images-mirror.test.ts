@@ -1,7 +1,8 @@
 import type { GalleryImage } from '@kobato/document/types/gallery'
 
-import { createGalleryImagesMirror } from '@kobato/inkling/hooks/gallery-images-mirror'
 import { describe, expect, it, vi } from 'vitest'
+
+import { createGalleryImagesMirror } from '../../../src/hooks/gallery-images-mirror'
 
 const image = (overrides: Partial<GalleryImage>): GalleryImage => ({ width: 100, height: 100, ...overrides })
 

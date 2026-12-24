@@ -9,11 +9,12 @@ import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalStateToPlainText, markdownToCommentState } from '@kobato/document/headless'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
-import { decideContentLengthGate } from '@kobato/server/domains/comments/services/policy'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
-import { computeCommentContentProjection } from '@kobato/server/infra/lexical/lexical-projection'
 import z from 'zod'
+
+import { DomainError, descriptorFor } from '../../../infra/http/errors'
+import { prerenderLexicalEditorState } from '../../../infra/lexical/lexical-prerender'
+import { computeCommentContentProjection } from '../../../infra/lexical/lexical-projection'
+import { decideContentLengthGate } from './policy'
 
 const COMMENT_MAX_BLOCKS = 200
 const COMMENT_MAX_HTTP_URLS = 3

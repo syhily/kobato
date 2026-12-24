@@ -1,11 +1,6 @@
-import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { AnyLexicalCommand } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  registerMenuArrowsClose,
-  registerMenuKeyboardNavigation,
-} from '@kobato/inkling/plugins/behaviour/card-menu-keyboard'
 import {
   createEditor,
   KEY_ARROW_DOWN_COMMAND,
@@ -15,6 +10,13 @@ import {
   KEY_ENTER_COMMAND,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ResolvedMenuItem } from '../../../../src/nodes/cards/card-menu-build'
+
+import {
+  registerMenuArrowsClose,
+  registerMenuKeyboardNavigation,
+} from '../../../../src/plugins/behaviour/card-menu-keyboard'
 
 const ITEM: ResolvedMenuItem = {
   label: 'Image',

@@ -4,10 +4,11 @@ import { findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { latestComments, loadComments } from '@kobato/server/domains/comments/services/public-query'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { adminSession, regularSession } from '@kobato/server/tests/utils/session'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { latestComments, loadComments } from '../../../../../src/domains/comments/services/public-query'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { adminSession, regularSession } from '../../../../utils/session'
 
 const db = getTestDb()
 

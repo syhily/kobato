@@ -5,11 +5,12 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { searchPosts } from '@kobato/server/domains/posts/services/search-query'
-import { bumpCounter } from '@kobato/server/infra/cache/registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { and } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { searchPosts } from '../../../../../src/domains/posts/services/search-query'
+import { bumpCounter } from '../../../../../src/infra/cache/registry'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

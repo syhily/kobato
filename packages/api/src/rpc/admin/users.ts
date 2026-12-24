@@ -18,9 +18,9 @@ import {
   adminUserUpdateRoleOutputDto,
   adminUsersListInput,
   adminUsersListOutputDto,
-} from '@kobato/api/contracts/admin/users'
-import { successDto, voidOutput } from '@kobato/api/contracts/primitives'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/users'
+import { successDto, voidOutput } from '../../contracts/primitives'
+import { defineProcedure } from '../define-procedure'
 
 export const adminUsersCrudContract = {
   count: defineProcedure({ method: 'GET', path: '/admin/users/count' }).output(adminUsersCountOutputSchema),

@@ -1,8 +1,9 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
-import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
+
+import { makeRequestContext } from '../../../utils/request-context'
 
 describe('CSP middleware', () => {
   beforeEach(() => {

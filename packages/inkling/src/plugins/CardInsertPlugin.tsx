@@ -1,14 +1,12 @@
 import type { LexicalEditor } from 'lexical'
 
-import {
-  getCardInsertRegistrations,
-  type CardInsertRegistration,
-} from '@kobato/inkling/nodes/cards/card-insert-commands'
-import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
-import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_HIGH, COMMAND_PRIORITY_LOW, mergeRegister } from 'lexical'
 import { useEffect } from 'react'
+
+import { getCardInsertRegistrations, type CardInsertRegistration } from '../nodes/cards/card-insert-commands'
+import { INSERT_MEDIA_COMMAND } from './behaviour/clipboard-protocol'
+import { INSERT_CARD_COMMAND } from './behaviour/commands'
 function isCardDataset(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

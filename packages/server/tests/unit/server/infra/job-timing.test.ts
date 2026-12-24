@@ -1,6 +1,7 @@
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { computeNextRun } from '@kobato/server/infra/job-timing'
 import { describe, expect, it } from 'vitest'
+
+import { DomainError } from '../../../../src/infra/http/errors'
+import { computeNextRun } from '../../../../src/infra/job-timing'
 
 describe('infra/job-timing — computeNextRun', () => {
   const timeZone = 'Asia/Shanghai'

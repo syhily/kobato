@@ -1,9 +1,10 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { NewOneTimeToken } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { and, eq, gt, inArray, lt } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { NewOneTimeToken } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { oneTimeToken } from '../../schema/one-time-token'
 
 export async function findLiveOneTimeToken(db: Database, key: string): Promise<unknown> {
   const rows = await sqliteOf(db)

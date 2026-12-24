@@ -1,12 +1,13 @@
-import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
-
-import { closeDatabase, databaseOf, openDatabase, sqliteOf } from '@kobato/db/sqlite/database'
-import { defaultMigrationsFolder, MIGRATIONS_TABLE, migrateDatabase } from '@kobato/db/sqlite/migrate'
-import { createTestDatabaseFile } from '@kobato/db/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
+
+import type { Database, DatabaseHandle } from '../../src/sqlite/database'
+
+import { closeDatabase, databaseOf, openDatabase, sqliteOf } from '../../src/sqlite/database'
+import { defaultMigrationsFolder, MIGRATIONS_TABLE, migrateDatabase } from '../../src/sqlite/migrate'
+import { createTestDatabaseFile } from '../utils/integration-db'
 
 const MIGRATIONS_FOLDER = defaultMigrationsFolder()
 

@@ -1,8 +1,12 @@
-import type { ContentSettings } from '@kobato/api/floor/settings/types'
-
-import { DEFAULT_FOOTNOTES_SECTION_TITLE, resolveFootnotesSectionTitle } from '@kobato/api/floor/settings/presentation'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
+
+import type { ContentSettings } from '../../../../src/floor/settings/types'
+
+import {
+  DEFAULT_FOOTNOTES_SECTION_TITLE,
+  resolveFootnotesSectionTitle,
+} from '../../../../src/floor/settings/presentation'
+import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
 
 function content(footnotes?: { sectionTitle?: string }): ContentSettings {
   return unsafeCast<ContentSettings>({ footnotes })

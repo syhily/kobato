@@ -1,19 +1,15 @@
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
-import type { TraceConfigResolution } from '@kobato/server/infra/trace/config'
-import type { ExportFailure } from '@kobato/server/infra/trace/export-health'
+import type { TraceConfigResolution } from '../../infra/trace/config'
+import type { ExportFailure } from '../../infra/trace/export-health'
+import type { ObservabilitySettingsSlice } from './config'
 
-import {
-  observabilityConnectionFingerprint,
-  observabilityRuntimeFingerprint,
-  toTraceRuntimeSettings,
-} from '@kobato/server/domains/observability/config'
-import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { onDevHostDispose, readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
-import { getLogger } from '@kobato/server/infra/logger'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
-import { logTraceDiagnostics, resolveTraceConfig, traceEnvironment } from '@kobato/server/infra/trace/config'
-import { lastExportFailure } from '@kobato/server/infra/trace/export-health'
+import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
+import { onDevHostDispose, readDevHostFlag, writeDevHostFlag } from '../../infra/dev-host-state'
+import { getLogger } from '../../infra/logger'
+import { registerProductStateReset } from '../../infra/test-state'
+import { logTraceDiagnostics, resolveTraceConfig, traceEnvironment } from '../../infra/trace/config'
+import { lastExportFailure } from '../../infra/trace/export-health'
+import { observabilityConnectionFingerprint, observabilityRuntimeFingerprint, toTraceRuntimeSettings } from './config'
+import { syncObservabilityRetention } from './retention'
 
 const log = getLogger('observability')
 
@@ -76,7 +72,7 @@ async function stopRuntime(): Promise<void> {
     return
   }
   try {
-    const { stopTraceRuntime } = await import('@kobato/server/infra/trace/runtime')
+    const { stopTraceRuntime } = await import('../../infra/trace/runtime')
     await stopTraceRuntime()
   } catch (error) {
     log.warn('OpenObserve runtime stop failed; continuing with the remaining settings update', {
@@ -113,7 +109,7 @@ async function startRuntime(site: ObservabilitySettingsSlice, fingerprint: strin
 
   await stopRuntime()
   try {
-    const { startTraceRuntime } = await import('@kobato/server/infra/trace/runtime')
+    const { startTraceRuntime } = await import('../../infra/trace/runtime')
     const handle = await startTraceRuntime({ resolution })
     if (!handle.started) {
       state = { phase: 'failed', fingerprint, lastError: 'trace-provider-start-failed', started: false }

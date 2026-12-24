@@ -1,13 +1,14 @@
-import type { ContentRow } from '@kobato/db/sqlite/types'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
+import { describe, expect, it } from 'vitest'
+
+import type { ContentRow } from '../../../../../src/sqlite/types'
+
+import { sqliteOf } from '../../../../../src/sqlite/database'
 import {
   checkTokenConflict,
   lockMetaAndLoadLatest,
   MissingContentOwnerError,
-} from '@kobato/db/sqlite/operations/content/entity-revision'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/sqlite/operations/content/entity-revision'
 
 type RevisionTx = Parameters<Parameters<ReturnType<typeof sqliteOf>['transaction']>[0]>[0]
 

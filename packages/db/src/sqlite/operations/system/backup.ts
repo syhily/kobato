@@ -1,10 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { BackupRow, NewBackup } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { backup } from '@kobato/db/sqlite/schema/backup'
 import { desc, eq, lt } from 'drizzle-orm'
 import { DatabaseSync } from 'node:sqlite'
+
+import type { Database } from '../../database'
+import type { BackupRow, NewBackup } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { backup } from '../../schema/backup'
 
 export async function insertBackup(db: Database, values: NewBackup): Promise<BackupRow> {
   const rows = await sqliteOf(db).insert(backup).values(values).returning()

@@ -4,8 +4,9 @@ import { image } from '@kobato/db/sqlite/schema/media'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category, tag } from '@kobato/db/sqlite/schema/taxonomy'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -23,7 +24,7 @@ describe('listAllCategories', () => {
       sortOrder: 0,
     })
 
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('../../../../../src/domains/taxonomies/categories/services/query')
     const cats = await listAllCategories(db)
 
     expect(cats).toHaveLength(1)
@@ -51,7 +52,7 @@ describe('listAllCategories', () => {
       })
       .returning()
 
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('../../../../../src/domains/taxonomies/categories/services/query')
     const cats = await listAllCategories(db)
 
     expect(cats[0].coverThumbhash).toBe('cover-hash')
@@ -59,7 +60,7 @@ describe('listAllCategories', () => {
   })
 
   it('empty result → empty array', async () => {
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('../../../../../src/domains/taxonomies/categories/services/query')
     const cats = await listAllCategories(db)
     expect(cats).toEqual([])
   })
@@ -83,7 +84,7 @@ describe('listAllCategories', () => {
         { slug: 'norev-c', title: 'NoRev', categoryId: gatedCat.id },
       ])
 
-    const { listAllCategories } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { listAllCategories } = await import('../../../../../src/domains/taxonomies/categories/services/query')
     const cats = await listAllCategories(db)
     expect(cats.find((c) => c.name === 'GatedCat')?.counts).toBe(1)
   })
@@ -98,7 +99,7 @@ describe('getCategoryLinks', () => {
         { name: 'Life', slug: 'life', cover: '', description: '', sortOrder: 0 },
       ])
 
-    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { getCategoryLinks } = await import('../../../../../src/domains/taxonomies/categories/services/query')
     const links = await getCategoryLinks(db, ['Tech', 'Life'])
 
     expect(links.Tech).toBe('/cats/tech')
@@ -106,7 +107,7 @@ describe('getCategoryLinks', () => {
   })
 
   it('filters out null/empty names', async () => {
-    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { getCategoryLinks } = await import('../../../../../src/domains/taxonomies/categories/services/query')
     const links = await getCategoryLinks(db, ['', unsafeCast<string>(null), unsafeCast<string>(undefined)])
     expect(Object.keys(links)).toHaveLength(0)
   })
@@ -114,7 +115,7 @@ describe('getCategoryLinks', () => {
   it('deduplicates names', async () => {
     await sqliteOf(db).insert(category).values({ name: 'Tech', slug: 'tech', cover: '', description: '', sortOrder: 0 })
 
-    const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { getCategoryLinks } = await import('../../../../../src/domains/taxonomies/categories/services/query')
     const links = await getCategoryLinks(db, ['Tech', 'Tech', 'Tech'])
 
     expect(Object.keys(links)).toHaveLength(1)
@@ -129,7 +130,7 @@ describe('listAllTags', () => {
   it('returns tags with permalink /tags/slug', async () => {
     await sqliteOf(db).insert(tag).values({ name: 'React', slug: 'react' })
 
-    const { listAllTags } = await import('@kobato/server/domains/taxonomies/tags/service')
+    const { listAllTags } = await import('../../../../../src/domains/taxonomies/tags/service')
     const tags = await listAllTags(db)
 
     expect(tags).toHaveLength(1)
@@ -139,7 +140,7 @@ describe('listAllTags', () => {
   it('tags with zero posts have counts = 0', async () => {
     await sqliteOf(db).insert(tag).values({ name: 'Rust', slug: 'rust' })
 
-    const { listAllTags } = await import('@kobato/server/domains/taxonomies/tags/service')
+    const { listAllTags } = await import('../../../../../src/domains/taxonomies/tags/service')
     const tags = await listAllTags(db)
 
     expect(tags[0].counts).toBe(0)
@@ -169,7 +170,7 @@ describe('listAllTags', () => {
         { postId: noRevPost.id, tagId: tagRow.id },
       ])
 
-    const { listAllTags } = await import('@kobato/server/domains/taxonomies/tags/service')
+    const { listAllTags } = await import('../../../../../src/domains/taxonomies/tags/service')
     const tags = await listAllTags(db)
     expect(tags.find((t) => t.name === 'Gated')?.counts).toBe(1)
   })
@@ -184,7 +185,7 @@ describe('getTagsByNames', () => {
         { name: 'React', slug: 'react' },
       ])
 
-    const { getTagsByNames } = await import('@kobato/server/domains/taxonomies/tags/service')
+    const { getTagsByNames } = await import('../../../../../src/domains/taxonomies/tags/service')
     const tags = await getTagsByNames(db, ['Vue', 'React'])
 
     expect(tags[0].name).toBe('Vue')
@@ -192,13 +193,13 @@ describe('getTagsByNames', () => {
   })
 
   it('filters out unknown names', async () => {
-    const { getTagsByNames } = await import('@kobato/server/domains/taxonomies/tags/service')
+    const { getTagsByNames } = await import('../../../../../src/domains/taxonomies/tags/service')
     const tags = await getTagsByNames(db, ['Unknown'])
     expect(tags).toEqual([])
   })
 
   it('empty input → empty array', async () => {
-    const { getTagsByNames } = await import('@kobato/server/domains/taxonomies/tags/service')
+    const { getTagsByNames } = await import('../../../../../src/domains/taxonomies/tags/service')
     const tags = await getTagsByNames(db, [])
     expect(tags).toEqual([])
   })
@@ -206,7 +207,7 @@ describe('getTagsByNames', () => {
   it('deduplicates input names', async () => {
     await sqliteOf(db).insert(tag).values({ name: 'React', slug: 'react' })
 
-    const { getTagsByNames } = await import('@kobato/server/domains/taxonomies/tags/service')
+    const { getTagsByNames } = await import('../../../../../src/domains/taxonomies/tags/service')
     const tags = await getTagsByNames(db, ['React', 'React', 'React'])
 
     expect(tags).toHaveLength(1)
@@ -227,7 +228,7 @@ describe('countPostsByTaxonomy — names narrowing', () => {
         { postId: p2.id, tagId: vue.id },
       ])
 
-    const { countPostsByTaxonomy } = await import('@kobato/server/domains/posts/services/taxonomy')
+    const { countPostsByTaxonomy } = await import('../../../../../src/domains/posts/services/taxonomy')
     const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'public', names: ['React'] })
 
     expect(counts.get('React')).toBe(1)
@@ -235,7 +236,7 @@ describe('countPostsByTaxonomy — names narrowing', () => {
   })
 
   it('returns an empty map for an empty names list without querying', async () => {
-    const { countPostsByTaxonomy } = await import('@kobato/server/domains/posts/services/taxonomy')
+    const { countPostsByTaxonomy } = await import('../../../../../src/domains/posts/services/taxonomy')
     const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'public', names: [] })
     expect(counts.size).toBe(0)
   })
@@ -243,7 +244,7 @@ describe('countPostsByTaxonomy — names narrowing', () => {
 
 describe('listAllFriends', () => {
   it('is exported from friends service', async () => {
-    const { listAllFriends } = await import('@kobato/server/domains/friends/service')
+    const { listAllFriends } = await import('../../../../../src/domains/friends/service')
     expect(typeof listAllFriends).toBe('function')
   })
 })

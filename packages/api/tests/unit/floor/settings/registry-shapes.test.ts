@@ -1,15 +1,16 @@
-import type { SectionMeta } from '@kobato/api/floor/settings/sections/registry'
+import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
-import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import type { SectionMeta } from '../../../../src/floor/settings/sections/registry'
+
+import { SETTINGS_SECTIONS } from '../../../../src/floor/settings/sections'
 import {
   BUNDLE_KEYS,
   SECTION_REGISTRY,
   blogSettingsBundleShape,
   sectionAdminOutputSchemas,
   settingsBundleShape,
-} from '@kobato/api/floor/settings/sections/registry'
-import { describe, expect, it } from 'vitest'
-import z from 'zod'
+} from '../../../../src/floor/settings/sections/registry'
 
 describe('settings section registry derivations', () => {
   it('maps each bundle key to its section schema in section order', () => {

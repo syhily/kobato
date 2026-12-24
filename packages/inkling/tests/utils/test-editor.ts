@@ -1,7 +1,8 @@
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { createHeadlessEditor } from '@lexical/headless'
 import { createEditor, type LexicalEditor } from 'lexical'
 import { onTestFinished } from 'vitest'
+
+import { registerCardDecorateAdapter } from '../../src/nodes/decorate-card'
 
 type HeadlessEditorArgs = NonNullable<Parameters<typeof createHeadlessEditor>[0]>
 

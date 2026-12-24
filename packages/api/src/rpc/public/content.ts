@@ -17,8 +17,8 @@ import {
   contentPostsListOutputSchema,
   contentSearchInputSchema,
   contentSearchOutputSchema,
-} from '@kobato/api/contracts/public/content'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/content'
+import { defineProcedure } from '../define-procedure'
 
 export const contentBootstrapContract = {
   bootstrap: defineProcedure(

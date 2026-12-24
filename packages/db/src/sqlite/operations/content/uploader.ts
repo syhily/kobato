@@ -1,9 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
 import type { SelectedFields, SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core'
 
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { user } from '@kobato/db/sqlite/schema/user'
 import { eq } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+
+import { sqliteOf } from '../../database'
+import { user } from '../../schema/user'
 
 export function withUploader<TColumns extends SelectedFields>(options: {
   table: SQLiteTable

@@ -1,7 +1,8 @@
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { describe, expect, it } from 'vitest'
+
+import { uiMessagesZhCN } from '../../../../src/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesZhHK } from '../../../../src/floor/i18n/messages/ui/zh-HK'
+import { uiMessagesZhTW } from '../../../../src/floor/i18n/messages/ui/zh-TW'
 
 describe('UI catalog — regional Traditional comment wording', () => {
   it('uses 則留言 (not 条评论) for the admin comment count in zh-HK and zh-TW', () => {

@@ -1,10 +1,11 @@
-import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
-import type { SettingsBundle } from '@kobato/api/floor/settings/types'
-
-import { secretMasksShape } from '@kobato/api/floor/settings/secret-masks'
-import { type SettingsSection, SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
-import { sectionAdminOutputSchemas, settingsBundleShape } from '@kobato/api/floor/settings/sections/registry'
 import z from 'zod'
+
+import type { SecretMasks } from '../../floor/settings/secret-masks'
+import type { SettingsBundle } from '../../floor/settings/types'
+
+import { secretMasksShape } from '../../floor/settings/secret-masks'
+import { type SettingsSection, SETTINGS_SECTIONS } from '../../floor/settings/sections'
+import { sectionAdminOutputSchemas, settingsBundleShape } from '../../floor/settings/sections/registry'
 
 const settingsBundleSchema: z.ZodType<SettingsBundle> = z.object(settingsBundleShape)
 

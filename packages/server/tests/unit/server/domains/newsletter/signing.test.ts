@@ -1,5 +1,6 @@
-import { signUnsubscribeId, verifyUnsubscribeSignature } from '@kobato/server/domains/newsletter/signing'
 import { describe, expect, it } from 'vitest'
+
+import { signUnsubscribeId, verifyUnsubscribeSignature } from '../../../../../src/domains/newsletter/signing'
 
 describe('newsletter/signing', () => {
   it('round-trips a subscriber id signature', () => {

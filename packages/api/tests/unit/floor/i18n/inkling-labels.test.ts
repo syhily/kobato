@@ -1,16 +1,17 @@
 // @vitest-environment happy-dom
 
-import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
+import { describe, expect, it } from 'vitest'
+
+import { inklingLabelsFor } from '../../../../src/floor/i18n/inkling-labels'
 import {
   kobatoInklingLabelsEnUS,
   type KobatoInklingLabelKey,
   type KobatoInklingLabelTable,
-} from '@kobato/api/floor/i18n/inkling-labels/en-US'
-import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
-import { kobatoInklingLabelsZhHK } from '@kobato/api/floor/i18n/inkling-labels/zh-HK'
-import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/floor/i18n/inkling-labels/en-US'
+import { kobatoInklingLabelsZhCN } from '../../../../src/floor/i18n/inkling-labels/zh-CN'
+import { kobatoInklingLabelsZhHK } from '../../../../src/floor/i18n/inkling-labels/zh-HK'
+import { kobatoInklingLabelsZhTW } from '../../../../src/floor/i18n/inkling-labels/zh-TW'
+import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
 
 const EN_KEYS = unsafeCast<KobatoInklingLabelKey[]>(Object.keys(kobatoInklingLabelsEnUS).sort())
 

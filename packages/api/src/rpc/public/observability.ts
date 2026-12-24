@@ -3,8 +3,8 @@ import {
   publicRumStatusOutputSchema,
   rumIntakeInputSchema,
   rumIntakeOutputSchema,
-} from '@kobato/api/contracts/public/observability'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/observability'
+import { defineProcedure } from '../define-procedure'
 
 export const publicObservabilityContract = {
   rumStatus: defineProcedure(

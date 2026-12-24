@@ -1,15 +1,16 @@
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
-
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { proxyMusicAsset } from '@kobato/server/domains/music/services/proxy'
-import { findMusicDtoById, listMusicForAdmin } from '@kobato/server/domains/music/services/read'
-import { searchMusic } from '@kobato/server/domains/music/services/search'
-import { addMusic } from '@kobato/server/domains/music/services/write/add'
-import { deleteMusic } from '@kobato/server/domains/music/services/write/delete'
-import { updateMusicMetadata } from '@kobato/server/domains/music/services/write/metadata'
-import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
+
+import type { HandlerContext } from '../../orpc-base'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { proxyMusicAsset } from '../../../domains/music/services/proxy'
+import { findMusicDtoById, listMusicForAdmin } from '../../../domains/music/services/read'
+import { searchMusic } from '../../../domains/music/services/search'
+import { addMusic } from '../../../domains/music/services/write/add'
+import { deleteMusic } from '../../../domains/music/services/write/delete'
+import { updateMusicMetadata } from '../../../domains/music/services/write/metadata'
+import { implementAuthor, localizedOrpcError } from '../../orpc-base'
 
 const impl = implementAuthor(adminMusicContract)
 

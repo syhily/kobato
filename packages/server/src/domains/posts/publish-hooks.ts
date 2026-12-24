@@ -3,7 +3,7 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
-import { getLogger } from '@kobato/server/infra/logger'
+import { getLogger } from '../../infra/logger'
 
 const log = getLogger('posts.publish-hooks')
 

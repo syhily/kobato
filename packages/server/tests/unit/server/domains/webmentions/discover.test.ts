@@ -1,5 +1,6 @@
-import { parseWebmentionEndpoint } from '@kobato/server/domains/webmentions/discover'
 import { describe, expect, it } from 'vitest'
+
+import { parseWebmentionEndpoint } from '../../../../../src/domains/webmentions/discover'
 
 const FINAL = 'https://example.com/blog/post'
 

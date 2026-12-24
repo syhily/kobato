@@ -1,9 +1,11 @@
-import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { EditorState, LexicalEditor } from 'lexical'
 
 import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
-import { $deselectCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $getNodeByKey, $getSelection, $isNodeSelection } from 'lexical'
+
+import type { CardSelectionStore } from './card-selection-store'
+
+import { $deselectCard } from './card-adjacency'
 
 interface CardSelectionDeps {
   store: CardSelectionStore

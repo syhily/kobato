@@ -2,13 +2,14 @@ import type { BlogSettingsBundle, FontsSettings } from '@kobato/api/floor/settin
 import type { ReactNode } from 'react'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { renderHook } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
 import {
   BlogSettingsProvider,
   useFontsSettings,
   useFontsSettingsOptional,
-} from '@kobato/sdk/document/blog-settings-context'
-import { renderHook } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+} from '../../../src/document/blog-settings-context'
 
 const FONTS: FontsSettings = {
   og: { family: 'NotoSansCJK' },

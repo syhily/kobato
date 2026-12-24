@@ -1,7 +1,7 @@
-import type { ExportDOMOutput } from '@kobato/document/nodes/base/export-dom'
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { ExportDOMOutput } from '../../export-dom'
+import type { RenderContext } from '../../render-context'
 
-import { renderEmptyContainer } from '@kobato/document/nodes/base/utils/render-empty-container'
+import { renderEmptyContainer } from '../../utils/render-empty-container'
 
 interface HtmlNodeData {
   html: string

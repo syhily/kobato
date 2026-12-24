@@ -1,6 +1,7 @@
-import { buildObjectKey, extractHostForFriendKey } from '@kobato/server/domains/images/key'
-import { DomainError } from '@kobato/server/infra/http/errors'
 import { describe, expect, it } from 'vitest'
+
+import { buildObjectKey, extractHostForFriendKey } from '../../../../../src/domains/images/key'
+import { DomainError } from '../../../../../src/infra/http/errors'
 
 describe('server/images/key — buildObjectKey', () => {
   describe('kind: generic', () => {

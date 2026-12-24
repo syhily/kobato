@@ -1,13 +1,14 @@
-import type { EntityType } from '@kobato/db/sqlite/target'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { reserveSlugTx } from '@kobato/db/sqlite/operations/content/entity-lifecycle'
-import { SlugOccupiedError } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { slugRegistry } from '@kobato/db/sqlite/schema/config'
-import { page } from '@kobato/db/sqlite/schema/page'
-import { post } from '@kobato/db/sqlite/schema/post'
-import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import type { EntityType } from '../../src/sqlite/target'
+
+import { sqliteOf } from '../../src/sqlite/database'
+import { reserveSlugTx } from '../../src/sqlite/operations/content/entity-lifecycle'
+import { SlugOccupiedError } from '../../src/sqlite/operations/content/entity-meta'
+import { slugRegistry } from '../../src/sqlite/schema/config'
+import { page } from '../../src/sqlite/schema/page'
+import { post } from '../../src/sqlite/schema/post'
+import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

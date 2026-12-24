@@ -6,9 +6,9 @@ import {
   adminCategoryIdInput,
   adminCategoryUpsertInput,
   adminCategoryUpsertOutputDto,
-} from '@kobato/api/contracts/admin/categories'
-import { voidOutput } from '@kobato/api/contracts/primitives'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/categories'
+import { voidOutput } from '../../contracts/primitives'
+import { defineProcedure } from '../define-procedure'
 
 export const adminCategoriesContract = {
   list: defineProcedure({ method: 'GET', path: '/admin/categories/list' })

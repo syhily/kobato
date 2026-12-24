@@ -1,6 +1,4 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
@@ -8,24 +6,28 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/auth/services/password-reset'
+import bcrypt from 'bcryptjs'
+import { and, eq, sql } from 'drizzle-orm'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { SigninFlowContext } from '../../../../../src/domains/auth/services/shared'
+import type { BlogSession } from '../../../../../src/domains/auth/session-storage'
+
+import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
+import { requestPasswordReset, resetPasswordWithToken } from '../../../../../src/domains/auth/services/password-reset'
 import {
   issueOtpToken,
   issueResetToken,
   issueSetupToken,
   issueSignInLinkToken,
   peekToken,
-} from '@kobato/server/domains/auth/verification-tokens'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeSession } from '@kobato/server/tests/utils/session'
-import bcrypt from 'bcryptjs'
-import { and, eq, sql } from 'drizzle-orm'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/domains/auth/verification-tokens'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { createCaptureMailFixture } from '../../../../utils/capture-mail'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
+import { makeSession } from '../../../../utils/session'
 
 const db = getTestDb()
 const CLIENT = '203.0.113.7'

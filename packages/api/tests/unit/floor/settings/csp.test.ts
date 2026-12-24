@@ -1,8 +1,9 @@
-import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-
-import { buildCspHeader } from '@kobato/api/floor/settings/csp'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
+
+import type { BlogSettingsBundle } from '../../../../src/floor/settings/types'
+
+import { buildCspHeader } from '../../../../src/floor/settings/csp'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '../../../utils/blog-settings'
 
 const NONCE = 'abcdef0123456789'
 

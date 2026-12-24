@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   compareDisplayText,
   dateFnsLocaleFor,
@@ -11,8 +13,7 @@ import {
   formatRelativeTime,
   formatRelativeValue,
   siteDateParts,
-} from '@kobato/api/floor/settings/format'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/floor/settings/format'
 
 const INSTANT = '2024-03-05T06:07:08Z'
 const SHANGHAI = 'Asia/Shanghai'

@@ -1,9 +1,10 @@
-import { CodeBlockCard } from '@kobato/inkling/components/ui/cards/CodeBlockCard'
-import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
-import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { type ComponentProps, type ReactNode, useMemo } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+
+import { CodeBlockCard } from '../../../../../src/components/ui/cards/CodeBlockCard'
+import InklingUiPrefsContext from '../../../../../src/context/InklingUiPrefsContext'
+import { DEFAULT_LABELS } from '../../../../../src/labels/inkling-labels'
 
 type UiPrefs = ComponentProps<typeof InklingUiPrefsContext.Provider>['value']
 

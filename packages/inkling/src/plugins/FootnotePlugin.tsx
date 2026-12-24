@@ -1,7 +1,8 @@
-import { useFootnoteHandle } from '@kobato/inkling/context/FootnoteHandleContext'
-import { publishFootnoteMaps, registerFootnotes } from '@kobato/inkling/plugins/behaviour/footnotes'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
+
+import { useFootnoteHandle } from '../context/FootnoteHandleContext'
+import { publishFootnoteMaps, registerFootnotes } from './behaviour/footnotes'
 
 export const FootnotePlugin = () => {
   const [editor] = useLexicalComposerContext()

@@ -1,11 +1,12 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/document/nodes/base/nodes/math/MathNode'
-import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
-import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
-import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { htmlElement } from '../../../../utils/html-element'
+import { editorTest } from '../../../../utils/test-editor'
+import { dom, expectHtml } from '../test-helpers'
 
 const editorNodes = [BaseMathNode]
 

@@ -1,14 +1,15 @@
-import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
-
 import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
+
+import type { DecoratorNodeProperty } from '../../nodes/base/card-specs'
+
 import {
   absolutizeAssetSrcForFeed,
   type CardRenderContext,
   type CardRenderOutput,
   elementFromHtml,
   isFeedVariantRender,
-} from '@kobato/document/headless/cards/card-html'
-import { resolveKobatoImageRenderEnv } from '@kobato/document/headless/cards/kobato-image'
+} from './card-html'
+import { resolveKobatoImageRenderEnv } from './kobato-image'
 
 export const MUSIC_PLAYER_CARD_PROPERTIES = [
   { name: 'playerId', default: '' },

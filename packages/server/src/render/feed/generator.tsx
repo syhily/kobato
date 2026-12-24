@@ -8,16 +8,14 @@ import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { findCategoriesByNames } from '@kobato/db/sqlite/operations/taxonomy/category'
-import { resolveBodyHtmlFeed } from '@kobato/server/domains/content/services/body-html'
-import { selectFeedPosts } from '@kobato/server/domains/posts/services/feed'
-import {
-  listAllCategories,
-  resolveCategoryBySlugOrName,
-} from '@kobato/server/domains/taxonomies/categories/services/query'
-import { getTagsByNames, resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { Feed } from 'feed'
+
+import { resolveBodyHtmlFeed } from '../../domains/content/services/body-html'
+import { selectFeedPosts } from '../../domains/posts/services/feed'
+import { listAllCategories, resolveCategoryBySlugOrName } from '../../domains/taxonomies/categories/services/query'
+import { getTagsByNames, resolveTagBySlugOrName } from '../../domains/taxonomies/tags/service'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '../../floor/settings/snapshot'
+import { descriptorFor, DomainError } from '../../infra/http/errors'
 
 export interface FeedOptions {
   locale: AppLocale

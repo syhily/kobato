@@ -1,13 +1,12 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path/posix'
+import { join, dirname as posixDirname, join as posixJoin, normalize as posixNormalize } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
 const DOCUMENT_SRC = join(REPO_ROOT, 'packages/document/src')
 const HEADLESS_DIR = join(DOCUMENT_SRC, 'headless')
 const INTERNAL_PREFIX = '@kobato/document/'
-const NODES_PREFIX = `${INTERNAL_PREFIX}nodes/`
-const GENERATE_DECORATOR_NODE = `${NODES_PREFIX}base/generate-decorator-node`
+const GENERATE_DECORATOR_NODE = 'nodes/base/generate-decorator-node'
 
 const REACT_EXTERNALS = /^(?:react|react-dom|@lexical\/react)(?:\/.*)?$/
 const REACT_FREE_ROOTS = new Set(['headless', 'html', 'markdown', 'nodes', 'transforms', 'utils', 'themes'])
@@ -49,11 +48,15 @@ function runtimeImportSpecifiers(source: string): string[] {
   return specifiers
 }
 
-function resolveInternal(specifier: string): string | null {
-  if (!specifier.startsWith(INTERNAL_PREFIX)) {
+function resolveInternal(specifier: string, fromFile: string): string | null {
+  let base: string
+  if (specifier.startsWith(INTERNAL_PREFIX)) {
+    base = join(DOCUMENT_SRC, specifier.slice(INTERNAL_PREFIX.length))
+  } else if (specifier.startsWith('.')) {
+    base = posixNormalize(posixJoin(posixDirname(fromFile), specifier))
+  } else {
     return null
   }
-  const base = join(DOCUMENT_SRC, specifier.slice(INTERNAL_PREFIX.length))
   for (const candidate of [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts'), join(base, 'index.tsx')]) {
     if (existsSync(candidate) && statSync(candidate).isFile()) {
       return candidate
@@ -84,9 +87,9 @@ function headlessRuntimeClosure(): Closure {
         offenders.push(`${rel}: ${specifier} — headless must stay React-free`)
         continue
       }
-      const resolved = resolveInternal(specifier)
+      const resolved = resolveInternal(specifier, file)
       if (resolved === null) {
-        if (specifier.startsWith(INTERNAL_PREFIX)) {
+        if (specifier.startsWith(INTERNAL_PREFIX) || specifier.startsWith('.')) {
           offenders.push(`${rel}: ${specifier} — unresolvable internal specifier`)
         }
         continue
@@ -113,8 +116,9 @@ describe('headless boundary', () => {
     const nodesEdges = new Set<string>()
     for (const file of walk(HEADLESS_DIR, [])) {
       for (const specifier of runtimeImportSpecifiers(readFileSync(file, 'utf8'))) {
-        if (specifier.startsWith(NODES_PREFIX)) {
-          nodesEdges.add(specifier)
+        const resolved = resolveInternal(specifier, file)
+        if (resolved !== null && resolved.startsWith(`${join(DOCUMENT_SRC, 'nodes')}/`)) {
+          nodesEdges.add(resolved.slice(DOCUMENT_SRC.length + 1).replace(/\.tsx?$/, ''))
         }
       }
     }

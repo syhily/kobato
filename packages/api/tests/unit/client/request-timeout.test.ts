@@ -1,12 +1,13 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   boundedUpstreamSignal,
   DEFAULT_REQUEST_TIMEOUT_MS,
   requestTimeoutMsForProcedure,
   requestTimeoutMsForUrl,
-} from '@kobato/api/client/request-timeout'
-import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it } from 'vitest'
+} from '../../../src/client/request-timeout'
+import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '../../../src/contracts/primitives'
+import { unsafeCast } from '../../../src/floor/utils/unsafe-cast'
 
 const DECLARED_TIMEOUT_PATHS = [
   '/rpc/admin/backup/uploadRestoreDecrypt',

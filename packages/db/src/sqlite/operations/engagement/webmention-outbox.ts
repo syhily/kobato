@@ -1,9 +1,10 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { WebmentionOutboxRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { and, asc, count, desc, eq, inArray, isNull, lt, lte, or } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { WebmentionOutboxRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { webmentionOutbox } from '../../schema/webmention'
 
 export type WebmentionOutboxStatus = WebmentionOutboxRow['status']
 

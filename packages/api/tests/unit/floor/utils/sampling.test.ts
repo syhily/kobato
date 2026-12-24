@@ -1,5 +1,6 @@
-import { sampleSize, shuffle } from '@kobato/api/floor/utils/sampling'
 import { describe, expect, it } from 'vitest'
+
+import { sampleSize, shuffle } from '../../../../src/floor/utils/sampling'
 
 describe('utils/sampling — shuffle', () => {
   it('returns a new array with the same multiset', () => {

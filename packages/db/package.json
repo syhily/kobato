@@ -36,16 +36,18 @@
     "db:gen": "drizzle-kit generate",
     "db:gen:duckdb": "drizzle-kit generate --config drizzle.duckdb.config.ts"
   },
-  "devDependencies": {
+  "dependencies": {
     "@duckdb/node-api": "catalog:",
     "@duckdbfan/drizzle-duckdb": "catalog:",
     "@kobato/api": "workspace:*",
     "@kobato/document": "workspace:*",
+    "bcryptjs": "catalog:",
+    "drizzle-orm": "1.0.0-rc.6"
+  },
+  "devDependencies": {
     "@kobato/test": "workspace:*",
     "@types/node": "catalog:",
-    "bcryptjs": "catalog:",
     "drizzle-kit": "1.0.0-rc.6",
-    "drizzle-orm": "1.0.0-rc.6",
     "vitest": "catalog:"
   }
 }

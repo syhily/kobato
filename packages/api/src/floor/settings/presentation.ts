@@ -1,17 +1,12 @@
-import type { SocialNetwork } from '@kobato/api/floor/settings/socials'
-import type {
-  BrandingObjectRef,
-  ContentSettings,
-  SidebarSettings,
-  SidebarWidgetType,
-} from '@kobato/api/floor/settings/types'
+import type { SocialNetwork } from './socials'
+import type { BrandingObjectRef, ContentSettings, SidebarSettings, SidebarWidgetType } from './types'
 
 export function getSidebarWidgetCount(
   settings: SidebarSettings,
   type: 'recentPosts' | 'recentComments' | 'randomTags',
 ): number {
   const widget = settings.sidebar.widgets.find((w) => w.type === type)
-  if (!widget || !widget.enabled) {
+  if (!widget?.enabled) {
     return 0
   }
   return widget.count ?? 0

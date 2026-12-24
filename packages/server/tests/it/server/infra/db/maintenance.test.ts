@@ -2,10 +2,11 @@ import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { databaseOf, sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { jobRun } from '@kobato/db/sqlite/schema/job-run'
-import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { runDbMaintenance } from '../../../../../src/infra/db/maintenance'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
+import { getTestDatabaseHandle } from '../../../../utils/integration-db'
 
 function pragmaNumber(handle: DatabaseHandle, pragma: string): number {
   const row = sqliteEngineOf(handle).client.prepare(`PRAGMA ${pragma}`).get()

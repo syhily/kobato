@@ -6,9 +6,9 @@ import {
   adminWebmentionOutboxListSchema,
   adminWebmentionOutboxOutputDto,
   adminWebmentionsLoadAllOutputDto,
-} from '@kobato/api/contracts/admin/webmentions'
-import { voidOutput } from '@kobato/api/contracts/primitives'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/webmentions'
+import { voidOutput } from '../../contracts/primitives'
+import { defineProcedure } from '../define-procedure'
 
 export const adminWebmentionsContract = {
   loadAll: defineProcedure({ method: 'GET', path: '/admin/webmentions/load-all' })

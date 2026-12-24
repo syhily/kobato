@@ -1,8 +1,6 @@
-import type { ServerTraceRuntimeConfig } from '@kobato/server/infra/trace/config'
 import type { Histogram, MetricData, PushMetricExporter, ResourceMetrics } from '@opentelemetry/sdk-metrics'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { buildMetricExporter } from '@kobato/server/infra/trace/runtime'
 import { type ExportResult, ExportResultCode } from '@opentelemetry/core'
 import { AggregationTemporalityPreference, type OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http'
 import {
@@ -12,6 +10,10 @@ import {
   PeriodicExportingMetricReader,
 } from '@opentelemetry/sdk-metrics'
 import { describe, expect, it } from 'vitest'
+
+import type { ServerTraceRuntimeConfig } from '../../../../../src/infra/trace/config'
+
+import { buildMetricExporter } from '../../../../../src/infra/trace/runtime'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

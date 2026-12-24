@@ -4,11 +4,12 @@ import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
 import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
 import { parseThemeCookie } from '@kobato/api/floor/utils/theme-cookie'
 import { contentBootstrapContract } from '@kobato/api/rpc/public/content'
-import { resolveFontsForRender } from '@kobato/server/domains/fonts/services/render'
-import { getInstallState } from '@kobato/server/domains/settings/install-gate'
-import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
-import { implementPublic } from '@kobato/server/http/orpc-base'
-import { activeFrontendRum } from '@kobato/server/infra/trace/config'
+
+import { resolveFontsForRender } from '../../../domains/fonts/services/render'
+import { getInstallState } from '../../../domains/settings/install-gate'
+import { redactSecretsFromBundle } from '../../../domains/settings/services/masks'
+import { activeFrontendRum } from '../../../infra/trace/config'
+import { implementPublic } from '../../orpc-base'
 
 function projectSettingsForDocument(bundle: BlogSettingsBundle): BlogSettingsBundle {
   return { ...redactSecretsFromBundle(bundle), observability: null }

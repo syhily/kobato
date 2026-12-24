@@ -1,10 +1,11 @@
-import { invalidateContent } from '@kobato/server/domains/content/invalidate'
-import { countEntryFiles, resolveCacheRoot, setItem } from '@kobato/server/infra/cache/file-store'
-import { __resetCacheCountersForTests, getCounter } from '@kobato/server/infra/cache/registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { invalidateContent } from '../../../../../src/domains/content/invalidate'
+import { countEntryFiles, resolveCacheRoot, setItem } from '../../../../../src/infra/cache/file-store'
+import { __resetCacheCountersForTests, getCounter } from '../../../../../src/infra/cache/registry'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

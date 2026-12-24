@@ -1,11 +1,12 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   type HoverFrame,
   type HoverState,
   initialHoverState,
   resolveDroppablePosition,
   resolveHoverTransition,
-} from '@kobato/inkling/utils/draggable/hover-transitions'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/utils/draggable/hover-transitions'
 
 interface FakeContainer {
   name: string

@@ -1,7 +1,8 @@
-import { strategyToConfig, type SafeHtmlStrategy } from '@kobato/api/floor/sanitize/config'
-import { sanitizeHtmlEngine } from '@kobato/api/floor/sanitize/engine.browser'
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+
+import { strategyToConfig, type SafeHtmlStrategy } from '../../../../src/floor/sanitize/config'
+import { sanitizeHtmlEngine } from '../../../../src/floor/sanitize/engine.browser'
 
 const strategies: SafeHtmlStrategy[] = [
   'shiki',

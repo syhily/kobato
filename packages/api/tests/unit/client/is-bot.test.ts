@@ -1,5 +1,6 @@
-import { isBot } from '@kobato/api/client/is-bot'
 import { describe, expect, it } from 'vitest'
+
+import { isBot } from '../../../src/client/is-bot'
 
 const BOT_USER_AGENTS = [
   'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',

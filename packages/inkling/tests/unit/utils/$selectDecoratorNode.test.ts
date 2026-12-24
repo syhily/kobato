@@ -1,9 +1,10 @@
 import { HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { $selectDecoratorNode } from '@kobato/document/utils/$selectDecoratorNode'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createParagraphNode, $getRoot, $getSelection, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { updateEditor } from '../../utils/test-editor'
 
 const editorNodes = [HorizontalRuleNode]
 

@@ -1,11 +1,12 @@
-import { TarballError, extractTarGz, parseTarHeader } from '@kobato/server/infra/distribution/tarball'
-import { buildTar, buildTarGz, type TarEntry } from '@kobato/server/tests/utils/release-fixture'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { TarballError, extractTarGz, parseTarHeader } from '../../../../../src/infra/distribution/tarball'
+import { buildTar, buildTarGz, type TarEntry } from '../../../../utils/release-fixture'
 
 let dir: string
 

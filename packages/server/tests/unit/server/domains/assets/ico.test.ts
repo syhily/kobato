@@ -1,6 +1,7 @@
-import { encodeIco } from '@kobato/server/domains/assets/ico'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
+
+import { encodeIco } from '../../../../../src/domains/assets/ico'
 
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#f00"/></svg>'

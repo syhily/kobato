@@ -1,10 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { WebmentionInboxRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { escapeLikePattern } from '@kobato/db/sqlite/like-escape'
-import { webmentionInbox } from '@kobato/db/sqlite/schema/webmention'
 import { asc, count, eq, gt, isNull, lte, or, sql } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { WebmentionInboxRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { escapeLikePattern } from '../../like-escape'
+import { webmentionInbox } from '../../schema/webmention'
 
 export async function upsertWebmentionInbox(
   db: Database,

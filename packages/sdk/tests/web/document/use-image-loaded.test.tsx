@@ -1,6 +1,7 @@
-import { useImageLoaded } from '@kobato/sdk/document/use-image-loaded'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+
+import { useImageLoaded } from '../../../src/document/use-image-loaded'
 
 function LoadedIndicator() {
   const { ref, loaded } = useImageLoaded(undefined)

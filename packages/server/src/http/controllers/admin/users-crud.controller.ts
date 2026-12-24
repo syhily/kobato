@@ -1,8 +1,9 @@
 import { splitMergePatch } from '@kobato/api/contracts/primitives'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersCrudContract } from '@kobato/api/rpc/admin/users'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { isPasskeyEnabled } from '../../../domains/auth/passkey/gate'
 import {
   countUsers,
   fetchAdminUserDto,
@@ -11,8 +12,8 @@ import {
   softDeleteUserWithGuard,
   toAdminUserDto,
   updateUser,
-} from '@kobato/server/domains/users/services/admin'
-import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+} from '../../../domains/users/services/admin'
+import { implementAdmin, localizedOrpcError } from '../../orpc-base'
 
 const impl = implementAdmin(adminUsersCrudContract)
 

@@ -6,11 +6,12 @@ import { INSERT_FILE_COMMAND } from '@kobato/document/nodes/FileNode'
 import { INSERT_GALLERY_COMMAND } from '@kobato/document/nodes/GalleryNode'
 import { INSERT_TOGGLE_COMMAND } from '@kobato/document/nodes/ToggleNode'
 import { INSERT_VIDEO_COMMAND } from '@kobato/document/nodes/VideoNode'
-import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, COMMAND_PRIORITY_CRITICAL } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import { INSERT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
+import { updateEditor } from '../../utils/test-editor'
 
 async function openComposer(): Promise<ComposerKit> {
   return renderInComposer()

@@ -1,15 +1,17 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId, UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { ServerMessageId, ServerMessages } from '@kobato/server/floor/i18n/messages/server/en-US'
 import type { ReactNode } from 'react'
 
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
-import { assertCatalogsValid, serverMessagesFor } from '@kobato/server/floor/i18n/server-catalog'
-import { NODE_ENV } from '@kobato/server/infra/config'
-import { getLogger } from '@kobato/server/infra/logger'
 import { createIntl, createIntlCache } from 'react-intl'
+
+import type { ServerMessageId, ServerMessages } from '../floor/i18n/messages/server/en-US'
+
+import { serverMessagesEnUS } from '../floor/i18n/messages/server/en-US'
+import { assertCatalogsValid, serverMessagesFor } from '../floor/i18n/server-catalog'
+import { NODE_ENV } from './config'
+import { getLogger } from './logger'
 
 const log = getLogger('i18n')
 

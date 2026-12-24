@@ -1,9 +1,9 @@
 import type { ListOptionItem, SearchResult } from '@kobato/document/types/host-integration-config'
 
-import EarthIcon from '@kobato/inkling/assets/icons/inkling-earth.svg?react'
-import { createRequestTrack, type RequestScheduler } from '@kobato/inkling/services/request-track'
-import { runTrackedRequest } from '@kobato/inkling/services/service-machine'
-import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
+import EarthIcon from '../assets/icons/inkling-earth.svg?react'
+import { createRequestTrack, type RequestScheduler } from '../services/request-track'
+import { runTrackedRequest } from '../services/service-machine'
+import { createSnapshotStore } from '../services/snapshot-store'
 export const SEARCH_DEBOUNCE_MS = 100
 const URL_QUERY_REGEX = /^http|^#|^\/|^mailto:|^tel:/
 

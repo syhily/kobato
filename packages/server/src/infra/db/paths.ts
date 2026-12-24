@@ -1,6 +1,7 @@
 import { resolveStoragePath } from '@kobato/db/sqlite/database'
-import { serverConfig } from '@kobato/server/infra/config'
-import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
+
+import { serverConfig } from '../config'
+import { RELEASE_LAYOUT, releaseResource } from '../distribution/layout'
 
 let testPaths: { database: string; analytics: string } | null = null
 

@@ -1,6 +1,7 @@
-import { USER_ROLES } from '@kobato/db/sqlite/schema/shared'
 import { sql } from 'drizzle-orm'
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+
+import { USER_ROLES } from './shared'
 
 export const LOGIN_METHODS = ['password', 'magic-link', 'passkey'] as const
 export type LoginMethod = (typeof LOGIN_METHODS)[number]

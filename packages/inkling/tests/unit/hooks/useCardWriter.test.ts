@@ -1,10 +1,11 @@
 import { $isHtmlNode, HtmlNode } from '@kobato/document/nodes/HtmlNode'
 import { $isImageNode } from '@kobato/document/nodes/ImageNode'
-import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { act } from '@testing-library/react'
 import { $getRoot, type LexicalNode } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import { useCardWriter } from '../../../src/hooks/useCardWriter'
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
 
 async function mountCardWriter<T extends LexicalNode>(
   guard: (node: unknown) => node is T,

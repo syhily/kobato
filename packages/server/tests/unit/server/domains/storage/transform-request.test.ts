@@ -1,5 +1,6 @@
-import { parseTransformRequest } from '@kobato/server/domains/storage/transform-request'
 import { describe, expect, it } from 'vitest'
+
+import { parseTransformRequest } from '../../../../../src/domains/storage/transform-request'
 
 describe('domains/storage/transform-request — parseTransformRequest', () => {
   it('reads width, height and quality from the search string', () => {

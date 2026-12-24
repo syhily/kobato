@@ -1,6 +1,7 @@
-import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import type z from 'zod'
+
+import type { SettingsSection } from './sections'
+import type { SECTION_REGISTRY } from './sections/registry'
 
 type SectionOutput<Section extends SettingsSection> = z.output<(typeof SECTION_REGISTRY)[Section]['schema']>
 

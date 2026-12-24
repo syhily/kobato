@@ -1,9 +1,10 @@
 import type { LinkingSettings } from '@kobato/document/types/host-integration-config'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import { createBookmarkEmbedFlow } from '@kobato/inkling/hooks/bookmark-embed-flow'
-import { useDisposableStore } from '@kobato/inkling/hooks/useDisposableStore'
 import { useSyncExternalStore } from 'react'
+
+import { createBookmarkEmbedFlow } from './bookmark-embed-flow'
+import { useDisposableStore } from './useDisposableStore'
 interface UseBookmarkMetadataOptions {
   editor: LexicalEditor
   nodeKey: NodeKey

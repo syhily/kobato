@@ -1,5 +1,6 @@
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import z from 'zod'
+
+import { isRecord } from '../../floor/utils/type-guards'
 
 export const passkeyAuthBeginInputSchema = z.object({
   email: z.email().optional(),

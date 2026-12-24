@@ -1,23 +1,7 @@
-import type { CardNode } from '@kobato/inkling/tests/utils/card-node'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createMarkdownNode, MarkdownNode } from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { $selectDecoratorNode } from '@kobato/document/utils/index'
-import {
-  $deselectCard,
-  $getLogicallyAdjacentCard,
-  $getVisuallyAdjacentCard,
-  $isCaretAtBlockTop,
-  $removeOrReplaceNodeWithParagraph,
-  $selectCard,
-  dispatchSelectedCardDeletion,
-  editorOwnsFocus,
-  type CardAdjacencyGeometry,
-} from '@kobato/inkling/plugins/behaviour/card-adjacency'
-import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
-import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -31,6 +15,23 @@ import {
   type LexicalNode,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { CardNode } from '../../../utils/card-node'
+
+import {
+  $deselectCard,
+  $getLogicallyAdjacentCard,
+  $getVisuallyAdjacentCard,
+  $isCaretAtBlockTop,
+  $removeOrReplaceNodeWithParagraph,
+  $selectCard,
+  dispatchSelectedCardDeletion,
+  editorOwnsFocus,
+  type CardAdjacencyGeometry,
+} from '../../../../src/plugins/behaviour/card-adjacency'
+import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
+import { DELETE_CARD_COMMAND } from '../../../../src/plugins/behaviour/commands'
+import { createTestEditor, updateEditor } from '../../../utils/test-editor'
 
 const CARD_ADJACENCY_TEST_NODES = [ImageNode]
 

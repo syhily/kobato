@@ -1,10 +1,12 @@
-import type { PanelPosition, PanelSpacing, PanelViewport } from '@kobato/inkling/utils/floating-panel'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import { createPanelDomWiring } from '@kobato/inkling/utils/panel-resize-choreography'
-import { createPanelSuppression } from '@kobato/inkling/utils/panel-suppression'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useCallback, useContext, useId, useLayoutEffect, useRef, type RefObject } from 'react'
+
+import type { PanelPosition, PanelSpacing, PanelViewport } from '../utils/floating-panel'
+
+import { createPanelDomWiring } from '../utils/panel-resize-choreography'
+import { createPanelSuppression } from '../utils/panel-suppression'
 
 interface UseFloatingPanelOptions {
   positionToRef?: RefObject<HTMLElement | null>

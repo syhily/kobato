@@ -1,6 +1,5 @@
 import type { AssetsSettings, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import {
   isStorageMigrationInFlightPhase,
@@ -24,20 +23,19 @@ import {
   updateStorageMigrationPhase,
   upsertStorageMigrationRow,
 } from '@kobato/db/sqlite/operations/system/storage'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
-import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { isSameAssetsStorageTarget } from '@kobato/server/infra/storage/assets-storage-config'
-import {
-  createS3BackendFromConfig,
-  validateS3Config,
-  type S3ValidationResult,
-} from '@kobato/server/infra/storage/backends/s3'
-import { contentTypeForKey, visibilityForKey } from '@kobato/server/infra/storage/key-policy'
-import { backendFor } from '@kobato/server/infra/storage/registry'
+
+import type { StorageBackend } from '../../infra/storage/backend'
+
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { decryptIfNeeded, encryptIfNeeded } from '../../infra/crypto/secret-encryption'
+import { finishJobRun, startJobRun } from '../../infra/db/job-run-recorder'
+import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
+import { isSameAssetsStorageTarget } from '../../infra/storage/assets-storage-config'
+import { createS3BackendFromConfig, validateS3Config, type S3ValidationResult } from '../../infra/storage/backends/s3'
+import { contentTypeForKey, visibilityForKey } from '../../infra/storage/key-policy'
+import { backendFor } from '../../infra/storage/registry'
+import { recordAuditEvent } from '../audit/services/record'
 
 const log = getLogger('storage.migration.task')
 

@@ -1,8 +1,9 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
-import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
-import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
+
+import type { BlogSession, SessionUser } from '../domains/auth/session-storage'
+import type { AppLocalization } from '../floor/settings/app-localization'
+import type { RequestFacts } from '../infra/http/request-facts'
 
 export interface RequestContext {
   session: BlogSession

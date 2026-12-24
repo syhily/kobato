@@ -1,3 +1,6 @@
+import { createEditor, type LexicalEditor } from 'lexical'
+import { describe, expect, it } from 'vitest'
+
 import {
   getEditorTheme,
   getParentEditor,
@@ -5,9 +8,7 @@ import {
   getTopLevelEditor,
   isEditorUpdating,
   isNestedEditor,
-} from '@kobato/document/utils/lexical-internals'
-import { createEditor, type LexicalEditor } from 'lexical'
-import { describe, expect, it } from 'vitest'
+} from '../../../src/utils/lexical-internals'
 
 function createTestEditor(
   overrides: { parentEditor?: LexicalEditor; theme?: Record<string, unknown> } = {},

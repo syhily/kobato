@@ -1,10 +1,11 @@
-import type { MessageId } from '@kobato/server/infra/i18n'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { createElement, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+
+import type { MessageId } from '../../../../src/infra/i18n'
+
+import { createServerTranslator } from '../../../../src/infra/i18n'
 
 describe('server/infra/i18n', () => {
   it('formats UI messages in every locale', () => {

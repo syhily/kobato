@@ -1,15 +1,16 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import type { DetailPageShell, DraftMarker, Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import { loadDraftPreviewBySlug } from '@kobato/server/domains/content/lifecycle'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { pageLifecycleAdapter } from '@kobato/server/domains/pages/descriptor'
-import { findPageBySlug } from '@kobato/server/domains/pages/services/public-query'
-import { findPublicPostMetaBySlug } from '@kobato/server/domains/posts/services/single'
-import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'
-import { contentNotFound } from '@kobato/server/http/content-not-found'
+import type { ViewerIdentity } from '../../domains/auth/rbac'
+
+import { loadDraftPreviewBySlug } from '../../domains/content/lifecycle'
+import { isLive } from '../../domains/content/schemas/live-gate'
+import { pageLifecycleAdapter } from '../../domains/pages/descriptor'
+import { findPageBySlug } from '../../domains/pages/services/public-query'
+import { findPublicPostMetaBySlug } from '../../domains/posts/services/single'
+import { toDetailPageShell } from '../../floor/catalog/projection'
+import { contentNotFound } from '../content-not-found'
 
 export interface PagePreviewResult {
   page: DetailPageShell

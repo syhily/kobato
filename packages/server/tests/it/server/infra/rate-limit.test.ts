@@ -1,4 +1,6 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   rateLimitEntryCount,
   tryCommentPostRateLimit,
@@ -6,9 +8,8 @@ import {
   tryLikeIncreaseRateLimit,
   tryRateLimit,
   __resetRateLimitsForTests,
-} from '@kobato/server/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../src/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
 
 const T0 = new Date('2026-01-01T00:00:00.000Z').getTime()
 

@@ -1,4 +1,6 @@
-import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
+import { describe, expect, it } from 'vitest'
+
+import type { Assert, Equals } from '../../../../src/floor/utils/type-equals'
 
 import {
   adminMetaBaseDto,
@@ -6,11 +8,10 @@ import {
   type ContentMetaFieldKey,
   type UpsertMetaBaseInput,
   type UpsertMetaBaseSchemaInput,
-} from '@kobato/api/contracts/admin/content-admin-base'
-import { adminPageDto, upsertPageMetaSchema } from '@kobato/api/contracts/admin/pages'
-import { adminPostDto, upsertPostMetaSchema } from '@kobato/api/contracts/admin/posts'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/contracts/admin/content-admin-base'
+import { adminPageDto, upsertPageMetaSchema } from '../../../../src/contracts/admin/pages'
+import { adminPostDto, upsertPostMetaSchema } from '../../../../src/contracts/admin/posts'
+import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
 
 const CONTENT_META_FIELD_KEYS = [
   'slug',

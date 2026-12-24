@@ -1,17 +1,18 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isImageNode, type BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import {
-  backfillImageDimensions,
-  clampImageCardWidth,
-  migrateImageDataUrl,
-} from '@kobato/inkling/plugins/behaviour/image-lifecycle'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_data_src_to_file = await import('@kobato/inkling/utils/data-src-to-file')
+import {
+  backfillImageDimensions,
+  clampImageCardWidth,
+  migrateImageDataUrl,
+} from '../../../../src/plugins/behaviour/image-lifecycle'
+import { tick, updateEditor } from '../../../utils/test-editor'
+
+const ink_utils_data_src_to_file = await import('../../../../src/utils/data-src-to-file')
 const dataSrcToFileSpy = vi
   .spyOn(ink_utils_data_src_to_file, 'dataSrcToFile')
   .mockImplementation(unsafeCast<typeof ink_utils_data_src_to_file.dataSrcToFile>(vi.fn()))
@@ -21,7 +22,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
+const ink_utils_get_image_dimensions = await import('../../../../src/utils/get-image-dimensions')
 const getImageDimensionsSpy = vi
   .spyOn(ink_utils_get_image_dimensions, 'getImageDimensions')
   .mockImplementation(unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()))

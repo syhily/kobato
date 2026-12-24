@@ -16,6 +16,7 @@ import {
   type SourceScanResult,
   type ViolationContext,
 } from '@tests/arch/ast-walk'
+import { resolveImport } from '@tests/arch/workspace-specifier'
 
 export type LogMessageRule = 'dynamic-message' | 'marker-message' | 'dynamic-option-message'
 
@@ -122,7 +123,7 @@ function violationText(ctx: LogWalkContext, node: AstNode): string {
 
 function checkMessage(ctx: LogWalkContext, node: AstNode): void {
   const message = literalMessage(node)
-  if (message === null || !message.static) {
+  if (!message?.static) {
     pushViolation(ctx, 'dynamic-message', node, violationText(ctx, node))
     return
   }
@@ -159,7 +160,7 @@ function checkOptionProperty(ctx: LogWalkContext, node: AstNode): void {
     return
   }
   const message = literalMessage(value)
-  if (message === null || !message.static) {
+  if (!message?.static) {
     pushViolation(ctx, 'dynamic-option-message', value, violationText(ctx, value))
     return
   }
@@ -203,7 +204,7 @@ const logRules: AstWalkRules<LogWalkContext> = {
   },
 }
 
-function collectPinoRootNames(program: AstNode): Set<string> {
+function collectPinoRootNames(program: AstNode, file: string): Set<string> {
   const names = new Set<string>()
   const body = program.body
   if (!Array.isArray(body)) {
@@ -214,7 +215,11 @@ function collectPinoRootNames(program: AstNode): Set<string> {
       continue
     }
     const source = statement.source
-    if (!isAstNode(source) || source.value !== '@kobato/server/infra/logger') {
+    if (
+      !isAstNode(source) ||
+      typeof source.value !== 'string' ||
+      resolveImport(file, source.value) !== 'packages/server/src/infra/logger.ts'
+    ) {
       continue
     }
     const specifiers = statement.specifiers
@@ -247,7 +252,7 @@ export function scanSourceForLogMessages(source: string, file: string): LogMessa
       file,
       lineStarts: lineStartsOf(source),
       violations,
-      pinoRootNames: collectPinoRootNames(program),
+      pinoRootNames: collectPinoRootNames(program, file),
     },
     logRules,
   )

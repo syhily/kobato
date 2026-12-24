@@ -2,8 +2,9 @@ import type { BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/He
 import type { FocusEvent } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { headerFieldWriter, type HeaderNodeWriter } from '@kobato/inkling/nodes/header/header-field-writer'
 import { describe, expect, it } from 'vitest'
+
+import { headerFieldWriter, type HeaderNodeWriter } from '../../../src/nodes/header/header-field-writer'
 
 function createWriteCapture() {
   const applied: Array<Partial<BaseHeaderNode>> = []

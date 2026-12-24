@@ -1,10 +1,12 @@
 // Adapted from hono/src/middleware/body-limit (MIT, https://github.com/honojs/hono)
 
-import type { Env } from '@kobato/server/http/hono-env'
 import type { Context, MiddlewareHandler } from 'hono'
 
-import { localizedHttpException } from '@kobato/server/http/errors'
 import { HTTPException } from 'hono/http-exception'
+
+import type { Env } from '../hono-env'
+
+import { localizedHttpException } from '../errors'
 
 type OnError = (c: Context<Env>) => Response | Promise<Response>
 

@@ -1,28 +1,30 @@
 import type { SetupVerifyTokenError, SetupVerifyTokenOutput } from '@kobato/api/contracts/account/setup'
-import type { AuthFlowError } from '@kobato/server/domains/auth/services/shared'
 
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
-import { signUpAdminSchema } from '@kobato/server/domains/auth/schema'
-import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/services/setup'
-import { authFlowError, authFlowValidationError } from '@kobato/server/domains/auth/services/shared'
+
+import type { AuthFlowError } from '../../../domains/auth/services/shared'
+
+import { recordAuditEvent } from '../../../domains/audit/services/record'
+import { signUpAdminSchema } from '../../../domains/auth/schema'
+import { signUpInitialAdminWithSession } from '../../../domains/auth/services/setup'
+import { authFlowError, authFlowValidationError } from '../../../domains/auth/services/shared'
 import {
   getSetupToken,
   liveSetupToken,
   setupTokenFingerprint,
   verifySetupToken,
-} from '@kobato/server/domains/auth/setup-token'
-import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
-import { restoreSetupUploadedBackup, stageUploadedBackup } from '@kobato/server/domains/backup/upload-restore'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { findFirstAdmin } from '@kobato/server/domains/users/services/admin'
-import { authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
-import { setupGuard, verifiedForLiveToken } from '@kobato/server/http/controllers/account/setup-shared'
-import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
-import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+} from '../../../domains/auth/setup-token'
+import { peekRestoreJobPhase } from '../../../domains/backup/restore-machine'
+import { restoreSetupUploadedBackup, stageUploadedBackup } from '../../../domains/backup/upload-restore'
+import { refreshBlogSettings } from '../../../domains/settings/services/hydrate'
+import { findFirstAdmin } from '../../../domains/users/services/admin'
+import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
+import { getLogger } from '../../../infra/logger'
+import { tryKeyedRateLimit } from '../../../infra/rate-limit'
+import { implementPublic, rateLimitByIp } from '../../orpc-base'
+import { claimedFile, claimStagedUpload } from '../../staged-upload-claim'
+import { authFlowOutputOf } from './auth-shared'
+import { setupGuard, verifiedForLiveToken } from './setup-shared'
 
 const log = getLogger('setup.controller')
 

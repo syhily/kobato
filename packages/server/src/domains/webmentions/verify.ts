@@ -1,5 +1,6 @@
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+
+import { descriptorFor, DomainError } from '../../infra/http/errors'
 
 const ANCHOR_HREF_RE = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi
 const TITLE_RE = /<title\b[^>]*>([\s\S]*?)<\/title>/i

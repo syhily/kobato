@@ -1,7 +1,8 @@
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
-import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
 
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
+import type { FrontendRumRelay } from './config'
+
+import { registerProductStateReset } from '../test-state'
 
 interface GateEntry {
   token: object

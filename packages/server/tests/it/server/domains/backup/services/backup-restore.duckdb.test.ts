@@ -2,17 +2,18 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { engineOf } from '@kobato/db/duckdb/connection'
 import { sqliteOf as sqlite } from '@kobato/db/sqlite/database'
+import { eq } from 'drizzle-orm'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
   snapshotAnalyticsTo,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
-import { closeTestAnalyticsDb, createTestAnalyticsDb, seedAccessEvents } from '@kobato/server/tests/utils/analytics-db'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, createTestDatabaseFile, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { eq } from 'drizzle-orm'
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../../src/bootstrap/analytics-lifecycle'
+import { closeTestAnalyticsDb, createTestAnalyticsDb, seedAccessEvents } from '../../../../../utils/analytics-db'
+import { assertInstance } from '../../../../../utils/assert'
+import { clearAllTables, createTestDatabaseFile, getTestDb } from '../../../../../utils/integration-db'
+import { makeMemoryBackend } from '../../../../../utils/memory-storage'
 
 let analyticsHandle: AnalyticsHandle
 
@@ -21,10 +22,18 @@ import { findBackupByTimestamp } from '@kobato/db/sqlite/operations/system/backu
 import { notification } from '@kobato/db/sqlite/schema/notification'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
-import { createBackup, getBackupBuffer, wireBackupSnapshots } from '@kobato/server/domains/backup/services/backup'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { extractBackupFile, unpackBackupPayload } from '@kobato/server/tests/utils/backup-buffer'
+
+import {
+  createBackup,
+  getBackupBuffer,
+  wireBackupSnapshots,
+} from '../../../../../../src/domains/backup/services/backup'
+import { ActionFailure } from '../../../../../../src/infra/http/errors'
+import {
+  __resetStorageBackendsForTests,
+  __setStorageBackendForTests,
+} from '../../../../../../src/infra/storage/registry'
+import { extractBackupFile, unpackBackupPayload } from '../../../../../utils/backup-buffer'
 
 const mem = makeMemoryBackend()
 
@@ -142,7 +151,7 @@ describe('backup and restore integration', () => {
       await closeAnalyticsDatabase(restoredAnalytics)
     }
 
-    const { stageBackup } = await import('@kobato/server/domains/backup/services/restore')
+    const { stageBackup } = await import('../../../../../../src/domains/backup/services/restore')
     const staged = await stageBackup(buffer!)
     const { rmSync } = await import('node:fs')
     try {
@@ -205,10 +214,10 @@ describe('backup and restore integration', () => {
 describe('encrypted backups', () => {
   it('creates a .enc archive that round-trips through stageBackup with the password', async () => {
     const { createBackup, isBackupEncrypted, listBackups } =
-      await import('@kobato/server/domains/backup/services/backup')
-    const { isEncryptedBackup } = await import('@kobato/server/domains/backup/services/crypto')
+      await import('../../../../../../src/domains/backup/services/backup')
+    const { isEncryptedBackup } = await import('../../../../../../src/domains/backup/services/crypto')
     const { EncryptedBackupPasswordRequired, stageBackup } =
-      await import('@kobato/server/domains/backup/services/restore')
+      await import('../../../../../../src/domains/backup/services/restore')
     const { readFileSync, rmSync } = await import('node:fs')
 
     const { fileName, timestamp } = await createBackup(db, null, { passwordOverride: 'correct horse battery staple' })
@@ -244,8 +253,8 @@ describe('encrypted backups', () => {
 
   it('encrypts with the wired settings password when no per-run override is given', async () => {
     const { wireBackupEncryption, resetBackupEncryption } =
-      await import('@kobato/server/domains/backup/services/backup')
-    const { stageBackup } = await import('@kobato/server/domains/backup/services/restore')
+      await import('../../../../../../src/domains/backup/services/backup')
+    const { stageBackup } = await import('../../../../../../src/domains/backup/services/restore')
     const { rmSync } = await import('node:fs')
 
     wireBackupEncryption({ resolveEncryptionPassword: () => 'settings-password' })
@@ -264,8 +273,8 @@ describe('encrypted backups', () => {
 
   it('a per-run override wins over the wired settings password', async () => {
     const { wireBackupEncryption, resetBackupEncryption } =
-      await import('@kobato/server/domains/backup/services/backup')
-    const { stageBackup } = await import('@kobato/server/domains/backup/services/restore')
+      await import('../../../../../../src/domains/backup/services/backup')
+    const { stageBackup } = await import('../../../../../../src/domains/backup/services/restore')
     const { rmSync } = await import('node:fs')
 
     wireBackupEncryption({ resolveEncryptionPassword: () => 'settings-password' })

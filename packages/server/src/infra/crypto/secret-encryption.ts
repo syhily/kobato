@@ -1,6 +1,7 @@
-import { serverConfig } from '@kobato/server/infra/config'
-import { getLogger } from '@kobato/server/infra/logger'
 import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes } from 'node:crypto'
+
+import { serverConfig } from '../config'
+import { getLogger } from '../logger'
 
 const log = getLogger('crypto')
 

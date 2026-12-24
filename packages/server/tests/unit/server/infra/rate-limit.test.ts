@@ -1,6 +1,8 @@
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../src/infra/logger'
 import {
   tryRateLimit,
   tryInviteRateLimit,
@@ -29,9 +31,8 @@ import {
   rateLimitIpKey,
   __resetRateLimitsForTests,
   type RateLimitResult,
-} from '@kobato/server/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../src/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
 
 const sampleBucket = { windowSeconds: 60, maxAttempts: 3 }
 const T0 = new Date('2026-01-01T00:00:00.000Z').getTime()

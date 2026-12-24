@@ -1,20 +1,21 @@
-import type { RestoreCompletionDeps } from '@kobato/server/domains/backup/restore-completion'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const lifecycleModule = await import('@kobato/server/infra/lifecycle')
-const restoreModule = await import('@kobato/server/domains/backup/services/restore')
+import type { RestoreCompletionDeps } from '../../../../../src/domains/backup/restore-completion'
+
+import { __setEnginePathsForTests } from '../../../../../src/infra/db/paths'
+
+const lifecycleModule = await import('../../../../../src/infra/lifecycle')
+const restoreModule = await import('../../../../../src/domains/backup/services/restore')
 
 const restartServer = vi.spyOn(lifecycleModule, 'restartServer').mockResolvedValue(unsafeCast<never>(undefined))
 const rollbackPreRestoreFiles = vi.spyOn(restoreModule, 'rollbackPreRestoreFiles')
 const cleanupPreRestoreFiles = vi.spyOn(restoreModule, 'cleanupPreRestoreFiles')
 
-const { createRestoreCompletion } = await import('@kobato/server/domains/backup/restore-completion')
+const { createRestoreCompletion } = await import('../../../../../src/domains/backup/restore-completion')
 
 let enginePaths: { database: string; analytics: string }
 

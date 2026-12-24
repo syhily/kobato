@@ -28,9 +28,8 @@
       "default": "./src/*"
     }
   },
-  "devDependencies": {
+  "dependencies": {
     "@kobato/api": "workspace:*",
-    "@kobato/test": "workspace:*",
     "@lexical/clipboard": "catalog:",
     "@lexical/headless": "catalog:",
     "@lexical/html": "catalog:",
@@ -38,15 +37,9 @@
     "@lexical/list": "catalog:",
     "@lexical/markdown": "catalog:",
     "@lexical/rich-text": "catalog:",
-    "@lexical/selection": "catalog:",
     "@lexical/table": "catalog:",
     "@lexical/text": "catalog:",
-    "@lexical/utils": "catalog:",
-    "@types/jsdom": "catalog:",
-    "@types/node": "catalog:",
-    "@types/react": "catalog:",
     "dompurify": "catalog:",
-    "happy-dom": "catalog:",
     "jsdom": "catalog:",
     "lexical": "catalog:",
     "markdown-it": "catalog:",
@@ -55,7 +48,16 @@
     "markdown-it-mark": "catalog:",
     "markdown-it-sub": "catalog:",
     "markdown-it-sup": "catalog:",
-    "react": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@kobato/test": "workspace:*",
+    "@lexical/selection": "catalog:",
+    "@lexical/utils": "catalog:",
+    "@types/jsdom": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "happy-dom": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   }

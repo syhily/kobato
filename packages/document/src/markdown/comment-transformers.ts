@@ -1,7 +1,5 @@
 import type { Transformer } from '@lexical/markdown'
 
-import { CODE_BLOCK } from '@kobato/document/markdown/code-block-transformer'
-import { CUSTOM_TEXT_FORMAT_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import {
   ORDERED_LIST,
   QUOTE,
@@ -9,6 +7,9 @@ import {
   TEXT_MATCH_TRANSFORMERS,
   UNORDERED_LIST,
 } from '@lexical/markdown'
+
+import { CODE_BLOCK } from './code-block-transformer'
+import { CUSTOM_TEXT_FORMAT_TRANSFORMERS } from './transformers-core'
 
 export const COMMENT_MARKDOWN_TRANSFORMERS: Transformer[] = [
   QUOTE,

@@ -1,7 +1,6 @@
 import type { AdminPendingDashboardDto, AdminPendingItemDto } from '@kobato/api/contracts/admin/comments'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { AdminCommentListFilters, AdminPendingKind } from '@kobato/db/sqlite/operations/engagement/comment-admin'
-import type { AdminCommentsResult } from '@kobato/server/domains/comments/types'
 
 import {
   countAdminComments,
@@ -12,9 +11,12 @@ import {
   searchPages,
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
-import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
-import { asCommentTarget } from '@kobato/server/domains/comments/services/shared'
-import { entityPermalink } from '@kobato/server/domains/content/urls'
+
+import type { AdminCommentsResult } from '../types'
+
+import { entityPermalink } from '../../content/urls'
+import { withCommentBadgeTextColor } from '../badge'
+import { asCommentTarget } from './shared'
 
 const DASHBOARD_EXCERPT_LIMIT = 120
 

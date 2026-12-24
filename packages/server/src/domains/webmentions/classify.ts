@@ -1,5 +1,6 @@
 import { WEBMENTION_TYPES } from '@kobato/api/contracts/public/webmentions'
-import { normalizeForMatch } from '@kobato/server/domains/webmentions/verify'
+
+import { normalizeForMatch } from './verify'
 
 export type WebmentionType = (typeof WEBMENTION_TYPES)[number]
 

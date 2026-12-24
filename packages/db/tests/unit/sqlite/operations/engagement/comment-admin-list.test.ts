@@ -1,6 +1,7 @@
-import { buildAdminListConditions } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import { describe, expect, it } from 'vitest'
+
+import { buildAdminListConditions } from '../../../../../src/sqlite/operations/engagement/comment-admin'
 
 const pgDialect = new PgDialect()
 

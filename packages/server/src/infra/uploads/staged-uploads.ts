@@ -13,12 +13,13 @@ import {
   UPLOAD_TURN_WAIT_MS,
 } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { uploadsDir } from '@kobato/server/infra/data-paths'
-import { getLogger } from '@kobato/server/infra/logger'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { randomUUID } from 'node:crypto'
 import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+
+import { uploadsDir } from '../data-paths'
+import { getLogger } from '../logger'
+import { registerProductStateReset } from '../test-state'
 
 const log = getLogger('uploads.staged')
 

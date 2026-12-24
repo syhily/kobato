@@ -1,5 +1,6 @@
-import { publicWebmentionDto } from '@kobato/api/contracts/public/webmentions'
 import { describe, expect, it } from 'vitest'
+
+import { publicWebmentionDto } from '../../src/contracts/public/webmentions'
 
 describe('contracts / publicWebmentionDto', () => {
   it('pins exactly the seven public fields, stripping everything internal', () => {

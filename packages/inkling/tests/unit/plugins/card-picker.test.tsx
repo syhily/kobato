@@ -1,5 +1,4 @@
 import type { CardPickerRenderProps } from '@kobato/document/nodes/cards/host-card-registry'
-import type { CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { AudioNode } from '@kobato/document/nodes/AudioNode'
@@ -7,13 +6,6 @@ import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-deco
 import { resolveCardInsertCommand } from '@kobato/document/nodes/cards/card-commands'
 import { getHostCard, registerCardPicker, resolveCardPicker } from '@kobato/document/nodes/cards/host-card-registry'
 import { defineCard } from '@kobato/document/nodes/cards/host-cards'
-import { useCardPicker } from '@kobato/inkling/hooks/useCardPicker'
-import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
-import { getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
-import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act, screen } from '@testing-library/react'
 import {
   $createParagraphNode,
@@ -26,6 +18,16 @@ import {
 } from 'lexical'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { CorePluginScope } from '../../../src/plugins/core-plugin-list'
+
+import { useCardPicker } from '../../../src/hooks/useCardPicker'
+import { useCardWriter } from '../../../src/hooks/useCardWriter'
+import { getCardInsertRegistrations } from '../../../src/nodes/cards/card-insert-commands'
+import { CORE_PLUGINS } from '../../../src/plugins/CorePlugins'
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
+import { createTestEditor, tick, updateEditor } from '../../utils/test-editor'
 
 const pickerRender = vi.fn((_props: CardPickerRenderProps) => <div data-testid="picker-dialog" />)
 

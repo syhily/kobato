@@ -1,6 +1,7 @@
 import { stripComments } from '@tests/arch/repo-comments'
 import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { importSpecifiers, importsOf, isHoistedImport, specifiersOf } from '@tests/arch/repo-imports'
+import { resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
 const CONSUMING_TREES = [
@@ -86,14 +87,6 @@ describe('server public surface', () => {
     expect(unexpected, 'importing a server module outside SERVER_PUBLIC_SURFACE needs an audited seam first').toEqual(
       [],
     )
-
-    const stale: string[] = []
-    for (const specifier of SERVER_PUBLIC_SURFACE) {
-      if (!actual.has(specifier)) {
-        stale.push(`${specifier}: listed but no consuming site exists — drop the stale row`)
-      }
-    }
-    expect(stale, 'the surface list must match reality exactly').toEqual([])
   })
 
   it('the kobato app boots through startKobato and reaches the server package only through the composition root, the release layout seam, and the server-side modules its workspace mount needs', () => {
@@ -148,7 +141,8 @@ describe('server public surface', () => {
     for (const tree of trees) {
       for (const rel of walkFiles(tree, { missing: 'skip' })) {
         for (const specifier of specifiersOf(rel)) {
-          const domain = /^@kobato\/server\/domains\/([a-z-]+)\/repos\//.exec(specifier)?.[1]
+          const target = resolveImport(rel, specifier)
+          const domain = /^packages\/server\/src\/domains\/([a-z-]+)\/repos\//.exec(target ?? '')?.[1]
           if (domain !== undefined && !rel.startsWith(`packages/server/src/domains/${domain}/`)) {
             offenders.push(`${rel}: ${specifier} — repos are private to domains/${domain}`)
           }

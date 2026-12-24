@@ -1,7 +1,8 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-
-import { rateLimitBounds } from '@kobato/api/floor/settings/rate-limit-defaults'
 import z from 'zod'
+
+import type { UiMessageId } from '../i18n/messages/ui/en-US'
+
+import { rateLimitBounds } from './rate-limit-defaults'
 
 export const rateLimitBucketMessages = {
   windowInteger: 'admin.settings.rateLimit.error.windowInteger',

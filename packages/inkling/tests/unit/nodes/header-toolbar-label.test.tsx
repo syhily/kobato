@@ -1,12 +1,13 @@
 import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
-import { getCardToolbarLabel } from '@kobato/inkling/nodes/cards/card-facts'
-import HeaderNodeComponent from '@kobato/inkling/nodes/header/HeaderNodeComponent'
-import { $createHeaderNode } from '@kobato/inkling/nodes/HeaderNode'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, within } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import { getCardToolbarLabel } from '../../../src/nodes/cards/card-facts'
+import HeaderNodeComponent from '../../../src/nodes/header/HeaderNodeComponent'
+import { $createHeaderNode } from '../../../src/nodes/HeaderNode'
+import { renderInComposer } from '../../utils/composer-kit'
 
 describe('card toolbar labels as a derived view over the declarations', () => {
   it('gives every declaration a non-empty toolbar label', () => {

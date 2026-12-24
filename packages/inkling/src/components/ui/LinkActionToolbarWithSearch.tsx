@@ -1,13 +1,14 @@
-import { LinkInput } from '@kobato/inkling/components/ui/LinkInput'
-import Portal from '@kobato/inkling/components/ui/Portal'
-import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useSelectionAnchoredPopup } from '@kobato/inkling/hooks/useSelectionAnchoredPopup'
-import { $applyLinkToSelection } from '@kobato/inkling/plugins/behaviour/link-editing'
-import trackEvent from '@kobato/inkling/utils/analytics'
-import { isInternalUrl } from '@kobato/inkling/utils/is-internal-url'
-import { createSelectionAnchor } from '@kobato/inkling/utils/selection-anchored-popup'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useCallback, useMemo, useRef } from 'react'
+
+import { useInklingLinkingSettings } from '../../context/InklingHostIntegrationContext'
+import { useSelectionAnchoredPopup } from '../../hooks/useSelectionAnchoredPopup'
+import { $applyLinkToSelection } from '../../plugins/behaviour/link-editing'
+import trackEvent from '../../utils/analytics'
+import { isInternalUrl } from '../../utils/is-internal-url'
+import { createSelectionAnchor } from '../../utils/selection-anchored-popup'
+import { LinkInput } from './LinkInput'
+import Portal from './Portal'
 interface LinkActionToolbarWithSearchProps {
   anchorElem: HTMLElement
   href?: string

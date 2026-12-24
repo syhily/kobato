@@ -2,8 +2,9 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteEngineOf } from '@kobato/db/sqlite/database'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { drizzle } from 'drizzle-orm/node-sqlite'
+
+import { getTestDatabaseHandle } from './integration-db'
 
 export function countingDatabaseOf(): { db: Database; queries: string[] } {
   const queries: string[] = []

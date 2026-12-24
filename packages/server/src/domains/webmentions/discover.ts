@@ -1,8 +1,9 @@
-import type { SafeFetchFailure } from '@kobato/server/infra/safe-fetch'
-
 import { isHttpUrl } from '@kobato/api/floor/utils/safe-url'
-import { isHtmlContentType } from '@kobato/server/domains/webmentions/fetch'
-import { safeFetch } from '@kobato/server/infra/safe-fetch'
+
+import type { SafeFetchFailure } from '../../infra/safe-fetch'
+
+import { safeFetch } from '../../infra/safe-fetch'
+import { isHtmlContentType } from './fetch'
 
 const MAX_DISCOVERY_BYTES = 1024 * 1024
 

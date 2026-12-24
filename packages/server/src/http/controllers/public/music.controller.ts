@@ -1,6 +1,7 @@
 import { musicContract } from '@kobato/api/rpc/public/music'
-import { getMusicMetaForPlayer } from '@kobato/server/domains/music/services/read'
-import { implementPublic, localizedOrpcError, resourceRateLimit } from '@kobato/server/http/orpc-base'
+
+import { getMusicMetaForPlayer } from '../../../domains/music/services/read'
+import { implementPublic, localizedOrpcError, resourceRateLimit } from '../../orpc-base'
 
 const impl = implementPublic(musicContract).use(resourceRateLimit)
 

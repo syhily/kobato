@@ -1,6 +1,7 @@
-import { adminUserUpdateInput as input } from '@kobato/api/contracts/admin/users'
-import { splitMergePatch } from '@kobato/api/contracts/primitives'
 import { describe, expect, it } from 'vitest'
+
+import { adminUserUpdateInput as input } from '../../src/contracts/admin/users'
+import { splitMergePatch } from '../../src/contracts/primitives'
 
 describe('merge-patch input', () => {
   it('requires the identity key', () => {

@@ -1,5 +1,6 @@
-import { RUM_RELAY_CLIENT_TOKEN, frontendRumBootstrapSchema } from '@kobato/api/floor/settings/telemetry/rum'
 import { describe, expect, it } from 'vitest'
+
+import { RUM_RELAY_CLIENT_TOKEN, frontendRumBootstrapSchema } from '../../../../../src/floor/settings/telemetry/rum'
 
 describe('telemetry protocol vocabulary — browser rum bootstrap', () => {
   it('keeps the same-origin relay placeholder token stable', () => {

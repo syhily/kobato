@@ -1,9 +1,11 @@
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { Locale as DateFnsLocale } from 'date-fns'
 
 import { TZDate } from '@date-fns/tz'
-import { createBoundedMap } from '@kobato/api/floor/utils/memo'
 import { enUS, zhCN, zhHK, zhTW } from 'date-fns/locale'
+
+import type { AppLocale } from '../i18n/locales'
+
+import { createBoundedMap } from '../utils/memo'
 
 const DATE_FNS_LOCALES = {
   'en-US': enUS,

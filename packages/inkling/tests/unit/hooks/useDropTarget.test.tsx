@@ -1,13 +1,14 @@
-import type { ContainerDragHandlers, DraggableInfo } from '@kobato/inkling/utils/draggable/DragDropContainer'
-
-import { DragDropHandleContext } from '@kobato/inkling/context/DragDropHandleContext'
-import useDropTarget from '@kobato/inkling/hooks/useDropTarget'
-import { createDragDropHandle } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
-import { cardDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
-import { DragDropHandler } from '@kobato/inkling/utils/draggable/DragDropHandler'
 import { act, renderHook } from '@testing-library/react'
 import { type ReactNode, createElement } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ContainerDragHandlers, DraggableInfo } from '../../../src/utils/draggable/DragDropContainer'
+
+import { DragDropHandleContext } from '../../../src/context/DragDropHandleContext'
+import useDropTarget from '../../../src/hooks/useDropTarget'
+import { createDragDropHandle } from '../../../src/plugins/behaviour/drag-drop-handle'
+import { DragDropHandler } from '../../../src/utils/draggable/DragDropHandler'
+import { cardDrag } from '../../utils/draggable-fixtures'
 
 const mockContainer = {
   enableDrag: vi.fn(),

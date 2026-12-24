@@ -1,13 +1,14 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { Buffer } from 'node:buffer'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
-const { __resetRateLimitsForTests } = await import('@kobato/server/infra/rate-limit')
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { getTestDb } from '../../../../utils/integration-db'
+import { makePublicCtx } from '../../../../utils/mock-ctx'
+
+const { avatarRouter } = await import('../../../../../src/http/controllers/public/avatar.controller')
+const { __resetRateLimitsForTests } = await import('../../../../../src/infra/rate-limit')
 
 const db = getTestDb()
 
@@ -92,7 +93,7 @@ describe('avatarRouter.image', () => {
   })
 
   it('threads the ?s= size query into the domain default bucket', async () => {
-    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const sizeSpy = await import('../../../../../src/domains/comments/services/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'redirect' })
     try {
@@ -107,7 +108,7 @@ describe('avatarRouter.image', () => {
   })
 
   it('answers a rendered PNG with the avatar profile and a strong content etag', async () => {
-    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const sizeSpy = await import('../../../../../src/domains/comments/services/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) })
     try {
@@ -130,7 +131,7 @@ describe('avatarRouter.image', () => {
   })
 
   it('answers not-modified for a matching If-None-Match and re-serves the PNG otherwise', async () => {
-    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const sizeSpy = await import('../../../../../src/domains/comments/services/avatar')
     const serve = vi.spyOn(sizeSpy, 'serveAvatar')
     serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) })
     try {

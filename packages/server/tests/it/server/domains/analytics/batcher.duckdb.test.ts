@@ -3,17 +3,18 @@ import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { engineOf } from '@kobato/db/duckdb/connection'
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
-import { replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/services/batcher'
-import { initAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import {
+  __adoptAnalyticsHandleForTests,
+  __resetAnalyticsEngineForTests,
+} from '../../../../../src/bootstrap/analytics-lifecycle'
+import { replayDeadLetterAccessLog } from '../../../../../src/domains/analytics/services/batcher'
+import { initAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { closeTestAnalyticsDb, createTestAnalyticsDb } from '../../../../utils/analytics-db'
 
 let analyticsHandle: AnalyticsHandle
 let ingestShouldFail = false

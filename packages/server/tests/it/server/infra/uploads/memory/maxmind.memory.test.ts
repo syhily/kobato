@@ -1,14 +1,20 @@
 import { MAXMIND_MAX_BYTES } from '@kobato/api/contracts/admin/geoip'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
-import { readGeoipMeta } from '@kobato/server/domains/analytics/geoip/update'
-import { uploadGeoipDatabase } from '@kobato/server/domains/analytics/geoip/upload'
-import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { Reader } from '@maxmind/geoip2-node'
+import { mkdtemp, open, readFile, rm, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { resetGeoReader } from '../../../../../../src/domains/analytics/geoip/lookup'
+import { readGeoipMeta } from '../../../../../../src/domains/analytics/geoip/update'
+import { uploadGeoipDatabase } from '../../../../../../src/domains/analytics/geoip/upload'
+import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '../../../../../../src/infra/data-paths'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import { readStagedUpload } from '../../../../../../src/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -16,22 +22,17 @@ import {
   peakMemoryWhile,
   settledBaseline,
   writeLine,
-} from '@kobato/server/tests/utils/memory-probe'
-import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
-import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+} from '../../../../../utils/memory-probe'
+import { minimalMmdbBytes } from '../../../../../utils/minimal-mmdb'
+import { simulateUpload } from '../../../../../utils/simulate-upload'
+import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '../../../../../utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
   type UploadTicket,
-} from '@kobato/server/tests/utils/tus-harness'
-import { Reader } from '@maxmind/geoip2-node'
-import { mkdtemp, open, readFile, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../utils/tus-harness'
 
 const collect = ensureGcExposed()
 

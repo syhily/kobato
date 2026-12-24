@@ -4,7 +4,6 @@ import { DEFAULT_TRANSFORMERS, ELEMENT_TRANSFORMERS } from '@kobato/document/mar
 import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import { $isListItemNode, $isListNode, ListItemNode, ListNode } from '@lexical/list'
 import {
@@ -23,6 +22,8 @@ import {
   CONTROLLED_TEXT_INSERTION_COMMAND,
 } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import { createTestEditor, tick } from '../../utils/test-editor'
 
 function importMarkdown(markdown: string, transformers: Transformer[] = DEFAULT_TRANSFORMERS): LexicalEditor {
   const editor = createTestEditor({

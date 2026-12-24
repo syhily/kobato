@@ -1,10 +1,11 @@
+import { afterEach, describe, expect, it } from 'vitest'
+
 import {
   getEventProvenance,
   isTypeaheadMenuOpen,
   markEventFromCaptionEditor,
   markEventFromNested,
-} from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
-import { afterEach, describe, expect, it } from 'vitest'
+} from '../../../../src/plugins/behaviour/nested-editor-protocol'
 
 function keyEvent(): KeyboardEvent {
   return new KeyboardEvent('keydown', { key: 'Enter' })

@@ -1,9 +1,10 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { findTagNamesByPostId, findTagNamesByPostIds, setPostTags } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { post } from '@kobato/db/sqlite/schema/post'
-import { tag } from '@kobato/db/sqlite/schema/taxonomy'
-import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { describe, expect, it, beforeEach } from 'vitest'
+
+import { sqliteOf } from '../../src/sqlite/database'
+import { findTagNamesByPostId, findTagNamesByPostIds, setPostTags } from '../../src/sqlite/operations/taxonomy/tag'
+import { post } from '../../src/sqlite/schema/post'
+import { tag } from '../../src/sqlite/schema/taxonomy'
+import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

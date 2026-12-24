@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { getLogger } from '@kobato/server/infra/logger'
+import { getLogger } from '../../infra/logger'
 
 export type RestorePhase = 'idle' | 'draining' | 'restoring' | 'completed' | 'failed'
 

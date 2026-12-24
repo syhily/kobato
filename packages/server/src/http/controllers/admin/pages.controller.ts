@@ -2,17 +2,14 @@ import type { UpsertPageMetaInput } from '@kobato/api/contracts/admin/pages'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
-import { metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
-import { pageLifecycleAdapter, pageMutations } from '@kobato/server/domains/pages/descriptor'
-import {
-  getPageDetailForAdmin,
-  listPagesForAdmin,
-  pageAdminQuery,
-} from '@kobato/server/domains/pages/services/admin-query'
-import { makeContentEntityVerbs } from '@kobato/server/http/controllers/admin/content-shared'
-import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { contentWrite } from '@kobato/server/http/rpc-cache'
+
+import { metaWriteInputFromWire } from '../../../domains/content/schemas/meta-fields'
+import { pageLifecycleAdapter, pageMutations } from '../../../domains/pages/descriptor'
+import { getPageDetailForAdmin, listPagesForAdmin, pageAdminQuery } from '../../../domains/pages/services/admin-query'
+import { implementAdmin } from '../../orpc-base'
+import { contentWrite } from '../../rpc-cache'
+import { makeContentEntityVerbs } from './content-shared'
+import { makeRevisionRouter } from './revision-shared'
 
 const impl = implementAdmin(adminPagesContract)
 

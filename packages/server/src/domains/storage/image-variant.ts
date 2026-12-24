@@ -1,14 +1,15 @@
-import type { StoredLocalObject } from '@kobato/server/domains/storage/local-object'
-import type { StorageTransformRequest } from '@kobato/server/domains/storage/transform-request'
-import type { TransformImageFormat } from '@kobato/server/infra/image/process-worker'
-
-import { through } from '@kobato/server/infra/cache/registry'
-import { transformImageBuffer } from '@kobato/server/infra/image/process'
-import { TRANSFORM_CONTENT_TYPE } from '@kobato/server/infra/image/process-worker'
-import { getLogger } from '@kobato/server/infra/logger'
 import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+
+import type { TransformImageFormat } from '../../infra/image/process-worker'
+import type { StoredLocalObject } from './local-object'
+import type { StorageTransformRequest } from './transform-request'
+
+import { through } from '../../infra/cache/registry'
+import { transformImageBuffer } from '../../infra/image/process'
+import { TRANSFORM_CONTENT_TYPE } from '../../infra/image/process-worker'
+import { getLogger } from '../../infra/logger'
 
 const log = getLogger('storage.image-variant')
 

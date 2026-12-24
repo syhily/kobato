@@ -1,7 +1,8 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 import type { LexicalNode } from 'lexical'
 
-import { footnotesSectionPostProcessor } from '@kobato/document/nodes/footnote/footnote-html-export'
+import type { RenderContext } from '../../nodes/base/render-context'
+
+import { footnotesSectionPostProcessor } from '../../nodes/footnote/footnote-html-export'
 export interface HtmlPostProcessInput {
   children: LexicalNode[]
   output: string[]

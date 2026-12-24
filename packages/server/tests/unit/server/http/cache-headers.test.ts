@@ -1,8 +1,9 @@
 import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/cache-control'
-import { AVATAR_REPRESENTATION } from '@kobato/server/http/controllers/public/avatar.controller'
-import { OG_REPRESENTATION } from '@kobato/server/http/controllers/public/image.controller'
-import { SITEMAP_REPRESENTATION } from '@kobato/server/http/controllers/public/sitemap.controller'
 import { describe, expect, it } from 'vitest'
+
+import { AVATAR_REPRESENTATION } from '../../../../src/http/controllers/public/avatar.controller'
+import { OG_REPRESENTATION } from '../../../../src/http/controllers/public/image.controller'
+import { SITEMAP_REPRESENTATION } from '../../../../src/http/controllers/public/sitemap.controller'
 
 describe('contract: cache-control on derived assets', () => {
   it('og image answers keep a short revalidation window (URL is content-stable, not immutable)', () => {

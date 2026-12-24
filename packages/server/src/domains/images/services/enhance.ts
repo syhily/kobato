@@ -1,7 +1,7 @@
 import type { ResolvedImageMeta } from '@kobato/api/floor/assets/images'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { resolveImageRefs, type ResolvedImageRef } from '@kobato/server/domains/images/services/resolve'
+import { resolveImageRefs, type ResolvedImageRef } from './resolve'
 
 export async function resolveImageMetaBySources(
   db: Database,

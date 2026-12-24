@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 
-import { CardSelectionStoreContext } from '@kobato/inkling/context/CardSelectionStoreContext'
+import { CardSelectionStoreContext } from '../../src/context/CardSelectionStoreContext'
 import {
   createCardSelectionStore,
   type CardSelectionState,
   type CardSelectionStore,
-} from '@kobato/inkling/plugins/behaviour/card-selection-store'
+} from '../../src/plugins/behaviour/card-selection-store'
 export function createCardSelectionStoreWrapper({
   store = createCardSelectionStore(),
   initialState = {},

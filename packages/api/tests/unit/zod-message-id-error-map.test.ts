@@ -1,7 +1,8 @@
-import { installZodMessageIds, isZodMessageId, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
 import z from 'zod'
+
+import { installZodMessageIds, isZodMessageId, zodMessageIdErrorMap } from '../../src/contracts/zod-message-ids'
+import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
 
 const missingNameSchema = z.object({ name: z.string().trim() })
 const coercedNumberSchema = z.coerce.number()

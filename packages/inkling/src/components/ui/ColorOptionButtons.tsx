@@ -1,9 +1,10 @@
-import PlusIcon from '@kobato/inkling/assets/icons/plus.svg?react'
-import { ConicRing } from '@kobato/inkling/components/ui/ColorPicker'
-import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
-import { useClickOutside } from '@kobato/inkling/hooks/useClickOutside'
-import { usePreviousFocus } from '@kobato/inkling/hooks/usePreviousFocus'
 import { useRef, useState } from 'react'
+
+import PlusIcon from '../../assets/icons/plus.svg?react'
+import { useClickOutside } from '../../hooks/useClickOutside'
+import { usePreviousFocus } from '../../hooks/usePreviousFocus'
+import { ConicRing } from './ColorPicker'
+import { Tooltip } from './Tooltip'
 interface ColorOptionButton {
   name: string
   label?: string

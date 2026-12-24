@@ -1,10 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { AudioNode, $createAudioNode, type AudioNodeInstance as AudioNodeType } from '@kobato/document/nodes/AudioNode'
-import { audioThumbnailUploadIntent } from '@kobato/inkling/nodes/upload-intent'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { audioThumbnailUploadIntent } from '../../../src/nodes/upload-intent'
+import { updateEditor } from '../../utils/test-editor'
 
 describe('audioThumbnailUploadIntent', () => {
   let editor: LexicalEditor

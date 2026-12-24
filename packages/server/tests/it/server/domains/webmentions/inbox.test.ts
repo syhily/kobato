@@ -8,15 +8,16 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention, webmentionInbox } from '@kobato/db/sqlite/schema/webmention'
-import { processWebmentionInboxRow, runWebmentionInboxBatch } from '@kobato/server/domains/webmentions/inbox'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { processWebmentionInboxRow, runWebmentionInboxBatch } from '../../../../../src/domains/webmentions/inbox'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+
 const sendNewWebmention = vi
-  .spyOn(await import('@kobato/server/domains/webmentions/email'), 'sendNewWebmention')
+  .spyOn(await import('../../../../../src/domains/webmentions/email'), 'sendNewWebmention')
   .mockImplementation(async () => unsafeCast<never>({ ok: true }))
 
 const db = getTestDb()

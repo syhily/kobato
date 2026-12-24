@@ -1,8 +1,9 @@
-import type { HeaderNodeWriter } from '@kobato/inkling/nodes/header/header-field-writer'
-
-import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useContext, useEffect, useEffectEvent, useState } from 'react'
+
+import type { HeaderNodeWriter } from '../nodes/header/header-field-writer'
+
+import { getAccentColor } from '../utils/get-accent-color'
 
 export interface UseHeaderBackgroundImageOptions {
   layout: string

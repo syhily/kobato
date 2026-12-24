@@ -2,10 +2,11 @@ import '@kobato/test/setup/node'
 import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { setAnalyticsQueryExecutor } from '@kobato/db/duckdb/query'
-import { resetProductStateForTests } from '@kobato/server/infra/test-state'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { installWebStreamGlobals } from '@kobato/test/web-streams'
 import { afterAll, afterEach } from 'vitest'
+
+import { resetProductStateForTests } from '../../../src/infra/test-state'
+import { setBlogSettingsBundleForTests } from '../blog-settings'
 
 installWebStreamGlobals()
 installZodMessageIds()
@@ -20,7 +21,7 @@ afterAll(() => resetProductStateForTests())
 
 afterAll(async () => {
   try {
-    const { stopScheduledJobsForTests } = await import('@kobato/server/tests/utils/stop-scheduled-jobs')
+    const { stopScheduledJobsForTests } = await import('../stop-scheduled-jobs')
     await stopScheduledJobsForTests()
   } catch {}
 })

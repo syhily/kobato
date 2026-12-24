@@ -3,16 +3,17 @@ import type { CardConfig, FileUploader } from '@kobato/document/types/host-integ
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/document/nodes/VideoNode'
-import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, createEditor, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
-const ink_utils_extract_video_metadata = await import('@kobato/inkling/utils/extract-video-metadata')
+import { VideoNodeComponent } from '../../../src/nodes/VideoNodeComponent'
+import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
+import { CARDLESS_CORE_PLUGINS } from '../../../src/plugins/cardless-core-plugins'
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
+import { tick, updateEditor } from '../../utils/test-editor'
+
+const ink_utils_extract_video_metadata = await import('../../../src/utils/extract-video-metadata')
 const extractVideoMetadata = vi
   .spyOn(ink_utils_extract_video_metadata, 'default')
   .mockImplementation(unsafeCast<typeof ink_utils_extract_video_metadata.default>(vi.fn()))

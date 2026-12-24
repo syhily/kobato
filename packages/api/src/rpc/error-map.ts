@@ -1,7 +1,8 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { COMMON_ERROR_STATUSES } from '@orpc/client'
 import z from 'zod'
+
+import { unsafeCast } from '../floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '../floor/utils/verbatim-string-schema'
 
 const errorDescriptorSchema = z.looseObject({
   messageKey: z.string().trim(),

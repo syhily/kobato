@@ -1,6 +1,7 @@
-import { idString, isoDateTime, nullableIdString, optionalIdString } from '@kobato/api/contracts/primitives'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { idString, isoDateTime, nullableIdString, optionalIdString } from '../primitives'
 
 export const NOTIFICATION_KINDS = ['direct', 'admin', 'broadcast'] as const
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]

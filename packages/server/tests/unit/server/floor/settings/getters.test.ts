@@ -1,14 +1,15 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { afterEach, describe, expect, it } from 'vitest'
+
 import {
   BLOG_SETTINGS_SNAPSHOT_SLOT,
   getBlogSettingsBundleSync,
   getBlogSettingsSnapshotSync,
   requireBlogSettingsBundle,
   requireSettingsSection,
-} from '@kobato/server/floor/settings/snapshot'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterEach, describe, expect, it } from 'vitest'
+} from '../../../../../src/floor/settings/snapshot'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 
 setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 

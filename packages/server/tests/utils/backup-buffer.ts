@@ -1,3 +1,9 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { gunzipSync } from 'node:zlib'
+
 import {
   type StagedBackup,
   assertDuckdbBackup,
@@ -7,7 +13,7 @@ import {
   restoreFromStagedBackup,
   stageBackup,
   type RestoreOptions,
-} from '@kobato/server/domains/backup/services/restore'
+} from '../../src/domains/backup/services/restore'
 import {
   isTarArchive,
   readCString,
@@ -15,13 +21,8 @@ import {
   TAR_BLOCK,
   tarEntryHeader,
   tarPaddingSize,
-} from '@kobato/server/domains/backup/services/tar'
-import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { gunzipSync } from 'node:zlib'
+} from '../../src/domains/backup/services/tar'
+import { ActionFailure, rawMessageDescriptor } from '../../src/infra/http/errors'
 
 const GZIP_MAGIC_1 = 0x1f
 const GZIP_MAGIC_2 = 0x8b

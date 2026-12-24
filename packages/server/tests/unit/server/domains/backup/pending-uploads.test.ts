@@ -1,3 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   claimEncryptedUploadForDecrypt,
   endDecryptClaim,
@@ -5,11 +7,10 @@ import {
   peekEncryptedUpload,
   releaseEncryptedUpload,
   resetPendingEncryptedUploads,
-} from '@kobato/server/domains/backup/pending-uploads'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
-import { startAllRegisteredJobs, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/domains/backup/pending-uploads'
+import { ActionFailure } from '../../../../../src/infra/http/errors'
+import { startAllRegisteredJobs, stopAllScheduledJobs } from '../../../../../src/infra/job-registry'
+import { assertInstance } from '../../../../utils/assert'
 
 let seq = 0
 function makeEntry() {

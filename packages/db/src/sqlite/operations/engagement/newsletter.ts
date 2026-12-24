@@ -1,9 +1,10 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { NewNewsletterSubscriber, NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { newsletterSubscriber } from '@kobato/db/sqlite/schema/newsletter'
 import { eq } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { NewNewsletterSubscriber, NewsletterSubscriberRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { newsletterSubscriber } from '../../schema/newsletter'
 
 export async function findSubscriberByEmail(db: Database, email: string): Promise<NewsletterSubscriberRow | null> {
   const rows = await sqliteOf(db)

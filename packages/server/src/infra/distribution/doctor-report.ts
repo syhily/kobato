@@ -1,6 +1,7 @@
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { probeIntlLocale } from '@kobato/server/infra/distribution/intl-probe'
-import { MIN_NODE_VERSION, satisfiesMinNodeVersion } from '@kobato/server/infra/distribution/layout'
+
+import { probeIntlLocale } from './intl-probe'
+import { MIN_NODE_VERSION, satisfiesMinNodeVersion } from './layout'
 
 export interface DoctorReport {
   version: string

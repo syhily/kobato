@@ -1,14 +1,15 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { font } from '@kobato/db/sqlite/schema/font'
-import { assertString } from '@kobato/server/tests/utils/assert'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const findFontsByIds = vi.spyOn(await import('@kobato/server/domains/fonts/services/read'), 'findFontsByIds')
+import { assertString } from '../../../../utils/assert'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
-const { resolveFontsForRender } = await import('@kobato/server/domains/fonts/services/render')
+const findFontsByIds = vi.spyOn(await import('../../../../../src/domains/fonts/services/read'), 'findFontsByIds')
+
+const { resolveFontsForRender } = await import('../../../../../src/domains/fonts/services/render')
 
 const db = getTestDb()
 

@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   classifyImageKind,
   extractFriendHostSafe,
@@ -7,8 +9,7 @@ import {
   getImageUrl,
   isSafeImageSegment,
   retargetFriendPosterUrl,
-} from '@kobato/api/floor/assets/images'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/floor/assets/images'
 
 describe('assets/images — classifyImageKind', () => {
   it('returns "category" for images/categories/ prefix', () => {

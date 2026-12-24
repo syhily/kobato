@@ -1,10 +1,11 @@
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import InklingCaptionEditor from '@kobato/inkling/components/InklingCaptionEditor'
-import { TextInput } from '@kobato/inkling/components/ui/TextInput'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { isEditorEmpty } from '@kobato/inkling/utils/is-editor-empty'
 import { type ChangeEvent, type MouseEvent, useState } from 'react'
+
+import { useInklingLabels } from '../../hooks/useInklingLabels'
+import { isEditorEmpty } from '../../utils/is-editor-empty'
+import InklingCaptionEditor from '../InklingCaptionEditor'
+import { TextInput } from './TextInput'
 interface CaptionInputProps {
   captionEditor: LexicalEditor
   captionEditorInitialState?: EditorState

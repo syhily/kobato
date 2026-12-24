@@ -1,14 +1,15 @@
-import { normalizeLexicalDialect } from '@kobato/api/floor/lexical/dialect'
-import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import z from 'zod'
+
+import { unsafeCast } from '../utils/unsafe-cast'
+import { normalizeLexicalDialect } from './dialect'
+import { COMMENT_NODE_TYPES } from './node-whitelist'
 import {
   boundTreeDepth,
   checkLexicalNodePolicy,
   type LexicalNodePolicy,
   lexicalEditorStateObjectSchema,
-} from '@kobato/api/floor/lexical/schema'
-import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import z from 'zod'
+} from './schema'
+import { lexicalNodeTextContent, visitLexicalNodes } from './walk'
 
 export const COMMENT_LIST_MAX_DEPTH = 4
 

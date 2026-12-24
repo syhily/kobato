@@ -1,32 +1,34 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
-import type { TrackPageViewOptions } from '@kobato/server/domains/analytics/track'
-import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { engineOf } from '@kobato/db/duckdb/connection'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { metric } from '@kobato/db/sqlite/schema/metric'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import type { TrackPageViewOptions } from '../../../../../src/domains/analytics/track'
+import type { RequestFacts } from '../../../../../src/infra/http/request-facts'
+
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
-import { flushAccessLog } from '@kobato/server/domains/analytics/services/batcher'
-import { flushPageViews } from '@kobato/server/domains/analytics/services/pv-batcher'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { clearAccessEvents, closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../src/bootstrap/analytics-lifecycle'
+import { flushAccessLog } from '../../../../../src/domains/analytics/services/batcher'
+import { flushPageViews } from '../../../../../src/domains/analytics/services/pv-batcher'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
+import { clearAccessEvents, closeTestAnalyticsDb, createTestAnalyticsDb } from '../../../../utils/analytics-db'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
 __adoptAnalyticsHandleForTests(analyticsHandle)
 
-const { flushTrackedEvents, trackPageView } = await import('@kobato/server/domains/analytics/track')
+const { flushTrackedEvents, trackPageView } = await import('../../../../../src/domains/analytics/track')
 
 async function track(
   facts: RequestFacts,

@@ -2,16 +2,17 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { latestComments } from '@kobato/server/domains/comments/services/public-query'
-import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { latestComments } from '../../../../../src/domains/comments/services/public-query'
+import { createCaptureMailFixture } from '../../../../utils/capture-mail'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const { bulkApproveCommentsByUser, bulkDeleteCommentsByUser } =
-  await import('@kobato/server/domains/comments/services/moderate')
-const { softDeleteCommentById } = await import('@kobato/server/domains/comments/services/moderate')
+  await import('../../../../../src/domains/comments/services/moderate')
+const { softDeleteCommentById } = await import('../../../../../src/domains/comments/services/moderate')
 
 const db = getTestDb()
 const mail = await createCaptureMailFixture()

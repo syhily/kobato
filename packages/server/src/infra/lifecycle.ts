@@ -3,11 +3,12 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { Hono } from 'hono'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
-import { listenHono } from '@kobato/server/infra/http/listener'
-import { getLogger } from '@kobato/server/infra/logger'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Server as NodeHttpServer } from 'node:http'
+
+import { onDevHostDispose } from './dev-host-state'
+import { listenHono } from './http/listener'
+import { getLogger } from './logger'
+import { registerProductStateReset } from './test-state'
 
 const log = getLogger('lifecycle')
 

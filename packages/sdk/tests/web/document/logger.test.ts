@@ -1,5 +1,6 @@
-import { configureLogger, getLogger, logger } from '@kobato/sdk/document/logger'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { configureLogger, getLogger, logger } from '../../../src/document/logger'
 
 interface MockChildLogger {
   level: string

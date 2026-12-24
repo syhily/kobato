@@ -1,5 +1,6 @@
-import { blobColumns, blobsMap, doublesMap, index1Of } from '@kobato/db/duckdb/access-events'
 import { describe, expect, it } from 'vitest'
+
+import { blobColumns, blobsMap, doublesMap, index1Of } from '../../../src/duckdb/access-events'
 
 describe('blobsMap slot contract', () => {
   it('assigns all 16 blob slots exactly once', () => {

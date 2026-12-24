@@ -1,15 +1,17 @@
-import type { ResumableUpload, UploadState, UploadTicket } from '@kobato/sdk/browser/resumable-upload'
-import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
-import type { RecordRemovalUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
+import { describe, expect, it, vi } from 'vitest'
 
-import { setCsrfToken } from '@kobato/sdk/browser/client'
+import type { ResumableUpload, UploadState, UploadTicket } from '../../../src/browser/resumable-upload'
+import type { StoredUploadRecord } from '../../../src/browser/resumable-upload-model'
+import type { RecordRemovalUploadStore } from '../../../src/browser/resumable-upload-store'
+
+import { setCsrfToken } from '../../../src/browser/client'
 import {
   createResumableUpload,
   discardResumableUpload,
   listPendingResumableUploads,
-} from '@kobato/sdk/browser/resumable-upload'
-import { isUploadBusyPhase } from '@kobato/sdk/browser/resumable-upload-model'
-import { createMemoryUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
+} from '../../../src/browser/resumable-upload'
+import { isUploadBusyPhase } from '../../../src/browser/resumable-upload-model'
+import { createMemoryUploadStore } from '../../../src/browser/resumable-upload-store'
 import {
   canonicalize,
   flush,
@@ -18,9 +20,8 @@ import {
   makeFile,
   openPatch,
   setupResumableUploadTest,
-} from '@kobato/sdk/tests/utils/resumable-upload-harness'
-import { FakeHttpStack, installTusFakes, lastOpenedFile } from '@kobato/sdk/tests/utils/tus-fakes'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../utils/resumable-upload-harness'
+import { FakeHttpStack, installTusFakes, lastOpenedFile } from '../../utils/tus-fakes'
 
 const ORIGIN = 'http://kobato.test'
 const ADMIN_BASE = '/rpc/tus/admin'

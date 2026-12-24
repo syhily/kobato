@@ -1,5 +1,6 @@
 import { throttle } from '@kobato/document/utils/index'
-import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
+
+import { createComposerHandle, type ComposerHandle } from './composer-handle'
 
 export interface TKHandleState {
   tkNodeMap: Record<string, string[]>

@@ -1,21 +1,23 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { UpsertMetaInputBase } from '@kobato/server/domains/content/entities/descriptor'
-import type { EntityMutations } from '@kobato/server/domains/content/entities/mutate'
-import type { ContentEntityVerbs } from '@kobato/server/http/controllers/admin/content-shared'
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { pageMutations } from '@kobato/server/domains/pages/descriptor'
-import { postMutations } from '@kobato/server/domains/posts/descriptor'
-import { makeContentEntityVerbs } from '@kobato/server/http/controllers/admin/content-shared'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { UpsertMetaInputBase } from '../../../../../../src/domains/content/entities/descriptor'
+import type { EntityMutations } from '../../../../../../src/domains/content/entities/mutate'
+import type { ContentEntityVerbs } from '../../../../../../src/http/controllers/admin/content-shared'
+import type { HandlerContext } from '../../../../../../src/http/orpc-base'
+
+import { pageMutations } from '../../../../../../src/domains/pages/descriptor'
+import { postMutations } from '../../../../../../src/domains/posts/descriptor'
+import { makeContentEntityVerbs } from '../../../../../../src/http/controllers/admin/content-shared'
+import { createServerTranslator } from '../../../../../../src/infra/i18n'
+import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 
 const recordAuditEventFromContext = vi.hoisted(() => vi.fn())
 
-vi.mock('@kobato/server/domains/audit/services/record', () => ({ recordAuditEventFromContext }))
+vi.mock('../../../../../../src/domains/audit/services/record', () => ({ recordAuditEventFromContext }))
 
 interface FakeEntity {
   id: string

@@ -1,12 +1,14 @@
 import type { DuckDBValue } from '@duckdb/node-api'
-import type { AnalyticsCompilable, AnalyticsQuery, AnalyticsReader } from '@kobato/db/duckdb/connection'
 import type { SQL } from 'drizzle-orm'
 import type { SelectedFields } from 'drizzle-orm/pg-core/query-builders/select.types'
 
 import { DuckDBDialect, DuckDBSelectBuilder } from '@duckdbfan/drizzle-duckdb'
-import { analyticsQueryOf, compilableQuery, readerConnection } from '@kobato/db/duckdb/connection'
-import { accessEvents, deviceEnvClient } from '@kobato/db/duckdb/schema'
 import { eq, sql } from 'drizzle-orm'
+
+import type { AnalyticsCompilable, AnalyticsQuery, AnalyticsReader } from './connection'
+
+import { analyticsQueryOf, compilableQuery, readerConnection } from './connection'
+import { accessEvents, deviceEnvClient } from './schema'
 
 const identifierPattern = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?$/
 const analyticsDialect = new DuckDBDialect()

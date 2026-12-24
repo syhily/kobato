@@ -1,9 +1,10 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   COMMENT_LIST_MAX_DEPTH,
   commentEditorStateSchema,
   commentEditorStateTextLength,
-} from '@kobato/api/floor/lexical/comment-schema'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/floor/lexical/comment-schema'
 
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {
   return { type, version: 1, children, direction: 'ltr', format: '', indent: 0, ...extra }

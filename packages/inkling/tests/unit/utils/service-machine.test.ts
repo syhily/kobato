@@ -1,6 +1,7 @@
-import { createRequestTrack } from '@kobato/inkling/services/request-track'
-import { runTrackedRequest } from '@kobato/inkling/services/service-machine'
 import { describe, expect, it, vi } from 'vitest'
+
+import { createRequestTrack } from '../../../src/services/request-track'
+import { runTrackedRequest } from '../../../src/services/service-machine'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

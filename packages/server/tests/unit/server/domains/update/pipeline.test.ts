@@ -1,4 +1,9 @@
-import type { ManagedInstall } from '@kobato/server/infra/distribution/release-store'
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ManagedInstall } from '../../../../../src/infra/distribution/release-store'
 
 import {
   assertDownloadSize,
@@ -6,11 +11,11 @@ import {
   releaseArchiveName,
   releaseAssetsUrl,
   runSelfUpdate,
-} from '@kobato/server/domains/update/pipeline'
-import { RELEASE_STORE, openReleaseStore } from '@kobato/server/infra/distribution/release-store'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { assertInstance, assertString } from '@kobato/server/tests/utils/assert'
+} from '../../../../../src/domains/update/pipeline'
+import { RELEASE_STORE, openReleaseStore } from '../../../../../src/infra/distribution/release-store'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { createServerTranslator } from '../../../../../src/infra/i18n'
+import { assertInstance, assertString } from '../../../../utils/assert'
 import {
   buildReleaseTarGz,
   buildTarGz,
@@ -18,11 +23,7 @@ import {
   sha256,
   writeReleaseDir,
   type ReleaseFiles,
-} from '@kobato/server/tests/utils/release-fixture'
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../utils/release-fixture'
 
 const RELEASE_FILES: ReleaseFiles = {
   'server/cli.js': 'export {};',

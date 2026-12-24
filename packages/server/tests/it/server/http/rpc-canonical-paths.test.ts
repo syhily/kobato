@@ -1,17 +1,18 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
-import { makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
+
+import { getTestDb } from '../../../utils/integration-db'
+import { makeRequestContext } from '../../../utils/request-context'
+import { makeSession } from '../../../utils/session'
 
 const db = getTestDb()
 const CSRF = 'canonical-rpc-csrf-token'
 
-const { onErrorHandler } = await import('@kobato/server/http/errors')
-const { createApiApp } = await import('@kobato/server/http/app')
+const { onErrorHandler } = await import('../../../../src/http/errors')
+const { createApiApp } = await import('../../../../src/http/app')
 
 function makeApiApp() {
   const rc = makeRequestContext({ db, session: makeSession({ csrfToken: CSRF }) })

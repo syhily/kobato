@@ -1,12 +1,13 @@
+import { act, renderHook } from '@testing-library/react'
+import { type ReactNode, createElement } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+
 import {
   createComposerHandle,
   createComposerHandleBinding,
   type ComposerHandle,
   type ComposerHandleBinding,
-} from '@kobato/inkling/plugins/behaviour/composer-handle'
-import { act, renderHook } from '@testing-library/react'
-import { type ReactNode, createElement } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../../src/plugins/behaviour/composer-handle'
 
 interface TestState {
   count: number

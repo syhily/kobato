@@ -1,19 +1,20 @@
 import type { InitialEditorStateType } from 'lexical'
 
-import InklingCollaborationContext from '@kobato/inkling/context/InklingCollaborationContext'
-import {
-  useWordCountCallback,
-  useWordCountLanguage,
-  useWordCountSelectionCallback,
-} from '@kobato/inkling/hooks/useWordCountCallback'
-import ReplacementStringsPlugin from '@kobato/inkling/plugins/ReplacementStringsPlugin'
-import WordCountPlugin from '@kobato/inkling/plugins/WordCountPlugin'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { LexicalNestedComposer, type LexicalNestedComposerProps } from '@lexical/react/LexicalNestedComposer'
 import { lazy, Suspense, useContext } from 'react'
 
+import InklingCollaborationContext from '../context/InklingCollaborationContext'
+import {
+  useWordCountCallback,
+  useWordCountLanguage,
+  useWordCountSelectionCallback,
+} from '../hooks/useWordCountCallback'
+import ReplacementStringsPlugin from '../plugins/ReplacementStringsPlugin'
+import WordCountPlugin from '../plugins/WordCountPlugin'
+
 const LazyNestedCollaborationPlugin = lazy(() =>
-  import('@kobato/inkling/components/InklingCollaborationPlugin').then((module) => ({
+  import('./InklingCollaborationPlugin').then((module) => ({
     default: module.NestedInklingCollaborationPlugin,
   })),
 )

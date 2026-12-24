@@ -1,5 +1,6 @@
-import { idStr } from '@kobato/api/floor/utils/id'
 import { describe, expect, it } from 'vitest'
+
+import { idStr } from '../../../../src/floor/utils/id'
 
 describe('utils/id — idStr', () => {
   it('stringifies numeric and string ids', () => {

@@ -1,10 +1,11 @@
-import type { RichTextTag, ServerTranslator } from '@kobato/server/infra/i18n'
-
 import { TZDate } from '@date-fns/tz'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { Body, Container, Html, Link, Section, Text } from '@kobato/server/infra/email/render'
 import { getYear } from 'date-fns'
 import { type ReactNode, useState } from 'react'
+
+import type { RichTextTag, ServerTranslator } from '../../../i18n'
+
+import { requireSettingsSection } from '../../../../floor/settings/snapshot'
+import { Body, Container, Html, Link, Section, Text } from '../../render'
 interface Props {
   t: ServerTranslator
   receiver: string

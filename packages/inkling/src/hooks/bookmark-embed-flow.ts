@@ -2,12 +2,13 @@ import type { BookmarkEmbedResponse, LinkingSettings } from '@kobato/document/ty
 import type { LexicalEditor, NodeKey } from 'lexical'
 
 import { $isBookmarkNode } from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
-import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
-import { focusEditorRoot } from '@kobato/inkling/plugins/behaviour/card-adjacency'
-import { createRequestTrack } from '@kobato/inkling/services/request-track'
-import { runTrackedRequest } from '@kobato/inkling/services/service-machine'
-import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 import { $getSelection, $setSelection } from 'lexical'
+
+import { $updateCardNode } from '../nodes/base/update-card-node'
+import { focusEditorRoot } from '../plugins/behaviour/card-adjacency'
+import { createRequestTrack } from '../services/request-track'
+import { runTrackedRequest } from '../services/service-machine'
+import { createSnapshotStore } from '../services/snapshot-store'
 
 export function isEmbedResponse(value: unknown): value is BookmarkEmbedResponse {
   if (typeof value !== 'object' || value === null) {

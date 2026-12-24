@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   CACHE_PREFIX_PATTERN,
   MAX_CACHE_TTL_SECONDS,
@@ -5,9 +7,8 @@ import {
   PROTECTED_CACHE_PREFIXES,
   RESERVED_CACHE_BUCKETS,
   RESERVED_CACHE_PREFIXES,
-} from '@kobato/api/floor/settings/cache-bucket'
-import { FIXED_CACHE_PREFIXES } from '@kobato/api/floor/settings/cache-registry'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/floor/settings/cache-bucket'
+import { FIXED_CACHE_PREFIXES } from '../../../../src/floor/settings/cache-registry'
 
 describe('settings/cache-bucket — the cache vocabulary', () => {
   it('accepts the letters, digits, hyphen and underscore a bucket prefix may carry', () => {

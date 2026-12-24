@@ -1,28 +1,29 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
-import { createApiApp } from '@kobato/server/http/app'
-import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { resetFontCache } from '@kobato/server/render/canvas-fonts'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
-import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
-import { adminSession } from '@kobato/server/tests/utils/session'
+import { Hono } from 'hono'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import type { Env } from '../../../../../src/http/hono-env'
+
+import { ensureCsrfToken } from '../../../../../src/domains/auth/csrf'
+import { createApiApp } from '../../../../../src/http/app'
+import { FONT_DIR } from '../../../../../src/infra/data-paths'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { stagedUploadPath } from '../../../../../src/infra/uploads/staged-uploads'
+import { resetFontCache } from '../../../../../src/render/canvas-fonts'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { getTestDatabaseHandle } from '../../../../utils/integration-db'
+import { makeRequestContext } from '../../../../utils/request-context'
+import { adminSession } from '../../../../utils/session'
 import {
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
   stagedFileExists,
   stageUploadForTests,
-} from '@kobato/server/tests/utils/staged-uploads'
-import { Hono } from 'hono'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../utils/staged-uploads'
 
 const REAL_TTF = readFileSync(join(dirname(import.meta.filename), '../../../../fixtures/fonts/Barlow-Regular.ttf'))
 const OG_FONT_PATH = join(FONT_DIR, 'og.ttf')
@@ -101,7 +102,7 @@ describe('fontsRouter', () => {
     const { app, csrf } = createApp()
     app.route('/', createApiApp())
     writeFileSync(OG_FONT_PATH, REAL_TTF)
-    const { ensureCanvasFont } = await import('@kobato/server/render/canvas-fonts')
+    const { ensureCanvasFont } = await import('../../../../../src/render/canvas-fonts')
 
     const first = await ensureCanvasFont('og')
     expect(first?.family).toBe('OPPO Sans')

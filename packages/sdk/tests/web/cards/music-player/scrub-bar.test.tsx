@@ -1,6 +1,7 @@
-import { ScrubBar } from '@kobato/sdk/cards/music-player/scrub-bar'
 import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+
+import { ScrubBar } from '../../../../src/cards/music-player/scrub-bar'
 
 describe('cards/music-player/scrub-bar', () => {
   it('exposes slider semantics with the current percentage', () => {

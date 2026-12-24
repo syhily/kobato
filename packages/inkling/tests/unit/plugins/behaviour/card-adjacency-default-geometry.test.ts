@@ -1,9 +1,10 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { $getVisuallyAdjacentCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { $getVisuallyAdjacentCard } from '../../../../src/plugins/behaviour/card-adjacency'
+import { updateEditor } from '../../../utils/test-editor'
 
 const DEFAULT_GEOMETRY_TEST_NODES = [ImageNode]
 

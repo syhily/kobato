@@ -1,12 +1,13 @@
-import type { Logger } from '@kobato/server/infra/logger'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { assertFormData } from '@kobato/server/tests/utils/assert'
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
-const { fireAndForgetNotify, sendAdminNotification } = await import('@kobato/server/infra/email/admin-notification')
+import type { Logger } from '../../../../../src/infra/logger'
+
+import { assertFormData } from '../../../../utils/assert'
+
+const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
+const { fireAndForgetNotify, sendAdminNotification } = await import('../../../../../src/infra/email/admin-notification')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 interface MailFixture {

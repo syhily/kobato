@@ -1,11 +1,5 @@
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import {
-  focusEditorAt,
-  insertParagraphAt,
-  lastNodeIsDecorator,
-} from '@kobato/inkling/plugins/behaviour/external-control'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
@@ -15,6 +9,13 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import {
+  focusEditorAt,
+  insertParagraphAt,
+  lastNodeIsDecorator,
+} from '../../../../src/plugins/behaviour/external-control'
+import { createTestEditor, tick, updateEditor } from '../../../utils/test-editor'
 
 describe('external-control', () => {
   let editor: LexicalEditor

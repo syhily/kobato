@@ -1,8 +1,6 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
-import type { WebmentionType } from '@kobato/server/domains/webmentions/classify'
-import type { SourceMetadata } from '@kobato/server/domains/webmentions/verify'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { findWebmentionById } from '@kobato/db/sqlite/operations/engagement/webmention'
@@ -13,11 +11,15 @@ import {
   pickWebmentionsDueForReverify,
   WEBMENTION_HIDE_STREAK,
 } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
-import { runDueRows } from '@kobato/server/domains/webmentions/queue-run'
-import { verifyWebmentionSource } from '@kobato/server/domains/webmentions/receive'
-import { resolveWebmentionTarget } from '@kobato/server/domains/webmentions/target'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import type { WebmentionType } from './classify'
+import type { SourceMetadata } from './verify'
+
+import { descriptorFor, DomainError } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
+import { runDueRows } from './queue-run'
+import { verifyWebmentionSource } from './receive'
+import { resolveWebmentionTarget } from './target'
 
 const log = getLogger('webmentions.reverify')
 

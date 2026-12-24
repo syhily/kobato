@@ -1,8 +1,3 @@
-import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-
-import { EmEnDashPlugin } from '@kobato/inkling/plugins/EmEnDashPlugin'
-import { QUIET_PLUGINS, renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
@@ -12,6 +7,12 @@ import {
   UNDO_COMMAND,
 } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import type { ComposerKit } from '../../utils/composer-kit'
+
+import { EmEnDashPlugin } from '../../../src/plugins/EmEnDashPlugin'
+import { QUIET_PLUGINS, renderInComposer } from '../../utils/composer-kit'
+import { tick, updateEditor } from '../../utils/test-editor'
 
 function getEditorText(kit: ComposerKit): string {
   return kit.editor.getEditorState().read(() => $getRoot().getTextContent())

@@ -20,7 +20,7 @@ describe('shortcutSymbols', () => {
       configurable: true,
     })
 
-    const { ctrlOrCmdSymbol, ctrlOrSymbol, altOrOption } = await import('@kobato/inkling/utils/shortcut-symbols')
+    const { ctrlOrCmdSymbol, ctrlOrSymbol, altOrOption } = await import('../../../src/utils/shortcut-symbols')
 
     expect(ctrlOrCmdSymbol()).toBe('⌘')
     expect(ctrlOrSymbol()).toBe('⌃')
@@ -33,7 +33,7 @@ describe('shortcutSymbols', () => {
       configurable: true,
     })
 
-    const { ctrlOrCmdSymbol, ctrlOrSymbol, altOrOption } = await import('@kobato/inkling/utils/shortcut-symbols')
+    const { ctrlOrCmdSymbol, ctrlOrSymbol, altOrOption } = await import('../../../src/utils/shortcut-symbols')
 
     expect(ctrlOrCmdSymbol()).toBe('Ctrl')
     expect(ctrlOrSymbol()).toBe('Ctrl')

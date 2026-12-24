@@ -1,11 +1,11 @@
-import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
+import type { RpcProcedureMeta } from './define-procedure'
 
-import { apiContract } from '@kobato/api/contract'
+import { apiContract } from '../contract'
 import {
   collectRpcMetadataFromContracts,
   rpcPathsForMetaFlagIn,
   type RpcProcedureTrueFlagKey,
-} from '@kobato/api/rpc/metadata-from-contract'
+} from './metadata-from-contract'
 
 export function collectRpcMetadata<T>(
   select: (meta: RpcProcedureMeta | undefined, path: string) => T | undefined,

@@ -1,4 +1,4 @@
-import { createDragSession, type DragSessionPorts, type PanelPosition } from '@kobato/inkling/utils/floating-panel'
+import { createDragSession, type DragSessionPorts, type PanelPosition } from './floating-panel'
 
 export type PanelGrabVerdict = 'panel' | 'interactive' | 'outside'
 

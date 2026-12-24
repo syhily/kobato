@@ -1,9 +1,10 @@
-import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
-import { renderHookWithInklingHost } from '@kobato/sdk/tests/utils/host'
-import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
 import { act } from '@testing-library/react'
 import { createRef, type RefObject } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+
+import { useMusicPlayers } from '../../../src/cards/use-music-players'
+import { renderHookWithInklingHost } from '../../utils/host'
+import { stubMatchMedia } from '../../utils/stub-match-media'
 
 beforeAll(stubMatchMedia)
 

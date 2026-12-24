@@ -1,6 +1,7 @@
-import { isWebmentionReceiveEnabled, requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
+
+import { isWebmentionReceiveEnabled, requireBlogSettingsSection } from '../../../../src/floor/settings/getters'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '../../../utils/blog-settings'
 
 describe('settings/getters — requireBlogSettingsSection', () => {
   it('reads from an explicit pinned bundle, never the process snapshot', () => {

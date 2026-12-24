@@ -1,12 +1,13 @@
 import type { LexicalEditor } from 'lexical'
 
 import { AsideNode, $createAsideNode, $isAsideNode } from '@kobato/document/nodes/base/nodes/aside/AsideNode'
-import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
-import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
 import { $getRoot, $createParagraphNode, $createTextNode } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { editorTest } from '../../../../utils/test-editor'
+import { createDocument } from '../test-helpers'
 
 const editorNodes = [AsideNode]
 

@@ -2,10 +2,11 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getThread, listInbox, unreadCount } from '@kobato/server/domains/notifications/service'
-import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { getThread, listInbox, unreadCount } from '../../../../../src/domains/notifications/service'
+import { finishJobRun, startJobRun } from '../../../../../src/infra/db/job-run-recorder'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

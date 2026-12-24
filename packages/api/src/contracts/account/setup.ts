@@ -1,6 +1,7 @@
-import { optionalErrorMessageDescriptorSchema, uploadFileFactsSchema } from '@kobato/api/contracts/primitives'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { optionalErrorMessageDescriptorSchema, uploadFileFactsSchema } from '../primitives'
 
 export const BACKUP_FILE_MAX_BYTES = 500 * 1024 * 1024
 

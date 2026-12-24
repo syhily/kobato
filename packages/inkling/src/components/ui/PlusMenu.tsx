@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-import PlusIcon from '@kobato/inkling/assets/icons/plus.svg?react'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import PlusIcon from '../../assets/icons/plus.svg?react'
+import { useInklingLabels } from '../../hooks/useInklingLabels'
 
 export function PlusButton({ onClick }: { onClick?: () => void }) {
   const labels = useInklingLabels()

@@ -1,11 +1,12 @@
 import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { kobatoCsrfInterceptor } from '@kobato/server/http/orpc-base'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { ORPCError } from '@orpc/client'
 import { afterEach, describe, expect, it } from 'vitest'
+
+import { kobatoCsrfInterceptor } from '../../../../src/http/orpc-base'
+import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
+import { makePublicCtx } from '../../../utils/mock-ctx'
 
 type CsrfInterceptorOptions = Parameters<typeof kobatoCsrfInterceptor>[0]
 

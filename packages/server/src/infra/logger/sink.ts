@@ -1,4 +1,4 @@
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
+import { registerProductStateReset } from '../test-state'
 
 export interface LogSink {
   push(line: string): void

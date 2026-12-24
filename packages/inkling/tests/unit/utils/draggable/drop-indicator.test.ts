@@ -1,6 +1,7 @@
-import { DROP_INDICATOR_SELECTOR } from '@kobato/inkling/utils/draggable/draggable-constants'
-import { DropIndicator, type DropIndicatorGeometry } from '@kobato/inkling/utils/draggable/drop-indicator'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DROP_INDICATOR_SELECTOR } from '../../../../src/utils/draggable/draggable-constants'
+import { DropIndicator, type DropIndicatorGeometry } from '../../../../src/utils/draggable/drop-indicator'
 
 const droppableBox = { top: 100, left: 20, width: 200, height: 50 }
 const parentPosition = { top: 10, left: 5 }

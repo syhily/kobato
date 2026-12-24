@@ -1,8 +1,9 @@
 import { AsideNode, $createAsideNode, $isAsideNode } from '@kobato/document/nodes/AsideNode'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createParagraphNode, $createTextNode, $getRoot, type EditorConfig, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { updateEditor } from '../../utils/test-editor'
 
 const editorNodes = [AsideNode]
 const asideEditorConfig: EditorConfig = {

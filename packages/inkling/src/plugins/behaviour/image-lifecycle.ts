@@ -2,10 +2,11 @@ import type { CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
 import { $isImageNode, type BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
-import { getDefaultImageCardWidth } from '@kobato/inkling/nodes/base/utils/image-card-widths'
-import { dataSrcToFile } from '@kobato/inkling/utils/data-src-to-file'
-import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { $getNodeByKey } from 'lexical'
+
+import { getDefaultImageCardWidth } from '../../nodes/base/utils/image-card-widths'
+import { dataSrcToFile } from '../../utils/data-src-to-file'
+import { getImageDimensions } from '../../utils/get-image-dimensions'
 
 export interface ImageLifecyclePorts {
   runUpload: (file: File) => unknown

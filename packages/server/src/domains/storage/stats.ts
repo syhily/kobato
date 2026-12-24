@@ -2,7 +2,8 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { BRANDING_SLOTS } from '@kobato/api/floor/settings/sections/assets'
 import { countLocalStorageObjects } from '@kobato/db/sqlite/operations/system/storage'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+
+import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
 
 export interface MigrationStats {
   images: number

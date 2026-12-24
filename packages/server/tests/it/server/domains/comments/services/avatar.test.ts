@@ -5,6 +5,10 @@ import { encodedEmail } from '@kobato/api/floor/auth/security'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { Buffer } from 'node:buffer'
+import sharp from 'sharp'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   DEFAULT_AVATAR_SIZE_BUCKET,
   defaultAvatarPath,
@@ -20,16 +24,13 @@ import {
   resolveAvatarForEmail,
   resolveAvatarSize,
   serveAvatar,
-} from '@kobato/server/domains/comments/services/avatar'
-import { type AvatarEntry, AvatarStatus, get, set } from '@kobato/server/infra/cache/registry'
-import { imageWidth } from '@kobato/server/infra/image/compress'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { Buffer } from 'node:buffer'
-import sharp from 'sharp'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../../src/domains/comments/services/avatar'
+import { type AvatarEntry, AvatarStatus, get, set } from '../../../../../../src/infra/cache/registry'
+import { imageWidth } from '../../../../../../src/infra/image/compress'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../../src/infra/logger'
+import { __setDnsLookupForTests } from '../../../../../../src/infra/safe-fetch'
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 __setDnsLookupForTests(dnsSeam)

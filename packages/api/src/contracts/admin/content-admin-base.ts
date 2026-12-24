@@ -1,13 +1,8 @@
-import {
-  idString,
-  isoDateTime,
-  nullableIdString,
-  nullableIsoDateTime,
-  optionalSafeBoolean,
-} from '@kobato/api/contracts/primitives'
-import { CONTENT_LANGUAGE_MAX_LENGTH } from '@kobato/api/floor/i18n/content-language'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import { CONTENT_LANGUAGE_MAX_LENGTH } from '../../floor/i18n/content-language'
+import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { idString, isoDateTime, nullableIdString, nullableIsoDateTime, optionalSafeBoolean } from '../primitives'
 
 export const slugSchema = z
   .string()

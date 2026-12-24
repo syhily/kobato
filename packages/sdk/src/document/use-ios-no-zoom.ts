@@ -1,5 +1,6 @@
-import { acquireViewportZoomLock, isIosWebKit, releaseViewportZoomLock } from '@kobato/sdk/document/viewport-zoom-lock'
 import { useEffect, useLayoutEffect, useRef } from 'react'
+
+import { acquireViewportZoomLock, isIosWebKit, releaseViewportZoomLock } from './viewport-zoom-lock'
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 

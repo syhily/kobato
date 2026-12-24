@@ -4,22 +4,23 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { computeSecretMasks } from '@kobato/server/domains/settings/services/masks'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { updateBlogSettingsSection } from '../../../../../../src/domains/settings/services/core'
+import { refreshBlogSettings } from '../../../../../../src/domains/settings/services/hydrate'
+import { computeSecretMasks } from '../../../../../../src/domains/settings/services/masks'
 import {
   __clearSectionChangeHandlersForTests,
   registerSectionChangeHandler,
-} from '@kobato/server/domains/settings/services/section-changes'
-import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
-import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/settings/services/section-changes'
+import { SECRET_FIELDS } from '../../../../../../src/floor/settings/secrets'
+import { getBlogSettingsBundleSync } from '../../../../../../src/floor/settings/snapshot'
+import { DomainError } from '../../../../../../src/infra/http/errors'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../../src/infra/logger'
+import { assertInstance, assertRecord, assertString } from '../../../../../utils/assert'
+import { resetBlogSettingsForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
 
 const db = getTestDb()
 

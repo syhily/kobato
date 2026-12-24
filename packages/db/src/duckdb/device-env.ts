@@ -1,5 +1,4 @@
 import type { DuckDBType, DuckDBValue } from '@duckdb/node-api'
-import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 
 import {
   BOOLEAN,
@@ -12,8 +11,11 @@ import {
   UUID,
   VARCHAR,
 } from '@duckdb/node-api'
-import { writerConnection } from '@kobato/db/duckdb/connection'
-import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
+
+import type { AnalyticsWriter } from './connection'
+
+import { writerConnection } from './connection'
+import { runInAnalyticsWriterTransaction } from './transaction'
 
 export interface DeviceEnvServerRow {
   eventId: string

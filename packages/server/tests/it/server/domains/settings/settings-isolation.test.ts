@@ -1,12 +1,13 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
-import { assertRecord, assertString } from '@kobato/server/tests/utils/assert'
-import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { updateBlogSettingsSection } from '../../../../../src/domains/settings/services/core'
+import { __clearSectionChangeHandlersForTests } from '../../../../../src/domains/settings/services/section-changes'
+import { assertRecord, assertString } from '../../../../utils/assert'
+import { resetBlogSettingsForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

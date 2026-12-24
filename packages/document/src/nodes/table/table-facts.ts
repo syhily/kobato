@@ -1,4 +1,4 @@
-import { $isTableCellNode, type TableCellNode, type TableRowNode } from '@kobato/document/nodes/table/TableNodes'
+import { $isTableCellNode, type TableCellNode, type TableRowNode } from './TableNodes'
 
 export function getTableCellTag(cell: TableCellNode): 'th' | 'td' {
   return cell.hasHeader() ? 'th' : 'td'

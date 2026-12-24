@@ -1,16 +1,17 @@
 import type { AdminCategoryUpsertInput } from '@kobato/api/contracts/admin/categories'
 
 import { adminCategoriesContract } from '@kobato/api/rpc/admin/categories'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
 import {
   deleteAdminCategory,
   reorderAdminCategories,
   upsertAdminCategory,
-} from '@kobato/server/domains/taxonomies/categories/services/mutate'
-import { listCategoriesForAdmin } from '@kobato/server/domains/taxonomies/categories/services/query'
-import { makeSimpleEntityVerbs } from '@kobato/server/http/controllers/admin/entity-shared'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { contentWrite } from '@kobato/server/http/rpc-cache'
+} from '../../../domains/taxonomies/categories/services/mutate'
+import { listCategoriesForAdmin } from '../../../domains/taxonomies/categories/services/query'
+import { implementAdmin } from '../../orpc-base'
+import { contentWrite } from '../../rpc-cache'
+import { makeSimpleEntityVerbs } from './entity-shared'
 
 const impl = implementAdmin(adminCategoriesContract)
 

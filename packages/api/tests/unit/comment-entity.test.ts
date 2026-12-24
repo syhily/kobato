@@ -1,5 +1,6 @@
-import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { describe, expect, it } from 'vitest'
+
+import { parseCommentEntity, serializeCommentEntity } from '../../src/contracts/public/comments'
 
 describe('utils/comments', () => {
   describe('parseCommentEntity', () => {

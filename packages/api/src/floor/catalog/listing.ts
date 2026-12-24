@@ -1,5 +1,5 @@
-import type { ListingPostCardWithMetadata } from '@kobato/api/floor/catalog/model'
-import type { SeoMetaDescriptor } from '@kobato/api/floor/catalog/seo/meta'
+import type { ListingPostCardWithMetadata } from './model'
+import type { SeoMetaDescriptor } from './seo/meta'
 
 export interface ListingPageLoaderData<TExtra = undefined> {
   pageNum: number

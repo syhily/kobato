@@ -1,5 +1,5 @@
-import { BaseHorizontalRuleNode } from '@kobato/document/nodes/base/nodes/horizontalrule/HorizontalRuleNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+import { BaseHorizontalRuleNode } from '../base/nodes/horizontalrule/HorizontalRuleNode'
+import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
 
 export const horizontalRuleDeclaration = checkedCardDeclaration({
   nodeType: 'horizontalrule',

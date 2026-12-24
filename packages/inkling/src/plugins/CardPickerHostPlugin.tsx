@@ -1,8 +1,9 @@
 import { resolveCardPicker } from '@kobato/document/nodes/cards/host-card-registry'
-import { useCardPickerState, useCardPickerStore } from '@kobato/inkling/context/CardPickerStoreContext'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey } from 'lexical'
 import { Fragment, useEffect } from 'react'
+
+import { useCardPickerState, useCardPickerStore } from '../context/CardPickerStoreContext'
 export function CardPickerHostPlugin() {
   const [editor] = useLexicalComposerContext()
   const store = useCardPickerStore()

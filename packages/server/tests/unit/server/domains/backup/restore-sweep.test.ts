@@ -1,8 +1,9 @@
-import { RESTORE_TEMP_PREFIX, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/services/restore'
 import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { RESTORE_TEMP_PREFIX, sweepStaleRestoreDirs } from '../../../../../src/domains/backup/services/restore'
 
 const created: string[] = []
 

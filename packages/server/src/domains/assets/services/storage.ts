@@ -1,19 +1,21 @@
 import type { BrandingObjectRef, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BinarySlot, SvgSlot } from '@kobato/server/assets/defaults'
 
 import { BRANDING_SLOTS, type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { createBoundedMap } from '@kobato/api/floor/utils/memo'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { SVG_SLOTS } from '@kobato/server/assets/defaults'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
-import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
 import { createHash } from 'node:crypto'
+
+import type { BinarySlot, SvgSlot } from '../../../assets/defaults'
+
+import { SVG_SLOTS } from '../../../assets/defaults'
+import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
+import { getLogger } from '../../../infra/logger'
+import { StorageObjectNotFound } from '../../../infra/storage/backend'
+import { activeBackend, backendFor } from '../../../infra/storage/registry'
+import { refreshBlogSettings } from '../../settings/services/hydrate'
 
 const log = getLogger('branding.storage')
 

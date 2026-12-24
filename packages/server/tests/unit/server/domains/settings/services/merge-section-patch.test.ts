@@ -1,6 +1,7 @@
-import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
+
+import { mergeSectionPatch } from '../../../../../../src/domains/settings/services/merge-section-patch'
+import { assertRecord } from '../../../../../utils/assert'
 
 describe('domains/settings/services — mergeSectionPatch', () => {
   it('merges records recursively and leaves untouched keys alone', () => {

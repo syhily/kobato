@@ -1,13 +1,15 @@
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
-import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { type AudioNodeInstance, $createAudioNode } from '@kobato/document/nodes/AudioNode'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ComposerKit } from '../../utils/composer-kit'
+
+import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
+import { renderInComposer } from '../../utils/composer-kit'
 
 interface AudioDataset {
   src?: string

@@ -1,33 +1,30 @@
 import type { AuthSigninViewAction, AuthStatusOutput } from '@kobato/api/contracts/account/auth'
-import type { AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
 
 import { AUTH_SIGNIN_VIEW_ACTIONS, AUTH_STATUS_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { logout } from '@kobato/server/domains/auth/primitives'
-import { handleCredentialLogin } from '@kobato/server/domains/auth/services/credential'
-import { handleIdentify } from '@kobato/server/domains/auth/services/identify'
-import { handleMagicLinkConsume } from '@kobato/server/domains/auth/services/magic-link'
+
+import type { AuthFlowResult } from '../../../domains/auth/services/shared'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { logout } from '../../../domains/auth/primitives'
+import { handleCredentialLogin } from '../../../domains/auth/services/credential'
+import { handleIdentify } from '../../../domains/auth/services/identify'
+import { handleMagicLinkConsume } from '../../../domains/auth/services/magic-link'
 import {
   handleOtpCancel,
   handleOtpResend,
   handleOtpVerify,
   readLivePendingOtp,
-} from '@kobato/server/domains/auth/services/otp'
-import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/auth/services/password-reset'
-import { authFlowError, authFlowMessage } from '@kobato/server/domains/auth/services/shared'
-import { destroySession } from '@kobato/server/domains/auth/session-storage'
-import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
-import { hasApprovedComments } from '@kobato/server/domains/comments/services/public-query'
-import {
-  authFlowContext,
-  authFlowFormData,
-  safeActionRedirect,
-  authFlowOutputOf,
-} from '@kobato/server/http/controllers/account/auth-shared'
-import { implementPublic } from '@kobato/server/http/orpc-base'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
+} from '../../../domains/auth/services/otp'
+import { requestPasswordReset, resetPasswordWithToken } from '../../../domains/auth/services/password-reset'
+import { authFlowError, authFlowMessage } from '../../../domains/auth/services/shared'
+import { destroySession } from '../../../domains/auth/session-storage'
+import { peekToken } from '../../../domains/auth/verification-tokens'
+import { hasApprovedComments } from '../../../domains/comments/services/public-query'
+import { descriptorFor } from '../../../infra/http/errors'
+import { implementPublic } from '../../orpc-base'
+import { authFlowContext, authFlowFormData, safeActionRedirect, authFlowOutputOf } from './auth-shared'
 
 const VIEW_ACTIONS: readonly string[] = AUTH_SIGNIN_VIEW_ACTIONS
 

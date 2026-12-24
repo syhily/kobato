@@ -1,6 +1,7 @@
 import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { diffAuditedEdges } from '@tests/arch/repo-graph'
 import { importDeclarations, importsOf, specifiersOf, type ImportOccurrence } from '@tests/arch/repo-imports'
+import { resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
 const SERVER_DIR = 'packages/server/src'
@@ -35,12 +36,22 @@ function classify(serverPath: string): Classified {
 const scanned = walkFiles(SERVER_DIR).flatMap((file) => {
   const path = file.slice(SERVER_DIR.length + 1)
   const source = classify(path)
-  return specifiersOf(file).map((specifier) => ({
-    path,
-    specifier,
-    source,
-    target: specifier.startsWith(SERVER_SPECIFIER) ? classify(specifier.slice(SERVER_SPECIFIER.length)) : null,
-  }))
+  return specifiersOf(file).map((specifier) => {
+    const resolved = resolveImport(file, specifier)
+    const isServerInternal = specifier.startsWith(SERVER_SPECIFIER) || resolved?.startsWith(`${SERVER_DIR}/`) === true
+    const serverRel = isServerInternal
+      ? specifier.startsWith(SERVER_SPECIFIER)
+        ? specifier.slice(SERVER_SPECIFIER.length)
+        : (resolved ?? '').slice(SERVER_DIR.length + 1)
+      : ''
+    return {
+      path,
+      specifier,
+      source,
+      target: isServerInternal ? classify(serverRel) : null,
+      serverRel,
+    }
+  })
 })
 
 function offendersOf(entries: typeof scanned): string[] {
@@ -156,7 +167,9 @@ describe('server layers', () => {
 
   it('nothing inside the package imports the composition root', () => {
     const offenders = offendersOf(
-      scanned.filter((entry) => entry.specifier.startsWith('@kobato/server/bootstrap/start-kobato')),
+      scanned.filter(
+        (entry) => entry.serverRel === 'bootstrap/start-kobato.ts' || entry.serverRel === 'bootstrap/start-kobato',
+      ),
     )
     expect(
       offenders,
@@ -176,7 +189,7 @@ describe('server layers', () => {
       }
       const file = entry.path.slice('render/'.length)
       const sites = actual.get(file) ?? []
-      sites.push(entry.specifier.slice(SERVER_SPECIFIER.length))
+      sites.push(entry.serverRel.replace(/\.ts$/, ''))
       actual.set(file, sites)
     }
 

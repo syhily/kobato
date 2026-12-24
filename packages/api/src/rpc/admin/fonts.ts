@@ -9,8 +9,8 @@ import {
   adminFontUploadOutputDto,
   listFontsOutputDto,
   setFontSlotInputDto,
-} from '@kobato/api/contracts/admin/fonts'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/fonts'
+import { defineProcedure } from '../define-procedure'
 
 export const adminFontsContract = {
   list: defineProcedure({ method: 'GET', path: '/admin/fonts/list' })

@@ -1,9 +1,11 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { representationRevisionsFor } from '../../../../../src/floor/settings/representation-scopes'
+import { getBlogSettingsBundleSync } from '../../../../../src/floor/settings/snapshot'
+import { APP_VERSION } from '../../../../../src/infra/app-identity'
 import {
   __resetCacheCountersForTests,
   bumpCounter,
@@ -12,10 +14,9 @@ import {
   get,
   getCounter,
   through,
-} from '@kobato/server/infra/cache/registry'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/cache/registry'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -181,7 +182,7 @@ describe('cache registry (integration)', () => {
 
     const { writeFileSync } = await import('node:fs')
     const path = await import('node:path')
-    const { resolveCacheRoot } = await import('@kobato/server/infra/cache/file-store')
+    const { resolveCacheRoot } = await import('../../../../../src/infra/cache/file-store')
     writeFileSync(path.join(resolveCacheRoot(), 'searchResult', '_generation'), '9')
     __resetCacheCountersForTests()
 

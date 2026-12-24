@@ -1,8 +1,8 @@
-import type { CorePluginEntry } from '@kobato/inkling/plugins/core-plugin-list'
+import type { CorePluginEntry } from './core-plugin-list'
 
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import { GatedEmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
-import InklingNestedEditorPlugin from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
+import { CARDLESS_CORE_PLUGINS } from './cardless-core-plugins'
+import { GatedEmojiPickerPlugin } from './EmojiPickerPlugin'
+import InklingNestedEditorPlugin from './InklingNestedEditorPlugin'
 
 export const NESTED_CORE_PLUGINS: readonly CorePluginEntry[] = [
   ...CARDLESS_CORE_PLUGINS,

@@ -3,10 +3,11 @@ import type { SerializedEditorState } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { EDITOR_BASE_NODES } from '@kobato/document/nodes/base-nodes'
-import { useEditorBodyReset } from '@kobato/inkling/hooks/use-editor-body-reset'
 import { createHeadlessEditor } from '@lexical/headless'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+
+import { useEditorBodyReset } from '../../../src/hooks/use-editor-body-reset'
 
 function commentBody(text: string): CommentEditorState {
   return unsafeCast<CommentEditorState>({

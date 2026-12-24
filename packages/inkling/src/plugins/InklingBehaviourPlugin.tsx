@@ -1,19 +1,20 @@
 import type { LexicalEditor } from 'lexical'
 
 import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
-import { useCardPickerStore } from '@kobato/inkling/context/CardPickerStoreContext'
-import { useCardSelectionStore } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { getModifierState } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
-import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
-import { registerCardSelection } from '@kobato/inkling/plugins/behaviour/register-card-selection'
-import { registerClickAndCut } from '@kobato/inkling/plugins/behaviour/register-click-and-cut'
-import { registerKeyboardNavigation } from '@kobato/inkling/plugins/behaviour/register-keyboard-navigation'
-import { registerLinkMatching } from '@kobato/inkling/plugins/behaviour/register-link-matching'
-import { registerMouseEvents } from '@kobato/inkling/plugins/behaviour/register-mouse-events'
-import { registerPasteHandler } from '@kobato/inkling/plugins/behaviour/register-paste-handler'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { mergeRegister } from '@lexical/utils'
 import { type RefObject, useEffect, useMemo } from 'react'
+
+import { useCardPickerStore } from '../context/CardPickerStoreContext'
+import { useCardSelectionStore } from '../context/CardSelectionStoreContext'
+import { getModifierState } from './behaviour/clipboard-protocol'
+import { registerCardCommands } from './behaviour/register-card-commands'
+import { registerCardSelection } from './behaviour/register-card-selection'
+import { registerClickAndCut } from './behaviour/register-click-and-cut'
+import { registerKeyboardNavigation } from './behaviour/register-keyboard-navigation'
+import { registerLinkMatching } from './behaviour/register-link-matching'
+import { registerMouseEvents } from './behaviour/register-mouse-events'
+import { registerPasteHandler } from './behaviour/register-paste-handler'
 interface InklingBehaviourPluginProps {
   containerElem?: RefObject<HTMLElement | null>
   cursorDidExitAtTop?: () => void

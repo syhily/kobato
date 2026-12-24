@@ -1,8 +1,9 @@
-import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createLazyProviderFactory, type CollaborationChunk } from '@kobato/inkling/services/lazy-collaboration'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { LexicalProviderFactory } from '../../../src/context/InklingCollaborationContext'
+
+import { createLazyProviderFactory, type CollaborationChunk } from '../../../src/services/lazy-collaboration'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

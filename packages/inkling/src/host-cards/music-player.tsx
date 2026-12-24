@@ -9,14 +9,15 @@ import {
 } from '@kobato/document/headless/cards/music-player'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { defineCard } from '@kobato/document/nodes/cards/host-cards'
-import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling/components/ui/CardActionToolbar'
-import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
-import { useCardPicker } from '@kobato/inkling/hooks/useCardPicker'
-import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
-import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { MusicPlayerCard } from '@kobato/sdk/cards/music-player/music-player'
 import { useInklingI18n, type InklingTranslate } from '@kobato/sdk/context/InklingHostContext'
 import { Music2Icon } from 'lucide-react'
+
+import { CardActionToolbar, type CardToolbarItem } from '../components/ui/CardActionToolbar'
+import { useCardChrome } from '../hooks/useCardChrome'
+import { useCardPicker } from '../hooks/useCardPicker'
+import { DELETE_CARD_COMMAND } from '../plugins/behaviour/commands'
+import { inklingHostCardMatches } from './menu-matches'
 
 export const BaseMusicPlayerNode = class extends generateDecoratorNode({
   nodeType: MUSIC_PLAYER_NODE_TYPE,

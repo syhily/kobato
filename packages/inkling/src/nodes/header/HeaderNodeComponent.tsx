@@ -1,18 +1,19 @@
-import type { HeaderNodeInstance } from '@kobato/inkling/nodes/HeaderNode'
-
-import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
-import { HeaderCard } from '@kobato/inkling/components/ui/cards/HeaderCard/HeaderCard'
-import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { useInklingUploadSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
-import { useHeaderBackgroundImage } from '@kobato/inkling/hooks/useHeaderBackgroundImage'
-import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
-import usePinturaEditor from '@kobato/inkling/hooks/usePinturaEditor'
-import { headerFieldWriter } from '@kobato/inkling/nodes/header/header-field-writer'
-import { $isHeaderNode } from '@kobato/inkling/nodes/HeaderNode'
-import { headerBackgroundUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { type ChangeEvent, useEffect } from 'react'
+
+import type { HeaderNodeInstance } from '../HeaderNode'
+
+import { CardActionToolbar } from '../../components/ui/CardActionToolbar'
+import { HeaderCard } from '../../components/ui/cards/HeaderCard/HeaderCard'
+import { useCardIsEditing } from '../../context/CardSelectionStoreContext'
+import { useInklingUploadSettings } from '../../context/InklingHostIntegrationContext'
+import { useCardChrome } from '../../hooks/useCardChrome'
+import { useHeaderBackgroundImage } from '../../hooks/useHeaderBackgroundImage'
+import { useMediaCardUpload } from '../../hooks/useMediaCardUpload'
+import usePinturaEditor from '../../hooks/usePinturaEditor'
+import { $isHeaderNode } from '../HeaderNode'
+import { headerBackgroundUploadIntent } from '../upload-intent'
+import { headerFieldWriter } from './header-field-writer'
 interface HeaderNodeComponentProps {
   alignment: string
   backgroundColor: string

@@ -1,5 +1,6 @@
-import { generateToken, sha256, TOKEN_LEN_RE } from '@kobato/server/infra/crypto/tokens'
 import { describe, expect, it } from 'vitest'
+
+import { generateToken, sha256, TOKEN_LEN_RE } from '../../../../../src/infra/crypto/tokens'
 
 describe('infra/crypto/tokens', () => {
   describe('generateToken', () => {

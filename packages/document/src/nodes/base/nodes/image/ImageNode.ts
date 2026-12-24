@@ -1,20 +1,21 @@
-import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 import type { EditorState, LexicalEditor, NodeKey } from 'lexical'
 import type { ComponentType } from 'react'
 
-import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/document/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '../../card-specs'
+import type { CardImportSpec } from '../../import-spec'
+
+import { strOr } from '../../../../utils/value-guards'
+import { transientInitialFileProp, transientTriggerFileDialogProp } from '../../card-specs'
 import {
   generateDecoratorNode,
   redactDataUrlValue,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/document/nodes/base/generate-decorator-node'
-import { captionEditorSpecBase } from '@kobato/document/nodes/base/nodes/caption-editor-spec'
-import { renderImageNode } from '@kobato/document/nodes/base/nodes/image/image-renderer'
-import { readImageAttributesFromElement } from '@kobato/document/nodes/base/utils/read-image-attributes-from-element'
-import { strOr } from '@kobato/document/utils/value-guards'
+} from '../../generate-decorator-node'
+import { readImageAttributesFromElement } from '../../utils/read-image-attributes-from-element'
+import { captionEditorSpecBase } from '../caption-editor-spec'
+import { renderImageNode } from './image-renderer'
 
 const isSelectorComponent = (value: unknown): value is ComponentType<{ nodeKey: NodeKey }> =>
   typeof value === 'function'

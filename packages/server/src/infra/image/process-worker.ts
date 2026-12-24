@@ -1,10 +1,11 @@
-import '@kobato/server/infra/distribution/native-require'
-import type { DomainErrorWire } from '@kobato/server/infra/http/errors'
+import '../distribution/native-require'
 import type { Metadata, Sharp } from 'sharp'
 
 import { rgbaToThumbHash } from '@kobato/api/floor/assets/thumbhash'
 import { parentPort } from 'node:worker_threads'
 import sharp from 'sharp'
+
+import type { DomainErrorWire } from '../http/errors'
 
 const THUMBHASH_MAX_DIMENSION = 100
 const MAX_INPUT_PIXELS = 50_000_000

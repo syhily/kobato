@@ -1,7 +1,8 @@
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Buffer } from 'node:buffer'
+
+import { registerProductStateReset } from '../test-state'
 
 interface MemoryBudget {
   maxEntries: number

@@ -1,4 +1,4 @@
-import { createPressThresholdSession } from '@kobato/inkling/utils/draggable/press-threshold-session'
+import { createPressThresholdSession } from './press-threshold-session'
 
 export const DRAG_START_THRESHOLD = 1
 

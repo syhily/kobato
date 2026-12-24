@@ -1,21 +1,22 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import { call } from '@orpc/server'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
-import { __getRealtimeConnectionCountForTests } from '@kobato/server/domains/analytics/services/realtime-connections'
-import { analyticsRouter } from '@kobato/server/http/controllers/admin/analytics.controller'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+} from '../../../../../src/bootstrap/analytics-lifecycle'
+import { __getRealtimeConnectionCountForTests } from '../../../../../src/domains/analytics/services/realtime-connections'
+import { analyticsRouter } from '../../../../../src/http/controllers/admin/analytics.controller'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
-} from '@kobato/server/tests/utils/analytics-db'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { call } from '@orpc/server'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../utils/analytics-db'
+import { makeAuthedCtx } from '../../../../utils/mock-ctx'
 
 let analyticsHandle: AnalyticsHandle
 

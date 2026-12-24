@@ -1,8 +1,8 @@
 import type { MultilineElementTransformer } from '@lexical/markdown'
 
-import { codeBlockFence, stripFenceLines } from '@kobato/document/markdown/card-shortcuts'
-import { FENCE_END_REGEXP, FENCE_IMPORT_REGEXP } from '@kobato/document/markdown/grammar'
-import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
+import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '../nodes/CodeBlockNode'
+import { codeBlockFence, stripFenceLines } from './card-shortcuts'
+import { FENCE_END_REGEXP, FENCE_IMPORT_REGEXP } from './grammar'
 
 export const CODE_FENCE: MultilineElementTransformer = {
   dependencies: [CodeBlockNode],

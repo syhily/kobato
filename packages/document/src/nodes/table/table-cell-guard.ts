@@ -1,10 +1,11 @@
 import type { ElementNode, LexicalEditor, LexicalNode } from 'lexical'
 
-import { $isFootnoteRefNode } from '@kobato/document/nodes/footnote/FootnoteRefNode'
-import { $isMathInlineNode } from '@kobato/document/nodes/math/MathInlineNode'
-import { registerNodeTransformIfPresent } from '@kobato/document/transforms/register-node-transform'
 import { TableCellNode } from '@lexical/table'
 import { $createParagraphNode, $isElementNode, $isParagraphNode } from 'lexical'
+
+import { registerNodeTransformIfPresent } from '../../transforms/register-node-transform'
+import { $isFootnoteRefNode } from '../footnote/FootnoteRefNode'
+import { $isMathInlineNode } from '../math/MathInlineNode'
 
 const ILLEGAL_CELL_INLINE_NODES: ReadonlyArray<(node: LexicalNode) => boolean> = [$isMathInlineNode, $isFootnoteRefNode]
 function $isIllegalCellInlineNode(node: LexicalNode): boolean {

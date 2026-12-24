@@ -1,13 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { logger, root } from '@kobato/server/infra/logger'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+
+import { logger, root } from '../../../../../src/infra/logger'
 import {
   __resetLogSinkForTests,
   clearLogSink,
   pushLogLine,
   setLogSink,
   type LogSink,
-} from '@kobato/server/infra/logger/sink'
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+} from '../../../../../src/infra/logger/sink'
 
 const originalRootLevel = root.level
 

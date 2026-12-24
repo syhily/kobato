@@ -1,16 +1,17 @@
 import { DEFAULT_TRANSFORMERS } from '@kobato/document/markdown/transformers'
 import { MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
-import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
-import InklingEditor from '@kobato/inkling/components/InklingEditor'
-import InklingSurface from '@kobato/inkling/components/InklingSurface'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import MarkdownShortcutPlugin from '@kobato/inkling/plugins/MarkdownShortcutPlugin'
-import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { MarkdownShortcutPlugin as LexicalMarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin'
 import { render } from '@testing-library/react'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import InklingComposerBase from '../../../src/components/InklingComposerBase'
+import InklingEditor from '../../../src/components/InklingEditor'
+import InklingSurface from '../../../src/components/InklingSurface'
+import { CARDLESS_CORE_PLUGINS } from '../../../src/plugins/cardless-core-plugins'
+import MarkdownShortcutPlugin from '../../../src/plugins/MarkdownShortcutPlugin'
+import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
 
 vi.mock('@lexical/react/LexicalMarkdownShortcutPlugin', () => ({
   MarkdownShortcutPlugin: vi.fn(() => null),

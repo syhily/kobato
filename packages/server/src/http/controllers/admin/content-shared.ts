@@ -1,17 +1,19 @@
 import type { ContentRestoreResult } from '@kobato/api/contracts/admin/content-entity'
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import type { UpsertMetaInputBase } from '@kobato/server/domains/content/entities/descriptor'
-import type { EntityMutations } from '@kobato/server/domains/content/entities/mutate'
-import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
-import type { EntityVerbContext, EntityVerbHandler } from '@kobato/server/http/controllers/admin/entity-shared'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
+
+import type { ViewerIdentity } from '../../../domains/auth/rbac'
+import type { UpsertMetaInputBase } from '../../../domains/content/entities/descriptor'
+import type { EntityMutations } from '../../../domains/content/entities/mutate'
+import type { ContentType } from '../../../domains/content/schemas/revision'
+import type { EntityVerbContext, EntityVerbHandler } from './entity-shared'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { formatWarningDescriptors } from '../../../infra/http/errors'
+import { createServerTranslator } from '../../../infra/i18n'
+import { localizedOrpcError } from '../../orpc-base'
 
 export interface ContentEntityVerbs<
   TWireInput extends { id?: string },

@@ -21,13 +21,14 @@ import {
   listPublicFriendRows,
   updateFriend,
 } from '@kobato/db/sqlite/operations/engagement/friend'
-import { sendNewFriendApplication } from '@kobato/server/domains/friends/email'
-import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
-import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { getGeneralWebsite } from '@kobato/server/infra/storage/public-url'
-import { backendFor } from '@kobato/server/infra/storage/registry'
+
+import { fireAndForgetNotify } from '../../infra/email/admin-notification'
+import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
+import { getGeneralWebsite } from '../../infra/storage/public-url'
+import { backendFor } from '../../infra/storage/registry'
+import { hydrateImageRefs } from '../images/services/enhance'
+import { sendNewFriendApplication } from './email'
 
 const log = getLogger('friends.service')
 

@@ -1,12 +1,13 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { AudioNode, $createAudioNode, type AudioNodeInstance as AudioNodeType } from '@kobato/document/nodes/AudioNode'
-import { audioUploadIntent } from '@kobato/inkling/nodes/upload-intent'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
-const ink_utils_get_audio_metadata = await import('@kobato/inkling/utils/get-audio-metadata')
+import { audioUploadIntent } from '../../../src/nodes/upload-intent'
+import { tick, updateEditor } from '../../utils/test-editor'
+
+const ink_utils_get_audio_metadata = await import('../../../src/utils/get-audio-metadata')
 const getAudioMetadataSpy = vi
   .spyOn(ink_utils_get_audio_metadata, 'getAudioMetadata')
   .mockImplementation(unsafeCast<typeof ink_utils_get_audio_metadata.getAudioMetadata>(vi.fn()))

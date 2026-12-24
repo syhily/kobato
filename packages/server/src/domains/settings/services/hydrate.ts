@@ -12,12 +12,13 @@ import {
 } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingsByScopePrefix, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { buildDefaultSectionPayloads } from '@kobato/server/domains/settings/sections/registry'
-import { migrateLegacySiteIdentityLocale } from '@kobato/server/domains/settings/services/locale-migration'
-import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/floor/settings/snapshot'
-import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import { SECRET_FIELDS } from '../../../floor/settings/secrets'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '../../../floor/settings/snapshot'
+import { decryptIfNeeded } from '../../../infra/crypto/secret-encryption'
+import { getLogger } from '../../../infra/logger'
+import { buildDefaultSectionPayloads } from '../sections/registry'
+import { migrateLegacySiteIdentityLocale } from './locale-migration'
 
 const log = getLogger('settings.snapshot')
 

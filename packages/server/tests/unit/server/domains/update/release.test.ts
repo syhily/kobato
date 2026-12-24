@@ -1,9 +1,10 @@
-import { fetchLatestRelease, parseRepo } from '@kobato/server/domains/update/release'
-import { ReleaseFeedError } from '@kobato/server/infra/distribution/update-feed'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { assertInstance, assertString } from '@kobato/server/tests/utils/assert'
 import process from 'node:process'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { fetchLatestRelease, parseRepo } from '../../../../../src/domains/update/release'
+import { ReleaseFeedError } from '../../../../../src/infra/distribution/update-feed'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { assertInstance, assertString } from '../../../../utils/assert'
 
 const fetchMock = vi.fn<typeof globalThis.fetch>()
 

@@ -1,5 +1,6 @@
-import { stripL3Markers, tagL3InDetails } from '@kobato/server/domains/audit/privacy'
 import { describe, expect, it } from 'vitest'
+
+import { stripL3Markers, tagL3InDetails } from '../../../../../src/domains/audit/privacy'
 
 describe('audit/privacy', () => {
   describe('tagL3InDetails', () => {

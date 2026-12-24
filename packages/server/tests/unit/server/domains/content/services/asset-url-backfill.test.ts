@@ -1,10 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { describe, expect, it } from 'vitest'
+
 import {
   rewriteAssetReference,
   rewriteLexicalBodyAssetUrls,
-} from '@kobato/server/domains/content/services/asset-url-backfill'
-import { lexicalBodyWith, lexicalImage } from '@kobato/server/tests/utils/lexical'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/content/services/asset-url-backfill'
+import { lexicalBodyWith, lexicalImage } from '../../../../../utils/lexical'
 
 const CDN = 'https://cdn.example.com'
 

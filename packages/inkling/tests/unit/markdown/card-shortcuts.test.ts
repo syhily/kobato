@@ -1,6 +1,5 @@
 import { $fireFenceKeyboardShortcut, $insertCodeBlockForShortcut } from '@kobato/document/markdown/card-shortcuts'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -12,6 +11,8 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import { createTestEditor, updateEditor } from '../../utils/test-editor'
 
 async function setupParagraph(editor: LexicalEditor, text: string) {
   await updateEditor(editor, () => {

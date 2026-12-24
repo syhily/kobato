@@ -1,7 +1,5 @@
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { Env } from '@kobato/server/http/hono-env'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import {
@@ -14,16 +12,22 @@ import {
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { Hono } from 'hono'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { BlogSession } from '../../../../src/domains/auth/session-storage'
+import type { Env } from '../../../../src/http/hono-env'
+
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../src/infra/logger'
+import { __resetRateLimitsForTests } from '../../../../src/infra/rate-limit'
 import {
   createStagedUpload,
   readStagedUpload,
   type StagedUploadRecord,
-} from '@kobato/server/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { adminSession, authorSession, emptySession } from '@kobato/server/tests/utils/session'
+} from '../../../../src/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../utils/integration-db'
+import { adminSession, authorSession, emptySession } from '../../../utils/session'
 import {
   MIB,
   STAGED_UPLOADS_T0 as T0,
@@ -35,10 +39,8 @@ import {
   holdStagedUploadTurn,
   stagedDataSize,
   streamOf,
-} from '@kobato/server/tests/utils/staged-uploads'
-import { createRpcApp, rpcFailure } from '@kobato/server/tests/utils/tus-harness'
-import { Hono } from 'hono'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../utils/staged-uploads'
+import { createRpcApp, rpcFailure } from '../../../utils/tus-harness'
 
 const db = getTestDb()
 

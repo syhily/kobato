@@ -4,22 +4,23 @@ import type { AddressInfo } from 'node:net'
 
 import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { serverConfig } from '@kobato/server/infra/config'
-import { root } from '@kobato/server/infra/logger'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { serverConfig } from '../../../../src/infra/config'
+import { root } from '../../../../src/infra/logger'
 
 vi.mock('@hono/node-server', () => ({
   serve: vi.fn(),
 }))
 
-vi.mock('@kobato/server/http/middleware-pipeline', () => ({
+vi.mock('../../../../src/http/middleware-pipeline', () => ({
   configureMiddleware: vi.fn(),
 }))
 
 const { serve } = await import('@hono/node-server')
-const { configureMiddleware } = await import('@kobato/server/http/middleware-pipeline')
-const { createKobatoApp, listenKobato } = await import('@kobato/server/http/kobato-app')
-const { configureRestart, restartServer } = await import('@kobato/server/infra/lifecycle')
+const { configureMiddleware } = await import('../../../../src/http/middleware-pipeline')
+const { createKobatoApp, listenKobato } = await import('../../../../src/http/kobato-app')
+const { configureRestart, restartServer } = await import('../../../../src/infra/lifecycle')
 
 const serveMock = vi.mocked(serve)
 const configureMiddlewareMock = vi.mocked(configureMiddleware)

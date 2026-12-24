@@ -1,18 +1,20 @@
+import type { ElementNode, LexicalEditor, LexicalNode, TextNode } from 'lexical'
+
+import { $isLinkNode } from '@lexical/link'
+import { $getRoot, $isDecoratorNode, $isElementNode, $isLineBreakNode, $isParagraphNode, $isTextNode } from 'lexical'
+
 import type {
   ExportDOMOptions,
   ExportDOMOutputType,
   InlineMarkupExporter,
   InlineMarkupTextEntity,
-} from '@kobato/document/nodes/base/export-dom'
-import type { ElementNode, LexicalEditor, LexicalNode, TextNode } from 'lexical'
+} from '../../nodes/base/export-dom'
 
-import { HTML_POST_PROCESSORS, isTrailingRunNode } from '@kobato/document/html/renderer/post-process'
-import elementTransformers from '@kobato/document/html/renderer/transformers/index'
-import TextContent from '@kobato/document/html/renderer/utils/TextContent'
-import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
-import { createRenderContext } from '@kobato/document/nodes/base/render-context'
-import { $isLinkNode } from '@lexical/link'
-import { $getRoot, $isDecoratorNode, $isElementNode, $isLineBreakNode, $isParagraphNode, $isTextNode } from 'lexical'
+import { $isInklingCard } from '../../nodes/base/InklingDecoratorNode'
+import { createRenderContext } from '../../nodes/base/render-context'
+import { HTML_POST_PROCESSORS, isTrailingRunNode } from './post-process'
+import elementTransformers from './transformers/index'
+import TextContent from './utils/TextContent'
 
 function hasInlineMarkupProbe(node: LexicalNode): node is LexicalNode & InlineMarkupTextEntity {
   return 'isInlineMarkupEntity' in node && typeof node.isInlineMarkupEntity === 'function'

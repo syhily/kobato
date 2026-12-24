@@ -2,10 +2,11 @@ import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ButtonNode } from '@kobato/document/nodes/ButtonNode'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+
+import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
+import { renderInComposer } from '../../utils/composer-kit'
 
 class ResizeObserverMock {
   observe = vi.fn()

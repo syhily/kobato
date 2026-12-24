@@ -1,5 +1,5 @@
-import { BaseHtmlNode } from '@kobato/document/nodes/base/nodes/html/HtmlNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+import { BaseHtmlNode } from '../base/nodes/html/HtmlNode'
+import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
 
 export const htmlDeclaration = checkedCardDeclaration({
   nodeType: 'html',

@@ -4,9 +4,10 @@ import type { EntityTarget } from '@kobato/db/sqlite/target'
 import { databaseOf } from '@kobato/db/sqlite/database'
 import { incrementMetricPvBatch } from '@kobato/db/sqlite/operations/system/metric'
 import { targetKey } from '@kobato/db/sqlite/target'
-import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
-import { FlushLoop } from '@kobato/server/infra/db/insert-batcher'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import { getBatcher, registerBatcher, requireBatcher } from '../../../infra/db/batcher-registry'
+import { FlushLoop } from '../../../infra/db/insert-batcher'
+import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('metrics.batcher')
 

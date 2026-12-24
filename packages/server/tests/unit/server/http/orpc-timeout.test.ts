@@ -1,16 +1,17 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { RPCHandler } from '@orpc/server/fetch'
+import { TimeoutHandlerPlugin } from '@orpc/server/plugins'
+import { describe, expect, it } from 'vitest'
+import z from 'zod'
+
 import {
   DEFAULT_RPC_TIMEOUT_MS,
   implementPublic,
   kobatoRpcTimeoutMs,
   kobatoTimeoutInterceptor,
-} from '@kobato/server/http/orpc-base'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { RPCHandler } from '@orpc/server/fetch'
-import { TimeoutHandlerPlugin } from '@orpc/server/plugins'
-import { describe, expect, it } from 'vitest'
-import z from 'zod'
+} from '../../../../src/http/orpc-base'
+import { makePublicCtx } from '../../../utils/mock-ctx'
 
 const contract = {
   slow: defineProcedure({ method: 'POST', path: '/timeout-test/slow' }, { requestTimeoutMs: 20 })

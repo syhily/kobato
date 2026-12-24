@@ -1,16 +1,11 @@
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
-import type { MetricAttributes } from '@kobato/server/infra/trace/facade'
-import type {
-  DbEngine,
-  DbOutcome,
-  ImageOperation,
-  ImageSizeBucket,
-  RumRelayOutcome,
-} from '@kobato/server/infra/trace/sanitize'
 
-import { TRACE_METRIC_NAMES as METRIC } from '@kobato/server/floor/settings/telemetry/metrics'
-import { counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
-import { sanitizeAttributeValue } from '@kobato/server/infra/trace/sanitize'
+import type { MetricAttributes } from './facade'
+import type { DbEngine, DbOutcome, ImageOperation, ImageSizeBucket, RumRelayOutcome } from './sanitize'
+
+import { TRACE_METRIC_NAMES as METRIC } from '../../floor/settings/telemetry/metrics'
+import { counter, histogram, upDownCounter } from './facade'
+import { sanitizeAttributeValue } from './sanitize'
 
 export type MetricName = (typeof METRIC)[keyof typeof METRIC]
 

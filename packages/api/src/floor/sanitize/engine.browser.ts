@@ -1,7 +1,8 @@
-import type { SanitizeStrategyConfig } from '@kobato/api/floor/sanitize/config'
-
-import { createPurifySanitizer } from '@kobato/api/floor/sanitize/purify-core'
 import createDOMPurify from 'dompurify'
+
+import type { SanitizeStrategyConfig } from './config'
+
+import { createPurifySanitizer } from './purify-core'
 
 const sanitize = createPurifySanitizer(createDOMPurify())
 

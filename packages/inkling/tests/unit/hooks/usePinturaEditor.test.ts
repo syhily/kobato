@@ -1,12 +1,13 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
-import usePinturaEditor from '@kobato/inkling/hooks/usePinturaEditor'
-import { resolveLabels, type InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { type ReactNode, createElement, useMemo } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_analytics = await import('@kobato/inkling/utils/analytics')
+import InklingUiPrefsContext from '../../../src/context/InklingUiPrefsContext'
+import usePinturaEditor from '../../../src/hooks/usePinturaEditor'
+import { resolveLabels, type InklingLabelsInput } from '../../../src/labels/inkling-labels'
+
+const ink_utils_analytics = await import('../../../src/utils/analytics')
 vi.spyOn(ink_utils_analytics, 'default').mockImplementation(unsafeCast<typeof ink_utils_analytics.default>(vi.fn()))
 
 afterAll(() => {

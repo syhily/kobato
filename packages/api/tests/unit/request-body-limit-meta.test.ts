@@ -1,5 +1,6 @@
-import { collectRpcMetadata } from '@kobato/api/rpc/metadata'
 import { describe, expect, it } from 'vitest'
+
+import { collectRpcMetadata } from '../../src/rpc/metadata'
 
 const EXPECTED = new Map([
   ['/rpc/admin/backup/uploadRestoreDecrypt', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],

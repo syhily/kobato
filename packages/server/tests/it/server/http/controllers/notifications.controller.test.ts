@@ -2,15 +2,16 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { notifyAdmins } from '@kobato/server/domains/notifications/service'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { callRpc } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
+import { notifyAdmins } from '../../../../../src/domains/notifications/service'
+import { __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
+import { assertRecord } from '../../../../utils/assert'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { makeAuthedCtx, makePublicCtx } from '../../../../utils/mock-ctx'
+import { callRpc } from '../../../../utils/rpc-call'
 
 const db = getTestDb()
 

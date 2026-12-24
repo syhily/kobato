@@ -1,16 +1,18 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
 import type { RevisionContract } from '@kobato/api/rpc/admin/revision'
-import type { ContentEntityAdapter, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/content/lifecycle'
-import type { ContractImplementer } from '@kobato/server/http/contract-implementation'
-import type { AuthedHandlerContext, HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { saveBody } from '@kobato/server/domains/content/lifecycle'
-import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/services/read'
-import { contentWrite } from '@kobato/server/http/rpc-cache'
-import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
+
+import type { ContentEntityAdapter, SaveBodyOutcome, SaveBodyResult } from '../../../domains/content/lifecycle'
+import type { ContractImplementer } from '../../contract-implementation'
+import type { AuthedHandlerContext, HandlerContext } from '../../orpc-base'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { saveBody } from '../../../domains/content/lifecycle'
+import { getPublicMusicMetasByIds } from '../../../domains/music/services/read'
+import { formatWarningDescriptors } from '../../../infra/http/errors'
+import { createServerTranslator } from '../../../infra/i18n'
+import { contentWrite } from '../../rpc-cache'
 
 export interface RevisionRouterAudit {
   resourceType: string

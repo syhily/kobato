@@ -2,11 +2,12 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { projectSectionForAdmin } from '@kobato/server/domains/settings/services/admin-projection'
-import { computeSecretMasks } from '@kobato/server/domains/settings/services/masks'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
+
+import { projectSectionForAdmin } from '../../../../../../src/domains/settings/services/admin-projection'
+import { computeSecretMasks } from '../../../../../../src/domains/settings/services/masks'
+import { DomainError } from '../../../../../../src/infra/http/errors'
+import { assertInstance } from '../../../../../utils/assert'
 
 function bundleWithSecrets(): BlogSettingsBundle {
   const bundle = structuredClone(TEST_BLOG_SETTINGS_BUNDLE)

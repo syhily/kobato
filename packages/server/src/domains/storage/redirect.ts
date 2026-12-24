@@ -1,10 +1,10 @@
 import type { ResourceRedirect } from '@kobato/api/contracts/primitives'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { parseTransformRequest } from '@kobato/server/domains/storage/transform-request'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { getPublicBaseUrl } from '@kobato/server/infra/storage/public-url'
-import { isS3Primary } from '@kobato/server/infra/storage/registry'
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { getPublicBaseUrl } from '../../infra/storage/public-url'
+import { isS3Primary } from '../../infra/storage/registry'
+import { parseTransformRequest } from './transform-request'
 
 export const STORAGE_REDIRECT_CACHE_CONTROL = 'public, max-age=300'
 

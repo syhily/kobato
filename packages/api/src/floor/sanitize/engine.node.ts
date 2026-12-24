@@ -1,9 +1,11 @@
-import type { SanitizeStrategyConfig } from '@kobato/api/floor/sanitize/config'
 import type { WindowLike } from 'dompurify'
 
-import { createPurifySanitizer } from '@kobato/api/floor/sanitize/purify-core'
 import createDOMPurify from 'dompurify'
 import { JSDOM } from 'jsdom'
+
+import type { SanitizeStrategyConfig } from './config'
+
+import { createPurifySanitizer } from './purify-core'
 
 let cachedSanitizer: ReturnType<typeof createPurifySanitizer> | undefined
 

@@ -3,14 +3,15 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { runSelfUpdate } from '@kobato/server/domains/update/pipeline'
-import { managedInstall } from '@kobato/server/infra/distribution/release-store'
-import { managedServices, respawnArgs, restartManagedServices } from '@kobato/server/infra/distribution/restart'
-import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { closeHttpServer, requestShutdown, restartServer } from '@kobato/server/infra/lifecycle'
-import { getLogger } from '@kobato/server/infra/logger'
 import { spawn } from 'node:child_process'
+
+import { managedInstall } from '../../infra/distribution/release-store'
+import { managedServices, respawnArgs, restartManagedServices } from '../../infra/distribution/restart'
+import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '../../infra/http/errors'
+import { createServerTranslator } from '../../infra/i18n'
+import { closeHttpServer, requestShutdown, restartServer } from '../../infra/lifecycle'
+import { getLogger } from '../../infra/logger'
+import { runSelfUpdate } from './pipeline'
 
 const log = getLogger('update.job')
 

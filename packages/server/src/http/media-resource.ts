@@ -4,12 +4,14 @@ import type {
   ResourceNotModified,
   ResourceRepresentation,
 } from '@kobato/api/contracts/primitives'
-import type { StoredLocalObject } from '@kobato/server/domains/storage/local-object'
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
 import { notModifiedVerdict } from '@kobato/api/floor/utils/resource-verdict'
-import { openStoredLocalObject } from '@kobato/server/domains/storage/local-object'
+
+import type { StoredLocalObject } from '../domains/storage/local-object'
+import type { HandlerContext } from './orpc-base'
+
+import { openStoredLocalObject } from '../domains/storage/local-object'
 
 export interface MediaFileHeadersInput {
   ifNoneMatch: string | undefined
@@ -26,7 +28,7 @@ export function parseByteRange(
   header: string | undefined,
   size: number,
 ): { start: number; end: number } | 'unsatisfiable' | null {
-  if (header === undefined || !header.startsWith('bytes=')) {
+  if (!header?.startsWith('bytes=')) {
     return null
   }
   const spec = header.slice(6).trim()

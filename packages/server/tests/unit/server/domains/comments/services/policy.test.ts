@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   DEDUPE_SAMPLE_LIMIT,
   DEDUPE_WINDOW_MS,
@@ -7,8 +9,7 @@ import {
   decideContentGate,
   decideEmailGate,
   decideOwnEdit,
-} from '@kobato/server/domains/comments/services/policy'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/comments/services/policy'
 
 describe('decideOwnEdit — 30-minute grace window', () => {
   const createAt = new Date('2026-01-01T00:00:00.000Z')

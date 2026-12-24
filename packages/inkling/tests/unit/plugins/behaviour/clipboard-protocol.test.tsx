@@ -1,10 +1,11 @@
 import { isSafeUrl } from '@kobato/document/nodes/base/utils/is-safe-url'
-import { getModifierState, isPasteableLinkUrl } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
-import { MarkdownPastePlugin } from '@kobato/inkling/plugins/MarkdownPastePlugin'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { act } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import { getModifierState, isPasteableLinkUrl } from '../../../../src/plugins/behaviour/clipboard-protocol'
+import { MarkdownPastePlugin } from '../../../../src/plugins/MarkdownPastePlugin'
+import { renderInComposer } from '../../../utils/composer-kit'
 
 function createTestEditor() {
   return createEditor({

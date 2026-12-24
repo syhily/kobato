@@ -1,22 +1,23 @@
-import type { CorePluginEntry } from '@kobato/inkling/plugins/core-plugin-list'
-
-import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
-import DragDropPastePlugin from '@kobato/inkling/plugins/DragDropPastePlugin'
-import { ExternalControlPlugin } from '@kobato/inkling/plugins/ExternalControlPlugin'
-import FloatingToolbarPlugin from '@kobato/inkling/plugins/FloatingToolbarPlugin'
-import FocusModePlugin from '@kobato/inkling/plugins/FocusModePlugin'
-import InklingAutoLinkPlugin from '@kobato/inkling/plugins/InklingAutoLinkPlugin'
-import InklingBehaviourPlugin from '@kobato/inkling/plugins/InklingBehaviourPlugin'
-import { InklingEditorEventPlugin } from '@kobato/inkling/plugins/InklingEditorEventPlugin'
-import MarkdownPastePlugin from '@kobato/inkling/plugins/MarkdownPastePlugin'
-import MarkdownShortcutPlugin from '@kobato/inkling/plugins/MarkdownShortcutPlugin'
-import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin'
 import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin'
 import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
 import { BLUR_COMMAND, FOCUS_COMMAND } from 'lexical'
+
+import type { CorePluginEntry } from './core-plugin-list'
+
+import InklingErrorBoundary from '../components/InklingErrorBoundary'
+import DragDropPastePlugin from './DragDropPastePlugin'
+import { ExternalControlPlugin } from './ExternalControlPlugin'
+import FloatingToolbarPlugin from './FloatingToolbarPlugin'
+import FocusModePlugin from './FocusModePlugin'
+import InklingAutoLinkPlugin from './InklingAutoLinkPlugin'
+import InklingBehaviourPlugin from './InklingBehaviourPlugin'
+import { InklingEditorEventPlugin } from './InklingEditorEventPlugin'
+import MarkdownPastePlugin from './MarkdownPastePlugin'
+import MarkdownShortcutPlugin from './MarkdownShortcutPlugin'
+import TKPlugin from './TKPlugin'
 
 export const CARDLESS_CORE_PLUGINS: readonly CorePluginEntry[] = [
   {

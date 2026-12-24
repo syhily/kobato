@@ -2,19 +2,20 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
-import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
-import { countEntryFiles, wipeCache } from '@kobato/server/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
-import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const throughSpy = vi.spyOn(await import('@kobato/server/infra/cache/registry'), 'through')
+import { representationRevisionsFor } from '../../../../../src/floor/settings/representation-scopes'
+import { countEntryFiles, wipeCache } from '../../../../../src/infra/cache/file-store'
+import { __resetMemoryCacheForTests } from '../../../../../src/infra/cache/memory-store'
+import { resetCacheCounterMemo } from '../../../../../src/infra/cache/registry'
+import { __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { makePublicCtx } from '../../../../utils/mock-ctx'
+import { callRpc, parseRpcJson } from '../../../../utils/rpc-call'
+
+const throughSpy = vi.spyOn(await import('../../../../../src/infra/cache/registry'), 'through')
 
 const db = getTestDb()
 const REVISIONS = representationRevisionsFor(TEST_BLOG_SETTINGS_BUNDLE)

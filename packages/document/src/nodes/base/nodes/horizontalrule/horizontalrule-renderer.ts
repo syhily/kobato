@@ -1,4 +1,4 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { RenderContext } from '../../render-context'
 
 export function renderHorizontalRuleNode(_: unknown, context: RenderContext) {
   const document = context.createDocument()

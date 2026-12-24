@@ -1,5 +1,6 @@
-import { isValidTrustedProxyEntry, matchesTrustedProxy } from '@kobato/api/floor/auth/trusted-proxy'
 import { describe, expect, it } from 'vitest'
+
+import { isValidTrustedProxyEntry, matchesTrustedProxy } from '../../../../src/floor/auth/trusted-proxy'
 
 describe('auth/trusted-proxy — isValidTrustedProxyEntry', () => {
   it('accepts exact IPv4 and IPv6 addresses', () => {

@@ -1,7 +1,7 @@
-import type { HtmlPostProcessor } from '@kobato/document/html/renderer/post-process'
+import type { HtmlPostProcessor } from '../../html/renderer/post-process'
 
-import { $isFootnoteDefinitionNode } from '@kobato/document/nodes/base/nodes/footnotedefinition/FootnoteDefinitionNode'
-import { FOOTNOTES_SECTION_HEADING_ID } from '@kobato/document/nodes/footnote/footnote-anchors'
+import { $isFootnoteDefinitionNode } from '../base/nodes/footnotedefinition/FootnoteDefinitionNode'
+import { FOOTNOTES_SECTION_HEADING_ID } from './footnote-anchors'
 const DEFAULT_FOOTNOTES_SECTION_TITLE = 'Footnotes'
 export const footnotesSectionPostProcessor: HtmlPostProcessor = {
   isTrailingRunNode: (node) => $isFootnoteDefinitionNode(node),

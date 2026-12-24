@@ -1,9 +1,6 @@
-import {
-  resourceBinaryOkSchema,
-  resourceNotModifiedSchema,
-  resourceRedirectSchema,
-} from '@kobato/api/contracts/primitives'
 import z from 'zod'
+
+import { resourceBinaryOkSchema, resourceNotModifiedSchema, resourceRedirectSchema } from '../primitives'
 
 export const avatarFindInputSchema = z.object({ email: z.email() })
 export const avatarFindOutputSchema = z.object({ avatar: z.string().trim() })

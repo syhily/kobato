@@ -1,13 +1,14 @@
-import { normalizeLexicalDialect } from '@kobato/api/floor/lexical/dialect'
-import { FULL_EDITOR_NODE_TYPES, ROOT_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
-import { isSafeUrl } from '@kobato/api/floor/lexical/sanitize-url'
+import z from 'zod'
+
 import {
   nonEmptyVerbatimStringSchema,
   nullishVerbatimStringSchema,
   optionalVerbatimStringSchema,
   verbatimStringSchema,
-} from '@kobato/api/floor/utils/verbatim-string-schema'
-import z from 'zod'
+} from '../utils/verbatim-string-schema'
+import { normalizeLexicalDialect } from './dialect'
+import { FULL_EDITOR_NODE_TYPES, ROOT_NODE_TYPE } from './node-whitelist'
+import { isSafeUrl } from './sanitize-url'
 
 export type LexicalNodeJson = {
   type: string

@@ -3,11 +3,12 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const emailModule = await import('@kobato/server/domains/comments/services/email')
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+
+const emailModule = await import('../../../../../src/domains/comments/services/email')
 vi.spyOn(emailModule, 'sendApprovedComment')
 vi.spyOn(emailModule, 'sendNewComment')
 vi.spyOn(emailModule, 'sendNewReply')
@@ -16,10 +17,10 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const { canonicalizeCommentBody } = await import('@kobato/server/domains/comments/services/canonicalize')
+const { canonicalizeCommentBody } = await import('../../../../../src/domains/comments/services/canonicalize')
 const emails = emailModule
 const sendNewCommentCalls = () => vi.mocked(emailModule.sendNewComment).mock.calls
-const { updateOwnComment } = await import('@kobato/server/domains/comments/services/moderate')
+const { updateOwnComment } = await import('../../../../../src/domains/comments/services/moderate')
 
 const db = getTestDb()
 

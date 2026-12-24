@@ -1,6 +1,6 @@
-import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { LexicalEditorState } from './schema'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { unsafeCast } from '../utils/unsafe-cast'
 
 type JsonObject = Record<string, unknown>
 

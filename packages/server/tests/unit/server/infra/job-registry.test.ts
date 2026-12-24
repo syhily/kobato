@@ -10,9 +10,9 @@ const {
   setJobHandleGetter,
   startAllRegisteredJobs,
   stopAllScheduledJobs,
-} = await import('@kobato/server/infra/job-registry')
+} = await import('../../../../src/infra/job-registry')
 const { __installDevHostStateForTests, __resetDevHostStateForTests } =
-  await import('@kobato/server/infra/dev-host-state')
+  await import('../../../../src/infra/dev-host-state')
 
 describe('job registry', () => {
   beforeEach(() => {
@@ -208,14 +208,14 @@ describe('job registry', () => {
     const handle = { getDatabaseHandle: () => unsafeCast<never>({ db }) }
     __installDevHostStateForTests()
     vi.resetModules()
-    const first = await import('@kobato/server/infra/job-registry')
+    const first = await import('../../../../src/infra/job-registry')
     first.setJobHandleGetter(handle)
     first.registerJob({ name: 'test.carried', nextDelayMs: () => 10_000, run })
     first.startAllRegisteredJobs()
     expect(vi.getTimerCount()).toBe(1)
 
     vi.resetModules()
-    const next = await import('@kobato/server/infra/job-registry')
+    const next = await import('../../../../src/infra/job-registry')
     next.setJobHandleGetter(handle)
     next.registerJob({ name: 'test.carried', nextDelayMs: () => 10_000, run })
     next.startAllRegisteredJobs()

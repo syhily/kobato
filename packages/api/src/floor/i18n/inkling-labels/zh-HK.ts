@@ -1,4 +1,4 @@
-import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'
+import type { KobatoInklingLabelKey } from './en-US'
 
 export const kobatoInklingLabelsZhHK = {
   'placeholder.editor': '開始撰寫內容…',

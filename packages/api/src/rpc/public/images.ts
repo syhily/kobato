@@ -5,8 +5,8 @@ import {
   imageResolveThumbhashOutputSchema,
   ogImageInputSchema,
   ogImageOutputSchema,
-} from '@kobato/api/contracts/public/images'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/images'
+import { defineProcedure } from '../define-procedure'
 
 export const imagesContract = {
   resolveThumbhash: defineProcedure({ method: 'GET', path: '/image/resolve-thumbhash' }, { publicRead: true })

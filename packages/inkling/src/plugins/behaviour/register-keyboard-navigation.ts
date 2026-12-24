@@ -1,22 +1,24 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor } from 'lexical'
+
+import { mergeRegister } from '@lexical/utils'
+
+import type { KeyboardNavigationDeps } from './keyboard-navigation/types'
 
 import {
   registerArrowDownCommand,
   registerArrowLeftCommand,
   registerArrowRightCommand,
   registerArrowUpCommand,
-} from '@kobato/inkling/plugins/behaviour/keyboard-navigation/arrows'
-import { registerBackspaceCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/backspace'
-import { registerDeleteCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/delete'
-import { registerDeleteLineCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/delete-line'
-import { registerEnterCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/enter'
-import { registerEscapeCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/escape'
-import { registerKeyDownPassthrough } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/key-down'
-import { registerModifierCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/modifier'
-import { registerQuoteEnterCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/quote-enter'
-import { registerTabCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/tab'
-import { mergeRegister } from '@lexical/utils'
+} from './keyboard-navigation/arrows'
+import { registerBackspaceCommand } from './keyboard-navigation/backspace'
+import { registerDeleteCommand } from './keyboard-navigation/delete'
+import { registerDeleteLineCommand } from './keyboard-navigation/delete-line'
+import { registerEnterCommand } from './keyboard-navigation/enter'
+import { registerEscapeCommand } from './keyboard-navigation/escape'
+import { registerKeyDownPassthrough } from './keyboard-navigation/key-down'
+import { registerModifierCommand } from './keyboard-navigation/modifier'
+import { registerQuoteEnterCommand } from './keyboard-navigation/quote-enter'
+import { registerTabCommand } from './keyboard-navigation/tab'
 
 const KEYBOARD_HANDLERS = [
   registerKeyDownPassthrough,

@@ -1,10 +1,11 @@
 import type { ORPCErrorFromErrorMap } from '@orpc/contract'
 
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
-import { apiErrorDataSchema, KOBATO_PROCEDURE_ERRORS } from '@kobato/api/rpc/error-map'
 import { COMMON_ERROR_STATUSES } from '@orpc/client'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import z from 'zod'
+
+import { defineProcedure } from '../../src/rpc/define-procedure'
+import { apiErrorDataSchema, KOBATO_PROCEDURE_ERRORS } from '../../src/rpc/error-map'
 
 const contract = {
   ping: defineProcedure({ method: 'POST', path: '/error-map/ping' }).input(z.object({})).output(z.string().trim()),

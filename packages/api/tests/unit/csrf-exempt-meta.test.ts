@@ -1,9 +1,10 @@
-import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
-
-import { apiContract } from '@kobato/api/contract'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
+
+import type { RpcProcedureMeta } from '../../src/rpc/define-procedure'
+
+import { apiContract } from '../../src/contract'
+import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
 
 const EXPECTED_KEYS = [
   'public.analytics.recordDeviceEnv',

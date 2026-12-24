@@ -1,12 +1,13 @@
-import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
-import type { DuckDBLogger } from '@kobato/db/duckdb/logger'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ACCESS_EVENTS_RETENTION_DAYS } from '@kobato/db/duckdb/access-events'
-import { engineOf } from '@kobato/db/duckdb/connection'
-import { checkpointAnalyticsDatabase } from '@kobato/db/duckdb/database'
-import { ANALYTICS_TABLES } from '@kobato/db/duckdb/schema'
 import { stat } from 'node:fs/promises'
+
+import type { AnalyticsHandle } from './connection'
+import type { DuckDBLogger } from './logger'
+
+import { ACCESS_EVENTS_RETENTION_DAYS } from './access-events'
+import { engineOf } from './connection'
+import { checkpointAnalyticsDatabase } from './database'
+import { ANALYTICS_TABLES } from './schema'
 
 async function analyticsFileSize(handle: AnalyticsHandle): Promise<number | null> {
   if (handle.inMemory) {

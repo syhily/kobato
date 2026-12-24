@@ -1,6 +1,7 @@
-import { createRenderContext } from '@kobato/document/nodes/base/render-context'
-import { getSrcsetAttribute } from '@kobato/document/nodes/base/utils/srcset-attribute'
 import { describe, expect, it } from 'vitest'
+
+import { createRenderContext } from '../../../../../src/nodes/base/render-context'
+import { getSrcsetAttribute } from '../../../../../src/nodes/base/utils/srcset-attribute'
 
 const options = {
   imageOptimization: {

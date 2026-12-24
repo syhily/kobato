@@ -1,7 +1,5 @@
 import type { LikeIncreaseInput } from '@kobato/api/contracts/public/likes'
 import type { ProcedureRoute, ProcedureRouteOf } from '@kobato/api/rpc/define-procedure'
-import type { ContractImplementation } from '@kobato/server/http/contract-implementation'
-import type { AuthedHandlerContext, HandlerContext } from '@kobato/server/http/orpc-base'
 import type { MergedContext } from '@orpc/server'
 
 import { apiContract } from '@kobato/api/contract'
@@ -10,18 +8,22 @@ import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import { likesContract } from '@kobato/api/rpc/public/likes'
-import { apiRouter } from '@kobato/server/http/api-router'
-import { adminPagesRouter } from '@kobato/server/http/controllers/admin/pages.controller'
-import { adminPostsRouter } from '@kobato/server/http/controllers/admin/posts.controller'
-import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
-import { implementAuthed, implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { oc } from '@orpc/contract'
 import { ORPCError } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import z from 'zod'
+
+import type { ContractImplementation } from '../../../../src/http/contract-implementation'
+import type { AuthedHandlerContext, HandlerContext } from '../../../../src/http/orpc-base'
+
+import { apiRouter } from '../../../../src/http/api-router'
+import { adminPagesRouter } from '../../../../src/http/controllers/admin/pages.controller'
+import { adminPostsRouter } from '../../../../src/http/controllers/admin/posts.controller'
+import { likesRouter } from '../../../../src/http/controllers/public/likes.controller'
+import { implementAuthed, implementPublic, resourceRateLimit } from '../../../../src/http/orpc-base'
+import { DomainError } from '../../../../src/infra/http/errors'
+import { makePublicCtx } from '../../../utils/mock-ctx'
 
 type LikesShape = ContractImplementation<typeof likesContract>
 

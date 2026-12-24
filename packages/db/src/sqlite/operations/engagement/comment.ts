@@ -1,12 +1,13 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { EntityType } from '@kobato/db/sqlite/target'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { comment } from '@kobato/db/sqlite/schema/comment'
-import { page } from '@kobato/db/sqlite/schema/page'
-import { post } from '@kobato/db/sqlite/schema/post'
-import { user } from '@kobato/db/sqlite/schema/user'
 import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { EntityType } from '../../target'
+
+import { sqliteOf } from '../../database'
+import { comment } from '../../schema/comment'
+import { page } from '../../schema/page'
+import { post } from '../../schema/post'
+import { user } from '../../schema/user'
 
 export const commentWithUser = {
   id: comment.id,

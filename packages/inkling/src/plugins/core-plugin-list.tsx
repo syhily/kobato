@@ -1,11 +1,12 @@
-import type { HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
-import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
-import type { InklingNestedEditorPluginProps } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { HistoryState } from '@lexical/react/LexicalHistoryPlugin'
 import type { EditorState } from 'lexical'
 
 import { type ReactElement, type RefObject, type ReactNode, Fragment } from 'react'
+
+import type { HiddenFormat } from './behaviour/format-toolbar'
+import type { ExternalControlAPI } from './ExternalControlPlugin'
+import type { InklingNestedEditorPluginProps } from './InklingNestedEditorPlugin'
 
 export interface CorePluginScope {
   contentEditableRef: (element: HTMLDivElement | null) => void

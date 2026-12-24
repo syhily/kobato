@@ -1,16 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { countWords } from '@kobato/document/utils/index'
 import { getTopLevelEditor } from '@kobato/document/utils/lexical-internals'
-import { createWordCounter, type WordCounterThrottle } from '@kobato/inkling/plugins/behaviour/word-counter'
-import {
-  cleanupSelectionEditors,
-  createSelectionEditor,
-  firstTextKey,
-  seedSelectionEditor,
-  selectAcrossParagraphs,
-  selectText,
-} from '@kobato/inkling/tests/utils/selection'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -24,6 +14,17 @@ import {
   type NodeKey,
 } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createWordCounter, type WordCounterThrottle } from '../../../../src/plugins/behaviour/word-counter'
+import {
+  cleanupSelectionEditors,
+  createSelectionEditor,
+  firstTextKey,
+  seedSelectionEditor,
+  selectAcrossParagraphs,
+  selectText,
+} from '../../../utils/selection'
+import { updateEditor } from '../../../utils/test-editor'
 
 const passthrough_utils = await import('@kobato/document/utils/index')
 const { countWords: realCountWords } = await import('@kobato/document/utils/index')

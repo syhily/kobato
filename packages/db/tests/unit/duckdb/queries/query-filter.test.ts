@@ -1,6 +1,7 @@
-import { buildAnalyticsFilter } from '@kobato/db/duckdb/queries/query-filter'
-import { compileAnalyticsQuery, createAnalyticsQuery } from '@kobato/db/duckdb/query'
 import { describe, expect, it } from 'vitest'
+
+import { buildAnalyticsFilter } from '../../../../src/duckdb/queries/query-filter'
+import { compileAnalyticsQuery, createAnalyticsQuery } from '../../../../src/duckdb/query'
 
 const baseQuery = { range: { startAt: 100, endAt: 200 } }
 

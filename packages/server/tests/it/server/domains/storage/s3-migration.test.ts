@@ -9,21 +9,25 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
-import { flipBrandingDrivers } from '@kobato/server/domains/assets/services/storage'
-import { backfillStorageAssetUrls } from '@kobato/server/domains/content/services/asset-url-backfill'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { DEFAULT_PRIVATE_CACHE_CONTROL, DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith, lexicalImage } from '@kobato/server/tests/utils/lexical'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { flipBrandingDrivers } from '../../../../../src/domains/assets/services/storage'
+import { backfillStorageAssetUrls } from '../../../../../src/domains/content/services/asset-url-backfill'
+import { updateBlogSettingsSection } from '../../../../../src/domains/settings/services/core'
+import { getBlogSettingsBundleSync } from '../../../../../src/floor/settings/snapshot'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import {
+  DEFAULT_PRIVATE_CACHE_CONTROL,
+  DEFAULT_PUBLIC_CACHE_CONTROL,
+} from '../../../../../src/infra/storage/key-policy'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
+import { assertRecord } from '../../../../utils/assert'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
+import { lexicalBodyWith, lexicalImage } from '../../../../utils/lexical'
+import { makeMemoryBackend } from '../../../../utils/memory-storage'
 
 const s3Probe = vi.hoisted(() => ({ send: vi.fn<(...args: unknown[]) => Promise<unknown>>() }))
 vi.mock('@aws-sdk/client-s3', () => ({
@@ -63,7 +67,7 @@ const {
   resumeStorageMigration,
   startStorageMigration,
   wireS3Migration,
-} = await import('@kobato/server/domains/storage/s3-migration')
+} = await import('../../../../../src/domains/storage/s3-migration')
 
 const db = getTestDb()
 

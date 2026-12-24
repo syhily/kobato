@@ -1,11 +1,13 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
-import { useEditorSurface } from '@kobato/inkling/hooks/use-editor-surface'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { ExternalControlAPI } from '../../../src/plugins/ExternalControlPlugin'
+
+import { useEditorSurface } from '../../../src/hooks/use-editor-surface'
 
 function renderSurface(prepareSeed?: (body: LexicalEditorState) => LexicalEditorState) {
   const onBodyChange = vi.fn()

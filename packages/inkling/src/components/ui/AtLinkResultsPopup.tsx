@@ -1,12 +1,14 @@
 import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
-import type { ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import type { LexicalNode } from 'lexical'
 
-import { LinkSuggestionList, useLinkDropdownOpenedTracking } from '@kobato/inkling/components/ui/LinkSuggestionList'
-import { useSelectionAnchoredPopup } from '@kobato/inkling/hooks/useSelectionAnchoredPopup'
-import { createNodeElementAnchor } from '@kobato/inkling/utils/selection-anchored-popup'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useCallback, useMemo, useRef } from 'react'
+
+import type { ListOptionSection } from '../../hooks/useSearchLinks'
+
+import { useSelectionAnchoredPopup } from '../../hooks/useSelectionAnchoredPopup'
+import { createNodeElementAnchor } from '../../utils/selection-anchored-popup'
+import { LinkSuggestionList, useLinkDropdownOpenedTracking } from './LinkSuggestionList'
 interface AtLinkResultsPopupProps {
   atLinkNode: LexicalNode
   isSearching?: boolean

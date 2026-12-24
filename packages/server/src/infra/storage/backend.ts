@@ -1,8 +1,9 @@
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
-import type { ObjectVisibility } from '@kobato/server/infra/storage/key-policy'
 import type { Readable } from 'node:stream'
 
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import type { ObjectVisibility } from './key-policy'
+
+import { ActionFailure, descriptorFor } from '../http/errors'
 
 export interface StoredObjectMeta {
   key: string

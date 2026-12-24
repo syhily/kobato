@@ -3,21 +3,6 @@ import type { Readable } from 'node:stream'
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { isInMemoryPath } from '@kobato/db/sqlite/database'
 import { stagedContentDbHasLiveAdmin } from '@kobato/db/sqlite/operations/system/backup'
-import {
-  BackupDecryptionError,
-  createBackupDecipher,
-  isEncryptedBackup,
-} from '@kobato/server/domains/backup/services/crypto'
-import { isTarArchive, listTarEntriesInFile } from '@kobato/server/domains/backup/services/tar'
-import {
-  ConfigFileError,
-  CONFIG_FILE_NAME,
-  parseRestorableConfigJson,
-  resolveConfigFilePath,
-} from '@kobato/server/infra/config'
-import { resolveAnalyticsPath, resolveDatabasePath } from '@kobato/server/infra/db/paths'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
 import { createReadStream, createWriteStream, rmSync, statSync } from 'node:fs'
 import {
   chmod,
@@ -37,6 +22,18 @@ import { join } from 'node:path'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
+
+import {
+  ConfigFileError,
+  CONFIG_FILE_NAME,
+  parseRestorableConfigJson,
+  resolveConfigFilePath,
+} from '../../../infra/config'
+import { resolveAnalyticsPath, resolveDatabasePath } from '../../../infra/db/paths'
+import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
+import { getLogger } from '../../../infra/logger'
+import { BackupDecryptionError, createBackupDecipher, isEncryptedBackup } from './crypto'
+import { isTarArchive, listTarEntriesInFile } from './tar'
 
 const log = getLogger('backup.service')
 const SQLITE_MAGIC = Buffer.from('SQLite format 3\0', 'latin1')

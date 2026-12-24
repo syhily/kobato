@@ -1,13 +1,14 @@
-import { kobatoInklingLabelsEnUS } from '@kobato/api/floor/i18n/inkling-labels/en-US'
-import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
-import { kobatoInklingLabelsZhHK } from '@kobato/api/floor/i18n/inkling-labels/zh-HK'
-import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
-import { BASE_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { describe, expect, it } from 'vitest'
+
+import { kobatoInklingLabelsEnUS } from '../../../../src/floor/i18n/inkling-labels/en-US'
+import { kobatoInklingLabelsZhCN } from '../../../../src/floor/i18n/inkling-labels/zh-CN'
+import { kobatoInklingLabelsZhHK } from '../../../../src/floor/i18n/inkling-labels/zh-HK'
+import { kobatoInklingLabelsZhTW } from '../../../../src/floor/i18n/inkling-labels/zh-TW'
+import { BASE_LOCALE, type AppLocale } from '../../../../src/floor/i18n/locales'
+import { uiMessagesEnUS } from '../../../../src/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '../../../../src/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesZhHK } from '../../../../src/floor/i18n/messages/ui/zh-HK'
+import { uiMessagesZhTW } from '../../../../src/floor/i18n/messages/ui/zh-TW'
 
 type MessageTable = Readonly<Record<string, string>>
 type Catalogs = Readonly<Record<AppLocale, MessageTable>>

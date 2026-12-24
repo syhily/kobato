@@ -13,13 +13,14 @@ import {
 import { BASIC_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { defineCard } from '@kobato/document/nodes/cards/host-cards'
-import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
-import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
-import EDITOR_BASE_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
 import { useInklingI18n } from '@kobato/sdk/context/InklingHostContext'
 import { ListTreeIcon } from 'lucide-react'
+
+import InklingComposableEditor from '../components/InklingComposableEditor'
+import InklingNestedComposer from '../components/InklingNestedComposer'
+import EDITOR_BASE_NODES from '../nodes/DefaultNodes'
+import { NESTED_CORE_PLUGINS } from '../plugins/nested-core-plugins'
+import { inklingHostCardMatches } from './menu-matches'
 
 const solutionNestedEditors = [
   { ...SOLUTION_NESTED_EDITOR, nodes: EDITOR_BASE_NODES, nullable: true },

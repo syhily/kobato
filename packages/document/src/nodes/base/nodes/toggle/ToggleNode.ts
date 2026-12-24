@@ -1,17 +1,19 @@
-import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/document/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 import type { EditorState, LexicalEditor } from 'lexical'
 
+import { $canShowPlaceholderCurry } from '@lexical/text'
+
+import type { DecoratorNodeProperty, NestedEditorSpec } from '../../card-specs'
+import type { CardImportSpec } from '../../import-spec'
+
+import BASIC_NODES from '../../../BasicNodes'
+import MINIMAL_NODES from '../../../MinimalNodes'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/document/nodes/base/generate-decorator-node'
-import { renderToggleNode } from '@kobato/document/nodes/base/nodes/toggle/toggle-renderer'
-import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
-import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
-import { $canShowPlaceholderCurry } from '@lexical/text'
+} from '../../generate-decorator-node'
+import { renderToggleNode } from './toggle-renderer'
 
 export const toggleNestedEditors = [
   {

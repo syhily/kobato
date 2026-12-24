@@ -2,16 +2,12 @@ import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexi
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
-import {
-  SHIKI_SUPPORTED_LANGUAGES,
-  SHIKI_THEMES,
-  createShikiHighlighter,
-  shikiTransformers,
-} from '@kobato/server/infra/lexical/shiki'
-import { getLogger } from '@kobato/server/infra/logger'
-import { createPromiseMemo } from '@kobato/server/infra/memo'
 import katex from 'katex'
+
+import { getLogger } from '../logger'
+import { createPromiseMemo } from '../memo'
+import { KATEX_OPTIONS } from './katex'
+import { SHIKI_SUPPORTED_LANGUAGES, SHIKI_THEMES, createShikiHighlighter, shikiTransformers } from './shiki'
 
 const log = getLogger('lexical.prerender')
 

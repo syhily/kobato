@@ -1,4 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { describe, expect, it, vi } from 'vitest'
+
 import {
   buildPinturaOptions,
   bustImageCache,
@@ -6,8 +8,7 @@ import {
   createPinturaCloseGate,
   resolvePinturaImportUrl,
   type PinturaAssetPorts,
-} from '@kobato/inkling/services/pintura-session'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../src/services/pintura-session'
 
 const BASE = 'https://cms.example.com/admin/posts/'
 

@@ -1,14 +1,15 @@
-import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/document/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 import type { EditorState, LexicalEditor } from 'lexical'
 
+import type { DecoratorNodeProperty, NestedEditorSpec } from '../../card-specs'
+import type { CardImportSpec } from '../../import-spec'
+
+import MINIMAL_NODES from '../../../MinimalNodes'
 import {
   generateDecoratorNode,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/document/nodes/base/generate-decorator-node'
-import { renderCalloutNode } from '@kobato/document/nodes/base/nodes/callout/callout-renderer'
-import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+} from '../../generate-decorator-node'
+import { renderCalloutNode } from './callout-renderer'
 
 export const calloutNestedEditors = [
   {

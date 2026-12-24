@@ -2,8 +2,6 @@ import type { LatestComment } from '@kobato/api/contracts/public/comments'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { CommentAndUser, CommentItem, Comments } from '@kobato/server/domains/comments/types'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
@@ -22,13 +20,17 @@ import {
   commentsByIds,
   latestDistinctCommentIds,
 } from '@kobato/db/sqlite/operations/engagement/comment-digest'
-import { userSession } from '@kobato/server/domains/auth/primitives'
-import { toLatestComment } from '@kobato/server/domains/comments/projection'
-import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
-import { ensureCommentPage } from '@kobato/server/domains/comments/services/shared'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { getLogger } from '@kobato/server/infra/logger'
 import { createHash } from 'node:crypto'
+
+import type { BlogSession } from '../../auth/session-storage'
+import type { CommentAndUser, CommentItem, Comments } from '../types'
+
+import { requireSettingsSection } from '../../../floor/settings/snapshot'
+import { getLogger } from '../../../infra/logger'
+import { userSession } from '../../auth/primitives'
+import { toLatestComment } from '../projection'
+import { toCommentMarkdown } from './comment-body'
+import { ensureCommentPage } from './shared'
 
 const log = getLogger('comments.parse')
 

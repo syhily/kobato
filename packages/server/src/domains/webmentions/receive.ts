@@ -1,22 +1,19 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionUpsertOutcome } from '@kobato/db/sqlite/operations/engagement/webmention'
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
-import type { WebmentionReceiveInput } from '@kobato/server/domains/webmentions/schema'
 
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
-import { classifyWebmentionType, type WebmentionType } from '@kobato/server/domains/webmentions/classify'
-import { sendNewWebmention } from '@kobato/server/domains/webmentions/email'
-import { fetchSourceHtml } from '@kobato/server/domains/webmentions/fetch'
-import { resolveWebmentionTargetOrThrow } from '@kobato/server/domains/webmentions/target'
-import {
-  extractSourceMetadata,
-  requireSourceKey,
-  sourceLinksToTarget,
-  type SourceMetadata,
-} from '@kobato/server/domains/webmentions/verify'
-import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import type { WebmentionReceiveInput } from './schema'
+
+import { fireAndForgetNotify } from '../../infra/email/admin-notification'
+import { descriptorFor, DomainError } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
+import { classifyWebmentionType, type WebmentionType } from './classify'
+import { sendNewWebmention } from './email'
+import { fetchSourceHtml } from './fetch'
+import { resolveWebmentionTargetOrThrow } from './target'
+import { extractSourceMetadata, requireSourceKey, sourceLinksToTarget, type SourceMetadata } from './verify'
 
 const log = getLogger('webmentions.receive')
 

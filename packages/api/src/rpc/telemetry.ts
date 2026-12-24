@@ -1,7 +1,7 @@
-import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
-import { rpcPathsForMetaFlagIn } from '@kobato/api/rpc/metadata-from-contract'
-import { publicAnalyticsContract } from '@kobato/api/rpc/public/analytics'
-import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
+import { analyticsContract } from './admin/analytics'
+import { rpcPathsForMetaFlagIn } from './metadata-from-contract'
+import { publicAnalyticsContract } from './public/analytics'
+import { publicObservabilityContract } from './public/observability'
 
 function excludedPaths(contract: Record<string, unknown>, prefix: string): string[] {
   return [...rpcPathsForMetaFlagIn(contract, 'telemetryExcluded')].map((path) =>

@@ -4,9 +4,10 @@ import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-sche
 import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { commentStateToMarkdown, markdownToCommentState } from '@kobato/document/headless/comment-markdown'
 import { describe, expect, it } from 'vitest'
 import z from 'zod'
+
+import { commentStateToMarkdown, markdownToCommentState } from '../../../src/headless/comment-markdown'
 
 const DIALECT_CASES = [
   '**bold**',

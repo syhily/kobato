@@ -1,13 +1,14 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsTokenContract } from '@kobato/api/rpc/public/comments'
-import { asCommentItemsWire } from '@kobato/server/domains/comments/projection'
-import { listCommentsByIds } from '@kobato/server/domains/comments/services/public-query'
+
+import { asCommentItemsWire } from '../../../domains/comments/projection'
+import { listCommentsByIds } from '../../../domains/comments/services/public-query'
 import {
   cleanupExpiredTokens,
   revokeCommentToken,
   verifyCommentOwnership,
-} from '@kobato/server/domains/comments/services/token-store'
-import { commentTokenCookie, implementPublic } from '@kobato/server/http/orpc-base'
+} from '../../../domains/comments/services/token-store'
+import { commentTokenCookie, implementPublic } from '../../orpc-base'
 
 const impl = implementPublic(commentsTokenContract)
 

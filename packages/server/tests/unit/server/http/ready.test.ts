@@ -1,8 +1,12 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Env } from '@kobato/server/http/hono-env'
-import type { ServerPhase } from '@kobato/server/infra/lifecycle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { Hono } from 'hono'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
+import type { ServerPhase } from '../../../../src/infra/lifecycle'
+
 import {
   peekRestoreJobPhase,
   resetRestoreMachine,
@@ -10,12 +14,10 @@ import {
   tryBeginRestore,
   wireRestoreMachine,
   type RestoreMachineDeps,
-} from '@kobato/server/domains/backup/restore-machine'
-import { readyHandler } from '@kobato/server/http/ready'
-import { __getLifecycleContainer, setServerPhase } from '@kobato/server/infra/lifecycle'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { Hono } from 'hono'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../src/domains/backup/restore-machine'
+import { readyHandler } from '../../../../src/http/ready'
+import { __getLifecycleContainer, setServerPhase } from '../../../../src/infra/lifecycle'
+import { clearAllTables, getTestDb } from '../../../utils/integration-db'
 
 function resetPhaseTo(phase: ServerPhase): void {
   __getLifecycleContainer().serverPhase = phase
@@ -87,7 +89,7 @@ describe('/ready endpoint', () => {
   it('is exempt from install-gate middleware', async () => {
     const db = getTestDb()
     await clearAllTables(db)
-    const { honoInstallGateMiddleware } = await import('@kobato/server/http/middlewares/install-gate')
+    const { honoInstallGateMiddleware } = await import('../../../../src/http/middlewares/install-gate')
     const gated = new Hono<Env>()
     gated.use('*', async (c, next) => {
       c.set(

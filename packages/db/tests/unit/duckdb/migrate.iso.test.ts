@@ -1,7 +1,7 @@
-import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { AnalyticsHandle } from '../../../src/duckdb/connection'
 
 const migrateMock = vi.fn()
 const drizzleMock = vi.fn((client: unknown) => ({ client }))
@@ -11,7 +11,7 @@ vi.mock('@duckdbfan/drizzle-duckdb', () => ({
   migrate: migrateMock,
 }))
 
-const { defaultAnalyticsMigrationsFolder, migrateAnalyticsDatabase } = await import('@kobato/db/duckdb/migrate')
+const { defaultAnalyticsMigrationsFolder, migrateAnalyticsDatabase } = await import('../../../src/duckdb/migrate')
 
 describe('analytics migrations', () => {
   beforeEach(() => {

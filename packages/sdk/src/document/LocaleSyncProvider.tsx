@@ -1,12 +1,14 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { LocaleChangeAnnouncement } from '@kobato/sdk/document/locale-sync'
 import type { ReactNode } from 'react'
 
-import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { createLocaleSyncOrigin, publishLocaleChange, subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
-import { getLogger } from '@kobato/sdk/document/logger'
 import { XIcon } from 'lucide-react'
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+import type { LocaleChangeAnnouncement } from './locale-sync'
+
+import { useI18n } from './I18nProvider'
+import { createLocaleSyncOrigin, publishLocaleChange, subscribeLocaleChange } from './locale-sync'
+import { getLogger } from './logger'
 
 const log = getLogger('locale-sync')
 

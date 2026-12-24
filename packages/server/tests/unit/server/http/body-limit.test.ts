@@ -1,10 +1,12 @@
-import type { Env } from '@kobato/server/http/hono-env'
 import type { Context } from 'hono'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { dynamicBodyLimit } from '@kobato/server/http/middlewares/dynamic-body-limit'
 import { Hono } from 'hono'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
+
+import { dynamicBodyLimit } from '../../../../src/http/middlewares/dynamic-body-limit'
 
 describe('dynamicBodyLimit', () => {
   function makeApp(maxSize: number | (() => number), onError?: (c: Context<Env>) => Response) {

@@ -1,7 +1,8 @@
-import type { FakeHttpRequest, FakeHttpStack } from '@kobato/sdk/tests/utils/tus-fakes'
-
-import { primeTusFakes, restoreTusDefaults } from '@kobato/sdk/tests/utils/tus-fakes'
 import { afterEach, beforeEach, vi } from 'vitest'
+
+import type { FakeHttpRequest, FakeHttpStack } from './tus-fakes'
+
+import { primeTusFakes, restoreTusDefaults } from './tus-fakes'
 
 export const HOUR_MS = 3_600_000
 

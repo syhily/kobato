@@ -1,15 +1,16 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import sharp from 'sharp'
+import { describe, expect, it } from 'vitest'
+
 import {
   rgbaToDataURL,
   rgbaToThumbHash,
   thumbHashToApproximateAspectRatio,
   thumbHashToDataURL,
   thumbHashToRGBA,
-} from '@kobato/api/floor/assets/thumbhash'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import sharp from 'sharp'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/floor/assets/thumbhash'
+import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
 
 const SNAPSHOTS: Array<{
   name: string

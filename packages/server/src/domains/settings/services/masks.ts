@@ -2,7 +2,8 @@ import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
+
+import { SECRET_FIELDS } from '../../../floor/settings/secrets'
 
 export function computeSecretMasks(bundle: BlogSettingsBundle): SecretMasks {
   return unsafeCast<SecretMasks>(

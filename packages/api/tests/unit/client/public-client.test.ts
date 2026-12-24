@@ -1,8 +1,10 @@
-import type { publicContract } from '@kobato/api/public-contract'
 import type { RouterContractClient } from '@orpc/contract'
 
-import { createKobatoPublicClient } from '@kobato/api/client/create-client'
 import { describe, expect, expectTypeOf, it } from 'vitest'
+
+import type { publicContract } from '../../../src/public-contract'
+
+import { createKobatoPublicClient } from '../../../src/client/create-client'
 
 interface CapturedCall {
   url: string

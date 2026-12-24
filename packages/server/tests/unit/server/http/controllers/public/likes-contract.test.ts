@@ -1,12 +1,13 @@
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { likesContract } from '@kobato/api/rpc/public/likes'
-import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
-import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, it } from 'vitest'
+
+import type { HandlerContext } from '../../../../../../src/http/orpc-base'
+
+import { likesRouter } from '../../../../../../src/http/controllers/public/likes.controller'
+import { orpcInputValidationInterceptor } from '../../../../../../src/http/orpc-base'
+import { makePublicCtx } from '../../../../../utils/mock-ctx'
 
 interface ImplementedDef {
   meta: { route?: { method?: string; path?: string } }

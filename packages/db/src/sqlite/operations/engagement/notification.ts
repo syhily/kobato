@@ -1,10 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { NotificationKind } from '@kobato/db/sqlite/schema/notification'
-import type { NewNotificationRecipient, NotificationRecipientRow, NotificationRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, notInArray, or, type SQL } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { NotificationKind } from '../../schema/notification'
+import type { NewNotificationRecipient, NotificationRecipientRow, NotificationRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { notification, notificationRecipient } from '../../schema/notification'
 
 const FAN_OUT_CHUNK_SIZE = 500
 

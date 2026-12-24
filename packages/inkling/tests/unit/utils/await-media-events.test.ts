@@ -1,5 +1,6 @@
-import { awaitMediaEvents, MEDIA_LOAD_TIMEOUT_MS } from '@kobato/inkling/utils/await-media-events'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { awaitMediaEvents, MEDIA_LOAD_TIMEOUT_MS } from '../../../src/utils/await-media-events'
 
 afterEach(() => {
   vi.useRealTimers()

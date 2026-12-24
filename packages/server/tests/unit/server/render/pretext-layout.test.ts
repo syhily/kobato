@@ -1,6 +1,7 @@
-import { layoutCanvasLines } from '@kobato/server/render/pretext-layout'
 import { createCanvas } from '@napi-rs/canvas'
 import { describe, expect, it } from 'vitest'
+
+import { layoutCanvasLines } from '../../../../src/render/pretext-layout'
 
 const ctx = createCanvas(1, 1).getContext('2d')
 const FONT = '32px serif'

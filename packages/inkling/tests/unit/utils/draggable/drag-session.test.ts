@@ -1,10 +1,11 @@
+import { describe, expect, it, vi } from 'vitest'
+
 import {
   createDragStartSession,
   DRAG_START_THRESHOLD,
   type DragSessionPoint,
   type DragStartSessionListeners,
-} from '@kobato/inkling/utils/draggable/drag-session'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../../src/utils/draggable/drag-session'
 
 function setup(grab: DragSessionPoint = { x: 10, y: 10 }) {
   const onStart = vi.fn()

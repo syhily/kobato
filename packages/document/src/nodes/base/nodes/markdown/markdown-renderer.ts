@@ -1,7 +1,7 @@
-import type { ExportDOMOutput } from '@kobato/document/nodes/base/export-dom'
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { ExportDOMOutput } from '../../export-dom'
+import type { RenderContext } from '../../render-context'
 
-import { getLoadedPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
+import { getLoadedPasteDialect } from '../../../../markdown/lazy-paste-dialect'
 
 interface MarkdownNodeData {
   markdown: string

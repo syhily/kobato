@@ -1,7 +1,7 @@
 import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
 import type { QueryClient } from '@tanstack/react-query'
 
-import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { orpcQuery } from '../browser/orpc-query'
 
 export const NOTIFICATION_COUNT_KEY = orpcQuery.public.notifications.unreadCount.queryOptions({}).queryKey
 

@@ -1,11 +1,12 @@
-import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
-
-import { apiContract } from '@kobato/api/contract'
-import { TUS_APPEND_TIMEOUT_MS } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
+
+import type { RpcProcedureMeta } from '../../src/rpc/define-procedure'
+
+import { apiContract } from '../../src/contract'
+import { TUS_APPEND_TIMEOUT_MS } from '../../src/contracts/primitives'
+import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
+import { defineProcedure } from '../../src/rpc/define-procedure'
 
 const EXPECTED = new Map([
   ['admin.backup.uploadRestore', 1_800_000],

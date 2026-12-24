@@ -1,14 +1,15 @@
-import type { CardUploadEntry } from '@kobato/inkling/plugins/behaviour/file-drop-routing'
-
 import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { VideoNode } from '@kobato/document/nodes/VideoNode'
+import { createEditor } from 'lexical'
+import { describe, expect, it } from 'vitest'
+
+import type { CardUploadEntry } from '../../../../src/plugins/behaviour/file-drop-routing'
+
 import {
   claimDroppedFiles,
   getAcceptableMimeTypes,
   getEditorAcceptableMimeTypes,
-} from '@kobato/inkling/plugins/behaviour/file-drop-routing'
-import { createEditor } from 'lexical'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/plugins/behaviour/file-drop-routing'
 
 const imageEntry: [string, CardUploadEntry] = ['image', { uploadType: 'image' }]
 const videoEntry: [string, CardUploadEntry] = ['video', { uploadType: 'video' }]

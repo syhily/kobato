@@ -1,16 +1,16 @@
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
-import type { O2Client } from '@kobato/server/domains/observability/o2-client'
+import type { ObservabilitySettingsSlice } from './config'
+import type { O2Client } from './o2-client'
 
-import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
-import { throwO2Failure } from '@kobato/server/domains/observability/errors'
-import { createO2Client } from '@kobato/server/domains/observability/o2-client'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '../../infra/http/errors'
 import {
   isSecureObservabilityOrigin,
   normalizeObservabilityOrigin,
   OBSERVABILITY_ORGANIZATION_PATTERN,
-} from '@kobato/server/infra/observability'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
+} from '../../infra/observability'
+import { registerProductStateReset } from '../../infra/test-state'
+import { observabilityConnectionFingerprint } from './config'
+import { throwO2Failure } from './errors'
+import { createO2Client } from './o2-client'
 
 export interface ConnectionProbeResult {
   organization: 'created' | 'exists'

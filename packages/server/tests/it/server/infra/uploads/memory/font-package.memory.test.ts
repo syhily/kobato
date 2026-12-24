@@ -1,15 +1,23 @@
 import { FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { uploadFont } from '@kobato/server/domains/fonts/services/upload'
-import { fontCssKey } from '@kobato/server/domains/fonts/storage'
-import { fontSplitAlgorithmVersion } from '@kobato/server/domains/fonts/vendor/napi-split'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { writeFileBytes } from '@kobato/server/tests/utils/byte-file'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { mkdtemp, open, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { uploadFont } from '../../../../../../src/domains/fonts/services/upload'
+import { fontCssKey } from '../../../../../../src/domains/fonts/storage'
+import { fontSplitAlgorithmVersion } from '../../../../../../src/domains/fonts/vendor/napi-split'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import {
+  __resetStorageBackendsForTests,
+  __setStorageBackendForTests,
+} from '../../../../../../src/infra/storage/registry'
+import { readStagedUpload } from '../../../../../../src/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { writeFileBytes } from '../../../../../utils/byte-file'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -17,21 +25,17 @@ import {
   peakMemoryWhile,
   settledBaseline,
   writeLine,
-} from '@kobato/server/tests/utils/memory-probe'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+} from '../../../../../utils/memory-probe'
+import { makeMemoryBackend } from '../../../../../utils/memory-storage'
+import { simulateUpload } from '../../../../../utils/simulate-upload'
+import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '../../../../../utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
   type UploadTicket,
-} from '@kobato/server/tests/utils/tus-harness'
-import { mkdtemp, open, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../utils/tus-harness'
 
 const collect = ensureGcExposed()
 

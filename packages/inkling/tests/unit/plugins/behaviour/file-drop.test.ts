@@ -20,15 +20,16 @@ vi.mock('@lexical/clipboard', async (importOriginal) => {
 })
 
 import { ImageNode } from '@kobato/document/nodes/ImageNode'
-import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { $insertDataTransferForRichText } from '@lexical/clipboard'
+
+import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from '../../../../src/plugins/behaviour/clipboard-protocol'
 import {
   handleFileDrop,
   registerDragOverSuppression,
   registerFileDropCommands,
   type FileDropPorts,
-} from '@kobato/inkling/plugins/behaviour/file-drop'
-import { tick } from '@kobato/inkling/tests/utils/test-editor'
-import { $insertDataTransferForRichText } from '@lexical/clipboard'
+} from '../../../../src/plugins/behaviour/file-drop'
+import { tick } from '../../../utils/test-editor'
 
 const PORTS: FileDropPorts = {
   hasUploader: () => true,

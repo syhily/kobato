@@ -1,8 +1,9 @@
-import { useCardSelectionStore } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+
+import { useCardSelectionStore } from '../../../../src/context/CardSelectionStoreContext'
+import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
+import { createCardSelectionStoreWrapper } from '../../../utils/card-selection-store'
 
 describe('createCardSelectionStore', () => {
   it('starts with no selection and no editing card', () => {

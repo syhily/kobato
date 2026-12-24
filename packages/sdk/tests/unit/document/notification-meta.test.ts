@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
-import { formatNotificationTime, notificationMeta } from '@kobato/sdk/document/notification-meta'
 import { MegaphoneIcon, MessageSquareIcon, ShieldAlertIcon, WrenchIcon } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
+
+import { formatNotificationTime, notificationMeta } from '../../../src/document/notification-meta'
 
 const tZhCN = makeTranslator('zh-CN')
 

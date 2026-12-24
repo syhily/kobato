@@ -1,14 +1,15 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
 async function freshBatcher() {
-  const mod = await import('@kobato/server/domains/analytics/services/pv-batcher')
+  const mod = await import('../../../../../src/domains/analytics/services/pv-batcher')
   await resetAllBatchers()
   return mod
 }

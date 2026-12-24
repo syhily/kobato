@@ -1,5 +1,6 @@
-import { getKobatoMeta, type RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 import { ProcedureContract } from '@orpc/contract'
+
+import { getKobatoMeta, type RpcProcedureMeta } from './define-procedure'
 
 function isContractTree(node: unknown): node is Record<string, unknown> {
   return typeof node === 'object' && node !== null && !(node instanceof ProcedureContract)

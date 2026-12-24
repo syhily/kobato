@@ -1,10 +1,12 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { collectLexicalMusicPlayerIds } from '@kobato/document/headless/collect'
-import { getLogger } from '@kobato/server/infra/logger'
-import { parseAssetUrl } from '@kobato/server/infra/storage/public-url'
+
+import type { MusicEmbedResolver } from './embeds'
+
+import { getLogger } from '../../../../infra/logger'
+import { parseAssetUrl } from '../../../../infra/storage/public-url'
 
 const log = getLogger('lexical.music-snapshot')
 

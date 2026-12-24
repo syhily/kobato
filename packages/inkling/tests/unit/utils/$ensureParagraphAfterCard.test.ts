@@ -1,6 +1,4 @@
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import {
   $createParagraphNode,
   $getRoot,
@@ -11,6 +9,9 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { $ensureParagraphAfterCard } from '../../../src/utils/$ensureParagraphAfterCard'
+import { updateEditor } from '../../utils/test-editor'
 
 const TEST_NODES = [ImageNode]
 

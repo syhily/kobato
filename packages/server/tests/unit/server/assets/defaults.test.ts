@@ -1,7 +1,8 @@
 import { BRANDING_SLOTS } from '@kobato/api/floor/settings/sections/assets'
-import { BINARY_SLOTS, DEFAULT_BINARY, DEFAULT_SVG, SVG_SLOTS } from '@kobato/server/assets/defaults'
-import { generateFaviconPack } from '@kobato/server/domains/assets/generate'
 import { describe, expect, it } from 'vitest'
+
+import { BINARY_SLOTS, DEFAULT_BINARY, DEFAULT_SVG, SVG_SLOTS } from '../../../../src/assets/defaults'
+import { generateFaviconPack } from '../../../../src/domains/assets/generate'
 
 describe('branding slot partitions', () => {
   it('splits the floor tuple exactly: every floor slot in one partition, no duplicates, nothing outside', () => {

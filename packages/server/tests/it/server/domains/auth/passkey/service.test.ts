@@ -1,5 +1,4 @@
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -7,11 +6,14 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { BlogSession } from '../../../../../../src/domains/auth/session-storage'
+
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -48,7 +50,7 @@ function bundleWithWebsite(website: string) {
   }
 }
 
-const passkeyService = await import('@kobato/server/domains/auth/passkey/service')
+const passkeyService = await import('../../../../../../src/domains/auth/passkey/service')
 
 async function seedUser(overrides: Record<string, unknown> = {}): Promise<number> {
   const hashed = await bcrypt.hash('Password123!', 12)
@@ -690,7 +692,7 @@ describe('passkey — passkey login method blocks password login', () => {
   it('blocks credential login when loginMethod is passkey', async () => {
     await seedUser({ email: 'forced@example.com', loginMethod: 'passkey' })
 
-    const { handleCredentialLogin } = await import('@kobato/server/domains/auth/services/credential')
+    const { handleCredentialLogin } = await import('../../../../../../src/domains/auth/services/credential')
     const formData = new FormData()
     formData.set('email', 'forced@example.com')
     formData.set('password', 'Password123!')

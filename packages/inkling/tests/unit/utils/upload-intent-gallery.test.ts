@@ -1,11 +1,12 @@
 import type { GalleryImage } from '@kobato/document/types/gallery'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { galleryUploadIntent, type UploadFn } from '@kobato/inkling/nodes/upload-intent'
-import { createPreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockedFunction } from 'vitest'
 
-const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
+import { galleryUploadIntent, type UploadFn } from '../../../src/nodes/upload-intent'
+import { createPreviewLeasePool } from '../../../src/utils/preview-lease'
+
+const ink_utils_get_image_dimensions = await import('../../../src/utils/get-image-dimensions')
 const getImageDimensionsSpy = vi
   .spyOn(ink_utils_get_image_dimensions, 'getImageDimensions')
   .mockImplementation(unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()))

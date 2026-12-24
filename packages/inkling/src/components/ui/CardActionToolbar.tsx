@@ -1,20 +1,16 @@
-import { ActionToolbar } from '@kobato/inkling/components/ui/ActionToolbar'
-import { SnippetCreateToolbar } from '@kobato/inkling/components/ui/SnippetCreateToolbar'
-import {
-  ToolbarMenu,
-  ToolbarMenuItem,
-  ToolbarMenuSeparator,
-  type ToolbarIconName,
-} from '@kobato/inkling/components/ui/ToolbarMenu'
-import CardContext from '@kobato/inkling/context/CardContext'
-import { useCardIsEditing, useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { useInklingSnippetSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { getCardToolbarLabel } from '@kobato/inkling/nodes/cards/card-facts'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { type MouseEvent, type ReactNode, useContext, useState } from 'react'
+
+import CardContext from '../../context/CardContext'
+import { useCardIsEditing, useCardIsSelected } from '../../context/CardSelectionStoreContext'
+import { useInklingSnippetSettings } from '../../context/InklingHostIntegrationContext'
+import { useInklingLabels } from '../../hooks/useInklingLabels'
+import { getCardToolbarLabel } from '../../nodes/cards/card-facts'
+import { EDIT_CARD_COMMAND } from '../../plugins/behaviour/commands'
+import { ActionToolbar } from './ActionToolbar'
+import { SnippetCreateToolbar } from './SnippetCreateToolbar'
+import { ToolbarMenu, ToolbarMenuItem, ToolbarMenuSeparator, type ToolbarIconName } from './ToolbarMenu'
 export type CardToolbarItem =
   | { kind: 'edit'; dataTestId?: string }
   | { kind: 'snippet' }

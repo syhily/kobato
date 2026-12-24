@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   nextTkNodeKey,
   resolveTkIndicatorPosition,
@@ -5,8 +7,7 @@ import {
   TK_INDICATOR_TOP_OFFSET,
   type TkIndicatorPosition,
   type TkRectLike,
-} from '@kobato/inkling/plugins/behaviour/tk-indicator'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/plugins/behaviour/tk-indicator'
 
 describe('resolveTkIndicatorPosition', () => {
   const POSITION_CASES: Array<[string, TkRectLike | null, TkRectLike | null, TkIndicatorPosition]> = [

@@ -1,4 +1,4 @@
-import { getParentScrollableElement } from '@kobato/inkling/utils/draggable/draggable-utils'
+import { getParentScrollableElement } from './draggable/draggable-utils'
 
 export type ScrollAncestorPolicy = 'floating' | 'drag-scroll'
 

@@ -6,20 +6,21 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { assertFormData, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import { assertFormData, assertRecord, assertString } from '../../../../../utils/assert'
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
+import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
+import { parseRpcJson } from '../../../../../utils/rpc-call'
+
 const { RPCHandler } = await import('@orpc/server/fetch')
-const { adminUsersAdminRouter } = await import('@kobato/server/http/controllers/admin/users-admin.controller')
-const { __resetRateLimitsForTests } = await import('@kobato/server/infra/rate-limit')
+const { adminUsersAdminRouter } = await import('../../../../../../src/http/controllers/admin/users-admin.controller')
+const { __resetRateLimitsForTests } = await import('../../../../../../src/infra/rate-limit')
 const handler = new RPCHandler(adminUsersAdminRouter)
 
 const db = getTestDb()

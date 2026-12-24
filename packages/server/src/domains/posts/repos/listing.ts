@@ -5,10 +5,11 @@ import type { PostMetaRow } from '@kobato/db/sqlite/types'
 import { hydratePublishedRevisions } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { toCmsPost } from '@kobato/server/domains/posts/descriptor'
-import { hydratePostImages } from '@kobato/server/domains/posts/repos/hydrate'
-import { toClientPostFromMeta } from '@kobato/server/domains/posts/repos/shared'
-import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
+
+import { toListingPostCard } from '../../../floor/catalog/projection'
+import { toCmsPost } from '../descriptor'
+import { hydratePostImages } from './hydrate'
+import { toClientPostFromMeta } from './shared'
 
 async function categoryNameMapOf(db: Database, metas: readonly PostMetaRow[]): Promise<Map<number, string>> {
   return findCategoryNamesByIds(

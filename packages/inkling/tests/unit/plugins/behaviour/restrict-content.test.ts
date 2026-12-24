@@ -1,5 +1,3 @@
-import { $enforceParagraphRestriction } from '@kobato/inkling/plugins/behaviour/restrict-content'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
 import { $createHeadingNode, HeadingNode } from '@lexical/rich-text'
 import {
@@ -14,6 +12,9 @@ import {
   type NodeKey,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { $enforceParagraphRestriction } from '../../../../src/plugins/behaviour/restrict-content'
+import { createTestEditor, updateEditor } from '../../../utils/test-editor'
 
 class TestDecoratorNode extends DecoratorNode<null> {
   static getType() {

@@ -1,14 +1,15 @@
 import type { AudioNodeInstance } from '@kobato/document/nodes/AudioNode'
 
 import { $isAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
-import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
-import { AudioCard } from '@kobato/inkling/components/ui/cards/AudioCard'
-import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
-import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
-import { audioThumbnailUploadIntent, audioUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { type NodeKey } from 'lexical'
+
+import { CardActionToolbar } from '../components/ui/CardActionToolbar'
+import { AudioCard } from '../components/ui/cards/AudioCard'
+import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
+import { useCardChrome } from '../hooks/useCardChrome'
+import { useMediaCardUpload } from '../hooks/useMediaCardUpload'
+import { audioThumbnailUploadIntent, audioUploadIntent } from './upload-intent'
 
 interface AudioNodeComponentProps {
   duration: number

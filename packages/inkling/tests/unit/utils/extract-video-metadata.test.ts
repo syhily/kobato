@@ -1,6 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import extractVideoMetadata from '@kobato/inkling/utils/extract-video-metadata'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import extractVideoMetadata from '../../../src/utils/extract-video-metadata'
 
 class MockCanvas {
   width = 0

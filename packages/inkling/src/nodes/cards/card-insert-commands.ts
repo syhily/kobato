@@ -5,7 +5,8 @@ import { assembleCardNodeOnce } from '@kobato/document/nodes/assemble-card-node'
 import { resolveCardInsertCommand } from '@kobato/document/nodes/cards/card-commands'
 import { CARD_WRAPPER_NODES } from '@kobato/document/nodes/cards/card-wrappers'
 import { resolveCardPicker } from '@kobato/document/nodes/cards/host-card-registry'
-import { resolveAllCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
+
+import { resolveAllCardFacts } from './card-facts'
 
 export interface CardInsertRegistration {
   nodeType: string

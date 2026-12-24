@@ -13,20 +13,16 @@ import {
   PASSWORD_HASH_ROUNDS,
   updateUserById,
 } from '@kobato/db/sqlite/operations/identity/user'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
-import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
-import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
-import {
-  authFlowError,
-  authFlowSuccess,
-  type AuthFlowResult,
-  type SigninFlowContext,
-} from '@kobato/server/domains/auth/services/shared'
-import { consumeToken, issueResetToken, revokeTokensFor } from '@kobato/server/domains/auth/verification-tokens'
-import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
-import { sendPasswordReset } from '@kobato/server/infra/email/sender'
-import { tryPasswordResetByEmailRateLimit, tryPasswordResetRateLimit } from '@kobato/server/infra/rate-limit'
 import bcrypt from 'bcryptjs'
+
+import { sendPasswordReset } from '../../../infra/email/sender'
+import { tryPasswordResetByEmailRateLimit, tryPasswordResetRateLimit } from '../../../infra/rate-limit'
+import { recordAuditEvent } from '../../audit/services/record'
+import { resolveSiteOrigin } from '../../settings/site-origin'
+import { deleteAllCredentials } from '../passkey/service'
+import { establishLoginSession } from '../primitives'
+import { consumeToken, issueResetToken, revokeTokensFor } from '../verification-tokens'
+import { authFlowError, authFlowSuccess, type AuthFlowResult, type SigninFlowContext } from './shared'
 
 export interface PasswordResetFlowDeps {
   hasApprovedComments(db: Database, userId: number): Promise<boolean>

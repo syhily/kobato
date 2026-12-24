@@ -1,8 +1,9 @@
 import { adminMailContract } from '@kobato/api/rpc/admin/mail'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { sendTestMail } from '@kobato/server/infra/email/sender'
 import { ORPCError } from '@orpc/server'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { sendTestMail } from '../../../infra/email/sender'
+import { implementAdmin } from '../../orpc-base'
 
 const impl = implementAdmin(adminMailContract)
 

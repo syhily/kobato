@@ -1,5 +1,6 @@
-import { getTopLevelNativeElement } from '@kobato/document/utils/get-top-level-native-element'
 import { describe, expect, it } from 'vitest'
+
+import { getTopLevelNativeElement } from '../../../src/utils/get-top-level-native-element'
 
 describe('getTopLevelNativeElement', () => {
   it('returns null for a missing node', () => {

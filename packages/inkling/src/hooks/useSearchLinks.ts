@@ -1,12 +1,9 @@
-import {
-  createSearchCoordinator,
-  type ListOptionSection,
-  type SearchLinksFn,
-} from '@kobato/inkling/hooks/search-coordinator'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+
+import { createSearchCoordinator, type ListOptionSection, type SearchLinksFn } from './search-coordinator'
+import { useInklingLabels } from './useInklingLabels'
 export type { ListOptionItem, SearchResult } from '@kobato/document/types/host-integration-config'
-export type { ListOptionSection, SearchLinksFn } from '@kobato/inkling/hooks/search-coordinator'
+export type { ListOptionSection, SearchLinksFn } from './search-coordinator'
 
 interface UseSearchLinksOptions {
   noResultOptions?: (query: string) => ListOptionSection[]

@@ -1,11 +1,12 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { adminCacheRouter } from '@kobato/server/http/controllers/admin/cache.controller'
-import { setItem } from '@kobato/server/infra/cache/file-store'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { adminCacheRouter } from '../../../../../../src/http/controllers/admin/cache.controller'
+import { setItem } from '../../../../../../src/infra/cache/file-store'
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
+import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

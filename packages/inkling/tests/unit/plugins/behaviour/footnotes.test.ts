@@ -1,18 +1,5 @@
-import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createFootnoteRefNode, $isFootnoteRefNode } from '@kobato/document/nodes/footnote/FootnoteRefNode'
-import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
-import { createFootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
-import {
-  $collectFootnoteSnapshot,
-  $footnoteSyncSignature,
-  $removeFootnote,
-  $syncFootnoteIndices,
-  registerFootnotes,
-} from '@kobato/inkling/plugins/behaviour/footnotes'
-import { drainEnqueuedUpdates } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createTableCellNode, $createTableNode, $createTableRowNode, TableCellHeaderStates } from '@lexical/table'
 import {
@@ -25,6 +12,20 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { FootnoteHandle } from '../../../../src/plugins/behaviour/footnote-handle'
+
+import DEFAULT_NODES from '../../../../src/nodes/DefaultNodes'
+import { $createFootnoteDefinitionNode } from '../../../../src/nodes/FootnoteDefinitionNode'
+import { createFootnoteHandle } from '../../../../src/plugins/behaviour/footnote-handle'
+import {
+  $collectFootnoteSnapshot,
+  $footnoteSyncSignature,
+  $removeFootnote,
+  $syncFootnoteIndices,
+  registerFootnotes,
+} from '../../../../src/plugins/behaviour/footnotes'
+import { drainEnqueuedUpdates } from '../../../utils/test-editor'
 
 function createTestEditor(nodes: typeof DEFAULT_NODES = DEFAULT_NODES): LexicalEditor {
   return createHeadlessEditor({

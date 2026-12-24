@@ -1,10 +1,7 @@
 import type { NodeKey } from 'lexical'
 
-import {
-  createCardSelectionStore,
-  type CardSelectionState,
-} from '@kobato/inkling/plugins/behaviour/card-selection-store'
-import { createComposerHandleBinding } from '@kobato/inkling/plugins/behaviour/composer-handle'
+import { createCardSelectionStore, type CardSelectionState } from '../plugins/behaviour/card-selection-store'
+import { createComposerHandleBinding } from '../plugins/behaviour/composer-handle'
 
 export const {
   Context: CardSelectionStoreContext,

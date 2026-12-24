@@ -1,13 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createBaseHeaderNode, BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
-import { headerBackgroundUploadIntent } from '@kobato/inkling/nodes/upload-intent'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
+import { headerBackgroundUploadIntent } from '../../../src/nodes/upload-intent'
+import { getImageDimensions } from '../../../src/utils/get-image-dimensions'
+import { tick, updateEditor } from '../../utils/test-editor'
+
+const ink_utils_get_image_dimensions = await import('../../../src/utils/get-image-dimensions')
 vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(
   unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
 )

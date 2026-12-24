@@ -1,19 +1,21 @@
-import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
 import { SpanStatusCode } from '@opentelemetry/api'
 import { ExportResultCode } from '@opentelemetry/core'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const recorder = await import('@kobato/server/infra/db/job-run-recorder')
+import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '../../../../src/infra/trace/config'
+
+const recorder = await import('../../../../src/infra/db/job-run-recorder')
 const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => unsafeCast<never>(42))
 const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => unsafeCast<never>(undefined))
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { registerJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
-import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
+
+import { registerJob, stopAllScheduledJobs } from '../../../../src/infra/job-registry'
+import { __resetTraceFacadeForTests, withSpanAsync } from '../../../../src/infra/trace/facade'
+import { startTraceRuntime, stopTraceRuntime } from '../../../../src/infra/trace/runtime'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

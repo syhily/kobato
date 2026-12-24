@@ -1,11 +1,13 @@
-import type { ElementTransformer } from '@kobato/document/html/renderer/transformers/index'
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 import type { ElementNode } from 'lexical'
 
-import { $isAsideNode } from '@kobato/document/nodes/base/nodes/aside/AsideNode'
 /* c8 ignore start */
 import { $isHeadingNode, $isQuoteNode } from '@lexical/rich-text'
 import { $isParagraphNode } from 'lexical'
+
+import type { RenderContext } from '../../../../nodes/base/render-context'
+import type { ElementTransformer } from '../index'
+
+import { $isAsideNode } from '../../../../nodes/base/nodes/aside/AsideNode'
 /* c8 ignore stop */
 
 function formatAttribute(node: ElementNode): string {

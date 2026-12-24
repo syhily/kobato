@@ -1,10 +1,3 @@
-import { Delayed } from '@kobato/inkling/components/ui/Delayed'
-import { DropdownContainer } from '@kobato/inkling/components/ui/DropdownContainer'
-import { Input } from '@kobato/inkling/components/ui/Input'
-import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
-import { Spinner } from '@kobato/inkling/components/ui/Spinner'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { cx } from '@kobato/inkling/utils/cx'
 import {
   type ReactNode,
   type MouseEvent,
@@ -14,6 +7,14 @@ import {
   useRef,
   useState,
 } from 'react'
+
+import { useInklingLabels } from '../../hooks/useInklingLabels'
+import { cx } from '../../utils/cx'
+import { Delayed } from './Delayed'
+import { DropdownContainer } from './DropdownContainer'
+import { Input } from './Input'
+import { KeyboardSelectionWithGroups } from './KeyboardSelectionWithGroups'
+import { Spinner } from './Spinner'
 export interface InputListItemData {
   value: string | null
   label: string

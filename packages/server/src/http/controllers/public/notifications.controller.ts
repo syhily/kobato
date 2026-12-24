@@ -1,4 +1,5 @@
 import { notificationsContract } from '@kobato/api/rpc/public/notifications'
+
 import {
   getThread,
   listInbox,
@@ -6,8 +7,8 @@ import {
   markUnread,
   replyToThread,
   unreadCount,
-} from '@kobato/server/domains/notifications/service'
-import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '@kobato/server/http/orpc-base'
+} from '../../../domains/notifications/service'
+import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '../../orpc-base'
 
 const impl = implementAuthed(notificationsContract)
 

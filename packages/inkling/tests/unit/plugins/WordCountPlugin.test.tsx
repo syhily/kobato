@@ -1,15 +1,16 @@
 import { countWords } from '@kobato/document/utils/index'
-import { WordCountPlugin } from '@kobato/inkling/plugins/WordCountPlugin'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { LexicalNestedComposer } from '@lexical/react/LexicalNestedComposer'
+import { type ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { WordCountPlugin } from '../../../src/plugins/WordCountPlugin'
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
 import {
   cleanupSelectionEditors,
   createSelectionEditor,
   seedSelectionEditor,
   selectFirstText,
-} from '@kobato/inkling/tests/utils/selection'
-import { LexicalNestedComposer } from '@lexical/react/LexicalNestedComposer'
-import { type ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../utils/selection'
 
 vi.mock('@kobato/document/utils/index', async (importActual) => {
   const actual = await importActual<typeof import('@kobato/document/utils/index')>()

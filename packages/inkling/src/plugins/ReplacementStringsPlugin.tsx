@@ -1,8 +1,9 @@
 import { ExtendedTextNode } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
-import { $replacementStringTransform } from '@kobato/inkling/plugins/behaviour/replacement-strings'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type LexicalEditor, TextNode } from 'lexical'
 import { useEffect } from 'react'
+
+import { $replacementStringTransform } from './behaviour/replacement-strings'
 
 function useReplacementStrings(editor: LexicalEditor) {
   useEffect(() => {

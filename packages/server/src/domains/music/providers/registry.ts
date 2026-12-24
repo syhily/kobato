@@ -1,9 +1,11 @@
 import type { MetingSource } from '@kobato/api/contracts/admin/music'
-import type { MusicProvider } from '@kobato/server/domains/music/providers/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { neteaseProvider } from '@kobato/server/domains/music/providers/netease'
-import { tencentProvider } from '@kobato/server/domains/music/providers/tencent'
+
+import type { MusicProvider } from './types'
+
+import { neteaseProvider } from './netease'
+import { tencentProvider } from './tencent'
 
 const providers = new Map<MetingSource, MusicProvider>([
   ['netease', neteaseProvider],

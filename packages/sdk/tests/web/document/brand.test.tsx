@@ -1,6 +1,7 @@
 import { SOCIAL_NETWORKS } from '@kobato/api/floor/settings/socials'
-import { SOCIAL_NETWORK_ICONS } from '@kobato/sdk/document/brand'
 import { describe, expect, it } from 'vitest'
+
+import { SOCIAL_NETWORK_ICONS } from '../../../src/document/brand'
 
 describe('the brand icon registry', () => {
   it('covers exactly the social networks the contract enumerates', () => {

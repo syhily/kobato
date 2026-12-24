@@ -1,7 +1,8 @@
 import type { GalleryImage } from '@kobato/document/types/gallery'
 
 import { ALLOWED_IMAGE_PROPS } from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
-import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
+
+import { createSnapshotStore } from '../services/snapshot-store'
 
 export interface GalleryImagesMirrorPorts {
   readNodeImages: () => GalleryImage[] | undefined

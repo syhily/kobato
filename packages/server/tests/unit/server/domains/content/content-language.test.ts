@@ -5,10 +5,11 @@ import {
   canonicalContentLanguage,
   isContentLanguageInput,
 } from '@kobato/api/floor/i18n/content-language'
-import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
+
+import { resolveContentLanguage } from '../../../../../src/domains/content/schemas/meta-fields'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { assertInstance } from '../../../../utils/assert'
 
 describe('packages/api/src/floor/i18n/content-language — canonicalization', () => {
   it('canonicalizes case and script subtags', () => {

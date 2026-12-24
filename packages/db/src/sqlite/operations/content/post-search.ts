@@ -1,10 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { escapeLikePattern, likeEscape } from '@kobato/db/sqlite/like-escape'
-import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
-import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { and, desc, eq, or, sql, type SQL } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+
+import { sqliteOf } from '../../database'
+import { escapeLikePattern, likeEscape } from '../../like-escape'
+import { postSearchIndex } from '../../schema/content'
+import { post as postMetaTable } from '../../schema/post'
 
 export function upsertPostSearchIndex(db: Database, postId: number, plainText: string): void {
   const now = new Date()

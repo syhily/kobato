@@ -1,7 +1,8 @@
 import type { EditorConfig, LexicalEditor, SerializedElementNode } from 'lexical'
 
-import { AsideParser } from '@kobato/document/nodes/base/nodes/aside/AsideParser'
 import { ElementNode } from 'lexical'
+
+import { AsideParser } from './AsideParser'
 
 export class AsideNode extends ElementNode {
   static getType() {

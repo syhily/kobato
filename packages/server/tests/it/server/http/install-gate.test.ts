@@ -1,13 +1,14 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
+
+import { clearAllTables, getTestDb } from '../../../utils/integration-db'
 
 // oxfmt-ignore
 const EXEMPT_CASES = [
@@ -67,7 +68,7 @@ afterEach(async () => {
 
 describe('honoInstallGateMiddleware', () => {
   async function makeApp() {
-    const { honoInstallGateMiddleware } = await import('@kobato/server/http/middlewares/install-gate')
+    const { honoInstallGateMiddleware } = await import('../../../../src/http/middlewares/install-gate')
     const app = new Hono<Env>()
     app.use('*', async (c, next) => {
       c.set(

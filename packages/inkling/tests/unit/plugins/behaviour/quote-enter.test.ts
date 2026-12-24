@@ -1,5 +1,3 @@
-import { registerQuoteEnterCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/quote-enter'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createQuoteNode, $isQuoteNode, QuoteNode } from '@lexical/rich-text'
 import {
   $createLineBreakNode,
@@ -16,6 +14,9 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import { registerQuoteEnterCommand } from '../../../../src/plugins/behaviour/keyboard-navigation/quote-enter'
+import { createTestEditor, updateEditor } from '../../../utils/test-editor'
 
 function editorWithQuoteEnter(): LexicalEditor {
   const editor = createTestEditor({ nodes: [QuoteNode] })

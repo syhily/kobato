@@ -1,18 +1,19 @@
-import { DomainError } from '@kobato/server/infra/http/errors'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DomainError } from '../../../../../src/infra/http/errors'
 
 const gateMocks = vi.hoisted(() => ({ evaluateSelfUpdateGate: vi.fn() }))
 const releaseMocks = vi.hoisted(() => ({ fetchLatestRelease: vi.fn() }))
 const jobMocks = vi.hoisted(() => ({ startUpdateJob: vi.fn() }))
 
-vi.mock('@kobato/server/infra/distribution/self-update-gate', () => ({
+vi.mock('../../../../../src/infra/distribution/self-update-gate', () => ({
   evaluateSelfUpdateGate: gateMocks.evaluateSelfUpdateGate,
 }))
-vi.mock('@kobato/server/domains/update/release', () => ({ fetchLatestRelease: releaseMocks.fetchLatestRelease }))
-vi.mock('@kobato/server/domains/update/job', () => ({ startUpdateJob: jobMocks.startUpdateJob }))
-vi.mock('@kobato/server/infra/app-identity', () => ({ APP_VERSION: '6.4.0' }))
+vi.mock('../../../../../src/domains/update/release', () => ({ fetchLatestRelease: releaseMocks.fetchLatestRelease }))
+vi.mock('../../../../../src/domains/update/job', () => ({ startUpdateJob: jobMocks.startUpdateJob }))
+vi.mock('../../../../../src/infra/app-identity', () => ({ APP_VERSION: '6.4.0' }))
 
-const { checkForUpdate, applyUpdate, isNewerVersion } = await import('@kobato/server/domains/update/service')
+const { checkForUpdate, applyUpdate, isNewerVersion } = await import('../../../../../src/domains/update/service')
 
 function release(tagName: string) {
   return {

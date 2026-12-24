@@ -1,11 +1,12 @@
-import type { EnrichedAccessEvent } from '@kobato/db/duckdb/access-events'
-import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
-
-import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
-import { analyticsWriterOf, engineOf } from '@kobato/db/duckdb/connection'
-import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
-import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
 import { afterEach, describe, expect, it } from 'vitest'
+
+import type { EnrichedAccessEvent } from '../../../src/duckdb/access-events'
+import type { AnalyticsHandle } from '../../../src/duckdb/connection'
+
+import { appendAccessEvents } from '../../../src/duckdb/access-events'
+import { analyticsWriterOf, engineOf } from '../../../src/duckdb/connection'
+import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../../src/duckdb/database'
+import { runInAnalyticsWriterTransaction } from '../../../src/duckdb/transaction'
 
 const handles: AnalyticsHandle[] = []
 

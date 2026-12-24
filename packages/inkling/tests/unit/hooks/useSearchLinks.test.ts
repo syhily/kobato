@@ -1,8 +1,9 @@
 import type { SearchResult } from '@kobato/document/types/host-integration-config'
 
-import { useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { useSearchLinks } from '../../../src/hooks/useSearchLinks'
 
 function resultsFor(label: string): SearchResult[] {
   return [{ label, items: [{ title: `${label} result`, url: `https://example.com/${label}` }] }]

@@ -1,9 +1,9 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { RenderContext } from '../../render-context'
 
-import { formatVideoDuration } from '@kobato/document/nodes/base/nodes/video/format-video-duration'
-import { CARD_CAPTION_MARKER_CLASS, renderCardCaptionHtml } from '@kobato/document/nodes/base/utils/append-card-caption'
-import { getFirstHtmlElement } from '@kobato/document/nodes/base/utils/get-first-html-element'
-import { isSafeRenderableSource, renderEmptyContainer } from '@kobato/document/nodes/base/utils/render-empty-container'
+import { CARD_CAPTION_MARKER_CLASS, renderCardCaptionHtml } from '../../utils/append-card-caption'
+import { getFirstHtmlElement } from '../../utils/get-first-html-element'
+import { isSafeRenderableSource, renderEmptyContainer } from '../../utils/render-empty-container'
+import { formatVideoDuration } from './format-video-duration'
 
 interface VideoNodeData {
   src: string

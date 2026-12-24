@@ -1,18 +1,19 @@
-import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
-import type { MailTransport, SendOptions, SendResult } from '@kobato/server/infra/email/types'
-
 import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { render } from '@kobato/server/infra/email/render'
-import AuthorInvite from '@kobato/server/infra/email/templates/AuthorInvite'
-import PasswordReset from '@kobato/server/infra/email/templates/PasswordReset'
-import SignInLink from '@kobato/server/infra/email/templates/SignInLink'
-import SignInOtp from '@kobato/server/infra/email/templates/SignInOtp'
-import { emailTranslator } from '@kobato/server/infra/email/translator'
-import { MailgunTransport } from '@kobato/server/infra/email/transports/mailgun'
-import { SmtpTransport } from '@kobato/server/infra/email/transports/smtp'
-import { getLogger } from '@kobato/server/infra/logger'
 import { createHash } from 'node:crypto'
+
+import type { ServerMessageId } from '../../floor/i18n/messages/server/en-US'
+import type { MailTransport, SendOptions, SendResult } from './types'
+
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { getLogger } from '../logger'
+import { render } from './render'
+import AuthorInvite from './templates/AuthorInvite'
+import PasswordReset from './templates/PasswordReset'
+import SignInLink from './templates/SignInLink'
+import SignInOtp from './templates/SignInOtp'
+import { emailTranslator } from './translator'
+import { MailgunTransport } from './transports/mailgun'
+import { SmtpTransport } from './transports/smtp'
 
 const log = getLogger('email')
 

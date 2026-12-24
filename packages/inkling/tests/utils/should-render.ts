@@ -1,6 +1,7 @@
 import { lexicalStateToHtml, type LexicalStateToHtmlOptions } from '@kobato/document/html/headless-html'
-import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { expect } from 'vitest'
+
+import { createTestDom } from './render-live'
 
 const dom = createTestDom()
 

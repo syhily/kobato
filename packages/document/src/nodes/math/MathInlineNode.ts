@@ -1,11 +1,13 @@
-import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { DOMExportOutput, EditorConfig, LexicalEditor, SerializedLexicalNode } from 'lexical'
 
-import { applyArtifactSlotInvalidation } from '@kobato/document/nodes/base/generate-decorator-node'
-import { resolveMathArtifact } from '@kobato/document/nodes/base/nodes/math/math-artifacts'
-import { createRenderContext, MATH_HTML_CONFIG } from '@kobato/document/nodes/base/render-context'
 import DOMPurify from 'dompurify'
 import { DecoratorNode } from 'lexical'
+
+import type { ExportDOMOptions } from '../base/export-dom'
+
+import { applyArtifactSlotInvalidation } from '../base/generate-decorator-node'
+import { resolveMathArtifact } from '../base/nodes/math/math-artifacts'
+import { createRenderContext, MATH_HTML_CONFIG } from '../base/render-context'
 
 export interface MathInlineDataset {
   tex?: string

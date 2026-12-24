@@ -3,8 +3,9 @@ import type { ContentRow } from '@kobato/db/sqlite/types'
 
 import { findContentsByIds } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { listLivePostReindexBatch } from '@kobato/db/sqlite/operations/content/post-schedule'
-import { indexPostFromRevision } from '@kobato/server/domains/posts/services/search-index'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import { getLogger } from '../../../infra/logger'
+import { indexPostFromRevision } from './search-index'
 
 const log = getLogger('search.reindex')
 

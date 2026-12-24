@@ -2,7 +2,7 @@ import type { PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PublicPostFilters } from '@kobato/db/sqlite/operations/content/post'
 
-import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
+import { hydrateImageRefs } from '../../images/services/enhance'
 
 export async function hydratePostImages(
   db: Database,

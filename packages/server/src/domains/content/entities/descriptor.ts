@@ -3,10 +3,11 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { RestoreEntityResult } from '@kobato/db/sqlite/operations/content/entity-lifecycle'
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import type { ContentMetaRowFields, ContentMetaWriteFields } from '@kobato/server/domains/content/schemas/meta-fields'
-import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
-import type { AdminListEngagement } from '@kobato/server/domains/content/services/admin-list'
+
+import type { ViewerIdentity } from '../../auth/rbac'
+import type { ContentMetaRowFields, ContentMetaWriteFields } from '../schemas/meta-fields'
+import type { ContentType } from '../schemas/revision'
+import type { AdminListEngagement } from '../services/admin-list'
 
 export interface MetaRowBase extends ContentMetaRowFields {
   id: number

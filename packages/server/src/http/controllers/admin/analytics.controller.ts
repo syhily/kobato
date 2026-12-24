@@ -1,17 +1,18 @@
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
-import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { queryExportCsv } from '@kobato/server/domains/analytics/services/export'
+
+import { getAnalyticsReader } from '../../../bootstrap/analytics-lifecycle'
+import { queryExportCsv } from '../../../domains/analytics/services/export'
 import {
   analyticsCounters,
   analyticsHeatmap,
   analyticsMetric,
   analyticsViews,
   loadAnalyticsOverview,
-} from '@kobato/server/domains/analytics/services/queries'
-import { parseAnalyticsSearch, resolveAnalyticsQuery } from '@kobato/server/domains/analytics/services/query-input'
-import { realtimeEventBatches } from '@kobato/server/domains/analytics/services/realtime'
-import { realtimeConnectionKey } from '@kobato/server/domains/analytics/services/realtime-connections'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
+} from '../../../domains/analytics/services/queries'
+import { parseAnalyticsSearch, resolveAnalyticsQuery } from '../../../domains/analytics/services/query-input'
+import { realtimeEventBatches } from '../../../domains/analytics/services/realtime'
+import { realtimeConnectionKey } from '../../../domains/analytics/services/realtime-connections'
+import { implementAdmin } from '../../orpc-base'
 
 const impl = implementAdmin(analyticsContract)
 

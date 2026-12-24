@@ -2,14 +2,15 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Image, SKRSContext2D } from '@napi-rs/canvas'
 
 import { isHttpUrl, redactUrlForLog } from '@kobato/api/floor/utils/safe-url'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { compressImage } from '@kobato/server/infra/image/compress'
-import { safeFetch } from '@kobato/server/infra/safe-fetch'
-import { ensureCanvasFont, type FontSlot } from '@kobato/server/render/canvas-fonts'
-import { logoDark } from '@kobato/server/render/og/assets'
-import { layoutCanvasLines } from '@kobato/server/render/pretext-layout'
 import { Canvas, loadImage } from '@napi-rs/canvas'
 import { Buffer } from 'node:buffer'
+
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { compressImage } from '../../infra/image/compress'
+import { safeFetch } from '../../infra/safe-fetch'
+import { ensureCanvasFont, type FontSlot } from '../canvas-fonts'
+import { layoutCanvasLines } from '../pretext-layout'
+import { logoDark } from './assets'
 
 const COVER_TIMEOUT_MS = 5_000
 const COVER_MAX_BYTES = 8 * 1024 * 1024

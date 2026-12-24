@@ -1,6 +1,7 @@
 import { SLUG_MAX, SLUG_PATTERN } from '@kobato/api/floor/utils/slug'
-import { deriveSlug } from '@kobato/server/infra/slug/derive'
 import { describe, expect, it } from 'vitest'
+
+import { deriveSlug } from '../../../../../src/infra/slug/derive'
 
 describe('deriveSlug', () => {
   it('romanises Han text to lowercase pinyin syllables joined by `-`', () => {

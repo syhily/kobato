@@ -1,6 +1,7 @@
 import { friendsContract } from '@kobato/api/rpc/public/friends'
-import { applyFriend } from '@kobato/server/domains/friends/service'
-import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+
+import { applyFriend } from '../../../domains/friends/service'
+import { implementPublic, resourceRateLimit } from '../../orpc-base'
 
 const impl = implementPublic(friendsContract).use(resourceRateLimit)
 

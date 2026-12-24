@@ -1,10 +1,10 @@
-import type { UploadTicket } from '@kobato/server/tests/utils/tus-harness'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { spawn } from 'node:child_process'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { expect } from 'vitest'
+
+import type { UploadTicket } from './tus-harness'
 
 const PUMP_CLIENT_PATH = fileURLToPath(new URL('../it/server/infra/uploads/memory/pump-client.mjs', import.meta.url))
 

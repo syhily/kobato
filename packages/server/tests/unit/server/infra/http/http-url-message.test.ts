@@ -3,9 +3,10 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import { applyFriendSchema } from '@kobato/api/contracts/public/friends'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { HTTP_URL_MESSAGE, optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
-import { zodIssuesToWire } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
+
+import { zodIssuesToWire } from '../../../../../src/infra/http/errors'
+import { createServerTranslator } from '../../../../../src/infra/i18n'
 
 const EXPECTED: Record<AppLocale, string> = {
   'en-US': 'Enter an http(s) URL',

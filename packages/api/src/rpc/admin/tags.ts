@@ -4,9 +4,9 @@ import {
   adminTagIdInput,
   adminTagUpsertInput,
   adminTagUpsertOutputDto,
-} from '@kobato/api/contracts/admin/tags'
-import { voidOutput } from '@kobato/api/contracts/primitives'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/tags'
+import { voidOutput } from '../../contracts/primitives'
+import { defineProcedure } from '../define-procedure'
 
 export const adminTagsContract = {
   list: defineProcedure({ method: 'GET', path: '/admin/tags/list' })

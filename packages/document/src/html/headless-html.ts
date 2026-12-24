@@ -1,18 +1,20 @@
-import type { ExportDOMDom, ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
-import type { DefaultTransformsOptions } from '@kobato/document/transforms/default-transforms'
 import type { CreateEditorArgs, LexicalNodeConfig, SerializedEditorState } from 'lexical'
 
-import { resolveHeadlessDom } from '@kobato/document/html/headless-dom'
-import { prepareHeadlessRenderEditor } from '@kobato/document/html/headless-editor'
-import { htmlToLexical } from '@kobato/document/html/html-to-lexical/html-to-lexical'
-import $convertToHtmlString from '@kobato/document/html/renderer/convert-to-html-string'
-import { registerLoadedPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
-import { pasteDialect } from '@kobato/document/markdown/paste-dialect'
 import { $getRoot } from 'lexical'
+
+import type { ExportDOMDom, ExportDOMOptions } from '../nodes/base/export-dom'
+import type { DefaultTransformsOptions } from '../transforms/default-transforms'
+
+import { registerLoadedPasteDialect } from '../markdown/lazy-paste-dialect'
+import { pasteDialect } from '../markdown/paste-dialect'
+import { resolveHeadlessDom } from './headless-dom'
+import { prepareHeadlessRenderEditor } from './headless-editor'
+import { htmlToLexical } from './html-to-lexical/html-to-lexical'
+import $convertToHtmlString from './renderer/convert-to-html-string'
 
 registerLoadedPasteDialect({ pasteDialect })
 
-export { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
+export { DEFAULT_HTML_NODES } from './default-html-nodes'
 
 export interface LexicalStateToHtmlOptions extends ExportDOMOptions {
   nodes?: LexicalNodeConfig[]

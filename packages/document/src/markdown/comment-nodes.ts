@@ -1,6 +1,6 @@
-import { EDITOR_BASE_NODES } from '@kobato/document/nodes/base-nodes'
-import { CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
-import { excludeBaseNodes } from '@kobato/document/nodes/exclude-base-nodes'
+import { EDITOR_BASE_NODES } from '../nodes/base-nodes'
+import { CodeBlockNode } from '../nodes/CodeBlockNode'
+import { excludeBaseNodes } from '../nodes/exclude-base-nodes'
 
 const COMMENT_EXCLUDED_BASE_TYPES = new Set(['heading', 'extended-heading', 'aside', 'table', 'tablerow', 'tablecell'])
 

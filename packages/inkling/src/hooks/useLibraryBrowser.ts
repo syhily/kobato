@@ -1,9 +1,5 @@
-import { useDisposableStore } from '@kobato/inkling/hooks/useDisposableStore'
-import {
-  createLibraryBrowser,
-  type LibraryBrowser,
-  type LibraryScheduler,
-} from '@kobato/inkling/services/library-browser'
+import { createLibraryBrowser, type LibraryBrowser, type LibraryScheduler } from '../services/library-browser'
+import { useDisposableStore } from './useDisposableStore'
 
 interface UseLibraryBrowserOptions<TItem> {
   search: (query: string) => Promise<TItem[] | undefined>

@@ -1,5 +1,3 @@
-import { $unwrapSpecialMarkupFormat } from '@kobato/inkling/plugins/behaviour/markdown-unwrap'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
   $createParagraphNode,
@@ -11,6 +9,9 @@ import {
   type TextFormatType,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { $unwrapSpecialMarkupFormat } from '../../../../src/plugins/behaviour/markdown-unwrap'
+import { updateEditor } from '../../../utils/test-editor'
 
 function createTestEditor(): LexicalEditor {
   return createHeadlessEditor({

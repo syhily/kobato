@@ -1,7 +1,8 @@
 import type { EditorConfig } from 'lexical'
 
-import { themeClassList } from '@kobato/document/themes/inkling-theme-classes'
 import { $applyNodeReplacement, TextNode } from 'lexical'
+
+import { themeClassList } from '../../../../themes/inkling-theme-classes'
 
 export class AtLinkSearchNode extends TextNode {
   __placeholder: string | null = null

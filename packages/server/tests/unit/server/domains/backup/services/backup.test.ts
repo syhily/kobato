@@ -1,3 +1,5 @@
+import { afterEach, describe, expect, it } from 'vitest'
+
 import {
   BackupEncryptionMisconfiguredError,
   buildBackupS3Key,
@@ -5,9 +7,8 @@ import {
   resetBackupEncryption,
   resolveStoredEncryptionPassword,
   wireBackupEncryption,
-} from '@kobato/server/domains/backup/services/backup'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
-import { afterEach, describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/backup/services/backup'
+import { descriptorFor } from '../../../../../../src/infra/http/errors'
 
 describe('services/backup — key validation', () => {
   it('accepts legacy bare timestamps and suffixed backup ids', () => {

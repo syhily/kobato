@@ -1,15 +1,16 @@
+import { $insertDataTransferForRichText } from '@lexical/clipboard'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_LOW } from 'lexical'
+import { useEffect } from 'react'
+
 import {
   getModifierState,
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,
   PASTE_MARKDOWN_COMMAND,
-} from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
-import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
-import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
-import { $insertDataTransferForRichText } from '@lexical/clipboard'
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_LOW } from 'lexical'
-import { useEffect } from 'react'
+} from './behaviour/clipboard-protocol'
+import { markdownToSanitizedHtml } from './behaviour/markdown-paste'
+import { loadPasteDialectChunk } from './behaviour/paste-dialect-chunk'
 export const MarkdownPastePlugin = () => {
   const [editor] = useLexicalComposerContext()
   const modifierState = getModifierState(editor)

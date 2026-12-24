@@ -4,7 +4,7 @@ const transportSendMock = vi.fn<(payload: unknown, opts: unknown) => Promise<unk
 const SmtpCtorMock = vi.fn()
 const MailgunCtorMock = vi.fn()
 
-vi.mock('@kobato/server/infra/email/transports/smtp', () => ({
+vi.mock('../../../../../src/infra/email/transports/smtp', () => ({
   SmtpTransport: class {
     constructor(config: unknown) {
       SmtpCtorMock(config)
@@ -13,7 +13,7 @@ vi.mock('@kobato/server/infra/email/transports/smtp', () => ({
   },
 }))
 
-vi.mock('@kobato/server/infra/email/transports/mailgun', () => ({
+vi.mock('../../../../../src/infra/email/transports/mailgun', () => ({
   MailgunTransport: class {
     constructor(config: unknown) {
       MailgunCtorMock(config)
@@ -22,26 +22,27 @@ vi.mock('@kobato/server/infra/email/transports/mailgun', () => ({
   },
 }))
 
-vi.mock('@kobato/server/infra/email/render', () => ({
+vi.mock('../../../../../src/infra/email/render', () => ({
   render: (input: string) => `<html>${input}</html>`,
 }))
 
-vi.mock('@kobato/server/infra/email/templates/AuthorInvite', (actual) => ({
+vi.mock('../../../../../src/infra/email/templates/AuthorInvite', (actual) => ({
   default: (props: unknown) => `invite:${JSON.stringify(props)}`,
   __esmodule: true,
   ...unsafeCast<object>(actual),
 }))
-vi.mock('@kobato/server/infra/email/templates/PasswordReset', () => ({
+vi.mock('../../../../../src/infra/email/templates/PasswordReset', () => ({
   default: (props: unknown) => `reset:${JSON.stringify(props)}`,
 }))
-vi.mock('@kobato/server/infra/email/templates/SignInOtp', () => ({
+vi.mock('../../../../../src/infra/email/templates/SignInOtp', () => ({
   default: (props: unknown) => `otp:${JSON.stringify(props)}`,
 }))
-vi.mock('@kobato/server/infra/email/templates/SignInLink', () => ({
+vi.mock('../../../../../src/infra/email/templates/SignInLink', () => ({
   default: (props: unknown) => `link:${JSON.stringify(props)}`,
 }))
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+
 import {
   checkMailReady,
   invalidateMailTransportCache,
@@ -51,8 +52,8 @@ import {
   sendSignInLink,
   sendSignInOtp,
   sendTestMail,
-} from '@kobato/server/infra/email/sender'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+} from '../../../../../src/infra/email/sender'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 
 beforeEach(() => {
   transportSendMock.mockReset()

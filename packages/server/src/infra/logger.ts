@@ -1,9 +1,10 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { isVitest, NODE_ENV, serverConfig, type ServerConfig } from '@kobato/server/infra/config'
-import { pushLogLine } from '@kobato/server/infra/logger/sink'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Writable } from 'node:stream'
 import pino from 'pino'
+
+import { isVitest, NODE_ENV, serverConfig, type ServerConfig } from './config'
+import { pushLogLine } from './logger/sink'
+import { registerProductStateReset } from './test-state'
 
 type Level = NonNullable<ServerConfig['server']['loggingLevel']>
 

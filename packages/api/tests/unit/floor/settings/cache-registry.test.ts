@@ -1,7 +1,8 @@
-import { RESERVED_CACHE_BUCKETS } from '@kobato/api/floor/settings/cache-bucket'
-import { CACHE_DECLARATIONS, FIXED_CACHE_PREFIXES } from '@kobato/api/floor/settings/cache-registry'
-import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
+
+import { RESERVED_CACHE_BUCKETS } from '../../../../src/floor/settings/cache-bucket'
+import { CACHE_DECLARATIONS, FIXED_CACHE_PREFIXES } from '../../../../src/floor/settings/cache-registry'
+import { makeTranslator } from '../../../utils/i18n'
 
 const tZhCN = makeTranslator('zh-CN')
 const tEnUS = makeTranslator('en-US')

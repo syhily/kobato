@@ -1,8 +1,10 @@
-import type { Env } from '@kobato/server/http/hono-env'
 import type { MiddlewareHandler } from 'hono'
 
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { cors } from 'hono/cors'
+
+import type { Env } from '../hono-env'
+
+import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
 
 export function corsMiddleware(): MiddlewareHandler<Env> {
   const handler = cors({
@@ -41,7 +43,7 @@ export function corsMiddleware(): MiddlewareHandler<Env> {
 
   return async (c, next) => {
     const settings = getBlogSettingsBundleSync()?.security
-    if (!settings || !settings.cors.enabled) {
+    if (!settings?.cors.enabled) {
       return next()
     }
     return handler(c, next)

@@ -1,5 +1,5 @@
-import { createCardPickerStore, type CardPickerState } from '@kobato/inkling/plugins/behaviour/card-picker-store'
-import { createComposerHandleBinding } from '@kobato/inkling/plugins/behaviour/composer-handle'
+import { createCardPickerStore, type CardPickerState } from '../plugins/behaviour/card-picker-store'
+import { createComposerHandleBinding } from '../plugins/behaviour/composer-handle'
 
 export const {
   Context: CardPickerStoreContext,

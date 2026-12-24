@@ -1,12 +1,17 @@
-import type { StagedUploadRecord } from '@kobato/server/infra/uploads/staged-uploads'
-
 import {
   UPLOAD_COMPLETE_TTL_MS,
   UPLOAD_IDLE_EVICTION_MS,
   UPLOAD_INCOMPLETE_TTL_MS,
   UPLOAD_TURN_WAIT_MS,
 } from '@kobato/api/contracts/primitives'
-import { UPLOADS_DIR } from '@kobato/server/infra/data-paths'
+import { randomUUID } from 'node:crypto'
+import { readFile, stat, utimes, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { StagedUploadRecord } from '../../../../../src/infra/uploads/staged-uploads'
+
+import { UPLOADS_DIR } from '../../../../../src/infra/data-paths'
 import {
   StagedUploadAppendError,
   StagedUploadBusyError,
@@ -20,7 +25,7 @@ import {
   stagedUploadPath,
   sweepStagedUploads,
   withStagedUpload,
-} from '@kobato/server/infra/uploads/staged-uploads'
+} from '../../../../../src/infra/uploads/staged-uploads'
 import {
   HOUR,
   MIB,
@@ -36,11 +41,7 @@ import {
   stagedDataSize,
   stagedFileExists,
   streamOf,
-} from '@kobato/server/tests/utils/staged-uploads'
-import { randomUUID } from 'node:crypto'
-import { readFile, stat, utimes, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../utils/staged-uploads'
 
 let uploadsRoot: string
 

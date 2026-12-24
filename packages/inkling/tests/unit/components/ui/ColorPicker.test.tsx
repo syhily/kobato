@@ -1,10 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ColorIndicator, ColorPicker } from '@kobato/inkling/components/ui/ColorPicker'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_hooks_useClickOutside = await import('@kobato/inkling/hooks/useClickOutside')
+import { ColorIndicator, ColorPicker } from '../../../../src/components/ui/ColorPicker'
+
+const ink_hooks_useClickOutside = await import('../../../../src/hooks/useClickOutside')
 vi.spyOn(ink_hooks_useClickOutside, 'useClickOutside').mockImplementation(
   unsafeCast<typeof ink_hooks_useClickOutside.useClickOutside>(vi.fn()),
 )

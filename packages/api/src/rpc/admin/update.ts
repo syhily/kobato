@@ -5,8 +5,8 @@ import {
   adminUpdateStatusInput,
   updateCheckResultDto,
   updateJobStatusDto,
-} from '@kobato/api/contracts/admin/update'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/update'
+import { defineProcedure } from '../define-procedure'
 
 export const adminUpdateContract = {
   check: defineProcedure({ method: 'GET', path: '/admin/update/check' })

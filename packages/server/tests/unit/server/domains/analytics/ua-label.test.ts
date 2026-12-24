@@ -1,5 +1,6 @@
-import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
 import { describe, expect, it } from 'vitest'
+
+import { formatUaLabel } from '../../../../../src/domains/analytics/ua-parse'
 
 describe('ua-parse — formatUaLabel', () => {
   it('returns the English technical label for empty input (no hardcoded Han copy)', () => {

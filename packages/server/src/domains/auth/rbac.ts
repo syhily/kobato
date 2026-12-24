@@ -1,7 +1,8 @@
-import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
-
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+
+import type { SessionUser } from './session-storage'
+
+import { ActionFailure, descriptorFor } from '../../infra/http/errors'
 
 export interface ViewerIdentity {
   id: string

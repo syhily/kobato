@@ -1,3 +1,7 @@
+import z from 'zod'
+
+import { optionalHttpUrlOrEmptyStringSchema } from '../../floor/utils/url-schema'
+import { nullableVerbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
 import {
   idString,
   isoDateTime,
@@ -5,11 +9,8 @@ import {
   nullableIsoDateTime,
   nullishIsoDateTime,
   successDto,
-} from '@kobato/api/contracts/primitives'
-import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '@kobato/api/contracts/public/honeypot'
-import { optionalHttpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
-import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
-import z from 'zod'
+} from '../primitives'
+import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from './honeypot'
 
 export const COMMENT_BODY_MAX_CHARS = 40_000
 // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- multi-line Markdown body: whitespace is significant

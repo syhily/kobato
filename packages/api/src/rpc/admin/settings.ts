@@ -2,8 +2,8 @@ import {
   adminSettingsBootstrapOutputSchema,
   adminSettingsUpdateInput,
   adminSettingsUpdateOutput,
-} from '@kobato/api/contracts/admin/settings'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/settings'
+import { defineProcedure } from '../define-procedure'
 
 export const adminSettingsContract = {
   update: defineProcedure({ method: 'POST', path: '/admin/settings/update' })

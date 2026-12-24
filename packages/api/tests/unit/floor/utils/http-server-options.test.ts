@@ -1,5 +1,6 @@
-import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { describe, expect, it } from 'vitest'
+
+import { HTTP_SERVER_OPTIONS } from '../../../../src/floor/utils/http-server-options'
 
 describe('utils/http-server-options', () => {
   it('is the frozen table every Kobato Node listener binds', () => {

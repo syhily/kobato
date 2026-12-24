@@ -1,17 +1,5 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
-
 import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
 import { $isAtStartOfDocument, $selectDecoratorNode } from '@kobato/document/utils/index'
-import {
-  $getLogicallyAdjacentCard,
-  $getVisuallyAdjacentCard,
-  editorOwnsFocus,
-} from '@kobato/inkling/plugins/behaviour/card-adjacency'
-import {
-  $extendSelectionAcrossCardBoundary,
-  $selectCardFromCaptionArrow,
-} from '@kobato/inkling/plugins/behaviour/keyboard-navigation/selection-extension'
-import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import {
   type LexicalEditor,
   $getSelection,
@@ -24,6 +12,12 @@ import {
   KEY_ARROW_UP_COMMAND,
   type LexicalCommand,
 } from 'lexical'
+
+import type { KeyboardNavigationDeps } from './types'
+
+import { $ensureParagraphAfterCard } from '../../../utils/$ensureParagraphAfterCard'
+import { $getLogicallyAdjacentCard, $getVisuallyAdjacentCard, editorOwnsFocus } from '../card-adjacency'
+import { $extendSelectionAcrossCardBoundary, $selectCardFromCaptionArrow } from './selection-extension'
 
 function registerVerticalArrowCommand(
   editor: LexicalEditor,

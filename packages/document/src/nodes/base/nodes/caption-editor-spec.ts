@@ -1,6 +1,6 @@
-import type { NestedEditorSpec } from '@kobato/document/nodes/base/card-specs'
+import type { NestedEditorSpec } from '../card-specs'
 
-import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import MINIMAL_NODES from '../../MinimalNodes'
 
 export const captionEditorSpecBase = {
   name: 'captionEditor',

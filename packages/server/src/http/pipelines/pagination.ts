@@ -1,7 +1,7 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 
-import { pagePath } from '@kobato/server/domains/content/urls'
-import { contentNotFound } from '@kobato/server/http/content-not-found'
+import { pagePath } from '../../domains/content/urls'
+import { contentNotFound } from '../content-not-found'
 
 export function parsePageNum(raw: string | undefined): number {
   if (raw === undefined || raw === '' || !/^\d+$/.test(raw)) {

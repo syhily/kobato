@@ -1,6 +1,6 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { RenderContext } from '../../render-context'
 
-import { getFirstHtmlElement } from '@kobato/document/nodes/base/utils/get-first-html-element'
+import { getFirstHtmlElement } from '../../utils/get-first-html-element'
 
 interface ToggleNodeData {
   heading: string

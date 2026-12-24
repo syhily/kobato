@@ -1,10 +1,11 @@
 import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode, $isTKNode } from '@kobato/document/nodes/base/nodes/TKNode'
-import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, $isElementNode, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import TKPlugin from '../../../src/plugins/TKPlugin'
+import { renderInComposer } from '../../utils/composer-kit'
+import { updateEditor } from '../../utils/test-editor'
 
 const NESTED_NODES = [ExtendedTextNode, extendedTextNodeReplacement, TKNode]
 

@@ -5,8 +5,9 @@ import { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
 import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/document/markdown/round-trip'
 import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'
 import { CARD_DECLARATIONS, type AnyCardDeclaration } from '@kobato/document/nodes/cards/index'
-import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { describe, expect, it } from 'vitest'
+
+import DEFAULT_NODES from '../../../src/nodes/DefaultNodes'
 
 function nodeSetSnapshot(nodes: readonly unknown[]): string[] {
   return nodes.map((entry) => {

@@ -1,12 +1,13 @@
-import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { applyTkHoverHighlight, registerTkNodeTracking } from '@kobato/inkling/plugins/behaviour/tk-tracking'
-import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $getRoot, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { TKHandle } from '../../../../src/plugins/behaviour/tk-handle'
+
+import { applyTkHoverHighlight, registerTkNodeTracking } from '../../../../src/plugins/behaviour/tk-tracking'
+import { createTestEditor, tick } from '../../../utils/test-editor'
 
 function createFakeHandle() {
   return unsafeCast<

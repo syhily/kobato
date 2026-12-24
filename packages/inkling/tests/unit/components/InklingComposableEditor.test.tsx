@@ -1,10 +1,11 @@
-import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
+
+import InklingComposableEditor from '../../../src/components/InklingComposableEditor'
+import InklingComposerBase from '../../../src/components/InklingComposerBase'
+import { CARDLESS_CORE_PLUGINS } from '../../../src/plugins/cardless-core-plugins'
+import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
 
 describe('InklingComposableEditor', () => {
   it('renders an editable surface with the default wrapper classes', () => {

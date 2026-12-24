@@ -1,4 +1,3 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type {
   AnySchema,
   ContractBuilder,
@@ -14,8 +13,11 @@ import type {
   RouterContract,
 } from '@orpc/contract'
 
-import { KOBATO_PROCEDURE_ERRORS, type KobatoProcedureErrors } from '@kobato/api/rpc/error-map'
 import { defineMeta, oc } from '@orpc/contract'
+
+import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
+
+import { KOBATO_PROCEDURE_ERRORS, type KobatoProcedureErrors } from './error-map'
 
 export type HTTPMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS'
 

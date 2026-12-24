@@ -1,5 +1,6 @@
-import { ensureLexicalNodeOwnMethods } from '@kobato/document/nodes/base/ensure-node-own-methods'
 import { describe, expect, it } from 'vitest'
+
+import { ensureLexicalNodeOwnMethods } from '../../../src/nodes/base/ensure-node-own-methods'
 
 describe('ensureLexicalNodeOwnMethods', () => {
   class GeneratedBase {

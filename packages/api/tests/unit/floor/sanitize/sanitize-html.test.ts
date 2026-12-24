@@ -1,7 +1,8 @@
-import type { SafeHtmlStrategy } from '@kobato/api/floor/sanitize/config'
-
-import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { describe, expect, it } from 'vitest'
+
+import type { SafeHtmlStrategy } from '../../../../src/floor/sanitize/config'
+
+import { sanitizeHtmlString } from '../../../../src/floor/sanitize/sanitize-html'
 
 const strategies: SafeHtmlStrategy[] = [
   'shiki',

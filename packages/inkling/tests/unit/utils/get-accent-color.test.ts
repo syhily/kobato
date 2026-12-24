@@ -1,6 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { getAccentColor } from '../../../src/utils/get-accent-color'
 
 describe('getAccentColor', () => {
   let editor: HTMLDivElement

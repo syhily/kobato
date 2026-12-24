@@ -3,8 +3,8 @@ import {
   newsletterOkOutputSchema,
   newsletterSubscribeSchema,
   newsletterUnsubscribeSchema,
-} from '@kobato/api/contracts/public/newsletter'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/newsletter'
+import { defineProcedure } from '../define-procedure'
 
 export const newsletterContract = {
   subscribe: defineProcedure({ method: 'POST', path: '/newsletter/subscribe' })

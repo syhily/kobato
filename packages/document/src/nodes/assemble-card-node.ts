@@ -1,18 +1,14 @@
-import type {
-  CardSpecAccessorMap,
-  CardSpecFieldMap,
-  NestedEditorSpec,
-  TransientPropSpec,
-} from '@kobato/document/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
-import type { CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
-import { getTransientPropPrivateName } from '@kobato/document/nodes/base/card-specs'
-import { ensureLexicalNodeOwnMethods } from '@kobato/document/nodes/base/ensure-node-own-methods'
-import { defineFieldAccessor } from '@kobato/document/nodes/base/generate-decorator-node'
-import { decorateCardNode } from '@kobato/document/nodes/card-decorate-slot'
+import type { CardSpecAccessorMap, CardSpecFieldMap, NestedEditorSpec, TransientPropSpec } from './base/card-specs'
+import type { CardImportSpec } from './base/import-spec'
+import type { CardDeclaration } from './cards/card-declaration'
+
+import { getTransientPropPrivateName } from './base/card-specs'
+import { ensureLexicalNodeOwnMethods } from './base/ensure-node-own-methods'
+import { defineFieldAccessor } from './base/generate-decorator-node'
+import { decorateCardNode } from './card-decorate-slot'
 
 export type CardNodeClass<TNode extends LexicalNode, D = unknown> = {
   [k in keyof typeof LexicalNode]: (typeof LexicalNode)[k]

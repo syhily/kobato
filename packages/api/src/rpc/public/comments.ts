@@ -15,8 +15,8 @@ import {
   myCommentsOutputSchema,
   ownCommentMutationDto,
   replyCommentOutputSchema,
-} from '@kobato/api/contracts/public/comments'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/comments'
+import { defineProcedure } from '../define-procedure'
 
 export const commentsPublicContract = {
   replyComment: defineProcedure({ method: 'POST', path: '/comments/reply' })

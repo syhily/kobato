@@ -1,8 +1,8 @@
 import type { MetingSource } from '@kobato/api/contracts/admin/music'
 
-import { getProvider } from '@kobato/server/domains/music/providers/registry'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { safeFetch } from '@kobato/server/infra/safe-fetch'
+import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
+import { safeFetch } from '../../../infra/safe-fetch'
+import { getProvider } from '../providers/registry'
 
 const SOURCE_REFERERS: Record<MetingSource, string> = {
   netease: 'https://music.163.com/',

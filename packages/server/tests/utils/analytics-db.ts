@@ -6,11 +6,12 @@ import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
 import { analyticsWriterOf, engineOf } from '@kobato/db/duckdb/connection'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
-import { settleAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+import { settleAllBatchers } from '../../src/infra/db/batcher-registry'
 
 const handles: AnalyticsHandle[] = []
 const dirs: string[] = []

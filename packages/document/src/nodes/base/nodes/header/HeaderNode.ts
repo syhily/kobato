@@ -1,12 +1,14 @@
-import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/document/nodes/base/card-specs'
 import type { EditorState, LexicalEditor, LexicalNode } from 'lexical'
 
-import { generateDecoratorNode, type DecoratorNodeData } from '@kobato/document/nodes/base/generate-decorator-node'
-import { parseHeaderNode } from '@kobato/document/nodes/base/nodes/header/parsers/header-parser'
-import { renderHeaderNodeV2 } from '@kobato/document/nodes/base/nodes/header/renderers/header-renderer'
-import { normalizeCardWidth, type CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
-import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { $canShowPlaceholderCurry } from '@lexical/text'
+
+import type { DecoratorNodeProperty, NestedEditorSpec } from '../../card-specs'
+
+import MINIMAL_NODES from '../../../MinimalNodes'
+import { generateDecoratorNode, type DecoratorNodeData } from '../../generate-decorator-node'
+import { normalizeCardWidth, type CardWidth } from '../../utils/card-widths'
+import { parseHeaderNode } from './parsers/header-parser'
+import { renderHeaderNodeV2 } from './renderers/header-renderer'
 
 export const headerNestedEditors = [
   {

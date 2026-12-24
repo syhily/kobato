@@ -1,8 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { get } from '@kobato/server/infra/cache/registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { get } from '../../../../../src/infra/cache/registry'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -24,7 +25,7 @@ async function waitForCached(): Promise<void> {
   })
 }
 
-const { fetchLatestRelease } = await import('@kobato/server/domains/update/release')
+const { fetchLatestRelease } = await import('../../../../../src/domains/update/release')
 
 describe('update/release — fetchLatestRelease cache', () => {
   const mockFetch = installFetch()

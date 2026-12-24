@@ -1,7 +1,7 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { Database } from '../../../../../src/sqlite/database'
 
 class FakeQuery extends Promise<unknown[]> {
   static get [Symbol.species]() {
@@ -88,7 +88,7 @@ import {
   metricsByOwnerIds,
   purgeOldLikeTokens,
   recordLikeAndCount,
-} from '@kobato/db/sqlite/operations/engagement/like'
+} from '../../../../../src/sqlite/operations/engagement/like'
 
 describe('like operations', () => {
   beforeEach(() => {

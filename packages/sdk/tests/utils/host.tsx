@@ -1,11 +1,13 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { InklingHostValue, InklingResolvedTheme } from '@kobato/sdk/context/InklingHostContext'
 import type { RenderHookOptions, RenderHookResult } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
-import { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'
 import { renderHook } from '@testing-library/react'
+
+import type { InklingHostValue, InklingResolvedTheme } from '../../src/context/InklingHostContext'
+
+import { InklingHostProvider } from '../../src/context/InklingHostContext'
 
 export function inklingHostValueFor(
   locale: AppLocale = 'zh-CN',

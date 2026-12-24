@@ -5,11 +5,12 @@ import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
-import { entityCommentUrl } from '@kobato/server/domains/content/urls'
-import { wirePostPublishHook } from '@kobato/server/domains/posts/publish-hooks'
-import { rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/scheduler'
-import { normalizeForMatch } from '@kobato/server/domains/webmentions/verify'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { entityCommentUrl } from '../content/urls'
+import { wirePostPublishHook } from '../posts/publish-hooks'
+import { rescheduleWebmentionOutbox } from './scheduler'
+import { normalizeForMatch } from './verify'
 
 export const MAX_OUTBOUND_LINKS_PER_POST = 50
 

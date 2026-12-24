@@ -8,8 +8,8 @@ import {
   replyNotificationInput,
   replyNotificationOutput,
   unreadCountOutput,
-} from '@kobato/api/contracts/public/notifications'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/notifications'
+import { defineProcedure } from '../define-procedure'
 
 export const notificationsContract = {
   list: defineProcedure({ method: 'GET', path: '/notifications/list' })

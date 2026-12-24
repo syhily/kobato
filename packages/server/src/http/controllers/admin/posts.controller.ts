@@ -2,28 +2,29 @@ import type { UpsertPostMetaInput } from '@kobato/api/contracts/admin/posts'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
-import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/queries'
-import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
-import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
+
+import { getAnalyticsReader } from '../../../bootstrap/analytics-lifecycle'
+import { loadAnalyticsOverview } from '../../../domains/analytics/services/queries'
+import { parseAnalyticsSearch } from '../../../domains/analytics/services/query-input'
+import { metaDateFromWire, metaWriteInputFromWire } from '../../../domains/content/schemas/meta-fields'
 import {
   assertOwnPostOr404,
   postLifecycleAdapter,
   postMutations,
   toAdminPostDto,
-} from '@kobato/server/domains/posts/descriptor'
+} from '../../../domains/posts/descriptor'
 import {
   getPostDetailForAdmin,
   getPostsSummaryForAdmin,
   postAdminQuery,
   listPostsForAdmin,
-} from '@kobato/server/domains/posts/services/admin-query'
-import { findPostMetaById } from '@kobato/server/domains/posts/services/single'
-import { listTagNamesForPost } from '@kobato/server/domains/posts/services/taxonomy'
-import { makeContentEntityVerbs } from '@kobato/server/http/controllers/admin/content-shared'
-import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
-import { implementAuthor } from '@kobato/server/http/orpc-base'
-import { contentWrite } from '@kobato/server/http/rpc-cache'
+} from '../../../domains/posts/services/admin-query'
+import { findPostMetaById } from '../../../domains/posts/services/single'
+import { listTagNamesForPost } from '../../../domains/posts/services/taxonomy'
+import { implementAuthor } from '../../orpc-base'
+import { contentWrite } from '../../rpc-cache'
+import { makeContentEntityVerbs } from './content-shared'
+import { makeRevisionRouter } from './revision-shared'
 
 const impl = implementAuthor(adminPostsContract)
 

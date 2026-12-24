@@ -6,18 +6,19 @@ import {
   upsertWebmentionOutbox,
 } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
+import { installFetch } from '@kobato/test/fetch'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+
 import {
   OUTBOX_MAX_ATTEMPTS,
   processWebmentionOutboxRow,
   runWebmentionOutboxBatch,
   type OutboxHooks,
-} from '@kobato/server/domains/webmentions/outbox'
-import { webmentionBackoffMs } from '@kobato/server/domains/webmentions/queue-run'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { installFetch } from '@kobato/test/fetch'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../src/domains/webmentions/outbox'
+import { webmentionBackoffMs } from '../../../../../src/domains/webmentions/queue-run'
+import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
+import { assertRecord } from '../../../../utils/assert'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

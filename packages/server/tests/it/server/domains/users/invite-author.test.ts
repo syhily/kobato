@@ -2,14 +2,15 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { SmtpCapture } from '@kobato/server/tests/utils/smtp-capture'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-const { inviteAuthorWithRollback } = await import('@kobato/server/domains/users/services/admin')
+import { invalidateMailTransportCache } from '../../../../../src/infra/email/sender'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { SmtpCapture } from '../../../../utils/smtp-capture'
+
+const { inviteAuthorWithRollback } = await import('../../../../../src/domains/users/services/admin')
 
 const db = getTestDb()
 const capture = new SmtpCapture()

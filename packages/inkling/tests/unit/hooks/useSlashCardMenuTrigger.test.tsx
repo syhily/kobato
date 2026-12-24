@@ -1,15 +1,17 @@
-import type { SlashMenuVerdict } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { useCardMenuSession, type CardMenuSessionSelection } from '@kobato/inkling/hooks/useCardMenuSession'
-import { useSlashCardMenuTrigger } from '@kobato/inkling/hooks/useSlashCardMenuTrigger'
-import { registerSlashCardMenuTrigger } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { act, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const passthrough_card_menu_trigger = await import('@kobato/inkling/plugins/behaviour/card-menu-trigger')
+import type { SlashMenuVerdict } from '../../../src/plugins/behaviour/card-menu-trigger'
+
+import { useCardMenuSession, type CardMenuSessionSelection } from '../../../src/hooks/useCardMenuSession'
+import { useSlashCardMenuTrigger } from '../../../src/hooks/useSlashCardMenuTrigger'
+import { registerSlashCardMenuTrigger } from '../../../src/plugins/behaviour/card-menu-trigger'
+
+const passthrough_card_menu_trigger = await import('../../../src/plugins/behaviour/card-menu-trigger')
 vi.spyOn(passthrough_card_menu_trigger, 'registerSlashCardMenuTrigger').mockImplementation(
   unsafeCast<typeof passthrough_card_menu_trigger.registerSlashCardMenuTrigger>(vi.fn(() => () => undefined)),
 )

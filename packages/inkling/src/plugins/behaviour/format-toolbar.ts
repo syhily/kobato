@@ -1,6 +1,5 @@
 import { $createAsideNode } from '@kobato/document/nodes/AsideNode'
 import { isNestedEditor } from '@kobato/document/utils/lexical-internals'
-import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $isListNode, ListNode } from '@lexical/list'
 import {
   $createHeadingNode,
@@ -22,6 +21,8 @@ import {
   type ElementFormatType,
   type LexicalEditor,
 } from 'lexical'
+
+import { getSelectedNode } from '../../utils/get-selected-node'
 
 export const FORMAT_BLOCK_TYPES: ReadonlySet<string> = new Set([
   'bullet',

@@ -3,6 +3,7 @@ import { REPO_ROOT } from '@kobato/test/repo-root'
 import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
 import { importDeclarations, importsOf, isHoistedImport, type ImportOccurrence } from '@tests/arch/repo-imports'
+import { resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)
@@ -50,8 +51,8 @@ function valueImportSpecifiers(occurrences: readonly ImportOccurrence[]): readon
   return occurrences.filter((occurrence) => occurrence.value).map((occurrence) => occurrence.specifier)
 }
 
-function referencesTraceRuntime(specifier: string): boolean {
-  return specifier.includes('infra/trace/runtime')
+function referencesTraceRuntime(fromFile: string, specifier: string): boolean {
+  return resolveImport(fromFile, specifier) === 'packages/server/src/infra/trace/runtime.ts'
 }
 
 function collectSourceFiles(): string[] {
@@ -123,7 +124,7 @@ describe('trace SDK source boundary', () => {
 
     for (const rel of collectSourceFiles()) {
       for (const occurrence of importsOf(rel)) {
-        if (!referencesTraceRuntime(occurrence.specifier)) {
+        if (!referencesTraceRuntime(rel, occurrence.specifier)) {
           continue
         }
         if (occurrence.kind === 'dynamic') {
@@ -139,16 +140,24 @@ describe('trace SDK source boundary', () => {
     expect(offenders).toEqual([])
 
     const managerRuntimeImports = importsOf('packages/server/src/domains/observability/runtime-manager.ts').filter(
-      (occurrence) => occurrence.specifier === '@kobato/server/infra/trace/runtime',
+      (occurrence) =>
+        resolveImport('packages/server/src/domains/observability/runtime-manager.ts', occurrence.specifier) ===
+        'packages/server/src/infra/trace/runtime.ts',
     )
     expect(managerRuntimeImports.length).toBeGreaterThan(0)
     expect(managerRuntimeImports.every((occurrence) => occurrence.kind === 'dynamic')).toBe(true)
-    expect(readRaw('packages/server/src/domains/observability/runtime-manager.ts')).toMatch(
-      /await\s+import\(\s*['"]@kobato\/server\/infra\/trace\/runtime['"]\s*\)/,
-    )
+    expect(
+      managerRuntimeImports.every((occurrence) =>
+        resolveImport('packages/server/src/domains/observability/runtime-manager.ts', occurrence.specifier)?.endsWith(
+          'infra/trace/runtime.ts',
+        ),
+      ),
+    ).toBe(true)
 
     expect(
-      importsOf('apps/kobato/src/server.ts').some((occurrence) => referencesTraceRuntime(occurrence.specifier)),
+      importsOf('apps/kobato/src/server.ts').some((occurrence) =>
+        referencesTraceRuntime('apps/kobato/src/server.ts', occurrence.specifier),
+      ),
     ).toBe(false)
   })
 

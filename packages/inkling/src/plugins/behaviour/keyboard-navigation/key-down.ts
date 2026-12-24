@@ -1,8 +1,10 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor } from 'lexical'
 
-import { shouldIgnoreEvent } from '@kobato/inkling/utils/should-ignore-event'
 import { COMMAND_PRIORITY_LOW, KEY_DOWN_COMMAND } from 'lexical'
+
+import type { KeyboardNavigationDeps } from './types'
+
+import { shouldIgnoreEvent } from '../../../utils/should-ignore-event'
 
 export function registerKeyDownPassthrough(editor: LexicalEditor, _deps: KeyboardNavigationDeps): () => void {
   return editor.registerCommand(

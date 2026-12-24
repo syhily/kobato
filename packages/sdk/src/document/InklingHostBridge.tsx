@@ -1,10 +1,12 @@
-import type { InklingHostValue } from '@kobato/sdk/context/InklingHostContext'
 import type { ReactNode } from 'react'
 
-import { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'
-import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { useTheme } from '@kobato/sdk/document/ThemeProvider'
 import { useMemo } from 'react'
+
+import type { InklingHostValue } from '../context/InklingHostContext'
+
+import { InklingHostProvider } from '../context/InklingHostContext'
+import { useI18n } from './I18nProvider'
+import { useTheme } from './ThemeProvider'
 
 export interface InklingHostBridgeProps {
   children: ReactNode

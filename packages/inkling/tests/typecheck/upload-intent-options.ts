@@ -1,5 +1,4 @@
 import type { FileUploader } from '@kobato/document/types/host-integration-config'
-import type { Equal, Expect, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
 import { $isAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
@@ -7,6 +6,9 @@ import { $isFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
 import { $isHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
+
+import type { Equal, Expect, Extends } from '../utils/type-pins'
+
 import {
   audioThumbnailUploadIntent,
   audioUploadIntent,
@@ -19,7 +21,7 @@ import {
   videoFlowUploadIntent,
   videoThumbnailUploadIntent,
   videoUploadIntent,
-} from '@kobato/inkling/nodes/upload-intent'
+} from '../../src/nodes/upload-intent'
 
 declare const editor: LexicalEditor
 declare const nodeKey: NodeKey

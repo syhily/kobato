@@ -1,6 +1,9 @@
 import { JOB_RUN_ERROR_PROCESS_RESTART } from '@kobato/api/contracts/admin/jobs'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { jobRun } from '@kobato/db/sqlite/schema/job-run'
+import { eq } from 'drizzle-orm'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   JOB_FAILURE_NOTIFY_DEDUPE_MS,
   JOB_RUN_KEEP_PER_TASK,
@@ -12,10 +15,8 @@ import {
   startJobRun,
   sweepOrphanedJobRuns,
   wireJobFailureNotifier,
-} from '@kobato/server/infra/db/job-run-recorder'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/db/job-run-recorder'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

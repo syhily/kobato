@@ -1,3 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import {
   finishJobRun,
   latestJobRunsByTask,
@@ -5,8 +7,7 @@ import {
   resetJobFailureNotifier,
   startJobRun,
   wireJobFailureNotifier,
-} from '@kobato/server/infra/db/job-run-recorder'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/db/job-run-recorder'
 
 describe('infra/db/job-run-recorder — unwired', () => {
   afterEach(() => {

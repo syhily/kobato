@@ -1,9 +1,10 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
 import { Hono, type Context } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
+
+import { requestTimeout } from '../../../../src/http/middlewares/request-timeout'
 
 describe('requestTimeout', () => {
   it('allows fast requests through', async () => {

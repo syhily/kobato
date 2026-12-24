@@ -2,14 +2,15 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { seedMetric } from '@kobato/server/tests/utils/db'
-import { regularSession } from '@kobato/server/tests/utils/session'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const commentShared = await import('@kobato/server/domains/comments/services/shared')
-const commentPublicQuery = await import('@kobato/server/domains/comments/services/public-query')
-const likes = await import('@kobato/server/domains/comments/services/likes')
-const sidebar = await import('@kobato/server/http/pipelines/sidebar')
+import { seedMetric } from '../../../../utils/db'
+import { regularSession } from '../../../../utils/session'
+
+const commentShared = await import('../../../../../src/domains/comments/services/shared')
+const commentPublicQuery = await import('../../../../../src/domains/comments/services/public-query')
+const likes = await import('../../../../../src/domains/comments/services/likes')
+const sidebar = await import('../../../../../src/http/pipelines/sidebar')
 
 const ensureCommentPage = vi.spyOn(commentShared, 'ensureCommentPage').mockImplementation(async () => seedMetric())
 const loadCommentsSpy = vi.spyOn(commentPublicQuery, 'loadComments')
@@ -20,7 +21,7 @@ const commentThreadFingerprint = vi
 const queryLikes = vi.spyOn(likes, 'queryLikes')
 vi.spyOn(likes, 'startLikeTokenSweep')
 const loadSidebarData = vi.spyOn(sidebar, 'loadSidebarData')
-const { loadCommentsAndItems, loadDetailPageCritical } = await import('@kobato/server/http/pipelines/comments')
+const { loadCommentsAndItems, loadDetailPageCritical } = await import('../../../../../src/http/pipelines/comments')
 
 afterAll(() => {
   vi.restoreAllMocks()

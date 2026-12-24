@@ -1,7 +1,8 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-
-import { coerceBoolean, coerceBooleanDefaultTrue } from '@kobato/api/floor/settings/sections/shared'
 import z from 'zod'
+
+import type { UiMessageId } from '../../i18n/messages/ui/en-US'
+
+import { coerceBoolean, coerceBooleanDefaultTrue } from './shared'
 
 export const backupValidationMessages = {
   dayOfWeekRequired: 'admin.settings.backup.error.dayOfWeekRequired',

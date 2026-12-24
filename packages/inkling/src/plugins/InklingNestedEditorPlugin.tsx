@@ -1,16 +1,17 @@
 import { getParentEditor } from '@kobato/document/utils/lexical-internals'
-import CardContext from '@kobato/inkling/context/CardContext'
-import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { focusEditorRoot } from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { mergeRegister, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
+import { useContext, useEffect, useLayoutEffect, useState } from 'react'
+
+import CardContext from '../context/CardContext'
+import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { focusEditorRoot } from './behaviour/card-adjacency'
 import {
   isTypeaheadMenuOpen,
   markEventFromNested,
   registerNestedBlurCardReselect,
   registerNestedEnterHandoff,
-} from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { mergeRegister, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
-import { useContext, useEffect, useLayoutEffect, useState } from 'react'
+} from './behaviour/nested-editor-protocol'
 export type FocusNextTarget = { focus: (fn: () => void) => void; getRootElement: () => HTMLElement | null }
 
 export interface InklingNestedEditorPluginProps {

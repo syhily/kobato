@@ -1,10 +1,11 @@
 import { $createTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { $selectTkFromIndicator } from '@kobato/inkling/plugins/behaviour/tk-tracking'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $getRoot, $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { SELECT_CARD_COMMAND } from '../../../../src/plugins/behaviour/commands'
+import { $selectTkFromIndicator } from '../../../../src/plugins/behaviour/tk-tracking'
+import { createTestEditor, updateEditor } from '../../../utils/test-editor'
 
 describe('$selectTkFromIndicator', () => {
   let editor: LexicalEditor

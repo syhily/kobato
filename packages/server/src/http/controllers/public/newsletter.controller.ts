@@ -1,8 +1,9 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
-import { confirm, subscribe, unsubscribe } from '@kobato/server/domains/newsletter/service'
-import { implementPublic, localizedOrpcError, resourceRateLimit } from '@kobato/server/http/orpc-base'
-import { tryNewsletterSubscribeByEmailRateLimit } from '@kobato/server/infra/rate-limit'
+
+import { confirm, subscribe, unsubscribe } from '../../../domains/newsletter/service'
+import { tryNewsletterSubscribeByEmailRateLimit } from '../../../infra/rate-limit'
+import { implementPublic, localizedOrpcError, resourceRateLimit } from '../../orpc-base'
 
 const impl = implementPublic(newsletterContract).use(resourceRateLimit)
 

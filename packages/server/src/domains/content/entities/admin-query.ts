@@ -1,13 +1,5 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import type {
-  MetaEntityDescriptor,
-  MetaRowBase,
-  UpsertMetaInputBase,
-} from '@kobato/server/domains/content/entities/descriptor'
-import type { LimitOffset } from '@kobato/server/domains/content/pagination'
-import type { AdminListEngagement, AdminListResult } from '@kobato/server/domains/content/services/admin-list'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
@@ -15,8 +7,14 @@ import {
   findLatestRevision,
   listRevisions,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
-import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
-import { listForAdmin } from '@kobato/server/domains/content/services/admin-list'
+
+import type { ViewerIdentity } from '../../auth/rbac'
+import type { LimitOffset } from '../pagination'
+import type { AdminListEngagement, AdminListResult } from '../services/admin-list'
+import type { MetaEntityDescriptor, MetaRowBase, UpsertMetaInputBase } from './descriptor'
+
+import { toAdminRevisionDto } from '../projection'
+import { listForAdmin } from '../services/admin-list'
 
 export interface MetaListQueries<TMeta extends MetaRowBase, TFilters extends LimitOffset> {
   listMetas: (

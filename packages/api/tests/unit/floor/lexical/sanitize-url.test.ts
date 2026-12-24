@@ -1,5 +1,6 @@
-import { isSafeUrl, sanitizeUrl } from '@kobato/api/floor/lexical/sanitize-url'
 import { describe, expect, it } from 'vitest'
+
+import { isSafeUrl, sanitizeUrl } from '../../../../src/floor/lexical/sanitize-url'
 
 describe('lexical/sanitize-url', () => {
   describe('isSafeUrl', () => {

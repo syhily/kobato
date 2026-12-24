@@ -5,8 +5,8 @@ import {
   adminGeoipUpdateOutputDto,
   adminGeoipUploadInput,
   adminGeoipUploadOutputDto,
-} from '@kobato/api/contracts/admin/geoip'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/geoip'
+import { defineProcedure } from '../define-procedure'
 
 export const adminGeoipContract = {
   status: defineProcedure({ method: 'GET', path: '/admin/geoip/status' })

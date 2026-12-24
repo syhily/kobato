@@ -1,13 +1,14 @@
-import { sliceFont } from '@kobato/server/domains/fonts/slice'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { sliceFont } from '../../../../../src/domains/fonts/slice'
 import {
   FontSplitRejectedError,
   fontSplit,
   type FontSplitOutputFile,
-} from '@kobato/server/domains/fonts/vendor/napi-split'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/domains/fonts/vendor/napi-split'
 
-vi.mock('@kobato/server/domains/fonts/vendor/napi-split', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/domains/fonts/vendor/napi-split')>()
+vi.mock('../../../../../src/domains/fonts/vendor/napi-split', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../../src/domains/fonts/vendor/napi-split')>()
   return { ...actual, fontSplit: vi.fn() }
 })
 

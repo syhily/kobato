@@ -1,10 +1,11 @@
 import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import { describe, expect, it } from 'vitest'
+
 import {
   computeBodyProjections,
   computeCommentContentProjection,
-} from '@kobato/server/infra/lexical/lexical-projection'
-import { lexicalBodyWith, lexicalHeading, lexicalImage, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/infra/lexical/lexical-projection'
+import { lexicalBodyWith, lexicalHeading, lexicalImage, lexicalParagraph } from '../../../../utils/lexical'
 
 function parse(state: unknown): LexicalEditorState {
   return lexicalEditorStateSchema.parse(state)

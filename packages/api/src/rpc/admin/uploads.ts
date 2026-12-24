@@ -1,4 +1,4 @@
-import { adminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
+import { adminUploadCreateInput } from '../../contracts/admin/uploads'
 import {
   TUS_APPEND_TIMEOUT_MS,
   uploadAppendInputSchema,
@@ -8,8 +8,8 @@ import {
   uploadTerminateInputSchema,
   uploadTicketOutputSchema,
   voidOutput,
-} from '@kobato/api/contracts/primitives'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/primitives'
+import { defineProcedure } from '../define-procedure'
 
 export const adminUploadsContract = {
   create: defineProcedure(

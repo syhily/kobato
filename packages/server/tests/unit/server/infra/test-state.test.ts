@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 async function load() {
-  return import('@kobato/server/infra/test-state')
+  return import('../../../../src/infra/test-state')
 }
 
 describe('infra/test-state', () => {

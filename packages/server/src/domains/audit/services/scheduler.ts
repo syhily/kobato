@@ -1,8 +1,8 @@
-import { runArchiveJob } from '@kobato/server/domains/audit/services/archive'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
-import { computeNextRun } from '@kobato/server/infra/job-timing'
-import { getLogger } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
+import { jobDb, registerJob } from '../../../infra/job-registry'
+import { computeNextRun } from '../../../infra/job-timing'
+import { getLogger } from '../../../infra/logger'
+import { runArchiveJob } from './archive'
 
 const log = getLogger('audit.scheduler')
 

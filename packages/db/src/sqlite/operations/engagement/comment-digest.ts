@@ -1,12 +1,13 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { PendingCommentRow } from '@kobato/db/sqlite/operations/engagement/comment'
-import type { EntityType } from '@kobato/db/sqlite/target'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { targetSlugTitleSubquery } from '@kobato/db/sqlite/operations/engagement/comment'
-import { comment } from '@kobato/db/sqlite/schema/comment'
-import { user } from '@kobato/db/sqlite/schema/user'
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { EntityType } from '../../target'
+import type { PendingCommentRow } from './comment'
+
+import { sqliteOf } from '../../database'
+import { comment } from '../../schema/comment'
+import { user } from '../../schema/user'
+import { targetSlugTitleSubquery } from './comment'
 
 export async function pendingComments(db: Database, limit: number): Promise<PendingCommentRow[]> {
   const entity = targetSlugTitleSubquery(db)

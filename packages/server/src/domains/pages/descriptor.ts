@@ -1,8 +1,6 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 import type { Page } from '@kobato/api/floor/catalog/model'
 import type { NewPageMeta, ContentRow, PageMetaRow } from '@kobato/db/sqlite/types'
-import type { MetaEntityDescriptor, UpsertMetaInputBase } from '@kobato/server/domains/content/entities/descriptor'
-import type { OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
 
 import {
   findEntityMetaById,
@@ -13,13 +11,17 @@ import {
   softDeleteEntityMeta,
   updateEntityMetaById,
 } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { makeContentEntityAdapter } from '@kobato/server/domains/content/entities/lifecycle-adapter'
-import { makeEntityMutations } from '@kobato/server/domains/content/entities/mutate'
-import { invalidateContent } from '@kobato/server/domains/content/invalidate'
-import { readRevisionProjection, toAdminMetaDto } from '@kobato/server/domains/content/projection'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+
+import type { MetaEntityDescriptor, UpsertMetaInputBase } from '../content/entities/descriptor'
+import type { OgWarmTarget } from '../content/render-warmup'
+
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { makeContentEntityAdapter } from '../content/entities/lifecycle-adapter'
+import { makeEntityMutations } from '../content/entities/mutate'
+import { invalidateContent } from '../content/invalidate'
+import { readRevisionProjection, toAdminMetaDto } from '../content/projection'
+import { isLive } from '../content/schemas/live-gate'
 
 interface PageMetaWriteInput extends UpsertMetaInputBase {
   showFriends?: boolean

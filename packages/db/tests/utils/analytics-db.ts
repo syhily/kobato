@@ -1,16 +1,17 @@
-import type { EnrichedAccessEvent } from '@kobato/db/duckdb/access-events'
-import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
-import type { DeviceEnvClientRow, DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
-
-import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
-import { analyticsWriterOf, engineOf } from '@kobato/db/duckdb/connection'
-import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
-import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll } from 'vitest'
+
+import type { EnrichedAccessEvent } from '../../src/duckdb/access-events'
+import type { AnalyticsHandle } from '../../src/duckdb/connection'
+import type { DeviceEnvClientRow, DeviceEnvServerRow } from '../../src/duckdb/device-env'
+
+import { appendAccessEvents } from '../../src/duckdb/access-events'
+import { analyticsWriterOf, engineOf } from '../../src/duckdb/connection'
+import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../src/duckdb/database'
+import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '../../src/duckdb/device-env'
 
 const handles: AnalyticsHandle[] = []
 const dirs: string[] = []

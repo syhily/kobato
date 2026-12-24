@@ -3,13 +3,14 @@ import type { ImageNodeInstance } from '@kobato/document/nodes/ImageNode'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 import { $isImageNode } from '@kobato/document/nodes/ImageNode'
-import { useMediaCardUpload, type UseMediaCardUploadOptions } from '@kobato/inkling/hooks/useMediaCardUpload'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
-import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import { $getRoot, type LexicalNode } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import { useMediaCardUpload, type UseMediaCardUploadOptions } from '../../../src/hooks/useMediaCardUpload'
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
+import { tick } from '../../utils/test-editor'
 
 const uploadScratch = defineCard({
   nodeType: 'uploadScratch',

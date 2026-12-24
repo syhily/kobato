@@ -1,5 +1,5 @@
-import { BaseCalloutNode, calloutNestedEditors } from '@kobato/document/nodes/base/nodes/callout/CalloutNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+import { BaseCalloutNode, calloutNestedEditors } from '../base/nodes/callout/CalloutNode'
+import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
 
 export const calloutDeclaration = checkedCardDeclaration({
   nodeType: 'callout',

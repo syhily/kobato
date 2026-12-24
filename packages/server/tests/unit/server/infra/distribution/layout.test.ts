@@ -1,3 +1,8 @@
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
 import {
   MIN_NODE_VERSION,
   RELEASE_LAYOUT,
@@ -10,12 +15,8 @@ import {
   releaseTarget,
   satisfiesMinNodeVersion,
   verifyReleaseIntegrity,
-} from '@kobato/server/infra/distribution/layout'
-import { sha256, writeReleaseDir } from '@kobato/server/tests/utils/release-fixture'
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../src/infra/distribution/layout'
+import { sha256, writeReleaseDir } from '../../../../utils/release-fixture'
 
 let hostDir: string
 

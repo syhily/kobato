@@ -1,13 +1,14 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { image } from '@kobato/db/sqlite/schema/media'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const { resolveImageRef } = await import('@kobato/server/domains/images/services/resolve')
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+
+const { resolveImageRef } = await import('../../../../../src/domains/images/services/resolve')
 
 const db = getTestDb()
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 beforeEach(async () => {

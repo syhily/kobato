@@ -1,8 +1,9 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersAdminContract } from '@kobato/api/rpc/admin/users'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
-import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { deleteAllCredentials } from '../../../domains/auth/passkey/service'
+import { resolveSiteOrigin } from '../../../domains/settings/site-origin'
 import {
   fetchAdminUserDto,
   inviteAuthorWithRollback,
@@ -10,11 +11,11 @@ import {
   sendPasswordResetToUser,
   updateUserRoleWithGuard,
   type InviteAuthorResult,
-} from '@kobato/server/domains/users/services/admin'
-import { implementAdmin, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { tryInviteByEmailRateLimit, tryInviteRateLimit } from '@kobato/server/infra/rate-limit'
+} from '../../../domains/users/services/admin'
+import { descriptorFor, DomainError } from '../../../infra/http/errors'
+import { createServerTranslator } from '../../../infra/i18n'
+import { tryInviteByEmailRateLimit, tryInviteRateLimit } from '../../../infra/rate-limit'
+import { implementAdmin, localizedOrpcError, passkeyGuard } from '../../orpc-base'
 
 const impl = implementAdmin(adminUsersAdminContract)
 

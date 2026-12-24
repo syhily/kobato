@@ -2,9 +2,10 @@ import type { MathSettings } from '@kobato/document/types/host-integration-confi
 
 import { resolveMathArtifact } from '@kobato/document/nodes/base/nodes/math/math-artifacts'
 import { MATH_HTML_CONFIG } from '@kobato/document/nodes/base/render-context'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import DOMPurify from 'dompurify'
 import { useEffect, useRef, useState } from 'react'
+
+import { useInklingLabels } from '../../../hooks/useInklingLabels'
 interface MathPreviewState {
   html: string | null
   error: string | null

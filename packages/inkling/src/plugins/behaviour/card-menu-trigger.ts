@@ -1,7 +1,8 @@
 import type { LexicalEditor } from 'lexical'
 
-import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $createParagraphNode, $getSelection, $isParagraphNode, $isRangeSelection } from 'lexical'
+
+import { getSelectedNode } from '../../utils/get-selected-node'
 
 function registerTriggerUpdates<V>(
   editor: LexicalEditor,

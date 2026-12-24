@@ -1,11 +1,12 @@
-import type { KobatoHonoOptions } from '@kobato/sdk/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
-import { createForwardKobatoFamilies } from '@kobato/sdk/forward'
-import { createRumIntakeRelay } from '@kobato/sdk/rum-intake'
-import { createSchemeFix } from '@kobato/sdk/scheme-fix'
-import { getDirectRemoteAddress, visitorAddress } from '@kobato/sdk/visitor-address'
-import { createWebmentionReceive } from '@kobato/sdk/webmention-receive'
+import type { KobatoHonoOptions } from './options'
+
+import { createForwardKobatoFamilies } from './forward'
+import { createRumIntakeRelay } from './rum-intake'
+import { createSchemeFix } from './scheme-fix'
+import { getDirectRemoteAddress, visitorAddress } from './visitor-address'
+import { createWebmentionReceive } from './webmention-receive'
 
 export interface KobatoHono<E extends BlankEnv = BlankEnv> {
   schemeFix: MiddlewareHandler<E>

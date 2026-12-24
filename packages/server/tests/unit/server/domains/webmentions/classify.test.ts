@@ -1,5 +1,6 @@
-import { classifyWebmentionType } from '@kobato/server/domains/webmentions/classify'
 import { describe, expect, it } from 'vitest'
+
+import { classifyWebmentionType } from '../../../../../src/domains/webmentions/classify'
 
 const SOURCE = 'https://sender.example/blog/mentioning-post'
 const TARGET = 'https://example.com/posts/wm-target/'

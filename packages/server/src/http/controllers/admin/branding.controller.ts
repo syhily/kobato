@@ -1,14 +1,15 @@
 import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { adminBrandingContract } from '@kobato/api/rpc/admin/branding'
-import { clearBrandingAsset, uploadBrandingAsset } from '@kobato/server/domains/assets/management'
-import { isBrandingSlot } from '@kobato/server/domains/assets/services/storage'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
 import { readFile } from 'node:fs/promises'
+
+import { clearBrandingAsset, uploadBrandingAsset } from '../../../domains/assets/management'
+import { isBrandingSlot } from '../../../domains/assets/services/storage'
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
+import { getLogger } from '../../../infra/logger'
+import { implementAdmin } from '../../orpc-base'
+import { claimStagedUpload } from '../../staged-upload-claim'
 
 const log = getLogger('branding.controller')
 

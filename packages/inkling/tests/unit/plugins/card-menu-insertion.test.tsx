@@ -1,10 +1,11 @@
 import { $isImageNode } from '@kobato/document/nodes/ImageNode'
-import { useCardMenu } from '@kobato/inkling/hooks/useCardMenu'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import { $createParagraphNode, $getRoot } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import { useCardMenu } from '../../../src/hooks/useCardMenu'
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
+import { tick, updateEditor } from '../../utils/test-editor'
 
 async function placeCaret(editor: ComposerKit['editor']) {
   await updateEditor(editor, () => {

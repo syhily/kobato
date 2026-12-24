@@ -1,17 +1,18 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createBackupCipher, isEncryptedBackup } from '@kobato/server/domains/backup/services/crypto'
-import {
-  EncryptedBackupPasswordRequired,
-  decompressedSizeGuard,
-  stageBackup,
-} from '@kobato/server/domains/backup/services/restore'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
-import { extractBackupFile, unpackBackupPayload, packTar } from '@kobato/server/tests/utils/backup-buffer'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { createGzip } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
+
+import { createBackupCipher, isEncryptedBackup } from '../../../../../src/domains/backup/services/crypto'
+import {
+  EncryptedBackupPasswordRequired,
+  decompressedSizeGuard,
+  stageBackup,
+} from '../../../../../src/domains/backup/services/restore'
+import { ActionFailure } from '../../../../../src/infra/http/errors'
+import { extractBackupFile, unpackBackupPayload, packTar } from '../../../../utils/backup-buffer'
 
 async function gzipBytes(input: Buffer): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -79,7 +80,7 @@ describe('services/backup — unpackBackupPayload', () => {
   })
 
   it('rejects an analytics-only upload for the setup admin check', async () => {
-    const { assertBackupContainsAdmin } = await import('@kobato/server/tests/utils/backup-buffer')
+    const { assertBackupContainsAdmin } = await import('../../../../utils/backup-buffer')
     await expect(assertBackupContainsAdmin(fakeDuckdbFile())).rejects.toThrow('备份中不包含管理员账号')
   })
 

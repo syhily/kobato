@@ -12,10 +12,11 @@ import {
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
 
 const db = getTestDb()
 

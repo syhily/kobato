@@ -1,10 +1,12 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
+import { revokeSessionById as deleteSessionRow } from '@kobato/db/sqlite/operations/identity/session'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
-import { findSessionMeta, revokeSessionById } from '@kobato/server/domains/auth/repo'
-import { revokeAllSessionsOfUser } from '@kobato/server/domains/auth/services/sessions'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+
+import type { ViewerIdentity } from './rbac'
+
+import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { findSessionMeta, revokeAllSessionsOfUser } from './services/sessions'
 
 export interface SessionRevocation {
   targetUserId: number | null
@@ -22,7 +24,7 @@ export async function revokeOwnSessionWithGuard(
   if (meta.userId.toString() !== actor.id) {
     throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbidden'))
   }
-  await revokeSessionById(db, sessionId, meta.userId)
+  await deleteSessionRow(db, sessionId, meta.userId)
   return { targetUserId: meta.userId }
 }
 
@@ -41,7 +43,7 @@ export async function revokeSessionWithGuard(
       throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbiddenRevoke'))
     }
   }
-  await revokeSessionById(db, sessionId, meta.userId)
+  await deleteSessionRow(db, sessionId, meta.userId)
   return { targetUserId: meta.userId }
 }
 

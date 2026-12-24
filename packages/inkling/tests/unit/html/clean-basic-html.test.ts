@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { cleanBasicHtml } from '@kobato/document/html/clean-basic-html/clean-basic-html'
-import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+
+import { createTestDom } from '../../utils/render-live'
 
 describe('cleanBasicHtml', function () {
   let options: { createDocument: (html: string) => Document }

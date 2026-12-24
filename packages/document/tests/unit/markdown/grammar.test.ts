@@ -1,10 +1,11 @@
-import { INLINE_DELIMITERS } from '@kobato/document/markdown/grammar'
-import { pasteDialect } from '@kobato/document/markdown/paste-dialect'
-import { MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $convertFromMarkdownString } from '@lexical/markdown'
 import { $getRoot, type TextFormatType } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import { INLINE_DELIMITERS } from '../../../src/markdown/grammar'
+import { pasteDialect } from '../../../src/markdown/paste-dialect'
+import { MINIMAL_TRANSFORMERS } from '../../../src/markdown/transformers-core'
 
 const PASTE_TAG_BY_FORMAT: Record<(typeof INLINE_DELIMITERS)[number]['format'], string> = {
   highlight: 'mark',

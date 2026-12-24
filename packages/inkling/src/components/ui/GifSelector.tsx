@@ -1,10 +1,3 @@
-import type { GifBrowser, GifBrowserEffect, GifGeometry, GifKeyTarget } from '@kobato/inkling/services/gif-browser'
-
-import SearchIcon from '@kobato/inkling/assets/icons/inkling-search.svg?react'
-import { Error } from '@kobato/inkling/components/ui/file-selectors/Gif/Error'
-import { Gif } from '@kobato/inkling/components/ui/file-selectors/Gif/Gif'
-import { Loader } from '@kobato/inkling/components/ui/file-selectors/Gif/Loader'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import {
   type KeyboardEvent,
   type ChangeEvent,
@@ -15,6 +8,14 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+
+import type { GifBrowser, GifBrowserEffect, GifGeometry, GifKeyTarget } from '../../services/gif-browser'
+
+import SearchIcon from '../../assets/icons/inkling-search.svg?react'
+import { useInklingLabels } from '../../hooks/useInklingLabels'
+import { Error } from './file-selectors/Gif/Error'
+import { Gif } from './file-selectors/Gif/Gif'
+import { Loader } from './file-selectors/Gif/Loader'
 const TWO_COLUMN_WIDTH = 540
 const THREE_COLUMN_WIDTH = 940
 

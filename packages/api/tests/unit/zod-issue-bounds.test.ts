@@ -1,5 +1,6 @@
-import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { describe, expect, it } from 'vitest'
+
+import { zodIssueParams } from '../../src/contracts/zod-message-ids'
 
 describe('zodIssueParams', () => {
   it('merges numeric bounds with custom primitive params', () => {

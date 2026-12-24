@@ -1,11 +1,12 @@
-import type { PanelPosition } from '@kobato/inkling/utils/floating-panel'
+import { describe, expect, it, vi } from 'vitest'
+
+import type { PanelPosition } from '../../../src/utils/floating-panel'
 
 import {
   createPanelDragSession,
   resolvePanelGrabVerdict,
   type PanelDragActiveListeners,
-} from '@kobato/inkling/utils/panel-drag-session'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../src/utils/panel-drag-session'
 
 function setup() {
   const panel = { name: 'panel' }

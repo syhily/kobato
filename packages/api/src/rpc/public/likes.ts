@@ -5,8 +5,8 @@ import {
   likeIncreaseOutput,
   likeValidateInput,
   likeValidateOutput,
-} from '@kobato/api/contracts/public/likes'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/likes'
+import { defineProcedure } from '../define-procedure'
 
 export const likesContract = {
   increase: defineProcedure({ method: 'POST', path: '/likes/increase' })

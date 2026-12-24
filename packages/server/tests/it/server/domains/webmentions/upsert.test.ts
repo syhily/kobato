@@ -4,9 +4,10 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setWebmentionStatus, upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { upsertWebmentionVerificationFailure } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

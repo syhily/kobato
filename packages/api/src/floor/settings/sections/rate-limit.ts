@@ -1,7 +1,8 @@
-import { rateLimitBucketSchema, upgradeLegacyRateLimitBuckets } from '@kobato/api/floor/settings/rate-limit-bucket'
-import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import z from 'zod'
+
+import { unsafeCast } from '../../utils/unsafe-cast'
+import { rateLimitBucketSchema, upgradeLegacyRateLimitBuckets } from '../rate-limit-bucket'
+import { rateLimitDefaults } from '../rate-limit-defaults'
 
 export const RATE_LIMIT_BUCKET_KEYS = unsafeCast<readonly (keyof typeof rateLimitDefaults)[]>(
   Object.keys(rateLimitDefaults),

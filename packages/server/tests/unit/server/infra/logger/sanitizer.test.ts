@@ -1,8 +1,9 @@
 import type { Context } from 'hono'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { resBindings, sanitizeReqHeaders } from '@kobato/server/infra/logger/sanitizer'
 import { describe, expect, it } from 'vitest'
+
+import { resBindings, sanitizeReqHeaders } from '../../../../../src/infra/logger/sanitizer'
 
 describe('sanitizeReqHeaders', () => {
   it('redacts L5 headers (authorization, cookie) entirely', () => {

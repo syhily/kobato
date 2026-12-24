@@ -1,9 +1,11 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Logger } from '@kobato/server/infra/logger'
 
 import { listCommentBodyPage, updateCommentBodyIfUnchanged } from '@kobato/db/sqlite/operations/engagement/comment'
-import { isLegacyCommentState, toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
-import { isVitest } from '@kobato/server/infra/config'
+
+import type { Logger } from '../../../infra/logger'
+
+import { isVitest } from '../../../infra/config'
+import { isLegacyCommentState, toCommentMarkdown } from './comment-body'
 
 const BACKFILL_PAGE_SIZE = 200
 

@@ -1,13 +1,14 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { EntityType } from '@kobato/db/sqlite/target'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { content as contentTable } from '@kobato/db/sqlite/schema/content'
-import { friend } from '@kobato/db/sqlite/schema/friend'
-import { page } from '@kobato/db/sqlite/schema/page'
-import { post } from '@kobato/db/sqlite/schema/post'
-import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { count, eq, inArray, ne } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { EntityType } from '../../target'
+
+import { sqliteOf } from '../../database'
+import { content as contentTable } from '../../schema/content'
+import { friend } from '../../schema/friend'
+import { page } from '../../schema/page'
+import { post } from '../../schema/post'
+import { category } from '../../schema/taxonomy'
 
 export interface EntitySlugTitle {
   type: EntityType

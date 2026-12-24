@@ -1,11 +1,12 @@
-import type { SendResult } from '@kobato/server/infra/email/types'
-
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { render } from '@kobato/server/infra/email/render'
-import { sendEmail } from '@kobato/server/infra/email/sender'
-import ConfirmSubscription from '@kobato/server/infra/email/templates/ConfirmSubscription'
-import { emailTranslator } from '@kobato/server/infra/email/translator'
 import { createElement } from 'react'
+
+import type { SendResult } from '../../infra/email/types'
+
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { render } from '../../infra/email/render'
+import { sendEmail } from '../../infra/email/sender'
+import ConfirmSubscription from '../../infra/email/templates/ConfirmSubscription'
+import { emailTranslator } from '../../infra/email/translator'
 
 export async function sendConfirmSubscription(
   email: string,

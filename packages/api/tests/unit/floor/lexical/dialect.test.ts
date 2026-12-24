@@ -1,7 +1,8 @@
-import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
-import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
+
+import { compactLexicalEditorState } from '../../../../src/floor/lexical/dialect'
+import { lexicalEditorStateSchema, type LexicalEditorState } from '../../../../src/floor/lexical/schema'
+import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
 
 function text(value: string, extra: Record<string, unknown> = {}) {
   return { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: value, ...extra }

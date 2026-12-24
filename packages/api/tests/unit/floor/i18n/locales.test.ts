@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   DEFAULT_LOCALE,
   LOCALE_DISPLAY_NAMES,
@@ -8,8 +10,7 @@ import {
   toEmojiLocale,
   toOpenGraphLocale,
   type AppLocale,
-} from '@kobato/api/floor/i18n/locales'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/floor/i18n/locales'
 
 describe('i18n/locales', () => {
   it('exposes exactly the four supported UI locales', () => {

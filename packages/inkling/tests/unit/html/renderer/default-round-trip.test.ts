@@ -4,11 +4,12 @@ import type { LexicalEditor, SerializedParagraphNode } from 'lexical'
 import { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
 import { lexicalStateToHtml } from '@kobato/document/html/headless-html'
 import { BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
-import { htmlToLexical } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
-import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { HeadingNode } from '@lexical/rich-text'
 import { ParagraphNode } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import { htmlToLexical } from '../../../utils/html-to-lexical-with-dom'
+import { createTestDom } from '../../../utils/render-live'
 
 const dom = createTestDom()
 

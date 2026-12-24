@@ -1,9 +1,9 @@
 import type { Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { buildPublicPostFilters } from '@kobato/server/domains/posts/repos/hydrate'
-import { listFeedPosts } from '@kobato/server/domains/posts/repos/listing'
-import { listPublicPosts } from '@kobato/server/domains/posts/services/public-query'
+import { buildPublicPostFilters } from '../repos/hydrate'
+import { listFeedPosts } from '../repos/listing'
+import { listPublicPosts } from './public-query'
 
 export async function listPublicPostsWithContent(
   db: Database,

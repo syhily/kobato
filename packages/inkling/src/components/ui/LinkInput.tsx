@@ -1,15 +1,5 @@
 import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
 
-import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
-import {
-  LinkSuggestionList,
-  useLinkDropdownEscape,
-  useLinkDropdownOpenedTracking,
-} from '@kobato/inkling/components/ui/LinkSuggestionList'
-import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useClickOutside } from '@kobato/inkling/hooks/useClickOutside'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
 import {
   type KeyboardEvent,
   type ChangeEvent,
@@ -20,6 +10,13 @@ import {
   useRef,
   useState,
 } from 'react'
+
+import CloseIcon from '../../assets/icons/inkling-close.svg?react'
+import { useInklingLinkingSettings } from '../../context/InklingHostIntegrationContext'
+import { useClickOutside } from '../../hooks/useClickOutside'
+import { useInklingLabels } from '../../hooks/useInklingLabels'
+import { useSearchLinks } from '../../hooks/useSearchLinks'
+import { LinkSuggestionList, useLinkDropdownEscape, useLinkDropdownOpenedTracking } from './LinkSuggestionList'
 interface LinkInputProps {
   href?: string
   update: (href: string, type?: string) => void

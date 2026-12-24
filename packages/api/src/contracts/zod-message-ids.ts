@@ -1,8 +1,9 @@
-import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import z from 'zod'
+
+import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
+import type { ErrorMessageParams } from './primitives'
+
+import { unsafeCast } from '../floor/utils/unsafe-cast'
 
 export type ZodIssueParamValue = string | number | boolean | null
 

@@ -1,11 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  deleteDevHostValue,
-  onDevHostDispose,
-  readDevHostValue,
-  writeDevHostValue,
-} from '@kobato/server/infra/dev-host-state'
-import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
+
+import { deleteDevHostValue, onDevHostDispose, readDevHostValue, writeDevHostValue } from '../infra/dev-host-state'
+import { registerShutdownHook, unregisterShutdownHook } from '../infra/lifecycle'
 
 export interface EngineAdapter<THandle> {
   open(): THandle | Promise<THandle>

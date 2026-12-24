@@ -1,14 +1,15 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { serverConfig } from '@kobato/server/infra/config'
-import { encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
-import { assertRecord, assertString } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { migrateSecretsEncryption } = await import('@kobato/server/domains/settings/services/migrate-secrets')
+import { serverConfig } from '../../../../../src/infra/config'
+import { encryptIfNeeded } from '../../../../../src/infra/crypto/secret-encryption'
+import { assertRecord, assertString } from '../../../../utils/assert'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+
+const { migrateSecretsEncryption } = await import('../../../../../src/domains/settings/services/migrate-secrets')
 
 const db = getTestDb()
 
@@ -62,7 +63,7 @@ describe('migrateSecretsEncryption', () => {
     const storage = assertRecord(awaited2.storage)
     expect(mail.smtpPass).toMatch(/^enc2:/)
     expect(storage.secretAccessKey).toMatch(/^enc2:/)
-    const { decryptIfNeeded } = await import('@kobato/server/infra/crypto/secret-encryption')
+    const { decryptIfNeeded } = await import('../../../../../src/infra/crypto/secret-encryption')
     expect(decryptIfNeeded(assertString(mail.smtpPass))).toBe('plain-mail-key')
     expect(decryptIfNeeded(assertString(storage.secretAccessKey))).toBe('plain-s3-key')
   })

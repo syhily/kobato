@@ -1,10 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { liveEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { and, asc, count, sql } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+
+import { sqliteOf } from '../../database'
+import { page as pageMetaTable } from '../../schema/page'
+import { post as postMetaTable } from '../../schema/post'
+import { liveEntityWhere } from './entity-meta'
 
 export function findNextScheduledPublishAt(db: Database): Date | null {
   const sdb = sqliteOf(db)

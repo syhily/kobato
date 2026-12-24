@@ -2,15 +2,16 @@ import type { WebmentionRow } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
+import { AdminNotificationEmail } from '../../../../../src/infra/email/templates/AdminNotificationEmail'
+import { assertRecord } from '../../../../utils/assert'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+
 const sendAdminNotification = vi
-  .spyOn(await import('@kobato/server/infra/email/admin-notification'), 'sendAdminNotification')
+  .spyOn(await import('../../../../../src/infra/email/admin-notification'), 'sendAdminNotification')
   .mockImplementation(async () => unsafeCast<never>({ ok: true }))
-const { sendNewWebmention } = await import('@kobato/server/domains/webmentions/email')
+const { sendNewWebmention } = await import('../../../../../src/domains/webmentions/email')
 
 afterAll(() => {
   sendAdminNotification.mockRestore()

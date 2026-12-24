@@ -39,8 +39,12 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { countAdminPendingDashboard } from '@kobato/server/domains/comments/services/admin-query'
-import { countMyComments, listMyCommentEntities } from '@kobato/server/domains/comments/services/mine-comments'
+import { eq, sql } from 'drizzle-orm'
+import { randomUUID } from 'node:crypto'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { countAdminPendingDashboard } from '../../../../../src/domains/comments/services/admin-query'
+import { countMyComments, listMyCommentEntities } from '../../../../../src/domains/comments/services/mine-comments'
 import {
   adminClearDeleteRequest,
   approveCommentById,
@@ -50,11 +54,8 @@ import {
   deleteCommentById,
   requestDeleteComment,
   softDeleteCommentById,
-} from '@kobato/server/domains/comments/services/moderate'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { eq, sql } from 'drizzle-orm'
-import { randomUUID } from 'node:crypto'
-import { beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../src/domains/comments/services/moderate'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

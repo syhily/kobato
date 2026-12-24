@@ -1,12 +1,14 @@
-import type { SafeFetchOperation } from '@kobato/server/infra/trace/sanitize'
 import type { LookupAddress, LookupOptions } from 'node:dns'
 
 import { isPrivateIp } from '@kobato/api/floor/auth/network'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { lookup } from 'node:dns/promises'
 import { isIP, type LookupFunction } from 'node:net'
 import { Agent } from 'undici'
+
+import type { SafeFetchOperation } from './trace/sanitize'
+
+import { isTraceActive, withSpanAsync } from './trace/facade'
 
 export function isBlockedFetchHost(hostname: string): boolean {
   const host = hostname.toLowerCase()

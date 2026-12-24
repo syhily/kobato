@@ -1,5 +1,6 @@
-import { toImageDataset } from '@kobato/inkling/components/ui/LibraryPlugin'
 import { describe, expect, it } from 'vitest'
+
+import { toImageDataset } from '../../../../src/components/ui/LibraryPlugin'
 
 describe('toImageDataset', () => {
   it('maps every field, including the host-schema pass-through keys', () => {

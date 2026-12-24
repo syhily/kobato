@@ -1,13 +1,14 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
-import HeaderNodeComponent from '@kobato/inkling/nodes/header/HeaderNodeComponent'
-import { $createHeaderNode } from '@kobato/inkling/nodes/HeaderNode'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, within } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import HeaderNodeComponent from '../../../src/nodes/header/HeaderNodeComponent'
+import { $createHeaderNode } from '../../../src/nodes/HeaderNode'
+import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
+import { renderInComposer } from '../../utils/composer-kit'
 
 function createHeaderTextEditor() {
   return createEditor({ namespace: 'header-text', nodes: MINIMAL_NODES, onError: () => undefined })

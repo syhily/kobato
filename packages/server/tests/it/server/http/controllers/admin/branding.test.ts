@@ -3,23 +3,27 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { adminBrandingRouter } from '@kobato/server/http/controllers/admin/branding.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { call, ORPCError } from '@orpc/server'
+import { eq } from 'drizzle-orm'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
+import { adminBrandingRouter } from '../../../../../../src/http/controllers/admin/branding.controller'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import {
+  __resetStorageBackendsForTests,
+  __setStorageBackendForTests,
+} from '../../../../../../src/infra/storage/registry'
+import { stagedUploadPath } from '../../../../../../src/infra/uploads/staged-uploads'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
+import { makeMemoryBackend } from '../../../../../utils/memory-storage'
+import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 import {
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
   stagedFileExists,
   stageUploadForTests,
-} from '@kobato/server/tests/utils/staged-uploads'
-import { call, ORPCError } from '@orpc/server'
-import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../utils/staged-uploads'
 
 const mem = makeMemoryBackend()
 const db = getTestDb()

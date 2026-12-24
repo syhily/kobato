@@ -1,5 +1,5 @@
-import { SHIKI_THEMES, createShikiHighlighter } from '@kobato/server/infra/lexical/shiki'
-import { createPromiseMemo } from '@kobato/server/infra/memo'
+import { SHIKI_THEMES, createShikiHighlighter } from '../../infra/lexical/shiki'
+import { createPromiseMemo } from '../../infra/memo'
 
 const getHighlighter = createPromiseMemo(() => createShikiHighlighter())
 

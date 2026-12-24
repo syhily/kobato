@@ -1,13 +1,17 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { ContentEntityAdapter, ForceOverwriteEntry } from '@kobato/server/domains/content/lifecycle'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { asc, eq } from 'drizzle-orm'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ContentEntityAdapter, ForceOverwriteEntry } from '../../../../../src/domains/content/lifecycle'
+
+import { DomainError, rawMessageDescriptor } from '../../../../../src/infra/http/errors'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
@@ -16,12 +20,10 @@ import {
   lexicalMusicPlayer,
   lexicalParagraph,
   stubMusicResolver,
-} from '@kobato/server/tests/utils/lexical'
-import { asc, eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../utils/lexical'
 
 const syncLibraryImageBlocks = vi.spyOn(
-  await import('@kobato/server/domains/content/services/image-sync'),
+  await import('../../../../../src/domains/content/services/image-sync'),
   'syncLibraryImageBlocks',
 )
 const findLatestRevision = vi.spyOn(
@@ -29,12 +31,13 @@ const findLatestRevision = vi.spyOn(
   'findLatestRevision',
 )
 const computeBodyProjections = vi.spyOn(
-  await import('@kobato/server/infra/lexical/lexical-projection'),
+  await import('../../../../../src/infra/lexical/lexical-projection'),
   'computeBodyProjections',
 )
 
-const { loadDraftPreviewBySlug, saveBody } = await import('@kobato/server/domains/content/lifecycle')
-const { canonicalizeLexicalEditorState } = await import('@kobato/server/domains/content/services/lexical/canonicalize')
+const { loadDraftPreviewBySlug, saveBody } = await import('../../../../../src/domains/content/lifecycle')
+const { canonicalizeLexicalEditorState } =
+  await import('../../../../../src/domains/content/services/lexical/canonicalize')
 
 const db = getTestDb()
 

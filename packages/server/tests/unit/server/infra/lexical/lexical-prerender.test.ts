@@ -1,5 +1,6 @@
-import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it, vi } from 'vitest'
+
+import { assertRecord } from '../../../../utils/assert'
 
 vi.mock('katex', () => ({
   default: {
@@ -8,7 +9,7 @@ vi.mock('katex', () => ({
   },
 }))
 vi.mock('katex/contrib/mhchem', () => ({}))
-vi.mock('@kobato/server/infra/lexical/shiki', () => ({
+vi.mock('../../../../../src/infra/lexical/shiki', () => ({
   SHIKI_THEMES: { light: 'github-light', dark: 'github-dark' },
   SHIKI_SUPPORTED_LANGUAGES: new Set(['typescript', 'text']),
   createShikiHighlighter: () =>
@@ -21,8 +22,9 @@ vi.mock('@kobato/server/infra/lexical/shiki', () => ({
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
+
+import { prerenderLexicalEditorState } from '../../../../../src/infra/lexical/lexical-prerender'
+import { lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
 
 function parse(state: unknown) {
   return lexicalEditorStateSchema.parse(state)

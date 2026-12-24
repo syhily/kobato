@@ -1,13 +1,14 @@
-import type { LocaleChangeAnnouncement } from '@kobato/sdk/document/locale-sync'
+import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { LocaleChangeAnnouncement } from '../../../src/document/locale-sync'
 
 import {
   SETTINGS_LOCALE_CHANNEL,
   createLocaleSyncOrigin,
   publishLocaleChange,
   subscribeLocaleChange,
-} from '@kobato/sdk/document/locale-sync'
-import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../src/document/locale-sync'
 
 function collect() {
   const received: LocaleChangeAnnouncement[] = []

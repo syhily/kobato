@@ -1,9 +1,10 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { runBootSteps, type BootStep } from '@kobato/server/bootstrap/boot-steps'
-import { __installDevHostStateForTests, __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
 import { afterEach, describe, expect, it } from 'vitest'
+
+import { runBootSteps, type BootStep } from '../../../../src/bootstrap/boot-steps'
+import { __installDevHostStateForTests, __resetDevHostStateForTests } from '../../../../src/infra/dev-host-state'
 
 function recordingCtx(): { db: Database } {
   return { db: unsafeCast<Database>({}) }

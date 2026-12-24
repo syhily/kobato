@@ -1,5 +1,6 @@
-import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
 import { describe, expect, it } from 'vitest'
+
+import { parseAnalyticsSearch } from '../../../../../src/domains/analytics/services/query-input'
 
 describe('analytics/query-input — parseAnalyticsSearch', () => {
   it('parses explicit startAt/endAt as unix seconds', () => {

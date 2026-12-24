@@ -1,8 +1,8 @@
 import type { ElementNode, LexicalNode } from 'lexical'
 
-import { $insertCodeBlockForShortcut, codeBlockFence } from '@kobato/document/markdown/card-shortcuts'
-import { FENCE_TRANSFORMER_REGEXP } from '@kobato/document/markdown/grammar'
-import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
+import { $isCodeBlockNode, CodeBlockNode } from '../nodes/CodeBlockNode'
+import { $insertCodeBlockForShortcut, codeBlockFence } from './card-shortcuts'
+import { FENCE_TRANSFORMER_REGEXP } from './grammar'
 
 export const CODE_BLOCK = {
   dependencies: [CodeBlockNode],

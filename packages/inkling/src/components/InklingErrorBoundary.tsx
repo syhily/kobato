@@ -1,6 +1,7 @@
-import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { type ReactNode, type ErrorInfo, Component } from 'react'
+
+import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
+import { useInklingLabels } from '../hooks/useInklingLabels'
 interface InklingErrorBoundaryInnerProps {
   children?: ReactNode
   fallback: ReactNode

@@ -2,7 +2,8 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { MetricRow } from '@kobato/db/sqlite/types'
 
 import { ensureMetric, findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+
+import { DomainError, descriptorFor } from '../../../infra/http/errors'
 
 export interface MetricTarget {
   type: 'post' | 'page'

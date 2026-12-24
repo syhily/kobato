@@ -1,5 +1,6 @@
-import { parseCookieValue, serializeCookie } from '@kobato/server/infra/http/cookie'
 import { describe, expect, it } from 'vitest'
+
+import { parseCookieValue, serializeCookie } from '../../../../../src/infra/http/cookie'
 
 describe('parseCookieValue', () => {
   it('returns the value of the named cookie among several', () => {

@@ -7,16 +7,6 @@ import {
 } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { $createZWNJNode, ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
 import { BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
-import {
-  $commitAtLinkSelection,
-  registerAtLinkGuards,
-  registerAtLinkInsertion,
-  registerAtLinkNodeTransform,
-  registerAtLinkSession,
-  type AtLinkCommitResult,
-  type AtLinkSessionSnapshot,
-} from '@kobato/inkling/plugins/behaviour/at-link'
-import { createTestEditor, drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import {
   $createParagraphNode,
@@ -37,6 +27,17 @@ import {
   type TextNode,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  $commitAtLinkSelection,
+  registerAtLinkGuards,
+  registerAtLinkInsertion,
+  registerAtLinkNodeTransform,
+  registerAtLinkSession,
+  type AtLinkCommitResult,
+  type AtLinkSessionSnapshot,
+} from '../../../../src/plugins/behaviour/at-link'
+import { createTestEditor, drainEnqueuedUpdates, tick } from '../../../utils/test-editor'
 
 if (!Selection.prototype.modify) {
   const adjacentTextNode = (node: Node, direction: 'previous' | 'next'): Text | null => {

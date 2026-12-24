@@ -1,5 +1,5 @@
-import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
-import { collectRpcMetadata } from '@kobato/api/rpc/metadata'
+import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '../contracts/primitives'
+import { collectRpcMetadata } from '../rpc/metadata'
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 

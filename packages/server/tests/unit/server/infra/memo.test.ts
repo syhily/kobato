@@ -1,5 +1,6 @@
-import { createPromiseMemo } from '@kobato/server/infra/memo'
 import { describe, expect, it, vi } from 'vitest'
+
+import { createPromiseMemo } from '../../../../src/infra/memo'
 
 describe('createPromiseMemo', () => {
   it('memoizes the resolved value and runs the loader once', async () => {

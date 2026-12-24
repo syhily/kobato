@@ -3,11 +3,15 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { asc } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import {
+  buildInstallSectionRows,
+  seedInstallSections,
+} from '../../../../../../src/domains/settings/services/install-flow'
+import { DomainError } from '../../../../../../src/infra/http/errors'
+import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
 
 const db = getTestDb()
 

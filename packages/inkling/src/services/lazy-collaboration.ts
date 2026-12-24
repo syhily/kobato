@@ -1,6 +1,6 @@
-import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
+import type { LexicalProviderFactory } from '../context/InklingCollaborationContext'
 
-import { createRequestTrack } from '@kobato/inkling/services/request-track'
+import { createRequestTrack } from './request-track'
 
 export interface CollaborationChunk {
   createWebsocketProviderFactory: (config: {
@@ -17,7 +17,7 @@ export interface LazyProviderFactorySession {
   cancel: () => void
 }
 export function createLazyProviderFactory(
-  load: LoadCollaborationChunk = () => import('@kobato/inkling/services/collaboration'),
+  load: LoadCollaborationChunk = () => import('./collaboration'),
 ): LazyProviderFactorySession {
   const track = createRequestTrack()
   return {

@@ -1,11 +1,13 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
-import { liveSetupToken, setupTokenFingerprint } from '@kobato/server/domains/auth/setup-token'
-import { getInstallState } from '@kobato/server/domains/settings/install-gate'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { os } from '@orpc/server'
+
+import type { BlogSession } from '../../../domains/auth/session-storage'
+import type { HandlerContext } from '../../orpc-base'
+
+import { liveSetupToken, setupTokenFingerprint } from '../../../domains/auth/setup-token'
+import { getInstallState } from '../../../domains/settings/install-gate'
+import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
 
 const setupContext = os.$context<HandlerContext>()
 

@@ -3,12 +3,14 @@ import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { MetaRowBase } from '@kobato/server/domains/content/entities/descriptor'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { contentMetaDtoFields } from '@kobato/server/domains/content/schemas/meta-fields'
-import { readStringArray } from '@kobato/server/infra/coerce'
+
+import type { MetaRowBase } from './entities/descriptor'
+
+import { readStringArray } from '../../infra/coerce'
+import { contentMetaDtoFields } from './schemas/meta-fields'
 
 function readLexicalBody(value: unknown): LexicalEditorState {
   return lexicalEditorStateSchema.parse(value)

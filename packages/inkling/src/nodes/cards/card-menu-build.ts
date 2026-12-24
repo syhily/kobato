@@ -8,7 +8,8 @@ import type { AnyLexicalCommand } from 'lexical'
 import type { ComponentType, SVGProps } from 'react'
 
 import { INSERT_SNIPPET_COMMAND } from '@kobato/document/nodes/cards/card-commands'
-import SnippetCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-snippet.svg?react'
+
+import SnippetCardIcon from '../../assets/icons/inkling-card-type-snippet.svg?react'
 
 interface MenuItemBase {
   nodeType?: string

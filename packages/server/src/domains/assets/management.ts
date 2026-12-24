@@ -5,17 +5,14 @@ import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { type BinarySlot } from '@kobato/server/assets/defaults'
-import { generateFaviconPack } from '@kobato/server/domains/assets/generate'
-import {
-  deleteBrandingObject,
-  ensureMatchesSlot,
-  putBrandingObject,
-} from '@kobato/server/domains/assets/services/storage'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { activeBackend } from '@kobato/server/infra/storage/registry'
+
+import { type BinarySlot } from '../../assets/defaults'
+import { ActionFailure, descriptorFor } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
+import { activeBackend } from '../../infra/storage/registry'
+import { refreshBlogSettings } from '../settings/services/hydrate'
+import { generateFaviconPack } from './generate'
+import { deleteBrandingObject, ensureMatchesSlot, putBrandingObject } from './services/storage'
 
 const log = getLogger('branding.management')
 

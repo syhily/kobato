@@ -1,24 +1,26 @@
 import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { RESTART_REPLAY_STEPS } from '@kobato/server/bootstrap/start-kobato'
+import { Server as NodeHttpServer } from 'node:http'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { RestartInputs } from '../../../../src/infra/lifecycle'
+
+import { RESTART_REPLAY_STEPS } from '../../../../src/bootstrap/start-kobato'
 import {
   __clearSectionChangeHandlersForTests,
   registerSectionChangeHandler,
-} from '@kobato/server/domains/settings/services/section-changes'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+} from '../../../../src/domains/settings/services/section-changes'
+import { stopAllScheduledJobs } from '../../../../src/infra/job-registry'
 import {
   configureRestart,
   getServerPhase,
   restartServer,
   setHttpServer,
   setServerPhase,
-} from '@kobato/server/infra/lifecycle'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { Server as NodeHttpServer } from 'node:http'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../src/infra/lifecycle'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../src/infra/logger'
 
 vi.mock('@hono/node-server', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@hono/node-server')>()

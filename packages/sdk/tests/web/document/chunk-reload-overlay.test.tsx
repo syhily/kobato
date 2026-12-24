@@ -1,9 +1,10 @@
-import { triggerChunkReload } from '@kobato/sdk/document/chunk-reload'
-import { ChunkReloadOverlay } from '@kobato/sdk/document/ChunkReloadOverlay'
-import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { act, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+
+import { triggerChunkReload } from '../../../src/document/chunk-reload'
+import { ChunkReloadOverlay } from '../../../src/document/ChunkReloadOverlay'
+import { I18nProvider } from '../../../src/document/I18nProvider'
 
 afterAll(() => {
   vi.resetModules()

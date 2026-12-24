@@ -1,6 +1,7 @@
 import { debounce } from '@kobato/document/utils/index'
-import { cx } from '@kobato/inkling/utils/cx'
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+
+import { cx } from '../../utils/cx'
 
 const CONTAINER_CLASSES = {
   default: '-z-1 w-full overflow-y-auto bg-white shadow rounded-lg dark:border-grey-800 dark:bg-grey-900',

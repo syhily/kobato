@@ -1,5 +1,6 @@
-import { pasteDialect } from '@kobato/document/markdown/paste-dialect'
 import { describe, expect, it } from 'vitest'
+
+import { pasteDialect } from '../../../src/markdown/paste-dialect'
 
 describe('Paste dialect markdown-it engine', function () {
   describe('latest', function () {

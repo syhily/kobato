@@ -1,8 +1,8 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { RenderContext } from '../../render-context'
 
-import { resolveMathArtifact } from '@kobato/document/nodes/base/nodes/math/math-artifacts'
-import { MATH_HTML_CONFIG } from '@kobato/document/nodes/base/render-context'
-import { hasRenderableSource, renderEmptyContainer } from '@kobato/document/nodes/base/utils/render-empty-container'
+import { MATH_HTML_CONFIG } from '../../render-context'
+import { hasRenderableSource, renderEmptyContainer } from '../../utils/render-empty-container'
+import { resolveMathArtifact } from './math-artifacts'
 
 interface MathNodeData {
   tex: string

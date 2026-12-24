@@ -1,15 +1,16 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { ContentRow } from '@kobato/db/sqlite/types'
-
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { content as contentTable } from '@kobato/db/sqlite/schema/content'
-import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
+
+import type { Database } from '../../database'
+import type { ContentRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { content as contentTable } from '../../schema/content'
+import { page as pageMetaTable } from '../../schema/page'
+import { post as postMetaTable } from '../../schema/post'
 
 export type ContentType = 'page' | 'post'
 

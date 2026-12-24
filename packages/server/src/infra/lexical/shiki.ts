@@ -1,4 +1,3 @@
-import { HIGHLIGHT_LANGUAGES } from '@kobato/server/infra/lexical/highlight-languages'
 import {
   transformerNotationDiff,
   transformerNotationErrorLevel,
@@ -7,6 +6,8 @@ import {
   transformerNotationWordHighlight,
 } from '@shikijs/transformers'
 import { createHighlighter } from 'shiki/bundle/full'
+
+import { HIGHLIGHT_LANGUAGES } from './highlight-languages'
 
 export const shikiTransformers = () => [
   transformerNotationDiff({ matchAlgorithm: 'v3' }),

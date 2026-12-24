@@ -1,8 +1,9 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { image } from '@kobato/db/sqlite/schema/media'
 import { describe, expect, it } from 'vitest'
+
+import type { Database } from '../../../../../src/sqlite/database'
+
+import { image } from '../../../../../src/sqlite/schema/media'
 
 type ResultRow = Record<string, unknown>
 
@@ -40,7 +41,7 @@ function createMockDb(rows: ResultRow[] = []) {
 
 describe('infra/db/operations/uploader — withUploader', () => {
   async function createImageUploader() {
-    const { withUploader } = await import('@kobato/db/sqlite/operations/content/uploader')
+    const { withUploader } = await import('../../../../../src/sqlite/operations/content/uploader')
     return withUploader({
       table: image,
       idColumn: image.id,

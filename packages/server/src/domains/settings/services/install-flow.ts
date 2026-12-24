@@ -8,8 +8,9 @@ import { ASSETS_STORAGE_INSTALL_DEFAULTS } from '@kobato/api/floor/settings/sect
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { buildDefaultSectionPayloads } from '@kobato/server/domains/settings/sections/registry'
-import { descriptorFor, zodIssueText } from '@kobato/server/infra/http/errors'
+
+import { descriptorFor, zodIssueText } from '../../../infra/http/errors'
+import { buildDefaultSectionPayloads } from '../sections/registry'
 
 export interface InstallSeedInput {
   title: string

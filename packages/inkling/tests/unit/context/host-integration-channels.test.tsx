@@ -1,13 +1,14 @@
+import { render } from '@testing-library/react'
+import React from 'react'
+import { describe, expect, it, vi } from 'vitest'
+
 import {
   InklingHostIntegrationProvider,
   useInklingGifSettings,
   useInklingHostEssentials,
   useInklingMathSettings,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { render } from '@testing-library/react'
-import React from 'react'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../src/context/InklingHostIntegrationContext'
+import { createHostIntegrationValue } from '../../utils/host-integration-context'
 
 describe('InklingHostIntegrationProvider', () => {
   it('re-renders only the channel whose slice identity changed', () => {

@@ -1,6 +1,7 @@
-import { binaryOutput, idString, isoDateTime, nullableIdString } from '@kobato/api/contracts/primitives'
-import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import { nullableVerbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { binaryOutput, idString, isoDateTime, nullableIdString } from '../primitives'
 
 export const METING_SOURCES = ['netease', 'tencent'] as const
 const metingSource = z.enum(METING_SOURCES)

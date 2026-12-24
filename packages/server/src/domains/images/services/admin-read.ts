@@ -8,7 +8,8 @@ import {
   countAdminImages,
   listAdminImageRows,
 } from '@kobato/db/sqlite/operations/content/image'
-import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
+
+import { safeResolveAssetUrl } from '../../../infra/storage/public-url'
 
 export async function listImagesForAdmin(db: Database, input: AdminImagesListInput = {}): Promise<ListImagesOutput> {
   const offset = clampOffset(input.offset)

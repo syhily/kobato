@@ -1,5 +1,6 @@
-import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import { describe, expect, it } from 'vitest'
+
+import { isValidPasskeyDomain } from '../../../../src/floor/auth/network'
 
 describe('auth: network boundary', () => {
   describe('isValidPasskeyDomain', () => {

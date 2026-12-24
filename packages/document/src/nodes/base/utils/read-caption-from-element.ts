@@ -1,4 +1,4 @@
-import { cleanBasicHtml } from '@kobato/document/html/clean-basic-html/index'
+import { cleanBasicHtml } from '../../../html/clean-basic-html/index'
 
 export function readCaptionFromElement(element: Element, { selector = 'figcaption' } = {}): string | undefined {
   let caption: string | undefined

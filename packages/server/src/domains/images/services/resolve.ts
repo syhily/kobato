@@ -4,8 +4,9 @@ import type { ImageRow } from '@kobato/db/sqlite/types'
 
 import { STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 import { findImagesByStoragePaths } from '@kobato/db/sqlite/operations/content/image'
-import { getLogger } from '@kobato/server/infra/logger'
-import { getPublicBaseUrl, parseAssetUrl, safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
+
+import { getLogger } from '../../../infra/logger'
+import { getPublicBaseUrl, parseAssetUrl, safeResolveAssetUrl } from '../../../infra/storage/public-url'
 
 const log = getLogger('images.render-enhance')
 
@@ -134,7 +135,7 @@ export async function resolveImageRefs(db: Database, urls: string[]): Promise<Ma
 
   for (const [url, storagePath] of urlToPath) {
     const meta = metaMap.get(storagePath)
-    if (meta === undefined || !meta.found) {
+    if (!meta?.found) {
       continue
     }
     out.set(url, {

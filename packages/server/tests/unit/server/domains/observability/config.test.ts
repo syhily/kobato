@@ -1,12 +1,13 @@
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
+import { describe, expect, it } from 'vitest'
+
+import type { ObservabilitySettingsSlice } from '../../../../../src/domains/observability/config'
 
 import {
   basicAuthorizationHeader,
   observabilityConnectionFingerprint,
   observabilityRuntimeFingerprint,
   toTraceRuntimeSettings,
-} from '@kobato/server/domains/observability/config'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/domains/observability/config'
 
 const BASE: ObservabilitySettingsSlice = {
   enabled: true,

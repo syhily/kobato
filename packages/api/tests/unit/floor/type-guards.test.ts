@@ -1,5 +1,6 @@
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { describe, expect, it } from 'vitest'
+
+import { isRecord } from '../../../src/floor/utils/type-guards'
 
 describe('floor/utils/type-guards — isRecord', () => {
   it('accepts plain objects, null-prototype objects, and class instances such as Error', () => {

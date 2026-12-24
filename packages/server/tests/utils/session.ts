@@ -1,6 +1,6 @@
-import type { BlogSession, BlogSessionData, SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { BlogSession, BlogSessionData, SessionUser } from '../../src/domains/auth/session-storage'
 
-import { buildSessionWithSid } from '@kobato/server/domains/auth/session-storage'
+import { buildSessionWithSid } from '../../src/domains/auth/session-storage'
 
 export function makeSession(data: Partial<BlogSessionData> = {}): BlogSession {
   return buildSessionWithSid('test-session', data)

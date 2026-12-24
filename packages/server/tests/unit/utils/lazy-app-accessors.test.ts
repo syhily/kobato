@@ -1,8 +1,9 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/floor/settings/snapshot'
-import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { resolveAppLocalization } from '../../../src/floor/settings/app-localization'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '../../../src/floor/settings/snapshot'
+import { lazyAppAccessors } from '../../utils/lazy-app-accessors'
 
 describe('lazyAppAccessors', () => {
   afterEach(() => {

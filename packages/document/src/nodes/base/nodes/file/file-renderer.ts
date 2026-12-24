@@ -1,7 +1,7 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { RenderContext } from '../../render-context'
 
-import { hasRenderableSource, renderEmptyContainer } from '@kobato/document/nodes/base/utils/render-empty-container'
-import { bytesToSize } from '@kobato/document/nodes/base/utils/size-byte-converter'
+import { hasRenderableSource, renderEmptyContainer } from '../../utils/render-empty-container'
+import { bytesToSize } from '../../utils/size-byte-converter'
 
 interface FileNodeData {
   src: string

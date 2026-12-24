@@ -1,13 +1,14 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import z from 'zod'
+
+import type { UiMessageId } from '../../floor/i18n/messages/ui/en-US'
 
 import {
   MAX_PASSWORD_BYTES,
   MIN_PASSWORD_LENGTH,
   passwordWithinBcryptLimit,
   PASSWORD_COMPLEXITY_RE,
-} from '@kobato/api/floor/auth/security'
-import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
-import z from 'zod'
+} from '../../floor/auth/security'
+import { optionalHttpUrlSchema } from '../../floor/utils/url-schema'
 
 export const LOGIN_METHODS = ['password', 'magic-link', 'passkey'] as const
 export const loginMethodSchema = z.enum(LOGIN_METHODS)

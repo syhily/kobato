@@ -1,15 +1,13 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor } from 'lexical'
 
 import { $fireFenceKeyboardShortcut } from '@kobato/document/markdown/card-shortcuts'
 import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
-import {
-  $removeOrReplaceNodeWithParagraph,
-  $selectCard,
-  editorOwnsFocus,
-} from '@kobato/inkling/plugins/behaviour/card-adjacency'
-import { getEventProvenance } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import { $createParagraphNode, $getNodeByKey, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
+
+import type { KeyboardNavigationDeps } from './types'
+
+import { $removeOrReplaceNodeWithParagraph, $selectCard, editorOwnsFocus } from '../card-adjacency'
+import { getEventProvenance } from '../nested-editor-protocol'
 
 export function registerEnterCommand(editor: LexicalEditor, deps: KeyboardNavigationDeps): () => void {
   const { store, isNested } = deps

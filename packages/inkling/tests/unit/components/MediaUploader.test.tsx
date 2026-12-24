@@ -1,7 +1,8 @@
-import { MediaUploader } from '@kobato/inkling/components/ui/MediaUploader'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
+
+import { MediaUploader } from '../../../src/components/ui/MediaUploader'
 
 describe('MediaUploader', function () {
   const file = new File(['hello'], 'test.png', { type: 'image/png' })

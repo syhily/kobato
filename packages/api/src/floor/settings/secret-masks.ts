@@ -1,5 +1,6 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import z from 'zod'
+
+import { unsafeCast } from '../utils/unsafe-cast'
 
 export const SECRET_MASK_KEYS = [
   'mailSmtpPassMask',

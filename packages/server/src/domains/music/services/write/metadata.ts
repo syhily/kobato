@@ -1,10 +1,12 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { findAdminMusicRowById, findMusicById, updateMusic } from '@kobato/db/sqlite/operations/content/music'
-import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+
+import type { ViewerIdentity } from '../../../auth/rbac'
+
+import { descriptorFor, DomainError } from '../../../../infra/http/errors'
+import { toAdminMusicDto } from '../../projection'
 
 export interface UpdateMusicMetadataInputs {
   id: number

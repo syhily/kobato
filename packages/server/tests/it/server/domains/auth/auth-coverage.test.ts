@@ -3,29 +3,33 @@ import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
+import { revokeSessionById as revokeSessionByIdOp } from '@kobato/db/sqlite/operations/identity/session'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { verification, user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { establishLoginSession, logout, userSession } from '@kobato/server/domains/auth/primitives'
-import { requireRole, requireUserRole, isPostOwner, canEditPost } from '@kobato/server/domains/auth/rbac'
+import { eq } from 'drizzle-orm'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
+import { establishLoginSession, logout, userSession } from '../../../../../src/domains/auth/primitives'
+import { requireRole, requireUserRole, isPostOwner, canEditPost } from '../../../../../src/domains/auth/rbac'
+import { handleCredentialLogin } from '../../../../../src/domains/auth/services/credential'
+import { handleOtpCancel } from '../../../../../src/domains/auth/services/otp'
 import {
   recordSessionLogin,
   findSessionMeta,
-  revokeSessionById,
   recordSessionActivity,
-} from '@kobato/server/domains/auth/repo'
-import { handleCredentialLogin } from '@kobato/server/domains/auth/services/credential'
-import { handleOtpCancel } from '@kobato/server/domains/auth/services/otp'
-import { listSessionsByUser, listAllSessions } from '@kobato/server/domains/auth/services/sessions'
-import { revokeSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
-import { getRequestSession } from '@kobato/server/domains/auth/session-storage'
+  listSessionsByUser,
+  listAllSessions,
+} from '../../../../../src/domains/auth/services/sessions'
+import { revokeSessionWithGuard } from '../../../../../src/domains/auth/session-guard'
+import { getRequestSession } from '../../../../../src/domains/auth/session-storage'
 import {
   getSetupToken,
   invalidateSetupToken,
   verifySetupToken,
   isSetupTokenActive,
   __resetSetupTokenForTests,
-} from '@kobato/server/domains/auth/setup-token'
+} from '../../../../../src/domains/auth/setup-token'
 import {
   issueOtpToken,
   issueResetToken,
@@ -36,12 +40,10 @@ import {
   purgeExpired,
   revokeTokensFor,
   verifyOtpToken,
-} from '@kobato/server/domains/auth/verification-tokens'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/domains/auth/verification-tokens'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -310,7 +312,7 @@ describe('auth/rbac — predicates', () => {
   })
 })
 
-describe('auth/repo — session meta', () => {
+describe('auth/services/sessions — session meta', () => {
   it('recordSessionLogin writes meta columns that findSessionMeta can read back', async () => {
     const u = await seedUser('admin', 'meta@example.com')
     const sid = 'sid-record-1'
@@ -337,13 +339,13 @@ describe('auth/repo — session meta', () => {
     expect(await findSessionMeta(db, 'nope')).toBeNull()
   })
 
-  it('revokeSessionById drops the session row', async () => {
+  it('session delete drops the session row', async () => {
     const u = await seedUser('admin', 'rev-session@example.com')
     const sid = 'sid-revoke-1'
     await seedSessionRow(sid, u.id)
     await recordSessionLogin(db, { sid, userId: u.id, userAgent: 'ua', ip: '1.1.1.1' })
 
-    await revokeSessionById(db, sid, u.id)
+    await revokeSessionByIdOp(db, sid, u.id)
 
     expect(await findSessionMeta(db, sid)).toBeNull()
     const rows = await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.id, sid))
@@ -532,7 +534,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
 
 describe('auth/primitives — resolveSessionContext', () => {
   it('returns a session with no user for a fresh anonymous request', async () => {
-    const { resolveSessionContext } = await import('@kobato/server/domains/auth/primitives')
+    const { resolveSessionContext } = await import('../../../../../src/domains/auth/primitives')
     const result = await resolveSessionContext(db, new Request('http://localhost/'))
     expect(result.user).toBeUndefined()
   })

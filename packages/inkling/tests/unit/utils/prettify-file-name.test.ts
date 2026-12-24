@@ -1,5 +1,6 @@
-import prettifyFileName from '@kobato/inkling/utils/prettify-file-name'
 import { describe, expect, it } from 'vitest'
+
+import prettifyFileName from '../../../src/utils/prettify-file-name'
 
 describe('prettifyFileName', () => {
   it('removes extension and replaces separators with spaces', () => {

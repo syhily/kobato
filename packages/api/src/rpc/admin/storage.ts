@@ -2,8 +2,8 @@ import {
   adminStorageStartMigrationInput,
   adminStorageStatsOutputDto,
   storageMigrationStatusDto,
-} from '@kobato/api/contracts/admin/storage'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/storage'
+import { defineProcedure } from '../define-procedure'
 
 export const adminStorageContract = {
   stats: defineProcedure({ method: 'GET', path: '/admin/storage/migration-stats' }).output(adminStorageStatsOutputDto),

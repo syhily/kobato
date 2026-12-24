@@ -1,19 +1,21 @@
 import type { ResourceRedirect } from '@kobato/api/contracts/primitives'
 import type { AvatarImageInput, AvatarImageOutput } from '@kobato/api/contracts/public/avatar'
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
+
+import type { HandlerContext } from '../../orpc-base'
+
 import {
   defaultAvatarPath,
   resolveAvatarForEmail,
   resolveAvatarSize,
   serveAvatar,
-} from '@kobato/server/domains/comments/services/avatar'
-import { implementPublic, localizedOrpcError, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
-import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
-import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+} from '../../../domains/comments/services/avatar'
+import { tryKeyedRateLimit } from '../../../infra/rate-limit'
+import { implementPublic, localizedOrpcError, rateLimitByIp, resourceRateLimit } from '../../orpc-base'
+import { resourceAnswer } from '../../pipelines/resource-read'
 
 const impl = implementPublic(avatarContract)
 

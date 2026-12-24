@@ -1,8 +1,9 @@
 import type { SearchResult } from '@kobato/document/types/host-integration-config'
 
-import { createSearchCoordinator, type SearchScheduler } from '@kobato/inkling/hooks/search-coordinator'
-import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { describe, expect, it, vi } from 'vitest'
+
+import { createSearchCoordinator, type SearchScheduler } from '../../../src/hooks/search-coordinator'
+import { tick } from '../../utils/test-editor'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

@@ -1,8 +1,9 @@
-import { strategyToConfig, type SafeHtmlStrategy } from '@kobato/api/floor/sanitize/config'
-import { sanitizeHtmlEngine as browserEngine } from '@kobato/api/floor/sanitize/engine.browser'
-import { sanitizeHtmlEngine as nodeEngine } from '@kobato/api/floor/sanitize/engine.node'
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+
+import { strategyToConfig, type SafeHtmlStrategy } from '../../../../src/floor/sanitize/config'
+import { sanitizeHtmlEngine as browserEngine } from '../../../../src/floor/sanitize/engine.browser'
+import { sanitizeHtmlEngine as nodeEngine } from '../../../../src/floor/sanitize/engine.node'
 
 function expectParity(html: string, strategy: SafeHtmlStrategy): void {
   const config = strategyToConfig(strategy)

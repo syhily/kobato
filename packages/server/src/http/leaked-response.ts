@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 
-import { getLogger } from '@kobato/server/infra/logger'
+import { getLogger } from '../infra/logger'
 
 const leakedResponseLog = getLogger('http.leaked-response')
 

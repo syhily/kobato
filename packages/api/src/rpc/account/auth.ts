@@ -12,8 +12,8 @@ import {
   authPasswordResetRequestInput,
   authStatusInput,
   authStatusOutputSchema,
-} from '@kobato/api/contracts/account/auth'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/account/auth'
+import { defineProcedure } from '../define-procedure'
 
 export const accountAuthContract = {
   status: defineProcedure({ method: 'GET', path: '/auth/status' })

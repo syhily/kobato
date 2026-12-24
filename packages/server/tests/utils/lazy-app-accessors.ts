@@ -1,7 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
-import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
+import type { AppLocalization } from '../../src/floor/settings/app-localization'
+
+import { createLazyAppSnapshot } from '../../src/floor/settings/app-localization'
 
 export type LocalizationOverride = Pick<AppLocalization, 'locale' | 'timeZone'> &
   Partial<Pick<AppLocalization, 'timeFormat' | 'revision' | 'revisions'>>

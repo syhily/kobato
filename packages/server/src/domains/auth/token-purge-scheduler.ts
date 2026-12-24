@@ -1,7 +1,7 @@
-import { purgeExpired } from '@kobato/server/domains/auth/verification-tokens'
-import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
-import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
-import { getLogger } from '@kobato/server/infra/logger'
+import { jobDb, registerJob } from '../../infra/job-registry'
+import { nextDailyMaintenanceDelayMs } from '../../infra/job-timing'
+import { getLogger } from '../../infra/logger'
+import { purgeExpired } from './verification-tokens'
 
 const log = getLogger('auth.token-purge')
 

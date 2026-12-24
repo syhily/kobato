@@ -1,10 +1,10 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { recordSessionLogin } from '@kobato/server/domains/auth/repo'
-import { listSessionsByUser } from '@kobato/server/domains/auth/services/sessions'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { recordSessionLogin, listSessionsByUser } from '../../../../../src/domains/auth/services/sessions'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

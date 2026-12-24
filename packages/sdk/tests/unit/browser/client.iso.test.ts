@@ -25,26 +25,26 @@ describe('browser/client', () => {
   })
 
   it('exports the singleton orpc client assembled through the api factory', async () => {
-    const mod = await import('@kobato/sdk/browser/client')
+    const mod = await import('../../../src/browser/client')
     expect(mod.orpc).toEqual({ mocked: true })
     expect(lastOptions.current).not.toBeNull()
   })
 
   it('setCsrfToken causes the assembled headers callback to include X-CSRF-Token', async () => {
-    const mod = await import('@kobato/sdk/browser/client')
+    const mod = await import('../../../src/browser/client')
     mod.setCsrfToken('test-token')
     expect(assembledHeaders()['X-CSRF-Token']).toBe('test-token')
   })
 
   it('omits X-CSRF-Token until setCsrfToken runs', async () => {
-    await import('@kobato/sdk/browser/client')
+    await import('../../../src/browser/client')
     expect('X-CSRF-Token' in assembledHeaders()).toBe(false)
   })
 
   it('url falls back to localhost when globalThis.location is undefined', async () => {
     vi.stubGlobal('location', undefined)
     try {
-      await import('@kobato/sdk/browser/client')
+      await import('../../../src/browser/client')
       expect(unsafeCast<() => string>(lastOptions.current!.url)()).toBe('http://localhost/rpc')
     } finally {
       vi.unstubAllGlobals()
@@ -54,7 +54,7 @@ describe('browser/client', () => {
   it('url uses globalThis.location.origin when available', async () => {
     vi.stubGlobal('location', unsafeCast<Location>({ origin: 'https://example.com' }))
     try {
-      await import('@kobato/sdk/browser/client')
+      await import('../../../src/browser/client')
       expect(unsafeCast<() => string>(lastOptions.current!.url)()).toBe('https://example.com/rpc')
     } finally {
       vi.unstubAllGlobals()

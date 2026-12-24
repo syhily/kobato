@@ -1,9 +1,10 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   parseCommentTokensCookie,
   serializeCommentTokensCookie,
   type CommentTokenCookie,
-} from '@kobato/server/domains/comments/services/comment-token'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/comments/services/comment-token'
 
 describe('domains/comments/services — comment token cookie utilities', () => {
   const sample: CommentTokenCookie = {

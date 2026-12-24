@@ -1,5 +1,6 @@
-import { user } from '@kobato/db/sqlite/schema/user'
 import { blob, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+
+import { user } from './user'
 
 export const passkeyCredential = sqliteTable(
   'passkey_credential',

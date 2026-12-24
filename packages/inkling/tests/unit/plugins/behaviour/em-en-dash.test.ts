@@ -1,5 +1,3 @@
-import { $replaceDashes } from '@kobato/inkling/plugins/behaviour/em-en-dash'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
   $createParagraphNode,
@@ -11,6 +9,9 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { $replaceDashes } from '../../../../src/plugins/behaviour/em-en-dash'
+import { updateEditor } from '../../../utils/test-editor'
 
 function createTestEditor(): LexicalEditor {
   return createHeadlessEditor({

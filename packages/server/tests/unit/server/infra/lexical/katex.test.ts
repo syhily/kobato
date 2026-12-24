@@ -1,6 +1,7 @@
-import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import katex from 'katex'
 import { describe, expect, it } from 'vitest'
+
+import { KATEX_OPTIONS } from '../../../../../src/infra/lexical/katex'
 
 describe('infra/lexical/katex — KATEX_OPTIONS', () => {
   it('renders TeX through KaTeX MathML output', () => {

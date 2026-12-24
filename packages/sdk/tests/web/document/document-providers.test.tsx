@@ -1,18 +1,19 @@
-import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
-import { DocumentFactsProvider, useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
-import { DocumentProviders } from '@kobato/sdk/document/DocumentProviders'
-import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
-import { subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
-import { useLocaleSyncPublish } from '@kobato/sdk/document/LocaleSyncProvider'
-import { useTheme } from '@kobato/sdk/document/ThemeProvider'
-import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
-import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 import { fireEvent, render } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { useAssetsSettingsOptional } from '../../../src/document/blog-settings-context'
+import { DocumentFactsProvider, useDocumentFacts } from '../../../src/document/document-facts-context'
+import { DocumentProviders } from '../../../src/document/DocumentProviders'
+import { I18nProvider } from '../../../src/document/I18nProvider'
+import { subscribeLocaleChange } from '../../../src/document/locale-sync'
+import { useLocaleSyncPublish } from '../../../src/document/LocaleSyncProvider'
+import { useTheme } from '../../../src/document/ThemeProvider'
+import { documentFactsFor } from '../../utils/document-facts'
+import { stubMatchMedia } from '../../utils/stub-match-media'
 
 function StackProbe() {
   const facts = useDocumentFacts()

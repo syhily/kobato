@@ -1,6 +1,7 @@
-import { isoDateTime } from '@kobato/api/contracts/primitives'
-import { CACHE_BUCKET_IDS } from '@kobato/api/floor/settings/cache-bucket'
 import z from 'zod'
+
+import { CACHE_BUCKET_IDS } from '../../floor/settings/cache-bucket'
+import { isoDateTime } from '../primitives'
 
 const cacheBucketId = z.enum(CACHE_BUCKET_IDS)
 const reservedCacheBucketId = z.enum(['session', 'rateLimit'])

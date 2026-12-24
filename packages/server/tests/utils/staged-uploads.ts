@@ -1,7 +1,12 @@
 import type { SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 
-import { __setUploadsDirForTests } from '@kobato/server/infra/data-paths'
+import { access, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { vi } from 'vitest'
+
+import { __setUploadsDirForTests } from '../../src/infra/data-paths'
 import {
   type StagedUploadPayload,
   type StagedUploadRecord,
@@ -10,11 +15,7 @@ import {
   createStagedUpload,
   stagedUploadPath,
   withStagedUpload,
-} from '@kobato/server/infra/uploads/staged-uploads'
-import { access, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { vi } from 'vitest'
+} from '../../src/infra/uploads/staged-uploads'
 
 export const STAGED_UPLOADS_T0 = new Date('2026-01-01T00:00:00.000Z')
 export const HOUR = 60 * 60_000

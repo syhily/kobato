@@ -2,19 +2,21 @@ import type { EnrichedAccessEvent } from '@kobato/db/duckdb/access-events'
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
-import type { AccessLogItem } from '@kobato/server/domains/analytics/services/batcher'
 
 import { engineOf } from '@kobato/db/duckdb/connection'
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
-import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { AccessLogItem } from '../../../../../../src/domains/analytics/services/batcher'
+
+import {
+  __adoptAnalyticsHandleForTests,
+  __resetAnalyticsEngineForTests,
+} from '../../../../../../src/bootstrap/analytics-lifecycle'
+import { closeTestAnalyticsDb, createTestAnalyticsDb } from '../../../../../utils/analytics-db'
+import { getTestDatabaseHandle } from '../../../../../utils/integration-db'
 
 let analyticsHandle: AnalyticsHandle
 
@@ -22,8 +24,8 @@ import {
   flushAccessLog,
   pushAccessEvent,
   replayDeadLetterAccessLog,
-} from '@kobato/server/domains/analytics/services/batcher'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+} from '../../../../../../src/domains/analytics/services/batcher'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
 
 let handle: DatabaseHandle
 

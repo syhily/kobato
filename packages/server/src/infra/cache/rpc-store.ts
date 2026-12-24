@@ -1,7 +1,8 @@
 import type { CacheStore } from '@orpc/experimental-cache'
 
-import { getLogger } from '@kobato/server/infra/logger'
 import { MemoryCacheStore } from '@orpc/experimental-cache/memory'
+
+import { getLogger } from '../logger'
 
 const log = getLogger('cache.rpc')
 

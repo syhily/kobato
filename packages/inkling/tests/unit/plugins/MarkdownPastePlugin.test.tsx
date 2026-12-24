@@ -1,11 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { PASTE_MARKDOWN_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
-import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
-import { MarkdownPastePlugin } from '@kobato/inkling/plugins/MarkdownPastePlugin'
-import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $isHeadingNode, HeadingNode } from '@lexical/rich-text'
 import { act } from '@testing-library/react'
 import {
@@ -17,6 +12,12 @@ import {
   $isTextNode,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { PASTE_MARKDOWN_COMMAND } from '../../../src/plugins/behaviour/clipboard-protocol'
+import { loadPasteDialectChunk } from '../../../src/plugins/behaviour/paste-dialect-chunk'
+import { MarkdownPastePlugin } from '../../../src/plugins/MarkdownPastePlugin'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '../../utils/composer-kit'
+import { updateEditor } from '../../utils/test-editor'
 
 class MockDataTransfer {
   private readonly data = new Map<string, string>()

@@ -1,8 +1,13 @@
-import type { BrandingObjectRef, SidebarSettings } from '@kobato/api/floor/settings/types'
-
-import { brandingVersionSuffix, extractXHandle, isSidebarWidgetEnabled } from '@kobato/api/floor/settings/presentation'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
+
+import type { BrandingObjectRef, SidebarSettings } from '../../../../src/floor/settings/types'
+
+import {
+  brandingVersionSuffix,
+  extractXHandle,
+  isSidebarWidgetEnabled,
+} from '../../../../src/floor/settings/presentation'
+import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
 
 function sidebarSettings(widgets: SidebarSettings['sidebar']['widgets']): SidebarSettings {
   return { sidebar: { widgets, dailyQuote: { source: 'shanbay', customQuotes: [] } } }

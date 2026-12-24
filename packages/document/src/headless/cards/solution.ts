@@ -1,6 +1,7 @@
-import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
-
 import { SOLUTION_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
+
+import type { DecoratorNodeProperty } from '../../nodes/base/card-specs'
+
 import {
   type CardRenderContext,
   type CardRenderOutput,
@@ -8,7 +9,7 @@ import {
   feedPassthroughElement,
   htmlToPlainText,
   isFeedVariantRender,
-} from '@kobato/document/headless/cards/card-html'
+} from './card-html'
 
 export const SOLUTION_CARD_PROPERTIES = [
   { name: 'content', default: '', urlType: 'html', wordCount: true },

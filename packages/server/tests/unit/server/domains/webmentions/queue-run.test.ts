@@ -1,8 +1,9 @@
-import type { Logger } from '@kobato/server/infra/logger'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { runDueRows, webmentionBackoffMs } from '@kobato/server/domains/webmentions/queue-run'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { Logger } from '../../../../../src/infra/logger'
+
+import { runDueRows, webmentionBackoffMs } from '../../../../../src/domains/webmentions/queue-run'
 
 function stubLog(): { logger: Logger; warn: ReturnType<typeof vi.fn> } {
   const warn = vi.fn()

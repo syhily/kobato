@@ -1,14 +1,16 @@
-import type { FocusNextTarget } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
-import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import type { LexicalEditor } from 'lexical'
 
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
-import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import { $createParagraphNode, $getRoot, createEditor, KEY_ENTER_COMMAND } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { FocusNextTarget } from '../../../src/plugins/InklingNestedEditorPlugin'
+import type { ComposerKit } from '../../utils/composer-kit'
+
+import InklingNestedEditor from '../../../src/components/InklingNestedEditor'
+import { renderInComposer } from '../../utils/composer-kit'
+import { updateEditor } from '../../utils/test-editor'
 
 function createNestedEditor(): LexicalEditor {
   return createEditor({ namespace: 'nested-protocol', nodes: BASIC_NODES, onError: () => undefined })

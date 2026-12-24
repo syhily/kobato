@@ -1,12 +1,13 @@
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { Solar } from 'lunar-typescript'
+import { describe, expect, it } from 'vitest'
+
 import {
   TRADITIONAL_YI_TERM_MAP,
   auspiciousLabel,
   calendarCopyFor,
   lunarLabel,
-} from '@kobato/server/render/calendar/locale'
-import { Solar } from 'lunar-typescript'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/render/calendar/locale'
 
 describe('calendar locale copy', () => {
   it('labels months and weekdays per locale', () => {

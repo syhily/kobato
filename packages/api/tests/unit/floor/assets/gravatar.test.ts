@@ -1,5 +1,6 @@
-import { GRAVATAR_MIRROR_URLS, isAllowedMirrorUrl } from '@kobato/api/floor/assets/gravatar'
 import { describe, expect, it } from 'vitest'
+
+import { GRAVATAR_MIRROR_URLS, isAllowedMirrorUrl } from '../../../../src/floor/assets/gravatar'
 
 describe('assets: gravatar mirrors', () => {
   describe('isAllowedMirrorUrl', () => {

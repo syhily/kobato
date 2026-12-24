@@ -1,5 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { InklingCardMenuLabels, InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
+
+import type { InklingCardMenuLabels, InklingLabelsInput } from './inkling-labels'
 
 type InklingLocaleLabels = InklingLabelsInput & InklingCardMenuLabels
 

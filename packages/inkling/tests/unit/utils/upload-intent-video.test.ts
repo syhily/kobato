@@ -1,5 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createVideoNode, VideoNode, type VideoNodeInstance as VideoNodeType } from '@kobato/document/nodes/VideoNode'
+import { createHeadlessEditor } from '@lexical/headless'
+import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   customThumbnailUploadIntent,
   videoFlowUploadIntent,
@@ -7,14 +11,11 @@ import {
   videoUploadIntent,
   type UploadFn,
   type VideoFlowMetadata,
-} from '@kobato/inkling/nodes/upload-intent'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
-import { createHeadlessEditor } from '@lexical/headless'
-import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../src/nodes/upload-intent'
+import { getImageDimensions } from '../../../src/utils/get-image-dimensions'
+import { updateEditor } from '../../utils/test-editor'
 
-const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
+const ink_utils_get_image_dimensions = await import('../../../src/utils/get-image-dimensions')
 vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(
   unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
 )

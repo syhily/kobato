@@ -1,7 +1,8 @@
 import type { ErrorIssueWire } from '@kobato/api/contracts/primitives'
 
-import { zodIssuesToWire } from '@kobato/server/infra/http/errors'
 import z from 'zod'
+
+import { zodIssuesToWire } from '../../../../infra/http/errors'
 
 export function extractZodIssues(error: unknown): ErrorIssueWire[] | undefined {
   if (!(error instanceof z.ZodError)) {

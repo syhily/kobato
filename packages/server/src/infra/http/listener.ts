@@ -5,7 +5,8 @@ import type { AddressInfo } from 'node:net'
 
 import { serve } from '@hono/node-server'
 import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
-import { serverConfig } from '@kobato/server/infra/config'
+
+import { serverConfig } from '../config'
 
 export interface ListenHonoOptions<E extends BlankEnv> {
   app: Hono<E>

@@ -1,7 +1,8 @@
-import { HIGHLIGHT_LANGUAGES } from '@kobato/server/infra/lexical/highlight-languages'
-import { SHIKI_SUPPORTED_LANGUAGES, SHIKI_THEMES, createShikiHighlighter } from '@kobato/server/infra/lexical/shiki'
 import { bundledLanguages } from 'shiki'
 import { describe, expect, it } from 'vitest'
+
+import { HIGHLIGHT_LANGUAGES } from '../../../../../src/infra/lexical/highlight-languages'
+import { SHIKI_SUPPORTED_LANGUAGES, SHIKI_THEMES, createShikiHighlighter } from '../../../../../src/infra/lexical/shiki'
 
 const SAMPLES: { language: string; code: string }[] = [
   { language: 'typescript', code: 'const x: number = 42\n' },

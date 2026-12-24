@@ -1,11 +1,12 @@
-import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
-import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
-
-import { adminPostDto } from '@kobato/api/contracts/admin/posts'
-import { optionalSafeBoolean } from '@kobato/api/contracts/primitives'
-import { PRESET_KEYS, TIME_UNITS } from '@kobato/api/floor/utils/date-range'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import type { DateRange, PresetKey } from '../../floor/utils/date-range'
+import type { Assert, Equals } from '../../floor/utils/type-equals'
+
+import { PRESET_KEYS, TIME_UNITS } from '../../floor/utils/date-range'
+import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { optionalSafeBoolean } from '../primitives'
+import { adminPostDto } from './posts'
 
 export const PRESET_KEY_VALUES = [...PRESET_KEYS] as [PresetKey, ...PresetKey[]]
 

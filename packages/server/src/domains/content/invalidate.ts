@@ -1,5 +1,5 @@
-import { warmContentRenderCaches, type OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
-import { bumpCounter, clear } from '@kobato/server/infra/cache/registry'
+import { bumpCounter, clear } from '../../infra/cache/registry'
+import { warmContentRenderCaches, type OgWarmTarget } from './render-warmup'
 
 export type ContentInvalidationEvent =
   | { entity: 'post' }

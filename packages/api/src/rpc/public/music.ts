@@ -1,5 +1,5 @@
-import { musicGetInputSchema, musicGetOutputSchema } from '@kobato/api/contracts/public/music'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { musicGetInputSchema, musicGetOutputSchema } from '../../contracts/public/music'
+import { defineProcedure } from '../define-procedure'
 
 export const musicContract = {
   get: defineProcedure({ method: 'GET', path: '/music/get' }, { publicRead: true })

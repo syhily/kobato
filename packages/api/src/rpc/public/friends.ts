@@ -1,5 +1,5 @@
-import { friendsApplyOutputSchema, applyFriendSchema } from '@kobato/api/contracts/public/friends'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { friendsApplyOutputSchema, applyFriendSchema } from '../../contracts/public/friends'
+import { defineProcedure } from '../define-procedure'
 
 export const friendsContract = {
   submit: defineProcedure({ method: 'POST', path: '/friends/submit' })

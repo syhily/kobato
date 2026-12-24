@@ -2,8 +2,9 @@ import type { ClientPost } from '@kobato/api/floor/catalog/model'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { readStringArray } from '@kobato/server/infra/coerce'
+
+import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
+import { readStringArray } from '../../../infra/coerce'
 
 export type PostMetaWithAuthor = PostMetaRow & { authorName: string | null }
 

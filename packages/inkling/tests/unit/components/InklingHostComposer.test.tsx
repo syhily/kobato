@@ -1,17 +1,19 @@
-import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposerBase'
 import type { InklingHostWrapOptions } from '@kobato/sdk/tests/utils/host'
 import type { ComponentProps } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
-import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'
 import { wrapWithInklingHost } from '@kobato/sdk/tests/utils/host'
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { InklingComposerProps } from '../../../src/components/InklingComposerBase'
+
+import InklingHostComposer from '../../../src/components/InklingHostComposer'
+
 const composerProps: { current: InklingComposerProps | null } = { current: null }
 
-vi.mock('@kobato/inkling/components/InklingComposerBase', () => ({
+vi.mock('../../../src/components/InklingComposerBase', () => ({
   default: vi.fn((props: InklingComposerProps) => {
     composerProps.current = props
     return props.children

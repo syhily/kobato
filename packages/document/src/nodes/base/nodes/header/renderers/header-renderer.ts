@@ -1,6 +1,6 @@
-import { isSafeColorValue, type RenderContext } from '@kobato/document/nodes/base/render-context'
-import { getFirstHtmlElement } from '@kobato/document/nodes/base/utils/get-first-html-element'
-import { getSrcsetAttribute } from '@kobato/document/nodes/base/utils/srcset-attribute'
+import { isSafeColorValue, type RenderContext } from '../../../render-context'
+import { getFirstHtmlElement } from '../../../utils/get-first-html-element'
+import { getSrcsetAttribute } from '../../../utils/srcset-attribute'
 
 interface HeaderV2NodeData {
   alignment: string

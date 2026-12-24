@@ -1,8 +1,13 @@
-import type { CommentAndUser, CommentItem } from '@kobato/server/domains/comments/types'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { asAdminCommentsWire, asCommentItemsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
 import { describe, expect, it } from 'vitest'
+
+import type { CommentAndUser, CommentItem } from '../../../../../src/domains/comments/types'
+
+import {
+  asAdminCommentsWire,
+  asCommentItemsWire,
+  asCommentItemWire,
+} from '../../../../../src/domains/comments/projection'
 
 const MARKDOWN_BODY = '**hello** world'
 const LEGACY_BODY = JSON.stringify({

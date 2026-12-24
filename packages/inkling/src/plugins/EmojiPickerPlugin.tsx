@@ -1,18 +1,19 @@
 import type { TextNode } from 'lexical'
 
-import Portal from '@kobato/inkling/components/ui/Portal'
-import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
-import useTypeaheadTriggerMatch from '@kobato/inkling/hooks/useTypeaheadTriggerMatch'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { LexicalTypeaheadMenuPlugin, MenuOption } from '@lexical/react/LexicalTypeaheadMenuPlugin'
+import { type MouseEvent, type RefObject, useCallback, useContext, useEffect, useRef, useState } from 'react'
+
+import Portal from '../components/ui/Portal'
+import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
+import useTypeaheadTriggerMatch from '../hooks/useTypeaheadTriggerMatch'
+import trackEvent from '../utils/analytics'
 import {
   $insertSelectedEmoji,
   registerEmojiExactMatchCompletion,
   searchEmojis,
   type EmojiSearchResult,
-} from '@kobato/inkling/plugins/behaviour/emoji-completion'
-import trackEvent from '@kobato/inkling/utils/analytics'
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { LexicalTypeaheadMenuPlugin, MenuOption } from '@lexical/react/LexicalTypeaheadMenuPlugin'
-import { type MouseEvent, type RefObject, useCallback, useContext, useEffect, useRef, useState } from 'react'
+} from './behaviour/emoji-completion'
 class EmojiOption extends MenuOption {
   emoji: EmojiSearchResult
 

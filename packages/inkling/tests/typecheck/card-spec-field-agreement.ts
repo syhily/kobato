@@ -1,6 +1,5 @@
 import type { CardSpecFieldMap, CardSpecFieldNames, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
 import type { HostCardSpec } from '@kobato/document/nodes/cards/host-cards'
-import type { Expect, Equal, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { EditorState, LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -12,6 +11,8 @@ import { audioDeclaration } from '@kobato/document/nodes/cards/audio.declaration
 import { bookmarkDeclaration } from '@kobato/document/nodes/cards/bookmark.declaration'
 import { calloutDeclaration } from '@kobato/document/nodes/cards/callout.declaration'
 import { toggleDeclaration } from '@kobato/document/nodes/cards/toggle.declaration'
+
+import type { Expect, Equal, Extends } from '../utils/type-pins'
 
 type _DerivationSanity = Expect<
   Equal<CardSpecFieldNames<typeof audioDeclaration>, '__triggerFileDialog' | '__initialFile'>

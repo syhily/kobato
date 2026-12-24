@@ -1,6 +1,6 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
+import type { LexicalEditorState, LexicalNodeJson } from './schema'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { unsafeCast } from '../utils/unsafe-cast'
 
 export function visitLexicalNodes(state: LexicalEditorState, visit: (node: LexicalNodeJson) => void): void {
   const stack: LexicalNodeJson[] = []

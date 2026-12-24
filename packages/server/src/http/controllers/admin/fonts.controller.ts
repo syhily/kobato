@@ -1,15 +1,16 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminFontsContract } from '@kobato/api/rpc/admin/fonts'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { uploadCanvasFont } from '@kobato/server/domains/fonts/services/canvas-upload'
-import { deleteFont, setFontSlot } from '@kobato/server/domains/fonts/services/mutate'
-import { listFonts, toAdminFontDto } from '@kobato/server/domains/fonts/services/read'
-import { uploadFont } from '@kobato/server/domains/fonts/services/upload'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { getLogger } from '@kobato/server/infra/logger'
-import { resetCanvasFont, resetFontCache } from '@kobato/server/render/canvas-fonts'
 import { readFile } from 'node:fs/promises'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { uploadCanvasFont } from '../../../domains/fonts/services/canvas-upload'
+import { deleteFont, setFontSlot } from '../../../domains/fonts/services/mutate'
+import { listFonts, toAdminFontDto } from '../../../domains/fonts/services/read'
+import { uploadFont } from '../../../domains/fonts/services/upload'
+import { getLogger } from '../../../infra/logger'
+import { resetCanvasFont, resetFontCache } from '../../../render/canvas-fonts'
+import { implementAdmin } from '../../orpc-base'
+import { claimStagedUpload } from '../../staged-upload-claim'
 
 const log = getLogger('fonts.controller')
 

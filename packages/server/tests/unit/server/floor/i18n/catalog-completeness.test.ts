@@ -1,9 +1,10 @@
 import { BASE_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
-import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
-import { serverMessagesZhCN } from '@kobato/server/floor/i18n/messages/server/zh-CN'
-import { serverMessagesZhHK } from '@kobato/server/floor/i18n/messages/server/zh-HK'
-import { serverMessagesZhTW } from '@kobato/server/floor/i18n/messages/server/zh-TW'
 import { describe, expect, it } from 'vitest'
+
+import { serverMessagesEnUS } from '../../../../../src/floor/i18n/messages/server/en-US'
+import { serverMessagesZhCN } from '../../../../../src/floor/i18n/messages/server/zh-CN'
+import { serverMessagesZhHK } from '../../../../../src/floor/i18n/messages/server/zh-HK'
+import { serverMessagesZhTW } from '../../../../../src/floor/i18n/messages/server/zh-TW'
 
 type MessageTable = Readonly<Record<string, string>>
 type Catalogs = Readonly<Record<AppLocale, MessageTable>>

@@ -3,11 +3,12 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { findNextWebmentionInboxDueAt } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { findNextWebmentionOutboxDueAt } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { findNextWebmentionReverifyDueAt } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
-import { runWebmentionInboxBatch } from '@kobato/server/domains/webmentions/inbox'
-import { runWebmentionOutboxBatch } from '@kobato/server/domains/webmentions/outbox'
-import { runWebmentionReverifyBatch } from '@kobato/server/domains/webmentions/reverify'
-import { jobDb, registerJob, type JobHandle, type ScheduledJobTask } from '@kobato/server/infra/job-registry'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import { jobDb, registerJob, type JobHandle, type ScheduledJobTask } from '../../infra/job-registry'
+import { getLogger } from '../../infra/logger'
+import { runWebmentionInboxBatch } from './inbox'
+import { runWebmentionOutboxBatch } from './outbox'
+import { runWebmentionReverifyBatch } from './reverify'
 
 export const WEBMENTION_MIN_DELAY_MS = 1_000
 

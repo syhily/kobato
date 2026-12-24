@@ -1,15 +1,16 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   FontSplitRejectedError,
   fontSplit,
   fontSplitAlgorithmVersion,
-} from '@kobato/server/domains/fonts/vendor/napi-split'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../../src/domains/fonts/vendor/napi-split'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../../src/infra/logger'
 
 const addon = vi.hoisted(() => ({ fontSplit: vi.fn(), fontSplitAlgorithmVersion: vi.fn(() => 'fingerprint') }))
 
-vi.mock('@kobato/server/infra/distribution/native-require', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/native-require')>()
+vi.mock('../../../../../../src/infra/distribution/native-require', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../../../src/infra/distribution/native-require')>()
   return { ...actual, nativeRequire: vi.fn(() => addon) }
 })
 

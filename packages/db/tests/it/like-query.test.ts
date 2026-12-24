@@ -1,13 +1,14 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { sqliteOf } from '../../src/sqlite/database'
 import {
   consumeLikeAndDecrement,
   existsActiveLikeToken,
   purgeOldLikeTokens,
-} from '@kobato/db/sqlite/operations/engagement/like'
-import { like } from '@kobato/db/sqlite/schema/metric'
-import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
-import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
+} from '../../src/sqlite/operations/engagement/like'
+import { like } from '../../src/sqlite/schema/metric'
+import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

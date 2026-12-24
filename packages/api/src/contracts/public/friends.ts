@@ -1,8 +1,9 @@
-import { okDto } from '@kobato/api/contracts/primitives'
-import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '@kobato/api/contracts/public/honeypot'
-import { isHttpUrl } from '@kobato/api/floor/utils/safe-url'
-import { HTTP_URL_MESSAGE } from '@kobato/api/floor/utils/url-schema'
 import z from 'zod'
+
+import { isHttpUrl } from '../../floor/utils/safe-url'
+import { HTTP_URL_MESSAGE } from '../../floor/utils/url-schema'
+import { okDto } from '../primitives'
+import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from './honeypot'
 
 const optionalDescription = z
   .string()

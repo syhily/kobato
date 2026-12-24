@@ -1,24 +1,26 @@
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
+import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import type {
   FrontendRumRelay,
   ServerTraceRuntimeConfig,
   TraceConfigResolution,
-} from '@kobato/server/infra/trace/config'
+} from '../../../../../src/infra/trace/config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { activeFrontendRelay, activeFrontendRum, traceEnvironment } from '@kobato/server/infra/trace/config'
-import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
+import { activeFrontendRelay, activeFrontendRum, traceEnvironment } from '../../../../../src/infra/trace/config'
+import { __resetTraceFacadeForTests } from '../../../../../src/infra/trace/facade'
 import {
   __resetFrontendGateForTests,
   activateFrontendGate,
   deactivateFrontendGate,
   verifiedFrontendBootstrap,
   verifiedFrontendRelay,
-} from '@kobato/server/infra/trace/frontend-gate'
-import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
-import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
-import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/trace/frontend-gate'
+import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '../../../../../src/infra/trace/runtime'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

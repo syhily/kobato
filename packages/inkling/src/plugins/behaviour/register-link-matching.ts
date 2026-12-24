@@ -1,9 +1,10 @@
 import type { LexicalEditor } from 'lexical'
 
 import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
-import { INSERT_CARD_COMMAND, PASTE_LINK_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $createLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
 import { $createTextNode, $getSelection, $insertNodes, $isRangeSelection, COMMAND_PRIORITY_LOW } from 'lexical'
+
+import { INSERT_CARD_COMMAND, PASTE_LINK_COMMAND } from './commands'
 
 interface LinkMatchingDeps {
   isShiftPressed: { current: boolean }

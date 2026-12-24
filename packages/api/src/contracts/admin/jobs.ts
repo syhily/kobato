@@ -1,10 +1,11 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
-
-import { storageMigrationStatusDto } from '@kobato/api/contracts/admin/storage'
-import { isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
-import { uiMessageIdSchema } from '@kobato/api/floor/i18n/ui-message-id'
 import z from 'zod'
+
+import type { UiMessageId } from '../../floor/i18n/messages/ui/en-US'
+import type { Assert, Equals } from '../../floor/utils/type-equals'
+
+import { uiMessageIdSchema } from '../../floor/i18n/ui-message-id'
+import { isoDateTime, nullableIsoDateTime } from '../primitives'
+import { storageMigrationStatusDto } from './storage'
 
 export const JOB_RUN_TRIGGERS = ['scheduled', 'manual'] as const
 export type JobRunTrigger = (typeof JOB_RUN_TRIGGERS)[number]

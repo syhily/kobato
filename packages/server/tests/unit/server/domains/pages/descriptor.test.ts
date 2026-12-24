@@ -1,9 +1,10 @@
 import type { PageMetaRow } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { pageLifecycleAdapter } from '@kobato/server/domains/pages/descriptor'
-import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
+
+import { pageLifecycleAdapter } from '../../../../../src/domains/pages/descriptor'
+import { adminUser, authorUser, regularUser } from '../../../../utils/session'
 
 const meta = unsafeCast<PageMetaRow>({ authorId: null })
 

@@ -1,13 +1,14 @@
+import type { Klass, LexicalNode } from 'lexical'
+
+import type { CardConfig, FileUploader } from '../../types/host-integration-config'
 import type {
   CardSpecNestedEditorDataset,
   CardSpecTransientDataset,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/document/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
-import type { CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
-import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
-import type { Klass, LexicalNode } from 'lexical'
+} from '../base/card-specs'
+import type { CardImportSpec } from '../base/import-spec'
+import type { CardWidth } from '../base/utils/card-widths'
 
 export type CardBaseNodeClass = Klass<LexicalNode> & {
   getPropertyDefaults(): Record<string, unknown>

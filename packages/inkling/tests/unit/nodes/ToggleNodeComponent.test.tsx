@@ -3,12 +3,13 @@ import type { CardConfig } from '@kobato/document/types/host-integration-config'
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { $createToggleNode } from '@kobato/document/nodes/ToggleNode'
-import { ToggleNodeComponent } from '@kobato/inkling/nodes/ToggleNodeComponent'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, within } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import { ToggleNodeComponent } from '../../../src/nodes/ToggleNodeComponent'
+import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
+import { renderInComposer } from '../../utils/composer-kit'
 
 function createToggleHeadingEditor() {
   return createEditor({ namespace: 'toggle-heading', nodes: MINIMAL_NODES, onError: () => undefined })

@@ -1,12 +1,13 @@
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
 import {
   getGeoReader,
   lookupCity,
   resetGeoReader,
   __setMaxmindDbPathForTests,
-} from '@kobato/server/domains/analytics/geoip/lookup'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/analytics/geoip/lookup'
 
 const MISSING_DB = join(tmpdir(), 'kobato-geoip-lookup-missing', 'GeoLite2-City.mmdb')
 

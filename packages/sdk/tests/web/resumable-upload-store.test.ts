@@ -1,16 +1,11 @@
-import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
-
-import { createResumableUpload, type ResumableUpload, type UploadTicket } from '@kobato/sdk/browser/resumable-upload'
-import { createBrowserUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
-import {
-  canonicalize,
-  flush,
-  HOUR_MS,
-  makeFile,
-  setupResumableUploadTest,
-} from '@kobato/sdk/tests/utils/resumable-upload-harness'
-import { FakeHttpStack, installTusFakes } from '@kobato/sdk/tests/utils/tus-fakes'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { StoredUploadRecord } from '../../src/browser/resumable-upload-model'
+
+import { createResumableUpload, type ResumableUpload, type UploadTicket } from '../../src/browser/resumable-upload'
+import { createBrowserUploadStore } from '../../src/browser/resumable-upload-store'
+import { canonicalize, flush, HOUR_MS, makeFile, setupResumableUploadTest } from '../utils/resumable-upload-harness'
+import { FakeHttpStack, installTusFakes } from '../utils/tus-fakes'
 
 const BASE = '/rpc/tus/admin'
 

@@ -1,8 +1,9 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { hasAdmin, findFirstAdminUser } from '@kobato/db/sqlite/operations/identity/user'
-import { user } from '@kobato/db/sqlite/schema/user'
-import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { sqliteOf } from '../../src/sqlite/database'
+import { hasAdmin, findFirstAdminUser } from '../../src/sqlite/operations/identity/user'
+import { user } from '../../src/sqlite/schema/user'
+import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

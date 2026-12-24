@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 
-import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
-import { useDocumentCsrfToken } from '@kobato/sdk/document/use-document-csrf-token'
-import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+
+import { DocumentFactsProvider } from '../../../src/document/document-facts-context'
+import { useDocumentCsrfToken } from '../../../src/document/use-document-csrf-token'
+import { documentFactsFor } from '../../utils/document-facts'
 
 function readToken(csrfToken: string | undefined) {
   return renderHook(() => useDocumentCsrfToken(), {

@@ -1,11 +1,12 @@
-import type { SendResult } from '@kobato/server/infra/email/types'
-import type { Logger } from '@kobato/server/infra/logger'
 import type { ReactElement } from 'react'
 
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { render } from '@kobato/server/infra/email/render'
-import { sendEmail } from '@kobato/server/infra/email/sender'
-import { emailTranslator } from '@kobato/server/infra/email/translator'
+import type { Logger } from '../logger'
+import type { SendResult } from './types'
+
+import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { render } from './render'
+import { sendEmail } from './sender'
+import { emailTranslator } from './translator'
 
 export async function sendAdminNotification({
   subject,

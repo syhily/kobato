@@ -1,5 +1,5 @@
-import { saveBodyInput, saveResultOutput } from '@kobato/api/contracts/admin/revision'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { saveBodyInput, saveResultOutput } from '../../contracts/admin/revision'
+import { defineProcedure } from '../define-procedure'
 
 export function revisionContract<const TBase extends string>(basePath: `/${TBase}`) {
   return {

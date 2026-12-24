@@ -1,8 +1,9 @@
 import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { apiRouter } from '@kobato/server/http/api-router'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
+
+import { apiRouter } from '../../../../src/http/api-router'
 
 interface ProcedureDef {
   route: { method?: string; path?: string }

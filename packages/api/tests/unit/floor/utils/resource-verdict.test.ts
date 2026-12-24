@@ -1,5 +1,6 @@
-import { notModifiedVerdict } from '@kobato/api/floor/utils/resource-verdict'
 import { describe, expect, it } from 'vitest'
+
+import { notModifiedVerdict } from '../../../../src/floor/utils/resource-verdict'
 
 const ETAG = '"0a1b2c3d4e5f6071"'
 const OTHER_ETAG = '"7c1d0e9a4b8f2356"'

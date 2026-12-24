@@ -1,9 +1,10 @@
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
+import { makeAuthedCtx } from '../../../../utils/mock-ctx'
+import '../../../../../src/render/warmup/content-cache'
+import { callRpc, parseRpcJson } from '../../../../utils/rpc-call'
 
 const db = getTestDb()
 

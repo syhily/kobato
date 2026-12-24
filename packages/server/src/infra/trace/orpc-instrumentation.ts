@@ -1,7 +1,8 @@
 import type { TracerProvider } from '@opentelemetry/sdk-trace'
 
-import { getLogger } from '@kobato/server/infra/logger'
 import { ORPCInstrumentation } from '@orpc/opentelemetry'
+
+import { getLogger } from '../logger'
 
 const log = getLogger('trace.orpc')
 

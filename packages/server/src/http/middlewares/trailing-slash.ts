@@ -1,5 +1,6 @@
-import type { Env } from '@kobato/server/http/hono-env'
 import type { MiddlewareHandler } from 'hono'
+
+import type { Env } from '../hono-env'
 
 export const trailingSlashNormaliser: MiddlewareHandler<Env> = async (c, next) => {
   const path = c.req.path

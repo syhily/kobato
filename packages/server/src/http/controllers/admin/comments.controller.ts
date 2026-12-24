@@ -1,22 +1,23 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { asAdminCommentsWire, asCommentItemWire } from '../../../domains/comments/projection'
 import {
   countAdminPendingDashboard,
   loadAdminPendingDashboard,
   loadAllComments,
   searchAuthorOptions,
   searchPageOptions,
-} from '@kobato/server/domains/comments/services/admin-query'
-import { probeAvatarMirrors as probeAvatarMirrorUrls } from '@kobato/server/domains/comments/services/avatar'
+} from '../../../domains/comments/services/admin-query'
+import { probeAvatarMirrors as probeAvatarMirrorUrls } from '../../../domains/comments/services/avatar'
 import {
   approveComment,
   deleteCommentById,
   resolveCommentDeleteRequest,
   updateComment,
-} from '@kobato/server/domains/comments/services/moderate'
-import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+} from '../../../domains/comments/services/moderate'
+import { implementAdmin, localizedOrpcError } from '../../orpc-base'
 
 const impl = implementAdmin(adminCommentsContract)
 

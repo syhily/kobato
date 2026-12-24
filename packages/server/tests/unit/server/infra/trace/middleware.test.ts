@@ -1,9 +1,10 @@
-import type { Span, TraceDelegate } from '@kobato/server/infra/trace/facade'
-
-import { __resetTraceFacadeForTests, installTraceDelegate } from '@kobato/server/infra/trace/facade'
-import { devTraceRequestMiddleware } from '@kobato/server/infra/trace/middleware'
 import { Hono } from 'hono'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { Span, TraceDelegate } from '../../../../../src/infra/trace/facade'
+
+import { __resetTraceFacadeForTests, installTraceDelegate } from '../../../../../src/infra/trace/facade'
+import { devTraceRequestMiddleware } from '../../../../../src/infra/trace/middleware'
 
 function recordingDelegate(): { delegate: TraceDelegate; spans: Array<Record<string, unknown>> } {
   const spans: Array<Record<string, unknown>> = []

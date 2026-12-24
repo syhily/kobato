@@ -1,9 +1,10 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-
-import { uiMessageIdSchema } from '@kobato/api/floor/i18n/ui-message-id'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
+
+import { uiMessageIdSchema } from '../floor/i18n/ui-message-id'
+import { unsafeCast } from '../floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '../floor/utils/verbatim-string-schema'
 
 export const TUS_VERSION = '1.0.0'
 export const TUS_BASE_PATHS = { admin: '/rpc/tus/admin', 'account-setup': '/rpc/tus/account/setup' } as const

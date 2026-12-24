@@ -4,9 +4,11 @@ import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { findUserById, updateLastLogin } from '@kobato/db/sqlite/operations/identity/user'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
-import { recordSessionActivity, recordSessionLogin } from '@kobato/server/domains/auth/repo'
-import { revokeAllSessionsOfUser } from '@kobato/server/domains/auth/services/sessions'
+
+import { DomainError } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
+import { recordAuditEvent } from '../audit/services/record'
+import { recordSessionActivity, recordSessionLogin, revokeAllSessionsOfUser } from './services/sessions'
 import {
   type BlogSession,
   buildSessionWithSid,
@@ -15,9 +17,7 @@ import {
   getRequestSession,
   resolveSessionMaxAge,
   type SessionUser,
-} from '@kobato/server/domains/auth/session-storage'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
+} from './session-storage'
 
 export interface SessionContext {
   session: BlogSession

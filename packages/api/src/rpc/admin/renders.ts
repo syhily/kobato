@@ -4,8 +4,8 @@ import {
   adminRenderMathOutputDto,
   adminRenderReindexOutputDto,
   adminRenderReprojectOutputDto,
-} from '@kobato/api/contracts/admin/renders'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/renders'
+import { defineProcedure } from '../define-procedure'
 
 export const adminRendersContract = {
   math: defineProcedure({ method: 'POST', path: '/admin/renders/math' })

@@ -1,5 +1,6 @@
-import { coerceBoolean, coerceBooleanDefaultTrue } from '@kobato/api/floor/settings/sections/shared'
 import z from 'zod'
+
+import { coerceBoolean, coerceBooleanDefaultTrue } from './shared'
 
 export const analyticsSchema = z.object({
   analytics: z.object({

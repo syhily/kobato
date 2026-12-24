@@ -25,15 +25,16 @@ import {
   updatePasskeyCounter,
 } from '@kobato/db/sqlite/operations/identity/passkey'
 import { findSafeUserById, findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
-import { requireBlogSettingsBundle } from '@kobato/server/floor/settings/snapshot'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
 import {
   generateAuthenticationOptions as swaGenerateAuthenticationOptions,
   generateRegistrationOptions as swaGenerateRegistrationOptions,
   verifyAuthenticationResponse as swaVerifyAuthenticationResponse,
   verifyRegistrationResponse as swaVerifyRegistrationResponse,
 } from '@simplewebauthn/server'
+
+import { requireBlogSettingsBundle } from '../../../floor/settings/snapshot'
+import { DomainError, descriptorFor } from '../../../infra/http/errors'
+import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('auth.passkey')
 

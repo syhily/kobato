@@ -1,9 +1,10 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { SessionRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { and, count, eq, gt, isNotNull, lt, ne } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { SessionRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { session as sessionTable } from '../../schema/session'
 
 export async function readLiveSessionData(db: Database, id: string): Promise<unknown> {
   const rows = await sqliteOf(db)

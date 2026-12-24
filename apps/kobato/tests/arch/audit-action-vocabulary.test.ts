@@ -14,9 +14,10 @@ import {
   type ScanViolation,
 } from '@tests/arch/ast-walk'
 import { importsOf } from '@tests/arch/repo-imports'
+import { resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
-const RECORD_MODULE = '@kobato/server/domains/audit/services/record'
+const RECORD_MODULE_PATH = 'packages/server/src/domains/audit/services/record.ts'
 const RULE = 'audit-action-not-declared'
 const SERVER_ROOT = 'packages/server/src/'
 
@@ -59,7 +60,7 @@ interface RecorderScan {
 function recorderNames(file: string): ReadonlySet<string> {
   const names = new Set<string>()
   for (const occurrence of importsOf(file)) {
-    if (occurrence.specifier === RECORD_MODULE) {
+    if (resolveImport(file, occurrence.specifier) === RECORD_MODULE_PATH) {
       for (const binding of occurrence.bindings) {
         names.add(binding)
       }

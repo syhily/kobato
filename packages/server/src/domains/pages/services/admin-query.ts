@@ -6,8 +6,9 @@ import {
   type EntityListFiltersBase,
   listPageMetas,
 } from '@kobato/db/sqlite/operations/content/entity-list'
-import { makeEntityAdminQuery } from '@kobato/server/domains/content/entities/admin-query'
-import { pageDescriptor } from '@kobato/server/domains/pages/descriptor'
+
+import { makeEntityAdminQuery } from '../../content/entities/admin-query'
+import { pageDescriptor } from '../descriptor'
 
 export interface AdminPagesListResult {
   pages: AdminPageDto[]

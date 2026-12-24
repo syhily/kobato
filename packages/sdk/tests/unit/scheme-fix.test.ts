@@ -1,7 +1,8 @@
-// @vitest-environment node
-import { createSchemeFix } from '@kobato/sdk/scheme-fix'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+// @vitest-environment node
+import { createSchemeFix } from '../../src/scheme-fix'
 
 function socketEnv(remoteAddress: string | undefined) {
   return { incoming: { socket: { remoteAddress } } }

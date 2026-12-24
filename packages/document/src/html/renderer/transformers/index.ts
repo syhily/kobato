@@ -1,10 +1,11 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 /* c8 ignore start */
 import type { ElementNode } from 'lexical'
 
-import { listTransformer } from '@kobato/document/html/renderer/transformers/element/list'
-import { simpleElementTransformers } from '@kobato/document/html/renderer/transformers/element/simple-transformers'
-import { tableTransformer } from '@kobato/document/html/renderer/transformers/element/table'
+import type { RenderContext } from '../../../nodes/base/render-context'
+
+import { listTransformer } from './element/list'
+import { simpleElementTransformers } from './element/simple-transformers'
+import { tableTransformer } from './element/table'
 /* c8 ignore stop */
 
 export type ExportChildren = (node: ElementNode) => string

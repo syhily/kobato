@@ -1,7 +1,8 @@
-import { readReleaseManifest, releaseDir } from '@kobato/server/infra/distribution/layout'
 import { realpathSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+
+import { readReleaseManifest, releaseDir } from './layout'
 
 export const RELEASE_STORE = {
   releasesDir: 'releases',

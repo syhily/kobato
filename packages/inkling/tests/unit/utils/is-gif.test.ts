@@ -1,5 +1,6 @@
-import { isGif } from '@kobato/inkling/utils/is-gif'
 import { describe, expect, it } from 'vitest'
+
+import { isGif } from '../../../src/utils/is-gif'
 
 describe('isGif', () => {
   it('returns true for gif URLs', () => {

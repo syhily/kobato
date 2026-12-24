@@ -1,8 +1,9 @@
-import { Error } from '@kobato/inkling/components/ui/file-selectors/Gif/Error'
-import { ERROR_TYPE } from '@kobato/inkling/services/gif'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
+
+import { Error } from '../../../../../../src/components/ui/file-selectors/Gif/Error'
+import { ERROR_TYPE } from '../../../../../../src/services/gif'
 
 describe('Gif Error', () => {
   it('renders the common error message', () => {

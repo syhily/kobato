@@ -1,8 +1,9 @@
 import { SLUG_MAX } from '@kobato/api/floor/utils/slug'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { RESERVED_SLUGS, resolveSlug } from '@kobato/server/infra/slug/resolve'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
+
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { RESERVED_SLUGS, resolveSlug } from '../../../../../src/infra/slug/resolve'
+import { assertInstance } from '../../../../utils/assert'
 
 function expectSlugFailure(fn: () => unknown): DomainError {
   try {

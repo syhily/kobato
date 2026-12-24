@@ -1,10 +1,15 @@
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { mkdtemp, open, readFile, rm, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { FONT_DIR } from '../../../../../../src/infra/data-paths'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import { readStagedUpload } from '../../../../../../src/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -12,20 +17,16 @@ import {
   peakMemoryWhile,
   settledBaseline,
   writeLine,
-} from '@kobato/server/tests/utils/memory-probe'
-import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
+} from '../../../../../utils/memory-probe'
+import { simulateUpload } from '../../../../../utils/simulate-upload'
+import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '../../../../../utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
   type UploadTicket,
-} from '@kobato/server/tests/utils/tus-harness'
-import { mkdtemp, open, readFile, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../utils/tus-harness'
 
 const collect = ensureGcExposed()
 

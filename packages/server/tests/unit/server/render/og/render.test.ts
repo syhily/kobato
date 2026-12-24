@@ -1,11 +1,12 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
-import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'
 import { describe, expect, it, vi } from 'vitest'
+
+import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
+import { drawOpenGraph } from '../../../../../src/render/og/render'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 __setDnsLookupForTests(dnsSeam)

@@ -1,13 +1,14 @@
 import type { EditorThemeClasses, InitialEditorStateType, LexicalEditor } from 'lexical'
 
 import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
-import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
-import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
-import { type FocusNextTarget } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
-import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
-import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { type ReactNode } from 'react'
+
+import { type HiddenFormat } from '../plugins/behaviour/format-toolbar'
+import { type FocusNextTarget } from '../plugins/InklingNestedEditorPlugin'
+import { NESTED_CORE_PLUGINS } from '../plugins/nested-core-plugins'
+import RestrictContentPlugin from '../plugins/RestrictContentPlugin'
+import InklingComposableEditor from './InklingComposableEditor'
+import InklingNestedComposer from './InklingNestedComposer'
 
 const Placeholder = ({ text = 'Type here', className = '' }) => {
   return (

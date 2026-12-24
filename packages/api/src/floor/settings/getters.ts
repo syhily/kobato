@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { BlogSettingsBundle } from './types'
 
 export function requireBlogSettingsSection<K extends keyof BlogSettingsBundle>(
   section: K,

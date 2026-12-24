@@ -1,7 +1,8 @@
-import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
+
+import { rethrowSlugConflict } from '../../../../../src/domains/content/slug-conflict'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { assertInstance } from '../../../../utils/assert'
 
 function uniqueViolation(failed: string): Error {
   return Object.assign(new Error(`UNIQUE constraint failed: ${failed}`), { errcode: 2067 })

@@ -1,4 +1,4 @@
-import type { Logger } from '@kobato/server/infra/logger'
+import type { Logger } from '../../infra/logger'
 
 export interface RunDueRowsOptions<Row> {
   pick: () => Promise<Row[]>

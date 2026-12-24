@@ -1,8 +1,9 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { eq, and } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+
+import { sqliteOf } from '../../database'
+import { slugRegistry } from '../../schema/config'
 
 export function insertSlugRegistry(
   db: Database,

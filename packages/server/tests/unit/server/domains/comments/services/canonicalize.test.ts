@@ -1,7 +1,11 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { canonicalizeCommentBody, previewCommentContent } from '@kobato/server/domains/comments/services/canonicalize'
-import { serializedEmptyCommentBody } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
+
+import {
+  canonicalizeCommentBody,
+  previewCommentContent,
+} from '../../../../../../src/domains/comments/services/canonicalize'
+import { serializedEmptyCommentBody } from '../../../../../utils/lexical'
 
 describe('security / XSS payload — canonicalizeCommentBody', () => {
   it('escapes script-like plain text in the HTML projection', async () => {

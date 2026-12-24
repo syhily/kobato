@@ -1,9 +1,10 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
-import { CONTENT_CACHE_TAG, DETAIL_READ_CACHE, LISTING_READ_CACHE, rpcReadCache } from '@kobato/server/http/rpc-cache'
-import { resetRpcCacheStore, rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
-import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { representationRevisionsFor } from '../../../../src/floor/settings/representation-scopes'
+import { CONTENT_CACHE_TAG, DETAIL_READ_CACHE, LISTING_READ_CACHE, rpcReadCache } from '../../../../src/http/rpc-cache'
+import { resetRpcCacheStore, rpcCacheStore } from '../../../../src/infra/cache/rpc-store'
+import { makeAuthedCtx, makePublicCtx } from '../../../utils/mock-ctx'
 
 beforeEach(() => {
   resetRpcCacheStore()

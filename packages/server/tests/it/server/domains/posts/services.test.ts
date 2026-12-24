@@ -1,5 +1,4 @@
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
-import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
@@ -7,18 +6,16 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { countingDatabaseOf } from '@kobato/server/tests/utils/counting-database'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import {
-  emptyLexicalBody,
-  lexicalBodyWith,
-  lexicalParagraph,
-  stubMusicResolver,
-} from '@kobato/server/tests/utils/lexical'
-import { adminUser } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
-import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { SidebarSelection } from '../../../../../src/domains/posts/services/featured'
+
+import { countingDatabaseOf } from '../../../../utils/counting-database'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '../../../../utils/lexical'
+import '../../../../../src/render/warmup/content-cache'
+import { adminUser } from '../../../../utils/session'
 
 const db = getTestDb()
 
@@ -96,7 +93,7 @@ async function linkTag(postId: number, tagId: number): Promise<void> {
 
 describe('posts/services/admin-query — listPostsForAdmin', () => {
   it('returns an empty result when there are no posts', async () => {
-    const { listPostsForAdmin } = await import('@kobato/server/domains/posts/services/admin-query')
+    const { listPostsForAdmin } = await import('../../../../../src/domains/posts/services/admin-query')
     const r = await listPostsForAdmin(db, {})
     expect(r.posts).toEqual([])
     expect(r.total).toBe(0)
@@ -104,7 +101,7 @@ describe('posts/services/admin-query — listPostsForAdmin', () => {
   it('returns posts + total', async () => {
     await seedPost({ slug: 'a', publishedRevisionId: 1 })
     await seedPost({ slug: 'b', publishedRevisionId: 1 })
-    const { listPostsForAdmin } = await import('@kobato/server/domains/posts/services/admin-query')
+    const { listPostsForAdmin } = await import('../../../../../src/domains/posts/services/admin-query')
     const r = await listPostsForAdmin(db, { offset: 0, limit: 10 })
     expect(r.total).toBe(2)
     expect(r.posts).toHaveLength(2)
@@ -112,7 +109,7 @@ describe('posts/services/admin-query — listPostsForAdmin', () => {
   it('filters by lifecycle=draft', async () => {
     await seedPost({ slug: 'pub', published: true, publishedRevisionId: 1 })
     await seedPost({ slug: 'drf', published: false })
-    const { listPostsForAdmin } = await import('@kobato/server/domains/posts/services/admin-query')
+    const { listPostsForAdmin } = await import('../../../../../src/domains/posts/services/admin-query')
     const r = await listPostsForAdmin(db, { lifecycle: 'draft' })
     expect(r.total).toBe(1)
   })
@@ -120,13 +117,13 @@ describe('posts/services/admin-query — listPostsForAdmin', () => {
 
 describe('posts/services/admin-query — getPostDetailForAdmin', () => {
   it('throws NOT_FOUND when the post does not exist', async () => {
-    const { getPostDetailForAdmin } = await import('@kobato/server/domains/posts/services/admin-query')
+    const { getPostDetailForAdmin } = await import('../../../../../src/domains/posts/services/admin-query')
     await expect(getPostDetailForAdmin(db, 9999)).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
   it('returns the post with revision + tags', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published', body: emptyLexicalBody() })
     const pid = await seedPost({ slug: 'det', publishedRevisionId: revId })
-    const { getPostDetailForAdmin } = await import('@kobato/server/domains/posts/services/admin-query')
+    const { getPostDetailForAdmin } = await import('../../../../../src/domains/posts/services/admin-query')
     const r = await getPostDetailForAdmin(db, pid)
     expect(r?.post.slug).toBe('det')
   })
@@ -137,7 +134,7 @@ describe('posts/services/admin-query — listRevisionsForAdmin', () => {
     const pid = await seedPost({ slug: 'rev' })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft', body: emptyLexicalBody() })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 2, status: 'published', body: emptyLexicalBody() })
-    const { postAdminQuery } = await import('@kobato/server/domains/posts/services/admin-query')
+    const { postAdminQuery } = await import('../../../../../src/domains/posts/services/admin-query')
     const rows = await postAdminQuery.listRevisionsForAdmin(db, pid)
     expect(rows).toHaveLength(2)
   })
@@ -145,15 +142,15 @@ describe('posts/services/admin-query — listRevisionsForAdmin', () => {
 
 describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
   it('returns null when the slug does not exist', async () => {
-    const { loadDraftPreviewBySlug } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
+    const { loadDraftPreviewBySlug } = await import('../../../../../src/domains/content/lifecycle')
+    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
     expect(await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'nope', adminUser())).toBeNull()
   })
   it('returns the published revision when no draft exists', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     await seedPost({ slug: 'prev', publishedRevisionId: revId })
-    const { loadDraftPreviewBySlug } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
+    const { loadDraftPreviewBySlug } = await import('../../../../../src/domains/content/lifecycle')
+    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
     const r = await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'prev', adminUser())
     expect(r?.preview.slug).toBe('prev')
     expect(r?.hasNewerDraft).toBe(false)
@@ -161,8 +158,8 @@ describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
   it('returns the draft when one exists', async () => {
     const pid = await seedPost({ slug: 'dr', publishedRevisionId: null })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft' })
-    const { loadDraftPreviewBySlug } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
+    const { loadDraftPreviewBySlug } = await import('../../../../../src/domains/content/lifecycle')
+    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
     const r = await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'dr', adminUser())
     expect(r?.hasNewerDraft).toBe(true)
   })
@@ -170,7 +167,7 @@ describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
 
 describe('posts/services/search-reindex — reindexSearchBatch', () => {
   it('returns processed=0 when no posts match', async () => {
-    const { reindexSearchBatch } = await import('@kobato/server/domains/posts/services/search-reindex')
+    const { reindexSearchBatch } = await import('../../../../../src/domains/posts/services/search-reindex')
     const r = await reindexSearchBatch(db)
     expect(r.processed).toBe(0)
     expect(r.total).toBe(0)
@@ -184,7 +181,7 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
       bodyText: 'hi',
     })
     await seedPost({ slug: 'idx', publishedRevisionId: revId })
-    const { reindexSearchBatch } = await import('@kobato/server/domains/posts/services/search-reindex')
+    const { reindexSearchBatch } = await import('../../../../../src/domains/posts/services/search-reindex')
     const r = await reindexSearchBatch(db)
     expect(r.processed).toBe(1)
     expect(r.failed).toBe(0)
@@ -204,7 +201,7 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
       ],
     })
     await seedPost({ slug: 'idx-legacy', publishedRevisionId: revId })
-    const { reindexSearchBatch } = await import('@kobato/server/domains/posts/services/search-reindex')
+    const { reindexSearchBatch } = await import('../../../../../src/domains/posts/services/search-reindex')
     const r = await reindexSearchBatch(db)
     expect(r.processed).toBe(0)
     expect(r.failed).toBe(1)
@@ -219,7 +216,7 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
     })
     await seedPost({ slug: 'a', publishedRevisionId: revId })
     await seedPost({ slug: 'b', publishedRevisionId: revId })
-    const { reindexSearchBatch } = await import('@kobato/server/domains/posts/services/search-reindex')
+    const { reindexSearchBatch } = await import('../../../../../src/domains/posts/services/search-reindex')
     const r = await reindexSearchBatch(db, { batchSize: 1, offset: 0 })
     expect(r.processed).toBe(1)
     expect(r.total).toBe(2)
@@ -229,14 +226,14 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
 
 describe('posts/descriptor — postMutations.create', () => {
   it('creates a new draft post with slug derived from title', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const dto = await postMutations.create(db, { title: 'Hello World' }, null)
     expect(dto.slug).toBe('hello-world')
     expect(dto.published).toBe(false)
   })
   it('throws CONFLICT on duplicate slug', async () => {
     await seedPost({ slug: 'taken' })
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     await expect(postMutations.create(db, { title: 'Taken' }, null)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
@@ -245,7 +242,7 @@ describe('posts/descriptor — postMutations.create', () => {
 
 describe('posts/descriptor — postMutations.update', () => {
   it('updates title and slug together', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const created = await postMutations.create(db, { title: 'Old Title' }, null)
     const dto = await postMutations.update(db, { id: Number(created.id), title: 'New Title' })
     expect(dto.title).toBe('New Title')
@@ -255,20 +252,20 @@ describe('posts/descriptor — postMutations.update', () => {
 
 describe('posts/descriptor — postMutations.remove / postMutations.restore / postMutations.unpublish', () => {
   it('soft-deletes a post', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const created = await postMutations.create(db, { title: 'To Delete' }, null)
     const r = await postMutations.remove(db, Number(created.id))
     expect(r.deleted).toBe(true)
   })
   it('restores a soft-deleted post', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const created = await postMutations.create(db, { title: 'To Restore' }, null)
     await postMutations.remove(db, Number(created.id))
     const r = await postMutations.restore(db, Number(created.id))
     expect(r.restored).toBe(true)
   })
   it('unpublishes a published post', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const created = await postMutations.create(db, { title: 'To Unpublish' }, null)
     await sqliteOf(db)
       .update(postMetaTable)
@@ -282,10 +279,10 @@ describe('posts/descriptor — postMutations.remove / postMutations.restore / po
 
 describe('content/lifecycle (post adapter) — saveBody draft / publish', () => {
   it('saves a draft revision for an existing post', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const created = await postMutations.create(db, { title: 'Draft Me' }, null)
-    const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
+    const { saveBody } = await import('../../../../../src/domains/content/lifecycle')
+    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
     const r = await saveBody(
       db,
       postLifecycleAdapter,
@@ -300,10 +297,10 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('publishes the latest revision', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const created = await postMutations.create(db, { title: 'Publish Me' }, null)
-    const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
+    const { saveBody } = await import('../../../../../src/domains/content/lifecycle')
+    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
     const r = await saveBody(
       db,
       postLifecycleAdapter,
@@ -318,7 +315,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('audits a force save against the latest revision of any status (not just drafts)', async () => {
-    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
     const created = await postMutations.create(db, { title: 'Force Audit' }, null)
     const pid = Number(created.id)
     await seedContent({
@@ -328,8 +325,8 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
       status: 'published',
       clientRevisionToken: '00000000-0000-4000-8000-000000000042',
     })
-    const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
+    const { saveBody } = await import('../../../../../src/domains/content/lifecycle')
+    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
     const spy = vi.spyOn(postLifecycleAdapter, 'recordForceOverwrite')
     try {
       const r = await saveBody(
@@ -364,7 +361,7 @@ describe('posts/services/search-index — indexPostFromRevision', () => {
       status: 'published',
       bodyText: 'body',
     })
-    const { indexPostFromRevision } = await import('@kobato/server/domains/posts/services/search-index')
+    const { indexPostFromRevision } = await import('../../../../../src/domains/posts/services/search-index')
     const { findContentById } = await import('@kobato/db/sqlite/operations/content/entity-revision')
     const revision = findContentById(db, revId)
     expect(revision).not.toBeNull()
@@ -380,48 +377,48 @@ describe('posts/services/search-index — indexPostFromRevision', () => {
 describe('posts/services/single — findPostMetaById / BySlug / PublicBySlug', () => {
   it('finds a row by id', async () => {
     const id = await seedPost({ slug: 'find-id' })
-    const { findPostMetaById } = await import('@kobato/server/domains/posts/services/single')
+    const { findPostMetaById } = await import('../../../../../src/domains/posts/services/single')
     const r = findPostMetaById(db, id)
     expect(r?.slug).toBe('find-id')
   })
   it('finds a row by slug', async () => {
     await seedPost({ slug: 'find-slug' })
-    const { findPostMetaBySlug } = await import('@kobato/server/domains/posts/services/single')
+    const { findPostMetaBySlug } = await import('../../../../../src/domains/posts/services/single')
     const r = findPostMetaBySlug(db, 'find-slug')
     expect(r).not.toBeNull()
   })
   it('skips soft-deleted rows in the public lookup', async () => {
     await seedPost({ slug: 'pub-deleted', deletedAt: new Date() })
-    const { findPublicPostMetaBySlug } = await import('@kobato/server/domains/posts/services/single')
+    const { findPublicPostMetaBySlug } = await import('../../../../../src/domains/posts/services/single')
     expect(findPublicPostMetaBySlug(db, 'pub-deleted')).toBeNull()
   })
   it('returns null when the slug does not exist', async () => {
-    const { findPublicPostMetaBySlug } = await import('@kobato/server/domains/posts/services/single')
+    const { findPublicPostMetaBySlug } = await import('../../../../../src/domains/posts/services/single')
     expect(findPublicPostMetaBySlug(db, 'nope')).toBeNull()
   })
 })
 
 describe('posts/services/single — findPostBySlug', () => {
   it('returns null when slug does not exist', async () => {
-    const { findPostBySlug } = await import('@kobato/server/domains/posts/services/single')
+    const { findPostBySlug } = await import('../../../../../src/domains/posts/services/single')
     expect(await findPostBySlug(db, 'nope')).toBeNull()
   })
   it('returns null for a soft-deleted row', async () => {
     await seedPost({ slug: 'del', deletedAt: new Date() })
-    const { findPostBySlug } = await import('@kobato/server/domains/posts/services/single')
+    const { findPostBySlug } = await import('../../../../../src/domains/posts/services/single')
     expect(await findPostBySlug(db, 'del')).toBeNull()
   })
   it('returns the post with body when published + revision exists', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     const pid = await seedPost({ slug: 'full', publishedRevisionId: revId })
-    const { findPostBySlug } = await import('@kobato/server/domains/posts/services/single')
+    const { findPostBySlug } = await import('../../../../../src/domains/posts/services/single')
     const r = await findPostBySlug(db, 'full')
     expect(r?.id).toBe(String(pid))
   })
   it('returns null for a scheduled post (publishedAt in the future)', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     await seedPost({ slug: 'future', publishedRevisionId: revId, publishedAt: new Date('2099-01-01') })
-    const { findPostBySlug } = await import('@kobato/server/domains/posts/services/single')
+    const { findPostBySlug } = await import('../../../../../src/domains/posts/services/single')
     expect(await findPostBySlug(db, 'future')).toBeNull()
   })
 })
@@ -430,7 +427,7 @@ describe('posts/services/public-query — listPublicPosts', () => {
   it('applies limit + offset', async () => {
     await seedPost({ slug: 'a', publishedRevisionId: 1, firstPublishedAt: new Date('2026-01-01') })
     await seedPost({ slug: 'b', publishedRevisionId: 1, firstPublishedAt: new Date('2026-02-01') })
-    const { listPublicPosts } = await import('@kobato/server/domains/posts/services/public-query')
+    const { listPublicPosts } = await import('../../../../../src/domains/posts/services/public-query')
     const rows = await listPublicPosts(db, { limit: 1 })
     expect(rows).toHaveLength(1)
   })
@@ -439,7 +436,7 @@ describe('posts/services/public-query — listPublicPosts', () => {
     const lifeId = await seedCategory('life')
     await seedPost({ slug: 'a', publishedRevisionId: 1, categoryId: techId })
     await seedPost({ slug: 'b', publishedRevisionId: 1, categoryId: lifeId })
-    const { listPublicPosts } = await import('@kobato/server/domains/posts/services/public-query')
+    const { listPublicPosts } = await import('../../../../../src/domains/posts/services/public-query')
     const rows = await listPublicPosts(db, { categoryId: techId })
     expect(rows).toHaveLength(1)
   })
@@ -449,7 +446,7 @@ describe('posts/services/public-query — countPublicPosts', () => {
   it('counts rows matching filters', async () => {
     await seedPost({ slug: 'a', publishedRevisionId: 1 })
     await seedPost({ slug: 'b', publishedRevisionId: 1 })
-    const { countPublicPosts } = await import('@kobato/server/domains/posts/services/public-query')
+    const { countPublicPosts } = await import('../../../../../src/domains/posts/services/public-query')
     expect(await countPublicPosts(db)).toBe(2)
   })
 })
@@ -459,7 +456,7 @@ describe('posts/services/public-query — listPublicPostCardsPaginated', () => {
     for (let i = 0; i < 3; i++) {
       await seedPost({ slug: `pg-${i}`, publishedRevisionId: 1 })
     }
-    const { listPublicPostCardsPaginated } = await import('@kobato/server/domains/posts/services/public-query')
+    const { listPublicPostCardsPaginated } = await import('../../../../../src/domains/posts/services/public-query')
     const cards = await listPublicPostCardsPaginated(db, 1, 2)
     expect(cards).toHaveLength(2)
   })
@@ -467,12 +464,12 @@ describe('posts/services/public-query — listPublicPostCardsPaginated', () => {
 
 describe('posts/services/public-query — getClientPostsWithMetadata', () => {
   it('returns [] for empty input', async () => {
-    const { getClientPostsWithMetadata } = await import('@kobato/server/domains/posts/services/public-query')
+    const { getClientPostsWithMetadata } = await import('../../../../../src/domains/posts/services/public-query')
     expect(await getClientPostsWithMetadata(db, [], { likes: true, views: true, comments: true })).toEqual([])
   })
   it('joins likes/views/comments metadata per post', async () => {
     const pid = await seedPost({ slug: 'meta', publishedRevisionId: 1 })
-    const { getClientPostsWithMetadata } = await import('@kobato/server/domains/posts/services/public-query')
+    const { getClientPostsWithMetadata } = await import('../../../../../src/domains/posts/services/public-query')
     const out = await getClientPostsWithMetadata(db, [{ id: String(pid) }], {
       likes: true,
       views: true,
@@ -485,12 +482,12 @@ describe('posts/services/public-query — getClientPostsWithMetadata', () => {
 
 describe('posts/services/featured — selectFeaturePosts', () => {
   it('returns [] when featureEnabled=false', async () => {
-    const { selectFeaturePosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectFeaturePosts } = await import('../../../../../src/domains/posts/services/featured')
     const out = await selectFeaturePosts(db, 'seed')
     expect(out).toEqual([])
   })
   it('returns pinned posts first when featureEnabled=true', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('../../../../../src/floor/settings/snapshot')
     const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
@@ -504,7 +501,7 @@ describe('posts/services/featured — selectFeaturePosts', () => {
       await seedPost({ slug: 'pin1', publishedRevisionId: 1, pinnedAt: new Date('2026-01-01'), cover: '/c.png' })
       await seedPost({ slug: 'pin2', publishedRevisionId: 1, pinnedAt: new Date('2026-01-02'), cover: '/c.png' })
       await seedPost({ slug: 'pin3', publishedRevisionId: 1, pinnedAt: new Date('2026-01-03'), cover: '/c.png' })
-      const { selectFeaturePosts } = await import('@kobato/server/domains/posts/services/featured')
+      const { selectFeaturePosts } = await import('../../../../../src/domains/posts/services/featured')
       const out = await selectFeaturePosts(db, 'seed')
       expect(out).toHaveLength(3)
     } finally {
@@ -512,7 +509,7 @@ describe('posts/services/featured — selectFeaturePosts', () => {
     }
   })
   it('falls back to recent posts when fewer than 3 are pinned', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('../../../../../src/floor/settings/snapshot')
     const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
@@ -532,7 +529,7 @@ describe('posts/services/featured — selectFeaturePosts', () => {
           firstPublishedAt: new Date('2025-01-01'),
         })
       }
-      const { selectFeaturePosts } = await import('@kobato/server/domains/posts/services/featured')
+      const { selectFeaturePosts } = await import('../../../../../src/domains/posts/services/featured')
       const out = await selectFeaturePosts(db, 'seed')
       expect(out).toHaveLength(3)
       expect(out[0]?.slug).toBe('pin1')
@@ -541,7 +538,7 @@ describe('posts/services/featured — selectFeaturePosts', () => {
     }
   })
   it('never queries post_tag and costs the same for 5 and 15 posts', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('../../../../../src/floor/settings/snapshot')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       content: {
@@ -561,7 +558,7 @@ describe('posts/services/featured — selectFeaturePosts', () => {
       }
       await seedFiller('filler-small', 2)
       const small = countingDatabaseOf()
-      const { selectFeaturePosts } = await import('@kobato/server/domains/posts/services/featured')
+      const { selectFeaturePosts } = await import('../../../../../src/domains/posts/services/featured')
       expect(await selectFeaturePosts(small.db, 'seed')).toHaveLength(3)
       expect(small.queries.some((query) => query.includes('"post_tag"'))).toBe(false)
 
@@ -579,13 +576,13 @@ describe('posts/services/featured — selectFeaturePosts', () => {
 describe('posts/services/featured — selectSidebarPosts', () => {
   it('returns [] when the recent-posts widget is disabled or its count is zero', async () => {
     await seedPost({ slug: 'side', publishedRevisionId: 1, publishedAt: new Date('2020-01-01') })
-    const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectSidebarPosts } = await import('../../../../../src/domains/posts/services/featured')
     expect(await selectSidebarPosts(db, sidebarSelection('post:1|2026-11-08|1', 0))).toEqual([])
   })
 
   it('returns posts when published + revision exists', async () => {
     await seedPost({ slug: 'side', publishedRevisionId: 1, publishedAt: new Date('2020-01-01') })
-    const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectSidebarPosts } = await import('../../../../../src/domains/posts/services/featured')
     const rows = await selectSidebarPosts(db, sidebarSelection())
     expect(rows[0]?.slug).toBe('side')
   })
@@ -594,7 +591,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
     await seedPost({ slug: 's1', publishedRevisionId: 1, publishedAt: new Date('2020-01-01') })
     await seedPost({ slug: 's2', publishedRevisionId: 2, publishedAt: new Date('2020-01-02') })
     await seedPost({ slug: 's3', publishedRevisionId: 3, publishedAt: new Date('2020-01-03') })
-    const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectSidebarPosts } = await import('../../../../../src/domains/posts/services/featured')
 
     const two = await selectSidebarPosts(db, sidebarSelection('post:1|2026-11-08|1', 2))
     expect(two).toHaveLength(2)
@@ -611,7 +608,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
     for (let i = 0; i < 8; i++) {
       await seedPost({ slug: `p-${i}`, publishedRevisionId: i + 1, publishedAt: new Date('2020-01-01') })
     }
-    const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectSidebarPosts } = await import('../../../../../src/domains/posts/services/featured')
 
     const first = await selectSidebarPosts(db, sidebarSelection('post:1|2026-11-08|1', 3))
     const second = await selectSidebarPosts(db, sidebarSelection('post:1|2026-11-08|1', 3))
@@ -628,7 +625,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
     for (let i = 0; i < 8; i++) {
       await seedPost({ slug: `p-${i}`, publishedRevisionId: i + 1, publishedAt: new Date('2020-01-01') })
     }
-    const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectSidebarPosts } = await import('../../../../../src/domains/posts/services/featured')
 
     const selections = new Set<string>()
     for (const seed of [
@@ -649,7 +646,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
     for (let i = 0; i < 6; i++) {
       await seedPost({ slug: `c-${i}`, publishedRevisionId: i + 1, publishedAt: new Date('2020-01-01') })
     }
-    const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectSidebarPosts } = await import('../../../../../src/domains/posts/services/featured')
     const before = await selectSidebarPosts(db, sidebarSelection('post:1|2026-11-08|1', 3))
 
     await seedPost({ slug: 'c-new', publishedRevisionId: 7, publishedAt: new Date('2020-01-01') })
@@ -663,7 +660,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
       await seedPost({ slug: `q-${i}`, publishedRevisionId: i + 1, publishedAt: new Date('2020-01-01') })
     }
     const { db: counting, queries } = countingDatabaseOf()
-    const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
+    const { selectSidebarPosts } = await import('../../../../../src/domains/posts/services/featured')
 
     const rows = await selectSidebarPosts(counting, sidebarSelection('post:1|2026-11-08|1', 5))
 
@@ -678,7 +675,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
 describe('posts/services/public-query — listSitemapPosts', () => {
   it('returns rows with slug + dates for published posts', async () => {
     await seedPost({ slug: 'sm', publishedRevisionId: 1 })
-    const { listSitemapPosts } = await import('@kobato/server/domains/posts/services/public-query')
+    const { listSitemapPosts } = await import('../../../../../src/domains/posts/services/public-query')
     const rows = await listSitemapPosts(db)
     expect(rows[0]?.slug).toBe('sm')
   })
@@ -686,12 +683,12 @@ describe('posts/services/public-query — listSitemapPosts', () => {
 
 describe('posts/services/public-query — listPostCardsBySlugs', () => {
   it('returns [] for empty slugs', async () => {
-    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
+    const { listPostCardsBySlugs } = await import('../../../../../src/domains/posts/services/public-query')
     expect(await listPostCardsBySlugs(db, [])).toEqual([])
   })
   it('returns cards by slug', async () => {
     await seedPost({ slug: 'slug-a', publishedRevisionId: 1, published: true })
-    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
+    const { listPostCardsBySlugs } = await import('../../../../../src/domains/posts/services/public-query')
     const cards = await listPostCardsBySlugs(db, ['slug-a'])
     expect(cards).toHaveLength(1)
     expect(cards[0]?.slug).toBe('slug-a')
@@ -711,23 +708,23 @@ describe('posts/services/public-query — listPostCardsBySlugs', () => {
       publishedRevisionId: 1,
       publishedAt: new Date(now.getTime() - 2000),
     })
-    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
-    const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+    const { listPostCardsBySlugs } = await import('../../../../../src/domains/posts/services/public-query')
+    const { searchPostOptions } = await import('../../../../../src/domains/posts/services/search-query')
     const cards = await listPostCardsBySlugs(db, ['match-gamma', 'alpha-match', 'match-beta'], searchPostOptions())
     expect(cards.map((card) => card.slug)).toEqual(['match-gamma', 'alpha-match', 'match-beta'])
   })
   it('excludes published rows that never had a revision promoted', async () => {
     await seedPost({ slug: 'never-promoted', title: 'Never Promoted', published: true, publishedRevisionId: null })
     await seedPost({ slug: 'promoted-live', title: 'Promoted Live', publishedRevisionId: 1 })
-    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
-    const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+    const { listPostCardsBySlugs } = await import('../../../../../src/domains/posts/services/public-query')
+    const { searchPostOptions } = await import('../../../../../src/domains/posts/services/search-query')
     const cards = await listPostCardsBySlugs(db, ['never-promoted', 'promoted-live'], searchPostOptions())
     expect(cards.map((card) => card.slug)).toEqual(['promoted-live'])
   })
   it('keeps hidden hits under the search options and drops them under the default gate', async () => {
     await seedPost({ slug: 'hidden-hit', publishedRevisionId: 1, visible: false })
-    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
-    const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+    const { listPostCardsBySlugs } = await import('../../../../../src/domains/posts/services/public-query')
+    const { searchPostOptions } = await import('../../../../../src/domains/posts/services/search-query')
     expect(await listPostCardsBySlugs(db, ['hidden-hit'], searchPostOptions())).toHaveLength(1)
     expect(await listPostCardsBySlugs(db, ['hidden-hit'])).toEqual([])
   })
@@ -747,7 +744,7 @@ describe('posts/services/taxonomy — listPostTitlesByCategoryId / listPostTitle
       publishedAt: new Date('2099-01-01'),
     })
     await seedPost({ slug: 'other', title: 'Other', publishedRevisionId: 1, categoryId: lifeId })
-    const { listPostTitlesByCategoryId } = await import('@kobato/server/domains/posts/services/taxonomy')
+    const { listPostTitlesByCategoryId } = await import('../../../../../src/domains/posts/services/taxonomy')
     const titles = await listPostTitlesByCategoryId(db, techId)
     expect(titles.sort()).toEqual(['Hidden', 'Scheduled', 'Visible'])
   })
@@ -757,7 +754,7 @@ describe('posts/services/taxonomy — listPostTitlesByCategoryId / listPostTitle
     const draftPid = await seedPost({ slug: 'draft', title: 'Draft', published: false, publishedRevisionId: null })
     await linkTag(livePid, tid)
     await linkTag(draftPid, tid)
-    const { listPostTitlesByTaxonomy } = await import('@kobato/server/domains/posts/services/taxonomy')
+    const { listPostTitlesByTaxonomy } = await import('../../../../../src/domains/posts/services/taxonomy')
     expect(await listPostTitlesByTaxonomy(db, 'React')).toEqual(['Live'])
   })
 })
@@ -766,7 +763,7 @@ describe('posts/services/feed — listPublicPostsWithContent', () => {
   it('returns posts with the hydrated published revision', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     await seedPost({ slug: 'feed', publishedRevisionId: revId })
-    const { listPublicPostsWithContent } = await import('@kobato/server/domains/posts/services/feed')
+    const { listPublicPostsWithContent } = await import('../../../../../src/domains/posts/services/feed')
     const posts = await listPublicPostsWithContent(db)
     expect(posts[0]?.slug).toBe('feed')
   })

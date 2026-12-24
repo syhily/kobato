@@ -1,6 +1,6 @@
-import type { ColorSwatchData } from '@kobato/inkling/components/ui/ColorPicker'
+import type { ColorSwatchData } from './ColorPicker'
 
-import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
+import { getAccentColor } from '../../utils/get-accent-color'
 
 export type ColorKeyword = 'accent' | 'transparent' | 'image'
 const KEYWORDS: ReadonlySet<string> = new Set<ColorKeyword>(['accent', 'transparent', 'image'])

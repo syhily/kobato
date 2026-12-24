@@ -1,9 +1,11 @@
-import type { Env } from '@kobato/server/http/hono-env'
 import type { Context } from 'hono'
 
-import { fixedBodyLimit } from '@kobato/server/http/middlewares/fixed-body-limit'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
+
+import { fixedBodyLimit } from '../../../../src/http/middlewares/fixed-body-limit'
 
 describe('fixedBodyLimit', () => {
   function makeApp(maxSize: number, onError?: (c: Context<Env>) => Response) {

@@ -1,14 +1,10 @@
 import { likesContract } from '@kobato/api/rpc/public/likes'
-import {
-  decreaseLikes,
-  increaseLikes,
-  queryLikes,
-  validateLikeToken,
-} from '@kobato/server/domains/comments/services/likes'
-import { resolveMetricTarget, safeResolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
-import { implementPublic, localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'
+
+import { decreaseLikes, increaseLikes, queryLikes, validateLikeToken } from '../../../domains/comments/services/likes'
+import { resolveMetricTarget, safeResolveMetricTarget } from '../../../domains/comments/services/shared'
+import { DomainError, descriptorFor } from '../../../infra/http/errors'
+import { tryLikeIncreaseRateLimit } from '../../../infra/rate-limit'
+import { implementPublic, localizedOrpcError } from '../../orpc-base'
 
 const impl = implementPublic(likesContract)
 

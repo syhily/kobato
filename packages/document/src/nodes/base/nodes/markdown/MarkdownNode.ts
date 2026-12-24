@@ -1,12 +1,12 @@
-import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
+import type { DecoratorNodeProperty } from '../../card-specs'
 
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/document/nodes/base/generate-decorator-node'
-import { renderMarkdownNode } from '@kobato/document/nodes/base/nodes/markdown/markdown-renderer'
+} from '../../generate-decorator-node'
+import { renderMarkdownNode } from './markdown-renderer'
 
 const markdownProperties = [
   { name: 'markdown', default: '', urlType: 'markdown', wordCount: true },

@@ -4,8 +4,8 @@ import {
   auditLogExportOutput,
   auditLogListInput,
   auditLogListOutput,
-} from '@kobato/api/contracts/admin/audit'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/audit'
+import { defineProcedure } from '../define-procedure'
 
 export const adminAuditContract = {
   list: defineProcedure({ method: 'GET', path: '/admin/audit-log/list' })

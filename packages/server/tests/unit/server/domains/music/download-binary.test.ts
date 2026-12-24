@@ -1,6 +1,7 @@
-import { downloadBinary } from '@kobato/server/domains/music/services/write/shared'
-import { DomainError } from '@kobato/server/infra/http/errors'
 import { describe, expect, it, vi } from 'vitest'
+
+import { downloadBinary } from '../../../../../src/domains/music/services/write/shared'
+import { DomainError } from '../../../../../src/infra/http/errors'
 vi.mock('node:dns/promises', () => ({
   lookup: vi.fn(async () => [{ address: '93.184.216.34', family: 4 }]),
 }))

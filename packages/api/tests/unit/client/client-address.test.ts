@@ -1,5 +1,6 @@
-import { getClientAddress } from '@kobato/api/client/client-address'
 import { describe, expect, it } from 'vitest'
+
+import { getClientAddress } from '../../../src/client/client-address'
 
 function buildRequest(headers: Record<string, string> = {}): Request {
   return new Request('https://example.com', { headers })

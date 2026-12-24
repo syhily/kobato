@@ -3,8 +3,8 @@ import {
   adminBrandingClearOutputDto,
   adminBrandingUploadInput,
   adminBrandingUploadOutputDto,
-} from '@kobato/api/contracts/admin/branding'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/branding'
+import { defineProcedure } from '../define-procedure'
 
 export const adminBrandingContract = {
   clear: defineProcedure({ method: 'POST', path: '/admin/branding/clear' })

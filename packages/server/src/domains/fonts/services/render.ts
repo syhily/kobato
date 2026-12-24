@@ -2,9 +2,9 @@ import type { ResolvedFont, ResolvedFonts } from '@kobato/api/floor/assets/fonts
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { findFontsByIds, resolveSlotOrder } from '@kobato/server/domains/fonts/services/read'
-import { getLogger } from '@kobato/server/infra/logger'
-import { resolveAssetUrl } from '@kobato/server/infra/storage/public-url'
+import { getLogger } from '../../../infra/logger'
+import { resolveAssetUrl } from '../../../infra/storage/public-url'
+import { findFontsByIds, resolveSlotOrder } from './read'
 
 const log = getLogger('fonts.render')
 

@@ -1,8 +1,9 @@
-import { render } from '@kobato/server/infra/email/render'
-import ConfirmSubscription from '@kobato/server/infra/email/templates/ConfirmSubscription'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
+
+import { render } from '../../../../../../src/infra/email/render'
+import ConfirmSubscription from '../../../../../../src/infra/email/templates/ConfirmSubscription'
+import { createServerTranslator } from '../../../../../../src/infra/i18n'
 
 function renderTemplate(props: { fromName?: string; confirmLink?: string; expiresHours?: number } = {}): string {
   return render(

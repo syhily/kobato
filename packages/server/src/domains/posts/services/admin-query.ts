@@ -1,10 +1,12 @@
 import type { AdminPostDetailDto, AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { countPostMetas, listPostMetas, type PostListFilters } from '@kobato/db/sqlite/operations/content/entity-list'
-import { makeEntityAdminQuery } from '@kobato/server/domains/content/entities/admin-query'
-import { postDescriptor } from '@kobato/server/domains/posts/descriptor'
+
+import type { ViewerIdentity } from '../../auth/rbac'
+
+import { makeEntityAdminQuery } from '../../content/entities/admin-query'
+import { postDescriptor } from '../descriptor'
 
 export interface AdminPostsListResult {
   posts: AdminPostDto[]

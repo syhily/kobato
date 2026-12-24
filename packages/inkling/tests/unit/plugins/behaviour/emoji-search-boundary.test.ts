@@ -1,15 +1,16 @@
 import type { EmojiData } from 'emoji-picker-react/data'
 
+import { $createParagraphNode, $createTextNode, $getRoot, KEY_DOWN_COMMAND, type LexicalEditor } from 'lexical'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+
 import {
   ensureEmojiSearchReady,
   registerEmojiExactMatchCompletion,
   searchEmojis,
   type EmojiCommitResult,
-} from '@kobato/inkling/plugins/behaviour/emoji-completion'
-import { searchEmojiDataset } from '@kobato/inkling/plugins/behaviour/emoji-search-index'
-import { createTestEditor, drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
-import { $createParagraphNode, $createTextNode, $getRoot, KEY_DOWN_COMMAND, type LexicalEditor } from 'lexical'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+} from '../../../../src/plugins/behaviour/emoji-completion'
+import { searchEmojiDataset } from '../../../../src/plugins/behaviour/emoji-search-index'
+import { createTestEditor, drainEnqueuedUpdates, tick } from '../../../utils/test-editor'
 
 const emojiDatasets = vi.hoisted(() => {
   const en: EmojiData = {

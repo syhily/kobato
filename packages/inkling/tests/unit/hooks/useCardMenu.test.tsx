@@ -1,12 +1,13 @@
-import type { InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
-
-import { useCardMenu } from '@kobato/inkling/hooks/useCardMenu'
-import { renderInComposer, type ComposerKitOptions } from '@kobato/inkling/tests/utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import { $createParagraphNode, $createTextNode, $getRoot, createCommand } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { InklingLabelsInput } from '../../../src/labels/inkling-labels'
+
+import { useCardMenu } from '../../../src/hooks/useCardMenu'
+import { renderInComposer, type ComposerKitOptions } from '../../utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
+import { tick, updateEditor } from '../../utils/test-editor'
 
 const INSERT_TEST_COMMAND = createCommand('INSERT_TEST_COMMAND')
 

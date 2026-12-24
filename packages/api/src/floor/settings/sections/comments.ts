@@ -1,8 +1,9 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-
-import { AVATAR_SOURCES } from '@kobato/api/floor/assets/avatar'
-import { isAllowedMirrorUrl } from '@kobato/api/floor/assets/gravatar'
 import z from 'zod'
+
+import type { UiMessageId } from '../../i18n/messages/ui/en-US'
+
+import { AVATAR_SOURCES } from '../../assets/avatar'
+import { isAllowedMirrorUrl } from '../../assets/gravatar'
 
 export const commentsValidationMessages = {
   mirrorInvalid: 'admin.settings.comments.error.mirrorInvalid',

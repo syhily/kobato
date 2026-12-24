@@ -1,12 +1,16 @@
-import { createBackup } from '@kobato/server/domains/backup/services/backup'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { extractBackupFile, unpackTar } from '@kobato/server/tests/utils/backup-buffer'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createBackup } from '../../../../../../src/domains/backup/services/backup'
+import {
+  __resetStorageBackendsForTests,
+  __setStorageBackendForTests,
+} from '../../../../../../src/infra/storage/registry'
+import { extractBackupFile, unpackTar } from '../../../../../utils/backup-buffer'
+import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
+import { makeMemoryBackend } from '../../../../../utils/memory-storage'
 
 const CONFIG_CONTENTS = '{\n  "server": { "port": 4321 }\n}\n'
 

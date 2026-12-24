@@ -3,8 +3,8 @@ import {
   webmentionPublicListSchema,
   webmentionReceiveInputSchema,
   webmentionReceiveOutputSchema,
-} from '@kobato/api/contracts/public/webmentions'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/webmentions'
+import { defineProcedure } from '../define-procedure'
 
 export const webmentionsContract = {
   list: defineProcedure({ method: 'GET', path: '/webmention/list' }, { publicRead: true })

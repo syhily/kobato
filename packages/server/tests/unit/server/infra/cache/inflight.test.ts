@@ -1,5 +1,6 @@
-import { createInflight } from '@kobato/server/infra/cache/inflight'
 import { describe, expect, it } from 'vitest'
+
+import { createInflight } from '../../../../../src/infra/cache/inflight'
 
 describe('infra/cache/inflight — createInflight', () => {
   it('dedupes concurrent calls for the same key into a single promise', async () => {

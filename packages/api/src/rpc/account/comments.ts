@@ -6,8 +6,8 @@ import {
   commentLoadMineOutputSchema,
   commentSearchMineEntitiesInputSchema,
   commentSearchMineEntitiesOutputSchema,
-} from '@kobato/api/contracts/account/comments'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/account/comments'
+import { defineProcedure } from '../define-procedure'
 
 export const commentsAuthedContract = {
   loadMine: defineProcedure({ method: 'GET', path: '/comments/load-mine' })

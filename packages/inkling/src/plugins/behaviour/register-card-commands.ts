@@ -1,23 +1,6 @@
-import type { CardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
-import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
 import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
-import {
-  $deselectCard,
-  $getLogicallyAdjacentCard,
-  $selectCard,
-  focusEditorRoot,
-} from '@kobato/inkling/plugins/behaviour/card-adjacency'
-import {
-  DELETE_CARD_COMMAND,
-  DESELECT_CARD_COMMAND,
-  EDIT_CARD_COMMAND,
-  INSERT_CARD_COMMAND,
-  SELECT_CARD_COMMAND,
-} from '@kobato/inkling/plugins/behaviour/commands'
-import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
-import { $insertAndSelectNode } from '@kobato/inkling/utils/$insertAndSelectNode'
 import { mergeRegister } from '@lexical/utils'
 import {
   $getNodeByKey,
@@ -27,6 +10,20 @@ import {
   $setSelection,
   COMMAND_PRIORITY_LOW,
 } from 'lexical'
+
+import type { CardPickerStore } from './card-picker-store'
+import type { CardSelectionStore } from './card-selection-store'
+
+import { $ensureParagraphAfterCard } from '../../utils/$ensureParagraphAfterCard'
+import { $insertAndSelectNode } from '../../utils/$insertAndSelectNode'
+import { $deselectCard, $getLogicallyAdjacentCard, $selectCard, focusEditorRoot } from './card-adjacency'
+import {
+  DELETE_CARD_COMMAND,
+  DESELECT_CARD_COMMAND,
+  EDIT_CARD_COMMAND,
+  INSERT_CARD_COMMAND,
+  SELECT_CARD_COMMAND,
+} from './commands'
 
 interface CardCommandDeps {
   store: CardSelectionStore

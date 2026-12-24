@@ -2,9 +2,10 @@ import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-deco
 import { registerHostCard } from '@kobato/document/nodes/cards/host-card-registry'
 import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
-import { resolveAllCardFacts, resolveCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
 import { createCommand } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import { resolveAllCardFacts, resolveCardFacts } from '../../../src/nodes/cards/card-facts'
 
 const FACTS_PROBE_COMMAND = createCommand('FACTS_PROBE_COMMAND')
 defineCard({

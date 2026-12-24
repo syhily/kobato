@@ -3,17 +3,18 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
+
 import {
   findLivePageBySlug,
   findPageBySlug,
   findPublicPageMetaBySlug,
   listSitemapPages,
-} from '@kobato/server/domains/pages/services/public-query'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
-import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/pages/services/public-query'
+import { assertRecord } from '../../../../../utils/assert'
+import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '../../../../../utils/lexical'
 
 const db = getTestDb()
 

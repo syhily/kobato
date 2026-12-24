@@ -3,16 +3,17 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { content, postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { adminRendersRouter } from '@kobato/server/http/controllers/admin/renders.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import katex from 'katex'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
+import { adminRendersRouter } from '../../../../../../src/http/controllers/admin/renders.controller'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '../../../../../utils/lexical'
+import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

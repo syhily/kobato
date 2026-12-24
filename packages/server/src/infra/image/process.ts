@@ -1,20 +1,11 @@
-import type {
-  ProcessImageInput,
-  ProcessedImage,
-  TransformImageInput,
-  TransformedImage,
-} from '@kobato/server/infra/image/process-worker'
-import type { ImageOperation } from '@kobato/server/infra/trace/sanitize'
+import type { ImageOperation } from '../trace/sanitize'
+import type { ProcessImageInput, ProcessedImage, TransformImageInput, TransformedImage } from './process-worker'
 
-import { domainErrorFromWire } from '@kobato/server/infra/http/errors'
-import { getProcessPool } from '@kobato/server/infra/image/process-pool'
-import {
-  processImageInWorker,
-  transformImageInWorker,
-  WorkerDomainError,
-} from '@kobato/server/infra/image/process-worker'
-import { startSpan } from '@kobato/server/infra/trace/facade'
-import { imageSizeBucket, recordImageExecution, recordImageQueue } from '@kobato/server/infra/trace/metrics'
+import { domainErrorFromWire } from '../http/errors'
+import { startSpan } from '../trace/facade'
+import { imageSizeBucket, recordImageExecution, recordImageQueue } from '../trace/metrics'
+import { getProcessPool } from './process-pool'
+import { processImageInWorker, transformImageInWorker, WorkerDomainError } from './process-worker'
 
 export async function processImageBuffer(
   input: ProcessImageInput,

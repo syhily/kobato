@@ -1,9 +1,10 @@
 import type { CreateEditorArgs, LexicalEditor, LexicalNodeConfig, SerializedEditorState } from 'lexical'
 
-import { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
-import { DEFAULT_CONFIG } from '@kobato/document/nodes/base/inkling-default-nodes'
-import { registerRemoveAtLinkNodesTransform } from '@kobato/document/transforms/remove-at-link-nodes'
 import { createHeadlessEditor } from '@lexical/headless'
+
+import { DEFAULT_CONFIG } from '../nodes/base/inkling-default-nodes'
+import { registerRemoveAtLinkNodesTransform } from '../transforms/remove-at-link-nodes'
+import { DEFAULT_HTML_NODES } from './default-html-nodes'
 
 export const defaultOnError = (_error: Error): void => undefined
 

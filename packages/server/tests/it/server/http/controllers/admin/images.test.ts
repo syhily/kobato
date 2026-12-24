@@ -5,28 +5,32 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { adminImagesRouter } from '@kobato/server/http/controllers/admin/images.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import {
-  armStagedUploadsForTests,
-  disarmStagedUploadsForTests,
-  stagedFileExists,
-  stageUploadForTests,
-} from '@kobato/server/tests/utils/staged-uploads'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const adminMutate = await import('@kobato/server/domains/images/services/admin-mutate')
-const uploadService = await import('@kobato/server/domains/images/services/upload')
+import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
+import { adminImagesRouter } from '../../../../../../src/http/controllers/admin/images.controller'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import {
+  __resetStorageBackendsForTests,
+  __setStorageBackendForTests,
+} from '../../../../../../src/infra/storage/registry'
+import { stagedUploadPath } from '../../../../../../src/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
+import { makeMemoryBackend } from '../../../../../utils/memory-storage'
+import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
+import {
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  stagedFileExists,
+  stageUploadForTests,
+} from '../../../../../utils/staged-uploads'
+
+const adminMutate = await import('../../../../../../src/domains/images/services/admin-mutate')
+const uploadService = await import('../../../../../../src/domains/images/services/upload')
 const recalculateImageThumbhash = vi.spyOn(adminMutate, 'recalculateImageThumbhash')
 const uploadImage = vi.spyOn(uploadService, 'uploadImage')
 

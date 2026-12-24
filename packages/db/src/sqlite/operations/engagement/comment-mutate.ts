@@ -1,9 +1,10 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { Comment, NewComment } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { comment } from '@kobato/db/sqlite/schema/comment'
 import { and, count, eq, isNotNull, isNull } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { Comment, NewComment } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { comment } from '../../schema/comment'
 
 export function insertCommentWithPendingGate(db: Database, values: NewComment): Comment | null {
   return sqliteOf(db).transaction((tx) => {

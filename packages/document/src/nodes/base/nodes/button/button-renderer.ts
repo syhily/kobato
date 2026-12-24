@@ -1,6 +1,6 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { RenderContext } from '../../render-context'
 
-import { isSafeRenderableSource, renderEmptyContainer } from '@kobato/document/nodes/base/utils/render-empty-container'
+import { isSafeRenderableSource, renderEmptyContainer } from '../../utils/render-empty-container'
 
 interface ButtonNodeData {
   buttonUrl: string

@@ -1,11 +1,12 @@
-import type { NoMeta, RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
-
-import { accountContract } from '@kobato/api/account-contract'
-import { adminContract } from '@kobato/api/admin-contract'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { publicContract } from '@kobato/api/public-contract'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
+
+import type { NoMeta, RpcProcedureMeta } from '../../src/rpc/define-procedure'
+
+import { accountContract } from '../../src/account-contract'
+import { adminContract } from '../../src/admin-contract'
+import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
+import { publicContract } from '../../src/public-contract'
 
 const PUBLIC_READ_KEYS: readonly string[] = [
   'content.bootstrap',

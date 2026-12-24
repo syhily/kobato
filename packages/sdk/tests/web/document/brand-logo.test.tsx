@@ -1,6 +1,7 @@
-import { BrandLogo } from '@kobato/sdk/document/BrandLogo'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+
+import { BrandLogo } from '../../../src/document/BrandLogo'
 
 describe('document/BrandLogo', () => {
   it('renders the light and dark logo pair, the dark copy aria-hidden', () => {

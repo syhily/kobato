@@ -1,12 +1,13 @@
+import { Buffer } from 'node:buffer'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   __resetMemoryCacheForTests,
   clearMemoryBucket,
   getMemoryItem,
   setMemoryItem,
   wipeMemoryCache,
-} from '@kobato/server/infra/cache/memory-store'
-import { Buffer } from 'node:buffer'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/cache/memory-store'
 
 const BUCKET = 'githubAvatar'
 

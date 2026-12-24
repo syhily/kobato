@@ -1,22 +1,27 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
-import { adminUser } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { emptyLexicalBody, stubMusicResolver } from '../../../../utils/lexical'
+import { adminUser } from '../../../../utils/session'
+
+const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const { pageDescriptor, pageLifecycleAdapter, pageMutations } = await import('@kobato/server/domains/pages/descriptor')
-const publicQuery = await import('@kobato/server/domains/pages/services/public-query')
-const adminQuery = await import('@kobato/server/domains/pages/services/admin-query')
-const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
-const lifecycle = await import('@kobato/server/domains/content/lifecycle')
+const { pageDescriptor, pageLifecycleAdapter, pageMutations } =
+  await import('../../../../../src/domains/pages/descriptor')
+const publicQuery = await import('../../../../../src/domains/pages/services/public-query')
+const adminQuery = await import('../../../../../src/domains/pages/services/admin-query')
+const { rethrowSlugConflict } = await import('../../../../../src/domains/content/slug-conflict')
+const lifecycle = await import('../../../../../src/domains/content/lifecycle')
 
-const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
+const invalidateContentMock = vi.spyOn(
+  await import('../../../../../src/domains/content/invalidate'),
+  'invalidateContent',
+)
 
 const db = getTestDb()
 

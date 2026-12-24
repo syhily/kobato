@@ -1,14 +1,15 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { htmlToLexicalState } from '@kobato/document/html/headless-html'
 import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
-import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { $setBlocksAlignment, type BlockAlignment } from '@kobato/inkling/plugins/behaviour/format-toolbar'
-import { htmlToLexical } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
-import { renderHeadless, renderLive } from '@kobato/inkling/tests/utils/render-live'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import defaultTheme from '@kobato/inkling/themes/default'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+import DEFAULT_NODES from '../../../src/nodes/DefaultNodes'
+import { $setBlocksAlignment, type BlockAlignment } from '../../../src/plugins/behaviour/format-toolbar'
+import defaultTheme from '../../../src/themes/default'
+import { htmlToLexical } from '../../utils/html-to-lexical-with-dom'
+import { renderHeadless, renderLive } from '../../utils/render-live'
+import { tick, updateEditor } from '../../utils/test-editor'
 
 interface BlockJSON {
   type: string

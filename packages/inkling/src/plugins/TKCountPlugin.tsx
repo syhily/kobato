@@ -1,5 +1,6 @@
-import { useTKHandleState } from '@kobato/inkling/context/TKHandleContext'
 import { useEffect } from 'react'
+
+import { useTKHandleState } from '../context/TKHandleContext'
 export default function TKCountPlugin({ onChange }: { onChange?: (count: number) => void }) {
   const tkCount = useTKHandleState((state) => state.tkCount)
 

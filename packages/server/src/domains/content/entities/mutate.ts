@@ -1,13 +1,6 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewPageMeta, NewPostMeta } from '@kobato/db/sqlite/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import type {
-  MetaEntityDescriptor,
-  MetaRowBase,
-  UpsertMetaInputBase,
-} from '@kobato/server/domains/content/entities/descriptor'
-import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
@@ -17,11 +10,16 @@ import {
   updateEntityWithSlug,
 } from '@kobato/db/sqlite/operations/content/entity-lifecycle'
 import { SlugOccupiedError, updateEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
-import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
-import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { resolveSlug } from '@kobato/server/infra/slug/resolve'
+
+import type { ViewerIdentity } from '../../auth/rbac'
+import type { ContentType } from '../schemas/revision'
+import type { MetaEntityDescriptor, MetaRowBase, UpsertMetaInputBase } from './descriptor'
+
+import { DomainError, descriptorFor } from '../../../infra/http/errors'
+import { resolveSlug } from '../../../infra/slug/resolve'
+import { rescheduleScheduledPublish } from '../scheduled-publish'
+import { resolveContentLanguage } from '../schemas/meta-fields'
+import { rethrowSlugConflict } from '../slug-conflict'
 
 export interface EntityMutations<TInput extends UpsertMetaInputBase, TAdminDto> {
   entityType: ContentType

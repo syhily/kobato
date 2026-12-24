@@ -1,11 +1,12 @@
 import type { FileUploader } from '@kobato/document/types/host-integration-config'
 import type { LexicalEditor } from 'lexical'
 
-import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
-import { claimDroppedFiles, getEditorAcceptableMimeTypes } from '@kobato/inkling/plugins/behaviour/file-drop-routing'
 import { $insertDataTransferForRichText } from '@lexical/clipboard'
 import { DRAG_DROP_PASTE } from '@lexical/rich-text'
 import { $getRoot, $getSelection, COMMAND_PRIORITY_HIGH, COMMAND_PRIORITY_LOW, DROP_COMMAND } from 'lexical'
+
+import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from './clipboard-protocol'
+import { claimDroppedFiles, getEditorAcceptableMimeTypes } from './file-drop-routing'
 
 export interface FileDropPorts {
   hasUploader: () => boolean

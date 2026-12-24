@@ -1,10 +1,11 @@
 import type { LexicalEditor } from 'lexical'
 
 import { registerRemoveAlignmentTransform } from '@kobato/document/transforms/remove-alignment'
-import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
 import { HeadingNode } from '@lexical/rich-text'
 import { ParagraphNode, TextNode } from 'lexical'
 import { describe, it } from 'vitest'
+
+import { assertTransform, createEditor } from './test-helpers'
 
 describe('Remove element alignment transform', function () {
   it('strips paragraph text-align', function () {

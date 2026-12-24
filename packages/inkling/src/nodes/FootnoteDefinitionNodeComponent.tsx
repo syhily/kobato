@@ -1,13 +1,15 @@
-import type { FootnoteDefinitionNodeInstance } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
 import type { EditorState, LexicalEditor, NodeKey } from 'lexical'
 
-import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
-import { useFootnoteHandle, useFootnoteHandleState } from '@kobato/inkling/context/FootnoteHandleContext'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { $removeFootnote } from '@kobato/inkling/plugins/behaviour/footnotes'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type MouseEvent, useCallback, useEffect } from 'react'
+
+import type { FootnoteDefinitionNodeInstance } from './FootnoteDefinitionNode'
+
+import InklingNestedEditor from '../components/InklingNestedEditor'
+import { useFootnoteHandle, useFootnoteHandleState } from '../context/FootnoteHandleContext'
+import { useInklingLabels } from '../hooks/useInklingLabels'
+import { $removeFootnote } from '../plugins/behaviour/footnotes'
 export interface FootnoteDefinitionNodeComponentProps {
   nodeKey: NodeKey
   targetKey: string

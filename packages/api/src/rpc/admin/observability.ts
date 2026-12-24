@@ -5,8 +5,8 @@ import {
   observabilityStatusOutputSchema,
   observabilityTestConnectionInputSchema,
   observabilityTestConnectionOutputSchema,
-} from '@kobato/api/contracts/admin/observability'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/observability'
+import { defineProcedure } from '../define-procedure'
 
 export const adminObservabilityContract = {
   testConnection: defineProcedure({ method: 'POST', path: '/admin/observability/test-connection' })

@@ -1,40 +1,41 @@
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
-import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ObservabilitySettingsSlice } from '../../../../../src/domains/observability/config'
+
+import { observabilityConnectionFingerprint } from '../../../../../src/domains/observability/config'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 
 const clientMock = vi.hoisted(() => ({
   listStreams:
     vi.fn<
       (
-        type: import('@kobato/server/domains/observability/o2-client').O2StreamType,
+        type: import('../../../../../src/domains/observability/o2-client').O2StreamType,
       ) => Promise<Array<{ name: string; retentionDays: number | null }>>
     >(),
   setStreamRetention: vi.fn<(stream: string, type: string, days: number) => Promise<void>>(),
   createO2Client:
     vi.fn<
       (
-        config: import('@kobato/server/domains/observability/o2-client').O2ClientConfig,
-      ) => import('@kobato/server/domains/observability/o2-client').O2Client
+        config: import('../../../../../src/domains/observability/o2-client').O2ClientConfig,
+      ) => import('../../../../../src/domains/observability/o2-client').O2Client
     >(),
 }))
 
 const createO2Client = vi
-  .spyOn(await import('@kobato/server/domains/observability/o2-client'), 'createO2Client')
+  .spyOn(await import('../../../../../src/domains/observability/o2-client'), 'createO2Client')
   .mockImplementation((...args: Parameters<typeof clientMock.createO2Client>) => clientMock.createO2Client(...args))
 afterAll(() => {
   createO2Client.mockRestore()
 })
 
-import { O2ClientError } from '@kobato/server/domains/observability/o2-client'
+import { O2ClientError } from '../../../../../src/domains/observability/o2-client'
 import {
   __resetObservabilityRetentionForTests,
   isKobatoOwnedStream,
   syncObservabilityRetention,
-} from '@kobato/server/domains/observability/retention'
+} from '../../../../../src/domains/observability/retention'
 
 const SITE: ObservabilitySettingsSlice = {
   enabled: true,
@@ -79,7 +80,7 @@ beforeEach(() => {
   clientMock.listStreams.mockResolvedValue([])
   clientMock.setStreamRetention.mockResolvedValue(undefined)
   clientMock.createO2Client.mockReturnValue(
-    unsafeCast<import('@kobato/server/domains/observability/o2-client').O2Client>({
+    unsafeCast<import('../../../../../src/domains/observability/o2-client').O2Client>({
       listStreams: clientMock.listStreams,
       setStreamRetention: clientMock.setStreamRetention,
     }),

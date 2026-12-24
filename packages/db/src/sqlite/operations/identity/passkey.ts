@@ -1,11 +1,12 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { LoginMethod } from '@kobato/db/sqlite/schema/user'
-import type { NewPasskeyCredential, PasskeyCredentialRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
-import { user } from '@kobato/db/sqlite/schema/user'
 import { and, eq } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { LoginMethod } from '../../schema/user'
+import type { NewPasskeyCredential, PasskeyCredentialRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { passkeyCredential } from '../../schema/passkey'
+import { user } from '../../schema/user'
 
 export interface PasskeyCredentialIdRow {
   credentialId: string

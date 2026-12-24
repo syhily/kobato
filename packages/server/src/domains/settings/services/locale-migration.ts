@@ -5,7 +5,8 @@ import { DEFAULT_LOCALE, isKnownLocaleValue, normalizeAppLocale } from '@kobato/
 import { generalSection } from '@kobato/api/floor/settings/sections/general'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('settings.locale-migration')
 

@@ -1,12 +1,13 @@
 import type { ClientPage, ClientPost, Post } from '@kobato/api/floor/catalog/model'
 
+import { describe, expect, expectTypeOf, it } from 'vitest'
+
 import {
   toClientPost,
   toDetailPageShell,
   toDetailPostShell,
   toListingPostCard,
-} from '@kobato/server/floor/catalog/projection'
-import { describe, expect, expectTypeOf, it } from 'vitest'
+} from '../../../../../src/floor/catalog/projection'
 
 const basePost: ClientPost = {
   id: '1',

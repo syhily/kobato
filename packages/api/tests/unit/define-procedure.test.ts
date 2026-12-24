@@ -1,13 +1,15 @@
-import type { NoMeta, ProcedureRouteOf, RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 import type { InferContractRouterInputs, InferContractRouterOutputs } from '@orpc/contract'
 
-import { likeDecreaseOutput, likeIncreaseInput, likeIncreaseOutput } from '@kobato/api/contracts/public/likes'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { defineProcedure, kobatoMeta, routeMeta } from '@kobato/api/rpc/define-procedure'
-import { KOBATO_PROCEDURE_ERRORS } from '@kobato/api/rpc/error-map'
 import { oc, ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import z from 'zod'
+
+import type { NoMeta, ProcedureRouteOf, RpcProcedureMeta } from '../../src/rpc/define-procedure'
+
+import { likeDecreaseOutput, likeIncreaseInput, likeIncreaseOutput } from '../../src/contracts/public/likes'
+import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
+import { defineProcedure, kobatoMeta, routeMeta } from '../../src/rpc/define-procedure'
+import { KOBATO_PROCEDURE_ERRORS } from '../../src/rpc/error-map'
 
 const countOutput = z.object({ likes: z.int().nonnegative() })
 const notASchema = { key: z.string().trim() }

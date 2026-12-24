@@ -1,7 +1,6 @@
 import type { Category } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { CategoryRow } from '@kobato/db/sqlite/types'
-import type { AdminCategoriesListResult } from '@kobato/server/domains/taxonomies/categories/projection'
 
 import {
   type AdminCategoriesListFilters,
@@ -11,9 +10,12 @@ import {
   listAdminCategoryRows,
   listPublicCategoryRows,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
-import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
-import { countPostsByTaxonomy } from '@kobato/server/domains/posts/services/taxonomy'
-import { toAdminCategoryDto } from '@kobato/server/domains/taxonomies/categories/projection'
+
+import type { AdminCategoriesListResult } from '../projection'
+
+import { hydrateImageRefs } from '../../../images/services/enhance'
+import { countPostsByTaxonomy } from '../../../posts/services/taxonomy'
+import { toAdminCategoryDto } from '../projection'
 
 export async function listCategoriesForAdmin(
   db: Database,

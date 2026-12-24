@@ -1,17 +1,18 @@
-import type { GifData } from '@kobato/inkling/services/gif'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import GifSelector from '@kobato/inkling/components/ui/GifSelector'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { GifData } from '../../../../src/services/gif'
+
+import GifSelector from '../../../../src/components/ui/GifSelector'
 import {
   createGifBrowser,
   type GifBrowser,
   type GifFetchOutcome,
   type GifScheduler,
-} from '@kobato/inkling/services/gif-browser'
-import { tick } from '@kobato/inkling/tests/utils/test-editor'
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../src/services/gif-browser'
+import { tick } from '../../../utils/test-editor'
 
 const CONFIG = {
   provider: 'tenor',

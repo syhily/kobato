@@ -1,5 +1,5 @@
-import { BaseToggleNode, toggleNestedEditors } from '@kobato/document/nodes/base/nodes/toggle/ToggleNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+import { BaseToggleNode, toggleNestedEditors } from '../base/nodes/toggle/ToggleNode'
+import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
 
 export const toggleDeclaration = checkedCardDeclaration({
   nodeType: 'toggle',

@@ -1,25 +1,26 @@
 import { UPLOAD_TURN_WAIT_MS } from '@kobato/api/contracts/primitives'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { adminUploadsRouter } from '@kobato/server/http/controllers/admin/uploads.controller'
-import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { call, ORPCError, TimeoutError } from '@orpc/server'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+
+import { adminUploadsRouter } from '../../../../src/http/controllers/admin/uploads.controller'
+import { claimStagedUpload } from '../../../../src/http/staged-upload-claim'
+import { ActionFailure, descriptorFor, DomainError } from '../../../../src/infra/http/errors'
 import {
   __resetStagedUploadsForTests,
   createStagedUpload,
   readStagedUpload,
   stagedUploadPath,
-} from '@kobato/server/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+} from '../../../../src/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
+import { makeAuthedCtx } from '../../../utils/mock-ctx'
 import {
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
   holdStagedUploadTurn,
   stageUploadForTests,
   stagedFileExists,
-} from '@kobato/server/tests/utils/staged-uploads'
-import { call, ORPCError, TimeoutError } from '@orpc/server'
-import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+} from '../../../utils/staged-uploads'
 
 const ctx = makeAuthedCtx({ userId: '1', role: 'admin' })
 const OWNER = '1'

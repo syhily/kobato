@@ -1,37 +1,38 @@
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ObservabilitySettingsSlice } from '../../../../../src/domains/observability/config'
+
 import {
   observabilityConnectionFingerprint,
   observabilityRuntimeFingerprint,
-} from '@kobato/server/domains/observability/config'
+} from '../../../../../src/domains/observability/config'
 import {
   __resetObservabilityRuntimeForTests,
   getObservabilityRuntimeStatus,
   syncObservabilityRuntime,
-} from '@kobato/server/domains/observability/runtime-manager'
+} from '../../../../../src/domains/observability/runtime-manager'
 import {
   __resetExportHealthForTests,
   activateExportHealth,
   deactivateExportHealth,
   recordExportOutcome,
-} from '@kobato/server/infra/trace/export-health'
-import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/trace/export-health'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 
 const runtimeMock = {
   startTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
+    .spyOn(await import('../../../../../src/infra/trace/runtime'), 'startTraceRuntime')
     .mockImplementation(async () => unsafeCast<never>({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })),
   stopTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
+    .spyOn(await import('../../../../../src/infra/trace/runtime'), 'stopTraceRuntime')
     .mockImplementation(async () => undefined),
 }
 
 const retentionMock = {
   syncObservabilityRetention: vi
-    .spyOn(await import('@kobato/server/domains/observability/retention'), 'syncObservabilityRetention')
+    .spyOn(await import('../../../../../src/domains/observability/retention'), 'syncObservabilityRetention')
     .mockImplementation(async () => undefined),
 }
 

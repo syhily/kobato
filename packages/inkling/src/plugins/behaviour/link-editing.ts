@@ -1,6 +1,4 @@
 import { $isAtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
-import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
-import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $isLinkNode, TOGGLE_LINK_COMMAND, type LinkNode } from '@lexical/link'
 import {
   $createRangeSelection,
@@ -14,6 +12,9 @@ import {
   KEY_DOWN_COMMAND,
   type LexicalEditor,
 } from 'lexical'
+
+import { getSelectedNode } from '../../utils/get-selected-node'
+import { createComposerHandle, type ComposerHandle } from './composer-handle'
 
 export function $applyLinkToSelection(editor: LexicalEditor, url: string): void {
   editor.dispatchCommand(TOGGLE_LINK_COMMAND, url || null)
@@ -155,7 +156,7 @@ export function registerToolbarSelectionSync(editor: LexicalEditor, session: Too
       const rootElement = editor.getRootElement()
       if (
         nativeSelection !== null &&
-        (!$isRangeSelection(selection) || rootElement === null || !rootElement.contains(nativeSelection.anchorNode))
+        (!$isRangeSelection(selection) || !rootElement?.contains(nativeSelection.anchorNode))
       ) {
         session.syncSelection(null)
         return

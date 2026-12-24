@@ -180,10 +180,10 @@ describe('server wiring inventory', () => {
   })
 
   it('every registerJob module is imported by the parity test', () => {
-    const paritySpecifiers = new Set(importsOf(PARITY_TEST).map((occurrence) => occurrence.specifier))
-    const missing = registerJobFiles
-      .map((file) => `@kobato/server/${file.slice(SERVER_DIR.length + 1).replace(/\.tsx?$/, '')}`)
-      .filter((specifier) => !paritySpecifiers.has(specifier))
+    const parityTargets = new Set(
+      importsOf(PARITY_TEST).map((occurrence) => resolveImport(PARITY_TEST, occurrence.specifier)),
+    )
+    const missing = registerJobFiles.filter((file) => !parityTargets.has(file))
     expect(
       missing,
       'a registering module must be imported by job-registry-parity.test.ts, or its job is invisible to the parity pin',

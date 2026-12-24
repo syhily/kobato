@@ -1,10 +1,11 @@
 // @vitest-environment node
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
-import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
+
+import { createKobatoHono } from '../../src/create-kobato-hono'
+import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '../../src/testing/stub-kobato'
 
 const INVALID_BODY = '{"error":{"message":"Invalid webmention request: source and target must be valid http(s) URLs"}}'
 const DISABLED_BODY = '{"error":{"message":"This endpoint no longer accepts webmentions"}}'

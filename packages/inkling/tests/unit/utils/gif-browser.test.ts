@@ -1,4 +1,6 @@
-import type { GifData, GifProviderConfig } from '@kobato/inkling/services/gif'
+import { describe, expect, it, vi } from 'vitest'
+
+import type { GifData, GifProviderConfig } from '../../../src/services/gif'
 
 import {
   createGifBrowser,
@@ -10,9 +12,8 @@ import {
   type GifNavState,
   type GifScheduler,
   type GifTileRect,
-} from '@kobato/inkling/services/gif-browser'
-import { tick } from '@kobato/inkling/tests/utils/test-editor'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../src/services/gif-browser'
+import { tick } from '../../utils/test-editor'
 
 const TEST_CONFIG: GifProviderConfig = {
   provider: 'tenor',

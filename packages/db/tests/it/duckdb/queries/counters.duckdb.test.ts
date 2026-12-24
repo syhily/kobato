@@ -1,12 +1,13 @@
-import { analyticsReaderOf } from '@kobato/db/duckdb/connection'
-import { queryCounters } from '@kobato/db/duckdb/queries/counters'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { analyticsReaderOf } from '../../../../src/duckdb/connection'
+import { queryCounters } from '../../../../src/duckdb/queries/counters'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
-} from '@kobato/db/tests/utils/analytics-db'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../utils/analytics-db'
 
 const handle = await createTestAnalyticsDb()
 

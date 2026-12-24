@@ -1,7 +1,8 @@
-import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { registerDragOverSuppression, registerFileDropCommands } from '@kobato/inkling/plugins/behaviour/file-drop'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useCallback, useEffect } from 'react'
+
+import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
+import { registerDragOverSuppression, registerFileDropCommands } from './behaviour/file-drop'
 function DragDropPastePlugin() {
   const [editor] = useLexicalComposerContext()
   const { fileUploader } = useInklingHostEssentials()

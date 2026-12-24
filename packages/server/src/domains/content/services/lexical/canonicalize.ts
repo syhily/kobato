@@ -3,9 +3,10 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
-import { extractZodIssues } from '@kobato/server/domains/content/services/lexical/zod-issues'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
+
+import { DomainError, descriptorFor } from '../../../../infra/http/errors'
+import { prerenderLexicalEditorState } from '../../../../infra/lexical/lexical-prerender'
+import { extractZodIssues } from './zod-issues'
 
 export async function canonicalizeLexicalEditorState(input: unknown): Promise<LexicalEditorState> {
   try {

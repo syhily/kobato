@@ -1,5 +1,6 @@
-import { csvEscapeDisplay } from '@kobato/server/domains/audit/export-csv'
 import { describe, expect, it } from 'vitest'
+
+import { csvEscapeDisplay } from '../../../../../src/domains/audit/export-csv'
 
 describe('csvEscapeDisplay', () => {
   it('returns empty string for null', () => {

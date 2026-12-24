@@ -1,14 +1,19 @@
-import type { DuckDBLogger } from '@kobato/db/duckdb/logger'
-
 import { DuckDBInstance } from '@duckdb/node-api'
-import { engineOf } from '@kobato/db/duckdb/connection'
-import { checkpointAnalyticsDatabase, closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
-import { defaultAnalyticsMigrationsFolder } from '@kobato/db/duckdb/migrate'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { open, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+
+import type { DuckDBLogger } from '../../../src/duckdb/logger'
+
+import { engineOf } from '../../../src/duckdb/connection'
+import {
+  checkpointAnalyticsDatabase,
+  closeAnalyticsDatabase,
+  openAnalyticsDatabase,
+} from '../../../src/duckdb/database'
+import { defaultAnalyticsMigrationsFolder } from '../../../src/duckdb/migrate'
 
 async function readStorageVersion(filePath: string): Promise<bigint> {
   const handle = await open(filePath, 'r')

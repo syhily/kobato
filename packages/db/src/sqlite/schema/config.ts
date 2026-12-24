@@ -1,5 +1,6 @@
-import { user } from '@kobato/db/sqlite/schema/user'
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+
+import { user } from './user'
 
 export const setting = sqliteTable('setting', {
   id: integer('id').primaryKey({ autoIncrement: true }).notNull(),

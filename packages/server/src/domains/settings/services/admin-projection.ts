@@ -3,9 +3,10 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { adminSchemaOf, SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { SECTION_BEHAVIOURS } from '@kobato/server/domains/settings/sections/behaviours'
-import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
-import { descriptorFor, DomainError, zodIssueText } from '@kobato/server/infra/http/errors'
+
+import { descriptorFor, DomainError, zodIssueText } from '../../../infra/http/errors'
+import { SECTION_BEHAVIOURS } from '../sections/behaviours'
+import { redactSecretsFromBundle } from './masks'
 
 export function projectSectionForAdmin(
   section: SettingsSection,

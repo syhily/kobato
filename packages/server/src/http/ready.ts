@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
 
-import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
-import { getServerPhase } from '@kobato/server/infra/lifecycle'
+import { peekRestoreJobPhase } from '../domains/backup/restore-machine'
+import { getServerPhase } from '../infra/lifecycle'
 
 export function readyHandler(c: Context): Response {
   const phase = getServerPhase()

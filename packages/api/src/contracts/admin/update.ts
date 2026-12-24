@@ -1,5 +1,6 @@
-import { errorMessageDescriptorSchema } from '@kobato/api/contracts/primitives'
 import z from 'zod'
+
+import { errorMessageDescriptorSchema } from '../primitives'
 
 export const updateCheckResultDto = z.object({
   currentVersion: z.string().trim(),

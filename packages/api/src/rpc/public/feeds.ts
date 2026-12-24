@@ -1,5 +1,5 @@
-import { feedOutputSchema, feedScopeInputSchema } from '@kobato/api/contracts/public/feeds'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { feedOutputSchema, feedScopeInputSchema } from '../../contracts/public/feeds'
+import { defineProcedure } from '../define-procedure'
 
 export const feedsContract = {
   rss: defineProcedure({ method: 'GET', path: '/feeds/rss' }, { publicRead: true })

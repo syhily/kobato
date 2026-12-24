@@ -1,5 +1,5 @@
-import { createComposerHandleBinding } from '@kobato/inkling/plugins/behaviour/composer-handle'
-import { createWordCountHandle, type WordCountHandleState } from '@kobato/inkling/plugins/behaviour/word-count-handle'
+import { createComposerHandleBinding } from '../plugins/behaviour/composer-handle'
+import { createWordCountHandle, type WordCountHandleState } from '../plugins/behaviour/word-count-handle'
 
 export const {
   Context: WordCountHandleContext,

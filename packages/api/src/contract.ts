@@ -1,8 +1,8 @@
-import type { ContractRouteDeclarations } from '@kobato/api/rpc/define-procedure'
+import type { ContractRouteDeclarations } from './rpc/define-procedure'
 
-import { accountContract } from '@kobato/api/account-contract'
-import { adminContract } from '@kobato/api/admin-contract'
-import { publicContract } from '@kobato/api/public-contract'
+import { accountContract } from './account-contract'
+import { adminContract } from './admin-contract'
+import { publicContract } from './public-contract'
 
 export const apiContract = {
   public: publicContract,

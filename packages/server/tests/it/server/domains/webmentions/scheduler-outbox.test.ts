@@ -2,14 +2,15 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
-import { OUTBOX_BATCH_SIZE } from '@kobato/server/domains/webmentions/outbox'
-import { WEBMENTION_MIN_DELAY_MS, rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/scheduler'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { OUTBOX_BATCH_SIZE } from '../../../../../src/domains/webmentions/outbox'
+import { WEBMENTION_MIN_DELAY_MS, rescheduleWebmentionOutbox } from '../../../../../src/domains/webmentions/scheduler'
+import { stopAllScheduledJobs } from '../../../../../src/infra/job-registry'
+import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

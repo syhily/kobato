@@ -1,5 +1,6 @@
-import { isHtmlContentType } from '@kobato/server/domains/webmentions/fetch'
 import { describe, expect, it } from 'vitest'
+
+import { isHtmlContentType } from '../../../../../src/domains/webmentions/fetch'
 
 describe('webmentions / html content-type gate', () => {
   it('accepts both HTML media types, with or without parameters', () => {

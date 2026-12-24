@@ -1,12 +1,13 @@
 import type { BrandingObjectRef, SiteAssetBranding } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { resolveSiteAsset } from '@kobato/server/domains/assets/services/routes'
-import { fetchBrandingObject } from '@kobato/server/domains/assets/services/storage'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { resolveSiteAsset } from '../../../../../src/domains/assets/services/routes'
+import { fetchBrandingObject } from '../../../../../src/domains/assets/services/storage'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { makeMemoryBackend } from '../../../../utils/memory-storage'
 
 const mem = makeMemoryBackend()
 

@@ -7,8 +7,9 @@ import {
 } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { postDescriptor, toCmsPost } from '@kobato/server/domains/posts/descriptor'
-import { hydratePostImages } from '@kobato/server/domains/posts/repos/hydrate'
+
+import { postDescriptor, toCmsPost } from '../descriptor'
+import { hydratePostImages } from '../repos/hydrate'
 
 export const findPostMetaById = postDescriptor.repos.findMetaById
 

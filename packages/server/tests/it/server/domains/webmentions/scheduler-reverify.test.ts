@@ -4,15 +4,16 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
-import { REVERIFY_BATCH_SIZE } from '@kobato/server/domains/webmentions/reverify'
-import { WEBMENTION_MIN_DELAY_MS, rescheduleWebmentionReverify } from '@kobato/server/domains/webmentions/scheduler'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { REVERIFY_BATCH_SIZE } from '../../../../../src/domains/webmentions/reverify'
+import { WEBMENTION_MIN_DELAY_MS, rescheduleWebmentionReverify } from '../../../../../src/domains/webmentions/scheduler'
+import { stopAllScheduledJobs } from '../../../../../src/infra/job-registry'
+import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

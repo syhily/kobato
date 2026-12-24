@@ -7,10 +7,11 @@ import {
   $createAtLinkSearchNode,
   $isAtLinkSearchNode,
 } from '@kobato/document/nodes/base/nodes/at-link/index'
-import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
-import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { createTestDom } from '../../../../utils/render-live'
+import { editorTest } from '../../../../utils/test-editor'
 
 const editorNodes = [AtLinkSearchNode]
 

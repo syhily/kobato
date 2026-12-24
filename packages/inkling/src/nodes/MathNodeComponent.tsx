@@ -1,13 +1,14 @@
-import type { MathNodeInstance } from '@kobato/inkling/nodes/MathNode'
-
-import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
-import { MathCard } from '@kobato/inkling/components/ui/cards/MathCard'
-import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { useInklingMathSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
-import { useReselectOnEscape } from '@kobato/inkling/hooks/useReselectOnEscape'
-import { $isMathNode } from '@kobato/inkling/nodes/MathNode'
 import { type NodeKey } from 'lexical'
+
+import type { MathNodeInstance } from './MathNode'
+
+import { CardActionToolbar } from '../components/ui/CardActionToolbar'
+import { MathCard } from '../components/ui/cards/MathCard'
+import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useInklingMathSettings } from '../context/InklingHostIntegrationContext'
+import { useCardChrome } from '../hooks/useCardChrome'
+import { useReselectOnEscape } from '../hooks/useReselectOnEscape'
+import { $isMathNode } from './MathNode'
 
 export interface MathNodeComponentProps {
   nodeKey: NodeKey

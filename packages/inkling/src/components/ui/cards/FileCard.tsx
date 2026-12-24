@@ -1,10 +1,11 @@
-import type { DragHandlerLike, FileInputRef, FileUploaderLike } from '@kobato/inkling/components/ui/cards/card-ui-types'
 import type { ChangeEvent } from 'react'
 
-import FileUploadIcon from '@kobato/inkling/assets/icons/inkling-file-upload.svg?react'
-import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
-import { UploadingPanel, UploadPlaceholder } from '@kobato/inkling/components/ui/UploadChrome'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import type { DragHandlerLike, FileInputRef, FileUploaderLike } from './card-ui-types'
+
+import FileUploadIcon from '../../../assets/icons/inkling-file-upload.svg?react'
+import { useInklingLabels } from '../../../hooks/useInklingLabels'
+import { ReadOnlyOverlay } from '../ReadOnlyOverlay'
+import { UploadingPanel, UploadPlaceholder } from '../UploadChrome'
 
 interface PopulatedFileCardProps {
   isEditing?: boolean

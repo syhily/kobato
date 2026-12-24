@@ -1,9 +1,10 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { JobRunStatus, JobRunTrigger } from '@kobato/db/sqlite/schema/job-run'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { jobRun } from '@kobato/db/sqlite/schema/job-run'
 import { count, desc, eq, inArray, lt, sql } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { JobRunStatus, JobRunTrigger } from '../../schema/job-run'
+
+import { sqliteOf } from '../../database'
+import { jobRun } from '../../schema/job-run'
 
 export interface JobRunRow {
   id: number

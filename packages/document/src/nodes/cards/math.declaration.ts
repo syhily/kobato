@@ -1,5 +1,5 @@
-import { BaseMathNode } from '@kobato/document/nodes/base/nodes/math/MathNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+import { BaseMathNode } from '../base/nodes/math/MathNode'
+import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
 
 export const mathDeclaration = checkedCardDeclaration({
   nodeType: 'math',

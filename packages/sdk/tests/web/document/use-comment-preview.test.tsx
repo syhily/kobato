@@ -1,11 +1,12 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
-import { useCommentPreview } from '@kobato/sdk/document/use-comment-preview'
-import { installStubKobato } from '@kobato/sdk/tests/utils/stub-kobato'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { ORPCError } from '@orpc/server'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+
+import { useCommentPreview } from '../../../src/document/use-comment-preview'
+import { installStubKobato } from '../../utils/stub-kobato'
 
 function deferred<T>() {
   let resolve: (value: T) => void = () => undefined

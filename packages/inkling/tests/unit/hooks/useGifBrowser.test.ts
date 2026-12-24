@@ -1,9 +1,10 @@
-import type { GifProviderConfig } from '@kobato/inkling/services/gif'
-import type { GifScheduler } from '@kobato/inkling/services/gif-browser'
-
-import { useGifBrowser } from '@kobato/inkling/hooks/useGifBrowser'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+
+import type { GifProviderConfig } from '../../../src/services/gif'
+import type { GifScheduler } from '../../../src/services/gif-browser'
+
+import { useGifBrowser } from '../../../src/hooks/useGifBrowser'
 
 const CONFIG: GifProviderConfig = {
   provider: 'tenor',

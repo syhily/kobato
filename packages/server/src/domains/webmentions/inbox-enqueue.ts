@@ -1,15 +1,17 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { WebmentionReceiveInput } from '@kobato/server/domains/webmentions/schema'
 
 import {
   countQueuedWebmentionInbox,
   countQueuedWebmentionInboxBySourceHost,
   upsertWebmentionInbox,
 } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
-import { rescheduleWebmentionInbox } from '@kobato/server/domains/webmentions/scheduler'
-import { resolveWebmentionTargetOrThrow } from '@kobato/server/domains/webmentions/target'
-import { requireSourceKey } from '@kobato/server/domains/webmentions/verify'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+
+import type { WebmentionReceiveInput } from './schema'
+
+import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { rescheduleWebmentionInbox } from './scheduler'
+import { resolveWebmentionTargetOrThrow } from './target'
+import { requireSourceKey } from './verify'
 
 export const INBOX_MAX_QUEUED = 5000
 export const INBOX_MAX_QUEUED_PER_SOURCE_HOST = 50

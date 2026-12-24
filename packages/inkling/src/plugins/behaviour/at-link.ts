@@ -9,7 +9,6 @@ import {
 } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { $createZWNJNode, $isZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
 import { $createBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
-import { editorOwnsFocus } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $createLinkNode } from '@lexical/link'
 import { $insertFirst, mergeRegister } from '@lexical/utils'
 import {
@@ -27,6 +26,8 @@ import {
   KEY_ESCAPE_COMMAND,
   PASTE_COMMAND,
 } from 'lexical'
+
+import { editorOwnsFocus } from './card-adjacency'
 
 export function $removeAtLink(node: AtLinkNode, { focus = false } = {}) {
   if (!$isAtLinkNode(node)) {

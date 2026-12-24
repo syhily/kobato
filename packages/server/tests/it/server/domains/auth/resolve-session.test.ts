@@ -1,15 +1,17 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSessionData } from '@kobato/server/domains/auth/session-storage'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { resolveSessionContext } from '@kobato/server/domains/auth/primitives'
-import { buildSessionWithSid, commitSession } from '@kobato/server/domains/auth/session-storage'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import type { BlogSessionData } from '../../../../../src/domains/auth/session-storage'
+
+import { resolveSessionContext } from '../../../../../src/domains/auth/primitives'
+import { buildSessionWithSid, commitSession } from '../../../../../src/domains/auth/session-storage'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

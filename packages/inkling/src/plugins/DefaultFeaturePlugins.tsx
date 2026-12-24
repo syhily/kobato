@@ -1,18 +1,19 @@
 import type { ComponentType } from 'react'
 
-import AtLinkPlugin from '@kobato/inkling/plugins/AtLinkPlugin'
-import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
-import { CardMenuPlugin } from '@kobato/inkling/plugins/CardMenuPlugin'
-import EmEnDashPlugin from '@kobato/inkling/plugins/EmEnDashPlugin'
-import { GatedEmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
-import FootnotePlugin from '@kobato/inkling/plugins/FootnotePlugin'
-import HorizontalRulePlugin from '@kobato/inkling/plugins/HorizontalRulePlugin'
-import InklingSelectorPlugin from '@kobato/inkling/plugins/InklingSelectorPlugin'
-import { InklingSnippetPlugin } from '@kobato/inkling/plugins/InklingSnippetPlugin'
-import { InklingTablePlugin } from '@kobato/inkling/plugins/InklingTablePlugin'
-import MathInlinePlugin from '@kobato/inkling/plugins/MathInlinePlugin'
-import TypographyPlugin from '@kobato/inkling/plugins/TypographyPlugin'
 import { ListPlugin } from '@lexical/react/LexicalListPlugin'
+
+import AtLinkPlugin from './AtLinkPlugin'
+import { CardInsertPlugin } from './CardInsertPlugin'
+import { CardMenuPlugin } from './CardMenuPlugin'
+import EmEnDashPlugin from './EmEnDashPlugin'
+import { GatedEmojiPickerPlugin } from './EmojiPickerPlugin'
+import FootnotePlugin from './FootnotePlugin'
+import HorizontalRulePlugin from './HorizontalRulePlugin'
+import InklingSelectorPlugin from './InklingSelectorPlugin'
+import { InklingSnippetPlugin } from './InklingSnippetPlugin'
+import { InklingTablePlugin } from './InklingTablePlugin'
+import MathInlinePlugin from './MathInlinePlugin'
+import TypographyPlugin from './TypographyPlugin'
 export interface FeaturePluginEntry {
   key: string
   Component: ComponentType

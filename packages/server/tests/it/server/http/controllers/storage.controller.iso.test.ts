@@ -2,10 +2,6 @@ import type { StorageObjectInput } from '@kobato/api/contracts/public/storage'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,8 +9,13 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-const { storageRouter } = await import('@kobato/server/http/controllers/public/storage.controller')
-const { __setStorageDirForTests } = await import('@kobato/server/infra/data-paths')
+import { contentTypeForKey } from '../../../../../src/infra/storage/key-policy'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { getTestDb } from '../../../../utils/integration-db'
+import { makePublicCtx } from '../../../../utils/mock-ctx'
+
+const { storageRouter } = await import('../../../../../src/http/controllers/public/storage.controller')
+const { __setStorageDirForTests } = await import('../../../../../src/infra/data-paths')
 const { RESOURCE_STREAM_HEADER } = await import('@kobato/api/client/resource-stream')
 
 const PHOTO_WIDTH = 96

@@ -1,12 +1,13 @@
 import type { ComponentProps } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ImageCard } from '@kobato/inkling/components/ui/cards/ImageCard'
-import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling/components/ui/CardCaptionEditor')
+import { ImageCard } from '../../../src/components/ui/cards/ImageCard'
+import { createDragHandler, createUploader } from '../../utils/mock-file-factories'
+
+const ink_components_ui_CardCaptionEditor = await import('../../../src/components/ui/CardCaptionEditor')
 vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation(
   unsafeCast<typeof ink_components_ui_CardCaptionEditor.CardCaptionEditor>(() => (
     <div data-testid="card-caption-editor" />

@@ -1,5 +1,6 @@
 import type { BookmarkEmbedResponse, CardConfig, PinturaConfig } from '@kobato/document/types/host-integration-config'
-import type { UseDropTargetOptions } from '@kobato/inkling/hooks/useDropTarget'
+
+import type { UseDropTargetOptions } from '../../src/hooks/useDropTarget'
 
 const _pinturaConfig = { jsUrl: '/pintura.js', cssUrl: '/pintura.css' } satisfies PinturaConfig
 

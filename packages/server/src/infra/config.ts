@@ -1,11 +1,12 @@
 import { isValidTrustedProxyEntry } from '@kobato/api/floor/auth/trusted-proxy'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { parseConfigArg } from '@kobato/server/infra/config-arg'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import z from 'zod'
+
+import { parseConfigArg } from './config-arg'
 
 export const CONFIG_FILE_NAME = 'kobato.config.json'
 

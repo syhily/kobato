@@ -1,7 +1,8 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const query = await import('@kobato/db/sqlite/operations/content/entity-revision')
 

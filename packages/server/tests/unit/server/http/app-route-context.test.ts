@@ -1,8 +1,8 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+import type { Env } from '../../../../src/http/hono-env'
 
 type TestEnv = {
   Variables: {

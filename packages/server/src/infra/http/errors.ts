@@ -1,15 +1,17 @@
 import type { ErrorIssueWire, ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
 import z from 'zod'
+
+import type { ServerTranslator } from '../i18n'
+
+import { createServerTranslator } from '../i18n'
 
 const CODE_MESSAGE_IDS = {
   BAD_REQUEST: 'error.api.badRequest',

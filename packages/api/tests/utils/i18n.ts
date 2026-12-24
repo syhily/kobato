@@ -1,17 +1,19 @@
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { ReactNode } from 'react'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import type { AppLocale } from '../../src/floor/i18n/locales'
+
+import { TEST_BLOG_SETTINGS_BUNDLE } from './blog-settings'
 type TestTranslator = (
   id: string,
   values?: Record<string, string | number | Date | null | undefined | ReactNode | ((chunks: ReactNode[]) => ReactNode)>,
 ) => string
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { createIntl, createIntlCache } from 'react-intl'
+
+import { uiMessagesEnUS } from '../../src/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '../../src/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesZhHK } from '../../src/floor/i18n/messages/ui/zh-HK'
+import { uiMessagesZhTW } from '../../src/floor/i18n/messages/ui/zh-TW'
 
 const MESSAGES = {
   'en-US': uiMessagesEnUS,

@@ -1,9 +1,9 @@
-import { createComposerHandleBinding } from '@kobato/inkling/plugins/behaviour/composer-handle'
+import { createComposerHandleBinding } from '../plugins/behaviour/composer-handle'
 import {
   createFootnoteHandle,
   type FootnoteHandle,
   type FootnoteHandleState,
-} from '@kobato/inkling/plugins/behaviour/footnote-handle'
+} from '../plugins/behaviour/footnote-handle'
 
 export const {
   Context: FootnoteHandleContext,

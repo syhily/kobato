@@ -1,10 +1,10 @@
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
-
 import { uploadChunkSize } from '@kobato/api/contracts/primitives'
-import { localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { tusRequestBody } from '@kobato/server/http/plugins/tus-upload-handler-plugin'
-import { resolveMaxBodySize } from '@kobato/server/http/request/max-body-size'
-import { getLogger } from '@kobato/server/infra/logger'
+import { ORPCError } from '@orpc/server'
+import { HTTPException } from 'hono/http-exception'
+
+import type { HandlerContext } from '../orpc-base'
+
+import { getLogger } from '../../infra/logger'
 import {
   StagedUploadAdmissionError,
   StagedUploadAppendError,
@@ -17,9 +17,10 @@ import {
   readStagedUpload,
   removeStagedUpload,
   withStagedUpload,
-} from '@kobato/server/infra/uploads/staged-uploads'
-import { ORPCError } from '@orpc/server'
-import { HTTPException } from 'hono/http-exception'
+} from '../../infra/uploads/staged-uploads'
+import { localizedOrpcError } from '../orpc-base'
+import { tusRequestBody } from '../plugins/tus-upload-handler-plugin'
+import { resolveMaxBodySize } from '../request/max-body-size'
 
 const log = getLogger('uploads.shared')
 

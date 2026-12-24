@@ -1,6 +1,7 @@
-import { htmlToLexicalState, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/document/html/headless-html'
-import { MINIMAL_DOCUMENT } from '@kobato/document/utils/initial-document'
 import { describe, expect, it } from 'vitest'
+
+import { htmlToLexicalState, lexicalStateToHtml, lexicalStateToPlainText } from '../../../src/html/headless-html'
+import { MINIMAL_DOCUMENT } from '../../../src/utils/initial-document'
 
 const HEADING_STATE = `{"root":{"children":[{"children":[{"detail":0,"format":0,"mode":"normal","style":"","text":"Hello","type":"extended-text","version":1}],"direction":"ltr","format":"","indent":0,"tag":"h1","type":"extended-heading","version":1}],"direction":"ltr","format":"","indent":0,"type":"root","version":1}}`
 

@@ -1,10 +1,11 @@
-// @vitest-environment happy-dom
-import { useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
-import { DocumentShell } from '@kobato/sdk/document/DocumentShell'
-import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+
+// @vitest-environment happy-dom
+import { useDocumentFacts } from '../../../src/document/document-facts-context'
+import { DocumentShell } from '../../../src/document/DocumentShell'
+import { useI18n } from '../../../src/document/I18nProvider'
+import { documentFactsFor } from '../../utils/document-facts'
 
 const FONTS = {
   global: [{ family: 'Global Sans', href: 'https://fonts.example.com/embedded/aaaa/result.css' }],

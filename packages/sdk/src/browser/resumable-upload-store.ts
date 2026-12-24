@@ -1,6 +1,6 @@
-import type { StoredUploadRecord, UploadScope } from '@kobato/sdk/browser/resumable-upload-model'
+import type { StoredUploadRecord, UploadScope } from './resumable-upload-model'
 
-import { locationOrigin, validateStoredRecord } from '@kobato/sdk/browser/resumable-upload-model'
+import { locationOrigin, validateStoredRecord } from './resumable-upload-model'
 
 export interface ResumableUploadStore {
   readonly durable: boolean

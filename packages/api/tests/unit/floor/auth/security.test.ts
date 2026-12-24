@@ -1,5 +1,6 @@
-import { makeToken } from '@kobato/api/floor/auth/security'
 import { describe, expect, it } from 'vitest'
+
+import { makeToken } from '../../../../src/floor/auth/security'
 
 const BASE64URL_RE = /^[A-Za-z0-9_-]+$/
 

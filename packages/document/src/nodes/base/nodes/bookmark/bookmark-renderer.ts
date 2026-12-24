@@ -1,7 +1,7 @@
-import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { RenderContext } from '../../render-context'
 
-import { appendCardCaption } from '@kobato/document/nodes/base/utils/append-card-caption'
-import { isSafeRenderableSource, renderEmptyContainer } from '@kobato/document/nodes/base/utils/render-empty-container'
+import { appendCardCaption } from '../../utils/append-card-caption'
+import { isSafeRenderableSource, renderEmptyContainer } from '../../utils/render-empty-container'
 
 interface BookmarkNodeData {
   url: string

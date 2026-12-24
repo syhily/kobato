@@ -1,8 +1,9 @@
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-
-import { DEFAULT_LOCALE, normalizeAppLocale, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { isSupportedTimeZone } from '@kobato/api/floor/settings/timezones'
 import z from 'zod'
+
+import type { UiMessageId } from '../../i18n/messages/ui/en-US'
+
+import { DEFAULT_LOCALE, normalizeAppLocale, SUPPORTED_LOCALES } from '../../i18n/locales'
+import { isSupportedTimeZone } from '../timezones'
 
 const generalMessages = {
   timeZoneInvalid: 'admin.settings.general.timeZoneInvalid',

@@ -1160,7 +1160,7 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/db:
-    devDependencies:
+    dependencies:
       '@duckdb/node-api':
         specifier: 'catalog:'
         version: 2.0.1-r.2
@@ -1173,33 +1173,31 @@ importers:
       '@kobato/document':
         specifier: workspace:*
         version: link:../document
+      bcryptjs:
+        specifier: 'catalog:'
+        version: 3.0.3
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
+    devDependencies:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      bcryptjs:
-        specifier: 'catalog:'
-        version: 3.0.3
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7))
-      drizzle-orm:
-        specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/document:
-    devDependencies:
+    dependencies:
       '@kobato/api':
         specifier: workspace:*
         version: link:../api
-      '@kobato/test':
-        specifier: workspace:*
-        version: link:../../tools/test
       '@lexical/clipboard':
         specifier: 'catalog:'
         version: 0.54.0(typescript@7.1.2)
@@ -1221,33 +1219,15 @@ importers:
       '@lexical/rich-text':
         specifier: 'catalog:'
         version: 0.54.0(typescript@7.1.2)
-      '@lexical/selection':
-        specifier: 'catalog:'
-        version: 0.54.0(typescript@7.1.2)
       '@lexical/table':
         specifier: 'catalog:'
         version: 0.54.0(typescript@7.1.2)
       '@lexical/text':
         specifier: 'catalog:'
         version: 0.54.0(typescript@7.1.2)
-      '@lexical/utils':
-        specifier: 'catalog:'
-        version: 0.54.0(typescript@7.1.2)
-      '@types/jsdom':
-        specifier: 'catalog:'
-        version: 30.0.0
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
       dompurify:
         specifier: 'catalog:'
         version: 3.5.2
-      happy-dom:
-        specifier: 'catalog:'
-        version: 21.0.4
       jsdom:
         specifier: 'catalog:'
         version: 31.3.0(@napi-rs/canvas@1.2.1)
@@ -1275,6 +1255,28 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
+    devDependencies:
+      '@kobato/test':
+        specifier: workspace:*
+        version: link:../../tools/test
+      '@lexical/selection':
+        specifier: 'catalog:'
+        version: 0.54.0(typescript@7.1.2)
+      '@lexical/utils':
+        specifier: 'catalog:'
+        version: 0.54.0(typescript@7.1.2)
+      '@types/jsdom':
+        specifier: 'catalog:'
+        version: 30.0.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -1283,7 +1285,7 @@ importers:
         version: 4.6.7
 
   packages/inkling:
-    devDependencies:
+    dependencies:
       '@codemirror/autocomplete':
         specifier: 'catalog:'
         version: 6.20.4
@@ -1314,13 +1316,7 @@ importers:
       '@kobato/sdk':
         specifier: workspace:*
         version: link:../sdk
-      '@kobato/test':
-        specifier: workspace:*
-        version: link:../../tools/test
       '@lexical/clipboard':
-        specifier: 'catalog:'
-        version: 0.54.0(typescript@7.1.2)
-      '@lexical/headless':
         specifier: 'catalog:'
         version: 0.54.0(typescript@7.1.2)
       '@lexical/html':
@@ -1356,6 +1352,49 @@ importers:
       '@lezer/highlight':
         specifier: 'catalog:'
         version: 1.2.5
+      '@uiw/codemirror-extensions-basic-setup':
+        specifier: 'catalog:'
+        version: 4.25.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.2)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)
+      '@uiw/react-codemirror':
+        specifier: 'catalog:'
+        version: 4.25.15(@babel/runtime@8.1.5)(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.44.4)(codemirror@6.0.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      dompurify:
+        specifier: 'catalog:'
+        version: 3.5.2
+      emoji-picker-react:
+        specifier: 'catalog:'
+        version: 5.3.0(react@19.3.1)
+      fast-average-color:
+        specifier: 'catalog:'
+        version: 9.6.0
+      lexical:
+        specifier: 'catalog:'
+        version: 0.54.0(typescript@7.1.2)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-colorful:
+        specifier: 'catalog:'
+        version: 5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      y-websocket:
+        specifier: 'catalog:'
+        version: 3.1.0(yjs@13.6.33)
+      yjs:
+        specifier: 'catalog:'
+        version: 13.6.33
+    devDependencies:
+      '@kobato/test':
+        specifier: workspace:*
+        version: link:../../tools/test
+      '@lexical/headless':
+        specifier: 'catalog:'
+        version: 0.54.0(typescript@7.1.2)
       '@testing-library/jest-dom':
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)
@@ -1377,39 +1416,18 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
-      '@uiw/codemirror-extensions-basic-setup':
-        specifier: 'catalog:'
-        version: 4.25.15(@codemirror/autocomplete@6.20.4)(@codemirror/commands@6.11.2)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/view@6.44.4)
-      '@uiw/react-codemirror':
-        specifier: 'catalog:'
-        version: 4.25.15(@babel/runtime@8.1.5)(@codemirror/autocomplete@6.20.4)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.44.4)(codemirror@6.0.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.4.0(oxc-transform-react@0.164.0)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       cn:
         specifier: 'catalog:'
         version: 0.5.2
-      dompurify:
-        specifier: 'catalog:'
-        version: 3.5.2
-      emoji-picker-react:
-        specifier: 'catalog:'
-        version: 5.3.0(react@19.3.1)
-      fast-average-color:
-        specifier: 'catalog:'
-        version: 9.6.0
       html-minifier-terser:
         specifier: 'catalog:'
         version: 7.2.0
       jsdom:
         specifier: 'catalog:'
         version: 31.3.0(@napi-rs/canvas@1.2.1)
-      lexical:
-        specifier: 'catalog:'
-        version: 0.54.0(typescript@7.1.2)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
       markdown-it:
         specifier: 'catalog:'
         version: 15.2.1
@@ -1431,15 +1449,6 @@ importers:
       oxfmt:
         specifier: 'catalog:'
         version: 0.84.0
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-colorful:
-        specifier: 'catalog:'
-        version: 5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -1449,12 +1458,6 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      y-websocket:
-        specifier: 'catalog:'
-        version: 3.1.0(yjs@13.6.33)
-      yjs:
-        specifier: 'catalog:'
-        version: 13.6.33
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1533,7 +1536,7 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/server:
-    devDependencies:
+    dependencies:
       '@aws-sdk/client-s3':
         specifier: 'catalog:'
         version: 3.1197.0
@@ -1546,9 +1549,6 @@ importers:
       '@hono/node-server':
         specifier: 'catalog:'
         version: 2.1.13(hono@5.0.5)
-      '@hono/vite-dev-server':
-        specifier: 'catalog:'
-        version: 0.26.1(hono@5.0.5)
       '@kobato/api':
         specifier: workspace:*
         version: link:../api
@@ -1558,9 +1558,6 @@ importers:
       '@kobato/document':
         specifier: workspace:*
         version: link:../document
-      '@kobato/test':
-        specifier: workspace:*
-        version: link:../../tools/test
       '@maxmind/geoip2-node':
         specifier: 'catalog:'
         version: 7.1.0
@@ -1585,9 +1582,6 @@ importers:
       '@opentelemetry/exporter-trace-otlp-http':
         specifier: 'catalog:'
         version: 0.303.0(@opentelemetry/api@1.10.0)
-      '@opentelemetry/instrumentation':
-        specifier: 'catalog:'
-        version: 0.303.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/resources':
         specifier: 'catalog:'
         version: 3.2.0(@opentelemetry/api@1.10.0)
@@ -1600,9 +1594,6 @@ importers:
       '@opentelemetry/sdk-trace':
         specifier: 'catalog:'
         version: 3.2.0(@opentelemetry/api@1.10.0)
-      '@orpc/client':
-        specifier: 'catalog:'
-        version: 2.0.0-beta.55
       '@orpc/contract':
         specifier: 'catalog:'
         version: 2.0.0-beta.55
@@ -1627,30 +1618,15 @@ importers:
       '@smithy/types':
         specifier: 'catalog:'
         version: 4.21.0
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
       bcryptjs:
         specifier: 'catalog:'
         version: 3.0.3
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
-      drizzle-orm:
-        specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
       feed:
         specifier: 'catalog:'
         version: 6.0.0
-      font-shard:
-        specifier: 'catalog:'
-        version: 1.1.1
       hono:
         specifier: 'catalog:'
         version: 5.0.5
@@ -1684,36 +1660,71 @@ importers:
       react-intl:
         specifier: 'catalog:'
         version: 13.0.0(@types/react@19.3.4)(react@19.3.1)
-      react-router:
-        specifier: 'catalog:'
-        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
       shiki:
         specifier: 'catalog:'
         version: 4.8.2
-      tus-js-client:
-        specifier: 'catalog:'
-        version: 4.3.1
       undici:
         specifier: 'catalog:'
         version: 8.14.1
       vite:
         specifier: 'catalog:'
         version: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+    devDependencies:
+      '@hono/vite-dev-server':
+        specifier: 'catalog:'
+        version: 0.26.1(hono@5.0.5)
+      '@kobato/test':
+        specifier: workspace:*
+        version: link:../../tools/test
+      '@opentelemetry/instrumentation':
+        specifier: 'catalog:'
+        version: 0.303.0(@opentelemetry/api@1.10.0)
+      '@orpc/client':
+        specifier: 'catalog:'
+        version: 2.0.0-beta.55
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
+      font-shard:
+        specifier: 'catalog:'
+        version: 1.1.1
+      react-router:
+        specifier: 'catalog:'
+        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      tus-js-client:
+        specifier: 'catalog:'
+        version: 4.3.1
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/warmup:
-    devDependencies:
+    dependencies:
       '@kobato/api':
         specifier: workspace:*
         version: link:../api
+      react-router:
+        specifier: 'catalog:'
+        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+    devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1726,12 +1737,6 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
-      react-router:
-        specifier: 'catalog:'
-        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@napi-rs/canvas@1.2.1))(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))

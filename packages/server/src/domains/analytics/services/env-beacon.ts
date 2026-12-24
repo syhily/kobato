@@ -4,8 +4,9 @@ import type { DeviceEnvClientRow } from '@kobato/db/duckdb/device-env'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { appendDeviceEnvClientRows, existingDeviceEnvEventIds } from '@kobato/db/duckdb/device-env'
-import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
-import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
+
+import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '../../../infra/data-paths'
+import { getBatcher, registerBatcher, requireBatcher } from '../../../infra/db/batcher-registry'
 import {
   deserializeDeadLetterJsonLine,
   type FlushResult,
@@ -13,8 +14,8 @@ import {
   replayDeadLetter as replayFromInfra,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
-} from '@kobato/server/infra/db/insert-batcher'
-import { getLogger } from '@kobato/server/infra/logger'
+} from '../../../infra/db/insert-batcher'
+import { getLogger } from '../../../infra/logger'
 
 const BATCHER_NAME = 'DeviceEnvBeaconBatcher'
 

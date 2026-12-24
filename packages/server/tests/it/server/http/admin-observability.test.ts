@@ -1,35 +1,37 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
-import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
-import {
-  __resetObservabilityRuntimeForTests,
-  syncObservabilityRuntime,
-} from '@kobato/server/domains/observability/runtime-manager'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
-import { registerSectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { ObservabilitySettingsSlice } from '../../../../src/domains/observability/config'
+
+import { flushAuditLog } from '../../../../src/domains/audit/services/batcher'
+import { getObservabilityAssets } from '../../../../src/domains/observability/assets'
+import { observabilityConnectionFingerprint } from '../../../../src/domains/observability/config'
+import {
+  __resetObservabilityRuntimeForTests,
+  syncObservabilityRuntime,
+} from '../../../../src/domains/observability/runtime-manager'
+import { hydrateBlogSettings } from '../../../../src/domains/settings/services/hydrate'
+import { buildInstallSectionRows, seedInstallSections } from '../../../../src/domains/settings/services/install-flow'
+import { registerSectionChangeHandler } from '../../../../src/domains/settings/services/section-changes'
+import { getBlogSettingsBundleSync } from '../../../../src/floor/settings/snapshot'
+import { initAllBatchers, resetAllBatchers } from '../../../../src/infra/db/batcher-registry'
+import { resetBlogSettingsForTests } from '../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../utils/integration-db'
+import { makeAuthedCtx } from '../../../utils/mock-ctx'
+import { callRpc, parseRpcJson } from '../../../utils/rpc-call'
+
 const runtimeMock = {
   startTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
+    .spyOn(await import('../../../../src/infra/trace/runtime'), 'startTraceRuntime')
     .mockImplementation(async () => unsafeCast<never>({ shutdown: async () => undefined })),
   stopTraceRuntime: vi
-    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
+    .spyOn(await import('../../../../src/infra/trace/runtime'), 'stopTraceRuntime')
     .mockImplementation(async () => undefined),
 }
 

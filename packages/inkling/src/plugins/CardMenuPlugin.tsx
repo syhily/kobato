@@ -1,5 +1,5 @@
-import PlusCardMenuPlugin from '@kobato/inkling/plugins/PlusCardMenuPlugin'
-import SlashCardMenuPlugin from '@kobato/inkling/plugins/SlashCardMenuPlugin'
+import PlusCardMenuPlugin from './PlusCardMenuPlugin'
+import SlashCardMenuPlugin from './SlashCardMenuPlugin'
 
 export const CardMenuPlugin = () => {
   return (

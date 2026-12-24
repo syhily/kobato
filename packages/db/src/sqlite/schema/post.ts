@@ -1,6 +1,7 @@
-import { contentMetaColumns } from '@kobato/db/sqlite/schema/content-meta-columns'
-import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+
+import { contentMetaColumns } from './content-meta-columns'
+import { category } from './taxonomy'
 
 export const post = sqliteTable(
   'post',

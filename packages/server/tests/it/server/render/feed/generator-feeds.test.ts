@@ -6,13 +6,14 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
-import { generateFeeds } from '@kobato/server/render/feed/generator'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { computeBodyProjections } from '../../../../../src/infra/lexical/lexical-projection'
+import { generateFeeds } from '../../../../../src/render/feed/generator'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
 
 const db = getTestDb()
 

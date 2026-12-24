@@ -1,6 +1,7 @@
-import { blobColumns } from '@kobato/db/duckdb/access-events'
-import { analyticsIdentifier } from '@kobato/db/duckdb/query'
 import { sql } from 'drizzle-orm'
+
+import { blobColumns } from '../access-events'
+import { analyticsIdentifier } from '../query'
 
 export const visitorsAggregate = sql<number>`COUNT(DISTINCT ${analyticsIdentifier(`access_events.${blobColumns.visitorHash}`)})`
 

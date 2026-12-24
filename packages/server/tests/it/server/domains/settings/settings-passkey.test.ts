@@ -1,10 +1,11 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { __clearSectionChangeHandlersForTests } from '../../../../../src/domains/settings/services/section-changes'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -13,8 +14,8 @@ beforeEach(async () => {
   await clearAllTables(db)
 })
 
-const { updateBlogSettingsSection } = await import('@kobato/server/domains/settings/services/core')
-const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
+const { updateBlogSettingsSection } = await import('../../../../../src/domains/settings/services/core')
+const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
 
 describe('services/settings — passkey domain validation', () => {
   it('rejects passkey enable when website is not set', async () => {

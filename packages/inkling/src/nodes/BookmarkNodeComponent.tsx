@@ -1,22 +1,20 @@
 import type { BookmarkNodeInstance } from '@kobato/document/nodes/BookmarkNode'
 
 import { $isBookmarkNode } from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
-import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
-import { BookmarkCard } from '@kobato/inkling/components/ui/cards/BookmarkCard'
-import { useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
-import {
-  useInklingLinkingSettings,
-  useInklingSnippetSettings,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { useBookmarkMetadata } from '@kobato/inkling/hooks/useBookmarkMetadata'
-import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { $replaceCardWithParagraph } from '@kobato/inkling/plugins/behaviour/card-removal'
-import trackEvent from '@kobato/inkling/utils/analytics'
-import { isInternalUrl } from '@kobato/inkling/utils/is-internal-url'
 import { $createLinkNode } from '@lexical/link'
 import { $createTextNode, type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+
+import { CardActionToolbar } from '../components/ui/CardActionToolbar'
+import { BookmarkCard } from '../components/ui/cards/BookmarkCard'
+import { useCardIsSelected } from '../context/CardSelectionStoreContext'
+import { useInklingLinkingSettings, useInklingSnippetSettings } from '../context/InklingHostIntegrationContext'
+import { useBookmarkMetadata } from '../hooks/useBookmarkMetadata'
+import { useCardChrome } from '../hooks/useCardChrome'
+import { useInklingLabels } from '../hooks/useInklingLabels'
+import { $replaceCardWithParagraph } from '../plugins/behaviour/card-removal'
+import trackEvent from '../utils/analytics'
+import { isInternalUrl } from '../utils/is-internal-url'
 interface BookmarkNodeComponentProps {
   author?: string
   nodeKey: NodeKey

@@ -1,31 +1,29 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { StagedBackup } from '@kobato/server/domains/backup/services/restore'
 import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createReadStream, rmSync } from 'node:fs'
+import { Readable } from 'node:stream'
+
+import type { StagedBackup } from './services/restore'
+
+import { ActionFailure, descriptorFor } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
 import {
   claimEncryptedUploadForDecrypt,
   endDecryptClaim,
   parkEncryptedUpload,
   releaseEncryptedUpload,
-} from '@kobato/server/domains/backup/pending-uploads'
-import { withRestoreClaim } from '@kobato/server/domains/backup/restore-machine'
-import {
-  beginStagingProgress,
-  endStagingProgress,
-  reportStagingProgress,
-} from '@kobato/server/domains/backup/restore-progress'
+} from './pending-uploads'
+import { withRestoreClaim } from './restore-machine'
+import { beginStagingProgress, endStagingProgress, reportStagingProgress } from './restore-progress'
 import {
   assertStagedBackupContainsAdmin,
   BackupPasswordError,
   EncryptedBackupPasswordRequired,
   restoreFromStagedBackup,
   stageBackup,
-} from '@kobato/server/domains/backup/services/restore'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { createReadStream, rmSync } from 'node:fs'
-import { Readable } from 'node:stream'
+} from './services/restore'
 
 const log = getLogger('backup.upload-restore')
 

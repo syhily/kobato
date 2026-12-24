@@ -1,12 +1,14 @@
-import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
-import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
-import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
-import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
-import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
-import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
-import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
-import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
-import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
+import { afterEach } from 'vitest'
+
+import type { AdminCategoryDto } from '../../src/contracts/admin/categories'
+import type { AdminCommentWire } from '../../src/contracts/admin/comments'
+import type { AdminFriendDto } from '../../src/contracts/admin/friends'
+import type { AdminMusicDto } from '../../src/contracts/admin/music'
+import type { AdminPageDto } from '../../src/contracts/admin/pages'
+import type { AdminPostDto } from '../../src/contracts/admin/posts'
+import type { AdminTagDto } from '../../src/contracts/admin/tags'
+import type { AdminUserDto } from '../../src/contracts/admin/users'
+import type { CommentItemWire } from '../../src/contracts/public/comments'
 import type {
   ClientCategory,
   ClientPage,
@@ -14,9 +16,7 @@ import type {
   ClientTag,
   DetailPageShell,
   DetailPostShell,
-} from '@kobato/api/floor/catalog/model'
-
-import { afterEach } from 'vitest'
+} from '../../src/floor/catalog/model'
 
 let counter = 0
 function nextId(prefix: string): string {

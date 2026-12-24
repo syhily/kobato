@@ -1,6 +1,7 @@
 import { ExtendedTextNode } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
-import shouldRender from '@kobato/inkling/tests/utils/should-render'
 import { describe, it } from 'vitest'
+
+import shouldRender from '../../../utils/should-render'
 
 describe('Basic formats', function () {
   it(

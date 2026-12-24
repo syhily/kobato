@@ -3,10 +3,11 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { createHeadlessEditor } from '@lexical/headless'
 import { withDOM } from '@lexical/headless/dom'
 import { describe, expect, it } from 'vitest'
+
+import DEFAULT_NODES from '../../../src/nodes/DefaultNodes'
 
 const CORPUS = {
   root: {

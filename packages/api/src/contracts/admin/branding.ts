@@ -1,5 +1,6 @@
-import { brandingObjectRef } from '@kobato/api/floor/settings/sections/assets'
 import z from 'zod'
+
+import { brandingObjectRef } from '../../floor/settings/sections/assets'
 
 export const BRANDING_UPLOAD_MAX_BYTES = 2 * 1024 * 1024
 

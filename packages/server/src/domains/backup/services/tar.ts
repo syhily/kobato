@@ -1,7 +1,8 @@
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createReadStream } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { Readable } from 'node:stream'
+
+import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
 
 export const TAR_BLOCK = 512
 const BLOCK = TAR_BLOCK

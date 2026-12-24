@@ -1,7 +1,7 @@
-import type { TusHttpResponseLike } from '@kobato/sdk/browser/resumable-upload-model'
-
 import { commonErrorStatus, decodeKobatoRpcResponse } from '@kobato/api/client/rpc-serialization'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+
+import type { TusHttpResponseLike } from './resumable-upload-model'
 
 function isTusResponse(value: unknown): value is TusHttpResponseLike {
   return isRecord(value) && typeof value.getStatus === 'function'

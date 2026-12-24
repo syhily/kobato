@@ -2,8 +2,8 @@ import {
   BaseCodeBlockNode,
   codeBlockNestedEditors,
   codeBlockTransientProps,
-} from '@kobato/document/nodes/base/nodes/codeblock/CodeBlockNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+} from '../base/nodes/codeblock/CodeBlockNode'
+import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
 
 export const codeBlockDeclaration = checkedCardDeclaration({
   nodeType: 'codeblock',

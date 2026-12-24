@@ -4,14 +4,15 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { pickDueWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
-import { enqueuePostWebmentionOutbox } from '@kobato/server/domains/webmentions/enqueue'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith } from '@kobato/server/tests/utils/lexical'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { enqueuePostWebmentionOutbox } from '../../../../../src/domains/webmentions/enqueue'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { lexicalBodyWith } from '../../../../utils/lexical'
+import { makeAuthedCtx } from '../../../../utils/mock-ctx'
+import '../../../../../src/render/warmup/content-cache'
+import { callRpc, parseRpcJson } from '../../../../utils/rpc-call'
 
 const db = getTestDb()
 

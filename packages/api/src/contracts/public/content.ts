@@ -1,7 +1,8 @@
-import type { LatestComment } from '@kobato/api/contracts/public/comments'
-import type { ResolvedFonts } from '@kobato/api/floor/assets/fonts'
-import type { Role } from '@kobato/api/floor/auth/roles'
-import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
+import z from 'zod'
+
+import type { ResolvedFonts } from '../../floor/assets/fonts'
+import type { Role } from '../../floor/auth/roles'
+import type { ListingPageLoaderData } from '../../floor/catalog/listing'
 import type {
   ClientTag,
   CommentFormUser,
@@ -11,11 +12,11 @@ import type {
   Friend,
   ListingPostCard,
   SidebarPostLink,
-} from '@kobato/api/floor/catalog/model'
-import type { KobatoInklingLabelTable } from '@kobato/api/floor/i18n/inkling-labels/en-US'
-import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+} from '../../floor/catalog/model'
+import type { KobatoInklingLabelTable } from '../../floor/i18n/inkling-labels/en-US'
+import type { BlogSettingsBundle } from '../../floor/settings/types'
+import type { LatestComment } from './comments'
 
-import { detailPageCommentsSchema } from '@kobato/api/contracts/public/comments'
 import {
   categorySchema,
   clientTagSchema,
@@ -28,12 +29,12 @@ import {
   listingPostCardSchema,
   listingPostCardWithMetadataSchema,
   sidebarPostLinkSchema,
-} from '@kobato/api/floor/catalog/schema'
-import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { blogSettingsBundleShape } from '@kobato/api/floor/settings/sections/registry'
-import { frontendRumBootstrapSchema } from '@kobato/api/floor/settings/telemetry/rum'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
-import z from 'zod'
+} from '../../floor/catalog/schema'
+import { SUPPORTED_LOCALES } from '../../floor/i18n/locales'
+import { blogSettingsBundleShape } from '../../floor/settings/sections/registry'
+import { frontendRumBootstrapSchema } from '../../floor/settings/telemetry/rum'
+import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { detailPageCommentsSchema } from './comments'
 
 export const contentRedirectSignalSchema = z.object({
   kind: z.literal('redirect'),

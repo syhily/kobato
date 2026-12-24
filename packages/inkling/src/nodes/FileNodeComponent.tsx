@@ -1,15 +1,16 @@
 import type { FileNodeInstance } from '@kobato/document/nodes/FileNode'
 
 import { $isFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
-import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
-import { FileCard } from '@kobato/inkling/components/ui/cards/FileCard'
-import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
-import { fileUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { type NodeKey } from 'lexical'
 import { type ChangeEvent, useState } from 'react'
+
+import { CardActionToolbar } from '../components/ui/CardActionToolbar'
+import { FileCard } from '../components/ui/cards/FileCard'
+import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardChrome } from '../hooks/useCardChrome'
+import { useInklingLabels } from '../hooks/useInklingLabels'
+import { useMediaCardUpload } from '../hooks/useMediaCardUpload'
+import { fileUploadIntent } from './upload-intent'
 export interface FileNodeComponentProps {
   fileDesc: string
   fileDescPlaceholder?: string

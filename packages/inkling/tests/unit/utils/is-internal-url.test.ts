@@ -1,5 +1,6 @@
-import { isInternalUrl } from '@kobato/inkling/utils/is-internal-url'
 import { describe, expect, it } from 'vitest'
+
+import { isInternalUrl } from '../../../src/utils/is-internal-url'
 
 describe('isInternalUrl', () => {
   it('returns false when url or siteUrl is missing', () => {

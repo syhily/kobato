@@ -4,7 +4,8 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { toSlug } from '@kobato/api/floor/utils/slug'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createHeadingIdTracker as createHeadingSlugTracker } from '@kobato/document/utils/heading-id-tracker'
+
+import { createHeadingIdTracker as createHeadingSlugTracker } from '../utils/heading-id-tracker'
 
 export interface CollectHeadingsOptions {
   toSlug?: (text: string) => string

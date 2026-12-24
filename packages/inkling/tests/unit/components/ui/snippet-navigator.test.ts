@@ -1,10 +1,11 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   initialSlot,
   nextSlot,
   previousSlot,
   slotToItemIndex,
-} from '@kobato/inkling/components/ui/SnippetInput/snippet-navigator'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/components/ui/SnippetInput/snippet-navigator'
 
 describe('snippet navigator', () => {
   it('starts on the first item when the query matches, on the create button otherwise', () => {

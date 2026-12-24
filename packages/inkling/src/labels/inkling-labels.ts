@@ -1,6 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { CARD_DECLARATIONS, type CardMenuLabelKey } from '@kobato/document/nodes/cards/index'
-import { TABLE_MENU_COPY } from '@kobato/inkling/nodes/table/table-menu-copy'
+
+import { TABLE_MENU_COPY } from '../nodes/table/table-menu-copy'
 
 type InklingCardMenuLabelKey = CardMenuLabelKey | 'menu.table.label' | 'menu.table.desc'
 

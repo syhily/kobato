@@ -1,20 +1,22 @@
-import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import type { CreateEditorArgs, LexicalEditor } from 'lexical'
 import type { ReactNode } from 'react'
 
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
-import InklingCaptionEditor from '@kobato/inkling/components/InklingCaptionEditor'
-import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
-import { solutionCard, twoColumnCard } from '@kobato/inkling/host-cards'
-import { searchEmojis } from '@kobato/inkling/plugins/behaviour/emoji-completion'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { wrapWithInklingHost } from '@kobato/sdk/tests/utils/host'
 import { act, screen } from '@testing-library/react'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import type { ComposerKit } from '../../utils/composer-kit'
+
+import InklingCaptionEditor from '../../../src/components/InklingCaptionEditor'
+import InklingNestedEditor from '../../../src/components/InklingNestedEditor'
+import { solutionCard, twoColumnCard } from '../../../src/host-cards/index'
+import { searchEmojis } from '../../../src/plugins/behaviour/emoji-completion'
+import { renderInComposer } from '../../utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
+import { tick, updateEditor } from '../../utils/test-editor'
 
 const EMPTY_DOM_RECT = new DOMRect(0, 0, 0, 0)
 

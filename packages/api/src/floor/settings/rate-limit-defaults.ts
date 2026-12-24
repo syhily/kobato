@@ -1,5 +1,5 @@
-import type { RateLimitSettings } from '@kobato/api/floor/settings/types'
-import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
+import type { Assert, Equals } from '../utils/type-equals'
+import type { RateLimitSettings } from './types'
 
 export const rateLimitBounds = {
   windowSeconds: { min: 60, max: 60 * 60 * 24 },

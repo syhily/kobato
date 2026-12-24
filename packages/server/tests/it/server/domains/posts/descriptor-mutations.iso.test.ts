@@ -3,16 +3,17 @@ import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable, postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { postDescriptor, postMutations } from '@kobato/server/domains/posts/descriptor'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
-import '@kobato/server/render/warmup/content-cache'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { isLive } from '../../../../../src/domains/content/schemas/live-gate'
+import { postDescriptor, postMutations } from '../../../../../src/domains/posts/descriptor'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import '../../../../../src/render/warmup/content-cache'
+import { lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
+
 const indexPostFromRevisionMock = vi.spyOn(
-  await import('@kobato/server/domains/posts/services/search-index'),
+  await import('../../../../../src/domains/posts/services/search-index'),
   'indexPostFromRevision',
 )
 const upsertPostSearchIndexMock = vi.spyOn(
@@ -23,7 +24,10 @@ const removePostSearchIndexMock = vi.spyOn(
   await import('@kobato/db/sqlite/operations/content/post-search'),
   'removePostSearchIndex',
 )
-const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
+const invalidateContentMock = vi.spyOn(
+  await import('../../../../../src/domains/content/invalidate'),
+  'invalidateContent',
+)
 
 afterAll(() => {
   vi.restoreAllMocks()

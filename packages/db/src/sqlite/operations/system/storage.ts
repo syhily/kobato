@@ -1,13 +1,14 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { StorageMigrationPersistedPhase } from '@kobato/db/sqlite/schema/storage-migration'
-import type { StorageMigrationRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { backup as backupTable } from '@kobato/db/sqlite/schema/backup'
-import { font as fontTable } from '@kobato/db/sqlite/schema/font'
-import { image, music } from '@kobato/db/sqlite/schema/media'
-import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { and, eq, isNull } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { StorageMigrationPersistedPhase } from '../../schema/storage-migration'
+import type { StorageMigrationRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { backup as backupTable } from '../../schema/backup'
+import { font as fontTable } from '../../schema/font'
+import { image, music } from '../../schema/media'
+import { storageMigration } from '../../schema/storage-migration'
 
 export interface LocalStorageObjectCounts {
   images: number

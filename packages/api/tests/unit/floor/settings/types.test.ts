@@ -1,6 +1,6 @@
-import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
-
 import { describe, expect, it } from 'vitest'
+
+import type { SettingsSectionPatch } from '../../../../src/floor/settings/types'
 
 describe('SettingsSectionPatch', () => {
   it('keeps analytics fields nested under the persisted analytics bucket', () => {

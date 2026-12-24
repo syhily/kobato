@@ -8,13 +8,14 @@ import {
   MAX_IMAGES,
   recalculateImageRows,
 } from '@kobato/document/nodes/GalleryNode'
-import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
-import { attachCaptionEditorWithText } from '@kobato/inkling/tests/utils/caption-editor'
-import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { getCardDragIcon } from '../../../src/nodes/cards/card-menus'
+import { attachCaptionEditorWithText } from '../../utils/caption-editor'
+import { getCardMenu } from '../../utils/card-menu'
+import { updateEditor } from '../../utils/test-editor'
 
 const editorNodes = [GalleryNode]
 

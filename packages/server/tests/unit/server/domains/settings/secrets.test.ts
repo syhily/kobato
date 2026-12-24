@@ -1,16 +1,18 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { SecretFieldConfig } from '@kobato/server/floor/settings/secrets'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { describe, expect, it } from 'vitest'
+
+import type { SecretFieldConfig } from '../../../../../src/floor/settings/secrets'
+
 import {
   representationRevisionsFor,
   SETTINGS_SECRET_FIELD_NAMES,
-} from '@kobato/server/floor/settings/representation-scopes'
-import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/floor/settings/representation-scopes'
+import { SECRET_FIELDS } from '../../../../../src/floor/settings/secrets'
+import { assertRecord } from '../../../../utils/assert'
 
 const secretBy = (maskKey: SecretFieldConfig['maskKey']) => SECRET_FIELDS.find((c) => c.maskKey === maskKey)!
 

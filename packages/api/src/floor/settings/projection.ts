@@ -1,16 +1,10 @@
-import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/api/floor/settings/sections/assets'
-import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
-import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
-import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
-import type {
-  AssetsSettings,
-  BackupSettings,
-  CommentsSettings,
-  MailSettings,
-  SettingsSectionPatch,
-} from '@kobato/api/floor/settings/types'
+import type { AssetsLoaderShape, BrandingSlotStatus } from './sections/assets'
+import type { BackupLoaderShape } from './sections/backup'
+import type { CommentsLoaderShape } from './sections/comments'
+import type { MailLoaderShape } from './sections/mail'
+import type { AssetsSettings, BackupSettings, CommentsSettings, MailSettings, SettingsSectionPatch } from './types'
 
-import { brandingSlotRecord } from '@kobato/api/floor/settings/sections/assets'
+import { brandingSlotRecord } from './sections/assets'
 
 type BrandingSlots = NonNullable<SettingsSectionPatch<'assets'>['branding']>
 type BrandingSlotSource = BrandingSlots[Exclude<keyof BrandingSlots, 'robotsTxt'>]

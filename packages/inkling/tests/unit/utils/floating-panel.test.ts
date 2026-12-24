@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from 'vitest'
+
 import {
   clampOnDrag,
   clampOnResize,
@@ -10,8 +12,7 @@ import {
   resolveInitialPanelPosition,
   WIDE_CARD_ORIGIN_OFFSET,
   type PanelPosition,
-} from '@kobato/inkling/utils/floating-panel'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../src/utils/floating-panel'
 
 const viewport = { width: 1024, height: 768 }
 const panelSize = { width: 100, height: 100 }

@@ -1,8 +1,9 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
-
-import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
+
+import type { LexicalEditorState, LexicalNodeJson } from '../../../../src/floor/lexical/schema'
+
+import { lexicalNodeTextContent, visitLexicalNodes } from '../../../../src/floor/lexical/walk'
+import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
 
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {
   return { type, version: 1, children, direction: 'ltr', format: '', indent: 0, ...extra }

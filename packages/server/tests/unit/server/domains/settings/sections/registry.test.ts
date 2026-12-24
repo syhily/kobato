@@ -1,10 +1,14 @@
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { buildDefaultSectionPayloads, validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
+
+import {
+  buildDefaultSectionPayloads,
+  validateSectionDefaults,
+} from '../../../../../../src/domains/settings/sections/registry'
+import { DomainError } from '../../../../../../src/infra/http/errors'
+import { assertInstance } from '../../../../../utils/assert'
 
 const CORRUPT_LIMITS_MESSAGE = 'Invalid input: expected a number, received NaN'
 

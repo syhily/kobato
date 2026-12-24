@@ -1,10 +1,11 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { pageMutations } from '@kobato/server/domains/pages/descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { pageMutations } from '../../../../../src/domains/pages/descriptor'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

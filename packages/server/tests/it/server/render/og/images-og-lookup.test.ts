@@ -3,18 +3,20 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
-import '@kobato/server/render/og/render'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+
+import '../../../../../src/render/og/render'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { makePublicCtx } from '../../../../utils/mock-ctx'
+
 const db = getTestDb()
 
-const drawSpy = vi.spyOn(await import('@kobato/server/render/og/render'), 'drawOpenGraph')
+const drawSpy = vi.spyOn(await import('../../../../../src/render/og/render'), 'drawOpenGraph')
 
 const coverPng = await sharp({ create: { width: 200, height: 200, channels: 3, background: { r: 32, g: 64, b: 128 } } })
   .png()
@@ -80,7 +82,7 @@ async function seedPage(opts: { slug: string; title?: string; publishedAt?: Date
   return pageId
 }
 
-const { imageRouter } = await import('@kobato/server/http/controllers/public/image.controller')
+const { imageRouter } = await import('../../../../../src/http/controllers/public/image.controller')
 
 async function requestOg(slug: string) {
   return call(imageRouter.og, { slug }, { context: makePublicCtx({ db }) })

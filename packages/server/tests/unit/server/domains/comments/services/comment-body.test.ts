@@ -1,11 +1,12 @@
 import { markdownToCommentState } from '@kobato/document/headless'
+import { describe, expect, it, vi } from 'vitest'
+
 import {
   commentPlainText,
   isLegacyCommentState,
   toCommentMarkdown,
-} from '@kobato/server/domains/comments/services/comment-body'
-import { serializedEmptyCommentBody } from '@kobato/server/tests/utils/lexical'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../../../../src/domains/comments/services/comment-body'
+import { serializedEmptyCommentBody } from '../../../../../utils/lexical'
 
 const LEGACY_BOLD_BODY = JSON.stringify({
   root: {

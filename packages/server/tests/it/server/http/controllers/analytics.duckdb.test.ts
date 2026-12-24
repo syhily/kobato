@@ -1,26 +1,27 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import { call } from '@orpc/server'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+} from '../../../../../src/bootstrap/analytics-lifecycle'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
-} from '@kobato/server/tests/utils/analytics-db'
-import { getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { call } from '@orpc/server'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../utils/analytics-db'
+import { getTestDb } from '../../../../utils/integration-db'
+import { makeAuthedCtx } from '../../../../utils/mock-ctx'
 
 const db = getTestDb()
 
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
 __adoptAnalyticsHandleForTests(analyticsHandle)
 
-const { analyticsRouter } = await import('@kobato/server/http/controllers/admin/analytics.controller')
+const { analyticsRouter } = await import('../../../../../src/http/controllers/admin/analytics.controller')
 
 const rangeInput = { startAt: 1000, endAt: 2000 }
 

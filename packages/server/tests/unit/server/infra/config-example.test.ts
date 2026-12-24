@@ -1,6 +1,7 @@
-import { CONFIG_TABLE } from '@kobato/server/infra/config'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+
+import { CONFIG_TABLE } from '../../../../src/infra/config'
 
 function flattenKeys(value: unknown, prefix: string, out: string[]): void {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {

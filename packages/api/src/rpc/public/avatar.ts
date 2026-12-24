@@ -3,8 +3,8 @@ import {
   avatarFindOutputSchema,
   avatarImageInputSchema,
   avatarImageOutputSchema,
-} from '@kobato/api/contracts/public/avatar'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/public/avatar'
+import { defineProcedure } from '../define-procedure'
 
 export const avatarContract = {
   find: defineProcedure({ method: 'GET', path: '/avatar/find' }, { publicRead: true })

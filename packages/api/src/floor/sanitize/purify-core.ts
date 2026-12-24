@@ -1,5 +1,6 @@
-import type { SanitizeStrategyConfig } from '@kobato/api/floor/sanitize/config'
 import type createDOMPurify from 'dompurify'
+
+import type { SanitizeStrategyConfig } from './config'
 
 type Purify = ReturnType<typeof createDOMPurify>
 
@@ -54,7 +55,7 @@ export function createPurifySanitizer(purify: Purify): (html: string, config: Sa
       return
     }
     const perTag = activeTagAttributes[node.tagName.toLowerCase()]
-    if (perTag === undefined || !perTag.includes(data.attrName)) {
+    if (!perTag?.includes(data.attrName)) {
       data.keepAttr = false
     }
   })

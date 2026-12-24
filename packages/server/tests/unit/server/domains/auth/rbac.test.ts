@@ -1,6 +1,8 @@
-import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { describe, expect, expectTypeOf, it } from 'vitest'
+
+import type { SessionUser } from '../../../../../src/domains/auth/session-storage'
+
 import {
   canEditImage,
   canEditPost,
@@ -12,10 +14,9 @@ import {
   requireRole,
   requireUserRole,
   type ViewerIdentity,
-} from '@kobato/server/domains/auth/rbac'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
-import { describe, expect, expectTypeOf, it } from 'vitest'
+} from '../../../../../src/domains/auth/rbac'
+import { ActionFailure } from '../../../../../src/infra/http/errors'
+import { assertInstance } from '../../../../utils/assert'
 
 function viewer(role: 'admin' | 'author' | 'visitor', id = '1'): ViewerIdentity {
   return { id, role }

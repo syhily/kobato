@@ -1,15 +1,17 @@
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 import type { StandardHandlerHandleResult, StandardHandlerRoutingInterceptorOptions } from '@orpc/server/standard'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { describe, expect, it } from 'vitest'
+
+import type { HandlerContext } from '../../../../../src/http/orpc-base'
+
 import {
   TusUploadHandlerPlugin,
   type TusUploadMount,
   tusRequestBody,
-} from '@kobato/server/http/plugins/tus-upload-handler-plugin'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/http/plugins/tus-upload-handler-plugin'
 
 type RoutingOptions = StandardHandlerRoutingInterceptorOptions<HandlerContext>
 type RoutingRequest = RoutingOptions['request']

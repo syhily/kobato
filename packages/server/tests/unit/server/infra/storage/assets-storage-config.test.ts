@@ -3,6 +3,8 @@ import {
   type AssetsStorageKey,
   type AssetsStorageSettings,
 } from '@kobato/api/floor/settings/sections/assets'
+import { describe, expect, it } from 'vitest'
+
 import {
   ASSETS_STORAGE_KEYS,
   ASSETS_STORAGE_STRUCTURAL_KEYS,
@@ -11,8 +13,7 @@ import {
   isSameAssetsStorageTarget,
   isStructuralAssetsStorageChange,
   mergeAssetsStoragePatch,
-} from '@kobato/server/infra/storage/assets-storage-config'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/infra/storage/assets-storage-config'
 
 const NON_STRUCTURAL_KEYS: readonly AssetsStorageKey[] = ['accessKeyId', 'secretAccessKey', 'urlTemplate']
 

@@ -2,10 +2,11 @@ import { accountContract } from '@kobato/api/account-contract'
 import { adminContract } from '@kobato/api/admin-contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicContract } from '@kobato/api/public-contract'
-import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
-import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
+
+import { isPublicReadRpcPath } from '../../../../../src/http/request/public-read-rpc-path'
+import { assertRecord } from '../../../../utils/assert'
 
 const EXPECTED_PUBLIC_READ_PATHS: readonly string[] = [
   '/rpc/public/content/bootstrap',

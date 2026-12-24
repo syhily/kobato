@@ -1,7 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { INSERT_HTML_COMMAND } from '@kobato/document/nodes/HtmlNode'
-import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act, screen, waitFor } from '@testing-library/react'
 import {
   $createParagraphNode,
@@ -13,6 +11,9 @@ import {
   KEY_ENTER_COMMAND,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
+import { tick, updateEditor } from '../../utils/test-editor'
 
 async function setupSlashPlugin(): Promise<{ kit: ComposerKit }> {
   const kit = await renderInComposer()

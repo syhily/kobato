@@ -1,11 +1,13 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { EntityTarget } from '@kobato/db/sqlite/target'
-import type { MetricRow, NewMetric } from '@kobato/db/sqlite/types'
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { metric } from '@kobato/db/sqlite/schema/metric'
 import { and, eq, sql } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { EntityTarget } from '../../target'
+import type { MetricRow, NewMetric } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { metric } from '../../schema/metric'
 
 function whereTarget(target: EntityTarget) {
   return and(eq(metric.type, target.type), eq(metric.ownerId, target.ownerId))

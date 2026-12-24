@@ -12,9 +12,10 @@ import {
   findMusicByPlayerIds,
   listAdminMusicRows,
 } from '@kobato/db/sqlite/operations/content/music'
-import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
+
+import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
+import { safeResolveAssetUrl } from '../../../infra/storage/public-url'
+import { toAdminMusicDto } from '../projection'
 
 export interface ListMusicInput {
   q?: string

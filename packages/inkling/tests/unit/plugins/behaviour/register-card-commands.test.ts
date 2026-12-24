@@ -1,20 +1,6 @@
 import { $createMarkdownNode, MarkdownNode } from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
 import { HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { type ImageNodeInstance, $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
-import {
-  createCardSelectionStore,
-  type CardSelectionStore,
-} from '@kobato/inkling/plugins/behaviour/card-selection-store'
-import {
-  DELETE_CARD_COMMAND,
-  DESELECT_CARD_COMMAND,
-  INSERT_CARD_COMMAND,
-  SELECT_CARD_COMMAND,
-} from '@kobato/inkling/plugins/behaviour/commands'
-import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
-import { registerCardSelection } from '@kobato/inkling/plugins/behaviour/register-card-selection'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -28,6 +14,21 @@ import {
   type LexicalNodeConfig,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createCardPickerStore } from '../../../../src/plugins/behaviour/card-picker-store'
+import {
+  createCardSelectionStore,
+  type CardSelectionStore,
+} from '../../../../src/plugins/behaviour/card-selection-store'
+import {
+  DELETE_CARD_COMMAND,
+  DESELECT_CARD_COMMAND,
+  INSERT_CARD_COMMAND,
+  SELECT_CARD_COMMAND,
+} from '../../../../src/plugins/behaviour/commands'
+import { registerCardCommands } from '../../../../src/plugins/behaviour/register-card-commands'
+import { registerCardSelection } from '../../../../src/plugins/behaviour/register-card-selection'
+import { updateEditor } from '../../../utils/test-editor'
 
 function createTestEditor(nodes: LexicalNodeConfig[] = []) {
   return createEditor({

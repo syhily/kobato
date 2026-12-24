@@ -1,7 +1,8 @@
-import { $replaceTypography } from '@kobato/inkling/plugins/behaviour/typography'
-import { registerUpdateScan } from '@kobato/inkling/plugins/behaviour/update-scan'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
+
+import { $replaceTypography } from './behaviour/typography'
+import { registerUpdateScan } from './behaviour/update-scan'
 
 export const TypographyPlugin = () => {
   const [editor] = useLexicalComposerContext()

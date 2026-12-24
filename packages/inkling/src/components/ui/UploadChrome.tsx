@@ -1,10 +1,11 @@
-import type { DragHandlerLike, FileInputRef } from '@kobato/inkling/components/ui/cards/card-ui-types'
-import type { MediaPlaceholderSize, PlaceholderIconName } from '@kobato/inkling/components/ui/MediaPlaceholder'
-
-import { MediaPlaceholder } from '@kobato/inkling/components/ui/MediaPlaceholder'
-import { ProgressBar } from '@kobato/inkling/components/ui/ProgressBar'
-import { cx } from '@kobato/inkling/utils/cx'
 import { type CSSProperties, type Ref, useCallback, useRef } from 'react'
+
+import type { DragHandlerLike, FileInputRef } from './cards/card-ui-types'
+import type { MediaPlaceholderSize, PlaceholderIconName } from './MediaPlaceholder'
+
+import { cx } from '../../utils/cx'
+import { MediaPlaceholder } from './MediaPlaceholder'
+import { ProgressBar } from './ProgressBar'
 export function uploadProgressStyle(progress?: number): CSSProperties {
   return { width: `${progress?.toFixed(0) ?? '0'}%` }
 }

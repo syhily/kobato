@@ -1,13 +1,16 @@
 import type { SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { isBrandingSlot } from '@kobato/server/domains/assets/services/storage'
-import { localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
+import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/server'
+import { openAsBlob } from 'node:fs'
+
+import type { HandlerContext } from './orpc-base'
+
+import { isBrandingSlot } from '../domains/assets/services/storage'
+import { ActionFailure, descriptorFor, DomainError } from '../infra/http/errors'
+import { getLogger } from '../infra/logger'
 import {
   type StagedUploadRecord,
   type UploadScope,
@@ -15,9 +18,8 @@ import {
   stagedUploadPath,
   withStagedUpload,
   StagedUploadBusyError,
-} from '@kobato/server/infra/uploads/staged-uploads'
-import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/server'
-import { openAsBlob } from 'node:fs'
+} from '../infra/uploads/staged-uploads'
+import { localizedOrpcError } from './orpc-base'
 
 const log = getLogger('uploads.claim')
 

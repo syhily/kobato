@@ -4,26 +4,30 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
-import { adminFontsRouter } from '@kobato/server/http/controllers/admin/fonts.controller'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import {
-  armStagedUploadsForTests,
-  disarmStagedUploadsForTests,
-  stagedFileExists,
-  stageUploadForTests,
-} from '@kobato/server/tests/utils/staged-uploads'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
+import { __clearSectionChangeHandlersForTests } from '../../../../../../src/domains/settings/services/section-changes'
+import { adminFontsRouter } from '../../../../../../src/http/controllers/admin/fonts.controller'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import {
+  __resetStorageBackendsForTests,
+  __setStorageBackendForTests,
+} from '../../../../../../src/infra/storage/registry'
+import { stagedUploadPath } from '../../../../../../src/infra/uploads/staged-uploads'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
+import { makeMemoryBackend } from '../../../../../utils/memory-storage'
+import { makeAuthedCtx, makePublicCtx } from '../../../../../utils/mock-ctx'
+import {
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  stagedFileExists,
+  stageUploadForTests,
+} from '../../../../../utils/staged-uploads'
 
 const memory = makeMemoryBackend({ driver: 'local' })
 

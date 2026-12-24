@@ -1,6 +1,7 @@
 import { MAX_TREE_DEPTH } from '@kobato/api/floor/lexical/schema'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it, vi } from 'vitest'
+
+import { assertInstance } from '../../../../../../utils/assert'
 
 vi.mock('katex', () => ({
   default: {
@@ -8,7 +9,7 @@ vi.mock('katex', () => ({
   },
 }))
 vi.mock('katex/contrib/mhchem', () => ({}))
-vi.mock('@kobato/server/infra/lexical/shiki', () => ({
+vi.mock('../../../../../../../src/infra/lexical/shiki', () => ({
   SHIKI_THEMES: { light: 'github-light', dark: 'github-dark' },
   SHIKI_SUPPORTED_LANGUAGES: new Set(['typescript', 'text']),
   createShikiHighlighter: () =>
@@ -18,15 +19,15 @@ vi.mock('@kobato/server/infra/lexical/shiki', () => ({
   shikiTransformers: () => [],
 }))
 
-import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/services/lexical/canonicalize'
-import { DomainError, toWireError } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { canonicalizeLexicalEditorState } from '../../../../../../../src/domains/content/services/lexical/canonicalize'
+import { DomainError, toWireError } from '../../../../../../../src/infra/http/errors'
+import { createServerTranslator } from '../../../../../../../src/infra/i18n'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
   lexicalMusicPlayer,
   lexicalParagraph,
-} from '@kobato/server/tests/utils/lexical'
+} from '../../../../../../utils/lexical'
 
 describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorState', () => {
   it('returns the validated state for valid input', async () => {

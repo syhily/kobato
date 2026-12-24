@@ -1,16 +1,18 @@
 import type { FeedOutput } from '@kobato/api/contracts/public/feeds'
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { feedsContract } from '@kobato/api/rpc/public/feeds'
-import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/services/query'
-import { resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
-import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
-import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
-import { APP_VERSION } from '@kobato/server/infra/app-identity'
-import { through } from '@kobato/server/infra/cache/registry'
-import { generateFeeds } from '@kobato/server/render/feed/generator'
+
+import type { HandlerContext } from '../../orpc-base'
+
+import { resolveCategoryBySlugOrName } from '../../../domains/taxonomies/categories/services/query'
+import { resolveTagBySlugOrName } from '../../../domains/taxonomies/tags/service'
+import { APP_VERSION } from '../../../infra/app-identity'
+import { through } from '../../../infra/cache/registry'
+import { generateFeeds } from '../../../render/feed/generator'
+import { contentNotFound } from '../../content-not-found'
+import { implementPublic, rateLimitByIp } from '../../orpc-base'
+import { resourceAnswer } from '../../pipelines/resource-read'
 
 const impl = implementPublic(feedsContract)
 

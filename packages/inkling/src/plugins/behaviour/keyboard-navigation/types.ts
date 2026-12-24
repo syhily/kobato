@@ -1,4 +1,4 @@
-import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import type { CardSelectionStore } from '../card-selection-store'
 
 export interface KeyboardNavigationDeps {
   store: CardSelectionStore

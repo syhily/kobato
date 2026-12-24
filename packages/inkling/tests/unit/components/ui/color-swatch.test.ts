@@ -1,12 +1,13 @@
-import type { ColorSwatchData } from '@kobato/inkling/components/ui/ColorPicker'
+import { describe, expect, it } from 'vitest'
+
+import type { ColorSwatchData } from '../../../../src/components/ui/ColorPicker'
 
 import {
   isColorKeyword,
   resolveSelectedSwatchTitle,
   resolveSwatchDisplayColor,
   resolveSwatchValue,
-} from '@kobato/inkling/components/ui/color-swatch'
-import { describe, expect, it } from 'vitest'
+} from '../../../../src/components/ui/color-swatch'
 
 const SWATCHES: ColorSwatchData[] = [
   { title: 'Accent', accent: true },

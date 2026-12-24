@@ -1,10 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { PostMetaRow } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { liveEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { PostMetaRow } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { post as postMetaTable } from '../../schema/post'
+import { liveEntityWhere } from './entity-meta'
 
 export async function listPinnedLiveVisiblePostMetas(
   db: Database,

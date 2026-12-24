@@ -1,8 +1,9 @@
-import { handlePlainTextPaste } from '@kobato/inkling/plugins/behaviour/plain-text-paste'
-import { registerParagraphRestriction } from '@kobato/inkling/plugins/behaviour/restrict-content'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { mergeRegister, COMMAND_PRIORITY_HIGH, PASTE_COMMAND } from 'lexical'
 import { useEffect } from 'react'
+
+import { handlePlainTextPaste } from './behaviour/plain-text-paste'
+import { registerParagraphRestriction } from './behaviour/restrict-content'
 export const RestrictContentPlugin = ({ paragraphs, allowBr }: { paragraphs: number; allowBr?: boolean }) => {
   const [editor] = useLexicalComposerContext()
 

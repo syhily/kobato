@@ -1,12 +1,10 @@
 import type { BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import type { ImageNodeDataset } from '@kobato/document/nodes/ImageNode'
-import type { CardDraggableInfo, DraggableInfo } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
 import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { getImageFilenameFromSrc } from '@kobato/document/nodes/base/utils/content-image-url'
 import { $isGalleryNode } from '@kobato/document/nodes/GalleryNode'
 import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
-import { datasetToGalleryImage } from '@kobato/inkling/nodes/base/utils/gallery-image-fill'
 import {
   $createNodeSelection,
   $getEditor,
@@ -18,6 +16,10 @@ import {
   type LexicalEditor,
   type NodeKey,
 } from 'lexical'
+
+import type { CardDraggableInfo, DraggableInfo } from '../../utils/draggable/DragDropContainer'
+
+import { datasetToGalleryImage } from '../../nodes/base/utils/gallery-image-fill'
 
 export function $relocateCard(nodeKey: NodeKey | undefined, droppables: HTMLElement[], insertIndex: number): boolean {
   const draggedNode = nodeKey ? $getNodeByKey(nodeKey) : null

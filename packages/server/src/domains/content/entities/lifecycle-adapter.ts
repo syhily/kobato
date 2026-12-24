@@ -1,12 +1,8 @@
-import type {
-  MetaEntityDescriptor,
-  MetaRowBase,
-  UpsertMetaInputBase,
-} from '@kobato/server/domains/content/entities/descriptor'
-import type { ContentEntityAdapter } from '@kobato/server/domains/content/lifecycle'
+import type { ContentEntityAdapter } from '../lifecycle'
+import type { MetaEntityDescriptor, MetaRowBase, UpsertMetaInputBase } from './descriptor'
 
-import { recordForceOverwriteAudit } from '@kobato/server/domains/content/lifecycle'
-import { getLogger } from '@kobato/server/infra/logger'
+import { getLogger } from '../../../infra/logger'
+import { recordForceOverwriteAudit } from '../lifecycle'
 
 export function makeContentEntityAdapter<
   TMeta extends MetaRowBase,

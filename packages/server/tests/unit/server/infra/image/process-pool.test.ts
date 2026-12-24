@@ -5,9 +5,9 @@ import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { WorkerPool, getProcessPool, stopProcessPool, __setWorkerFactory, __resetWorkerFactory } =
-  await import('@kobato/server/infra/image/process-pool')
+  await import('../../../../../src/infra/image/process-pool')
 const { __installDevHostStateForTests, __resetDevHostStateForTests } =
-  await import('@kobato/server/infra/dev-host-state')
+  await import('../../../../../src/infra/dev-host-state')
 
 class FakeWorker extends EventEmitter {
   posted: Array<{ id: number; type: string; input: unknown }> = []
@@ -305,14 +305,14 @@ describe('process-pool singleton', () => {
   it('a re-evaluated module under the dev host stops the previous evaluation’s pool instead of stranding its workers', async () => {
     __installDevHostStateForTests()
     vi.resetModules()
-    const first = await import('@kobato/server/infra/image/process-pool')
+    const first = await import('../../../../../src/infra/image/process-pool')
     first.__setWorkerFactory(createFakeWorker)
     const previous = await first.getProcessPool()
     const previousWorkers = [...workersOf(previous)]
     expect(previousWorkers.length).toBeGreaterThan(0)
 
     vi.resetModules()
-    const next = await import('@kobato/server/infra/image/process-pool')
+    const next = await import('../../../../../src/infra/image/process-pool')
     next.__setWorkerFactory(createFakeWorker)
     const current = await next.getProcessPool()
 

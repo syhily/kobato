@@ -1,39 +1,5 @@
-import type { DragHandlerLike, FileUploaderLike } from '@kobato/inkling/components/ui/cards/card-ui-types'
 import type { InitialEditorStateType, LexicalEditor } from 'lexical'
 
-import CenterAlignIcon from '@kobato/inkling/assets/icons/inkling-align-center.svg?react'
-import LeftAlignIcon from '@kobato/inkling/assets/icons/inkling-align-left.svg?react'
-import ExpandIcon from '@kobato/inkling/assets/icons/inkling-expand.svg?react'
-import ImgBgIcon from '@kobato/inkling/assets/icons/inkling-img-bg.svg?react'
-import ImgFullIcon from '@kobato/inkling/assets/icons/inkling-img-full.svg?react'
-import ImgRegularIcon from '@kobato/inkling/assets/icons/inkling-img-regular.svg?react'
-import ImgWideIcon from '@kobato/inkling/assets/icons/inkling-img-wide.svg?react'
-import LayoutSplitIcon from '@kobato/inkling/assets/icons/inkling-layout-split.svg?react'
-import ShrinkIcon from '@kobato/inkling/assets/icons/inkling-shrink.svg?react'
-import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
-import { Button } from '@kobato/inkling/components/ui/Button'
-import { IconButton } from '@kobato/inkling/components/ui/IconButton'
-import { MediaUploader } from '@kobato/inkling/components/ui/MediaUploader'
-import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
-import {
-  ButtonGroupSetting,
-  ColorPickerSetting,
-  InputSetting,
-  InputUrlSetting,
-  MediaUploadSetting,
-  SettingsPanel,
-  ToggleSetting,
-} from '@kobato/inkling/components/ui/SettingsPanel'
-import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
-import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import {
-  headerHexColor,
-  matchingHeaderTextColor,
-  resolveHeaderImageTextColor,
-} from '@kobato/inkling/nodes/header/header-accent-color'
-import trackEvent from '@kobato/inkling/utils/analytics'
-import { cx } from '@kobato/inkling/utils/cx'
-import { isEditorEmpty } from '@kobato/inkling/utils/is-editor-empty'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import {
   type ChangeEvent,
@@ -45,6 +11,42 @@ import {
   useEffectEvent,
   useState,
 } from 'react'
+
+import type { DragHandlerLike, FileUploaderLike } from '../card-ui-types'
+
+import CenterAlignIcon from '../../../../assets/icons/inkling-align-center.svg?react'
+import LeftAlignIcon from '../../../../assets/icons/inkling-align-left.svg?react'
+import ExpandIcon from '../../../../assets/icons/inkling-expand.svg?react'
+import ImgBgIcon from '../../../../assets/icons/inkling-img-bg.svg?react'
+import ImgFullIcon from '../../../../assets/icons/inkling-img-full.svg?react'
+import ImgRegularIcon from '../../../../assets/icons/inkling-img-regular.svg?react'
+import ImgWideIcon from '../../../../assets/icons/inkling-img-wide.svg?react'
+import LayoutSplitIcon from '../../../../assets/icons/inkling-layout-split.svg?react'
+import ShrinkIcon from '../../../../assets/icons/inkling-shrink.svg?react'
+import { useInklingLabels } from '../../../../hooks/useInklingLabels'
+import {
+  headerHexColor,
+  matchingHeaderTextColor,
+  resolveHeaderImageTextColor,
+} from '../../../../nodes/header/header-accent-color'
+import trackEvent from '../../../../utils/analytics'
+import { cx } from '../../../../utils/cx'
+import { isEditorEmpty } from '../../../../utils/is-editor-empty'
+import InklingNestedEditor from '../../../InklingNestedEditor'
+import { Button } from '../../Button'
+import { IconButton } from '../../IconButton'
+import { MediaUploader } from '../../MediaUploader'
+import { ReadOnlyOverlay } from '../../ReadOnlyOverlay'
+import {
+  ButtonGroupSetting,
+  ColorPickerSetting,
+  InputSetting,
+  InputUrlSetting,
+  MediaUploadSetting,
+  SettingsPanel,
+  ToggleSetting,
+} from '../../SettingsPanel'
+import { Tooltip } from '../../Tooltip'
 export interface HeaderCardViewModel {
   alignment?: string
   backgroundColor?: string

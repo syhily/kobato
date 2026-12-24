@@ -1,8 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { RELEASE_LAYOUT, releaseDir } from '@kobato/server/infra/distribution/layout'
-import { releaseNativeBindingRoutes } from '@kobato/server/infra/distribution/native-bindings'
 import { createRequire, Module } from 'node:module'
 import { join } from 'node:path'
+
+import { RELEASE_LAYOUT, releaseDir } from './layout'
+import { releaseNativeBindingRoutes } from './native-bindings'
 
 const nodeRequire = createRequire(import.meta.url)
 

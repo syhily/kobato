@@ -1,5 +1,5 @@
-import { githubAvatarOutputSchema, githubReleaseOutputSchema } from '@kobato/api/contracts/public/github'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import { githubAvatarOutputSchema, githubReleaseOutputSchema } from '../../contracts/public/github'
+import { defineProcedure } from '../define-procedure'
 
 export const githubContract = {
   avatar: defineProcedure({ method: 'GET', path: '/github/avatar' }, { publicRead: true }).output(

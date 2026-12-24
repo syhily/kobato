@@ -1,7 +1,8 @@
 import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
-import type { TraceRuntimeSettings } from '@kobato/server/infra/trace/config'
 
-import { secretHmac } from '@kobato/server/infra/crypto/secret-encryption'
+import type { TraceRuntimeSettings } from '../../infra/trace/config'
+
+import { secretHmac } from '../../infra/crypto/secret-encryption'
 
 export type ObservabilitySettingsSlice = ObservabilitySettings['observability']
 

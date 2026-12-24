@@ -1,9 +1,10 @@
 import { lexicalStateToHtml } from '@kobato/document/html/headless-html'
 import { BaseHtmlNode } from '@kobato/document/nodes/base/nodes/html/HtmlNode'
 import { BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
-import { expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
-import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { createTestDom } from '../../../utils/render-live'
+import { expectHtml } from '../../nodes/base/test-helpers'
 
 const nodes = [BaseImageNode, BaseHtmlNode]
 

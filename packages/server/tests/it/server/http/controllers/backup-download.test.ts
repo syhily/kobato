@@ -1,11 +1,12 @@
 import { insertBackup } from '@kobato/db/sqlite/operations/system/backup'
-import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { adminBackupRouter } from '../../../../../src/http/controllers/admin/backup.controller'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { makeMemoryBackend } from '../../../../utils/memory-storage'
+import { makeAuthedCtx } from '../../../../utils/mock-ctx'
 
 const db = getTestDb()
 const mem = makeMemoryBackend({ driver: 's3' })

@@ -1,8 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import { render, screen } from '@testing-library/react'
 import { Fragment, useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { useInfiniteScrollSentinel } from '../../../src/document/use-infinite-scroll-sentinel'
 
 class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = []

@@ -3,9 +3,10 @@ import type { LexicalEditor, ParagraphNode } from 'lexical'
 import { $insertHorizontalRuleForUpdateScanTrigger, DIVIDER_REGEXP } from '@kobato/document/markdown/card-shortcuts'
 import { $createHorizontalRuleNode, INSERT_HORIZONTAL_RULE_COMMAND } from '@kobato/document/nodes/HorizontalRuleNode'
 import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
-import { registerUpdateScan } from '@kobato/inkling/plugins/behaviour/update-scan'
-import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $getSelection, $isParagraphNode, $isRangeSelection, COMMAND_PRIORITY_EDITOR } from 'lexical'
+
+import { getSelectedNode } from '../../utils/get-selected-node'
+import { registerUpdateScan } from './update-scan'
 
 export function $insertHorizontalRule(): boolean {
   const selection = $getSelection()

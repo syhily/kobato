@@ -1,9 +1,6 @@
 import type { LexicalNode } from 'lexical'
 
-import {
-  createFootnoteTargetKey,
-  resolveImportedFootnoteTargetKey,
-} from '@kobato/document/nodes/footnote/footnote-keys'
+import { createFootnoteTargetKey, resolveImportedFootnoteTargetKey } from '../../../footnote/footnote-keys'
 
 export function parseFootnoteDefinitionSection(
   FootnoteDefinitionNodeClass: new (data: Record<string, unknown>) => LexicalNode,

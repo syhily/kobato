@@ -1,5 +1,6 @@
-import { escapeRegExp, kebabCase, pick } from '@kobato/document/utils/objects'
 import { describe, expect, it } from 'vitest'
+
+import { escapeRegExp, kebabCase, pick } from '../../../src/utils/objects'
 
 describe('pick', () => {
   it('picks the requested keys', () => {

@@ -1,5 +1,6 @@
-import { createBoundedMap } from '@kobato/api/floor/utils/memo'
 import { describe, expect, it } from 'vitest'
+
+import { createBoundedMap } from '../../../../src/floor/utils/memo'
 
 describe('createBoundedMap', () => {
   it('stores and retrieves entries up to the cap', () => {

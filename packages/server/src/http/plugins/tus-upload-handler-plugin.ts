@@ -1,4 +1,3 @@
-import type { HandlerContext } from '@kobato/server/http/orpc-base'
 import type {
   StandardHandlerHandleResult,
   StandardHandlerOptions,
@@ -10,8 +9,11 @@ import type {
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { matchesTusBase } from '@kobato/server/http/middlewares/tus-response'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import type { HandlerContext } from '../orpc-base'
+
+import { getLogger } from '../../infra/logger'
+import { matchesTusBase } from '../middlewares/tus-response'
 
 const log = getLogger('tus.plugin')
 

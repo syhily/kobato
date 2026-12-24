@@ -9,19 +9,20 @@ import {
 } from '@kobato/db/sqlite/operations/system/audit-log'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   archiveExpiredAuditLogs,
   cleanupExpiredArchives,
   runArchiveJob,
-} from '@kobato/server/domains/audit/services/archive'
-import { flushAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/services/batcher'
-import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
-import { rescheduleArchive } from '@kobato/server/domains/audit/services/scheduler'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/domains/audit/services/archive'
+import { flushAuditLog, pushAuditEvent } from '../../../../../src/domains/audit/services/batcher'
+import { recordAuditEvent } from '../../../../../src/domains/audit/services/record'
+import { rescheduleArchive } from '../../../../../src/domains/audit/services/scheduler'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { stopAllScheduledJobs } from '../../../../../src/infra/job-registry'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

@@ -7,9 +7,10 @@ import {
   listSitemapPages as listSitemapPagesOp,
   type SitemapPageRow,
 } from '@kobato/db/sqlite/operations/content/page'
-import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
-import { pageDescriptor, toCmsPage } from '@kobato/server/domains/pages/descriptor'
+
+import { isLive } from '../../content/schemas/live-gate'
+import { hydrateImageRefs } from '../../images/services/enhance'
+import { pageDescriptor, toCmsPage } from '../descriptor'
 
 export const findPublicPageMetaBySlug = pageDescriptor.repos.findPublicMetaBySlug
 

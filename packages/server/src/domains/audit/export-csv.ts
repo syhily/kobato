@@ -1,6 +1,6 @@
 import type { auditLog } from '@kobato/db/sqlite/schema/config'
 
-import { toAuditLogItemDto } from '@kobato/server/domains/audit/projection'
+import { toAuditLogItemDto } from './projection'
 
 const FORMULA_PREFIXES = new Set(['=', '+', '-', '@'])
 

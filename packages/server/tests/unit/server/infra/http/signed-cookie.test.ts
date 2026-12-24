@@ -1,6 +1,7 @@
-import { createSignedCookie, type SignedCookie } from '@kobato/server/infra/http/signed-cookie'
 import { createCookie, type Cookie } from 'react-router'
 import { describe, expect, it } from 'vitest'
+
+import { createSignedCookie, type SignedCookie } from '../../../../../src/infra/http/signed-cookie'
 
 const SECRET_ALPHA = 'test-secret-alpha'
 const SECRET_BETA = 'test-secret-beta'

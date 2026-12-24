@@ -4,8 +4,8 @@ import {
   adminSendBroadcastInput,
   adminSendDirectInput,
   adminSendOutput,
-} from '@kobato/api/contracts/admin/notifications'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/notifications'
+import { defineProcedure } from '../define-procedure'
 
 export const adminNotificationsContract = {
   sendDirect: defineProcedure({ method: 'POST', path: '/admin/notifications/send-direct' })

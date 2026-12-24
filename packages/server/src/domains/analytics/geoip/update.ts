@@ -1,10 +1,6 @@
 import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
-import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
 import { Reader } from '@maxmind/geoip2-node'
 import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -13,6 +9,11 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 import z from 'zod'
+
+import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '../../../infra/data-paths'
+import { DomainError, descriptorFor } from '../../../infra/http/errors'
+import { getLogger } from '../../../infra/logger'
+import { resetGeoReader } from './lookup'
 
 const log = getLogger('analytics.geoip-update')
 

@@ -3,10 +3,11 @@ import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 import { databaseOf } from '@kobato/db/sqlite/database'
 import { pruneNotifications } from '@kobato/db/sqlite/operations/engagement/notification'
 import { runSqlitePragmaMaintenance } from '@kobato/db/sqlite/operations/system/maintenance'
-import { pruneJobRuns } from '@kobato/server/infra/db/job-run-recorder'
-import { jobHandle, registerJob } from '@kobato/server/infra/job-registry'
-import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import { jobHandle, registerJob } from '../job-registry'
+import { nextDailyMaintenanceDelayMs } from '../job-timing'
+import { getLogger } from '../logger'
+import { pruneJobRuns } from './job-run-recorder'
 
 const log = getLogger('db.maintenance')
 

@@ -1,5 +1,6 @@
 import { walkFiles } from '@tests/arch/repo-files'
 import { importsOf, specifiersOf } from '@tests/arch/repo-imports'
+import { resolveImport } from '@tests/arch/workspace-specifier'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -85,15 +86,15 @@ describe('structure conventions', () => {
     const referenced = new Set<string>()
     for (const file of ['packages', 'apps'].flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
       for (const specifier of specifiersOf(file)) {
-        if (specifier.startsWith('@kobato/api/contracts/')) {
-          referenced.add(specifier)
+        const target = resolveImport(file, specifier)
+        if (target?.startsWith('packages/api/src/contracts/')) {
+          referenced.add(target)
         }
       }
     }
-    const orphans = walkFiles('packages/api/src/contracts', { extensions: ['.ts'] }).filter((rel) => {
-      const id = rel.replace('packages/api/src', '@kobato/api').replace(/\.ts$/, '')
-      return !referenced.has(id)
-    })
+    const orphans = walkFiles('packages/api/src/contracts', { extensions: ['.ts'] }).filter(
+      (rel) => !referenced.has(rel),
+    )
     expect(orphans, 'every contracts module has at least one importer — no dead wire vocabulary').toEqual([])
   })
 

@@ -1,11 +1,13 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
-import { createServerTranslator, isServerMessageId } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
+
+import type { ServerMessageId } from '../../../../../src/floor/i18n/messages/server/en-US'
+
+import { serverMessagesEnUS } from '../../../../../src/floor/i18n/messages/server/en-US'
+import { createServerTranslator, isServerMessageId } from '../../../../../src/infra/i18n'
 
 const RELEASED_NOTIFICATION_KEYS = [
   'notification.job.failed.body',

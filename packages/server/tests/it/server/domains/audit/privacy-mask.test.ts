@@ -1,5 +1,6 @@
-import { maskIp, maskUserAgent } from '@kobato/server/domains/audit/privacy'
 import { describe, expect, it } from 'vitest'
+
+import { maskIp, maskUserAgent } from '../../../../../src/domains/audit/privacy'
 
 describe('audit/privacy — masking', () => {
   describe('maskIp', () => {

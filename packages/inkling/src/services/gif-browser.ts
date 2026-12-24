@@ -5,10 +5,10 @@ import {
   type GifData,
   type GifProviderConfig,
   isGifResponse,
-} from '@kobato/inkling/services/gif'
-import { createRequestTrack, type RequestScheduler } from '@kobato/inkling/services/request-track'
-import { runTrackedRequest, type ServiceMachine } from '@kobato/inkling/services/service-machine'
-import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
+} from './gif'
+import { createRequestTrack, type RequestScheduler } from './request-track'
+import { runTrackedRequest, type ServiceMachine } from './service-machine'
+import { createSnapshotStore } from './snapshot-store'
 
 const API_VERSION = 'v2'
 export const GIF_SEARCH_DEBOUNCE_MS = 600

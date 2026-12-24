@@ -1,11 +1,13 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { DomainErrorWire } from '@kobato/server/infra/http/errors'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { domainErrorFromWire, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { WorkerDomainError } from '@kobato/server/infra/image/process-worker'
 import { describe, expect, it } from 'vitest'
+
+import type { DomainErrorWire } from '../../../../../src/infra/http/errors'
+
+import { domainErrorFromWire, rawMessageDescriptor } from '../../../../../src/infra/http/errors'
+import { createServerTranslator } from '../../../../../src/infra/i18n'
+import { WorkerDomainError } from '../../../../../src/infra/image/process-worker'
 
 function wireFromWorkerError(error: WorkerDomainError): DomainErrorWire {
   return structuredClone({

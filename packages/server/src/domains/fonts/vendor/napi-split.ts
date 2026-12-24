@@ -1,7 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { fontShardBindingSpec } from '@kobato/server/infra/distribution/native-bindings'
-import { nativeRequire } from '@kobato/server/infra/distribution/native-require'
-import { getLogger } from '@kobato/server/infra/logger'
+
+import { fontShardBindingSpec } from '../../../infra/distribution/native-bindings'
+import { nativeRequire } from '../../../infra/distribution/native-require'
+import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('fonts.napi-split')
 

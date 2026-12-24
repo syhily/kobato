@@ -1,24 +1,20 @@
 import type { GetObjectCommandOutput, ServiceInputTypes, ServiceOutputTypes, _Object } from '@aws-sdk/client-s3'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { AssetsSettings } from '@kobato/api/floor/settings/types'
-import type {
-  PutObjectInput,
-  PutStreamInput,
-  StorageBackend,
-  StoredObjectMeta,
-  StreamWithMeta,
-} from '@kobato/server/infra/storage/backend'
 import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { ASSETS_STORAGE_TARGET_KEYS } from '@kobato/server/infra/storage/assets-storage-config'
-import { MAX_OBJECT_BUFFER_SIZE, StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
-import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'
 import { createHash } from 'node:crypto'
 import { Readable, Transform } from 'node:stream'
+
+import type { PutObjectInput, PutStreamInput, StorageBackend, StoredObjectMeta, StreamWithMeta } from '../backend'
+
+import { requireSettingsSection } from '../../../floor/settings/snapshot'
+import { ActionFailure, descriptorFor } from '../../http/errors'
+import { getLogger } from '../../logger'
+import { ASSETS_STORAGE_TARGET_KEYS } from '../assets-storage-config'
+import { MAX_OBJECT_BUFFER_SIZE, StorageObjectNotFound } from '../backend'
+import { cacheControlForVisibility } from '../key-policy'
 
 const log = getLogger('storage.s3')
 

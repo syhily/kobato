@@ -1,6 +1,7 @@
-import { post } from '@kobato/db/sqlite/schema/post'
-import { tag } from '@kobato/db/sqlite/schema/taxonomy'
 import { index, integer, primaryKey, sqliteTable } from 'drizzle-orm/sqlite-core'
+
+import { post } from './post'
+import { tag } from './taxonomy'
 
 export const postTag = sqliteTable(
   'post_tag',

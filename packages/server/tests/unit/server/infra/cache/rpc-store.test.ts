@@ -1,5 +1,6 @@
-import { resetRpcCacheStore, rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { resetRpcCacheStore, rpcCacheStore } from '../../../../../src/infra/cache/rpc-store'
 
 beforeEach(() => {
   resetRpcCacheStore()

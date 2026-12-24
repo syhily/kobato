@@ -1,6 +1,6 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
 import { defineMiddleware } from 'hono/handler'
+
+import type { Env } from '../hono-env'
 
 const LEGIT_WP_PATHS = new Set(['/admin/signin', '/admin', '/admin/', '/admin/setup'])
 

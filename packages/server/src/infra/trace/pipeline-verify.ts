@@ -1,6 +1,8 @@
-import type { ServerTraceRuntimeConfig } from '@kobato/server/infra/trace/config'
-
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { createHash } from 'node:crypto'
+
+import type { ServerTraceRuntimeConfig } from './config'
+
 import {
   RUM_PRIVACY_FUNCTION_NAME,
   RUM_PRIVACY_HASH_MARKER,
@@ -9,8 +11,7 @@ import {
   RUM_PRIVACY_VRL_SHA256,
   RUM_STREAM_NAME,
   RUM_PRIVACY_VERSION_MARKER,
-} from '@kobato/server/floor/settings/telemetry/pipeline'
-import { createHash } from 'node:crypto'
+} from '../../floor/settings/telemetry/pipeline'
 
 export const RUM_PRIVACY_VERIFY_TIMEOUT_MS = 1500
 

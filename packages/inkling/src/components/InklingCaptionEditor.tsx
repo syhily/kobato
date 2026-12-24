@@ -1,15 +1,4 @@
 import { MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
-import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
-import CardContext from '@kobato/inkling/context/CardContext'
-import { useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
-import {
-  registerCaptionArrowHandoff,
-  registerCaptionTypeToFocus,
-  registerNestedEnterHandoff,
-} from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
-import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
-import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import {
   mergeRegister,
@@ -20,6 +9,18 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { useContext, useEffect } from 'react'
+
+import CardContext from '../context/CardContext'
+import { useCardIsSelected } from '../context/CardSelectionStoreContext'
+import {
+  registerCaptionArrowHandoff,
+  registerCaptionTypeToFocus,
+  registerNestedEnterHandoff,
+} from '../plugins/behaviour/nested-editor-protocol'
+import { NESTED_CORE_PLUGINS } from '../plugins/nested-core-plugins'
+import RestrictContentPlugin from '../plugins/RestrictContentPlugin'
+import InklingComposableEditor from './InklingComposableEditor'
+import InklingNestedComposer from './InklingNestedComposer'
 
 const Placeholder = ({ text = 'Type here' }) => {
   return (

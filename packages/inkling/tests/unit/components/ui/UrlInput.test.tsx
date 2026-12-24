@@ -1,8 +1,9 @@
-import { UrlInput } from '@kobato/inkling/components/ui/UrlInput'
-import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { KEY_ENTER_COMMAND } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
+
+import { UrlInput } from '../../../../src/components/ui/UrlInput'
+import { renderInComposer } from '../../../utils/composer-kit'
 describe('UrlInput', () => {
   it('renders without a surrounding composer context', () => {
     render(<UrlInput dataTestId="url-input" value="https://example.com" />)

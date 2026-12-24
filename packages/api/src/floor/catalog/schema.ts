@@ -1,4 +1,7 @@
-import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
+import z from 'zod'
+
+import type { MarkdownHeading } from '../lexical/headings'
+import type { ListingPageLoaderData } from './listing'
 import type {
   Category,
   ClientTag,
@@ -10,16 +13,14 @@ import type {
   ListingPostCardWithMetadata,
   PostMetadata,
   SidebarPostLink,
-} from '@kobato/api/floor/catalog/model'
-import type { SeoMetaDescriptor } from '@kobato/api/floor/catalog/seo/meta'
-import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
+} from './model'
+import type { SeoMetaDescriptor } from './seo/meta'
 
 import {
   nullableVerbatimStringSchema,
   optionalVerbatimStringSchema,
   verbatimStringSchema,
-} from '@kobato/api/floor/utils/verbatim-string-schema'
-import z from 'zod'
+} from '../utils/verbatim-string-schema'
 
 const markdownHeadingSchema: z.ZodType<MarkdownHeading> = z.looseObject({
   depth: z.number(),

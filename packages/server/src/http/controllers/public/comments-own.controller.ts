@@ -1,12 +1,13 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsOwnContract } from '@kobato/api/rpc/public/comments'
-import { asCommentItemWire } from '@kobato/server/domains/comments/projection'
+
+import { asCommentItemWire } from '../../../domains/comments/projection'
 import {
   cancelOwnCommentDeletion,
   editOwnComment,
   requestOwnCommentDeletion,
-} from '@kobato/server/domains/comments/services/moderate'
-import { implementAuthed, localizedOrpcError } from '@kobato/server/http/orpc-base'
+} from '../../../domains/comments/services/moderate'
+import { implementAuthed, localizedOrpcError } from '../../orpc-base'
 
 const impl = implementAuthed(commentsOwnContract)
 

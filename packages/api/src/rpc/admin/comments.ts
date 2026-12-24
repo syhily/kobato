@@ -12,10 +12,10 @@ import {
   adminCommentsLoadAllOutputDto,
   adminCommentsPendingDashboardInput,
   adminPendingDashboardDto,
-} from '@kobato/api/contracts/admin/comments'
-import { voidOutput } from '@kobato/api/contracts/primitives'
-import { ownCommentMutationDto } from '@kobato/api/contracts/public/comments'
-import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+} from '../../contracts/admin/comments'
+import { voidOutput } from '../../contracts/primitives'
+import { ownCommentMutationDto } from '../../contracts/public/comments'
+import { defineProcedure } from '../define-procedure'
 
 export const adminCommentsContract = {
   approve: defineProcedure({ method: 'POST', path: '/admin/comments/approve' })

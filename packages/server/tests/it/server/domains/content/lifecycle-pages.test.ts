@@ -1,20 +1,21 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { saveBody } from '@kobato/server/domains/content/lifecycle'
-import { pageLifecycleAdapter } from '@kobato/server/domains/pages/descriptor'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { saveBody } from '../../../../../src/domains/content/lifecycle'
+import { pageLifecycleAdapter } from '../../../../../src/domains/pages/descriptor'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import '../../../../../src/render/warmup/content-cache'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
   lexicalHeading,
   lexicalImage,
   stubMusicResolver,
-} from '@kobato/server/tests/utils/lexical'
-import { eq } from 'drizzle-orm'
-import '@kobato/server/render/warmup/content-cache'
-import { beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../utils/lexical'
 
 function auditInfos() {
   return __logCaptureForTests().filter((entry) => entry.scope === 'audit.cms.pages' && entry.level === 'info')

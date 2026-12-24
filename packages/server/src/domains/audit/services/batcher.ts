@@ -1,13 +1,15 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewAuditLog } from '@kobato/db/sqlite/types'
-import type { AuditEventInput, AuditEventRecord } from '@kobato/server/domains/audit/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf } from '@kobato/db/sqlite/database'
 import { insertAuditLogRows } from '@kobato/db/sqlite/operations/system/audit-log'
-import { AUDIT_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
-import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
+
+import type { AuditEventInput, AuditEventRecord } from '../types'
+
+import { AUDIT_DEAD_LETTER_PATH } from '../../../infra/data-paths'
+import { getBatcher, registerBatcher, requireBatcher } from '../../../infra/db/batcher-registry'
 import {
   deserializeDeadLetterJsonLine,
   type FlushResult,
@@ -15,8 +17,8 @@ import {
   replayDeadLetter,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
-} from '@kobato/server/infra/db/insert-batcher'
-import { getLogger } from '@kobato/server/infra/logger'
+} from '../../../infra/db/insert-batcher'
+import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('audit.batcher')
 

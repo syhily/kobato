@@ -3,18 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const createBackup = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue({ path: '/backup' })
 const cleanupOldBackups = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue(undefined)
 
-vi.mock('@kobato/server/domains/backup/services/backup', () => ({
+vi.mock('../../../../../src/domains/backup/services/backup', () => ({
   createBackup: (...args: Parameters<typeof createBackup>) => createBackup(...args),
   cleanupOldBackups: (...args: Parameters<typeof cleanupOldBackups>) => cleanupOldBackups(...args),
   wireBackupSnapshots: vi.fn(),
   wireBackupEncryption: vi.fn(),
 }))
 
-vi.mock('@kobato/server/infra/job-timing', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/infra/job-timing')>()
+vi.mock('../../../../../src/infra/job-timing', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../../src/infra/job-timing')>()
   return {
     ...actual,
-    computeNextRun: vi.fn<(typeof import('@kobato/server/infra/job-timing'))['computeNextRun']>(
+    computeNextRun: vi.fn<(typeof import('../../../../../src/infra/job-timing'))['computeNextRun']>(
       (_settings, _tz, now) => new Date(now.getTime() + 3_600_000),
     ),
   }
@@ -22,16 +22,17 @@ vi.mock('@kobato/server/infra/job-timing', async (importOriginal) => {
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 
-const lifecycle = await import('@kobato/server/infra/lifecycle')
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+
+const lifecycle = await import('../../../../../src/infra/lifecycle')
 const hooksBeforeScheduler = lifecycle.__getLifecycleContainer().hooks.length
-const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
-const { rescheduleBackup } = await import('@kobato/server/domains/backup/scheduler')
+const { setJobHandleGetter, stopAllScheduledJobs } = await import('../../../../../src/infra/job-registry')
+const { rescheduleBackup } = await import('../../../../../src/domains/backup/scheduler')
 const hooksRegisteredByTheScheduler = lifecycle.__getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
 
-const { getTestDb } = await import('@kobato/server/tests/utils/integration-db')
-const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
+const { getTestDb } = await import('../../../../utils/integration-db')
+const { wireJobRunRecorder } = await import('../../../../../src/infra/db/job-run-recorder')
 const testDb = getTestDb()
 setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: testDb }) })
 wireJobRunRecorder({ getDb: () => testDb })
@@ -87,8 +88,8 @@ describe('backup scheduler', () => {
   })
 
   it('skips quietly when another backup already holds the single-flight slot', async () => {
-    const { DomainError } = await import('@kobato/server/infra/http/errors')
-    const { __logCaptureForTests, __clearLogCaptureForTests } = await import('@kobato/server/infra/logger')
+    const { DomainError } = await import('../../../../../src/infra/http/errors')
+    const { __logCaptureForTests, __clearLogCaptureForTests } = await import('../../../../../src/infra/logger')
     createBackup.mockRejectedValueOnce(new DomainError('CONFLICT'))
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: true, days: 7 } }),
@@ -105,7 +106,7 @@ describe('backup scheduler', () => {
   })
 
   it('handles a next-run in the past by scheduling in one minute', async () => {
-    const { computeNextRun } = await import('@kobato/server/infra/job-timing')
+    const { computeNextRun } = await import('../../../../../src/infra/job-timing')
     vi.mocked(computeNextRun).mockReturnValueOnce(new Date(Date.now() - 1000))
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),

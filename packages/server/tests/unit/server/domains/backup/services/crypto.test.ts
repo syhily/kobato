@@ -1,15 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { randomBytes } from 'node:crypto'
+import { Readable, Writable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import { describe, expect, it } from 'vitest'
+
 import {
   BACKUP_ENCRYPTION_MAGIC,
   BackupDecryptionError,
   createBackupCipher,
   createBackupDecipher,
   isEncryptedBackup,
-} from '@kobato/server/domains/backup/services/crypto'
-import { randomBytes } from 'node:crypto'
-import { Readable, Writable } from 'node:stream'
-import { pipeline } from 'node:stream/promises'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../../src/domains/backup/services/crypto'
 
 async function collect(source: Readable): Promise<Buffer> {
   const chunks: Buffer[] = []

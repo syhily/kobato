@@ -1,13 +1,14 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { describe, expect, it } from 'vitest'
+
 import {
   canonicalPostPath,
   entityCommentUrl,
   entityPermalink,
   searchRootPath,
   trimSiteSuffix,
-} from '@kobato/server/domains/content/urls'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { describe, expect, it } from 'vitest'
+} from '../../../../../src/domains/content/urls'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 
 describe('server/domains/content/urls — canonicalPostPath', () => {
   it('returns the canonical /posts/<slug> when alias differs', () => {

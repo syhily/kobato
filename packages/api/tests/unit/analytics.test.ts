@@ -1,6 +1,7 @@
-import { METRIC_GROUP_TABS, METRIC_TYPES, analyticsQuerySchema } from '@kobato/api/contracts/admin/analytics'
-import { deviceEnvBeaconSchema } from '@kobato/api/contracts/public/analytics'
 import { describe, expect, it } from 'vitest'
+
+import { METRIC_GROUP_TABS, METRIC_TYPES, analyticsQuerySchema } from '../../src/contracts/admin/analytics'
+import { deviceEnvBeaconSchema } from '../../src/contracts/public/analytics'
 
 describe('analyticsQuerySchema dimension filters', () => {
   it.each(['safe\nunsafe', 'safe\u007Funsafe'])('rejects control characters in %j', (value) => {

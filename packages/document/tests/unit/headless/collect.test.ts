@@ -1,10 +1,12 @@
 import { toSlug } from '@kobato/api/floor/utils/slug'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { describe, expect, it } from 'vitest'
+
 import {
   collectLexicalHeadings,
   collectLexicalImageStoragePaths,
   collectLexicalMusicPlayerIds,
-} from '@kobato/document/headless/collect'
+} from '../../../src/headless/collect'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
@@ -12,8 +14,7 @@ import {
   lexicalImage,
   lexicalMusicPlayer,
   lexicalParagraph,
-} from '@kobato/document/tests/utils/lexical'
-import { describe, expect, it } from 'vitest'
+} from '../../utils/lexical'
 
 function quote(children: unknown[]) {
   return { type: 'extended-quote', version: 1, children, direction: 'ltr', format: '', indent: 0 }

@@ -1,5 +1,6 @@
-import { getDailySalt } from '@kobato/server/domains/analytics/salt'
 import { describe, expect, it } from 'vitest'
+
+import { getDailySalt } from '../../../../../src/domains/analytics/salt'
 
 describe('server/domains/analytics/salt — getDailySalt', () => {
   it('returns a non-empty hex string', () => {

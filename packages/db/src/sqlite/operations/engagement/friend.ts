@@ -1,11 +1,12 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { FriendRow, NewFriend } from '@kobato/db/sqlite/types'
-
-import { sqliteOf } from '@kobato/db/sqlite/database'
-import { likeEscape } from '@kobato/db/sqlite/like-escape'
-import { applyPage, assembleWhere } from '@kobato/db/sqlite/operations/system/list'
-import { friend } from '@kobato/db/sqlite/schema/friend'
 import { count, desc, eq, or, type SQL } from 'drizzle-orm'
+
+import type { Database } from '../../database'
+import type { FriendRow, NewFriend } from '../../types'
+
+import { sqliteOf } from '../../database'
+import { likeEscape } from '../../like-escape'
+import { friend } from '../../schema/friend'
+import { applyPage, assembleWhere } from '../system/list'
 
 export async function listPublicFriendRows(db: Database): Promise<FriendRow[]> {
   return sqliteOf(db).select().from(friend).where(eq(friend.visible, true)).orderBy(friend.id)

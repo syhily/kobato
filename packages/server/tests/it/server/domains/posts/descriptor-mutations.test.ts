@@ -1,9 +1,10 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { postMutations } from '@kobato/server/domains/posts/descriptor'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { postMutations } from '../../../../../src/domains/posts/descriptor'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

@@ -1,12 +1,14 @@
-import type { apiContract } from '@kobato/api/contract'
-import type { publicContract } from '@kobato/api/public-contract'
 import type { ClientContext } from '@orpc/client'
 import type { RPCLinkOptions } from '@orpc/client/fetch'
 import type { RouterContractClient } from '@orpc/contract'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createORPCClient } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
+
+import type { apiContract } from '../contract'
+import type { publicContract } from '../public-contract'
+
+import { unsafeCast } from '../floor/utils/unsafe-cast'
 
 type RpcLinkOptions = RPCLinkOptions<ClientContext>
 

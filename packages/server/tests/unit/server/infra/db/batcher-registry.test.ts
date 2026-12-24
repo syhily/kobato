@@ -1,4 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   flushAllBatchers,
   getBatcher,
@@ -7,9 +9,8 @@ import {
   requireBatcher,
   resetAllBatchers,
   settleAllBatchers,
-} from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/db/batcher-registry'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
 
 const handle = unsafeCast<never>({ db: {}, client: {}, path: ':memory:', inMemory: true, closed: false })
 

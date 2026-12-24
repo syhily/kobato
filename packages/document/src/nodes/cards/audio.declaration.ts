@@ -1,5 +1,5 @@
-import { audioTransientProps, BaseAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+import { audioTransientProps, BaseAudioNode } from '../base/nodes/audio/AudioNode'
+import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
 
 export const audioDeclaration = checkedCardDeclaration({
   nodeType: 'audio',

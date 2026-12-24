@@ -1,4 +1,4 @@
-import { useWordCountHandleState } from '@kobato/inkling/context/WordCountHandleContext'
+import { useWordCountHandleState } from '../context/WordCountHandleContext'
 
 export function useWordCountCallback(): ((count: number) => void) | null {
   return useWordCountHandleState((state) => state.onChange)

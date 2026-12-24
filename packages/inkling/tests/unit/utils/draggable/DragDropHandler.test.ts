@@ -1,11 +1,12 @@
-import { imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
-import { DragDropHandler } from '@kobato/inkling/utils/draggable/DragDropHandler'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { DragDropHandler } from '../../../../src/utils/draggable/DragDropHandler'
 import {
   CONTAINER_DATA_ATTR,
   DROP_INDICATOR_SELECTOR,
   INKLING_CONTAINER_ID,
-} from '@kobato/inkling/utils/draggable/draggable-constants'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../src/utils/draggable/draggable-constants'
+import { imageDrag } from '../../../utils/draggable-fixtures'
 
 function createContainer(name = 'container') {
   const element = document.createElement('div')

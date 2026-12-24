@@ -2,10 +2,11 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
+import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const sendMock = vi.fn<(command: { input: unknown }) => Promise<unknown>>()
 const destroyMock = vi.fn()
@@ -62,7 +63,7 @@ function commandInput(call: number): SentCommandInput {
 }
 
 const { archiveExpiredAuditLogs, cleanupExpiredArchives, deleteArchivedRows } =
-  await import('@kobato/server/domains/audit/services/archive')
+  await import('../../../../../src/domains/audit/services/archive')
 
 describe('audit/archive', () => {
   beforeEach(async () => {

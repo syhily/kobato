@@ -1,4 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   __resetTraceFacadeForTests,
   activeTraceIds,
@@ -15,8 +17,7 @@ import {
   type Span,
   type SpanOptions,
   type TraceDelegate,
-} from '@kobato/server/infra/trace/facade'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/infra/trace/facade'
 
 interface SpanState {
   attributes: Record<string, unknown>

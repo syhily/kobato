@@ -1,6 +1,7 @@
-import { nullableErrorMessageDescriptorSchema } from '@kobato/api/contracts/primitives'
-import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { nullableErrorMessageDescriptorSchema } from '../primitives'
 
 export const adminRenderMathInput = z.object({
   tex: z.string().trim().max(10_000),

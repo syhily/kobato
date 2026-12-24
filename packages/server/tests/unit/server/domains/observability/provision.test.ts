@@ -1,20 +1,21 @@
-import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
-import type { O2Client } from '@kobato/server/domains/observability/o2-client'
-import type { ObservabilitySettingsPatch } from '@kobato/server/domains/observability/provision'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { getObservabilityAssets, observabilityAssetFingerprint } from '@kobato/server/domains/observability/assets'
-import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
-import { testObservabilityConnection } from '@kobato/server/domains/observability/connection'
-import { O2ClientError } from '@kobato/server/domains/observability/o2-client'
+import { describe, expect, it, vi } from 'vitest'
+
+import type { ObservabilitySettingsSlice } from '../../../../../src/domains/observability/config'
+import type { O2Client } from '../../../../../src/domains/observability/o2-client'
+import type { ObservabilitySettingsPatch } from '../../../../../src/domains/observability/provision'
+
+import { getObservabilityAssets, observabilityAssetFingerprint } from '../../../../../src/domains/observability/assets'
+import { observabilityConnectionFingerprint } from '../../../../../src/domains/observability/config'
+import { testObservabilityConnection } from '../../../../../src/domains/observability/connection'
+import { O2ClientError } from '../../../../../src/domains/observability/o2-client'
 import {
   runObservabilityProvisioning,
   upgradeObservabilityProvisioningAtBoot,
-} from '@kobato/server/domains/observability/provision'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
-import { assertInstance } from '@kobato/server/tests/utils/assert'
-import { describe, expect, it, vi } from 'vitest'
+} from '../../../../../src/domains/observability/provision'
+import { DomainError } from '../../../../../src/infra/http/errors'
+import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
+import { assertInstance } from '../../../../utils/assert'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 __setDnsLookupForTests(dnsSeam)

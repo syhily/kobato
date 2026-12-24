@@ -1,8 +1,5 @@
 import { $isBookmarkNode, BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
 import { ImageNode } from '@kobato/document/nodes/ImageNode'
-import { INSERT_CARD_COMMAND, PASTE_LINK_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { registerLinkMatching } from '@kobato/inkling/plugins/behaviour/register-link-matching'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $isLinkNode, LinkNode } from '@lexical/link'
 import {
   $createParagraphNode,
@@ -15,6 +12,10 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { INSERT_CARD_COMMAND, PASTE_LINK_COMMAND } from '../../../../src/plugins/behaviour/commands'
+import { registerLinkMatching } from '../../../../src/plugins/behaviour/register-link-matching'
+import { updateEditor } from '../../../utils/test-editor'
 
 function createTestEditor() {
   return createEditor({

@@ -1,7 +1,7 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { Database } from '../../../../../src/sqlite/database'
 
 const SAFE_USER_COLUMNS = [
   'id',
@@ -40,7 +40,7 @@ function createSelectCapture(rows: unknown[]) {
 
 describe('infra/db/operations/user — SafeUser projections', () => {
   it('findSafeUserById selects exactly the SafeUser whitelist (no sensitive columns)', async () => {
-    const { findSafeUserById } = await import('@kobato/db/sqlite/operations/identity/user')
+    const { findSafeUserById } = await import('../../../../../src/sqlite/operations/identity/user')
     const { db, captured } = createSelectCapture([])
     await findSafeUserById(db, 1)
     const keys = Object.keys(captured.projections[0]!)
@@ -51,14 +51,14 @@ describe('infra/db/operations/user — SafeUser projections', () => {
   })
 
   it('findSafeUserByEmail uses the identical whitelist (no drift between the two finders)', async () => {
-    const { findSafeUserByEmail } = await import('@kobato/db/sqlite/operations/identity/user')
+    const { findSafeUserByEmail } = await import('../../../../../src/sqlite/operations/identity/user')
     const { db, captured } = createSelectCapture([])
     await findSafeUserByEmail(db, 'a@example.com')
     expect(Object.keys(captured.projections[0]!).sort()).toEqual([...SAFE_USER_COLUMNS].sort())
   })
 
   it('returns the row when found and null when missing', async () => {
-    const { findSafeUserById } = await import('@kobato/db/sqlite/operations/identity/user')
+    const { findSafeUserById } = await import('../../../../../src/sqlite/operations/identity/user')
     const row = { id: 1, name: 'Alice' }
     const found = createSelectCapture([row])
     expect(await findSafeUserById(found.db, 1)).toBe(row)

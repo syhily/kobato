@@ -1,8 +1,8 @@
-import type { SafeFetchFailure } from '@kobato/server/infra/safe-fetch'
+import type { SafeFetchFailure } from '../../infra/safe-fetch'
 
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { getLogger } from '@kobato/server/infra/logger'
-import { safeFetch } from '@kobato/server/infra/safe-fetch'
+import { descriptorFor, DomainError } from '../../infra/http/errors'
+import { getLogger } from '../../infra/logger'
+import { safeFetch } from '../../infra/safe-fetch'
 
 const log = getLogger('webmentions.fetch')
 

@@ -1,13 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createEditor } from 'lexical'
+import { describe, expect, it } from 'vitest'
+
 import {
   $appendEmptyParagraph,
   MINIMAL_DOCUMENT,
   MINIMAL_DOCUMENT_LEGACY_PAYLOAD,
   normalizeInitialEditorState,
   type InklingInitialEditorState,
-} from '@kobato/document/utils/initial-document'
-import { createEditor } from 'lexical'
-import { describe, expect, it } from 'vitest'
+} from '../../../src/utils/initial-document'
 
 function createThrowingEditor() {
   return createEditor({

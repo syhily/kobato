@@ -1,26 +1,27 @@
-import type { Env } from '@kobato/server/http/hono-env'
-
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
-import { createApiApp } from '@kobato/server/http/app'
-import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
-import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
-import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
-import { adminSession } from '@kobato/server/tests/utils/session'
+import { Hono } from 'hono'
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import type { Env } from '../../../../../src/http/hono-env'
+
+import { ensureCsrfToken } from '../../../../../src/domains/auth/csrf'
+import { createApiApp } from '../../../../../src/http/app'
+import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '../../../../../src/infra/data-paths'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { stagedUploadPath } from '../../../../../src/infra/uploads/staged-uploads'
+import { getTestDatabaseHandle } from '../../../../utils/integration-db'
+import { minimalMmdbBytes } from '../../../../utils/minimal-mmdb'
+import { makeRequestContext } from '../../../../utils/request-context'
+import { adminSession } from '../../../../utils/session'
 import {
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
   stagedFileExists,
   stageUploadForTests,
-} from '@kobato/server/tests/utils/staged-uploads'
-import { Hono } from 'hono'
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
-import { dirname } from 'node:path'
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../utils/staged-uploads'
 
 const MMDB = minimalMmdbBytes()
 const ADMIN_VIEWER_ID = '1'

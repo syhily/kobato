@@ -1,5 +1,6 @@
-import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 import { describe, expect, it, vi } from 'vitest'
+
+import { createSnapshotStore } from '../../../src/services/snapshot-store'
 
 describe('createSnapshotStore', () => {
   it('merges partials, keeps untouched fields, and notifies listeners', () => {

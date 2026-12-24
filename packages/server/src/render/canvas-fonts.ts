@@ -1,11 +1,12 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { getLogger } from '@kobato/server/infra/logger'
 import { GlobalFonts } from '@napi-rs/canvas'
 import { Buffer } from 'node:buffer'
 import { access, readFile } from 'node:fs/promises'
+
+import { requireSettingsSection } from '../floor/settings/snapshot'
+import { FONT_DIR } from '../infra/data-paths'
+import { getLogger } from '../infra/logger'
 
 const log = getLogger('images.assets')
 

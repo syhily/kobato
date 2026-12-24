@@ -1,6 +1,6 @@
-import type { DragDropHandler } from '@kobato/inkling/utils/draggable/DragDropHandler'
+import type { DragDropHandler } from '../../utils/draggable/DragDropHandler'
 
-import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
+import { createComposerHandle, type ComposerHandle } from './composer-handle'
 
 export interface DragDropHandleState {
   containerElement: HTMLElement | null

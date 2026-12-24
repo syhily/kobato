@@ -1,15 +1,16 @@
-import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
-import InklingEditor from '@kobato/inkling/components/InklingEditor'
-import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
-import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import InklingComposableEditor from '../../../src/components/InklingComposableEditor'
+import InklingComposerBase from '../../../src/components/InklingComposerBase'
+import InklingEditor from '../../../src/components/InklingEditor'
+import { CORE_PLUGINS } from '../../../src/plugins/CorePlugins'
+import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
+
 const captured = vi.hoisted(() => ({ plugins: undefined as unknown }))
 
-vi.mock('@kobato/inkling/plugins/core-plugin-list', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/inkling/plugins/core-plugin-list')>()
+vi.mock('../../../src/plugins/core-plugin-list', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/plugins/core-plugin-list')>()
   return {
     ...actual,
     CorePluginList: ({ plugins }: { plugins: unknown }) => {

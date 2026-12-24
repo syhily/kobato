@@ -2,19 +2,6 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isGalleryNode, GalleryNode } from '@kobato/document/nodes/GalleryNode'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import {
-  $insertDraggedImage,
-  $mergeImagesIntoGallery,
-  $relocateCard,
-  $removeDropSource,
-  applyImageCardDrop,
-  type ImageCardDraggableInfo,
-  isImageCardDropAllowed,
-  resolveDragMarkerRefresh,
-  shouldRemoveDropSource,
-} from '@kobato/inkling/plugins/behaviour/drop-surgery'
-import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import {
   $createParagraphNode,
   $createTextNode,
   $getNodeByKey,
@@ -29,6 +16,20 @@ import {
   type NodeKey,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import {
+  $insertDraggedImage,
+  $mergeImagesIntoGallery,
+  $relocateCard,
+  $removeDropSource,
+  applyImageCardDrop,
+  type ImageCardDraggableInfo,
+  isImageCardDropAllowed,
+  resolveDragMarkerRefresh,
+  shouldRemoveDropSource,
+} from '../../../../src/plugins/behaviour/drop-surgery'
+import { cardDrag, imageDrag } from '../../../utils/draggable-fixtures'
+import { createTestEditor, tick, updateEditor } from '../../../utils/test-editor'
 
 const TEST_NODES = [ImageNode]
 

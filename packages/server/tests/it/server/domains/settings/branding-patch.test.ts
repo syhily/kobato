@@ -1,12 +1,13 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
-import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { hydrateBlogSettings } from '../../../../../src/domains/settings/services/hydrate'
+import { __clearSectionChangeHandlersForTests } from '../../../../../src/domains/settings/services/section-changes'
+import { resetBlogSettingsForTests } from '../../../../utils/blog-settings'
+import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+import { makeAuthedCtx } from '../../../../utils/mock-ctx'
+import { callRpc, parseRpcJson } from '../../../../utils/rpc-call'
 
 const db = getTestDb()
 

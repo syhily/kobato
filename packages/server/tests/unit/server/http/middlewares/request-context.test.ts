@@ -1,18 +1,19 @@
-import type { Env } from '@kobato/server/http/hono-env'
-import type { RequestContext } from '@kobato/server/http/request-context'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf } from '@kobato/db/sqlite/database'
-import { deriveStatelessCsrfToken } from '@kobato/server/domains/auth/csrf'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
-import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
+import type { Env } from '../../../../../src/http/hono-env'
+import type { RequestContext } from '../../../../../src/http/request-context'
+
+import { deriveStatelessCsrfToken } from '../../../../../src/domains/auth/csrf'
+import { getTestDatabaseHandle } from '../../../../utils/integration-db'
+import { adminUser, makeSession } from '../../../../utils/session'
+
 const EXISTING_CSRF_COOKIE = 'a'.repeat(64)
 
-const sessionContextModule = await import('@kobato/server/domains/auth/primitives')
-const sessionStorageModule = await import('@kobato/server/domains/auth/session-storage')
+const sessionContextModule = await import('../../../../../src/domains/auth/primitives')
+const sessionStorageModule = await import('../../../../../src/domains/auth/session-storage')
 const clientAddressModule = await import('@kobato/api/client/client-address')
 
 describe('requestContextMiddleware', () => {
@@ -53,7 +54,7 @@ describe('requestContextMiddleware', () => {
       unsafeCast<never>({ session, user, dirty: false, ...sessionCtx }),
     )
 
-    const { createRequestContextMiddleware } = await import('@kobato/server/http/middlewares/request-context')
+    const { createRequestContextMiddleware } = await import('../../../../../src/http/middlewares/request-context')
     const app = new Hono<Env>()
     app.use(createRequestContextMiddleware({ cookieExemptPrefixes: options.cookieExemptPrefixes }))
     return { app, session, user }
@@ -84,8 +85,8 @@ describe('requestContextMiddleware', () => {
   it('pins the settings bundle and localization from ONE snapshot capture', async () => {
     const { app } = await buildApp()
     const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
-    const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
-    const { resolveAppLocalization } = await import('@kobato/server/floor/settings/app-localization')
+    const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
+    const { resolveAppLocalization } = await import('../../../../../src/floor/settings/app-localization')
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 
     app.get('/', (c) => {

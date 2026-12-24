@@ -8,14 +8,16 @@
     "./RouteWarmupScript": "./src/RouteWarmupScript.tsx",
     "./*": "./src/*.ts"
   },
-  "devDependencies": {
+  "dependencies": {
     "@kobato/api": "workspace:*",
+    "react-router": "catalog:",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "happy-dom": "catalog:",
     "react": "catalog:",
-    "react-router": "catalog:",
-    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

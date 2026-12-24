@@ -1,6 +1,7 @@
-import { commentBodySchema } from '@kobato/api/contracts/public/comments'
-import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
+
+import { nullableVerbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
+import { commentBodySchema } from '../public/comments'
 
 export const myCommentItemDto = z.object({
   id: z.string().trim(),

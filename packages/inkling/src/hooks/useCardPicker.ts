@@ -1,9 +1,10 @@
 import type { NodeKey } from 'lexical'
 
 import { resolveCardPicker } from '@kobato/document/nodes/cards/host-card-registry'
-import { useCardPickerStore } from '@kobato/inkling/context/CardPickerStoreContext'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey } from 'lexical'
+
+import { useCardPickerStore } from '../context/CardPickerStoreContext'
 
 export interface CardPickerHandle {
   open: (nodeKey: NodeKey) => void

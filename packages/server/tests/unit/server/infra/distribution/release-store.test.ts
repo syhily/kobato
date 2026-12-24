@@ -1,18 +1,3 @@
-import type { ReleaseStore } from '@kobato/server/infra/distribution/release-store'
-
-import { releaseName } from '@kobato/server/infra/distribution/layout'
-import {
-  RELEASE_STORE,
-  activateRelease,
-  currentReleaseDir,
-  listReleases,
-  managedInstall,
-  openReleaseStore,
-  pruneReleases,
-  rollbackRelease,
-  stageRelease,
-} from '@kobato/server/infra/distribution/release-store'
-import { writeReleaseDir } from '@kobato/server/tests/utils/release-fixture'
 import {
   chmodSync,
   mkdirSync,
@@ -30,6 +15,22 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { ReleaseStore } from '../../../../../src/infra/distribution/release-store'
+
+import { releaseName } from '../../../../../src/infra/distribution/layout'
+import {
+  RELEASE_STORE,
+  activateRelease,
+  currentReleaseDir,
+  listReleases,
+  managedInstall,
+  openReleaseStore,
+  pruneReleases,
+  rollbackRelease,
+  stageRelease,
+} from '../../../../../src/infra/distribution/release-store'
+import { writeReleaseDir } from '../../../../utils/release-fixture'
 
 const fsMocks = vi.hoisted(() => {
   const symlinkRecords: string[] = []

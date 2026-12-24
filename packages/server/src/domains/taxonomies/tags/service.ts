@@ -2,7 +2,6 @@ import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { TagRow } from '@kobato/db/sqlite/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import {
@@ -18,16 +17,19 @@ import {
   listTagNameSlugRows,
   updateTag,
 } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { invalidateContent } from '@kobato/server/domains/content/invalidate'
-import { countPostsByTaxonomy, listPostTitlesByTaxonomy } from '@kobato/server/domains/posts/services/taxonomy'
+
+import type { ViewerIdentity } from '../../auth/rbac'
+
+import { DomainError } from '../../../infra/http/errors'
+import { resolveSlug } from '../../../infra/slug/resolve'
+import { invalidateContent } from '../../content/invalidate'
+import { countPostsByTaxonomy, listPostTitlesByTaxonomy } from '../../posts/services/taxonomy'
 import {
   deleteAdminTaxonomy,
   ensureUniqueOnCreateTaxonomy,
   ensureUniqueOnUpdateTaxonomy,
   taxonomyNotFound,
-} from '@kobato/server/domains/taxonomies/shared'
-import { DomainError } from '@kobato/server/infra/http/errors'
-import { resolveSlug } from '@kobato/server/infra/slug/resolve'
+} from '../shared'
 
 export function toAdminTagDto(row: TagRow, postCount: number): AdminTagDto {
   return {

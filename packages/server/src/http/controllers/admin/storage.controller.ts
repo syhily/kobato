@@ -1,16 +1,17 @@
 import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage'
 
 import { adminStorageContract } from '@kobato/api/rpc/admin/storage'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
 import {
   cancelStorageMigration,
   getStorageMigrationStatus,
   resumeStorageMigration,
   startStorageMigration,
-} from '@kobato/server/domains/storage/s3-migration'
-import { getLocalStorageMigrationStats, type MigrationStats } from '@kobato/server/domains/storage/stats'
-import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { isS3Primary } from '@kobato/server/infra/storage/registry'
+} from '../../../domains/storage/s3-migration'
+import { getLocalStorageMigrationStats, type MigrationStats } from '../../../domains/storage/stats'
+import { isS3Primary } from '../../../infra/storage/registry'
+import { implementAdmin } from '../../orpc-base'
 
 const impl = implementAdmin(adminStorageContract)
 

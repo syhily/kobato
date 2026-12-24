@@ -1,8 +1,8 @@
-import { accountAuthContract } from '@kobato/api/rpc/account/auth'
-import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
-import { passkeyContract } from '@kobato/api/rpc/account/passkey'
-import { accountSelfContract } from '@kobato/api/rpc/account/self'
-import { accountSetupContract } from '@kobato/api/rpc/account/setup'
+import { accountAuthContract } from './rpc/account/auth'
+import { commentsAuthedContract } from './rpc/account/comments'
+import { passkeyContract } from './rpc/account/passkey'
+import { accountSelfContract } from './rpc/account/self'
+import { accountSetupContract } from './rpc/account/setup'
 
 export const accountContract = {
   ...accountSelfContract,

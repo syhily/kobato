@@ -1,5 +1,6 @@
-import { isBlockedFetchHost } from '@kobato/server/infra/safe-fetch'
 import { describe, expect, it } from 'vitest'
+
+import { isBlockedFetchHost } from '../../../../src/infra/safe-fetch'
 
 describe('safe fetch: blocked hosts', () => {
   describe('isBlockedFetchHost', () => {

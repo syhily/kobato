@@ -1,21 +1,22 @@
-import type { AuditContext } from '@kobato/server/domains/audit/types'
-import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { eq } from 'drizzle-orm'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import type { AuditContext } from '../../../../../src/domains/audit/types'
+import type { RequestFacts } from '../../../../../src/infra/http/request-facts'
+
+import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
 import {
   buildAuditContext,
   recordAuditEvent,
   recordAuditEventFromContext,
-} from '@kobato/server/domains/audit/services/record'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests } from '@kobato/server/infra/logger'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+} from '../../../../../src/domains/audit/services/record'
+import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
+import { __clearLogCaptureForTests } from '../../../../../src/infra/logger'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

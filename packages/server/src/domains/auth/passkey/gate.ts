@@ -1,4 +1,4 @@
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
 
 export function isPasskeyEnabled(): boolean {
   return getBlogSettingsBundleSync()?.security?.passkey?.enabled === true

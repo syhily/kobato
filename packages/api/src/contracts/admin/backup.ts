@@ -1,5 +1,6 @@
-import { binaryOutput } from '@kobato/api/contracts/primitives'
 import z from 'zod'
+
+import { binaryOutput } from '../primitives'
 
 export type UploadRestoreResponse = { accepted: true } | { encrypted: true; token: string }
 

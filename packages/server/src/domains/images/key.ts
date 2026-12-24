@@ -1,5 +1,6 @@
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { randomBytes } from 'node:crypto'
+
+import { DomainError, descriptorFor } from '../../infra/http/errors'
 
 export type ImageKindSpec =
   | { kind: 'generic'; now: Date }

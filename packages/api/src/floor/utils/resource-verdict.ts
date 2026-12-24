@@ -1,6 +1,6 @@
-import type { ResourceNotModified, ResourceRepresentation } from '@kobato/api/contracts/primitives'
+import type { ResourceNotModified, ResourceRepresentation } from '../../contracts/primitives'
 
-import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
+import { etagHeaderMatches } from './etag'
 
 export function notModifiedVerdict(
   ifNoneMatch: string | null | undefined,

@@ -3,23 +3,24 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { engineOf } from '@kobato/db/duckdb/connection'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+} from '../../../../../../src/bootstrap/analytics-lifecycle'
 import {
   flushDeviceEnvBeacons,
   pushDeviceEnvBeacon,
   replayDeadLetterDeviceEnv,
   toDeviceEnvClientRow,
-} from '@kobato/server/domains/analytics/services/env-beacon'
-import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '../../../../../../src/domains/analytics/services/env-beacon'
+import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
+import { closeTestAnalyticsDb, createTestAnalyticsDb } from '../../../../../utils/analytics-db'
+import { getTestDatabaseHandle } from '../../../../../utils/integration-db'
 
 const EVENT_ID = '00000000-0000-4000-8000-0000000000be'
 

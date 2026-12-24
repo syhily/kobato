@@ -1,7 +1,7 @@
-import type { AuditContext, AuditEventInput } from '@kobato/server/domains/audit/types'
+import type { AuditContext, AuditEventInput } from '../types'
 
-import { tagL3InDetails } from '@kobato/server/domains/audit/privacy'
-import { pushAuditEvent } from '@kobato/server/domains/audit/services/batcher'
+import { tagL3InDetails } from '../privacy'
+import { pushAuditEvent } from './batcher'
 
 export function recordAuditEvent(input: AuditEventInput): void {
   pushAuditEvent({
