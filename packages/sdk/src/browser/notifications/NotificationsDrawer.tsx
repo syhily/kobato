@@ -1,4 +1,4 @@
-import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
+import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/account/notifications'
 
 import { ComposeNotificationDialog } from '@kobato/sdk/browser/notifications/ComposeNotificationDialog'
 import { NotificationBadge } from '@kobato/sdk/browser/notifications/NotificationBadge'
@@ -55,7 +55,7 @@ export function NotificationsDrawer({
   const patchReadState = usePatchNotificationReadState()
 
   const markAllRead = useMutation(
-    orpcQuery.public.notifications.markRead.mutationOptions({
+    orpcQuery.account.notifications.markRead.mutationOptions({
       onSuccess: (data) => {
         patchReadState([], true, data.count)
         void invalidate()

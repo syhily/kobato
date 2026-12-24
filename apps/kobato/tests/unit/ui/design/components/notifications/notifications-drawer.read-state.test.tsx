@@ -111,7 +111,7 @@ describe('ui/shared/notifications/NotificationsDrawer read-state cache patch', (
     render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={1} />)
     fireEvent.click(screen.getByLabelText('全部标为已读'))
 
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: orpcQuery.public.notifications.key() })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: orpcQuery.account.notifications.key() })
     expect(cachedUnreadNotificationCount(queryClient)).toEqual({ count: 0 })
   })
 })

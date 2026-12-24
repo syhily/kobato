@@ -42,13 +42,13 @@ type TestCtx = Parameters<typeof callRpc>[2]
 
 async function openDirectThread(adminCtx: TestCtx, visitorCtx: TestCtx, visitorId: number): Promise<string> {
   await callJson('/admin/notifications/sendDirect', { userId: String(visitorId), title: 'Hi', body: 'hello' }, adminCtx)
-  const inbox = await callJson('/public/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
+  const inbox = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
   return unsafeCast<{ items: Array<{ threadId: string }> }>(inbox.json.json).items[0]!.threadId
 }
 
 describe('integration / notifications controller', () => {
   it('requires auth for the inbox procedures', async () => {
-    const res = await callRpc('/public/notifications/list', { tab: 'all', limit: 20 }, makePublicCtx({ db }))
+    const res = await callRpc('/account/notifications/list', { tab: 'all', limit: 20 }, makePublicCtx({ db }))
     expect(res.status).toBe(401)
   })
 
@@ -65,23 +65,23 @@ describe('integration / notifications controller', () => {
     )
     expect(sent.status).toBe(200)
 
-    const inbox = await callJson('/public/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
+    const inbox = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
     const items = unsafeCast<{ items: Array<{ title: string; threadId: string }> }>(inbox.json.json).items
     expect(items).toHaveLength(1)
     expect(items[0]!.title).toBe('Hi')
 
-    const unread = await callJson('/public/notifications/unreadCount', {}, visitorCtx)
+    const unread = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
     expect(unsafeCast<{ count: number }>(unread.json.json).count).toBe(1)
 
     const reply = await callJson(
-      '/public/notifications/reply',
+      '/account/notifications/reply',
       { threadId: items[0]!.threadId, body: '你好' },
       visitorCtx,
     )
     expect(reply.status).toBe(200)
     expect(unsafeCast<{ threadId: string }>(reply.json.json).threadId).toBe(items[0]!.threadId)
 
-    const adminInbox = await callJson('/public/notifications/list', { tab: 'direct', limit: 20 }, adminCtx)
+    const adminInbox = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, adminCtx)
     expect(unsafeCast<{ items: unknown[] }>(adminInbox.json.json).items).toHaveLength(1)
   })
 
@@ -93,11 +93,11 @@ describe('integration / notifications controller', () => {
     const threadId = await openDirectThread(adminCtx, visitorCtx, visitorId)
 
     for (let i = 0; i < 10; i += 1) {
-      const reply = await callJson('/public/notifications/reply', { threadId, body: `第 ${i + 1} 条` }, visitorCtx)
+      const reply = await callJson('/account/notifications/reply', { threadId, body: `第 ${i + 1} 条` }, visitorCtx)
       expect(reply.status).toBe(200)
     }
 
-    const throttled = await callRpc('/public/notifications/reply', { threadId, body: '超了' }, visitorCtx)
+    const throttled = await callRpc('/account/notifications/reply', { threadId, body: '超了' }, visitorCtx)
     expect(throttled.status).toBe(429)
   })
 
@@ -112,12 +112,12 @@ describe('integration / notifications controller', () => {
     const quietThread = await openDirectThread(adminCtx, quietCtx, quietId)
 
     for (let i = 0; i < 10; i += 1) {
-      await callJson('/public/notifications/reply', { threadId: fastThread, body: `第 ${i + 1} 条` }, fastCtx)
+      await callJson('/account/notifications/reply', { threadId: fastThread, body: `第 ${i + 1} 条` }, fastCtx)
     }
-    const throttled = await callRpc('/public/notifications/reply', { threadId: fastThread, body: '超了' }, fastCtx)
+    const throttled = await callRpc('/account/notifications/reply', { threadId: fastThread, body: '超了' }, fastCtx)
     expect(throttled.status).toBe(429)
 
-    const quiet = await callJson('/public/notifications/reply', { threadId: quietThread, body: '你好' }, quietCtx)
+    const quiet = await callJson('/account/notifications/reply', { threadId: quietThread, body: '你好' }, quietCtx)
     expect(quiet.status).toBe(200)
   })
 
@@ -129,7 +129,7 @@ describe('integration / notifications controller', () => {
     const threadId = await openDirectThread(adminCtx, visitorCtx, visitorId)
 
     for (let i = 0; i < 11; i += 1) {
-      const reply = await callJson('/public/notifications/reply', { threadId, body: `第 ${i + 1} 条` }, adminCtx)
+      const reply = await callJson('/account/notifications/reply', { threadId, body: `第 ${i + 1} 条` }, adminCtx)
       expect(reply.status).toBe(200)
     }
   })
@@ -153,7 +153,7 @@ describe('integration / notifications controller', () => {
     await callJson('/admin/notifications/sendBroadcast', { title: 'a', body: 'b', replyable: false }, adminCtx)
     await callJson('/admin/notifications/sendBroadcast', { title: 'c', body: 'd', replyable: false }, adminCtx)
 
-    const cleared = await callJson('/public/notifications/markRead', {}, visitorCtx)
+    const cleared = await callJson('/account/notifications/markRead', {}, visitorCtx)
     expect(cleared.status).toBe(200)
     expect(unsafeCast<{ count: number }>(cleared.json.json).count).toBe(0)
   })
@@ -165,15 +165,15 @@ describe('integration / notifications controller', () => {
     const visitorCtx = makeAuthedCtx({ userId: String(visitorId), role: 'visitor', db })
 
     await callJson('/admin/notifications/sendBroadcast', { title: 'a', body: 'b', replyable: false }, adminCtx)
-    const inbox = await callJson('/public/notifications/list', { tab: 'all', limit: 20 }, visitorCtx)
+    const inbox = await callJson('/account/notifications/list', { tab: 'all', limit: 20 }, visitorCtx)
     const item = unsafeCast<{ items: Array<{ id: string }> }>(inbox.json.json).items[0]!
 
-    await callJson('/public/notifications/markRead', {}, visitorCtx)
-    const restored = await callJson('/public/notifications/markUnread', { ids: [item.id] }, visitorCtx)
+    await callJson('/account/notifications/markRead', {}, visitorCtx)
+    const restored = await callJson('/account/notifications/markUnread', { ids: [item.id] }, visitorCtx)
     expect(restored.status).toBe(200)
     expect(unsafeCast<{ count: number }>(restored.json.json).count).toBe(1)
 
-    const unread = await callJson('/public/notifications/unreadCount', {}, visitorCtx)
+    const unread = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
     expect(unsafeCast<{ count: number }>(unread.json.json).count).toBe(1)
   })
 
@@ -184,11 +184,11 @@ describe('integration / notifications controller', () => {
     const visitorCtx = makeAuthedCtx({ userId: String(visitorId), role: 'visitor', db })
 
     await callJson('/admin/notifications/sendBroadcast', { title: '公告', body: '欢迎反馈', replyable: true }, adminCtx)
-    const broadcastInbox = await callJson('/public/notifications/list', { tab: 'announce', limit: 20 }, visitorCtx)
+    const broadcastInbox = await callJson('/account/notifications/list', { tab: 'announce', limit: 20 }, visitorCtx)
     const broadcast = unsafeCast<{ items: Array<{ threadId: string }> }>(broadcastInbox.json.json).items[0]!
 
     const reply = await callJson(
-      '/public/notifications/reply',
+      '/account/notifications/reply',
       { threadId: broadcast.threadId, body: '赞' },
       visitorCtx,
     )
@@ -196,13 +196,13 @@ describe('integration / notifications controller', () => {
     const replyThreadId = unsafeCast<{ threadId: string }>(reply.json.json).threadId
     expect(replyThreadId).not.toBe(broadcast.threadId)
 
-    const visitorDirect = await callJson('/public/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
+    const visitorDirect = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
     const fork = unsafeCast<{ items: Array<{ threadId: string; read: boolean }> }>(visitorDirect.json.json).items[0]!
     expect(fork.threadId).not.toBe(broadcast.threadId)
     expect(replyThreadId).toBe(fork.threadId)
     expect(fork.read).toBe(true)
 
-    const adminDirect = await callJson('/public/notifications/list', { tab: 'direct', limit: 20 }, adminCtx)
+    const adminDirect = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, adminCtx)
     expect(unsafeCast<{ items: unknown[] }>(adminDirect.json.json).items).toHaveLength(1)
   })
 
@@ -214,9 +214,9 @@ describe('integration / notifications controller', () => {
 
     await callJson('/admin/notifications/sendBroadcast', { title: '发早了', body: 'b', replyable: true }, adminCtx)
 
-    const inbox = await callJson('/public/notifications/list', { tab: 'announce', limit: 20 }, visitorCtx)
+    const inbox = await callJson('/account/notifications/list', { tab: 'announce', limit: 20 }, visitorCtx)
     const item = unsafeCast<{ items: Array<{ id: string; threadId: string }> }>(inbox.json.json).items[0]!
-    const unreadBefore = await callJson('/public/notifications/unreadCount', {}, visitorCtx)
+    const unreadBefore = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
     expect(unsafeCast<{ count: number }>(unreadBefore.json.json).count).toBe(1)
 
     const recalled = await callJson('/admin/notifications/recall', { id: item.id }, adminCtx)
@@ -224,11 +224,11 @@ describe('integration / notifications controller', () => {
     expect(unsafeCast<{ id: string }>(recalled.json.json).id).toBe(item.id)
     expect(unsafeCast<{ recalledAt: string }>(recalled.json.json).recalledAt).toBeTruthy()
 
-    const afterInbox = await callJson('/public/notifications/list', { tab: 'all', limit: 20 }, visitorCtx)
+    const afterInbox = await callJson('/account/notifications/list', { tab: 'all', limit: 20 }, visitorCtx)
     expect(unsafeCast<{ items: unknown[] }>(afterInbox.json.json).items).toHaveLength(0)
-    const unreadAfter = await callJson('/public/notifications/unreadCount', {}, visitorCtx)
+    const unreadAfter = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
     expect(unsafeCast<{ count: number }>(unreadAfter.json.json).count).toBe(0)
-    const thread = await callRpc('/public/notifications/thread', { threadId: item.threadId }, visitorCtx)
+    const thread = await callRpc('/account/notifications/thread', { threadId: item.threadId }, visitorCtx)
     expect(thread.status).toBe(404)
 
     const again = await callJson('/admin/notifications/recall', { id: item.id }, adminCtx)

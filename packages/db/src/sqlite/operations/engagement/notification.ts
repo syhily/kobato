@@ -1,4 +1,4 @@
-import type { NotificationKind } from '@kobato/api/contracts/public/notifications'
+import type { NotificationKind } from '@kobato/api/contracts/account/notifications'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewNotificationRecipient, NotificationRecipientRow, NotificationRow } from '@kobato/db/sqlite/types'
 

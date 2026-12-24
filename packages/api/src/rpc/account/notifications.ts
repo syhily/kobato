@@ -8,14 +8,14 @@ import {
   replyNotificationInput,
   replyNotificationOutput,
   unreadCountOutput,
-} from '@kobato/api/contracts/public/notifications'
+} from '@kobato/api/contracts/account/notifications'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
-export const notificationsContract = {
-  list: defineQuery().input(listNotificationsInput).output(listNotificationsOutput),
-  unreadCount: defineQuery().output(unreadCountOutput),
-  markRead: defineMutation().input(markNotificationsReadInput).output(unreadCountOutput),
-  markUnread: defineMutation().input(markNotificationsUnreadInput).output(unreadCountOutput),
-  thread: defineQuery().input(notificationThreadInput).output(notificationThreadOutput),
-  reply: defineMutation().input(replyNotificationInput).output(replyNotificationOutput),
+export const accountNotificationsContract = {
+  list: defineQuery({ access: 'authenticated' }).input(listNotificationsInput).output(listNotificationsOutput),
+  unreadCount: defineQuery({ access: 'authenticated' }).output(unreadCountOutput),
+  markRead: defineMutation({ access: 'authenticated' }).input(markNotificationsReadInput).output(unreadCountOutput),
+  markUnread: defineMutation({ access: 'authenticated' }).input(markNotificationsUnreadInput).output(unreadCountOutput),
+  thread: defineQuery({ access: 'authenticated' }).input(notificationThreadInput).output(notificationThreadOutput),
+  reply: defineMutation({ access: 'authenticated' }).input(replyNotificationInput).output(replyNotificationOutput),
 }

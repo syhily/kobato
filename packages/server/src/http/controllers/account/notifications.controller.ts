@@ -1,5 +1,5 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { notificationsContract } from '@kobato/api/rpc/public/notifications'
+import { accountNotificationsContract } from '@kobato/api/rpc/account/notifications'
 import {
   countUnreadNotifications,
   markNotificationsRead,
@@ -8,7 +8,7 @@ import {
 import { getThread, listInbox, replyToThread } from '@kobato/server/domains/notifications/service'
 import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '@kobato/server/http/orpc-base'
 
-const impl = implementAuthed(notificationsContract)
+const impl = implementAuthed(accountNotificationsContract)
 
 const list = impl.list.handler(({ input, context }) =>
   listInbox(context.db, idFromString(context.viewer.id), {
@@ -58,7 +58,7 @@ const reply = impl
     return { message: result.message, threadId: String(result.threadId) }
   })
 
-export const notificationsRouter = impl.router({
+export const accountNotificationsRouter = impl.router({
   list,
   unreadCount: unread,
   markRead: markReadProc,

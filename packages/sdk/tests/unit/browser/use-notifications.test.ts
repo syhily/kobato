@@ -34,13 +34,13 @@ describe('browser/use-notifications read-state cache patch', () => {
   it('falls back to a full invalidation for a notifications key it cannot parse', () => {
     const item = makeNotificationItem()
     seedNotificationTab(client, 'all', [item])
-    client.setQueryData([['public', 'notifications', 'futureProcedure'], { type: 'query' }], {
+    client.setQueryData([['account', 'notifications', 'futureProcedure'], { type: 'query' }], {
       whatever: true,
     })
 
     patchNotificationReadState(client, [item.id], true, 3)
 
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: orpcQuery.public.notifications.key() })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: orpcQuery.account.notifications.key() })
     expect(cachedNotificationItems(client, 'all')[0].read).toBe(true)
     expect(cachedUnreadNotificationCount(client)).toEqual({ count: 3 })
   })
@@ -49,6 +49,6 @@ describe('browser/use-notifications read-state cache patch', () => {
     client.setQueryData(notificationListKey('all'), unsafeCast<never>('not pages'))
 
     expect(() => patchNotificationReadState(client, ['1'], true, 1)).not.toThrow()
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: orpcQuery.public.notifications.key() })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: orpcQuery.account.notifications.key() })
   })
 })

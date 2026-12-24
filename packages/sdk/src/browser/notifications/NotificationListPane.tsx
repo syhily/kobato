@@ -1,4 +1,4 @@
-import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
+import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/account/notifications'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
@@ -31,7 +31,7 @@ const EMPTY_COPY_IDS: Record<NotificationTab, Parameters<I18nValue['t']>[0]> = {
 export function NotificationListPane({ tab, onOpen, focusItemId, onFocusHandled }: NotificationListPaneProps) {
   const { t } = useI18n()
   const query = useInfiniteQuery(
-    orpcQuery.public.notifications.list.infiniteOptions({
+    orpcQuery.account.notifications.list.infiniteOptions({
       input: (pageParam) => ({ tab, cursor: pageParam === '' ? undefined : pageParam, limit: 20 }),
       initialPageParam: '',
       getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
@@ -131,7 +131,7 @@ function NotificationRow({
   const titleId = `notification-row-title-${item.id}`
   const patchReadState = usePatchNotificationReadState()
   const markUnread = useMutation(
-    orpcQuery.public.notifications.markUnread.mutationOptions({
+    orpcQuery.account.notifications.markUnread.mutationOptions({
       onSuccess: (data) => patchReadState([item.id], false, data.count),
       onError: onMutationError('admin.toast.operationFailed', t),
     }),

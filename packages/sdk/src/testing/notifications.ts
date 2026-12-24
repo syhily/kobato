@@ -1,9 +1,9 @@
-import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
+import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/account/notifications'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 
-export const NOTIFICATION_COUNT_KEY = orpcQuery.public.notifications.unreadCount.queryOptions({}).queryKey
+export const NOTIFICATION_COUNT_KEY = orpcQuery.account.notifications.unreadCount.queryOptions({}).queryKey
 
 export function makeNotificationItem(overrides: Partial<NotificationDto> = {}): NotificationDto {
   return {
@@ -23,7 +23,7 @@ export function makeNotificationItem(overrides: Partial<NotificationDto> = {}): 
 }
 
 export function notificationListKey(tab: NotificationTab) {
-  return orpcQuery.public.notifications.list.infiniteOptions({
+  return orpcQuery.account.notifications.list.infiniteOptions({
     input: (pageParam: string) => ({ tab, cursor: pageParam === '' ? undefined : pageParam, limit: 20 }),
     initialPageParam: '',
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
