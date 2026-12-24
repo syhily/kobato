@@ -61,11 +61,7 @@ function homeArgs(provider: RouterContextProvider): Parameters<typeof homeLoader
 describe('the memoized per-request bootstrap promise', () => {
   it('drives exactly one bootstrap call per document request when the root and leaf loaders run together', async () => {
     const bootstrap = vi.fn(async () => makeBootstrap())
-    const home = vi.fn(async () => ({
-      kind: 'ok',
-      etag: 'W/"home"',
-      listing: unsafeCast<ListingPageLoaderData>({ pageNum: 1 }),
-    }))
+    const home = vi.fn(async () => unsafeCast<ListingPageLoaderData>({ pageNum: 1 }))
     const { provider } = makeContext({ public: { content: { bootstrap, home } } })
 
     await Promise.all([rootLoader(rootArgs(provider)), homeLoader(homeArgs(provider))])
@@ -91,7 +87,7 @@ describe('the memoized per-request bootstrap promise', () => {
     const bootstrap = vi.fn(async () => {
       throw failure
     })
-    const home = vi.fn(async () => ({ kind: 'ok', etag: 'W/"home"', listing: {} }))
+    const home = vi.fn(async () => ({}))
     const { provider } = makeContext({ public: { content: { bootstrap, home } } })
 
     const rootError = await rootLoader(rootArgs(provider)).catch((error: unknown) => error)

@@ -41,7 +41,6 @@ import {
   contentPostsListOutputSchema,
   contentSearchInputSchema,
   contentSearchOutputSchema,
-  isContentRedirectSignal,
 } from '@kobato/api/contracts/public/content'
 import { feedOutputSchema, feedScopeInputSchema } from '@kobato/api/contracts/public/feeds'
 import { embeddedFontInputSchema, embeddedFontOutputSchema } from '@kobato/api/contracts/public/fonts'
@@ -84,6 +83,7 @@ import {
   webmentionReceiveInputSchema,
   webmentionReceiveOutputSchema,
 } from '@kobato/api/contracts/public/webmentions'
+import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'

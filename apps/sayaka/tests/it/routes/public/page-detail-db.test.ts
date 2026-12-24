@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, loaderData } from '@kobato/sdk/testing/stub-kobato'
+import { createStubKobato, loaderData, stubWithEtag } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
@@ -28,7 +28,7 @@ function makePayload(bodyHtml: string) {
 
 function stubWith(payload: Record<string, unknown>) {
   return createStubKobato({
-    'public.content.pages.bySlug': () => ({ kind: 'ok', etag: 'W/"page"', payload }),
+    'public.content.pages.bySlug': stubWithEtag('W/"page"', payload),
     'public.content.comments.byKey': () => ({ comments: [], totalCount: 0 }),
     'public.webmentions.list': () => ({ webmentions: [] }),
   })

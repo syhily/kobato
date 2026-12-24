@@ -4,9 +4,9 @@ import { Await, data } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
+import { detailExtras, fetchContent } from '@/server/content-response'
 import { detailHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { ifNoneMatchOf, loadDetailWithExtras } from '@/server/unwrap'
 import { PostDetailBody } from '@/ui/post/PostDetailBody'
 import { WebmentionList } from '@/ui/webmentions/WebmentionList'
 
@@ -15,28 +15,24 @@ import type { Route } from './+types/detail'
 export const handle: RouteHandle = { postFonts: true }
 export const headers = detailHeaders
 
-export async function loader({ request, context, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
   const ctx = getSayakaContext({ context })
-  const { result, extras, headers } = await loadDetailWithExtras(
-    ctx,
-    ctx.client.public.content.posts.bySlug({
-      slug: params.slug,
-      ifNoneMatch: ifNoneMatchOf(request),
-    }),
+  const { dto, etag } = await fetchContent(ctx, (options) =>
+    ctx.client.public.content.posts.bySlug({ slug: params.slug }, options),
   )
-
+  const extras = detailExtras(ctx.client, dto.critical.commentKey)
   return data(
     {
-      post: result.payload.post,
-      bodyHtml: result.payload.bodyHtml,
-      visibleTags: result.payload.visibleTags,
-      sidebarPosts: result.payload.sidebarPosts,
-      tags: result.payload.tags,
-      detail: { ...result.payload.critical, ...extras },
-      draftMarker: result.payload.draftMarker,
+      post: dto.post,
+      bodyHtml: dto.bodyHtml,
+      visibleTags: dto.visibleTags,
+      sidebarPosts: dto.sidebarPosts,
+      tags: dto.tags,
+      detail: { ...dto.critical, ...extras },
+      draftMarker: dto.draftMarker,
       eid: ctx.analyticsEventId,
     },
-    { headers },
+    { headers: etag === null ? undefined : { ETag: etag } },
   )
 }
 

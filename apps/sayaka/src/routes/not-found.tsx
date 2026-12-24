@@ -1,4 +1,4 @@
-import { notFound } from '@/server/unwrap'
+import { notFound } from '@/server/content-response'
 
 import type { Route } from './+types/not-found'
 

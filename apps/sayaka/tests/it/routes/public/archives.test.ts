@@ -1,5 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, loaderData, loaderHeaders } from '@kobato/sdk/testing/stub-kobato'
+import {
+  conditionalStubResponse,
+  createStubKobato,
+  loaderData,
+  loaderHeaders,
+  stubWithEtag,
+} from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
@@ -29,10 +35,7 @@ function args(stub: ReturnType<typeof createStubKobato>, request: Request): Para
 describe('routes/archives loader — listing revalidation', () => {
   it('stamps the listing ETag and answers a 304 on a repeat request', async () => {
     const stub = createStubKobato({
-      'public.content.archives': (input) =>
-        input.ifNoneMatch === ARCHIVES_ETAG
-          ? { kind: 'not-modified', etag: ARCHIVES_ETAG }
-          : { kind: 'ok', etag: ARCHIVES_ETAG, payload: makePayload() },
+      'public.content.archives': conditionalStubResponse(ARCHIVES_ETAG, makePayload()),
     })
 
     const first = await loader(args(stub, new Request('http://localhost/archives')))
@@ -58,7 +61,7 @@ describe('routes/archives loader — listing revalidation', () => {
 describe('routes/archives loader', () => {
   it('relays the archives payload untouched (visible=false posts included)', async () => {
     const stub = createStubKobato({
-      'public.content.archives': () => ({ kind: 'ok', etag: ARCHIVES_ETAG, payload: makePayload() }),
+      'public.content.archives': stubWithEtag(ARCHIVES_ETAG, makePayload()),
     })
 
     const result = loaderData<ArchivesPayload & { eid: string }>(

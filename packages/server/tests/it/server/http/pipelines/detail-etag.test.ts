@@ -2,7 +2,6 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { updateCommentBodyAndContent } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
@@ -145,10 +144,16 @@ async function seedPage(slug: string, draftBody?: LexicalEditorState): Promise<n
 }
 
 type SidebarPost = { permalink: string }
-type DetailResult = {
-  kind: string
-  etag?: string | null
-  payload?: { sidebarPosts: SidebarPost[]; tags: { slug: string }[] }
+interface DetailDto {
+  sidebarPosts: SidebarPost[]
+  tags: { slug: string }[]
+  critical?: { commentsFingerprint?: string }
+  draftMarker?: string | null
+}
+
+interface DetailRead {
+  etag: string | null
+  body: DetailDto | { kind: 'not-modified'; etag: string }
 }
 
 interface DetailCallOptions {
@@ -157,32 +162,44 @@ interface DetailCallOptions {
   settings?: BlogSettingsBundle | null
 }
 
-function sidebarPostSlugs(result: DetailResult): string[] {
-  return (result.payload?.sidebarPosts ?? []).map((post) => post.permalink)
+function sidebarPostSlugs(result: DetailRead): string[] {
+  return 'sidebarPosts' in result.body ? result.body.sidebarPosts.map((post) => post.permalink) : []
 }
 
-function sidebarTagSlugs(result: DetailResult): string[] {
-  return (result.payload?.tags ?? []).map((tag) => tag.slug)
+function sidebarTagSlugs(result: DetailRead): string[] {
+  return 'tags' in result.body ? result.body.tags.map((tag) => tag.slug) : []
 }
 
-async function readPost(slug: string, options: DetailCallOptions = {}): Promise<DetailResult> {
+function notModifiedEtag(result: DetailRead): string | undefined {
+  return 'kind' in result.body && result.body.kind === 'not-modified' ? result.body.etag : undefined
+}
+
+function expectServedDetail(result: DetailRead): DetailDto {
+  if ('kind' in result.body) {
+    throw new Error('expected served detail DTO, got not-modified')
+  }
+  return result.body
+}
+
+async function readPost(slug: string, options: DetailCallOptions = {}): Promise<DetailRead> {
   const res = await callRpc(
     '/public/content/posts/bySlug',
-    options.ifNoneMatch === undefined ? { slug } : { slug, ifNoneMatch: options.ifNoneMatch },
+    { slug },
     makePublicCtx({
       db,
       localization: options.localization ?? LOCALIZATION,
       ...(options.settings === undefined ? {} : { settings: options.settings }),
     }),
+    options.ifNoneMatch === undefined ? undefined : { 'If-None-Match': options.ifNoneMatch },
   )
-  return parseRpcJson<DetailResult>(res)
+  return { etag: res.headers.get('ETag'), body: await parseRpcJson<DetailRead['body']>(res) }
 }
 
-async function readPage(slug: string, options: DetailCallOptions & { draft?: boolean } = {}): Promise<DetailResult> {
+async function readPage(slug: string, options: DetailCallOptions & { draft?: boolean } = {}): Promise<DetailRead> {
   const input = { slug, ...(options.draft === true ? { draft: true } : {}) }
   const res = await callRpc(
     '/public/content/pages/bySlug',
-    options.ifNoneMatch === undefined ? input : { ...input, ifNoneMatch: options.ifNoneMatch },
+    input,
     options.draft === true
       ? makeAuthedCtx({ role: 'admin', db, localization: options.localization ?? LOCALIZATION })
       : makePublicCtx({
@@ -190,20 +207,18 @@ async function readPage(slug: string, options: DetailCallOptions & { draft?: boo
           localization: options.localization ?? LOCALIZATION,
           ...(options.settings === undefined ? {} : { settings: options.settings }),
         }),
+    options.ifNoneMatch === undefined ? undefined : { 'If-None-Match': options.ifNoneMatch },
   )
-  return parseRpcJson<DetailResult>(res)
+  return { etag: res.headers.get('ETag'), body: await parseRpcJson<DetailRead['body']>(res) }
 }
 
 describe('detail representation ETags', () => {
   it('post: the same representation still answers not-modified', async () => {
     await seedPost('etag-post')
     const first = await readPost('etag-post')
-    expect(first.kind).toBe('ok')
     expect(first.etag).toBeTruthy()
 
-    const repeated = await readPost('etag-post', { ifNoneMatch: first.etag! })
-    expect(repeated.kind).toBe('not-modified')
-    expect(repeated.etag).toBe(first.etag)
+    expect(notModifiedEtag(await readPost('etag-post', { ifNoneMatch: first.etag! }))).toBe(first.etag)
   })
 
   it('post: a 6+ candidate sidebar pool still answers not-modified on a repeat request', async () => {
@@ -213,11 +228,10 @@ describe('detail representation ETags', () => {
     }
 
     const first = await readPost('etag-post')
-    expect(first.payload?.sidebarPosts).toHaveLength(5)
+    expect(expectServedDetail(first).sidebarPosts).toHaveLength(5)
 
     const repeated = await readPost('etag-post', { ifNoneMatch: first.etag! })
-    expect(repeated.kind).toBe('not-modified')
-    expect(repeated.etag).toBe(first.etag)
+    expect(notModifiedEtag(repeated)).toBe(first.etag)
   })
 
   it('post: the sidebar is stable within one site day and rotates on the next', async () => {
@@ -290,11 +304,11 @@ describe('detail representation ETags', () => {
       { slug: 'etag-post' },
       makePublicCtx({ db, settings: pinned, localization: LOCALIZATION }),
     )
-    const json = await parseRpcJson<DetailResult>(res)
+    const json = { etag: res.headers.get('ETag'), body: await parseRpcJson<DetailRead['body']>(res) }
 
-    expect(json.kind).toBe('ok')
-    expect(json.payload?.sidebarPosts ?? []).toEqual([])
-    expect(json.payload?.tags ?? []).toEqual([])
+    const dto = expectServedDetail(json)
+    expect(dto.sidebarPosts).toEqual([])
+    expect(dto.tags).toEqual([])
   })
 
   it.each<[string, Partial<AppLocalization>]>([
@@ -310,7 +324,7 @@ describe('detail representation ETags', () => {
       ifNoneMatch: base.etag!,
       localization: { ...LOCALIZATION, ...override },
     })
-    expect(afterChange.kind).toBe('ok')
+    expectServedDetail(afterChange)
     expect(afterChange.etag).not.toBe(base.etag)
   })
 
@@ -321,20 +335,20 @@ describe('detail representation ETags', () => {
     await seedPost('sidebar-filler')
     resetRpcCacheStore()
     const withSidebar = await readPost('etag-post', { ifNoneMatch: base.etag! })
-    expect(withSidebar.kind).toBe('ok')
+    expectServedDetail(withSidebar)
     expect(withSidebar.etag).not.toBe(base.etag)
 
     const metricWhere = and(eq(metricTable.type, 'post'), eq(metricTable.ownerId, postId))
     await db.update(metricTable).set({ voteUp: 4 }).where(metricWhere)
     resetRpcCacheStore()
     const withLikes = await readPost('etag-post', { ifNoneMatch: withSidebar.etag! })
-    expect(withLikes.kind).toBe('ok')
+    expectServedDetail(withLikes)
     expect(withLikes.etag).not.toBe(withSidebar.etag)
 
     await db.update(metricTable).set({ publicId: randomUUID() }).where(metricWhere)
     resetRpcCacheStore()
     const withNewKey = await readPost('etag-post', { ifNoneMatch: withLikes.etag! })
-    expect(withNewKey.kind).toBe('ok')
+    expectServedDetail(withNewKey)
     expect(withNewKey.etag).not.toBe(withLikes.etag)
   })
 
@@ -355,7 +369,7 @@ describe('detail representation ETags', () => {
       localization,
     })
 
-    expect(afterReply.kind).toBe('ok')
+    expectServedDetail(afterReply)
     expect(afterReply.etag).not.toBe(base.etag)
   })
 
@@ -377,7 +391,7 @@ describe('detail representation ETags', () => {
       localization,
     })
 
-    expect(afterEdit.kind).toBe('ok')
+    expectServedDetail(afterEdit)
     expect(afterEdit.etag).not.toBe(base.etag)
   })
 
@@ -386,30 +400,23 @@ describe('detail representation ETags', () => {
     await seedComment(postId)
     const result = await readPost('etag-post-fingerprint-shape')
 
-    expect(result.kind).toBe('ok')
-    const critical = unsafeCast<{ critical?: { commentsFingerprint?: string } } | undefined>(result.payload)?.critical
+    const critical = expectServedDetail(result).critical
     expect(critical?.commentsFingerprint).toBeTruthy()
     expect(critical?.commentsFingerprint).not.toMatch(/[0-9a-f]{64}/)
   })
 
   it('post: a real settings save (new snapshot revision) invalidates the old ETag', async () => {
     await seedPost('etag-post')
-    const first = await callRpc('/public/content/posts/bySlug', { slug: 'etag-post' }, makePublicCtx({ db }))
-    const base = await parseRpcJson<DetailResult>(first)
+    const first = await readPost('etag-post')
+    const baseEtag = first.etag
+    expect(baseEtag).toBeTruthy()
 
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, title: 'Renamed site' },
     })
-    const res = await callRpc(
-      '/public/content/posts/bySlug',
-      { slug: 'etag-post', ifNoneMatch: base.etag! },
-      makePublicCtx({ db }),
-    )
-    const afterSave = await parseRpcJson<DetailResult>(res)
-
-    expect(afterSave.kind).toBe('ok')
-    expect(afterSave.etag).not.toBe(base.etag)
+    const res = await callRpc('/public/content/posts/bySlug', {}, makePublicCtx({ db }), { 'If-None-Match': baseEtag! })
+    expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 
   it('post: a draft preview never carries or honours the published ETag', async () => {
@@ -425,31 +432,32 @@ describe('detail representation ETags', () => {
       body,
     })
 
-    const readDraft = (ifNoneMatch?: string) =>
-      callRpc(
+    const readDraft = async (ifNoneMatch?: string) => {
+      const res = await callRpc(
         '/public/content/posts/bySlug',
-        ifNoneMatch === undefined ? { slug: 'secret' } : { slug: 'secret', ifNoneMatch },
+        { slug: 'secret' },
         makeAuthedCtx({ role: 'author', userId: '1', db, localization: LOCALIZATION }),
-      ).then((res) => parseRpcJson<{ kind: string; etag: string | null; payload: { draftMarker: string } }>(res))
+        ifNoneMatch === undefined ? undefined : { 'If-None-Match': ifNoneMatch },
+      )
+      return { etag: res.headers.get('ETag'), body: await parseRpcJson<{ draftMarker: string }>(res) }
+    }
 
     const first = await readDraft()
-    expect(first.kind).toBe('ok')
     expect(first.etag).toBeNull()
-    expect(first.payload.draftMarker).toBe('draft')
+    expect(first.body.draftMarker).toBe('draft')
 
     const repeated = await readDraft('W/"stale"')
-    expect(repeated.kind).toBe('ok')
     expect(repeated.etag).toBeNull()
-    expect(repeated.payload.draftMarker).toBe('draft')
+    expect(repeated.body.draftMarker).toBe('draft')
   })
 
   it('page: the same representation still answers not-modified', async () => {
     await seedPage('etag-page')
     const first = await readPage('etag-page')
-    expect(first.kind).toBe('ok')
+    expect(first.etag).toBeTruthy()
 
     const repeated = await readPage('etag-page', { ifNoneMatch: first.etag! })
-    expect(repeated.kind).toBe('not-modified')
+    expect(notModifiedEtag(repeated)).toBe(first.etag)
   })
 
   it.each<[string, Partial<AppLocalization>]>([
@@ -463,7 +471,7 @@ describe('detail representation ETags', () => {
       ifNoneMatch: base.etag!,
       localization: { ...LOCALIZATION, ...override },
     })
-    expect(afterChange.kind).toBe('ok')
+    expectServedDetail(afterChange)
     expect(afterChange.etag).not.toBe(base.etag)
   })
 
@@ -479,7 +487,7 @@ describe('detail representation ETags', () => {
     resetRpcCacheStore()
 
     const republished = await readPage('etag-page', { ifNoneMatch: base.etag! })
-    expect(republished.kind).toBe('ok')
+    expectServedDetail(republished)
     expect(republished.etag).not.toBe(base.etag)
   })
 
@@ -488,7 +496,7 @@ describe('detail representation ETags', () => {
     const published = await readPage('about')
 
     const draft = await readPage('about', { draft: true, ifNoneMatch: published.etag! })
-    expect(draft.kind).toBe('ok')
+    expectServedDetail(draft)
     expect(draft.etag).toBeNull()
   })
 })

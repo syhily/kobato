@@ -25,7 +25,12 @@ function makePayload(overrides: Record<string, unknown> = {}) {
 
 function stubWith(payload: Record<string, unknown>, etag: string | null = null): StubKobato {
   return createStubKobato({
-    'public.content.pages.bySlug': () => ({ kind: 'ok', etag, payload }),
+    'public.content.pages.bySlug': (_input, { responseHeaders }) => {
+      if (etag !== null) {
+        responseHeaders.set('ETag', etag)
+      }
+      return payload
+    },
     'public.content.comments.byKey': () => ({ comments: [], totalCount: 0 }),
     'public.webmentions.list': () => ({ webmentions: [] }),
   })

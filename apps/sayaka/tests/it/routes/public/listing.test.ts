@@ -1,7 +1,14 @@
 import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, loaderData, loaderHeaders, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
+import {
+  stubWithEtag,
+  conditionalStubResponse,
+  createStubKobato,
+  loaderData,
+  loaderHeaders,
+  stubCallsFor,
+} from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
@@ -35,10 +42,7 @@ function args<Params extends Record<string, string>>(
 describe('routes/category.list loader — listing revalidation', () => {
   it('answers 304 with the listing headers on a repeat request', async () => {
     const stub = createStubKobato({
-      'public.content.posts.list': (input) =>
-        input.ifNoneMatch === LIST_ETAG
-          ? { kind: 'not-modified', etag: LIST_ETAG }
-          : { kind: 'ok', etag: LIST_ETAG, listing: makeListing() },
+      'public.content.posts.list': conditionalStubResponse(LIST_ETAG, makeListing()),
     })
 
     const first = await categoryLoader(args(stub, new Request('http://localhost/cats/general'), { slug: 'general' }))
@@ -79,7 +83,7 @@ describe('routes/category.list loader', () => {
   it('returns the canonical payload (title/seo) for a real category', async () => {
     const listing = makeListing({ title: 'general', seo: [{ name: 'robots', content: 'index,follow' }] })
     const stub = createStubKobato({
-      'public.content.posts.list': () => ({ kind: 'ok', etag: LIST_ETAG, listing }),
+      'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData>(
@@ -91,7 +95,7 @@ describe('routes/category.list loader', () => {
 
   it('forwards the category scope, page number, and conditional etag to kobato', async () => {
     const stub = createStubKobato({
-      'public.content.posts.list': () => ({ kind: 'ok', etag: LIST_ETAG, listing: makeListing() }),
+      'public.content.posts.list': stubWithEtag(LIST_ETAG, makeListing()),
     })
 
     await categoryLoader(
@@ -106,14 +110,13 @@ describe('routes/category.list loader', () => {
     expect(calls[0]?.input).toEqual({
       scope: { type: 'category', slug: 'general' },
       num: '2',
-      ifNoneMatch: LIST_ETAG,
     })
   })
 
   it('relays hidden posts untouched for public category visitors', async () => {
     const listing = makeListing({ resolvedPosts: [{ slug: 'hidden-0', visible: false }] })
     const stub = createStubKobato({
-      'public.content.posts.list': () => ({ kind: 'ok', etag: LIST_ETAG, listing }),
+      'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData>(
@@ -125,7 +128,7 @@ describe('routes/category.list loader', () => {
   it('relays hidden posts untouched for admin category visitors', async () => {
     const listing = makeListing({ resolvedPosts: [{ slug: 'hidden-1', visible: false }] })
     const stub = createStubKobato({
-      'public.content.posts.list': () => ({ kind: 'ok', etag: LIST_ETAG, listing }),
+      'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData>(
@@ -151,7 +154,7 @@ describe('routes/tag.list loader', () => {
   it('returns the canonical payload for a real tag', async () => {
     const listing = makeListing({ title: 'typescript', rootPath: '/tags/typescript' })
     const stub = createStubKobato({
-      'public.content.posts.list': () => ({ kind: 'ok', etag: LIST_ETAG, listing }),
+      'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData>(
@@ -162,7 +165,7 @@ describe('routes/tag.list loader', () => {
 
   it('forwards the tag scope to kobato', async () => {
     const stub = createStubKobato({
-      'public.content.posts.list': () => ({ kind: 'ok', etag: LIST_ETAG, listing: makeListing() }),
+      'public.content.posts.list': stubWithEtag(LIST_ETAG, makeListing()),
     })
 
     await tagLoader(args(stub, new Request('http://localhost/tags/typescript'), { slug: 'typescript' }))
@@ -174,7 +177,7 @@ describe('routes/tag.list loader', () => {
   it('relays hidden tag posts untouched for public visitors', async () => {
     const listing = makeListing({ resolvedPosts: [{ slug: 'hidden-tag', visible: false }] })
     const stub = createStubKobato({
-      'public.content.posts.list': () => ({ kind: 'ok', etag: LIST_ETAG, listing }),
+      'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData>(
@@ -202,7 +205,7 @@ describe('routes/search.list loader', () => {
       seo: [{ name: 'robots', content: 'noindex,follow' }],
     })
     const stub = createStubKobato({
-      'public.content.search': () => ({ kind: 'ok', etag: LIST_ETAG, listing }),
+      'public.content.search': stubWithEtag(LIST_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData>(
@@ -215,7 +218,7 @@ describe('routes/search.list loader', () => {
 
   it('forwards the keyword and page number to kobato', async () => {
     const stub = createStubKobato({
-      'public.content.search': () => ({ kind: 'ok', etag: LIST_ETAG, listing: makeListing() }),
+      'public.content.search': stubWithEtag(LIST_ETAG, makeListing()),
     })
 
     await searchLoader(
@@ -229,7 +232,7 @@ describe('routes/search.list loader', () => {
   it('relays hidden posts untouched in public search results', async () => {
     const listing = makeListing({ resolvedPosts: [{ slug: 'hidden-search', visible: false }] })
     const stub = createStubKobato({
-      'public.content.search': () => ({ kind: 'ok', etag: LIST_ETAG, listing }),
+      'public.content.search': stubWithEtag(LIST_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData>(

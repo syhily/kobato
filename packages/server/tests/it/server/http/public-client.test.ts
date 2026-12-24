@@ -52,10 +52,6 @@ describe('createKobatoPublicClient against the real Hono app (external headless 
 
     const home = await client.content.home({})
 
-    expect(home.kind).toBe('ok')
-    if (home.kind !== 'ok') {
-      throw new Error(`expected an ok listing, got ${home.kind}`)
-    }
-    expect(home.etag).toEqual(expect.any(String))
+    expect('pageNum' in home && 'resolvedPosts' in home).toBe(true)
   })
 })

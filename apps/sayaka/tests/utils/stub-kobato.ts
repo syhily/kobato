@@ -22,6 +22,7 @@ export function makeSayakaLoaderArgs<Params extends Record<string, string>>(inpu
   request: Request
   params: Params
 }): { args: SayakaLoaderArgs<Params>; ctx: SayakaRequestContext } {
+  input.stub.setInboundRequest(input.request)
   const ctx = createSayakaRequestContext({
     cspNonce: 'nonce-under-test',
     client: input.stub.client,

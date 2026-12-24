@@ -1,7 +1,7 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Actor } from '@kobato/server/domains/auth/rbac'
 
-import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'

@@ -1,4 +1,4 @@
-import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 
 import { pagePath } from '@kobato/server/domains/content/urls'
 import { contentNotFound } from '@kobato/server/http/content-not-found'

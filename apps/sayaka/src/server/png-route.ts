@@ -1,4 +1,4 @@
-import { notFound } from '@/server/unwrap'
+import { notFound } from '@/server/content-response'
 
 function requirePngStem(filename: string | undefined): string {
   if (!filename?.endsWith('.png')) {

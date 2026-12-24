@@ -1,4 +1,4 @@
-import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'

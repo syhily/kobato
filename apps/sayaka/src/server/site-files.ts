@@ -4,7 +4,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { PUBLIC_REVALIDATED_CACHE_CONTROL, contentEtag, notModifiedVerdict } from '@kobato/api/floor/utils/etag'
 
-import { unwrapResource } from '@/server/unwrap'
+import { unwrapResource } from '@/server/resource-response'
 
 const MANIFEST_CACHE_CONTROL = 'public, no-cache'
 const REDIRECT_CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800, immutable'

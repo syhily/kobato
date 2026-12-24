@@ -1,4 +1,5 @@
-import type { ContentRedirectSignal, HomeExtra } from '@kobato/api/contracts/public/content'
+import type { HomeExtra } from '@kobato/api/contracts/public/content'
+import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'

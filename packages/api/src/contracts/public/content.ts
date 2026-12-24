@@ -16,6 +16,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { roleSchema } from '@kobato/api/contracts/primitives'
 import { detailPageCommentsSchema } from '@kobato/api/contracts/public/comments'
+import { contentNotModifiedSignalSchema, contentRedirectSignalSchema } from '@kobato/api/floor/catalog/content-signals'
 import {
   categorySchema,
   tagSchema,
@@ -34,25 +35,6 @@ import { blogSettingsBundleShape } from '@kobato/api/floor/settings/sections/reg
 import { frontendRumBootstrapSchema } from '@kobato/api/floor/settings/telemetry/rum'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-export const contentRedirectSignalSchema = z.object({
-  kind: z.literal('redirect'),
-  to: z.string().trim(),
-  status: z.union([z.literal(301), z.literal(302)]),
-})
-export type ContentRedirectSignal = z.output<typeof contentRedirectSignalSchema>
-
-const contentNotModifiedSignalSchema = z.object({
-  kind: z.literal('not-modified'),
-  etag: z.string().trim(),
-})
-export type ContentNotModifiedSignal = z.output<typeof contentNotModifiedSignalSchema>
-
-export type ContentSignal = ContentRedirectSignal | ContentNotModifiedSignal
-
-export function isContentRedirectSignal(value: unknown): value is ContentRedirectSignal {
-  return contentRedirectSignalSchema.validate(value)
-}
 
 export const contentBootstrapInputSchema = z
   .object({
@@ -161,11 +143,7 @@ export const contentHomeInputSchema = z.object({
 export const contentHomeOutputSchema = z.union([
   contentRedirectSignalSchema,
   contentNotModifiedSignalSchema,
-  z.object({
-    kind: z.literal('ok'),
-    etag: z.string().trim(),
-    listing: homeListingPageLoaderDataSchema,
-  }),
+  homeListingPageLoaderDataSchema,
 ])
 export type ContentHomeOutput = z.output<typeof contentHomeOutputSchema>
 
@@ -178,11 +156,7 @@ export const contentPostsListInputSchema = z.object({
 export const contentPostsListOutputSchema = z.union([
   contentRedirectSignalSchema,
   contentNotModifiedSignalSchema,
-  z.object({
-    kind: z.literal('ok'),
-    etag: z.string().trim(),
-    listing: listingPageLoaderDataSchema,
-  }),
+  listingPageLoaderDataSchema,
 ])
 export type ContentPostsListOutput = z.output<typeof contentPostsListOutputSchema>
 
@@ -234,7 +208,7 @@ export const postDetailPayloadSchema: z.ZodType<PostDetailPayload> = z.looseObje
 export const contentPostBySlugOutputSchema = z.union([
   contentRedirectSignalSchema,
   contentNotModifiedSignalSchema,
-  z.object({ kind: z.literal('ok'), etag: z.string().trim().nullable(), payload: postDetailPayloadSchema }),
+  postDetailPayloadSchema,
 ])
 export type ContentPostBySlugOutput = z.output<typeof contentPostBySlugOutputSchema>
 
@@ -265,7 +239,7 @@ export const pageDetailPayloadSchema: z.ZodType<PageDetailPayload> = z.looseObje
 export const contentPageBySlugOutputSchema = z.union([
   contentRedirectSignalSchema,
   contentNotModifiedSignalSchema,
-  z.object({ kind: z.literal('ok'), etag: z.string().trim().nullable(), payload: pageDetailPayloadSchema }),
+  pageDetailPayloadSchema,
 ])
 export type ContentPageBySlugOutput = z.output<typeof contentPageBySlugOutputSchema>
 
@@ -286,11 +260,7 @@ export const contentSearchInputSchema = z.object({
 export const contentSearchOutputSchema = z.union([
   contentRedirectSignalSchema,
   contentNotModifiedSignalSchema,
-  z.object({
-    kind: z.literal('ok'),
-    etag: z.string().trim(),
-    listing: listingPageLoaderDataSchema,
-  }),
+  listingPageLoaderDataSchema,
 ])
 export type ContentSearchOutput = z.output<typeof contentSearchOutputSchema>
 
@@ -305,26 +275,12 @@ export const archivesPayloadSchema = z.object({
   listingNowIso: z.string().trim(),
 })
 
-export const contentCategoriesListOutputSchema = z.union([
-  contentNotModifiedSignalSchema,
-  z.object({
-    kind: z.literal('ok'),
-    etag: z.string().trim(),
-    payload: categoriesListPayloadSchema,
-  }),
-])
+export const contentCategoriesListOutputSchema = z.union([contentNotModifiedSignalSchema, categoriesListPayloadSchema])
 export type ContentCategoriesListOutput = z.output<typeof contentCategoriesListOutputSchema>
 
 export const contentArchivesInputSchema = z.object({
   ifNoneMatch: z.string().trim().optional(),
 })
 
-export const contentArchivesOutputSchema = z.union([
-  contentNotModifiedSignalSchema,
-  z.object({
-    kind: z.literal('ok'),
-    etag: z.string().trim(),
-    payload: archivesPayloadSchema,
-  }),
-])
+export const contentArchivesOutputSchema = z.union([contentNotModifiedSignalSchema, archivesPayloadSchema])
 export type ContentArchivesOutput = z.output<typeof contentArchivesOutputSchema>

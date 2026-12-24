@@ -1,4 +1,4 @@
-import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { likeCacheKeyParts } from '@kobato/server/domains/posts/search-query'

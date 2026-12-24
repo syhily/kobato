@@ -28,19 +28,28 @@ afterEach(async () => {
   await resetAllBatchers()
 })
 
-type CategoryListResult = { kind: string; etag?: string; payload?: { categories: { name: string }[] } }
-type PostDetailResult = { kind: string; etag?: string | null; payload?: { post: { title: string } } }
+function categoryNamesOf(body: CategoryListBody): string[] {
+  return 'categories' in body ? body.categories.map((c) => c.name) : []
+}
 
-async function readCategories(): Promise<CategoryListResult> {
+type CategoryListBody = { categories: { name: string }[] } | { kind: 'not-modified'; etag: string }
+type PostDetailBody = { post: { title: string } } | { kind: 'not-modified'; etag: string }
+interface RpcEnvelope<T> {
+  etag: string | null
+  body: T
+}
+
+async function readCategories(): Promise<RpcEnvelope<CategoryListBody>> {
   const res = await callRpc('/public/content/categories/list', {}, makePublicCtx({ db }))
-  return parseRpcJson<CategoryListResult>(res)
+  return { etag: res.headers.get('ETag'), body: await parseRpcJson<CategoryListBody>(res) }
 }
 
 async function readPost(slug: string, ifNoneMatch?: string): Promise<Response> {
   return callRpc(
     '/public/content/posts/bySlug',
-    ifNoneMatch === undefined ? { slug } : { slug, ifNoneMatch },
+    { slug },
     makePublicCtx({ db }),
+    ifNoneMatch === undefined ? undefined : { 'If-None-Match': ifNoneMatch },
   )
 }
 
@@ -68,13 +77,12 @@ describe('public content read cache', () => {
     await seedCategory('Tech')
 
     const first = await readCategories()
-    expect(first.kind).toBe('ok')
-    expect(first.payload?.categories.map((category) => category.name)).toEqual(['Tech'])
+    expect(first.body).toMatchObject({ categories: [{ name: 'Tech' }] })
 
     await seedCategory('News')
 
     const cached = await readCategories()
-    expect(cached.payload?.categories.map((category) => category.name)).toEqual(['Tech'])
+    expect(categoryNamesOf(cached.body)).toEqual(['Tech'])
 
     await call(
       adminCategoriesRouter.upsert,
@@ -83,31 +91,32 @@ describe('public content read cache', () => {
     )
 
     const fresh = await readCategories()
-    expect(fresh.payload?.categories.map((category) => category.name)).toEqual(
-      expect.arrayContaining(['Tech', 'News', 'Life']),
-    )
+    expect(categoryNamesOf(fresh.body)).toEqual(expect.arrayContaining(['Tech', 'News', 'Life']))
   })
 
   it('answers not-modified from a cached entry without recomputing the listing', async () => {
     await seedCategory('Tech')
 
     const first = await readCategories()
-    const res = await callRpc('/public/content/categories/list', { ifNoneMatch: first.etag }, makePublicCtx({ db }))
-    const repeated = await parseRpcJson<{ kind: string }>(res)
-    expect(repeated.kind).toBe('not-modified')
+    const res = await callRpc(
+      '/public/content/categories/list',
+      {},
+      makePublicCtx({ db }),
+      first.etag === null ? undefined : { 'If-None-Match': first.etag },
+    )
+    expect(await parseRpcJson<CategoryListBody>(res)).toEqual({ kind: 'not-modified', etag: first.etag })
   })
 
   it('serves posts.bySlug from the cache until an admin delete revalidates it', async () => {
     const postId = await seedPost('cached-post', 'Original Title')
 
-    const first = await parseRpcJson<PostDetailResult>(await readPost('cached-post'))
-    expect(first.kind).toBe('ok')
-    expect(first.payload?.post.title).toBe('Original Title')
+    const firstBody = await parseRpcJson<PostDetailBody>(await readPost('cached-post'))
+    expect('post' in firstBody && firstBody.post.title).toBe('Original Title')
 
     await db.update(postTable).set({ title: 'Changed Title' }).where(eq(postTable.id, postId))
 
-    const cached = await parseRpcJson<PostDetailResult>(await readPost('cached-post'))
-    expect(cached.payload?.post.title).toBe('Original Title')
+    const cachedBody = await parseRpcJson<PostDetailBody>(await readPost('cached-post'))
+    expect('post' in cachedBody && cachedBody.post.title).toBe('Original Title')
 
     await call(adminPostsRouter.delete, { id: String(postId) }, { context: makeAuthedCtx({ db }) })
 
@@ -118,11 +127,12 @@ describe('public content read cache', () => {
   it('answers not-modified for a detail repeat with the cached etag', async () => {
     await seedPost('cached-post', 'Original Title')
 
-    const first = await parseRpcJson<PostDetailResult>(await readPost('cached-post'))
-    expect(first.etag).toBeTruthy()
+    const firstRes = await readPost('cached-post')
+    const etag = firstRes.headers.get('ETag')
+    expect(etag).toBeTruthy()
 
-    const repeated = await parseRpcJson<PostDetailResult>(await readPost('cached-post', first.etag!))
-    expect(repeated.kind).toBe('not-modified')
-    expect(repeated.etag).toBe(first.etag)
+    const repeatedRes = await readPost('cached-post', etag!)
+    expect(repeatedRes.headers.get('ETag')).toBe(etag)
+    expect(await parseRpcJson<PostDetailBody>(repeatedRes)).toEqual({ kind: 'not-modified', etag })
   })
 })

@@ -1,4 +1,4 @@
-import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 
 import { servePublicRead } from '@kobato/server/http/pipelines/public-read'
@@ -21,57 +21,60 @@ beforeEach(() => {
 })
 
 describe('public read runner', () => {
-  it('passes a redirect signal through untouched and records no page view', async () => {
+  it('passes a redirect signal through untouched and records no page view or etag header', async () => {
     const context = makePublicCtx()
     const signal = redirect()
 
-    const verdict = await servePublicRead(
-      context,
-      ETAG,
-      () => Promise.resolve(signal),
-      (value, etag) => ({ kind: 'served', etag, value }),
-    )
+    const verdict = await servePublicRead(context, ETAG, () => Promise.resolve(signal))
 
     expect(verdict).toBe(signal)
+    expect(context.responseHeaders.get('ETag')).toBeNull()
     expect(trackPageView).not.toHaveBeenCalled()
   })
 
-  it('a matching If-None-Match yields not-modified and records no page view', async () => {
+  it('sets the ETag response header and answers not-modified on a matching If-None-Match without a page view', async () => {
     const context = makePublicCtx()
     const load = vi.fn(() => Promise.resolve({ etag: ETAG, target: null, payload: 'listing' }))
 
-    const verdict = await servePublicRead(context, ETAG, load, (value, etag) => ({ kind: 'served', etag, value }))
+    const verdict = await servePublicRead(context, ETAG, load)
 
     expect(verdict).toEqual({ kind: 'not-modified', etag: ETAG })
+    expect(context.responseHeaders.get('ETag')).toBe(ETAG)
     expect(load).toHaveBeenCalledTimes(1)
     expect(trackPageView).not.toHaveBeenCalled()
   })
 
-  it('a non-matching If-None-Match is served instead', async () => {
-    const context = makePublicCtx()
+  it('honours the If-None-Match HTTP request header ahead of the legacy body field', async () => {
+    const context = makePublicCtx({ headers: { 'If-None-Match': ETAG } })
 
-    const verdict = await servePublicRead(
-      context,
-      OTHER_ETAG,
-      () => Promise.resolve({ etag: ETAG, target: null, payload: 'payload' }),
-      (value, etag) => ({ kind: 'served', etag, value }),
+    const verdict = await servePublicRead(context, OTHER_ETAG, () =>
+      Promise.resolve({ etag: ETAG, target: null, payload: 'listing' }),
     )
 
-    expect(verdict).toEqual({ kind: 'served', etag: ETAG, value: 'payload' })
+    expect(verdict).toEqual({ kind: 'not-modified', etag: ETAG })
+    expect(trackPageView).not.toHaveBeenCalled()
+  })
+
+  it('serves the bare DTO and sets ETag for a non-matching If-None-Match', async () => {
+    const context = makePublicCtx()
+
+    const verdict = await servePublicRead(context, OTHER_ETAG, () =>
+      Promise.resolve({ etag: ETAG, target: null, payload: 'body-html-resolved' }),
+    )
+
+    expect(verdict).toBe('body-html-resolved')
+    expect(context.responseHeaders.get('ETag')).toBe(ETAG)
   })
 
   it('a served read records exactly one page view with the read target and shared options', async () => {
     const context = makePublicCtx({ clientAddress: '203.0.113.9' })
     const target: EntityTarget = { type: 'post', ownerId: 7 }
 
-    const verdict = await servePublicRead(
-      context,
-      OTHER_ETAG,
-      () => Promise.resolve({ etag: ETAG, target, payload: 'body-html-resolved' }),
-      (value, etag) => ({ kind: 'served', etag, value }),
+    const verdict = await servePublicRead(context, OTHER_ETAG, () =>
+      Promise.resolve({ etag: ETAG, target, payload: 'body-html-resolved' }),
     )
 
-    expect(verdict).toEqual({ kind: 'served', etag: ETAG, value: 'body-html-resolved' })
+    expect(verdict).toBe('body-html-resolved')
     expect(trackPageView).toHaveBeenCalledTimes(1)
     expect(trackPageView).toHaveBeenCalledWith(context.requestFacts, target, {
       isAdmin: false,
@@ -82,12 +85,7 @@ describe('public read runner', () => {
   it('an admin viewer is tracked with isAdmin in the shared options', async () => {
     const context = makeAuthedCtx({ role: 'admin', clientAddress: '198.51.100.4' })
 
-    await servePublicRead(
-      context,
-      OTHER_ETAG,
-      () => Promise.resolve({ etag: ETAG, target: null, payload: 'listing' }),
-      (value, etag) => ({ kind: 'served', etag, value }),
-    )
+    await servePublicRead(context, OTHER_ETAG, () => Promise.resolve({ etag: ETAG, target: null, payload: 'listing' }))
 
     expect(trackPageView).toHaveBeenCalledWith(context.requestFacts, null, {
       isAdmin: true,
@@ -95,17 +93,15 @@ describe('public read runner', () => {
     })
   })
 
-  it('a null etag is always served, even against a catch-all If-None-Match', async () => {
+  it('a null etag is always served without an ETag header, even against a catch-all If-None-Match', async () => {
     const context = makePublicCtx()
 
-    const verdict = await servePublicRead(
-      context,
-      '*',
-      () => Promise.resolve({ etag: null, target: null, payload: 'payload' }),
-      (value, etag) => ({ kind: 'served', etag, value }),
+    const verdict = await servePublicRead(context, '*', () =>
+      Promise.resolve({ etag: null, target: null, payload: 'payload' }),
     )
 
-    expect(verdict).toEqual({ kind: 'served', etag: null, value: 'payload' })
+    expect(verdict).toBe('payload')
+    expect(context.responseHeaders.get('ETag')).toBeNull()
     expect(trackPageView).toHaveBeenCalledWith(context.requestFacts, null, {
       isAdmin: false,
       clientAddress: context.clientAddress,

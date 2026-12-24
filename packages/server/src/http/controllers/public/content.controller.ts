@@ -1,9 +1,5 @@
-import type {
-  ContentRedirectSignal,
-  DetailCriticalPayload,
-  PageDetailPayload,
-  PostDetailPayload,
-} from '@kobato/api/contracts/public/content'
+import type { DetailCriticalPayload, PageDetailPayload, PostDetailPayload } from '@kobato/api/contracts/public/content'
+import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
@@ -14,12 +10,11 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 import {
   archivesPayloadSchema,
   categoriesListPayloadSchema,
-  contentRedirectSignalSchema,
   homeListingPageLoaderDataSchema,
-  isContentRedirectSignal,
   pageDetailPayloadSchema,
   postDetailPayloadSchema,
 } from '@kobato/api/contracts/public/content'
+import { contentRedirectSignalSchema, isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { listingPageLoaderDataSchema } from '@kobato/api/floor/catalog/schema'
 import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
 import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
@@ -72,7 +67,6 @@ const cachedPostDetailSchema = z.union([
     target: targetDescriptorSchema,
     payload: postDetailPayloadSchema,
   }),
-  contentRedirectSignalSchema,
 ])
 const cachedPageDetailSchema = z.union([
   z.object({
@@ -80,7 +74,6 @@ const cachedPageDetailSchema = z.union([
     target: targetDescriptorSchema,
     payload: pageDetailPayloadSchema,
   }),
-  contentRedirectSignalSchema,
 ])
 
 const impl = implementForAccess(contentContract, 'public')
@@ -175,92 +168,82 @@ async function scopedPostsListing({
 }
 
 const home = impl.home.handler(async ({ input, context }) => {
-  return servePublicRead(
-    context,
-    input.ifNoneMatch,
-    async () => {
-      const listing = await rpcReadCache(
-        context,
-        'listing',
-        ['content.home', input.num ?? null],
-        LISTING_READ_CACHE,
-        () =>
-          loadHomeData({
-            db: context.db,
-            session: context.session,
-            num: input.num,
-            locale: context.localization.locale,
-            settings: context.settings,
-            revision: context.localization.revisions.listing,
-          }),
-        cachedHomeListingSchema,
-      )
-      if (isContentRedirectSignal(listing)) {
-        return listing
-      }
-      return { etag: listingEtagFor(context, listing), target: null, payload: listing }
-    },
-    (listing, etag) => ({ kind: 'ok', etag, listing }),
-  )
+  return servePublicRead(context, input.ifNoneMatch, async () => {
+    const listing = await rpcReadCache(
+      context,
+      'listing',
+      ['content.home', input.num ?? null],
+      LISTING_READ_CACHE,
+      () =>
+        loadHomeData({
+          db: context.db,
+          session: context.session,
+          num: input.num,
+          locale: context.localization.locale,
+          settings: context.settings,
+          revision: context.localization.revisions.listing,
+        }),
+      cachedHomeListingSchema,
+    )
+    if (isContentRedirectSignal(listing)) {
+      return listing
+    }
+    return { etag: listingEtagFor(context, listing), target: null, payload: listing }
+  })
 })
 
 const postsList = impl.posts.list.handler(async ({ input, context }) => {
   const db = context.db
 
-  return servePublicRead(
-    context,
-    input.ifNoneMatch,
-    async () => {
-      const listing = await rpcReadCache(
-        context,
-        'listing',
-        ['content.posts.list', input.scope.type, input.scope.slug, input.num ?? null],
-        LISTING_READ_CACHE,
-        async () => {
-          if (input.scope.type === 'tag') {
-            const tag = await findTagBySlug(db, input.scope.slug)
-            if (!tag) {
-              contentNotFound()
-            }
-
-            return scopedPostsListing({
-              db,
-              num: input.num,
-              filters: { includeHidden: true, includeScheduled: false, tag: tag.name },
-              rootPath: `/tags/${tag.slug}`,
-              title: tag.name,
-              locale: context.localization.locale,
-              settings: context.settings,
-              ogImageUrl: tag.ogImage || undefined,
-            })
-          }
-
-          const category = await findCategoryBySlug(db, input.scope.slug)
-          if (!category) {
+  return servePublicRead(context, input.ifNoneMatch, async () => {
+    const listing = await rpcReadCache(
+      context,
+      'listing',
+      ['content.posts.list', input.scope.type, input.scope.slug, input.num ?? null],
+      LISTING_READ_CACHE,
+      async () => {
+        if (input.scope.type === 'tag') {
+          const tag = await findTagBySlug(db, input.scope.slug)
+          if (!tag) {
             contentNotFound()
           }
 
           return scopedPostsListing({
             db,
             num: input.num,
-            filters: { includeHidden: true, includeScheduled: false, categoryId: category.id },
-            rootPath: `/cats/${category.slug}`,
-            title: category.name,
-            description: category.description,
+            filters: { includeHidden: true, includeScheduled: false, tag: tag.name },
+            rootPath: `/tags/${tag.slug}`,
+            title: tag.name,
             locale: context.localization.locale,
             settings: context.settings,
-            ogImageUrl: category.og ?? `/images/og/cats/${category.slug}.png`,
+            ogImageUrl: tag.ogImage || undefined,
           })
-        },
-        cachedScopedListingSchema,
-      )
-      if (isContentRedirectSignal(listing)) {
-        return listing
-      }
-      return { etag: listingEtagFor(context, listing), target: null, payload: listing }
-    },
-    (listing, etag) => ({ kind: 'ok', etag, listing }),
-  )
+        }
+
+        const category = await findCategoryBySlug(db, input.scope.slug)
+        if (!category) {
+          contentNotFound()
+        }
+
+        return scopedPostsListing({
+          db,
+          num: input.num,
+          filters: { includeHidden: true, includeScheduled: false, categoryId: category.id },
+          rootPath: `/cats/${category.slug}`,
+          title: category.name,
+          description: category.description,
+          locale: context.localization.locale,
+          settings: context.settings,
+          ogImageUrl: category.og ?? `/images/og/cats/${category.slug}.png`,
+        })
+      },
+      cachedScopedListingSchema,
+    )
+    if (isContentRedirectSignal(listing)) {
+      return listing
+    }
+    return { etag: listingEtagFor(context, listing), target: null, payload: listing }
+  })
 })
 
 const search = impl.use(resourceRateLimit).search.handler(async ({ input, context }) => {
@@ -269,77 +252,62 @@ const search = impl.use(resourceRateLimit).search.handler(async ({ input, contex
     clientAddress: context.clientAddress,
     requestFacts: context.requestFacts,
   }
-  return servePublicRead(
-    context,
-    input.ifNoneMatch,
-    async () => {
-      const listing = await searchPipeline(context.db, {
-        keyword: input.keyword,
-        num: input.num,
-        locale: context.localization.locale,
-        settings: context.settings,
-        auditContext,
-      })
-      if (isContentRedirectSignal(listing)) {
-        return listing
-      }
-      return { etag: listingEtagFor(context, listing), target: null, payload: listing }
-    },
-    (listing, etag) => ({ kind: 'ok', etag, listing }),
-  )
+  return servePublicRead(context, input.ifNoneMatch, async () => {
+    const listing = await searchPipeline(context.db, {
+      keyword: input.keyword,
+      num: input.num,
+      locale: context.localization.locale,
+      settings: context.settings,
+      auditContext,
+    })
+    if (isContentRedirectSignal(listing)) {
+      return listing
+    }
+    return { etag: listingEtagFor(context, listing), target: null, payload: listing }
+  })
 })
 
 const categoriesList = impl.categories.list.handler(async ({ input, context }) =>
-  servePublicRead(
-    context,
-    input.ifNoneMatch,
-    async () => {
-      const payload = await rpcReadCache(
-        context,
-        'listing',
-        ['content.categories.list'],
-        LISTING_READ_CACHE,
-        async () => ({
-          categories: await listAllCategories(context.db),
-        }),
-        categoriesListPayloadSchema,
-      )
-      return { etag: listingEtagFor(context, payload), target: null, payload }
-    },
-    (value, etag) => ({ kind: 'ok', etag, payload: value }),
-  ),
+  servePublicRead(context, input.ifNoneMatch, async () => {
+    const payload = await rpcReadCache(
+      context,
+      'listing',
+      ['content.categories.list'],
+      LISTING_READ_CACHE,
+      async () => ({
+        categories: await listAllCategories(context.db),
+      }),
+      categoriesListPayloadSchema,
+    )
+    return { etag: listingEtagFor(context, payload), target: null, payload }
+  }),
 )
 
 const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, context }) =>
-  servePublicRead(
-    context,
-    input.ifNoneMatch,
-    async () => {
-      const payload = await rpcReadCache(
-        context,
-        'listing',
-        ['content.archives'],
-        LISTING_READ_CACHE,
-        async () => {
-          const db = context.db
-          const listingNowIso = new Date().toISOString()
-          const posts = await listPublicPostCardsPaginated(db, 1, 10_000, {
-            includeHidden: true,
-            includeScheduled: false,
-          })
-          const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
-            likes: true,
-            views: true,
-            comments: false,
-          })
-          return { resolvedPosts, listingNowIso }
-        },
-        archivesPayloadSchema,
-      )
-      return { etag: listingEtagFor(context, payload), target: null, payload }
-    },
-    (value, etag) => ({ kind: 'ok', etag, payload: value }),
-  ),
+  servePublicRead(context, input.ifNoneMatch, async () => {
+    const payload = await rpcReadCache(
+      context,
+      'listing',
+      ['content.archives'],
+      LISTING_READ_CACHE,
+      async () => {
+        const db = context.db
+        const listingNowIso = new Date().toISOString()
+        const posts = await listPublicPostCardsPaginated(db, 1, 10_000, {
+          includeHidden: true,
+          includeScheduled: false,
+        })
+        const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
+          likes: true,
+          views: true,
+          comments: false,
+        })
+        return { resolvedPosts, listingNowIso }
+      },
+      archivesPayloadSchema,
+    )
+    return { etag: listingEtagFor(context, payload), target: null, payload }
+  }),
 )
 
 interface CachedDetailEntry<T> {
@@ -409,19 +377,15 @@ async function loadPostDetailEntry(
 }
 
 const postBySlug = impl.posts.bySlug.handler(async ({ input, context }) => {
-  return servePublicRead(
-    context,
-    input.ifNoneMatch,
-    () =>
-      rpcReadCache(
-        context,
-        'detail',
-        ['content.posts.bySlug', input.slug],
-        DETAIL_READ_CACHE,
-        () => loadPostDetailEntry(context, input.slug),
-        cachedPostDetailSchema,
-      ),
-    (payload, etag) => ({ kind: 'ok', etag, payload }),
+  return servePublicRead(context, input.ifNoneMatch, () =>
+    rpcReadCache(
+      context,
+      'detail',
+      ['content.posts.bySlug', input.slug],
+      DETAIL_READ_CACHE,
+      () => loadPostDetailEntry(context, input.slug),
+      cachedPostDetailSchema,
+    ),
   )
 })
 
@@ -474,19 +438,15 @@ async function loadPageDetailEntry(
 }
 
 const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
-  return servePublicRead(
-    context,
-    input.ifNoneMatch,
-    () =>
-      rpcReadCache(
-        context,
-        'detail',
-        ['content.pages.bySlug', input.slug, input.draft ?? false],
-        DETAIL_READ_CACHE,
-        () => loadPageDetailEntry(context, input.slug, input.draft === true),
-        cachedPageDetailSchema,
-      ),
-    (payload, etag) => ({ kind: 'ok', etag, payload }),
+  return servePublicRead(context, input.ifNoneMatch, () =>
+    rpcReadCache(
+      context,
+      'detail',
+      ['content.pages.bySlug', input.slug, input.draft ?? false],
+      DETAIL_READ_CACHE,
+      () => loadPageDetailEntry(context, input.slug, input.draft === true),
+      cachedPageDetailSchema,
+    ),
   )
 })
 

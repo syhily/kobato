@@ -1,3 +1,4 @@
+import type { ContentNotModifiedSignal, ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
@@ -81,25 +82,43 @@ async function seedTag(name: string, slug: string): Promise<number> {
   return rows[0]!.id
 }
 
-type OkListing = {
-  kind: string
-  etag: string
-  listing: { pageNum: number; totalPage: number; resolvedPosts: { slug: string }[] }
-}
-type NotModified = { kind: string; etag: string }
+import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 
-async function read<T>(
+type ListingRead = ContentNotModifiedSignal | ContentRedirectSignal | ListingPageLoaderData
+
+async function readListing(
   path: string,
-  input: unknown,
+  input: { num?: string; keyword?: string; scope?: { type: 'tag' | 'category'; slug: string }; ifNoneMatch?: string },
   localization: AppLocalization = LOCALIZATION,
   settings?: BlogSettingsBundle | null,
-): Promise<T> {
+): Promise<ListingRead> {
+  const { ifNoneMatch, ...body } = input
   const res = await callRpc(
     path,
-    input,
+    body,
     makePublicCtx({ db, localization, ...(settings === undefined ? {} : { settings }) }),
+    ifNoneMatch === undefined ? undefined : { 'If-None-Match': ifNoneMatch },
   )
-  return parseRpcJson<T>(res)
+  const json = await parseRpcJson<ListingRead>(res)
+  if ('kind' in json) {
+    return json
+  }
+  const etag = res.headers.get('ETag')
+  if (etag === null) {
+    throw new Error(`expected ETag header for served listing ${path}`)
+  }
+  expect(etag).toBeTruthy()
+  return json
+}
+
+async function firstEtag(path: string, input: Parameters<typeof readListing>[1]): Promise<string> {
+  const { ifNoneMatch: _ignored, ...body } = input
+  const res = await callRpc(path, body, makePublicCtx({ db, localization: LOCALIZATION }))
+  const etag = res.headers.get('ETag')
+  if (etag === null) {
+    throw new Error(`expected ETag header for ${path}`)
+  }
+  return etag
 }
 
 function withPageSize(scope: 'posts' | 'search', size: number): BlogSettingsBundle {
@@ -117,16 +136,21 @@ function changedListingRevision(): AppLocalization {
   }
 }
 
+function expectServed(result: ListingRead): ListingPageLoaderData {
+  if ('kind' in result) {
+    throw new Error(`expected served listing DTO, received ${result.kind}`)
+  }
+  return result
+}
+
 describe('listing representation ETags — same representation', () => {
   it('home page 1 answers not-modified on a repeat request', async () => {
     await seedPost({ slug: 'one' })
     await seedPost({ slug: 'two' })
 
-    const first = await read<OkListing>('/public/content/home', {})
-    expect(first.kind).toBe('ok')
-    const repeated = await read<NotModified>('/public/content/home', { ifNoneMatch: first.etag })
-    expect(repeated.kind).toBe('not-modified')
-    expect(repeated.etag).toBe(first.etag)
+    const etag = await firstEtag('/public/content/home', {})
+    const repeated = await readListing('/public/content/home', { ifNoneMatch: etag })
+    expect(repeated).toEqual({ kind: 'not-modified', etag })
   })
 
   it('home page 2 answers not-modified on a repeat request', async () => {
@@ -134,20 +158,22 @@ describe('listing representation ETags — same representation', () => {
       await seedPost({ slug: `p-${i}`, firstPublishedAt: new Date(Date.UTC(2026, 0, i + 1)) })
     }
 
-    const first = await read<OkListing>('/public/content/home', { num: '2' })
-    expect(first.kind).toBe('ok')
-    expect(first.listing.pageNum).toBe(2)
-    const awaited1 = await read<NotModified>('/public/content/home', { num: '2', ifNoneMatch: first.etag })
-    expect(awaited1.kind).toBe('not-modified')
+    expect(expectServed(await readListing('/public/content/home', { num: '2' })).pageNum).toBe(2)
+    const etag = await firstEtag('/public/content/home', { num: '2' })
+    expect(await readListing('/public/content/home', { num: '2', ifNoneMatch: etag })).toEqual({
+      kind: 'not-modified',
+      etag,
+    })
   })
 
   it('search answers not-modified on a repeat request', async () => {
     await seedPost({ slug: 'searchable', title: 'react notes' })
 
-    const first = await read<OkListing>('/public/content/search', { keyword: 'react' })
-    expect(first.kind).toBe('ok')
-    const awaited2 = await read<NotModified>('/public/content/search', { keyword: 'react', ifNoneMatch: first.etag })
-    expect(awaited2.kind).toBe('not-modified')
+    const etag = await firstEtag('/public/content/search', { keyword: 'react' })
+    expect(await readListing('/public/content/search', { keyword: 'react', ifNoneMatch: etag })).toEqual({
+      kind: 'not-modified',
+      etag,
+    })
   })
 
   it('category and tag listings answer not-modified on a repeat request', async () => {
@@ -156,93 +182,98 @@ describe('listing representation ETags — same representation', () => {
     const postId = await seedPost({ slug: 'tagged', categoryId })
     await db.insert(postTag).values({ postId, tagId })
 
-    const category = await read<OkListing>('/public/content/posts/list', {
-      scope: { type: 'category', slug: 'general' },
+    const catInput = { scope: { type: 'category' as const, slug: 'general' } }
+    const catEtag = await firstEtag('/public/content/posts/list', catInput)
+    expect(await readListing('/public/content/posts/list', { ...catInput, ifNoneMatch: catEtag })).toEqual({
+      kind: 'not-modified',
+      etag: catEtag,
     })
-    expect(category.kind).toBe('ok')
-    const awaited3 = await read<NotModified>('/public/content/posts/list', {
-      scope: { type: 'category', slug: 'general' },
-      ifNoneMatch: category.etag,
-    })
-    expect(awaited3.kind).toBe('not-modified')
 
-    const tag = await read<OkListing>('/public/content/posts/list', { scope: { type: 'tag', slug: 'typescript' } })
-    expect(tag.kind).toBe('ok')
-    const awaited4 = await read<NotModified>('/public/content/posts/list', {
-      scope: { type: 'tag', slug: 'typescript' },
-      ifNoneMatch: tag.etag,
+    const tagInput = { scope: { type: 'tag' as const, slug: 'typescript' } }
+    const tagEtag = await firstEtag('/public/content/posts/list', tagInput)
+    expect(await readListing('/public/content/posts/list', { ...tagInput, ifNoneMatch: tagEtag })).toEqual({
+      kind: 'not-modified',
+      etag: tagEtag,
     })
-    expect(awaited4.kind).toBe('not-modified')
   })
 
   it('archives answers not-modified on a repeat request', async () => {
     await seedPost({ slug: 'archived' })
 
-    const first = await read<{ kind: string; etag: string }>('/public/content/archives', {})
-    expect(first.kind).toBe('ok')
-    const awaited5 = await read<NotModified>('/public/content/archives', { ifNoneMatch: first.etag })
-    expect(awaited5.kind).toBe('not-modified')
+    const etag = await firstEtag('/public/content/archives', {})
+    expect(await readListing('/public/content/archives', { ifNoneMatch: etag })).toEqual({
+      kind: 'not-modified',
+      etag,
+    })
   })
 
   it('categories list answers not-modified on a repeat request', async () => {
     await seedCategory('general', 'general')
 
-    const first = await read<{ kind: string; etag: string }>('/public/content/categories/list', {})
-    expect(first.kind).toBe('ok')
-    const awaited6 = await read<NotModified>('/public/content/categories/list', { ifNoneMatch: first.etag })
-    expect(awaited6.kind).toBe('not-modified')
+    const etag = await firstEtag('/public/content/categories/list', {})
+    expect(await readListing('/public/content/categories/list', { ifNoneMatch: etag })).toEqual({
+      kind: 'not-modified',
+      etag,
+    })
   })
 })
 
-describe('listing representation ETags — a changed representation is 200', () => {
+describe('listing representation ETags — a changed representation is served', () => {
   it('a new visible post invalidates the old home tag', async () => {
     await seedPost({ slug: 'first' })
-    const base = await read<OkListing>('/public/content/home', {})
+    const baseEtag = await firstEtag('/public/content/home', {})
 
     await seedPost({ slug: 'second', firstPublishedAt: new Date('2026-02-01') })
     resetRpcCacheStore()
-    const after = await read<OkListing>('/public/content/home', { ifNoneMatch: base.etag })
-
-    expect(after.kind).toBe('ok')
-    expect(after.etag).not.toBe(base.etag)
+    const res = await callRpc('/public/content/home', {}, makePublicCtx({ db, localization: LOCALIZATION }), {
+      'If-None-Match': baseEtag,
+    })
+    const after = await parseRpcJson<ListingRead>(res)
+    expect('kind' in after && after.kind === 'not-modified').toBe(false)
+    expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 
   it('a locale change invalidates the old listing tag', async () => {
     await seedPost({ slug: 'first' })
-    const base = await read<OkListing>('/public/content/home', {})
+    const baseEtag = await firstEtag('/public/content/home', {})
 
-    const after = await read<OkListing>(
+    const res = await callRpc(
       '/public/content/home',
-      { ifNoneMatch: base.etag },
-      { ...LOCALIZATION, locale: 'en-US' },
+      {},
+      makePublicCtx({ db, localization: { ...LOCALIZATION, locale: 'en-US' } }),
+      { 'If-None-Match': baseEtag },
     )
-    expect(after.kind).toBe('ok')
-    expect(after.etag).not.toBe(base.etag)
+    expect('kind' in (await parseRpcJson<ListingRead>(res))).toBe(false)
+    expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 
   it('a listing-generation change invalidates the old tag', async () => {
     await seedPost({ slug: 'first' })
-    const base = await read<OkListing>('/public/content/home', {})
+    const baseEtag = await firstEtag('/public/content/home', {})
 
-    const after = await read<OkListing>('/public/content/home', { ifNoneMatch: base.etag }, changedListingRevision())
-    expect(after.kind).toBe('ok')
-    expect(after.etag).not.toBe(base.etag)
+    const res = await callRpc(
+      '/public/content/home',
+      {},
+      makePublicCtx({ db, localization: changedListingRevision() }),
+      { 'If-None-Match': baseEtag },
+    )
+    expect('kind' in (await parseRpcJson<ListingRead>(res))).toBe(false)
+    expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 
   it('a category rename invalidates the old category tag', async () => {
     const categoryId = await seedCategory('general', 'general')
     await seedPost({ slug: 'tagged', categoryId })
-    const base = await read<OkListing>('/public/content/posts/list', { scope: { type: 'category', slug: 'general' } })
+    const scope = { scope: { type: 'category' as const, slug: 'general' } }
+    const baseEtag = await firstEtag('/public/content/posts/list', scope)
 
     await db.update(categoryTable).set({ name: 'renamed' }).where(eq(categoryTable.id, categoryId))
     resetRpcCacheStore()
-    const after = await read<OkListing>('/public/content/posts/list', {
-      scope: { type: 'category', slug: 'general' },
-      ifNoneMatch: base.etag,
+    const res = await callRpc('/public/content/posts/list', scope, makePublicCtx({ db, localization: LOCALIZATION }), {
+      'If-None-Match': baseEtag,
     })
-
-    expect(after.kind).toBe('ok')
-    expect(after.etag).not.toBe(base.etag)
+    expect('kind' in (await parseRpcJson<ListingRead>(res))).toBe(false)
+    expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 })
 
@@ -251,13 +282,11 @@ describe('listing representation ETags — site midnight and pinned settings', (
     await seedPost({ slug: 'one' })
 
     vi.setSystemTime(new Date('2026-11-08T15:59:59.000Z'))
-    const before = await read<OkListing>('/public/content/home', {})
+    const beforeEtag = await firstEtag('/public/content/home', {})
 
     vi.setSystemTime(new Date('2026-11-08T16:00:01.000Z'))
-    const after = await read<OkListing>('/public/content/home', { ifNoneMatch: before.etag })
-
-    expect(after.kind).toBe('ok')
-    expect(after.etag).not.toBe(before.etag)
+    const after = expectServed(await readListing('/public/content/home', { ifNoneMatch: beforeEtag }))
+    expect(after.pageNum).toBe(1)
   })
 
   it('search takes its page size from the pinned settings capture', async () => {
@@ -265,13 +294,10 @@ describe('listing representation ETags — site midnight and pinned settings', (
       await seedPost({ slug: `search-${i}`, title: 'react notes' })
     }
 
-    const json = await read<OkListing>(
-      '/public/content/search',
-      { keyword: 'react' },
-      LOCALIZATION,
-      withPageSize('search', 3),
+    const listing = expectServed(
+      await readListing('/public/content/search', { keyword: 'react' }, LOCALIZATION, withPageSize('search', 3)),
     )
-    expect(json.listing.totalPage).toBe(3)
+    expect(listing.totalPage).toBe(3)
   })
 
   it('scoped listings take their page size from the pinned settings capture', async () => {
@@ -284,41 +310,44 @@ describe('listing representation ETags — site midnight and pinned settings', (
       })
     }
 
-    const json = await read<OkListing>(
-      '/public/content/posts/list',
-      { scope: { type: 'category', slug: 'general' } },
-      LOCALIZATION,
-      withPageSize('posts', 4),
+    const listing = expectServed(
+      await readListing(
+        '/public/content/posts/list',
+        { scope: { type: 'category', slug: 'general' } },
+        LOCALIZATION,
+        withPageSize('posts', 4),
+      ),
     )
-    expect(json.listing.totalPage).toBe(4)
+    expect(listing.totalPage).toBe(4)
   })
 })
 
 describe('listing representation ETags — redirects and page views', () => {
   it('keeps the pagination redirect even when a matching tag is carried', async () => {
     await seedPost({ slug: 'only' })
-    const base = await read<OkListing>('/public/content/home', {})
+    const baseEtag = await firstEtag('/public/content/home', {})
 
-    const overflow = await read<{ kind: string; status: number }>('/public/content/home', {
-      num: '9999',
-      ifNoneMatch: base.etag,
+    expect(await readListing('/public/content/home', { num: '9999', ifNoneMatch: baseEtag })).toMatchObject({
+      kind: 'redirect',
+      status: 302,
     })
-    expect(overflow).toMatchObject({ kind: 'redirect', status: 302 })
   })
 
   it('does not record a page view for a 304, but does for a served listing', async () => {
     await seedPost({ slug: 'first' })
 
-    const first = await read<OkListing>('/public/content/home', {})
+    const baseEtag = await firstEtag('/public/content/home', {})
     expect(trackPageView).toHaveBeenCalledTimes(1)
 
-    const repeated = await read<NotModified>('/public/content/home', { ifNoneMatch: first.etag })
-    expect(repeated.kind).toBe('not-modified')
+    expect(await readListing('/public/content/home', { ifNoneMatch: baseEtag })).toEqual({
+      kind: 'not-modified',
+      etag: baseEtag,
+    })
     expect(trackPageView).toHaveBeenCalledTimes(1)
 
     await seedPost({ slug: 'second', firstPublishedAt: new Date('2026-02-01') })
     resetRpcCacheStore()
-    await read<OkListing>('/public/content/home', { ifNoneMatch: first.etag })
+    await readListing('/public/content/home', { ifNoneMatch: baseEtag })
     expect(trackPageView).toHaveBeenCalledTimes(2)
   })
 })

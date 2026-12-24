@@ -2,7 +2,13 @@ import type { HomeExtra } from '@kobato/api/contracts/public/content'
 import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, loaderData, loaderHeaders } from '@kobato/sdk/testing/stub-kobato'
+import {
+  stubWithEtag,
+  conditionalStubResponse,
+  createStubKobato,
+  loaderData,
+  loaderHeaders,
+} from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs, STUB_ANALYTICS_EVENT_ID } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
@@ -34,10 +40,7 @@ function homeStub(handlers: Parameters<typeof createStubKobato>[0]) {
 describe('routes/home loader — listing revalidation', () => {
   it('stamps the listing ETag and answers a 304 on a repeat request', async () => {
     const stub = homeStub({
-      'public.content.home': (input) =>
-        input.ifNoneMatch === HOME_ETAG
-          ? { kind: 'not-modified', etag: HOME_ETAG }
-          : { kind: 'ok', etag: HOME_ETAG, listing: makeListing(1) },
+      'public.content.home': conditionalStubResponse(HOME_ETAG, makeListing(1)),
     })
 
     const first = await loader(
@@ -72,7 +75,13 @@ describe('routes/home loader — listing revalidation', () => {
   it('keeps a 200 and a fresh tag after the catalogue changes', async () => {
     let etag = 'W/"aaaaaaaaaaaaaaaa"'
     const stub = homeStub({
-      'public.content.home': () => ({ kind: 'ok', etag, listing: makeListing(1) }),
+      'public.content.home': (_input, { request, responseHeaders }) => {
+        responseHeaders.set('ETag', etag)
+        if (request.headers.get('if-none-match') === etag) {
+          return { kind: 'not-modified', etag }
+        }
+        return makeListing(1)
+      },
     })
 
     const first = await loader(
@@ -99,10 +108,13 @@ describe('routes/home loader — listing revalidation', () => {
 describe('routes/home loader', () => {
   it('/page/1 collapses to / (canonical) via 30x redirect', async () => {
     const stub = homeStub({
-      'public.content.home': (input) =>
-        input.num === '1'
-          ? { kind: 'redirect', to: '/', status: 302 }
-          : { kind: 'ok', etag: HOME_ETAG, listing: makeListing(2) },
+      'public.content.home': (input, { responseHeaders }) => {
+        if (input.num === '1') {
+          return { kind: 'redirect', to: '/', status: 302 }
+        }
+        responseHeaders.set('ETag', HOME_ETAG)
+        return makeListing(2)
+      },
     })
 
     await expect(
@@ -117,7 +129,7 @@ describe('routes/home loader', () => {
   it('returns the unified listing payload (resolvedPosts, extra.sidebar, empty seo) on /', async () => {
     const listing = makeListing(1, { resolvedPosts: [{ slug: 'post-9' }] })
     const stub = homeStub({
-      'public.content.home': () => ({ kind: 'ok', etag: HOME_ETAG, listing }),
+      'public.content.home': stubWithEtag(HOME_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData<HomeExtra>>(
@@ -144,7 +156,7 @@ describe('routes/home loader', () => {
       ],
     })
     const stub = homeStub({
-      'public.content.home': () => ({ kind: 'ok', etag: HOME_ETAG, listing }),
+      'public.content.home': stubWithEtag(HOME_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData<HomeExtra>>(
@@ -181,7 +193,7 @@ describe('routes/home loader', () => {
 
   it('passes the page number and the conditional etag to kobato', async () => {
     const stub = homeStub({
-      'public.content.home': () => ({ kind: 'ok', etag: HOME_ETAG, listing: makeListing(2) }),
+      'public.content.home': stubWithEtag(HOME_ETAG, makeListing(2)),
     })
 
     await loader(
@@ -196,17 +208,20 @@ describe('routes/home loader', () => {
 
     const calls = stub.calls.filter((call) => call.path === 'public.content.home')
     expect(calls).toHaveLength(1)
-    expect(calls[0]?.input).toEqual({ num: '2', ifNoneMatch: HOME_ETAG })
+    expect(calls[0]?.input).toEqual({ num: '2' })
   })
 })
 
 describe('routes/home loader — tail-merge guard', () => {
   it('absorbs a 1-post tail into the previous page so /page/2 redirects to /', async () => {
     const stub = homeStub({
-      'public.content.home': (input) =>
-        input.num === '2'
-          ? { kind: 'redirect', to: '/', status: 302 }
-          : { kind: 'ok', etag: HOME_ETAG, listing: makeListing(1) },
+      'public.content.home': (input, { responseHeaders }) => {
+        if (input.num === '2') {
+          return { kind: 'redirect', to: '/', status: 302 }
+        }
+        responseHeaders.set('ETag', HOME_ETAG)
+        return makeListing(1)
+      },
     })
 
     await expect(
@@ -224,7 +239,7 @@ describe('routes/home loader — tail-merge guard', () => {
       resolvedPosts: Array.from({ length: 7 }, (_, i) => ({ slug: `short-${i}` })),
     })
     const stub = homeStub({
-      'public.content.home': () => ({ kind: 'ok', etag: HOME_ETAG, listing }),
+      'public.content.home': stubWithEtag(HOME_ETAG, listing),
     })
 
     const result = loaderData<PublicListingLoaderData<HomeExtra>>(

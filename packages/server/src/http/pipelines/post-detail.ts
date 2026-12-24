@@ -1,4 +1,4 @@
-import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import type { ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { DetailPostShell, DraftMarker, Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Actor } from '@kobato/server/domains/auth/rbac'

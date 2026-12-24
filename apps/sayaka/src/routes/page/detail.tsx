@@ -4,9 +4,9 @@ import { Await, data } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
+import { detailExtras, fetchContent } from '@/server/content-response'
 import { detailHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { ifNoneMatchOf, loadDetailWithExtras } from '@/server/unwrap'
 import { FriendApplyForm } from '@/ui/friends/FriendApplyForm'
 import { Friends } from '@/ui/friends/Friends'
 import { PageDetailBody } from '@/ui/post/PageDetailBody'
@@ -20,27 +20,21 @@ export const headers = detailHeaders
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   const ctx = getSayakaContext({ context })
   const wantsDraftPreview = new URL(request.url).searchParams.get('draft') === 'true'
-
-  const { result, extras, headers } = await loadDetailWithExtras(
-    ctx,
-    ctx.client.public.content.pages.bySlug({
-      slug: params.slug,
-      draft: wantsDraftPreview,
-      ifNoneMatch: ifNoneMatchOf(request),
-    }),
+  const { dto, etag } = await fetchContent(ctx, (options) =>
+    ctx.client.public.content.pages.bySlug({ slug: params.slug, draft: wantsDraftPreview }, options),
   )
-
+  const extras = detailExtras(ctx.client, dto.critical.commentKey)
   return data(
     {
-      page: result.payload.page,
-      bodyHtml: result.payload.bodyHtml,
-      friends: result.payload.friends,
-      showFriends: result.payload.showFriends,
-      draftMarker: result.payload.draftMarker,
-      detail: { ...result.payload.critical, ...extras },
+      page: dto.page,
+      bodyHtml: dto.bodyHtml,
+      friends: dto.friends,
+      showFriends: dto.showFriends,
+      draftMarker: dto.draftMarker,
+      detail: { ...dto.critical, ...extras },
       eid: ctx.analyticsEventId,
     },
-    { headers },
+    { headers: etag === null ? undefined : { ETag: etag } },
   )
 }
 

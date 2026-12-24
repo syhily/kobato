@@ -1,21 +1,16 @@
 import { metaWithFallback } from '@kobato/api/floor/catalog/seo/meta'
 
+import { respondListing } from '@/server/content-response'
 import { listingHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { ifNoneMatchOf, respondListing } from '@/server/unwrap'
 import { PostListingBody } from '@/ui/post/PostListViews'
 
 import type { Route } from './+types/list'
 
-export async function loader({ request, context, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
   const ctx = getSayakaContext({ context })
-  return respondListing(
-    ctx,
-    ctx.client.public.content.posts.list({
-      scope: { type: 'category', slug: params.slug },
-      num: params.num,
-      ifNoneMatch: ifNoneMatchOf(request),
-    }),
+  return respondListing(ctx, (options) =>
+    ctx.client.public.content.posts.list({ scope: { type: 'category', slug: params.slug }, num: params.num }, options),
   )
 }
 

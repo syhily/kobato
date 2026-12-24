@@ -1,5 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
+  conditionalStubResponse,
   createStubKobato,
   loaderData,
   loaderHeaders,
@@ -71,7 +72,12 @@ function detailHandlers(
   etag: string | null = DETAIL_ETAG,
 ): Parameters<typeof createStubKobato>[0] {
   return {
-    [path]: () => ({ kind: 'ok', etag, payload }),
+    [path]: (_input: Record<string, unknown>, { responseHeaders }: { responseHeaders: Headers }) => {
+      if (etag !== null) {
+        responseHeaders.set('ETag', etag)
+      }
+      return payload
+    },
     'public.content.comments.byKey': () => ({ comments: [{ id: 1 }], totalCount: 1 }),
     'public.webmentions.list': () => ({ webmentions: [{ id: 'wm-1' }] }),
   }
@@ -182,10 +188,7 @@ describe('routes/post.detail loader — representation ETag', () => {
     const stub = createStubKobato({
       'public.content.comments.byKey': () => ({ comments: [], totalCount: 0 }),
       'public.webmentions.list': () => ({ webmentions: [] }),
-      'public.content.posts.bySlug': (input) =>
-        input.ifNoneMatch === DETAIL_ETAG
-          ? { kind: 'not-modified', etag: DETAIL_ETAG }
-          : { kind: 'ok', etag: DETAIL_ETAG, payload: makePostPayload() },
+      'public.content.posts.bySlug': conditionalStubResponse(DETAIL_ETAG, makePostPayload()),
     })
 
     await postLoader(args(stub, new Request('http://localhost/posts/hello-post'), { slug: 'hello-post' }))
@@ -327,10 +330,7 @@ describe('routes/page.detail loader — friends gating', () => {
 describe('routes/page.detail loader — representation ETag', () => {
   it('answers 304 for the same representation with request-localized headers', async () => {
     const stub = createStubKobato({
-      'public.content.pages.bySlug': (input) =>
-        input.ifNoneMatch === DETAIL_ETAG
-          ? { kind: 'not-modified', etag: DETAIL_ETAG }
-          : { kind: 'ok', etag: DETAIL_ETAG, payload: makePagePayload() },
+      'public.content.pages.bySlug': conditionalStubResponse(DETAIL_ETAG, makePagePayload()),
       'public.content.comments.byKey': () => ({ comments: [], totalCount: 0 }),
       'public.webmentions.list': () => ({ webmentions: [] }),
     })

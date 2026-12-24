@@ -1,20 +1,15 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 
+import { respondListing } from '@/server/content-response'
 import { listingHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { ifNoneMatchOf, respondListingPayload } from '@/server/unwrap'
 import { ArchivesBody } from '@/ui/post/ArchivesBody'
 
 import type { Route } from './+types/archives'
 
-export async function loader({ request, context }: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
   const ctx = getSayakaContext({ context })
-  return respondListingPayload(
-    ctx,
-    ctx.client.public.content.archives({
-      ifNoneMatch: ifNoneMatchOf(request),
-    }),
-  )
+  return respondListing(ctx, (options) => ctx.client.public.content.archives({}, options))
 }
 
 export const headers = listingHeaders

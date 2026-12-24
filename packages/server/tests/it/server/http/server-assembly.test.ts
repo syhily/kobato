@@ -135,14 +135,16 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
     })
 
     const first = assemblyClient(inboundRequest(), '203.0.113.7')
-    await expect(first.client.public.content.archives({})).resolves.toMatchObject({ kind: 'ok' })
+    const firstArchives = await first.client.public.content.archives({})
+    expect('resolvedPosts' in firstArchives).toBe(true)
 
     const repeated = assemblyClient(inboundRequest(), '203.0.113.7')
     const throttled = await catchRpcError(repeated.client.public.content.archives({}))
     expect(rpcErrorStatus(throttled)).toBe(429)
 
     const freshAddress = assemblyClient(inboundRequest(), '203.0.113.8')
-    await expect(freshAddress.client.public.content.archives({})).resolves.toMatchObject({ kind: 'ok' })
+    const freshArchives = await freshAddress.client.public.content.archives({})
+    expect('resolvedPosts' in freshArchives).toBe(true)
   })
 
   it('rejects a logout without a CSRF token and leaves the session untouched', async () => {

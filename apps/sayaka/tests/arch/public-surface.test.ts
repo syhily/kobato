@@ -20,7 +20,7 @@ function sourceFiles(root: string, out: string[] = []): string[] {
   return out
 }
 
-const FORWARDER_FILE = 'packages/sdk/src/forward.ts'
+const FORWARDER_FILE = 'packages/sdk/src/server/forward.ts'
 const FORWARDER_FAMILIES = "const FORWARDED_FAMILIES = ['/rpc', '/admin', '/editor'] as const"
 
 const ROUTES_FILE = 'apps/sayaka/src/routes.ts'

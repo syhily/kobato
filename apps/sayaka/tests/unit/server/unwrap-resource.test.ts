@@ -5,7 +5,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ORPCError } from '@orpc/client'
 import { describe, expect, it, vi } from 'vitest'
 
-import { unwrapResource } from '@/server/unwrap'
+import { unwrapResource } from '@/server/resource-response'
 
 function fakeCapture(status: number): KobatoResourceStream {
   const headers = new Headers({

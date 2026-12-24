@@ -415,15 +415,12 @@ describe('content.home', () => {
 
     const res = await callRpc('/public/content/home', {}, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      kind: string
-      listing: { pageNum: number; totalPage: number; resolvedPosts: unknown[] }
-    }>(res)
+    const json = await parseRpcJson<{ pageNum: number; totalPage: number; resolvedPosts: unknown[] }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.listing.pageNum).toBe(1)
-    expect(json.listing.totalPage).toBe(2)
-    expect(json.listing.resolvedPosts).toHaveLength(6)
+    expect(res.headers.get('ETag')).toMatch(/^W\/"[0-9a-f]{16}"$/)
+    expect(json.pageNum).toBe(1)
+    expect(json.totalPage).toBe(2)
+    expect(json.resolvedPosts).toHaveLength(6)
   })
 
   it('answers the overflow redirect as a union member (302 to the last page)', async () => {
@@ -458,13 +455,10 @@ describe('content.posts.list', () => {
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; listing: { title?: string; resolvedPosts: { slug: string }[] } }>(
-      res,
-    )
+    const json = await parseRpcJson<{ title?: string; resolvedPosts: { slug: string }[] }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.listing.title).toBe('typescript')
-    expect(json.listing.resolvedPosts.map((p) => p.slug)).toContain('tagged-post')
+    expect(json.title).toBe('typescript')
+    expect(json.resolvedPosts.map((p) => p.slug)).toContain('tagged-post')
   })
 
   it('returns the category-scoped listing', async () => {
@@ -477,15 +471,11 @@ describe('content.posts.list', () => {
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      kind: string
-      listing: { rootPath: string; title?: string; resolvedPosts: { slug: string }[] }
-    }>(res)
+    const json = await parseRpcJson<{ rootPath: string; title?: string; resolvedPosts: { slug: string }[] }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.listing.rootPath).toBe('/cats/general')
-    expect(json.listing.title).toBe('general')
-    expect(json.listing.resolvedPosts.map((p) => p.slug)).toContain('categorized-post')
+    expect(json.rootPath).toBe('/cats/general')
+    expect(json.title).toBe('general')
+    expect(json.resolvedPosts.map((p) => p.slug)).toContain('categorized-post')
   })
 
   it('answers the category overflow redirect as a union member', async () => {
@@ -523,27 +513,23 @@ describe('content.posts.bySlug', () => {
     const res = await callRpc('/public/content/posts/bySlug', { slug: 'hello' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
     const json = await parseRpcJson<{
-      kind: string
-      etag: string
-      payload: {
-        post: { title: string; permalink: string }
-        draftMarker: string | null
-        critical: { commentKey: string }
-      }
+      post: { title: string; permalink: string }
+      draftMarker: string | null
+      critical: { commentKey: string }
     }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.etag).toMatch(/^W\/"[0-9a-f]{16}"$/)
-    expect(json.payload.post.title).toBe('Hello')
-    expect(json.payload.post.permalink).toBe('/posts/hello')
-    expect(json.payload.draftMarker).toBeNull()
-    expect(typeof json.payload.critical.commentKey).toBe('string')
+    expect(res.headers.get('ETag')).toMatch(/^W\/"[0-9a-f]{16}"$/)
+    expect(json.post.title).toBe('Hello')
+    expect(json.post.permalink).toBe('/posts/hello')
+    expect(json.draftMarker).toBeNull()
+    expect(typeof json.critical.commentKey).toBe('string')
   })
 
   it('answers not-modified when the carried If-None-Match matches the full-payload ETag', async () => {
     await seedPost({ slug: 'hello', publishedAt: new Date('2024-01-01') })
     const first = await callRpc('/public/content/posts/bySlug', { slug: 'hello' }, makePublicCtx({ db }))
-    const { etag } = await parseRpcJson<{ etag: string }>(first)
+    const etag = first.headers.get('ETag')!
+    expect(etag).toBeTruthy()
 
     const res = await callRpc(
       '/public/content/posts/bySlug',
@@ -584,15 +570,10 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', db }),
     )
     expect(author.status).toBe(200)
-    const json = await parseRpcJson<{
-      kind: string
-      etag: string | null
-      payload: { draftMarker: string | null; post: { title: string } }
-    }>(author)
-    expect(json.kind).toBe('ok')
-    expect(json.etag).toBeNull()
-    expect(json.payload.draftMarker).toBe('draft')
-    expect(json.payload.post.title).toBe('Secret')
+    const json = await parseRpcJson<{ draftMarker: string | null; post: { title: string } }>(author)
+    expect(author.headers.get('ETag')).toBeNull()
+    expect(json.draftMarker).toBe('draft')
+    expect(json.post.title).toBe('Secret')
   })
 
   it('never 304s a draft preview against the stale published ETag (unpublish keeps published_at)', async () => {
@@ -620,10 +601,8 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; etag: string | null; payload: { draftMarker: string | null } }>(res)
-    expect(json.kind).toBe('ok')
-    expect(json.payload.draftMarker).toBe('draft')
-    expect(json.etag).toBeNull()
+    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
+    expect(json.draftMarker).toBe('draft')
   })
 
   it('never 304s a first-draft preview (constant etag over null published_at)', async () => {
@@ -636,10 +615,8 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; etag: string | null; payload: { draftMarker: string | null } }>(res)
-    expect(json.kind).toBe('ok')
-    expect(json.payload.draftMarker).toBe('draft')
-    expect(json.etag).toBeNull()
+    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
+    expect(json.draftMarker).toBe('draft')
   })
 
   it('serves the saved body_html projection raw — sanitization is the render boundary', async () => {
@@ -648,10 +625,9 @@ describe('content.posts.bySlug', () => {
     await db.update(contentTable).set({ bodyHtml: raw })
 
     const res = await callRpc('/public/content/posts/bySlug', { slug: 'raw-body' }, makePublicCtx({ db }))
-    const json = await parseRpcJson<{ kind: string; payload: { bodyHtml: string } }>(res)
+    const json = await parseRpcJson<{ bodyHtml: string }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.payload.bodyHtml).toBe(raw)
+    expect(json.bodyHtml).toBe(raw)
   })
 
   it('404s an author previewing another author’s draft', async () => {
@@ -676,8 +652,8 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'admin', userId: '1', db }),
     )
     expect(admin.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; payload: { draftMarker: string | null } }>(admin)
-    expect(json.payload.draftMarker).toBe('draft')
+    const json = await parseRpcJson<{ draftMarker: string | null }>(admin)
+    expect(json.draftMarker).toBe('draft')
   })
 })
 
@@ -687,23 +663,19 @@ describe('content.pages.bySlug', () => {
 
     const res = await callRpc('/public/content/pages/bySlug', { slug: 'about' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      kind: string
-      etag: string | null
-      payload: { page: { permalink: string }; showFriends: boolean; bodyHtml: string }
-    }>(res)
+    const json = await parseRpcJson<{ page: { permalink: string }; showFriends: boolean; bodyHtml: string }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(typeof json.etag).toBe('string')
-    expect(json.payload.page.permalink).toBe('/about')
-    expect(json.payload.showFriends).toBe(false)
-    expect(json.payload.bodyHtml).toBe('')
+    expect(res.headers.get('ETag')).toMatch(/^W\/"[0-9a-f]{16}"$/)
+    expect(json.page.permalink).toBe('/about')
+    expect(json.showFriends).toBe(false)
+    expect(json.bodyHtml).toBe('')
   })
 
   it('answers not-modified when the carried If-None-Match matches the full-payload ETag', async () => {
     await seedPage({ slug: 'about', publishedAt: new Date('2024-01-01') })
     const first = await callRpc('/public/content/pages/bySlug', { slug: 'about' }, makePublicCtx({ db }))
-    const { etag } = await parseRpcJson<{ etag: string }>(first)
+    const etag = first.headers.get('ETag')!
+    expect(etag).toBeTruthy()
 
     const res = await callRpc(
       '/public/content/pages/bySlug',
@@ -736,9 +708,8 @@ describe('content.pages.bySlug', () => {
       makeAuthedCtx({ role: 'admin', db }),
     )
     expect(admin.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; payload: { draftMarker: string | null } }>(admin)
-    expect(json.kind).toBe('ok')
-    expect(json.payload.draftMarker).toBe('draft')
+    const json = await parseRpcJson<{ draftMarker: string | null }>(admin)
+    expect(json.draftMarker).toBe('draft')
   })
 
   it('never carries a public ETag on an admin draft preview (etag: null)', async () => {
@@ -750,11 +721,10 @@ describe('content.pages.bySlug', () => {
       makeAuthedCtx({ role: 'admin', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; etag: string | null; payload: { draftMarker: string | null } }>(res)
+    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.payload.draftMarker).toBe('unpublished-draft')
-    expect(json.etag).toBeNull()
+    expect(json.draftMarker).toBe('unpublished-draft')
+    expect(res.headers.get('ETag')).toBeNull()
   })
 
   it('skips the published ETag on draft previews (ok even on a matching tag)', async () => {
@@ -765,8 +735,9 @@ describe('content.pages.bySlug', () => {
       draftBody: publishedBody,
     })
     const first = await callRpc('/public/content/pages/bySlug', { slug: 'about' }, makePublicCtx({ db }))
-    const awaited6 = await parseRpcJson<{ etag: string }>(first)
-    const publishedEtag = awaited6.etag
+    const etag6 = first.headers.get('ETag')!
+    expect(etag6).toBeTruthy()
+    const publishedEtag = etag6
 
     const res = await callRpc(
       '/public/content/pages/bySlug',
@@ -774,11 +745,10 @@ describe('content.pages.bySlug', () => {
       makeAuthedCtx({ role: 'admin', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; etag: string | null; payload: { draftMarker: string | null } }>(res)
+    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.payload.draftMarker).toBe('unpublished-draft')
-    expect(json.etag).toBeNull()
+    expect(json.draftMarker).toBe('unpublished-draft')
+    expect(res.headers.get('ETag')).toBeNull()
   })
 })
 
@@ -786,11 +756,11 @@ describe('content.comments.byKey', () => {
   it('resolves the metric page_key from the detail critical', async () => {
     await seedPost({ slug: 'hello' })
     const detailRes = await callRpc('/public/content/posts/bySlug', { slug: 'hello' }, makePublicCtx({ db }))
-    const detail = await parseRpcJson<{ payload: { critical: { commentKey: string } } }>(detailRes)
+    const detail = await parseRpcJson<{ critical: { commentKey: string } }>(detailRes)
 
     const res = await callRpc(
       '/public/content/comments/byKey',
-      { pageKey: detail.payload.critical.commentKey },
+      { pageKey: detail.critical.commentKey },
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(200)
@@ -820,13 +790,10 @@ describe('content.search', () => {
 
     const res = await callRpc('/public/content/search', { keyword: 'react' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; listing: { title?: string; resolvedPosts: { slug: string }[] } }>(
-      res,
-    )
+    const json = await parseRpcJson<{ title?: string; resolvedPosts: { slug: string }[] }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.listing.title).toContain('react')
-    expect(json.listing.resolvedPosts.map((p) => p.slug)).toContain('react-post')
+    expect(json.title).toContain('react')
+    expect(json.resolvedPosts.map((p) => p.slug)).toContain('react-post')
   })
 
   it('answers the overflow redirect as a union member (302 to the last page)', async () => {
@@ -872,10 +839,9 @@ describe('content.categories.list', () => {
 
     const res = await callRpc('/public/content/categories/list', {}, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; payload: { categories: { name: string; slug: string }[] } }>(res)
+    const json = await parseRpcJson<{ categories: { name: string; slug: string }[] }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.payload.categories.map((c) => c.slug)).toContain('general')
+    expect(json.categories.map((c) => c.slug)).toContain('general')
   })
 })
 
@@ -900,14 +866,10 @@ describe('content.archives', () => {
 
     const res = await callRpc('/public/content/archives', {}, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      kind: string
-      payload: { resolvedPosts: { slug: string }[]; listingNowIso: string }
-    }>(res)
+    const json = await parseRpcJson<{ resolvedPosts: { slug: string }[]; listingNowIso: string }>(res)
 
-    expect(json.kind).toBe('ok')
-    expect(json.payload.resolvedPosts.map((p) => p.slug)).toEqual(['visible-post', 'hidden-post'])
-    expect(json.payload.listingNowIso).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect(json.resolvedPosts.map((p) => p.slug)).toEqual(['visible-post', 'hidden-post'])
+    expect(json.listingNowIso).toMatch(/^\d{4}-\d{2}-\d{2}T/)
   })
 
   it('throttles the 10k-post fan-out through the shared resource bucket', async () => {

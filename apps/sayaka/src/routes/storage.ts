@@ -1,5 +1,6 @@
+import { ifNoneMatchOf } from '@/server/content-response'
 import { getSayakaContext } from '@/server/request-context'
-import { ifNoneMatchOf, mediaStreamResponse } from '@/server/unwrap'
+import { mediaStreamResponse } from '@/server/resource-response'
 
 import type { Route } from './+types/storage'
 
