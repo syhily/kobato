@@ -1,8 +1,7 @@
+import { planDocumentHead } from '@kobato/sdk/document/document-head'
+import { DEFAULT_FONT_STACKS } from '@kobato/sdk/document/font-stacks'
+import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { describe, expect, it } from 'vitest'
-
-import { planDocumentHead } from '../../../src/document/document-head'
-import { DEFAULT_FONT_STACKS } from '../../../src/document/font-stacks'
-import { documentFactsFor } from '../../utils/document-facts'
 
 const FONTS = {
   global: [{ family: 'Global Sans', href: 'https://fonts.example.com/embedded/aaaa/result.css' }],

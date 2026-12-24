@@ -1,9 +1,8 @@
 import type { ChangeEvent, KeyboardEvent } from 'react'
 
+import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { useEffect, useRef } from 'react'
-
-import CloseIcon from '../../../assets/icons/inkling-close.svg?react'
-import { useInklingLabels } from '../../../hooks/useInklingLabels'
 
 export const Input = ({
   value,

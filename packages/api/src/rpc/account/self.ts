@@ -4,7 +4,7 @@ import {
   accountPasskeyRegisterBeginInput,
   accountPasskeyRegisterBeginOutputSchema,
   accountPasskeyRegisterFinishInput,
-} from '../../contracts/account/passkey'
+} from '@kobato/api/contracts/account/passkey'
 import {
   accountProfileOutputSchema,
   accountRevokeSessionInput,
@@ -14,9 +14,9 @@ import {
   accountUpdatePasswordInput,
   accountUpdateProfileInput,
   accountUpdateProfileOutputSchema,
-} from '../../contracts/account/self'
-import { successDto } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/account/self'
+import { successDto } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const accountSelfContract = {
   profile: defineQuery().output(accountProfileOutputSchema),

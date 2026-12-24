@@ -1,6 +1,5 @@
+import { getKobatoMeta, type RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 import { ProcedureContract } from '@orpc/contract'
-
-import { getKobatoMeta, type RpcProcedureMeta } from './define-procedure'
 
 export type RpcProcedureTrueFlagKey = {
   [K in keyof RpcProcedureMeta]-?: NonNullable<RpcProcedureMeta[K]> extends true ? K : never

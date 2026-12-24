@@ -1,12 +1,17 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
+import { isPasskeySigninUser } from '@kobato/server/domains/auth/passkey/gate'
+import { sendMagicLink } from '@kobato/server/domains/auth/services/magic-link'
+import {
+  authFlowError,
+  formFieldString,
+  isMailLoginReady,
+  type AuthFlowError,
+  type SigninFlowContext,
+} from '@kobato/server/domains/auth/services/shared'
+import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 import z from 'zod'
-
-import { tryRateLimit, trySignInByEmailRateLimit } from '../../../infra/rate-limit'
-import { isPasskeySigninUser } from '../passkey/gate'
-import { sendMagicLink } from './magic-link'
-import { authFlowError, formFieldString, isMailLoginReady, type AuthFlowError, type SigninFlowContext } from './shared'
 
 export type IdentifyResult =
   | { kind: 'passkey' }

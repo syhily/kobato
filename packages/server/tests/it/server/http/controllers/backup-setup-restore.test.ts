@@ -1,52 +1,50 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
+import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
+import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
+import { clearAllTables, createTestDatabaseFile, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { makeSession } from '@kobato/server/tests/utils/session'
+import {
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  stageUploadForTests,
+} from '@kobato/server/tests/utils/staged-uploads'
 import { call } from '@orpc/server'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { BlogSession } from '../../../../../src/domains/auth/session-storage'
-import type { HandlerContext } from '../../../../../src/http/request-context'
-
-import { setupRouter } from '../../../../../src/http/controllers/account/setup.controller'
-import { adminBackupRouter } from '../../../../../src/http/controllers/admin/backup.controller'
-import { sha256 as setupTokenFingerprint } from '../../../../../src/infra/crypto/tokens'
-import { __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
-import { readStagedUpload } from '../../../../../src/infra/uploads/staged-uploads'
-import { clearAllTables, createTestDatabaseFile, getTestDb } from '../../../../utils/integration-db'
-import { makeAuthedCtx, makePublicCtx } from '../../../../utils/mock-ctx'
-import { makeSession } from '../../../../utils/session'
-import {
-  armStagedUploadsForTests,
-  disarmStagedUploadsForTests,
-  stageUploadForTests,
-} from '../../../../utils/staged-uploads'
-
 const mockIsSetupTokenActive = vi.fn<(db: Database) => Promise<boolean>>()
 const mockLiveSetupToken = vi.fn<() => Promise<string | null>>()
 const mockRestoreFromStagedBackup =
-  vi.fn<(typeof import('../../../../../src/domains/backup/services/restore'))['restoreFromStagedBackup']>()
+  vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['restoreFromStagedBackup']>()
 const mockAssertStagedBackupContainsAdmin =
-  vi.fn<(typeof import('../../../../../src/domains/backup/services/restore'))['assertStagedBackupContainsAdmin']>()
-const mockStageBackup = vi.fn<(typeof import('../../../../../src/domains/backup/services/restore'))['stageBackup']>()
+  vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['assertStagedBackupContainsAdmin']>()
+const mockStageBackup = vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['stageBackup']>()
 const mockStartRestoreJob =
   vi.fn<
     (
-      restoreFn: () => Promise<import('../../../../../src/domains/backup/restore-machine').RestoreChainResult>,
+      restoreFn: () => Promise<import('@kobato/server/domains/backup/restore-machine').RestoreChainResult>,
       afterReopenFn?: (db: Database) => Promise<void>,
     ) => Promise<void>
   >()
 const mockWithRestoreClaim =
-  vi.fn<(typeof import('../../../../../src/domains/backup/restore-machine'))['withRestoreClaim']>()
+  vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['withRestoreClaim']>()
 const mockPeekRestoreJobPhase =
-  vi.fn<(typeof import('../../../../../src/domains/backup/restore-machine'))['peekRestoreJobPhase']>()
+  vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['peekRestoreJobPhase']>()
 const mockRecordAuditEvent =
-  vi.fn<(typeof import('../../../../../src/domains/audit/services/record'))['recordAuditEvent']>()
+  vi.fn<(typeof import('@kobato/server/domains/audit/services/record'))['recordAuditEvent']>()
 
-vi.mock(import('../../../../../src/domains/auth/setup-token'), async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../../src/domains/auth/setup-token')>()
+vi.mock(import('@kobato/server/domains/auth/setup-token'), async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/domains/auth/setup-token')>()
   return {
     ...actual,
     isSetupTokenActive: (...args: Parameters<typeof mockIsSetupTokenActive>) => mockIsSetupTokenActive(...args),
@@ -54,8 +52,8 @@ vi.mock(import('../../../../../src/domains/auth/setup-token'), async (importOrig
   }
 })
 
-vi.mock('../../../../../src/domains/backup/services/restore', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../../src/domains/backup/services/restore')>()
+vi.mock('@kobato/server/domains/backup/services/restore', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/domains/backup/services/restore')>()
   return {
     ...actual,
     stageBackup: (...args: Parameters<typeof mockStageBackup>) => mockStageBackup(...args),
@@ -69,7 +67,7 @@ vi.mock('../../../../../src/domains/backup/services/restore', async (importOrigi
   }
 })
 
-vi.mock('../../../../../src/domains/backup/restore-machine', () => ({
+vi.mock('@kobato/server/domains/backup/restore-machine', () => ({
   startRestoreJob: (...args: Parameters<typeof mockStartRestoreJob>) => mockStartRestoreJob(...args),
   withRestoreClaim: (...args: Parameters<typeof mockWithRestoreClaim>) => mockWithRestoreClaim(...args),
   peekRestoreJobPhase: (...args: Parameters<typeof mockPeekRestoreJobPhase>) => mockPeekRestoreJobPhase(...args),
@@ -77,7 +75,7 @@ vi.mock('../../../../../src/domains/backup/restore-machine', () => ({
   consumeRestoreJobReport: () => ({ phase: 'idle', startedAt: '' }),
 }))
 
-vi.mock('../../../../../src/domains/audit/services/record', () => ({
+vi.mock('@kobato/server/domains/audit/services/record', () => ({
   recordAuditEvent: (...args: Parameters<typeof mockRecordAuditEvent>) => mockRecordAuditEvent(...args),
   recordAuditEventFromContext: vi.fn(),
 }))
@@ -114,7 +112,7 @@ async function seedAdmin(target: Database = db): Promise<number> {
 }
 
 async function makePasswordRequiredError(dir: string): Promise<Error> {
-  const restoreModule = await import('../../../../../src/domains/backup/services/restore')
+  const restoreModule = await import('@kobato/server/domains/backup/services/restore')
   const uploadPath = join(dir, 'upload.bin')
   writeFileSync(uploadPath, 'raw-encrypted-bytes')
   return new restoreModule.EncryptedBackupPasswordRequired(dir, uploadPath)
@@ -231,7 +229,7 @@ describe('admin.backup.uploadRestore', () => {
     expect(await readStagedUpload(uploadId)).toBeNull()
 
     const { peekEncryptedUpload, resetPendingEncryptedUploads } =
-      await import('../../../../../src/domains/backup/pending-uploads')
+      await import('@kobato/server/domains/backup/pending-uploads')
     try {
       if ('token' in result) {
         expect(peekEncryptedUpload(result.token)).not.toBeNull()

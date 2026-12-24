@@ -1,8 +1,7 @@
+import { createO2Client, O2ClientError } from '@kobato/server/domains/observability/o2-client'
+import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import { createO2Client, O2ClientError } from '../../../../../src/domains/observability/o2-client'
-import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
-import { assertInstance, assertRecord, assertString } from '../../../../utils/assert'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 __setDnsLookupForTests(dnsSeam)

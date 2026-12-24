@@ -1,3 +1,5 @@
+import type { StagedUploadSidecar, UploadScope } from '@kobato/server/infra/uploads/staged-uploads'
+
 import {
   UPLOAD_INCOMPLETE_TTL_MS,
   UPLOAD_MAX_PENDING_PER_OWNER,
@@ -5,14 +7,7 @@ import {
   UPLOAD_STAGING_MAX_COUNT,
 } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { randomUUID } from 'node:crypto'
-import { readFile, readdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { StagedUploadSidecar, UploadScope } from '../../../../../src/infra/uploads/staged-uploads'
-
-import { claimStagedUpload } from '../../../../../src/http/staged-upload-claim'
+import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import {
   StagedUploadAdmissionError,
   __stagedUploadEvictMostIdleForTests,
@@ -23,8 +18,8 @@ import {
   stagedUploadPath,
   sweepStagedUploads,
   withStagedUpload,
-} from '../../../../../src/infra/uploads/staged-uploads'
-import { makeAuthedCtx } from '../../../../utils/mock-ctx'
+} from '@kobato/server/infra/uploads/staged-uploads'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import {
   HOUR,
   MIB,
@@ -39,7 +34,11 @@ import {
   stagedFileExists,
   stageUploadForTests,
   streamOf,
-} from '../../../../utils/staged-uploads'
+} from '@kobato/server/tests/utils/staged-uploads'
+import { randomUUID } from 'node:crypto'
+import { readFile, readdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const GIB = 1024 * MIB
 

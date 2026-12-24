@@ -1,25 +1,23 @@
+import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 import type { EditorState, LexicalEditor } from 'lexical'
 
 import { typedDefault } from '@kobato/api/floor/utils/type-guards'
-
-import type { CardImportSpec } from '../../import-spec'
-
 import {
   type DecoratorNodeProperty,
   type NestedEditorSpec,
   type TransientPropSpec,
   transientInitialFileProp,
   transientTriggerFileDialogProp,
-} from '../../card-specs'
+} from '@kobato/document/nodes/base/card-specs'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '../../generate-decorator-node'
-import { captionEditorSpecBase } from '../caption-editor-spec'
-import { formatVideoDuration } from './format-video-duration'
-import { renderVideoNode } from './video-renderer'
+} from '@kobato/document/nodes/base/generate-decorator-node'
+import { captionEditorSpecBase } from '@kobato/document/nodes/base/nodes/caption-editor-spec'
+import { formatVideoDuration } from '@kobato/document/nodes/base/nodes/video/format-video-duration'
+import { renderVideoNode } from '@kobato/document/nodes/base/nodes/video/video-renderer'
 
 export const videoNestedEditors = [
   { ...captionEditorSpecBase, nullable: true },

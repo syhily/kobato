@@ -1,12 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-
 import {
   findMusicByPlayerId,
   findMusicBySourceAndId,
   insertMusic,
   softDeleteMusic,
-} from '../../src/sqlite/operations/content/music'
-import { clearAllTables, getTestDb } from '../utils/integration-db'
+} from '@kobato/db/sqlite/operations/content/music'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

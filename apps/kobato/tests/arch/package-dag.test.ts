@@ -10,8 +10,7 @@ import {
   resolveWorkspaceSpecifierForNode,
 } from '@tests/arch/workspace-specifier'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, relative, sep } from 'node:path'
-import { dirname as posixDirname, normalize as posixNormalize } from 'node:path/posix'
+import { relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)
@@ -19,10 +18,6 @@ const model = createWorkspaceModel(REPO_ROOT)
 const INTERNAL_SCOPES = model.scopes
 
 const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka')
-
-const APP_DIRS = ['apps/kobato', 'apps/sayaka', 'apps/inkling-demo'] as const
-
-const APP_TEST_DIRS = ['apps/kobato/tests', 'apps/sayaka/tests'] as const
 
 const CONFIG_FILE = /(?:^|\/)(?:vite(?:\.[a-z]+)?|vitest|playwright)\.config\.ts$/
 
@@ -530,26 +525,22 @@ describe('package DAG', () => {
     expect(strays).toEqual([])
   })
 
-  it('no relative import escapes its package boundary', () => {
+  it('package src/tests trees use full package specifiers while kobato and sayaka src/tests trees use @/ and @tests/', () => {
     const offenders: string[] = []
     const trees = model.packages.flatMap((pkg) =>
       (['src', 'tests'] as const)
         .filter((tree) => existsSync(`${REPO_ROOT}/${pkg.dir}/${tree}`))
-        .map((tree) => `${pkg.dir}/${tree}`),
+        .map((tree) => ({ tree: `${pkg.dir}/${tree}`, isApp: pkg.dir === 'apps/kobato' || pkg.dir === 'apps/sayaka' })),
     )
 
-    for (const file of model.sourceFiles(...trees)) {
-      const pkgDir = model.packageDirOf(file)
-      if (pkgDir === null) {
-        continue
-      }
-      for (const specifier of specifiersOf(file)) {
-        if (!specifier.startsWith('.')) {
-          continue
-        }
-        const resolved = posixNormalize(`${posixDirname(file)}/${specifier}`)
-        if (resolved !== pkgDir && !resolved.startsWith(`${pkgDir}/`)) {
-          offenders.push(`${file}: ${specifier} escapes ${pkgDir}`)
+    for (const { tree, isApp } of trees) {
+      for (const file of model.sourceFiles(tree)) {
+        for (const specifier of specifiersOf(file)) {
+          if (specifier.startsWith('.') && !specifier.startsWith('./+types/')) {
+            offenders.push(`${file}: relative import ${specifier} — use ${isApp ? '@/' : 'a package'} specifier`)
+          } else if (!isApp && (specifier.startsWith('@/') || specifier.startsWith('@tests/'))) {
+            offenders.push(`${file}: app alias ${specifier} in a non-app package`)
+          }
         }
       }
     }
@@ -557,67 +548,26 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the @/ app alias appears only inside the three app packages', () => {
-    const offenders: string[] = []
-    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
-      if (APP_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
-        continue
-      }
-      for (const specifier of specifiersOf(file)) {
-        if (specifier.startsWith('@/')) {
-          offenders.push(`${file}: ${specifier}`)
-        }
-      }
-    }
-    expect(offenders).toEqual([])
-  })
-
-  it('the @tests alias appears only inside the app test trees', () => {
-    const offenders: string[] = []
-    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
-      if (APP_TEST_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
-        continue
-      }
-      for (const specifier of specifiersOf(file)) {
-        if (specifier.startsWith('@tests/')) {
-          offenders.push(`${file}: ${specifier}`)
-        }
-      }
-    }
-    expect(offenders).toEqual([])
-  })
-
-  it('the base tsconfig carries no path table, and only the app tsconfigs declare aliases', () => {
-    const base = unsafeCast<{
-      compilerOptions: { paths?: unknown }
-    }>(JSON.parse(readFileSync(`${REPO_ROOT}/tsconfig.base.json`, 'utf8')))
-    expect(base.compilerOptions.paths, 'workspace packages resolve through their package exports').toBeUndefined()
-
+  it('tsconfig path aliases are limited to @/ and @tests/ in the kobato and sayaka apps', () => {
     const expected: Record<string, Record<string, readonly string[]>> = {
       'apps/kobato/tsconfig.json': { '@/*': ['./src/*'], '@tests/*': ['./tests/*'] },
       'apps/sayaka/tsconfig.json': { '@/*': ['./src/*'], '@tests/*': ['./tests/*'] },
-      'apps/inkling-demo/tsconfig.json': { '@/*': ['./src/*'] },
     }
     expectLivePaths(Object.keys(expected), 'the alias-owning tsconfig table')
     const pathOwners = walkFiles('.', { extensions: null, ignore: MONOREPO_WALK_IGNORE_DIRS, missing: 'skip' })
       .filter((file) => /(?:^|\/)tsconfig(?:\..+)?\.json$/.test(file))
       .filter((file) => /"paths"\s*:/.test(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')))
       .sort()
-    expect(pathOwners, 'an app owns its own aliases; nothing else declares paths').toEqual(Object.keys(expected).sort())
+    expect(pathOwners).toEqual(Object.keys(expected).sort())
     for (const [file, paths] of Object.entries(expected)) {
-      const parsed = unsafeCast<{
-        compilerOptions: { paths: Record<string, readonly string[]> }
-      }>(JSON.parse(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')))
+      const parsed = unsafeCast<{ compilerOptions: { paths: Record<string, readonly string[]> } }>(
+        JSON.parse(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')),
+      )
       expect(parsed.compilerOptions.paths, file).toEqual(paths)
-      for (const target of Object.values(paths).flat()) {
-        expect(existsSync(`${REPO_ROOT}/${dirname(file)}/${target.replace(/\*$/, '')}`), `${file}: ${target}`).toBe(
-          true,
-        )
-      }
     }
   })
 
-  it('every workspace specifier in source, test, and config trees resolves through package exports or its app tsconfig aliases', () => {
+  it('every workspace specifier in source, test, and config trees resolves through package exports', () => {
     const offenders: string[] = []
     const files = model.sourceFiles('apps', 'packages', 'tools').concat(rootConfigFiles())
     for (const file of files) {
@@ -722,10 +672,12 @@ describe('package DAG', () => {
     }
   })
 
-  it('nothing imports the playground', () => {
-    expect(model.exportsOf('apps/inkling-demo'), 'the playground exposes no package surface').toEqual({})
+  it('nothing outside the playground imports the playground', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
+      if (file.startsWith('apps/inkling-demo/')) {
+        continue
+      }
       for (const specifier of specifiersOf(file)) {
         if (specifier === '@kobato/inkling-demo' || specifier.startsWith('@kobato/inkling-demo/')) {
           offenders.push(`${file}: ${specifier}`)

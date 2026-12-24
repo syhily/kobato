@@ -1,13 +1,12 @@
 import type { LexicalEditor } from 'lexical'
 
+import { editorOwnsFocus } from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { MIME_TEXT_HTML } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { handlePlainTextPaste } from '@kobato/inkling/plugins/behaviour/plain-text-paste'
+import { shouldIgnoreEvent } from '@kobato/inkling/utils/should-ignore-event'
 import { $generateNodesFromDOM } from '@lexical/html'
 import { DRAG_DROP_PASTE } from '@lexical/rich-text'
 import { $isRangeSelection, $getSelection, $insertNodes, COMMAND_PRIORITY_LOW, PASTE_COMMAND } from 'lexical'
-
-import { shouldIgnoreEvent } from '../../utils/should-ignore-event'
-import { editorOwnsFocus } from './card-adjacency'
-import { MIME_TEXT_HTML } from './clipboard-protocol'
-import { handlePlainTextPaste } from './plain-text-paste'
 
 interface PasteHandlerDeps {
   isNested?: boolean

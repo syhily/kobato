@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   DEFAULT_PRIVATE_CACHE_CONTROL,
   DEFAULT_PUBLIC_CACHE_CONTROL,
@@ -7,7 +5,8 @@ import {
   contentTypeForKey,
   defaultCacheControlForKey,
   visibilityForKey,
-} from '../../../../../src/infra/storage/key-policy'
+} from '@kobato/server/infra/storage/key-policy'
+import { describe, expect, it } from 'vitest'
 
 describe('storage/key-policy — contentTypeForKey', () => {
   it.each([

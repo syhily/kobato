@@ -1,9 +1,8 @@
+import type { CardSelectionState, CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { ReactNode } from 'react'
 
-import type { CardSelectionState, CardSelectionStore } from '../../src/plugins/behaviour/card-selection-store'
-
-import { CardSelectionStoreContext } from '../../src/context/composer-handles'
-import { createCardSelectionStore } from '../../src/plugins/behaviour/card-selection-store'
+import { CardSelectionStoreContext } from '@kobato/inkling/context/composer-handles'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 export function createCardSelectionStoreWrapper({
   store = createCardSelectionStore(),
   initialState = {},

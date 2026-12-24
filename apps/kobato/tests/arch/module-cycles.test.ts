@@ -219,7 +219,7 @@ describe('module cycles', () => {
     ])
   })
 
-  it('tripwire: an app alias resolves against the importing app, a package specifier through its exports, and a directory import that only index-probing could resolve is reported', () => {
+  it('tripwire: a package specifier resolves through its exports, and a directory import that only index-probing could resolve is reported', () => {
     const fromKobato = join(REPO_ROOT, 'apps/kobato/src/server.ts')
     expect(relative(REPO_ROOT, resolveSpecifier(fromKobato, '@/server/client-assets-root')!)).toBe(
       'apps/kobato/src/server/client-assets-root.ts',

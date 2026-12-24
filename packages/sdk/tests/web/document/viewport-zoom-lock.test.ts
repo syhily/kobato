@@ -24,7 +24,7 @@ beforeEach(() => {
 })
 
 async function freshLock() {
-  return import('../../../src/document/viewport-zoom-lock')
+  return import('@kobato/sdk/document/viewport-zoom-lock')
 }
 
 describe('viewport-zoom-lock', () => {

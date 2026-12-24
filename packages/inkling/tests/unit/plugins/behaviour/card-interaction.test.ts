@@ -1,15 +1,14 @@
 import { $createButtonNode, ButtonNode } from '@kobato/document/nodes/ButtonNode'
-import { $getRoot, CLICK_COMMAND, type LexicalEditor } from 'lexical'
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import { registerCardInteraction } from '../../../../src/plugins/behaviour/card-interaction'
-import { createCardPickerStore } from '../../../../src/plugins/behaviour/card-picker-store'
+import { registerCardInteraction } from '@kobato/inkling/plugins/behaviour/card-interaction'
+import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import {
   createCardSelectionStore,
   type CardSelectionStore,
-} from '../../../../src/plugins/behaviour/card-selection-store'
-import { registerCardCommands } from '../../../../src/plugins/behaviour/register-card-commands'
-import { createTestEditor, tick } from '../../../utils/test-editor'
+} from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
+import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
+import { $getRoot, CLICK_COMMAND, type LexicalEditor } from 'lexical'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 describe('card interaction', () => {
   let editor: LexicalEditor

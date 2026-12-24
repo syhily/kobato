@@ -3,21 +3,20 @@ import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
-import { assertRecord } from '../../../../utils/assert'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeMemoryBackend } from '../../../../utils/memory-storage'
 
 const mem = makeMemoryBackend()
 
 const generateFaviconPackMock = vi.hoisted(() => vi.fn())
-vi.mock('../../../../../src/domains/assets/generate', () => ({
+vi.mock('@kobato/server/domains/assets/generate', () => ({
   generateFaviconPack: generateFaviconPackMock,
 }))
 
-const { uploadBrandingAsset, clearBrandingAsset } = await import('../../../../../src/domains/assets/management')
+const { uploadBrandingAsset, clearBrandingAsset } = await import('@kobato/server/domains/assets/management')
 
 const db = getTestDb()
 

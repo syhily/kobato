@@ -3,16 +3,18 @@ import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
+import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { metricVoteUp as queryLikes } from '@kobato/db/sqlite/operations/engagement/like'
 import { ensureMetric as ensureCommentPage } from '@kobato/db/sqlite/operations/system/metric'
-
-import type { BlogSession, SessionUser } from '../../domains/auth/session-storage'
-
-import { userSession } from '../../domains/auth/primitives'
-import { asCommentItemsWire } from '../../domains/comments/projection'
-import { commentThreadFingerprint, loadComments, parseComments } from '../../domains/comments/services/public-query'
-import { loadSidebarData } from './sidebar'
+import { userSession } from '@kobato/server/domains/auth/primitives'
+import { asCommentItemsWire } from '@kobato/server/domains/comments/projection'
+import {
+  commentThreadFingerprint,
+  loadComments,
+  parseComments,
+} from '@kobato/server/domains/comments/services/public-query'
+import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
 
 function toCommentFormUser(user: SessionUser | undefined): CommentFormUser | undefined {
   if (user === undefined) {

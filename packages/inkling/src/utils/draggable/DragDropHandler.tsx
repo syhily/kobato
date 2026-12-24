@@ -1,11 +1,15 @@
-import { ActiveDrag } from './ActiveDrag'
+import { ActiveDrag } from '@kobato/inkling/utils/draggable/ActiveDrag'
 import {
   createDragStartSession,
   DRAG_START_THRESHOLD,
   type DragSessionPoint,
   type DragStartSession,
-} from './drag-session'
-import { DragDropContainer, type ContainerDragHandlers, type DraggableInfo } from './DragDropContainer'
+} from '@kobato/inkling/utils/draggable/drag-session'
+import {
+  DragDropContainer,
+  type ContainerDragHandlers,
+  type DraggableInfo,
+} from '@kobato/inkling/utils/draggable/DragDropContainer'
 import {
   CONTAINER_SELECTOR,
   DRAGGABLE_SELECTOR,
@@ -13,11 +17,11 @@ import {
   DROPPABLE_SELECTOR,
   INKLING_ZINDEX,
   INKLING_CONTAINER_ID,
-} from './draggable-constants'
-import { applyUserSelect, getParent } from './draggable-utils'
-import { DropIndicator } from './drop-indicator'
-import { resolveHoverTransition } from './hover-transitions'
-import { ScrollHandler, type ScrollHandlerOptions } from './ScrollHandler'
+} from '@kobato/inkling/utils/draggable/draggable-constants'
+import { applyUserSelect, getParent } from '@kobato/inkling/utils/draggable/draggable-utils'
+import { DropIndicator } from '@kobato/inkling/utils/draggable/drop-indicator'
+import { resolveHoverTransition } from '@kobato/inkling/utils/draggable/hover-transitions'
+import { ScrollHandler, type ScrollHandlerOptions } from '@kobato/inkling/utils/draggable/ScrollHandler'
 
 export interface DraggableContainerHandle {
   enableDrag: () => void

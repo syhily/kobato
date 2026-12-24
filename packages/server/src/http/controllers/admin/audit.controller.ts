@@ -1,7 +1,6 @@
 import { adminAuditContract } from '@kobato/api/rpc/admin/audit'
-
-import { exportAuditLogCsv, listAuditLogActors, listAuditLogPage } from '../../../domains/audit/services/query'
-import { implementAdmin } from '../../orpc-base'
+import { exportAuditLogCsv, listAuditLogActors, listAuditLogPage } from '@kobato/server/domains/audit/services/query'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(adminAuditContract)
 

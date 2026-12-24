@@ -1,7 +1,6 @@
 import { isOnSiteOrigin, parseAssetUrlPath, type ParsedAssetUrl } from '@kobato/api/floor/assets/asset-url'
-
-import { requireSettingsSection } from '../../floor/settings/snapshot'
-import { ActionFailure, descriptorFor } from '../http/errors'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export function getPublicBaseUrl(): string | null {
   const assets = requireSettingsSection('assets')

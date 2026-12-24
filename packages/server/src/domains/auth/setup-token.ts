@@ -1,11 +1,10 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { findLiveOneTimeToken, deleteOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
+import { boxLog } from '@kobato/server/infra/logger/box-console'
+import '@kobato/server/infra/crypto/tokens'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-
-import '../../infra/crypto/tokens'
-import { boxLog } from '../../infra/logger/box-console'
-import { registerProductStateReset } from '../../infra/test-state'
 
 const TOKEN_KEY = 'setup_token'
 const TTL_SECONDS = 7 * 24 * 60 * 60

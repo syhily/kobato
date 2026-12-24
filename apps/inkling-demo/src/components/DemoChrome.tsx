@@ -1,8 +1,7 @@
+import FloatingButton from '@kobato/inkling-demo/inkling/FloatingButton'
+import Sidebar from '@kobato/inkling-demo/inkling/Sidebar'
+import Watermark from '@kobato/inkling-demo/inkling/Watermark'
 import { useCallback, useState } from 'react'
-
-import FloatingButton from '@/inkling/FloatingButton'
-import Sidebar from '@/inkling/Sidebar'
-import Watermark from '@/inkling/Watermark'
 export function useDemoSidebar() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [sidebarView, setSidebarView] = useState<'json' | 'tree'>('json')

@@ -1,6 +1,5 @@
+import { computeDateRange, pickTimeUnit } from '@kobato/api/floor/utils/date-range'
 import { describe, expect, it } from 'vitest'
-
-import { computeDateRange, pickTimeUnit } from '../../../../src/floor/utils/date-range'
 
 const HOUR = 60 * 60
 const DAY = 24 * HOUR

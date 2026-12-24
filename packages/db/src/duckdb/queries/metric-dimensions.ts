@@ -1,12 +1,10 @@
 import type { MetricType } from '@kobato/api/contracts/admin/analytics'
+import type { BlobName } from '@kobato/db/duckdb/access-events'
 import type { SQL } from 'drizzle-orm'
 
+import { blobColumns } from '@kobato/db/duckdb/access-events'
+import { analyticsIdentifier } from '@kobato/db/duckdb/query'
 import { sql } from 'drizzle-orm'
-
-import type { BlobName } from '../access-events'
-
-import { blobColumns } from '../access-events'
-import { analyticsIdentifier } from '../query'
 
 export interface EventsDimension {
   source: 'events'

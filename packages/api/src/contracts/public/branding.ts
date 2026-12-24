@@ -1,6 +1,9 @@
+import {
+  resourceBinaryOkSchema,
+  resourceNotModifiedSchema,
+  optionalSafeBoolean,
+} from '@kobato/api/contracts/primitives'
 import z from 'zod'
-
-import { resourceBinaryOkSchema, resourceNotModifiedSchema, optionalSafeBoolean } from '../primitives'
 
 export const brandingAssetInputSchema = z.object({
   path: z.string().trim().max(2000),

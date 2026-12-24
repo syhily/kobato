@@ -1,4 +1,4 @@
-import { notFound } from './unwrap'
+import { notFound } from '@/server/unwrap'
 
 function requirePngStem(filename: string | undefined): string {
   if (!filename?.endsWith('.png')) {

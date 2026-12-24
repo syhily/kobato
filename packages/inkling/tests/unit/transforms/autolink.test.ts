@@ -7,11 +7,10 @@ import {
   INKLING_AUTOLINK_MATCHERS,
   stripUrlTrailingPunctuation,
 } from '@kobato/document/transforms/autolink'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, $isAutoLinkNode, $isLinkNode, AutoLinkNode, LinkNode, registerAutoLink } from '@lexical/link'
 import { $createParagraphNode, $createTextNode, $getRoot, $isTextNode, createEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { updateEditor } from '../../utils/test-editor'
 
 const match = (text: string) => INKLING_AUTOLINK_MATCHERS[0](text)
 

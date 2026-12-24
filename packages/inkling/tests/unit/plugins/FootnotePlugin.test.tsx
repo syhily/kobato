@@ -1,3 +1,10 @@
+import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
+
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import { createFootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
+import { $collectFootnoteSnapshot, registerFootnotes } from '@kobato/inkling/plugins/behaviour/footnotes'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
@@ -7,14 +14,6 @@ import {
   UNDO_COMMAND,
 } from 'lexical'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import type { FootnoteHandle } from '../../../src/plugins/behaviour/footnote-handle'
-
-import DEFAULT_NODES from '../../../src/nodes/DefaultNodes'
-import { createFootnoteHandle } from '../../../src/plugins/behaviour/footnote-handle'
-import { $collectFootnoteSnapshot, registerFootnotes } from '../../../src/plugins/behaviour/footnotes'
-import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { tick, updateEditor } from '../../utils/test-editor'
 
 describe('FootnotePlugin undo semantics', () => {
   afterEach(() => {

@@ -1,9 +1,8 @@
+import { RELEASE_LAYOUT, releaseDir } from '@kobato/server/infra/distribution/layout'
+import { releaseNativeBindingRoutes } from '@kobato/server/infra/distribution/native-bindings'
+import { getGlobalSlot, setGlobalSlot } from '@kobato/server/infra/global-slot'
 import { createRequire, Module } from 'node:module'
 import { join } from 'node:path'
-
-import { getGlobalSlot, setGlobalSlot } from '../global-slot'
-import { RELEASE_LAYOUT, releaseDir } from './layout'
-import { releaseNativeBindingRoutes } from './native-bindings'
 
 const nodeRequire = createRequire(import.meta.url)
 

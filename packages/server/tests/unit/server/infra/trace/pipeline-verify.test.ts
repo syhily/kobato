@@ -1,21 +1,20 @@
+import type { ServerTraceRuntimeConfig } from '@kobato/server/infra/trace/config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import type { ServerTraceRuntimeConfig } from '../../../../../src/infra/trace/config'
-
 import {
   RUM_PRIVACY_FUNCTION_NAME,
   RUM_PRIVACY_PIPELINE_DESCRIPTION,
   RUM_PRIVACY_PIPELINE_NAME,
-} from '../../../../../src/floor/settings/telemetry/pipeline'
+} from '@kobato/server/floor/settings/telemetry/pipeline'
 import {
   __pipelineVerification,
   canonicalFunctionBody,
   sha256Text,
   verifyRumPrivacyPipeline,
-} from '../../../../../src/infra/trace/pipeline-verify'
+} from '@kobato/server/infra/trace/pipeline-verify'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

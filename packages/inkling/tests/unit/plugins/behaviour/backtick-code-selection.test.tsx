@@ -1,3 +1,17 @@
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
+
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerModifierCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/modifier'
+import { registerKeyboardNavigation } from '@kobato/inkling/plugins/behaviour/register-keyboard-navigation'
+import { QUIET_PLUGINS, renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import {
+  firstTextKey,
+  seedSelectionEditor,
+  selectAcrossParagraphs,
+  selectFirstText,
+  selectText,
+} from '@kobato/inkling/tests/utils/selection'
+import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { registerRichText } from '@lexical/rich-text'
 import { act } from '@testing-library/react'
 import {
@@ -14,21 +28,6 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { KeyboardNavigationDeps } from '../../../../src/plugins/behaviour/keyboard-navigation/types'
-
-import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
-import { registerModifierCommand } from '../../../../src/plugins/behaviour/keyboard-navigation/modifier'
-import { registerKeyboardNavigation } from '../../../../src/plugins/behaviour/register-keyboard-navigation'
-import { QUIET_PLUGINS, renderInComposer } from '../../../utils/composer-kit'
-import {
-  firstTextKey,
-  seedSelectionEditor,
-  selectAcrossParagraphs,
-  selectFirstText,
-  selectText,
-} from '../../../utils/selection'
-import { tick } from '../../../utils/test-editor'
 
 interface CreatedEditor {
   editor: LexicalEditor

@@ -1,13 +1,11 @@
 import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
+import type { ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 
+import { InputListGroup, InputListLoadingItem } from '@kobato/inkling/components/ui/InputList'
+import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
+import { LinkInputSearchItem } from '@kobato/inkling/components/ui/LinkInputSearchItem'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { useEffect, useEffectEvent } from 'react'
-
-import type { ListOptionSection } from '../../hooks/useSearchLinks'
-
-import trackEvent from '../../utils/analytics'
-import { InputListGroup, InputListLoadingItem } from './InputList'
-import { KeyboardSelectionWithGroups } from './KeyboardSelectionWithGroups'
-import { LinkInputSearchItem } from './LinkInputSearchItem'
 export function useLinkDropdownOpenedTracking(context: string, enabled: boolean): void {
   const trackOpened = useEffectEvent(() => {
     if (enabled) {

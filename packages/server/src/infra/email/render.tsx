@@ -1,10 +1,9 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 
+import { EMAIL_STYLESHEET } from '@kobato/server/infra/email/templates/styles/email.css'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-
-import { EMAIL_STYLESHEET } from './templates/styles/email.css'
 
 type StyledProps = {
   style?: CSSProperties

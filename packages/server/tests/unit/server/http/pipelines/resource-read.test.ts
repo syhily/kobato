@@ -1,8 +1,7 @@
 import type { ResourceRepresentation } from '@kobato/api/contracts/primitives'
 
+import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { describe, expect, it, vi } from 'vitest'
-
-import { resourceAnswer } from '../../../../../src/http/pipelines/resource-read'
 
 const ETAG = '"0a1b2c3d4e5f6071"'
 const OTHER_ETAG = '"7c1d0e9a4b8f2356"'

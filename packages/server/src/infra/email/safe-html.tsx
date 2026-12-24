@@ -1,4 +1,4 @@
-import type { EmailDarkName, EmailRuleName } from './render'
+import type { EmailDarkName, EmailRuleName } from '@kobato/server/infra/email/render'
 
 export function RawEmailHtml({
   html,

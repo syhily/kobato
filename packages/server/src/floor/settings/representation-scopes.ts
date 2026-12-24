@@ -3,8 +3,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import { SECRET_FIELDS } from './secrets'
+import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 
 export const REPRESENTATION_SCOPES = ['detail', 'listing', 'feed', 'calendar', 'og', 'manifest', 'sitemap'] as const
 

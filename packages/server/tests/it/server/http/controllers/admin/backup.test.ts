@@ -1,8 +1,32 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { PutStreamInput, StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import {
+  parkEncryptedUpload,
+  peekEncryptedUpload,
+  resetPendingEncryptedUploads,
+} from '@kobato/server/domains/backup/pending-uploads'
+import {
+  resetRestoreMachine,
+  startRestoreJob,
+  tryBeginRestore,
+  wireRestoreMachine,
+} from '@kobato/server/domains/backup/restore-machine'
+import { resetStagingProgress } from '@kobato/server/domains/backup/restore-progress'
+import { createBackup } from '@kobato/server/domains/backup/services/backup'
+import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
+import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call, ORPCError } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -11,37 +35,8 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
-import type { PutStreamInput, StorageBackend } from '../../../../../../src/infra/storage/backend'
-
-import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
-import {
-  parkEncryptedUpload,
-  peekEncryptedUpload,
-  resetPendingEncryptedUploads,
-} from '../../../../../../src/domains/backup/pending-uploads'
-import {
-  resetRestoreMachine,
-  startRestoreJob,
-  tryBeginRestore,
-  wireRestoreMachine,
-} from '../../../../../../src/domains/backup/restore-machine'
-import { resetStagingProgress } from '../../../../../../src/domains/backup/restore-progress'
-import { createBackup } from '../../../../../../src/domains/backup/services/backup'
-import { adminBackupRouter } from '../../../../../../src/http/controllers/admin/backup.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { __setEnginePathsForTests } from '../../../../../../src/infra/db/paths'
-import { ActionFailure, rawMessageDescriptor } from '../../../../../../src/infra/http/errors'
-import { __resetRateLimitsForTests } from '../../../../../../src/infra/rate-limit'
-import {
-  __resetStorageBackendsForTests,
-  __setStorageBackendForTests,
-} from '../../../../../../src/infra/storage/registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
-import { makeMemoryBackend } from '../../../../../utils/memory-storage'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
-
-const backupModule = await import('../../../../../../src/domains/backup/services/backup')
-const restoreModule = await import('../../../../../../src/domains/backup/services/restore')
+const backupModule = await import('@kobato/server/domains/backup/services/backup')
+const restoreModule = await import('@kobato/server/domains/backup/services/restore')
 const getBackupStream = vi.spyOn(backupModule, 'getBackupStream')
 const stageBackup = vi.spyOn(restoreModule, 'stageBackup')
 const restoreFromStagedBackup = vi.spyOn(restoreModule, 'restoreFromStagedBackup')

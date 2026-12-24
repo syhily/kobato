@@ -1,8 +1,8 @@
-import type { Database } from '../sqlite/database'
-import type { AnalyticsHandle } from './connection'
-import type { DuckDBLogger } from './logger'
+import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
+import type { DuckDBLogger } from '@kobato/db/duckdb/logger'
+import type { Database } from '@kobato/db/sqlite/database'
 
-import { findSettingByScope, upsertSetting } from '../sqlite/operations/system/setting'
+import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 
 const BOOT_FLAG_SCOPE = 'system.analytics-blob-migration'
 

@@ -1,8 +1,7 @@
 import type { InputHTMLAttributes, ChangeEvent } from 'react'
 
+import { cx } from '@kobato/inkling/utils/cx'
 import { useEffect, useRef } from 'react'
-
-import { cx } from '../../utils/cx'
 export const CAPTION_INPUT_CLASSES =
   'not-inkling-prose w-full bg-transparent px-9 text-center font-sans text-sm leading-relaxed font-normal tracking-wide text-grey-800 placeholder:text-grey-500 dark:text-grey-500 dark:placeholder:text-grey-800'
 

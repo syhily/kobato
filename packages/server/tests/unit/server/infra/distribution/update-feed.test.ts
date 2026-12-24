@@ -1,18 +1,17 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-
 import {
   MANAGED_SERVICES_ENV,
   managedServices,
   respawnArgs,
   restartManagedServices,
-} from '../../../../../src/infra/distribution/restart'
+} from '@kobato/server/infra/distribution/restart'
 import {
   UPDATE_FEED_ENV,
   ReleaseFeedError,
   fetchReleaseFeed,
   releaseAssetsBaseUrl,
   updateFeedUrl,
-} from '../../../../../src/infra/distribution/update-feed'
+} from '@kobato/server/infra/distribution/update-feed'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('distribution/restart — managedServices', () => {
   it('reads the systemd units from the environment and ignores blanks', () => {

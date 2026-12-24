@@ -3,24 +3,23 @@ import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable, postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { isLive } from '../../../../../src/domains/content/schemas/live-gate'
+import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import {
   createPostMeta,
   deletePostMeta,
   restorePostMeta,
   unpublishPostMeta,
   updatePostMeta,
-} from '../../../../../src/domains/posts/mutations'
-import '../../../../../src/render/warmup/content-cache'
-import { toAdminPostDto } from '../../../../../src/domains/posts/projection'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
+} from '@kobato/server/domains/posts/mutations'
+import { toAdminPostDto } from '@kobato/server/domains/posts/projection'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import '@kobato/server/render/warmup/content-cache'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
+import { eq } from 'drizzle-orm'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const indexPostFromRevisionMock = vi.spyOn(
-  await import('../../../../../src/domains/posts/services/search-index'),
+  await import('@kobato/server/domains/posts/services/search-index'),
   'indexPostFromRevision',
 )
 const upsertPostSearchIndexMock = vi.spyOn(
@@ -31,10 +30,7 @@ const removePostSearchIndexMock = vi.spyOn(
   await import('@kobato/db/sqlite/operations/content/post-search'),
   'removePostSearchIndex',
 )
-const invalidateContentMock = vi.spyOn(
-  await import('../../../../../src/domains/content/invalidate'),
-  'invalidateContent',
-)
+const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
 
 afterAll(() => {
   vi.restoreAllMocks()

@@ -5,18 +5,17 @@ import {
   searchCommentAuthors as searchAuthorOptions,
   searchPages as searchPageOptions,
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { asAdminCommentsWire, asCommentItemWire } from '../../../domains/comments/projection'
-import { loadAdminPendingDashboard, loadAllComments } from '../../../domains/comments/services/admin-query'
-import { probeAvatarMirrors as probeAvatarMirrorUrls } from '../../../domains/comments/services/avatar'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
+import { loadAdminPendingDashboard, loadAllComments } from '@kobato/server/domains/comments/services/admin-query'
+import { probeAvatarMirrors as probeAvatarMirrorUrls } from '@kobato/server/domains/comments/services/avatar'
 import {
   approveComment,
   deleteCommentById,
   resolveCommentDeleteRequest,
   updateComment,
-} from '../../../domains/comments/services/moderate'
-import { implementAdmin, localizedOrpcError } from '../../orpc-base'
+} from '@kobato/server/domains/comments/services/moderate'
+import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(adminCommentsContract)
 

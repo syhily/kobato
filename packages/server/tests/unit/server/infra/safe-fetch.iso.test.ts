@@ -2,13 +2,12 @@ import type { AddressInfo } from 'node:net'
 import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createDialLookup, safeFetch } from '@kobato/server/infra/safe-fetch'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { lookup } from 'node:dns/promises'
 import { createServer } from 'node:http'
 import { Agent, fetch as undiciFetch } from 'undici'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import { createDialLookup, safeFetch } from '../../../../src/infra/safe-fetch'
-import { assertRecord } from '../../../utils/assert'
 
 interface DnsAddress {
   address: string

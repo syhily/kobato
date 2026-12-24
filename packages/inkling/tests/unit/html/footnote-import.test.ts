@@ -1,10 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
+import { htmlToLexical as importWithDom } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
+import { renderLive } from '@kobato/inkling/tests/utils/render-live'
 import { beforeAll, describe, expect, it } from 'vitest'
-
-import { markdownToSanitizedHtml } from '../../../src/plugins/behaviour/markdown-paste'
-import { loadPasteDialectChunk } from '../../../src/plugins/behaviour/paste-dialect-chunk'
-import { htmlToLexical as importWithDom } from '../../utils/html-to-lexical-with-dom'
-import { renderLive } from '../../utils/render-live'
 
 interface NodeJSON {
   type: string

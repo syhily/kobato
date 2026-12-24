@@ -1,9 +1,8 @@
+import { upsertImageByStoragePath } from '@kobato/db/sqlite/operations/content/image'
+import { image } from '@kobato/db/sqlite/schema/media'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { upsertImageByStoragePath } from '../../src/sqlite/operations/content/image'
-import { image } from '../../src/sqlite/schema/media'
-import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

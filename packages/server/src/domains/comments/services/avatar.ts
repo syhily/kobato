@@ -7,15 +7,14 @@ import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { findEmailById } from '@kobato/db/sqlite/operations/identity/user'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { AVATAR_STATUS, type AvatarEntry, get, set, through } from '@kobato/server/infra/cache/registry'
+import { isNumeric } from '@kobato/server/infra/coerce'
+import { compressImage, imageWidth } from '@kobato/server/infra/image/compress'
+import { getLogger } from '@kobato/server/infra/logger'
+import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { Buffer } from 'node:buffer'
 import z from 'zod'
-
-import { getBlogSettingsBundleSync, requireSettingsSection } from '../../../floor/settings/snapshot'
-import { AVATAR_STATUS, type AvatarEntry, get, set, through } from '../../../infra/cache/registry'
-import { isNumeric } from '../../../infra/coerce'
-import { compressImage, imageWidth } from '../../../infra/image/compress'
-import { getLogger } from '../../../infra/logger'
-import { safeFetch } from '../../../infra/safe-fetch'
 
 const MAX_REDIRECT_HOPS = 5
 const FETCH_TIMEOUT_MS = 30_000

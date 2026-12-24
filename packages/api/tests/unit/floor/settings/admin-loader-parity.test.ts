@@ -1,27 +1,26 @@
-import { describe, expect, it } from 'vitest'
-import z from 'zod'
-
-import { adminSettingsBootstrapOutputSchema } from '../../../../src/contracts/admin/settings'
+import { adminSettingsBootstrapOutputSchema } from '@kobato/api/contracts/admin/settings'
 import {
   projectAssetsForAdmin,
   projectBackupForAdmin,
   projectCommentsForAdmin,
   projectMailForAdmin,
-} from '../../../../src/floor/settings/projection'
-import { SECRET_MASK_KEYS } from '../../../../src/floor/settings/secret-masks'
+} from '@kobato/api/floor/settings/projection'
+import { SECRET_MASK_KEYS } from '@kobato/api/floor/settings/secret-masks'
 import {
   ASSETS_STORAGE_INSTALL_DEFAULTS,
   assetsLoaderShapeSchema,
   assetsSchema,
   assetsStorageSchema,
-} from '../../../../src/floor/settings/sections/assets'
-import { backupDefaults, backupLoaderShapeSchema, backupSchema } from '../../../../src/floor/settings/sections/backup'
+} from '@kobato/api/floor/settings/sections/assets'
+import { backupDefaults, backupLoaderShapeSchema, backupSchema } from '@kobato/api/floor/settings/sections/backup'
 import {
   commentsDefaults,
   commentsLoaderShapeSchema,
   commentsSchema,
-} from '../../../../src/floor/settings/sections/comments'
-import { mailDefaults, mailLoaderShapeSchema, mailSchema } from '../../../../src/floor/settings/sections/mail'
+} from '@kobato/api/floor/settings/sections/comments'
+import { mailDefaults, mailLoaderShapeSchema, mailSchema } from '@kobato/api/floor/settings/sections/mail'
+import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 type SchemaShape = Record<string, z.core.$ZodType>
 

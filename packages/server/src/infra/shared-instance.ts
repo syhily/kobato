@@ -1,6 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
-import { globalSlot } from './global-slot'
+import { globalSlot } from '@kobato/server/infra/global-slot'
 
 const SHARED_INSTANCES_SLOT = Symbol.for('kobato.server.shared-instances')
 

@@ -1,10 +1,9 @@
+import type { SerializedCodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/document/markdown/round-trip'
 import { IS_HIGHLIGHT, IS_SUBSCRIPT, IS_SUPERSCRIPT, type SerializedEditorState } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import type { SerializedCodeBlockNode } from '../../../src/nodes/CodeBlockNode'
-
-import { lexicalStateToMarkdown, markdownToLexicalState } from '../../../src/markdown/round-trip'
 
 describe('Markdown round-trip', function () {
   function roundTrip(markdown: string) {

@@ -1,8 +1,8 @@
-import type { ServerTranslator } from '../../i18n'
+import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { requireSettingsSection } from '../../../floor/settings/snapshot'
-import { Link, Text } from '../render'
-import { EmailLayout } from './layout/EmailLayout'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { Link, Text } from '@kobato/server/infra/email/render'
+import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
 
 interface Props {
   t: ServerTranslator

@@ -1,13 +1,12 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
-import { renderInComposer } from '../../utils/composer-kit'
-
-vi.mock('../../../src/components/ui/CardCaptionEditor', () => ({
+vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => <div data-testid="card-caption-editor" />,
 }))
 

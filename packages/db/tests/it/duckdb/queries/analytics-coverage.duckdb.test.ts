@@ -1,16 +1,15 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-
-import { queryExportRows } from '../../../../src/duckdb/queries/export'
-import { queryHeatmap } from '../../../../src/duckdb/queries/heatmap'
-import { queryMetric } from '../../../../src/duckdb/queries/metric'
-import { queryRealtimeTail } from '../../../../src/duckdb/queries/realtime'
-import { queryViews } from '../../../../src/duckdb/queries/views'
+import { queryExportRows } from '@kobato/db/duckdb/queries/export'
+import { queryHeatmap } from '@kobato/db/duckdb/queries/heatmap'
+import { queryMetric } from '@kobato/db/duckdb/queries/metric'
+import { queryRealtimeTail } from '@kobato/db/duckdb/queries/realtime'
+import { queryViews } from '@kobato/db/duckdb/queries/views'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
-} from '../../../utils/analytics-db'
+} from '@kobato/db/tests/utils/analytics-db'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const handle = await createTestAnalyticsDb()
 

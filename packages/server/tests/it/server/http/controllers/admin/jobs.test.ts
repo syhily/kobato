@@ -5,19 +5,18 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionInbox, webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
-import { call } from '@orpc/server'
-import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { adminJobsRouter } from '../../../../../../src/http/controllers/admin/jobs.controller'
-import { finishJobRun, startJobRun } from '../../../../../../src/infra/db/job-run-recorder'
+import { adminJobsRouter } from '@kobato/server/http/controllers/admin/jobs.controller'
+import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import {
   __resetSchedulerTaskStatesForTests,
   registerJob,
   stopAllScheduledJobs,
-} from '../../../../../../src/infra/job-registry'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
+} from '@kobato/server/infra/job-registry'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { call } from '@orpc/server'
+import { eq } from 'drizzle-orm'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 const ctx = makeAuthedCtx({ role: 'admin', db })

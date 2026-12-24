@@ -1,12 +1,11 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-
-import { queryCounters } from '../../../../src/duckdb/queries/counters'
+import { queryCounters } from '@kobato/db/duckdb/queries/counters'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
-} from '../../../utils/analytics-db'
+} from '@kobato/db/tests/utils/analytics-db'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const handle = await createTestAnalyticsDb()
 

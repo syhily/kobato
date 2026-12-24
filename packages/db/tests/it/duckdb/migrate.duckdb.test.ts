@@ -1,13 +1,12 @@
+import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
+
 import { DuckDBInstance } from '@duckdb/node-api'
+import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
+import { defaultAnalyticsMigrationsFolder } from '@kobato/db/duckdb/migrate'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-
-import type { AnalyticsHandle } from '../../../src/duckdb/connection'
-
-import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../../src/duckdb/database'
-import { defaultAnalyticsMigrationsFolder } from '../../../src/duckdb/migrate'
 
 const BASELINE_NAME = '20261123020640_initial_analytics_schema'
 const BASELINE_SQL = readFileSync(join(defaultAnalyticsMigrationsFolder(), BASELINE_NAME, 'migration.sql'), 'utf8')

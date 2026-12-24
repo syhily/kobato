@@ -17,9 +17,9 @@ function adapter(opened: Handle[]) {
 }
 
 async function load() {
-  const engine = await import('../../../../src/bootstrap/managed-engine')
-  const state = await import('../../../../src/infra/dev-host-state')
-  const lifecycle = await import('../../../../src/infra/lifecycle')
+  const engine = await import('@kobato/server/bootstrap/managed-engine')
+  const state = await import('@kobato/server/infra/dev-host-state')
+  const lifecycle = await import('@kobato/server/infra/lifecycle')
   return { ManagedEngine: engine.ManagedEngine, state, lifecycle }
 }
 

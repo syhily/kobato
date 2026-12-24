@@ -1,6 +1,5 @@
+import { coerceBooleanDefaultFalse } from '@kobato/api/floor/settings/sections/shared'
 import z from 'zod'
-
-import { coerceBooleanDefaultFalse } from './shared'
 
 export const newsletterSchema = z.object({
   newsletter: z.object({

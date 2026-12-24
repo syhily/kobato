@@ -1,15 +1,14 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it } from 'vitest'
-
-import { areLexicalEditorStatesEquivalent, lexicalEditorStateFingerprint } from '../../../src/headless/equivalence'
+import { areLexicalEditorStatesEquivalent, lexicalEditorStateFingerprint } from '@kobato/document/headless/equivalence'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
   lexicalImage,
   lexicalMusicPlayer,
   lexicalParagraph,
-} from '../../utils/lexical'
+} from '@kobato/document/tests/utils/lexical'
+import { describe, expect, it } from 'vitest'
 
 function parse(state: unknown) {
   return lexicalEditorStateSchema.parse(state)

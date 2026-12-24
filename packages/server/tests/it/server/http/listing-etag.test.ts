@@ -1,26 +1,24 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AppLocalization } from '../../../../src/floor/settings/app-localization'
-
-import { representationRevisionsFor } from '../../../../src/floor/settings/representation-scopes'
-import { resetRpcCacheStore } from '../../../../src/infra/cache/rpc-store'
-import { __resetRateLimitsForTests } from '../../../../src/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '../../../utils/lexical'
-import { makePublicCtx } from '../../../utils/mock-ctx'
-import { callRpc, parseRpcJson } from '../../../utils/rpc-call'
-
-const trackPageView = vi.spyOn(await import('../../../../src/domains/analytics/track'), 'trackPageView')
+const trackPageView = vi.spyOn(await import('@kobato/server/domains/analytics/track'), 'trackPageView')
 
 const db = getTestDb()
 

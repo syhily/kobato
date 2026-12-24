@@ -7,13 +7,12 @@ import {
   $isHeaderNode,
 } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import { populateNestedEditor, setupNestedEditor } from '@kobato/document/nodes/nested-editors'
+import { createDocument, dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
+import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { htmlElement } from '../../../../utils/html-element'
-import { editorTest } from '../../../../utils/test-editor'
-import { createDocument, dom } from '../test-helpers'
 
 const editorNodes = [BaseHeaderNode]
 

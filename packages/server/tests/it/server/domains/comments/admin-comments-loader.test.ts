@@ -1,13 +1,12 @@
+import type { AdminCommentsResult } from '@kobato/server/domains/comments/types'
+
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { loadAllComments } from '@kobato/server/domains/comments/services/admin-query'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import type { AdminCommentsResult } from '../../../../../src/domains/comments/types'
-
-import { loadAllComments } from '../../../../../src/domains/comments/services/admin-query'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

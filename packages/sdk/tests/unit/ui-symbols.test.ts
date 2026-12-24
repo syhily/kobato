@@ -1,6 +1,5 @@
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { describe, expect, it } from 'vitest'
-
-import { UI_SYMBOLS } from '../../src/ui-symbols'
 
 describe('sdk/ui-symbols', () => {
   it('is exactly the language-neutral glyph table the editor and the workspace render', () => {

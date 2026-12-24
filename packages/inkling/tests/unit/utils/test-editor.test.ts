@@ -1,8 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 
+import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { describe, expect, it } from 'vitest'
-
-import { createTestEditor } from '../../utils/test-editor'
 
 describe('createTestEditor root teardown', () => {
   let editor: LexicalEditor

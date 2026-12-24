@@ -1,6 +1,5 @@
+import { DEFAULT_INKLING_VERSION, isLegacyVersion } from '@kobato/document/utils/inkling-version'
 import { describe, expect, it } from 'vitest'
-
-import { DEFAULT_INKLING_VERSION, isLegacyVersion } from '../../../src/utils/inkling-version'
 
 describe('isLegacyVersion', () => {
   it('treats versions that do not parse as latest', () => {

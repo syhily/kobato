@@ -11,9 +11,9 @@ import {
   listMusicOutputDto,
   searchMusicOutputDto,
   updateMusicOutputDto,
-} from '../../contracts/admin/music'
-import { voidOutput } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/music'
+import { voidOutput } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const ADMIN_MUSIC_PROXY_COVER_RPC_PATH = '/rpc/admin/music/proxyCover'
 export const ADMIN_MUSIC_PROXY_AUDIO_RPC_PATH = '/rpc/admin/music/proxyAudio'

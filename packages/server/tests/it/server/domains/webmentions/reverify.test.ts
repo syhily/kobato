@@ -6,18 +6,17 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { runWebmentionReverifyBatch, reverifyWebmention } from '@kobato/server/domains/webmentions/reverify'
+import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
-import { runWebmentionReverifyBatch, reverifyWebmention } from '../../../../../src/domains/webmentions/reverify'
-import { adminWebmentionsRouter } from '../../../../../src/http/controllers/admin/webmentions.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../utils/mock-ctx'
 
 const db = getTestDb()
 const mockFetch = installFetch()
@@ -264,7 +263,7 @@ describe('integration / manual re-verification (admin)', () => {
   it('answers an unexpected verification error through the typed descriptor and keeps the raw detail on the row', async () => {
     await seedLivePost()
     const id = await seedMention({ status: 'hidden', verificationStatus: 'failed', lastError: 'old error' })
-    const receive = await import('../../../../../src/domains/webmentions/receive')
+    const receive = await import('@kobato/server/domains/webmentions/receive')
     const verifySource = vi
       .spyOn(receive, 'verifyWebmentionSource')
       .mockRejectedValueOnce(new TypeError('unexpected boom'))

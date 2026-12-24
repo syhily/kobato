@@ -1,7 +1,7 @@
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { onDevHostDispose } from '../dev-host-state'
-import { getLogger } from '../logger'
+import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('batcher-registry')
 

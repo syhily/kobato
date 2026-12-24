@@ -1,14 +1,13 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
+import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
+import { localBackend, resolveLocalPath } from '@kobato/server/infra/storage/backends/local'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-
-import { __setStorageDirForTests } from '../../../../../../src/infra/data-paths'
-import { ActionFailure } from '../../../../../../src/infra/http/errors'
-import { StorageObjectNotFound } from '../../../../../../src/infra/storage/backend'
-import { localBackend, resolveLocalPath } from '../../../../../../src/infra/storage/backends/local'
 
 const root = mkdtempSync(join(tmpdir(), 'local-storage-'))
 __setStorageDirForTests(root)

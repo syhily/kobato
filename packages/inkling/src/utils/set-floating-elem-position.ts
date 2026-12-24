@@ -1,4 +1,4 @@
-import { ANCHOR_POPUP_GAP, fitRectWithin } from './fit-rect'
+import { ANCHOR_POPUP_GAP, fitRectWithin } from '@kobato/inkling/utils/fit-rect'
 
 interface SetFloatingElemPositionOptions {
   verticalGap?: number

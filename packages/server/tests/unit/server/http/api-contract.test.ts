@@ -1,11 +1,10 @@
 import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { apiRouter } from '@kobato/server/http/api-router'
 import { ProcedureContract } from '@orpc/contract'
 import { Procedure } from '@orpc/server'
 import { describe, expect, it } from 'vitest'
-
-import { apiRouter } from '../../../../src/http/api-router'
 
 type Entry = [string, object]
 

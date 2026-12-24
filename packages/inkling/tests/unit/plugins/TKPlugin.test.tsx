@@ -1,18 +1,17 @@
 import { ExtendedTextNode } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import CardContext, { type CardContextValue } from '@kobato/inkling/context/CardContext'
+import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
+import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
+import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
+import { renderInComposer, type ComposerKit, type ComposerKitOptions } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { screen, within } from '@testing-library/react'
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import CardContext, { type CardContextValue } from '../../../src/context/CardContext'
-import { useInklingTextEntity } from '../../../src/hooks/useInklingTextEntity'
-import { getTKMatch } from '../../../src/plugins/behaviour/tk-matcher'
-import TKPlugin from '../../../src/plugins/TKPlugin'
-import { renderInComposer, type ComposerKit, type ComposerKitOptions } from '../../utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
-import { updateEditor } from '../../utils/test-editor'
-
-vi.mock('../../../src/hooks/useInklingTextEntity', () => ({
+vi.mock('@kobato/inkling/hooks/useInklingTextEntity', () => ({
   useInklingTextEntity: vi.fn(),
 }))
 

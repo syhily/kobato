@@ -1,6 +1,8 @@
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { ImageUploadRejection } from '@kobato/server/domains/images/services/upload'
+import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { BRANDING_UPLOAD_MAX_BYTES } from '@kobato/api/contracts/admin/branding'
@@ -10,17 +12,22 @@ import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
-
-import type { ImageUploadRejection } from '../../../domains/images/services/upload'
-import type { AuthedHandlerContext } from '../../request-context'
-
-import { isBrandingSlot } from '../../../domains/assets/services/storage'
-import { checkImageUpload } from '../../../domains/images/services/upload'
-import { resolveAppLocalization } from '../../../floor/settings/app-localization'
-import { requireSettingsSection } from '../../../floor/settings/snapshot'
-import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
-import { implementAuthed, localizedOrpcError, localizedOrpcErrorDescriptor, rateLimitByIp } from '../../orpc-base'
-import { admitStagedUpload, stagedUploadProcedures, stagedUploadTicket } from '../uploads-shared'
+import { isBrandingSlot } from '@kobato/server/domains/assets/services/storage'
+import { checkImageUpload } from '@kobato/server/domains/images/services/upload'
+import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import {
+  admitStagedUpload,
+  stagedUploadProcedures,
+  stagedUploadTicket,
+} from '@kobato/server/http/controllers/uploads-shared'
+import {
+  implementAuthed,
+  localizedOrpcError,
+  localizedOrpcErrorDescriptor,
+  rateLimitByIp,
+} from '@kobato/server/http/orpc-base'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementAuthed({
   append: adminUploadsContract.append,

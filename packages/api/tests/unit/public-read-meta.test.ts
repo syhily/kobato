@@ -1,9 +1,8 @@
+import { accountContract, adminContract, publicContract } from '@kobato/api/contract'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
-
-import { accountContract, adminContract, publicContract } from '../../src/contract'
-import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { getKobatoMeta } from '../../src/rpc/define-procedure'
 
 const PUBLIC_READ_KEYS: readonly string[] = [
   'content.bootstrap',

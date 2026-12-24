@@ -2,14 +2,13 @@ import type { ImageNodeDataset } from '@kobato/document/nodes/ImageNode'
 import type { ImageLibrarySettings, LibraryImageItem } from '@kobato/document/types/host-integration-config'
 import type { NodeKey } from 'lexical'
 
+import LibrarySelector from '@kobato/inkling/components/ui/LibrarySelector'
+import { useInklingLibrarySettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useLibraryBrowser } from '@kobato/inkling/hooks/useLibraryBrowser'
+import { useSelectorPlaceholderLifecycle } from '@kobato/inkling/hooks/useSelectorPlaceholderLifecycle'
+import { INSERT_FROM_LIBRARY_COMMAND } from '@kobato/inkling/plugins/behaviour/selector-insertion'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import React from 'react'
-
-import { useInklingLibrarySettings } from '../../context/InklingHostIntegrationContext'
-import { useLibraryBrowser } from '../../hooks/useLibraryBrowser'
-import { useSelectorPlaceholderLifecycle } from '../../hooks/useSelectorPlaceholderLifecycle'
-import { INSERT_FROM_LIBRARY_COMMAND } from '../../plugins/behaviour/selector-insertion'
-import LibrarySelector from './LibrarySelector'
 
 export function toImageDataset(item: LibraryImageItem): ImageNodeDataset {
   return {

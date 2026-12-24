@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getDOMRangeRect } from '@kobato/inkling/tests/utils/get-dom-range-rect'
 import { describe, expect, it } from 'vitest'
-
-import { getDOMRangeRect } from '../../utils/get-dom-range-rect'
 
 describe('getDOMRangeRect', () => {
   it('returns the bounding client rect from the range', () => {

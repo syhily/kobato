@@ -1,14 +1,13 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { adminRendersContract } from '@kobato/api/rpc/admin/renders'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/services/reproject-body-html'
+import { reindexSearchBatch } from '@kobato/server/domains/posts/services/search-reindex'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import katex from 'katex'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { reprojectBodyHtmlBatch } from '../../../domains/content/services/reproject-body-html'
-import { reindexSearchBatch } from '../../../domains/posts/services/search-reindex'
-import { descriptorFor } from '../../../infra/http/errors'
-import { KATEX_OPTIONS } from '../../../infra/lexical/katex'
-import { implementAdmin } from '../../orpc-base'
 
 interface RenderMathOutput {
   mathml: string

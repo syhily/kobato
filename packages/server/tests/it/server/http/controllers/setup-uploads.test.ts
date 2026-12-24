@@ -1,27 +1,26 @@
+import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_BASE_PATHS, UPLOAD_INCOMPLETE_TTL_MS, uploadChunkSize } from '@kobato/api/contracts/primitives'
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { randomUUID } from 'node:crypto'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import type { BlogSession } from '../../../../../src/domains/auth/session-storage'
-
-import { buildSessionWithSid } from '../../../../../src/domains/auth/session-storage'
-import { getSetupToken } from '../../../../../src/domains/auth/setup-token'
-import { sha256 as setupTokenFingerprint } from '../../../../../src/infra/crypto/tokens'
-import { __resetRateLimitsForTests, tryKeyedRateLimit } from '../../../../../src/infra/rate-limit'
-import { createStagedUpload, readStagedUpload } from '../../../../../src/infra/uploads/staged-uploads'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeSession } from '../../../../utils/session'
+import { buildSessionWithSid } from '@kobato/server/domains/auth/session-storage'
+import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
+import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
+import { __resetRateLimitsForTests, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { createStagedUpload, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeSession } from '@kobato/server/tests/utils/session'
 import {
   STAGED_UPLOADS_T0 as T0,
   adminUploadPayload,
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
   setupUploadPayload,
-} from '../../../../utils/staged-uploads'
-import { createRpcApp, rpcFailure, rpcPost, rpcTicket } from '../../../../utils/tus-harness'
+} from '@kobato/server/tests/utils/staged-uploads'
+import { createRpcApp, rpcFailure, rpcPost, rpcTicket } from '@kobato/server/tests/utils/tus-harness'
+import { randomUUID } from 'node:crypto'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

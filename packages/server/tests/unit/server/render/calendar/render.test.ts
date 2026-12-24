@@ -1,12 +1,11 @@
 import type { BlogSettingsBundle, CustomQuote } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { parseISO } from 'date-fns'
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { renderCalendar } from '../../../../../src/render/calendar/render'
 
 const originalFetch = globalThis.fetch
 

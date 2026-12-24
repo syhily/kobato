@@ -1,6 +1,5 @@
+import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
 import { describe, expect, it } from 'vitest'
-
-import { isUniqueConstraintError } from '../../../src/sqlite/errors'
 
 describe('db/errors — isUniqueConstraintError', () => {
   function buildSqliteError(errcode: number, message: string): Error {

@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 
+import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
+import Portal from '@kobato/inkling/components/ui/Portal'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { useEffect, useRef } from 'react'
-
-import CloseIcon from '../../assets/icons/inkling-close.svg?react'
-import { useInklingLabels } from '../../hooks/useInklingLabels'
-import Portal from './Portal'
 
 export function Modal({ isOpen, onClose, children }: { isOpen?: boolean; onClose: () => void; children?: ReactNode }) {
   const labels = useInklingLabels()

@@ -1,3 +1,4 @@
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createRangeSelection,
@@ -11,8 +12,6 @@ import {
   type LexicalEditor,
   type LexicalNodeConfig,
 } from 'lexical'
-
-import { updateEditor } from './test-editor'
 
 const SELECTION_EDITOR_ROOT_ATTRIBUTE = 'data-test-selection-editor'
 

@@ -1,4 +1,4 @@
-import { parseCookieValue, serializeCookie } from './cookie'
+import { parseCookieValue, serializeCookie } from '@kobato/server/infra/http/cookie'
 
 export interface SignedCookieOptions {
   name: string

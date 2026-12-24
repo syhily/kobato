@@ -1,27 +1,28 @@
 import type { ObservabilityProvisionOutcome } from '@kobato/api/contracts/admin/observability'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
+import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { adminObservabilityContract } from '@kobato/api/rpc/admin/observability'
-
-import type { ObservabilitySettingsSlice } from '../../../domains/observability/config'
-import type { AuthedHandlerContext } from '../../request-context'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { currentObservabilityAssetFingerprint } from '../../../domains/observability/assets'
-import { observabilityConnectionFingerprint } from '../../../domains/observability/config'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { currentObservabilityAssetFingerprint } from '@kobato/server/domains/observability/assets'
+import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {
   assertObservabilityProvisionable,
   getLastProbedVersion,
   isObservabilityConnectionVerified,
   testObservabilityConnection,
-} from '../../../domains/observability/connection'
-import { createO2Client } from '../../../domains/observability/o2-client'
-import { runObservabilityProvisioning } from '../../../domains/observability/provision'
-import { getObservabilityRuntimeStatus, syncObservabilityRuntime } from '../../../domains/observability/runtime-manager'
-import { updateBlogSettingsSection } from '../../../domains/settings/services/core'
-import { safeBigInt } from '../../../infra/coerce'
-import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '../../../infra/http/errors'
-import { implementAdmin } from '../../orpc-base'
+} from '@kobato/server/domains/observability/connection'
+import { createO2Client } from '@kobato/server/domains/observability/o2-client'
+import { runObservabilityProvisioning } from '@kobato/server/domains/observability/provision'
+import {
+  getObservabilityRuntimeStatus,
+  syncObservabilityRuntime,
+} from '@kobato/server/domains/observability/runtime-manager'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { safeBigInt } from '@kobato/server/infra/coerce'
+import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/errors'
 
 function readSavedSite(context: AuthedHandlerContext): ObservabilitySettingsSlice | null {
   return context.settings?.observability?.observability ?? null

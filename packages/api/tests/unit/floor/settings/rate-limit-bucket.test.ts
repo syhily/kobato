@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   rateLimitBucketMessages,
   rateLimitBucketSchema,
   upgradeLegacyRateLimitBuckets,
-} from '../../../../src/floor/settings/rate-limit-bucket'
-import { rateLimitBounds } from '../../../../src/floor/settings/rate-limit-defaults'
+} from '@kobato/api/floor/settings/rate-limit-bucket'
+import { rateLimitBounds } from '@kobato/api/floor/settings/rate-limit-defaults'
+import { describe, expect, it } from 'vitest'
 
 describe('settings/rate-limit-bucket', () => {
   it('accepts the boundary values', () => {

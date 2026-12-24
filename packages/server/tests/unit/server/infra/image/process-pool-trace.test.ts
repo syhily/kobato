@@ -1,7 +1,11 @@
+import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 import type { Worker } from 'node:worker_threads'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
+import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { SpanStatusCode } from '@opentelemetry/api'
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
@@ -9,14 +13,7 @@ import { Buffer } from 'node:buffer'
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '../../../../../src/infra/trace/config'
-
-import { TRACE_METRIC_NAMES } from '../../../../../src/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, withSpanAsync } from '../../../../../src/infra/trace/facade'
-import { startTraceRuntime, stopTraceRuntime } from '../../../../../src/infra/trace/runtime'
-
-const { WorkerPool, __setWorkerFactory, __resetWorkerFactory } =
-  await import('../../../../../src/infra/image/process-pool')
+const { WorkerPool, __setWorkerFactory, __resetWorkerFactory } = await import('@kobato/server/infra/image/process-pool')
 
 class FakeWorker extends EventEmitter {
   posted: Array<{ id: number; type: string; input: unknown }> = []

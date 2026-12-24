@@ -1,7 +1,6 @@
-import { describe, expect, it } from 'vitest'
-
 // @vitest-environment node
-import { createRenderContext } from '../../../../../src/nodes/base/render-context'
+import { createRenderContext } from '@kobato/document/nodes/base/render-context'
+import { describe, expect, it } from 'vitest'
 
 describe('createRenderContext (server)', () => {
   it('throws the exact non-browser error without any document source', () => {

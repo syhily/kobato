@@ -1,6 +1,5 @@
+import { user } from '@kobato/db/sqlite/schema/user'
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-
-import { user } from './user'
 
 export const session = sqliteTable(
   'session',

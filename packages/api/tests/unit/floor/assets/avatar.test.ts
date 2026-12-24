@@ -1,6 +1,5 @@
+import { AVATAR_SOURCES, avatarImageUrl, DEFAULT_AVATAR_SIZE } from '@kobato/api/floor/assets/avatar'
 import { describe, expect, it } from 'vitest'
-
-import { AVATAR_SOURCES, avatarImageUrl, DEFAULT_AVATAR_SIZE } from '../../../../src/floor/assets/avatar'
 
 describe('utils/avatar', () => {
   it('defaults to the site-wide 120px size', () => {

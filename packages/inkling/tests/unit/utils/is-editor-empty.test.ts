@@ -1,9 +1,8 @@
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { isEditorEmpty } from '@kobato/inkling/utils/is-editor-empty'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createParagraphNode, $createTextNode, $getRoot, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { isEditorEmpty } from '../../../src/utils/is-editor-empty'
-import { updateEditor } from '../../utils/test-editor'
 
 describe('isEditorEmpty', () => {
   let editor: LexicalEditor

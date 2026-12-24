@@ -1,7 +1,7 @@
-import type { UiMessageId } from '../i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { fromKeyValues, isNonEmptyArray } from '../utils/type-guards'
-import { CACHE_DECLARATIONS, FIXED_CACHE_PREFIXES } from './cache-registry'
+import { CACHE_DECLARATIONS, FIXED_CACHE_PREFIXES } from '@kobato/api/floor/settings/cache-registry'
+import { fromKeyValues, isNonEmptyArray } from '@kobato/api/floor/utils/type-guards'
 
 export const CACHE_PREFIX_PATTERN = /^[a-z0-9_-]+:$/i
 export const MIN_CACHE_TTL_SECONDS = 60 * 60

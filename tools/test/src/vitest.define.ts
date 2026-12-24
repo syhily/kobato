@@ -14,7 +14,7 @@ function recordField(record: Record<string, unknown>, key: string): Record<strin
   return value
 }
 
-const pkg: unknown = require('../../../apps/kobato/package.json')
+const pkg: unknown = require('kobato/package.json')
 if (!isRecord(pkg)) {
   throw new Error('apps/kobato/package.json did not parse into a JSON record')
 }

@@ -2,14 +2,13 @@ import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { BaseImageNode, $createBaseImageNode, $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
+import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
 import { $getRoot } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { htmlElement } from '../../../../utils/html-element'
-import { editorTest } from '../../../../utils/test-editor'
-import { createDocument, dom, expectHtml } from '../test-helpers'
 
 const editorNodes = [BaseImageNode]
 

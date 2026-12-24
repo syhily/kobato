@@ -1,7 +1,6 @@
+import { ROLE_LABEL_KEYS, ROLE_LEVELS, hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
-
-import { ROLE_LABEL_KEYS, ROLE_LEVELS, hasAtLeast } from '../../../../src/floor/auth/roles'
-import { makeTranslator } from '../../../utils/i18n'
 
 describe('utils/roles — ROLE_LEVELS', () => {
   it('orders visitor below author below admin', () => {

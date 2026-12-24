@@ -1,18 +1,12 @@
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
+import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makePost, makeTag } from '@kobato/api/tests/utils/catalog'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { selectSidebarTags, sidebarSelection, sidebarSelectionSeed } from '@kobato/server/http/pipelines/sidebar-select'
 import { describe, expect, it } from 'vitest'
-
-import type { SidebarSelection } from '../../../../../src/domains/posts/services/featured'
-import type { AppLocalization } from '../../../../../src/floor/settings/app-localization'
-
-import { representationRevisionsFor } from '../../../../../src/floor/settings/representation-scopes'
-import {
-  selectSidebarTags,
-  sidebarSelection,
-  sidebarSelectionSeed,
-} from '../../../../../src/http/pipelines/sidebar-select'
 
 const SIDEBAR_SETTINGS = TEST_BLOG_SETTINGS_BUNDLE.sidebar!
 

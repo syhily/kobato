@@ -1,6 +1,3 @@
-import { asyncIteratorObject } from '@orpc/contract'
-import z from 'zod'
-
 import {
   adminAnalyticsEventsInputSchema,
   adminAnalyticsMentionsOutputSchema,
@@ -14,8 +11,10 @@ import {
   countersDto,
   realtimeEventDto,
   viewsDto,
-} from '../../contracts/admin/analytics'
-import { defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/analytics'
+import { defineQuery } from '@kobato/api/rpc/define-procedure'
+import { asyncIteratorObject } from '@orpc/contract'
+import z from 'zod'
 
 export const analyticsContract = {
   counters: defineQuery().input(analyticsQuerySchema).output(countersDto),

@@ -1,12 +1,11 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
+import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/services/reproject-body-html'
+import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { reprojectBodyHtmlBatch } from '../../../../../../src/domains/content/services/reproject-body-html'
-import { computeBodyProjections } from '../../../../../../src/infra/lexical/lexical-projection'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '../../../../../utils/lexical'
 
 const db = getTestDb()
 

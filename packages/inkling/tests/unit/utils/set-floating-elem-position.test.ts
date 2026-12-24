@@ -1,6 +1,5 @@
+import { setFloatingElemPosition } from '@kobato/inkling/utils/set-floating-elem-position'
 import { describe, expect, it } from 'vitest'
-
-import { setFloatingElemPosition } from '../../../src/utils/set-floating-elem-position'
 
 describe('setFloatingElemPosition', () => {
   it('does nothing when required elements are missing', () => {

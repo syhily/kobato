@@ -2,13 +2,12 @@ import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { $createCalloutNode } from '@kobato/document/nodes/CalloutNode'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import { CalloutNodeComponent } from '@kobato/inkling/nodes/CalloutNodeComponent'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, within } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import { CalloutNodeComponent } from '../../../src/nodes/CalloutNodeComponent'
-import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
-import { renderInComposer } from '../../utils/composer-kit'
 
 function createCalloutTextEditor() {
   return createEditor({ namespace: 'callout-text', nodes: MINIMAL_NODES, onError: () => undefined })

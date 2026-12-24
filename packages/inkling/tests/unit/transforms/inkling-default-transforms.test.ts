@@ -1,7 +1,6 @@
 import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
+import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
 import { describe, it } from 'vitest'
-
-import { assertTransform, createEditor } from './test-helpers'
 
 describe('Default transforms', function () {
   it('registerDefaultTransforms() registers all transforms', function () {

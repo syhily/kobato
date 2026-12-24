@@ -1,6 +1,5 @@
+import { BOOT_STEPS } from '@kobato/server/bootstrap/start-kobato'
 import { describe, expect, it } from 'vitest'
-
-import { BOOT_STEPS } from '../../../../../src/bootstrap/start-kobato'
 
 function stepIndex(name: string): number {
   const index = BOOT_STEPS.findIndex((step) => step.name === name)

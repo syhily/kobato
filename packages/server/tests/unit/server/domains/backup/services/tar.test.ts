@@ -1,7 +1,6 @@
+import { isTarArchive } from '@kobato/server/domains/backup/services/tar'
+import { packTar, unpackTar } from '@kobato/server/tests/utils/backup-buffer'
 import { describe, expect, it } from 'vitest'
-
-import { isTarArchive } from '../../../../../../src/domains/backup/services/tar'
-import { packTar, unpackTar } from '../../../../../utils/backup-buffer'
 
 describe('backup/services/tar', () => {
   it('round-trips entries with byte-exact payloads', () => {

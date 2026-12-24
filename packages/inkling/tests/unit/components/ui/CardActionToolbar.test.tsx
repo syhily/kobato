@@ -1,12 +1,11 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { ButtonNode } from '@kobato/document/nodes/ButtonNode'
+import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-
-import { CardActionToolbar, type CardToolbarItem } from '../../../../src/components/ui/CardActionToolbar'
-import { EDIT_CARD_COMMAND } from '../../../../src/plugins/behaviour/commands'
-import { renderInComposer } from '../../../utils/composer-kit'
 
 function getToolbars(host: HTMLElement, card = 'button') {
   return host.querySelectorAll(`[data-inkling-card-toolbar="${card}"]`)

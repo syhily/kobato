@@ -2,14 +2,13 @@ import type { ReactNode } from 'react'
 
 import { decorateCardNode } from '@kobato/document/nodes/card-decorate-slot'
 import { ImageNode } from '@kobato/document/nodes/ImageNode'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { render, screen } from '@testing-library/react'
 import { $getRoot, type LexicalEditor, type LexicalNode } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import InklingComposerBase from '../../../src/components/InklingComposerBase'
-import InklingEditor from '../../../src/components/InklingEditor'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
 
 const IMAGE_CARD_SEED = JSON.stringify({
   root: {

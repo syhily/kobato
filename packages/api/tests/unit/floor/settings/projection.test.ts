@@ -1,18 +1,17 @@
-import { describe, expect, it } from 'vitest'
-
-import type { CommentsSettings, MailSettings } from '../../../../src/floor/settings/types'
+import type { CommentsSettings, MailSettings } from '@kobato/api/floor/settings/types'
 
 import {
   projectAssetsForAdmin,
   projectCommentsForAdmin,
   projectMailForAdmin,
-} from '../../../../src/floor/settings/projection'
+} from '@kobato/api/floor/settings/projection'
 import {
   assetsLoaderShapeSchema,
   assetsSchema,
   BRANDING_SLOTS,
   type BrandingSlot,
-} from '../../../../src/floor/settings/sections/assets'
+} from '@kobato/api/floor/settings/sections/assets'
+import { describe, expect, it } from 'vitest'
 
 describe('settings/projection — branding slot coverage', () => {
   it('derives the patch schema and the loader DTO branding shapes from the floor slots, with robotsTxt last', () => {

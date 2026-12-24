@@ -1,11 +1,10 @@
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+
 import { $createHorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import type { ExternalControlAPI } from '../../../src/plugins/ExternalControlPlugin'
-
-import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { tick, updateEditor } from '../../utils/test-editor'
 
 async function mountComposerWithExternalControl(): Promise<{
   api: ExternalControlAPI

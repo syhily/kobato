@@ -3,17 +3,16 @@ import type { BlogSettingsBundle, RateLimitSettings } from '@kobato/api/floor/se
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { accountRouter } from '@kobato/server/http/controllers/account/account.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { accountRouter } from '../../../../../src/http/controllers/account/account.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

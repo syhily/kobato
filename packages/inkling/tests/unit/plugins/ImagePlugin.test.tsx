@@ -1,15 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ImageNode, type ImageNodeInstance, INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'
 import { VideoNode } from '@kobato/document/nodes/VideoNode'
+import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { act } from '@testing-library/react'
 import { $createParagraphNode, $createTextNode, $getRoot, type CreateEditorArgs } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import { INSERT_MEDIA_COMMAND } from '../../../src/plugins/behaviour/clipboard-protocol'
-import { INSERT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
-import { CardInsertPlugin } from '../../../src/plugins/CardInsertPlugin'
-import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
 
 const NODES_WITHOUT_VIDEO_MEDIA_CLAIM = TEST_COMPOSER_NODES.filter(
   (node) => node !== unsafeCast<NonNullable<CreateEditorArgs['nodes']>[number]>(VideoNode),

@@ -1,13 +1,13 @@
-import type { DecoratorNodeProperty } from '../../card-specs'
+import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
 
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '../../generate-decorator-node'
-import { parseHtmlNode } from './html-parser'
-import { renderHtmlNode } from './html-renderer'
+} from '@kobato/document/nodes/base/generate-decorator-node'
+import { parseHtmlNode } from '@kobato/document/nodes/base/nodes/html/html-parser'
+import { renderHtmlNode } from '@kobato/document/nodes/base/nodes/html/html-renderer'
 
 const htmlProperties = [
   { name: 'html', default: '', urlType: 'html', wordCount: true },

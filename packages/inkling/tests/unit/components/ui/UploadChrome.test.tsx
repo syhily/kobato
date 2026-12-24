@@ -1,8 +1,7 @@
+import { MediaUploader } from '@kobato/inkling/components/ui/MediaUploader'
+import { UploadingOverlay, UploadingPanel, UploadPlaceholder } from '@kobato/inkling/components/ui/UploadChrome'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-
-import { MediaUploader } from '../../../../src/components/ui/MediaUploader'
-import { UploadingOverlay, UploadingPanel, UploadPlaceholder } from '../../../../src/components/ui/UploadChrome'
 
 function progressBarValue(root: HTMLElement): string | null {
   const bar = root.querySelector<HTMLDivElement>('[role="progressbar"] > div')

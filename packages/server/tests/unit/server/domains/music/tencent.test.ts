@@ -1,7 +1,6 @@
+import { decodeHtmlEntities, tencentProvider } from '@kobato/server/domains/music/providers/tencent'
 import { Buffer } from 'node:buffer'
 import { describe, expect, it, vi } from 'vitest'
-
-import { decodeHtmlEntities, tencentProvider } from '../../../../../src/domains/music/providers/tencent'
 
 function mockFetchJson(response: unknown) {
   vi.stubGlobal(

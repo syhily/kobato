@@ -1,11 +1,16 @@
 import type { ChangeEvent } from 'react'
 
-import CenterAlignIcon from '../../../assets/icons/inkling-align-center.svg?react'
-import LeftAlignIcon from '../../../assets/icons/inkling-align-left.svg?react'
-import { useInklingLabels } from '../../../hooks/useInklingLabels'
-import { Button } from '../Button'
-import { ReadOnlyOverlay } from '../ReadOnlyOverlay'
-import { ButtonGroupSetting, InputSetting, InputUrlSetting, SettingsPanel } from '../SettingsPanel'
+import CenterAlignIcon from '@kobato/inkling/assets/icons/inkling-align-center.svg?react'
+import LeftAlignIcon from '@kobato/inkling/assets/icons/inkling-align-left.svg?react'
+import { Button } from '@kobato/inkling/components/ui/Button'
+import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
+import {
+  ButtonGroupSetting,
+  InputSetting,
+  InputUrlSetting,
+  SettingsPanel,
+} from '@kobato/inkling/components/ui/SettingsPanel'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 
 export function ButtonCard({
   alignment,

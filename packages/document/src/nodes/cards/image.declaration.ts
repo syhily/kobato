@@ -1,6 +1,10 @@
-import { BaseImageNode, imageNestedEditors, imageTransientProps } from '../base/nodes/image/ImageNode'
-import { decorateCardWidth } from '../base/utils/card-widths'
-import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
+import {
+  BaseImageNode,
+  imageNestedEditors,
+  imageTransientProps,
+} from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { decorateCardWidth } from '@kobato/document/nodes/base/utils/card-widths'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
 
 export const imageDeclaration = checkedCardDeclaration({
   nodeType: 'image',

@@ -1,14 +1,8 @@
+import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
-import { SpanStatusCode } from '@opentelemetry/api'
-import { ExportResultCode } from '@opentelemetry/core'
-import { InMemorySpanExporter, type ReadableSpan, type SpanExporter } from '@opentelemetry/sdk-trace'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '../../../../../src/infra/trace/config'
-
-import { __getLifecycleContainer } from '../../../../../src/infra/lifecycle'
-import { __resetExportHealthForTests, lastExportFailure } from '../../../../../src/infra/trace/export-health'
+import { __getLifecycleContainer } from '@kobato/server/infra/lifecycle'
+import { __resetExportHealthForTests, lastExportFailure } from '@kobato/server/infra/trace/export-health'
 import {
   __resetTraceFacadeForTests,
   activeTraceIds,
@@ -17,8 +11,13 @@ import {
   startSpan,
   uninstallTraceDelegate,
   withSpanAsync,
-} from '../../../../../src/infra/trace/facade'
-import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '../../../../../src/infra/trace/runtime'
+} from '@kobato/server/infra/trace/facade'
+import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
+import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
+import { SpanStatusCode } from '@opentelemetry/api'
+import { ExportResultCode } from '@opentelemetry/core'
+import { InMemorySpanExporter, type ReadableSpan, type SpanExporter } from '@opentelemetry/sdk-trace'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

@@ -1,7 +1,6 @@
+import { APP_REPOSITORY } from '@kobato/server/infra/app-identity'
 import process from 'node:process'
 import z from 'zod'
-
-import { APP_REPOSITORY } from '../app-identity'
 
 export const UPDATE_FEED_ENV = 'KOBATO_UPDATE_FEED'
 

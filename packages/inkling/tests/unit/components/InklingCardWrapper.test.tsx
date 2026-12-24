@@ -2,11 +2,10 @@ import type { CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
+import InklingCardWrapper from '@kobato/inkling/components/InklingCardWrapper'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-
-import InklingCardWrapper from '../../../src/components/InklingCardWrapper'
-import { renderInComposer } from '../../utils/composer-kit'
 
 async function renderWrapper({ cardConfig, select }: { cardConfig?: CardConfig; select?: boolean } = {}) {
   const kit = await renderInComposer({ hostIntegration: { cardConfig } })

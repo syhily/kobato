@@ -3,11 +3,10 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { findUserById, PASSWORD_HASH_ROUNDS, updateUserById } from '@kobato/db/sqlite/operations/identity/user'
+import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
+import { revokeTokensFor } from '@kobato/server/domains/auth/verification-tokens'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import bcrypt from 'bcryptjs'
-
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
-import { deleteAllCredentials } from '../../auth/passkey/service'
-import { revokeTokensFor } from '../../auth/verification-tokens'
 
 export interface AccountProfileInput {
   name?: string

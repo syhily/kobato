@@ -1,8 +1,7 @@
+import { FALLBACK_MESSAGE_IDS, fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { describe, expect, it } from 'vitest'
-
-import { FALLBACK_MESSAGE_IDS, fallbackMessages } from '../../../../src/floor/i18n/fallback-messages'
-import { uiMessagesEnUS } from '../../../../src/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '../../../../src/floor/i18n/messages/ui/zh-CN'
 
 describe('i18n/fallback-messages', () => {
   it('only names ids that exist in the English baseline', () => {

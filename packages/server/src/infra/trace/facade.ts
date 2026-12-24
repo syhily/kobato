@@ -1,5 +1,5 @@
-import { getLogger } from '../logger'
-import { registerProductStateReset } from '../test-state'
+import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const log = getLogger('trace')
 

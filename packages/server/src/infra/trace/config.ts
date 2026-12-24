@@ -1,12 +1,12 @@
 import type { RumClientIdentity } from '@kobato/api/floor/settings/sections/observability'
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
 
-import { getLogger } from '../logger'
+import { getLogger } from '@kobato/server/infra/logger'
 import {
   isSecureObservabilityOrigin,
   normalizeObservabilityOrigin,
   OBSERVABILITY_ORGANIZATION_PATTERN,
-} from '../observability'
+} from '@kobato/server/infra/observability'
 
 const log = getLogger('trace')
 

@@ -1,16 +1,15 @@
-import '@/styles/demo.css'
+import '@kobato/inkling-demo/styles/demo.css'
 import '@kobato/inkling/styles/variants.css'
 import '@kobato/inkling/styles/index.css'
-import '@/styles/public.css'
+import '@kobato/inkling-demo/styles/public.css'
 import type { InklingHostValue, InklingTranslate } from '@kobato/sdk/context/InklingHostContext'
 import type { ReactNode } from 'react'
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import Navigator from '@kobato/inkling-demo/components/Navigator'
 import { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'
 import { createIntl, createIntlCache } from 'react-intl'
 import { Links, Outlet, Scripts } from 'react-router'
-
-import Navigator from '@/components/Navigator'
 
 const intl = createIntl({ locale: 'en-US', messages: uiMessagesEnUS }, createIntlCache())
 const t: InklingTranslate = (id, params) => intl.formatMessage({ id }, params) as string

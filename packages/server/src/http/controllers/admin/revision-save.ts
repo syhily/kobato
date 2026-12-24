@@ -1,14 +1,12 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
+import type { SaveBodyInput, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/content/lifecycle'
+import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-
-import type { SaveBodyInput, SaveBodyOutcome, SaveBodyResult } from '../../../domains/content/lifecycle'
-import type { AuthedHandlerContext } from '../../request-context'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { getPublicMusicMetasByIds } from '../../../domains/music/services/read'
-import { formatWarningDescriptors } from '../../../infra/http/errors'
-import { createServerTranslator } from '../../../infra/i18n'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/services/read'
+import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 export function localizeSaveResult(result: SaveBodyOutcome, context: AuthedHandlerContext): SaveBodyResult {
   const { warningDescriptors, ...rest } = result

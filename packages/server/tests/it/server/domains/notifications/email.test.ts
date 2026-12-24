@@ -1,24 +1,22 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
+import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { countUnreadNotifications as unreadCount } from '@kobato/db/sqlite/operations/engagement/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-
-import type { SessionUser } from '../../../../../src/domains/auth/session-storage'
-
 import {
   notifyAdmins,
   replyToThread,
   sendBroadcast,
   sendDirectMessage,
-} from '../../../../../src/domains/notifications/service'
-import { createServerTranslator } from '../../../../../src/infra/i18n'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
-import { assertFormData, assertNumber, assertRecord, assertString } from '../../../../utils/assert'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+} from '@kobato/server/domains/notifications/service'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { assertFormData, assertNumber, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
 function emailLogs(level: 'warn' | 'error'): Array<{ ctx: Record<string, unknown>; msg: string }> {
   return __logCaptureForTests().filter((entry) => entry.scope === 'notifications.email' && entry.level === level)
@@ -262,7 +260,7 @@ describe('notifications email — failure isolation', () => {
   })
 
   it('a thrown send for one recipient does not starve the rest of the fan-out', async () => {
-    const senderModule = await import('../../../../../src/infra/email/sender')
+    const senderModule = await import('@kobato/server/infra/email/sender')
     await seedUser('admin', 'admin')
     await seedUser('admin', 'admin2')
     const rejectOnce = vi.spyOn(senderModule, 'sendEmail').mockRejectedValueOnce(new Error('bad address'))
@@ -390,7 +388,7 @@ describe('notifications email — descriptor resolution', () => {
     await seedUser('admin', 'admin')
     const title = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
     const { createNotificationWithRecipients } = await import('@kobato/db/sqlite/operations/engagement/notification')
-    const { sendNotificationEmail } = await import('../../../../../src/domains/notifications/email')
+    const { sendNotificationEmail } = await import('@kobato/server/domains/notifications/email')
     const adminRows = db.select().from(user).all()
 
     const row = createNotificationWithRecipients(

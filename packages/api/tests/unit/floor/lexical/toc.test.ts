@@ -1,8 +1,7 @@
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
+
+import { generateToC } from '@kobato/api/floor/lexical/toc'
 import { describe, expect, it } from 'vitest'
-
-import type { MarkdownHeading } from '../../../../src/floor/lexical/headings'
-
-import { generateToC } from '../../../../src/floor/lexical/toc'
 
 function heading(depth: number, slug: string): MarkdownHeading {
   return { depth, slug, text: slug }

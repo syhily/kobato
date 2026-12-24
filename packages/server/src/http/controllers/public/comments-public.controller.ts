@@ -2,23 +2,20 @@ import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsPublicContract } from '@kobato/api/rpc/public/comments'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { asCommentItemWire, asCommentItemsWire } from '../../../domains/comments/projection'
-import { verifyCommentAccess } from '../../../domains/comments/services/access'
-import { previewCommentContent } from '../../../domains/comments/services/canonicalize'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
+import { verifyCommentAccess } from '@kobato/server/domains/comments/services/access'
+import { previewCommentContent } from '@kobato/server/domains/comments/services/canonicalize'
 import {
   parseCommentTokensCookie,
   serializeCommentTokensCookie,
-} from '../../../domains/comments/services/comment-token'
-import { applyOwnCommentEdit } from '../../../domains/comments/services/moderate'
-import { createComment } from '../../../domains/comments/services/mutate'
-import { loadCommentMarkdown, loadComments, parseComments } from '../../../domains/comments/services/public-query'
-import { resolveMetricTarget } from '../../../domains/comments/services/shared'
-import { appendCommentToken, issueCommentToken } from '../../../domains/comments/services/token-store'
-import { requireSettingsSection } from '../../../floor/settings/snapshot'
-import { getLogger } from '../../../infra/logger'
-import { tryCommentPostRateLimitByEmail } from '../../../infra/rate-limit'
+} from '@kobato/server/domains/comments/services/comment-token'
+import { applyOwnCommentEdit } from '@kobato/server/domains/comments/services/moderate'
+import { createComment } from '@kobato/server/domains/comments/services/mutate'
+import { loadCommentMarkdown, loadComments, parseComments } from '@kobato/server/domains/comments/services/public-query'
+import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
+import { appendCommentToken, issueCommentToken } from '@kobato/server/domains/comments/services/token-store'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   commentPostRateLimit,
   commentTokenCookie,
@@ -26,7 +23,9 @@ import {
   implementPublic,
   rateLimitByIp,
   resourceRateLimit,
-} from '../../orpc-base'
+} from '@kobato/server/http/orpc-base'
+import { getLogger } from '@kobato/server/infra/logger'
+import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
 
 const impl = implementPublic(commentsPublicContract)
 

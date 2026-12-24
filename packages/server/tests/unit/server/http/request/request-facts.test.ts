@@ -1,6 +1,5 @@
+import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { describe, expect, it } from 'vitest'
-
-import { extractRequestFacts } from '../../../../../src/http/request/request-facts'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 

@@ -1,12 +1,10 @@
+import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { DOMConversionMap, DOMExportOutput, EditorConfig, LexicalEditor, SerializedTextNode } from 'lexical'
 
+import { createRenderContext } from '@kobato/document/nodes/base/render-context'
+import { footnoteAnchorHref, footnoteRefId } from '@kobato/document/nodes/footnote/footnote-anchors'
+import { resolveImportedFootnoteTargetKey } from '@kobato/document/nodes/footnote/footnote-keys'
 import { $applyNodeReplacement, TextNode } from 'lexical'
-
-import type { ExportDOMOptions } from '../base/export-dom'
-
-import { createRenderContext } from '../base/render-context'
-import { footnoteAnchorHref, footnoteRefId } from './footnote-anchors'
-import { resolveImportedFootnoteTargetKey } from './footnote-keys'
 
 export type SerializedFootnoteRefNode = SerializedTextNode & {
   targetKey: string

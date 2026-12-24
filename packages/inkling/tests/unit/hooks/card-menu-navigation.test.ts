@@ -1,6 +1,5 @@
+import { createMenuNavigator } from '@kobato/inkling/hooks/card-menu-navigation'
 import { describe, expect, it, vi } from 'vitest'
-
-import { createMenuNavigator } from '../../../src/hooks/card-menu-navigation'
 
 describe('createMenuNavigator', () => {
   it('starts on the first item with no scroll request', () => {

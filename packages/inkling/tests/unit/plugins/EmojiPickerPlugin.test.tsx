@@ -1,15 +1,14 @@
+import type { EmojiSearchResult } from '@kobato/inkling/plugins/behaviour/emoji-completion'
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-search-index'
+
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
+import { EmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { act } from '@testing-library/react'
 import { KEY_DOWN_COMMAND } from 'lexical'
 import { useMemo, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-
-import type { EmojiSearchResult } from '../../../src/plugins/behaviour/emoji-completion'
-import type { EmojiLocale } from '../../../src/plugins/behaviour/emoji-search-index'
-
-import InklingUiPrefsContext from '../../../src/context/InklingUiPrefsContext'
-import { DEFAULT_LABELS } from '../../../src/labels/inkling-labels'
-import { EmojiPickerPlugin } from '../../../src/plugins/EmojiPickerPlugin'
-import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
 
 const searchIndexMocks = vi.hoisted(() => ({
   searchEmojiDataset: vi.fn<(query: string, locale?: EmojiLocale) => Promise<readonly EmojiSearchResult[]>>(() =>
@@ -17,7 +16,7 @@ const searchIndexMocks = vi.hoisted(() => ({
   ),
 }))
 
-vi.mock('../../../src/plugins/behaviour/emoji-search-index', () => ({
+vi.mock('@kobato/inkling/plugins/behaviour/emoji-search-index', () => ({
   searchEmojiDataset: searchIndexMocks.searchEmojiDataset,
 }))
 

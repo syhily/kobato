@@ -1,12 +1,10 @@
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
+import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
-
-import type { StorageBackend } from './backend'
-
-import { registerProductStateReset } from '../test-state'
-import { localBackend } from './backends/local'
-import { s3Backend } from './backends/s3'
+import { localBackend } from '@kobato/server/infra/storage/backends/local'
+import { s3Backend } from '@kobato/server/infra/storage/backends/s3'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const backends: Record<StorageDriver, StorageBackend> = {
   s3: s3Backend,

@@ -3,8 +3,7 @@ import type { ContentRow } from '@kobato/db/sqlite/types'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { upsertPostSearchIndex } from '@kobato/db/sqlite/operations/content/post-search'
-
-import { computeBodyText } from '../../../infra/lexical/lexical-projection'
+import { computeBodyText } from '@kobato/server/infra/lexical/lexical-projection'
 
 export async function indexPostFromRevision(db: Database, postId: number, revision: ContentRow): Promise<boolean> {
   let plainText = revision.bodyText

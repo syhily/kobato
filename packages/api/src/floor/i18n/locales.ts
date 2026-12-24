@@ -1,4 +1,4 @@
-import { isMemberOf } from '../utils/type-guards'
+import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
 export const SUPPORTED_LOCALES = ['en-US', 'zh-HK', 'zh-TW', 'zh-CN'] as const
 
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number]

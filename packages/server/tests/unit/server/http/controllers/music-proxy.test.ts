@@ -1,13 +1,12 @@
+import type { MusicProvider } from '@kobato/server/domains/music/providers/types'
+import type { HandlerContext } from '@kobato/server/http/request-context'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { __setProviderForTests } from '@kobato/server/domains/music/providers/registry'
+import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { MusicProvider } from '../../../../../src/domains/music/providers/types'
-import type { HandlerContext } from '../../../../../src/http/request-context'
-
-import { __setProviderForTests } from '../../../../../src/domains/music/providers/registry'
-import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
-import { makeAuthedCtx, makePublicCtx } from '../../../../utils/mock-ctx'
 
 const search = vi.fn<MusicProvider['search']>()
 const getTrack = vi.fn<MusicProvider['getTrack']>()
@@ -32,7 +31,7 @@ afterAll(() => {
 })
 
 async function proxy(route: 'proxyCover' | 'proxyAudio', context: HandlerContext = makeAuthedCtx()) {
-  const { adminMusicRouter } = await import('../../../../../src/http/controllers/admin/music.controller')
+  const { adminMusicRouter } = await import('@kobato/server/http/controllers/admin/music.controller')
   const body = await call(adminMusicRouter[route], { source: 'netease', sourceId: '123' }, { context })
   return new Response(body, { headers: context.responseHeaders })
 }
@@ -100,7 +99,7 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
   })
 
   it('rejects an unknown source parameter with 400', async () => {
-    const { adminMusicRouter } = await import('../../../../../src/http/controllers/admin/music.controller')
+    const { adminMusicRouter } = await import('@kobato/server/http/controllers/admin/music.controller')
     await expect(
       call(
         adminMusicRouter[route],

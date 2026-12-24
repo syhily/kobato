@@ -1,8 +1,7 @@
+import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { HISTORY_MERGE_TAG, type LexicalNode, type NodeKey } from 'lexical'
 import { useCallback } from 'react'
-
-import { $updateCardNode } from '../nodes/base/update-card-node'
 export interface CardWriteOptions {
   mergeHistory?: boolean
 }

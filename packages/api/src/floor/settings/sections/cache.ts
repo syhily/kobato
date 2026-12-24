@@ -1,6 +1,4 @@
-import z from 'zod'
-
-import type { UiMessageId } from '../../i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import {
   CACHE_BUCKET_FALLBACKS,
@@ -10,7 +8,8 @@ import {
   PROTECTED_CACHE_PREFIXES,
   type TunableCacheBucketId,
   TUNABLE_CACHE_BUCKET_IDS,
-} from '../cache-bucket'
+} from '@kobato/api/floor/settings/cache-bucket'
+import z from 'zod'
 
 export const cacheValidationMessages = {
   prefixFormat: 'admin.settings.cache.error.prefixFormat',

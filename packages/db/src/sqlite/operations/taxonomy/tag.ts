@@ -1,11 +1,10 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { NewTag, TagRow } from '@kobato/db/sqlite/types'
+
+import { likeEscape } from '@kobato/db/sqlite/like-escape'
+import { postTag } from '@kobato/db/sqlite/schema/post-tag'
+import { tag } from '@kobato/db/sqlite/schema/taxonomy'
 import { asc, count, eq, inArray, or, type SQL } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { NewTag, TagRow } from '../../types'
-
-import { likeEscape } from '../../like-escape'
-import { postTag } from '../../schema/post-tag'
-import { tag } from '../../schema/taxonomy'
 
 export interface AdminTagsListFilters {
   q?: string

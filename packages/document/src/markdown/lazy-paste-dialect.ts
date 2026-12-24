@@ -1,4 +1,4 @@
-import type { pasteDialect } from './paste-dialect'
+import type { pasteDialect } from '@kobato/document/markdown/paste-dialect'
 
 export interface PasteDialectChunk {
   pasteDialect: typeof pasteDialect

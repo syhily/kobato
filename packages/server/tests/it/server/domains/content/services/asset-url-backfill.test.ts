@@ -7,15 +7,14 @@ import { friend as friendTable } from '@kobato/db/sqlite/schema/friend'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
-
 import {
   backfillStorageAssetUrls,
   runAssetUrlBackfillOnceAtBoot,
-} from '../../../../../../src/domains/content/services/asset-url-backfill'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { emptyLexicalBody, lexicalBodyWith, lexicalImage, lexicalParagraph } from '../../../../../utils/lexical'
+} from '@kobato/server/domains/content/services/asset-url-backfill'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { emptyLexicalBody, lexicalBodyWith, lexicalImage, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const CDN = 'https://assets.example.com'
 

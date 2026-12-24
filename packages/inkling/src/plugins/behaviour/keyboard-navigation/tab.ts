@@ -1,6 +1,8 @@
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
 import { $fireFenceKeyboardShortcut } from '@kobato/document/markdown/card-shortcuts'
+import { editorOwnsFocus } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $isListItemNode } from '@lexical/list'
 import {
   $getSelection,
@@ -11,10 +13,6 @@ import {
   COMMAND_PRIORITY_LOW,
   KEY_TAB_COMMAND,
 } from 'lexical'
-
-import type { KeyboardNavigationDeps } from './types'
-
-import { editorOwnsFocus } from '../card-adjacency'
 
 export function registerTabCommand(editor: LexicalEditor, deps: KeyboardNavigationDeps): () => void {
   const { isNested, cursorDidExitAtTop } = deps

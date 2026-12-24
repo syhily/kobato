@@ -1,10 +1,9 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { createCaptureMailFixture, parseMail } from '@kobato/server/tests/utils/capture-mail'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { createCaptureMailFixture, parseMail } from '../../../../utils/capture-mail'
-
-const { sendConfirmSubscription } = await import('../../../../../src/domains/newsletter/email')
+const { sendConfirmSubscription } = await import('@kobato/server/domains/newsletter/email')
 
 const CONFIRM_LINK = 'https://example.com/newsletter/confirm?token=abc123'
 

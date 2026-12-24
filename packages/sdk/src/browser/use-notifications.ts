@@ -4,6 +4,7 @@ import {
   NOTIFICATION_TABS,
 } from '@kobato/api/contracts/public/notifications'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import {
   type InfiniteData,
   type QueryClient,
@@ -13,8 +14,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { useCallback } from 'react'
-
-import { orpcQuery } from './orpc-query'
 
 export function useUnreadNotificationCount(enabled = true): number | null {
   const query = useQuery(

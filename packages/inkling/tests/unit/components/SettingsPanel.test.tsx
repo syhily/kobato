@@ -1,11 +1,7 @@
 import type { CardConfig, ListOptionItem } from '@kobato/document/types/host-integration-config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import React from 'react'
-import { afterAll, describe, expect, it, vi } from 'vitest'
-
-import { SettingLabel } from '../../../src/components/ui/SettingLabel'
+import { SettingLabel } from '@kobato/inkling/components/ui/SettingLabel'
 import {
   ButtonGroupSetting,
   ColorOptionSetting,
@@ -16,7 +12,10 @@ import {
   MediaUploadSetting,
   SettingsPanel,
   ToggleSetting,
-} from '../../../src/components/ui/SettingsPanel'
+} from '@kobato/inkling/components/ui/SettingsPanel'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import React from 'react'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   contextValue: { cardConfig: {} as CardConfig },
@@ -36,7 +35,7 @@ function createListOptionItem(): ListOptionItem {
   }
 }
 
-const passthrough_InklingHostIntegrationContext = await import('../../../src/context/InklingHostIntegrationContext')
+const passthrough_InklingHostIntegrationContext = await import('@kobato/inkling/context/InklingHostIntegrationContext')
 vi.spyOn(passthrough_InklingHostIntegrationContext, 'useInklingLinkingSettings').mockImplementation(
   unsafeCast<typeof passthrough_InklingHostIntegrationContext.useInklingLinkingSettings>(
     () => mocks.contextValue.cardConfig,

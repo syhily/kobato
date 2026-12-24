@@ -1,10 +1,8 @@
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Meta } from '@orpc/contract'
 
+import { KOBATO_PROCEDURE_ERRORS } from '@kobato/api/rpc/error-map'
 import { defineMeta, oc } from '@orpc/contract'
-
-import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
-
-import { KOBATO_PROCEDURE_ERRORS } from './error-map'
 
 export type HttpMethod = 'GET' | 'POST'
 

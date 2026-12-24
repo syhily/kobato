@@ -1,17 +1,15 @@
 import type { FileUploader } from '@kobato/document/types/host-integration-config'
+import type { UseFileDragAndDropResult } from '@kobato/inkling/hooks/useFileDragAndDrop'
+import type { TriggerFileDialogCardNode } from '@kobato/inkling/hooks/useTriggerFileDialog'
+import type { UploadFn } from '@kobato/inkling/nodes/upload-intent'
 import type { NodeKey } from 'lexical'
 
+import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import useFileDragAndDrop from '@kobato/inkling/hooks/useFileDragAndDrop'
+import { useInitialFileUpload } from '@kobato/inkling/hooks/useInitialFileUpload'
+import { useTriggerFileDialog } from '@kobato/inkling/hooks/useTriggerFileDialog'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type RefObject, useCallback, useRef } from 'react'
-
-import type { UploadFn } from '../nodes/upload-intent'
-import type { UseFileDragAndDropResult } from './useFileDragAndDrop'
-import type { TriggerFileDialogCardNode } from './useTriggerFileDialog'
-
-import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
-import useFileDragAndDrop from './useFileDragAndDrop'
-import { useInitialFileUpload } from './useInitialFileUpload'
-import { useTriggerFileDialog } from './useTriggerFileDialog'
 export type MediaUploadKind = 'image' | 'video' | 'audio' | 'file' | 'mediaThumbnail'
 export type MediaUploader = ReturnType<FileUploader['useFileUpload']>
 export function useMediaUploader(kind: MediaUploadKind): MediaUploader {

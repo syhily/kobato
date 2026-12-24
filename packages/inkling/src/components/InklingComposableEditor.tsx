@@ -1,21 +1,19 @@
+import type { CorePluginEntry, CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+import type { InklingNestedEditorPluginProps } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { EditorState, SerializedEditorState } from 'lexical'
 
 import { getParentEditor } from '@kobato/document/utils/lexical-internals'
+import { EditorPlaceholder } from '@kobato/inkling/components/ui/EditorPlaceholder'
+import { useDragDropHandle } from '@kobato/inkling/context/composer-handles'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useSharedEditorStateContext } from '@kobato/inkling/context/SharedEditorStateContext'
+import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
+import { CorePluginList } from '@kobato/inkling/plugins/core-plugin-list'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type ReactNode, type ReactElement, useCallback, useContext, useRef, useState } from 'react'
-
-import type { CorePluginEntry, CorePluginScope } from '../plugins/core-plugin-list'
-import type { ExternalControlAPI } from '../plugins/ExternalControlPlugin'
-import type { InklingNestedEditorPluginProps } from '../plugins/InklingNestedEditorPlugin'
-
-import { useDragDropHandle } from '../context/composer-handles'
-import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
-import { useSharedEditorStateContext } from '../context/SharedEditorStateContext'
-import { type HiddenFormat } from '../plugins/behaviour/format-toolbar'
-import { CorePluginList } from '../plugins/core-plugin-list'
-import { EditorPlaceholder } from './ui/EditorPlaceholder'
 export interface InklingComposableEditorProps {
   onChange?: (editorState: SerializedEditorState) => void
   onBlur?: () => void

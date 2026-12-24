@@ -1,10 +1,5 @@
 import type { UpdateJobState } from '@kobato/api/contracts/admin/update'
 
-import { createWriteStream } from 'node:fs'
-import { rm } from 'node:fs/promises'
-import { join } from 'node:path'
-import { pipeline } from 'node:stream/promises'
-
 import {
   readReleaseManifest,
   releaseName,
@@ -12,7 +7,7 @@ import {
   satisfiesMinNodeVersion,
   sha256File,
   verifyReleaseIntegrity,
-} from '../../infra/distribution/layout'
+} from '@kobato/server/infra/distribution/layout'
 import {
   activateRelease,
   managedInstall,
@@ -20,12 +15,16 @@ import {
   releaseDirOf,
   stageRelease,
   type ManagedInstall,
-} from '../../infra/distribution/release-store'
-import { extractTarGz } from '../../infra/distribution/tarball'
-import { releaseAssetsBaseUrl } from '../../infra/distribution/update-feed'
-import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { nodeReadableFromFetchBody } from '../../infra/http/web-stream'
-import { getLogger } from '../../infra/logger'
+} from '@kobato/server/infra/distribution/release-store'
+import { extractTarGz } from '@kobato/server/infra/distribution/tarball'
+import { releaseAssetsBaseUrl } from '@kobato/server/infra/distribution/update-feed'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { nodeReadableFromFetchBody } from '@kobato/server/infra/http/web-stream'
+import { getLogger } from '@kobato/server/infra/logger'
+import { createWriteStream } from 'node:fs'
+import { rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { pipeline } from 'node:stream/promises'
 
 const log = getLogger('update.pipeline')
 

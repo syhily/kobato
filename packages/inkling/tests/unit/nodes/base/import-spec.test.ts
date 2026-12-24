@@ -3,10 +3,9 @@ import type { LexicalNodeConfig } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { createHeadlessEditor } from '@lexical/headless'
 import { describe, expect, it } from 'vitest'
-
-import { createDocument } from './test-helpers'
 
 const baseProperties = [
   { name: 'text', default: 'default-text' },

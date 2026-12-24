@@ -1,4 +1,14 @@
 import { type CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
+import { CardWrapper } from '@kobato/inkling/components/ui/CardWrapper'
+import CardContext from '@kobato/inkling/context/CardContext'
+import {
+  useCardSelectionState,
+  useCardSelectionStore,
+  useDragDropHandleState,
+} from '@kobato/inkling/context/composer-handles'
+import { useSharedEditorStateContext } from '@kobato/inkling/context/SharedEditorStateContext'
+import { registerCardInteraction } from '@kobato/inkling/plugins/behaviour/card-interaction'
+import { purgeDeadEditorHistoryEntries } from '@kobato/inkling/plugins/behaviour/history-purge'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import {
@@ -11,13 +21,6 @@ import {
   useRef,
   useState,
 } from 'react'
-
-import CardContext from '../context/CardContext'
-import { useCardSelectionState, useCardSelectionStore, useDragDropHandleState } from '../context/composer-handles'
-import { useSharedEditorStateContext } from '../context/SharedEditorStateContext'
-import { registerCardInteraction } from '../plugins/behaviour/card-interaction'
-import { purgeDeadEditorHistoryEntries } from '../plugins/behaviour/history-purge'
-import { CardWrapper } from './ui/CardWrapper'
 interface InklingCardWrapperProps {
   nodeKey: NodeKey
   width?: CardWidth

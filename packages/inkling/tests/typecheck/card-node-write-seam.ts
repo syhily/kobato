@@ -2,8 +2,7 @@ import type { NodeKey } from 'lexical'
 
 import { $isGalleryNode } from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
 import { $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
-
-import { $updateCardNode } from '../../src/nodes/base/update-card-node'
+import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
 
 declare const nodeKey: NodeKey
 

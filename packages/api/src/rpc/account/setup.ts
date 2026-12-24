@@ -1,4 +1,4 @@
-import { authFlowOutputSchema } from '../../contracts/account/auth'
+import { authFlowOutputSchema } from '@kobato/api/contracts/account/auth'
 import {
   setupInstallInput,
   setupRestoreInput,
@@ -8,7 +8,7 @@ import {
   setupUploadCreateInput,
   setupVerifyTokenInput,
   setupVerifyTokenOutputSchema,
-} from '../../contracts/account/setup'
+} from '@kobato/api/contracts/account/setup'
 import {
   TUS_APPEND_TIMEOUT_MS,
   uploadAppendInputSchema,
@@ -18,8 +18,8 @@ import {
   uploadTerminateInputSchema,
   uploadTicketOutputSchema,
   voidOutput,
-} from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const accountSetupContract = {
   status: defineQuery({ installGateExempt: true }).input(setupStatusInput).output(setupStatusOutputSchema),

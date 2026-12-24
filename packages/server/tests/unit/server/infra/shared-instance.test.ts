@@ -1,10 +1,9 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { MemoryCacheStore } from '@kobato/server/infra/cache/memory-store'
+import { RateLimitWindowStore } from '@kobato/server/infra/rate-limit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import { MemoryCacheStore } from '../../../../src/infra/cache/memory-store'
-import { RateLimitWindowStore } from '../../../../src/infra/rate-limit'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -13,7 +12,7 @@ afterEach(() => {
 
 describe('infra/shared-instance — module state isolation vs process sharing', () => {
   it('CallbackSlot keeps a wired callback across module re-evaluations', async () => {
-    const first = await import('../../../../src/domains/content/render-warmup')
+    const first = await import('@kobato/server/domains/content/render-warmup')
     const calls: string[] = []
     first.wireContentRenderWarmup((og) => {
       calls.push(og.slug)
@@ -21,7 +20,7 @@ describe('infra/shared-instance — module state isolation vs process sharing', 
     first.warmContentRenderCaches({ slug: 'before', title: '', summary: '', cover: '' })
 
     vi.resetModules()
-    const reloaded = await import('../../../../src/domains/content/render-warmup')
+    const reloaded = await import('@kobato/server/domains/content/render-warmup')
     reloaded.warmContentRenderCaches({ slug: 'after', title: '', summary: '', cover: '' })
 
     expect(calls).toEqual(['before', 'after'])
@@ -33,13 +32,13 @@ describe('infra/shared-instance — module state isolation vs process sharing', 
     const key = 'rate-limit:shared-instance-test'
     const bucket = { windowSeconds: 60, maxAttempts: 5 }
 
-    const first = await import('../../../../src/infra/rate-limit')
+    const first = await import('@kobato/server/infra/rate-limit')
     first.__resetRateLimitsForTests()
     const firstHit = await first.tryKeyedRateLimit(key, bucket)
     expect(firstHit.count).toBe(1)
 
     vi.resetModules()
-    const second = await import('../../../../src/infra/rate-limit')
+    const second = await import('@kobato/server/infra/rate-limit')
     const secondHit = await second.tryKeyedRateLimit(key, bucket)
     expect(secondHit.count).toBe(2)
     expect(second.rateLimitEntryCount()).toBe(1)
@@ -82,7 +81,7 @@ describe('infra/shared-instance — module state isolation vs process sharing', 
       reopenAfterSwap: async () => unsafeCast<Database>({ fake: 'db' }),
       complete: async () => undefined,
     }
-    return import('../../../../src/domains/backup/restore-machine').then(({ RestoreMachine }) => {
+    return import('@kobato/server/domains/backup/restore-machine').then(({ RestoreMachine }) => {
       const first = new RestoreMachine()
       const second = new RestoreMachine()
       first.wire(deps)

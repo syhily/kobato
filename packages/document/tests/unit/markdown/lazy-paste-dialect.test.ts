@@ -1,14 +1,13 @@
+import type { PasteDialectChunk } from '@kobato/document/markdown/lazy-paste-dialect'
+
+import { pasteDialect } from '@kobato/document/markdown/paste-dialect'
 import { describe, expect, it, vi } from 'vitest'
-
-import type { PasteDialectChunk } from '../../../src/markdown/lazy-paste-dialect'
-
-import { pasteDialect } from '../../../src/markdown/paste-dialect'
 
 const CHUNK: PasteDialectChunk = { pasteDialect }
 
 async function importLazyPasteDialect() {
   vi.resetModules()
-  return import('../../../src/markdown/lazy-paste-dialect')
+  return import('@kobato/document/markdown/lazy-paste-dialect')
 }
 
 describe('loadPasteDialect', () => {

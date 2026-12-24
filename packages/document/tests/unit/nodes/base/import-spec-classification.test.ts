@@ -1,9 +1,8 @@
+import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { CARD_DECLARATIONS, type AnyCardDeclaration } from '@kobato/document/nodes/cards/index'
 import { describe, expect, it } from 'vitest'
-
-import type { CardImportSpec } from '../../../../src/nodes/base/import-spec'
-
-import { CARD_DECLARATIONS, type AnyCardDeclaration } from '../../../../src/nodes/cards/index'
 
 const DERIVABLE_CARDS = ['audio', 'button', 'callout', 'file', 'horizontalrule', 'image', 'toggle', 'video']
 

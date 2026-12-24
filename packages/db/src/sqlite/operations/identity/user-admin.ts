@@ -1,14 +1,12 @@
 import type { LoginMethod } from '@kobato/api/contracts/account/self'
+import type { Database } from '@kobato/db/sqlite/database'
 
+import { likeEscape } from '@kobato/db/sqlite/like-escape'
+import { comment } from '@kobato/db/sqlite/schema/comment'
+import { page } from '@kobato/db/sqlite/schema/page'
+import { post } from '@kobato/db/sqlite/schema/post'
+import { user } from '@kobato/db/sqlite/schema/user'
 import { and, count, desc, eq, inArray, isNull, max, or, sql } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-
-import { likeEscape } from '../../like-escape'
-import { comment } from '../../schema/comment'
-import { page } from '../../schema/page'
-import { post } from '../../schema/post'
-import { user } from '../../schema/user'
 
 export type AdminUserRoleFilter = 'all' | 'admin' | 'author' | 'visitor' | 'normal'
 

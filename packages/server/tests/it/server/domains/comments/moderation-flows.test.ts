@@ -3,19 +3,18 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { flushAuditLog } from '../../../../../src/domains/audit/services/batcher'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import {
   cancelOwnCommentDeletion,
   editOwnComment,
   requestOwnCommentDeletion,
   resolveCommentDeleteRequest,
-} from '../../../../../src/domains/comments/services/moderate'
-import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../utils/mock-ctx'
+} from '@kobato/server/domains/comments/services/moderate'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { eq } from 'drizzle-orm'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

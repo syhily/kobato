@@ -1,13 +1,12 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { SnippetActionToolbar } from '@kobato/inkling/components/ui/SnippetActionToolbar'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { fireEvent, screen } from '@testing-library/react'
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import { SnippetActionToolbar } from '../../../../src/components/ui/SnippetActionToolbar'
-import { renderInComposer } from '../../../utils/composer-kit'
-import { updateEditor } from '../../../utils/test-editor'
 
 async function renderToolbarWithSelection(cardConfig: CardConfig) {
   const kit = await renderInComposer({ hostIntegration: { cardConfig } })

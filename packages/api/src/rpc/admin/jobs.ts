@@ -1,5 +1,5 @@
-import { jobHistoryInput, jobHistoryOutput, jobsListDto } from '../../contracts/admin/jobs'
-import { defineQuery } from '../define-procedure'
+import { jobHistoryInput, jobHistoryOutput, jobsListDto } from '@kobato/api/contracts/admin/jobs'
+import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminJobsContract = {
   list: defineQuery().output(jobsListDto),

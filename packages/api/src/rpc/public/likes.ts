@@ -5,8 +5,8 @@ import {
   likeIncreaseOutput,
   likeValidateInput,
   likeValidateOutput,
-} from '../../contracts/public/likes'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/public/likes'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const likesContract = {
   increase: defineMutation().input(likeIncreaseInput).output(likeIncreaseOutput),

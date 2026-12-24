@@ -1,7 +1,7 @@
+import type { Env } from '@kobato/server/http/hono-env'
+
 import { isWordPressDecoyPath } from '@kobato/api/floor/utils/wp-decoy'
 import { defineMiddleware } from 'hono/handler'
-
-import type { Env } from '../hono-env'
 
 export const NOT_WORDPRESS_STATUS_TEXT = 'Not WordPress'
 

@@ -1,12 +1,10 @@
 import type { RumIntakeOutput } from '@kobato/api/contracts/public/observability'
+import type { KobatoHonoOptions } from '@kobato/sdk/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { RUM_INTAKE_PATH } from '@kobato/api/contracts/public/observability'
+import { createRelayClient, readCappedBody } from '@kobato/sdk/relay-shared'
 import { defineMiddleware } from 'hono/handler'
-
-import type { KobatoHonoOptions } from './options'
-
-import { createRelayClient, readCappedBody } from './relay-shared'
 
 type RumIntakeOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
 

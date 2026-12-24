@@ -1,9 +1,15 @@
 import type { CardConfig, ListOptionItem } from '@kobato/document/types/host-integration-config'
+import type { ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import type { ReactElement } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { AtLinkNode, AtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
+import { AtLinkPlugin, InklingAtLinkPlugin } from '@kobato/inkling/plugins/AtLinkPlugin'
+import { renderInComposer, type ComposerKit, type ComposerKitOptions } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { $isLinkNode } from '@lexical/link'
 import { act } from '@testing-library/react'
 import {
@@ -19,16 +25,8 @@ import {
 } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { ListOptionSection } from '../../../src/hooks/useSearchLinks'
-
-import { AtLinkPlugin, InklingAtLinkPlugin } from '../../../src/plugins/AtLinkPlugin'
-import trackEvent from '../../../src/utils/analytics'
-import { renderInComposer, type ComposerKit, type ComposerKitOptions } from '../../utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
-import { tick, updateEditor } from '../../utils/test-editor'
-
-vi.mock('../../../src/utils/analytics', async (importActual) => {
-  const actual = await importActual<typeof import('../../../src/utils/analytics')>()
+vi.mock('@kobato/inkling/utils/analytics', async (importActual) => {
+  const actual = await importActual<typeof import('@kobato/inkling/utils/analytics')>()
   return { ...actual, default: vi.fn() }
 })
 

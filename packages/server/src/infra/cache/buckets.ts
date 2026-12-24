@@ -6,12 +6,11 @@ import { CACHE_BUCKET_IDS, RESERVED_CACHE_BUCKETS } from '@kobato/api/floor/sett
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
 import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 import { countLiveSessions } from '@kobato/db/sqlite/operations/identity/session'
-
-import { resolveAppLocalization } from '../../floor/settings/app-localization'
-import { createServerTranslator } from '../i18n'
-import { rateLimitEntryCount } from '../rate-limit'
-import { clearBucketDir, clearBucketEntries, statBucket } from './file-store'
-import { bumpCounter, evictBucketMemory, isCounterBucket, resolveCacheSlot } from './registry'
+import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
+import { clearBucketDir, clearBucketEntries, statBucket } from '@kobato/server/infra/cache/file-store'
+import { bumpCounter, evictBucketMemory, isCounterBucket, resolveCacheSlot } from '@kobato/server/infra/cache/registry'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { rateLimitEntryCount } from '@kobato/server/infra/rate-limit'
 
 export function getCacheBuckets(): CacheBucket[] {
   const t = createServerTranslator(resolveAppLocalization().locale)

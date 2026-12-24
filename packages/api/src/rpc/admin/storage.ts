@@ -2,8 +2,8 @@ import {
   adminStorageStartMigrationInput,
   adminStorageStatsOutputDto,
   storageMigrationStatusDto,
-} from '../../contracts/admin/storage'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/storage'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminStorageContract = {
   stats: defineQuery().output(adminStorageStatsOutputDto),

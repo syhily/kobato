@@ -1,6 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   deleteBrandingObject,
   ensureMatchesSlot,
@@ -9,12 +7,10 @@ import {
   isSvgSlot,
   putBrandingObject,
   s3KeyForSlot,
-} from '../../../../../../src/domains/assets/services/storage'
-import {
-  __resetStorageBackendsForTests,
-  __setStorageBackendForTests,
-} from '../../../../../../src/infra/storage/registry'
-import { makeMemoryBackend } from '../../../../../utils/memory-storage'
+} from '@kobato/server/domains/assets/services/storage'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mem = makeMemoryBackend()
 

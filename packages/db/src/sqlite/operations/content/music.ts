@@ -1,12 +1,11 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { MusicRow, NewMusic } from '@kobato/db/sqlite/types'
+
+import { likeEscape } from '@kobato/db/sqlite/like-escape'
+import { withUploader } from '@kobato/db/sqlite/operations/content/uploader'
+import { applyPage, assembleWhere } from '@kobato/db/sqlite/operations/system/list'
+import { music } from '@kobato/db/sqlite/schema/media'
 import { and, asc, count, desc, eq, isNull, or, type SQL } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { MusicRow, NewMusic } from '../../types'
-
-import { likeEscape } from '../../like-escape'
-import { music } from '../../schema/media'
-import { applyPage, assembleWhere } from '../system/list'
-import { withUploader } from './uploader'
 
 export interface AdminMusicListFilters {
   q?: string

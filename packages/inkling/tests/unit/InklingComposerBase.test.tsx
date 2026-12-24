@@ -5,6 +5,17 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { normalizeInitialEditorState, type InklingInitialEditorState } from '@kobato/document/utils/initial-document'
 import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
+import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
+import InklingCollaborationContext, {
+  noopWebsocketProviderFactory,
+  type LexicalProviderFactory,
+} from '@kobato/inkling/context/InklingCollaborationContext'
+import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useMediaUploader } from '@kobato/inkling/hooks/useMediaCardUpload'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
@@ -12,18 +23,6 @@ import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
 import { render, waitFor } from '@testing-library/react'
 import { useContext, useEffect } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import InklingComposerBase from '../../src/components/InklingComposerBase'
-import InklingErrorBoundary from '../../src/components/InklingErrorBoundary'
-import InklingCollaborationContext, {
-  noopWebsocketProviderFactory,
-  type LexicalProviderFactory,
-} from '../../src/context/InklingCollaborationContext'
-import { useInklingHostEssentials } from '../../src/context/InklingHostIntegrationContext'
-import InklingUiPrefsContext from '../../src/context/InklingUiPrefsContext'
-import { useMediaUploader } from '../../src/hooks/useMediaCardUpload'
-import trackEvent from '../../src/utils/analytics'
-import { TEST_COMPOSER_NODES } from '../utils/composer-nodes'
 
 vi.mock('@lexical/react/LexicalCollaborationPlugin', () => ({
   CollaborationPlugin: vi.fn(() => null),

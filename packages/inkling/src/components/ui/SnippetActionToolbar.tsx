@@ -1,10 +1,9 @@
+import { SnippetInput } from '@kobato/inkling/components/ui/SnippetInput'
+import { useInklingSnippetSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { focusEditorRoot } from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { createSnippetFromSource } from '@kobato/inkling/plugins/behaviour/snippet-creation'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useCallback, useState } from 'react'
-
-import { useInklingSnippetSettings } from '../../context/InklingHostIntegrationContext'
-import { focusEditorRoot } from '../../plugins/behaviour/card-adjacency'
-import { createSnippetFromSource } from '../../plugins/behaviour/snippet-creation'
-import { SnippetInput } from './SnippetInput'
 export interface SnippetActionToolbarProps {
   onClose?: () => void
 }

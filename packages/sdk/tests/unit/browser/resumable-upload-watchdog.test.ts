@@ -1,13 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
-
 import {
   UPLOAD_CONTROL_REQUEST_TIMEOUT_MS,
   UPLOAD_STALL_MS,
   createResumableUpload,
   type ResumableUpload,
   type UploadState,
-} from '../../../src/browser/resumable-upload'
-import { createMemoryUploadStore } from '../../../src/browser/resumable-upload-store'
+} from '@kobato/sdk/browser/resumable-upload'
+import { createMemoryUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
 import {
   flush,
   headHeaders,
@@ -15,8 +13,9 @@ import {
   makeFile,
   openPatch,
   setupResumableUploadTest,
-} from '../../utils/resumable-upload-harness'
-import { FakeHttpStack, installTusFakes } from '../../utils/tus-fakes'
+} from '@kobato/sdk/tests/utils/resumable-upload-harness'
+import { FakeHttpStack, installTusFakes } from '@kobato/sdk/tests/utils/tus-fakes'
+import { describe, expect, it, vi } from 'vitest'
 
 const ORIGIN = 'http://kobato.test'
 const FALLBACK = 'Upload failed'

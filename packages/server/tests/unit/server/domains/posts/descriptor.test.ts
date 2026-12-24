@@ -1,7 +1,6 @@
+import { canPreviewPostDraft } from '@kobato/server/domains/posts/mutations'
+import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
-
-import { canPreviewPostDraft } from '../../../../../src/domains/posts/mutations'
-import { adminUser, authorUser, regularUser } from '../../../../utils/session'
 
 const AUTHOR_ID = Number(authorUser().id)
 

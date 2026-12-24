@@ -1,8 +1,7 @@
+import { rateLimitBucketSchema, upgradeLegacyRateLimitBuckets } from '@kobato/api/floor/settings/rate-limit-bucket'
+import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
+import { typedKeys } from '@kobato/api/floor/utils/type-guards'
 import z from 'zod'
-
-import { typedKeys } from '../../utils/type-guards'
-import { rateLimitBucketSchema, upgradeLegacyRateLimitBuckets } from '../rate-limit-bucket'
-import { rateLimitDefaults } from '../rate-limit-defaults'
 
 export const RATE_LIMIT_BUCKET_KEYS: readonly (keyof typeof rateLimitDefaults)[] = typedKeys(rateLimitDefaults)
 

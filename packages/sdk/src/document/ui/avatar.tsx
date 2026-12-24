@@ -1,10 +1,9 @@
 import type { ComponentProps } from 'react'
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar'
+import { cn } from '@kobato/sdk/document/cn'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { useState } from 'react'
-
-import { cn } from '../cn'
-import { cva, type VariantProps } from '../cva'
 
 type AvatarLoadingStatus = 'idle' | 'loading' | 'loaded' | 'error'
 

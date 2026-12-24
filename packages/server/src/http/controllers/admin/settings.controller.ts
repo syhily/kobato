@@ -1,16 +1,15 @@
 import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { projectSectionForAdmin } from '../../../domains/settings/services/admin-projection'
-import { updateBlogSettingsSection } from '../../../domains/settings/services/core'
-import { backfillSettingsSections, hydrateBlogSettings } from '../../../domains/settings/services/hydrate'
-import { computeSecretMasks, redactSecretsFromBundle } from '../../../domains/settings/services/masks'
-import { isStorageMigrationActive } from '../../../domains/storage/s3-migration'
-import { safeBigInt } from '../../../infra/coerce'
-import { createServerTranslator } from '../../../infra/i18n'
-import { implementAdmin, localizedOrpcError } from '../../orpc-base'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { projectSectionForAdmin } from '@kobato/server/domains/settings/services/admin-projection'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
+import { backfillSettingsSections, hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
+import { isStorageMigrationActive } from '@kobato/server/domains/storage/s3-migration'
+import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { safeBigInt } from '@kobato/server/infra/coerce'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementAdmin(adminSettingsContract)
 

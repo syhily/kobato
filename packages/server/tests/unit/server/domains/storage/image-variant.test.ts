@@ -13,20 +13,16 @@ const transformMock = vi.hoisted(() => ({
   transformImageBuffer: vi.fn<(input: TransformCall['input'], operation: string) => TransformCall['output']>(),
 }))
 
-vi.mock('../../../../../src/infra/image/process', () => transformMock)
+vi.mock('@kobato/server/infra/image/process', () => transformMock)
 
 import {
   DEFAULT_VARIANT_QUALITY,
   negotiateImageFormat,
   resolveImageVariant,
   sourceImageFormat,
-} from '../../../../../src/domains/storage/image-variant'
-import { __resetMemoryCacheForTests } from '../../../../../src/infra/cache/memory-store'
-import {
-  __flushCacheWritesForTests,
-  __resetCacheCountersForTests,
-  clear,
-} from '../../../../../src/infra/cache/registry'
+} from '@kobato/server/domains/storage/image-variant'
+import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { __flushCacheWritesForTests, __resetCacheCountersForTests, clear } from '@kobato/server/infra/cache/registry'
 
 let root = ''
 const sourcePath = () => path.join(root, 'cover.jpg')

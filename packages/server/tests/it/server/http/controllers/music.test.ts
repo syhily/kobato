@@ -1,12 +1,11 @@
 import { music } from '@kobato/db/sqlite/schema/media'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makePublicCtx } from '../../../../utils/mock-ctx'
-
-const { musicRouter } = await import('../../../../../src/http/controllers/public/music.controller')
+const { musicRouter } = await import('@kobato/server/http/controllers/public/music.controller')
 
 const db = getTestDb()
 

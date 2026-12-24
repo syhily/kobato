@@ -15,8 +15,8 @@ import {
   myCommentsOutputSchema,
   ownCommentMutationDto,
   replyCommentOutputSchema,
-} from '../../contracts/public/comments'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/public/comments'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const commentsPublicContract = {
   replyComment: defineMutation().input(commentReplySchema).output(replyCommentOutputSchema),

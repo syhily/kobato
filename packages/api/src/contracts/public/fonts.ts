@@ -1,6 +1,5 @@
+import { mediaResourceOutputSchema } from '@kobato/api/contracts/primitives'
 import z from 'zod'
-
-import { mediaResourceOutputSchema } from '../primitives'
 
 export const embeddedFontInputSchema = z.object({
   path: z.string().trim().min(1).max(2000),

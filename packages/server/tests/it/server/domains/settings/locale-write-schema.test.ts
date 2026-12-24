@@ -1,14 +1,13 @@
 import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { generalSchema } from '@kobato/api/floor/settings/sections/general'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { updateBlogSettingsSection } from '../../../../../src/domains/settings/services/core'
-import { buildInstallSectionRows, seedInstallSections } from '../../../../../src/domains/settings/services/install-flow'
-import { DomainError } from '../../../../../src/infra/http/errors'
-import { assertInstance } from '../../../../utils/assert'
-import { resetBlogSettingsForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

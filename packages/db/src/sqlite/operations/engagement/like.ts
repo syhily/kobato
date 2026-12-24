@@ -1,13 +1,11 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { EntityTarget, EntityType } from '@kobato/db/sqlite/target'
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
+import { decrementMetricVotesTx } from '@kobato/db/sqlite/operations/system/metric'
+import { comment } from '@kobato/db/sqlite/schema/comment'
+import { like, metric } from '@kobato/db/sqlite/schema/metric'
 import { and, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { EntityTarget, EntityType } from '../../target'
-
-import { comment } from '../../schema/comment'
-import { like, metric } from '../../schema/metric'
-import { decrementMetricVotesTx } from '../system/metric'
 
 function whereLikeTarget(target: EntityTarget) {
   return and(eq(like.type, target.type), eq(like.ownerId, target.ownerId))

@@ -2,15 +2,18 @@ import type { ClientContext, StandardHeaders, StandardLazyResponse } from '@orpc
 import type { StandardLinkPlugin } from '@orpc/client/standard'
 import type { RouterContractClient } from '@orpc/contract'
 
+import { createKobatoClient, type KobatoFetch, type KobatoRpcUrl } from '@kobato/api/client/create-client'
+import { DEFAULT_REQUEST_TIMEOUT_MS, requestTimeoutMsForProcedure } from '@kobato/api/client/request-timeout'
+import {
+  type KobatoResourceStream,
+  RESOURCE_STREAM_HEADER,
+  resourceStreamKey,
+} from '@kobato/api/client/resource-stream'
+import { apiContract } from '@kobato/api/contract'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
 import { TimeoutLinkPlugin } from '@orpc/client/plugins'
 import { ProcedureContract } from '@orpc/contract'
-
-import { apiContract } from '../contract'
-import { isRecord } from '../floor/utils/type-guards'
-import { httpMethodOfProcedure } from '../rpc/define-procedure'
-import { createKobatoClient, type KobatoFetch, type KobatoRpcUrl } from './create-client'
-import { DEFAULT_REQUEST_TIMEOUT_MS, requestTimeoutMsForProcedure } from './request-timeout'
-import { type KobatoResourceStream, RESOURCE_STREAM_HEADER, resourceStreamKey } from './resource-stream'
 
 export interface KobatoServerClientOptions {
   url: KobatoRpcUrl

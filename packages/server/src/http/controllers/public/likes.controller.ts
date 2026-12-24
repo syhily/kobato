@@ -4,12 +4,11 @@ import {
   metricVoteUp as queryLikes,
   existsActiveLikeToken as validateLikeToken,
 } from '@kobato/db/sqlite/operations/engagement/like'
-
-import { increaseLikes } from '../../../domains/comments/services/likes'
-import { resolveMetricTarget, safeResolveMetricTarget } from '../../../domains/comments/services/shared'
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
-import { tryLikeIncreaseRateLimit } from '../../../infra/rate-limit'
-import { implementPublic, localizedOrpcError } from '../../orpc-base'
+import { increaseLikes } from '@kobato/server/domains/comments/services/likes'
+import { resolveMetricTarget, safeResolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
+import { implementPublic, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'
 
 const impl = implementPublic(likesContract)
 

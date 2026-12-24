@@ -1,13 +1,11 @@
+import type { DocumentFacts, DocumentFontFace } from '@kobato/sdk/document/document-facts-context'
 import type { ReactNode } from 'react'
 
+import { ChunkReloadOverlay } from '@kobato/sdk/document/ChunkReloadOverlay'
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { planDocumentHead } from '@kobato/sdk/document/document-head'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { preconnect, prefetchDNS } from 'react-dom'
-
-import type { DocumentFacts, DocumentFontFace } from './document-facts-context'
-
-import { ChunkReloadOverlay } from './ChunkReloadOverlay'
-import { DocumentFactsProvider } from './document-facts-context'
-import { planDocumentHead } from './document-head'
-import { I18nProvider } from './I18nProvider'
 
 export interface DocumentShellProps {
   facts: DocumentFacts

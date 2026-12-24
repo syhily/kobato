@@ -1,4 +1,4 @@
-export { KobatoImageNode, isKobatoImageNode } from './kobato-image-node'
+export { KobatoImageNode, isKobatoImageNode } from '@kobato/inkling/host-cards/kobato-image-node'
 export {
   BaseMusicPlayerNode,
   isMusicPlayerCardNode,
@@ -6,7 +6,12 @@ export {
   type MusicPlayerCardNode,
   MusicPlayerCardComponent,
   musicPlayerCard,
-} from './music-player'
-export { BaseSolutionNode, solutionCard, SolutionCardView } from './solution'
-export { BaseTwoColumnNode, twoColumnCard, TwoColumnCardView, TwoColumnPaneView } from './two-column'
-export { inklingHostCardMatches } from './menu-matches'
+} from '@kobato/inkling/host-cards/music-player'
+export { BaseSolutionNode, solutionCard, SolutionCardView } from '@kobato/inkling/host-cards/solution'
+export {
+  BaseTwoColumnNode,
+  twoColumnCard,
+  TwoColumnCardView,
+  TwoColumnPaneView,
+} from '@kobato/inkling/host-cards/two-column'
+export { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'

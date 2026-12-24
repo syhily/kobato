@@ -1,12 +1,11 @@
 import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 import type { AddressInfo } from 'node:net'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Server as NodeHttpServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { RestartInputs } from '../../../../src/infra/lifecycle'
 
 const serveMock = vi.fn<(typeof import('@hono/node-server'))['serve']>()
 
@@ -25,9 +24,9 @@ const {
   configureRestart,
   restartServer,
   handleUnhandledRejection,
-} = await import('../../../../src/infra/lifecycle')
+} = await import('@kobato/server/infra/lifecycle')
 const { __logCaptureForTests: logCapture, __clearLogCaptureForTests: clearLogCapture } =
-  await import('../../../../src/infra/logger')
+  await import('@kobato/server/infra/logger')
 
 function fakeNodeServer(onClose: () => void): NodeHttpServer {
   const server = new NodeHttpServer()
@@ -269,12 +268,12 @@ describe('lifecycle', () => {
   })
 
   it('keeps at most one process signal and unhandledRejection listener across module re-evaluations', async () => {
-    const { installProcessLifecycleListeners } = await import('../../../../src/infra/lifecycle')
+    const { installProcessLifecycleListeners } = await import('@kobato/server/infra/lifecycle')
     installProcessLifecycleListeners()
     let activeHandler = handleUnhandledRejection
     for (let i = 0; i < 12; i += 1) {
       vi.resetModules()
-      const reloaded = await import('../../../../src/infra/lifecycle')
+      const reloaded = await import('@kobato/server/infra/lifecycle')
       reloaded.installProcessLifecycleListeners()
       activeHandler = reloaded.handleUnhandledRejection
     }
@@ -289,13 +288,13 @@ describe('lifecycle', () => {
   it('runs one shutdown flow with the active module’s hooks when a signal fires after module re-evaluation', async () => {
     vi.useFakeTimers()
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => unsafeCast<never>(undefined))
-    const { installProcessLifecycleListeners } = await import('../../../../src/infra/lifecycle')
+    const { installProcessLifecycleListeners } = await import('@kobato/server/infra/lifecycle')
     installProcessLifecycleListeners()
     const staleHook = vi.fn().mockResolvedValue(undefined)
     registerShutdownHook(staleHook, 100)
 
     vi.resetModules()
-    const reloaded = await import('../../../../src/infra/lifecycle')
+    const reloaded = await import('@kobato/server/infra/lifecycle')
     reloaded.installProcessLifecycleListeners()
     reloaded.__getLifecycleContainer().serverPhase = 'running'
     const activeHook = vi.fn().mockResolvedValue(undefined)

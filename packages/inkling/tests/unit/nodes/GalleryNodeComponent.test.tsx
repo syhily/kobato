@@ -1,23 +1,21 @@
 import type { GalleryImage } from '@kobato/document/types/gallery'
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isGalleryNode } from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
 import { type GalleryNodeInstance, GalleryNode } from '@kobato/document/nodes/GalleryNode'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ComposerKit } from '../../utils/composer-kit'
-
-import { getImageDimensions } from '../../../src/utils/get-image-dimensions'
-import { renderInComposer } from '../../utils/composer-kit'
-
-vi.mock('../../../src/utils/get-image-dimensions', () => ({
+vi.mock('@kobato/inkling/utils/get-image-dimensions', () => ({
   getImageDimensions: vi.fn(),
 }))
 
-vi.mock('../../../src/components/ui/CardCaptionEditor', () => ({
+vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 

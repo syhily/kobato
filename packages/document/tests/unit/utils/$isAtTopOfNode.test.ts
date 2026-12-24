@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { $isAtTopOfNode } from '@kobato/document/utils/$isAtTopOfNode'
 import { describe, expect, it } from 'vitest'
-
-import { $isAtTopOfNode } from '../../../src/utils/$isAtTopOfNode'
 
 describe('$isAtTopOfNode', () => {
   it('returns undefined when there are no client rects', () => {

@@ -1,6 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import $convertToHtmlString from '@kobato/document/html/renderer/convert-to-html-string'
 import { $createMathInlineNode, $isMathInlineNode, MathInlineNode } from '@kobato/document/nodes/math/MathInlineNode'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import {
+  dispatchEditMathInlineAtTarget,
+  EDIT_MATH_INLINE_COMMAND,
+  registerMathInlineEnter,
+} from '@kobato/inkling/plugins/behaviour/math-inline'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
+import defaultTheme from '@kobato/inkling/themes/default'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
   $createNodeSelection,
@@ -16,15 +24,6 @@ import {
   type NodeKey,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import DEFAULT_NODES from '../../../../src/nodes/DefaultNodes'
-import {
-  dispatchEditMathInlineAtTarget,
-  EDIT_MATH_INLINE_COMMAND,
-  registerMathInlineEnter,
-} from '../../../../src/plugins/behaviour/math-inline'
-import defaultTheme from '../../../../src/themes/default'
-import { htmlElement } from '../../../utils/html-element'
 
 describe('MathInlineNode', () => {
   let editor: LexicalEditor

@@ -1,16 +1,11 @@
 import type { LinkingSettings, ListOptionItem } from '@kobato/document/types/host-integration-config'
 
 import { AtLinkNode, AtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-
-import { AtLinkResultsPopup } from '../components/ui/AtLinkResultsPopup'
-import Portal from '../components/ui/Portal'
-import { useInklingLinkingSettings } from '../context/InklingHostIntegrationContext'
-import { useInklingLabels } from '../hooks/useInklingLabels'
-import { useSearchLinks, type ListOptionSection } from '../hooks/useSearchLinks'
-import trackEvent from '../utils/analytics'
-import { isInternalUrl } from '../utils/is-internal-url'
+import { AtLinkResultsPopup } from '@kobato/inkling/components/ui/AtLinkResultsPopup'
+import Portal from '@kobato/inkling/components/ui/Portal'
+import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { useSearchLinks, type ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import {
   $commitAtLinkSelection,
   $removeAtLink,
@@ -19,7 +14,11 @@ import {
   registerAtLinkNodeTransform,
   registerAtLinkSession,
   type AtLinkSessionSnapshot,
-} from './behaviour/at-link'
+} from '@kobato/inkling/plugins/behaviour/at-link'
+import trackEvent from '@kobato/inkling/utils/analytics'
+import { isInternalUrl } from '@kobato/inkling/utils/is-internal-url'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 function noResultOptions(noResultsLabel: string): ListOptionSection[] {
   return [
     {

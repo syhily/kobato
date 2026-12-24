@@ -1,6 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import {
+  createCardSelectionStore,
+  type CardSelectionStore,
+} from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { DELETE_CARD_COMMAND, SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { markEventFromCaptionEditor } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
+import { registerKeyboardNavigation } from '@kobato/inkling/plugins/behaviour/register-keyboard-navigation'
+import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
 import {
@@ -34,15 +42,6 @@ import {
   COMMAND_PRIORITY_LOW,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import {
-  createCardSelectionStore,
-  type CardSelectionStore,
-} from '../../../../src/plugins/behaviour/card-selection-store'
-import { DELETE_CARD_COMMAND, SELECT_CARD_COMMAND } from '../../../../src/plugins/behaviour/commands'
-import { markEventFromCaptionEditor } from '../../../../src/plugins/behaviour/nested-editor-protocol'
-import { registerKeyboardNavigation } from '../../../../src/plugins/behaviour/register-keyboard-navigation'
-import { createTestEditor, updateEditor } from '../../../utils/test-editor'
 
 const KEYBOARD_TEST_NODES = [ImageNode, ListNode, ListItemNode, CodeBlockNode, LinkNode]
 

@@ -1,11 +1,10 @@
+import type { SerializedEditorState } from '@kobato/document/headless/index'
+
 import { toSlug } from '@kobato/api/floor/utils/slug'
+import { collectLexicalHeadings } from '@kobato/document/headless/collect'
+import { createHeadingIdTracker as createHeadingSlugTracker, lexicalStateToHtml } from '@kobato/document/headless/index'
+import { lexicalBodyWith, lexicalHeading } from '@kobato/document/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
-
-import type { SerializedEditorState } from '../../../src/headless/index'
-
-import { collectLexicalHeadings } from '../../../src/headless/collect'
-import { createHeadingIdTracker as createHeadingSlugTracker, lexicalStateToHtml } from '../../../src/headless/index'
-import { lexicalBodyWith, lexicalHeading } from '../../utils/lexical'
 
 const HEADING_TEXTS = [
   'Hello World',

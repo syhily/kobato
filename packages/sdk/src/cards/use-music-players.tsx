@@ -1,10 +1,9 @@
+import type { MusicPlayerCardProps } from '@kobato/sdk/cards/music-player/music-player'
+
 import { isHttpUrl } from '@kobato/api/floor/utils/safe-url'
+import { InklingHostProvider, useInklingHost } from '@kobato/sdk/context/InklingHostContext'
 import { type ComponentType, type RefObject, useEffect, useEffectEvent } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-
-import type { MusicPlayerCardProps } from './music-player/music-player'
-
-import { InklingHostProvider, useInklingHost } from '../context/InklingHostContext'
 
 export type MusicPlayerCardLoader = () => Promise<ComponentType<MusicPlayerCardProps>>
 
@@ -13,7 +12,7 @@ export interface UseMusicPlayersOptions {
 }
 
 const loadDefaultCard: MusicPlayerCardLoader = () =>
-  import('./music-player/music-player').then((module) => module.MusicPlayerCard)
+  import('@kobato/sdk/cards/music-player/music-player').then((module) => module.MusicPlayerCard)
 
 export function safeMediaSrc(value: string | null | undefined): string | undefined {
   if (value === null || value === undefined) {

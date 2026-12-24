@@ -1,16 +1,15 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { STORAGE_DIR } from '@kobato/server/infra/data-paths'
+import { localBackend, resolveLocalPath } from '@kobato/server/infra/storage/backends/local'
+import { activeBackend, isS3Primary } from '@kobato/server/infra/storage/registry'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { TEST_ENV } from '@kobato/test/env'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import process from 'node:process'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-
-import { STORAGE_DIR } from '../../../../../src/infra/data-paths'
-import { localBackend, resolveLocalPath } from '../../../../../src/infra/storage/backends/local'
-import { activeBackend, isS3Primary } from '../../../../../src/infra/storage/registry'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 
 const TEST_PREFIX = 'it-registry-fallback'
 

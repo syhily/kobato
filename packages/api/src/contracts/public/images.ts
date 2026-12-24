@@ -1,6 +1,9 @@
+import {
+  resourceBinaryOkSchema,
+  resourceNotModifiedSchema,
+  resourceRedirectSchema,
+} from '@kobato/api/contracts/primitives'
 import z from 'zod'
-
-import { resourceBinaryOkSchema, resourceNotModifiedSchema, resourceRedirectSchema } from '../primitives'
 
 export const imageResolveThumbhashInputSchema = z.object({ src: z.string().trim().min(1).max(2000) })
 export type ImageResolveThumbhashInput = z.input<typeof imageResolveThumbhashInputSchema>

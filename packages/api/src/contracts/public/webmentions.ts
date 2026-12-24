@@ -1,7 +1,6 @@
+import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
+import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-import { nullableVerbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
-import { idString, isoDateTime } from '../primitives'
 
 export const WEBMENTION_TYPES = ['mention', 'reply', 'like', 'repost'] as const
 export type WebmentionType = (typeof WEBMENTION_TYPES)[number]

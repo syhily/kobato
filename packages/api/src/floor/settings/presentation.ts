@@ -1,5 +1,10 @@
-import type { SocialNetwork } from './socials'
-import type { BrandingObjectRef, ContentSettings, SidebarSettings, SidebarWidgetType } from './types'
+import type { SocialNetwork } from '@kobato/api/floor/settings/socials'
+import type {
+  BrandingObjectRef,
+  ContentSettings,
+  SidebarSettings,
+  SidebarWidgetType,
+} from '@kobato/api/floor/settings/types'
 
 export function getSidebarWidgetCount(
   settings: SidebarSettings,

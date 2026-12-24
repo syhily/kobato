@@ -1,10 +1,9 @@
 // @vitest-environment node
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
+import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
-
-import { createKobatoHono } from '../../src/create-kobato-hono'
-import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '../../src/testing/stub-kobato'
 
 let stub: InstalledStubKobatoFetch | null = null
 

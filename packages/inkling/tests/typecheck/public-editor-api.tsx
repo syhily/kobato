@@ -11,28 +11,26 @@ import type {
   UploadSettings,
 } from '@kobato/document/types/host-integration-config'
 import type { InklingInitialEditorState } from '@kobato/document/utils/initial-document'
+import type { InklingComposableEditorProps } from '@kobato/inkling/components/InklingComposableEditor'
+import type { InklingEditorProps } from '@kobato/inkling/components/InklingEditor'
+import type { InklingHostComposerProps } from '@kobato/inkling/components/InklingHostComposer'
+import type { InklingNestedComposerProps } from '@kobato/inkling/components/InklingNestedComposer'
+import type { InklingSurfaceProps } from '@kobato/inkling/components/InklingSurface'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { LexicalEditor, SerializedEditorState } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { BASIC_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import InklingSurface from '@kobato/inkling/components/InklingSurface'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import DefaultFeaturePlugins from '@kobato/inkling/plugins/DefaultFeaturePlugins'
 import { ORDERED_LIST } from '@lexical/markdown'
-
-import type { InklingComposableEditorProps } from '../../src/components/InklingComposableEditor'
-import type { InklingEditorProps } from '../../src/components/InklingEditor'
-import type { InklingHostComposerProps } from '../../src/components/InklingHostComposer'
-import type { InklingNestedComposerProps } from '../../src/components/InklingNestedComposer'
-import type { InklingSurfaceProps } from '../../src/components/InklingSurface'
-import type { ExternalControlAPI } from '../../src/plugins/ExternalControlPlugin'
-
-import InklingComposableEditor from '../../src/components/InklingComposableEditor'
-import InklingEditor from '../../src/components/InklingEditor'
-import InklingHostComposer from '../../src/components/InklingHostComposer'
-import InklingNestedComposer from '../../src/components/InklingNestedComposer'
-import InklingSurface from '../../src/components/InklingSurface'
-import { CORE_PLUGINS } from '../../src/plugins/CorePlugins'
-import DefaultFeaturePlugins from '../../src/plugins/DefaultFeaturePlugins'
 
 declare const nestedEditor: LexicalEditor
 declare const serializedState: SerializedEditorState

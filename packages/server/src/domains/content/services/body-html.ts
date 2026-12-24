@@ -1,7 +1,7 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { computeBodyProjections } from '../../../infra/lexical/lexical-projection'
-import { getLogger } from '../../../infra/logger'
+import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('content')
 

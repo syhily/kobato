@@ -1,10 +1,8 @@
+import type { CardMenuSession } from '@kobato/inkling/hooks/useCardMenuSession'
 import type { LexicalEditor } from 'lexical'
 
+import { registerSlashCardMenuTrigger } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { useEffect, useState } from 'react'
-
-import type { CardMenuSession } from './useCardMenuSession'
-
-import { registerSlashCardMenuTrigger } from '../plugins/behaviour/card-menu-trigger'
 export interface SlashCardMenuTriggerState {
   query: string
   commandParams: string[]

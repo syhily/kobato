@@ -2,6 +2,7 @@ import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { TagRow } from '@kobato/db/sqlite/types'
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import {
@@ -21,18 +22,15 @@ import {
   updateTag,
   findTagBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/tag'
-
-import type { ViewerIdentity } from '../../auth/rbac'
-
-import { DomainError } from '../../../infra/http/errors'
-import { resolveSlug } from '../../../infra/slug/resolve'
-import { invalidateContent } from '../../content/invalidate'
+import { invalidateContent } from '@kobato/server/domains/content/invalidate'
 import {
   deleteAdminTaxonomy,
   ensureUniqueOnCreateTaxonomy,
   ensureUniqueOnUpdateTaxonomy,
   taxonomyNotFound,
-} from '../shared'
+} from '@kobato/server/domains/taxonomies/shared'
+import { DomainError } from '@kobato/server/infra/http/errors'
+import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 export function toAdminTagDto(row: TagRow, postCount: number): AdminTagDto {
   return {

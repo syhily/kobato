@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { DEFAULT_LABELS, lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
 import { describe, expect, it } from 'vitest'
-
-import { DEFAULT_LABELS, lookupLabel, resolveLabels } from '../../src/labels/inkling-labels'
 
 describe('labels', () => {
   describe('resolveLabels', () => {

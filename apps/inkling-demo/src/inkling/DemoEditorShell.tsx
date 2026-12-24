@@ -1,17 +1,16 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
+import { DemoChrome, useDemoSidebar } from '@kobato/inkling-demo/components/DemoChrome'
+import { fileTypes, useFileUpload } from '@kobato/inkling-demo/hooks/use-file-upload'
+import { useFocusBelowCanvas } from '@kobato/inkling-demo/hooks/use-focus-below-canvas'
+import { useSnippets } from '@kobato/inkling-demo/hooks/use-snippets'
+import { klipyConfig, tenorConfig } from '@kobato/inkling-demo/utils/gifConfig'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import { type ComponentProps, type ReactNode, useCallback, useRef, useState } from 'react'
-
-import { DemoChrome, useDemoSidebar } from '@/components/DemoChrome'
-import { fileTypes, useFileUpload } from '@/hooks/use-file-upload'
-import { useFocusBelowCanvas } from '@/hooks/use-focus-below-canvas'
-import { useSnippets } from '@/hooks/use-snippets'
-import { klipyConfig, tenorConfig } from '@/utils/gifConfig'
 const cardConfig: CardConfig = { tenor: tenorConfig ?? undefined, klipy: klipyConfig ?? undefined }
 
 type InklingComposerNodes = ComponentProps<typeof InklingComposerBase>['nodes']

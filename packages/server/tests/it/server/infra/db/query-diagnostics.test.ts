@@ -1,12 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { startQueryDiagnostics, stopQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import diagnostics_channel from 'node:diagnostics_channel'
 import { DatabaseSync } from 'node:sqlite'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { startQueryDiagnostics, stopQueryDiagnostics } from '../../../../../src/infra/db/query-diagnostics'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
-import { getTestDb } from '../../../../utils/integration-db'
 
 interface CapturedQueryMessage {
   sql: unknown
@@ -74,7 +73,7 @@ describe("'sqlite.db.query' diagnostics channel", () => {
 
     for (let i = 0; i < 3; i += 1) {
       vi.resetModules()
-      const reloaded = await import('../../../../../src/infra/db/query-diagnostics')
+      const reloaded = await import('@kobato/server/infra/db/query-diagnostics')
       reloaded.startQueryDiagnostics({ enabledInTests: true })
     }
 
@@ -84,7 +83,7 @@ describe("'sqlite.db.query' diagnostics channel", () => {
     expect(afterReloadLogs).toHaveLength(1)
 
     __clearLogCaptureForTests()
-    const reloaded = await import('../../../../../src/infra/db/query-diagnostics')
+    const reloaded = await import('@kobato/server/infra/db/query-diagnostics')
     reloaded.stopQueryDiagnostics()
     getTestDb().all(sql`SELECT 3 AS after_stop`)
     expect(__logCaptureForTests().filter((e) => e.scope === 'db.query')).toHaveLength(0)

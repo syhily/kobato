@@ -1,16 +1,11 @@
+import { __setMaxmindDbPathForTests, getGeoReader, resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
+import { serverConfig } from '@kobato/server/infra/config'
+import { __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { writeMinimalMmdb } from '@kobato/server/tests/utils/minimal-mmdb'
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import {
-  __setMaxmindDbPathForTests,
-  getGeoReader,
-  resetGeoReader,
-} from '../../../../../../src/domains/analytics/geoip/lookup'
-import { serverConfig } from '../../../../../../src/infra/config'
-import { __resetDevHostStateForTests } from '../../../../../../src/infra/dev-host-state'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../../src/infra/logger'
-import { writeMinimalMmdb } from '../../../../../utils/minimal-mmdb'
 
 const maxmindDir = join(serverConfig.storage.data, 'maxmind')
 const missingPath = join(maxmindDir, 'kobato-test-geoip-missing.mmdb')
@@ -61,14 +56,14 @@ describe('analytics/geoip — reader memoization', () => {
   })
 
   it('hands the memoized reader to a re-evaluated module under the dev host instead of opening again', async () => {
-    const { __installDevHostStateForTests } = await import('../../../../../../src/infra/dev-host-state')
+    const { __installDevHostStateForTests } = await import('@kobato/server/infra/dev-host-state')
     __setMaxmindDbPathForTests(missingPath)
     __installDevHostStateForTests()
     const opened = getGeoReader()
     expect(captured('MaxMind DB not found; geo enrichment disabled')).toBe(1)
 
     vi.resetModules()
-    const next = await import('../../../../../../src/domains/analytics/geoip/lookup')
+    const next = await import('@kobato/server/domains/analytics/geoip/lookup')
     next.__setMaxmindDbPathForTests(missingPath)
 
     expect(next.getGeoReader()).toBe(opened)
@@ -77,16 +72,16 @@ describe('analytics/geoip — reader memoization', () => {
   })
 
   it('a re-evaluated module holding a carried reader whose open failed retries on its next lookup', async () => {
-    const { __installDevHostStateForTests } = await import('../../../../../../src/infra/dev-host-state')
+    const { __installDevHostStateForTests } = await import('@kobato/server/infra/dev-host-state')
     await writeFile(flakyPath, 'not an mmdb file')
     __installDevHostStateForTests()
     vi.resetModules()
-    const first = await import('../../../../../../src/domains/analytics/geoip/lookup')
+    const first = await import('@kobato/server/domains/analytics/geoip/lookup')
     first.__setMaxmindDbPathForTests(flakyPath)
     const failing = first.getGeoReader()
 
     vi.resetModules()
-    const next = await import('../../../../../../src/domains/analytics/geoip/lookup')
+    const next = await import('@kobato/server/domains/analytics/geoip/lookup')
     next.__setMaxmindDbPathForTests(flakyPath)
     expect(next.getGeoReader()).toBe(failing)
 

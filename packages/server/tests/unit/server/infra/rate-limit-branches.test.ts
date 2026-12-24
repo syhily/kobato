@@ -1,5 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   tryCommentPostRateLimit,
   tryCommentPostRateLimitByEmail,
@@ -24,7 +22,8 @@ import {
   trySignInByEmailRateLimit,
   __rateLimitKeysForTests,
   __resetRateLimitsForTests,
-} from '../../../../src/infra/rate-limit'
+} from '@kobato/server/infra/rate-limit'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const T0 = new Date('2026-01-01T00:00:00.000Z').getTime()
 

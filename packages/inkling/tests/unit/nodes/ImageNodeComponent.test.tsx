@@ -1,17 +1,16 @@
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 
 import { $createImageNode } from '@kobato/document/nodes/ImageNode'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getImageDimensions } from '../../../src/utils/get-image-dimensions'
-import { renderInComposer } from '../../utils/composer-kit'
-
-vi.mock('../../../src/utils/get-image-dimensions', () => ({
+vi.mock('@kobato/inkling/utils/get-image-dimensions', () => ({
   getImageDimensions: vi.fn(),
 }))
 
-vi.mock('../../../src/components/ui/CardCaptionEditor', () => ({
+vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 

@@ -1,4 +1,4 @@
-import { dark, light } from './tokens'
+import { dark, light } from '@kobato/server/infra/email/templates/styles/tokens'
 
 export const EMAIL_STYLESHEET = `[data-email-rule='body'] { margin:0;padding:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;background-color:${light.bodyBg} }
 [data-email-rule='container'] { max-width:540px;margin:0 auto }

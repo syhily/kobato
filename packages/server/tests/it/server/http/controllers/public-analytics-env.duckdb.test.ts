@@ -1,25 +1,23 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
+import type { Env } from '@kobato/server/http/hono-env'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { call } from '@orpc/server'
-import { Hono } from 'hono'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-
-import type { Env } from '../../../../../src/http/hono-env'
-
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
-} from '../../../../../src/bootstrap/analytics-lifecycle'
-import { flushDeviceEnvBeacons } from '../../../../../src/domains/analytics/services/env-beacon'
-import { createApiApp } from '../../../../../src/http/app'
-import { publicAnalyticsRouter } from '../../../../../src/http/controllers/public/analytics.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
-import { closeTestAnalyticsDb, createTestAnalyticsDb } from '../../../../utils/analytics-db'
-import { getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
-import { makePublicCtx } from '../../../../utils/mock-ctx'
-import { makeRequestContext } from '../../../../utils/request-context'
+} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { flushDeviceEnvBeacons } from '@kobato/server/domains/analytics/services/env-beacon'
+import { createApiApp } from '@kobato/server/http/app'
+import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
+import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
+import { call } from '@orpc/server'
+import { Hono } from 'hono'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const EVENT_ID = '00000000-0000-4000-8000-0000000000c1'
 const db = getTestDb()

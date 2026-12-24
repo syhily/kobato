@@ -1,10 +1,9 @@
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
+
+import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import { WEBMENTION_TYPES } from '@kobato/api/contracts/public/webmentions'
+import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-import type { Assert, Equals } from '../../floor/utils/type-equals'
-
-import { nullableVerbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
-import { idString, isoDateTime, nullableIsoDateTime } from '../primitives'
-import { WEBMENTION_TYPES } from '../public/webmentions'
 
 export const WEBMENTION_STATUSES = ['pending', 'approved', 'rejected', 'hidden'] as const
 export type WebmentionStatus = (typeof WEBMENTION_STATUSES)[number]

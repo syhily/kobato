@@ -1,4 +1,8 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type {
+  CommentTokenCookie,
+  CommentTokenCookieEntry,
+} from '@kobato/server/domains/comments/services/comment-token'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import {
@@ -6,12 +10,9 @@ import {
   insertOneTimeToken,
   deleteOneTimeToken,
 } from '@kobato/db/sqlite/operations/identity/otp'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { getLogger } from '@kobato/server/infra/logger'
 import { randomUUID } from 'node:crypto'
-
-import type { CommentTokenCookie, CommentTokenCookieEntry } from './comment-token'
-
-import { requireSettingsSection } from '../../../floor/settings/snapshot'
-import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('comments.token')
 

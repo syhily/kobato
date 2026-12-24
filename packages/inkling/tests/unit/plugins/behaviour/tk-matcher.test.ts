@@ -1,6 +1,5 @@
+import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
 import { describe, expect, it } from 'vitest'
-
-import { getTKMatch } from '../../../../src/plugins/behaviour/tk-matcher'
 
 const MATCH_CASES: Array<[string, { start: number; end: number } | null]> = [
   ['', null],

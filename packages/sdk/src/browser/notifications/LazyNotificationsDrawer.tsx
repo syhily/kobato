@@ -1,6 +1,6 @@
-import { Suspense, lazy, useState } from 'react'
+import type { NotificationDetailPaneProps } from '@kobato/sdk/browser/notifications/NotificationDetailPane'
 
-import type { NotificationDetailPaneProps } from './NotificationDetailPane'
+import { Suspense, lazy, useState } from 'react'
 
 export interface LazyNotificationsDrawerProps {
   open: boolean
@@ -11,12 +11,12 @@ export interface LazyNotificationsDrawerProps {
 }
 
 const NotificationsDrawer = lazy(() =>
-  import('./NotificationsDrawer').then((module) => ({
+  import('@kobato/sdk/browser/notifications/NotificationsDrawer').then((module) => ({
     default: module.NotificationsDrawer,
   })),
 )
 
-export const warmNotificationsDrawerChunk = () => void import('./NotificationsDrawer')
+export const warmNotificationsDrawerChunk = () => void import('@kobato/sdk/browser/notifications/NotificationsDrawer')
 
 export function LazyNotificationsDrawer({ open, ...rest }: LazyNotificationsDrawerProps) {
   const [everOpened, setEverOpened] = useState(open)

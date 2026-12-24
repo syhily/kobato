@@ -8,8 +8,8 @@ import {
   replyNotificationInput,
   replyNotificationOutput,
   unreadCountOutput,
-} from '../../contracts/public/notifications'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/public/notifications'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const notificationsContract = {
   list: defineQuery().input(listNotificationsInput).output(listNotificationsOutput),

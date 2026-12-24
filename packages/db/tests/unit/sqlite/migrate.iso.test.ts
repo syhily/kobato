@@ -7,7 +7,7 @@ vi.mock('drizzle-orm/node-sqlite/migrator', () => ({
   migrate: migrateMock,
 }))
 
-const { defaultMigrationsFolder, MIGRATIONS_TABLE, migrateDatabase } = await import('../../../src/sqlite/migrate')
+const { defaultMigrationsFolder, MIGRATIONS_TABLE, migrateDatabase } = await import('@kobato/db/sqlite/migrate')
 
 describe('db migrations', () => {
   beforeEach(() => {

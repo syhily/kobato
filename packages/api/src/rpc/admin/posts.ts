@@ -1,4 +1,4 @@
-import { adminPostAnalyticsInputSchema, adminPostAnalyticsOutputSchema } from '../../contracts/admin/analytics'
+import { adminPostAnalyticsInputSchema, adminPostAnalyticsOutputSchema } from '@kobato/api/contracts/admin/analytics'
 import {
   adminPostsMySummaryOutputSchema,
   adminPostDetailDto,
@@ -9,10 +9,10 @@ import {
   listPostsOutputDto,
   listPostsSchema,
   upsertPostMetaSchema,
-} from '../../contracts/admin/posts'
-import { defineMutation, defineQuery } from '../define-procedure'
-import { contentEntityContract } from './content-entity'
-import { revisionContract } from './revision'
+} from '@kobato/api/contracts/admin/posts'
+import { contentEntityContract } from '@kobato/api/rpc/admin/content-entity'
+import { revisionContract } from '@kobato/api/rpc/admin/revision'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 const entityVerbs = contentEntityContract({
   idInput: adminPostIdInput,

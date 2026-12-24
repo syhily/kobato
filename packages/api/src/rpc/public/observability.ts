@@ -3,8 +3,8 @@ import {
   publicRumStatusOutputSchema,
   rumIntakeInputSchema,
   rumIntakeOutputSchema,
-} from '../../contracts/public/observability'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/public/observability'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const publicObservabilityContract = {
   rumStatus: defineQuery({ publicRead: true, installGateExempt: true, telemetryExcluded: true })

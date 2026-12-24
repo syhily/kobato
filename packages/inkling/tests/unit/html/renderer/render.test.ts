@@ -1,9 +1,8 @@
 import { lexicalStateToHtml } from '@kobato/document/html/headless-html'
 import { AtLinkNode, AtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
+import shouldRender from '@kobato/inkling/tests/utils/should-render'
 import { describe, expect, it, vi } from 'vitest'
-
-import shouldRender from '../../../utils/should-render'
 
 describe('render()', function () {
   it('works with no options', async function () {

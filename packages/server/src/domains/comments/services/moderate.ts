@@ -1,4 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AuditContext } from '@kobato/server/domains/audit/types'
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { countApprovedRepliesOfComment, findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
@@ -16,20 +18,16 @@ import {
   bulkApprovePendingByUser,
   bulkSoftDeleteCommentsByUser,
 } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
-
-import type { AuditContext } from '../../audit/types'
-import type { ViewerIdentity } from '../../auth/rbac'
-
-import { fireAndForgetNotify } from '../../../infra/email/admin-notification'
-import { descriptorFor, DomainError } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
-import { recordAuditEventFromContext } from '../../audit/services/record'
-import { isCommentOwner } from '../../auth/rbac'
-import { withCommentBadgeTextColor } from '../badge'
-import { canonicalizeCommentBody } from './canonicalize'
-import { sendApprovedComment, sendNewComment } from './email'
-import { decideOwnEdit } from './policy'
-import { asCommentTarget } from './shared'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { isCommentOwner } from '@kobato/server/domains/auth/rbac'
+import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
+import { canonicalizeCommentBody } from '@kobato/server/domains/comments/services/canonicalize'
+import { sendApprovedComment, sendNewComment } from '@kobato/server/domains/comments/services/email'
+import { decideOwnEdit } from '@kobato/server/domains/comments/services/policy'
+import { asCommentTarget } from '@kobato/server/domains/comments/services/shared'
+import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const adminLog = getLogger('comments.admin')
 

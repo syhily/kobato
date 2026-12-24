@@ -1,24 +1,23 @@
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
+import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { CommentTokenCookie } from '@kobato/server/domains/comments/services/comment-token'
+import type { ContractImplementer } from '@kobato/server/http/contract-implementation'
+import type { AuthedHandlerContext, HandlerContext } from '@kobato/server/http/request-context'
 import type { Meta, RouterContract } from '@orpc/contract'
 import type { RateLimitMiddlewareOptions } from '@orpc/ratelimit'
 import type { StandardHandlerInterceptor } from '@orpc/server/standard'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
 import { getKobatoMeta, httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
-import { ratelimit } from '@orpc/ratelimit'
-import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError } from '@orpc/server'
-import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
-
-import type { SessionUser } from '../domains/auth/session-storage'
-import type { CommentTokenCookie } from '../domains/comments/services/comment-token'
-import type { ContractImplementer } from './contract-implementation'
-import type { AuthedHandlerContext, HandlerContext } from './request-context'
-
-import { CSRF_HEADER, isCsrfValidationSkipped, isPathExempt, validateCsrfToken } from '../domains/auth/csrf'
-import { isPasskeyEnabled } from '../domains/auth/passkey/gate'
-import { parseCommentTokensCookie, serializeCommentTokensCookie } from '../domains/comments/services/comment-token'
+import { CSRF_HEADER, isCsrfValidationSkipped, isPathExempt, validateCsrfToken } from '@kobato/server/domains/auth/csrf'
+import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
+import {
+  parseCommentTokensCookie,
+  serializeCommentTokensCookie,
+} from '@kobato/server/domains/comments/services/comment-token'
+import { composeGuardedImplementer } from '@kobato/server/http/contract-implementation'
 import {
   ActionFailure,
   descriptorFor,
@@ -28,8 +27,8 @@ import {
   orpcErrorFromWire,
   orpcValidationIssues,
   toWireError,
-} from '../infra/http/errors'
-import { createServerTranslator } from '../infra/i18n'
+} from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
   BucketRateLimiter,
   commentPostRateLimiter,
@@ -38,8 +37,10 @@ import {
   rateLimitIpKey,
   readBucket,
   resourceRateLimiter,
-} from '../infra/rate-limit'
-import { composeGuardedImplementer } from './contract-implementation'
+} from '@kobato/server/infra/rate-limit'
+import { ratelimit } from '@orpc/ratelimit'
+import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError } from '@orpc/server'
+import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 const root = os.$context<HandlerContext>()
 

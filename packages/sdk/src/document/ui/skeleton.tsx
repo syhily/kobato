@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
-import { cn } from '../cn'
-import { cva, type VariantProps } from '../cva'
+import { cn } from '@kobato/sdk/document/cn'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 
 const skeletonVariants = cva('animate-pulse rounded-md bg-accent', {
   variants: {

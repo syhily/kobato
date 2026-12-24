@@ -1,4 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import {
+  isSlashTriggerPress,
+  registerPlusCardMenuTrigger,
+  registerSlashCardMenuTrigger,
+  resolvePlusHoverButtonVerdict,
+  shouldHidePlusButtonOnSelectionChange,
+  type PlusButtonVerdict,
+  type SlashMenuVerdict,
+  type SlashPressEvent,
+} from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
+import { drainEnqueuedUpdates } from '@kobato/inkling/tests/utils/test-editor'
 import { $createListItemNode, $createListNode } from '@lexical/list'
 import {
   $createParagraphNode,
@@ -9,19 +21,6 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import DEFAULT_NODES from '../../../../src/nodes/DefaultNodes'
-import {
-  isSlashTriggerPress,
-  registerPlusCardMenuTrigger,
-  registerSlashCardMenuTrigger,
-  resolvePlusHoverButtonVerdict,
-  shouldHidePlusButtonOnSelectionChange,
-  type PlusButtonVerdict,
-  type SlashMenuVerdict,
-  type SlashPressEvent,
-} from '../../../../src/plugins/behaviour/card-menu-trigger'
-import { drainEnqueuedUpdates } from '../../../utils/test-editor'
 
 function createTestEditor(): LexicalEditor {
   return createEditor({

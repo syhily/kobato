@@ -1,16 +1,15 @@
+import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
 import type { EditorState, LexicalEditor } from 'lexical'
-
-import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '../../card-specs'
 
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '../../generate-decorator-node'
-import { captionEditorSpecBase } from '../caption-editor-spec'
-import { parseCodeBlockNode } from './codeblock-parser'
-import { renderCodeBlockNode } from './codeblock-renderer'
+} from '@kobato/document/nodes/base/generate-decorator-node'
+import { captionEditorSpecBase } from '@kobato/document/nodes/base/nodes/caption-editor-spec'
+import { parseCodeBlockNode } from '@kobato/document/nodes/base/nodes/codeblock/codeblock-parser'
+import { renderCodeBlockNode } from '@kobato/document/nodes/base/nodes/codeblock/codeblock-renderer'
 
 export const codeBlockNestedEditors = [captionEditorSpecBase] as const satisfies readonly NestedEditorSpec[]
 

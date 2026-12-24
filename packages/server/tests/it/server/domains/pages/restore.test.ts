@@ -1,10 +1,9 @@
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../utils/mock-ctx'
-import { callRpc, parseRpcJson } from '../../../../utils/rpc-call'
 
 const db = getTestDb()
 

@@ -1,14 +1,13 @@
+import type { InsertCardPayload } from '@kobato/inkling/plugins/behaviour/types'
+
 import { resolveCardInsertCommand } from '@kobato/document/nodes/cards/card-commands'
 import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
+import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import { $createParagraphNode, $createTextNode, $getRoot, $isParagraphNode, COMMAND_PRIORITY_NORMAL } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import type { InsertCardPayload } from '../../../src/plugins/behaviour/types'
-
-import { INSERT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
-import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { updateEditor } from '../../utils/test-editor'
 
 describe('composer kit contract', () => {
   it('keeps QUIET_PLUGINS to the rich-text and history entries', () => {

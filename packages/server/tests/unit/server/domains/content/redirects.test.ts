@@ -1,6 +1,5 @@
+import { canonicalPostPath } from '@kobato/server/domains/content/urls'
 import { describe, expect, it } from 'vitest'
-
-import { canonicalPostPath } from '../../../../../src/domains/content/urls'
 
 describe('contract: post alias redirects', () => {
   it('returns the canonical /posts/<slug> URL when an alias was requested', () => {

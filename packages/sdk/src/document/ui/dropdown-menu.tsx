@@ -1,10 +1,9 @@
 import type { ComponentProps } from 'react'
 
 import { Menu as BaseMenu } from '@base-ui/react/menu'
+import { cn } from '@kobato/sdk/document/cn'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
-
-import { cn } from '../cn'
-import { cva, type VariantProps } from '../cva'
 
 function DropdownMenu({ ...props }: ComponentProps<typeof BaseMenu.Root>) {
   return <BaseMenu.Root data-slot="dropdown-menu" loopFocus highlightItemOnHover {...props} />

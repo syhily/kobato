@@ -3,29 +3,28 @@ import type { ServerType } from '@hono/node-server'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { deleteOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { runBootSteps } from '@kobato/server/bootstrap/boot-steps'
+import { BOOT_STEPS, startKobato } from '@kobato/server/bootstrap/start-kobato'
+import { buildSessionWithSid, commitSession, getSession } from '@kobato/server/domains/auth/session-storage'
+import { liveSetupToken } from '@kobato/server/domains/auth/setup-token'
+import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '@kobato/server/domains/backup/restore-machine'
+import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
+import { __installDevHostStateForTests, __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
+import { getSchedulerTaskState } from '@kobato/server/infra/job-registry'
+import { __getLifecycleContainer, getServerPhase } from '@kobato/server/infra/lifecycle'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, ensureTestDatabase, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { stopScheduledJobsForTests } from '@kobato/server/tests/utils/stop-scheduled-jobs'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { runBootSteps } from '../../../../src/bootstrap/boot-steps'
-import { BOOT_STEPS, startKobato } from '../../../../src/bootstrap/start-kobato'
-import { buildSessionWithSid, commitSession, getSession } from '../../../../src/domains/auth/session-storage'
-import { liveSetupToken } from '../../../../src/domains/auth/setup-token'
-import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '../../../../src/domains/backup/restore-machine'
-import { warmContentRenderCaches } from '../../../../src/domains/content/render-warmup'
-import { buildInstallSectionRows, seedInstallSections } from '../../../../src/domains/settings/services/install-flow'
-import { getBlogSettingsBundleSync } from '../../../../src/floor/settings/snapshot'
-import { finishJobRun, listJobRuns, startJobRun } from '../../../../src/infra/db/job-run-recorder'
-import { __installDevHostStateForTests, __resetDevHostStateForTests } from '../../../../src/infra/dev-host-state'
-import { getSchedulerTaskState } from '../../../../src/infra/job-registry'
-import { __getLifecycleContainer, getServerPhase } from '../../../../src/infra/lifecycle'
-import { resetBlogSettingsForTests } from '../../../utils/blog-settings'
-import { clearAllTables, ensureTestDatabase, getTestDb } from '../../../utils/integration-db'
-import { stopScheduledJobsForTests } from '../../../utils/stop-scheduled-jobs'
 
 const SEEDED_TITLE = 'Boot Order Blog'
 const TOKEN_KEY = 'setup_token'
 
-const getInstallStateSpy = vi.spyOn(await import('../../../../src/domains/settings/install-gate'), 'getInstallState')
-const getProcessPoolSpy = vi.spyOn(await import('../../../../src/infra/image/process-pool'), 'getProcessPool')
+const getInstallStateSpy = vi.spyOn(await import('@kobato/server/domains/settings/install-gate'), 'getInstallState')
+const getProcessPoolSpy = vi.spyOn(await import('@kobato/server/infra/image/process-pool'), 'getProcessPool')
 
 beforeAll(async () => {
   await ensureTestDatabase()
@@ -79,8 +78,8 @@ describe('bootstrap/start-kobato — the BOOT_STEPS table', () => {
 
 describe('bootstrap/start-kobato over the real engine', () => {
   it('loads the content render warm-up before the listener is created', async () => {
-    const warmup = await import('../../../../src/domains/content/render-warmup')
-    const kobatoApp = await import('../../../../src/http/kobato-app')
+    const warmup = await import('@kobato/server/domains/content/render-warmup')
+    const kobatoApp = await import('@kobato/server/http/kobato-app')
     const wireWarmupSpy = vi.spyOn(warmup, 'wireContentRenderWarmup')
     const listenKobatoSpy = vi.spyOn(kobatoApp, 'listenKobato').mockImplementation(() => unsafeCast<ServerType>({}))
     try {

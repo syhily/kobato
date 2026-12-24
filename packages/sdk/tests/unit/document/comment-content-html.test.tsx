@@ -1,7 +1,6 @@
+import { CommentContentHtml } from '@kobato/sdk/document/CommentContentHtml'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-
-import { CommentContentHtml } from '../../../src/document/CommentContentHtml'
 
 describe('document/CommentContentHtml', () => {
   it('sanitizes comment HTML and applies the body variant by default', () => {

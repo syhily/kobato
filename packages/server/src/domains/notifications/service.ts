@@ -8,6 +8,9 @@ import type {
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
+import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { SystemNotificationMessage } from '@kobato/server/domains/notifications/message'
+import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import {
@@ -25,15 +28,10 @@ import {
   listRecipientUserIds,
   listThreadParticipantIds,
 } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
-
-import type { ServerTranslator } from '../../infra/i18n'
-import type { SessionUser } from '../auth/session-storage'
-import type { SystemNotificationMessage } from './message'
-
-import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { createServerTranslator } from '../../infra/i18n'
-import { queueNotificationEmail } from './email'
-import { encodeNotificationDescriptor, resolveNotificationMessage } from './message'
+import { queueNotificationEmail } from '@kobato/server/domains/notifications/email'
+import { encodeNotificationDescriptor, resolveNotificationMessage } from '@kobato/server/domains/notifications/message'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const LIST_BODY_PREVIEW_LENGTH = 200
 

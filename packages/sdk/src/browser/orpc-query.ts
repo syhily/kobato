@@ -1,5 +1,4 @@
+import { orpc } from '@kobato/sdk/browser/client'
 import { createTanstackQueryUtils } from '@orpc/tanstack-query'
-
-import { orpc } from './client'
 
 export const orpcQuery = createTanstackQueryUtils(orpc)

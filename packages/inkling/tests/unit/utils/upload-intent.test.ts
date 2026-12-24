@@ -9,16 +9,15 @@ import { $isFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
 import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { FileNode, $createFileNode } from '@kobato/document/nodes/FileNode'
 import { ImageNode, $createImageNode } from '@kobato/document/nodes/ImageNode'
-import { createHeadlessEditor } from '@lexical/headless'
-import { $getNodeByKey, $getRoot, type LexicalEditor, type LexicalNode } from 'lexical'
-import { afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
-
 import {
   runUploadIntent,
   type ExtractMetadataContext,
   type RunUploadIntentOptions,
-} from '../../../src/nodes/upload-intent'
-import { updateEditor } from '../../utils/test-editor'
+} from '@kobato/inkling/nodes/upload-intent'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createHeadlessEditor } from '@lexical/headless'
+import { $getNodeByKey, $getRoot, type LexicalEditor, type LexicalNode } from 'lexical'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
 describe('runUploadIntent', () => {
   let editor: LexicalEditor

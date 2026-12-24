@@ -1,11 +1,10 @@
-import type { RouteSeoOptions } from '../../../../../src/floor/catalog/seo/meta'
+import type { RouteSeoOptions } from '@kobato/api/floor/catalog/seo/meta'
 
 const metaOf = (seo?: RouteSeoOptions) => routeMeta(seo, TEST_BLOG_SETTINGS_BUNDLE)
 
+import { routeMeta } from '@kobato/api/floor/catalog/seo/meta'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
-
-import { routeMeta } from '../../../../../src/floor/catalog/seo/meta'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '../../../../utils/blog-settings'
 
 describe('snapshot: SEO meta head', () => {
   it('default (home / website) head', () => {

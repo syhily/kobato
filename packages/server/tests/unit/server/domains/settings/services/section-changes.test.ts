@@ -1,11 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   __clearSectionChangeHandlersForTests,
   registerSectionChangeHandler,
   runAllSectionChangeHandlers,
   sectionChangeHandler,
-} from '../../../../../../src/domains/settings/services/section-changes'
+} from '@kobato/server/domains/settings/services/section-changes'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('server/domains/settings/services/section-changes', () => {
   beforeEach(() => {

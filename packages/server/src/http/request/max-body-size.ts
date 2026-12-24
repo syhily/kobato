@@ -1,4 +1,4 @@
-import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 
 const DEFAULT_MAX_BODY_SIZE = 10 * 1024 * 1024
 

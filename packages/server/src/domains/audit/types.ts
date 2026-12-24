@@ -1,6 +1,5 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
-
-import type { RequestFacts } from '../../infra/http/request-facts'
+import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
 export interface AuditContext {
   viewer: { id: number | string; role?: string } | null

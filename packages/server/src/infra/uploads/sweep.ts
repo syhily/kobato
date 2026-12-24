@@ -1,5 +1,5 @@
-import { registerJob } from '../job-registry'
-import { sweepStagedUploads } from './staged-uploads'
+import { registerJob } from '@kobato/server/infra/job-registry'
+import { sweepStagedUploads } from '@kobato/server/infra/uploads/staged-uploads'
 
 registerJob({
   name: 'uploads.staged-sweep',

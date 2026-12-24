@@ -1,6 +1,5 @@
+import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { describe, expect, it } from 'vitest'
-
-import { joinUrl } from '../../../../src/floor/utils/urls'
 
 describe('client: url utilities', () => {
   describe('joinUrl', () => {

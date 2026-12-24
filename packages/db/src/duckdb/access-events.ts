@@ -1,4 +1,5 @@
 import type { DuckDBType, DuckDBValue } from '@duckdb/node-api'
+import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 
 import {
   BOOLEAN,
@@ -11,10 +12,7 @@ import {
   VARCHAR,
 } from '@duckdb/node-api'
 import { fromKeyValues, typedKeys } from '@kobato/api/floor/utils/type-guards'
-
-import type { AnalyticsWriter } from './connection'
-
-import { runInAnalyticsWriterTransaction } from './transaction'
+import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
 
 export const ACCESS_EVENTS_RETENTION_DAYS = 180
 

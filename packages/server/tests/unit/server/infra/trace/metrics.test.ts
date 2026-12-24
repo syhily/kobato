@@ -1,21 +1,19 @@
+import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TestMetricReader, dataPointsOf, metricByName, pointValue } from '@kobato/test/in-memory-metric-reader'
-import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '../../../../../src/infra/trace/config'
-
-import { TRACE_METRIC_NAMES } from '../../../../../src/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, counter, histogram, upDownCounter } from '../../../../../src/infra/trace/facade'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
+import { __resetTraceFacadeForTests, counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
 import {
   addHttpServerActive,
   recordCacheLookup,
   recordRumRelayOutcome,
   recordSsrPhase,
-} from '../../../../../src/infra/trace/metrics'
-import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '../../../../../src/infra/trace/runtime'
+} from '@kobato/server/infra/trace/metrics'
+import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
+import { TestMetricReader, dataPointsOf, metricByName, pointValue } from '@kobato/test/in-memory-metric-reader'
+import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

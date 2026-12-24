@@ -1,9 +1,6 @@
-import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
-import { describe, expect, expectTypeOf, it } from 'vitest'
+import type { SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
 
-import type { SetupUploadCreateInput } from '../../src/contracts/account/setup'
-
-import { accountContract } from '../../src/contract'
+import { accountContract } from '@kobato/api/contract'
 import {
   authFlowOutputSchema,
   authIdentifyInput,
@@ -19,7 +16,7 @@ import {
   authStatusInput,
   authStatusOutputSchema,
   passkeyAuthFinishInput,
-} from '../../src/contracts/account/auth'
+} from '@kobato/api/contracts/account/auth'
 import {
   commentsMyCountsOutputSchema,
   commentsResolveEntityInputSchema,
@@ -28,7 +25,7 @@ import {
   commentLoadMineOutputSchema,
   commentSearchMineEntitiesInputSchema,
   commentSearchMineEntitiesOutputSchema,
-} from '../../src/contracts/account/comments'
+} from '@kobato/api/contracts/account/comments'
 import {
   accountPasskeyDeleteInput,
   accountPasskeyListOutputSchema,
@@ -37,7 +34,7 @@ import {
   accountPasskeyRegisterFinishInput,
   passkeyAuthBeginInputSchema,
   passkeyAuthBeginOutputSchema,
-} from '../../src/contracts/account/passkey'
+} from '@kobato/api/contracts/account/passkey'
 import {
   accountProfileOutputSchema,
   accountRevokeSessionInput,
@@ -47,7 +44,7 @@ import {
   accountUpdatePasswordInput,
   accountUpdateProfileInput,
   accountUpdateProfileOutputSchema,
-} from '../../src/contracts/account/self'
+} from '@kobato/api/contracts/account/self'
 import {
   setupInstallInput,
   setupRestoreInput,
@@ -58,7 +55,7 @@ import {
   setupUploadKinds,
   setupVerifyTokenInput,
   setupVerifyTokenOutputSchema,
-} from '../../src/contracts/account/setup'
+} from '@kobato/api/contracts/account/setup'
 import {
   successDto,
   uploadAppendInputSchema,
@@ -68,14 +65,16 @@ import {
   uploadTerminateInputSchema,
   uploadTicketOutputSchema,
   voidOutput,
-} from '../../src/contracts/primitives'
-import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { accountAuthContract } from '../../src/rpc/account/auth'
-import { commentsAuthedContract } from '../../src/rpc/account/comments'
-import { passkeyContract } from '../../src/rpc/account/passkey'
-import { accountSelfContract } from '../../src/rpc/account/self'
-import { accountSetupContract } from '../../src/rpc/account/setup'
-import { httpMethodOfProcedure } from '../../src/rpc/define-procedure'
+} from '@kobato/api/contracts/primitives'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { accountAuthContract } from '@kobato/api/rpc/account/auth'
+import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
+import { passkeyContract } from '@kobato/api/rpc/account/passkey'
+import { accountSelfContract } from '@kobato/api/rpc/account/self'
+import { accountSetupContract } from '@kobato/api/rpc/account/setup'
+import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
+import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
 interface RouteSpec {
   method: 'GET' | 'POST'

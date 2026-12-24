@@ -1,8 +1,7 @@
+import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
 import type { InitialEditorStateType } from 'lexical'
 
 import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
-
-import type { LexicalProviderFactory } from '../context/InklingCollaborationContext'
 
 export interface InklingCollaborationPluginProps {
   initialEditorState?: InitialEditorStateType

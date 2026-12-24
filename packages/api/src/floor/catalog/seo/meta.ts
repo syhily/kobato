@@ -1,13 +1,13 @@
-import type { AppLocale } from '../../i18n/locales'
-import type { UiMessageId } from '../../i18n/messages/ui/en-US'
-import type { BlogSettingsBundle, SiteAssetBranding } from '../../settings/types'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { BlogSettingsBundle, SiteAssetBranding } from '@kobato/api/floor/settings/types'
 
-import { fallbackMessages } from '../../i18n/fallback-messages'
-import { isSupportedLocale, toOpenGraphLocale } from '../../i18n/locales'
-import { brandingVersionSuffix, extractXHandle } from '../../settings/presentation'
-import { fromKeyValues, isRecord } from '../../utils/type-guards'
-import { joinUrl } from '../../utils/urls'
-import { ogImagePathForSlug } from './og-image'
+import { ogImagePathForSlug } from '@kobato/api/floor/catalog/seo/og-image'
+import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
+import { isSupportedLocale, toOpenGraphLocale } from '@kobato/api/floor/i18n/locales'
+import { brandingVersionSuffix, extractXHandle } from '@kobato/api/floor/settings/presentation'
+import { fromKeyValues, isRecord } from '@kobato/api/floor/utils/type-guards'
+import { joinUrl } from '@kobato/api/floor/utils/urls'
 
 export type SeoMetaDescriptor =
   | { title: string }

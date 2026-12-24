@@ -1,9 +1,8 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   acquireRealtimeConnection,
   realtimeConnectionKey,
-} from '../../../../../src/domains/analytics/services/realtime-connections'
+} from '@kobato/server/domains/analytics/services/realtime-connections'
+import { describe, expect, it } from 'vitest'
 
 describe('realtimeConnectionKey', () => {
   it('prefers the session id when one is present', () => {

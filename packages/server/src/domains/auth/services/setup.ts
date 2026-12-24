@@ -1,20 +1,18 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
+import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { hasAdmin, hashAdminPassword } from '@kobato/db/sqlite/operations/identity/user'
 import { installInitialAdminWithSections } from '@kobato/db/sqlite/operations/identity/user-workflow'
 import { analyzeDatabase } from '@kobato/db/sqlite/operations/system/maintenance'
-
-import type { BlogSession } from '../session-storage'
-import type { AuthFlowResult } from './shared'
-
-import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
-import { refreshBlogSettings } from '../../settings/services/hydrate'
-import { buildInstallSectionRows } from '../../settings/services/install-flow'
-import { establishLoginSession } from '../primitives'
-import { invalidateSetupToken } from '../setup-token'
-import { authFlowError } from './shared'
+import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
+import { authFlowError } from '@kobato/server/domains/auth/services/shared'
+import { invalidateSetupToken } from '@kobato/server/domains/auth/setup-token'
+import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { buildInstallSectionRows } from '@kobato/server/domains/settings/services/install-flow'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface SignUpAdminSeed {
   title: string

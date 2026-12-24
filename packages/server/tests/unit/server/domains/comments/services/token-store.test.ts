@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest'
-
 import type {
   CommentTokenCookie,
   CommentTokenCookieEntry,
-} from '../../../../../../src/domains/comments/services/comment-token'
+} from '@kobato/server/domains/comments/services/comment-token'
 
-import { appendCommentToken } from '../../../../../../src/domains/comments/services/token-store'
+import { appendCommentToken } from '@kobato/server/domains/comments/services/token-store'
+import { describe, expect, it } from 'vitest'
 
 const TTL_SECONDS = 3600
 

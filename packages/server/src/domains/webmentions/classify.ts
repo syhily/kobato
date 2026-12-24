@@ -1,6 +1,6 @@
 import type { WebmentionType } from '@kobato/api/contracts/public/webmentions'
 
-import { normalizeForMatch } from './verify'
+import { normalizeForMatch } from '@kobato/server/domains/webmentions/verify'
 
 const ANCHOR_TAG_RE = /<a\b[^>]*>/gi
 const HREF_RE = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i

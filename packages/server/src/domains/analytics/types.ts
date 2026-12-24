@@ -1,6 +1,5 @@
 import type { EntityTarget } from '@kobato/db/sqlite/target'
-
-import type { UaClientHints } from './ua-parse'
+import type { UaClientHints } from '@kobato/server/domains/analytics/ua-parse'
 
 export interface RawAccessEvent {
   eventId: string

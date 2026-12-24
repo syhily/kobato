@@ -1,15 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { finishJobRun, startJobRun } from '../../../../src/infra/db/job-run-recorder'
+import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import {
   MAX_TIMER_DELAY_MS,
   __resetSchedulerTaskStatesForTests,
   getSchedulerTaskState,
   registerJob,
   stopAllScheduledJobs,
-} from '../../../../src/infra/job-registry'
+} from '@kobato/server/infra/job-registry'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../../../src/infra/db/job-run-recorder', () => ({
+vi.mock('@kobato/server/infra/db/job-run-recorder', () => ({
   startJobRun: vi.fn(() => 42),
   finishJobRun: vi.fn(),
 }))

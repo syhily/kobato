@@ -1,5 +1,9 @@
 import type { ElementNode, LexicalNode } from 'lexical'
 
+import { $insertHorizontalRuleForMarkdownTrigger, DIVIDER_REGEXP } from '@kobato/document/markdown/card-shortcuts'
+import { CODE_BLOCK } from '@kobato/document/markdown/code-block-transformer'
+import { CUSTOM_TEXT_FORMAT_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
+import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import {
   HEADING,
   ORDERED_LIST,
@@ -9,11 +13,6 @@ import {
   UNORDERED_LIST,
   type Transformer,
 } from '@lexical/markdown'
-
-import { $isHorizontalRuleNode, HorizontalRuleNode } from '../nodes/HorizontalRuleNode'
-import { $insertHorizontalRuleForMarkdownTrigger, DIVIDER_REGEXP } from './card-shortcuts'
-import { CODE_BLOCK } from './code-block-transformer'
-import { CUSTOM_TEXT_FORMAT_TRANSFORMERS } from './transformers-core'
 
 export const HR = {
   dependencies: [HorizontalRuleNode],

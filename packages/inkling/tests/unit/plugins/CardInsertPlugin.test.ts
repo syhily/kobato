@@ -1,3 +1,4 @@
+import type { InsertCardPayload } from '@kobato/inkling/plugins/behaviour/types'
 import type { AnyLexicalCommand, Klass, LexicalNode } from 'lexical'
 
 import { AudioNode, INSERT_AUDIO_COMMAND } from '@kobato/document/nodes/AudioNode'
@@ -10,17 +11,14 @@ import { HtmlNode, INSERT_HTML_COMMAND } from '@kobato/document/nodes/HtmlNode'
 import { ImageNode, INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'
 import { ToggleNode, INSERT_TOGGLE_COMMAND } from '@kobato/document/nodes/ToggleNode'
 import { VideoNode, INSERT_VIDEO_COMMAND } from '@kobato/document/nodes/VideoNode'
+import { HeaderNode, INSERT_HEADER_COMMAND } from '@kobato/inkling/nodes/HeaderNode'
+import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, COMMAND_PRIORITY_CRITICAL } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import type { InsertCardPayload } from '../../../src/plugins/behaviour/types'
-
-import { HeaderNode, INSERT_HEADER_COMMAND } from '../../../src/nodes/HeaderNode'
-import { INSERT_MEDIA_COMMAND } from '../../../src/plugins/behaviour/clipboard-protocol'
-import { INSERT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
-import { CardInsertPlugin } from '../../../src/plugins/CardInsertPlugin'
-import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { tick, updateEditor } from '../../utils/test-editor'
 
 async function openComposer(): Promise<ComposerKit> {
   return renderInComposer()

@@ -2,8 +2,6 @@ import type { UpsertMetaBaseInput } from '@kobato/api/contracts/admin/content-ad
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
-import { describe, expect, it } from 'vitest'
-
 import {
   contentMetaDtoFields,
   metaDateFromWire,
@@ -11,7 +9,8 @@ import {
   type ContentMetaIdentityFields,
   type ContentMetaRowFields,
   type ContentMetaWriteFields,
-} from '../../../../../src/domains/content/schemas/meta-fields'
+} from '@kobato/server/domains/content/schemas/meta-fields'
+import { describe, expect, it } from 'vitest'
 
 const IDENTITY_FIELDS: readonly (keyof ContentMetaIdentityFields)[] = [
   'slug',

@@ -1,13 +1,12 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { DragDropHandleContext } from '@kobato/inkling/context/composer-handles'
+import useGalleryReorder, { type GalleryImage } from '@kobato/inkling/hooks/useGalleryReorder'
+import { createDragDropHandle } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
+import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
+import { DragDropHandler } from '@kobato/inkling/utils/draggable/DragDropHandler'
 import { act, renderHook } from '@testing-library/react'
 import { type ReactNode, createElement } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { DragDropHandleContext } from '../../../src/context/composer-handles'
-import useGalleryReorder, { type GalleryImage } from '../../../src/hooks/useGalleryReorder'
-import { createDragDropHandle } from '../../../src/plugins/behaviour/drag-drop-handle'
-import { DragDropHandler } from '../../../src/utils/draggable/DragDropHandler'
-import { cardDrag, imageDrag } from '../../utils/draggable-fixtures'
 
 const mockContainer = {
   enableDrag: vi.fn(),

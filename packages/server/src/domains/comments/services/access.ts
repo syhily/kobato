@@ -1,11 +1,9 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { CommentTokenCookie } from '@kobato/server/domains/comments/services/comment-token'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
-
-import type { CommentTokenCookie } from './comment-token'
-
-import { verifyCommentOwnership } from './token-store'
+import { verifyCommentOwnership } from '@kobato/server/domains/comments/services/token-store'
 
 export async function verifyCommentAccess(
   db: Database,

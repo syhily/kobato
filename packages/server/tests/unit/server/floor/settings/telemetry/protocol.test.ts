@@ -1,18 +1,17 @@
-import { describe, expect, it } from 'vitest'
-
-import { TRACE_LOG_STREAM } from '../../../../../../src/floor/settings/telemetry/logs'
+import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import {
   isTraceMetricStreamName,
   TRACE_METRIC_NAMES,
   TRACE_METRIC_STREAM_PREFIXES,
-} from '../../../../../../src/floor/settings/telemetry/metrics'
+} from '@kobato/server/floor/settings/telemetry/metrics'
 import {
   RUM_PRIVACY_PIPELINE_DESCRIPTION,
   RUM_PRIVACY_PIPELINE_NAME,
   RUM_PRIVACY_VERSION_MARKER,
   RUM_PRIVACY_VRL_SHA256,
   RUM_STREAM_NAME,
-} from '../../../../../../src/floor/settings/telemetry/pipeline'
+} from '@kobato/server/floor/settings/telemetry/pipeline'
+import { describe, expect, it } from 'vitest'
 
 describe('telemetry protocol vocabulary — OpenObserve identity', () => {
   it('recognises every declared metric stream family', () => {

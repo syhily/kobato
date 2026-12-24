@@ -5,16 +5,15 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { adminCommentsRouter } from '@kobato/server/http/controllers/admin/comments.controller'
+import { contentCommentsByKey } from '@kobato/server/http/controllers/public/content-comments.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
-import { adminCommentsRouter } from '../../../../../../src/http/controllers/admin/comments.controller'
-import { contentCommentsByKey } from '../../../../../../src/http/controllers/public/content-comments.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
-import { makeAuthedCtx, makePublicCtx } from '../../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

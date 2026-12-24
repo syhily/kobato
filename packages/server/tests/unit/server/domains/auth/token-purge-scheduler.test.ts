@@ -4,16 +4,16 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const db = {}
 
 const purgeExpired = vi
-  .spyOn(await import('../../../../../src/domains/auth/verification-tokens'), 'purgeExpired')
+  .spyOn(await import('@kobato/server/domains/auth/verification-tokens'), 'purgeExpired')
   .mockResolvedValue(unsafeCast<never>(0))
 
 const PINNED_NOW = new Date('2026-01-15T12:00:00.000Z')
 
 const { setJobHandleGetter, startAllRegisteredJobs, stopAllScheduledJobs } =
-  await import('../../../../../src/infra/job-registry')
-const { wireJobRunRecorder } = await import('../../../../../src/infra/db/job-run-recorder')
-const { nextDailyMaintenanceDelayMs } = await import('../../../../../src/infra/job-timing')
-await import('../../../../../src/domains/auth/token-purge-scheduler')
+  await import('@kobato/server/infra/job-registry')
+const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
+const { nextDailyMaintenanceDelayMs } = await import('@kobato/server/infra/job-timing')
+await import('@kobato/server/domains/auth/token-purge-scheduler')
 
 let currentDb = db
 setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })

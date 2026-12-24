@@ -1,6 +1,5 @@
+import { parseConfigArg } from '@kobato/server/infra/config-arg'
 import { describe, expect, it } from 'vitest'
-
-import { parseConfigArg } from '../../../../src/infra/config-arg'
 
 describe('infra/config-arg — parseConfigArg', () => {
   it('returns undefined when no config flag is present', () => {

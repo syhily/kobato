@@ -1,16 +1,20 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
-
-import { sendSignInLink } from '../../../infra/email/sender'
-import { descriptorFor } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
-import { tryOtpSendByEmailRateLimit, tryOtpSendRateLimit, tryRateLimit } from '../../../infra/rate-limit'
-import { recordAuditEvent } from '../../audit/services/record'
-import { resolveSiteOrigin } from '../../settings/site-origin'
-import { establishLoginSession } from '../primitives'
-import { consumeToken, issueSignInLinkToken } from '../verification-tokens'
-import { authFlowError, formFieldString, type AuthFlowResult, type SigninFlowContext } from './shared'
+import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
+import {
+  authFlowError,
+  formFieldString,
+  type AuthFlowResult,
+  type SigninFlowContext,
+} from '@kobato/server/domains/auth/services/shared'
+import { consumeToken, issueSignInLinkToken } from '@kobato/server/domains/auth/verification-tokens'
+import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
+import { sendSignInLink } from '@kobato/server/infra/email/sender'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
+import { tryOtpSendByEmailRateLimit, tryOtpSendRateLimit, tryRateLimit } from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('auth.magic-link')
 

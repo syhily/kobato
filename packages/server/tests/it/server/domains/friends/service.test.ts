@@ -1,11 +1,10 @@
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { image } from '@kobato/db/sqlite/schema/media'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeMemoryBackend } from '../../../../utils/memory-storage'
 
 const db = getTestDb()
 const mem = makeMemoryBackend()
@@ -54,7 +53,7 @@ async function seedUploadedPoster(homepage: string, body = Buffer.from('friend p
 
 describe('friends/service — toPublicFriend', () => {
   it('projects a row to the public DTO', async () => {
-    const { toPublicFriend } = await import('../../../../../src/domains/friends/service')
+    const { toPublicFriend } = await import('@kobato/server/domains/friends/service')
     const dto = toPublicFriend({
       id: 1,
       createdAt: new Date(),
@@ -72,7 +71,7 @@ describe('friends/service — toPublicFriend', () => {
     expect(dto.poster).toBe('/p.png')
   })
   it('coerces null description to undefined', async () => {
-    const { toPublicFriend } = await import('../../../../../src/domains/friends/service')
+    const { toPublicFriend } = await import('@kobato/server/domains/friends/service')
     const dto = toPublicFriend({
       id: 1,
       createdAt: new Date(),
@@ -92,7 +91,7 @@ describe('friends/service — toAdminFriendDto', () => {
   it('stringifies bigint id and ISO timestamps', async () => {
     const createdAt = new Date('2026-01-01')
     const updatedAt = new Date('2026-02-01')
-    const { toAdminFriendDto } = await import('../../../../../src/domains/friends/service')
+    const { toAdminFriendDto } = await import('@kobato/server/domains/friends/service')
     const dto = toAdminFriendDto({
       id: 7,
       createdAt,
@@ -116,13 +115,13 @@ describe('friends/service — listPublicFriends', () => {
   it('returns only visible friends', async () => {
     await seedFriend({ website: 'A', homepage: 'https://a.com', visible: true })
     await seedFriend({ website: 'B', homepage: 'https://b.com', visible: false })
-    const { listPublicFriends } = await import('../../../../../src/domains/friends/service')
+    const { listPublicFriends } = await import('@kobato/server/domains/friends/service')
     const rows = await listPublicFriends(db)
     expect(rows).toHaveLength(1)
     expect(rows[0]?.website).toBe('A')
   })
   it('returns an empty list when there are no visible friends', async () => {
-    const { listPublicFriends } = await import('../../../../../src/domains/friends/service')
+    const { listPublicFriends } = await import('@kobato/server/domains/friends/service')
     expect(await listPublicFriends(db)).toEqual([])
   })
 })
@@ -132,7 +131,7 @@ describe('friends/service — listFriendsForAdmin', () => {
     await seedFriend({ website: 'A', homepage: 'https://a.com' })
     await seedFriend({ website: 'B', homepage: 'https://b.com' })
     await seedFriend({ website: 'C', homepage: 'https://c.com' })
-    const { listFriendsForAdmin } = await import('../../../../../src/domains/friends/service')
+    const { listFriendsForAdmin } = await import('@kobato/server/domains/friends/service')
     const r = await listFriendsForAdmin(db, { offset: 0, limit: 2 })
     expect(r.friends).toHaveLength(2)
     expect(r.total).toBe(3)
@@ -141,21 +140,21 @@ describe('friends/service — listFriendsForAdmin', () => {
   it('matches by q against website/description/homepage', async () => {
     await seedFriend({ website: 'Hello', homepage: 'https://h.com', description: 'desc' })
     await seedFriend({ website: 'World', homepage: 'https://w.com' })
-    const { listFriendsForAdmin } = await import('../../../../../src/domains/friends/service')
+    const { listFriendsForAdmin } = await import('@kobato/server/domains/friends/service')
     const r = await listFriendsForAdmin(db, { q: 'desc' })
     expect(r.total).toBe(1)
     expect(r.friends[0]?.website).toBe('Hello')
   })
   it('includes hidden friends when includeHidden=true', async () => {
     await seedFriend({ website: 'Hidden', homepage: 'https://hid.com', visible: false })
-    const { listFriendsForAdmin } = await import('../../../../../src/domains/friends/service')
+    const { listFriendsForAdmin } = await import('@kobato/server/domains/friends/service')
     const r = await listFriendsForAdmin(db, { includeHidden: true })
     expect(r.total).toBe(1)
   })
   it('returns only hidden friends when visible=false (pending bucket)', async () => {
     await seedFriend({ website: 'Shown', homepage: 'https://shown.com', visible: true })
     await seedFriend({ website: 'Pending', homepage: 'https://pending.com', visible: false })
-    const { listFriendsForAdmin } = await import('../../../../../src/domains/friends/service')
+    const { listFriendsForAdmin } = await import('@kobato/server/domains/friends/service')
     const r = await listFriendsForAdmin(db, { visible: false })
     expect(r.total).toBe(1)
     expect(r.friends).toHaveLength(1)
@@ -165,7 +164,7 @@ describe('friends/service — listFriendsForAdmin', () => {
 
 describe('friends/service — upsertAdminFriend (create)', () => {
   it('creates a new friend and returns the DTO', async () => {
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     const dto = await upsertAdminFriend(db, {
       website: 'New',
       homepage: 'https://new.com',
@@ -177,7 +176,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
   })
   it('rejects a duplicate homepage with CONFLICT', async () => {
     await seedFriend({ homepage: 'https://dup.com' })
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
       upsertAdminFriend(db, {
         website: 'Dup',
@@ -188,7 +187,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
     ).rejects.toMatchObject({ code: 'CONFLICT' })
   })
   it('trims empty description to null', async () => {
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     const dto = await upsertAdminFriend(db, {
       website: 'X',
       description: '   ',
@@ -200,7 +199,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
   })
 
   it('rejects custom remote posters and posters for another host', async () => {
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     const base = { website: 'X', homepage: 'https://x.com', visible: true }
     await expect(upsertAdminFriend(db, { ...base, poster: 'https://x.com/custom.jpg' })).rejects.toMatchObject({
       code: 'BAD_REQUEST',
@@ -212,7 +211,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
   })
 
   it('rejects an off-site absolute URL even when its path matches', async () => {
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
       upsertAdminFriend(db, {
         website: 'X',
@@ -227,7 +226,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
 describe('friends/service — upsertAdminFriend (update)', () => {
   it('updates an existing friend by id', async () => {
     const id = await seedFriend({ website: 'Old', homepage: 'https://updated.com' })
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     const dto = await upsertAdminFriend(db, {
       id,
       website: 'Updated',
@@ -238,7 +237,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
     expect(dto.website).toBe('Updated')
   })
   it('throws NOT_FOUND when the id does not exist', async () => {
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
       upsertAdminFriend(db, {
         id: 9999,
@@ -252,7 +251,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
   it('rejects a homepage collision with a DIFFERENT row', async () => {
     const id = await seedFriend({ homepage: 'https://keep.com' })
     await seedFriend({ homepage: 'https://other.com' })
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
       upsertAdminFriend(db, {
         id,
@@ -265,7 +264,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
   })
   it('allows keeping the same homepage on the same row', async () => {
     const id = await seedFriend({ homepage: 'https://same.com' })
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     const dto = await upsertAdminFriend(db, {
       id,
       website: 'Renamed',
@@ -284,7 +283,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
       homepage: previousHomepage,
       poster: `${posterFor(previousHomepage)}?v=123`,
     })
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
 
     const dto = await upsertAdminFriend(db, {
       id,
@@ -308,7 +307,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
     await seedUploadedPoster(previousHomepage, Buffer.from('old'))
     await seedUploadedPoster(homepage, Buffer.from('new'))
     const id = await seedFriend({ homepage: previousHomepage, poster: posterFor(previousHomepage) })
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
 
     const dto = await upsertAdminFriend(db, {
       id,
@@ -326,7 +325,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
   it('does not update the friend when the previous uploaded poster is missing', async () => {
     const previousHomepage = 'https://old.example.com'
     const id = await seedFriend({ homepage: previousHomepage, poster: posterFor(previousHomepage) })
-    const { upsertAdminFriend } = await import('../../../../../src/domains/friends/service')
+    const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
 
     await expect(
       upsertAdminFriend(db, {
@@ -357,7 +356,7 @@ describe('friend — deleteFriend', () => {
 describe('friends/service — listAllFriends', () => {
   it('returns the public catalog shape (website/description/homepage/poster)', async () => {
     await seedFriend({ website: 'A', homepage: 'https://a.com', description: 'desc', poster: '/p.png' })
-    const { listAllFriends } = await import('../../../../../src/domains/friends/service')
+    const { listAllFriends } = await import('@kobato/server/domains/friends/service')
     const rows = await listAllFriends(db)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
@@ -368,7 +367,7 @@ describe('friends/service — listAllFriends', () => {
     })
   })
   it('returns an empty list when there are no visible friends', async () => {
-    const { listAllFriends } = await import('../../../../../src/domains/friends/service')
+    const { listAllFriends } = await import('@kobato/server/domains/friends/service')
     expect(await listAllFriends(db)).toEqual([])
   })
 })

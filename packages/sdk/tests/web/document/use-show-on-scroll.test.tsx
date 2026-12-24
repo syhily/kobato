@@ -1,7 +1,6 @@
+import { useShowOnScroll } from '@kobato/sdk/document/use-show-on-scroll'
+import { renderHookValue } from '@kobato/sdk/tests/utils/hook'
 import { describe, expect, it } from 'vitest'
-
-import { useShowOnScroll } from '../../../src/document/use-show-on-scroll'
-import { renderHookValue } from '../../utils/hook'
 
 describe('useShowOnScroll', () => {
   it('returns false before any scroll event fires in SSR', () => {

@@ -1,10 +1,13 @@
 import type { HeadingTagType } from '@lexical/rich-text'
 
-import { FORMAT_TEXT_COMMAND, type LexicalEditor } from 'lexical'
-import { useEffect, useState } from 'react'
-
-import { useInklingSnippetSettings } from '../../context/InklingHostIntegrationContext'
-import { useInklingLabels } from '../../hooks/useInklingLabels'
+import {
+  ToolbarMenu,
+  ToolbarMenuItem,
+  ToolbarMenuSeparator,
+  type ToolbarIconName,
+} from '@kobato/inkling/components/ui/ToolbarMenu'
+import { useInklingSnippetSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import {
   $cycleQuoteBlock,
   $formatBlocksToHeading,
@@ -14,9 +17,10 @@ import {
   resolveFormatToolbarVisibility,
   type FormatToolbarState,
   type HiddenFormat,
-} from '../../plugins/behaviour/format-toolbar'
-import { altOrOption, ctrlOrCmdSymbol, ctrlOrSymbol } from '../../utils/shortcut-symbols'
-import { ToolbarMenu, ToolbarMenuItem, ToolbarMenuSeparator, type ToolbarIconName } from './ToolbarMenu'
+} from '@kobato/inkling/plugins/behaviour/format-toolbar'
+import { altOrOption, ctrlOrCmdSymbol, ctrlOrSymbol } from '@kobato/inkling/utils/shortcut-symbols'
+import { FORMAT_TEXT_COMMAND, type LexicalEditor } from 'lexical'
+import { useEffect, useState } from 'react'
 function quoteIcon(blockType = ''): ToolbarIconName {
   if (blockType.endsWith('quote')) {
     return 'quoteOne'

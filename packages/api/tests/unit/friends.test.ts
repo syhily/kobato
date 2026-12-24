@@ -1,7 +1,6 @@
+import { friendIdSchema, listFriendsSchema, upsertFriendSchema } from '@kobato/api/contracts/admin/friends'
+import { applyFriendSchema } from '@kobato/api/contracts/public/friends'
 import { describe, expect, it } from 'vitest'
-
-import { friendIdSchema, listFriendsSchema, upsertFriendSchema } from '../../src/contracts/admin/friends'
-import { applyFriendSchema } from '../../src/contracts/public/friends'
 
 describe('contracts/friends — listFriendsSchema', () => {
   it('accepts an empty payload and defaults includeHidden to false', () => {

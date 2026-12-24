@@ -1,6 +1,5 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
-
-import type { ContentType } from './schemas/revision'
+import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
 
 export const CONTENT_AUDIT_ACTIONS: {
   [C in ContentType]: {

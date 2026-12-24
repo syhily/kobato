@@ -3,10 +3,9 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { findLivePageBySlug } from '@kobato/db/sqlite/operations/content/page'
 import { findLivePostBySlug } from '@kobato/db/sqlite/operations/content/post'
-
-import { requireSettingsSection } from '../../floor/settings/snapshot'
-import { descriptorFor, DomainError } from '../../infra/http/errors'
-import { entityPermalink } from '../content/urls'
+import { entityPermalink } from '@kobato/server/domains/content/urls'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 export interface WebmentionTarget {
   type: 'post' | 'page'

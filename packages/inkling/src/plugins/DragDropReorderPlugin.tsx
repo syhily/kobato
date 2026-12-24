@@ -1,29 +1,32 @@
 import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { $getNearestNodeFromDOMNode, type LexicalEditor } from 'lexical'
-import { useEffect } from 'react'
-import { flushSync } from 'react-dom'
-import { createRoot } from 'react-dom/client'
-
-import { useCardSelectionState, useDragDropHandle, useDragDropHandleState } from '../context/composer-handles'
-import { useInklingDragScrollContainerSelector } from '../context/InklingHostIntegrationContext'
-import { getCardDragIcon } from '../nodes/cards/card-menus'
 import {
-  type DraggableInfo,
-  type DroppablePosition,
-  type DropResolution,
-  type DropResult,
-} from '../utils/draggable/DragDropContainer'
-import { DragDropHandler } from '../utils/draggable/DragDropHandler'
-import { createReorderGeometry, resolveDrop, resolveReorder } from '../utils/draggable/reorder-rules'
-import { useDragDropContainer } from '../utils/draggable/use-drag-drop-container'
+  useCardSelectionState,
+  useDragDropHandle,
+  useDragDropHandleState,
+} from '@kobato/inkling/context/composer-handles'
+import { useInklingDragScrollContainerSelector } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import {
   $insertDraggedImage,
   $relocateCard,
   $removeDropSource,
   resolveDragMarkerRefresh,
   shouldRemoveDropSource,
-} from './behaviour/drop-surgery'
+} from '@kobato/inkling/plugins/behaviour/drop-surgery'
+import {
+  type DraggableInfo,
+  type DroppablePosition,
+  type DropResolution,
+  type DropResult,
+} from '@kobato/inkling/utils/draggable/DragDropContainer'
+import { DragDropHandler } from '@kobato/inkling/utils/draggable/DragDropHandler'
+import { createReorderGeometry, resolveDrop, resolveReorder } from '@kobato/inkling/utils/draggable/reorder-rules'
+import { useDragDropContainer } from '@kobato/inkling/utils/draggable/use-drag-drop-container'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { $getNearestNodeFromDOMNode, type LexicalEditor } from 'lexical'
+import { useEffect } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
 
 function preventDefault(event: Event): void {
   event.preventDefault()

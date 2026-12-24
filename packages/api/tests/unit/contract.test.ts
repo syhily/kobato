@@ -1,18 +1,17 @@
 import type { AnyProcedureContract } from '@orpc/contract'
 
-import { ProcedureContract } from '@orpc/contract'
-import { describe, expect, it } from 'vitest'
-
-import { apiContract } from '../../src/contract'
+import { apiContract } from '@kobato/api/contract'
 import {
   likeDecreaseInput,
   likeIncreaseInput,
   likeIncreaseOutput,
   likeValidateInput,
-} from '../../src/contracts/public/likes'
-import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { getKobatoMeta } from '../../src/rpc/define-procedure'
-import { likesContract } from '../../src/rpc/public/likes'
+} from '@kobato/api/contracts/public/likes'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { likesContract } from '@kobato/api/rpc/public/likes'
+import { ProcedureContract } from '@orpc/contract'
+import { describe, expect, it } from 'vitest'
 
 const LIKES_ROUTES = {
   increase: { method: 'POST' },

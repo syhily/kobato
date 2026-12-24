@@ -1,17 +1,15 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
 import type { ReactNode } from 'react'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { assertString } from '@kobato/server/tests/utils/assert'
 import { Fragment, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-
-import type { ServerMessageId } from '../../../../../src/floor/i18n/messages/server/en-US'
-
-import { serverMessagesEnUS } from '../../../../../src/floor/i18n/messages/server/en-US'
-import { createServerTranslator } from '../../../../../src/infra/i18n'
-import { assertString } from '../../../../utils/assert'
 
 interface Case {
   key: ServerMessageId

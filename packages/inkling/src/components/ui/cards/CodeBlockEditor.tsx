@@ -5,12 +5,11 @@ import { css } from '@codemirror/lang-css'
 import { html } from '@codemirror/lang-html'
 import { javascript } from '@codemirror/lang-javascript'
 import { EditorView as CodeMirrorEditorView } from '@codemirror/view'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { darkBaseExtensions, lightBaseExtensions } from '@kobato/inkling/utils/codemirror-config'
 import CodeMirror from '@uiw/react-codemirror'
 import { type ChangeEvent, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-
-import InklingUiPrefsContext from '../../../context/InklingUiPrefsContext'
-import { useInklingLabels } from '../../../hooks/useInklingLabels'
-import { darkBaseExtensions, lightBaseExtensions } from '../../../utils/codemirror-config'
 const languageMap = new Map<string, () => LanguageSupport>([
   ['javascript', javascript],
   ['js', javascript],

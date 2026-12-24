@@ -1,15 +1,14 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import type { DetailPageShell, DraftMarker, Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import type { ViewerIdentity } from '../../domains/auth/rbac'
-
-import { isLive } from '../../domains/content/schemas/live-gate'
-import { loadPageDraftPreview } from '../../domains/pages/mutations'
-import { findPageBySlug } from '../../domains/pages/services/public-query'
-import { findPublicPostMetaBySlug } from '../../domains/posts/services/single'
-import { toDetailPageShell } from '../../floor/catalog/projection'
-import { contentNotFound } from '../content-not-found'
+import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
+import { loadPageDraftPreview } from '@kobato/server/domains/pages/mutations'
+import { findPageBySlug } from '@kobato/server/domains/pages/services/public-query'
+import { findPublicPostMetaBySlug } from '@kobato/server/domains/posts/services/single'
+import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'
+import { contentNotFound } from '@kobato/server/http/content-not-found'
 
 export interface PagePreviewResult {
   page: DetailPageShell

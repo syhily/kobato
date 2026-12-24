@@ -1,6 +1,5 @@
+import { nullableVerbatimStringSchema, verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-import { nullableVerbatimStringSchema, verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
 
 export const AUDIT_ACTIONS = [
   'login',

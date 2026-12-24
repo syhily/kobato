@@ -1,14 +1,16 @@
 import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
-import { rmSync } from 'node:fs'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { consumeRestoreJobReport, peekRestoreJobPhase, withRestoreClaim } from '../../../domains/backup/restore-machine'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import {
+  consumeRestoreJobReport,
+  peekRestoreJobPhase,
+  withRestoreClaim,
+} from '@kobato/server/domains/backup/restore-machine'
 import {
   beginStagingProgress,
   endStagingProgress,
   peekRestoreProgress,
   reportStagingProgress,
-} from '../../../domains/backup/restore-progress'
+} from '@kobato/server/domains/backup/restore-progress'
 import {
   createManualBackup,
   deleteBackup,
@@ -17,25 +19,26 @@ import {
   isValidBackupKey,
   listBackups,
   resolveStoredEncryptionPassword,
-} from '../../../domains/backup/services/backup'
+} from '@kobato/server/domains/backup/services/backup'
 import {
   BackupPasswordError,
   EncryptedBackupPasswordRequired,
   restoreFromStagedBackup,
   stageBackup,
-} from '../../../domains/backup/services/restore'
+} from '@kobato/server/domains/backup/services/restore'
 import {
   decryptParkedUploadAndRestore,
   stageUploadedBackup,
   startRestoreFromStaged,
-} from '../../../domains/backup/upload-restore'
-import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
-import { nodeStreamToWeb } from '../../../infra/node-streams'
-import { tryBackupRestorePasswordRateLimit } from '../../../infra/rate-limit'
-import { activeBackend } from '../../../infra/storage/registry'
-import { implementAdmin, rateLimitByIp } from '../../orpc-base'
-import { claimedFile, claimStagedUpload } from '../../staged-upload-claim'
+} from '@kobato/server/domains/backup/upload-restore'
+import { implementAdmin, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
+import { nodeStreamToWeb } from '@kobato/server/infra/node-streams'
+import { tryBackupRestorePasswordRateLimit } from '@kobato/server/infra/rate-limit'
+import { activeBackend } from '@kobato/server/infra/storage/registry'
+import { rmSync } from 'node:fs'
 
 const log = getLogger('backup.controller')
 

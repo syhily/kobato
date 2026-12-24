@@ -1,13 +1,12 @@
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { assertArray } from '@kobato/server/tests/utils/assert'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { assertArray } from '../../../../../utils/assert'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
-
-const { auditLogRouter } = await import('../../../../../../src/http/controllers/admin/audit.controller')
+const { auditLogRouter } = await import('@kobato/server/http/controllers/admin/audit.controller')
 
 const db = getTestDb()
 

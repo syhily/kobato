@@ -1,8 +1,7 @@
 import generateEditorState, { _$generateNodesFromHTML } from '@kobato/document/utils/generate-editor-state'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { $isElementNode, createEditor, type CreateEditorArgs, type LexicalNode } from 'lexical'
 import { describe, expect, test } from 'vitest'
-
-import DEFAULT_NODES from '../../../src/nodes/DefaultNodes'
 
 describe('Utils: generateEditorState', () => {
   function runGenerateEditorState(

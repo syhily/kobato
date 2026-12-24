@@ -1,15 +1,13 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
+import type { PublicRead } from '@kobato/server/http/pipelines/public-read'
 
+import { servePublicRead } from '@kobato/server/http/pipelines/public-read'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { PublicRead } from '../../../../../src/http/pipelines/public-read'
-
-import { servePublicRead } from '../../../../../src/http/pipelines/public-read'
-import { makeAuthedCtx, makePublicCtx } from '../../../../utils/mock-ctx'
-
 const trackPageView = vi
-  .spyOn(await import('../../../../../src/domains/analytics/track'), 'trackPageView')
+  .spyOn(await import('@kobato/server/domains/analytics/track'), 'trackPageView')
   .mockImplementation(() => null)
 
 const ETAG = 'W/"a3f19c0d5b2e4f87"'

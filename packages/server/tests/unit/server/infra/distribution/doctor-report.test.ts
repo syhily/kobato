@@ -1,15 +1,14 @@
+import type { DoctorProbes, DoctorReport } from '@kobato/server/infra/distribution/doctor-report'
+
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { describe, expect, it } from 'vitest'
-
-import type { DoctorProbes, DoctorReport } from '../../../../../src/infra/distribution/doctor-report'
-
 import {
   checkIntl,
   collectDoctorReport,
   doctorOk,
   formatDoctorText,
   parseProbeIssues,
-} from '../../../../../src/infra/distribution/doctor-report'
+} from '@kobato/server/infra/distribution/doctor-report'
+import { describe, expect, it } from 'vitest'
 
 const INSTALLED: DoctorReport['distribution'] = {
   releaseDir: '/opt/kobato/releases/kobato-6.2.0',

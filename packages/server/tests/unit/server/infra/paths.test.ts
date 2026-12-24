@@ -1,7 +1,6 @@
+import { isPathInside } from '@kobato/server/infra/data-paths'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-
-import { isPathInside } from '../../../../src/infra/data-paths'
 
 describe('server/infra/paths — isPathInside', () => {
   const root = path.resolve('/data')

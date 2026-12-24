@@ -1,7 +1,6 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/floor/settings/snapshot'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '../../../../../src/floor/settings/snapshot'
 
 const seq = (revision: string): number => Number(revision.slice(revision.lastIndexOf(':') + 1))
 const boot = (revision: string): string => revision.slice(0, revision.lastIndexOf(':'))
@@ -34,7 +33,7 @@ describe('settings/snapshot — revision token', () => {
   it('mints a different boot id per module evaluation (a restart never reuses tokens)', async () => {
     async function freshBootRevision(): Promise<string> {
       vi.resetModules()
-      const { BLOG_SETTINGS_SNAPSHOT_SLOT: freshSlot } = await import('../../../../../src/floor/settings/snapshot')
+      const { BLOG_SETTINGS_SNAPSHOT_SLOT: freshSlot } = await import('@kobato/server/floor/settings/snapshot')
       freshSlot.write(TEST_BLOG_SETTINGS_BUNDLE)
       return freshSlot.readSnapshot().revision
     }

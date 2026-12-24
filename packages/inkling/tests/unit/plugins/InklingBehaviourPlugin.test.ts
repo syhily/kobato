@@ -1,5 +1,14 @@
 import { type ImageNodeInstance, $createImageNode } from '@kobato/document/nodes/ImageNode'
 import {
+  DESELECT_CARD_COMMAND,
+  INSERT_CARD_COMMAND,
+  SELECT_CARD_COMMAND,
+} from '@kobato/inkling/plugins/behaviour/commands'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import InklingBehaviourPlugin from '@kobato/inkling/plugins/InklingBehaviourPlugin'
+import { renderInComposer, type ComposerKit, type ComposerRenderedHook } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import {
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_NORMAL,
   $createParagraphNode,
@@ -7,16 +16,6 @@ import {
   $getRoot,
 } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import {
-  DESELECT_CARD_COMMAND,
-  INSERT_CARD_COMMAND,
-  SELECT_CARD_COMMAND,
-} from '../../../src/plugins/behaviour/commands'
-import { CORE_PLUGINS } from '../../../src/plugins/CorePlugins'
-import InklingBehaviourPlugin from '../../../src/plugins/InklingBehaviourPlugin'
-import { renderInComposer, type ComposerKit, type ComposerRenderedHook } from '../../utils/composer-kit'
-import { updateEditor } from '../../utils/test-editor'
 
 const CORE_PLUGINS_WITHOUT_BEHAVIOUR = CORE_PLUGINS.filter((entry) => entry.key !== 'behaviour')
 

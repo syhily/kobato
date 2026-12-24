@@ -3,14 +3,13 @@ import { queryCounters as analyticsCounters } from '@kobato/db/duckdb/queries/co
 import { queryHeatmap as analyticsHeatmap } from '@kobato/db/duckdb/queries/heatmap'
 import { queryMetric as analyticsMetric } from '@kobato/db/duckdb/queries/metric'
 import { queryViews as analyticsViews } from '@kobato/db/duckdb/queries/views'
-
-import { getAnalyticsReader } from '../../../bootstrap/analytics-lifecycle'
-import { queryExportCsv } from '../../../domains/analytics/services/export'
-import { loadAnalyticsOverview } from '../../../domains/analytics/services/queries'
-import { parseAnalyticsSearch, resolveAnalyticsQuery } from '../../../domains/analytics/services/query-input'
-import { realtimeEventBatches } from '../../../domains/analytics/services/realtime'
-import { realtimeConnectionKey } from '../../../domains/analytics/services/realtime-connections'
-import { implementAdmin } from '../../orpc-base'
+import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
+import { queryExportCsv } from '@kobato/server/domains/analytics/services/export'
+import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/queries'
+import { parseAnalyticsSearch, resolveAnalyticsQuery } from '@kobato/server/domains/analytics/services/query-input'
+import { realtimeEventBatches } from '@kobato/server/domains/analytics/services/realtime'
+import { realtimeConnectionKey } from '@kobato/server/domains/analytics/services/realtime-connections'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(analyticsContract)
 

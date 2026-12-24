@@ -1,11 +1,11 @@
 import type { UpdateCheckResult } from '@kobato/api/contracts/admin/update'
 
-import { APP_VERSION } from '../../infra/app-identity'
-import { compareVersionTriples, parseVersionTriple } from '../../infra/distribution/layout'
-import { evaluateSelfUpdateGate } from '../../infra/distribution/self-update-gate'
-import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { startUpdateJob } from './job'
-import { fetchLatestRelease } from './release'
+import { startUpdateJob } from '@kobato/server/domains/update/job'
+import { fetchLatestRelease } from '@kobato/server/domains/update/release'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { compareVersionTriples, parseVersionTriple } from '@kobato/server/infra/distribution/layout'
+import { evaluateSelfUpdateGate } from '@kobato/server/infra/distribution/self-update-gate'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export function isNewerVersion(latest: string, current: string): boolean {
   return compareVersionTriples(parseVersionTriple(latest), parseVersionTriple(current)) > 0

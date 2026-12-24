@@ -1,6 +1,5 @@
+import { commentBadgeTextColor, withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
 import { describe, expect, it } from 'vitest'
-
-import { commentBadgeTextColor, withCommentBadgeTextColor } from '../../../../../src/domains/comments/badge'
 
 describe('services/comments/badge', () => {
   it('uses dark text for light badge backgrounds', () => {

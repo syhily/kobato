@@ -1,11 +1,10 @@
 import { getParentEditor } from '@kobato/document/utils/lexical-internals'
-import { COMMAND_PRIORITY_LOW, createEditor, KEY_ENTER_COMMAND, type LexicalCommand, type LexicalEditor } from 'lexical'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-
 import {
   getEventProvenance,
   registerNestedEnterHandoff,
-} from '../../../../src/plugins/behaviour/nested-editor-protocol'
+} from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
+import { COMMAND_PRIORITY_LOW, createEditor, KEY_ENTER_COMMAND, type LexicalCommand, type LexicalEditor } from 'lexical'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 function createTestEditor(parentEditor?: LexicalEditor): LexicalEditor {
   return createEditor({

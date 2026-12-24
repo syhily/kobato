@@ -1,15 +1,18 @@
+import type {
+  ExportDOMDom,
+  ExportDOMOptions,
+  ExportPolicyKey,
+  ImageOptimizationOptions,
+} from '@kobato/document/nodes/base/export-dom'
 import type { Config as DOMPurifyConfig } from 'dompurify'
 
 import { toSlug } from '@kobato/api/floor/utils/slug'
-
-import type { ExportDOMDom, ExportDOMOptions, ExportPolicyKey, ImageOptimizationOptions } from './export-dom'
-
-import { createHeadingIdTracker } from '../../utils/heading-id-tracker'
-import { sanitizeHtml, sanitizeHtmlWithConfig } from '../../utils/sanitize-html'
-import { cleanDOM } from './utils/clean-dom'
-import { isLocalContentImage as isLocalContentImageImpl } from './utils/content-image-url'
-import { escapeHtml } from './utils/escape-html'
-import { isSafeMediaUrl, isSafeUrl } from './utils/is-safe-url'
+import { cleanDOM } from '@kobato/document/nodes/base/utils/clean-dom'
+import { isLocalContentImage as isLocalContentImageImpl } from '@kobato/document/nodes/base/utils/content-image-url'
+import { escapeHtml } from '@kobato/document/nodes/base/utils/escape-html'
+import { isSafeMediaUrl, isSafeUrl } from '@kobato/document/nodes/base/utils/is-safe-url'
+import { createHeadingIdTracker } from '@kobato/document/utils/heading-id-tracker'
+import { sanitizeHtml, sanitizeHtmlWithConfig } from '@kobato/document/utils/sanitize-html'
 
 export type SafeUrlKind = 'navigation' | 'media'
 

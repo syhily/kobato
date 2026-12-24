@@ -3,12 +3,6 @@ import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
-import { randomUUID } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
@@ -16,12 +10,17 @@ import {
   initAnalyticsDatabase,
   runAnalyticsMaintenance,
   snapshotAnalyticsTo,
-} from '../../../../src/bootstrap/analytics-lifecycle'
-import { flushAccessLog, pushAccessEvent } from '../../../../src/domains/analytics/services/batcher'
-import { initAllBatchers, resetAllBatchers } from '../../../../src/infra/db/batcher-registry'
-import { stopAllScheduledJobs } from '../../../../src/infra/job-registry'
-import { closeTestAnalyticsDb, createTestAnalyticsDb } from '../../../utils/analytics-db'
-import { getTestDatabaseHandle, getTestDb } from '../../../utils/integration-db'
+} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { flushAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/services/batcher'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
+import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { randomUUID } from 'node:crypto'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let analyticsHandle: AnalyticsHandle
 let stagingDir: string

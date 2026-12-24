@@ -1,6 +1,5 @@
+import { resolveGfmPipeTableLines } from '@kobato/document/nodes/table/table-facts'
 import { describe, expect, it } from 'vitest'
-
-import { resolveGfmPipeTableLines } from '../../../src/nodes/table/table-facts'
 
 describe('table facts: resolveGfmPipeTableLines', function () {
   it('returns no lines for a table without rows', function () {

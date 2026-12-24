@@ -1,9 +1,8 @@
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
+import { onMutationError, onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { ORPCError } from '@orpc/client'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { onMutationError, onMutationSuccess, toastApiError } from '../../../src/document/toast-api-error'
 
 const toastMock = vi.mocked(toast)
 

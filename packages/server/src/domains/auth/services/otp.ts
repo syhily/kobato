@@ -1,23 +1,27 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { BlogSession, PendingOtpUser } from '@kobato/server/domains/auth/session-storage'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
-
-import type { BlogSession, PendingOtpUser } from '../session-storage'
-
-import { sendSignInOtp } from '../../../infra/email/sender'
-import { descriptorFor } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
+import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
+import {
+  authFlowError,
+  authFlowSuccess,
+  formFieldString,
+  type AuthFlowResult,
+  type SigninFlowContext,
+} from '@kobato/server/domains/auth/services/shared'
+import { issueOtpToken, verifyOtpToken } from '@kobato/server/domains/auth/verification-tokens'
+import { sendSignInOtp } from '@kobato/server/infra/email/sender'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
 import {
   tryOtpSendByEmailRateLimit,
   tryOtpSendRateLimit,
   tryOtpVerifyByEmailRateLimit,
   tryOtpVerifyRateLimit,
-} from '../../../infra/rate-limit'
-import { recordAuditEvent } from '../../audit/services/record'
-import { establishLoginSession } from '../primitives'
-import { issueOtpToken, verifyOtpToken } from '../verification-tokens'
-import { authFlowError, authFlowSuccess, formFieldString, type AuthFlowResult, type SigninFlowContext } from './shared'
+} from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('auth.signin')
 

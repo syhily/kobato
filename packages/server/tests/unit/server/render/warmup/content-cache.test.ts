@@ -1,14 +1,13 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
+import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
+import { clear } from '@kobato/server/infra/cache/registry'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import '@kobato/server/render/warmup/content-cache'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { warmContentRenderCaches } from '../../../../../src/domains/content/render-warmup'
-import { countEntryFiles } from '../../../../../src/infra/cache/file-store'
-import { clear } from '../../../../../src/infra/cache/registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
-import '../../../../../src/render/warmup/content-cache'
-import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 
 const BUNDLE: BlogSettingsBundle = structuredClone(TEST_BLOG_SETTINGS_BUNDLE)
 BUNDLE.sidebar!.sidebar.dailyQuote.source = 'local'

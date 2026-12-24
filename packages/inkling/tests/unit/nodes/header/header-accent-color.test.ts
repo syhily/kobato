@@ -1,14 +1,13 @@
-import { describe, expect, it, vi } from 'vitest'
-
 import {
   headerHexColor,
   matchingHeaderTextColor,
   mergeWhiteColor,
   resolveHeaderImageTextColor,
-} from '../../../../src/nodes/header/header-accent-color'
-import { getAccentColor } from '../../../../src/utils/get-accent-color'
+} from '@kobato/inkling/nodes/header/header-accent-color'
+import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../../../src/utils/get-accent-color', () => ({
+vi.mock('@kobato/inkling/utils/get-accent-color', () => ({
   getAccentColor: vi.fn(() => ' #3366cc '),
 }))
 

@@ -1,4 +1,4 @@
-import { adminUploadCreateInput } from '../../contracts/admin/uploads'
+import { adminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import {
   TUS_APPEND_TIMEOUT_MS,
   uploadAppendInputSchema,
@@ -8,8 +8,8 @@ import {
   uploadTerminateInputSchema,
   uploadTicketOutputSchema,
   voidOutput,
-} from '../../contracts/primitives'
-import { defineMutation } from '../define-procedure'
+} from '@kobato/api/contracts/primitives'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminUploadsContract = {
   create: defineMutation({ requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' } })

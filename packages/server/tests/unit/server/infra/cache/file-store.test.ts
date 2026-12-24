@@ -1,10 +1,3 @@
-import { Buffer } from 'node:buffer'
-import { createHash } from 'node:crypto'
-import { mkdir, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   bumpGeneration,
   clearBucketEntries,
@@ -19,7 +12,13 @@ import {
   statBucket,
   sweepBucket,
   wipeCache,
-} from '../../../../../src/infra/cache/file-store'
+} from '@kobato/server/infra/cache/file-store'
+import { Buffer } from 'node:buffer'
+import { createHash } from 'node:crypto'
+import { mkdir, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 function expectedEntryPath(bucket: string, fullKey: string): string {
   const digest = createHash('sha256').update(fullKey, 'utf8').digest('hex')

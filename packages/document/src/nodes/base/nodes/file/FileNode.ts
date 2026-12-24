@@ -1,15 +1,15 @@
-import type { DecoratorNodeProperty, TransientPropSpec } from '../../card-specs'
-import type { CardImportSpec } from '../../import-spec'
+import type { DecoratorNodeProperty, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 
-import { transientInitialFileProp, transientTriggerFileDialogProp } from '../../card-specs'
+import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/document/nodes/base/card-specs'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '../../generate-decorator-node'
-import { bytesToSize, sizeToBytes } from '../../utils/size-byte-converter'
-import { renderFileNode } from './file-renderer'
+} from '@kobato/document/nodes/base/generate-decorator-node'
+import { renderFileNode } from '@kobato/document/nodes/base/nodes/file/file-renderer'
+import { bytesToSize, sizeToBytes } from '@kobato/document/nodes/base/utils/size-byte-converter'
 
 export const fileTransientProps = [
   transientTriggerFileDialogProp,

@@ -1,12 +1,11 @@
 import type { NodeKey } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import useFloatingPanel from '@kobato/inkling/hooks/useFloatingPanel'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { act, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import useFloatingPanel from '../../../src/hooks/useFloatingPanel'
-import { renderInComposer } from '../../utils/composer-kit'
 
 class MockResizeObserver {
   static instances: MockResizeObserver[] = []

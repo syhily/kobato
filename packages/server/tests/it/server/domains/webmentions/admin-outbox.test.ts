@@ -1,12 +1,11 @@
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
+import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { adminWebmentionsRouter } from '../../../../../src/http/controllers/admin/webmentions.controller'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

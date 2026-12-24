@@ -1,28 +1,26 @@
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { eq } from 'drizzle-orm'
-
-import '../../../../../src/domains/content/render-warmup'
-import sharp from 'sharp'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { saveBody } from '../../../../../src/domains/content/lifecycle'
-import { createPageMeta, pageRevisionLifecycle } from '../../../../../src/domains/pages/mutations'
+import { saveBody } from '@kobato/server/domains/content/lifecycle'
+import '@kobato/server/domains/content/render-warmup'
+import { createPageMeta, pageRevisionLifecycle } from '@kobato/server/domains/pages/mutations'
 import {
   createPostMeta,
   deletePostMeta,
   postRevisionLifecycle,
   updatePostMeta,
-} from '../../../../../src/domains/posts/mutations'
-import { upsertAdminCategory } from '../../../../../src/domains/taxonomies/categories/services/mutate'
-import { countEntryFiles } from '../../../../../src/infra/cache/file-store'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '../../../../utils/lexical'
+} from '@kobato/server/domains/posts/mutations'
+import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categories/services/mutate'
+import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
+import { eq } from 'drizzle-orm'
+import sharp from 'sharp'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const warmMock = vi.spyOn(await import('../../../../../src/domains/content/render-warmup'), 'warmContentRenderCaches')
-const invalidateMock = vi.spyOn(await import('../../../../../src/domains/content/invalidate'), 'invalidateContent')
+const warmMock = vi.spyOn(await import('@kobato/server/domains/content/render-warmup'), 'warmContentRenderCaches')
+const invalidateMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
 
-import '../../../../../src/render/warmup/content-cache'
+import '@kobato/server/render/warmup/content-cache'
 
 const db = getTestDb()
 

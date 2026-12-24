@@ -70,7 +70,7 @@ vi.mock('node:worker_threads', () => ({
 
 async function importWorker() {
   vi.resetModules()
-  await import('../../../../../src/infra/image/process-worker')
+  await import('@kobato/server/infra/image/process-worker')
 }
 
 beforeEach(() => {

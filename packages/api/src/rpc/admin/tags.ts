@@ -4,9 +4,9 @@ import {
   adminTagIdInput,
   adminTagUpsertInput,
   adminTagUpsertOutputDto,
-} from '../../contracts/admin/tags'
-import { voidOutput } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/tags'
+import { voidOutput } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminTagsContract = {
   list: defineQuery().input(adminTagsListInput).output(adminTagsListOutputDto),

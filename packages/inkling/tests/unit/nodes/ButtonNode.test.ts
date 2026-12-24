@@ -3,13 +3,12 @@ import type { ReactElement } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ButtonNode, $createButtonNode, $isButtonNode, INSERT_BUTTON_COMMAND } from '@kobato/document/nodes/ButtonNode'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
+import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { getCardDragIcon } from '../../../src/nodes/cards/card-menus'
-import { registerCardDecorateAdapter } from '../../../src/nodes/decorate-card'
-import { getCardMenu } from '../../utils/card-menu'
-import { updateEditor } from '../../utils/test-editor'
 
 registerCardDecorateAdapter()
 

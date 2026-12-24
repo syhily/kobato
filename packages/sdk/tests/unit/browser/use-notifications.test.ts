@@ -1,18 +1,17 @@
 import type { MockInstance } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { QueryClient } from '@tanstack/react-query'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { orpcQuery } from '../../../src/browser/orpc-query'
-import { patchNotificationReadState } from '../../../src/browser/use-notifications'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { patchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import {
   cachedNotificationItems,
   cachedUnreadNotificationCount,
   makeNotificationItem,
   notificationListKey,
   seedNotificationTab,
-} from '../../../src/testing/notifications'
+} from '@kobato/sdk/testing/notifications'
+import { QueryClient } from '@tanstack/react-query'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 let client: QueryClient
 let invalidate: MockInstance<QueryClient['invalidateQueries']>

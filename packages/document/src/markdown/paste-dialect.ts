@@ -1,4 +1,6 @@
 import { toSlug } from '@kobato/api/floor/utils/slug'
+import { createHeadingIdTracker } from '@kobato/document/utils/heading-id-tracker'
+import { DEFAULT_INKLING_VERSION, isLegacyVersion } from '@kobato/document/utils/inkling-version'
 import MarkdownIt, {
   type Env,
   type MarkdownIt as MarkdownItInstance,
@@ -11,9 +13,6 @@ import markdownItLazyHeaders from 'markdown-it-lazy-headers'
 import markdownItMark from 'markdown-it-mark'
 import markdownItSub from 'markdown-it-sub'
 import markdownItSup from 'markdown-it-sup'
-
-import { createHeadingIdTracker } from '../utils/heading-id-tracker'
-import { DEFAULT_INKLING_VERSION, isLegacyVersion } from '../utils/inkling-version'
 const renderers: Partial<Record<'<4.x' | 'latest', MarkdownItInstance>> = {}
 interface RenderOptions {
   inklingVersion?: string

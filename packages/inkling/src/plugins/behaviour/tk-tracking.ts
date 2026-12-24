@@ -1,12 +1,10 @@
+import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
 import { $isTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import { SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { nextTkNodeKey } from '@kobato/inkling/plugins/behaviour/tk-indicator'
 import { $getNodeByKey, $getSelection, $isDecoratorNode, $isRangeSelection, $isTextNode } from 'lexical'
-
-import type { TKHandle } from './tk-handle'
-
-import { SELECT_CARD_COMMAND } from './commands'
-import { nextTkNodeKey } from './tk-indicator'
 
 export function registerTkNodeTracking(
   editor: LexicalEditor,

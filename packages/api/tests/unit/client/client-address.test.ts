@@ -1,6 +1,5 @@
+import { getClientAddress } from '@kobato/api/client/client-address'
 import { describe, expect, it } from 'vitest'
-
-import { getClientAddress } from '../../../src/client/client-address'
 
 function buildRequest(headers: Record<string, string> = {}): Request {
   return new Request('https://example.com', { headers })
@@ -106,7 +105,7 @@ describe('api/client/client-address — getClientAddress', () => {
 
 describe('api/client/client-address — getDirectRemoteAddress & isLoopbackAddress', () => {
   it('reads socket remoteAddress from Node-style and Hono-node-server env shapes', async () => {
-    const { getDirectRemoteAddress } = await import('../../../src/client/client-address')
+    const { getDirectRemoteAddress } = await import('@kobato/api/client/client-address')
     expect(getDirectRemoteAddress({ env: { incoming: { socket: { remoteAddress: '10.0.0.2' } } } })).toBe('10.0.0.2')
     expect(getDirectRemoteAddress({ env: { server: { incoming: { socket: { remoteAddress: '10.0.0.3' } } } } })).toBe(
       '10.0.0.3',
@@ -118,7 +117,7 @@ describe('api/client/client-address — getDirectRemoteAddress & isLoopbackAddre
   })
 
   it('identifies loopback addresses including mapped IPv6 loopbacks', async () => {
-    const { isLoopbackAddress } = await import('../../../src/client/client-address')
+    const { isLoopbackAddress } = await import('@kobato/api/client/client-address')
     expect(isLoopbackAddress('127.0.0.1')).toBe(true)
     expect(isLoopbackAddress('127.8.9.10')).toBe(true)
     expect(isLoopbackAddress('::1')).toBe(true)
@@ -129,12 +128,12 @@ describe('api/client/client-address — getDirectRemoteAddress & isLoopbackAddre
 
 describe('api/client/client-address — visitorAddress', () => {
   it('returns undefined when the direct peer is unknown', async () => {
-    const { visitorAddress } = await import('../../../src/client/client-address')
+    const { visitorAddress } = await import('@kobato/api/client/client-address')
     expect(visitorAddress(new Request('http://sayaka.local/'), undefined, [])).toBeUndefined()
   })
 
   it('trusts forwarding headers from loopback and configured proxies only', async () => {
-    const { visitorAddress } = await import('../../../src/client/client-address')
+    const { visitorAddress } = await import('@kobato/api/client/client-address')
     const req = new Request('http://sayaka.local/', {
       headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.5' },
     })

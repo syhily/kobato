@@ -1,6 +1,5 @@
+import { notModifiedVerdict, contentEtag, etagHeaderMatches } from '@kobato/api/floor/utils/etag'
 import { describe, expect, it } from 'vitest'
-
-import { notModifiedVerdict, contentEtag, etagHeaderMatches } from '../../../../src/floor/utils/etag'
 
 const TAG = '"0a1b2c3d4e5f6071"'
 

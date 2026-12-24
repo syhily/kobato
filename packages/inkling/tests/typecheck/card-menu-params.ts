@@ -1,5 +1,7 @@
 import type { TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
 import type { HostCardSpec } from '@kobato/document/nodes/cards/host-cards'
+import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
+import type { Equal, Expect, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { ComponentType, SVGProps } from 'react'
 
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
@@ -20,9 +22,6 @@ import {
 } from '@kobato/document/nodes/cards/card-declaration'
 import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
-
-import type { ResolvedMenuItem } from '../../src/nodes/cards/card-menu-build'
-import type { Equal, Expect, Extends } from '../utils/type-pins'
 
 type ImageDataset = CardMenuDataset<typeof BaseImageNode, typeof imageTransientProps, typeof imageNestedEditors>
 

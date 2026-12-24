@@ -1,6 +1,5 @@
+import { isoDateTime } from '@kobato/api/contracts/primitives'
 import z from 'zod'
-
-import { isoDateTime } from '../primitives'
 
 export const FONT_MAX_BYTES = 60 * 1024 * 1024
 export const CANVAS_FONT_MAX_BYTES = 60 * 1024 * 1024

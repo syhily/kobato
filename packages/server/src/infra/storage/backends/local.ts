@@ -1,14 +1,8 @@
 import type { Readable } from 'node:stream'
 
-import { randomBytes } from 'node:crypto'
-import { createReadStream, createWriteStream } from 'node:fs'
-import { access, mkdir, readFile, readdir, rename, rm, stat, unlink, writeFile } from 'node:fs/promises'
-import path from 'node:path'
-import { pipeline } from 'node:stream/promises'
-
-import { isPathInside, storageDir } from '../../data-paths'
-import { ActionFailure, descriptorFor } from '../../http/errors'
-import { getLogger } from '../../logger'
+import { isPathInside, storageDir } from '@kobato/server/infra/data-paths'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
 import {
   MAX_OBJECT_BUFFER_SIZE,
   type PutObjectInput,
@@ -16,7 +10,12 @@ import {
   type StorageBackend,
   StorageObjectNotFound,
   type StoredObjectMeta,
-} from '../backend'
+} from '@kobato/server/infra/storage/backend'
+import { randomBytes } from 'node:crypto'
+import { createReadStream, createWriteStream } from 'node:fs'
+import { access, mkdir, readFile, readdir, rename, rm, stat, unlink, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { pipeline } from 'node:stream/promises'
 
 const log = getLogger('storage.local')
 

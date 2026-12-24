@@ -1,8 +1,7 @@
 import type { DuckDBConnection } from '@duckdb/node-api'
+import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 
 import { AsyncLocalStorage } from 'node:async_hooks'
-
-import type { AnalyticsWriter } from './connection'
 
 const activeTransactions = new AsyncLocalStorage<DuckDBConnection>()
 const writerQueues = new WeakMap<DuckDBConnection, Promise<void>>()

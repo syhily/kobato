@@ -1,11 +1,10 @@
+import { resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
+import { geoipDbPath } from '@kobato/server/domains/analytics/geoip/paths'
+import { withGeoipWriteLock, writeGeoipMetaBestEffort } from '@kobato/server/domains/analytics/geoip/update'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { Reader } from '@maxmind/geoip2-node'
 import { mkdir, rename, stat } from 'node:fs/promises'
 import path from 'node:path'
-
-import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
-import { resetGeoReader } from './lookup'
-import { geoipDbPath } from './paths'
-import { withGeoipWriteLock, writeGeoipMetaBestEffort } from './update'
 
 export async function uploadGeoipDatabase(sourcePath: string, fileName: string): Promise<{ size: number }> {
   if (!fileName.toLowerCase().endsWith('.mmdb')) {

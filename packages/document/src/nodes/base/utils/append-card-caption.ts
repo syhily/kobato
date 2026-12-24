@@ -1,4 +1,4 @@
-import type { RenderContext } from '../render-context'
+import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 
 export type CardCaptionPolicy = 'sanitize' | 'escape'
 

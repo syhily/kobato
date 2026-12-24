@@ -6,9 +6,8 @@ import {
   listContentProjectionRows,
   updateContentProjections,
 } from '@kobato/db/sqlite/operations/content/entity-asset'
-
-import { computeBodyProjections } from '../../../infra/lexical/lexical-projection'
-import { getLogger } from '../../../infra/logger'
+import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('content.reproject-body-html')
 

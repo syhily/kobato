@@ -9,13 +9,12 @@ import { recalculateImageRows } from '@kobato/document/nodes/base/nodes/gallery/
 import { $isHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
+import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
+import { getAudioMetadata } from '@kobato/inkling/utils/get-audio-metadata'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
+import prettifyFileName from '@kobato/inkling/utils/prettify-file-name'
+import { createPreviewLease, type PreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { $getNodeByKey, type LexicalEditor, type LexicalNode, type NodeKey } from 'lexical'
-
-import { getAudioMetadata } from '../utils/get-audio-metadata'
-import { getImageDimensions } from '../utils/get-image-dimensions'
-import prettifyFileName from '../utils/prettify-file-name'
-import { createPreviewLease, type PreviewLeasePool } from '../utils/preview-lease'
-import { $updateCardNode } from './base/update-card-node'
 
 export interface UploadResultItem {
   url?: string

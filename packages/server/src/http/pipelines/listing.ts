@@ -7,11 +7,10 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-
-import { getClientPostsWithMetadata } from '../../domains/posts/services/public-query'
-import { requireSettingsSection } from '../../floor/settings/snapshot'
-import { listingSeo } from '../../render/seo/listing-seo'
-import { listingOverflowSignal, parseListingPage } from './pagination'
+import { getClientPostsWithMetadata } from '@kobato/server/domains/posts/services/public-query'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
+import { listingSeo } from '@kobato/server/render/seo/listing-seo'
 
 export interface ListingMetadataFlags {
   likes?: boolean

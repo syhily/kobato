@@ -1,5 +1,9 @@
-import { BaseHeaderNode, headerCardWidth, headerNestedEditors } from '../base/nodes/header/HeaderNode'
-import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
+import {
+  BaseHeaderNode,
+  headerCardWidth,
+  headerNestedEditors,
+} from '@kobato/document/nodes/base/nodes/header/HeaderNode'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
 
 export const headerDeclaration = checkedCardDeclaration({
   nodeType: 'header',

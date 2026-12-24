@@ -2,19 +2,18 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
+import { receiveWebmention } from '@kobato/server/domains/webmentions/receive'
+import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { receiveWebmention } from '../../../../../src/domains/webmentions/receive'
-import { __setDnsLookupForTests } from '../../../../../src/infra/safe-fetch'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 __setDnsLookupForTests(dnsSeam)
 
 const sendNewWebmention = vi
-  .spyOn(await import('../../../../../src/domains/webmentions/email'), 'sendNewWebmention')
+  .spyOn(await import('@kobato/server/domains/webmentions/email'), 'sendNewWebmention')
   .mockImplementation(async () => unsafeCast<never>({ ok: true }))
 
 const db = getTestDb()

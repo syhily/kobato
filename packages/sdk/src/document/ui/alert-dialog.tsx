@@ -1,10 +1,9 @@
 import type { ComponentProps } from 'react'
 
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
-
-import { cn } from '../cn'
-import { cva, type VariantProps } from '../cva'
-import { type ButtonProps, buttonVariants } from './button'
+import { cn } from '@kobato/sdk/document/cn'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
+import { type ButtonProps, buttonVariants } from '@kobato/sdk/document/ui/button'
 
 function AlertDialog({ ...props }: ComponentProps<typeof BaseAlertDialog.Root>) {
   return <BaseAlertDialog.Root data-slot="alert-dialog" {...props} />

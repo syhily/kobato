@@ -1,8 +1,7 @@
 import { adminNotificationsContract } from '@kobato/api/rpc/admin/notifications'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { recallMessage, sendBroadcast, sendDirectMessage } from '../../../domains/notifications/service'
-import { implementAdmin } from '../../orpc-base'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(adminNotificationsContract)
 

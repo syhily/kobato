@@ -1,9 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   CONFIG_TABLE,
   ConfigFileError,
@@ -15,8 +10,12 @@ import {
   parseConfigFileJson,
   parseRestorableConfigJson,
   resolveConfigFilePath,
-} from '../../../../src/infra/config'
-import { assertInstance, assertRecord } from '../../../utils/assert'
+} from '@kobato/server/infra/config'
+import { assertInstance, assertRecord } from '@kobato/server/tests/utils/assert'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const tmpDirs: string[] = []
 const realArgv = process.argv

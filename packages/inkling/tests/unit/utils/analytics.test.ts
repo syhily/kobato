@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import trackEvent, { setTelemetryHandler } from '@kobato/inkling/utils/analytics'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import trackEvent, { setTelemetryHandler } from '../../../src/utils/analytics'
 
 describe('the telemetry channel', () => {
   let restore: () => void

@@ -1,10 +1,9 @@
 import type { RangeSelection } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $isAtNodeEnd } from '@lexical/selection'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { getSelectedNode } from '../../../src/utils/get-selected-node'
 
 vi.mock('@lexical/selection', () => ({
   $isAtNodeEnd: vi.fn(),

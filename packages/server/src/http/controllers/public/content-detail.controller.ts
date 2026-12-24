@@ -5,26 +5,24 @@ import type {
   PostDetailPayload,
 } from '@kobato/api/contracts/public/content'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
+import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { contentDetailContract } from '@kobato/api/rpc/public/content'
-
-import type { HandlerContext } from '../../request-context'
-
-import { resolveBodyHtml } from '../../../domains/content/services/body-html'
-import { listAllFriends } from '../../../domains/friends/service'
-import { selectSidebarPosts } from '../../../domains/posts/services/featured'
-import { getTagsByNames, listAllTags } from '../../../domains/taxonomies/tags/service'
-import { requireSettingsSection } from '../../../floor/settings/snapshot'
-import { pageEtag, postEtag, representationFromLocalization } from '../../../infra/http/etag'
-import { implementPublic } from '../../orpc-base'
-import { loadDetailPageCritical } from '../../pipelines/comments'
-import { loadPagePreview } from '../../pipelines/page-preview'
-import { loadPostPreview } from '../../pipelines/post-detail'
-import { servePublicRead } from '../../pipelines/public-read'
-import { selectSidebarTags, sidebarSelection } from '../../pipelines/sidebar-select'
-import { DETAIL_READ_CACHE, rpcReadCache } from '../../rpc-cache'
+import { resolveBodyHtml } from '@kobato/server/domains/content/services/body-html'
+import { listAllFriends } from '@kobato/server/domains/friends/service'
+import { selectSidebarPosts } from '@kobato/server/domains/posts/services/featured'
+import { getTagsByNames, listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { implementPublic } from '@kobato/server/http/orpc-base'
+import { loadDetailPageCritical } from '@kobato/server/http/pipelines/comments'
+import { loadPagePreview } from '@kobato/server/http/pipelines/page-preview'
+import { loadPostPreview } from '@kobato/server/http/pipelines/post-detail'
+import { servePublicRead } from '@kobato/server/http/pipelines/public-read'
+import { selectSidebarTags, sidebarSelection } from '@kobato/server/http/pipelines/sidebar-select'
+import { DETAIL_READ_CACHE, rpcReadCache } from '@kobato/server/http/rpc-cache'
+import { pageEtag, postEtag, representationFromLocalization } from '@kobato/server/infra/http/etag'
 
 const impl = implementPublic(contentDetailContract)
 

@@ -8,20 +8,19 @@ import { image as imageTable } from '@kobato/db/sqlite/schema/media'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { wipeCache } from '@kobato/server/infra/cache/file-store'
+import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { __flushCacheWritesForTests, resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
+import { assertString } from '@kobato/server/tests/utils/assert'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { wipeCache } from '../../../../../src/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '../../../../../src/infra/cache/memory-store'
-import { __flushCacheWritesForTests, resetCacheCounterMemo } from '../../../../../src/infra/cache/registry'
-import { assertString } from '../../../../utils/assert'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makePublicCtx } from '../../../../utils/mock-ctx'
-
-const { __resetRateLimitsForTests, tryResourceRateLimit } = await import('../../../../../src/infra/rate-limit')
-const { imageRouter } = await import('../../../../../src/http/controllers/public/image.controller')
+const { __resetRateLimitsForTests, tryResourceRateLimit } = await import('@kobato/server/infra/rate-limit')
+const { imageRouter } = await import('@kobato/server/http/controllers/public/image.controller')
 
 const db = getTestDb()
 
@@ -377,7 +376,7 @@ describe('imageRouter.calendar', () => {
   })
 
   it('reaches the procedure through the canonical RPC path with a real RPCHandler', async () => {
-    const { callRpc } = await import('../../../../utils/rpc-call')
+    const { callRpc } = await import('@kobato/server/tests/utils/rpc-call')
     const res = await callRpc(
       '/public/images/calendar',
       { year: '2026', time: '0617', theme: 'light' },

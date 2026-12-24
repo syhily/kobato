@@ -1,16 +1,15 @@
 import { EMBEDDED_FONT_ROUTE_PREFIX, STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import { ActionFailure } from '../../../../../src/infra/http/errors'
+import { ActionFailure } from '@kobato/server/infra/http/errors'
 import {
   getPublicBaseUrl,
   parseAssetUrl,
   resolveAssetUrl,
   safeResolveAssetUrl,
-} from '../../../../../src/infra/storage/public-url'
-import { assertInstance, assertString } from '../../../../utils/assert'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+} from '@kobato/server/infra/storage/public-url'
+import { assertInstance, assertString } from '@kobato/server/tests/utils/assert'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 function captureError(fn: () => void): unknown {
   try {

@@ -1,16 +1,15 @@
+import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { runAnalyticsBlobMigrationAtBoot } from '@kobato/db/duckdb/blob-migration'
+import { openAnalyticsDatabase } from '@kobato/db/duckdb/database'
+import { defaultAnalyticsMigrationsFolder } from '@kobato/db/duckdb/migrate'
+import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
+import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/db/tests/utils/analytics-db'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-
-import type { AnalyticsHandle } from '../../../src/duckdb/connection'
-
-import { runAnalyticsBlobMigrationAtBoot } from '../../../src/duckdb/blob-migration'
-import { openAnalyticsDatabase } from '../../../src/duckdb/database'
-import { defaultAnalyticsMigrationsFolder } from '../../../src/duckdb/migrate'
-import { findSettingByScope, upsertSetting } from '../../../src/sqlite/operations/system/setting'
-import { closeTestAnalyticsDb, createTestAnalyticsDb } from '../../utils/analytics-db'
-import { clearAllTables, getTestDb } from '../../utils/integration-db'
 
 const db = getTestDb()
 

@@ -1,6 +1,5 @@
+import { renderHookValue } from '@kobato/sdk/tests/utils/hook'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { renderHookValue } from '../../utils/hook'
 
 const VALID_THUMBHASH_A = 'cucFBwBdaXiMlnV7h/h3toZnxfXGTF8M'
 const VALID_THUMBHASH_B = '3AcWDwBnh3d/h3iMeJeHd4h3Z/SoBHAE'
@@ -81,7 +80,7 @@ describe('lib/useThumbhashBackground — input transitions', () => {
 })
 
 async function importModule() {
-  return import('../../../src/document/use-thumbhash-bg')
+  return import('@kobato/sdk/document/use-thumbhash-bg')
 }
 
 function decodeBase64(value: string): Uint8Array {

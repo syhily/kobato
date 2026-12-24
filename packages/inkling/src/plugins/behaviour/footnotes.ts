@@ -1,3 +1,4 @@
+import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 import type { LexicalEditor, LexicalNode, NodeKey } from 'lexical'
 
 import { $isCodeBlockNode } from '@kobato/document/nodes/base/nodes/codeblock/CodeBlockNode'
@@ -12,14 +13,11 @@ import {
   type FootnoteRefNode,
 } from '@kobato/document/nodes/footnote/FootnoteRefNode'
 import { getRegisteredNodeMap, isNestedEditor } from '@kobato/document/utils/lexical-internals'
+import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
+import { registerUpdateScan } from '@kobato/inkling/plugins/behaviour/update-scan'
 import { $isTableCellNode } from '@lexical/table'
 import { mergeRegister } from '@lexical/utils'
 import { $getRoot, $getSelection, $isElementNode, $isRangeSelection, $isTextNode, RootNode } from 'lexical'
-
-import type { FootnoteHandle } from './footnote-handle'
-
-import { $createFootnoteDefinitionNode } from '../../nodes/FootnoteDefinitionNode'
-import { registerUpdateScan } from './update-scan'
 
 export const FOOTNOTE_INSERT_TRIGGER_REGEX = /(\s|^)\^ $/
 export function $canInsertFootnoteRef(editor: LexicalEditor): boolean {

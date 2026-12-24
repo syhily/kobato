@@ -1,9 +1,8 @@
+import { adminMetaBaseDto, upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
+import { adminRevisionDto } from '@kobato/api/contracts/admin/revision'
+import { nullableIdString, nullableIsoDateTime, optionalSafeBoolean } from '@kobato/api/contracts/primitives'
+import { slugShapeSchema } from '@kobato/api/floor/utils/slug'
 import z from 'zod'
-
-import { slugShapeSchema } from '../../floor/utils/slug'
-import { nullableIdString, nullableIsoDateTime, optionalSafeBoolean } from '../primitives'
-import { adminMetaBaseDto, upsertMetaBaseSchema } from './content-admin-base'
-import { adminRevisionDto } from './revision'
 
 export const adminPostIdInput = z.object({ id: z.string().trim().min(1) })
 export type AdminPostIdInput = z.output<typeof adminPostIdInput>

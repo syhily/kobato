@@ -1,11 +1,10 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { EntityType } from '@kobato/db/sqlite/target'
+import type { NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
+
+import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
+import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { type SQL, and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { EntityType } from '../../target'
-import type { NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '../../types'
-
-import { page as pageMetaTable } from '../../schema/page'
-import { post as postMetaTable } from '../../schema/post'
 
 export type AnyNewMeta = NewPostMeta & NewPageMeta
 export type AnyMetaRow = PostMetaRow | PageMetaRow

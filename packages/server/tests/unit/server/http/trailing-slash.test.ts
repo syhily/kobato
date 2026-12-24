@@ -1,9 +1,8 @@
+import type { Env } from '@kobato/server/http/hono-env'
+
+import { trailingSlashNormaliser } from '@kobato/server/http/middlewares/trailing-slash'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
-
-import type { Env } from '../../../../src/http/hono-env'
-
-import { trailingSlashNormaliser } from '../../../../src/http/middlewares/trailing-slash'
 
 async function createApp(): Promise<Hono<Env>> {
   const app = new Hono<Env>()

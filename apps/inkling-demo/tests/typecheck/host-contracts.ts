@@ -4,8 +4,8 @@ import type {
   SnippetItem,
 } from '@kobato/document/types/host-integration-config'
 
-import { useSnippets } from '@/hooks/use-snippets'
-import { fetchEmbed } from '@/utils/fetchEmbed'
+import { useSnippets } from '@kobato/inkling-demo/hooks/use-snippets'
+import { fetchEmbed } from '@kobato/inkling-demo/utils/fetchEmbed'
 
 type IsExact<Left, Right> =
   (<Value>(_: Value) => Value extends Left ? 1 : 2) extends <Value>(_: Value) => Value extends Right ? 1 : 2

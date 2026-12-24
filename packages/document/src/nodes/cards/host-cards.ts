@@ -1,19 +1,22 @@
+import type { CardNodeClass } from '@kobato/document/nodes/assemble-card-node'
+import type { NestedEditorSpec, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
+import type {
+  CardBaseNodeClass,
+  CardMenuDataset,
+  CardMenuEntryCheck,
+} from '@kobato/document/nodes/cards/card-declaration'
+import type { HostCardMenuEntrySpec, HostCardSpec } from '@kobato/document/nodes/cards/host-card-registry'
 import type { MultilineElementTransformer } from '@lexical/markdown'
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
-import type { CardNodeClass } from '../assemble-card-node'
-import type { NestedEditorSpec, TransientPropSpec } from '../base/card-specs'
-import type { CardBaseNodeClass, CardMenuDataset, CardMenuEntryCheck } from './card-declaration'
-import type { HostCardMenuEntrySpec, HostCardSpec } from './host-card-registry'
+import { assembleCardNodeOnce } from '@kobato/document/nodes/assemble-card-node'
+import { InklingDecoratorNode } from '@kobato/document/nodes/base/InklingDecoratorNode'
+import { createCardTransformer } from '@kobato/document/nodes/cards/card-markdown-transformers'
+import { hasHostCard, registerHostCard } from '@kobato/document/nodes/cards/host-card-registry'
+import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
 
-import { assembleCardNodeOnce } from '../assemble-card-node'
-import { InklingDecoratorNode } from '../base/InklingDecoratorNode'
-import { createCardTransformer } from './card-markdown-transformers'
-import { hasHostCard, registerHostCard } from './host-card-registry'
-import { CARD_DECLARATIONS } from './index'
-
-export type { HostCardMenuEntrySpec, HostCardSpec } from './host-card-registry'
+export type { HostCardMenuEntrySpec, HostCardSpec } from '@kobato/document/nodes/cards/host-card-registry'
 
 export interface HostCard<NodeType extends string = string, Spec = unknown> {
   nodeType: NodeType

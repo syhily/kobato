@@ -1,4 +1,4 @@
-import { isOnSiteOrigin, parseAssetUrlPath, STORAGE_ROUTE_PREFIX } from './asset-url'
+import { isOnSiteOrigin, parseAssetUrlPath, STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 
 export type AdminImageKind = 'generic' | 'category' | 'friend'
 

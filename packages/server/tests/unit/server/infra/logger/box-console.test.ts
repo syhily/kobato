@@ -1,7 +1,6 @@
+import { boxLog } from '@kobato/server/infra/logger/box-console'
+import { assertString } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it, vi } from 'vitest'
-
-import { boxLog } from '../../../../../src/infra/logger/box-console'
-import { assertString } from '../../../../utils/assert'
 
 describe('infra/logger/box-console — boxLog', () => {
   it('prints a single-line box in double style by default', () => {

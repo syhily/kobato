@@ -1,6 +1,5 @@
+import { filterAutocompleteSchema } from '@kobato/server/domains/comments/schema'
 import { describe, expect, it } from 'vitest'
-
-import { filterAutocompleteSchema } from '../../../../../src/domains/comments/schema'
 
 describe('filterAutocompleteSchema', () => {
   it('splits ids on commas and trims whitespace', async () => {

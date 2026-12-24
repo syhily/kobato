@@ -1,15 +1,12 @@
-import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
-import { describe, expect, it } from 'vitest'
-
-import { resourceOutputSchema } from '../../src/contracts/primitives'
-import { deviceEnvBeaconOutputSchema, deviceEnvBeaconSchema } from '../../src/contracts/public/analytics'
+import { resourceOutputSchema } from '@kobato/api/contracts/primitives'
+import { deviceEnvBeaconOutputSchema, deviceEnvBeaconSchema } from '@kobato/api/contracts/public/analytics'
 import {
   avatarFindInputSchema,
   avatarFindOutputSchema,
   avatarImageInputSchema,
   avatarImageOutputSchema,
-} from '../../src/contracts/public/avatar'
-import { brandingAssetInputSchema, brandingAssetOutputSchema } from '../../src/contracts/public/branding'
+} from '@kobato/api/contracts/public/avatar'
+import { brandingAssetInputSchema, brandingAssetOutputSchema } from '@kobato/api/contracts/public/branding'
 import {
   commentEditInputSchema,
   commentGetRawOutputSchema,
@@ -27,7 +24,7 @@ import {
   myCommentsOutputSchema,
   ownCommentMutationDto,
   replyCommentOutputSchema,
-} from '../../src/contracts/public/comments'
+} from '@kobato/api/contracts/public/comments'
 import {
   contentArchivesInputSchema,
   contentArchivesOutputSchema,
@@ -48,11 +45,11 @@ import {
   contentSearchInputSchema,
   contentSearchOutputSchema,
   isContentRedirectSignal,
-} from '../../src/contracts/public/content'
-import { feedOutputSchema, feedScopeInputSchema } from '../../src/contracts/public/feeds'
-import { embeddedFontInputSchema, embeddedFontOutputSchema } from '../../src/contracts/public/fonts'
-import { applyFriendSchema, friendsApplyOutputSchema } from '../../src/contracts/public/friends'
-import { githubAvatarOutputSchema, githubReleaseOutputSchema } from '../../src/contracts/public/github'
+} from '@kobato/api/contracts/public/content'
+import { feedOutputSchema, feedScopeInputSchema } from '@kobato/api/contracts/public/feeds'
+import { embeddedFontInputSchema, embeddedFontOutputSchema } from '@kobato/api/contracts/public/fonts'
+import { applyFriendSchema, friendsApplyOutputSchema } from '@kobato/api/contracts/public/friends'
+import { githubAvatarOutputSchema, githubReleaseOutputSchema } from '@kobato/api/contracts/public/github'
 import {
   calendarImageInputSchema,
   calendarImageOutputSchema,
@@ -60,7 +57,7 @@ import {
   imageResolveThumbhashOutputSchema,
   ogImageInputSchema,
   ogImageOutputSchema,
-} from '../../src/contracts/public/images'
+} from '@kobato/api/contracts/public/images'
 import {
   likeDecreaseInput,
   likeDecreaseOutput,
@@ -68,14 +65,14 @@ import {
   likeIncreaseOutput,
   likeValidateInput,
   likeValidateOutput,
-} from '../../src/contracts/public/likes'
-import { musicGetInputSchema, musicGetOutputSchema } from '../../src/contracts/public/music'
+} from '@kobato/api/contracts/public/likes'
+import { musicGetInputSchema, musicGetOutputSchema } from '@kobato/api/contracts/public/music'
 import {
   newsletterConfirmSchema,
   newsletterOkOutputSchema,
   newsletterSubscribeSchema,
   newsletterUnsubscribeSchema,
-} from '../../src/contracts/public/newsletter'
+} from '@kobato/api/contracts/public/newsletter'
 import {
   listNotificationsInput,
   listNotificationsOutput,
@@ -86,52 +83,54 @@ import {
   replyNotificationInput,
   replyNotificationOutput,
   unreadCountOutput,
-} from '../../src/contracts/public/notifications'
+} from '@kobato/api/contracts/public/notifications'
 import {
   publicRumStatusInputSchema,
   publicRumStatusOutputSchema,
   rumIntakeInputSchema,
   rumIntakeOutputSchema,
-} from '../../src/contracts/public/observability'
-import { sitemapInputSchema, sitemapOutputSchema } from '../../src/contracts/public/sitemap'
-import { storageObjectInputSchema, storageObjectOutputSchema } from '../../src/contracts/public/storage'
+} from '@kobato/api/contracts/public/observability'
+import { sitemapInputSchema, sitemapOutputSchema } from '@kobato/api/contracts/public/sitemap'
+import { storageObjectInputSchema, storageObjectOutputSchema } from '@kobato/api/contracts/public/storage'
 import {
   webmentionPublicListOutputSchema,
   webmentionPublicListSchema,
   webmentionReceiveInputSchema,
   webmentionReceiveOutputSchema,
-} from '../../src/contracts/public/webmentions'
-import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { getKobatoMeta } from '../../src/rpc/define-procedure'
-import { publicAnalyticsContract } from '../../src/rpc/public/analytics'
-import { avatarContract } from '../../src/rpc/public/avatar'
-import { brandingContract } from '../../src/rpc/public/branding'
+} from '@kobato/api/contracts/public/webmentions'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { publicAnalyticsContract } from '@kobato/api/rpc/public/analytics'
+import { avatarContract } from '@kobato/api/rpc/public/avatar'
+import { brandingContract } from '@kobato/api/rpc/public/branding'
 import {
   commentsContract,
   commentsOwnContract,
   commentsPublicContract,
   commentsTokenContract,
-} from '../../src/rpc/public/comments'
+} from '@kobato/api/rpc/public/comments'
 import {
   contentBootstrapContract,
   contentCommentsContract,
   contentContract,
   contentDetailContract,
   contentListingsContract,
-} from '../../src/rpc/public/content'
-import { feedsContract } from '../../src/rpc/public/feeds'
-import { fontsContract } from '../../src/rpc/public/fonts'
-import { friendsContract } from '../../src/rpc/public/friends'
-import { githubContract } from '../../src/rpc/public/github'
-import { imagesContract } from '../../src/rpc/public/images'
-import { likesContract } from '../../src/rpc/public/likes'
-import { musicContract } from '../../src/rpc/public/music'
-import { newsletterContract } from '../../src/rpc/public/newsletter'
-import { notificationsContract } from '../../src/rpc/public/notifications'
-import { publicObservabilityContract } from '../../src/rpc/public/observability'
-import { sitemapContract } from '../../src/rpc/public/sitemap'
-import { storageContract } from '../../src/rpc/public/storage'
-import { webmentionsContract } from '../../src/rpc/public/webmentions'
+} from '@kobato/api/rpc/public/content'
+import { feedsContract } from '@kobato/api/rpc/public/feeds'
+import { fontsContract } from '@kobato/api/rpc/public/fonts'
+import { friendsContract } from '@kobato/api/rpc/public/friends'
+import { githubContract } from '@kobato/api/rpc/public/github'
+import { imagesContract } from '@kobato/api/rpc/public/images'
+import { likesContract } from '@kobato/api/rpc/public/likes'
+import { musicContract } from '@kobato/api/rpc/public/music'
+import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
+import { notificationsContract } from '@kobato/api/rpc/public/notifications'
+import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
+import { sitemapContract } from '@kobato/api/rpc/public/sitemap'
+import { storageContract } from '@kobato/api/rpc/public/storage'
+import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
+import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
+import { describe, expect, it } from 'vitest'
 
 interface RouteSpec {
   method: 'GET' | 'POST'

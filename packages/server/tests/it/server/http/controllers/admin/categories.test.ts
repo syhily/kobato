@@ -1,15 +1,14 @@
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { adminCategoriesRouter } from '@kobato/server/http/controllers/admin/categories.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { asc, eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
-import { adminCategoriesRouter } from '../../../../../../src/http/controllers/admin/categories.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
-import '../../../../../../src/render/warmup/content-cache'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

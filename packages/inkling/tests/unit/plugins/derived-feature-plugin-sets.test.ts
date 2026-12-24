@@ -1,9 +1,8 @@
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import { DEFAULT_FEATURE_PLUGINS } from '@kobato/inkling/plugins/DefaultFeaturePlugins'
+import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
 import { describe, expect, it } from 'vitest'
-
-import { CARDLESS_CORE_PLUGINS } from '../../../src/plugins/cardless-core-plugins'
-import { CORE_PLUGINS } from '../../../src/plugins/CorePlugins'
-import { DEFAULT_FEATURE_PLUGINS } from '../../../src/plugins/DefaultFeaturePlugins'
-import { NESTED_CORE_PLUGINS } from '../../../src/plugins/nested-core-plugins'
 
 describe('default feature plugin set', () => {
   it('assigns every entry a unique render key', () => {

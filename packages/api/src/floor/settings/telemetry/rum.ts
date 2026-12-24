@@ -1,6 +1,5 @@
+import { rumClientIdentitySchema } from '@kobato/api/floor/settings/sections/observability'
 import z from 'zod'
-
-import { rumClientIdentitySchema } from '../sections/observability'
 
 export const frontendRumBootstrapSchema = z.strictObject({
   applicationId: z.string().trim().min(1),

@@ -1,17 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
-import { RPCHandler } from '@orpc/server/fetch'
-import { TimeoutHandlerPlugin } from '@orpc/server/plugins'
-import { describe, expect, it } from 'vitest'
-import z from 'zod'
-
 import {
   DEFAULT_RPC_TIMEOUT_MS,
   implementPublic,
   kobatoRpcTimeoutMs,
   kobatoTimeoutInterceptor,
-} from '../../../../src/http/orpc-base'
-import { makePublicCtx } from '../../../utils/mock-ctx'
+} from '@kobato/server/http/orpc-base'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { RPCHandler } from '@orpc/server/fetch'
+import { TimeoutHandlerPlugin } from '@orpc/server/plugins'
+import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 const contract = {
   slow: defineMutation({ requestTimeoutMs: 20 })

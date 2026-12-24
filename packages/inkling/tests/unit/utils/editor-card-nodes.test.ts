@@ -1,9 +1,8 @@
 import { INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/cards/card-commands'
+import { getEditorCardNodes, getRegisteredCardNodes } from '@kobato/inkling/nodes/cards/editor-card-nodes'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { createEditor, DecoratorNode } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import { getEditorCardNodes, getRegisteredCardNodes } from '../../../src/nodes/cards/editor-card-nodes'
-import DEFAULT_NODES from '../../../src/nodes/DefaultNodes'
 
 class UndeclaredCardNode extends DecoratorNode<null> {
   static getType() {

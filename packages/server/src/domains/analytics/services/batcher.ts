@@ -6,9 +6,8 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
 import { appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
 import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
-
-import { ANALYTICS_DEAD_LETTER_PATH } from '../../../infra/data-paths'
-import { getBatcher, registerBatcher, requireBatcher } from '../../../infra/db/batcher-registry'
+import { ANALYTICS_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
+import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
   booleanOrFalse,
   booleanOrNull,
@@ -18,7 +17,7 @@ import {
   oneOfOrNull,
   stringOrEmpty,
   stringOrNull,
-} from '../../../infra/db/field-decoder'
+} from '@kobato/server/infra/db/field-decoder'
 import {
   deserializeDeadLetterJsonLine,
   type FlushResult,
@@ -26,9 +25,9 @@ import {
   replayDeadLetter as replayFromInfra,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
-} from '../../../infra/db/insert-batcher'
-import { getLogger } from '../../../infra/logger'
-import { CallbackSlot, sharedInstance } from '../../../infra/shared-instance'
+} from '@kobato/server/infra/db/insert-batcher'
+import { getLogger } from '@kobato/server/infra/logger'
+import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const BATCHER_NAME = 'AccessLogBatcher'
 

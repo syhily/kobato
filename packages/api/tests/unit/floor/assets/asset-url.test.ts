@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   EMBEDDED_FONT_ROUTE_PREFIX,
   isOnSiteOrigin,
   parseAssetUrlPath,
   STORAGE_ROUTE_PREFIX,
-} from '../../../../src/floor/assets/asset-url'
+} from '@kobato/api/floor/assets/asset-url'
+import { describe, expect, it } from 'vitest'
 
 const HASH = 'a'.repeat(64)
 

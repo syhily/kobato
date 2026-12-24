@@ -1,14 +1,12 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
+import type { MetaRowBase } from '@kobato/server/domains/content/schemas/meta-fields'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
-import type { MetaRowBase } from '../../../../../src/domains/content/schemas/meta-fields'
-
-import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
-
 const { readHeadings, readRevisionProjection, toAdminMetaDto, toAdminRevisionDto } =
-  await import('../../../../../src/domains/content/projection')
+  await import('@kobato/server/domains/content/projection')
 
 function revisionRow(overrides: Partial<ContentRow>): ContentRow {
   const now = overrides.createdAt ?? new Date('2026-05-01T00:00:00.000Z')

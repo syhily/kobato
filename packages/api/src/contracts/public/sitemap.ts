@@ -1,6 +1,5 @@
+import { resourceOutputSchema } from '@kobato/api/contracts/primitives'
 import z from 'zod'
-
-import { resourceOutputSchema } from '../primitives'
 
 export const sitemapInputSchema = z.object({
   ifNoneMatch: z.string().trim().optional(),

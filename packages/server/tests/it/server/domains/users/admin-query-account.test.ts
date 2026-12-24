@@ -2,17 +2,16 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
+import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { createCaptureMailFixture } from '../../../../utils/capture-mail'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-
-const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const admin = await import('../../../../../src/domains/users/services/admin')
-const account = await import('../../../../../src/domains/users/services/account')
+const admin = await import('@kobato/server/domains/users/services/admin')
+const account = await import('@kobato/server/domains/users/services/account')
 const adminQuery = await import('@kobato/db/sqlite/operations/identity/user-admin')
 const userOps = await import('@kobato/db/sqlite/operations/identity/user')
 
@@ -578,7 +577,7 @@ describe('users/services/account — updateAccountPassword', () => {
   it('revokes outstanding credential-bypass tokens on a successful change', async () => {
     const bcrypt = await import('bcryptjs')
     const { issueResetToken, issueSignInLinkToken, issueOtpToken, peekToken } =
-      await import('../../../../../src/domains/auth/verification-tokens')
+      await import('@kobato/server/domains/auth/verification-tokens')
     const hashed = await bcrypt.hash('correct', 4)
     const u = await seedUser({ name: 'P', email: 'p2@example.com', password: hashed })
     const { token } = issueResetToken(db, u.id)

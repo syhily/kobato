@@ -1,9 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/floor/settings/snapshot'
 import { deepFreeze } from '@kobato/test/deep-freeze'
-
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '../../src/floor/settings/snapshot'
 
 export function setBlogSettingsBundleForTests(value: BlogSettingsBundle | null | undefined): void {
   const frozen =

@@ -1,11 +1,7 @@
 import { debounce } from '@kobato/document/utils/index'
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { COMMAND_PRIORITY_LOW, DELETE_CHARACTER_COMMAND, type LexicalEditor } from 'lexical'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-
-import { FloatingFormatToolbar } from '../components/ui/FloatingFormatToolbar'
-import { FloatingLinkToolbar } from '../components/ui/FloatingLinkToolbar'
-import { type HiddenFormat } from './behaviour/format-toolbar'
+import { FloatingFormatToolbar } from '@kobato/inkling/components/ui/FloatingFormatToolbar'
+import { FloatingLinkToolbar } from '@kobato/inkling/components/ui/FloatingLinkToolbar'
+import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
 import {
   createLinkHoverFeed,
   createToolbarRevealFeed,
@@ -14,7 +10,10 @@ import {
   registerToolbarCommands,
   registerToolbarSelectionSync,
   type ToolbarSession,
-} from './behaviour/link-editing'
+} from '@kobato/inkling/plugins/behaviour/link-editing'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { COMMAND_PRIORITY_LOW, DELETE_CHARACTER_COMMAND, type LexicalEditor } from 'lexical'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 export default function FloatingToolbarPlugin({
   anchorElem = document.body,
   isSnippetsEnabled,

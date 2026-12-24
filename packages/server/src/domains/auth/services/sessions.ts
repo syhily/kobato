@@ -10,8 +10,7 @@ import {
   recordSessionLogin as persistSessionLogin,
 } from '@kobato/db/sqlite/operations/identity/session'
 import { findUsersByIds } from '@kobato/db/sqlite/operations/identity/user'
-
-import { resolveSessionMaxAge } from '../session-storage'
+import { resolveSessionMaxAge } from '@kobato/server/domains/auth/session-storage'
 
 const USER_AGENT_MAX_LENGTH = 512
 const MAX_SESSIONS_LISTED = 10_000

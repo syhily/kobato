@@ -1,13 +1,12 @@
+import { formatAudioDuration } from '@kobato/sdk/cards/music-player/format-time'
+import { LyricsPanel } from '@kobato/sdk/cards/music-player/lyrics'
+import { ScrubBar } from '@kobato/sdk/cards/music-player/scrub-bar'
+import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
+import { useMusicPlayback } from '@kobato/sdk/cards/use-music-playback'
+import { useInklingI18n } from '@kobato/sdk/context/InklingHostContext'
 import { cn } from 'cn'
 import { ListMusicIcon, Loader2Icon, PauseIcon, PlayIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { type SyntheticEvent, useState } from 'react'
-
-import { useInklingI18n } from '../../context/InklingHostContext'
-import { useMediaQuery } from '../use-media-query'
-import { useMusicPlayback } from '../use-music-playback'
-import { formatAudioDuration } from './format-time'
-import { LyricsPanel } from './lyrics'
-import { ScrubBar } from './scrub-bar'
 export type MusicPlayerCardProps = {
   name: string
   artist: string

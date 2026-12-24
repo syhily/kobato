@@ -1,6 +1,5 @@
+import { redactUrlForLog, safeHref, safeRedirectPath, tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { describe, expect, it } from 'vitest'
-
-import { redactUrlForLog, safeHref, safeRedirectPath, tryParseUrl } from '../../../../src/floor/utils/safe-url'
 
 describe('client: safe-url utilities', () => {
   describe('safeHref', () => {

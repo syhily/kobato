@@ -4,6 +4,14 @@ import type { Post } from '@kobato/api/floor/catalog/model'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type {
+  DraftPreviewResult,
+  RevisionLifecycle,
+  SaveBodyInput,
+  SaveBodyOutcome,
+} from '@kobato/server/domains/content/lifecycle'
+import type { MetaWriteInput } from '@kobato/server/domains/content/schemas/meta-fields'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -23,25 +31,20 @@ import { findContentById } from '@kobato/db/sqlite/operations/content/entity-rev
 import { removePostSearchIndex, upsertPostSearchIndex } from '@kobato/db/sqlite/operations/content/post-search'
 import { findCategoryById } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
-
-import type { ViewerIdentity } from '../auth/rbac'
-import type { DraftPreviewResult, RevisionLifecycle, SaveBodyInput, SaveBodyOutcome } from '../content/lifecycle'
-import type { MetaWriteInput } from '../content/schemas/meta-fields'
-
-import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { computeBodyText } from '../../infra/lexical/lexical-projection'
-import { getLogger } from '../../infra/logger'
-import { resolveSlug } from '../../infra/slug/resolve'
-import { canEditPost } from '../auth/rbac'
-import { invalidateContent } from '../content/invalidate'
-import { loadDraftPreviewBySlug, recordForceOverwriteAudit, saveBody } from '../content/lifecycle'
-import { rescheduleScheduledPublish } from '../content/scheduled-publish'
-import { isLive, isPromoted } from '../content/schemas/live-gate'
-import { resolveContentLanguage } from '../content/schemas/meta-fields'
-import { rethrowSlugConflict } from '../content/slug-conflict'
-import { resolveCategoryName, toAdminPostDto, toCmsPost } from './projection'
-import { runPostPublishHooks } from './publish-hooks'
-import { indexPostFromRevision } from './services/search-index'
+import { canEditPost } from '@kobato/server/domains/auth/rbac'
+import { invalidateContent } from '@kobato/server/domains/content/invalidate'
+import { loadDraftPreviewBySlug, recordForceOverwriteAudit, saveBody } from '@kobato/server/domains/content/lifecycle'
+import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
+import { isLive, isPromoted } from '@kobato/server/domains/content/schemas/live-gate'
+import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
+import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
+import { resolveCategoryName, toAdminPostDto, toCmsPost } from '@kobato/server/domains/posts/projection'
+import { runPostPublishHooks } from '@kobato/server/domains/posts/publish-hooks'
+import { indexPostFromRevision } from '@kobato/server/domains/posts/services/search-index'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { computeBodyText } from '@kobato/server/infra/lexical/lexical-projection'
+import { getLogger } from '@kobato/server/infra/logger'
+import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 const log = getLogger('posts.mutations')
 

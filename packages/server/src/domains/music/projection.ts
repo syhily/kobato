@@ -1,7 +1,7 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
-import { resolveAssetUrl } from '../../infra/storage/public-url'
+import { resolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 
 export function toAdminMusicDto(
   row: MusicRow & { uploaderName?: string | null },

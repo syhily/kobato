@@ -1,12 +1,11 @@
-import z from 'zod'
-
 import {
   STORAGE_ENDPOINT_HTTPS_MESSAGE,
   STORAGE_URL_TEMPLATE_MESSAGE,
   isSafeStorageEndpoint,
   isSafeStorageUrlTemplate,
-} from '../../floor/settings/sections/assets'
-import { isMemberOf } from '../../floor/utils/type-guards'
+} from '@kobato/api/floor/settings/sections/assets'
+import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
+import z from 'zod'
 
 export const STORAGE_MIGRATION_IN_FLIGHT_PHASES = ['copying', 'switching', 'catching-up'] as const
 export type StorageMigrationInFlightPhase = (typeof STORAGE_MIGRATION_IN_FLIGHT_PHASES)[number]

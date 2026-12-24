@@ -1,26 +1,25 @@
+import type { Env } from '@kobato/server/http/hono-env'
+
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { PRE_INSTALL_TIME_ZONE, resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
+import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
+import { makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import type { Env } from '../../../../src/http/hono-env'
-
-import { PRE_INSTALL_TIME_ZONE, resolveAppLocalization } from '../../../../src/floor/settings/app-localization'
-import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '../../../../src/floor/settings/snapshot'
-import { resetBlogSettingsForTests } from '../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../utils/integration-db'
-import { makeRequestContext } from '../../../utils/request-context'
-import { makeSession } from '../../../utils/session'
 
 const db = getTestDb()
 const CSRF = 'cold-boot-csrf-token'
 
-const { onErrorHandler } = await import('../../../../src/http/errors')
-const { createApiApp } = await import('../../../../src/http/app')
+const { onErrorHandler } = await import('@kobato/server/http/errors')
+const { createApiApp } = await import('@kobato/server/http/app')
 const { buildInstallSectionRows, seedInstallSections } =
-  await import('../../../../src/domains/settings/services/install-flow')
+  await import('@kobato/server/domains/settings/services/install-flow')
 
 function seedInstalledSite(overrides: { locale: 'zh-TW'; timeZone: string; maxRequestBodySize?: number }): void {
   const built = buildInstallSectionRows({

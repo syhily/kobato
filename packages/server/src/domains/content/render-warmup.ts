@@ -1,4 +1,4 @@
-import { CallbackSlot, sharedInstance } from '../../infra/shared-instance'
+import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 export interface OgWarmTarget {
   slug: string

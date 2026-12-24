@@ -4,9 +4,8 @@ import {
   markNotificationsUnread as markUnread,
   countUnreadNotifications as unreadCount,
 } from '@kobato/db/sqlite/operations/engagement/notification'
-
-import { getThread, listInbox, replyToThread } from '../../../domains/notifications/service'
-import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '../../orpc-base'
+import { getThread, listInbox, replyToThread } from '@kobato/server/domains/notifications/service'
+import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '@kobato/server/http/orpc-base'
 
 const impl = implementAuthed(notificationsContract)
 

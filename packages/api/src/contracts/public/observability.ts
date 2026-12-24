@@ -1,6 +1,5 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
 
 export const RUM_INTAKE_PATH = '/api/rum/intake'
 

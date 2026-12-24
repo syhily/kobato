@@ -1,10 +1,9 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { NewWebmention, WebmentionRow } from '@kobato/db/sqlite/types'
+
+import { findWebmentionByPair, insertWebmentionRow } from '@kobato/db/sqlite/operations/engagement/webmention'
+import { webmention } from '@kobato/db/sqlite/schema/webmention'
 import { and, asc, eq, gte, isNull, lt, lte, or, sql } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { NewWebmention, WebmentionRow } from '../../types'
-
-import { webmention } from '../../schema/webmention'
-import { findWebmentionByPair, insertWebmentionRow } from './webmention'
 
 export const WEBMENTION_REVERIFY_INTERVAL_MS = 24 * 60 * 60 * 1000
 

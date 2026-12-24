@@ -1,14 +1,13 @@
 import type { NodeKey } from 'lexical'
 
+import GifSelector from '@kobato/inkling/components/ui/GifSelector'
+import { useInklingGifSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useGifBrowser } from '@kobato/inkling/hooks/useGifBrowser'
+import { useSelectorPlaceholderLifecycle } from '@kobato/inkling/hooks/useSelectorPlaceholderLifecycle'
+import { INSERT_FROM_GIF_COMMAND } from '@kobato/inkling/plugins/behaviour/selector-insertion'
+import { getGifProviderConfig, type GifProviderConfig } from '@kobato/inkling/services/gif'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import React from 'react'
-
-import { useInklingGifSettings } from '../../context/InklingHostIntegrationContext'
-import { useGifBrowser } from '../../hooks/useGifBrowser'
-import { useSelectorPlaceholderLifecycle } from '../../hooks/useSelectorPlaceholderLifecycle'
-import { INSERT_FROM_GIF_COMMAND } from '../../plugins/behaviour/selector-insertion'
-import { getGifProviderConfig, type GifProviderConfig } from '../../services/gif'
-import GifSelector from './GifSelector'
 
 interface GifPluginProps {
   nodeKey: NodeKey

@@ -1,7 +1,6 @@
 import { isInMemoryPath } from '@kobato/db/sqlite/database'
+import { resolveAnalyticsPath, resolveDatabasePath } from '@kobato/server/infra/db/paths'
 import { describe, expect, it } from 'vitest'
-
-import { resolveAnalyticsPath, resolveDatabasePath } from '../../../../../src/infra/db/paths'
 
 describe('storage path resolvers', () => {
   it('passes :memory: through instead of resolving it to a cwd file', () => {

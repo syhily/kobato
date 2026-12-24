@@ -1,6 +1,5 @@
+import { AsideNode as BaseAsideNode } from '@kobato/document/nodes/base/nodes/aside/AsideNode'
 import { addClassNamesToElement, $createParagraphNode, type EditorConfig } from 'lexical'
-
-import { AsideNode as BaseAsideNode } from './base/nodes/aside/AsideNode'
 
 export class AsideNode extends BaseAsideNode {
   createDOM(config: EditorConfig) {

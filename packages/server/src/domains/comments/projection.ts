@@ -1,15 +1,13 @@
 import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 import type { PendingCommentRow } from '@kobato/db/sqlite/operations/engagement/comment'
+import type { AdminComment, CommentAndUser, CommentItem } from '@kobato/server/domains/comments/types'
 import type z from 'zod'
 
 import { type CommentItemWire, type LatestComment, commentBaseDto } from '@kobato/api/contracts/public/comments'
-
-import type { AdminComment, CommentAndUser, CommentItem } from './types'
-
-import { entityPermalink, trimSiteSuffix } from '../content/urls'
-import { withCommentBadgeTextColor } from './badge'
-import { toCommentMarkdown } from './services/comment-body'
+import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
+import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
+import { entityPermalink, trimSiteSuffix } from '@kobato/server/domains/content/urls'
 
 type _publicWireKeyParity = Assert<
   Equals<keyof z.output<typeof commentBaseDto>, keyof Omit<CommentAndUser, 'ua' | 'ip' | 'email'>>

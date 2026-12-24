@@ -13,18 +13,17 @@ import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { serverMessagesZhCN } from '@kobato/server/floor/i18n/messages/server/zh-CN'
+import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
+import { weakEtag } from '@kobato/server/infra/http/etag'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { serverMessagesZhCN } from '../../../../src/floor/i18n/messages/server/zh-CN'
-import { getBlogSettingsSnapshotSync } from '../../../../src/floor/settings/snapshot'
-import { weakEtag } from '../../../../src/infra/http/etag'
-import { __resetRateLimitsForTests } from '../../../../src/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '../../../utils/lexical'
-import { makeAuthedCtx, makePublicCtx } from '../../../utils/mock-ctx'
-import { callRpc, parseRpcJson } from '../../../utils/rpc-call'
 
 const db = getTestDb()
 
@@ -180,7 +179,7 @@ describe('content.bootstrap', () => {
   it('carries the active frontend RUM bootstrap and null when the gate is inactive', async () => {
     const gateToken = {}
     const { activateFrontendGate, __resetFrontendGateForTests } =
-      await import('../../../../src/infra/trace/frontend-gate')
+      await import('@kobato/server/infra/trace/frontend-gate')
     const bootstrap = {
       applicationId: 'kobato-web',
       service: 'kobato',

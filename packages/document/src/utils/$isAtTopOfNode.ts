@@ -1,4 +1,4 @@
-import { getTopLevelNativeElement } from './get-top-level-native-element'
+import { getTopLevelNativeElement } from '@kobato/document/utils/get-top-level-native-element'
 
 export function $isAtTopOfNode(nativeSelection: Selection, threshold = 10): boolean | undefined {
   const range = nativeSelection.getRangeAt(0).cloneRange()

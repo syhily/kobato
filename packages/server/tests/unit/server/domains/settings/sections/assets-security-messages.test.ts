@@ -1,10 +1,9 @@
 import { assetsValidationMessages, assetsWriteSchema } from '@kobato/api/floor/settings/sections/assets'
 import { securitySchema, securityValidationMessages } from '@kobato/api/floor/settings/sections/security'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { zodIssuesToWire } from '@kobato/server/infra/http/errors'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
-
-import { zodIssuesToWire } from '../../../../../../src/infra/http/errors'
-import { assertRecord } from '../../../../../utils/assert'
 
 function issueOf(
   schema: { safeParse: (input: unknown) => { success: boolean; error?: { issues: unknown[] } } },

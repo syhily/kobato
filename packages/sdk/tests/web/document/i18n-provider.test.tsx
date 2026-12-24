@@ -1,18 +1,16 @@
 import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { Logger } from '@kobato/sdk/document/logger'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { I18nProvider, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Logger } from '../../../src/document/logger'
-
-import { I18nProvider, useI18n } from '../../../src/document/I18nProvider'
-
 const logWarn = vi.hoisted(() => vi.fn())
 
-vi.mock('../../../src/document/logger', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/document/logger')>('../../../src/document/logger')
+vi.mock('@kobato/sdk/document/logger', async () => {
+  const actual = await vi.importActual<typeof import('@kobato/sdk/document/logger')>('@kobato/sdk/document/logger')
   const mockLogger: Logger = {
     debug: vi.fn(),
     info: vi.fn(),

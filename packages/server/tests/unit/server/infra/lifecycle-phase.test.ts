@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it } from 'vitest'
-
 import {
   __getLifecycleContainer,
   getServerPhase,
   setServerPhase,
   type ServerPhase,
-} from '../../../../src/infra/lifecycle'
+} from '@kobato/server/infra/lifecycle'
+import { afterEach, describe, expect, it } from 'vitest'
 
 function resetTo(phase: ServerPhase): void {
   const c = __getLifecycleContainer()

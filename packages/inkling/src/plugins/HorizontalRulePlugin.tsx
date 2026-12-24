@@ -1,7 +1,9 @@
+import {
+  registerHorizontalRuleInsert,
+  registerHorizontalRuleScan,
+} from '@kobato/inkling/plugins/behaviour/horizontal-rule'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
-
-import { registerHorizontalRuleInsert, registerHorizontalRuleScan } from './behaviour/horizontal-rule'
 
 export const HorizontalRulePlugin = () => {
   const [editor] = useLexicalComposerContext()

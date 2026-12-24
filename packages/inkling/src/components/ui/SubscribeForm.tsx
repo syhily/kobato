@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react'
 
-import { cx } from '../../utils/cx'
-import { Button } from './Button'
+import { Button } from '@kobato/inkling/components/ui/Button'
+import { cx } from '@kobato/inkling/utils/cx'
 
 export function SubscribeForm({
   dataTestId,

@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle } from './types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 export interface CspInput {
   bundle: BlogSettingsBundle | null

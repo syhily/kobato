@@ -1,8 +1,7 @@
+import type { CleanBasicHtmlOptions } from '@kobato/document/html/clean-basic-html/index'
 import type { EditorState, Klass, LexicalEditor, LexicalNode, LexicalNodeReplacement } from 'lexical'
 
-import type { CleanBasicHtmlOptions } from '../../html/clean-basic-html/index'
-
-import { fileOr } from '../../utils/value-guards'
+import { fileOr } from '@kobato/document/utils/value-guards'
 
 export interface DecoratorNodeProperty<Name extends string = string, Default = unknown> {
   name: Name

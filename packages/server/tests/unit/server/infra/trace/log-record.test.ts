@@ -1,6 +1,5 @@
+import { LOG_BODY_MAX_LENGTH, LOG_LINE_MAX_BYTES, projectLogLine } from '@kobato/server/infra/trace/log-record'
 import { describe, expect, it } from 'vitest'
-
-import { LOG_BODY_MAX_LENGTH, LOG_LINE_MAX_BYTES, projectLogLine } from '../../../../../src/infra/trace/log-record'
 
 const NOW = Date.UTC(2026, 0, 2, 3, 4, 5)
 const SEVERITY_BY_LEVEL: Record<string, number> = { info: 9, warn: 13, error: 17, fatal: 21 }

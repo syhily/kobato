@@ -15,11 +15,10 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/document/markdown/round-trip'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { defineCard, type HostCard } from '@kobato/document/nodes/cards/host-cards'
+import { getHostCardNodes } from '@kobato/inkling/nodes/cards/host-card-nodes'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import { getHostCardNodes } from '../../../src/nodes/cards/host-card-nodes'
 
 function inklingCard(card: string, data: Record<string, unknown>) {
   return '```inkling:' + card + '\n' + JSON.stringify(data) + '\n```'

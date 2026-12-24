@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   fromKeyValues,
   isDefined,
@@ -7,7 +5,8 @@ import {
   isRecord,
   typedEntries,
   typedKeys,
-} from '../../../src/floor/utils/type-guards'
+} from '@kobato/api/floor/utils/type-guards'
+import { describe, expect, it } from 'vitest'
 
 describe('floor/utils/type-guards — isRecord', () => {
   it('accepts plain objects, null-prototype objects, and class instances such as Error', () => {

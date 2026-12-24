@@ -1,9 +1,8 @@
+import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '../../../../../src/infra/trace/config'
 
 const fileStoreMock = vi.hoisted(() => ({
   getItemWithExpiry: vi.fn<(bucket: string, key: string) => Promise<{ value: unknown; expiresAtMs: number } | null>>(),
@@ -18,15 +17,14 @@ const fileStoreMock = vi.hoisted(() => ({
   trashBucketSync: vi.fn<(bucket: string) => void>(),
 }))
 
-vi.mock('../../../../../src/infra/cache/file-store', () => fileStoreMock)
+vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
+import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { get, through } from '@kobato/server/infra/cache/registry'
+import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
+import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf, pointValue } from '@kobato/test/in-memory-metric-reader'
-
-import { TRACE_METRIC_NAMES } from '../../../../../src/floor/settings/telemetry/metrics'
-import { __resetMemoryCacheForTests } from '../../../../../src/infra/cache/memory-store'
-import { get, through } from '../../../../../src/infra/cache/registry'
-import { __resetTraceFacadeForTests } from '../../../../../src/infra/trace/facade'
-import { startTraceRuntime, stopTraceRuntime } from '../../../../../src/infra/trace/runtime'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

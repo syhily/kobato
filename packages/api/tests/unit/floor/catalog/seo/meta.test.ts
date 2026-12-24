@@ -1,7 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import type { RouteSeoOptions, SeoMetaDescriptor } from '../../../../../src/floor/catalog/seo/meta'
-import type { BlogSettingsBundle } from '../../../../../src/floor/settings/types'
+import type { RouteSeoOptions, SeoMetaDescriptor } from '@kobato/api/floor/catalog/seo/meta'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import {
   bundleFromMatches,
@@ -11,11 +9,12 @@ import {
   routeMeta,
   seoForPage,
   seoForPost,
-} from '../../../../../src/floor/catalog/seo/meta'
-import { fallbackMessages } from '../../../../../src/floor/i18n/fallback-messages'
-import { uiMessagesEnUS } from '../../../../../src/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '../../../../../src/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '../../../../../src/floor/i18n/messages/ui/zh-TW'
+} from '@kobato/api/floor/catalog/seo/meta'
+import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const fixture: BlogSettingsBundle = {
   siteIdentity: {

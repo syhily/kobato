@@ -1,9 +1,8 @@
+import type { Env } from '@kobato/server/http/hono-env'
 import type { MiddlewareHandler } from 'hono'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_BASE_PATHS, TUS_VERSION } from '@kobato/api/contracts/primitives'
-
-import type { Env } from '../hono-env'
 
 const TUS_CAPABILITY_HEADERS: Readonly<Record<string, string>> = {
   'Tus-Version': TUS_VERSION,

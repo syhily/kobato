@@ -1,7 +1,6 @@
+import { startOrpcInstrumentation } from '@kobato/server/infra/trace/orpc-instrumentation'
 import { TracerProvider } from '@opentelemetry/sdk-trace'
 import { describe, expect, it } from 'vitest'
-
-import { startOrpcInstrumentation } from '../../../../../src/infra/trace/orpc-instrumentation'
 
 describe('startOrpcInstrumentation', () => {
   it('never throws and always hands back an idempotent cleanup', () => {

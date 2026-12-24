@@ -1,9 +1,8 @@
+import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
+
 import { getImageSrcset } from '@kobato/api/floor/assets/images'
 import { isRecord, typedDefault } from '@kobato/api/floor/utils/type-guards'
-
-import type { DecoratorNodeProperty } from '../../nodes/base/card-specs'
-import type { CardImportSpec } from '../../nodes/base/import-spec'
-
 import {
   absolutizeAssetSrcForFeed,
   type CardRenderContext,
@@ -11,7 +10,7 @@ import {
   elementFromHtml,
   htmlToPlainText,
   isFeedVariantRender,
-} from './card-html'
+} from '@kobato/document/headless/cards/card-html'
 
 export const KOBATO_IMAGE_LAYOUTS = ['left', 'center', 'right'] as const
 export type KobatoImageLayout = (typeof KOBATO_IMAGE_LAYOUTS)[number]

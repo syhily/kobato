@@ -1,20 +1,19 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../../src/infra/logger'
-import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
-
 const runArchiveJob = vi
-  .spyOn(await import('../../../../../../src/domains/audit/services/archive'), 'runArchiveJob')
+  .spyOn(await import('@kobato/server/domains/audit/services/archive'), 'runArchiveJob')
   .mockResolvedValue(unsafeCast<never>(undefined))
 const db = {}
 
 const ADVANCE_TO_NEXT_RUN_MS = 86_400_000 + 1_000
 
-const { rescheduleArchive } = await import('../../../../../../src/domains/audit/services/scheduler')
-const { setJobHandleGetter, stopAllScheduledJobs } = await import('../../../../../../src/infra/job-registry')
-const { wireJobRunRecorder } = await import('../../../../../../src/infra/db/job-run-recorder')
+const { rescheduleArchive } = await import('@kobato/server/domains/audit/services/scheduler')
+const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
+const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
 
 let currentDb = db
 setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })

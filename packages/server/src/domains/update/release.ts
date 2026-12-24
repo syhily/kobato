@@ -1,14 +1,13 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import { APP_REPOSITORY } from '../../infra/app-identity'
-import { through } from '../../infra/cache/registry'
+import { APP_REPOSITORY } from '@kobato/server/infra/app-identity'
+import { through } from '@kobato/server/infra/cache/registry'
 import {
   ReleaseFeedError,
   fetchReleaseFeed,
   releaseAssetsBaseUrl,
   updateFeedUrl,
-} from '../../infra/distribution/update-feed'
-import { DomainError, descriptorFor } from '../../infra/http/errors'
+} from '@kobato/server/infra/distribution/update-feed'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface LatestRelease {
   tagName: string

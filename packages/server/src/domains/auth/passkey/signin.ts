@@ -1,13 +1,12 @@
+import type { AuthFlowResult, SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
+
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import type { AuthFlowResult, SigninFlowContext } from '../services/shared'
-
-import { DomainError } from '../../../infra/http/errors'
-import { tryPasskeyAuthFinishRateLimit } from '../../../infra/rate-limit'
-import { establishLoginSession } from '../primitives'
-import { authFlowError } from '../services/shared'
-import { isPasskeyEnabled } from './gate'
-import { verifyAuthenticationResponse } from './service'
+import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
+import { verifyAuthenticationResponse } from '@kobato/server/domains/auth/passkey/service'
+import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
+import { authFlowError } from '@kobato/server/domains/auth/services/shared'
+import { DomainError } from '@kobato/server/infra/http/errors'
+import { tryPasskeyAuthFinishRateLimit } from '@kobato/server/infra/rate-limit'
 
 export async function signInWithPasskey(
   ctx: SigninFlowContext,

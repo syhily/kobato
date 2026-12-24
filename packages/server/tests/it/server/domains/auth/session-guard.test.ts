@@ -1,17 +1,16 @@
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import type { ViewerIdentity } from '../../../../../src/domains/auth/rbac'
-
-import { findSessionMeta, recordSessionLogin } from '../../../../../src/domains/auth/services/sessions'
+import { findSessionMeta, recordSessionLogin } from '@kobato/server/domains/auth/services/sessions'
 import {
   revokeAllSessionsWithGuard,
   revokeOwnSessionWithGuard,
   revokeSessionWithGuard,
-} from '../../../../../src/domains/auth/session-guard'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+} from '@kobato/server/domains/auth/session-guard'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   INSERT_AUDIO_COMMAND,
   INSERT_BOOKMARK_COMMAND,
@@ -19,9 +17,10 @@ import {
   OPEN_IMAGE_LIBRARY_COMMAND,
   resolveCardInsertCommand,
   resolveCardMenuCommand,
-} from '../../../src/nodes/cards/card-commands'
-import { CARD_MARKDOWN_DECLARATIONS } from '../../../src/nodes/cards/card-markdown-transformers'
-import { CARD_DECLARATIONS } from '../../../src/nodes/cards/index'
+} from '@kobato/document/nodes/cards/card-commands'
+import { CARD_MARKDOWN_DECLARATIONS } from '@kobato/document/nodes/cards/card-markdown-transformers'
+import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
+import { describe, expect, it } from 'vitest'
 
 const EXPECTED_INSERT_COMMANDS = {
   audio: INSERT_AUDIO_COMMAND,

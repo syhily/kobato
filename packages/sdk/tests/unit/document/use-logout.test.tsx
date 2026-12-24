@@ -1,18 +1,16 @@
 // @vitest-environment happy-dom
 
+import type { DocumentFacts } from '@kobato/sdk/document/document-facts-context'
 import type { ReactNode } from 'react'
 
+import { setCsrfToken } from '@kobato/sdk/browser/client'
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { useLogout } from '@kobato/sdk/document/use-logout'
+import { installStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
+import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { ORPCError } from '@orpc/server'
 import { renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import type { DocumentFacts } from '../../../src/document/document-facts-context'
-
-import { setCsrfToken } from '../../../src/browser/client'
-import { DocumentFactsProvider } from '../../../src/document/document-facts-context'
-import { useLogout } from '../../../src/document/use-logout'
-import { installStubKobatoFetch } from '../../../src/testing/stub-kobato'
-import { documentFactsFor } from '../../utils/document-facts'
 
 const assignMock = vi.fn()
 Object.defineProperty(window.location, 'assign', { configurable: true, writable: true, value: assignMock })
@@ -34,7 +32,7 @@ afterEach(() => {
 
 describe('document/useLogout', () => {
   it('reads the CSRF token from document facts without callers setting a global token', async () => {
-    const { orpc } = await import('../../../src/browser/client')
+    const { orpc } = await import('@kobato/sdk/browser/client')
     expect(orpc).toBeDefined()
     const stub = installStubKobatoFetch({ 'account.auth.logout': () => ({ type: 'redirect', to: '/admin' }) })
     try {

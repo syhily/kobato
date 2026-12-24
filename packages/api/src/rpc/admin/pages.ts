@@ -7,10 +7,10 @@ import {
   listPagesOutputDto,
   listPagesSchema,
   upsertPageMetaSchema,
-} from '../../contracts/admin/pages'
-import { defineMutation, defineQuery } from '../define-procedure'
-import { contentEntityContract } from './content-entity'
-import { revisionContract } from './revision'
+} from '@kobato/api/contracts/admin/pages'
+import { contentEntityContract } from '@kobato/api/rpc/admin/content-entity'
+import { revisionContract } from '@kobato/api/rpc/admin/revision'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 const entityVerbs = contentEntityContract({
   idInput: adminPageIdInput,

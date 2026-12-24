@@ -1,9 +1,8 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { NewNewsletterSubscriber, NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
+
+import { newsletterSubscriber } from '@kobato/db/sqlite/schema/newsletter'
 import { eq } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { NewNewsletterSubscriber, NewsletterSubscriberRow } from '../../types'
-
-import { newsletterSubscriber } from '../../schema/newsletter'
 
 export async function findSubscriberByEmail(db: Database, email: string): Promise<NewsletterSubscriberRow | null> {
   const rows = await db.select().from(newsletterSubscriber).where(eq(newsletterSubscriber.email, email)).limit(1)

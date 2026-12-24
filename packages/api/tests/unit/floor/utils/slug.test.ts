@@ -1,6 +1,5 @@
+import { SLUG_MAX, SLUG_PATTERN, slugShapeSchema, toSlug } from '@kobato/api/floor/utils/slug'
 import { describe, expect, it } from 'vitest'
-
-import { SLUG_MAX, SLUG_PATTERN, slugShapeSchema, toSlug } from '../../../../src/floor/utils/slug'
 
 const MIXED_INPUTS = [
   'Heading 1',

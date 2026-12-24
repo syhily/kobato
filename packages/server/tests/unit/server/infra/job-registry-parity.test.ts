@@ -1,20 +1,19 @@
 import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 
 import { TASK_CATALOG, TASK_KEYS } from '@kobato/api/contracts/admin/jobs'
+import { __registeredJobsForTests } from '@kobato/server/infra/job-registry'
 import { describe, expect, it } from 'vitest'
-
-import { __registeredJobsForTests } from '../../../../src/infra/job-registry'
-import '../../../../src/bootstrap/analytics-lifecycle'
-import '../../../../src/domains/analytics/geoip/scheduler'
-import '../../../../src/domains/audit/services/scheduler'
-import '../../../../src/domains/auth/token-purge-scheduler'
-import '../../../../src/domains/backup/pending-uploads'
-import '../../../../src/domains/backup/scheduler'
-import '../../../../src/domains/content/scheduled-publish'
-import '../../../../src/domains/webmentions/scheduler'
-import '../../../../src/infra/cache/kv-maintenance'
-import '../../../../src/infra/db/maintenance'
-import '../../../../src/infra/uploads/sweep'
+import '@kobato/server/bootstrap/analytics-lifecycle'
+import '@kobato/server/domains/analytics/geoip/scheduler'
+import '@kobato/server/domains/audit/services/scheduler'
+import '@kobato/server/domains/auth/token-purge-scheduler'
+import '@kobato/server/domains/backup/pending-uploads'
+import '@kobato/server/domains/backup/scheduler'
+import '@kobato/server/domains/content/scheduled-publish'
+import '@kobato/server/domains/webmentions/scheduler'
+import '@kobato/server/infra/cache/kv-maintenance'
+import '@kobato/server/infra/db/maintenance'
+import '@kobato/server/infra/uploads/sweep'
 
 describe('job registry — production parity', () => {
   it('carries every scheduled catalog key exactly once under unique job names', () => {

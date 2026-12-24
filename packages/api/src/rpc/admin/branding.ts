@@ -3,8 +3,8 @@ import {
   adminBrandingClearOutputDto,
   adminBrandingUploadInput,
   adminBrandingUploadOutputDto,
-} from '../../contracts/admin/branding'
-import { defineMutation } from '../define-procedure'
+} from '@kobato/api/contracts/admin/branding'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminBrandingContract = {
   clear: defineMutation().input(adminBrandingClearInput).output(adminBrandingClearOutputDto),

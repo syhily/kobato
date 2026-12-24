@@ -1,9 +1,8 @@
+import { useTKHandle } from '@kobato/inkling/context/composer-handles'
+import { createTKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
+import { createTKHandleWrapper } from '@kobato/inkling/tests/utils/tk-handle'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { useTKHandle } from '../../../../src/context/composer-handles'
-import { createTKHandle } from '../../../../src/plugins/behaviour/tk-handle'
-import { createTKHandleWrapper } from '../../../utils/tk-handle'
 
 describe('createTKHandle', () => {
   beforeEach(() => {

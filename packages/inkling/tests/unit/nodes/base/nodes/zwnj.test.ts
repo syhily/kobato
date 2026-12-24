@@ -1,10 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 
 import { ZWNJNode, $createZWNJNode, $isZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
+import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { editorTest } from '../../../../utils/test-editor'
 
 const editorNodes = [ZWNJNode]
 

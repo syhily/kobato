@@ -1,10 +1,13 @@
+import {
+  focusEditorAt,
+  insertParagraphAt,
+  lastNodeIsDecorator,
+} from '@kobato/inkling/plugins/behaviour/external-control'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { DRAG_DROP_PASTE } from '@lexical/rich-text'
 import { $canShowPlaceholder } from '@lexical/text'
 import { type LexicalEditor } from 'lexical'
 import { useEffect } from 'react'
-
-import { focusEditorAt, insertParagraphAt, lastNodeIsDecorator } from './behaviour/external-control'
 export interface ExternalControlAPI {
   editorInstance: LexicalEditor
   serialize: () => string

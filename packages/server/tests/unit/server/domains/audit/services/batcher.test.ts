@@ -3,15 +3,10 @@ import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { flushAuditLog, pushAuditEvent, replayDeadLetterAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import {
-  flushAuditLog,
-  pushAuditEvent,
-  replayDeadLetterAuditLog,
-} from '../../../../../../src/domains/audit/services/batcher'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle } from '../../../../../utils/integration-db'
 
 let handle: DatabaseHandle
 

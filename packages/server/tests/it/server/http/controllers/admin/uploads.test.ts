@@ -1,5 +1,6 @@
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { BRANDING_UPLOAD_MAX_BYTES } from '@kobato/api/contracts/admin/branding'
@@ -16,26 +17,23 @@ import {
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { randomUUID } from 'node:crypto'
-import { writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { BlogSession } from '../../../../../../src/domains/auth/session-storage'
-
-import { __resetRateLimitsForTests, tryKeyedRateLimit } from '../../../../../../src/infra/rate-limit'
-import { createStagedUpload, readStagedUpload } from '../../../../../../src/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { adminSession, authorSession, emptySession } from '../../../../../utils/session'
+import { __resetRateLimitsForTests, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { createStagedUpload, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { adminSession, authorSession, emptySession } from '@kobato/server/tests/utils/session'
 import {
   MIB,
   STAGED_UPLOADS_T0 as T0,
   adminUploadPayload,
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
-} from '../../../../../utils/staged-uploads'
-import { createRpcApp, rpcFailure, rpcPost, rpcTicket } from '../../../../../utils/tus-harness'
+} from '@kobato/server/tests/utils/staged-uploads'
+import { createRpcApp, rpcFailure, rpcPost, rpcTicket } from '@kobato/server/tests/utils/tus-harness'
+import { randomUUID } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
 

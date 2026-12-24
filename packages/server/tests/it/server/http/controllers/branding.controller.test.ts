@@ -1,17 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { __setStorageDirForTests } from '../../../../../src/infra/data-paths'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { getTestDb } from '../../../../utils/integration-db'
-import { makePublicCtx } from '../../../../utils/mock-ctx'
-
-const { brandingRouter } = await import('../../../../../src/http/controllers/public/branding.controller')
+const { brandingRouter } = await import('@kobato/server/http/controllers/public/branding.controller')
 
 import type { BrandingAssetInput } from '@kobato/api/contracts/public/branding'
 import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'

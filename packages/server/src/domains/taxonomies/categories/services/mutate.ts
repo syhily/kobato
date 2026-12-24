@@ -1,6 +1,8 @@
 import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { CategoryRow } from '@kobato/db/sqlite/types'
+import type { OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
+import type { UpsertCategoryInputs } from '@kobato/server/domains/taxonomies/categories/projection'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { countPostsByTaxonomy, listPostTitlesByCategoryId } from '@kobato/db/sqlite/operations/content/post-taxonomy'
@@ -14,21 +16,17 @@ import {
   updateCategory,
   findCategoryBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
-
-import type { OgWarmTarget } from '../../../content/render-warmup'
-import type { UpsertCategoryInputs } from '../projection'
-
-import { requireSettingsSection } from '../../../../floor/settings/snapshot'
-import { DomainError, descriptorFor } from '../../../../infra/http/errors'
-import { resolveSlug } from '../../../../infra/slug/resolve'
-import { invalidateContent } from '../../../content/invalidate'
+import { invalidateContent } from '@kobato/server/domains/content/invalidate'
+import { toAdminCategoryDto } from '@kobato/server/domains/taxonomies/categories/projection'
 import {
   deleteAdminTaxonomy,
   ensureUniqueOnCreateTaxonomy,
   ensureUniqueOnUpdateTaxonomy,
   taxonomyNotFound,
-} from '../../shared'
-import { toAdminCategoryDto } from '../projection'
+} from '@kobato/server/domains/taxonomies/shared'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 function categoryOgTarget(row: CategoryRow): OgWarmTarget {
   return {

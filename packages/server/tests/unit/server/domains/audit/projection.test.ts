@@ -3,7 +3,7 @@ import type { AuditLogRow } from '@kobato/db/sqlite/schema/config'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-const { toAuditLogItemDto } = await import('../../../../../src/domains/audit/projection')
+const { toAuditLogItemDto } = await import('@kobato/server/domains/audit/projection')
 
 describe('audit/projection — toAuditLogItemDto', () => {
   it('maps a row to the item DTO', () => {

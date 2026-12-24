@@ -1,13 +1,12 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createHorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { HtmlOutputPlugin } from '@kobato/inkling/plugins/HtmlOutputPlugin'
+import { renderInComposer, type ComposerKit, type ComposerRenderedHook } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import { $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
 import { type ReactElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-
-import { HtmlOutputPlugin } from '../../../src/plugins/HtmlOutputPlugin'
-import { renderInComposer, type ComposerKit, type ComposerRenderedHook } from '../../utils/composer-kit'
-import { updateEditor } from '../../utils/test-editor'
 
 async function mountHtmlOutput(
   setHtml: (html: string) => void,

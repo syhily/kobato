@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/document/markdown/round-trip'
 import { describe, expect, it } from 'vitest'
-
-import { lexicalStateToMarkdown, markdownToLexicalState } from '../../../src/markdown/round-trip'
 
 describe('Markdown round-trip: GFM tables', function () {
   function roundTrip(markdown: string) {

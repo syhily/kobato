@@ -1,12 +1,10 @@
+import type { VariantProps } from '@kobato/sdk/document/cva'
 /* eslint-disable no-constant-binary-expression */
 import type { ClassValue } from 'cn'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { cva, cx } from '@kobato/sdk/document/cva'
 import { describe, expect, test } from 'vitest'
-
-import type { VariantProps } from '../../../src/document/cva'
-
-import { cva, cx } from '../../../src/document/cva'
 
 describe('cx', () => {
   describe.each<[ClassValue, string]>([

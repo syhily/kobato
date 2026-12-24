@@ -1,6 +1,5 @@
+import { METING_SOURCES, adminMusicAddInput, adminMusicSearchInput } from '@kobato/api/contracts/admin/music'
 import { describe, expect, it } from 'vitest'
-
-import { METING_SOURCES, adminMusicAddInput, adminMusicSearchInput } from '../../src/contracts/admin/music'
 
 describe('METING_SOURCES', () => {
   it('pins the meting provider vocabulary', () => {

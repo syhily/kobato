@@ -5,8 +5,8 @@ import {
   adminGeoipUpdateOutputDto,
   adminGeoipUploadInput,
   adminGeoipUploadOutputDto,
-} from '../../contracts/admin/geoip'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/geoip'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminGeoipContract = {
   status: defineQuery().input(adminGeoipStatusInput).output(adminGeoipStatusOutputDto),

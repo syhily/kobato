@@ -1,7 +1,6 @@
+import { parseLrc } from '@kobato/sdk/cards/music-player/lrc'
 import { cn } from 'cn'
 import { useEffect, useMemo, useRef } from 'react'
-
-import { parseLrc } from './lrc'
 
 export type LyricsPanelProps = {
   lrc: string

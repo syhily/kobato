@@ -1,24 +1,22 @@
+import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
-import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
-import diagnostics_channel from 'node:diagnostics_channel'
-import { DatabaseSync } from 'node:sqlite'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '../../../../../src/infra/trace/config'
-
-import { TRACE_METRIC_NAMES } from '../../../../../src/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, withSpanAsync } from '../../../../../src/infra/trace/facade'
-import { startTraceRuntime, stopTraceRuntime } from '../../../../../src/infra/trace/runtime'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
+import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import {
   isSqliteQueryTraceSubscribed,
   sqlOperation,
   startSqliteQueryTrace,
   stopSqliteQueryTrace,
-} from '../../../../../src/infra/trace/sqlite'
-import { assertString } from '../../../../utils/assert'
+} from '@kobato/server/infra/trace/sqlite'
+import { assertString } from '@kobato/server/tests/utils/assert'
+import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
+import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
+import diagnostics_channel from 'node:diagnostics_channel'
+import { DatabaseSync } from 'node:sqlite'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',
@@ -228,7 +226,7 @@ describe('trace sqlite — subscriber', () => {
 
       for (let i = 0; i < 5; i += 1) {
         vi.resetModules()
-        const reloaded = await import('../../../../../src/infra/trace/sqlite')
+        const reloaded = await import('@kobato/server/infra/trace/sqlite')
         expect(reloaded.isSqliteQueryTraceSubscribed()).toBe(true)
         reloaded.startSqliteQueryTrace({ enabledInTests: true })
         expect(activeHandlers.size).toBe(1)

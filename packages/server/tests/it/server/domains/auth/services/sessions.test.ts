@@ -1,11 +1,10 @@
 import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { listAllSessions } from '@kobato/server/domains/auth/services/sessions'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { listAllSessions } from '../../../../../../src/domains/auth/services/sessions'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
 
 const db = getTestDb()
 

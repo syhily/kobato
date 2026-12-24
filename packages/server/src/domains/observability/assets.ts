@@ -1,13 +1,12 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { RUM_PRIVACY_VRL_SHA256 } from '@kobato/server/floor/settings/telemetry/pipeline'
+import { secretHmac } from '@kobato/server/infra/crypto/secret-encryption'
+import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
+import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-
-import { RUM_PRIVACY_VRL_SHA256 } from '../../floor/settings/telemetry/pipeline'
-import { secretHmac } from '../../infra/crypto/secret-encryption'
-import { RELEASE_LAYOUT, releaseResource } from '../../infra/distribution/layout'
-import { getLogger } from '../../infra/logger'
-import { registerProductStateReset } from '../../infra/test-state'
 
 const log = getLogger('observability.assets')
 

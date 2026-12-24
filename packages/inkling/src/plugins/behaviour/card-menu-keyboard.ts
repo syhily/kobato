@@ -1,3 +1,4 @@
+import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { LexicalEditor } from 'lexical'
 
 import {
@@ -9,8 +10,6 @@ import {
   KEY_ENTER_COMMAND,
   mergeRegister,
 } from 'lexical'
-
-import type { ResolvedMenuItem } from '../../nodes/cards/card-menu-build'
 
 export interface MenuKeyboardPorts {
   isOpen: () => boolean

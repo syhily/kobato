@@ -1,4 +1,4 @@
-import type { ResourceNotModified, ResourceRepresentation } from '../../contracts/primitives'
+import type { ResourceNotModified, ResourceRepresentation } from '@kobato/api/contracts/primitives'
 export function etagHeaderMatches(header: string | null | undefined, etag: string): boolean {
   if (header === null || header === undefined) {
     return false

@@ -1,6 +1,5 @@
+import { cn } from '@kobato/sdk/document/cn'
 import { describe, expect, it } from 'vitest'
-
-import { cn } from '../../../src/document/cn'
 
 describe('cn() — Tailwind utility merging', () => {
   it('drops falsy entries without leaving stray spaces', () => {

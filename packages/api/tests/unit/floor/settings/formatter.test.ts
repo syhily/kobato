@@ -1,6 +1,5 @@
+import { formatLocalDate, formatShowDate } from '@kobato/api/floor/settings/site-date'
 import { describe, expect, it } from 'vitest'
-
-import { formatLocalDate, formatShowDate } from '../../../../src/floor/settings/site-date'
 
 const config = {
   settings: {

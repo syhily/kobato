@@ -1,20 +1,12 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
+import type { JsonValue } from '@kobato/server/infra/json'
 import type z from 'zod'
 
 import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { Buffer } from 'node:buffer'
-import { createHash } from 'node:crypto'
-
-import type { JsonValue } from '../json'
-
-import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
-import { getLogger } from '../logger'
-import { registerProductStateReset } from '../test-state'
-import { withSpanAsync } from '../trace/facade'
-import { recordCacheLookup } from '../trace/metrics'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import {
   bumpGeneration,
   getItemRawWithExpiry,
@@ -26,10 +18,21 @@ import {
   trashBucketSync,
   unlinkBucketEntriesSync,
   wipeCache as wipeFileCache,
-} from './file-store'
-import { createInflight } from './inflight'
-import { clearMemoryBucket, getMemoryItem, setMemoryItem, wipeMemoryCache } from './memory-store'
-import { resetRpcCacheStore } from './rpc-store'
+} from '@kobato/server/infra/cache/file-store'
+import { createInflight } from '@kobato/server/infra/cache/inflight'
+import {
+  clearMemoryBucket,
+  getMemoryItem,
+  setMemoryItem,
+  wipeMemoryCache,
+} from '@kobato/server/infra/cache/memory-store'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
+import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
+import { withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'
+import { Buffer } from 'node:buffer'
+import { createHash } from 'node:crypto'
 
 const log = getLogger('cache')
 

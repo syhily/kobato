@@ -1,8 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { projectError, sanitizeSpanAttribute, sanitizeSpanAttributes } from '@kobato/server/infra/trace/sanitize'
 import { ORPCError } from '@orpc/server'
 import { describe, expect, it } from 'vitest'
-
-import { projectError, sanitizeSpanAttribute, sanitizeSpanAttributes } from '../../../../../src/infra/trace/sanitize'
 
 describe('trace sanitize — span attribute allowlist', () => {
   it('keeps allowlisted technical attributes', () => {

@@ -1,5 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { DESELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
+import { registerMouseEvents } from '@kobato/inkling/plugins/behaviour/register-mouse-events'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createNodeSelection,
   $createParagraphNode,
@@ -11,13 +17,6 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { createCardPickerStore } from '../../../../src/plugins/behaviour/card-picker-store'
-import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
-import { DESELECT_CARD_COMMAND } from '../../../../src/plugins/behaviour/commands'
-import { registerCardCommands } from '../../../../src/plugins/behaviour/register-card-commands'
-import { registerMouseEvents } from '../../../../src/plugins/behaviour/register-mouse-events'
-import { tick, updateEditor } from '../../../utils/test-editor'
 
 function createTestEditor() {
   return createEditor({

@@ -4,8 +4,7 @@ import type { SectionMeta } from '@kobato/api/floor/settings/sections/registry'
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import { descriptorFor, DomainError, zodIssueText } from '../../../infra/http/errors'
+import { descriptorFor, DomainError, zodIssueText } from '@kobato/server/infra/http/errors'
 
 export function validateSectionDefaults(meta: SectionMeta): Record<string, unknown> {
   const check = meta.schema.safeParse(meta.defaults)

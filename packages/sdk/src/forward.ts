@@ -1,11 +1,10 @@
+import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/options'
 import type { Context } from 'hono'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { getDirectRemoteAddress, visitorAddress } from '@kobato/api/client/client-address'
 import { boundedUpstreamSignal, requestTimeoutMsForUrl } from '@kobato/api/client/request-timeout'
 import { defineMiddleware } from 'hono/handler'
-
-import type { KobatoHonoOptions, HonoLayerLogger } from './options'
 
 type ForwardOptions = Pick<KobatoHonoOptions, 'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'>
 

@@ -1,7 +1,6 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import { fontShardBindingSpec } from './native-bindings'
-import { nativeRequire } from './native-require'
+import { fontShardBindingSpec } from '@kobato/server/infra/distribution/native-bindings'
+import { nativeRequire } from '@kobato/server/infra/distribution/native-require'
 
 export async function checkNatives(): Promise<void> {
   const { default: sharp } = await import('sharp')

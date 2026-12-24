@@ -1,14 +1,13 @@
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
-
 import {
   countMyComments,
   listMyCommentEntities,
   loadMineCommentsPage,
   resolveCommentEntity,
-} from '../../../domains/comments/services/mine-comments'
-import { implementAuthed } from '../../orpc-base'
+} from '@kobato/server/domains/comments/services/mine-comments'
+import { implementAuthed } from '@kobato/server/http/orpc-base'
 
 const impl = implementAuthed(commentsAuthedContract)
 

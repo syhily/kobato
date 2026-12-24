@@ -1,20 +1,19 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { $createImageNode, ImageNode, type ImageNodeInstance } from '@kobato/document/nodes/ImageNode'
-import { createHeadlessEditor } from '@lexical/headless'
-import { $createNodeSelection, $getRoot, $setSelection, type LexicalEditor } from 'lexical'
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import { createCardPickerStore } from '../../../../src/plugins/behaviour/card-picker-store'
-import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
-import { registerCardCommands } from '../../../../src/plugins/behaviour/register-card-commands'
+import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
 import {
   $insertFromSelectorDataset,
   INSERT_FROM_GIF_COMMAND,
   INSERT_FROM_LIBRARY_COMMAND,
   registerSelectorInsertCommands,
-} from '../../../../src/plugins/behaviour/selector-insertion'
-import { tick } from '../../../utils/test-editor'
+} from '@kobato/inkling/plugins/behaviour/selector-insertion'
+import { tick } from '@kobato/inkling/tests/utils/test-editor'
+import { createHeadlessEditor } from '@lexical/headless'
+import { $createNodeSelection, $getRoot, $setSelection, type LexicalEditor } from 'lexical'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 describe('selector-insertion', () => {
   let editor: LexicalEditor

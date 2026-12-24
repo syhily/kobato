@@ -1,14 +1,13 @@
 import type { ReactNode, ChangeEvent, ComponentProps } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { HeaderCard } from '@kobato/inkling/components/ui/cards/HeaderCard/HeaderCard'
+import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { HeaderCard } from '../../../../src/components/ui/cards/HeaderCard/HeaderCard'
-import { createDragHandler, createUploader } from '../../../utils/mock-file-factories'
-
-vi.mock('../../../../src/components/ui/MediaUploader', () => ({
+vi.mock('@kobato/inkling/components/ui/MediaUploader', () => ({
   MediaUploader: ({ additionalActions, ...props }: Record<string, unknown>) => (
     <div data-testid="media-uploader" {...props}>
       {unsafeCast<ReactNode>(additionalActions)}
@@ -16,7 +15,7 @@ vi.mock('../../../../src/components/ui/MediaUploader', () => ({
   ),
 }))
 
-vi.mock('../../../../src/components/ui/SettingsPanel', () => ({
+vi.mock('@kobato/inkling/components/ui/SettingsPanel', () => ({
   SettingsPanel: ({ children }: { children?: ReactNode }) => <div data-testid="settings-panel">{children}</div>,
   ButtonGroupSetting: ({
     buttons,
@@ -89,7 +88,7 @@ vi.mock('../../../../src/components/ui/SettingsPanel', () => ({
   MediaUploadSetting: (props: Record<string, unknown>) => <div data-testid="media-upload-setting" {...props} />,
 }))
 
-vi.mock('../../../../src/components/InklingNestedEditor', () => ({
+vi.mock('@kobato/inkling/components/InklingNestedEditor', () => ({
   default: ({ dataTestId }: { dataTestId?: string }) => <div data-testid={dataTestId} />,
 }))
 

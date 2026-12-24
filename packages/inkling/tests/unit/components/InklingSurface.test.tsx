@@ -1,5 +1,16 @@
 import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import InklingSurface from '@kobato/inkling/components/InklingSurface'
+import {
+  useSharedEditorStateContext,
+  type SharedEditorStateContextValue,
+} from '@kobato/inkling/context/SharedEditorStateContext'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render, waitFor } from '@testing-library/react'
@@ -15,18 +26,6 @@ import {
 } from 'lexical'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-
-import InklingComposableEditor from '../../../src/components/InklingComposableEditor'
-import InklingComposerBase from '../../../src/components/InklingComposerBase'
-import InklingNestedComposer from '../../../src/components/InklingNestedComposer'
-import InklingSurface from '../../../src/components/InklingSurface'
-import {
-  useSharedEditorStateContext,
-  type SharedEditorStateContextValue,
-} from '../../../src/context/SharedEditorStateContext'
-import { CARDLESS_CORE_PLUGINS } from '../../../src/plugins/cardless-core-plugins'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
-import { updateEditor } from '../../utils/test-editor'
 
 const NESTED_NODES = [ExtendedTextNode, extendedTextNodeReplacement, TKNode, LinkNode]
 

@@ -1,8 +1,7 @@
+import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { minify } from 'html-minifier-terser'
 import assert from 'node:assert/strict'
 import { format } from 'oxfmt'
-
-import { createTestDom } from '../../../utils/render-live'
 
 const minifyOpts = { collapseWhitespace: true, collapseInlineTagWhitespace: true }
 

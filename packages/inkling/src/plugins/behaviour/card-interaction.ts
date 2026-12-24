@@ -1,11 +1,9 @@
+import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
 import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
+import { EDIT_CARD_COMMAND, SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $getNodeByKey, CLICK_COMMAND, COMMAND_PRIORITY_LOW } from 'lexical'
-
-import type { CardSelectionStore } from './card-selection-store'
-
-import { EDIT_CARD_COMMAND, SELECT_CARD_COMMAND } from './commands'
 
 export interface CardInteractionPorts {
   store: CardSelectionStore

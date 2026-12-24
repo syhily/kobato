@@ -1,18 +1,17 @@
+import type { HandlerContext } from '@kobato/server/http/request-context'
+
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { contentBootstrap } from '@kobato/server/http/controllers/public/content-bootstrap.controller'
+import { isAllowedKobatoRpcMethod, orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HandlerContext } from '../../../../../../src/http/request-context'
-
-import { contentBootstrap } from '../../../../../../src/http/controllers/public/content-bootstrap.controller'
-import { isAllowedKobatoRpcMethod, orpcInputValidationInterceptor } from '../../../../../../src/http/orpc-base'
-import { makeAuthedCtx, makePublicCtx } from '../../../../../utils/mock-ctx'
-
-vi.mock('../../../../../../src/domains/settings/install-gate', () => ({
+vi.mock('@kobato/server/domains/settings/install-gate', () => ({
   getInstallState: vi.fn(async () => 'installed'),
 }))
-vi.mock('../../../../../../src/infra/trace/config', () => ({
+vi.mock('@kobato/server/infra/trace/config', () => ({
   activeFrontendRum: vi.fn(() => null),
 }))
 

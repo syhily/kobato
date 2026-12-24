@@ -1,10 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 
+import { AtLinkNode } from '@kobato/document/nodes/base/nodes/at-link/index'
+import { registerNodeTransformIfPresent } from '@kobato/document/transforms/register-node-transform'
 /* c8 ignore start */
 import { $isTextNode } from 'lexical'
-
-import { AtLinkNode } from '../nodes/base/nodes/at-link/index'
-import { registerNodeTransformIfPresent } from './register-node-transform'
 /* c8 ignore stop */
 
 export function removeAtLinkNodesTransform(node: AtLinkNode) {

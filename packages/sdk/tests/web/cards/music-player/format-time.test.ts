@@ -1,6 +1,5 @@
+import { formatAudioDuration } from '@kobato/sdk/cards/music-player/format-time'
 import { describe, expect, it } from 'vitest'
-
-import { formatAudioDuration } from '../../../../src/cards/music-player/format-time'
 
 describe('cards/music-player/format-time', () => {
   it('returns --:-- for undefined', () => {

@@ -1,4 +1,6 @@
 import { $createBookmarkNode, BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
+import { $replaceCardWithParagraph } from '@kobato/inkling/plugins/behaviour/card-removal'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, LinkNode } from '@lexical/link'
 import {
   $createParagraphNode,
@@ -12,9 +14,6 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { $replaceCardWithParagraph } from '../../../../src/plugins/behaviour/card-removal'
-import { updateEditor } from '../../../utils/test-editor'
 
 function createTestEditor(): LexicalEditor {
   return createEditor({ namespace: 'test', nodes: [BookmarkNode, LinkNode], onError: () => undefined })

@@ -1,6 +1,5 @@
+import { apiErrorDescriptorKey, extractApiErrorMessage, isApiAccepted } from '@kobato/api/client/error'
 import { describe, expect, it } from 'vitest'
-
-import { apiErrorDescriptorKey, extractApiErrorMessage, isApiAccepted } from '../../../src/client/error'
 
 describe('extractApiErrorMessage', () => {
   it('returns undefined for non-object inputs', () => {

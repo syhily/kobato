@@ -1,3 +1,9 @@
+import { resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
+import { geoipDbPath, geoipMetaPath } from '@kobato/server/domains/analytics/geoip/paths'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { nodeReadableFromFetchBody } from '@kobato/server/infra/http/web-stream'
+import { getLogger } from '@kobato/server/infra/logger'
+import { sharedInstance } from '@kobato/server/infra/shared-instance'
 import { Reader } from '@maxmind/geoip2-node'
 import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -5,13 +11,6 @@ import path from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 import z from 'zod'
-
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
-import { nodeReadableFromFetchBody } from '../../../infra/http/web-stream'
-import { getLogger } from '../../../infra/logger'
-import { sharedInstance } from '../../../infra/shared-instance'
-import { resetGeoReader } from './lookup'
-import { geoipDbPath, geoipMetaPath } from './paths'
 
 const log = getLogger('analytics.geoip-update')
 

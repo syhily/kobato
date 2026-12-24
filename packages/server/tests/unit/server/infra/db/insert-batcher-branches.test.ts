@@ -1,11 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, describe, expect, it, vi } from 'vitest'
-
 import {
   deserializeDeadLetterJsonLine,
   DEFAULT_MAX_BUFFER_SIZE,
@@ -13,9 +8,13 @@ import {
   type FlushResult,
   replayDeadLetter,
   writeDeadLetter,
-} from '../../../../../src/infra/db/insert-batcher'
-import { __getLifecycleContainer } from '../../../../../src/infra/lifecycle'
-import { __clearLogCaptureForTests, __logCaptureForTests, getLogger } from '../../../../../src/infra/logger'
+} from '@kobato/server/infra/db/insert-batcher'
+import { __getLifecycleContainer } from '@kobato/server/infra/lifecycle'
+import { __clearLogCaptureForTests, __logCaptureForTests, getLogger } from '@kobato/server/infra/logger'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const tmp = mkdtempSync(join(tmpdir(), 'insert-batcher-test-'))
 afterAll(() => rmSync(tmp, { recursive: true, force: true }))

@@ -12,10 +12,10 @@ import {
   adminCommentsLoadAllOutputDto,
   adminCommentsPendingDashboardInput,
   adminPendingDashboardDto,
-} from '../../contracts/admin/comments'
-import { voidOutput } from '../../contracts/primitives'
-import { ownCommentMutationDto } from '../../contracts/public/comments'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/comments'
+import { voidOutput } from '@kobato/api/contracts/primitives'
+import { ownCommentMutationDto } from '@kobato/api/contracts/public/comments'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminCommentsContract = {
   approve: defineMutation().input(adminCommentIdInput).output(voidOutput),

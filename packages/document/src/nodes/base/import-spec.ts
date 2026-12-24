@@ -1,8 +1,7 @@
+import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
 import type { DOMConversionMap, LexicalNode } from 'lexical'
 
-import type { DecoratorNodeProperty } from './card-specs'
-
-import { readCaptionFromElement } from './utils/read-caption-from-element'
+import { readCaptionFromElement } from '@kobato/document/nodes/base/utils/read-caption-from-element'
 
 export interface CardImportSpec {
   conversions: readonly ImportConversionSpec[]

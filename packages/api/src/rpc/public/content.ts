@@ -17,8 +17,8 @@ import {
   contentPostsListOutputSchema,
   contentSearchInputSchema,
   contentSearchOutputSchema,
-} from '../../contracts/public/content'
-import { defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/public/content'
+import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const contentBootstrapContract = {
   bootstrap: defineQuery({ publicRead: true, installGateExempt: true })

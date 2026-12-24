@@ -1,13 +1,12 @@
+import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/document/nodes/base/card-specs'
+import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { EditorState, LexicalEditor, LexicalNode } from 'lexical'
 
-import type { DecoratorNodeProperty, NestedEditorSpec } from '../../card-specs'
-import type { ExportDOMOptions } from '../../export-dom'
-
-import BASIC_NODES from '../../../BasicNodes'
-import { generateDecoratorNode, type DecoratorNodeData } from '../../generate-decorator-node'
-import { createRenderContext } from '../../render-context'
-import { parseFootnoteDefinitionSection } from './footnotedefinition-parser'
-import { renderFootnoteDefinitionNode } from './footnotedefinition-renderer'
+import { generateDecoratorNode, type DecoratorNodeData } from '@kobato/document/nodes/base/generate-decorator-node'
+import { parseFootnoteDefinitionSection } from '@kobato/document/nodes/base/nodes/footnotedefinition/footnotedefinition-parser'
+import { renderFootnoteDefinitionNode } from '@kobato/document/nodes/base/nodes/footnotedefinition/footnotedefinition-renderer'
+import { createRenderContext } from '@kobato/document/nodes/base/render-context'
+import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 
 export const footnoteDefinitionNestedEditors = [
   {

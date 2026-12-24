@@ -1,4 +1,5 @@
 import { $isAtStartOfDocument } from '@kobato/document/utils/$isAtStartOfDocument'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
   $createNodeSelection,
@@ -10,8 +11,6 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { updateEditor } from '../../utils/test-editor'
 
 describe('$isAtStartOfDocument', () => {
   let editor: LexicalEditor

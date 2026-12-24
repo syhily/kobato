@@ -3,9 +3,8 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { type FeedLinkOptions, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
-
-import { pagePath } from '../../domains/content/urls'
-import { createServerTranslator } from '../../infra/i18n'
+import { pagePath } from '@kobato/server/domains/content/urls'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 export interface ListingSeoProps {
   title?: string

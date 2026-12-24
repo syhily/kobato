@@ -1,7 +1,6 @@
+import { buildObjectKey } from '@kobato/server/domains/images/key'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { describe, expect, it } from 'vitest'
-
-import { buildObjectKey } from '../../../../../src/domains/images/key'
-import { DomainError } from '../../../../../src/infra/http/errors'
 
 describe('server/images/key — buildObjectKey', () => {
   describe('kind: generic', () => {

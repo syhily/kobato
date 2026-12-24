@@ -1,14 +1,13 @@
 import { tag } from '@kobato/db/sqlite/schema/taxonomy'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { adminTagsRouter } from '@kobato/server/http/controllers/admin/tags.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
-import { adminTagsRouter } from '../../../../../../src/http/controllers/admin/tags.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

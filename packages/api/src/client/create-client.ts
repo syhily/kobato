@@ -1,11 +1,10 @@
+import type { apiContract, publicContract } from '@kobato/api/contract'
 import type { ClientContext } from '@orpc/client'
 import type { RPCLinkOptions } from '@orpc/client/fetch'
 import type { RouterContractClient } from '@orpc/contract'
 
 import { createORPCClient } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
-
-import type { apiContract, publicContract } from '../contract'
 
 type RpcLinkOptions = RPCLinkOptions<ClientContext>
 

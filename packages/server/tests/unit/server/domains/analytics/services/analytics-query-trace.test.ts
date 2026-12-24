@@ -1,18 +1,16 @@
 import type { AnalyticsQuery, AnalyticsReader } from '@kobato/db/duckdb/connection'
+import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { runAnalyticsQuery } from '@kobato/server/domains/analytics/services/analytics-sql'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
+import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { SpanStatusCode } from '@opentelemetry/api'
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '../../../../../../src/infra/trace/config'
-
-import { runAnalyticsQuery } from '../../../../../../src/domains/analytics/services/analytics-sql'
-import { TRACE_METRIC_NAMES } from '../../../../../../src/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, withSpanAsync } from '../../../../../../src/infra/trace/facade'
-import { startTraceRuntime, stopTraceRuntime } from '../../../../../../src/infra/trace/runtime'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',

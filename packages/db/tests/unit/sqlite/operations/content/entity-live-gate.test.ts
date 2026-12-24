@@ -1,10 +1,9 @@
 import type { SQL } from 'drizzle-orm'
 
+import { liveEntityWhere, promotedEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import { describe, expect, it } from 'vitest'
-
-import { liveEntityWhere, promotedEntityWhere } from '../../../../../src/sqlite/operations/content/entity-meta'
-import { post as postMetaTable } from '../../../../../src/sqlite/schema/post'
 
 const dialect = new PgDialect()
 

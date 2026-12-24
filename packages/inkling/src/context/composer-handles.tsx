@@ -1,19 +1,21 @@
 import type { NodeKey } from 'lexical'
 import type { ReactNode } from 'react'
 
-import { useState } from 'react'
-
-import { createCardPickerStore, type CardPickerState } from '../plugins/behaviour/card-picker-store'
-import { createCardSelectionStore, type CardSelectionState } from '../plugins/behaviour/card-selection-store'
-import { createComposerHandleBinding } from '../plugins/behaviour/composer-handle'
-import { createDragDropHandle, type DragDropHandleState } from '../plugins/behaviour/drag-drop-handle'
+import { createCardPickerStore, type CardPickerState } from '@kobato/inkling/plugins/behaviour/card-picker-store'
+import {
+  createCardSelectionStore,
+  type CardSelectionState,
+} from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { createComposerHandleBinding } from '@kobato/inkling/plugins/behaviour/composer-handle'
+import { createDragDropHandle, type DragDropHandleState } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
 import {
   createFootnoteHandle,
   type FootnoteHandle,
   type FootnoteHandleState,
-} from '../plugins/behaviour/footnote-handle'
-import { createTKHandle, type TKHandle, type TKHandleState } from '../plugins/behaviour/tk-handle'
-import { createWordCountHandle, type WordCountHandleState } from '../plugins/behaviour/word-count-handle'
+} from '@kobato/inkling/plugins/behaviour/footnote-handle'
+import { createTKHandle, type TKHandle, type TKHandleState } from '@kobato/inkling/plugins/behaviour/tk-handle'
+import { createWordCountHandle, type WordCountHandleState } from '@kobato/inkling/plugins/behaviour/word-count-handle'
+import { useState } from 'react'
 
 export const {
   Context: DragDropHandleContext,

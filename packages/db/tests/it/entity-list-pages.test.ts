@@ -1,9 +1,8 @@
+import { countPageMetas, listPageMetas } from '@kobato/db/sqlite/operations/content/entity-list'
+import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
+import { user } from '@kobato/db/sqlite/schema/user'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { countPageMetas, listPageMetas } from '../../src/sqlite/operations/content/entity-list'
-import { page as pageMetaTable } from '../../src/sqlite/schema/page'
-import { user } from '../../src/sqlite/schema/user'
-import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

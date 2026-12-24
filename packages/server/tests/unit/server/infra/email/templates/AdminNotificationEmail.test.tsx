@@ -1,9 +1,8 @@
+import { render } from '@kobato/server/infra/email/render'
+import AdminNotificationEmail from '@kobato/server/infra/email/templates/AdminNotificationEmail'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
-
-import { render } from '../../../../../../src/infra/email/render'
-import AdminNotificationEmail from '../../../../../../src/infra/email/templates/AdminNotificationEmail'
-import { createServerTranslator } from '../../../../../../src/infra/i18n'
 
 function renderTemplate(props: Partial<Parameters<typeof AdminNotificationEmail>[0]> = {}): string {
   return render(

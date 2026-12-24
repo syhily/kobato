@@ -1,6 +1,5 @@
+import { formatLocalDate, formatShowDate, localDateParts } from '@kobato/api/floor/settings/site-date'
 import { describe, expect, it } from 'vitest'
-
-import { formatLocalDate, formatShowDate, localDateParts } from '../../../../src/floor/settings/site-date'
 
 const SETTINGS = {
   settings: { locale: 'zh-CN', timeZone: 'Asia/Shanghai', timeFormat: 'yyyy-LL-dd HH:mm' },

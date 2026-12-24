@@ -1,6 +1,10 @@
-import { BaseVideoNode, videoNestedEditors, videoTransientProps } from '../base/nodes/video/VideoNode'
-import { decorateCardWidth } from '../base/utils/card-widths'
-import { checkedCardDeclaration, type CardDeclaration } from './card-declaration'
+import {
+  BaseVideoNode,
+  videoNestedEditors,
+  videoTransientProps,
+} from '@kobato/document/nodes/base/nodes/video/VideoNode'
+import { decorateCardWidth } from '@kobato/document/nodes/base/utils/card-widths'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
 
 export const videoDeclaration = checkedCardDeclaration({
   nodeType: 'video',

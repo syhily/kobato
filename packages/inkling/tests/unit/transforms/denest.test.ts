@@ -4,12 +4,11 @@ import { ExtendedHeadingNode } from '@kobato/document/nodes/base/nodes/ExtendedH
 import { BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
 import { registerDenestTransform } from '@kobato/document/transforms/denest'
+import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
 import { $createHeadingNode, HeadingNode } from '@lexical/rich-text'
 import { $createParagraphNode, $createTextNode, $getRoot, ParagraphNode, TextNode } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import { assertTransform, createEditor } from './test-helpers'
 
 describe('Denest transform', function () {
   it('handles images inside paragraphs', function () {

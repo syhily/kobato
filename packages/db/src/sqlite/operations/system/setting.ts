@@ -1,9 +1,8 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { Setting } from '@kobato/db/sqlite/types'
+
+import { setting } from '@kobato/db/sqlite/schema/config'
 import { eq, like } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { Setting } from '../../types'
-
-import { setting } from '../../schema/config'
 
 export function findSettingByScope(db: Database, scope: string): Setting | null {
   const rows = db.select().from(setting).where(eq(setting.scope, scope)).limit(1).all()

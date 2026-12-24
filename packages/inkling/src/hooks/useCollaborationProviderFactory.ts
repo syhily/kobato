@@ -1,8 +1,7 @@
+import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
+
+import { createLazyProviderFactory } from '@kobato/inkling/services/lazy-collaboration'
 import { useEffect, useState } from 'react'
-
-import type { LexicalProviderFactory } from '../context/InklingCollaborationContext'
-
-import { createLazyProviderFactory } from '../services/lazy-collaboration'
 export function useCollaborationProviderFactory({
   enabled,
   endpoint,

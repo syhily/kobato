@@ -1,4 +1,4 @@
-import type { LexicalEditorState, LexicalNodeJson } from './schema'
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 export function visitLexicalNodes(state: LexicalEditorState, visit: (node: LexicalNodeJson) => void): void {
   const stack: LexicalNodeJson[] = []

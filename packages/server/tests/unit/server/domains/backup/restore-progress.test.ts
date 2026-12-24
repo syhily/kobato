@@ -1,21 +1,20 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   resetRestoreMachine,
   startRestoreJob,
   tryBeginRestore,
   wireRestoreMachine,
-} from '../../../../../src/domains/backup/restore-machine'
+} from '@kobato/server/domains/backup/restore-machine'
 import {
   beginStagingProgress,
   endStagingProgress,
   peekRestoreProgress,
   reportStagingProgress,
   resetStagingProgress,
-} from '../../../../../src/domains/backup/restore-progress'
+} from '@kobato/server/domains/backup/restore-progress'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function wireIdleMachine() {
   wireRestoreMachine({

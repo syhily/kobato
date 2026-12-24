@@ -1,3 +1,5 @@
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
+
 import {
   $createTextNode,
   $getSelection,
@@ -8,8 +10,6 @@ import {
   type LexicalEditor,
   type TextNode,
 } from 'lexical'
-
-import type { EmojiLocale } from './emoji-datasets'
 
 export interface EmojiSearchResult {
   unified: string
@@ -32,7 +32,7 @@ export type LoadEmojiSearchIndex = () => Promise<EmojiSearchIndexChunk>
 let indexChunkPromise: Promise<EmojiSearchIndexChunk> | null = null
 
 function loadEmojiSearchIndex(
-  load: LoadEmojiSearchIndex = () => import('./emoji-search-index'),
+  load: LoadEmojiSearchIndex = () => import('@kobato/inkling/plugins/behaviour/emoji-search-index'),
 ): Promise<EmojiSearchIndexChunk> {
   indexChunkPromise ??= load()
   return indexChunkPromise

@@ -1,13 +1,12 @@
+import { type OgWarmTarget, wireContentRenderWarmup } from '@kobato/server/domains/content/render-warmup'
+import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
+import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { through } from '@kobato/server/infra/cache/registry'
+import { getLogger } from '@kobato/server/infra/logger'
+import { renderCalendar } from '@kobato/server/render/calendar/render'
+import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { format } from 'date-fns'
-
-import { type OgWarmTarget, wireContentRenderWarmup } from '../../domains/content/render-warmup'
-import { resolveAppLocalization } from '../../floor/settings/app-localization'
-import { getBlogSettingsSnapshotSync } from '../../floor/settings/snapshot'
-import { APP_VERSION } from '../../infra/app-identity'
-import { through } from '../../infra/cache/registry'
-import { getLogger } from '../../infra/logger'
-import { renderCalendar } from '../calendar/render'
-import { drawOpenGraph } from '../og/render'
 
 const log = getLogger('render.warmup')
 

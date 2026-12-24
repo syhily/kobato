@@ -11,7 +11,7 @@ process.env.storage__data = memoryDataDir
 
 installZodMessageIds()
 
-await import('./it')
+await import('@kobato/server/tests/utils/setup/it')
 
 afterAll(async () => {
   try {

@@ -1,20 +1,19 @@
+import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
+import type { GalleryImage } from '@kobato/document/types/gallery'
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import type { GalleryImage } from '../../../../types/gallery'
-import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '../../card-specs'
-
-import { pick } from '../../../../utils/objects'
-import { transientTriggerFileDialogProp } from '../../card-specs'
+import { transientTriggerFileDialogProp } from '@kobato/document/nodes/base/card-specs'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '../../generate-decorator-node'
-import { captionEditorSpecBase } from '../caption-editor-spec'
-import { parseGalleryNode } from './gallery-parser'
-import { renderGalleryNode } from './gallery-renderer'
-import { MAX_IMAGES, MAX_PER_ROW } from './gallery-rows'
+} from '@kobato/document/nodes/base/generate-decorator-node'
+import { captionEditorSpecBase } from '@kobato/document/nodes/base/nodes/caption-editor-spec'
+import { parseGalleryNode } from '@kobato/document/nodes/base/nodes/gallery/gallery-parser'
+import { renderGalleryNode } from '@kobato/document/nodes/base/nodes/gallery/gallery-renderer'
+import { MAX_IMAGES, MAX_PER_ROW } from '@kobato/document/nodes/base/nodes/gallery/gallery-rows'
+import { pick } from '@kobato/document/utils/objects'
 
 export const galleryNestedEditors = [
   { ...captionEditorSpecBase, nullable: true },

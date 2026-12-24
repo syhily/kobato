@@ -1,6 +1,5 @@
+import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { describe, expect, it } from 'vitest'
-
-import { commentBodyPlainText } from '../../../src/document/comment-body-helpers'
 
 describe('comment/comment-body-helpers', () => {
   it('keeps plain text as is', () => {

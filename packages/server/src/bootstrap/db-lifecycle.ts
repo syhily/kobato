@@ -3,47 +3,62 @@ import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/public/notifications'
 import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { defaultMigrationsFolder, migrateDatabase } from '@kobato/db/sqlite/migrate'
-
-import { rescheduleGeoipUpdate } from '../domains/analytics/geoip/scheduler'
-import { flipBrandingDrivers } from '../domains/assets/services/storage'
-import { rescheduleArchive } from '../domains/audit/services/scheduler'
-import { wireSessionStorageDb } from '../domains/auth/session-storage'
-import { createRestoreCompletion } from '../domains/backup/restore-completion'
-import { wireRestoreMachine } from '../domains/backup/restore-machine'
-import { rescheduleBackup } from '../domains/backup/scheduler'
+import {
+  closeAnalyticsForRestore,
+  initAnalyticsDatabase,
+  snapshotAnalyticsTo,
+} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
+import { rescheduleGeoipUpdate } from '@kobato/server/domains/analytics/geoip/scheduler'
+import { flipBrandingDrivers } from '@kobato/server/domains/assets/services/storage'
+import { rescheduleArchive } from '@kobato/server/domains/audit/services/scheduler'
+import { wireSessionStorageDb } from '@kobato/server/domains/auth/session-storage'
+import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
+import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
+import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
 import {
   BackupEncryptionMisconfiguredError,
   wireBackupEncryption,
   wireBackupSnapshots,
-} from '../domains/backup/services/backup'
-import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '../domains/backup/services/restore'
-import { resetLikeTokenSweep, startLikeTokenSweep } from '../domains/comments/services/likes'
-import { backfillStorageAssetUrls, runAssetUrlBackfillOnceAtBoot } from '../domains/content/services/asset-url-backfill'
-import { notifyAdmins } from '../domains/notifications/service'
-import { syncObservabilityRetention } from '../domains/observability/retention'
-import { syncObservabilityRuntime } from '../domains/observability/runtime-manager'
-import { updateBlogSettingsSection } from '../domains/settings/services/core'
-import { registerSectionChangeHandler } from '../domains/settings/services/section-changes'
-import { wireS3Migration } from '../domains/storage/s3-migration'
-import { wireWebmentionPostPublishHook } from '../domains/webmentions/enqueue'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '../floor/settings/snapshot'
-import { clearLocalizedOutputs, wipeCacheForRestore } from '../infra/cache/registry'
-import { isVitest } from '../infra/config'
-import { flushAllBatchers, initAllBatchers, replayAllDeadLetters, resetAllBatchers } from '../infra/db/batcher-registry'
-import { sweepOrphanedJobRuns, wireJobFailureNotifier, wireJobRunRecorder } from '../infra/db/job-run-recorder'
-import { resolveDatabasePath, resolveMigrationsRoot } from '../infra/db/paths'
-import { startQueryDiagnostics } from '../infra/db/query-diagnostics'
-import { readDevHostFlag, writeDevHostFlag } from '../infra/dev-host-state'
-import { invalidateMailTransportCache } from '../infra/email/sender'
-import { descriptorFor } from '../infra/http/errors'
-import { setJobHandleGetter } from '../infra/job-registry'
-import { closeHttpServer, setServerPhase } from '../infra/lifecycle'
-import '../domains/analytics/services/batcher'
-import '../domains/analytics/services/pv-batcher'
-import '../domains/audit/services/batcher'
-import { getLogger } from '../infra/logger'
-import { closeAnalyticsForRestore, initAnalyticsDatabase, snapshotAnalyticsTo } from './analytics-lifecycle'
-import { ManagedEngine } from './managed-engine'
+} from '@kobato/server/domains/backup/services/backup'
+import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/services/restore'
+import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/comments/services/likes'
+import {
+  backfillStorageAssetUrls,
+  runAssetUrlBackfillOnceAtBoot,
+} from '@kobato/server/domains/content/services/asset-url-backfill'
+import { notifyAdmins } from '@kobato/server/domains/notifications/service'
+import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
+import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
+import { registerSectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
+import { wireS3Migration } from '@kobato/server/domains/storage/s3-migration'
+import { wireWebmentionPostPublishHook } from '@kobato/server/domains/webmentions/enqueue'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { clearLocalizedOutputs, wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
+import { isVitest } from '@kobato/server/infra/config'
+import {
+  flushAllBatchers,
+  initAllBatchers,
+  replayAllDeadLetters,
+  resetAllBatchers,
+} from '@kobato/server/infra/db/batcher-registry'
+import {
+  sweepOrphanedJobRuns,
+  wireJobFailureNotifier,
+  wireJobRunRecorder,
+} from '@kobato/server/infra/db/job-run-recorder'
+import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
+import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
+import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
+import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
+import '@kobato/server/domains/analytics/services/batcher'
+import '@kobato/server/domains/analytics/services/pv-batcher'
+import '@kobato/server/domains/audit/services/batcher'
+import { setJobHandleGetter } from '@kobato/server/infra/job-registry'
+import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const MIGRATIONS_RAN = 'migrationsRan'
 

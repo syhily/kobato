@@ -1,9 +1,8 @@
 import type { ExportDOMOptions, ExportPolicyKey } from '@kobato/document/nodes/base/export-dom'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { renderLive } from '@kobato/inkling/tests/utils/render-live'
 import { describe, expect, it } from 'vitest'
-
-import { renderLive } from '../../utils/render-live'
 
 const ref = (text: string, targetKey: string) => ({
   type: 'footnote-ref',

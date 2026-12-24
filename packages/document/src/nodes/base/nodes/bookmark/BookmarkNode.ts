@@ -1,16 +1,15 @@
-import type { EditorState, LexicalEditor, SerializedLexicalNode } from 'lexical'
-
 import type {
   CardSpecNestedEditorDataset,
   DecoratorNodeProperty,
   NestedEditorSpec,
   TransientPropSpec,
-} from '../../card-specs'
+} from '@kobato/document/nodes/base/card-specs'
+import type { EditorState, LexicalEditor, SerializedLexicalNode } from 'lexical'
 
-import { generateDecoratorNode } from '../../generate-decorator-node'
-import { captionEditorSpecBase } from '../caption-editor-spec'
-import { parseBookmarkNode } from './bookmark-parser'
-import { renderBookmarkNode } from './bookmark-renderer'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { parseBookmarkNode } from '@kobato/document/nodes/base/nodes/bookmark/bookmark-parser'
+import { renderBookmarkNode } from '@kobato/document/nodes/base/nodes/bookmark/bookmark-renderer'
+import { captionEditorSpecBase } from '@kobato/document/nodes/base/nodes/caption-editor-spec'
 
 interface BookmarkMetadata {
   icon?: string

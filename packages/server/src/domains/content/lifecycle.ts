@@ -3,6 +3,9 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow } from '@kobato/db/sqlite/types'
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { ContentType, PublishLatestResult, SaveDraftResult } from '@kobato/server/domains/content/schemas/revision'
+import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import {
@@ -14,21 +17,16 @@ import {
   saveDraftRevision,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { collectLexicalHeadings, collectLexicalImageStoragePaths } from '@kobato/document/headless/collect'
-
-import type { ViewerIdentity } from '../auth/rbac'
-import type { ContentType, PublishLatestResult, SaveDraftResult } from './schemas/revision'
-import type { MusicEmbedResolver } from './services/lexical/embeds'
-
-import { descriptorFor, DomainError } from '../../infra/http/errors'
-import { computeBodyProjections, type BodyProjections } from '../../infra/lexical/lexical-projection'
-import { getLogger, type Logger } from '../../infra/logger'
-import { deriveSlug } from '../../infra/slug/derive'
-import { toAdminRevisionDto } from './projection'
-import { rescheduleScheduledPublish } from './scheduled-publish'
-import { isEquivalentToPublishedLatest } from './schemas/revision'
-import { syncLibraryImageBlocks } from './services/image-sync'
-import { canonicalizeLexicalEditorState } from './services/lexical/canonicalize'
-import { snapshotMusicPlayerMeta } from './services/lexical/music-snapshot'
+import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
+import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
+import { isEquivalentToPublishedLatest } from '@kobato/server/domains/content/schemas/revision'
+import { syncLibraryImageBlocks } from '@kobato/server/domains/content/services/image-sync'
+import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/services/lexical/canonicalize'
+import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/services/lexical/music-snapshot'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { computeBodyProjections, type BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { getLogger, type Logger } from '@kobato/server/infra/logger'
+import { deriveSlug } from '@kobato/server/infra/slug/derive'
 
 const log = getLogger('content.lifecycle')
 

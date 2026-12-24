@@ -1,9 +1,8 @@
 import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { getUpdateJobStatus } from '../../../domains/update/job'
-import { applyUpdate, checkForUpdate } from '../../../domains/update/service'
-import { implementAdmin } from '../../orpc-base'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { getUpdateJobStatus } from '@kobato/server/domains/update/job'
+import { applyUpdate, checkForUpdate } from '@kobato/server/domains/update/service'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(adminUpdateContract)
 

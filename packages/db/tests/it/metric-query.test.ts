@@ -1,9 +1,8 @@
+import { ensureMetric, incrementMetricPvBatch } from '@kobato/db/sqlite/operations/system/metric'
+import { metric } from '@kobato/db/sqlite/schema/metric'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { and, eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { ensureMetric, incrementMetricPvBatch } from '../../src/sqlite/operations/system/metric'
-import { metric } from '../../src/sqlite/schema/metric'
-import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

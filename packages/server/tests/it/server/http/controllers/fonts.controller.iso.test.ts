@@ -2,18 +2,17 @@ import type { EmbeddedFontInput } from '@kobato/api/contracts/public/fonts'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { getTestDb } from '../../../../utils/integration-db'
-import { makePublicCtx } from '../../../../utils/mock-ctx'
-
-const { fontsRouter } = await import('../../../../../src/http/controllers/public/fonts.controller')
-const { __setStorageDirForTests } = await import('../../../../../src/infra/data-paths')
+const { fontsRouter } = await import('@kobato/server/http/controllers/public/fonts.controller')
+const { __setStorageDirForTests } = await import('@kobato/server/infra/data-paths')
 const { RESOURCE_STREAM_HEADER } = await import('@kobato/api/client/resource-stream')
 
 const db = getTestDb()

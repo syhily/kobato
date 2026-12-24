@@ -1,14 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { oc } from '@orpc/contract'
-import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
-import { call, ORPCError, ValidationError } from '@orpc/server'
-import { RPCHandler } from '@orpc/server/fetch'
-import { beforeEach, describe, expect, it } from 'vitest'
-import z from 'zod'
-
-import { parseCommentTokensCookie } from '../../../../src/domains/comments/services/comment-token'
+import { parseCommentTokensCookie } from '@kobato/server/domains/comments/services/comment-token'
 import {
   commentTokenCookie,
   implementAuthed,
@@ -16,11 +9,17 @@ import {
   orpcInputValidationInterceptor,
   passkeyGuard,
   resourceRateLimit,
-} from '../../../../src/http/orpc-base'
-import { ActionFailure, DomainError, rawMessageDescriptor } from '../../../../src/infra/http/errors'
-import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '../../../../src/infra/rate-limit'
-import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
-import { makePublicCtx } from '../../../utils/mock-ctx'
+} from '@kobato/server/http/orpc-base'
+import { ActionFailure, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { oc } from '@orpc/contract'
+import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
+import { call, ORPCError, ValidationError } from '@orpc/server'
+import { RPCHandler } from '@orpc/server/fetch'
+import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
 
 function seedSingleAttemptResourceBucket() {
   setBlogSettingsBundleForTests({

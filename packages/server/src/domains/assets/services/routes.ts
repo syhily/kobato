@@ -6,10 +6,10 @@ import {
   DEFAULT_SVG,
   DEFAULT_SVG_ETAG,
   type SvgSlot,
-} from '../../../assets/defaults'
-import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
-import { NODE_ENV } from '../../../infra/config'
-import { fetchBrandingObject, SLOT_CONTENT_TYPE } from './storage'
+} from '@kobato/server/assets/defaults'
+import { fetchBrandingObject, SLOT_CONTENT_TYPE } from '@kobato/server/domains/assets/services/storage'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { NODE_ENV } from '@kobato/server/infra/config'
 
 interface SvgRoute {
   kind: 'svg'

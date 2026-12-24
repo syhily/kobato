@@ -3,11 +3,10 @@ import { image as imageTable } from '@kobato/db/sqlite/schema/media'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { countingDatabaseOf } from '@kobato/server/tests/utils/counting-database'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq, sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { countingDatabaseOf } from '../../../../utils/counting-database'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -130,7 +129,7 @@ describe('posts/repos/shared — buildPostsOrderBy', () => {
 
 describe('posts/repos/shared — toClientPostFromMeta', () => {
   it('projects meta + tags into the ClientPost shape', async () => {
-    const { toClientPostFromMeta } = await import('../../../../../src/domains/posts/projection')
+    const { toClientPostFromMeta } = await import('@kobato/server/domains/posts/projection')
     const meta: typeof postMetaTable.$inferSelect = {
       id: 1,
       createdAt: new Date(),
@@ -173,7 +172,7 @@ describe('posts/repos/shared — buildPublicPostsWhere', () => {
   it('excludes scheduled rows unless includeScheduled is set', async () => {
     await seedPost({ slug: 'live-now', publishedRevisionId: 1, publishedAt: new Date('2020-01-01') })
     await seedPost({ slug: 'live-future', publishedRevisionId: 1, publishedAt: new Date('2099-01-01') })
-    const { listPublicPosts } = await import('../../../../../src/domains/posts/services/public-query')
+    const { listPublicPosts } = await import('@kobato/server/domains/posts/services/public-query')
     const scheduledExcluded = await listPublicPosts(db)
     expect(scheduledExcluded.map((r) => r.slug)).toEqual(['live-now'])
     const scheduledIncluded = await listPublicPosts(db, { includeScheduled: true })
@@ -192,12 +191,12 @@ describe('posts — updateEntityMetaById', () => {
 
 describe('posts/repos/hydrate — hydratePostImages', () => {
   it('does not throw on an empty list', async () => {
-    const { hydratePostImages } = await import('../../../../../src/domains/posts/projection')
+    const { hydratePostImages } = await import('@kobato/server/domains/posts/projection')
     await expect(hydratePostImages(db, [])).resolves.toBeUndefined()
   })
   it('rewrites a resolvable cover to its site-owned public URL', async () => {
     const row = await seedImage()
-    const { hydratePostImages } = await import('../../../../../src/domains/posts/projection')
+    const { hydratePostImages } = await import('@kobato/server/domains/posts/projection')
     const item = { cover: '/images/cover.png' } as { cover: string; coverThumbhash?: string }
     await hydratePostImages(db, [item])
     expect(item.cover).toBe(coverUrl(row))
@@ -205,14 +204,14 @@ describe('posts/repos/hydrate — hydratePostImages', () => {
   })
   it('hydrates any post-shaped projection (ClientPost included)', async () => {
     const row = await seedImage()
-    const { hydratePostImages } = await import('../../../../../src/domains/posts/projection')
+    const { hydratePostImages } = await import('@kobato/server/domains/posts/projection')
     const clientPost = { cover: '/images/cover.png' } as { cover: string; coverThumbhash?: string }
     await hydratePostImages(db, [clientPost])
     expect(clientPost.cover).toBe(coverUrl(row))
     expect(clientPost.coverThumbhash).toBe('t')
   })
   it('leaves an unresolvable cover untouched', async () => {
-    const { hydratePostImages } = await import('../../../../../src/domains/posts/projection')
+    const { hydratePostImages } = await import('@kobato/server/domains/posts/projection')
     const item = { cover: '/c.png' } as { cover: string; coverThumbhash?: string }
     await hydratePostImages(db, [item])
     expect(item.cover).toBe('/c.png')
@@ -222,7 +221,7 @@ describe('posts/repos/hydrate — hydratePostImages', () => {
 
 describe('posts/repos/hydrate — buildPublicPostFilters', () => {
   it('defaults includeHidden/includeScheduled to false', async () => {
-    const { buildPublicPostFilters } = await import('../../../../../src/domains/posts/services/public-query')
+    const { buildPublicPostFilters } = await import('@kobato/server/domains/posts/services/public-query')
     expect(buildPublicPostFilters()).toEqual({ includeHidden: false, includeScheduled: false })
     expect(buildPublicPostFilters({ includeHidden: true, includeScheduled: false })).toMatchObject({
       includeHidden: true,
@@ -232,7 +231,7 @@ describe('posts/repos/hydrate — buildPublicPostFilters', () => {
 
 describe('posts/repos/listing — listPostCards', () => {
   it('returns [] for empty input', async () => {
-    const { listPostCards } = await import('../../../../../src/domains/posts/projection')
+    const { listPostCards } = await import('@kobato/server/domains/posts/projection')
     expect(await listPostCards(db, [])).toEqual([])
   })
   it('projects the exact card shape with category and hydrated covers, carrying no tags', async () => {
@@ -242,7 +241,7 @@ describe('posts/repos/listing — listPostCards', () => {
     const pid = await seedPost({ slug: 'card', publishedRevisionId: 1, categoryId: techId, cover: '/images/cover.png' })
     await linkTag(pid, tid)
     const rows = await db.select().from(postMetaTable).where(eq(postMetaTable.id, pid))
-    const { listPostCards } = await import('../../../../../src/domains/posts/projection')
+    const { listPostCards } = await import('@kobato/server/domains/posts/projection')
     const cards = await listPostCards(db, rows)
     expect(cards).toEqual([
       {
@@ -272,7 +271,7 @@ describe('posts/repos/listing — listPostCards', () => {
       db.run(sql`PRAGMA foreign_keys = ON`)
     }
     const rows = await db.select().from(postMetaTable)
-    const { listPostCards } = await import('../../../../../src/domains/posts/projection')
+    const { listPostCards } = await import('@kobato/server/domains/posts/projection')
     const cards = await listPostCards(db, rows)
     const bySlug = new Map(cards.map((card) => [card.slug, card]))
     expect(bySlug.get('card-cat')?.category).toBe('Tech')
@@ -291,7 +290,7 @@ describe('posts/repos/listing — listPostCards', () => {
     await linkTag(categorized, tid)
     const rows = await db.select().from(postMetaTable)
     const { db: counting, queries } = countingDatabaseOf()
-    const { listPostCards } = await import('../../../../../src/domains/posts/projection')
+    const { listPostCards } = await import('@kobato/server/domains/posts/projection')
 
     const cards = await listPostCards(counting, rows)
 
@@ -304,7 +303,7 @@ describe('posts/repos/listing — listPostCards', () => {
 
 describe('posts/repos/listing — listFeedPosts', () => {
   it('returns [] for empty input', async () => {
-    const { listFeedPosts } = await import('../../../../../src/domains/posts/projection')
+    const { listFeedPosts } = await import('@kobato/server/domains/posts/projection')
     expect(await listFeedPosts(db, [])).toEqual([])
   })
   it('projects tags with null body projections when the revision id dangles', async () => {
@@ -312,7 +311,7 @@ describe('posts/repos/listing — listFeedPosts', () => {
     const pid = await seedPost({ slug: 'feed-dangling', publishedRevisionId: 1 })
     await linkTag(pid, tid)
     const rows = await db.select().from(postMetaTable).where(eq(postMetaTable.id, pid))
-    const { listFeedPosts } = await import('../../../../../src/domains/posts/projection')
+    const { listFeedPosts } = await import('@kobato/server/domains/posts/projection')
     const posts = await listFeedPosts(db, rows)
     expect(posts).toHaveLength(1)
     expect(posts[0]?.tags).toEqual(['React'])
@@ -335,7 +334,7 @@ describe('posts/repos/listing — listFeedPosts', () => {
     await seedPost({ slug: 'feed-rev', publishedRevisionId: revId, cover: '/images/cover.png' })
     await seedPost({ slug: 'feed-rev-none', publishedRevisionId: null })
     const rows = await db.select().from(postMetaTable)
-    const { listFeedPosts } = await import('../../../../../src/domains/posts/projection')
+    const { listFeedPosts } = await import('@kobato/server/domains/posts/projection')
     const posts = await listFeedPosts(db, rows)
     const bySlug = new Map(posts.map((p) => [p.slug, p]))
     expect(bySlug.get('feed-rev')?.cover).toBe(coverUrl(imageRow))

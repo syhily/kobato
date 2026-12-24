@@ -1,11 +1,9 @@
+import type { MailgunConfig } from '@kobato/server/infra/email/transports/mailgun'
 import type { MockInstance } from 'vitest'
 
+import { MailgunTransport } from '@kobato/server/infra/email/transports/mailgun'
+import { assertFormData, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { MailgunConfig } from '../../../../../../src/infra/email/transports/mailgun'
-
-import { MailgunTransport } from '../../../../../../src/infra/email/transports/mailgun'
-import { assertFormData, assertRecord, assertString } from '../../../../../utils/assert'
 
 const baseConfig: MailgunConfig = {
   enabled: true,

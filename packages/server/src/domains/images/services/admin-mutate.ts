@@ -8,14 +8,13 @@ import {
   updateImageNoteWithUploader,
   updateImageThumbhashWithUploader,
 } from '@kobato/db/sqlite/operations/content/image'
-
-import { descriptorFor, DomainError } from '../../../infra/http/errors'
-import { processImageBuffer } from '../../../infra/image/process'
-import { getLogger } from '../../../infra/logger'
-import { StorageObjectNotFound } from '../../../infra/storage/backend'
-import { backendFor } from '../../../infra/storage/registry'
-import { canEditImage, type ViewerIdentity } from '../../auth/rbac'
-import { toAdminImageDto } from './admin-read'
+import { canEditImage, type ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import { toAdminImageDto } from '@kobato/server/domains/images/services/admin-read'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { processImageBuffer } from '@kobato/server/infra/image/process'
+import { getLogger } from '@kobato/server/infra/logger'
+import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
+import { backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('images.service')
 

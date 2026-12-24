@@ -1,24 +1,22 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
+import type { ResolvedNotificationMessage } from '@kobato/server/domains/notifications/message'
+import type { SendResult } from '@kobato/server/infra/email/types'
+import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import {
   findUserEmailsByIds,
   findUserNamesByIds,
 } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
+import { resolveNotificationMessage } from '@kobato/server/domains/notifications/message'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
+import { render } from '@kobato/server/infra/email/render'
+import { sendEmail } from '@kobato/server/infra/email/sender'
+import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
+import { emailTranslator } from '@kobato/server/infra/email/translator'
+import { getLogger } from '@kobato/server/infra/logger'
 import { createElement } from 'react'
-
-import type { SendResult } from '../../infra/email/types'
-import type { ServerTranslator } from '../../infra/i18n'
-import type { ResolvedNotificationMessage } from './message'
-
-import { getBlogSettingsBundleSync, requireSettingsSection } from '../../floor/settings/snapshot'
-import { fireAndForgetNotify } from '../../infra/email/admin-notification'
-import { render } from '../../infra/email/render'
-import { sendEmail } from '../../infra/email/sender'
-import { AdminNotificationEmail } from '../../infra/email/templates/AdminNotificationEmail'
-import { emailTranslator } from '../../infra/email/translator'
-import { getLogger } from '../../infra/logger'
-import { resolveNotificationMessage } from './message'
 
 const log = getLogger('notifications.email')
 

@@ -1,23 +1,22 @@
+import type { StorageBackend } from '@kobato/server/infra/storage/backend'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
-import type { StorageBackend } from '../../../../../src/infra/storage/backend'
-
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeMemoryBackend } from '../../../../utils/memory-storage'
-
-const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const s3Memory = makeMemoryBackend({ driver: 's3' })
 const localMemory = makeMemoryBackend({ driver: 'local' })
 let s3Put: Mock<StorageBackend['put']>
 
-const publicUrlSpy = await import('../../../../../src/infra/storage/public-url')
+const publicUrlSpy = await import('@kobato/server/infra/storage/public-url')
 vi.spyOn(publicUrlSpy, 'resolveAssetUrl').mockImplementation((p: string) => `https://assets.example.com/${p}`)
 const safeResolveAssetUrl = vi
   .spyOn(publicUrlSpy, 'safeResolveAssetUrl')
@@ -30,19 +29,19 @@ const processImageBufferMock = vi.fn(async ({ buffer }: { buffer: Buffer }) => (
   byteSize: buffer.byteLength,
   thumbhash: 'thumb',
 }))
-vi.spyOn(await import('../../../../../src/infra/image/process'), 'processImageBuffer').mockImplementation(
+vi.spyOn(await import('@kobato/server/infra/image/process'), 'processImageBuffer').mockImplementation(
   unsafeCast<never>(processImageBufferMock),
 )
 
-const read = await import('../../../../../src/domains/music/services/read')
+const read = await import('@kobato/server/domains/music/services/read')
 const musicOps = await import('@kobato/db/sqlite/operations/content/music')
-const searchService = await import('../../../../../src/domains/music/services/search')
-const addMod = await import('../../../../../src/domains/music/services/write/add')
-const metadataMod = await import('../../../../../src/domains/music/services/write/metadata')
-const deleteMod = await import('../../../../../src/domains/music/services/write/delete')
-const registry = await import('../../../../../src/domains/music/providers/registry')
-const neteaseProvider = await import('../../../../../src/domains/music/providers/netease')
-const tencentProvider = await import('../../../../../src/domains/music/providers/tencent')
+const searchService = await import('@kobato/server/domains/music/services/search')
+const addMod = await import('@kobato/server/domains/music/services/write/add')
+const metadataMod = await import('@kobato/server/domains/music/services/write/metadata')
+const deleteMod = await import('@kobato/server/domains/music/services/write/delete')
+const registry = await import('@kobato/server/domains/music/providers/registry')
+const neteaseProvider = await import('@kobato/server/domains/music/providers/netease')
+const tencentProvider = await import('@kobato/server/domains/music/providers/tencent')
 
 const db = getTestDb()
 

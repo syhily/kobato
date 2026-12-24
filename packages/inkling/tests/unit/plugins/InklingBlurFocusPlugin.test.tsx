@@ -1,11 +1,10 @@
 import type { LexicalEditor } from 'lexical'
 
+import { InklingBlurPlugin } from '@kobato/inkling/plugins/InklingBlurPlugin'
+import { InklingFocusPlugin } from '@kobato/inkling/plugins/InklingFocusPlugin'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { BLUR_COMMAND, FOCUS_COMMAND } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import { InklingBlurPlugin } from '../../../src/plugins/InklingBlurPlugin'
-import { InklingFocusPlugin } from '../../../src/plugins/InklingFocusPlugin'
-import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
 
 describe('InklingBlurPlugin / InklingFocusPlugin', () => {
   it('fires onBlur while mounted and stops after unmount', async () => {

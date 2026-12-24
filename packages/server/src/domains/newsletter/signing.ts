@@ -1,6 +1,5 @@
+import { serverConfig } from '@kobato/server/infra/config'
 import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto'
-
-import { serverConfig } from '../../infra/config'
 
 const HKDF_SALT = 'kobato-newsletter-unsubscribe-salt'
 const HKDF_INFO = 'newsletter-unsubscribe-signing-key'

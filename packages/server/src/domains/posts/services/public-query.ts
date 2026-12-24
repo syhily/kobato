@@ -11,10 +11,9 @@ import {
   type PublicPostFilters,
   type SitemapPostRow,
 } from '@kobato/db/sqlite/operations/content/post'
-
-import { queryMetadata } from '../../comments/services/likes'
-import { isLive } from '../../content/schemas/live-gate'
-import { listPostCards } from '../projection'
+import { queryMetadata } from '@kobato/server/domains/comments/services/likes'
+import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
+import { listPostCards } from '@kobato/server/domains/posts/projection'
 
 export type ListPublicPostsFilters = PublicPostFilters
 

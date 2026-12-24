@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { afterEach, describe, expect, it } from 'vitest'
-
-import { getImageDimensions } from '../../../src/utils/get-image-dimensions'
 
 describe('getImageDimensions', () => {
   const OriginalImage = globalThis.Image

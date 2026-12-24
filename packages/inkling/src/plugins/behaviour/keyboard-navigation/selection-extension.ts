@@ -1,9 +1,8 @@
 import type { LexicalEditor, RangeSelection } from 'lexical'
 
+import { $selectCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { getEventProvenance } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import { $isDecoratorNode, $isRootNode } from 'lexical'
-
-import { $selectCard } from '../card-adjacency'
-import { getEventProvenance } from '../nested-editor-protocol'
 
 export type SelectionExtensionDirection = 'up' | 'down'
 

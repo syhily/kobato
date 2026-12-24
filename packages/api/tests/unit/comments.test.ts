@@ -1,11 +1,9 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   ADMIN_COMMENT_STATUSES,
   COMMENT_TEXT_MATCHES,
   adminCommentEditInput,
   adminCommentsLoadAllInput,
-} from '../../src/contracts/admin/comments'
+} from '@kobato/api/contracts/admin/comments'
 import {
   COMMENT_BODY_MAX_CHARS,
   commentBaseDto,
@@ -18,9 +16,10 @@ import {
   commentReplySchema,
   commentRidSchema,
   commentUpdateOwnInputSchema,
-} from '../../src/contracts/public/comments'
-import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { makeCommentBody } from '../utils/catalog'
+} from '@kobato/api/contracts/public/comments'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
+import { describe, expect, it } from 'vitest'
 
 const HELLO_BODY = makeCommentBody('Thoughtful comment.')
 

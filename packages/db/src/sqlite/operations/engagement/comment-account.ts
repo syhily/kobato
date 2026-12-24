@@ -1,13 +1,12 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { CommentWithUser } from '@kobato/db/sqlite/operations/engagement/comment'
+import type { EntityType } from '@kobato/db/sqlite/target'
+
+import { likeEscape } from '@kobato/db/sqlite/like-escape'
+import { commentWithUser, targetSlugTitleSubquery } from '@kobato/db/sqlite/operations/engagement/comment'
+import { comment } from '@kobato/db/sqlite/schema/comment'
+import { user } from '@kobato/db/sqlite/schema/user'
 import { and, count, desc, eq, gte, isNotNull, isNull, or, sql } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { EntityType } from '../../target'
-import type { CommentWithUser } from './comment'
-
-import { likeEscape } from '../../like-escape'
-import { comment } from '../../schema/comment'
-import { user } from '../../schema/user'
-import { commentWithUser, targetSlugTitleSubquery } from './comment'
 
 export type MyCommentsStatusCriteria = 'all' | 'pending' | 'deleteRequested' | 'deleted'
 

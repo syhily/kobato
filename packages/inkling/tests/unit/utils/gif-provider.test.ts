@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { extractErrorMessage, getGifProviderConfig, isInvalidKeyError } from '@kobato/inkling/services/gif'
 import { describe, expect, test } from 'vitest'
-
-import { extractErrorMessage, getGifProviderConfig, isInvalidKeyError } from '../../../src/services/gif'
 
 function requireGifProvider(settings: Parameters<typeof getGifProviderConfig>[0]) {
   const config = getGifProviderConfig(settings)

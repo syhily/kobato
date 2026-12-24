@@ -1,17 +1,16 @@
+import type { HandlerContext } from '@kobato/server/http/request-context'
+import type { SafeFetchOptions, SafeFetchResult } from '@kobato/server/infra/safe-fetch'
+import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
+import { __resetRateLimitsForTests as resetRumLimits } from '@kobato/server/infra/rate-limit'
+import { __resetFrontendGateForTests, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { RPCHandler } from '@orpc/server/fetch'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { HandlerContext } from '../../../../../../src/http/request-context'
-import type { SafeFetchOptions, SafeFetchResult } from '../../../../../../src/infra/safe-fetch'
-import type { FrontendRumRelay } from '../../../../../../src/infra/trace/config'
-
-import { publicObservabilityRouter } from '../../../../../../src/http/controllers/public/observability.controller'
-import { __resetRateLimitsForTests as resetRumLimits } from '../../../../../../src/infra/rate-limit'
-import { __resetFrontendGateForTests, activateFrontendGate } from '../../../../../../src/infra/trace/frontend-gate'
-import { assertRecord } from '../../../../../utils/assert'
-import { makePublicCtx } from '../../../../../utils/mock-ctx'
-import { parseRpcJson } from '../../../../../utils/rpc-call'
 
 const upstream = {
   calls: unsafeCast<Array<{ url: string; options: SafeFetchOptions }>>([]),
@@ -24,15 +23,12 @@ const upstream = {
 }
 
 const safeFetch = vi
-  .spyOn(await import('../../../../../../src/infra/safe-fetch'), 'safeFetch')
+  .spyOn(await import('@kobato/server/infra/safe-fetch'), 'safeFetch')
   .mockImplementation(async (url: string, options?: SafeFetchOptions) => {
     upstream.calls.push({ url, options: options! })
     return upstream.result
   })
-const recordRumRelayOutcome = vi.spyOn(
-  await import('../../../../../../src/infra/trace/metrics'),
-  'recordRumRelayOutcome',
-)
+const recordRumRelayOutcome = vi.spyOn(await import('@kobato/server/infra/trace/metrics'), 'recordRumRelayOutcome')
 
 const handler = new RPCHandler(publicObservabilityRouter)
 

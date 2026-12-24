@@ -1,7 +1,6 @@
+import { canPreviewPageDraft } from '@kobato/server/domains/pages/mutations'
+import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
-
-import { canPreviewPageDraft } from '../../../../../src/domains/pages/mutations'
-import { adminUser, authorUser, regularUser } from '../../../../utils/session'
 
 describe('pages canPreviewDraft', () => {
   it.each([

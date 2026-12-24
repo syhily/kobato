@@ -1,6 +1,5 @@
+import { httpUrlOrEmptyStringSchema, optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
 import { describe, expect, it } from 'vitest'
-
-import { httpUrlOrEmptyStringSchema, optionalHttpUrlSchema } from '../../../../src/floor/utils/url-schema'
 
 describe('client: URL schemas', () => {
   describe('optionalHttpUrlSchema', () => {

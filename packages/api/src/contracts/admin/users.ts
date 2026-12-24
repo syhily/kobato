@@ -1,8 +1,7 @@
+import { accountSessionDto, loginMethodSchema } from '@kobato/api/contracts/account/self'
+import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
 import z from 'zod'
-
-import { optionalHttpUrlSchema } from '../../floor/utils/url-schema'
-import { accountSessionDto, loginMethodSchema } from '../account/self'
-import { idString, isoDateTime, nullableIsoDateTime } from '../primitives'
 
 export const adminUserDto = z.object({
   id: idString,

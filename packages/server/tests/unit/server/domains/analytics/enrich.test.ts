@@ -1,8 +1,7 @@
+import type { RawAccessEvent } from '@kobato/server/domains/analytics/types'
+
+import { buildDeviceEnvServerRow, enrichEvent } from '@kobato/server/domains/analytics/enrich'
 import { describe, expect, it } from 'vitest'
-
-import type { RawAccessEvent } from '../../../../../src/domains/analytics/types'
-
-import { buildDeviceEnvServerRow, enrichEvent } from '../../../../../src/domains/analytics/enrich'
 
 describe('analytics/enrich — enrichEvent', () => {
   it('hashes the IP, parses referer + language, and detects bots', async () => {

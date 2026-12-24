@@ -1,11 +1,10 @@
+import { findTagNamesByPostId, findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
+import { post } from '@kobato/db/sqlite/schema/post'
+import { postTag } from '@kobato/db/sqlite/schema/post-tag'
+import { tag } from '@kobato/db/sqlite/schema/taxonomy'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { describe, expect, it, beforeEach } from 'vitest'
-
-import { findTagNamesByPostId, findTagNamesByPostIds } from '../../src/sqlite/operations/taxonomy/tag'
-import { post } from '../../src/sqlite/schema/post'
-import { postTag } from '../../src/sqlite/schema/post-tag'
-import { tag } from '../../src/sqlite/schema/taxonomy'
-import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

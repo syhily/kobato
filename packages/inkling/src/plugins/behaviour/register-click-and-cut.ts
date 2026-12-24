@@ -1,10 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 
+import { $selectCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { shouldIgnoreEvent } from '@kobato/inkling/utils/should-ignore-event'
 import { mergeRegister } from '@lexical/utils'
 import { $getNearestNodeFromDOMNode, CLICK_COMMAND, COMMAND_PRIORITY_LOW, CUT_COMMAND } from 'lexical'
-
-import { shouldIgnoreEvent } from '../../utils/should-ignore-event'
-import { $selectCard } from './card-adjacency'
 
 export function registerClickAndCut(editor: LexicalEditor) {
   return mergeRegister(

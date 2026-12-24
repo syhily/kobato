@@ -1,14 +1,13 @@
 import type { RumIntakeOutput } from '@kobato/api/contracts/public/observability'
 
 import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
-
-import { getLogger } from '../../../infra/logger'
-import { OBSERVABILITY_ORGANIZATION_PATTERN } from '../../../infra/observability'
-import { tryRumIntakeRateLimit } from '../../../infra/rate-limit'
-import { safeFetch } from '../../../infra/safe-fetch'
-import { verifiedFrontendBootstrap, verifiedFrontendRelay } from '../../../infra/trace/frontend-gate'
-import { recordRumRelayOutcome } from '../../../infra/trace/metrics'
-import { implementPublic } from '../../orpc-base'
+import { implementPublic } from '@kobato/server/http/orpc-base'
+import { getLogger } from '@kobato/server/infra/logger'
+import { OBSERVABILITY_ORGANIZATION_PATTERN } from '@kobato/server/infra/observability'
+import { tryRumIntakeRateLimit } from '@kobato/server/infra/rate-limit'
+import { safeFetch } from '@kobato/server/infra/safe-fetch'
+import { verifiedFrontendBootstrap, verifiedFrontendRelay } from '@kobato/server/infra/trace/frontend-gate'
+import { recordRumRelayOutcome } from '@kobato/server/infra/trace/metrics'
 
 const log = getLogger('rum.intake')
 

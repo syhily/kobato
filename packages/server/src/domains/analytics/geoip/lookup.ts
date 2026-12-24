@@ -1,13 +1,12 @@
 import type { City, ReaderModel } from '@maxmind/geoip2-node'
 
+import { geoipDbPath, setGeoipDbPathOverrideForTests } from '@kobato/server/domains/analytics/geoip/paths'
+import { serverConfig } from '@kobato/server/infra/config'
+import { isPathInside } from '@kobato/server/infra/data-paths'
+import { getLogger } from '@kobato/server/infra/logger'
+import { sharedInstance } from '@kobato/server/infra/shared-instance'
 import { Reader } from '@maxmind/geoip2-node'
 import { existsSync } from 'node:fs'
-
-import { serverConfig } from '../../../infra/config'
-import { isPathInside } from '../../../infra/data-paths'
-import { getLogger } from '../../../infra/logger'
-import { sharedInstance } from '../../../infra/shared-instance'
-import { geoipDbPath, setGeoipDbPathOverrideForTests } from './paths'
 
 const log = getLogger('analytics.geoip')
 

@@ -16,13 +16,12 @@ const fileStoreMock = vi.hoisted(() => ({
   wipeCache: vi.fn<() => Promise<void>>(),
 }))
 
-vi.mock('../../../../../src/infra/cache/file-store', () => fileStoreMock)
+vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-
-import { representationRevisionsFor } from '../../../../../src/floor/settings/representation-scopes'
-import { APP_VERSION } from '../../../../../src/infra/app-identity'
-import { __resetMemoryCacheForTests } from '../../../../../src/infra/cache/memory-store'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import {
   __flushCacheWritesForTests,
   __resetCacheCountersForTests,
@@ -35,8 +34,8 @@ import {
   set,
   through,
   wipeCacheForRestore,
-} from '../../../../../src/infra/cache/registry'
-import { rpcCacheStore } from '../../../../../src/infra/cache/rpc-store'
+} from '@kobato/server/infra/cache/registry'
+import { rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 
 const REVISIONS = representationRevisionsFor(TEST_BLOG_SETTINGS_BUNDLE)
 

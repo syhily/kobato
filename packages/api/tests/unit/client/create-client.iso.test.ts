@@ -1,6 +1,5 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { unsafeCast } from '../../../src/floor/utils/unsafe-cast'
 
 const linkOptions = { current: unsafeCast<Record<string, unknown> | null>(null) }
 const lastLink = { current: unsafeCast<unknown>(null) }
@@ -22,8 +21,8 @@ vi.mock('@orpc/client', () => ({
   createORPCClient: createORPCClientMock,
 }))
 
-async function loadFactory(): Promise<typeof import('../../../src/client/create-client')> {
-  return import('../../../src/client/create-client')
+async function loadFactory(): Promise<typeof import('@kobato/api/client/create-client')> {
+  return import('@kobato/api/client/create-client')
 }
 
 describe('api/client/create-client', () => {

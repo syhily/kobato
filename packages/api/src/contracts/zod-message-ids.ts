@@ -1,9 +1,8 @@
+import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import z from 'zod'
-
-import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
-import type { ErrorMessageParams } from './primitives'
-
-import { isRecord } from '../floor/utils/type-guards'
 
 export type ZodIssueParamValue = string | number | boolean | null
 

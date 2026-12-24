@@ -1,6 +1,3 @@
-import { createRequire } from 'node:module'
-import { describe, expect, it } from 'vitest'
-
 import {
   canvasTriple,
   duckdbPlatformArch,
@@ -9,8 +6,10 @@ import {
   releaseNativeBindingRoutes,
   requiredPlatformPackages,
   sharpPlatform,
-} from '../../../../../src/infra/distribution/native-bindings'
-import { nativeBindingFamilies, nativeRequire } from '../../../../../src/infra/distribution/native-require'
+} from '@kobato/server/infra/distribution/native-bindings'
+import { nativeBindingFamilies, nativeRequire } from '@kobato/server/infra/distribution/native-require'
+import { createRequire } from 'node:module'
+import { describe, expect, it } from 'vitest'
 
 const here = createRequire(import.meta.url)
 

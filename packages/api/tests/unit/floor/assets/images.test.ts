@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   getImageSrcset,
   getImageUrl,
   isTransformableRemoteImage,
   siteOwnedStorageSrc,
-} from '../../../../src/floor/assets/images'
+} from '@kobato/api/floor/assets/images'
+import { describe, expect, it } from 'vitest'
 
 describe('assets/images — getImageUrl', () => {
   const assetHost = 'assets.example.com'

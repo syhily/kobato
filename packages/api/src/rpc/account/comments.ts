@@ -6,8 +6,8 @@ import {
   commentLoadMineOutputSchema,
   commentSearchMineEntitiesInputSchema,
   commentSearchMineEntitiesOutputSchema,
-} from '../../contracts/account/comments'
-import { defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/account/comments'
+import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const commentsAuthedContract = {
   loadMine: defineQuery().input(commentLoadMineInputSchema).output(commentLoadMineOutputSchema),

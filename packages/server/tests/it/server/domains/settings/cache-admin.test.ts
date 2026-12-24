@@ -3,16 +3,15 @@ import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { session } from '@kobato/db/sqlite/schema/session'
+import { clearAdminCache, getAdminCacheStats } from '@kobato/server/infra/cache/admin-ops'
+import { countEntryFiles, readGeneration, resolveCacheRoot, setItem } from '@kobato/server/infra/cache/file-store'
+import { bumpCounter, get, getCounter, set, through } from '@kobato/server/infra/cache/registry'
+import { rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { clearAdminCache, getAdminCacheStats } from '../../../../../src/infra/cache/admin-ops'
-import { countEntryFiles, readGeneration, resolveCacheRoot, setItem } from '../../../../../src/infra/cache/file-store'
-import { bumpCounter, get, getCounter, set, through } from '../../../../../src/infra/cache/registry'
-import { rpcCacheStore } from '../../../../../src/infra/cache/rpc-store'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

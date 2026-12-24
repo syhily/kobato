@@ -3,7 +3,7 @@ import type { ContentRow, PageMetaRow } from '@kobato/db/sqlite/types'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-const { toCmsPage } = await import('../../../../../src/domains/pages/projection')
+const { toCmsPage } = await import('@kobato/server/domains/pages/projection')
 
 function metaRow(overrides: Partial<PageMetaRow> = {}): PageMetaRow {
   const now = overrides.createdAt ?? new Date('2026-05-01T00:00:00.000Z')

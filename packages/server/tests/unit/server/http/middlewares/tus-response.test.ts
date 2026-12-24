@@ -1,13 +1,12 @@
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION } from '@kobato/api/contracts/primitives'
-import { describe, expect, it } from 'vitest'
-
 import {
   applyTusResponseHeaders,
   isTusPath,
   matchesTusBase,
   withTusResponseHeaders,
-} from '../../../../../src/http/middlewares/tus-response'
+} from '@kobato/server/http/middlewares/tus-response'
+import { describe, expect, it } from 'vitest'
 
 const ADMIN_BASE = '/rpc/tus/admin'
 

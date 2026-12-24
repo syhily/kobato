@@ -1,8 +1,8 @@
+import type { Database } from '@kobato/db/sqlite/database'
+
 import { migrate } from 'drizzle-orm/node-sqlite/migrator'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-
-import type { Database } from './database'
 
 export const MIGRATIONS_TABLE = '__drizzle_migrations'
 

@@ -1,11 +1,9 @@
 import type { RealtimeEvent } from '@kobato/api/contracts/admin/analytics'
+import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
 
+import { createAnalyticsQuery, runAnalyticsQuery } from '@kobato/db/duckdb/query'
+import { accessEvents } from '@kobato/db/duckdb/schema'
 import { desc, sql } from 'drizzle-orm'
-
-import type { AnalyticsReader } from '../connection'
-
-import { createAnalyticsQuery, runAnalyticsQuery } from '../query'
-import { accessEvents } from '../schema'
 
 function emptyToNull(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null

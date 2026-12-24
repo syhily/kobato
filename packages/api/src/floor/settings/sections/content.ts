@@ -1,7 +1,6 @@
+import { DEFAULT_FOOTNOTES_SECTION_TITLE } from '@kobato/api/floor/settings/presentation'
+import { coerceBoolean, coerceBooleanDefaultFalse, sortOrderSchema } from '@kobato/api/floor/settings/sections/shared'
 import z from 'zod'
-
-import { DEFAULT_FOOTNOTES_SECTION_TITLE } from '../presentation'
-import { coerceBoolean, coerceBooleanDefaultFalse, sortOrderSchema } from './shared'
 
 export const contentSchema = z.object({
   pagination: z.object({

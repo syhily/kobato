@@ -1,15 +1,14 @@
+import type { CatalogScope } from '@kobato/api/floor/i18n/catalog-scope'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
+
 import { TYPE, parse, type MessageFormatElement } from '@formatjs/icu-messageformat-parser'
-
-import type { CatalogScope } from './catalog-scope'
-import type { AppLocale } from './locales'
-import type { UiMessages } from './messages/ui/en-US'
-
-import { isPublicMessageKey } from './catalog-scope'
-import { BASE_LOCALE, SUPPORTED_LOCALES } from './locales'
-import { uiMessagesEnUS } from './messages/ui/en-US'
-import { uiMessagesZhCN } from './messages/ui/zh-CN'
-import { uiMessagesZhHK } from './messages/ui/zh-HK'
-import { uiMessagesZhTW } from './messages/ui/zh-TW'
+import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
+import { BASE_LOCALE, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
+import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 
 export type CatalogNamespace = 'ui' | 'server'
 

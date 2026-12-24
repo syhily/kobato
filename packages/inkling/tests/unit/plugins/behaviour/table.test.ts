@@ -13,6 +13,8 @@ import {
   TableRowNode,
 } from '@kobato/document/nodes/table/TableNodes'
 import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
+import { $insertTable, INSERT_TABLE_COMMAND, registerTableBehaviour } from '@kobato/inkling/plugins/behaviour/table'
+import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, LinkNode } from '@lexical/link'
 import { registerRichText } from '@lexical/rich-text'
 import {
@@ -24,9 +26,6 @@ import {
   createEditor,
 } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import { $insertTable, INSERT_TABLE_COMMAND, registerTableBehaviour } from '../../../../src/plugins/behaviour/table'
-import { tick } from '../../../utils/test-editor'
 
 const NODES = [LinkNode, MathInlineNode, FootnoteRefNode, ...INKLING_TABLE_NODES]
 

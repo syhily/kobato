@@ -5,22 +5,21 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { countEntryFiles, wipeCache } from '@kobato/server/infra/cache/file-store'
+import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { get, resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
+import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { representationRevisionsFor } from '../../../../../src/floor/settings/representation-scopes'
-import { getBlogSettingsBundleSync } from '../../../../../src/floor/settings/snapshot'
-import { APP_VERSION } from '../../../../../src/infra/app-identity'
-import { countEntryFiles, wipeCache } from '../../../../../src/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '../../../../../src/infra/cache/memory-store'
-import { get, resetCacheCounterMemo } from '../../../../../src/infra/cache/registry'
-import { __resetRateLimitsForTests } from '../../../../../src/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makePublicCtx } from '../../../../utils/mock-ctx'
-import { callRpc, parseRpcJson } from '../../../../utils/rpc-call'
-
-const generateFeeds = vi.spyOn(await import('../../../../../src/render/feed/generator'), 'generateFeeds')
+const generateFeeds = vi.spyOn(await import('@kobato/server/render/feed/generator'), 'generateFeeds')
 
 const db = getTestDb()
 

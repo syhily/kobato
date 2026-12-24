@@ -1,8 +1,7 @@
+import { parseLrc } from '@kobato/sdk/cards/music-player/lrc'
+import { LyricsPanel } from '@kobato/sdk/cards/music-player/lyrics'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-
-import { parseLrc } from '../../../../src/cards/music-player/lrc'
-import { LyricsPanel } from '../../../../src/cards/music-player/lyrics'
 
 describe('cards/music-player/lyrics', () => {
   describe('parseLrc', () => {

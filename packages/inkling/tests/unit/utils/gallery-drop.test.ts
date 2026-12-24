@@ -1,12 +1,11 @@
 import type { GalleryImage } from '@kobato/document/types/gallery'
 
-import { describe, expect, it } from 'vitest'
-
 import {
   isGalleryImageDrag,
   resolveGalleryDrop,
   resolveGallerySourceRemoval,
-} from '../../../src/utils/draggable/gallery-drop'
+} from '@kobato/inkling/utils/draggable/gallery-drop'
+import { describe, expect, it } from 'vitest'
 
 function facts(dataset: Record<string, unknown>, overrides: { type?: string; cardName?: string } = { type: 'image' }) {
   return { ...overrides, dataset }

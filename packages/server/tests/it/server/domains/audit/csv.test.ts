@@ -1,6 +1,5 @@
+import { csvEscapeDisplay } from '@kobato/server/domains/audit/export-csv'
 import { describe, expect, it } from 'vitest'
-
-import { csvEscapeDisplay } from '../../../../../src/domains/audit/export-csv'
 
 describe('audit/csv', () => {
   it('prefixes formula-risk cells with a tab', () => {

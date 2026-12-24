@@ -1,6 +1,5 @@
+import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 import z from 'zod'
-
-import { fromKeyValues } from '../utils/type-guards'
 
 export const SECRET_MASK_KEYS = [
   'mailSmtpPassMask',

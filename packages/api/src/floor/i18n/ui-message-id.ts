@@ -1,6 +1,6 @@
-import z from 'zod'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import type { UiMessageId } from './messages/ui/en-US'
+import z from 'zod'
 
 const UI_MESSAGE_ID_SHAPE = /^[a-z][\w-]*(?:\.[\w-]+)+$/
 

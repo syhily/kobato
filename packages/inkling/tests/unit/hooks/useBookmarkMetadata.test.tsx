@@ -1,6 +1,8 @@
 import type { BookmarkEmbedResponse } from '@kobato/document/types/host-integration-config'
 
 import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
+import { useBookmarkMetadata } from '@kobato/inkling/hooks/useBookmarkMetadata'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { act, renderHook } from '@testing-library/react'
 import {
   $createParagraphNode,
@@ -13,9 +15,6 @@ import {
   type NodeKey,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { useBookmarkMetadata } from '../../../src/hooks/useBookmarkMetadata'
-import { registerCardDecorateAdapter } from '../../../src/nodes/decorate-card'
 
 registerCardDecorateAdapter()
 

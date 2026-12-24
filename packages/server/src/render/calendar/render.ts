@@ -2,15 +2,14 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Buffer } from 'node:buffer'
 
+import { compressImage } from '@kobato/server/infra/image/compress'
+import { getDailyQuote } from '@kobato/server/render/calendar/daily-quote'
+import { auspiciousLabel, calendarCopyFor, lunarLabel } from '@kobato/server/render/calendar/locale'
+import { ensureCanvasFont, type FontSlot } from '@kobato/server/render/canvas-fonts'
+import { layoutCanvasLines } from '@kobato/server/render/pretext-layout'
 import { createCanvas } from '@napi-rs/canvas'
 import { getDate, getISODay, getMonth, getYear } from 'date-fns'
 import { Solar } from 'lunar-typescript'
-
-import { compressImage } from '../../infra/image/compress'
-import { ensureCanvasFont, type FontSlot } from '../canvas-fonts'
-import { layoutCanvasLines } from '../pretext-layout'
-import { getDailyQuote } from './daily-quote'
-import { auspiciousLabel, calendarCopyFor, lunarLabel } from './locale'
 
 const WIDTH = 600
 const HEIGHT = 880

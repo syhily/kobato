@@ -1,6 +1,6 @@
 import type { RestoreProgressDto } from '@kobato/api/contracts/admin/backup'
 
-import { peekRestoreJobPhase } from './restore-machine'
+import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
 
 interface StagingProgress {
   stage: 'decrypting' | 'extracting'

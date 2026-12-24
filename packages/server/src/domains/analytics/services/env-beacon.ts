@@ -3,16 +3,15 @@ import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvClientRow } from '@kobato/db/duckdb/device-env'
 
 import { appendDeviceEnvClientRows, existingDeviceEnvEventIds } from '@kobato/db/duckdb/device-env'
-
-import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '../../../infra/data-paths'
-import { getBatcher, registerBatcher, requireBatcher } from '../../../infra/db/batcher-registry'
+import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
+import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
   booleanOrFalse,
   booleanOrNull,
   dateOrUndefined,
   numberOrNull,
   stringOrEmpty,
-} from '../../../infra/db/field-decoder'
+} from '@kobato/server/infra/db/field-decoder'
 import {
   deserializeDeadLetterJsonLine,
   type FlushResult,
@@ -20,9 +19,9 @@ import {
   replayDeadLetter as replayFromInfra,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
-} from '../../../infra/db/insert-batcher'
-import { getLogger } from '../../../infra/logger'
-import { CallbackSlot, sharedInstance } from '../../../infra/shared-instance'
+} from '@kobato/server/infra/db/insert-batcher'
+import { getLogger } from '@kobato/server/infra/logger'
+import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const BATCHER_NAME = 'DeviceEnvBeaconBatcher'
 

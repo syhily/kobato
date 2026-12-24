@@ -1,6 +1,5 @@
+import { renderHeadless, renderLive } from '@kobato/inkling/tests/utils/render-live'
 import { describe, expect, it } from 'vitest'
-
-import { renderHeadless, renderLive } from '../../utils/render-live'
 
 const text = (content: string, format = 0) => ({
   type: 'text',

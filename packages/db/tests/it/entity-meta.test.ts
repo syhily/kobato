@@ -1,13 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-
 import {
   findEntityMetaById,
   findEntityMetaBySlug,
   findPublicEntityMetaBySlug,
   insertEntityMeta,
   updateEntityMetaById,
-} from '../../src/sqlite/operations/content/entity-meta'
-import { clearAllTables, getTestDb } from '../utils/integration-db'
+} from '@kobato/db/sqlite/operations/content/entity-meta'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

@@ -1,17 +1,15 @@
 import type { EmbeddedFontOutput } from '@kobato/api/contracts/public/fonts'
+import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { EMBEDDED_FONT_ROUTE_PREFIX, parseAssetUrlPath } from '@kobato/api/floor/assets/asset-url'
 import { fontsContract } from '@kobato/api/rpc/public/fonts'
-
-import type { HandlerContext } from '../../request-context'
-
-import { lookupStoredLocalObject } from '../../../domains/storage/local-object'
-import { s3StorageRedirect } from '../../../domains/storage/redirect'
-import { descriptorFor } from '../../../infra/http/errors'
-import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '../../../infra/storage/key-policy'
-import { contentNotFound } from '../../content-not-found'
-import { mediaAnswerOutput, mediaFileAnswer } from '../../media-resource'
-import { implementPublic, localizedOrpcError, localizedOrpcErrorDescriptor } from '../../orpc-base'
+import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-object'
+import { s3StorageRedirect } from '@kobato/server/domains/storage/redirect'
+import { contentNotFound } from '@kobato/server/http/content-not-found'
+import { mediaAnswerOutput, mediaFileAnswer } from '@kobato/server/http/media-resource'
+import { implementPublic, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 
 const impl = implementPublic(fontsContract)
 

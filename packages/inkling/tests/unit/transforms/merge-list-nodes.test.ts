@@ -1,10 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 
 import { registerMergeListNodesTransform } from '@kobato/document/transforms/merge-list-nodes'
+import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
 import { ParagraphNode, TextNode } from 'lexical'
 import { describe, it } from 'vitest'
-
-import { assertTransform, createEditor } from './test-helpers'
 
 describe('Merge adjacent lists transform', function () {
   it('handles adjacent ULs', function () {

@@ -5,16 +5,15 @@ import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-
 import {
   REPRESENTATION_SCOPES,
   REPRESENTATION_SECTION_DEPS,
   representationRevisionsFor,
-} from '../../../../../src/floor/settings/representation-scopes'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
+} from '@kobato/server/floor/settings/representation-scopes'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const clone = (overrides: Partial<BlogSettingsBundle>): BlogSettingsBundle => ({
   ...TEST_BLOG_SETTINGS_BUNDLE,
@@ -128,8 +127,7 @@ describe('settings/representation-scopes — dependency table', () => {
     expect(structurallyEqual).toEqual(first)
 
     vi.resetModules()
-    const { representationRevisionsFor: fresh } =
-      await import('../../../../../src/floor/settings/representation-scopes')
+    const { representationRevisionsFor: fresh } = await import('@kobato/server/floor/settings/representation-scopes')
     expect(fresh(TEST_BLOG_SETTINGS_BUNDLE)).toEqual(first)
   })
 

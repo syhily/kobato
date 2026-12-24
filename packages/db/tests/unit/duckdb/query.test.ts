@@ -1,8 +1,7 @@
+import { analyticsIdentifier, compileAnalyticsQuery, createAnalyticsQuery } from '@kobato/db/duckdb/query'
+import { accessEvents } from '@kobato/db/duckdb/schema'
 import { desc, eq, sql } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
-
-import { analyticsIdentifier, compileAnalyticsQuery, createAnalyticsQuery } from '../../../src/duckdb/query'
-import { accessEvents } from '../../../src/duckdb/schema'
 
 describe('duckDB analytics SQL compiler', () => {
   it('uses the local event table and exact counts', () => {

@@ -1,12 +1,11 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   canEditImage,
   canEditPost,
   isAdmin,
   isCommentOwner,
   type ViewerIdentity,
-} from '../../../../../src/domains/auth/rbac'
+} from '@kobato/server/domains/auth/rbac'
+import { describe, expect, it } from 'vitest'
 
 function viewer(role: 'admin' | 'author' | 'visitor', id = '1'): ViewerIdentity {
   return { id, role }

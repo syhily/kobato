@@ -1,32 +1,28 @@
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { toAdminPageDto } from '../../../../../src/domains/pages/projection'
+import { toAdminPageDto } from '@kobato/server/domains/pages/projection'
 import {
   listPageRevisionsForAdmin,
   listPagesForAdmin,
   getPageDetailForAdmin,
-} from '../../../../../src/domains/pages/services/admin-query'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { emptyLexicalBody, stubMusicResolver } from '../../../../utils/lexical'
-import { adminUser } from '../../../../utils/session'
+} from '@kobato/server/domains/pages/services/admin-query'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
+import { adminUser } from '@kobato/server/tests/utils/session'
+import { eq } from 'drizzle-orm'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const { createPageMeta, deletePageMeta, restorePageMeta, pageRevisionLifecycle, unpublishPageMeta, updatePageMeta } =
-  await import('../../../../../src/domains/pages/mutations')
-const publicQuery = await import('../../../../../src/domains/pages/services/public-query')
-const { rethrowSlugConflict } = await import('../../../../../src/domains/content/slug-conflict')
-const lifecycle = await import('../../../../../src/domains/content/lifecycle')
+  await import('@kobato/server/domains/pages/mutations')
+const publicQuery = await import('@kobato/server/domains/pages/services/public-query')
+const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
+const lifecycle = await import('@kobato/server/domains/content/lifecycle')
 
-const invalidateContentMock = vi.spyOn(
-  await import('../../../../../src/domains/content/invalidate'),
-  'invalidateContent',
-)
+const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
 
 const db = getTestDb()
 

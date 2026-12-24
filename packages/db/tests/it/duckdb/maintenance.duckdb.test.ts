@@ -1,16 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
+import type { DuckDBLogger } from '@kobato/db/duckdb/logger'
 
-import type { AnalyticsHandle } from '../../../src/duckdb/connection'
-import type { DuckDBLogger } from '../../../src/duckdb/logger'
-
-import { runAccessLogRetention } from '../../../src/duckdb/maintenance'
+import { runAccessLogRetention } from '@kobato/db/duckdb/maintenance'
 import {
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
   seedDeviceEnvClientRows,
   seedDeviceEnvServerRows,
-} from '../../utils/analytics-db'
+} from '@kobato/db/tests/utils/analytics-db'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 interface CapturedLog {
   level: 'info' | 'warn' | 'error'

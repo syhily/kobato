@@ -1,8 +1,7 @@
+import { accountContract, apiContract } from '@kobato/api/contract'
+import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { collectRpcMetadata, rpcPathsForMetaFlag, TELEMETRY_EXCLUDED_RPC_PATHS } from '@kobato/api/rpc/metadata'
 import { describe, expect, it } from 'vitest'
-
-import { accountContract, apiContract } from '../../src/contract'
-import { getKobatoMeta } from '../../src/rpc/define-procedure'
-import { collectRpcMetadata, rpcPathsForMetaFlag, TELEMETRY_EXCLUDED_RPC_PATHS } from '../../src/rpc/metadata'
 
 function markedPaths(flag: 'installGateExempt' | 'telemetryExcluded'): string[] {
   return collectRpcMetadata(apiContract, (meta, path) => {

@@ -1,5 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -12,19 +13,16 @@ import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { and, eq } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { AppLocalization } from '../../../../../src/floor/settings/app-localization'
-
-import { representationRevisionsFor } from '../../../../../src/floor/settings/representation-scopes'
-import { resetRpcCacheStore } from '../../../../../src/infra/cache/rpc-store'
-import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
-import { makeAuthedCtx, makePublicCtx } from '../../../../utils/mock-ctx'
-import { callRpc, parseRpcJson } from '../../../../utils/rpc-call'
 
 const db = getTestDb()
 

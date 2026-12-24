@@ -1,11 +1,10 @@
 import type { KobatoServerClient } from '@kobato/api/client/create-server-client'
+import type { KobatoHonoOptions } from '@kobato/sdk/options'
 import type { Context } from 'hono'
 import type { BlankEnv } from 'hono/types'
 
 import { getDirectRemoteAddress, visitorAddress } from '@kobato/api/client/client-address'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-
-import type { KobatoHonoOptions } from './options'
 
 type RelayClientOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies'>
 

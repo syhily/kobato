@@ -1,29 +1,28 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { DomainError, rawMessageDescriptor } from '../../../../../../src/infra/http/errors'
-import { getTestDatabaseHandle } from '../../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
-import { parseRpcJson } from '../../../../../utils/rpc-call'
 
 const serviceMocks = {
   checkForUpdate: vi
-    .spyOn(await import('../../../../../../src/domains/update/service'), 'checkForUpdate')
+    .spyOn(await import('@kobato/server/domains/update/service'), 'checkForUpdate')
     .mockResolvedValue(unsafeCast<never>({ updateAvailable: false })),
   applyUpdate: vi
-    .spyOn(await import('../../../../../../src/domains/update/service'), 'applyUpdate')
+    .spyOn(await import('@kobato/server/domains/update/service'), 'applyUpdate')
     .mockResolvedValue(unsafeCast<never>({ fromVersion: '6.4.0', toVersion: '6.5.0' })),
 }
 const jobMocks = {
   getUpdateJobStatus: vi
-    .spyOn(await import('../../../../../../src/domains/update/job'), 'getUpdateJobStatus')
+    .spyOn(await import('@kobato/server/domains/update/job'), 'getUpdateJobStatus')
     .mockReturnValue(unsafeCast<never>({ state: 'idle', targetVersion: null })),
 }
 
 const { RPCHandler } = await import('@orpc/server/fetch')
-const { adminUpdateRouter } = await import('../../../../../../src/http/controllers/admin/update.controller')
-const auditModule = await import('../../../../../../src/domains/audit/services/record')
+const { adminUpdateRouter } = await import('@kobato/server/http/controllers/admin/update.controller')
+const auditModule = await import('@kobato/server/domains/audit/services/record')
 const recordAuditSpy = vi.spyOn(auditModule, 'recordAuditEventFromContext')
 const handler = new RPCHandler(adminUpdateRouter)
 

@@ -1,17 +1,15 @@
 import type { UploadTicketOutput } from '@kobato/api/contracts/primitives'
-
-import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
 import type {
   UploadError,
   UploadPhase as PublisherPhase,
   UploadState as PublisherState,
-} from './resumable-upload-publisher'
-import type { RecordRemovalUploadStore, ResumableUploadStore } from './resumable-upload-store'
+} from '@kobato/sdk/browser/resumable-upload-publisher'
+import type { RecordRemovalUploadStore, ResumableUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
 
-import { getCsrfToken } from './client'
-import { messageOfError, statusOfError } from './resumable-upload-errors'
+import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { getCsrfToken } from '@kobato/sdk/browser/client'
+import { messageOfError, statusOfError } from '@kobato/sdk/browser/resumable-upload-errors'
 import {
   computeFingerprint,
   isEffectiveChunkSize,
@@ -21,9 +19,9 @@ import {
   type StoredUploadRecord,
   type TusHttpResponseLike,
   type UploadScope as ModelScope,
-} from './resumable-upload-model'
-import { createUploadStatePublisher } from './resumable-upload-publisher'
-import { createBrowserUploadStore } from './resumable-upload-store'
+} from '@kobato/sdk/browser/resumable-upload-model'
+import { createUploadStatePublisher } from '@kobato/sdk/browser/resumable-upload-publisher'
+import { createBrowserUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
 
 export type UploadTicket = UploadTicketOutput
 export type UploadPhase = PublisherPhase

@@ -6,19 +6,18 @@ const fileStoreMock = vi.hoisted(() => ({
   sweepBucket: vi.fn<(bucket: string, now?: number, maxBytes?: number) => Promise<void>>(),
 }))
 
-vi.mock('../../../../../src/infra/cache/file-store', () => fileStoreMock)
+vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
-import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 
 const where = vi.fn().mockResolvedValue(undefined)
 const db = { delete: vi.fn(() => ({ where })) }
 
 const { setJobHandleGetter, startAllRegisteredJobs, stopAllScheduledJobs } =
-  await import('../../../../../src/infra/job-registry')
-const { wireJobRunRecorder } = await import('../../../../../src/infra/db/job-run-recorder')
-const { sweepExpiredKvEntries } = await import('../../../../../src/infra/cache/kv-maintenance')
+  await import('@kobato/server/infra/job-registry')
+const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
+const { sweepExpiredKvEntries } = await import('@kobato/server/infra/cache/kv-maintenance')
 const { CACHE_DECLARATIONS } = await import('@kobato/api/floor/settings/cache-registry')
 
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000

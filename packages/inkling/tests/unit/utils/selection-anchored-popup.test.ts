@@ -1,14 +1,13 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { describe, expect, it } from 'vitest'
-
 import {
   POPUP_LIST_MAX_HEIGHT_VH,
   POPUP_TOOLBAR_HEIGHT_PX,
   popupMaxHeightBudget,
   resolveAnchoredPopupPlacement,
   type PopupRectLike,
-} from '../../../src/utils/selection-anchored-popup'
+} from '@kobato/inkling/utils/selection-anchored-popup'
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
 
 function rect(top: number, left: number, width: number, height: number): PopupRectLike {
   return { top, left, width, height, bottom: top + height, right: left + width }

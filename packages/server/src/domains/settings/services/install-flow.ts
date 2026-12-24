@@ -7,9 +7,8 @@ import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { ASSETS_STORAGE_INSTALL_DEFAULTS } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-
-import { descriptorFor, zodIssueText } from '../../../infra/http/errors'
-import { buildDefaultSectionPayloads } from '../sections/registry'
+import { buildDefaultSectionPayloads } from '@kobato/server/domains/settings/sections/registry'
+import { descriptorFor, zodIssueText } from '@kobato/server/infra/http/errors'
 
 export interface InstallSeedInput {
   title: string

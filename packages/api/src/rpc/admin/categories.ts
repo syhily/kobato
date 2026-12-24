@@ -6,9 +6,9 @@ import {
   adminCategoryIdInput,
   adminCategoryUpsertInput,
   adminCategoryUpsertOutputDto,
-} from '../../contracts/admin/categories'
-import { voidOutput } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/categories'
+import { voidOutput } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminCategoriesContract = {
   list: defineQuery().input(adminCategoriesListInput).output(adminCategoriesListOutputDto),

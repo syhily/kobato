@@ -3,11 +3,10 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import { zodIssueParams, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isUiMessageId } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
 import z from 'zod'
-
-import { isUiMessageId } from '../../../../src/infra/http/errors'
-import { createServerTranslator } from '../../../../src/infra/i18n'
 
 const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 const FULL_WIDTH_PUNCTUATION = '，。：「」（）；、！？'

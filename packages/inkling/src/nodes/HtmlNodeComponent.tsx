@@ -1,14 +1,13 @@
 import type { HtmlNodeInstance } from '@kobato/document/nodes/HtmlNode'
 
 import { $isHtmlNode } from '@kobato/document/nodes/HtmlNode'
+import IndicatorIcon from '@kobato/inkling/assets/icons/inkling-indicator-html.svg?react'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { HtmlCard } from '@kobato/inkling/components/ui/cards/HtmlCard'
+import { useCardIsEditing } from '@kobato/inkling/context/composer-handles'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useContext } from 'react'
-
-import IndicatorIcon from '../assets/icons/inkling-indicator-html.svg?react'
-import { CardActionToolbar } from '../components/ui/CardActionToolbar'
-import { HtmlCard } from '../components/ui/cards/HtmlCard'
-import { useCardIsEditing } from '../context/composer-handles'
-import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
-import { useCardChrome } from '../hooks/useCardChrome'
 export function HtmlNodeComponent({ nodeKey, html }: { nodeKey: string; html?: string }) {
   const { setField } = useCardChrome(nodeKey, $isHtmlNode)
   const { darkMode } = useContext(InklingUiPrefsContext)

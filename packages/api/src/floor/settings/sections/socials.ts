@@ -1,9 +1,8 @@
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+
+import { SOCIAL_NETWORK_META, SOCIAL_NETWORKS } from '@kobato/api/floor/settings/socials'
+import { httpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
 import z from 'zod'
-
-import type { UiMessageId } from '../../i18n/messages/ui/en-US'
-
-import { httpUrlOrEmptyStringSchema } from '../../utils/url-schema'
-import { SOCIAL_NETWORK_META, SOCIAL_NETWORKS } from '../socials'
 
 export const socialsValidationMessages = {
   fixedType: 'admin.settings.socials.error.fixedType',

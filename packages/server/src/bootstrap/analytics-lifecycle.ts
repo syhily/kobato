@@ -4,18 +4,20 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { runAnalyticsBlobMigrationAtBoot } from '@kobato/db/duckdb/blob-migration'
 import { checkpointAnalyticsDatabase, closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { runAccessLogRetention } from '@kobato/db/duckdb/maintenance'
+import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
+import { wireAnalyticsQueryTelemetry } from '@kobato/server/domains/analytics/services/analytics-sql'
+import { accessLogBatcherToken, wireAccessLogBatcher } from '@kobato/server/domains/analytics/services/batcher'
+import {
+  deviceEnvBeaconBatcherToken,
+  wireDeviceEnvBeaconBatcher,
+} from '@kobato/server/domains/analytics/services/env-beacon'
+import { getBatcher } from '@kobato/server/infra/db/batcher-registry'
+import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
+import { registerJob } from '@kobato/server/infra/job-registry'
+import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
+import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { copyFile } from 'node:fs/promises'
-
-import { wireAnalyticsQueryTelemetry } from '../domains/analytics/services/analytics-sql'
-import { accessLogBatcherToken, wireAccessLogBatcher } from '../domains/analytics/services/batcher'
-import { deviceEnvBeaconBatcherToken, wireDeviceEnvBeaconBatcher } from '../domains/analytics/services/env-beacon'
-import { getBatcher } from '../infra/db/batcher-registry'
-import { resolveAnalyticsPath, resolveMigrationsRoot } from '../infra/db/paths'
-import { registerJob } from '../infra/job-registry'
-import { nextDailyMaintenanceDelayMs } from '../infra/job-timing'
-import { getLogger } from '../infra/logger'
-import { registerProductStateReset } from '../infra/test-state'
-import { ManagedEngine } from './managed-engine'
 
 const engine = new ManagedEngine<AnalyticsHandle>(
   {

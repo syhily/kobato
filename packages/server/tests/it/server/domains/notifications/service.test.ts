@@ -1,4 +1,5 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
+import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -12,11 +13,6 @@ import {
 import { listThreadParticipantIds } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
-
-import type { SessionUser } from '../../../../../src/domains/auth/session-storage'
-
 import {
   getThread,
   listInbox,
@@ -25,10 +21,12 @@ import {
   replyToThread,
   sendBroadcast,
   sendDirectMessage,
-} from '../../../../../src/domains/notifications/service'
-import { DomainError } from '../../../../../src/infra/http/errors'
-import { assertArray, assertInstance } from '../../../../utils/assert'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
+} from '@kobato/server/domains/notifications/service'
+import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertArray, assertInstance } from '@kobato/server/tests/utils/assert'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

@@ -1,9 +1,8 @@
+import { DocumentFactsProvider, useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
+import { documentFactsFor, TEST_DOCUMENT_FACTS } from '@kobato/sdk/tests/utils/document-facts'
 import { render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-
-import { DocumentFactsProvider, useDocumentFacts } from '../../../src/document/document-facts-context'
-import { documentFactsFor, TEST_DOCUMENT_FACTS } from '../../utils/document-facts'
 
 function Probe() {
   const facts = useDocumentFacts()

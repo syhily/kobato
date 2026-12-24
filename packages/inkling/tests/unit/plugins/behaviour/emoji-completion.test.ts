@@ -1,4 +1,14 @@
 import {
+  $insertEmojiCompletion,
+  $insertSelectedEmoji,
+  ensureEmojiSearchReady,
+  registerEmojiExactMatchCompletion,
+  searchEmojis,
+  type EmojiCommitResult,
+  type EmojiSearchResult,
+} from '@kobato/inkling/plugins/behaviour/emoji-completion'
+import { drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
+import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
@@ -12,17 +22,6 @@ import {
   type TextNode,
 } from 'lexical'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-
-import {
-  $insertEmojiCompletion,
-  $insertSelectedEmoji,
-  ensureEmojiSearchReady,
-  registerEmojiExactMatchCompletion,
-  searchEmojis,
-  type EmojiCommitResult,
-  type EmojiSearchResult,
-} from '../../../../src/plugins/behaviour/emoji-completion'
-import { drainEnqueuedUpdates, tick } from '../../../utils/test-editor'
 
 const taco: EmojiSearchResult = { unified: '1f32e', emoji: '🌮', names: ['mexican', 'taco'], addedIn: '1' }
 

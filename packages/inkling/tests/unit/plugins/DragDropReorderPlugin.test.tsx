@@ -1,15 +1,14 @@
-import type { DraggableInfo, DropResolution, DropResult } from '../../../src/utils/draggable/DragDropContainer'
-type ResolveDropArgs = Parameters<typeof import('../../../src/utils/draggable/reorder-rules').resolveDrop>
+import type { DraggableInfo, DropResolution, DropResult } from '@kobato/inkling/utils/draggable/DragDropContainer'
+type ResolveDropArgs = Parameters<typeof import('@kobato/inkling/utils/draggable/reorder-rules').resolveDrop>
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import DragDropReorderPlugin from '../../../src/plugins/DragDropReorderPlugin'
-import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { cardDrag, imageDrag } from '../../utils/draggable-fixtures'
-import { updateEditor } from '../../utils/test-editor'
 
 interface CapturedContainerOptions {
   droppable: {
@@ -25,7 +24,8 @@ const captured = vi.hoisted(() => ({
   resolveDrop: vi.fn(),
 }))
 
-const ink_utils_draggable_use_drag_drop_container = await import('../../../src/utils/draggable/use-drag-drop-container')
+const ink_utils_draggable_use_drag_drop_container =
+  await import('@kobato/inkling/utils/draggable/use-drag-drop-container')
 vi.spyOn(ink_utils_draggable_use_drag_drop_container, 'useDragDropContainer').mockImplementation(
   unsafeCast<typeof ink_utils_draggable_use_drag_drop_container.useDragDropContainer>(
     (options: CapturedContainerOptions) => {
@@ -39,7 +39,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const reorderRulesMod = await import('../../../src/utils/draggable/reorder-rules')
+const reorderRulesMod = await import('@kobato/inkling/utils/draggable/reorder-rules')
 vi.spyOn(reorderRulesMod, 'resolveDrop').mockImplementation(
   unsafeCast<typeof reorderRulesMod.resolveDrop>((...args: ResolveDropArgs) =>
     unsafeCast<DropResolution | false>(captured.resolveDrop(...args)),

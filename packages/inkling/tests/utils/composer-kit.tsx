@@ -1,4 +1,35 @@
+import type { InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
+import type { CardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
+import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
+import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
+import type { WordCountHandle } from '@kobato/inkling/plugins/behaviour/word-count-handle'
+import type { CorePluginEntry } from '@kobato/inkling/plugins/core-plugin-list'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+import type { HostIntegrationValueOptions } from '@kobato/inkling/tests/utils/host-integration-context'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import InklingSurface from '@kobato/inkling/components/InklingSurface'
+import CardContext from '@kobato/inkling/context/CardContext'
+import {
+  useCardPickerStore,
+  useCardSelectionStore,
+  TKHandleContext,
+  useTKHandle,
+  useWordCountHandle,
+} from '@kobato/inkling/context/composer-handles'
+import {
+  DESELECT_CARD_COMMAND,
+  EDIT_CARD_COMMAND,
+  INSERT_CARD_COMMAND,
+  SELECT_CARD_COMMAND,
+} from '@kobato/inkling/plugins/behaviour/commands'
+import { createTKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { LexicalNestedComposer } from '@lexical/react/LexicalNestedComposer'
 import { act, cleanup, render } from '@testing-library/react'
@@ -14,38 +45,6 @@ import {
 } from 'lexical'
 import { type ContextType, type ErrorInfo, type ReactNode } from 'react'
 import { afterEach, expect } from 'vitest'
-
-import type { InklingLabelsInput } from '../../src/labels/inkling-labels'
-import type { CardPickerStore } from '../../src/plugins/behaviour/card-picker-store'
-import type { CardSelectionStore } from '../../src/plugins/behaviour/card-selection-store'
-import type { EmojiLocale } from '../../src/plugins/behaviour/emoji-datasets'
-import type { TKHandle } from '../../src/plugins/behaviour/tk-handle'
-import type { WordCountHandle } from '../../src/plugins/behaviour/word-count-handle'
-import type { CorePluginEntry } from '../../src/plugins/core-plugin-list'
-import type { ExternalControlAPI } from '../../src/plugins/ExternalControlPlugin'
-import type { HostIntegrationValueOptions } from './host-integration-context'
-
-import InklingComposerBase from '../../src/components/InklingComposerBase'
-import InklingEditor from '../../src/components/InklingEditor'
-import InklingSurface from '../../src/components/InklingSurface'
-import CardContext from '../../src/context/CardContext'
-import {
-  useCardPickerStore,
-  useCardSelectionStore,
-  TKHandleContext,
-  useTKHandle,
-  useWordCountHandle,
-} from '../../src/context/composer-handles'
-import {
-  DESELECT_CARD_COMMAND,
-  EDIT_CARD_COMMAND,
-  INSERT_CARD_COMMAND,
-  SELECT_CARD_COMMAND,
-} from '../../src/plugins/behaviour/commands'
-import { createTKHandle } from '../../src/plugins/behaviour/tk-handle'
-import { CARDLESS_CORE_PLUGINS } from '../../src/plugins/cardless-core-plugins'
-import { TEST_COMPOSER_NODES } from './composer-nodes'
-import { createHostIntegrationValue } from './host-integration-context'
 
 export interface ComposerKitOptions {
   nodes?: CreateEditorArgs['nodes']

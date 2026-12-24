@@ -1,10 +1,9 @@
+/* c8 ignore start */
+import type { ElementTransformer, ExportChildren } from '@kobato/document/html/renderer/transformers/index'
 import type { ElementNode } from 'lexical'
 
-/* c8 ignore start */
-import type { ElementTransformer, ExportChildren } from '../index'
-
-import { getTableCellTag } from '../../../../nodes/table/table-facts'
-import { $isTableCellNode, $isTableNode, $isTableRowNode } from '../../../../nodes/table/TableNodes'
+import { getTableCellTag } from '@kobato/document/nodes/table/table-facts'
+import { $isTableCellNode, $isTableNode, $isTableRowNode } from '@kobato/document/nodes/table/TableNodes'
 /* c8 ignore stop */
 
 export const tableTransformer: ElementTransformer = {

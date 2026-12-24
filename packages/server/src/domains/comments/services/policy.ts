@@ -1,6 +1,5 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-
-import type { DomainErrorCode } from '../../../infra/http/errors'
+import type { DomainErrorCode } from '@kobato/server/infra/http/errors'
 
 export interface GateFailure {
   code: DomainErrorCode

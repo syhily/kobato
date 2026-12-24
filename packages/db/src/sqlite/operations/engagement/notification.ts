@@ -1,11 +1,9 @@
 import type { NotificationKind } from '@kobato/api/contracts/public/notifications'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { NewNotificationRecipient, NotificationRecipientRow, NotificationRow } from '@kobato/db/sqlite/types'
 
+import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, notInArray, or, type SQL } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { NewNotificationRecipient, NotificationRecipientRow, NotificationRow } from '../../types'
-
-import { notification, notificationRecipient } from '../../schema/notification'
 
 const FAN_OUT_CHUNK_SIZE = 500
 

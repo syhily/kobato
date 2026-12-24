@@ -1,11 +1,15 @@
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
-
-import { generateAuthenticationOptions } from '../../../domains/auth/passkey/service'
-import { signInWithPasskey } from '../../../domains/auth/passkey/signin'
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
-import { tryPasskeyAuthBeginRateLimit } from '../../../infra/rate-limit'
-import { implementPublic, passkeyGuard } from '../../orpc-base'
-import { authFlowContext, authFlowFormData, safeActionRedirect, authFlowOutputOf } from './auth-shared'
+import { generateAuthenticationOptions } from '@kobato/server/domains/auth/passkey/service'
+import { signInWithPasskey } from '@kobato/server/domains/auth/passkey/signin'
+import {
+  authFlowContext,
+  authFlowFormData,
+  safeActionRedirect,
+  authFlowOutputOf,
+} from '@kobato/server/http/controllers/account/auth-shared'
+import { implementPublic, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { tryPasskeyAuthBeginRateLimit } from '@kobato/server/infra/rate-limit'
 
 const authBegin = implementPublic(passkeyContract)
   .authBegin.use(passkeyGuard)

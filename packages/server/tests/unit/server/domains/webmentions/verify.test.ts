@@ -1,13 +1,12 @@
-import { describe, expect, it } from 'vitest'
-
 import {
   extractLinks,
   extractSourceMetadata,
   normalizeForMatch,
   requireSourceKey,
   sourceLinksToTarget,
-} from '../../../../../src/domains/webmentions/verify'
-import { DomainError } from '../../../../../src/infra/http/errors'
+} from '@kobato/server/domains/webmentions/verify'
+import { DomainError } from '@kobato/server/infra/http/errors'
+import { describe, expect, it } from 'vitest'
 
 describe('webmentions/verify normalizeForMatch', () => {
   it('strips the fragment and trailing slashes', () => {

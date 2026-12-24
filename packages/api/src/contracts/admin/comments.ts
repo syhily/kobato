@@ -1,8 +1,7 @@
+import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import { commentBaseDto, commentBodySchema } from '@kobato/api/contracts/public/comments'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
-import { idString, isoDateTime, nullableIsoDateTime } from '../primitives'
-import { commentBaseDto, commentBodySchema } from '../public/comments'
 
 const adminPendingItemDto = z.object({
   id: idString,

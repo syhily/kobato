@@ -1,9 +1,9 @@
+import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
+import type { DuckDBLogger } from '@kobato/db/duckdb/logger'
+
 import { drizzle, migrate } from '@duckdbfan/drizzle-duckdb'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-
-import type { AnalyticsHandle } from './connection'
-import type { DuckDBLogger } from './logger'
 
 export const ANALYTICS_MIGRATIONS_TABLE = '__drizzle_migrations'
 

@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getAudioMetadata } from '@kobato/inkling/utils/get-audio-metadata'
 import { afterEach, describe, expect, it } from 'vitest'
-
-import { getAudioMetadata } from '../../../src/utils/get-audio-metadata'
 
 describe('getAudioMetadata', () => {
   const OriginalAudio = globalThis.Audio

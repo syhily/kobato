@@ -1,5 +1,5 @@
-import type { ExportDOMOutput } from '../export-dom'
-import type { RenderContext, SafeUrlKind } from '../render-context'
+import type { ExportDOMOutput } from '@kobato/document/nodes/base/export-dom'
+import type { RenderContext, SafeUrlKind } from '@kobato/document/nodes/base/render-context'
 
 export type EmptyContainerOutput = ExportDOMOutput<'inner'>
 

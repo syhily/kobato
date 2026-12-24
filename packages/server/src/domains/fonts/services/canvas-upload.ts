@@ -1,8 +1,7 @@
+import { FONT_DIR } from '@kobato/server/infra/data-paths'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { copyFile, mkdir, stat } from 'node:fs/promises'
 import path from 'node:path'
-
-import { FONT_DIR } from '../../../infra/data-paths'
-import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
 
 export interface CanvasFontUploadResult {
   slot: 'og' | 'calendar'

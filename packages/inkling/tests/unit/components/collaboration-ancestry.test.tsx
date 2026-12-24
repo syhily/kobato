@@ -1,14 +1,13 @@
 import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { render, screen } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { Component, type ReactNode, useEffect } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import InklingComposerBase from '../../../src/components/InklingComposerBase'
-import InklingNestedComposer from '../../../src/components/InklingNestedComposer'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
 
 const OUTSIDE_THREW = Symbol('outside-threw')
 
@@ -19,7 +18,7 @@ const collabMock = vi.hoisted(() => ({
   outside: [] as unknown[],
 }))
 
-vi.mock('../../../src/components/InklingCollaborationPlugin', async () => {
+vi.mock('@kobato/inkling/components/InklingCollaborationPlugin', async () => {
   collabMock.factoryCalls += 1
   const { useCollaborationContext: useContext_ } = await import('@lexical/react/LexicalCollaborationContext')
   const { useEffect: useEffect_ } = await import('react')
@@ -36,8 +35,8 @@ vi.mock('../../../src/components/InklingCollaborationPlugin', async () => {
   }
 })
 
-vi.mock('../../../src/services/collaboration', async () => {
-  const { noopWebsocketProviderFactory } = await import('../../../src/context/InklingCollaborationContext')
+vi.mock('@kobato/inkling/services/collaboration', async () => {
+  const { noopWebsocketProviderFactory } = await import('@kobato/inkling/context/InklingCollaborationContext')
   return {
     createWebsocketProviderFactory: () => noopWebsocketProviderFactory,
   }

@@ -30,10 +30,9 @@ import {
 } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { AlbumCard } from '@/ui/music/AlbumCard'
+import { GridSkeleton } from '@/ui/music/GridSkeleton'
 import { MusicLibraryHero } from '@/ui/music/MusicLibraryHero'
 import { useMusicPlayerActions } from '@/ui/music/player/music-player-context'
-
-import { GridSkeleton } from './GridSkeleton'
 
 export type MusicSortBy = 'createdAt' | 'updatedAt' | 'name' | 'artist' | 'album'
 export type MusicSortOrder = 'asc' | 'desc'

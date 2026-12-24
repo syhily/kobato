@@ -2,12 +2,11 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { commentsAuthedRouter } from '../../../../../src/http/controllers/account/comments-authed.controller'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../utils/mock-ctx'
 
 const db = getTestDb()
 

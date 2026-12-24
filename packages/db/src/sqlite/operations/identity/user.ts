@@ -1,12 +1,10 @@
 import type { LoginMethod } from '@kobato/api/contracts/account/self'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { NewUser, User } from '@kobato/db/sqlite/types'
 
+import { user } from '@kobato/db/sqlite/schema/user'
 import bcrypt from 'bcryptjs'
 import { and, count, eq, inArray, isNull, ne, or } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { NewUser, User } from '../../types'
-
-import { user } from '../../schema/user'
 
 export type SafeUser = Omit<User, 'password' | 'lastIp' | 'lastUa'>
 

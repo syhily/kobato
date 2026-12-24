@@ -1,6 +1,5 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import { deleteGlobalSlot, getGlobalSlot, setGlobalSlot } from './global-slot'
+import { deleteGlobalSlot, getGlobalSlot, setGlobalSlot } from '@kobato/server/infra/global-slot'
 
 const DEV_HOST_MARKER = Symbol.for('kobato.server.dev-host')
 const DEV_HOST_STATE_SLOT = Symbol.for('kobato.server.dev-host-state')

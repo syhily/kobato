@@ -2,6 +2,7 @@ import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow, NewMusic } from '@kobato/db/sqlite/types'
+import type { ProviderTrack } from '@kobato/server/domains/music/providers/types'
 
 import {
   findMusicById,
@@ -9,15 +10,8 @@ import {
   insertMusic,
   restoreMusic,
 } from '@kobato/db/sqlite/operations/content/music'
-
-import type { ProviderTrack } from '../../providers/types'
-
-import { DomainError, descriptorFor } from '../../../../infra/http/errors'
-import { processImageBuffer } from '../../../../infra/image/process'
-import { getLogger } from '../../../../infra/logger'
-import { activeBackend, backendFor } from '../../../../infra/storage/registry'
-import { toAdminMusicDto } from '../../projection'
-import { getProvider } from '../../providers/registry'
+import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
+import { getProvider } from '@kobato/server/domains/music/providers/registry'
 import {
   COVER_JPEG_QUALITY,
   COVER_SIZE,
@@ -25,7 +19,11 @@ import {
   generateUniquePlayerId,
   MAX_AUDIO_BYTES,
   MAX_COVER_BYTES,
-} from './shared'
+} from '@kobato/server/domains/music/services/write/shared'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { processImageBuffer } from '@kobato/server/infra/image/process'
+import { getLogger } from '@kobato/server/infra/logger'
+import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('music.service')
 

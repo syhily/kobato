@@ -1,13 +1,12 @@
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { useInklingI18n, useInklingTheme } from '@kobato/sdk/context/InklingHostContext'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
+import { InklingHostBridge } from '@kobato/sdk/document/InklingHostBridge'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
+import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
 import { screen, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-
-import { useInklingI18n, useInklingTheme } from '../../../src/context/InklingHostContext'
-import { I18nProvider } from '../../../src/document/I18nProvider'
-import { InklingHostBridge } from '../../../src/document/InklingHostBridge'
-import { ThemeProvider } from '../../../src/document/ThemeProvider'
-import { stubMatchMedia } from '../../utils/stub-match-media'
 
 function Probe() {
   const { locale, t } = useInklingI18n()

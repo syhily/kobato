@@ -1,14 +1,13 @@
+import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
+import type { DeviceEnvClientRow, DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
+import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-
-import type { AnalyticsHandle } from '../../../src/duckdb/connection'
-import type { DeviceEnvClientRow, DeviceEnvServerRow } from '../../../src/duckdb/device-env'
-
-import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../../src/duckdb/database'
-import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '../../../src/duckdb/device-env'
 
 const dirs: string[] = []
 const handles: AnalyticsHandle[] = []

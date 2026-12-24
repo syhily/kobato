@@ -13,13 +13,12 @@ import { useNavigate } from 'react-router'
 
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/ui/design/components/select'
+import { GridSkeleton } from '@/ui/music/GridSkeleton'
 import { hitToPreviewTrack, isPreviewId, SOURCE_OPTIONS } from '@/ui/music/meting-search'
 import { MusicLibraryHero } from '@/ui/music/MusicLibraryHero'
 import { useMusicPlayerActions, useMusicPlayerState } from '@/ui/music/player/music-player-context'
 import { SearchAlbumCard } from '@/ui/music/SearchAlbumCard'
 import { useMetingMusicSearch } from '@/ui/music/use-meting-music-search'
-
-import { GridSkeleton } from './GridSkeleton'
 
 export function AddMusicView() {
   const navigate = useNavigate()

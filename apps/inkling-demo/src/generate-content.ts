@@ -11,6 +11,7 @@ import { $createHtmlNode } from '@kobato/document/nodes/HtmlNode'
 import { $createImageNode } from '@kobato/document/nodes/ImageNode'
 import { $createToggleNode } from '@kobato/document/nodes/ToggleNode'
 import { $createVideoNode } from '@kobato/document/nodes/VideoNode'
+import { musicPlayer } from '@kobato/inkling-demo/inkling/MusicPlayerCard'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
 import { $createHeaderNode } from '@kobato/inkling/nodes/HeaderNode'
@@ -23,8 +24,6 @@ import { TableCellNode, TableNode, TableRowNode } from '@lexical/table'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-
-import { musicPlayer } from '@/inkling/MusicPlayerCard'
 
 const OUT_PATH = fileURLToPath(new URL('./content/content.json', import.meta.url))
 

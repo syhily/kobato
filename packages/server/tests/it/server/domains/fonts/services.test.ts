@@ -1,26 +1,24 @@
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
+import type { FontSplitOutputFile } from '@kobato/server/domains/fonts/vendor/napi-split'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
+import { deleteFont, setFontSlot } from '@kobato/server/domains/fonts/services/mutate'
+import { uploadFont } from '@kobato/server/domains/fonts/services/upload'
+import { fontSplit, FontSplitRejectedError } from '@kobato/server/domains/fonts/vendor/napi-split'
+import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
+import { DomainError } from '@kobato/server/infra/http/errors'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { FontSplitOutputFile } from '../../../../../src/domains/fonts/vendor/napi-split'
-
-import { deleteFont, setFontSlot } from '../../../../../src/domains/fonts/services/mutate'
-import { uploadFont } from '../../../../../src/domains/fonts/services/upload'
-import { fontSplit, FontSplitRejectedError } from '../../../../../src/domains/fonts/vendor/napi-split'
-import { __clearSectionChangeHandlersForTests } from '../../../../../src/domains/settings/services/section-changes'
-import { DomainError } from '../../../../../src/infra/http/errors'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
-import { assertInstance } from '../../../../utils/assert'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeMemoryBackend } from '../../../../utils/memory-storage'
-
-vi.mock('../../../../../src/domains/fonts/vendor/napi-split', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../../src/domains/fonts/vendor/napi-split')>()
+vi.mock('@kobato/server/domains/fonts/vendor/napi-split', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/domains/fonts/vendor/napi-split')>()
   return { ...actual, fontSplit: vi.fn(), fontSplitAlgorithmVersion: vi.fn(() => 'algo-1') }
 })
 

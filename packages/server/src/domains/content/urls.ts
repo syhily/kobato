@@ -1,6 +1,5 @@
 import { joinUrl } from '@kobato/api/floor/utils/urls'
-
-import { requireSettingsSection } from '../../floor/settings/snapshot'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 export function searchRootPath(query: string): string {
   return `/search/${encodeURIComponent(query)}`

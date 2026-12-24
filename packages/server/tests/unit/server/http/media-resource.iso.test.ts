@@ -1,12 +1,11 @@
+import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-object'
+import { mediaBodyAnswer, mediaBufferBody, mediaFileAnswer, parseByteRange } from '@kobato/server/http/media-resource'
+import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
 import { Buffer } from 'node:buffer'
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-
-import { lookupStoredLocalObject } from '../../../../src/domains/storage/local-object'
-import { mediaBodyAnswer, mediaBufferBody, mediaFileAnswer, parseByteRange } from '../../../../src/http/media-resource'
-import { __setStorageDirForTests } from '../../../../src/infra/data-paths'
 
 const REPRESENTATION = {
   contentType: 'text/plain; charset=utf-8',

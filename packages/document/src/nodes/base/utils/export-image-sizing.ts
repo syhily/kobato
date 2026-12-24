@@ -1,6 +1,6 @@
-import type { RenderContext } from '../render-context'
+import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 
-import { getResizedImageDimensions } from './get-resized-image-dimensions'
+import { getResizedImageDimensions } from '@kobato/document/nodes/base/utils/get-resized-image-dimensions'
 
 export const getExportImageDimensions = function ({
   src,

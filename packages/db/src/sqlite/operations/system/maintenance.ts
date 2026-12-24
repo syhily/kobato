@@ -1,6 +1,6 @@
-import { sql } from 'drizzle-orm'
+import type { Database, DatabaseHandle, SqliteEngine } from '@kobato/db/sqlite/database'
 
-import type { Database, DatabaseHandle, SqliteEngine } from '../../database'
+import { sql } from 'drizzle-orm'
 
 export function vacuumDatabaseInto(db: Database, targetPath: string): void {
   db.run(sql.raw(`VACUUM INTO '${targetPath.replaceAll("'", "''")}'`))

@@ -1,8 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { DocumentFacts, DocumentFontFace } from '@kobato/sdk/document/document-facts-context'
 
-import type { DocumentFacts, DocumentFontFace } from './document-facts-context'
-
-import { defaultFontStackFor } from './font-stacks'
+import { defaultFontStackFor } from '@kobato/sdk/document/font-stacks'
 
 export interface DocumentFontSets {
   global: readonly DocumentFontFace[]

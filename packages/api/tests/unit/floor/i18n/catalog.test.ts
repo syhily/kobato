@@ -1,17 +1,16 @@
-import { gzipSync } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
-
 import {
   CatalogValidationError,
   collectMessageCatalogIssues,
   uiMessagesFor,
   uiMessagesForScope,
   type MessageCatalogSource,
-} from '../../../../src/floor/i18n/catalog'
-import { isPublicMessageKey } from '../../../../src/floor/i18n/catalog-scope'
-import { SUPPORTED_LOCALES, type AppLocale } from '../../../../src/floor/i18n/locales'
-import { uiMessagesEnUS } from '../../../../src/floor/i18n/messages/ui/en-US'
-import { unsafeCast } from '../../../../src/floor/utils/unsafe-cast'
+} from '@kobato/api/floor/i18n/catalog'
+import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
+import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { gzipSync } from 'node:zlib'
+import { describe, expect, it } from 'vitest'
 
 type Overrides = Partial<Record<AppLocale, Record<string, string | null>>>
 

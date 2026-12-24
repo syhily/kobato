@@ -1,19 +1,13 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { ServerTranslator } from '@kobato/server/infra/i18n'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
-import { HTTPException } from 'hono/http-exception'
-import { describe, expect, it } from 'vitest'
-import z from 'zod'
-
-import type { ServerTranslator } from '../../../../../src/infra/i18n'
-
-import { localizedHttpException } from '../../../../../src/http/errors'
+import { localizedHttpException } from '@kobato/server/http/errors'
 import {
   ActionFailure,
   descriptorFor,
@@ -30,8 +24,12 @@ import {
   type DomainErrorWire,
   zodIssueText,
   zodIssuesToWire,
-} from '../../../../../src/infra/http/errors'
-import { createServerTranslator } from '../../../../../src/infra/i18n'
+} from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
+import { HTTPException } from 'hono/http-exception'
+import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 const RAW_MESSAGE_KEY = 'error.api.rawMessage'
 

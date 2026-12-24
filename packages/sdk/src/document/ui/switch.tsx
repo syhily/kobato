@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react'
 
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
-
-import { cn } from '../cn'
-import { cva, type VariantProps } from '../cva'
+import { cn } from '@kobato/sdk/document/cn'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 
 const switchVariants = cva(
   'peer inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-checked:bg-primary data-unchecked:bg-input',

@@ -1,14 +1,13 @@
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { formatDuration } from '@kobato/api/floor/settings/format'
-import { describe, expect, it } from 'vitest'
-
 import {
   INTL_LOCALE_EXPECTATIONS,
   INTL_PROBE_DURATION_MS,
   INTL_PROBE_INSTANT,
   probeIntlLocale,
   runIntlProbe,
-} from '../../../../../src/infra/distribution/intl-probe'
+} from '@kobato/server/infra/distribution/intl-probe'
+import { describe, expect, it } from 'vitest'
 
 describe('server/infra/distribution/intl-probe', () => {
   it('uses a fixed UTC instant', () => {

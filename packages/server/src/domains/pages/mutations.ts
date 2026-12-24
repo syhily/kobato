@@ -3,6 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PageMetaRow } from '@kobato/db/sqlite/types'
+import type { MetaWriteInput } from '@kobato/server/domains/content/schemas/meta-fields'
 
 import {
   createEntityWithSlug,
@@ -16,14 +17,7 @@ import {
   SlugOccupiedError,
   updateEntityMetaById,
 } from '@kobato/db/sqlite/operations/content/entity-meta'
-
-import type { MetaWriteInput } from '../content/schemas/meta-fields'
-
-import { requireSettingsSection } from '../../floor/settings/snapshot'
-import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { getLogger } from '../../infra/logger'
-import { resolveSlug } from '../../infra/slug/resolve'
-import { invalidateContent } from '../content/invalidate'
+import { invalidateContent } from '@kobato/server/domains/content/invalidate'
 import {
   type DraftPreviewResult,
   type SaveBodyInput,
@@ -32,12 +26,16 @@ import {
   recordForceOverwriteAudit,
   saveBody,
   type RevisionLifecycle,
-} from '../content/lifecycle'
-import { rescheduleScheduledPublish } from '../content/scheduled-publish'
-import { isLive } from '../content/schemas/live-gate'
-import { resolveContentLanguage } from '../content/schemas/meta-fields'
-import { rethrowSlugConflict } from '../content/slug-conflict'
-import { toAdminPageDto, toCmsPage } from './projection'
+} from '@kobato/server/domains/content/lifecycle'
+import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
+import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
+import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
+import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
+import { toAdminPageDto, toCmsPage } from '@kobato/server/domains/pages/projection'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
+import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 export interface PageMetaWriteInput extends MetaWriteInput {
   showFriends?: boolean

@@ -1,24 +1,14 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { mkdtemp, open, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { crc32 } from 'node:zlib'
-import sharp from 'sharp'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-
-import { uploadImage } from '../../../../../../src/domains/images/services/upload'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import {
-  __resetStorageBackendsForTests,
-  __setStorageBackendForTests,
-} from '../../../../../../src/infra/storage/registry'
-import { readStagedUpload } from '../../../../../../src/infra/uploads/staged-uploads'
-import { seedAssetsRow } from '../../../../../utils/assets-settings'
-import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
-import { writeFileBytes } from '../../../../../utils/byte-file'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
+import { uploadImage } from '@kobato/server/domains/images/services/upload'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
+import { seedAssetsRow } from '@kobato/server/tests/utils/assets-settings'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { writeFileBytes } from '@kobato/server/tests/utils/byte-file'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -26,17 +16,23 @@ import {
   peakMemoryWhile,
   settledBaseline,
   writeLine,
-} from '../../../../../utils/memory-probe'
-import { makeMemoryBackend } from '../../../../../utils/memory-storage'
-import { simulateUpload } from '../../../../../utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '../../../../../utils/staged-uploads'
+} from '@kobato/server/tests/utils/memory-probe'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
+import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
   type UploadTicket,
-} from '../../../../../utils/tus-harness'
+} from '@kobato/server/tests/utils/tus-harness'
+import { mkdtemp, open, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { crc32 } from 'node:zlib'
+import sharp from 'sharp'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const collect = ensureGcExposed()
 

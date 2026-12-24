@@ -1,9 +1,8 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { NewVerification } from '@kobato/db/sqlite/types'
+
+import { verification } from '@kobato/db/sqlite/schema/user'
 import { and, eq, lt } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { NewVerification } from '../../types'
-
-import { verification } from '../../schema/user'
 
 export type VerificationPurpose = 'password-reset' | 'author-invite' | 'signin-otp' | 'signin-link'
 

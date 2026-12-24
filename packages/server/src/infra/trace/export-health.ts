@@ -1,4 +1,4 @@
-import { registerProductStateReset } from '../test-state'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 export type ExportSignal = 'traces' | 'metrics' | 'logs'
 

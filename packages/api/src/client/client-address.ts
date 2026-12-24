@@ -1,5 +1,5 @@
-import { isValidIp, matchesTrustedProxy } from '../floor/auth/trusted-proxy'
-import { isRecord } from '../floor/utils/type-guards'
+import { isValidIp, matchesTrustedProxy } from '@kobato/api/floor/auth/trusted-proxy'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 function sanitizeIp(raw: string): string | null {
   const trimmed = raw.trim()

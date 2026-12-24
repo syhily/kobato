@@ -1,9 +1,8 @@
 import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
 
+import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-
-import { KeyboardSelectionWithGroups } from '../../../../src/components/ui/KeyboardSelectionWithGroups'
 
 function EmptyIcon() {
   return <svg />

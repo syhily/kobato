@@ -5,8 +5,7 @@ import type {
 } from '@kobato/api/contracts/admin/content-admin-base'
 
 import { canonicalContentLanguage } from '@kobato/api/floor/i18n/content-language'
-
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 type OptionalKeys<T> = {
   [K in keyof T]-?: undefined extends T[K] ? K : never

@@ -1,13 +1,12 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersSessionsContract } from '@kobato/api/rpc/admin/users'
-
-import { formatUaLabel } from '../../../domains/analytics/ua-parse'
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { listAllSessions } from '../../../domains/auth/services/sessions'
-import { revokeAllSessionsWithGuard, revokeSessionWithGuard } from '../../../domains/auth/session-guard'
-import { bulkApproveCommentsByUser, bulkDeleteCommentsByUser } from '../../../domains/comments/services/moderate'
-import { createServerTranslator } from '../../../infra/i18n'
-import { implementAdmin, localizedOrpcError } from '../../orpc-base'
+import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { listAllSessions } from '@kobato/server/domains/auth/services/sessions'
+import { revokeAllSessionsWithGuard, revokeSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
+import { bulkApproveCommentsByUser, bulkDeleteCommentsByUser } from '@kobato/server/domains/comments/services/moderate'
+import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementAdmin(adminUsersSessionsContract)
 

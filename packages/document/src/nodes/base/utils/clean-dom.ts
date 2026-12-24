@@ -1,4 +1,4 @@
-import type { RenderContext } from '../render-context'
+import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 
 const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
   A: ['href', 'rel', 'target'],

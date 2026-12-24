@@ -1,6 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it } from 'vitest'
-
 import {
   adjustInsertIndexForRemoval,
   createReorderGeometry,
@@ -9,7 +7,8 @@ import {
   resolveDrop,
   resolveReorder,
   type ReorderGeometry,
-} from '../../../../src/utils/draggable/reorder-rules'
+} from '@kobato/inkling/utils/draggable/reorder-rules'
+import { describe, expect, it } from 'vitest'
 
 function createDroppables(count: number) {
   const container = document.createElement('div')

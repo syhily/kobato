@@ -1,6 +1,5 @@
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
-
-import { makeTranslator } from '../../../utils/i18n'
 
 describe('i18n — meta.listing keys', () => {
   it('formats the bare page title in every locale', () => {

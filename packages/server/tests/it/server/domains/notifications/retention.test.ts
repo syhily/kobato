@@ -7,14 +7,13 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/notification'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
+import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
+import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { assertArray, assertRecord } from '@kobato/server/tests/utils/assert'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { count, eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { recallMessage, sendBroadcast, sendDirectMessage } from '../../../../../src/domains/notifications/service'
-import { runDbMaintenance } from '../../../../../src/infra/db/maintenance'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
-import { assertArray, assertRecord } from '../../../../utils/assert'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

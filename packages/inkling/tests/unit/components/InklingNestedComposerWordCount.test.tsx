@@ -1,16 +1,14 @@
+import type { WordCountHandle } from '@kobato/inkling/plugins/behaviour/word-count-handle'
 import type { ReactNode } from 'react'
 
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { WordCountHandleContext } from '@kobato/inkling/context/composer-handles'
+import InklingCollaborationContext from '@kobato/inkling/context/InklingCollaborationContext'
+import { createWordCountHandle, publishWordCountCallback } from '@kobato/inkling/plugins/behaviour/word-count-handle'
+import WordCountPlugin from '@kobato/inkling/plugins/WordCountPlugin'
 import { act, render } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { WordCountHandle } from '../../../src/plugins/behaviour/word-count-handle'
-
-import InklingNestedComposer from '../../../src/components/InklingNestedComposer'
-import { WordCountHandleContext } from '../../../src/context/composer-handles'
-import InklingCollaborationContext from '../../../src/context/InklingCollaborationContext'
-import { createWordCountHandle, publishWordCountCallback } from '../../../src/plugins/behaviour/word-count-handle'
-import WordCountPlugin from '../../../src/plugins/WordCountPlugin'
 
 vi.mock('@lexical/react/LexicalNestedComposer', () => ({
   LexicalNestedComposer: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -21,11 +19,11 @@ vi.mock('@lexical/react/LexicalCollaborationContext', () => ({
 vi.mock('@lexical/react/LexicalCollaborationPlugin', () => ({
   CollaborationPlugin: vi.fn(() => null),
 }))
-vi.mock('../../../src/plugins/WordCountPlugin', () => ({
+vi.mock('@kobato/inkling/plugins/WordCountPlugin', () => ({
   WordCountPlugin: vi.fn(() => null),
   default: vi.fn(() => null),
 }))
-vi.mock('../../../src/plugins/ReplacementStringsPlugin', () => ({
+vi.mock('@kobato/inkling/plugins/ReplacementStringsPlugin', () => ({
   default: () => null,
 }))
 

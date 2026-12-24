@@ -1,7 +1,6 @@
+import { DemoEditorShell } from '@kobato/inkling-demo/inkling/DemoEditorShell'
 import HtmlOutputPlugin from '@kobato/inkling/plugins/HtmlOutputPlugin'
 import { useState } from 'react'
-
-import { DemoEditorShell } from '@/inkling/DemoEditorShell'
 
 function HtmlOutputDemo() {
   const [html, setHtml] = useState(

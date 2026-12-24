@@ -7,22 +7,21 @@ import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { webmention as webmentionTable } from '@kobato/db/sqlite/schema/webmention'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
-} from '../../../../src/bootstrap/analytics-lifecycle'
+} from '@kobato/server/bootstrap/analytics-lifecycle'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
-} from '../../../utils/analytics-db'
-import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../utils/integration-db'
-import { makeAuthedCtx, makePublicCtx } from '../../../utils/mock-ctx'
-import { callRpc, parseRpcJson } from '../../../utils/rpc-call'
+} from '@kobato/server/tests/utils/analytics-db'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

@@ -2,12 +2,11 @@ import {
   observabilityValidationMessages,
   observabilityWriteSchema as baseObservabilityWriteSchema,
 } from '@kobato/api/floor/settings/sections/observability'
-
 import {
   isSecureObservabilityOrigin,
   normalizeObservabilityOrigin,
   OBSERVABILITY_ORGANIZATION_PATTERN,
-} from '../../../infra/observability'
+} from '@kobato/server/infra/observability'
 
 export const observabilityWriteSchema = baseObservabilityWriteSchema.superRefine((value, ctx) => {
   const site = value.observability

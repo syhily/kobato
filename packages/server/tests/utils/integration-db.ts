@@ -2,17 +2,16 @@ import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { MIGRATIONS_TABLE, migrateDatabase } from '@kobato/db/sqlite/migrate'
+import { bootDatabase, getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
+import { wipeCache } from '@kobato/server/infra/cache/file-store'
+import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { sql } from 'drizzle-orm'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll } from 'vitest'
-
-import { bootDatabase, getDatabaseHandle } from '../../src/bootstrap/db-lifecycle'
-import { wipeCache } from '../../src/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '../../src/infra/cache/memory-store'
-import { resetCacheCounterMemo } from '../../src/infra/cache/registry'
-import { resetRpcCacheStore } from '../../src/infra/cache/rpc-store'
 
 const openHandles: DatabaseHandle[] = []
 const tempDirs: string[] = []

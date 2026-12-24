@@ -1,7 +1,6 @@
 import { Color, textColorForBackgroundColor } from '@kobato/document/utils/index'
+import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { FastAverageColor } from 'fast-average-color'
-
-import { getAccentColor } from '../../utils/get-accent-color'
 
 export function headerHexColor(color: string, rootElement?: HTMLElement | null): string {
   if (color === 'accent') {

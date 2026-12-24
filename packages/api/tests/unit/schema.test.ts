@@ -1,8 +1,7 @@
+import { commentReplySchema } from '@kobato/api/contracts/public/comments'
+import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '@kobato/api/contracts/public/honeypot'
+import { newsletterSubscribeSchema } from '@kobato/api/contracts/public/newsletter'
 import { describe, expect, it } from 'vitest'
-
-import { commentReplySchema } from '../../src/contracts/public/comments'
-import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '../../src/contracts/public/honeypot'
-import { newsletterSubscribeSchema } from '../../src/contracts/public/newsletter'
 
 const reply = { page_key: '/post/hello', name: 'Ada', email: 'ada@example.com', body: 'hello' }
 

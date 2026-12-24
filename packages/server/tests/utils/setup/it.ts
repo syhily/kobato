@@ -2,12 +2,11 @@ import '@kobato/test/setup/node'
 import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { setAnalyticsQueryExecutor } from '@kobato/db/duckdb/query'
+import { __resetSetupTokenForTests } from '@kobato/server/domains/auth/setup-token'
+import { resetProductStateForTests } from '@kobato/server/infra/test-state'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { installWebStreamGlobals } from '@kobato/test/web-streams'
 import { afterAll, afterEach } from 'vitest'
-
-import { __resetSetupTokenForTests } from '../../../src/domains/auth/setup-token'
-import { resetProductStateForTests } from '../../../src/infra/test-state'
-import { setBlogSettingsBundleForTests } from '../blog-settings'
 
 installWebStreamGlobals()
 installZodMessageIds()
@@ -23,8 +22,8 @@ afterAll(() => resetProductStateForTests())
 
 afterAll(async () => {
   try {
-    const { invalidateMailTransportCache } = await import('../../../src/infra/email/sender')
-    const { stopScheduledJobsForTests } = await import('../stop-scheduled-jobs')
+    const { invalidateMailTransportCache } = await import('@kobato/server/infra/email/sender')
+    const { stopScheduledJobsForTests } = await import('@kobato/server/tests/utils/stop-scheduled-jobs')
     await stopScheduledJobsForTests()
     invalidateMailTransportCache()
   } catch {}

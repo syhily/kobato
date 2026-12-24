@@ -1,5 +1,5 @@
-import { saveBodyInput, saveResultOutput } from '../../contracts/admin/revision'
-import { defineMutation } from '../define-procedure'
+import { saveBodyInput, saveResultOutput } from '@kobato/api/contracts/admin/revision'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export function revisionContract() {
   return {

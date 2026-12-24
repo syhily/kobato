@@ -1,6 +1,5 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import { L3_KEYS } from '../../infra/logger'
+import { L3_KEYS } from '@kobato/server/infra/logger'
 
 const L3_OPEN = '{E}'
 const L3_CLOSE = '{/E}'

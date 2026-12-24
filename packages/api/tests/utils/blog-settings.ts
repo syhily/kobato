@@ -1,15 +1,15 @@
-import type { BlogSettingsBundle } from '../../src/floor/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { rateLimitDefaults } from '../../src/floor/settings/rate-limit-defaults'
-import { analyticsDefaults } from '../../src/floor/settings/sections/analytics'
-import { backupDefaults } from '../../src/floor/settings/sections/backup'
-import { cacheDefaults } from '../../src/floor/settings/sections/cache'
-import { limitsDefaults } from '../../src/floor/settings/sections/limits'
-import { mailDefaults } from '../../src/floor/settings/sections/mail'
-import { newsletterDefaults } from '../../src/floor/settings/sections/newsletter'
-import { observabilityDefaults } from '../../src/floor/settings/sections/observability'
-import { securityDefaults } from '../../src/floor/settings/sections/security'
-import { seoDefaults } from '../../src/floor/settings/sections/seo'
+import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
+import { analyticsDefaults } from '@kobato/api/floor/settings/sections/analytics'
+import { backupDefaults } from '@kobato/api/floor/settings/sections/backup'
+import { cacheDefaults } from '@kobato/api/floor/settings/sections/cache'
+import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
+import { mailDefaults } from '@kobato/api/floor/settings/sections/mail'
+import { newsletterDefaults } from '@kobato/api/floor/settings/sections/newsletter'
+import { observabilityDefaults } from '@kobato/api/floor/settings/sections/observability'
+import { securityDefaults } from '@kobato/api/floor/settings/sections/security'
+import { seoDefaults } from '@kobato/api/floor/settings/sections/seo'
 
 export const TEST_BLOG_SETTINGS_BUNDLE: BlogSettingsBundle = {
   siteIdentity: {

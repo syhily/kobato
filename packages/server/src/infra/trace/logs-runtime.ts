@@ -1,20 +1,18 @@
+import type { LogSink } from '@kobato/server/infra/logger/sink'
+import type { TraceLogsRuntimeConfig } from '@kobato/server/infra/trace/config'
+import type { LogSeverityText } from '@kobato/server/infra/trace/log-record'
 import type { LogRecord, SeverityNumber } from '@opentelemetry/api'
 import type { LogRecordExporter } from '@opentelemetry/sdk-logs'
 
+import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
+import { APP_VERSION as LOGGER_VERSION } from '@kobato/server/infra/app-identity'
+import { observeExporter } from '@kobato/server/infra/trace/export-health'
+import { projectLogLine } from '@kobato/server/infra/trace/log-record'
+import { traceResourceAttributes } from '@kobato/server/infra/trace/resource'
 import { SeverityNumber as SeverityNumberEnum } from '@opentelemetry/api'
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http'
 import { resourceFromAttributes } from '@opentelemetry/resources'
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'
-
-import type { LogSink } from '../logger/sink'
-import type { TraceLogsRuntimeConfig } from './config'
-import type { LogSeverityText } from './log-record'
-
-import { TRACE_LOG_STREAM } from '../../floor/settings/telemetry/logs'
-import { APP_VERSION as LOGGER_VERSION } from '../app-identity'
-import { observeExporter } from './export-health'
-import { projectLogLine } from './log-record'
-import { traceResourceAttributes } from './resource'
 
 const LOGGER_NAME = 'kobato-server-logs'
 

@@ -1,10 +1,9 @@
+import type { HandlerContext } from '@kobato/server/http/request-context'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { apiRouter } from '@kobato/server/http/api-router'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { RPCHandler } from '@orpc/server/fetch'
-
-import type { HandlerContext } from '../../src/http/request-context'
-
-import { apiRouter } from '../../src/http/api-router'
-import { assertRecord } from './assert'
 
 const handler = new RPCHandler(apiRouter)
 

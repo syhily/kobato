@@ -1,3 +1,4 @@
+import { inlineDelimiterTag } from '@kobato/document/markdown/grammar'
 import {
   ORDERED_LIST,
   TEXT_FORMAT_TRANSFORMERS,
@@ -5,8 +6,6 @@ import {
   UNORDERED_LIST,
   type Transformer,
 } from '@lexical/markdown'
-
-import { inlineDelimiterTag } from './grammar'
 
 export const SUBSCRIPT = {
   format: ['subscript'] as const,

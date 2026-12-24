@@ -1,7 +1,6 @@
 import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
+import { cn } from '@kobato/sdk/document/cn'
 import { useMemo } from 'react'
-
-import { cn } from './cn'
 
 type StyledVariant = 'body' | 'excerpt' | 'editor'
 

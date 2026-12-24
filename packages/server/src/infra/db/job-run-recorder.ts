@@ -10,9 +10,8 @@ import {
   sweepOrphanedJobRuns as sweepOrphanedJobRunsOp,
   type JobRunRow,
 } from '@kobato/db/sqlite/operations/system/job-run'
-
-import { getLogger } from '../logger'
-import { CallbackSlot, sharedInstance } from '../shared-instance'
+import { getLogger } from '@kobato/server/infra/logger'
+import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const log = getLogger('job-run-recorder')
 

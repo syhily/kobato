@@ -1,12 +1,11 @@
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+
+import { zodIssueParams, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 import z from 'zod'
-
-import type { AppLocale } from '../../src/floor/i18n/locales'
-
-import { zodIssueParams, zodMessageIdErrorMap } from '../../src/contracts/zod-message-ids'
-import { SUPPORTED_LOCALES } from '../../src/floor/i18n/locales'
-import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { makeTranslator } from '../utils/i18n'
 
 type Names = readonly [enUS: string, zhCN: string, zhHK: string, zhTW: string]
 

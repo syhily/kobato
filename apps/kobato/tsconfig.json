@@ -9,11 +9,11 @@
     "./.react-router/types/**/*"
   ],
   "compilerOptions": {
+    "rootDirs": [".", "./.react-router/types"],
+    "types": ["vite/client", "node", "vite-plugin-svgr/client", "@testing-library/jest-dom/vitest"],
     "paths": {
       "@/*": ["./src/*"],
       "@tests/*": ["./tests/*"]
-    },
-    "rootDirs": [".", "./.react-router/types"],
-    "types": ["vite/client", "node", "vite-plugin-svgr/client", "@testing-library/jest-dom/vitest"]
+    }
   }
 }

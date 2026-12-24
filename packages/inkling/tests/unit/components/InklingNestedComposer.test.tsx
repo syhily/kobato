@@ -1,18 +1,17 @@
 import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor } from 'lexical'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
-
-import InklingComposerBase from '../../../src/components/InklingComposerBase'
-import InklingEditor from '../../../src/components/InklingEditor'
-import InklingErrorBoundary from '../../../src/components/InklingErrorBoundary'
-import InklingNestedComposer from '../../../src/components/InklingNestedComposer'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
-import { updateEditor } from '../../utils/test-editor'
 
 const NESTED_NODES = [ExtendedTextNode, extendedTextNodeReplacement, TKNode]
 

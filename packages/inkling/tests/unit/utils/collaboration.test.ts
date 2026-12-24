@@ -1,10 +1,9 @@
 import type { WebsocketProvider } from 'y-websocket'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { adaptWebsocketProvider, createWebsocketProviderFactory } from '@kobato/inkling/services/collaboration'
 import { describe, expect, it, vi } from 'vitest'
 import { Doc } from 'yjs'
-
-import { adaptWebsocketProvider, createWebsocketProviderFactory } from '../../../src/services/collaboration'
 
 type FakeProvider = {
   awareness: { fakeAwareness: true } & Record<string, unknown>

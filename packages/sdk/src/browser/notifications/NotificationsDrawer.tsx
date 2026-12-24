@@ -1,5 +1,12 @@
 import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
 
+import { ComposeNotificationDialog } from '@kobato/sdk/browser/notifications/ComposeNotificationDialog'
+import { NotificationBadge } from '@kobato/sdk/browser/notifications/NotificationBadge'
+import {
+  NotificationDetailPane,
+  type NotificationDetailPaneProps,
+} from '@kobato/sdk/browser/notifications/NotificationDetailPane'
+import { NotificationListPane } from '@kobato/sdk/browser/notifications/NotificationListPane'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -10,11 +17,6 @@ import { Tabs, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
 import { useMutation } from '@tanstack/react-query'
 import { CheckCheckIcon, SquarePenIcon } from 'lucide-react'
 import { useState } from 'react'
-
-import { ComposeNotificationDialog } from './ComposeNotificationDialog'
-import { NotificationBadge } from './NotificationBadge'
-import { NotificationDetailPane, type NotificationDetailPaneProps } from './NotificationDetailPane'
-import { NotificationListPane } from './NotificationListPane'
 
 export interface NotificationsDrawerProps {
   open: boolean

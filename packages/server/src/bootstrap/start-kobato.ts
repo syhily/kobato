@@ -1,46 +1,44 @@
-import '../infra/distribution/native-require'
+import '@kobato/server/infra/distribution/native-require'
 import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { Env } from '@kobato/server/http/hono-env'
+import type { InstallGatePolicy } from '@kobato/server/http/middlewares/install-gate'
 import type { Hono } from 'hono'
 
 import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
-
-import type { Env } from '../http/hono-env'
-import type { InstallGatePolicy } from '../http/middlewares/install-gate'
-
-import { getSetupToken } from '../domains/auth/setup-token'
-import { backfillCommentMarkdown } from '../domains/comments/services/backfill-markdown'
-import { upgradeObservabilityProvisioningAtBoot } from '../domains/observability/provision'
-import { syncObservabilityRetention } from '../domains/observability/retention'
-import { syncObservabilityRuntime } from '../domains/observability/runtime-manager'
-import { getInstallState } from '../domains/settings/install-gate'
-import { updateBlogSettingsSection } from '../domains/settings/services/core'
-import { hydrateBlogSettings, refreshBlogSettings } from '../domains/settings/services/hydrate'
-import { migrateSecretsEncryption } from '../domains/settings/services/migrate-secrets'
-import { runAllSectionChangeHandlers } from '../domains/settings/services/section-changes'
-import { getBlogSettingsBundleSync } from '../floor/settings/snapshot'
-import { createKobatoApp, type KobatoAppOptions, listenKobato } from '../http/kobato-app'
-import { getProcessPool } from '../infra/image/process-pool'
-import { startAllRegisteredJobs } from '../infra/job-registry'
+import { runBootSteps, type BootStep } from '@kobato/server/bootstrap/boot-steps'
+import { bootDatabase, getDb } from '@kobato/server/bootstrap/db-lifecycle'
+import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
+import { backfillCommentMarkdown } from '@kobato/server/domains/comments/services/backfill-markdown'
+import { upgradeObservabilityProvisioningAtBoot } from '@kobato/server/domains/observability/provision'
+import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
+import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
+import { getInstallState } from '@kobato/server/domains/settings/install-gate'
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
+import { hydrateBlogSettings, refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { migrateSecretsEncryption } from '@kobato/server/domains/settings/services/migrate-secrets'
+import { runAllSectionChangeHandlers } from '@kobato/server/domains/settings/services/section-changes'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
+import { getProcessPool } from '@kobato/server/infra/image/process-pool'
+import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
 import {
   configureRestart,
   installProcessLifecycleListeners,
   setHttpServer,
   setServerPhase,
   type RestartReplayStep,
-} from '../infra/lifecycle'
-import { getLogger, root } from '../infra/logger'
-import { runBootSteps, type BootStep } from './boot-steps'
-import { bootDatabase, getDb } from './db-lifecycle'
-import '../domains/analytics/geoip/scheduler'
-import '../domains/audit/services/scheduler'
-import '../domains/auth/token-purge-scheduler'
-import '../domains/backup/scheduler'
-import '../domains/content/scheduled-publish'
-import '../domains/webmentions/scheduler'
-import '../infra/cache/kv-maintenance'
-import '../infra/db/maintenance'
-import '../infra/uploads/sweep'
+} from '@kobato/server/infra/lifecycle'
+import { getLogger, root } from '@kobato/server/infra/logger'
+import '@kobato/server/domains/analytics/geoip/scheduler'
+import '@kobato/server/domains/audit/services/scheduler'
+import '@kobato/server/domains/auth/token-purge-scheduler'
+import '@kobato/server/domains/backup/scheduler'
+import '@kobato/server/domains/content/scheduled-publish'
+import '@kobato/server/domains/webmentions/scheduler'
+import '@kobato/server/infra/cache/kv-maintenance'
+import '@kobato/server/infra/db/maintenance'
+import '@kobato/server/infra/uploads/sweep'
 
 installZodMessageIds()
 
@@ -144,7 +142,7 @@ export const BOOT_STEPS: readonly BootStep[] = [
 const RESTART_REPLAY_STEP_NAMES = ['job-registry', 'observability-runtime', 'observability-retention'] as const
 
 async function loadContentRenderWarmup(): Promise<void> {
-  await import('../render/warmup/content-cache')
+  await import('@kobato/server/render/warmup/content-cache')
 }
 
 export const RESTART_REPLAY_STEPS: readonly RestartReplayStep[] = [

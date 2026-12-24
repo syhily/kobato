@@ -1,11 +1,10 @@
 import { adminGeoipContract } from '@kobato/api/rpc/admin/geoip'
-
-import { getGeoipDbStatus, runRemoteGeoipUpdate } from '../../../domains/analytics/geoip/update'
-import { uploadGeoipDatabase } from '../../../domains/analytics/geoip/upload'
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { getLogger } from '../../../infra/logger'
-import { implementAdmin } from '../../orpc-base'
-import { claimStagedUpload } from '../../staged-upload-claim'
+import { getGeoipDbStatus, runRemoteGeoipUpdate } from '@kobato/server/domains/analytics/geoip/update'
+import { uploadGeoipDatabase } from '@kobato/server/domains/analytics/geoip/upload'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('geoip.controller')
 

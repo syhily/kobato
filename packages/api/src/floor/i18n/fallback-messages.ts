@@ -1,4 +1,4 @@
-import type { UiMessageId } from './messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 export const FALLBACK_MESSAGE_IDS = [
   'common.action.reload',

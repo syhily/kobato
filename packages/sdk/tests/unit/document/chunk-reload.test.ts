@@ -1,6 +1,5 @@
+import { subscribeChunkReload } from '@kobato/sdk/document/chunk-reload'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { subscribeChunkReload } from '../../../src/document/chunk-reload'
 
 describe('lib/chunk-reload — subscribeChunkReload', () => {
   it('returns an unsubscribe function', () => {
@@ -32,7 +31,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
 
   it('notifies subscribed listeners', async () => {
     vi.resetModules()
-    const mod = await import('../../../src/document/chunk-reload')
+    const mod = await import('@kobato/sdk/document/chunk-reload')
     const listener = vi.fn()
     const unsub = mod.subscribeChunkReload(listener)
     mod.triggerChunkReload()
@@ -42,7 +41,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
 
   it('survives a listener that throws (recovery must not be blocked)', async () => {
     vi.resetModules()
-    const mod = await import('../../../src/document/chunk-reload')
+    const mod = await import('@kobato/sdk/document/chunk-reload')
     const good = vi.fn()
     const bad = vi.fn(() => {
       throw new Error('listener exploded')
@@ -58,7 +57,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
 
   it('only fires listeners once across repeated calls (reload-started guard)', async () => {
     vi.resetModules()
-    const mod = await import('../../../src/document/chunk-reload')
+    const mod = await import('@kobato/sdk/document/chunk-reload')
     const listener = vi.fn()
     const unsub = mod.subscribeChunkReload(listener)
     mod.triggerChunkReload()
@@ -77,7 +76,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
       requestAnimationFrame: undefined,
       setTimeout: setTimeoutMock,
     })
-    const mod = await import('../../../src/document/chunk-reload')
+    const mod = await import('@kobato/sdk/document/chunk-reload')
     mod.triggerChunkReload()
     expect(setTimeoutMock).toHaveBeenCalled()
   })
@@ -94,7 +93,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
       requestAnimationFrame: raf,
       setTimeout: vi.fn(() => 0),
     })
-    const mod = await import('../../../src/document/chunk-reload')
+    const mod = await import('@kobato/sdk/document/chunk-reload')
     mod.triggerChunkReload()
     expect(raf).toHaveBeenCalled()
   })

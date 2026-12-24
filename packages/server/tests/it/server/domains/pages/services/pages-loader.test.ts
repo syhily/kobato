@@ -1,17 +1,15 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
+import { adminUser } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import type { SessionUser } from '../../../../../../src/domains/auth/session-storage'
-
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '../../../../../utils/lexical'
-import { adminUser } from '../../../../../utils/session'
 
 const db = getTestDb()
 
@@ -104,7 +102,7 @@ function makeArgs(slug: string, viewer: SessionUser | null = null) {
   }
 }
 
-const { loadPagePreview } = await import('../../../../../../src/http/pipelines/page-preview')
+const { loadPagePreview } = await import('@kobato/server/http/pipelines/page-preview')
 
 describe('loadPagePreview — slug redirect logic', () => {
   it('returns a 301 redirect signal to /posts/slug when a published post matches', async () => {

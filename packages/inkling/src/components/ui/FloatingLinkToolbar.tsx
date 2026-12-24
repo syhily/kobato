@@ -1,10 +1,9 @@
 import type { RefObject } from 'react'
 
+import FloatingToolbar from '@kobato/inkling/components/ui/FloatingToolbar'
+import { LinkToolbar } from '@kobato/inkling/components/ui/LinkToolbar'
+import { $removeLink, $selectLinkText, type HoveredLink } from '@kobato/inkling/plugins/behaviour/link-editing'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-
-import { $removeLink, $selectLinkText, type HoveredLink } from '../../plugins/behaviour/link-editing'
-import FloatingToolbar from './FloatingToolbar'
-import { LinkToolbar } from './LinkToolbar'
 interface FloatingLinkToolbarProps {
   anchorElem: HTMLElement
   hoveredLink: HoveredLink | null

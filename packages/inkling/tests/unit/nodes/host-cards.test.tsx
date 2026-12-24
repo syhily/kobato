@@ -9,6 +9,15 @@ import { type CardBaseNodeClass } from '@kobato/document/nodes/cards/card-declar
 import { getHostCard, getHostCards } from '@kobato/document/nodes/cards/host-card-registry'
 import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import { getCardDecorateTarget } from '@kobato/inkling/nodes/cards/card-decorate'
+import { getCardToolbarLabel } from '@kobato/inkling/nodes/cards/card-facts'
+import { getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
+import { getCardDragIcon, resolveCardIcon } from '@kobato/inkling/nodes/cards/card-menus'
+import { getRegisteredCardNodes } from '@kobato/inkling/nodes/cards/editor-card-nodes'
+import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
   $createParagraphNode,
@@ -21,16 +30,6 @@ import {
   type LexicalNode,
 } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import { getCardDecorateTarget } from '../../../src/nodes/cards/card-decorate'
-import { getCardToolbarLabel } from '../../../src/nodes/cards/card-facts'
-import { getCardInsertRegistrations } from '../../../src/nodes/cards/card-insert-commands'
-import { getCardDragIcon, resolveCardIcon } from '../../../src/nodes/cards/card-menus'
-import { getRegisteredCardNodes } from '../../../src/nodes/cards/editor-card-nodes'
-import { getCardMenu } from '../../utils/card-menu'
-import { renderInComposer } from '../../utils/composer-kit'
-import { TEST_COMPOSER_NODES } from '../../utils/composer-nodes'
-import { tick } from '../../utils/test-editor'
 
 const INSERT_MUSIC_PLAYER_COMMAND = createCommand('INSERT_MUSIC_PLAYER_COMMAND')
 

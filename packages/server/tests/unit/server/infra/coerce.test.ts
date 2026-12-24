@@ -1,6 +1,5 @@
+import { isNumeric, readStringArray, safeBigInt } from '@kobato/server/infra/coerce'
 import { describe, expect, it } from 'vitest'
-
-import { isNumeric, readStringArray, safeBigInt } from '../../../../src/infra/coerce'
 
 describe('server/infra/coerce — safeBigInt', () => {
   it('returns a number for integer strings', () => {

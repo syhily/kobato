@@ -1,11 +1,10 @@
 import type { CountersDto } from '@kobato/api/contracts/admin/analytics'
+import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
+import type { ResolvedAnalyticsQuery } from '@kobato/db/duckdb/queries/types'
 
-import type { AnalyticsReader } from '../connection'
-import type { ResolvedAnalyticsQuery } from './types'
-
-import { createAnalyticsQuery, runAnalyticsQuery } from '../query'
-import { visitAggregates } from './aggregates'
-import { buildAnalyticsFilter } from './query-filter'
+import { visitAggregates } from '@kobato/db/duckdb/queries/aggregates'
+import { buildAnalyticsFilter } from '@kobato/db/duckdb/queries/query-filter'
+import { createAnalyticsQuery, runAnalyticsQuery } from '@kobato/db/duckdb/query'
 
 export async function queryCounters(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<CountersDto> {
   const rows = await runAnalyticsQuery(

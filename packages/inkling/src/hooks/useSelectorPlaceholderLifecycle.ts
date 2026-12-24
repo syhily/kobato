@@ -1,8 +1,7 @@
+import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { useCallback, useEffect } from 'react'
-
-import { DELETE_CARD_COMMAND } from '../plugins/behaviour/commands'
 export function useSelectorPlaceholderLifecycle(nodeKey: NodeKey) {
   const [editor] = useLexicalComposerContext()
   useEffect(() => {

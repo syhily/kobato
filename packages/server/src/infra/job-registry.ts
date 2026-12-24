@@ -1,12 +1,12 @@
 import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { finishJobRun, startJobRun } from './db/job-run-recorder'
-import { onDevHostDispose, readDevHostValue, writeDevHostValue } from './dev-host-state'
-import { registerShutdownHook, unregisterShutdownHook } from './lifecycle'
-import { getLogger } from './logger'
-import { registerProductStateReset } from './test-state'
-import { isTraceActive, withSpanAsync } from './trace/facade'
+import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
+import { onDevHostDispose, readDevHostValue, writeDevHostValue } from '@kobato/server/infra/dev-host-state'
+import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
+import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
+import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 
 const log = getLogger('job-registry')
 

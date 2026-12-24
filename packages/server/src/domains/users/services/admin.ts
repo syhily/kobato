@@ -24,12 +24,11 @@ import {
   inviteAuthorWithVerification,
   softDeleteUserGuarded,
 } from '@kobato/db/sqlite/operations/identity/user-workflow'
-
-import { sendAuthorInvite, sendPasswordReset as sendPasswordResetEmail } from '../../../infra/email/sender'
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
-import { tryPasswordResetByTargetRateLimit } from '../../../infra/rate-limit'
-import { issueResetToken, mintSetupTokenValues } from '../../auth/verification-tokens'
+import { issueResetToken, mintSetupTokenValues } from '@kobato/server/domains/auth/verification-tokens'
+import { sendAuthorInvite, sendPasswordReset as sendPasswordResetEmail } from '@kobato/server/infra/email/sender'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
+import { tryPasswordResetByTargetRateLimit } from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('users.admin')
 

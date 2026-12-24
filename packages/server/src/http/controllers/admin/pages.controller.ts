@@ -2,10 +2,9 @@ import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { CONTENT_AUDIT_ACTIONS } from '../../../domains/content/audit'
-import { metaWriteInputFromWire } from '../../../domains/content/schemas/meta-fields'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
+import { metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
 import {
   createPageMeta,
   deletePageMeta,
@@ -13,17 +12,17 @@ import {
   savePageBody,
   unpublishPageMeta,
   updatePageMeta,
-} from '../../../domains/pages/mutations'
+} from '@kobato/server/domains/pages/mutations'
 import {
   getPageDetailForAdmin,
   listPageRevisionsForAdmin,
   listPagesForAdmin,
-} from '../../../domains/pages/services/admin-query'
-import { formatWarningDescriptors } from '../../../infra/http/errors'
-import { createServerTranslator } from '../../../infra/i18n'
-import { implementAdmin, localizedOrpcError } from '../../orpc-base'
-import { contentWrite } from '../../rpc-cache'
-import { runRevisionSave } from './revision-save'
+} from '@kobato/server/domains/pages/services/admin-query'
+import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
+import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { contentWrite } from '@kobato/server/http/rpc-cache'
+import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementAdmin(adminPagesContract)
 const actions = CONTENT_AUDIT_ACTIONS.page

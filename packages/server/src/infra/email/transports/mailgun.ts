@@ -1,7 +1,13 @@
-import type { EmailMessage, MailTransport, MailTransportConfig, SendOptions, SendResult } from '../types'
+import type {
+  EmailMessage,
+  MailTransport,
+  MailTransportConfig,
+  SendOptions,
+  SendResult,
+} from '@kobato/server/infra/email/types'
 
-import { getLogger } from '../../logger'
-import { emailTranslator } from '../translator'
+import { emailTranslator } from '@kobato/server/infra/email/translator'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('email')
 

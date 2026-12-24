@@ -3,6 +3,7 @@ import type { Dirent } from 'node:fs'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isInMemoryPath } from '@kobato/db/sqlite/database'
+import { serverConfig } from '@kobato/server/infra/config'
 import { Buffer } from 'node:buffer'
 import { createHash, randomBytes } from 'node:crypto'
 import {
@@ -18,8 +19,6 @@ import {
 import { type FileHandle, mkdir, open, readFile, readdir, rename, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-
-import { serverConfig } from '../config'
 
 const MAGIC = Buffer.from('KBC1', 'latin1')
 const HEADER_SIZE = MAGIC.length + 8

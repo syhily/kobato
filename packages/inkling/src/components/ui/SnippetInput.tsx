@@ -1,10 +1,14 @@
 import type { SnippetItem } from '@kobato/document/types/host-integration-config'
 
+import { Dropdown } from '@kobato/inkling/components/ui/SnippetInput/Dropdown'
+import { Input } from '@kobato/inkling/components/ui/SnippetInput/Input'
+import {
+  initialSlot,
+  nextSlot,
+  previousSlot,
+  slotToItemIndex,
+} from '@kobato/inkling/components/ui/SnippetInput/snippet-navigator'
 import { type ChangeEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
-
-import { Dropdown } from './SnippetInput/Dropdown'
-import { Input } from './SnippetInput/Input'
-import { initialSlot, nextSlot, previousSlot, slotToItemIndex } from './SnippetInput/snippet-navigator'
 interface SnippetInputProps {
   value?: string
   onChange?: (e: ChangeEvent<HTMLInputElement>) => void

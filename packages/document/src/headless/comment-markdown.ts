@@ -3,17 +3,16 @@ import type { Transformer } from '@lexical/markdown'
 import type { LexicalEditor } from 'lexical'
 
 import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-schema'
+import { resolveHeadlessDom, withHeadlessDom } from '@kobato/document/html/headless-dom'
+import { CODE_FENCE } from '@kobato/document/markdown/code-fence-transformer'
+import { downgradeLegacyCommentMath } from '@kobato/document/markdown/comment-legacy-math'
+import { COMMENT_EDITOR_NODES } from '@kobato/document/markdown/comment-nodes'
+import { COMMENT_MARKDOWN_TRANSFORMERS } from '@kobato/document/markdown/comment-transformers'
+import { AUTOLINK_SEPARATOR, INKLING_AUTOLINK_MATCHERS } from '@kobato/document/transforms/autolink'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createLinkNode, $isAutoLinkNode, registerAutoLink } from '@lexical/link'
 import { $convertFromMarkdownString, $convertToMarkdownString } from '@lexical/markdown'
 import { $getRoot, $isElementNode } from 'lexical'
-
-import { resolveHeadlessDom, withHeadlessDom } from '../html/headless-dom'
-import { CODE_FENCE } from '../markdown/code-fence-transformer'
-import { downgradeLegacyCommentMath } from '../markdown/comment-legacy-math'
-import { COMMENT_EDITOR_NODES } from '../markdown/comment-nodes'
-import { COMMENT_MARKDOWN_TRANSFORMERS } from '../markdown/comment-transformers'
-import { AUTOLINK_SEPARATOR, INKLING_AUTOLINK_MATCHERS } from '../transforms/autolink'
 
 const COMMENT_PROFILE_TRANSFORMERS: Transformer[] = [CODE_FENCE, ...COMMENT_MARKDOWN_TRANSFORMERS]
 

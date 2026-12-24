@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { useDragDropHandleState } from '../../context/composer-handles'
+import { useDragDropHandleState } from '@kobato/inkling/context/composer-handles'
 
 export function ActionToolbar({
   isVisible,

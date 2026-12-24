@@ -1,9 +1,8 @@
+import type { StubHandler, StubRoute } from '@kobato/sdk/testing/stub-kobato'
+
+import { setCsrfToken } from '@kobato/sdk/browser/client'
+import { installStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
 import { afterEach } from 'vitest'
-
-import type { StubHandler, StubRoute } from '../../src/testing/stub-kobato'
-
-import { setCsrfToken } from '../../src/browser/client'
-import { installStubKobatoFetch } from '../../src/testing/stub-kobato'
 
 let installed: ReturnType<typeof installStubKobatoFetch> | null = null
 

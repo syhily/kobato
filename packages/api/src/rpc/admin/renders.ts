@@ -4,8 +4,8 @@ import {
   adminRenderMathOutputDto,
   adminRenderReindexOutputDto,
   adminRenderReprojectOutputDto,
-} from '../../contracts/admin/renders'
-import { defineMutation } from '../define-procedure'
+} from '@kobato/api/contracts/admin/renders'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminRendersContract = {
   math: defineMutation().input(adminRenderMathInput).output(adminRenderMathOutputDto),

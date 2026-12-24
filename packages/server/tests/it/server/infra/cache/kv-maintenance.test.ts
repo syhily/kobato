@@ -1,18 +1,12 @@
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { session } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { countEntryFiles, getItemWithExpiry, resolveCacheRoot, setItem } from '@kobato/server/infra/cache/file-store'
+import { sweepExpiredKvEntries } from '@kobato/server/infra/cache/kv-maintenance'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { mkdirSync, utimesSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import {
-  countEntryFiles,
-  getItemWithExpiry,
-  resolveCacheRoot,
-  setItem,
-} from '../../../../../src/infra/cache/file-store'
-import { sweepExpiredKvEntries } from '../../../../../src/infra/cache/kv-maintenance'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

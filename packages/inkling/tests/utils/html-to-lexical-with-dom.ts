@@ -2,8 +2,7 @@ import type { htmlToLexicalOptions } from '@kobato/document/html/html-to-lexical
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { htmlToLexical as importWithDom } from '@kobato/document/html/html-to-lexical/html-to-lexical'
-
-import { createTestDom } from './render-live'
+import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 
 const dom = createTestDom()
 

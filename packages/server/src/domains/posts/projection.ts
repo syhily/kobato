@@ -7,12 +7,11 @@ import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { hydratePublishedRevisions } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-
-import { toListingPostCard } from '../../floor/catalog/projection'
-import { getBlogSettingsBundleSync } from '../../floor/settings/snapshot'
-import { readStringArray } from '../../infra/coerce'
-import { readRevisionProjection, toAdminMetaDto } from '../content/projection'
-import { hydrateImageRefs } from '../images/services/enhance'
+import { readRevisionProjection, toAdminMetaDto } from '@kobato/server/domains/content/projection'
+import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
+import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { readStringArray } from '@kobato/server/infra/coerce'
 
 export async function resolveCategoryName(db: Database, categoryId: number | null): Promise<string> {
   if (categoryId === null) {

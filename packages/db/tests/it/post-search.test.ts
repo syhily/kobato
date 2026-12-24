@@ -1,9 +1,8 @@
+import { removePostSearchIndex, searchPostSlugs } from '@kobato/db/sqlite/operations/content/post-search'
+import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
+import { post } from '@kobato/db/sqlite/schema/post'
+import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { removePostSearchIndex, searchPostSlugs } from '../../src/sqlite/operations/content/post-search'
-import { postSearchIndex } from '../../src/sqlite/schema/content'
-import { post } from '../../src/sqlite/schema/post'
-import { clearAllTables, getTestDb } from '../utils/integration-db'
 
 const db = getTestDb()
 

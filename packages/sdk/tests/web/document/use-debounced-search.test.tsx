@@ -1,7 +1,6 @@
+import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { useDebouncedSearch } from '../../../src/document/use-debounced-search'
 
 beforeEach(() => {
   vi.useFakeTimers()

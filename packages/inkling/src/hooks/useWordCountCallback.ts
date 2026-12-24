@@ -1,4 +1,4 @@
-import { useWordCountHandleState } from '../context/composer-handles'
+import { useWordCountHandleState } from '@kobato/inkling/context/composer-handles'
 
 export function useWordCountCallback(): ((count: number) => void) | null {
   return useWordCountHandleState((state) => state.onChange)

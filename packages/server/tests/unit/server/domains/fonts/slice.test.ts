@@ -1,8 +1,7 @@
+import { sliceFont } from '@kobato/server/domains/fonts/slice'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-
-import { sliceFont } from '../../../../../src/domains/fonts/slice'
 
 const TTF_PATH = join(import.meta.dirname, '../../../../fixtures/fonts/Barlow-Regular.ttf')
 

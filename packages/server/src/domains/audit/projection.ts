@@ -3,8 +3,7 @@ import type z from 'zod'
 
 import { auditLogItemDto } from '@kobato/api/contracts/admin/audit'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import { maskIp, maskUserAgent, stripL3Markers } from './privacy'
+import { maskIp, maskUserAgent, stripL3Markers } from '@kobato/server/domains/audit/privacy'
 
 export function toAuditLogItemDto(
   row: typeof auditLog.$inferSelect,

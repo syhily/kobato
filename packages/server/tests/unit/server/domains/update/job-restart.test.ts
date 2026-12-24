@@ -1,11 +1,10 @@
 import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Server as NodeHttpServer } from 'node:http'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { RestartInputs } from '../../../../../src/infra/lifecycle'
 
 const calls = vi.hoisted(() => {
   const order: string[] = []
@@ -21,7 +20,7 @@ const requestShutdown = vi.hoisted(() => vi.fn())
 const serve = vi.hoisted(() => vi.fn())
 
 const realLifecycle = vi.hoisted(() => ({
-  module: null as null | typeof import('../../../../../src/infra/lifecycle'),
+  module: null as null | typeof import('@kobato/server/infra/lifecycle'),
 }))
 
 const childProcessMocks = vi.hoisted(() => ({ spawn: vi.fn() }))
@@ -33,8 +32,8 @@ const restartMocks = vi.hoisted(() => ({
   restartManagedServices: vi.fn((): Promise<boolean> => Promise.resolve(false)),
 }))
 
-vi.mock('../../../../../src/infra/lifecycle', async (importOriginal) => {
-  realLifecycle.module ??= await importOriginal<typeof import('../../../../../src/infra/lifecycle')>()
+vi.mock('@kobato/server/infra/lifecycle', async (importOriginal) => {
+  realLifecycle.module ??= await importOriginal<typeof import('@kobato/server/infra/lifecycle')>()
   return { ...realLifecycle.module, requestShutdown }
 })
 vi.mock('@hono/node-server', async (importOriginal) => {
@@ -42,9 +41,9 @@ vi.mock('@hono/node-server', async (importOriginal) => {
   return { ...actual, serve }
 })
 vi.mock('node:child_process', () => ({ spawn: childProcessMocks.spawn }))
-vi.mock('../../../../../src/domains/update/pipeline', () => ({ runSelfUpdate: pipelineMocks.runSelfUpdate }))
-vi.mock('../../../../../src/infra/distribution/restart', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../../src/infra/distribution/restart')>()
+vi.mock('@kobato/server/domains/update/pipeline', () => ({ runSelfUpdate: pipelineMocks.runSelfUpdate }))
+vi.mock('@kobato/server/infra/distribution/restart', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/restart')>()
   return {
     ...actual,
     managedServices: restartMocks.managedServices,
@@ -54,16 +53,16 @@ vi.mock('../../../../../src/infra/distribution/restart', async (importOriginal) 
 
 const storeMocks = vi.hoisted(() => ({ managedInstall: vi.fn() }))
 
-vi.mock('../../../../../src/infra/distribution/release-store', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../../src/infra/distribution/release-store')>()
+vi.mock('@kobato/server/infra/distribution/release-store', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/release-store')>()
   return { ...actual, managedInstall: storeMocks.managedInstall }
 })
 
-const lifecycle = await import('../../../../../src/infra/lifecycle')
+const lifecycle = await import('@kobato/server/infra/lifecycle')
 const container = lifecycle.__getLifecycleContainer()
 
 async function loadJob() {
-  return import('../../../../../src/domains/update/job')
+  return import('@kobato/server/domains/update/job')
 }
 
 function listeningServer(): NodeHttpServer {

@@ -1,11 +1,10 @@
+import type { MusicPlayerCardProps } from '@kobato/sdk/cards/music-player/music-player'
+
+import { safeMediaSrc, useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
+import { renderHookWithInklingHost } from '@kobato/sdk/tests/utils/host'
 import { act } from '@testing-library/react'
 import { type ComponentType, createRef, type RefObject } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-
-import type { MusicPlayerCardProps } from '../../../src/cards/music-player/music-player'
-
-import { safeMediaSrc, useMusicPlayers } from '../../../src/cards/use-music-players'
-import { renderHookWithInklingHost } from '../../utils/host'
 
 function StubPlayerCard({ url, name, cover, lrc }: MusicPlayerCardProps) {
   return (

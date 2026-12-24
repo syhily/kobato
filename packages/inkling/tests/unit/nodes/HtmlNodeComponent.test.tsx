@@ -1,11 +1,10 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-
-import { EDIT_CARD_COMMAND } from '../../../src/plugins/behaviour/commands'
-import { renderInComposer } from '../../utils/composer-kit'
 
 interface SelectionOptions {
   selected?: boolean

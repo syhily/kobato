@@ -1,11 +1,9 @@
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { FontRow, NewFont } from '@kobato/db/sqlite/types'
 
+import { font } from '@kobato/db/sqlite/schema/font'
 import { eq, inArray } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { FontRow, NewFont } from '../../types'
-
-import { font } from '../../schema/font'
 
 export async function listFontRows(db: Database): Promise<FontRow[]> {
   return db.select().from(font).orderBy(font.createdAt)

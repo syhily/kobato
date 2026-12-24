@@ -1,11 +1,11 @@
-import type { CodeBlockNodeDataset } from './cards/card-commands'
+import type { CodeBlockNodeDataset } from '@kobato/document/nodes/cards/card-commands'
 
-import { assembleCardNodeOnce } from './assemble-card-node'
-import { codeBlockDeclaration } from './cards/codeblock.declaration'
-export { $isCodeBlockNode } from './base/nodes/codeblock/CodeBlockNode'
-export type { SerializedCodeBlockNode } from './base/nodes/codeblock/CodeBlockNode'
-export { INSERT_CODE_BLOCK_COMMAND } from './cards/card-commands'
-export type { CodeBlockNodeDataset } from './cards/card-commands'
+import { assembleCardNodeOnce } from '@kobato/document/nodes/assemble-card-node'
+import { codeBlockDeclaration } from '@kobato/document/nodes/cards/codeblock.declaration'
+export { $isCodeBlockNode } from '@kobato/document/nodes/base/nodes/codeblock/CodeBlockNode'
+export type { SerializedCodeBlockNode } from '@kobato/document/nodes/base/nodes/codeblock/CodeBlockNode'
+export { INSERT_CODE_BLOCK_COMMAND } from '@kobato/document/nodes/cards/card-commands'
+export type { CodeBlockNodeDataset } from '@kobato/document/nodes/cards/card-commands'
 
 export const CodeBlockNode = assembleCardNodeOnce(codeBlockDeclaration)
 export type CodeBlockNodeInstance = InstanceType<typeof CodeBlockNode>

@@ -1,5 +1,5 @@
-import { deviceEnvBeaconOutputSchema, deviceEnvBeaconSchema } from '../../contracts/public/analytics'
-import { defineMutation } from '../define-procedure'
+import { deviceEnvBeaconOutputSchema, deviceEnvBeaconSchema } from '@kobato/api/contracts/public/analytics'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const PUBLIC_ANALYTICS_RECORD_DEVICE_ENV_RPC_PATH = '/rpc/public/analytics/recordDeviceEnv'
 

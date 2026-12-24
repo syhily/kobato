@@ -1,9 +1,8 @@
+import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
+
+import { requireMultiplayerConfig } from '@kobato/inkling/services/multiplayer-config'
 import { WebsocketProvider } from 'y-websocket'
 import { Doc } from 'yjs'
-
-import type { LexicalProviderFactory } from '../context/InklingCollaborationContext'
-
-import { requireMultiplayerConfig } from './multiplayer-config'
 
 type ProviderEventCallbacks = {
   sync: (isSynced: boolean) => void

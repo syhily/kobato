@@ -1,7 +1,6 @@
 import { observabilityDefaults, observabilitySchema } from '@kobato/api/floor/settings/sections/observability'
+import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
 import { describe, expect, it } from 'vitest'
-
-import { observabilityWriteSchema } from '../../../../../../src/domains/settings/sections/observability'
 
 const VALID = {
   observability: {

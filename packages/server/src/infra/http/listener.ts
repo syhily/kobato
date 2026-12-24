@@ -4,8 +4,7 @@ import type { BlankEnv } from 'hono/types'
 import type { AddressInfo } from 'node:net'
 
 import { serve } from '@hono/node-server'
-
-import { serverConfig } from '../config'
+import { serverConfig } from '@kobato/server/infra/config'
 
 export const HTTP_SERVER_OPTIONS = Object.freeze({
   headersTimeout: 20_000,

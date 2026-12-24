@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { getLogger } from '../../infra/logger'
-import { sharedInstance } from '../../infra/shared-instance'
+import { getLogger } from '@kobato/server/infra/logger'
+import { sharedInstance } from '@kobato/server/infra/shared-instance'
 
 export type RestorePhase = 'idle' | 'draining' | 'restoring' | 'completed' | 'failed'
 

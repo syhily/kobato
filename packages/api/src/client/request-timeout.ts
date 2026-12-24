@@ -1,4 +1,4 @@
-import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '../contracts/primitives'
+import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 

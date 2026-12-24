@@ -1,19 +1,18 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { image } from '@kobato/db/sqlite/schema/media'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-
-const { setBlogSettingsBundleForTests } = await import('../../../../utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const cache = await import('../../../../../src/domains/images/services/resolve')
-const adminRead = await import('../../../../../src/domains/images/services/admin-read')
-const adminMutate = await import('../../../../../src/domains/images/services/admin-mutate')
-const upload = await import('../../../../../src/domains/images/services/upload')
-const resolve = await import('../../../../../src/domains/images/services/resolve')
-const enhance = await import('../../../../../src/domains/images/services/enhance')
+const cache = await import('@kobato/server/domains/images/services/resolve')
+const adminRead = await import('@kobato/server/domains/images/services/admin-read')
+const adminMutate = await import('@kobato/server/domains/images/services/admin-mutate')
+const upload = await import('@kobato/server/domains/images/services/upload')
+const resolve = await import('@kobato/server/domains/images/services/resolve')
+const enhance = await import('@kobato/server/domains/images/services/enhance')
 
 const db = getTestDb()
 

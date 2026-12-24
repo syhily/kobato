@@ -1,6 +1,10 @@
-import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { getLogger } from '../../infra/logger'
-import { FontSplitRejectedError, fontSplit, type FontSplitOutputFile } from './vendor/napi-split'
+import {
+  FontSplitRejectedError,
+  fontSplit,
+  type FontSplitOutputFile,
+} from '@kobato/server/domains/fonts/vendor/napi-split'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('fonts.slice')
 

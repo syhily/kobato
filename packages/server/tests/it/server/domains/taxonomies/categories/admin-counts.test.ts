@@ -1,9 +1,8 @@
 import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import '../../../../../../src/render/warmup/content-cache'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -113,8 +112,7 @@ describe('listCategoriesForAdmin', () => {
       },
     ])
 
-    const { listCategoriesForAdmin } =
-      await import('../../../../../../src/domains/taxonomies/categories/services/query')
+    const { listCategoriesForAdmin } = await import('@kobato/server/domains/taxonomies/categories/services/query')
     const result = await listCategoriesForAdmin(db, {})
 
     expect(result.total).toBe(2)
@@ -127,8 +125,7 @@ describe('listCategoriesForAdmin', () => {
   it('returns zero counts when no posts match', async () => {
     await db.insert(category).values([{ name: 'Empty', slug: 'empty', cover: '', description: '', sortOrder: 0 }])
 
-    const { listCategoriesForAdmin } =
-      await import('../../../../../../src/domains/taxonomies/categories/services/query')
+    const { listCategoriesForAdmin } = await import('@kobato/server/domains/taxonomies/categories/services/query')
     const result = await listCategoriesForAdmin(db, {})
 
     expect(result.total).toBe(1)
@@ -166,9 +163,8 @@ describe('listCategoriesForAdmin', () => {
       },
     ])
 
-    const { listCategoriesForAdmin } =
-      await import('../../../../../../src/domains/taxonomies/categories/services/query')
-    const { upsertAdminCategory } = await import('../../../../../../src/domains/taxonomies/categories/services/mutate')
+    const { listCategoriesForAdmin } = await import('@kobato/server/domains/taxonomies/categories/services/query')
+    const { upsertAdminCategory } = await import('@kobato/server/domains/taxonomies/categories/services/mutate')
 
     const list = await listCategoriesForAdmin(db, {})
     expect(list.categories.find((c) => c.name === 'Tech')?.postCount).toBe(1)

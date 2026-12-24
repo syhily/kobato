@@ -1,28 +1,26 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { ObservabilitySettingsSlice } from '../../../../../src/domains/observability/config'
-
-import { observabilityConnectionFingerprint } from '../../../../../src/domains/observability/config'
+import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {
   __resetObservabilityRuntimeForTests,
   getObservabilityRuntimeStatus,
   syncObservabilityRuntime,
-} from '../../../../../src/domains/observability/runtime-manager'
-import { hydrateBlogSettings } from '../../../../../src/domains/settings/services/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '../../../../../src/domains/settings/services/install-flow'
-import { getBlogSettingsBundleSync } from '../../../../../src/floor/settings/snapshot'
-import { resetBlogSettingsForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
+} from '@kobato/server/domains/observability/runtime-manager'
+import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const runtimeMock = {
   startTraceRuntime: vi
-    .spyOn(await import('../../../../../src/infra/trace/runtime'), 'startTraceRuntime')
+    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
     .mockImplementation(async () => unsafeCast<never>({ shutdown: async () => undefined })),
   stopTraceRuntime: vi
-    .spyOn(await import('../../../../../src/infra/trace/runtime'), 'stopTraceRuntime')
+    .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
     .mockImplementation(async () => undefined),
 }
 

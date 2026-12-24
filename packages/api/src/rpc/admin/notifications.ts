@@ -4,8 +4,8 @@ import {
   adminSendBroadcastInput,
   adminSendDirectInput,
   adminSendOutput,
-} from '../../contracts/admin/notifications'
-import { defineMutation } from '../define-procedure'
+} from '@kobato/api/contracts/admin/notifications'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminNotificationsContract = {
   sendDirect: defineMutation().input(adminSendDirectInput).output(adminSendOutput),

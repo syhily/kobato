@@ -3,11 +3,10 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingsByScopePrefix, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-
-import { SECRET_FIELDS } from '../../../floor/settings/secrets'
-import { isVitest } from '../../../infra/config'
-import { decryptIfNeeded, encryptIfNeeded, isEncrypted } from '../../../infra/crypto/secret-encryption'
-import { getLogger } from '../../../infra/logger'
+import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
+import { isVitest } from '@kobato/server/infra/config'
+import { decryptIfNeeded, encryptIfNeeded, isEncrypted } from '@kobato/server/infra/crypto/secret-encryption'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('settings.migrate-secrets')
 

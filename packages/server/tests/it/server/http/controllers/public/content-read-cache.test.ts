@@ -1,19 +1,18 @@
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { adminCategoriesRouter } from '@kobato/server/http/controllers/admin/categories.controller'
+import { adminPostsRouter } from '@kobato/server/http/controllers/admin/posts.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { emptyLexicalBody } from '@kobato/server/tests/utils/lexical'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
-import { adminCategoriesRouter } from '../../../../../../src/http/controllers/admin/categories.controller'
-import { adminPostsRouter } from '../../../../../../src/http/controllers/admin/posts.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
-import { emptyLexicalBody } from '../../../../../utils/lexical'
-import { makeAuthedCtx, makePublicCtx } from '../../../../../utils/mock-ctx'
-import '../../../../../../src/render/warmup/content-cache'
-import { callRpc, parseRpcJson } from '../../../../../utils/rpc-call'
 
 const db = getTestDb()
 

@@ -1,9 +1,8 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { ensureCanvasFont, resetCanvasFont, resetFontCache } from '@kobato/server/render/canvas-fonts'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { Buffer } from 'node:buffer'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { ensureCanvasFont, resetCanvasFont, resetFontCache } from '../../../../src/render/canvas-fonts'
-import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
 
 const mocks = vi.hoisted(() => ({
   access: vi.fn<(path: string) => Promise<void>>(),

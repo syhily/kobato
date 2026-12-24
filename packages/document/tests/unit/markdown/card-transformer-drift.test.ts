@@ -1,11 +1,10 @@
 import type { ElementTransformer, MultilineElementTransformer } from '@lexical/markdown'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { CARD_MARKDOWN_DECLARATIONS } from '@kobato/document/nodes/cards/card-markdown-transformers'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot, type Klass, type LexicalEditor, type LexicalNode } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import { CARD_MARKDOWN_DECLARATIONS } from '../../../src/nodes/cards/card-markdown-transformers'
 
 const LEXICAL_INTERNALS = new Set(['getLatest'])
 

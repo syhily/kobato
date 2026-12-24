@@ -1,6 +1,10 @@
-import type { RenderContext } from '../../render-context'
+import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 
-import { FOOTNOTE_BACKREF_ATTRIBUTE, footnoteAnchorId, footnoteRefHref } from '../../../footnote/footnote-anchors'
+import {
+  FOOTNOTE_BACKREF_ATTRIBUTE,
+  footnoteAnchorId,
+  footnoteRefHref,
+} from '@kobato/document/nodes/footnote/footnote-anchors'
 
 interface FootnoteDefinitionNodeData {
   content: string

@@ -5,8 +5,8 @@ import {
   observabilityStatusOutputSchema,
   observabilityTestConnectionInputSchema,
   observabilityTestConnectionOutputSchema,
-} from '../../contracts/admin/observability'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/observability'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminObservabilityContract = {
   testConnection: defineMutation()

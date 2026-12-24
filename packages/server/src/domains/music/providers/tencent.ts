@@ -1,11 +1,10 @@
+import type { MusicProvider, ProviderSearchResult, ProviderTrack } from '@kobato/server/domains/music/providers/types'
+
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { optionalVerbatimStringSchema, verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
 import z from 'zod'
-
-import type { MusicProvider, ProviderSearchResult, ProviderTrack } from './types'
-
-import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
 
 const log = getLogger('music.tencent')
 

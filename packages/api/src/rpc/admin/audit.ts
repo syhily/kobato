@@ -4,8 +4,8 @@ import {
   auditLogExportOutput,
   auditLogListInput,
   auditLogListOutput,
-} from '../../contracts/admin/audit'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/audit'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminAuditContract = {
   list: defineQuery().input(auditLogListInput).output(auditLogListOutput),

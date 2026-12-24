@@ -1,10 +1,9 @@
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { sitemapContract } from '@kobato/api/rpc/public/sitemap'
-
-import { through } from '../../../infra/cache/registry'
-import { buildSitemapXml } from '../../../render/seo/sitemap'
-import { implementPublic, rateLimitByIp } from '../../orpc-base'
-import { resourceAnswer } from '../../pipelines/resource-read'
+import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
+import { through } from '@kobato/server/infra/cache/registry'
+import { buildSitemapXml } from '@kobato/server/render/seo/sitemap'
 
 const impl = implementPublic(sitemapContract)
 

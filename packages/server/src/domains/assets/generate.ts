@@ -1,6 +1,5 @@
+import { encodeIco } from '@kobato/server/domains/assets/ico'
 import sharp from 'sharp'
-
-import { encodeIco } from './ico'
 
 export interface FaviconPack {
   faviconIco: Buffer

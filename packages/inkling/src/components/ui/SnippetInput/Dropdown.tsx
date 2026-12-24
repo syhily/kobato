@@ -1,9 +1,9 @@
 import type { SnippetItem } from '@kobato/document/types/host-integration-config'
 
-import ReplaceIcon from '../../../assets/icons/inkling-sync.svg?react'
-import PlusIcon from '../../../assets/icons/plus.svg?react'
-import { useInklingLabels } from '../../../hooks/useInklingLabels'
-import { interpolateLabel } from '../../../labels/inkling-labels'
+import ReplaceIcon from '@kobato/inkling/assets/icons/inkling-sync.svg?react'
+import PlusIcon from '@kobato/inkling/assets/icons/plus.svg?react'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { interpolateLabel } from '@kobato/inkling/labels/inkling-labels'
 
 export const Dropdown = ({
   snippets,

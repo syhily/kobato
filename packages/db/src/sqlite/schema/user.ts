@@ -1,9 +1,8 @@
 import type { LoginMethod } from '@kobato/api/contracts/account/self'
 
+import { USER_ROLES } from '@kobato/db/sqlite/schema/shared'
 import { sql } from 'drizzle-orm'
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
-
-import { USER_ROLES } from './shared'
 
 export const user = sqliteTable(
   'user',

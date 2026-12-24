@@ -1,28 +1,39 @@
-import type { AnyLexicalCommand } from 'lexical'
-
-import { createCommand } from 'lexical'
-
-import type { SnippetDataset } from '../../types/host-integration-config'
-import type { CardSpecNestedEditorDataset, CardSpecTransientDataset } from '../base/card-specs'
-import type { AudioData, audioTransientProps } from '../base/nodes/audio/AudioNode'
-import type { BookmarkData, bookmarkNestedEditors, bookmarkTransientProps } from '../base/nodes/bookmark/BookmarkNode'
-import type { ButtonData } from '../base/nodes/button/ButtonNode'
-import type { CalloutData, calloutNestedEditors } from '../base/nodes/callout/CalloutNode'
+import type { CardSpecNestedEditorDataset, CardSpecTransientDataset } from '@kobato/document/nodes/base/card-specs'
+import type { AudioData, audioTransientProps } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
+import type {
+  BookmarkData,
+  bookmarkNestedEditors,
+  bookmarkTransientProps,
+} from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
+import type { ButtonData } from '@kobato/document/nodes/base/nodes/button/ButtonNode'
+import type { CalloutData, calloutNestedEditors } from '@kobato/document/nodes/base/nodes/callout/CalloutNode'
 import type {
   CodeBlockData,
   codeBlockNestedEditors,
   codeBlockTransientProps,
-} from '../base/nodes/codeblock/CodeBlockNode'
-import type { FileData, fileTransientProps } from '../base/nodes/file/FileNode'
-import type { GalleryData, galleryNestedEditors } from '../base/nodes/gallery/GalleryNode'
-import type { HeaderData, headerNestedEditors } from '../base/nodes/header/HeaderNode'
-import type { HtmlData } from '../base/nodes/html/HtmlNode'
-import type { ImageData, imageNestedEditors, imageTransientProps } from '../base/nodes/image/ImageNode'
-import type { MathData } from '../base/nodes/math/MathNode'
-import type { ToggleData, toggleNestedEditors } from '../base/nodes/toggle/ToggleNode'
-import type { VideoData, videoNestedEditors, videoTransientProps } from '../base/nodes/video/VideoNode'
-import type { CardMenuCommand } from './card-declaration'
-import type { CardNodeType } from './index'
+} from '@kobato/document/nodes/base/nodes/codeblock/CodeBlockNode'
+import type { FileData, fileTransientProps } from '@kobato/document/nodes/base/nodes/file/FileNode'
+import type { GalleryData, galleryNestedEditors } from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
+import type { HeaderData, headerNestedEditors } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
+import type { HtmlData } from '@kobato/document/nodes/base/nodes/html/HtmlNode'
+import type {
+  ImageData,
+  imageNestedEditors,
+  imageTransientProps,
+} from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import type { MathData } from '@kobato/document/nodes/base/nodes/math/MathNode'
+import type { ToggleData, toggleNestedEditors } from '@kobato/document/nodes/base/nodes/toggle/ToggleNode'
+import type {
+  VideoData,
+  videoNestedEditors,
+  videoTransientProps,
+} from '@kobato/document/nodes/base/nodes/video/VideoNode'
+import type { CardMenuCommand } from '@kobato/document/nodes/cards/card-declaration'
+import type { CardNodeType } from '@kobato/document/nodes/cards/index'
+import type { SnippetDataset } from '@kobato/document/types/host-integration-config'
+import type { AnyLexicalCommand } from 'lexical'
+
+import { createCommand } from 'lexical'
 
 export type AudioNodeDataset = AudioData & CardSpecTransientDataset<typeof audioTransientProps>
 export const INSERT_AUDIO_COMMAND = createCommand<AudioNodeDataset>()

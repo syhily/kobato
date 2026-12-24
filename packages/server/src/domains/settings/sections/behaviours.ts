@@ -14,13 +14,15 @@ import {
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { securitySection } from '@kobato/api/floor/settings/sections/security'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import {
+  isStructuralAssetsStorageChange,
+  mergeAssetsStoragePatch,
+} from '@kobato/server/infra/storage/assets-storage-config'
+import { validateS3Config } from '@kobato/server/infra/storage/backends/s3'
 import z from 'zod'
-
-import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
-import { descriptorFor, DomainError } from '../../../infra/http/errors'
-import { isStructuralAssetsStorageChange, mergeAssetsStoragePatch } from '../../../infra/storage/assets-storage-config'
-import { validateS3Config } from '../../../infra/storage/backends/s3'
-import { observabilityWriteSchema } from './observability'
 
 export interface SectionUpdateOptions {
   allowStorageConfigOverride?: boolean

@@ -5,18 +5,17 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/like'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { like, metric } from '@kobato/db/sqlite/schema/metric'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { bumpPageView, flushPageViews } from '../../../../../src/domains/analytics/services/pv-batcher'
+import { bumpPageView, flushPageViews } from '@kobato/server/domains/analytics/services/pv-batcher'
 import {
   increaseLikes,
   purgeStaleLikeTokens,
   queryMetadata,
   resetLikeTokenSweep,
   startLikeTokenSweep,
-} from '../../../../../src/domains/comments/services/likes'
-import { initAllBatchers, resetAllBatchers } from '../../../../../src/infra/db/batcher-registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../utils/integration-db'
+} from '@kobato/server/domains/comments/services/likes'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
 

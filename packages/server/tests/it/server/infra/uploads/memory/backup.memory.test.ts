@@ -2,26 +2,19 @@ import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { closeDatabase } from '@kobato/db/sqlite/database'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { createWriteStream } from 'node:fs'
-import { mkdtemp, open, readdir, readFile, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { pipeline } from 'node:stream/promises'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-
-import { peekRestoreJobPhase } from '../../../../../../src/domains/backup/restore-machine'
-import { RESTORE_TEMP_PREFIX } from '../../../../../../src/domains/backup/services/restore'
-import { createTarReadStream, tarPaddingSize } from '../../../../../../src/domains/backup/services/tar'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { descriptorFor } from '../../../../../../src/infra/http/errors'
-import { readStagedUpload } from '../../../../../../src/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
+import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
+import { RESTORE_TEMP_PREFIX } from '@kobato/server/domains/backup/services/restore'
+import { createTarReadStream, tarPaddingSize } from '@kobato/server/domains/backup/services/tar'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import {
   clearAllTables,
   createTestDatabaseFile,
   getTestDatabaseHandle,
   getTestDb,
-} from '../../../../../utils/integration-db'
+} from '@kobato/server/tests/utils/integration-db'
 import {
   ensureGcExposed,
   memoryLine,
@@ -29,9 +22,9 @@ import {
   peakMemoryWhile,
   settledBaseline,
   writeLine,
-} from '../../../../../utils/memory-probe'
-import { simulateUpload } from '../../../../../utils/simulate-upload'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '../../../../../utils/staged-uploads'
+} from '@kobato/server/tests/utils/memory-probe'
+import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
+import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   pollUntil,
@@ -39,7 +32,13 @@ import {
   startTusListener,
   type TusListener,
   type UploadTicket,
-} from '../../../../../utils/tus-harness'
+} from '@kobato/server/tests/utils/tus-harness'
+import { createWriteStream } from 'node:fs'
+import { mkdtemp, open, readdir, readFile, rm, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pipeline } from 'node:stream/promises'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const collect = ensureGcExposed()
 

@@ -2,18 +2,17 @@ import type { VideoNodeInstance } from '@kobato/document/nodes/VideoNode'
 
 import { $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
 import { isCardWidth, normalizeCardWidth } from '@kobato/document/nodes/base/utils/card-widths'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { VideoCard } from '@kobato/inkling/components/ui/cards/VideoCard'
+import { useCardIsEditing, useCardIsSelected } from '@kobato/inkling/context/composer-handles'
+import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
+import { useMediaCardUpload, useMediaUploader } from '@kobato/inkling/hooks/useMediaCardUpload'
+import { usePreviewLease } from '@kobato/inkling/hooks/usePreviewLease'
+import { customThumbnailUploadIntent, videoFlowUploadIntent, type UploadFn } from '@kobato/inkling/nodes/upload-intent'
+import extractVideoMetadata, { type VideoMetadata } from '@kobato/inkling/utils/extract-video-metadata'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import React, { useState } from 'react'
-
-import { CardActionToolbar } from '../components/ui/CardActionToolbar'
-import { VideoCard } from '../components/ui/cards/VideoCard'
-import { useCardIsEditing, useCardIsSelected } from '../context/composer-handles'
-import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
-import { useCardChrome } from '../hooks/useCardChrome'
-import { useMediaCardUpload, useMediaUploader } from '../hooks/useMediaCardUpload'
-import { usePreviewLease } from '../hooks/usePreviewLease'
-import extractVideoMetadata, { type VideoMetadata } from '../utils/extract-video-metadata'
-import { customThumbnailUploadIntent, videoFlowUploadIntent, type UploadFn } from './upload-intent'
 
 interface VideoNodeComponentProps {
   nodeKey: NodeKey

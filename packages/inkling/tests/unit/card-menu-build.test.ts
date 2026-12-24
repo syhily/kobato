@@ -1,13 +1,11 @@
 import type { CardConfig, SnippetItem } from '@kobato/document/types/host-integration-config'
+import type { CardMenuSource, ResolveMenuLabel, ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { buildCardMenu } from '@kobato/inkling/nodes/cards/card-menu-build'
+import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { createCommand } from 'lexical'
 import { describe, expect, it } from 'vitest'
-
-import type { CardMenuSource, ResolveMenuLabel, ResolvedMenuItem } from '../../src/nodes/cards/card-menu-build'
-
-import { buildCardMenu } from '../../src/nodes/cards/card-menu-build'
-import { getCardMenu } from '../utils/card-menu'
 
 function expectSnippetMenuItem(name: string, value: string): Record<string, unknown> {
   return {

@@ -2,6 +2,7 @@ import type { AdminPostDetailDto, AdminPostDto } from '@kobato/api/contracts/adm
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { countPostMetas, listPostMetas, type PostListFilters } from '@kobato/db/sqlite/operations/content/entity-list'
@@ -13,13 +14,10 @@ import {
 } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId, findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-
-import type { ViewerIdentity } from '../../auth/rbac'
-
-import { toAdminRevisionDto } from '../../content/projection'
-import { listForAdmin } from '../../content/services/admin-list'
-import { assertOwnPostOr404 } from '../mutations'
-import { toAdminPostDto, resolveCategoryName } from '../projection'
+import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
+import { listForAdmin } from '@kobato/server/domains/content/services/admin-list'
+import { assertOwnPostOr404 } from '@kobato/server/domains/posts/mutations'
+import { toAdminPostDto, resolveCategoryName } from '@kobato/server/domains/posts/projection'
 
 export interface AdminPostsListResult {
   posts: AdminPostDto[]

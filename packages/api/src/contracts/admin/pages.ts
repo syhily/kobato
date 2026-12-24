@@ -1,8 +1,7 @@
+import { adminMetaBaseDto, upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
+import { adminRevisionDto } from '@kobato/api/contracts/admin/revision'
+import { optionalSafeBoolean } from '@kobato/api/contracts/primitives'
 import z from 'zod'
-
-import { optionalSafeBoolean } from '../primitives'
-import { adminMetaBaseDto, upsertMetaBaseSchema } from './content-admin-base'
-import { adminRevisionDto } from './revision'
 
 export const adminPageIdInput = z.object({ id: z.string().trim().min(1) })
 export type AdminPageIdInput = z.output<typeof adminPageIdInput>

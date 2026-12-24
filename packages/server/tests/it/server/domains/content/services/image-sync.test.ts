@@ -1,13 +1,12 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { image as imageTable } from '@kobato/db/sqlite/schema/media'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { emptyLexicalBody, lexicalBodyWith, lexicalImage, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { setBlogSettingsBundleForTests } from '../../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { emptyLexicalBody, lexicalBodyWith, lexicalImage, lexicalParagraph } from '../../../../../utils/lexical'
-
-const { syncLibraryImageBlocks } = await import('../../../../../../src/domains/content/services/image-sync')
+const { syncLibraryImageBlocks } = await import('@kobato/server/domains/content/services/image-sync')
 
 const db = getTestDb()
 

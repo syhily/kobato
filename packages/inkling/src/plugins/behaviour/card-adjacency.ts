@@ -1,7 +1,10 @@
+import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { DecoratorNode, LexicalEditor, LexicalNode } from 'lexical'
 
 import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
 import { $isAtTopOfNode, $selectDecoratorNode, getTopLevelNativeElement } from '@kobato/document/utils/index'
+import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import {
   $createNodeSelection,
   $getNodeByKey,
@@ -13,11 +16,6 @@ import {
   $isRangeSelection,
   $setSelection,
 } from 'lexical'
-
-import type { CardSelectionStore } from './card-selection-store'
-
-import { $ensureParagraphAfterCard } from '../../utils/$ensureParagraphAfterCard'
-import { DELETE_CARD_COMMAND } from './commands'
 
 export const RANGE_TO_ELEMENT_BOUNDARY_THRESHOLD_PX = 10
 

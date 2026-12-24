@@ -2,18 +2,17 @@ import type { GalleryNodeInstance } from '@kobato/document/nodes/GalleryNode'
 import type { GalleryImage } from '@kobato/document/types/gallery'
 
 import { $isGalleryNode, recalculateImageRows } from '@kobato/document/nodes/GalleryNode'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { GalleryCard } from '@kobato/inkling/components/ui/cards/GalleryCard'
+import { useCardIsSelected } from '@kobato/inkling/context/composer-handles'
+import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useGalleryImages } from '@kobato/inkling/hooks/useGalleryImages'
+import useGalleryReorder from '@kobato/inkling/hooks/useGalleryReorder'
+import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
+import { galleryUploadIntent } from '@kobato/inkling/nodes/upload-intent'
+import { createPreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { type MouseEvent, useEffect, useState } from 'react'
-
-import { CardActionToolbar } from '../components/ui/CardActionToolbar'
-import { GalleryCard } from '../components/ui/cards/GalleryCard'
-import { useCardIsSelected } from '../context/composer-handles'
-import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
-import { useGalleryImages } from '../hooks/useGalleryImages'
-import useGalleryReorder from '../hooks/useGalleryReorder'
-import { useMediaCardUpload } from '../hooks/useMediaCardUpload'
-import { createPreviewLeasePool } from '../utils/preview-lease'
-import { galleryUploadIntent } from './upload-intent'
 export interface GalleryNodeComponentProps {
   nodeKey: NodeKey
   captionEditor: LexicalEditor | null

@@ -1,15 +1,14 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it } from 'vitest'
-
-import { snapshotMusicPlayerMeta } from '../../../../../../../src/domains/content/services/lexical/music-snapshot'
-import { assertRecord } from '../../../../../../utils/assert'
+import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/services/lexical/music-snapshot'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import {
   lexicalBodyWith,
   lexicalMusicPlayer,
   lexicalParagraph,
   stubMusicResolver,
-} from '../../../../../../utils/lexical'
+} from '@kobato/server/tests/utils/lexical'
+import { describe, expect, it } from 'vitest'
 
 const META = {
   id: 'p1',

@@ -1,14 +1,13 @@
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
+import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { migrateLegacySiteIdentityLocale } from '@kobato/server/domains/settings/services/locale-migration'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { refreshBlogSettings } from '../../../../../src/domains/settings/services/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '../../../../../src/domains/settings/services/install-flow'
-import { migrateLegacySiteIdentityLocale } from '../../../../../src/domains/settings/services/locale-migration'
-import { assertRecord } from '../../../../utils/assert'
-import { resetBlogSettingsForTests } from '../../../../utils/blog-settings'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

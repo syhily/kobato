@@ -8,8 +8,8 @@ import { defineMiddleware } from 'hono/handler'
 import { fileURLToPath } from 'node:url'
 import { createRequestHandler } from 'react-router'
 
-import type { HonoServerOptionsBase } from '@/server/hono/types/hono-server-options-base.d.ts'
-import type { CreateNodeServerOptions } from '@/server/hono/types/node.https.d.ts'
+import type { HonoServerOptionsBase } from '@/server/hono/types/hono-server-options-base.d'
+import type { CreateNodeServerOptions } from '@/server/hono/types/node.https.d'
 
 import { sayakaConfig } from '@/server/config'
 import { bindIncomingRequestSocketInfo, getBuildMode, importBuild } from '@/server/hono/build-runtime'

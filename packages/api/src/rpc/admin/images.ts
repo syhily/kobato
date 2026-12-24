@@ -5,9 +5,9 @@ import {
   adminImageUploadInput,
   adminImagesListInput,
   listImagesOutputDto,
-} from '../../contracts/admin/images'
-import { voidOutput } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/images'
+import { voidOutput } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminImagesContract = {
   list: defineQuery().input(adminImagesListInput).output(listImagesOutputDto),

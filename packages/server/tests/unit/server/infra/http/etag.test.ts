@@ -1,6 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
-
-import { representationRevisionsFor } from '../../../../../src/floor/settings/representation-scopes'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import {
   type DetailEtagInput,
   type RepresentationFingerprint,
@@ -11,7 +9,8 @@ import {
   postEtag,
   representationFromLocalization,
   weakEtag,
-} from '../../../../../src/infra/http/etag'
+} from '@kobato/server/infra/http/etag'
+import { describe, expect, it, vi } from 'vitest'
 
 describe('server/infra/http/etag — weakEtag', () => {
   it('returns a weak-etag-prefixed 16-char hex digest', () => {

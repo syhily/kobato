@@ -1,11 +1,10 @@
 import type { ORPCErrorFromErrorMap } from '@orpc/contract'
 
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
+import { apiErrorDataSchema, KOBATO_PROCEDURE_ERRORS } from '@kobato/api/rpc/error-map'
 import { COMMON_ERROR_STATUSES } from '@orpc/client'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import z from 'zod'
-
-import { defineMutation } from '../../src/rpc/define-procedure'
-import { apiErrorDataSchema, KOBATO_PROCEDURE_ERRORS } from '../../src/rpc/error-map'
 
 const contract = {
   ping: defineMutation().input(z.object({})).output(z.string().trim()),

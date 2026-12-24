@@ -1,9 +1,8 @@
 import type { UploadTicketOutput } from '@kobato/api/contracts/primitives'
+import type { UploadPhase } from '@kobato/sdk/browser/resumable-upload-publisher'
 
 import { TUS_BASE_PATHS, UPLOAD_MAX_CHUNK_BYTES } from '@kobato/api/contracts/primitives'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import type { UploadPhase } from './resumable-upload-publisher'
 
 export type UploadScope = keyof typeof TUS_BASE_PATHS
 

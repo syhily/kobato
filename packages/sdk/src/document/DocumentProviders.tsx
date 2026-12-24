@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react'
 
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
+import { LocaleSyncProvider } from '@kobato/sdk/document/LocaleSyncProvider'
+import { defaultTransition } from '@kobato/sdk/document/motion'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { MotionConfig } from 'motion/react'
-
-import { BlogSettingsProvider } from './blog-settings-context'
-import { useDocumentFacts } from './document-facts-context'
-import { LocaleSyncProvider } from './LocaleSyncProvider'
-import { defaultTransition } from './motion'
-import { ThemeProvider } from './ThemeProvider'
 
 export interface DocumentProvidersProps {
   children: ReactNode

@@ -1,6 +1,5 @@
+import { idString, isoDateTime, nullableIdString } from '@kobato/api/contracts/primitives'
 import z from 'zod'
-
-import { idString, isoDateTime, nullableIdString } from '../primitives'
 
 const optionalNote = z
   .string()

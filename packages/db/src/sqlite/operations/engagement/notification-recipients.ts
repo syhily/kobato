@@ -1,9 +1,8 @@
+import type { Database } from '@kobato/db/sqlite/database'
+
+import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
+import { user } from '@kobato/db/sqlite/schema/user'
 import { and, eq, inArray, isNotNull, isNull, type SQL } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-
-import { notification, notificationRecipient } from '../../schema/notification'
-import { user } from '../../schema/user'
 
 export function listThreadParticipantIds(db: Database, threadId: number): number[] {
   const participants = new Set<number>()

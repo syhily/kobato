@@ -1,6 +1,5 @@
+import { safeRel } from '@kobato/sdk/document/link'
 import { describe, expect, it } from 'vitest'
-
-import { safeRel } from '../../../src/document/link'
 
 describe('safeRel', () => {
   it('returns existing rel when target is not _blank', () => {

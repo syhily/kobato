@@ -1,13 +1,11 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { RepresentationRevisions } from '@kobato/server/floor/settings/representation-scopes'
+import type { BlogSettingsSnapshot } from '@kobato/server/floor/settings/snapshot'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
-
-import type { RepresentationRevisions } from './representation-scopes'
-import type { BlogSettingsSnapshot } from './snapshot'
-
-import { representationRevisionsFor } from './representation-scopes'
-import { getBlogSettingsSnapshotSync } from './snapshot'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
 
 export interface AppLocalization {
   locale: AppLocale

@@ -1,7 +1,7 @@
+import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
+
 import { ANALYTICS_EVENT_HEADER } from '@kobato/api/client/create-server-client'
 import { randomUUID } from 'node:crypto'
-
-import type { RequestFacts } from '../../infra/http/request-facts'
 
 const ANALYTICS_EVENT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

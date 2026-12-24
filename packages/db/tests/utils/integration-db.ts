@@ -1,13 +1,12 @@
+import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
+
+import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
+import { MIGRATIONS_TABLE, migrateDatabase } from '@kobato/db/sqlite/migrate'
 import { sql } from 'drizzle-orm'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll } from 'vitest'
-
-import type { Database, DatabaseHandle } from '../../src/sqlite/database'
-
-import { closeDatabase, openDatabase } from '../../src/sqlite/database'
-import { MIGRATIONS_TABLE, migrateDatabase } from '../../src/sqlite/migrate'
 
 const fileHandles: DatabaseHandle[] = []
 const tempDirs: string[] = []

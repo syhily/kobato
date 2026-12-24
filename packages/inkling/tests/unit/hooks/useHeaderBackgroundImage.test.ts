@@ -1,15 +1,13 @@
 import type { BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
+import type { HeaderNodeWriter } from '@kobato/inkling/nodes/header/header-field-writer'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { useHeaderBackgroundImage } from '@kobato/inkling/hooks/useHeaderBackgroundImage'
+import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { act, renderHook } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HeaderNodeWriter } from '../../../src/nodes/header/header-field-writer'
-
-import { useHeaderBackgroundImage } from '../../../src/hooks/useHeaderBackgroundImage'
-import { getAccentColor } from '../../../src/utils/get-accent-color'
-
-const ink_utils_get_accent_color = await import('../../../src/utils/get-accent-color')
+const ink_utils_get_accent_color = await import('@kobato/inkling/utils/get-accent-color')
 vi.spyOn(ink_utils_get_accent_color, 'getAccentColor').mockImplementation(
   unsafeCast<typeof ink_utils_get_accent_color.getAccentColor>(vi.fn()),
 )

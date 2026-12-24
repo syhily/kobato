@@ -1,10 +1,9 @@
+import { __TOKENS_FOR_TESTS } from '@kobato/sdk/document/cn'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { __unstable__loadDesignSystem } from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
-
-import { __TOKENS_FOR_TESTS } from '../../../src/document/cn'
 
 const BELOW_THE_LINE_NAMESPACES = new Set(['breakpoint', 'container', 'ring', 'size', 'width', 'z', 'keyframes'])
 const THEME_TOKEN_SHEETS = [

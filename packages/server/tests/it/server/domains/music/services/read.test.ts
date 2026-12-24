@@ -1,16 +1,15 @@
 import { music } from '@kobato/db/sqlite/schema/media'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-
-const publicUrlMock = await import('../../../../../../src/infra/storage/public-url')
+const publicUrlMock = await import('@kobato/server/infra/storage/public-url')
 vi.spyOn(publicUrlMock, 'resolveAssetUrl').mockImplementation((path: string) => `https://cdn.example.com/${path}`)
 const safeResolveAssetUrl = vi
   .spyOn(publicUrlMock, 'safeResolveAssetUrl')
   .mockImplementation((path: string) => `https://cdn.example.com/${path}`)
 
 const { DEFAULT_MUSIC_COVER_URL, getMusicMetaForPlayer, getPublicMusicMetasByIds } =
-  await import('../../../../../../src/domains/music/services/read')
+  await import('@kobato/server/domains/music/services/read')
 
 const db = getTestDb()
 

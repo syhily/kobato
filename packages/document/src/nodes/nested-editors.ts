@@ -1,3 +1,6 @@
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import generateEditorState from '@kobato/document/utils/generate-editor-state'
+import { MINIMAL_DOCUMENT_LEGACY_PAYLOAD } from '@kobato/document/utils/initial-document'
 import {
   createEditor,
   type EditorState,
@@ -6,10 +9,6 @@ import {
   type LexicalNode,
   type LexicalNodeReplacement,
 } from 'lexical'
-
-import generateEditorState from '../utils/generate-editor-state'
-import { MINIMAL_DOCUMENT_LEGACY_PAYLOAD } from '../utils/initial-document'
-import MINIMAL_NODES from './MinimalNodes'
 
 const BLANK_EDITOR_STATE = JSON.stringify(MINIMAL_DOCUMENT_LEGACY_PAYLOAD)
 

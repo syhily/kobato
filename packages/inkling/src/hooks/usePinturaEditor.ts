@@ -1,18 +1,17 @@
 import type { PinturaConfig } from '@kobato/document/types/host-integration-config'
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-
-import { importPinturaModule } from '../services/pintura-import'
+import { useDisposableStore } from '@kobato/inkling/hooks/useDisposableStore'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { importPinturaModule } from '@kobato/inkling/services/pintura-import'
 import {
   buildPinturaOptions,
   bustImageCache,
   createPinturaAssetLoader,
   createPinturaCloseGate,
   type PinturaAssetPorts,
-} from '../services/pintura-session'
-import trackEvent from '../utils/analytics'
-import { useDisposableStore } from './useDisposableStore'
-import { useInklingLabels } from './useInklingLabels'
+} from '@kobato/inkling/services/pintura-session'
+import trackEvent from '@kobato/inkling/utils/analytics'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 
 interface UsePinturaEditorOptions {
   config?: PinturaConfig

@@ -1,10 +1,9 @@
+import { useWordCountHandle } from '@kobato/inkling/context/composer-handles'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { publishWordCountCallback } from '@kobato/inkling/plugins/behaviour/word-count-handle'
+import { createWordCounter, type WordCounter } from '@kobato/inkling/plugins/behaviour/word-counter'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useContext, useLayoutEffect, useRef } from 'react'
-
-import { useWordCountHandle } from '../context/composer-handles'
-import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
-import { publishWordCountCallback } from './behaviour/word-count-handle'
-import { createWordCounter, type WordCounter } from './behaviour/word-counter'
 export const WordCountPlugin = ({
   onChange,
   onSelectionChange,

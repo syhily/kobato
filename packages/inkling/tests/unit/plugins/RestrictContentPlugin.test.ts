@@ -1,17 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $createParagraphNode, $createTextNode, $getRoot, COMMAND_PRIORITY_LOW, PASTE_COMMAND } from 'lexical'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-
 import {
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,
   PASTE_MARKDOWN_COMMAND,
-} from '../../../src/plugins/behaviour/clipboard-protocol'
-import { loadPasteDialectChunk } from '../../../src/plugins/behaviour/paste-dialect-chunk'
-import { CORE_PLUGINS } from '../../../src/plugins/CorePlugins'
-import { RestrictContentPlugin } from '../../../src/plugins/RestrictContentPlugin'
-import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { updateEditor } from '../../utils/test-editor'
+} from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import { RestrictContentPlugin } from '@kobato/inkling/plugins/RestrictContentPlugin'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { $createParagraphNode, $createTextNode, $getRoot, COMMAND_PRIORITY_LOW, PASTE_COMMAND } from 'lexical'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const QUIET_CORE_PLUGINS = CORE_PLUGINS.filter((entry) => entry.key !== 'markdown-paste')
 

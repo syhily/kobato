@@ -1,17 +1,15 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
+import type { Env } from '@kobato/server/http/hono-env'
+import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { Context } from 'hono'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
+import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { BlogSession } from '../../../../src/domains/auth/session-storage'
-import type { Env } from '../../../../src/http/hono-env'
-import type { HandlerContext } from '../../../../src/http/request-context'
-
-import { createLazyAppSnapshot } from '../../../../src/floor/settings/app-localization'
-import { extractRequestFacts } from '../../../../src/http/request/request-facts'
-import { assertRecord } from '../../../utils/assert'
 
 let capturedContext: unknown
 const handlerHandleMock =
@@ -25,15 +23,15 @@ vi.mock('@orpc/server/fetch', () => ({
   RPCHandler: RPCHandlerMock,
 }))
 
-vi.mock('../../../../src/http/api-router', () => ({
+vi.mock('@kobato/server/http/api-router', () => ({
   apiRouter: { mock: true },
 }))
 
-vi.mock('../../../../src/domains/settings/services/hydrate', () => ({
+vi.mock('@kobato/server/domains/settings/services/hydrate', () => ({
   hydrateBlogSettings: vi.fn(async () => null),
 }))
 
-vi.mock('../../../../src/http/middlewares/dynamic-body-limit', () => ({
+vi.mock('@kobato/server/http/middlewares/dynamic-body-limit', () => ({
   dynamicBodyLimit: vi.fn(({ onError }: { onError?: (c: Context<Env>) => Response }) => {
     return async (c: Context<Env>, next: () => Promise<void>) => {
       const contentLength = Number(c.req.raw.headers.get('content-length') || '0')
@@ -56,7 +54,7 @@ describe('createApiApp', () => {
   })
 
   async function makeApp(requestContextOverride?: Env['Variables']['requestContext']) {
-    const { createApiApp } = await import('../../../../src/http/app')
+    const { createApiApp } = await import('@kobato/server/http/app')
     const app = new Hono<Env>()
     app.use('*', async (c, next) => {
       c.set(

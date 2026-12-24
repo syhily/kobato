@@ -1,5 +1,3 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-
 import {
   __resetExportHealthForTests,
   activateExportHealth,
@@ -7,7 +5,8 @@ import {
   lastExportFailure,
   observeExporter,
   recordExportOutcome,
-} from '../../../../../src/infra/trace/export-health'
+} from '@kobato/server/infra/trace/export-health'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {
   __resetExportHealthForTests()

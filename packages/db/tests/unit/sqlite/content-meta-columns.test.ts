@@ -1,14 +1,12 @@
 import type { ContentMetaFieldKey } from '@kobato/api/contracts/admin/content-admin-base'
+import type { PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
 import type { Column } from 'drizzle-orm'
 
 import { upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
+import { page } from '@kobato/db/sqlite/schema/page'
+import { post } from '@kobato/db/sqlite/schema/post'
 import { getTableColumns } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
-
-import type { PageMetaRow, PostMetaRow } from '../../../src/sqlite/types'
-
-import { page } from '../../../src/sqlite/schema/page'
-import { post } from '../../../src/sqlite/schema/post'
 
 const postCarriesContentMeta: PostMetaRow extends Record<ContentMetaFieldKey, unknown> ? true : never = true
 const pageCarriesContentMeta: PageMetaRow extends Record<ContentMetaFieldKey, unknown> ? true : never = true

@@ -1,6 +1,5 @@
+import { orpc } from '@kobato/sdk/browser/client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-
-import { orpc } from '../browser/client'
 
 export interface CommentPreviewState {
   content: string | null

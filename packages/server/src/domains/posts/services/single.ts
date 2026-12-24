@@ -8,8 +8,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findLivePostWithRevisionBySlugOrAlias } from '@kobato/db/sqlite/operations/content/post'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
-
-import { toCmsPost, hydratePostImages, resolveCategoryName } from '../projection'
+import { toCmsPost, hydratePostImages, resolveCategoryName } from '@kobato/server/domains/posts/projection'
 
 export function findPostMetaById(db: Database, id: number) {
   return findEntityMetaById(db, 'post', id)

@@ -1,3 +1,6 @@
+import { FENCE_KEYBOARD_REGEXP } from '@kobato/document/markdown/grammar'
+import { $selectDecoratorNode } from '@kobato/document/utils/index'
+import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
 import {
   $createParagraphNode,
   $getEditor,
@@ -7,10 +10,6 @@ import {
   type Klass,
   type LexicalNode,
 } from 'lexical'
-
-import { $selectDecoratorNode } from '../utils/index'
-import { getRegisteredNodeMap } from '../utils/lexical-internals'
-import { FENCE_KEYBOARD_REGEXP } from './grammar'
 
 function $registeredCardClass(nodeType: string): Klass<LexicalNode> | undefined {
   return getRegisteredNodeMap($getEditor()).get(nodeType)?.klass

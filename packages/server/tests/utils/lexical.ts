@@ -1,9 +1,8 @@
 import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
-import type { MusicEmbedResolver } from '../../src/domains/content/services/lexical/embeds'
 
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {
   return { type, version: 1, children, direction: 'ltr', format: '', indent: 0, ...extra }

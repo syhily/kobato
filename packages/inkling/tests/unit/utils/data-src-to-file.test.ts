@@ -1,6 +1,5 @@
+import { dataSrcToFile } from '@kobato/inkling/utils/data-src-to-file'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { dataSrcToFile } from '../../../src/utils/data-src-to-file'
 
 describe('dataSrcToFile', () => {
   const originalCrypto = globalThis.crypto

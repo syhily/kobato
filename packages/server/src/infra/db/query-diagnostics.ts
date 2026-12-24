@@ -1,10 +1,9 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { isVitest } from '@kobato/server/infra/config'
+import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
+import { globalSlot } from '@kobato/server/infra/global-slot'
+import { getLogger, root } from '@kobato/server/infra/logger'
 import diagnostics_channel from 'node:diagnostics_channel'
-
-import { isVitest } from '../config'
-import { onDevHostDispose } from '../dev-host-state'
-import { globalSlot } from '../global-slot'
-import { getLogger, root } from '../logger'
 
 const log = getLogger('db.query')
 

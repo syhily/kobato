@@ -1,6 +1,6 @@
-import type { LexicalEditorState } from './schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { isRecord } from '../utils/type-guards'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 type JsonObject = Record<string, unknown>
 

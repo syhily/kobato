@@ -238,9 +238,6 @@ export function resolveWorkspaceSpecifier(fromFile: string, specifier: string): 
     }
     return null
   }
-  if (!specifier.startsWith('@kobato/')) {
-    return null
-  }
   const match = matchExport(specifier)
   if (match === null) {
     return null

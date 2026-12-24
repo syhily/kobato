@@ -1,6 +1,6 @@
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 
-import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export type TaxonomyEntityKind = 'category' | 'tag'
 

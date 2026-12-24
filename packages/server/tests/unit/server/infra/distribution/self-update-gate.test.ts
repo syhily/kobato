@@ -1,12 +1,11 @@
+import {
+  evaluateSelfUpdateGate,
+  type SelfUpdateGateEnvironment,
+} from '@kobato/server/infra/distribution/self-update-gate'
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import {
-  evaluateSelfUpdateGate,
-  type SelfUpdateGateEnvironment,
-} from '../../../../../src/infra/distribution/self-update-gate'
 
 let hostDir: string
 let releasesDir: string

@@ -2,26 +2,22 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { adminMusicRouter } from '@kobato/server/http/controllers/admin/music.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { flushAuditLog } from '../../../../../../src/domains/audit/services/batcher'
-import { adminMusicRouter } from '../../../../../../src/http/controllers/admin/music.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import {
-  __resetStorageBackendsForTests,
-  __setStorageBackendForTests,
-} from '../../../../../../src/infra/storage/registry'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
-import { makeMemoryBackend } from '../../../../../utils/memory-storage'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
-
 const searchMusic = vi
-  .spyOn(await import('../../../../../../src/domains/music/services/search'), 'searchMusic')
+  .spyOn(await import('@kobato/server/domains/music/services/search'), 'searchMusic')
   .mockImplementation(() => unsafeCast<never>(Promise.resolve({ results: [] })))
 const addMusic = vi
-  .spyOn(await import('../../../../../../src/domains/music/services/write/add'), 'addMusic')
+  .spyOn(await import('@kobato/server/domains/music/services/write/add'), 'addMusic')
   .mockImplementation(() => unsafeCast<never>(Promise.resolve(undefined)))
 
 const mem = makeMemoryBackend()

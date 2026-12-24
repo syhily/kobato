@@ -1,6 +1,5 @@
+import { contentMetaColumns } from '@kobato/db/sqlite/schema/content-meta-columns'
 import { index, integer, sqliteTable } from 'drizzle-orm/sqlite-core'
-
-import { contentMetaColumns } from './content-meta-columns'
 
 export const page = sqliteTable(
   'page',

@@ -1,16 +1,15 @@
+import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/options'
+
 // @vitest-environment node
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { Hono } from 'hono'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import type { KobatoHonoOptions, HonoLayerLogger } from '../../src/options'
-
 import {
   buildForwardedRequestHeaders,
   createForwardKobatoFamilies,
   isForwardedPath,
   stripHopByHopResponseHeaders,
-} from '../../src/forward'
+} from '@kobato/sdk/forward'
+import { Hono } from 'hono'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const silentLogger: HonoLayerLogger = { error: () => undefined }
 

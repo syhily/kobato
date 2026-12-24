@@ -1,8 +1,8 @@
-import { getBlogSettingsBundleSync } from '../../../floor/settings/snapshot'
-import { registerJob } from '../../../infra/job-registry'
-import { computeNextRun } from '../../../infra/job-timing'
-import { getLogger } from '../../../infra/logger'
-import { runScheduledGeoipUpdate } from './update'
+import { runScheduledGeoipUpdate } from '@kobato/server/domains/analytics/geoip/update'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { registerJob } from '@kobato/server/infra/job-registry'
+import { computeNextRun } from '@kobato/server/infra/job-timing'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('analytics.geoip-scheduler')
 

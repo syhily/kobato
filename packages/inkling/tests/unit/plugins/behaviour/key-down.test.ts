@@ -1,11 +1,10 @@
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerKeyDownPassthrough } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/key-down'
 import { COMMAND_PRIORITY_LOW, createEditor, KEY_DOWN_COMMAND, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { KeyboardNavigationDeps } from '../../../../src/plugins/behaviour/keyboard-navigation/types'
-
-import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
-import { registerKeyDownPassthrough } from '../../../../src/plugins/behaviour/keyboard-navigation/key-down'
 
 const deps: KeyboardNavigationDeps = {
   store: createCardSelectionStore(),

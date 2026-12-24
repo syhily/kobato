@@ -15,9 +15,9 @@ import {
   adminBackupUploadRestoreOutputDto,
   restoreJobStatusDto,
   restoreProgressDto,
-} from '../../contracts/admin/backup'
-import { successDto } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/backup'
+import { successDto } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const ADMIN_BACKUP_DOWNLOAD_RPC_PATH = '/rpc/admin/backup/download'
 

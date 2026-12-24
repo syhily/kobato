@@ -1,6 +1,5 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { COMMON_ERROR_STATUSES, createORPCErrorFromJson, isORPCErrorJson, ORPCError, RPCSerializer } from '@orpc/client'
-
-import { isRecord } from '../floor/utils/type-guards'
 
 const COMMON_ERROR_STATUS_BY_CODE: Readonly<Record<string, number>> = COMMON_ERROR_STATUSES
 

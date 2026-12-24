@@ -1,10 +1,9 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { analyzeDatabase } from '@kobato/db/sqlite/operations/system/maintenance'
-
-import { restartServer } from '../../infra/lifecycle'
-import { getLogger } from '../../infra/logger'
-import { cleanupPreRestoreFiles, rollbackPreRestoreFiles } from './services/restore'
+import { cleanupPreRestoreFiles, rollbackPreRestoreFiles } from '@kobato/server/domains/backup/services/restore'
+import { restartServer } from '@kobato/server/infra/lifecycle'
+import { getLogger } from '@kobato/server/infra/logger'
 
 export interface RestoreCompletionDeps {
   reopenDatabase(): Promise<DatabaseHandle>

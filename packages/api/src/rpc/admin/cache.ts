@@ -3,8 +3,8 @@ import {
   adminCacheClearInput,
   adminCacheGetStatsInput,
   clearCacheResultDto,
-} from '../../contracts/admin/cache'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/cache'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminCacheContract = {
   getStats: defineQuery().input(adminCacheGetStatsInput).output(adminCacheStatsDto),

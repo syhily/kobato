@@ -1,15 +1,14 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import type { SeedAccessEvent, SeedDeviceEnvClientRow } from '@kobato/db/tests/utils/analytics-db'
 
-import type { SeedAccessEvent, SeedDeviceEnvClientRow } from '../../../utils/analytics-db'
-
-import { queryMetric } from '../../../../src/duckdb/queries/metric'
+import { queryMetric } from '@kobato/db/duckdb/queries/metric'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
   createTestAnalyticsDb,
   seedAccessEvents,
   seedDeviceEnvClientRows,
-} from '../../../utils/analytics-db'
+} from '@kobato/db/tests/utils/analytics-db'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const handle = await createTestAnalyticsDb()
 const TS = new Date('2026-01-15T11:00:00Z')

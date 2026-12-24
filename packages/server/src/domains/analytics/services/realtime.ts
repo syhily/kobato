@@ -2,10 +2,9 @@ import type { RealtimeEvent } from '@kobato/api/contracts/admin/analytics'
 import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
 
 import { queryRealtimeTail } from '@kobato/db/duckdb/queries/realtime'
-
-import { ActionFailure, descriptorFor } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
-import { acquireRealtimeConnection } from './realtime-connections'
+import { acquireRealtimeConnection } from '@kobato/server/domains/analytics/services/realtime-connections'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
 
 const POLL_INTERVAL_MS = 2_000
 

@@ -1,6 +1,6 @@
 import type { LexicalNode } from 'lexical'
 
-import { readCaptionFromElement } from '../../utils/read-caption-from-element'
+import { readCaptionFromElement } from '@kobato/document/nodes/base/utils/read-caption-from-element'
 
 export function parseCodeBlockNode(BaseCodeBlockNode: new (data: Record<string, unknown>) => LexicalNode) {
   return {

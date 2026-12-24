@@ -1,13 +1,12 @@
 import type { CalloutNodeInstance } from '@kobato/document/nodes/CalloutNode'
 
 import { $isCalloutNode } from '@kobato/document/nodes/base/nodes/callout/CalloutNode'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { CALLOUT_COLORS, CalloutCard, type CalloutColorName } from '@kobato/inkling/components/ui/cards/CalloutCard'
+import { useCardIsEditing } from '@kobato/inkling/context/composer-handles'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { useCallback, useState } from 'react'
-
-import { CardActionToolbar } from '../components/ui/CardActionToolbar'
-import { CALLOUT_COLORS, CalloutCard, type CalloutColorName } from '../components/ui/cards/CalloutCard'
-import { useCardIsEditing } from '../context/composer-handles'
-import { useCardChrome } from '../hooks/useCardChrome'
 function isCalloutColorName(color: string | undefined): color is CalloutColorName {
   return color !== undefined && Object.hasOwn(CALLOUT_COLORS, color)
 }

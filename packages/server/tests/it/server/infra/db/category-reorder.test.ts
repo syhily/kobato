@@ -1,10 +1,9 @@
 import { reorderCategories } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
+import { reorderAdminCategories } from '@kobato/server/domains/taxonomies/categories/services/mutate'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { asc } from 'drizzle-orm'
 import { describe, expect, it, beforeEach } from 'vitest'
-
-import { reorderAdminCategories } from '../../../../../src/domains/taxonomies/categories/services/mutate'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 

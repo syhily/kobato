@@ -1,14 +1,13 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import type { DetailPostShell, DraftMarker, Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import type { ViewerIdentity } from '../../domains/auth/rbac'
-
-import { canonicalPostPath } from '../../domains/content/urls'
-import { loadPostDraftPreview } from '../../domains/posts/mutations'
-import { findPostBySlug } from '../../domains/posts/services/single'
-import { toClientPost, toDetailPostShell } from '../../floor/catalog/projection'
-import { contentNotFound } from '../content-not-found'
+import { canonicalPostPath } from '@kobato/server/domains/content/urls'
+import { loadPostDraftPreview } from '@kobato/server/domains/posts/mutations'
+import { findPostBySlug } from '@kobato/server/domains/posts/services/single'
+import { toClientPost, toDetailPostShell } from '@kobato/server/floor/catalog/projection'
+import { contentNotFound } from '@kobato/server/http/content-not-found'
 
 export interface PostPreviewResult {
   sourcePost: Post

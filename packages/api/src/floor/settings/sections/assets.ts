@@ -1,8 +1,7 @@
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+
+import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 import z from 'zod'
-
-import type { UiMessageId } from '../../i18n/messages/ui/en-US'
-
-import { fromKeyValues } from '../../utils/type-guards'
 
 export const assetsValidationMessages = {
   endpointHttps: 'admin.settings.assets.error.endpointHttps',

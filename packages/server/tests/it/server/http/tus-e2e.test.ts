@@ -1,23 +1,17 @@
 import { TUS_VERSION } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { readFileSync, rmSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { Upload } from 'tus-js-client'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-
-import { FONT_DIR } from '../../../../src/infra/data-paths'
-import { initAllBatchers, resetAllBatchers } from '../../../../src/infra/db/batcher-registry'
-import { readStagedUpload, stagedUploadPath } from '../../../../src/infra/uploads/staged-uploads'
-import { setBlogSettingsBundleForTests } from '../../../utils/blog-settings'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../utils/integration-db'
+import { FONT_DIR } from '@kobato/server/infra/data-paths'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { readStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   adminUploadPayload,
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
   MIB,
-} from '../../../utils/staged-uploads'
+} from '@kobato/server/tests/utils/staged-uploads'
 import {
   createUploadTicket,
   pollUntil,
@@ -25,7 +19,12 @@ import {
   startTusListener,
   type TusListener,
   type UploadTicket,
-} from '../../../utils/tus-harness'
+} from '@kobato/server/tests/utils/tus-harness'
+import { readFileSync, rmSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { Upload } from 'tus-js-client'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 

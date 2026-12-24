@@ -1,10 +1,10 @@
-import type { ServerTranslator } from '../../i18n'
-import type { EmailRuleName } from '../render'
+import type { EmailRuleName } from '@kobato/server/infra/email/render'
+import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { requireSettingsSection } from '../../../floor/settings/snapshot'
-import { Hr, Link, Text } from '../render'
-import { RawEmailHtml } from '../safe-html'
-import { EmailLayout } from './layout/EmailLayout'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { Hr, Link, Text } from '@kobato/server/infra/email/render'
+import { RawEmailHtml } from '@kobato/server/infra/email/safe-html'
+import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
 
 export type AdminNotificationRow = { label?: string; value: string } | { html: string }
 

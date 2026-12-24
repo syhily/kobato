@@ -56,22 +56,20 @@ vi.mock('@aws-sdk/client-s3', () => {
   }
 })
 
-let snapshotSlot:
-  | (typeof import('../../../../../../src/floor/settings/snapshot'))['BLOG_SETTINGS_SNAPSHOT_SLOT']
-  | null = null
+let snapshotSlot: (typeof import('@kobato/server/floor/settings/snapshot'))['BLOG_SETTINGS_SNAPSHOT_SLOT'] | null = null
 
 async function importBackend() {
   vi.resetModules()
-  const snapshot = await import('../../../../../../src/floor/settings/snapshot')
+  const snapshot = await import('@kobato/server/floor/settings/snapshot')
   snapshotSlot = snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT
   snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT.write(TEST_BLOG_SETTINGS_BUNDLE)
   snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT.writeHydration(Promise.resolve(TEST_BLOG_SETTINGS_BUNDLE))
-  const mod = await import('../../../../../../src/infra/storage/backends/s3')
+  const mod = await import('@kobato/server/infra/storage/backends/s3')
   return mod.s3Backend
 }
 
 async function importNotFoundError() {
-  const mod = await import('../../../../../../src/infra/storage/backend')
+  const mod = await import('@kobato/server/infra/storage/backend')
   return mod.StorageObjectNotFound
 }
 
@@ -221,7 +219,7 @@ describe('storage/backends/s3 — client cache', () => {
 describe('storage/backends/s3 — fingerprintFor', () => {
   async function importFingerprint() {
     vi.resetModules()
-    const mod = await import('../../../../../../src/infra/storage/backends/s3')
+    const mod = await import('@kobato/server/infra/storage/backends/s3')
     return mod.fingerprintFor
   }
 
@@ -508,7 +506,7 @@ describe('storage/backends/s3 — deletePrefix', () => {
 describe('storage/backends/s3 — validateS3Config', () => {
   async function importValidator() {
     vi.resetModules()
-    const mod = await import('../../../../../../src/infra/storage/backends/s3')
+    const mod = await import('@kobato/server/infra/storage/backends/s3')
     return mod.validateS3Config
   }
 

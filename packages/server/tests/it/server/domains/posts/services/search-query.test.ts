@@ -1,23 +1,21 @@
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
+import { likeCacheKeyParts } from '@kobato/server/domains/posts/services/search-query'
+import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'
+import { get } from '@kobato/server/infra/cache/registry'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { likeCacheKeyParts } from '../../../../../../src/domains/posts/services/search-query'
-import { countEntryFiles, resolveCacheRoot } from '../../../../../../src/infra/cache/file-store'
-import { get } from '../../../../../../src/infra/cache/registry'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-
 const db = getTestDb()
 
-const { searchPosts } = await import('../../../../../../src/domains/posts/services/search-query')
-const { bumpCounter, getCounter, __resetCacheCountersForTests } =
-  await import('../../../../../../src/infra/cache/registry')
-const { __logCaptureForTests, __clearLogCaptureForTests } = await import('../../../../../../src/infra/logger')
-const { searchPostOptions } = await import('../../../../../../src/domains/posts/services/search-query')
-const { setBlogSettingsBundleForTests } = await import('../../../../../utils/blog-settings')
+const { searchPosts } = await import('@kobato/server/domains/posts/services/search-query')
+const { bumpCounter, getCounter, __resetCacheCountersForTests } = await import('@kobato/server/infra/cache/registry')
+const { __logCaptureForTests, __clearLogCaptureForTests } = await import('@kobato/server/infra/logger')
+const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 beforeEach(async () => {
@@ -189,7 +187,7 @@ describe('services/search — searchPipeline', () => {
   it('keeps hidden hits as cards while totalPage still counts them', async () => {
     await seedPost({ slug: 'hidden-hit', title: 'Hidden Probe', visible: false })
 
-    const { searchPipeline } = await import('../../../../../../src/http/pipelines/search')
+    const { searchPipeline } = await import('@kobato/server/http/pipelines/search')
     const result = await searchPipeline(db, {
       keyword: 'hidden',
       num: undefined,

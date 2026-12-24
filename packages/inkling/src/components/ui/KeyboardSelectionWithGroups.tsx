@@ -1,8 +1,7 @@
 import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
 
+import { useKeyboardListSelection } from '@kobato/inkling/hooks/useKeyboardListSelection'
 import { type ReactElement, Fragment } from 'react'
-
-import { useKeyboardListSelection } from '../../hooks/useKeyboardListSelection'
 export interface KeyboardSelectionWithGroupsProps<T extends { value: string | null } = ListOptionItem> {
   groups: Array<{ label: string; items: T[] }>
   getItem: (item: T, selected: boolean, onMouseOver: () => void, scrollIntoView: boolean) => ReactElement

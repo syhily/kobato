@@ -1,6 +1,5 @@
+import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { Env as HonoPinoEnv } from 'hono-pino'
-
-import type { HandlerContext } from './request-context'
 
 type BaseEnv = {
   Variables: {

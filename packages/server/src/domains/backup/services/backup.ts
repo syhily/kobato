@@ -13,21 +13,20 @@ import {
   listBackupStoragePaths,
 } from '@kobato/db/sqlite/operations/system/backup'
 import { vacuumDatabaseInto } from '@kobato/db/sqlite/operations/system/maintenance'
+import { createBackupCipher } from '@kobato/server/domains/backup/services/crypto'
+import { createTarReadStream } from '@kobato/server/domains/backup/services/tar'
+import { CONFIG_FILE_NAME, resolveConfigFilePath } from '@kobato/server/infra/config'
+import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
+import { ActionFailure, DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
+import { CallbackSlot, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { activeBackend, allBackends, backendFor } from '@kobato/server/infra/storage/registry'
 import { randomBytes } from 'node:crypto'
 import { chmodSync, statSync } from 'node:fs'
 import { copyFile, unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createGzip } from 'node:zlib'
-
-import { CONFIG_FILE_NAME, resolveConfigFilePath } from '../../../infra/config'
-import { finishJobRun, startJobRun } from '../../../infra/db/job-run-recorder'
-import { ActionFailure, DomainError, descriptorFor } from '../../../infra/http/errors'
-import { getLogger } from '../../../infra/logger'
-import { CallbackSlot, sharedInstance } from '../../../infra/shared-instance'
-import { activeBackend, allBackends, backendFor } from '../../../infra/storage/registry'
-import { createBackupCipher } from './crypto'
-import { createTarReadStream } from './tar'
 
 const log = getLogger('backup.service')
 

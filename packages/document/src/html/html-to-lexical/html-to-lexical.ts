@@ -1,12 +1,11 @@
+import type { ExportDOMDom } from '@kobato/document/nodes/base/export-dom'
+import type { DefaultTransformsOptions } from '@kobato/document/transforms/default-transforms'
 import type { CreateEditorArgs, SerializedEditorState } from 'lexical'
 
-import type { ExportDOMDom } from '../../nodes/base/export-dom'
-import type { DefaultTransformsOptions } from '../../transforms/default-transforms'
-
-import { registerDefaultTransforms } from '../../transforms/default-transforms'
-import { MINIMAL_DOCUMENT } from '../../utils/initial-document'
-import { createHeadlessHtmlEditor } from '../headless-editor'
-import { $insertHtmlDocument } from './insert-html'
+import { createHeadlessHtmlEditor } from '@kobato/document/html/headless-editor'
+import { $insertHtmlDocument } from '@kobato/document/html/html-to-lexical/insert-html'
+import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
+import { MINIMAL_DOCUMENT } from '@kobato/document/utils/initial-document'
 
 export interface htmlToLexicalOptions {
   dom: ExportDOMDom

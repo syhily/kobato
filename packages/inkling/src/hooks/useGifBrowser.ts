@@ -1,9 +1,13 @@
+import type { GifProviderConfig } from '@kobato/inkling/services/gif'
+
+import { useDisposableStore } from '@kobato/inkling/hooks/useDisposableStore'
+import {
+  createGifBrowser,
+  type GifBrowser,
+  type GifFetchPage,
+  type GifScheduler,
+} from '@kobato/inkling/services/gif-browser'
 import { useMemo } from 'react'
-
-import type { GifProviderConfig } from '../services/gif'
-
-import { createGifBrowser, type GifBrowser, type GifFetchPage, type GifScheduler } from '../services/gif-browser'
-import { useDisposableStore } from './useDisposableStore'
 interface UseGifBrowserOptions {
   config: GifProviderConfig
   fetchPage?: GifFetchPage

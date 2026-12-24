@@ -4,14 +4,13 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { selectFeedPosts } from '@kobato/server/domains/posts/services/feed'
+import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/services/query'
+import { resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { selectFeedPosts } from '../../../../../../src/domains/posts/services/feed'
-import { resolveCategoryBySlugOrName } from '../../../../../../src/domains/taxonomies/categories/services/query'
-import { resolveTagBySlugOrName } from '../../../../../../src/domains/taxonomies/tags/service'
-import { clearAllTables, getTestDb } from '../../../../../utils/integration-db'
-import { lexicalBodyWith, lexicalParagraph } from '../../../../../utils/lexical'
 
 const db = getTestDb()
 

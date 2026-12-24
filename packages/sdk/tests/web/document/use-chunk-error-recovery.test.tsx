@@ -54,8 +54,8 @@ function dispatchUnrelatedRejection() {
 async function freshRecoveryModule() {
   vi.resetModules()
   return Promise.all([
-    import('../../../src/document/use-chunk-error-recovery'),
-    import('../../../src/document/chunk-reload'),
+    import('@kobato/sdk/document/use-chunk-error-recovery'),
+    import('@kobato/sdk/document/chunk-reload'),
   ])
 }
 

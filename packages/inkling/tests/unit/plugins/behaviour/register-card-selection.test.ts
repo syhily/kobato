@@ -1,4 +1,9 @@
+import type { CardNode } from '@kobato/inkling/tests/utils/card-node'
+
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerCardSelection } from '@kobato/inkling/plugins/behaviour/register-card-selection'
+import { drainEnqueuedUpdates } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createNodeSelection,
   $createParagraphNode,
@@ -10,12 +15,6 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
-
-import type { CardNode } from '../../../utils/card-node'
-
-import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
-import { registerCardSelection } from '../../../../src/plugins/behaviour/register-card-selection'
-import { drainEnqueuedUpdates } from '../../../utils/test-editor'
 
 function createTestEditor() {
   return createEditor({

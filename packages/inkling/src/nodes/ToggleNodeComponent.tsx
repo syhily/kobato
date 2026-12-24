@@ -1,11 +1,10 @@
 import type { ToggleNodeInstance } from '@kobato/document/nodes/ToggleNode'
 import type { EditorState, LexicalEditor } from 'lexical'
 
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { ToggleCard } from '@kobato/inkling/components/ui/cards/ToggleCard'
+import { useCardIsEditing } from '@kobato/inkling/context/composer-handles'
 import { useEffect } from 'react'
-
-import { CardActionToolbar } from '../components/ui/CardActionToolbar'
-import { ToggleCard } from '../components/ui/cards/ToggleCard'
-import { useCardIsEditing } from '../context/composer-handles'
 export function ToggleNodeComponent({
   nodeKey,
   headingEditor,

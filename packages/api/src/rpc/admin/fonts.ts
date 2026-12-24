@@ -9,8 +9,8 @@ import {
   adminFontUploadOutputDto,
   listFontsOutputDto,
   setFontSlotInputDto,
-} from '../../contracts/admin/fonts'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/fonts'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminFontsContract = {
   list: defineQuery().input(adminFontsListInput).output(listFontsOutputDto),

@@ -3,9 +3,8 @@ import type { LexicalEditor } from 'lexical'
 
 import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
+import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $getEditor, $getSelection, COMMAND_PRIORITY_LOW, createCommand, mergeRegister } from 'lexical'
-
-import { INSERT_CARD_COMMAND } from './commands'
 
 export const INSERT_FROM_GIF_COMMAND = createCommand<ImageNodeDataset>()
 export const INSERT_FROM_LIBRARY_COMMAND = createCommand<ImageNodeDataset>()

@@ -1,9 +1,8 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { searchPostSlugs } from '@kobato/db/sqlite/operations/content/post-search'
-
-import { getCounter, through } from '../../../infra/cache/registry'
-import { getLogger } from '../../../infra/logger'
+import { getCounter, through } from '@kobato/server/infra/cache/registry'
+import { getLogger } from '@kobato/server/infra/logger'
 
 export function searchPostOptions(): { includeHidden: boolean; includeScheduled: boolean } {
   return { includeHidden: true, includeScheduled: import.meta.env.DEV }

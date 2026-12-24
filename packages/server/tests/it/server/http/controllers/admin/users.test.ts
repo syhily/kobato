@@ -1,15 +1,14 @@
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { adminUsersCrudRouter } from '@kobato/server/http/controllers/admin/users-crud.controller'
+import { adminUsersSessionsRouter } from '@kobato/server/http/controllers/admin/users-sessions.controller'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { adminUsersCrudRouter } from '../../../../../../src/http/controllers/admin/users-crud.controller'
-import { adminUsersSessionsRouter } from '../../../../../../src/http/controllers/admin/users-sessions.controller'
-import { initAllBatchers, resetAllBatchers } from '../../../../../../src/infra/db/batcher-registry'
-import { createCaptureMailFixture } from '../../../../../utils/capture-mail'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '../../../../../utils/integration-db'
-import { makeAuthedCtx } from '../../../../../utils/mock-ctx'
 
 const db = getTestDb()
 const mail = await createCaptureMailFixture()

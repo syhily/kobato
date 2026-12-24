@@ -2,10 +2,9 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { MetaDescriptor } from 'react-router'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { listingSeo } from '@kobato/server/render/seo/listing-seo'
+import { assertString } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
-
-import { listingSeo } from '../../../../../src/render/seo/listing-seo'
-import { assertString } from '../../../../utils/assert'
 
 type MetaEntry = MetaDescriptor & Record<string, unknown>
 

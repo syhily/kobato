@@ -1,13 +1,12 @@
+import type { RenderContext } from '@kobato/document/nodes/base/render-context'
+import type { GalleryImage } from '@kobato/document/types/gallery'
+
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import type { GalleryImage } from '../../../../types/gallery'
-import type { RenderContext } from '../../render-context'
-
-import { appendCardCaption } from '../../utils/append-card-caption'
-import { getExportImageDimensions } from '../../utils/export-image-sizing'
-import { renderEmptyContainer } from '../../utils/render-empty-container'
-import { setSrcsetAttribute } from '../../utils/srcset-attribute'
-import { buildGalleryRows } from './gallery-rows'
+import { buildGalleryRows } from '@kobato/document/nodes/base/nodes/gallery/gallery-rows'
+import { appendCardCaption } from '@kobato/document/nodes/base/utils/append-card-caption'
+import { getExportImageDimensions } from '@kobato/document/nodes/base/utils/export-image-sizing'
+import { renderEmptyContainer } from '@kobato/document/nodes/base/utils/render-empty-container'
+import { setSrcsetAttribute } from '@kobato/document/nodes/base/utils/srcset-attribute'
 
 interface ValidGalleryImage extends GalleryImage {
   fileName: string

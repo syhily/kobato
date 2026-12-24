@@ -1,11 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { BlogSessionData } from '@kobato/server/domains/auth/session-storage'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createCookie, createSessionStorage, type Cookie } from 'react-router'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { BlogSessionData } from '../../../../../src/domains/auth/session-storage'
-
 import {
   buildSessionWithSid,
   commitSession,
@@ -14,8 +10,10 @@ import {
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE,
   wireSessionStorageDb,
-} from '../../../../../src/domains/auth/session-storage'
-import { serverConfig } from '../../../../../src/infra/config'
+} from '@kobato/server/domains/auth/session-storage'
+import { serverConfig } from '@kobato/server/infra/config'
+import { createCookie, createSessionStorage, type Cookie } from 'react-router'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const rows = vi.hoisted(() => new Map<string, { data: unknown; expires: Date | undefined }>())
 

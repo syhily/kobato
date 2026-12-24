@@ -1,11 +1,14 @@
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
-
-import { descriptorFor } from '../../../infra/http/errors'
-import { implementPublic, localizedOrpcErrorDescriptor, rateLimitByIp } from '../../orpc-base'
-import { admitStagedUpload, stagedUploadProcedures, stagedUploadTicket } from '../uploads-shared'
-import { setupGuard } from './setup-shared'
+import { setupGuard } from '@kobato/server/http/controllers/account/setup-shared'
+import {
+  admitStagedUpload,
+  stagedUploadProcedures,
+  stagedUploadTicket,
+} from '@kobato/server/http/controllers/uploads-shared'
+import { implementPublic, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementPublic({
   append: accountSetupContract.uploads.append,

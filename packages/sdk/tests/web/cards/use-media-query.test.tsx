@@ -1,7 +1,6 @@
+import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { useMediaQuery } from '../../../src/cards/use-media-query'
 
 function MatchIndicator({ query, fallback }: { query: string; fallback?: boolean }) {
   const matches = useMediaQuery(query, fallback ?? false)

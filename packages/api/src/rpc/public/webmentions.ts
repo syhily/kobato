@@ -3,8 +3,8 @@ import {
   webmentionPublicListSchema,
   webmentionReceiveInputSchema,
   webmentionReceiveOutputSchema,
-} from '../../contracts/public/webmentions'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/public/webmentions'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const webmentionsContract = {
   list: defineQuery({ publicRead: true }).input(webmentionPublicListSchema).output(webmentionPublicListOutputSchema),

@@ -24,10 +24,13 @@ import {
   countWebmentionOutboxByStatus,
   listWebmentionOutboxForAdmin,
 } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
-
-import { requireSettingsSection } from '../../floor/settings/snapshot'
-import { DomainError, descriptorFor } from '../../infra/http/errors'
-import { asAdminWebmentionOutboxListWire, asAdminWebmentionsWire, asPublicWebmentionsWire } from './projection'
+import {
+  asAdminWebmentionOutboxListWire,
+  asAdminWebmentionsWire,
+  asPublicWebmentionsWire,
+} from '@kobato/server/domains/webmentions/projection'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface AdminWebmentionList {
   mentions: AdminWebmentionWire[]

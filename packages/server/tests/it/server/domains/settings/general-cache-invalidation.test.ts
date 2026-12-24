@@ -1,16 +1,15 @@
+import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
+import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { sectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
+import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'
+import { get, set, through } from '@kobato/server/infra/cache/registry'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { updateBlogSettingsSection } from '../../../../../src/domains/settings/services/core'
-import { refreshBlogSettings } from '../../../../../src/domains/settings/services/hydrate'
-import { buildInstallSectionRows, seedInstallSections } from '../../../../../src/domains/settings/services/install-flow'
-import { sectionChangeHandler } from '../../../../../src/domains/settings/services/section-changes'
-import { resolveAppLocalization } from '../../../../../src/floor/settings/app-localization'
-import { APP_VERSION } from '../../../../../src/infra/app-identity'
-import { countEntryFiles, resolveCacheRoot } from '../../../../../src/infra/cache/file-store'
-import { get, set, through } from '../../../../../src/infra/cache/registry'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
 
@@ -257,7 +256,7 @@ describe('settings sections — section-scoped representation generations', () =
   it('routes a bucket-clear failure into the save warning channel', async () => {
     const failure = new Error('cache db unavailable')
     const spy = vi
-      .spyOn(await import('../../../../../src/infra/cache/registry'), 'clearLocalizedOutputs')
+      .spyOn(await import('@kobato/server/infra/cache/registry'), 'clearLocalizedOutputs')
       .mockImplementationOnce(() => {
         throw failure
       })

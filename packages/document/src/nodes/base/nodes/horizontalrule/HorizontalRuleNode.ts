@@ -1,7 +1,7 @@
-import type { CardImportSpec } from '../../import-spec'
+import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 
-import { generateDecoratorNode } from '../../generate-decorator-node'
-import { renderHorizontalRuleNode } from './horizontalrule-renderer'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { renderHorizontalRuleNode } from '@kobato/document/nodes/base/nodes/horizontalrule/horizontalrule-renderer'
 
 export const horizontalRuleImportSpec = {
   conversions: [{ tag: 'hr', priority: 0, reads: [] }],

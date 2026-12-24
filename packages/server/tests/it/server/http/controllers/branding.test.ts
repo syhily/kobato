@@ -1,27 +1,26 @@
+import type { Env } from '@kobato/server/http/hono-env'
+
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { Hono } from 'hono'
-import { createHash } from 'node:crypto'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import type { Env } from '../../../../../src/http/hono-env'
-
-import { ensureCsrfToken } from '../../../../../src/domains/auth/csrf'
-import { createApiApp } from '../../../../../src/http/app'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '../../../../../src/infra/storage/registry'
-import { stagedUploadPath } from '../../../../../src/infra/uploads/staged-uploads'
-import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
-import { makeMemoryBackend } from '../../../../utils/memory-storage'
-import { makeRequestContext } from '../../../../utils/request-context'
-import { adminSession } from '../../../../utils/session'
+import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
+import { createApiApp } from '@kobato/server/http/app'
+import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
+import { adminSession } from '@kobato/server/tests/utils/session'
 import {
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
   stagedFileExists,
   stageUploadForTests,
-} from '../../../../utils/staged-uploads'
+} from '@kobato/server/tests/utils/staged-uploads'
+import { Hono } from 'hono'
+import { createHash } from 'node:crypto'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const mem = makeMemoryBackend()
 const db = getTestDb()

@@ -1,8 +1,7 @@
+import { idString, isoDateTime, nullableIdString, optionalSafeBoolean } from '@kobato/api/contracts/primitives'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
-
-import { lexicalEditorStateSchema } from '../../floor/lexical/schema'
-import { verbatimStringSchema } from '../../floor/utils/verbatim-string-schema'
-import { idString, isoDateTime, nullableIdString, optionalSafeBoolean } from '../primitives'
 
 export const markdownHeadingDto = z.object({
   depth: z.int().min(1).max(6),

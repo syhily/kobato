@@ -1,7 +1,6 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { createSnapshotStore, type SnapshotListener } from '@kobato/inkling/services/snapshot-store'
 import { type Context, createContext, useContext, useSyncExternalStore } from 'react'
-
-import { createSnapshotStore, type SnapshotListener } from '../../services/snapshot-store'
 export type ComposerHandleListener<T> = SnapshotListener<T>
 
 export interface ComposerHandle<T> {

@@ -1,17 +1,15 @@
 import type { ServerType } from '@hono/node-server'
+import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
+import { onErrorHandler } from '@kobato/server/http/errors'
+import { dynamicBodyLimit } from '@kobato/server/http/middlewares/dynamic-body-limit'
+import { fixedBodyLimit } from '@kobato/server/http/middlewares/fixed-body-limit'
+import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
 import { postChunked } from '@kobato/test/post-chunked'
 import { Hono } from 'hono'
 import { requestId } from 'hono/request-id'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-
-import type { Env } from '../../../../src/http/hono-env'
-
-import { onErrorHandler } from '../../../../src/http/errors'
-import { dynamicBodyLimit } from '../../../../src/http/middlewares/dynamic-body-limit'
-import { fixedBodyLimit } from '../../../../src/http/middlewares/fixed-body-limit'
-import { requestTimeout } from '../../../../src/http/middlewares/request-timeout'
 
 const DEADLINE_MS = 200
 

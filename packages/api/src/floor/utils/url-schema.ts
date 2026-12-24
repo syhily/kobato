@@ -1,8 +1,7 @@
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+
+import { isHttpUrl } from '@kobato/api/floor/utils/safe-url'
 import z from 'zod'
-
-import type { UiMessageId } from '../i18n/messages/ui/en-US'
-
-import { isHttpUrl } from './safe-url'
 
 export const HTTP_URL_MESSAGE = 'common.error.httpUrlRequired' satisfies UiMessageId
 

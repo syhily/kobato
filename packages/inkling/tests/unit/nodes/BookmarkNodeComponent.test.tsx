@@ -1,22 +1,20 @@
 import type { BookmarkNodeDataset } from '@kobato/document/nodes/cards/card-commands'
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
 import { $createBookmarkNode, $isBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, $isParagraphNode, KEY_ENTER_COMMAND, type NodeKey } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ComposerKit } from '../../utils/composer-kit'
-
-import trackEvent from '../../../src/utils/analytics'
-import { renderInComposer } from '../../utils/composer-kit'
-
-vi.mock('../../../src/utils/analytics', () => ({
+vi.mock('@kobato/inkling/utils/analytics', () => ({
   default: vi.fn(),
   setTelemetryHandler: vi.fn(),
 }))
 
-vi.mock('../../../src/components/ui/CardCaptionEditor', () => ({
+vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 

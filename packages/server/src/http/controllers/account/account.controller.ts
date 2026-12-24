@@ -4,30 +4,33 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { findSafeUserById as findSafeAccountUser } from '@kobato/db/sqlite/operations/identity/user'
-
-import { formatUaLabel } from '../../../domains/analytics/ua-parse'
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { isPasskeyEnabled } from '../../../domains/auth/passkey/gate'
+import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import {
   deleteCredential,
   generateRegistrationOptions,
   listCredentials,
   setLoginMethod,
   verifyRegistrationResponse,
-} from '../../../domains/auth/passkey/service'
-import { listSessionsByUser } from '../../../domains/auth/services/sessions'
-import { isMailLoginReady } from '../../../domains/auth/services/shared'
-import { revokeOwnSessionWithGuard } from '../../../domains/auth/session-guard'
-import { getAccountProfile, updateAccountPassword, updateAccountProfile } from '../../../domains/users/services/account'
-import { createServerTranslator } from '../../../infra/i18n'
+} from '@kobato/server/domains/auth/passkey/service'
+import { listSessionsByUser } from '@kobato/server/domains/auth/services/sessions'
+import { isMailLoginReady } from '@kobato/server/domains/auth/services/shared'
+import { revokeOwnSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
+import {
+  getAccountProfile,
+  updateAccountPassword,
+  updateAccountProfile,
+} from '@kobato/server/domains/users/services/account'
+import { implementAuthed, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
   tryPasskeyDeleteRateLimit,
   tryPasskeyRegisterBeginRateLimit,
   tryPasskeyRegisterFinishRateLimit,
   tryPasskeySetForceRateLimit,
   tryRateLimit,
-} from '../../../infra/rate-limit'
-import { implementAuthed, localizedOrpcError, passkeyGuard } from '../../orpc-base'
+} from '@kobato/server/infra/rate-limit'
 
 const impl = implementAuthed(accountSelfContract)
 

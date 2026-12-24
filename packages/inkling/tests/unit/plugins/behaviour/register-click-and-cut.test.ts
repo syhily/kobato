@@ -1,10 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { registerClickAndCut } from '@kobato/inkling/plugins/behaviour/register-click-and-cut'
+import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $getRoot, $getSelection, $isNodeSelection, CLICK_COMMAND, CUT_COMMAND, type LexicalEditor } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { registerClickAndCut } from '../../../../src/plugins/behaviour/register-click-and-cut'
-import { createTestEditor, updateEditor } from '../../../utils/test-editor'
 
 describe('registerClickAndCut', () => {
   let editor: LexicalEditor

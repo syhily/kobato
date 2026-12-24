@@ -1,6 +1,14 @@
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
 import { $isAsideNode } from '@kobato/document/nodes/AsideNode'
+import {
+  $removeEmptyBlockAndSelectCard,
+  $removeLogicallyAdjacentCard,
+  dispatchSelectedCardDeletion,
+  editorOwnsFocus,
+} from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { $unwrapSpecialMarkupFormat } from '@kobato/inkling/plugins/behaviour/markdown-unwrap'
 import { $isLinkNode } from '@lexical/link'
 import { $isListItemNode } from '@lexical/list'
 import { $isQuoteNode } from '@lexical/rich-text'
@@ -13,16 +21,6 @@ import {
   INSERT_PARAGRAPH_COMMAND,
   KEY_BACKSPACE_COMMAND,
 } from 'lexical'
-
-import type { KeyboardNavigationDeps } from './types'
-
-import {
-  $removeEmptyBlockAndSelectCard,
-  $removeLogicallyAdjacentCard,
-  dispatchSelectedCardDeletion,
-  editorOwnsFocus,
-} from '../card-adjacency'
-import { $unwrapSpecialMarkupFormat } from '../markdown-unwrap'
 
 function $convertListItemToParagraph(anchorNode: LexicalNode, editor: LexicalEditor): boolean {
   if ($isListItemNode(anchorNode) && anchorNode.getIndent() === 0 && anchorNode.isEmpty()) {

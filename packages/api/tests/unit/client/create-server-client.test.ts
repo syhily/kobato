@@ -1,13 +1,11 @@
+import type { KobatoServerClientOptions } from '@kobato/api/client/create-server-client'
+import type { apiContract } from '@kobato/api/contract'
 import type { RouterContractClient } from '@orpc/contract'
 
+import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
+import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
-
-import type { KobatoServerClientOptions } from '../../../src/client/create-server-client'
-import type { apiContract } from '../../../src/contract'
-
-import { createKobatoServerClient } from '../../../src/client/create-server-client'
-import { RESOURCE_STREAM_HEADER } from '../../../src/client/resource-stream'
-import { unsafeCast } from '../../../src/floor/utils/unsafe-cast'
 
 interface CapturedCall {
   url: string

@@ -3,13 +3,12 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
 import { findTagNamesByPostId as listTagNamesForPost } from '@kobato/db/sqlite/operations/taxonomy/tag'
-
-import { getAnalyticsReader } from '../../../bootstrap/analytics-lifecycle'
-import { loadAnalyticsOverview } from '../../../domains/analytics/services/queries'
-import { parseAnalyticsSearch } from '../../../domains/analytics/services/query-input'
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { CONTENT_AUDIT_ACTIONS } from '../../../domains/content/audit'
-import { metaDateFromWire, metaWriteInputFromWire } from '../../../domains/content/schemas/meta-fields'
+import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
+import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/queries'
+import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
+import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
 import {
   assertOwnPostOr404,
   createPostMeta,
@@ -18,20 +17,20 @@ import {
   savePostBody,
   unpublishPostMeta,
   updatePostMeta,
-} from '../../../domains/posts/mutations'
-import { toAdminPostDto } from '../../../domains/posts/projection'
+} from '@kobato/server/domains/posts/mutations'
+import { toAdminPostDto } from '@kobato/server/domains/posts/projection'
 import {
   getPostDetailForAdmin,
   getPostsSummaryForAdmin,
   listPostRevisionsForAdmin,
   listPostsForAdmin,
-} from '../../../domains/posts/services/admin-query'
-import { findPostMetaById } from '../../../domains/posts/services/single'
-import { formatWarningDescriptors } from '../../../infra/http/errors'
-import { createServerTranslator } from '../../../infra/i18n'
-import { implementAuthor, localizedOrpcError } from '../../orpc-base'
-import { contentWrite } from '../../rpc-cache'
-import { runRevisionSave } from './revision-save'
+} from '@kobato/server/domains/posts/services/admin-query'
+import { findPostMetaById } from '@kobato/server/domains/posts/services/single'
+import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
+import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { contentWrite } from '@kobato/server/http/rpc-cache'
+import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementAuthor(adminPostsContract)
 const actions = CONTENT_AUDIT_ACTIONS.post

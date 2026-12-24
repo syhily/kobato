@@ -1,7 +1,7 @@
-import type { DecoratorNodeProperty } from '../../card-specs'
+import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
 
-import { generateDecoratorNode, type DecoratorNodeData } from '../../generate-decorator-node'
-import { renderMathNode } from './math-renderer'
+import { generateDecoratorNode, type DecoratorNodeData } from '@kobato/document/nodes/base/generate-decorator-node'
+import { renderMathNode } from '@kobato/document/nodes/base/nodes/math/math-renderer'
 
 const mathProperties = [
   { name: 'tex', default: '', wordCount: true, invalidates: ['mathml', 'svg'] },

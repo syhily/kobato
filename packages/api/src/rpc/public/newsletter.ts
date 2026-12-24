@@ -3,8 +3,8 @@ import {
   newsletterOkOutputSchema,
   newsletterSubscribeSchema,
   newsletterUnsubscribeSchema,
-} from '../../contracts/public/newsletter'
-import { defineMutation } from '../define-procedure'
+} from '@kobato/api/contracts/public/newsletter'
+import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const newsletterContract = {
   subscribe: defineMutation().input(newsletterSubscribeSchema).output(newsletterOkOutputSchema),

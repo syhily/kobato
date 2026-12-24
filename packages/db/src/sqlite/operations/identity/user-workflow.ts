@@ -1,14 +1,12 @@
+import type { Database } from '@kobato/db/sqlite/database'
+import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
+import type { User } from '@kobato/db/sqlite/types'
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
+import { newAdminUserValues, safeUserColumns } from '@kobato/db/sqlite/operations/identity/user'
+import { setting } from '@kobato/db/sqlite/schema/config'
+import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { and, count, eq, isNull } from 'drizzle-orm'
-
-import type { Database } from '../../database'
-import type { User } from '../../types'
-import type { SafeUser } from './user'
-
-import { setting } from '../../schema/config'
-import { user, verification } from '../../schema/user'
-import { newAdminUserValues, safeUserColumns } from './user'
 
 export type UserRoleUpdateOutcome =
   | { outcome: 'not-found' }

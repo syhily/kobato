@@ -1,10 +1,9 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
+import type { BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
 import { isDeepStrictEqual } from 'node:util'
-
-import type { BodyProjections } from '../../../infra/lexical/lexical-projection'
 
 export type ContentType = 'page' | 'post'
 

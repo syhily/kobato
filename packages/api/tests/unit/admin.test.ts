@@ -1,15 +1,5 @@
+import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type z from 'zod'
-
-import {
-  type AnyProcedureContract,
-  type InferContractRouterInputs,
-  type InferContractRouterOutputs,
-  getAsyncIteratorObjectSchemasDetails,
-  ProcedureContract,
-} from '@orpc/contract'
-import { describe, expect, expectTypeOf, it } from 'vitest'
-
-import type { AdminUploadCreateInput } from '../../src/contracts/admin/uploads'
 
 import {
   adminAnalyticsEventsInputSchema,
@@ -26,14 +16,14 @@ import {
   countersDto,
   realtimeEventDto,
   viewsDto,
-} from '../../src/contracts/admin/analytics'
+} from '@kobato/api/contracts/admin/analytics'
 import {
   auditLogActorsOutput,
   auditLogExportInput,
   auditLogExportOutput,
   auditLogListInput,
   auditLogListOutput,
-} from '../../src/contracts/admin/audit'
+} from '@kobato/api/contracts/admin/audit'
 import {
   adminBackupCreateInput,
   adminBackupCreateOutputDto,
@@ -51,19 +41,19 @@ import {
   adminBackupUploadRestoreOutputDto,
   restoreJobStatusDto,
   restoreProgressDto,
-} from '../../src/contracts/admin/backup'
+} from '@kobato/api/contracts/admin/backup'
 import {
   adminBrandingClearInput,
   adminBrandingClearOutputDto,
   adminBrandingUploadInput,
   adminBrandingUploadOutputDto,
-} from '../../src/contracts/admin/branding'
+} from '@kobato/api/contracts/admin/branding'
 import {
   adminCacheClearInput,
   adminCacheGetStatsInput,
   adminCacheStatsDto,
   clearCacheResultDto,
-} from '../../src/contracts/admin/cache'
+} from '@kobato/api/contracts/admin/cache'
 import {
   adminCategoriesListInput,
   adminCategoriesListOutputDto,
@@ -72,7 +62,7 @@ import {
   adminCategoryIdInput,
   adminCategoryUpsertInput,
   adminCategoryUpsertOutputDto,
-} from '../../src/contracts/admin/categories'
+} from '@kobato/api/contracts/admin/categories'
 import {
   adminCommentsPendingCountOutputSchema,
   adminAvatarMirrorProbeOutputDto,
@@ -87,8 +77,8 @@ import {
   adminCommentsLoadAllOutputDto,
   adminCommentsPendingDashboardInput,
   adminPendingDashboardDto,
-} from '../../src/contracts/admin/comments'
-import { contentRestoreResultDto } from '../../src/contracts/admin/content-entity'
+} from '@kobato/api/contracts/admin/comments'
+import { contentRestoreResultDto } from '@kobato/api/contracts/admin/content-entity'
 import {
   adminCanvasFontUploadInput,
   adminCanvasFontUploadOutputDto,
@@ -100,14 +90,14 @@ import {
   adminFontUploadOutputDto,
   listFontsOutputDto,
   setFontSlotInputDto,
-} from '../../src/contracts/admin/fonts'
+} from '@kobato/api/contracts/admin/fonts'
 import {
   adminFriendUpsertOutputDto,
   adminFriendsListOutputDto,
   friendIdSchema,
   listFriendsSchema,
   upsertFriendSchema,
-} from '../../src/contracts/admin/friends'
+} from '@kobato/api/contracts/admin/friends'
 import {
   adminGeoipStatusInput,
   adminGeoipStatusOutputDto,
@@ -115,7 +105,7 @@ import {
   adminGeoipUpdateOutputDto,
   adminGeoipUploadInput,
   adminGeoipUploadOutputDto,
-} from '../../src/contracts/admin/geoip'
+} from '@kobato/api/contracts/admin/geoip'
 import {
   adminImageIdInput,
   adminImageMutationOutputDto,
@@ -123,9 +113,9 @@ import {
   adminImageUploadInput,
   adminImagesListInput,
   listImagesOutputDto,
-} from '../../src/contracts/admin/images'
-import { jobHistoryInput, jobHistoryOutput, jobsListDto } from '../../src/contracts/admin/jobs'
-import { adminMailSendTestInput, adminMailSendTestOutputDto } from '../../src/contracts/admin/mail'
+} from '@kobato/api/contracts/admin/images'
+import { jobHistoryInput, jobHistoryOutput, jobsListDto } from '@kobato/api/contracts/admin/jobs'
+import { adminMailSendTestInput, adminMailSendTestOutputDto } from '@kobato/api/contracts/admin/mail'
 import {
   addMusicOutputDto,
   adminMusicAddInput,
@@ -139,14 +129,14 @@ import {
   listMusicOutputDto,
   searchMusicOutputDto,
   updateMusicOutputDto,
-} from '../../src/contracts/admin/music'
+} from '@kobato/api/contracts/admin/music'
 import {
   adminRecallNotificationInput,
   adminRecallNotificationOutput,
   adminSendBroadcastInput,
   adminSendDirectInput,
   adminSendOutput,
-} from '../../src/contracts/admin/notifications'
+} from '@kobato/api/contracts/admin/notifications'
 import {
   observabilityProvisionInputSchema,
   observabilityProvisionOutputSchema,
@@ -154,7 +144,7 @@ import {
   observabilityStatusOutputSchema,
   observabilityTestConnectionInputSchema,
   observabilityTestConnectionOutputSchema,
-} from '../../src/contracts/admin/observability'
+} from '@kobato/api/contracts/admin/observability'
 import {
   adminPageDetailDto,
   adminPageIdInput,
@@ -164,7 +154,7 @@ import {
   listPagesOutputDto,
   listPagesSchema,
   upsertPageMetaSchema,
-} from '../../src/contracts/admin/pages'
+} from '@kobato/api/contracts/admin/pages'
 import {
   adminPostsMySummaryOutputSchema,
   adminPostDetailDto,
@@ -175,32 +165,32 @@ import {
   listPostsOutputDto,
   listPostsSchema,
   upsertPostMetaSchema,
-} from '../../src/contracts/admin/posts'
+} from '@kobato/api/contracts/admin/posts'
 import {
   adminRenderBatchInput,
   adminRenderMathInput,
   adminRenderMathOutputDto,
   adminRenderReindexOutputDto,
   adminRenderReprojectOutputDto,
-} from '../../src/contracts/admin/renders'
-import { saveBodyInput, saveResultOutput } from '../../src/contracts/admin/revision'
+} from '@kobato/api/contracts/admin/renders'
+import { saveBodyInput, saveResultOutput } from '@kobato/api/contracts/admin/revision'
 import {
   adminSettingsBootstrapOutputSchema,
   adminSettingsUpdateInput,
   adminSettingsUpdateOutput,
-} from '../../src/contracts/admin/settings'
+} from '@kobato/api/contracts/admin/settings'
 import {
   adminStorageStartMigrationInput,
   adminStorageStatsOutputDto,
   storageMigrationStatusDto,
-} from '../../src/contracts/admin/storage'
+} from '@kobato/api/contracts/admin/storage'
 import {
   adminTagsListInput,
   adminTagsListOutputDto,
   adminTagIdInput,
   adminTagUpsertInput,
   adminTagUpsertOutputDto,
-} from '../../src/contracts/admin/tags'
+} from '@kobato/api/contracts/admin/tags'
 import {
   adminUpdateApplyInput,
   adminUpdateApplyOutputDto,
@@ -208,8 +198,8 @@ import {
   adminUpdateStatusInput,
   updateCheckResultDto,
   updateJobStatusDto,
-} from '../../src/contracts/admin/update'
-import { adminUploadCreateInput } from '../../src/contracts/admin/uploads'
+} from '@kobato/api/contracts/admin/update'
+import { adminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import {
   adminUserUpdateInput,
   adminUsersCountOutputSchema,
@@ -230,7 +220,7 @@ import {
   adminUserUpdateRoleOutputDto,
   adminUsersListInput,
   adminUsersListOutputDto,
-} from '../../src/contracts/admin/users'
+} from '@kobato/api/contracts/admin/users'
 import {
   adminWebmentionsPendingCountOutputSchema,
   adminWebmentionDto,
@@ -239,7 +229,7 @@ import {
   adminWebmentionOutboxListSchema,
   adminWebmentionOutboxOutputDto,
   adminWebmentionsLoadAllOutputDto,
-} from '../../src/contracts/admin/webmentions'
+} from '@kobato/api/contracts/admin/webmentions'
 import {
   UPLOAD_MAX_CHUNK_BYTES,
   successDto,
@@ -252,43 +242,51 @@ import {
   uploadTerminateInputSchema,
   uploadTicketOutputSchema,
   voidOutput,
-} from '../../src/contracts/primitives'
-import { ownCommentMutationDto } from '../../src/contracts/public/comments'
-import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { analyticsContract } from '../../src/rpc/admin/analytics'
-import { adminAuditContract } from '../../src/rpc/admin/audit'
-import { adminBackupContract } from '../../src/rpc/admin/backup'
-import { adminBrandingContract } from '../../src/rpc/admin/branding'
-import { adminCacheContract } from '../../src/rpc/admin/cache'
-import { adminCategoriesContract } from '../../src/rpc/admin/categories'
-import { adminCommentsContract } from '../../src/rpc/admin/comments'
-import { contentEntityContract } from '../../src/rpc/admin/content-entity'
-import { adminFontsContract } from '../../src/rpc/admin/fonts'
-import { adminFriendsContract } from '../../src/rpc/admin/friends'
-import { adminGeoipContract } from '../../src/rpc/admin/geoip'
-import { adminImagesContract } from '../../src/rpc/admin/images'
-import { adminJobsContract } from '../../src/rpc/admin/jobs'
-import { adminMailContract } from '../../src/rpc/admin/mail'
-import { adminMusicContract } from '../../src/rpc/admin/music'
-import { adminNotificationsContract } from '../../src/rpc/admin/notifications'
-import { adminObservabilityContract } from '../../src/rpc/admin/observability'
-import { adminPagesContract } from '../../src/rpc/admin/pages'
-import { adminPostsContract } from '../../src/rpc/admin/posts'
-import { adminRendersContract } from '../../src/rpc/admin/renders'
-import { revisionContract } from '../../src/rpc/admin/revision'
-import { adminSettingsContract } from '../../src/rpc/admin/settings'
-import { adminStorageContract } from '../../src/rpc/admin/storage'
-import { adminTagsContract } from '../../src/rpc/admin/tags'
-import { adminUpdateContract } from '../../src/rpc/admin/update'
-import { adminUploadsContract } from '../../src/rpc/admin/uploads'
+} from '@kobato/api/contracts/primitives'
+import { ownCommentMutationDto } from '@kobato/api/contracts/public/comments'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
+import { adminAuditContract } from '@kobato/api/rpc/admin/audit'
+import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
+import { adminBrandingContract } from '@kobato/api/rpc/admin/branding'
+import { adminCacheContract } from '@kobato/api/rpc/admin/cache'
+import { adminCategoriesContract } from '@kobato/api/rpc/admin/categories'
+import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
+import { contentEntityContract } from '@kobato/api/rpc/admin/content-entity'
+import { adminFontsContract } from '@kobato/api/rpc/admin/fonts'
+import { adminFriendsContract } from '@kobato/api/rpc/admin/friends'
+import { adminGeoipContract } from '@kobato/api/rpc/admin/geoip'
+import { adminImagesContract } from '@kobato/api/rpc/admin/images'
+import { adminJobsContract } from '@kobato/api/rpc/admin/jobs'
+import { adminMailContract } from '@kobato/api/rpc/admin/mail'
+import { adminMusicContract } from '@kobato/api/rpc/admin/music'
+import { adminNotificationsContract } from '@kobato/api/rpc/admin/notifications'
+import { adminObservabilityContract } from '@kobato/api/rpc/admin/observability'
+import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
+import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
+import { adminRendersContract } from '@kobato/api/rpc/admin/renders'
+import { revisionContract } from '@kobato/api/rpc/admin/revision'
+import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
+import { adminStorageContract } from '@kobato/api/rpc/admin/storage'
+import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
+import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
+import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import {
   adminUsersAdminContract,
   adminUsersContract,
   adminUsersCrudContract,
   adminUsersSessionsContract,
-} from '../../src/rpc/admin/users'
-import { adminWebmentionsContract } from '../../src/rpc/admin/webmentions'
-import { httpMethodOfProcedure } from '../../src/rpc/define-procedure'
+} from '@kobato/api/rpc/admin/users'
+import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
+import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
+import {
+  type AnyProcedureContract,
+  type InferContractRouterInputs,
+  type InferContractRouterOutputs,
+  getAsyncIteratorObjectSchemasDetails,
+  ProcedureContract,
+} from '@orpc/contract'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
 const ADMIN_ROUTES = {
   posts: {

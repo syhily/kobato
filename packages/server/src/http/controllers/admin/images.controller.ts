@@ -1,15 +1,18 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
+import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { userSession } from '@kobato/server/domains/auth/primitives'
+import {
+  deleteImage,
+  recalculateImageThumbhash,
+  updateImageNote,
+} from '@kobato/server/domains/images/services/admin-mutate'
+import { listImagesForAdmin } from '@kobato/server/domains/images/services/admin-read'
+import { checkImageUpload, uploadImage } from '@kobato/server/domains/images/services/upload'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { implementAuthor, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
+import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { readFile } from 'node:fs/promises'
-
-import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
-import { userSession } from '../../../domains/auth/primitives'
-import { deleteImage, recalculateImageThumbhash, updateImageNote } from '../../../domains/images/services/admin-mutate'
-import { listImagesForAdmin } from '../../../domains/images/services/admin-read'
-import { checkImageUpload, uploadImage } from '../../../domains/images/services/upload'
-import { requireSettingsSection } from '../../../floor/settings/snapshot'
-import { implementAuthor, localizedOrpcError, localizedOrpcErrorDescriptor } from '../../orpc-base'
-import { claimStagedUpload } from '../../staged-upload-claim'
 
 const impl = implementAuthor(adminImagesContract)
 

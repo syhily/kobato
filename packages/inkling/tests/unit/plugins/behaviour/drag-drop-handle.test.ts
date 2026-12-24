@@ -1,8 +1,7 @@
+import { useDragDropHandle } from '@kobato/inkling/context/composer-handles'
+import { createDragDropHandle } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-
-import { useDragDropHandle } from '../../../../src/context/composer-handles'
-import { createDragDropHandle } from '../../../../src/plugins/behaviour/drag-drop-handle'
 
 describe('createDragDropHandle', () => {
   it('starts with no container element, no handler, and not dragging', () => {

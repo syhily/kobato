@@ -4,6 +4,13 @@ import {
   INSERT_HORIZONTAL_RULE_COMMAND,
 } from '@kobato/document/nodes/HorizontalRuleNode'
 import {
+  $insertHorizontalRule,
+  registerHorizontalRuleInsert,
+  registerHorizontalRuleScan,
+  resolveDividerScanTarget,
+} from '@kobato/inkling/plugins/behaviour/horizontal-rule'
+import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
+import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
@@ -12,14 +19,6 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import {
-  $insertHorizontalRule,
-  registerHorizontalRuleInsert,
-  registerHorizontalRuleScan,
-  resolveDividerScanTarget,
-} from '../../../../src/plugins/behaviour/horizontal-rule'
-import { createTestEditor, tick } from '../../../utils/test-editor'
 
 describe('horizontal-rule behaviour', () => {
   let editor: LexicalEditor

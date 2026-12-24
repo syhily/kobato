@@ -1,14 +1,12 @@
 import type { NotificationRow } from '@kobato/db/sqlite/types'
+import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
+import type { MessageParams, ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import type { ServerMessageId } from '../../floor/i18n/messages/server/en-US'
-import type { MessageParams, ServerTranslator } from '../../infra/i18n'
-
-import { createServerTranslator, isServerMessageId } from '../../infra/i18n'
-import { getLogger } from '../../infra/logger'
-import { registerProductStateReset } from '../../infra/test-state'
+import { createServerTranslator, isServerMessageId } from '@kobato/server/infra/i18n'
+import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const log = getLogger('notifications.message')
 

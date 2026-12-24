@@ -1,7 +1,6 @@
+import { createRumIntakeProxyUrl } from '@kobato/api/client/rum-intake'
+import { RUM_INTAKE_PATH } from '@kobato/api/contracts/public/observability'
 import { describe, expect, it } from 'vitest'
-
-import { createRumIntakeProxyUrl } from '../../../src/client/rum-intake'
-import { RUM_INTAKE_PATH } from '../../../src/contracts/public/observability'
 
 describe('RUM intake transport contract', () => {
   it('pins the external relay path and composes the SDK proxy URL', () => {

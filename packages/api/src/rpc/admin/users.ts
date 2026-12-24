@@ -18,9 +18,9 @@ import {
   adminUserUpdateRoleOutputDto,
   adminUsersListInput,
   adminUsersListOutputDto,
-} from '../../contracts/admin/users'
-import { successDto, voidOutput } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/users'
+import { successDto, voidOutput } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminUsersCrudContract = {
   count: defineQuery().output(adminUsersCountOutputSchema),

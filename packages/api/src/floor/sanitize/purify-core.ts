@@ -1,6 +1,5 @@
+import type { SanitizeStrategyConfig } from '@kobato/api/floor/sanitize/config'
 import type createDOMPurify from 'dompurify'
-
-import type { SanitizeStrategyConfig } from './config'
 
 type Purify = ReturnType<typeof createDOMPurify>
 

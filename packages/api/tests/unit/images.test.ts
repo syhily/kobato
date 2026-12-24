@@ -1,6 +1,5 @@
+import { uploadImageMetadataSchema } from '@kobato/api/contracts/admin/images'
 import { describe, expect, it } from 'vitest'
-
-import { uploadImageMetadataSchema } from '../../src/contracts/admin/images'
 
 describe('contracts/images — uploadImageMetadataSchema', () => {
   it('accepts a generic kind', () => {

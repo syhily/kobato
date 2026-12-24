@@ -5,8 +5,8 @@ import {
   adminUpdateStatusInput,
   updateCheckResultDto,
   updateJobStatusDto,
-} from '../../contracts/admin/update'
-import { defineMutation, defineQuery } from '../define-procedure'
+} from '@kobato/api/contracts/admin/update'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminUpdateContract = {
   check: defineQuery().input(adminUpdateCheckInput).output(updateCheckResultDto),

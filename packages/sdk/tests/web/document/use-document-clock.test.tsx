@@ -1,9 +1,8 @@
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { useDocumentClock } from '@kobato/sdk/document/use-document-clock'
+import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { act, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { DocumentFactsProvider } from '../../../src/document/document-facts-context'
-import { useDocumentClock } from '../../../src/document/use-document-clock'
-import { documentFactsFor } from '../../utils/document-facts'
 
 const LOADER_NOW = '2026-07-31T23:59:00.000Z'
 const CLIENT_NOW = '2026-08-01T00:30:00.000Z'

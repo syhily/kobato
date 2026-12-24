@@ -1,7 +1,6 @@
+import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
 import { type LexicalEditor, type LexicalNode, type NodeKey } from 'lexical'
 import { type RefObject, useEffect } from 'react'
-
-import { $updateCardNode } from '../nodes/base/update-card-node'
 export interface TriggerFileDialogCardNode extends LexicalNode {
   set triggerFileDialog(shouldTrigger: boolean)
 }

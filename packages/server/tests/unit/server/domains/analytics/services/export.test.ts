@@ -1,6 +1,5 @@
+import { csvCell } from '@kobato/server/domains/analytics/services/export'
 import { describe, expect, it } from 'vitest'
-
-import { csvCell } from '../../../../../../src/domains/analytics/services/export'
 
 describe('csvCell', () => {
   it('passes plain values through untouched', () => {

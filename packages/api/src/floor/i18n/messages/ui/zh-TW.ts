@@ -1,4 +1,4 @@
-import type { UiMessages } from './en-US'
+import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 export const uiMessagesZhTW = {
   'common.action.back': '返回',

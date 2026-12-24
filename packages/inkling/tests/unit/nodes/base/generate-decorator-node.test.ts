@@ -8,12 +8,11 @@ import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-deco
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { populateNestedEditor } from '@kobato/document/nodes/nested-editors'
+import { dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot, type EditorState, type LexicalEditor, type LexicalNodeConfig } from 'lexical'
 import { beforeAll, describe, expect, it } from 'vitest'
-
-import { editorTest } from '../../../utils/test-editor'
-import { dom } from './test-helpers'
 
 function createRenderResult(tagName: 'div' | 'span', content: string) {
   const element = dom.window.document.createElement(tagName)

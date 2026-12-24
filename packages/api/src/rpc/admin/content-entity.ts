@@ -1,8 +1,8 @@
 import type { AnySchema } from '@orpc/contract'
 
-import { contentRestoreResultDto } from '../../contracts/admin/content-entity'
-import { voidOutput } from '../../contracts/primitives'
-import { defineMutation, defineQuery } from '../define-procedure'
+import { contentRestoreResultDto } from '@kobato/api/contracts/admin/content-entity'
+import { voidOutput } from '@kobato/api/contracts/primitives'
+import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export interface ContentEntityVerbSchemas<
   TIdInput extends AnySchema,

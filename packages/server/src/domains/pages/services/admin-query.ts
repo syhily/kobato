@@ -13,11 +13,10 @@ import {
   findLatestRevision,
   listRevisions,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
-
-import { DomainError, descriptorFor } from '../../../infra/http/errors'
-import { toAdminRevisionDto } from '../../content/projection'
-import { listForAdmin } from '../../content/services/admin-list'
-import { toAdminPageDto } from '../projection'
+import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
+import { listForAdmin } from '@kobato/server/domains/content/services/admin-list'
+import { toAdminPageDto } from '@kobato/server/domains/pages/projection'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface AdminPagesListResult {
   pages: AdminPageDto[]

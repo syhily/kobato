@@ -1,12 +1,11 @@
-import { ORPCError } from '@orpc/client'
-import { describe, expect, it } from 'vitest'
-
 import {
   decodeKobatoRpcResponse,
   serializeKobatoRpcInput,
   serializeKobatoRpcQueryInput,
-} from '../../../src/client/rpc-serialization'
-import { unsafeCast } from '../../../src/floor/utils/unsafe-cast'
+} from '@kobato/api/client/rpc-serialization'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { ORPCError } from '@orpc/client'
+import { describe, expect, it } from 'vitest'
 
 describe('oRPC transport serialization helpers', () => {
   it('serializes File inputs as standard multipart RPC bodies and decodes outputs', () => {

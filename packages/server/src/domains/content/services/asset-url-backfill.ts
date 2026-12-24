@@ -13,12 +13,11 @@ import {
   type CoverOwnerEntity,
 } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-
-import { computeBodyProjections } from '../../../infra/lexical/lexical-projection'
-import { getLogger } from '../../../infra/logger'
-import { getPublicBaseUrl, parseAssetUrl } from '../../../infra/storage/public-url'
-import { resolveSrcToStoragePath } from '../../images/services/resolve'
-import { hydrateBlogSettings } from '../../settings/services/hydrate'
+import { resolveSrcToStoragePath } from '@kobato/server/domains/images/services/resolve'
+import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { getLogger } from '@kobato/server/infra/logger'
+import { getPublicBaseUrl, parseAssetUrl } from '@kobato/server/infra/storage/public-url'
 
 const log = getLogger('content.asset-url-backfill')
 

@@ -1,5 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
@@ -12,10 +15,6 @@ import {
   UNDO_COMMAND,
 } from 'lexical'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import { HorizontalRulePlugin } from '../../../src/plugins/HorizontalRulePlugin'
-import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '../../utils/composer-kit'
-import { tick, updateEditor } from '../../utils/test-editor'
 
 describe('HorizontalRulePlugin shortcut listener', () => {
   afterEach(() => {
