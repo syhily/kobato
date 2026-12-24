@@ -99,7 +99,7 @@ describe('router composition against the contract', () => {
     const mountedMeta = getKobatoMeta(apiRouter.public.content.home)
     expect(mountedMeta).toEqual({ publicRead: true, httpMethod: 'GET' })
     expect(mountedMeta?.publicRead).toBe(true)
-    expect(getKobatoMeta(apiRouter.public.comments.getRaw)).toEqual({ httpMethod: 'GET' })
+    expect(getKobatoMeta(apiRouter.admin.comments.getRaw)).toEqual({ httpMethod: 'GET', access: 'admin' })
   })
 
   it('keeps schema identity on shared revision contracts', () => {

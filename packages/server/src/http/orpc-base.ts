@@ -1,6 +1,7 @@
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
+import type { RpcProcedureAccess } from '@kobato/api/rpc/define-procedure'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 import type { CommentTokenCookie } from '@kobato/server/domains/comments/comment-token'
 import type { ContractImplementer } from '@kobato/server/http/contract-implementation'
@@ -36,7 +37,7 @@ import {
   resourceRateLimiter,
 } from '@kobato/server/infra/rate-limit'
 import { ratelimit } from '@orpc/ratelimit'
-import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError } from '@orpc/server'
+import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError, type AnyMiddleware } from '@orpc/server'
 import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 const root = os.$context<HandlerContext>()
@@ -225,32 +226,41 @@ export const commentTokenCookie = root.middleware(async ({ context, next }) => {
   }
 })
 
+const AUTH_GUARD_CHAINS = {
+  public: [domainErrorGuard],
+  authenticated: [requireAuth, domainErrorGuard],
+  author: [requireRole('author'), domainErrorGuard],
+  admin: [requireRole('admin'), domainErrorGuard],
+} satisfies Record<RpcProcedureAccess, readonly AnyMiddleware[]>
+
+export function implementForAccess<T extends RouterContract, TAccess extends RpcProcedureAccess>(
+  contract: T,
+  defaultAccess: TAccess,
+): ContractImplementer<T, HandlerContext, TAccess extends 'public' ? HandlerContext : AuthedHandlerContext> {
+  type Injected = TAccess extends 'public' ? HandlerContext : AuthedHandlerContext
+  return composeGuardedImplementer<T, HandlerContext, Injected>(contract, AUTH_GUARD_CHAINS, defaultAccess)
+}
+
 export function implementPublic<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, HandlerContext> {
-  return composeGuardedImplementer<T, HandlerContext, HandlerContext>(contract, [domainErrorGuard])
+  return implementForAccess(contract, 'public')
 }
 
 export function implementAuthed<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return composeGuardedImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [requireAuth, domainErrorGuard])
+  return implementForAccess(contract, 'authenticated')
 }
 
 export function implementAuthor<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return composeGuardedImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [
-    requireRole('author'),
-    domainErrorGuard,
-  ])
+  return implementForAccess(contract, 'author')
 }
 
 export function implementAdmin<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
-  return composeGuardedImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [
-    requireRole('admin'),
-    domainErrorGuard,
-  ])
+  return implementForAccess(contract, 'admin')
 }

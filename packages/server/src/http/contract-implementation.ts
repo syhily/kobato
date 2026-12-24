@@ -1,6 +1,14 @@
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import type { RpcProcedureAccess } from '@kobato/api/rpc/define-procedure'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ProcedureContract, type AnySchema, type ErrorMap, type RouterContract } from '@orpc/contract'
+import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import {
+  ProcedureContract,
+  type AnyProcedureContract,
+  type AnySchema,
+  type ErrorMap,
+  type RouterContract,
+} from '@orpc/contract'
 import { implement, type AnyMiddleware, type Procedure, type RouterImplementerWithMiddlewares } from '@orpc/server'
 
 export type ContractImplementer<
@@ -25,7 +33,11 @@ interface RouterChain {
 }
 
 function isRouterChain(value: unknown): value is RouterChain {
-  return isRecord(value) && 'use' in value && 'router' in value
+  return isRecordLike(value) && 'use' in value && 'router' in value
+}
+
+function isRecordLike(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function childChain(chain: RouterChain, key: string): RouterChain {
@@ -36,30 +48,72 @@ function childChain(chain: RouterChain, key: string): RouterChain {
   return child
 }
 
+type GuardChainsByAccess = Record<RpcProcedureAccess, RouterChain>
+
+function mapAccessChains(chains: GuardChainsByAccess, fn: (chain: RouterChain) => RouterChain): GuardChainsByAccess {
+  return {
+    public: fn(chains.public),
+    authenticated: fn(chains.authenticated),
+    author: fn(chains.author),
+    admin: fn(chains.admin),
+  }
+}
+
+function metaAccess(contract: unknown): RpcProcedureAccess | undefined {
+  if (contract instanceof ProcedureContract) {
+    return getKobatoMeta(contract)?.access
+  }
+  return undefined
+}
+
+function chainForProcedure(
+  contract: AnyProcedureContract,
+  defaultAccess: RpcProcedureAccess,
+  chains: GuardChainsByAccess,
+): RouterChain {
+  const access = metaAccess(contract) ?? defaultAccess
+  return chains[access]
+}
+
 function buildImplementer(
   contract: RouterContract,
-  guardedChain: RouterChain,
+  defaultAccess: RpcProcedureAccess,
+  chains: GuardChainsByAccess,
   bareChain: RouterChain,
 ): Record<string, unknown> {
   const node: Record<string, unknown> = {}
 
   if (!(contract instanceof ProcedureContract)) {
     for (const [key, child] of Object.entries(contract)) {
+      const childDefaultAccess = metaAccess(child) ?? defaultAccess
       if (child instanceof ProcedureContract) {
-        const leaf: unknown = Reflect.get(guardedChain, key)
-        if (typeof leaf !== 'object' || leaf === null) {
+        const chain = chainForProcedure(child, defaultAccess, chains)
+        const leaf: unknown = Reflect.get(chain, key)
+        if (!isRecordLike(leaf)) {
           throw new Error(`oRPC implementer missing procedure segment '${key}'`)
         }
         node[key] = leaf
-      } else if (isRecord(child)) {
-        node[key] = buildImplementer(child, childChain(guardedChain, key), childChain(bareChain, key))
+      } else if (isRecordLike(child)) {
+        node[key] = buildImplementer(
+          child,
+          childDefaultAccess,
+          mapAccessChains(chains, (c) => childChain(c, key)),
+          bareChain,
+        )
       }
     }
   }
 
   Object.defineProperties(node, {
     use: {
-      value: (middleware: AnyMiddleware) => buildImplementer(contract, guardedChain.use(middleware), bareChain),
+      value: (middleware: AnyMiddleware) => {
+        return buildImplementer(
+          contract,
+          defaultAccess,
+          mapAccessChains(chains, (c) => c.use(middleware)),
+          bareChain,
+        )
+      },
       enumerable: false,
     },
     router: { value: (router: unknown) => bareChain.router(router), enumerable: false },
@@ -73,16 +127,26 @@ export function composeGuardedImplementer<
   TInjectedContext extends object,
 >(
   contract: TContract,
-  guards: readonly AnyMiddleware[],
+  guardsByAccess: Record<RpcProcedureAccess, readonly AnyMiddleware[]>,
+  defaultAccess: RpcProcedureAccess,
 ): RouterImplementerWithMiddlewares<TContract, TInitialContext, TInjectedContext> {
   const bareChain: unknown = implement(contract)
   if (!isRouterChain(bareChain)) {
     throw new Error('contract root is not an oRPC router implementer')
   }
-  let guardedChain = bareChain
-  for (const guard of guards) {
-    guardedChain = guardedChain.use(guard)
+  const buildChain = (guards: readonly AnyMiddleware[]): RouterChain => {
+    let chain = bareChain
+    for (const guard of guards) {
+      chain = chain.use(guard)
+    }
+    return chain
   }
-  const node = buildImplementer(contract, guardedChain, bareChain)
+  const chains: GuardChainsByAccess = {
+    public: buildChain(guardsByAccess.public),
+    authenticated: buildChain(guardsByAccess.authenticated),
+    author: buildChain(guardsByAccess.author),
+    admin: buildChain(guardsByAccess.admin),
+  }
+  const node = buildImplementer(contract, defaultAccess, chains, bareChain)
   return unsafeCast<RouterImplementerWithMiddlewares<TContract, TInitialContext, TInjectedContext>>(node)
 }

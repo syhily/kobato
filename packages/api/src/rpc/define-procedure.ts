@@ -6,7 +6,10 @@ import { defineMeta, oc } from '@orpc/contract'
 
 export type HttpMethod = 'GET' | 'POST'
 
+export type RpcProcedureAccess = 'public' | 'authenticated' | 'author' | 'admin'
+
 export interface RpcProcedureOptions {
+  readonly access?: RpcProcedureAccess
   readonly publicRead?: true
   readonly csrfExempt?: true
   readonly requestTimeoutMs?: number
