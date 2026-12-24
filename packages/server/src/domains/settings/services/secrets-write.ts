@@ -1,7 +1,7 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { Setting } from '@kobato/db/sqlite/types'
 
-import { isRecord } from '@kobato/server/domains/settings/services/section-patch'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 

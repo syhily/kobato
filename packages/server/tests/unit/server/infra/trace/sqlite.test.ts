@@ -14,6 +14,7 @@ import {
 import { assertString } from '@kobato/server/tests/utils/assert'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
+import diagnostics_channel from 'node:diagnostics_channel'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -207,5 +208,38 @@ describe('trace sqlite — subscriber', () => {
     await handle.forceFlush()
 
     expect(harness.spans.filter((span) => span.name === 'db.sqlite.query')).toHaveLength(0)
+  })
+
+  it('keeps one channel subscriber across module re-evaluations and unsubscribes the exact active handler', async () => {
+    const activeHandlers = new Set<diagnostics_channel.ChannelListener>()
+    const subscribeSpy = vi.spyOn(diagnostics_channel, 'subscribe').mockImplementation((_name, handler) => {
+      activeHandlers.add(handler)
+    })
+    const unsubscribeSpy = vi.spyOn(diagnostics_channel, 'unsubscribe').mockImplementation((_name, handler) => {
+      activeHandlers.delete(handler)
+      return true
+    })
+
+    try {
+      startSqliteQueryTrace({ enabledInTests: true })
+      expect(activeHandlers.size).toBe(1)
+
+      for (let i = 0; i < 5; i += 1) {
+        vi.resetModules()
+        const reloaded = await import('@kobato/server/infra/trace/sqlite')
+        expect(reloaded.isSqliteQueryTraceSubscribed()).toBe(true)
+        reloaded.startSqliteQueryTrace({ enabledInTests: true })
+        expect(activeHandlers.size).toBe(1)
+      }
+
+      stopSqliteQueryTrace()
+      expect(activeHandlers.size).toBe(0)
+      expect(subscribeSpy).toHaveBeenCalledTimes(1)
+      expect(unsubscribeSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      subscribeSpy.mockRestore()
+      unsubscribeSpy.mockRestore()
+      stopSqliteQueryTrace()
+    }
   })
 })

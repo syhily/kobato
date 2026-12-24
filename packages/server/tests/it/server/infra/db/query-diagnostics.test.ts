@@ -6,7 +6,7 @@ import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import diagnostics_channel from 'node:diagnostics_channel'
 import { DatabaseSync } from 'node:sqlite'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 interface CapturedQueryMessage {
   sql: unknown
@@ -64,5 +64,29 @@ describe("'sqlite.db.query' diagnostics channel", () => {
     sqliteOf(getTestDb()).all(sql`SELECT ${'should-not-be-logged'} AS v`)
 
     expect(__logCaptureForTests().filter((e) => e.scope === 'db.query')).toEqual([])
+  })
+
+  it('does not duplicate log lines when modules re-evaluate, and unsubscribes from a re-evaluated module', async () => {
+    startQueryDiagnostics({ enabledInTests: true })
+    sqliteOf(getTestDb()).all(sql`SELECT 1 AS baseline`)
+    const baselineLogs = __logCaptureForTests().filter((e) => e.scope === 'db.query').length
+    expect(baselineLogs).toBe(1)
+
+    for (let i = 0; i < 3; i += 1) {
+      vi.resetModules()
+      const reloaded = await import('@kobato/server/infra/db/query-diagnostics')
+      reloaded.startQueryDiagnostics({ enabledInTests: true })
+    }
+
+    __clearLogCaptureForTests()
+    sqliteOf(getTestDb()).all(sql`SELECT 2 AS after_reload`)
+    const afterReloadLogs = __logCaptureForTests().filter((e) => e.scope === 'db.query')
+    expect(afterReloadLogs).toHaveLength(1)
+
+    __clearLogCaptureForTests()
+    const reloaded = await import('@kobato/server/infra/db/query-diagnostics')
+    reloaded.stopQueryDiagnostics()
+    sqliteOf(getTestDb()).all(sql`SELECT 3 AS after_stop`)
+    expect(__logCaptureForTests().filter((e) => e.scope === 'db.query')).toHaveLength(0)
   })
 })

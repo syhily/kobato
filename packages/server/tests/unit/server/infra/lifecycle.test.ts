@@ -266,4 +266,52 @@ describe('lifecycle', () => {
     expect(entries).toHaveLength(1)
     expect(entries[0].ctx).toMatchObject({ err: 'plain rejection' })
   })
+
+  it('keeps at most one process signal and unhandledRejection listener across module re-evaluations', async () => {
+    const { installProcessLifecycleListeners } = await import('@kobato/server/infra/lifecycle')
+    installProcessLifecycleListeners()
+    let activeHandler = handleUnhandledRejection
+    for (let i = 0; i < 12; i += 1) {
+      vi.resetModules()
+      const reloaded = await import('@kobato/server/infra/lifecycle')
+      reloaded.installProcessLifecycleListeners()
+      activeHandler = reloaded.handleUnhandledRejection
+    }
+
+    for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP', 'SIGBREAK'] as const) {
+      expect(process.listenerCount(signal)).toBe(1)
+    }
+    const listeners = process.listeners('unhandledRejection')
+    expect(listeners.filter((listener) => listener === activeHandler)).toHaveLength(1)
+  })
+
+  it('runs one shutdown flow with the active module’s hooks when a signal fires after module re-evaluation', async () => {
+    vi.useFakeTimers()
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => unsafeCast<never>(undefined))
+    const { installProcessLifecycleListeners } = await import('@kobato/server/infra/lifecycle')
+    installProcessLifecycleListeners()
+    const staleHook = vi.fn().mockResolvedValue(undefined)
+    registerShutdownHook(staleHook, 100)
+
+    vi.resetModules()
+    const reloaded = await import('@kobato/server/infra/lifecycle')
+    reloaded.installProcessLifecycleListeners()
+    reloaded.__getLifecycleContainer().serverPhase = 'running'
+    const activeHook = vi.fn().mockResolvedValue(undefined)
+    reloaded.registerShutdownHook(activeHook, 100)
+
+    process.emit('SIGTERM', 'SIGTERM')
+    await vi.advanceTimersByTimeAsync(5)
+
+    expect(reloaded.getServerPhase()).toBe('shutting-down')
+    expect(activeHook).toHaveBeenCalledTimes(1)
+    expect(staleHook).not.toHaveBeenCalled()
+    expect(exitSpy).toHaveBeenCalledTimes(1)
+    expect(exitSpy).toHaveBeenCalledWith(0)
+
+    exitSpy.mockRestore()
+    reloaded.__clearProcessLifecycleListenersForTests()
+    getContainer().serverPhase = 'booting'
+    vi.useRealTimers()
+  })
 })

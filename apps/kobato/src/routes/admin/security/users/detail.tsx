@@ -1,8 +1,8 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useNavigate, useOutletContext } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { UserDetailView } from '@/ui/users/UserDetailView'
 
 import type { Route } from './+types/detail'

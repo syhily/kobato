@@ -5,6 +5,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { formatNotificationTime, notificationMeta } from '@kobato/sdk/document/notification-meta'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import { useNow } from '@kobato/sdk/document/use-now'
@@ -14,7 +15,6 @@ import { Fragment, useEffect, useRef } from 'react'
 
 import { Button } from '@/ui/design/components/Button'
 import { cn } from '@/ui/design/lib/cn'
-import { formatNotificationTime, notificationMeta } from '@/ui/notifications/notification-meta'
 
 interface NotificationListPaneProps {
   tab: NotificationTab

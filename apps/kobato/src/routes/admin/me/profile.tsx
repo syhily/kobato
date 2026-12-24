@@ -1,8 +1,8 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { orpc } from '@kobato/sdk/browser/client'
 import { data } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { MyProfileView } from '@/ui/account/MyProfileView'
 
 import type { Route } from './+types/profile'

@@ -1,11 +1,11 @@
 import type { AdminSessionItem } from '@kobato/api/contracts/admin/users'
 
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { compareDisplayText } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { data } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { SessionsView } from '@/ui/sessions/SessionsView'
 import { DEFAULT_ADMIN_SORT, SESSION_SORT_OPTIONS, parseSessionSort, type SessionSortState } from '@/ui/sessions/sort'
 

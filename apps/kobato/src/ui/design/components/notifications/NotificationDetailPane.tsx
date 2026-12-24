@@ -4,6 +4,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { formatNotificationTime, notificationMeta } from '@kobato/sdk/document/notification-meta'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useNow } from '@kobato/sdk/document/use-now'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -23,7 +24,6 @@ import {
   AlertDialogTitle,
 } from '@/ui/design/components/alert-dialog'
 import { Button } from '@/ui/design/components/button'
-import { formatNotificationTime, notificationMeta } from '@/ui/design/components/notifications/notification-meta'
 import { Textarea } from '@/ui/design/components/textarea'
 import { cn } from '@/ui/design/lib/cn'
 

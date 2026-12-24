@@ -1,5 +1,6 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
+
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 
 import type { Route } from './+types/audit-log'

@@ -1,7 +1,7 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { useNavigate } from 'react-router'
 
 import { guardLoader } from '@/lib/guard-loader'
-import { titleMeta } from '@/seo/title-meta'
 import { PostEditorShell } from '@/ui/posts/PostEditorShell'
 
 export const clientLoader = guardLoader('author')

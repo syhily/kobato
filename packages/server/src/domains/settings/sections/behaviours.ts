@@ -13,8 +13,8 @@ import {
 } from '@kobato/api/floor/settings/projection'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { securitySection } from '@kobato/api/floor/settings/sections/security'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
-import { isRecord } from '@kobato/server/domains/settings/services/section-patch'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import {

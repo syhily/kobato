@@ -1,6 +1,6 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { data } from 'react-router'
 
-import { titleMeta } from '@/seo/title-meta'
 import { getSayakaContext } from '@/server/request-context'
 import { listingHeaders } from '@/server/route-cache-headers'
 import { sinkUnhandledRejection, unwrapListingPayload } from '@/server/unwrap'

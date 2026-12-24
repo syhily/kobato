@@ -2,6 +2,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import z from 'zod'
 
@@ -9,10 +10,6 @@ export const INVALID_SETTINGS_DESCRIPTOR = {
   messageKey: 'admin.settings.errors.invalid',
   fallbackMessage: 'The settings data is invalid',
 } as const satisfies ErrorMessageDescriptor
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 function objectShape(schema: z.core.$ZodType): Record<string, z.core.$ZodType> | null {
   let current = schema

@@ -22,7 +22,13 @@ import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapsho
 import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
-import { configureRestart, setHttpServer, setServerPhase, type RestartReplayStep } from '@kobato/server/infra/lifecycle'
+import {
+  configureRestart,
+  installProcessLifecycleListeners,
+  setHttpServer,
+  setServerPhase,
+  type RestartReplayStep,
+} from '@kobato/server/infra/lifecycle'
 import { getLogger, root } from '@kobato/server/infra/logger'
 import '@kobato/server/domains/analytics/geoip/scheduler'
 import '@kobato/server/domains/audit/services/scheduler'
@@ -154,6 +160,7 @@ export const RESTART_REPLAY_STEPS: readonly RestartReplayStep[] = [
 ]
 
 export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env>> {
+  installProcessLifecycleListeners()
   await bootDatabase()
   await loadContentRenderWarmup()
 

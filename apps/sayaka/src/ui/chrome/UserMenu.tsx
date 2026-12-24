@@ -1,12 +1,12 @@
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { useLogout } from '@kobato/sdk/document/use-logout'
 import { BellIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, SettingsIcon, UserIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 
-import { useLogout } from '@/ui/chrome/use-logout'
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/Avatar'
 import { Button } from '@/ui/design/components/Button'
 import {

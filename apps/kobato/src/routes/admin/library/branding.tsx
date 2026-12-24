@@ -1,7 +1,7 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { projectAssetsForAdmin } from '@kobato/api/floor/settings/projection'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { BrandingView } from '@/ui/branding/BrandingView'
 
 import type { Route } from './+types/branding'

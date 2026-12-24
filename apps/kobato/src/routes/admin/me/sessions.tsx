@@ -1,10 +1,10 @@
 import type { MySessionItem } from '@kobato/api/contracts/account/self'
 
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { orpc } from '@kobato/sdk/browser/client'
 import { data } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { MySessionsView } from '@/ui/account/MySessionsView'
 import { DEFAULT_MY_SORT, MY_SESSION_SORT_OPTIONS, parseSessionSort, type SessionSortState } from '@/ui/sessions/sort'
 

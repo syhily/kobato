@@ -354,7 +354,8 @@ describe('api/client/create-server-client — bounded request timeout', () => {
 
 describe('api/client/create-server-client — retry-after recovery', () => {
   function rpcErrorResponse(status: number, retryAfter: string): Response {
-    return new Response(JSON.stringify({ json: { defined: false, code: 'SERVICE_UNAVAILABLE', message: 'retry' } }), {
+    const code = status === 429 ? 'TOO_MANY_REQUESTS' : 'SERVICE_UNAVAILABLE'
+    return new Response(JSON.stringify({ json: { defined: false, code, message: 'retry' } }), {
       status,
       headers: { 'content-type': 'application/json', 'retry-after': retryAfter },
     })
@@ -410,6 +411,141 @@ describe('api/client/create-server-client — retry-after recovery', () => {
     })
 
     await expect(client.public.content.bootstrap()).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' })
+    expect(attempts).toBe(1)
+  })
+
+  it('never replays a non-idempotent POST write even when the upstream sends Retry-After', async () => {
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      fetch: async () => {
+        attempts += 1
+        return rpcErrorResponse(503, '0.01')
+      },
+    })
+
+    await expect(
+      client.public.newsletter.subscribe({ email: 'reader@example.com', subtitle: '' }),
+    ).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' })
+    expect(attempts).toBe(1)
+  })
+
+  it('never replays a POST read that is not marked publicRead, such as comments.preview', async () => {
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      fetch: async () => {
+        attempts += 1
+        return rpcErrorResponse(429, '0.01')
+      },
+    })
+
+    await expect(client.public.comments.preview({ body: 'hello' })).rejects.toMatchObject({
+      code: 'TOO_MANY_REQUESTS',
+    })
+    expect(attempts).toBe(1)
+  })
+
+  it('retries non-public GET reads declared in the contract, such as likes.validate', async () => {
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      fetch: async () => {
+        attempts += 1
+        if (attempts === 1) {
+          return rpcErrorResponse(429, '0.01')
+        }
+        return new Response(JSON.stringify({ json: { key: 'p1', valid: true } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      },
+    })
+
+    await expect(client.public.likes.validate({ key: 'p1', token: 'tok' })).resolves.toEqual({
+      key: 'p1',
+      valid: true,
+    })
+    expect(attempts).toBe(2)
+  })
+
+  it('keeps Set-Cookie only from the settled response and cancels the discarded retry body', async () => {
+    let attempts = 0
+    let cancelled = false
+    const { client, responseHeaders } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      fetch: async () => {
+        attempts += 1
+        if (attempts === 1) {
+          const stream = new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode('{"json":{'))
+            },
+            cancel() {
+              cancelled = true
+            },
+          })
+          return new Response(stream, {
+            status: 503,
+            headers: {
+              'content-type': 'application/json',
+              'retry-after': '0.01',
+              'set-cookie': 'stale=attempt; Path=/',
+            },
+          })
+        }
+        return new Response(JSON.stringify({ json: null }), {
+          status: 200,
+          headers: { 'content-type': 'application/json', 'set-cookie': 'fresh=ok; Path=/' },
+        })
+      },
+    })
+
+    await expect(client.public.content.bootstrap()).resolves.toBeNull()
+    expect(attempts).toBe(2)
+    expect(responseHeaders.getSetCookie()).toEqual(['fresh=ok; Path=/'])
+    await vi.waitFor(() => expect(cancelled).toBe(true))
+  })
+
+  it('honors an HTTP-date Retry-After hint and aborts promptly when the inbound request aborts during the wait', async () => {
+    const controller = new AbortController()
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: new Request('https://sayaka.example/posts/hello', { signal: controller.signal }),
+      fetch: async () => {
+        attempts += 1
+        setTimeout(() => controller.abort(), 10)
+        const future = new Date(Date.now() + 5_000).toUTCString()
+        return rpcErrorResponse(503, future)
+      },
+    })
+
+    await expect(client.public.content.bootstrap()).rejects.toBeDefined()
+    expect(attempts).toBe(1)
+  })
+
+  it('caps the total wait including a Retry-After delay inside the request timeout budget', async () => {
+    let attempts = 0
+    const { client } = createKobatoServerClient({
+      url: 'https://kobato.internal/rpc',
+      request: inboundRequest(),
+      requestTimeoutMs: 40,
+      fetch: async () => {
+        attempts += 1
+        return rpcErrorResponse(503, '0.05')
+      },
+    })
+
+    const outcome = await client.public.content.bootstrap().then(
+      () => 'answered',
+      (error: unknown) => (error instanceof Error && error.name === 'TimeoutError' ? 'TimeoutError' : String(error)),
+    )
+    expect(outcome).toBe('TimeoutError')
     expect(attempts).toBe(1)
   })
 })

@@ -1,4 +1,5 @@
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { computeDateRange } from '@kobato/api/floor/utils/date-range'
 import { orpc } from '@kobato/sdk/browser/client'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -6,7 +7,6 @@ import { Suspense, use, useState } from 'react'
 import { browser } from 'react-dom'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { BodyProjectionCard } from '@/ui/dashboard/BodyProjectionCard'
 import { pickEmptyStateLineId } from '@/ui/dashboard/empty-state-lines'
 import { PendingModerationPanel } from '@/ui/dashboard/PendingModerationPanel'

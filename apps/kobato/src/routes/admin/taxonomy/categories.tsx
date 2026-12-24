@@ -1,5 +1,6 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
+
 import { guardLoader } from '@/lib/guard-loader'
-import { titleMeta } from '@/seo/title-meta'
 import { CategoriesView } from '@/ui/categories/CategoriesView'
 
 export const clientLoader = guardLoader('admin')

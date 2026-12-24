@@ -6,7 +6,7 @@ import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/ui/design/lib/use-logout', () => ({
+vi.mock('@kobato/sdk/document/use-logout', () => ({
   useLogout: () => vi.fn(),
 }))
 

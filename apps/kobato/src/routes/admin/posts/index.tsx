@@ -1,5 +1,6 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
+
 import { guardLoader } from '@/lib/guard-loader'
-import { titleMeta } from '@/seo/title-meta'
 import { PostsView } from '@/ui/posts/PostsView'
 
 export const clientLoader = guardLoader('author')

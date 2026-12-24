@@ -1,7 +1,7 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { useSearchParams } from 'react-router'
 
 import { guardLoader } from '@/lib/guard-loader'
-import { titleMeta } from '@/seo/title-meta'
 import { WebmentionsView, type WebmentionTab } from '@/ui/webmentions/WebmentionsView'
 
 export const clientLoader = guardLoader('admin')

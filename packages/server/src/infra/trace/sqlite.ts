@@ -1,4 +1,5 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isVitest } from '@kobato/server/infra/config'
 import { redactBoundValues } from '@kobato/server/infra/db/query-diagnostics'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
@@ -44,8 +45,25 @@ export interface SqliteTraceOptions {
   enabledInTests?: boolean
 }
 
-let subscribed = false
-let state: SubscriptionState | null = null
+interface SubscriptionSlot {
+  subscribed: boolean
+  state: SubscriptionState | null
+  onQuery?: (message: unknown) => void
+}
+
+const SUBSCRIPTION_SLOT = Symbol.for('kobato.server.sqlite-query-trace-subscription')
+
+function subscriptionSlot(): SubscriptionSlot {
+  const existing = unsafeCast<SubscriptionSlot | undefined>(Reflect.get(globalThis, SUBSCRIPTION_SLOT))
+  if (existing !== undefined) {
+    return existing
+  }
+  const created: SubscriptionSlot = { subscribed: false, state: null }
+  Reflect.set(globalThis, SUBSCRIPTION_SLOT, created)
+  return created
+}
+
+const slot = subscriptionSlot()
 
 export function sqlOperation(sql: string): string {
   const match = /^\s*([A-Za-z]+)/.exec(sql)
@@ -58,7 +76,7 @@ export function sqlOperation(sql: string): string {
 
 function onQuery(message: unknown): void {
   try {
-    if (state === null || !isTraceActive() || activeTraceIds() === null) {
+    if (slot.state === null || !isTraceActive() || activeTraceIds() === null) {
       return
     }
     if (!isRecord(message) || typeof message.sql !== 'string' || typeof message.duration !== 'number') {
@@ -77,7 +95,7 @@ function onQuery(message: unknown): void {
       },
       startTime: startedAt,
     })
-    if (state.includeRedactedSql) {
+    if (slot.state.includeRedactedSql) {
       span.setAttribute('db.statement', redactBoundValues(message.sql).slice(0, MAX_STATEMENT_LENGTH))
     }
     span.setStatus('ok')
@@ -88,28 +106,30 @@ function onQuery(message: unknown): void {
 }
 
 export function startSqliteQueryTrace(options: SqliteTraceOptions = {}): void {
-  if (subscribed) {
+  if (slot.subscribed) {
     return
   }
   if (isVitest() && options.enabledInTests !== true) {
     return
   }
-  state = { includeRedactedSql: options.includeRedactedSql === true }
-  diagnostics_channel.subscribe(SQLITE_QUERY_CHANNEL, onQuery)
-  subscribed = true
+  slot.state = { includeRedactedSql: options.includeRedactedSql === true }
+  slot.onQuery ??= onQuery
+  diagnostics_channel.subscribe(SQLITE_QUERY_CHANNEL, slot.onQuery)
+  slot.subscribed = true
 }
 
 export function stopSqliteQueryTrace(): void {
-  if (!subscribed) {
-    return
+  if (slot.subscribed) {
+    if (slot.onQuery !== undefined) {
+      diagnostics_channel.unsubscribe(SQLITE_QUERY_CHANNEL, slot.onQuery)
+    }
+    slot.subscribed = false
   }
-  diagnostics_channel.unsubscribe(SQLITE_QUERY_CHANNEL, onQuery)
-  subscribed = false
-  state = null
+  slot.state = null
 }
 
 export function isSqliteQueryTraceSubscribed(): boolean {
-  return subscribed
+  return slot.subscribed
 }
 
 onDevHostDispose('infra/trace/sqlite', stopSqliteQueryTrace)

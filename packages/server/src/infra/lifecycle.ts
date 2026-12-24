@@ -2,9 +2,11 @@ import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Hono } from 'hono'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { listenHono } from '@kobato/server/infra/http/listener'
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Server as NodeHttpServer } from 'node:http'
 
 const log = getLogger('lifecycle')
@@ -38,12 +40,29 @@ export interface LifecycleContainer {
   restartPromise: Promise<void> | null
 }
 
+const LIFECYCLE_LISTENER_OWNER_SLOT = Symbol.for('kobato.server.lifecycle-listener-owner')
+
 const container: LifecycleContainer = {
   serverPhase: 'booting',
   httpServer: null,
   hooks: [],
   restartInputs: null,
   restartPromise: null,
+}
+
+interface ProcessListenerOwner {
+  detach: () => void
+}
+
+function processListenerOwner(): ProcessListenerOwner | undefined {
+  return unsafeCast<ProcessListenerOwner | undefined>(Reflect.get(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT))
+}
+
+function detachProcessListeners(): void {
+  processListenerOwner()?.detach()
+  if (processListenerOwner() === undefined) {
+    Reflect.deleteProperty(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT)
+  }
 }
 
 export function __getLifecycleContainer(): LifecycleContainer {
@@ -125,27 +144,46 @@ async function performShutdown(reason: string): Promise<void> {
   process.exit(0)
 }
 
-const signalHandlers: Array<[NodeJS.Signals, () => void]> = [
-  ['SIGTERM', () => requestShutdown('SIGTERM')],
-  ['SIGINT', () => requestShutdown('SIGINT')],
-  ['SIGHUP', () => requestShutdown('SIGHUP')],
-  ['SIGBREAK', () => requestShutdown('SIGBREAK')],
-]
-for (const [signal, handler] of signalHandlers) {
-  process.once(signal, handler)
-}
-
 export function handleUnhandledRejection(error: unknown): void {
   log.error('Unhandled promise rejection', { err: error instanceof Error ? error.message : String(error) })
 }
 
-process.on('unhandledRejection', handleUnhandledRejection)
-onDevHostDispose('infra/lifecycle', () => {
-  for (const [signal, handler] of signalHandlers) {
-    process.removeListener(signal, handler)
+export function installProcessLifecycleListeners(): void {
+  detachProcessListeners()
+  const signalHandlers: Array<[NodeJS.Signals, () => void]> = [
+    ['SIGTERM', () => requestShutdown('SIGTERM')],
+    ['SIGINT', () => requestShutdown('SIGINT')],
+    ['SIGHUP', () => requestShutdown('SIGHUP')],
+    ['SIGBREAK', () => requestShutdown('SIGBREAK')],
+  ]
+  const detach = () => {
+    for (const [signal, handler] of signalHandlers) {
+      process.removeListener(signal, handler)
+    }
+    process.removeListener('unhandledRejection', handleUnhandledRejection)
   }
-  process.removeListener('unhandledRejection', handleUnhandledRejection)
-})
+  for (const [signal, handler] of signalHandlers) {
+    process.once(signal, handler)
+  }
+  process.on('unhandledRejection', handleUnhandledRejection)
+  const owner: ProcessListenerOwner = {
+    detach: () => {
+      if (processListenerOwner() === owner) {
+        Reflect.deleteProperty(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT)
+      }
+      detach()
+    },
+  }
+  Reflect.set(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT, owner)
+}
+
+onDevHostDispose('infra/lifecycle', detachProcessListeners)
+
+export function __clearProcessLifecycleListenersForTests(): void {
+  detachProcessListeners()
+}
+
+registerProductStateReset(__clearProcessLifecycleListenersForTests)
 
 export function getServerPhase(): ServerPhase {
   return container.serverPhase

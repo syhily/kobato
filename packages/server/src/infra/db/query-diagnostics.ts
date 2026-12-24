@@ -1,4 +1,5 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isVitest } from '@kobato/server/infra/config'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { getLogger, root } from '@kobato/server/infra/logger'
@@ -76,10 +77,27 @@ function onQuery(message: unknown): void {
   } catch {}
 }
 
-let subscribed = false
+interface QueryDiagnosticsSubscription {
+  subscribed: boolean
+  onQuery?: (message: unknown) => void
+}
+
+const SUBSCRIPTION_SLOT = Symbol.for('kobato.server.query-diagnostics-subscription')
+
+function subscriptionSlot(): QueryDiagnosticsSubscription {
+  const existing = unsafeCast<QueryDiagnosticsSubscription | undefined>(Reflect.get(globalThis, SUBSCRIPTION_SLOT))
+  if (existing !== undefined) {
+    return existing
+  }
+  const created: QueryDiagnosticsSubscription = { subscribed: false }
+  Reflect.set(globalThis, SUBSCRIPTION_SLOT, created)
+  return created
+}
+
+const slot = subscriptionSlot()
 
 export function startQueryDiagnostics(options?: { enabledInTests?: boolean }): void {
-  if (subscribed) {
+  if (slot.subscribed) {
     return
   }
   const forced = options?.enabledInTests === true
@@ -89,16 +107,16 @@ export function startQueryDiagnostics(options?: { enabledInTests?: boolean }): v
   if (!forced && !root.isLevelEnabled('debug')) {
     return
   }
-  diagnostics_channel.subscribe(SQLITE_QUERY_CHANNEL, onQuery)
-  subscribed = true
+  slot.onQuery ??= onQuery
+  diagnostics_channel.subscribe(SQLITE_QUERY_CHANNEL, slot.onQuery)
+  slot.subscribed = true
 }
 
 export function stopQueryDiagnostics(): void {
-  if (!subscribed) {
-    return
+  if (slot.onQuery !== undefined) {
+    diagnostics_channel.unsubscribe(SQLITE_QUERY_CHANNEL, slot.onQuery)
   }
-  diagnostics_channel.unsubscribe(SQLITE_QUERY_CHANNEL, onQuery)
-  subscribed = false
+  slot.subscribed = false
 }
 
 onDevHostDispose('infra/db/query-diagnostics', stopQueryDiagnostics)

@@ -1,3 +1,4 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -6,7 +7,6 @@ import { Link } from 'react-router'
 import { isOrpcErrorWithCode } from '@/lib/orpc-error'
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { notFound } from '@/lib/route-status'
-import { titleMeta } from '@/seo/title-meta'
 import { PostAnalyticsHeader, PostAnalyticsView } from '@/ui/analytics/PostAnalyticsView'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 

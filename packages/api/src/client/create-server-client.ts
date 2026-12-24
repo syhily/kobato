@@ -1,4 +1,5 @@
-import type { apiContract } from '@kobato/api/contract'
+import type { ClientContext, StandardHeaders, StandardLazyResponse } from '@orpc/client'
+import type { StandardLinkPlugin } from '@orpc/client/standard'
 import type { RouterContractClient } from '@orpc/contract'
 
 import { ANALYTICS_EVENT_HEADER } from '@kobato/api/client/analytics-event'
@@ -9,7 +10,11 @@ import {
   RESOURCE_STREAM_HEADER,
   resourceStreamKey,
 } from '@kobato/api/client/resource-stream'
-import { RetryAfterLinkPlugin, TimeoutLinkPlugin } from '@orpc/client/plugins'
+import { apiContract } from '@kobato/api/contract'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { getProcedureRoute } from '@kobato/api/rpc/define-procedure'
+import { TimeoutLinkPlugin } from '@orpc/client/plugins'
+import { ProcedureContract } from '@orpc/contract'
 
 export interface KobatoServerClientOptions {
   url: KobatoRpcUrl
@@ -44,6 +49,123 @@ const FORWARDED_HEADER_PREFIX = 'sec-ch-ua-'
 const CAPTURED_HEADER_DENYLIST = new Set(['set-cookie', 'content-encoding', 'content-length', RESOURCE_STREAM_HEADER])
 
 export const DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS = 5_000
+
+const RETRYABLE_READ_PATHS: ReadonlySet<string> = collectRetryableReadPaths(apiContract)
+
+function collectRetryableReadPaths(contract: Record<string, unknown>): ReadonlySet<string> {
+  const paths = new Set<string>()
+  const walk = (tree: Record<string, unknown>, prefix: string[]): void => {
+    for (const [key, node] of Object.entries(tree)) {
+      const path = [...prefix, key]
+      if (node instanceof ProcedureContract) {
+        if (getProcedureRoute(node)?.method === 'GET') {
+          paths.add(path.join('.'))
+        }
+      } else if (isRecord(node)) {
+        walk(node, path)
+      }
+    }
+  }
+  walk(contract, [])
+  return paths
+}
+
+function isRetryableReadProcedure(path: readonly string[]): boolean {
+  return RETRYABLE_READ_PATHS.has(path.join('.'))
+}
+
+function parseRetryAfterMs(headers: StandardHeaders): number | undefined {
+  const raw = headers['retry-after']
+  const value = Array.isArray(raw) ? raw[0]?.trim() : raw?.trim()
+  if (!value) {
+    return undefined
+  }
+  const seconds = Number(value)
+  if (Number.isFinite(seconds)) {
+    return Math.max(0, seconds * 1000)
+  }
+  const date = Date.parse(value)
+  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now())
+}
+
+function discardResponseBody(response: StandardLazyResponse, reason: string): void {
+  void response
+    .resolveBody('octet-stream')
+    .then((body) => {
+      if (body instanceof ReadableStream) {
+        return body.cancel(reason)
+      }
+      return undefined
+    })
+    .catch(() => undefined)
+}
+
+function sleepWithSignal(ms: number, signal: AbortSignal | undefined): Promise<boolean> {
+  if (signal?.aborted) {
+    return Promise.resolve(false)
+  }
+  return new Promise((resolve) => {
+    const finish = (completed: boolean) => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+      resolve(completed)
+    }
+    const onAbort = () => finish(false)
+    const timer = setTimeout(() => finish(true), ms)
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+function createReadRetryAfterPlugin(
+  waitBudgetMs: number,
+  inboundSignal: AbortSignal,
+  onSettledResponse: (headers: StandardHeaders) => void,
+): StandardLinkPlugin<ClientContext> {
+  return {
+    name: '~kobato-retry-after',
+    init(options) {
+      const settle = (response: StandardLazyResponse): StandardLazyResponse => {
+        onSettledResponse(response.headers)
+        return response
+      }
+      return {
+        ...options,
+        transportInterceptors: [
+          async (interceptorOptions) => {
+            const signal = composeSignals(inboundSignal, interceptorOptions.signal)
+            const deadline = Date.now() + Math.max(0, waitBudgetMs)
+            let attempt = 0
+            for (;;) {
+              attempt += 1
+              const response = await interceptorOptions.next()
+              if (attempt >= 2 || (response.status !== 429 && response.status !== 503)) {
+                return settle(response)
+              }
+              if (
+                waitBudgetMs <= 0 ||
+                !isRetryableReadProcedure(interceptorOptions.path) ||
+                signal?.aborted ||
+                response.headers[RESOURCE_STREAM_HEADER] !== undefined
+              ) {
+                return settle(response)
+              }
+              const retryAfterMs = parseRetryAfterMs(response.headers)
+              if (retryAfterMs === undefined || Date.now() + retryAfterMs > deadline) {
+                return settle(response)
+              }
+              discardResponseBody(response, 'retrying read after Retry-After')
+              const completed = await sleepWithSignal(retryAfterMs, signal)
+              if (!completed || signal?.aborted) {
+                throw signal?.reason ?? new DOMException('The operation was aborted.', 'AbortError')
+              }
+            }
+          },
+          ...(options.transportInterceptors ?? []),
+        ],
+      }
+    },
+  }
+}
 
 function forwardedHeaders(
   request: Request,
@@ -88,9 +210,12 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
   const client = createKobatoClient({
     url: options.url,
     plugins: [
-      new RetryAfterLinkPlugin({
-        maxAttempts: retryAfterWaitBudgetMs > 0 ? 2 : 1,
-        timeout: Math.max(0, retryAfterWaitBudgetMs),
+      createReadRetryAfterPlugin(retryAfterWaitBudgetMs, options.request.signal, (headers) => {
+        const cookies = headers['set-cookie']
+        const values = Array.isArray(cookies) ? cookies : cookies === undefined ? [] : [cookies]
+        for (const cookie of values) {
+          responseHeaders.append('Set-Cookie', cookie)
+        }
       }),
       new TimeoutLinkPlugin({ timeout: ({ path }) => requestTimeoutMsForProcedure(path, requestTimeoutMs) }),
     ],
@@ -102,9 +227,6 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
         options.fetch !== undefined
           ? await options.fetch(requestUrl, initWithSignal, fetchOptions, path)
           : await globalThis.fetch(requestUrl, initWithSignal)
-      for (const cookie of response.headers.getSetCookie()) {
-        responseHeaders.append('Set-Cookie', cookie)
-      }
       if (response.headers.has(RESOURCE_STREAM_HEADER)) {
         const key = resourceStreamKey(path)
         const previous = resourceStreams.get(key)

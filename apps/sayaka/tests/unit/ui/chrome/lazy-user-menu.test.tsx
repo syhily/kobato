@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 
-const useLogoutSpy = vi.spyOn(await import('@/ui/chrome/use-logout'), 'useLogout')
+const useLogoutSpy = vi.spyOn(await import('@kobato/sdk/document/use-logout'), 'useLogout')
 useLogoutSpy.mockImplementation(() => vi.fn())
 
 afterAll(() => {

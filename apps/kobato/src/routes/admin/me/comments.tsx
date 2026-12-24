@@ -1,9 +1,9 @@
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { orpc } from '@kobato/sdk/browser/client'
 import { data, useOutletContext } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-import { titleMeta } from '@/seo/title-meta'
 import { MyCommentsView } from '@/ui/account/MyCommentsView'
 
 import type { Route } from './+types/comments'

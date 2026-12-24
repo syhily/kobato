@@ -163,12 +163,14 @@ describe('claimStagedUpload — claim checks', () => {
     const id = await stageCompleteBackup()
     const holder = await holdStagedUploadTurn(id)
 
-    const waiting = claimStagedUpload(ctx, { id, scope: 'admin', kind: 'backup', ownerKey: OWNER }, async () => 'never')
-    await vi.advanceTimersByTimeAsync(UPLOAD_TURN_WAIT_MS)
-    await expect(waiting).rejects.toMatchObject({
+    const waiting = expect(
+      claimStagedUpload(ctx, { id, scope: 'admin', kind: 'backup', ownerKey: OWNER }, async () => 'never'),
+    ).rejects.toMatchObject({
       code: 'SERVICE_UNAVAILABLE',
       data: { descriptor: { messageKey: 'uploads.error.busy' } },
     })
+    await vi.advanceTimersByTimeAsync(UPLOAD_TURN_WAIT_MS)
+    await waiting
 
     holder.release()
     await expect(holder.settled).resolves.toBeUndefined()

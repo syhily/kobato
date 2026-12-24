@@ -1,7 +1,7 @@
+import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { useOutletContext } from 'react-router'
 
 import { guardLoader } from '@/lib/guard-loader'
-import { titleMeta } from '@/seo/title-meta'
 import { CommentsView } from '@/ui/comments/CommentsView'
 
 export const clientLoader = guardLoader('admin')

@@ -479,3 +479,7 @@ export function metaWithFallback({
   }
   return routeMeta(undefined, bundle, i18nFromMatches(matches))
 }
+
+export function titleMeta(titleKey: UiMessageId): (args: { matches: readonly unknown[] }) => SeoMetaDescriptor[] {
+  return ({ matches }) => routeMeta({ titleKey }, bundleFromMatches(matches), i18nFromMatches(matches))
+}

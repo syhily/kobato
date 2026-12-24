@@ -13,7 +13,6 @@ const CLIENT_TREES = [
   'apps/kobato/src/ui',
   'apps/kobato/src/lib',
   'apps/kobato/src/document',
-  'apps/kobato/src/seo',
   'apps/kobato/src/root.tsx',
 ] as const
 

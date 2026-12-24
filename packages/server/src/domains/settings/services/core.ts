@@ -7,6 +7,7 @@ import type { Setting } from '@kobato/db/sqlite/types'
 import type { SectionUpdateOptions } from '@kobato/server/domains/settings/sections/behaviours'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
 import { SECTION_BEHAVIOURS } from '@kobato/server/domains/settings/sections/behaviours'
@@ -18,7 +19,6 @@ import { sectionChangeHandler } from '@kobato/server/domains/settings/services/s
 import {
   assertSectionPatchKeys,
   INVALID_SETTINGS_DESCRIPTOR,
-  isRecord,
 } from '@kobato/server/domains/settings/services/section-patch'
 import { DomainError, descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
