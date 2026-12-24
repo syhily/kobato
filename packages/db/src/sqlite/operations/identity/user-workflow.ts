@@ -6,7 +6,6 @@ import type { Database } from '../../database'
 import type { User } from '../../types'
 import type { SafeUser } from './user'
 
-import { sqliteOf } from '../../database'
 import { setting } from '../../schema/config'
 import { user, verification } from '../../schema/user'
 import { insertAdmin } from './user'
@@ -30,7 +29,7 @@ export function changeUserRoleGuarded(
   targetId: number,
   newRole: 'admin' | 'author' | 'visitor' | null,
 ): UserRoleUpdateOutcome {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const target = tx.select().from(user).where(eq(user.id, targetId)).limit(1).all()[0]
     if (!target) {
       return { outcome: 'not-found' } as const
@@ -51,7 +50,7 @@ export type UserDeletionOutcome =
   | { outcome: 'deleted'; previousRole: 'admin' | 'author' | 'visitor' | null }
 
 export function softDeleteUserGuarded(db: Database, targetId: number): UserDeletionOutcome {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const target = tx.select().from(user).where(eq(user.id, targetId)).limit(1).all()[0]
     if (!target) {
       return { outcome: 'not-found' } as const
@@ -80,7 +79,7 @@ export function inviteAuthorWithVerification(
     verification: { id: string; value: string; expiresAt: Date; updatedAt: Date }
   },
 ): { user: User; tokenExpiresAt: Date } | null {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const author = tx
       .insert(user)
       .values({
@@ -132,7 +131,7 @@ export function installInitialAdminWithSections(
     sections: Array<{ scope: string; data: Record<string, unknown> }>
   },
 ): SafeUser | null {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const users = insertAdmin(db, input.name, input.email, input.hashedPassword, { link: input.link })
     const admin = users[0]
     if (!admin) {

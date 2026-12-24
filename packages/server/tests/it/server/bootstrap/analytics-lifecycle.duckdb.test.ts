@@ -2,7 +2,6 @@ import type { EnrichedAccessEvent } from '@kobato/db/duckdb/access-events'
 import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { engineOf } from '@kobato/db/duckdb/connection'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -56,7 +55,7 @@ function makeEvent(overrides: Partial<EnrichedAccessEvent> = {}): EnrichedAccess
 }
 
 async function accessLogPaths(handle: AnalyticsHandle): Promise<unknown[]> {
-  const rows = await engineOf(handle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events ORDER BY blob1')
+  const rows = await handle.reader.runAndReadAll('SELECT blob1 AS path FROM access_events ORDER BY blob1')
   const objects = rows.getRowObjects()
   return objects.map((row) => row.path)
 }
@@ -100,7 +99,7 @@ describe('snapshotAnalyticsTo', () => {
   })
 
   it('loses no appends across the window: an event pushed during CHECKPOINT lands after resume', async () => {
-    const realWriter = engineOf(analyticsHandle).writer
+    const realWriter = analyticsHandle.writer
     const decorated = unsafeCast<DuckDbEngine['writer']>(Object.create(realWriter))
     decorated.run = async (sql: string) => {
       if (sql === 'CHECKPOINT') {
@@ -136,7 +135,7 @@ describe('snapshotAnalyticsTo', () => {
     pushAccessEvent({ event: makeEvent({ path: '/new', ts: new Date() }), envServer: null })
     await flushAccessLog()
 
-    const realWriter = engineOf(analyticsHandle).writer
+    const realWriter = analyticsHandle.writer
     const decorated = unsafeCast<DuckDbEngine['writer']>(Object.create(realWriter))
     let checkpointEntered!: () => void
     const entered = new Promise<void>((resolve) => {
@@ -154,7 +153,7 @@ describe('snapshotAnalyticsTo', () => {
       return realWriter.run(sql)
     }
     decorated.runAndReadAll = (sql: string, params?: never) => realWriter.runAndReadAll(sql, params)
-    const realReader = engineOf(analyticsHandle).reader
+    const realReader = analyticsHandle.reader
     const decoratedReader = unsafeCast<DuckDbEngine['reader']>(Object.create(realReader))
     const maintenanceStatements: string[] = []
     decoratedReader.runAndReadAll = (sql: string, params?: never) => {

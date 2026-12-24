@@ -2,13 +2,12 @@ import { and, asc, count, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 
-import { sqliteOf } from '../../database'
 import { page as pageMetaTable } from '../../schema/page'
 import { post as postMetaTable } from '../../schema/post'
 import { liveEntityWhere } from './entity-meta'
 
 export function findNextScheduledPublishAt(db: Database): Date | null {
-  const sdb = sqliteOf(db)
+  const sdb = db
   const now = new Date()
   const nextPost = sdb
     .select({ publishedAt: postMetaTable.publishedAt })
@@ -53,7 +52,7 @@ export async function listLivePostReindexBatch(
   offset: number,
   limit: number,
 ): Promise<{ rows: LivePostReindexRow[]; total: number }> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   const liveIncludingScheduled = liveEntityWhere(postMetaTable, { includeScheduled: true })
   const rows = await sdb
     .select({

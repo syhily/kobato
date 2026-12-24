@@ -2,15 +2,13 @@ import { and, desc, eq, or, sql, type SQL } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 
-import { sqliteOf } from '../../database'
 import { escapeLikePattern, likeEscape } from '../../like-escape'
 import { postSearchIndex } from '../../schema/content'
 import { post as postMetaTable } from '../../schema/post'
 
 export function upsertPostSearchIndex(db: Database, postId: number, plainText: string): void {
   const now = new Date()
-  sqliteOf(db)
-    .insert(postSearchIndex)
+  db.insert(postSearchIndex)
     .values({ postId, plainText, updatedAt: now })
     .onConflictDoUpdate({
       target: postSearchIndex.postId,
@@ -20,7 +18,7 @@ export function upsertPostSearchIndex(db: Database, postId: number, plainText: s
 }
 
 export function removePostSearchIndex(db: Database, postId: number): void {
-  sqliteOf(db).delete(postSearchIndex).where(eq(postSearchIndex.postId, postId)).run()
+  db.delete(postSearchIndex).where(eq(postSearchIndex.postId, postId)).run()
 }
 
 export async function searchPostSlugs(
@@ -42,7 +40,7 @@ export async function searchPostSlugs(
     likeEscape(postMetaTable.summary, query),
     sql`COALESCE(${postSearchIndex.plainText}, '') LIKE ${`%${escapeLikePattern(query)}%`} ESCAPE '\\'`,
   )
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ slug: postMetaTable.slug })
     .from(postMetaTable)
     .leftJoin(postSearchIndex, eq(postMetaTable.id, postSearchIndex.postId))

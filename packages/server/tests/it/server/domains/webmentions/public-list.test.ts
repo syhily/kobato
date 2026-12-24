@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setWebmentionStatus, upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { ensureMetric } from '@kobato/db/sqlite/operations/system/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -18,7 +17,7 @@ const db = getTestDb()
 const TARGET_URL = 'https://example.com/posts/wm-target/'
 
 async function seedLivePost(overrides: Partial<typeof post.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug: 'wm-target',
@@ -64,10 +63,7 @@ async function seedMention(
 }
 
 async function approvedIds(): Promise<number[]> {
-  const rows = await sqliteOf(db)
-    .select({ id: webmention.id })
-    .from(webmention)
-    .where(eq(webmention.status, 'approved'))
+  const rows = await db.select({ id: webmention.id }).from(webmention).where(eq(webmention.status, 'approved'))
   return rows.map((row) => row.id).sort((a, b) => a - b)
 }
 

@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DuckDBLogger } from '../../../src/duckdb/logger'
 
-import { engineOf } from '../../../src/duckdb/connection'
 import {
   checkpointAnalyticsDatabase,
   closeAnalyticsDatabase,
@@ -92,7 +91,7 @@ describe('analytics sidecar storage format', () => {
     const handle = await openAnalyticsDatabase(analyticsPath, { logger: log })
 
     expect(await readStorageVersion(analyticsPath)).toBe(999n)
-    const rows = await engineOf(handle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
+    const rows = await handle.reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
     expect(rows.getRowObjects()).toEqual([{ path: '/old-format' }])
     const upgraded = log.lines.find(
       (line) => line.msg === 'Analytics sidecar upgraded to the DuckDB 2.0 storage format',
@@ -110,7 +109,7 @@ describe('analytics sidecar storage format', () => {
     const analyticsPath = join(makeDir(), 'analytics.duckdb')
     const log = captureLogger()
     const first = await openAnalyticsDatabase(analyticsPath)
-    await engineOf(first).writer.run(
+    await first.writer.run(
       `INSERT INTO access_events (event_id, timestamp, is_bot, blob1) VALUES (uuid(), to_timestamp(?), false, '/kept')`,
       [Math.floor(Date.now() / 1000)],
     )
@@ -119,7 +118,7 @@ describe('analytics sidecar storage format', () => {
     const second = await openAnalyticsDatabase(analyticsPath, { logger: log })
 
     expect(await readStorageVersion(analyticsPath)).toBe(999n)
-    const rows = await engineOf(second).reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
+    const rows = await second.reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
     expect(rows.getRowObjects()).toEqual([{ path: '/kept' }])
     expect(log.lines).not.toContainEqual(
       expect.objectContaining({ msg: 'Analytics sidecar upgraded to the DuckDB 2.0 storage format' }),
@@ -133,7 +132,7 @@ describe('checkpointAnalyticsDatabase', () => {
   it('flushes the WAL into the database file after writes', async () => {
     const analyticsPath = join(makeDir(), 'analytics.duckdb')
     const handle = await openAnalyticsDatabase(analyticsPath)
-    await engineOf(handle).writer.run(
+    await handle.writer.run(
       `INSERT INTO access_events (event_id, timestamp, is_bot, blob1) VALUES (uuid(), to_timestamp(?), false, '/wal')`,
       [Math.floor(Date.now() / 1000)],
     )
@@ -143,7 +142,7 @@ describe('checkpointAnalyticsDatabase', () => {
 
     const wal = await stat(`${analyticsPath}.wal`).catch(() => null)
     expect(wal?.size ?? 0).toBe(0)
-    const rows = await engineOf(handle).reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
+    const rows = await handle.reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
     expect(Number(rows.getRowObjects()[0]?.c)).toBe(1)
 
     await closeAnalyticsDatabase(handle)

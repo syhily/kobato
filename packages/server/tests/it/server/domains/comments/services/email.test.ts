@@ -1,6 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -39,7 +38,7 @@ function setMail(mail: Partial<MailFixture>) {
 }
 
 async function seedTargetPost(): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({ slug: 'hi', title: 'Hi', summary: '', published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })

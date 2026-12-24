@@ -2,7 +2,6 @@ import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { revokeSessionById as revokeSessionByIdOp } from '@kobato/db/sqlite/operations/identity/session'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { verification, user } from '@kobato/db/sqlite/schema/user'
@@ -61,19 +60,17 @@ afterEach(async () => {
 })
 
 async function seedUser(role: 'admin' | 'visitor' | 'author' = 'admin', email = 'a@example.com') {
-  const [u] = await sqliteOf(db).insert(user).values({ name: 'T', email, password: 'hashed', role }).returning()
+  const [u] = await db.insert(user).values({ name: 'T', email, password: 'hashed', role }).returning()
   return u
 }
 
 async function seedSessionRow(sid: string, userId: number | null, expiresAt?: Date) {
-  await sqliteOf(db)
-    .insert(sessionTable)
-    .values({
-      id: sid,
-      userId,
-      data: {},
-      expiresAt: expiresAt ?? new Date(Date.now() + 60 * 60 * 1000),
-    })
+  await db.insert(sessionTable).values({
+    id: sid,
+    userId,
+    data: {},
+    expiresAt: expiresAt ?? new Date(Date.now() + 60 * 60 * 1000),
+  })
 }
 
 describe('auth/verification-tokens — issueResetToken', () => {
@@ -119,7 +116,7 @@ describe('auth/verification-tokens — issueResetToken', () => {
     const raw = '0'.repeat(43)
     const awaited1 = await import('node:crypto')
     const value = awaited1.createHash('sha256').update(raw).digest('hex')
-    await sqliteOf(db).insert(verification).values({
+    await db.insert(verification).values({
       id: 'expiredtokenid1234567890ab',
       purpose: 'password-reset',
       userId: u.id,
@@ -181,24 +178,22 @@ describe('auth/verification-tokens — revokeTokensFor', () => {
 describe('auth/verification-tokens — purgeExpired', () => {
   it('deletes verification rows that are older than 1 day past expiry', async () => {
     const stale = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
-    await sqliteOf(db)
-      .insert(verification)
-      .values([
-        {
-          id: 'staleid000000000000001',
-          purpose: 'password-reset',
-          userId: 1,
-          value: 'stalevalue1',
-          expiresAt: stale,
-        },
-        {
-          id: 'staleid000000000000002',
-          purpose: 'password-reset',
-          userId: 2,
-          value: 'stalevalue2',
-          expiresAt: stale,
-        },
-      ])
+    await db.insert(verification).values([
+      {
+        id: 'staleid000000000000001',
+        purpose: 'password-reset',
+        userId: 1,
+        value: 'stalevalue1',
+        expiresAt: stale,
+      },
+      {
+        id: 'staleid000000000000002',
+        purpose: 'password-reset',
+        userId: 2,
+        value: 'stalevalue2',
+        expiresAt: stale,
+      },
+    ])
     const deleted = await purgeExpired(db)
     expect(deleted).toBeGreaterThanOrEqual(2)
   })
@@ -232,7 +227,7 @@ describe('auth/verification-tokens — OTP', () => {
     const { otpCode } = await issueOtpToken(db, u.id)
     const { and, eq } = await import('drizzle-orm')
     const past = new Date(Date.now() - 60 * 60 * 1000)
-    await sqliteOf(db)
+    await db
       .update(verification)
       .set({ expiresAt: past })
       .where(and(eq(verification.userId, u.id), eq(verification.purpose, 'signin-otp')))
@@ -348,7 +343,7 @@ describe('auth/services/sessions — session meta', () => {
     await revokeSessionByIdOp(db, sid, u.id)
 
     expect(await findSessionMeta(db, sid)).toBeNull()
-    const rows = await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.id, sid))
+    const rows = await db.select().from(sessionTable).where(eq(sessionTable.id, sid))
     expect(rows).toHaveLength(0)
   })
 
@@ -464,7 +459,7 @@ describe('auth/session-guard — revokeSessionWithGuard', () => {
 
 describe('auth/primitives — establishLoginSession & logout', () => {
   it('throws when the user has no role', async () => {
-    const [u] = await sqliteOf(db)
+    const [u] = await db
       .insert(user)
       .values({ name: 'N', email: 'norole@example.com', password: 'h', role: null })
       .returning()
@@ -492,7 +487,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
     expect(result.sid).toMatch(/^[0-9a-f-]+$/)
     expect(result.setCookie).toContain('__session=')
 
-    const rows = await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.id, result.sid))
+    const rows = await db.select().from(sessionTable).where(eq(sessionTable.id, result.sid))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.userId).toBe(u.id)
 
@@ -527,8 +522,8 @@ describe('auth/primitives — establishLoginSession & logout', () => {
     )
 
     expect(second.sid).not.toBe(first.sid)
-    expect(await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.id, first.sid))).toHaveLength(0)
-    expect(await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.id, second.sid))).toHaveLength(1)
+    expect(await db.select().from(sessionTable).where(eq(sessionTable.id, first.sid))).toHaveLength(0)
+    expect(await db.select().from(sessionTable).where(eq(sessionTable.id, second.sid))).toHaveLength(1)
   })
 })
 

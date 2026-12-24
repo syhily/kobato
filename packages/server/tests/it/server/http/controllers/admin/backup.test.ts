@@ -1,7 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { call, ORPCError } from '@orpc/server'
@@ -104,7 +103,7 @@ afterEach(async () => {
 })
 
 async function seedAdmin(): Promise<number> {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(user)
     .values({ name: 'Admin', email: 'admin@example.com', password: 'hashed', role: 'admin' })
     .returning({ id: user.id })
@@ -159,7 +158,7 @@ describe('adminBackupRouter.create', () => {
     expect(stored!.body.subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]))
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'backup_created'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_created'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('backup')
     expect(rows[0]!.resourceId).toBe(res.fileName)
@@ -204,7 +203,7 @@ describe('adminBackupRouter.create', () => {
     expect(s3Memory.store.has(`backup/${res.fileName}`)).toBe(true)
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'backup_created'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_created'))
     expect(rows).toHaveLength(1)
   })
   it('creates an encrypted .enc archive when a per-backup password override is given', async () => {
@@ -232,7 +231,7 @@ describe('adminBackupRouter.delete', () => {
     expect(s3Memory.store.has(storageKey)).toBe(false)
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'backup_deleted'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_deleted'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('backup')
     expect(rows[0]!.resourceId).toBe(created.timestamp)
@@ -264,7 +263,7 @@ describe('adminBackupRouter.restore', () => {
     ).toBe(false)
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'backup_restored'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_restored'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('backup')
     expect(rows[0]!.resourceId).toBe(created.timestamp)
@@ -658,7 +657,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
       await vi.waitFor(() => expect(restoreDeps.complete).toHaveBeenCalledWith(true, undefined))
 
       await flushAuditLog()
-      const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'backup_restored'))
+      const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_restored'))
       expect(rows).toHaveLength(1)
       expect(rows[0].resourceType).toBe('backup')
       expect(rows[0].resourceId).toBe('backup.db.tar.gz.enc')

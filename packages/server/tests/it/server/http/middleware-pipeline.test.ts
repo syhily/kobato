@@ -1,7 +1,6 @@
 import { siteUsesHttps } from '@kobato/api/floor/settings/csp'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -124,9 +123,9 @@ describe('anonymous session writes (P1-4)', () => {
     const app = new Hono<Env>()
     configureMiddleware(app)
     const db = getTestDb()
-    const rowsBefore = await sqliteOf(db).select({ id: sessionTable.id }).from(sessionTable)
+    const rowsBefore = await db.select({ id: sessionTable.id }).from(sessionTable)
     const res = await app.request('/health')
-    const rowsAfter = await sqliteOf(db).select({ id: sessionTable.id }).from(sessionTable)
+    const rowsAfter = await db.select({ id: sessionTable.id }).from(sessionTable)
     expect(rowsAfter.length).toBe(rowsBefore.length)
 
     const setCookies = res.headers.getSetCookie()
@@ -138,9 +137,9 @@ describe('anonymous session writes (P1-4)', () => {
     const app = new Hono<Env>()
     configureMiddleware(app)
     const db = getTestDb()
-    const rowsBefore = await sqliteOf(db).select({ id: sessionTable.id }).from(sessionTable)
+    const rowsBefore = await db.select({ id: sessionTable.id }).from(sessionTable)
     const res = await app.request('/health', { method: 'POST' })
-    const rowsAfter = await sqliteOf(db).select({ id: sessionTable.id }).from(sessionTable)
+    const rowsAfter = await db.select({ id: sessionTable.id }).from(sessionTable)
     expect(rowsAfter.length).toBe(rowsBefore.length)
 
     const setCookies = res.headers.getSetCookie()

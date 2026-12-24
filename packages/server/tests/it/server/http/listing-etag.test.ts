@@ -2,7 +2,6 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
@@ -52,7 +51,7 @@ async function seedPost(
   opts: Partial<typeof postTable.$inferInsert> & { body?: LexicalEditorState } = {},
 ): Promise<number> {
   const { body: postBody, ...meta } = opts
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({
       slug: meta.slug ?? `post-${Math.random().toString(36).slice(2)}`,
@@ -66,24 +65,21 @@ async function seedPost(
     })
     .returning({ id: postTable.id })
   const postId = rows[0]!.id
-  const revisions = await sqliteOf(db)
+  const revisions = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: postBody ?? body })
     .returning({ id: contentTable.id })
-  await sqliteOf(db).update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
   return postId
 }
 
 async function seedCategory(name: string, slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
-    .insert(categoryTable)
-    .values({ name, slug, cover: '' })
-    .returning({ id: categoryTable.id })
+  const rows = await db.insert(categoryTable).values({ name, slug, cover: '' }).returning({ id: categoryTable.id })
   return rows[0]!.id
 }
 
 async function seedTag(name: string, slug: string): Promise<number> {
-  const rows = await sqliteOf(db).insert(tagTable).values({ name, slug }).returning({ id: tagTable.id })
+  const rows = await db.insert(tagTable).values({ name, slug }).returning({ id: tagTable.id })
   return rows[0]!.id
 }
 
@@ -160,7 +156,7 @@ describe('listing representation ETags — same representation', () => {
     const categoryId = await seedCategory('general', 'general')
     const tagId = await seedTag('typescript', 'typescript')
     const postId = await seedPost({ slug: 'tagged', categoryId })
-    await sqliteOf(db).insert(postTag).values({ postId, tagId })
+    await db.insert(postTag).values({ postId, tagId })
 
     const category = await read<OkListing>('/public/content/posts/list', {
       scope: { type: 'category', slug: 'general' },
@@ -240,7 +236,7 @@ describe('listing representation ETags — a changed representation is 200', () 
     await seedPost({ slug: 'tagged', categoryId })
     const base = await read<OkListing>('/public/content/posts/list', { scope: { type: 'category', slug: 'general' } })
 
-    await sqliteOf(db).update(categoryTable).set({ name: 'renamed' }).where(eq(categoryTable.id, categoryId))
+    await db.update(categoryTable).set({ name: 'renamed' }).where(eq(categoryTable.id, categoryId))
     resetRpcCacheStore()
     const after = await read<OkListing>('/public/content/posts/list', {
       scope: { type: 'category', slug: 'general' },

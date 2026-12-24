@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
@@ -48,22 +47,20 @@ async function readPost(slug: string, ifNoneMatch?: string): Promise<Response> {
 
 async function seedCategory(name: string): Promise<void> {
   seq += 1
-  await sqliteOf(db)
-    .insert(categoryTable)
-    .values({ name, slug: `cat-${seq}`, cover: '' })
+  await db.insert(categoryTable).values({ name, slug: `cat-${seq}`, cover: '' })
 }
 
 async function seedPost(slug: string, title: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({ slug, title, published: true, publishedAt: new Date('2026-01-01T00:00:00.000Z') })
     .returning({ id: postTable.id })
   const postId = rows[0]!.id
-  const revisions = await sqliteOf(db)
+  const revisions = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: emptyLexicalBody() })
     .returning({ id: contentTable.id })
-  await sqliteOf(db).update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
   return postId
 }
 
@@ -108,7 +105,7 @@ describe('public content read cache', () => {
     expect(first.kind).toBe('ok')
     expect(first.payload?.post.title).toBe('Original Title')
 
-    await sqliteOf(db).update(postTable).set({ title: 'Changed Title' }).where(eq(postTable.id, postId))
+    await db.update(postTable).set({ title: 'Changed Title' }).where(eq(postTable.id, postId))
 
     const cached = await parseRpcJson<PostDetailResult>(await readPost('cached-post'))
     expect(cached.payload?.post.title).toBe('Original Title')

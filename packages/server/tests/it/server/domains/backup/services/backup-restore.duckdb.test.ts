@@ -1,7 +1,5 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
-import { engineOf } from '@kobato/db/duckdb/connection'
-import { sqliteOf as sqlite } from '@kobato/db/sqlite/database'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -60,16 +58,14 @@ afterAll(async () => {
 
 describe('backup and restore integration', () => {
   it('creates a two-file tar.gz archive (content + analytics) that round-trips through the storage backend', async () => {
-    sqlite(db)
-      .insert(category)
+    db.insert(category)
       .values({ name: 'BackupCat', slug: 'backup-cat', cover: '', description: '', sortOrder: 0 })
       .run()
     await seedAccessEvents(analyticsHandle, [
       { ts: new Date(), path: '/one', visitorHash: 'v1' },
       { ts: new Date(), path: '/two', visitorHash: 'v2' },
     ])
-    sqlite(db)
-      .insert(post)
+    db.insert(post)
       .values({
         slug: 'backup-post',
         title: 'バックアップ',
@@ -114,21 +110,21 @@ describe('backup and restore integration', () => {
     const { mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
     const { join } = await import('node:path')
-    const { openDatabase, closeDatabase, databaseOf, sqliteOf } = await import('@kobato/db/sqlite/database')
+    const { openDatabase, closeDatabase } = await import('@kobato/db/sqlite/database')
     const dir = mkdtempSync(join(tmpdir(), 'kobato-restore-it-'))
     const restored = openDatabase(join(dir, 'restored.db'))
     try {
       writeFileSync(restored.path, payload.content!)
-      const rows = sqliteOf(databaseOf(restored)).select().from(category).where(eq(category.slug, 'backup-cat')).all()
+      const rows = restored.db.select().from(category).where(eq(category.slug, 'backup-cat')).all()
       expect(rows).toHaveLength(1)
       expect(rows[0]!.name).toBe('BackupCat')
 
-      const restoredPosts = sqliteOf(databaseOf(restored)).select().from(post).where(eq(post.slug, 'backup-post')).all()
+      const restoredPosts = restored.db.select().from(post).where(eq(post.slug, 'backup-post')).all()
       expect(restoredPosts).toHaveLength(1)
       expect(restoredPosts[0]!.contentLanguage).toBe('ja')
       expect(restoredPosts[0]!.title).toBe('バックアップ')
 
-      const notices = sqliteOf(databaseOf(restored)).select().from(notification).all()
+      const notices = restored.db.select().from(notification).all()
       expect(notices).toHaveLength(1)
       expect(notices[0]).toMatchObject({
         title: 'Background task failed: backup',
@@ -145,7 +141,7 @@ describe('backup and restore integration', () => {
     writeFileSync(join(dir, 'restored.duckdb'), payload.analytics!)
     const restoredAnalytics = await openAnalyticsDatabase(join(dir, 'restored.duckdb'))
     try {
-      const result = await engineOf(restoredAnalytics).reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
+      const result = await restoredAnalytics.reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
       expect(Number(result.getRowObjects()[0]?.c)).toBe(2)
     } finally {
       await closeAnalyticsDatabase(restoredAnalytics)
@@ -161,7 +157,7 @@ describe('backup and restore integration', () => {
       try {
         const { copyFileSync } = await import('node:fs')
         copyFileSync(staged.content!, stagedDb.path)
-        const rows = sqliteOf(databaseOf(stagedDb)).select().from(category).where(eq(category.slug, 'backup-cat')).all()
+        const rows = stagedDb.db.select().from(category).where(eq(category.slug, 'backup-cat')).all()
         expect(rows).toHaveLength(1)
       } finally {
         closeDatabase(stagedDb)

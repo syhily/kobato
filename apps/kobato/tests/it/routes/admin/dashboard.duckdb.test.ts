@@ -1,7 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import {
@@ -65,7 +64,7 @@ async function seedPost(
   },
 ): Promise<number> {
   const draft = overrides.draft ?? false
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({
       slug: `post-${Math.random().toString(36).slice(2)}`,
@@ -83,15 +82,13 @@ async function seedPost(
 }
 
 async function seedComment(userId: number, overrides: Record<string, unknown> = {}): Promise<void> {
-  await sqliteOf(db)
-    .insert(commentTable)
-    .values({
-      type: 'post',
-      ownerId: 1,
-      userId,
-      content: 'hello',
-      ...overrides,
-    })
+  await db.insert(commentTable).values({
+    type: 'post',
+    ownerId: 1,
+    userId,
+    content: 'hello',
+    ...overrides,
+  })
 }
 
 async function seedVisits(): Promise<void> {

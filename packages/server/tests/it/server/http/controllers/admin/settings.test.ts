@@ -2,7 +2,6 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -22,16 +21,14 @@ const db = getTestDb()
 let adminId = 0
 
 async function seedBaselineSettings(): Promise<void> {
-  await sqliteOf(db)
-    .insert(setting)
-    .values([
-      { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity },
-      { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets },
-    ])
+  await db.insert(setting).values([
+    { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity },
+    { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets },
+  ])
 }
 
 async function seedAdmin(): Promise<number> {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(user)
     .values({ name: 'Admin', email: 'admin@example.com', password: 'hashed', role: 'admin' })
     .returning({ id: user.id })
@@ -81,11 +78,11 @@ describe('adminSettingsRouter.update', () => {
     })
     expect(unsafeCast<{ mail: Record<string, unknown> }>(res.section).mail).not.toHaveProperty('smtpPass')
 
-    const [row] = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.mail'))
+    const [row] = await db.select().from(setting).where(eq(setting.scope, 'blog.mail'))
     expect(unsafeCast<{ mail: { smtpPass: string } }>(row.data).mail.smtpPass).toMatch(/^enc2:/)
 
     await flushAuditLog()
-    const auditRows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'settings_updated'))
+    const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'settings_updated'))
     expect(auditRows).toHaveLength(1)
     expect(auditRows[0]!.resourceType).toBe('setting')
     expect(auditRows[0]!.resourceId).toBe('mail')
@@ -198,7 +195,7 @@ describe('adminSettingsRouter.update', () => {
 
   it('rejects storage patches with CONFLICT while a migration is in flight', async () => {
     const now = new Date()
-    await sqliteOf(db).insert(storageMigration).values({
+    await db.insert(storageMigration).values({
       id: 1,
       direction: 'local-to-s3',
       targetStorage: null,

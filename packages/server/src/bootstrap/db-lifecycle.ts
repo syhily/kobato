@@ -1,7 +1,7 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/public/notifications'
-import { closeDatabase, databaseOf, openDatabase } from '@kobato/db/sqlite/database'
+import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { defaultMigrationsFolder, migrateDatabase } from '@kobato/db/sqlite/migrate'
 
 import { rescheduleGeoipUpdate } from '../domains/analytics/geoip/scheduler'
@@ -105,13 +105,13 @@ function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
     postSwitchBackfill: async (db) => backfillStorageAssetUrls(db),
   })
   initAllBatchers(handle)
-  startLikeTokenSweep(databaseOf(handle))
+  startLikeTokenSweep(handle.db)
   return handle
 }
 
 async function initDatabase(): Promise<void> {
   const handle = wireDatabase(await engine.init())
-  sweepOrphanedJobRuns(databaseOf(handle))
+  sweepOrphanedJobRuns(handle.db)
 }
 
 let bootPromise: Promise<void> | null = null
@@ -200,17 +200,17 @@ export async function reopenDatabase(): Promise<DatabaseHandle> {
     return open
   }
   const handle = wireDatabase(await engine.init())
-  await initAnalyticsDatabase(databaseOf(handle))
+  await initAnalyticsDatabase(handle.db)
   return handle
 }
 
 export async function reopenDatabaseAndGetDb(): Promise<Database> {
   const handle = await reopenDatabase()
-  return databaseOf(handle)
+  return handle.db
 }
 
 export function getDb(): Database {
-  return databaseOf(engine.get())
+  return engine.get().db
 }
 
 export function getDatabaseHandle(): DatabaseHandle {

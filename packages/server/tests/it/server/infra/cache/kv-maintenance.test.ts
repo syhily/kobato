@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { session } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -30,18 +29,14 @@ describe('sweepExpiredKvEntries', () => {
     await setItem('feed', 'k:expired', { json: 1 }, { ttlSeconds: -60 })
     await setItem('feed', 'k:live', { json: 2 }, { ttlSeconds: 3600 })
     await setItem('feed', 'k:immortal', { json: 3 })
-    await sqliteOf(db)
-      .insert(oneTimeToken)
-      .values([
-        { key: 'comment:token:expired', payload: { json: {} }, expiresAt: past() },
-        { key: 'comment:token:live', payload: { json: {} }, expiresAt: future() },
-      ])
-    await sqliteOf(db)
-      .insert(session)
-      .values([
-        { id: 'expired-sid', data: { json: {} }, expiresAt: past() },
-        { id: 'live-sid', data: { json: {} }, expiresAt: future() },
-      ])
+    await db.insert(oneTimeToken).values([
+      { key: 'comment:token:expired', payload: { json: {} }, expiresAt: past() },
+      { key: 'comment:token:live', payload: { json: {} }, expiresAt: future() },
+    ])
+    await db.insert(session).values([
+      { id: 'expired-sid', data: { json: {} }, expiresAt: past() },
+      { id: 'live-sid', data: { json: {} }, expiresAt: future() },
+    ])
 
     await sweepExpiredKvEntries(db)
 
@@ -49,9 +44,9 @@ describe('sweepExpiredKvEntries', () => {
     await expect(getItemWithExpiry('feed', 'k:expired')).resolves.toBeNull()
     await expect(getItemWithExpiry('feed', 'k:live')).resolves.toMatchObject({ value: { json: 2 } })
     await expect(getItemWithExpiry('feed', 'k:immortal')).resolves.toMatchObject({ value: { json: 3 } })
-    const awaited1 = await sqliteOf(db).select({ key: oneTimeToken.key }).from(oneTimeToken)
+    const awaited1 = await db.select({ key: oneTimeToken.key }).from(oneTimeToken)
     expect(awaited1.map((row) => row.key)).toEqual(['comment:token:live'])
-    const awaited2 = await sqliteOf(db).select({ id: session.id }).from(session)
+    const awaited2 = await db.select({ id: session.id }).from(session)
     expect(awaited2.map((row) => row.id)).toEqual(['live-sid'])
   })
 
@@ -80,24 +75,22 @@ describe('sweepExpiredKvEntries', () => {
 
   it('is a no-op on empty storage', async () => {
     await sweepExpiredKvEntries(db)
-    expect(await sqliteOf(db).select().from(oneTimeToken)).toEqual([])
-    expect(await sqliteOf(db).select().from(session)).toEqual([])
+    expect(await db.select().from(oneTimeToken)).toEqual([])
+    expect(await db.select().from(session)).toEqual([])
     expect(await countEntryFiles('feed')).toBe(0)
   })
 })
 
 describe('session table — user FK cascade', () => {
   it('deletes the session rows when their user is deleted', async () => {
-    const [admin] = await sqliteOf(db)
+    const [admin] = await db
       .insert(user)
       .values({ name: 'Admin', email: 'admin@example.com', password: 'hashed', role: 'admin' })
       .returning({ id: user.id })
-    await sqliteOf(db)
-      .insert(session)
-      .values({ id: 'owned-sid', userId: admin.id, data: { json: {} }, expiresAt: future() })
+    await db.insert(session).values({ id: 'owned-sid', userId: admin.id, data: { json: {} }, expiresAt: future() })
 
-    await sqliteOf(db).delete(user)
+    await db.delete(user)
 
-    expect(await sqliteOf(db).select().from(session)).toEqual([])
+    expect(await db.select().from(session)).toEqual([])
   })
 })

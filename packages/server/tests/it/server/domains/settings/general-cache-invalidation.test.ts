@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,7 +42,7 @@ function seedInstalledSite(): void {
   if (!built.ok) {
     throw new Error(built.descriptor.fallbackMessage)
   }
-  sqliteOf(db).transaction(() => {
+  db.transaction(() => {
     seedInstallSections(db, built.rows, null)
   })
 }

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { liveEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page } from '@kobato/db/sqlite/schema/page'
@@ -27,29 +26,29 @@ let seq = 0
 
 async function seedScheduledPost(publishedAt: Date): Promise<number> {
   const key = ++seq
-  const [meta] = await sqliteOf(db)
+  const [meta] = await db
     .insert(post)
     .values({ slug: `post-${key}`, title: `Post ${key}` })
     .returning({ id: post.id })
-  const [rev] = await sqliteOf(db)
+  const [rev] = await db
     .insert(content)
     .values({ type: 'post', ownerId: meta.id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: content.id })
-  await sqliteOf(db).update(post).set({ publishedRevisionId: rev.id, publishedAt }).where(eq(post.id, meta.id))
+  await db.update(post).set({ publishedRevisionId: rev.id, publishedAt }).where(eq(post.id, meta.id))
   return meta.id
 }
 
 async function seedScheduledPage(publishedAt: Date): Promise<number> {
   const key = ++seq
-  const [meta] = await sqliteOf(db)
+  const [meta] = await db
     .insert(page)
     .values({ slug: `page-${key}`, title: `Page ${key}` })
     .returning({ id: page.id })
-  const [rev] = await sqliteOf(db)
+  const [rev] = await db
     .insert(content)
     .values({ type: 'page', ownerId: meta.id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: content.id })
-  await sqliteOf(db).update(page).set({ publishedRevisionId: rev.id, publishedAt }).where(eq(page.id, meta.id))
+  await db.update(page).set({ publishedRevisionId: rev.id, publishedAt }).where(eq(page.id, meta.id))
   return meta.id
 }
 
@@ -93,12 +92,12 @@ describe('scheduled-publish job', () => {
 
     await vi.advanceTimersByTimeAsync(HOUR_MS - 60_000)
     expect(await feedRowCount()).toBe(1)
-    expect(sqliteOf(db).select().from(post).where(liveEntityWhere(post)).all()).toHaveLength(0)
+    expect(db.select().from(post).where(liveEntityWhere(post)).all()).toHaveLength(0)
 
     await vi.advanceTimersByTimeAsync(60_000)
     expect(await feedRowCount()).toBe(0)
     expect(await getCounter('searchResult')).toBe(generationBefore + 1)
-    expect(sqliteOf(db).select().from(post).where(liveEntityWhere(post)).all()).toHaveLength(1)
+    expect(db.select().from(post).where(liveEntityWhere(post)).all()).toHaveLength(1)
   })
 
   it('re-arms to the next scheduled row after firing', async () => {

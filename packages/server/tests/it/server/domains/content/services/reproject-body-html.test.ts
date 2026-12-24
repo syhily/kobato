@@ -1,5 +1,4 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -16,7 +15,7 @@ const BODY = lexicalBodyWith([lexicalParagraph('你好，世界')])
 const UNREADABLE_BODY = [{ _type: 'block', _key: 'b1', children: [{ _type: 'span', _key: 's1', text: '旧格式' }] }]
 
 async function seedRevision(overrides: Partial<typeof contentTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: 1, revisionNo: 1, status: 'published', body: BODY, ...overrides })
     .returning({ id: contentTable.id })
@@ -24,7 +23,7 @@ async function seedRevision(overrides: Partial<typeof contentTable.$inferInsert>
 }
 
 function contentRow(id: number) {
-  return sqliteOf(db).select().from(contentTable).where(eq(contentTable.id, id)).all()[0]!
+  return db.select().from(contentTable).where(eq(contentTable.id, id)).all()[0]!
 }
 
 beforeEach(async () => {

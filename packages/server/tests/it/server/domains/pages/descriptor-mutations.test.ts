@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -10,7 +9,7 @@ import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 const db = getTestDb()
 
 async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageMetaTable)
     .values({
       slug: overrides.slug ?? `page-${Math.random().toString(36).slice(2)}`,
@@ -28,14 +27,14 @@ beforeEach(async () => {
 describe('pages/descriptor — createPageMeta / updatePageMeta validation', () => {
   it('rejects slugs that contain illegal characters', async () => {
     await expect(createPageMeta(db, { slug: 'About Me', title: 'x' }, null)).rejects.toBeInstanceOf(DomainError)
-    expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
+    expect(await db.select().from(pageMetaTable)).toHaveLength(0)
   })
 
   it('rejects reserved slugs that would shadow public routes', async () => {
     for (const slug of ['posts', 'cats', 'tags', 'admin', 'api']) {
       await expect(createPageMeta(db, { slug, title: 't' }, null)).rejects.toBeInstanceOf(DomainError)
     }
-    expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
+    expect(await db.select().from(pageMetaTable)).toHaveLength(0)
   })
 
   it('updatePageMeta tolerates a same-slug edit (no collision check fires)', async () => {
@@ -44,7 +43,7 @@ describe('pages/descriptor — createPageMeta / updatePageMeta validation', () =
     const dto = await updatePageMeta(db, { id: meta.id, slug: 'about', title: 'new' })
 
     expect(dto.title).toBe('new')
-    const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
+    const row = await db.select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
     expect(row[0]?.title).toBe('new')
     expect(row[0]?.slug).toBe('about')
   })
@@ -53,7 +52,7 @@ describe('pages/descriptor — createPageMeta / updatePageMeta validation', () =
     const dto = await createPageMeta(db, { title: 'New Page', published: true }, null)
 
     expect(dto.published).toBe(false)
-    const rows = await sqliteOf(db).select().from(pageMetaTable)
+    const rows = await db.select().from(pageMetaTable)
     expect(rows).toHaveLength(1)
     expect(rows[0]?.published).toBe(false)
   })
@@ -70,7 +69,7 @@ describe('pages/descriptor — createPageMeta / updatePageMeta validation', () =
 
     expect(dto.title).toBe('Updated')
     expect(dto.published).toBe(true)
-    const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
+    const row = await db.select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
     expect(row[0]?.published).toBe(true)
   })
 })

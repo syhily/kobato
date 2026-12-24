@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { call } from '@orpc/server'
@@ -23,7 +22,7 @@ afterEach(async () => {
 })
 
 async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(userTable)
     .values({
       name: opts.name ?? 'Alice',
@@ -37,7 +36,7 @@ async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Prom
 }
 
 async function userRow(id: number): Promise<typeof userTable.$inferSelect> {
-  const rows = await sqliteOf(db).select().from(userTable).where(eq(userTable.id, id))
+  const rows = await db.select().from(userTable).where(eq(userTable.id, id))
   return rows[0]!
 }
 
@@ -58,7 +57,7 @@ describe('admin users-crud controller', () => {
       expect(row.link).toBe('https://example.com')
 
       await flushAuditLog()
-      const auditRows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'user_updated'))
+      const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'user_updated'))
       expect(auditRows).toHaveLength(1)
       expect(auditRows[0]!.resourceId).toBe(String(id))
     })

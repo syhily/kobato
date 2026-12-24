@@ -2,7 +2,6 @@ import type { DeviceEnvBeacon } from '@kobato/api/contracts/public/analytics'
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { engineOf } from '@kobato/db/duckdb/connection'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -50,7 +49,7 @@ beforeEach(async () => {
   analyticsHandle = await createTestAnalyticsDb()
   __resetAnalyticsEngineForTests()
   __adoptAnalyticsHandleForTests(analyticsHandle)
-  await engineOf(analyticsHandle).writer.run('DELETE FROM device_env_client')
+  await analyticsHandle.writer.run('DELETE FROM device_env_client')
   initAllBatchers(handle)
 })
 
@@ -101,7 +100,7 @@ describe('DeviceEnvBeaconBatcher', () => {
     pushDeviceEnvBeacon(makeBeacon())
     expect(await flushDeviceEnvBeacons()).toEqual({ committed: 1, deadLettered: 0 })
 
-    const rows = await engineOf(analyticsHandle).reader.runAndReadAll(`
+    const rows = await analyticsHandle.reader.runAndReadAll(`
       SELECT
         event_id::VARCHAR AS eventId,
         screen_w AS screenW,
@@ -133,7 +132,7 @@ describe('DeviceEnvBeaconBatcher', () => {
     const result = await flushDeviceEnvBeacons()
     expect(result.deadLettered).toBe(0)
 
-    const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
+    const rows = await analyticsHandle.reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, viewport_w AS viewportW FROM device_env_client',
     )
     expect(rows.getRowObjects()).toEqual([{ eventId: EVENT_ID, viewportW: 100 }])
@@ -149,7 +148,7 @@ describe('DeviceEnvBeaconBatcher', () => {
     const result = await flushDeviceEnvBeacons()
     expect(result.deadLettered).toBe(0)
 
-    const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
+    const rows = await analyticsHandle.reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, viewport_w AS viewportW FROM device_env_client ORDER BY viewportW',
     )
     expect(rows.getRowObjects()).toEqual([
@@ -172,7 +171,7 @@ describe('DeviceEnvBeaconBatcher', () => {
       expect(await replayDeadLetterDeviceEnv(path)).toEqual({ replayed: 1, failed: 0 })
       await flushDeviceEnvBeacons()
 
-      const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
+      const rows = await analyticsHandle.reader.runAndReadAll(
         'SELECT event_id::VARCHAR AS eventId, has_static AS hasStatic FROM device_env_client',
       )
       expect(rows.getRowObjects()).toEqual([{ eventId: EVENT_ID, hasStatic: true }])

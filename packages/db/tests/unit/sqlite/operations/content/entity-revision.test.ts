@@ -1,16 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
+import type { Database } from '../../../../../src/sqlite/database'
 import type { ContentRow } from '../../../../../src/sqlite/types'
 
-import { sqliteOf } from '../../../../../src/sqlite/database'
 import {
   checkTokenConflict,
   lockMetaAndLoadLatest,
   MissingContentOwnerError,
 } from '../../../../../src/sqlite/operations/content/entity-revision'
 
-type RevisionTx = Parameters<Parameters<ReturnType<typeof sqliteOf>['transaction']>[0]>[0]
+type RevisionTx = Parameters<Parameters<Database['transaction']>[0]>[0]
 
 function contentRow(overrides: Partial<ContentRow> = {}): ContentRow {
   const now = overrides.createdAt ?? new Date('2026-05-01T00:00:00.000Z')

@@ -2,7 +2,6 @@ import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -43,7 +42,7 @@ function seedInstalledSite(overrides: { locale: 'zh-TW'; timeZone: string; maxRe
     }
     return row
   })
-  sqliteOf(db).transaction(() => {
+  db.transaction(() => {
     seedInstallSections(db, rows, null)
   })
 }

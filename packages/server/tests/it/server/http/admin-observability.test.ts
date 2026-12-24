@@ -1,7 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { eq } from 'drizzle-orm'
@@ -125,7 +124,7 @@ async function storedObservability(): Promise<{
   verifiedFingerprint?: string
   provisionedFingerprint?: string
 }> {
-  const rows = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.observability'))
+  const rows = await db.select().from(setting).where(eq(setting.scope, 'blog.observability'))
   const data = rows[0] === undefined ? undefined : unsafeCast<{ observability?: Record<string, unknown> }>(rows[0].data)
   const observability = data?.observability
   return {
@@ -150,7 +149,7 @@ beforeEach(async () => {
   runtimeMock.stopTraceRuntime.mockResolvedValue(undefined)
   registerSectionChangeHandler('observability', syncObservabilityRuntime)
 
-  await sqliteOf(db).insert(userTable).values({
+  await db.insert(userTable).values({
     id: 1,
     name: 'Admin',
     email: 'admin@example.com',
@@ -229,21 +228,12 @@ describe('admin.observability.testConnection', () => {
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalled()
 
     await flushAuditLog()
-    const tested = await sqliteOf(db)
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.action, 'observability_connection_tested'))
+    const tested = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_connection_tested'))
     expect(tested).toHaveLength(1)
     expect(tested[0]?.details).toMatchObject({ provision: 'failed' })
-    const failed = await sqliteOf(db)
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.action, 'observability_provisioning_failed'))
+    const failed = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_provisioning_failed'))
     expect(failed).toHaveLength(1)
-    const provisioned = await sqliteOf(db)
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.action, 'observability_assets_provisioned'))
+    const provisioned = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_assets_provisioned'))
     expect(provisioned).toHaveLength(0)
   })
 
@@ -276,10 +266,7 @@ describe('admin.observability.testConnection', () => {
     expect(response.status).toBe(200)
     await flushAuditLog()
 
-    const rows = await sqliteOf(db)
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.action, 'observability_connection_tested'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_connection_tested'))
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ resourceType: 'observability', resourceId: 'my-site' })
     expect(rows[0]?.details).toMatchObject({ provision: 'succeeded', dashboards: 4, rumToken: 'created' })
@@ -320,10 +307,7 @@ describe('admin.observability.provision', () => {
     expect(site?.provisionedFingerprint).toBe(result.provisionedFingerprint)
 
     await flushAuditLog()
-    const rows = await sqliteOf(db)
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.action, 'observability_assets_provisioned'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'observability_assets_provisioned'))
     expect(rows).toHaveLength(1)
   })
 })

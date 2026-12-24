@@ -6,7 +6,6 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import type { AnalyticsHandle } from '../../../src/duckdb/connection'
 
 import { runAnalyticsBlobMigrationAtBoot } from '../../../src/duckdb/blob-migration'
-import { engineOf } from '../../../src/duckdb/connection'
 import { openAnalyticsDatabase } from '../../../src/duckdb/database'
 import { defaultAnalyticsMigrationsFolder } from '../../../src/duckdb/migrate'
 import { findSettingByScope, upsertSetting } from '../../../src/sqlite/operations/system/setting'
@@ -47,16 +46,15 @@ CREATE TABLE access_log (
 let handle: AnalyticsHandle
 
 async function tableExists(name: string): Promise<boolean> {
-  const result = await engineOf(handle).reader.runAndReadAll(
-    `SELECT count(*) AS c FROM duckdb_tables() WHERE table_name = ?`,
-    [name],
-  )
+  const result = await handle.reader.runAndReadAll(`SELECT count(*) AS c FROM duckdb_tables() WHERE table_name = ?`, [
+    name,
+  ])
   return Number(result.getRowObjects()[0]?.c ?? 0) > 0
 }
 
 async function seedLegacyRows(): Promise<void> {
-  await engineOf(handle).writer.run(LEGACY_DDL)
-  await engineOf(handle).writer.run(
+  await handle.writer.run(LEGACY_DDL)
+  await handle.writer.run(
     `INSERT INTO access_log (ts, visitor_hash, session_id, ip, path, entity_type, entity_id, referer, referer_host,
       country, region, city, latitude, longitude, timezone, language, ua, browser, browser_version, os, os_version,
       device, device_type, is_bot)
@@ -90,7 +88,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     await runAnalyticsBlobMigrationAtBoot(db, handle)
 
     expect(await tableExists('access_log')).toBe(false)
-    const rows = await engineOf(handle).reader.runAndReadAll(
+    const rows = await handle.reader.runAndReadAll(
       `SELECT index1, is_bot, blob1, blob2, blob3, blob5, blob7, blob9, blob12, blob13, blob16,
               double1, double2, epoch_ms(timestamp) AS ms
        FROM access_events ORDER BY blob1`,
@@ -130,7 +128,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
   it('keeps live events written between a failed run and its retry', async () => {
     await seedLegacyRows()
 
-    await engineOf(handle).writer.run('DROP TABLE access_events')
+    await handle.writer.run('DROP TABLE access_events')
     await runAnalyticsBlobMigrationAtBoot(db, handle)
     expect(await tableExists('access_log')).toBe(true)
     expect(findSettingByScope(db, 'system.analytics-blob-migration')).toBeNull()
@@ -139,8 +137,8 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
       join(defaultAnalyticsMigrationsFolder(), '20261123020640_initial_analytics_schema', 'migration.sql'),
       'utf8',
     )
-    await engineOf(handle).writer.run(baseline.split('--> statement-breakpoint')[0]!)
-    await engineOf(handle).writer.run(
+    await handle.writer.run(baseline.split('--> statement-breakpoint')[0]!)
+    await handle.writer.run(
       `INSERT INTO access_events (event_id, index1, timestamp, is_bot, blob1, blob5)
        VALUES (uuid(), '', to_timestamp(1768000200), FALSE, '/live', 'live-visitor')`,
     )
@@ -148,7 +146,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     await runAnalyticsBlobMigrationAtBoot(db, handle)
 
     expect(await tableExists('access_log')).toBe(false)
-    const rows = await engineOf(handle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events ORDER BY blob1')
+    const rows = await handle.reader.runAndReadAll('SELECT blob1 AS path FROM access_events ORDER BY blob1')
     expect(rows.getRowObjects().map((row) => row.path)).toEqual(['/', '/live', '/post/hello'])
     expect(findSettingByScope(db, 'system.analytics-blob-migration')).not.toBeNull()
   })
@@ -165,7 +163,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     await runAnalyticsBlobMigrationAtBoot(db, handle)
 
     expect(await tableExists('access_log')).toBe(false)
-    const rows = await engineOf(handle).reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
+    const rows = await handle.reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
     expect(Number(rows.getRowObjects()[0]?.c)).toBe(2)
     const flag = findSettingByScope(db, 'system.analytics-blob-migration')
     expect(unsafeCast<{ migratedRows: number }>(flag!.data).migratedRows).toBe(2)
@@ -175,13 +173,13 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     await seedLegacyRows()
     await runAnalyticsBlobMigrationAtBoot(db, handle)
 
-    await engineOf(handle).writer.run(
+    await handle.writer.run(
       `INSERT INTO access_events (event_id, index1, timestamp, is_bot, blob1)
        VALUES (uuid(), '', to_timestamp(1768000100), FALSE, '/after')`,
     )
     await runAnalyticsBlobMigrationAtBoot(db, handle)
 
-    const rows = await engineOf(handle).reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
+    const rows = await handle.reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
     expect(Number(rows.getRowObjects()[0]?.c)).toBe(3)
   })
 
@@ -189,7 +187,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     await runAnalyticsBlobMigrationAtBoot(db, handle)
 
     expect(await tableExists('access_events')).toBe(true)
-    const rows = await engineOf(handle).reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
+    const rows = await handle.reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
     expect(Number(rows.getRowObjects()[0]?.c)).toBe(0)
     expect(findSettingByScope(db, 'system.analytics-blob-migration')).not.toBeNull()
   })
@@ -201,12 +199,10 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
       await runAnalyticsBlobMigrationAtBoot(db, memory)
       expect(findSettingByScope(db, 'system.analytics-blob-migration')).toBeNull()
     } finally {
-      await engineOf(memory)
-        .writer.run('CHECKPOINT')
-        .catch(() => undefined)
-      engineOf(memory).writer.closeSync()
-      engineOf(memory).reader.closeSync()
-      engineOf(memory).instance.closeSync()
+      await memory.writer.run('CHECKPOINT').catch(() => undefined)
+      memory.writer.closeSync()
+      memory.reader.closeSync()
+      memory.instance.closeSync()
     }
   })
 })

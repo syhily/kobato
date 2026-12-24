@@ -1,7 +1,6 @@
 import type { ServerType } from '@hono/node-server'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { deleteOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -41,7 +40,7 @@ beforeAll(async () => {
   if (!built.ok) {
     throw new Error(`expected install seed rows, got: ${built.descriptor.fallbackMessage}`)
   }
-  sqliteOf(getTestDb()).transaction(() => {
+  getTestDb().transaction(() => {
     seedInstallSections(getTestDb(), built.rows, null)
   })
 })
@@ -123,7 +122,7 @@ describe('bootstrap/start-kobato over the real engine', () => {
       warmContentRenderCaches({ slug: 'boot-order-warm', title: 'Boot Order Warm', summary: '', cover: '' }),
     ).not.toThrow()
 
-    const [seeded] = await sqliteOf(getTestDb())
+    const [seeded] = await getTestDb()
       .insert(userTable)
       .values({ name: 'Boot Order', email: 'boot@example.com', password: 'not-a-real-hash', role: 'admin' })
       .returning({ id: userTable.id })

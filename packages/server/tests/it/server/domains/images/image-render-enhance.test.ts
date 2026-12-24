@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -17,7 +16,7 @@ beforeEach(async () => {
 })
 
 async function seedImage(overrides: Partial<typeof image.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(image)
     .values({
       storagePath: 'images/categories/coding.jpg',

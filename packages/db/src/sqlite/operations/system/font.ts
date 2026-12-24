@@ -5,11 +5,10 @@ import { eq, inArray } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { FontRow, NewFont } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { font } from '../../schema/font'
 
 export async function listFontRows(db: Database): Promise<FontRow[]> {
-  return sqliteOf(db).select().from(font).orderBy(font.createdAt)
+  return db.select().from(font).orderBy(font.createdAt)
 }
 
 export async function findFontRowsByIds(db: Database, ids: readonly string[]): Promise<Map<string, FontRow>> {
@@ -17,7 +16,7 @@ export async function findFontRowsByIds(db: Database, ids: readonly string[]): P
     return new Map()
   }
   const unique = [...new Set(ids)]
-  const rows = await sqliteOf(db).select().from(font).where(inArray(font.id, unique))
+  const rows = await db.select().from(font).where(inArray(font.id, unique))
   const byId = new Map<string, FontRow>()
   for (const row of rows) {
     byId.set(row.id, row)
@@ -26,17 +25,17 @@ export async function findFontRowsByIds(db: Database, ids: readonly string[]): P
 }
 
 export async function findFontByHash(db: Database, hash: string): Promise<FontRow | null> {
-  const rows = await sqliteOf(db).select().from(font).where(eq(font.hash, hash)).limit(1)
+  const rows = await db.select().from(font).where(eq(font.hash, hash)).limit(1)
   return rows[0] ?? null
 }
 
 export async function insertFont(db: Database, values: NewFont): Promise<FontRow> {
-  const rows = await sqliteOf(db).insert(font).values(values).returning()
+  const rows = await db.insert(font).values(values).returning()
   return rows[0]!
 }
 
 export async function deleteFontRowById(db: Database, id: string): Promise<void> {
-  await sqliteOf(db).delete(font).where(eq(font.id, id))
+  await db.delete(font).where(eq(font.id, id))
 }
 
 export interface FontPackageUpdate {
@@ -49,10 +48,10 @@ export interface FontPackageUpdate {
 }
 
 export async function updateFontPackage(db: Database, id: string, values: FontPackageUpdate): Promise<void> {
-  await sqliteOf(db).update(font).set(values).where(eq(font.id, id))
+  await db.update(font).set(values).where(eq(font.id, id))
 }
 
 export async function findFontById(db: Database, id: string): Promise<FontRow | null> {
-  const rows = await sqliteOf(db).select().from(font).where(eq(font.id, id)).limit(1)
+  const rows = await db.select().from(font).where(eq(font.id, id)).limit(1)
   return rows[0] ?? null
 }

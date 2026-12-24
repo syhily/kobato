@@ -1,5 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { databaseOf } from '@kobato/db/sqlite/database'
 import { Hono } from 'hono'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -17,7 +16,7 @@ const sessionStorageModule = await import('../../../../../src/domains/auth/sessi
 const clientAddressModule = await import('@kobato/api/client/client-address')
 
 describe('requestContextMiddleware', () => {
-  const fakeDb = databaseOf(getTestDatabaseHandle())
+  const fakeDb = getTestDatabaseHandle().db
 
   const resolveSessionContext = vi.spyOn(sessionContextModule, 'resolveSessionContext').mockImplementation(async () => {
     const user = adminUser()

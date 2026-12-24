@@ -1,5 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
@@ -81,7 +80,7 @@ async function mintSetupToken(): Promise<string> {
 }
 
 async function seedAdminRow() {
-  await sqliteOf(db).insert(user).values({
+  await db.insert(user).values({
     name: 'Admin',
     email: 'admin@example.com',
     password: 'not-a-real-hash',
@@ -326,13 +325,11 @@ describe('routes/setup', () => {
     })
 
     it('blocks install once the verified setup token expired, without minting a fresh one', async () => {
-      await sqliteOf(db)
-        .insert(oneTimeToken)
-        .values({
-          key: 'setup_token',
-          payload: 'expired-token',
-          expiresAt: new Date(Date.now() - 1000),
-        })
+      await db.insert(oneTimeToken).values({
+        key: 'setup_token',
+        payload: 'expired-token',
+        expiresAt: new Date(Date.now() - 1000),
+      })
 
       const formData = new FormData()
       formData.set('intent', 'install')
@@ -359,18 +356,16 @@ describe('routes/setup', () => {
       expect(unsafeCast<{ messageKey?: string }>(data?.errorDescriptor)?.messageKey).toBe(
         'auth.setup.error.tokenExpired',
       )
-      const rows = await sqliteOf(db).select().from(oneTimeToken)
+      const rows = await db.select().from(oneTimeToken)
       expect(rows[0]?.payload).toBe('expired-token')
     })
 
     it('blocks install when the live token was re-minted after verification', async () => {
-      await sqliteOf(db)
-        .insert(oneTimeToken)
-        .values({
-          key: 'setup_token',
-          payload: 're-minted-token',
-          expiresAt: new Date(Date.now() + 60_000),
-        })
+      await db.insert(oneTimeToken).values({
+        key: 'setup_token',
+        payload: 're-minted-token',
+        expiresAt: new Date(Date.now() + 60_000),
+      })
 
       const formData = new FormData()
       formData.set('intent', 'install')

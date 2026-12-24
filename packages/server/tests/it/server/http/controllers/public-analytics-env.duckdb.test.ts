@@ -1,7 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { engineOf } from '@kobato/db/duckdb/connection'
 import { call } from '@orpc/server'
 import { Hono } from 'hono'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
@@ -35,7 +34,7 @@ beforeEach(async () => {
   __resetAnalyticsEngineForTests()
   __adoptAnalyticsHandleForTests(analyticsHandle)
   initAllBatchers(getTestDatabaseHandle())
-  await engineOf(analyticsHandle).writer.run('DELETE FROM device_env_client')
+  await analyticsHandle.writer.run('DELETE FROM device_env_client')
   __resetRateLimitsForTests()
 })
 
@@ -53,7 +52,7 @@ async function record(input: unknown, clientAddress = '127.0.0.1') {
 
 async function deviceEnvRows(): Promise<Record<string, unknown>[]> {
   await flushDeviceEnvBeacons()
-  const result = await engineOf(analyticsHandle).reader.runAndReadAll(`
+  const result = await analyticsHandle.reader.runAndReadAll(`
     SELECT event_id::VARCHAR AS eventId, screen_w AS screenW, dpr, pointer,
       color_scheme AS colorScheme, net_effective_type AS netEffectiveType,
       locale, timezone, has_static AS hasStatic

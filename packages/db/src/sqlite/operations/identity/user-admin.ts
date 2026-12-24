@@ -4,7 +4,6 @@ import { and, count, desc, eq, inArray, isNull, max, or, sql } from 'drizzle-orm
 
 import type { Database } from '../../database'
 
-import { sqliteOf } from '../../database'
 import { likeEscape } from '../../like-escape'
 import { comment } from '../../schema/comment'
 import { page } from '../../schema/page'
@@ -70,7 +69,7 @@ function buildAdminUsersConditions(filters: AdminUsersListFilters) {
 
 export async function countAdminUsers(db: Database, filters: AdminUsersListFilters): Promise<number> {
   const conditions = buildAdminUsersConditions(filters)
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ counts: count() })
     .from(user)
     .where(conditions.length ? and(...conditions) : undefined)
@@ -96,7 +95,7 @@ async function aggregateCommentStats(db: Database, userIds: readonly number[]): 
   if (userIds.length === 0) {
     return stats
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       userId: comment.userId,
       commentCount: sql<number>`COUNT(*) FILTER (WHERE ${comment.deletedAt} IS NULL)`.mapWith(Number),
@@ -132,7 +131,7 @@ export async function listAdminUsers(
     const commentCountSql = sql<number>`COUNT(${comment.id}) FILTER (WHERE ${comment.deletedAt} IS NULL)`.mapWith(
       Number,
     )
-    const rows = await sqliteOf(db)
+    const rows = await db
       .select({
         id: user.id,
         name: user.name,
@@ -176,7 +175,7 @@ export async function listAdminUsers(
     )
   }
 
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       id: user.id,
       name: user.name,
@@ -219,7 +218,7 @@ export async function listAdminUsers(
 }
 
 export async function findAdminUserById(db: Database, id: number): Promise<AdminUserRow | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       id: user.id,
       name: user.name,

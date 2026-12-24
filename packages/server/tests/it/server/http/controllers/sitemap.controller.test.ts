@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { eq } from 'drizzle-orm'
@@ -38,15 +37,15 @@ interface SitemapNotModified {
 }
 
 async function seedPublishedPost(slug: string): Promise<void> {
-  const [meta] = await sqliteOf(db)
+  const [meta] = await db
     .insert(postTable)
     .values({ slug, title: slug, summary: '', published: true, publishedAt: new Date('2020-01-01'), visible: true })
     .returning({ id: postTable.id })
-  const [revision] = await sqliteOf(db)
+  const [revision] = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: meta!.id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await sqliteOf(db).update(postTable).set({ publishedRevisionId: revision!.id }).where(eq(postTable.id, meta!.id))
+  await db.update(postTable).set({ publishedRevisionId: revision!.id }).where(eq(postTable.id, meta!.id))
 }
 
 async function callSitemap(input: Record<string, unknown>): Promise<Response> {

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -31,7 +30,7 @@ afterAll(async () => {
 })
 
 async function seedUser(overrides: Partial<typeof user.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({
       name: 'Commenter',
@@ -45,7 +44,7 @@ async function seedUser(overrides: Partial<typeof user.$inferInsert> = {}): Prom
 }
 
 async function seedPost(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug,
@@ -59,7 +58,7 @@ async function seedPost(slug: string): Promise<number> {
 }
 
 async function seedComment(userId: number, ownerId: number, isPending: boolean): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(comment)
     .values({
       type: 'post',

@@ -1,6 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { analyticsReaderOf } from '../../../../src/duckdb/connection'
 import { queryCounters } from '../../../../src/duckdb/queries/counters'
 import {
   clearAccessEvents,
@@ -40,7 +39,7 @@ describe('analytics counters from raw access_events', () => {
       { ts: dateAt('2026-01-14T11:59:59.000Z'), visitorHash: 'c', path: '/', country: 'US' },
     ])
 
-    const result = await queryCounters(analyticsReaderOf(handle), { range: { startAt, endAt: now } })
+    const result = await queryCounters(handle.reader, { range: { startAt, endAt: now } })
 
     expect(result).toEqual({ visits: 2, visitors: 2, referers: 0 })
   })
@@ -57,7 +56,7 @@ describe('analytics counters from raw access_events', () => {
       { ts: dateAt('2026-01-15T07:00:00.000Z'), visitorHash: 'e', path: '/', refererHost: '', country: 'US' },
     ])
 
-    const result = await queryCounters(analyticsReaderOf(handle), { range: { startAt, endAt: now } })
+    const result = await queryCounters(handle.reader, { range: { startAt, endAt: now } })
 
     expect(result).toEqual({ visits: 5, visitors: 5, referers: 2 })
   })
@@ -71,7 +70,7 @@ describe('analytics counters from raw access_events', () => {
       { ts: dateAt('2026-01-15T10:00:00.000Z'), visitorHash: 'bot', path: '/', isBot: true, country: 'US' },
     ])
 
-    const result = await queryCounters(analyticsReaderOf(handle), { range: { startAt, endAt: now } })
+    const result = await queryCounters(handle.reader, { range: { startAt, endAt: now } })
 
     expect(result).toEqual({ visits: 1, visitors: 1, referers: 0 })
   })
@@ -85,7 +84,7 @@ describe('analytics counters from raw access_events', () => {
       { ts: dateAt('2026-01-15T10:00:00.000Z'), visitorHash: 'b', path: '/', country: 'CN' },
     ])
 
-    const result = await queryCounters(analyticsReaderOf(handle), { range: { startAt, endAt: now }, country: 'US' })
+    const result = await queryCounters(handle.reader, { range: { startAt, endAt: now }, country: 'US' })
 
     expect(result).toEqual({ visits: 1, visitors: 1, referers: 0 })
   })
@@ -114,7 +113,7 @@ describe('analytics counters from raw access_events', () => {
       { ts: dateAt('2026-01-15T09:00:00.000Z'), visitorHash: 'c', path: '/', country: 'US' },
     ])
 
-    const result = await queryCounters(analyticsReaderOf(handle), {
+    const result = await queryCounters(handle.reader, {
       range: { startAt, endAt: now },
       entityType: 'post',
       entityId: 1,
@@ -133,7 +132,7 @@ describe('analytics counters from raw access_events', () => {
       { ts: dateAt('2026-01-15T09:00:00.000Z'), visitorHash: 'c', path: '/', country: 'DE' },
     ])
 
-    const result = await queryCounters(analyticsReaderOf(handle), { range: { startAt, endAt: now }, country: 'US,CN' })
+    const result = await queryCounters(handle.reader, { range: { startAt, endAt: now }, country: 'US,CN' })
 
     expect(result).toEqual({ visits: 2, visitors: 2, referers: 0 })
   })
@@ -148,10 +147,10 @@ describe('analytics counters from raw access_events', () => {
       { ts: dateAt('2026-01-15T09:00:00.000Z'), visitorHash: 'c', path: '/', country: null },
     ])
 
-    const excluded = await queryCounters(analyticsReaderOf(handle), { range: { startAt, endAt: now } })
+    const excluded = await queryCounters(handle.reader, { range: { startAt, endAt: now } })
     expect(excluded).toEqual({ visits: 1, visitors: 1, referers: 0 })
 
-    const included = await queryCounters(analyticsReaderOf(handle), {
+    const included = await queryCounters(handle.reader, {
       range: { startAt, endAt: now },
       includeUnknown: true,
     })

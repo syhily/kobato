@@ -14,7 +14,6 @@ import {
 
 import type { AnalyticsWriter } from './connection'
 
-import { writerConnection } from './connection'
 import { runInAnalyticsWriterTransaction } from './transaction'
 
 export interface DeviceEnvServerRow {
@@ -163,7 +162,7 @@ async function appendRows(
     return
   }
   await runInAnalyticsWriterTransaction(writer, async () => {
-    const connection = writerConnection(writer)
+    const connection = writer
     const appender = await connection.createAppender(table)
     try {
       for (let offset = 0; offset < rowCount; offset += 2048) {
@@ -190,7 +189,7 @@ export async function appendDeviceEnvClientRows(writer: AnalyticsWriter, rows: D
 }
 
 export async function existingDeviceEnvEventIds(writer: AnalyticsWriter, eventIds: string[]): Promise<Set<string>> {
-  const connection = writerConnection(writer)
+  const connection = writer
   const found = new Set<string>()
   for (let offset = 0; offset < eventIds.length; offset += 2048) {
     const slice = eventIds.slice(offset, offset + 2048)

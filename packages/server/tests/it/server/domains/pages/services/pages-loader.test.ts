@@ -1,7 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
@@ -30,7 +29,7 @@ async function seedPost(opts: {
   deletedAt?: Date | null
   withRevision?: boolean
 }): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({
       slug: opts.slug,
@@ -44,11 +43,11 @@ async function seedPost(opts: {
     .returning({ id: postTable.id })
   const postId = rows[0]!.id
   if (opts.withRevision ?? true) {
-    const revisions = await sqliteOf(db)
+    const revisions = await db
       .insert(contentTable)
       .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: [] })
       .returning({ id: contentTable.id })
-    await sqliteOf(db).update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+    await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
   }
   return postId
 }
@@ -60,7 +59,7 @@ async function seedPage(opts: {
   body?: LexicalEditorState
   draftBody?: LexicalEditorState
 }): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageTable)
     .values({
       slug: opts.slug,
@@ -72,7 +71,7 @@ async function seedPage(opts: {
     .returning({ id: pageTable.id })
   const pageId = rows[0]!.id
   if (opts.published ?? true) {
-    const revisions = await sqliteOf(db)
+    const revisions = await db
       .insert(contentTable)
       .values({
         type: 'page',
@@ -82,18 +81,16 @@ async function seedPage(opts: {
         body: opts.body ?? lexicalBodyWith([]),
       })
       .returning({ id: contentTable.id })
-    await sqliteOf(db).update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+    await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
   }
   if (opts.draftBody !== undefined) {
-    await sqliteOf(db)
-      .insert(contentTable)
-      .values({
-        type: 'page',
-        ownerId: pageId,
-        revisionNo: (opts.published ?? true) ? 2 : 1,
-        status: 'draft',
-        body: opts.draftBody,
-      })
+    await db.insert(contentTable).values({
+      type: 'page',
+      ownerId: pageId,
+      revisionNo: (opts.published ?? true) ? 2 : 1,
+      status: 'draft',
+      body: opts.draftBody,
+    })
   }
   return pageId
 }

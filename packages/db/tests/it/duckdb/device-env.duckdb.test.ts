@@ -7,7 +7,6 @@ import { afterAll, describe, expect, it } from 'vitest'
 import type { AnalyticsHandle } from '../../../src/duckdb/connection'
 import type { DeviceEnvClientRow, DeviceEnvServerRow } from '../../../src/duckdb/device-env'
 
-import { analyticsWriterOf, engineOf } from '../../../src/duckdb/connection'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../../src/duckdb/database'
 import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '../../../src/duckdb/device-env'
 
@@ -35,7 +34,7 @@ async function close(handle: AnalyticsHandle): Promise<void> {
 }
 
 async function tableNames(handle: AnalyticsHandle): Promise<string[]> {
-  const result = await engineOf(handle).reader.runAndReadAll(
+  const result = await handle.reader.runAndReadAll(
     `SELECT table_name FROM duckdb_tables() WHERE table_name LIKE 'device_env_%' ORDER BY table_name`,
   )
   return result.getRowObjects().map((row) => unsafeCast<string>(row.table_name))
@@ -104,27 +103,25 @@ describe('device_env DDL', () => {
 
     const first = await openAt(analyticsPath)
     expect(await tableNames(first)).toEqual(['device_env_client', 'device_env_server'])
-    await appendDeviceEnvServerRows(analyticsWriterOf(first), [serverRow()])
+    await appendDeviceEnvServerRows(first.writer, [serverRow()])
     await close(first)
 
     const second = await openAt(analyticsPath)
     expect(await tableNames(second)).toEqual(['device_env_client', 'device_env_server'])
-    const rows = await engineOf(second).reader.runAndReadAll(
-      'SELECT event_id::VARCHAR AS eventId FROM device_env_server',
-    )
+    const rows = await second.reader.runAndReadAll('SELECT event_id::VARCHAR AS eventId FROM device_env_server')
     expect(rows.getRowObjects()).toEqual([{ eventId: '00000000-0000-4000-8000-000000000001' }])
   })
 
   it('applies the declared defaults when a column is omitted', async () => {
     const handle = await openAt(join(tempDir(), 'analytics.duckdb'))
-    await engineOf(handle).writer.run(
+    await handle.writer.run(
       `INSERT INTO device_env_server (event_id, timestamp) VALUES ('00000000-0000-4000-8000-000000000002', to_timestamp(0))`,
     )
-    await engineOf(handle).writer.run(
+    await handle.writer.run(
       `INSERT INTO device_env_client (event_id, timestamp, has_static) VALUES ('00000000-0000-4000-8000-000000000002', to_timestamp(0), false)`,
     )
 
-    const serverRows = await engineOf(handle).reader.runAndReadAll(`
+    const serverRows = await handle.reader.runAndReadAll(`
       SELECT
         event_id::VARCHAR AS eventId,
         epoch_ms(timestamp) AS ts,
@@ -156,7 +153,7 @@ describe('device_env DDL', () => {
         acceptLanguage: '',
       },
     ])
-    const clientRows = await engineOf(handle).reader.runAndReadAll(`
+    const clientRows = await handle.reader.runAndReadAll(`
       SELECT
         event_id::VARCHAR AS eventId,
         epoch_ms(timestamp) AS ts,
@@ -218,7 +215,7 @@ describe('device_env DDL', () => {
 describe('device_env append', () => {
   it('round-trips every device_env_server column', async () => {
     const handle = await openAt(join(tempDir(), 'analytics.duckdb'))
-    await appendDeviceEnvServerRows(analyticsWriterOf(handle), [
+    await appendDeviceEnvServerRows(handle.writer, [
       serverRow({ eventId: '00000000-0000-4000-8000-000000000001', timestamp: new Date('2026-01-01T00:00:00Z') }),
       serverRow({
         eventId: '00000000-0000-4000-8000-000000000002',
@@ -250,7 +247,7 @@ describe('device_env append', () => {
       },
     ])
 
-    const result = await engineOf(handle).reader.runAndReadAll(`
+    const result = await handle.reader.runAndReadAll(`
       SELECT
         event_id::VARCHAR AS eventId,
         epoch_ms(timestamp) AS ts,
@@ -315,7 +312,7 @@ describe('device_env append', () => {
 
   it('round-trips every device_env_client column, NULLs included', async () => {
     const handle = await openAt(join(tempDir(), 'analytics.duckdb'))
-    await appendDeviceEnvClientRows(analyticsWriterOf(handle), [
+    await appendDeviceEnvClientRows(handle.writer, [
       clientRow(),
       clientRow({
         eventId: '00000000-0000-4000-8000-000000000002',
@@ -345,7 +342,7 @@ describe('device_env append', () => {
       }),
     ])
 
-    const result = await engineOf(handle).reader.runAndReadAll(`
+    const result = await handle.reader.runAndReadAll(`
       SELECT
         event_id::VARCHAR AS eventId,
         epoch_ms(timestamp) AS ts,
@@ -438,9 +435,9 @@ describe('device_env append', () => {
         hasStatic: false,
       }),
     )
-    await appendDeviceEnvClientRows(analyticsWriterOf(handle), rows)
+    await appendDeviceEnvClientRows(handle.writer, rows)
 
-    const result = await engineOf(handle).reader.runAndReadAll('SELECT count(*) AS c FROM device_env_client')
+    const result = await handle.reader.runAndReadAll('SELECT count(*) AS c FROM device_env_client')
     expect(result.getRowObjects()[0]?.c).toBe(2050n)
   })
 })

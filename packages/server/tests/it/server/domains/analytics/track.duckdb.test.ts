@@ -2,8 +2,6 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { engineOf } from '@kobato/db/duckdb/connection'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -63,7 +61,7 @@ beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
   await clearAccessEvents(analyticsHandle)
-  await engineOf(analyticsHandle).writer.run('DELETE FROM device_env_server')
+  await analyticsHandle.writer.run('DELETE FROM device_env_server')
   __clearLogCaptureForTests()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
@@ -88,13 +86,13 @@ async function pvOfPostTarget(): Promise<number> {
 
 async function accessLogRows(): Promise<Record<string, unknown>[]> {
   await flushAccessLog()
-  const result = await engineOf(analyticsHandle).reader.runAndReadAll('SELECT * FROM access_events')
+  const result = await analyticsHandle.reader.runAndReadAll('SELECT * FROM access_events')
   return result.getRowObjects()
 }
 
 async function deviceEnvRows(): Promise<Record<string, unknown>[]> {
   await flushAccessLog()
-  const result = await engineOf(analyticsHandle).reader.runAndReadAll(`
+  const result = await analyticsHandle.reader.runAndReadAll(`
     SELECT
       event_id::VARCHAR AS eventId,
       ua_full_version AS uaFullVersion,
@@ -167,7 +165,7 @@ describe('analytics/track — trackPageView', () => {
 
     expect(await pvOfPostTarget()).toBe(1)
     await flushAccessLog()
-    const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
+    const rows = await analyticsHandle.reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, blob1 AS path, index1 FROM access_events',
     )
     expect(rows.getRowObjects()).toEqual([{ eventId, path: '/post/1', index1: 'post:1' }])
@@ -228,7 +226,7 @@ describe('analytics/track — trackPageView', () => {
 
   it('skips only the counter when the target is null (homepage)', async () => {
     await track(makeFacts({ userAgent: CHROME_UA }), null)
-    expect(await sqliteOf(db).select().from(metric)).toHaveLength(0)
+    expect(await db.select().from(metric)).toHaveLength(0)
     const rows = await accessLogRows()
     expect(rows).toHaveLength(1)
     expect(rows[0]!.index1).toBe('')

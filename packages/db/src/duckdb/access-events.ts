@@ -14,7 +14,6 @@ import { fromKeyValues, typedKeys } from '@kobato/api/floor/utils/type-guards'
 
 import type { AnalyticsWriter } from './connection'
 
-import { writerConnection } from './connection'
 import { runInAnalyticsWriterTransaction } from './transaction'
 
 export const ACCESS_EVENTS_RETENTION_DAYS = 180
@@ -137,7 +136,7 @@ export async function appendAccessEvents(writer: AnalyticsWriter, events: Enrich
     return
   }
   await runInAnalyticsWriterTransaction(writer, async () => {
-    const appender = await writerConnection(writer).createAppender('access_events')
+    const appender = await writer.createAppender('access_events')
     try {
       for (let offset = 0; offset < events.length; offset += 2048) {
         const chunk = DuckDBDataChunk.create(ACCESS_EVENTS_CHUNK_TYPES)

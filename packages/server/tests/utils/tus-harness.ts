@@ -4,7 +4,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { serve } from '@hono/node-server'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { Hono } from 'hono'
 import { requestId } from 'hono/request-id'
@@ -79,7 +78,7 @@ export async function seedAdminSession(
   db: Database,
   csrf: string,
 ): Promise<{ cookie: string; csrf: string; userId: string }> {
-  const [admin] = await sqliteOf(db)
+  const [admin] = await db
     .insert(userTable)
     .values({
       name: 'Admin',

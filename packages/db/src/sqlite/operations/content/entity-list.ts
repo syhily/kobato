@@ -3,7 +3,6 @@ import { and, asc, desc, eq, getColumns, isNotNull, isNull, not, or, sql, type S
 import type { Database } from '../../database'
 import type { PageMetaRow, PostMetaRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { likeEscape } from '../../like-escape'
 import { page as pageMetaTable } from '../../schema/page'
 import { post as postMetaTable } from '../../schema/post'
@@ -114,7 +113,7 @@ async function listEntityMetasWhere(
   orderBy: SQL,
   filters: EntityListFiltersBase,
 ): Promise<Array<(PostMetaRow | PageMetaRow) & { authorName: string | null }>> {
-  const base = sqliteOf(db)
+  const base = db
     .select({ ...getColumns(table), authorName: user.name })
     .from(table)
     .leftJoin(user, eq(user.id, table.authorId))
@@ -137,7 +136,7 @@ async function countEntityMetasWhere(
   table: typeof postMetaTable | typeof pageMetaTable,
   where: SQL | undefined,
 ): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
     .from(table)
     .where(where)

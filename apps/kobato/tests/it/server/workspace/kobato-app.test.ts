@@ -1,5 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { createKobatoApp } from '@kobato/server/http/kobato-app'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -48,7 +47,7 @@ describe('the kobato app: the backend shell with the workspace mounted', () => {
   beforeEach(async () => {
     vi.stubEnv('DEV', unsafeCast<never>(false))
     await clearAllTables(db)
-    await sqliteOf(db).insert(user).values({
+    await db.insert(user).values({
       name: 'Admin',
       email: 'admin@example.com',
       password: 'not-a-real-hash',

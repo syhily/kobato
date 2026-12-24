@@ -2,7 +2,6 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 
-import { sqliteOf } from '../../database'
 import { post as postMetaTable } from '../../schema/post'
 import { postTag } from '../../schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '../../schema/taxonomy'
@@ -10,7 +9,7 @@ import { liveEntityWhere } from './entity-meta'
 import { buildPublicPostsWhere } from './post'
 
 export async function listPostTitlesByTag(db: Database, name: string): Promise<string[]> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ title: postMetaTable.title })
     .from(postMetaTable)
     .where(buildPublicPostsWhere({ tag: name, includeHidden: true, includeScheduled: true }))
@@ -19,7 +18,7 @@ export async function listPostTitlesByTag(db: Database, name: string): Promise<s
 }
 
 export async function listPostTitlesByCategoryId(db: Database, id: number): Promise<string[]> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ title: postMetaTable.title })
     .from(postMetaTable)
     .where(buildPublicPostsWhere({ categoryId: id, includeHidden: true, includeScheduled: true }))
@@ -47,7 +46,7 @@ export async function countPostsByTaxonomy(
     return new Map()
   }
 
-  const sdb = sqliteOf(db)
+  const sdb = db
   if (options.kind === 'category') {
     const base = sdb
       .select({ name: categoryTable.name, count: sql<number>`count(${postMetaTable.id})`.mapWith(Number) })

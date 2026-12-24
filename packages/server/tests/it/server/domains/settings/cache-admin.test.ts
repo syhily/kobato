@@ -2,7 +2,6 @@ import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session } from '@kobato/db/sqlite/schema/session'
 import { readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -133,13 +132,11 @@ describe('service: cache admin', () => {
     await seedEntry('avatar', 'avatar:abc')
     await seedEntry('avatar', 'avatar:def')
     await seedEntry('calendar', 'calendar:2026-04-30')
-    await sqliteOf(db)
-      .insert(session)
-      .values({
-        id: 'session-1',
-        data: {},
-        expiresAt: new Date(Date.now() + 3_600_000),
-      })
+    await db.insert(session).values({
+      id: 'session-1',
+      data: {},
+      expiresAt: new Date(Date.now() + 3_600_000),
+    })
 
     const result = await clearAdminCache(db, 'all')
 
@@ -215,12 +212,10 @@ describe('service: cache admin', () => {
   )
 
   it('reports live session rows in the reserved bucket stats', async () => {
-    await sqliteOf(db)
-      .insert(session)
-      .values([
-        { id: 'session-live', data: {}, expiresAt: new Date(Date.now() + 3_600_000) },
-        { id: 'session-expired', data: {}, expiresAt: new Date(Date.now() - 1000) },
-      ])
+    await db.insert(session).values([
+      { id: 'session-live', data: {}, expiresAt: new Date(Date.now() + 3_600_000) },
+      { id: 'session-expired', data: {}, expiresAt: new Date(Date.now() - 1000) },
+    ])
 
     const stats = await getAdminCacheStats(db)
     const sessionBucket = stats.reserved.find((bucket) => bucket.id === 'session')

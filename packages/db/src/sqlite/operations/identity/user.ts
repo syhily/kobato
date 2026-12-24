@@ -6,7 +6,6 @@ import { and, count, eq, inArray, isNull, ne, or } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { NewUser, User } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { user } from '../../schema/user'
 
 export type SafeUser = Omit<User, 'password' | 'lastIp' | 'lastUa'>
@@ -16,7 +15,7 @@ export const PASSWORD_HASH_ROUNDS = 12
 const DUMMY_HASH = '$2b$12$EIX9MbHN0xG0yKqfNR4XPezHbhVzQzMn/37uD.LR8VgNTbQjD/II.'
 
 export async function hasAdmin(db: Database): Promise<boolean> {
-  const res = await sqliteOf(db)
+  const res = await db
     .select({ count: count() })
     .from(user)
     .where(and(eq(user.role, 'admin'), isNull(user.deletedAt)))
@@ -24,7 +23,7 @@ export async function hasAdmin(db: Database): Promise<boolean> {
 }
 
 export async function findFirstAdminUser(db: Database): Promise<User | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(user)
     .where(and(eq(user.role, 'admin'), isNull(user.deletedAt)))
@@ -33,12 +32,12 @@ export async function findFirstAdminUser(db: Database): Promise<User | null> {
 }
 
 export async function findUserByEmail(db: Database, email: string): Promise<User | null> {
-  const rows = await sqliteOf(db).select().from(user).where(eq(user.email, email)).limit(1)
+  const rows = await db.select().from(user).where(eq(user.email, email)).limit(1)
   return rows[0] ?? null
 }
 
 export async function findUserById(db: Database, id: number): Promise<User | null> {
-  const rows = await sqliteOf(db).select().from(user).where(eq(user.id, id)).limit(1)
+  const rows = await db.select().from(user).where(eq(user.id, id)).limit(1)
   return rows[0] ?? null
 }
 
@@ -61,17 +60,17 @@ const safeUserColumns = {
 }
 
 export async function findSafeUserByEmail(db: Database, email: string): Promise<SafeUser | null> {
-  const rows = await sqliteOf(db).select(safeUserColumns).from(user).where(eq(user.email, email)).limit(1)
+  const rows = await db.select(safeUserColumns).from(user).where(eq(user.email, email)).limit(1)
   return rows[0] ?? null
 }
 
 export async function findSafeUserById(db: Database, id: number): Promise<SafeUser | null> {
-  const rows = await sqliteOf(db).select(safeUserColumns).from(user).where(eq(user.id, id)).limit(1)
+  const rows = await db.select(safeUserColumns).from(user).where(eq(user.id, id)).limit(1)
   return rows[0] ?? null
 }
 
 export async function hasRegisteredAccount(db: Database, email: string): Promise<boolean> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ id: user.id })
     .from(user)
     .where(and(eq(user.email, email), ne(user.password, ''), isNull(user.deletedAt)))
@@ -83,7 +82,7 @@ export async function findUsersByIds(db: Database, ids: number[]): Promise<User[
   if (ids.length === 0) {
     return []
   }
-  return sqliteOf(db).select().from(user).where(inArray(user.id, ids))
+  return db.select().from(user).where(inArray(user.id, ids))
 }
 
 function timingFuzz(): Promise<void> {
@@ -106,7 +105,7 @@ export async function verifyUserPassword(db: Database, email: string, password: 
 }
 
 export async function findEmailById(db: Database, id: number): Promise<string | null> {
-  const rows = await sqliteOf(db).select({ email: user.email }).from(user).where(eq(user.id, id)).limit(1)
+  const rows = await db.select({ email: user.email }).from(user).where(eq(user.id, id)).limit(1)
   return rows[0]?.email ?? null
 }
 
@@ -136,7 +135,7 @@ export function insertAdmin(
     badgeColor: '#007a82',
     receiveEmail: true,
   }
-  return sqliteOf(db).insert(user).values(admin).returning(safeUserColumns).all()
+  return db.insert(user).values(admin).returning(safeUserColumns).all()
 }
 
 export async function insertCommentUser(
@@ -159,12 +158,12 @@ export async function insertCommentUser(
     badgeColor: '',
     receiveEmail: true,
   }
-  const res = await sqliteOf(db).insert(user).values(u).returning(safeUserColumns)
+  const res = await db.insert(user).values(u).returning(safeUserColumns)
   return res[0] ?? null
 }
 
 export async function updateLastLogin(db: Database, id: number, ip: string, userAgent: string | null): Promise<void> {
-  await sqliteOf(db).update(user).set({ lastIp: ip, lastUa: userAgent }).where(eq(user.id, id))
+  await db.update(user).set({ lastIp: ip, lastUa: userAgent }).where(eq(user.id, id))
 }
 
 export interface UserUpdate {
@@ -186,12 +185,12 @@ export async function updateUserById(db: Database, id: number, patch: UserUpdate
   if (patch.password !== undefined && patch.password !== '' && !BCRYPT_HASH_RE.test(patch.password)) {
     throw new Error('updateUserById: password must be a bcrypt hash, not plaintext')
   }
-  const updated = await sqliteOf(db).update(user).set(patch).where(eq(user.id, id)).returning()
+  const updated = await db.update(user).set(patch).where(eq(user.id, id)).returning()
   return updated[0] ?? null
 }
 
 export function softDeleteUserById(db: Database, id: number): boolean {
-  const updated = sqliteOf(db)
+  const updated = db
     .update(user)
     .set({ deletedAt: new Date() })
     .where(and(eq(user.id, id), isNull(user.deletedAt)))
@@ -201,16 +200,12 @@ export function softDeleteUserById(db: Database, id: number): boolean {
 }
 
 export async function restoreUserById(db: Database, id: number): Promise<boolean> {
-  const updated = await sqliteOf(db)
-    .update(user)
-    .set({ deletedAt: null })
-    .where(eq(user.id, id))
-    .returning({ id: user.id })
+  const updated = await db.update(user).set({ deletedAt: null }).where(eq(user.id, id)).returning({ id: user.id })
   return updated.length > 0
 }
 
 export async function setUserMuted(db: Database, id: number, muted: boolean): Promise<User | null> {
-  const updated = await sqliteOf(db)
+  const updated = await db
     .update(user)
     .set({ isMuted: muted })
     .where(and(eq(user.id, id), or(isNull(user.role), ne(user.role, 'admin'))))
@@ -219,7 +214,7 @@ export async function setUserMuted(db: Database, id: number, muted: boolean): Pr
 }
 
 export function countAdmins(db: Database): number {
-  const rows = sqliteOf(db)
+  const rows = db
     .select({ count: count() })
     .from(user)
     .where(and(eq(user.role, 'admin'), isNull(user.deletedAt)))
@@ -228,6 +223,6 @@ export function countAdmins(db: Database): number {
 }
 
 export async function countUsers(db: Database): Promise<number> {
-  const rows = await sqliteOf(db).select({ count: count() }).from(user)
+  const rows = await db.select({ count: count() }).from(user)
   return rows[0]?.count ?? 0
 }

@@ -3,7 +3,6 @@ import { and, asc, count, desc, eq, inArray, isNull, lt, lte, or } from 'drizzle
 import type { Database } from '../../database'
 import type { WebmentionOutboxRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { webmentionOutbox } from '../../schema/webmention'
 
 export type WebmentionOutboxStatus = WebmentionOutboxRow['status']
@@ -15,7 +14,7 @@ export async function upsertWebmentionOutbox(
   values: { sourceUrl: string; targetUrl: string; nextRetryAt?: Date | null },
 ): Promise<void> {
   const now = new Date()
-  await sqliteOf(db)
+  await db
     .insert(webmentionOutbox)
     .values({
       sourceUrl: values.sourceUrl,
@@ -30,7 +29,7 @@ export async function upsertWebmentionOutbox(
       setWhere: inArray(webmentionOutbox.status, ['no-endpoint', 'failed']),
     })
   if (values.nextRetryAt !== null && values.nextRetryAt !== undefined) {
-    await sqliteOf(db)
+    await db
       .update(webmentionOutbox)
       .set({ nextRetryAt: values.nextRetryAt, updatedAt: now })
       .where(
@@ -45,7 +44,7 @@ export async function upsertWebmentionOutbox(
 }
 
 export async function pickDueWebmentionOutbox(db: Database, now: Date, limit: number): Promise<WebmentionOutboxRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(webmentionOutbox)
     .where(
@@ -59,7 +58,7 @@ export async function pickDueWebmentionOutbox(db: Database, now: Date, limit: nu
 }
 
 export function findNextWebmentionOutboxDueAt(db: Database): Date | 'now' | null {
-  const rows = sqliteOf(db)
+  const rows = db
     .select({ nextRetryAt: webmentionOutbox.nextRetryAt })
     .from(webmentionOutbox)
     .where(eq(webmentionOutbox.status, 'pending'))
@@ -74,15 +73,12 @@ export function findNextWebmentionOutboxDueAt(db: Database): Date | 'now' | null
 }
 
 export async function setWebmentionOutboxEndpoint(db: Database, id: number, endpoint: string): Promise<void> {
-  await sqliteOf(db)
-    .update(webmentionOutbox)
-    .set({ endpoint, updatedAt: new Date() })
-    .where(eq(webmentionOutbox.id, id))
+  await db.update(webmentionOutbox).set({ endpoint, updatedAt: new Date() }).where(eq(webmentionOutbox.id, id))
 }
 
 export async function markWebmentionOutboxSent(db: Database, id: number): Promise<void> {
   const now = new Date()
-  await sqliteOf(db)
+  await db
     .update(webmentionOutbox)
     .set({ status: 'sent', sentAt: now, lastError: null, updatedAt: now })
     .where(eq(webmentionOutbox.id, id))
@@ -95,7 +91,7 @@ export async function markWebmentionOutboxRetry(
   nextRetryAt: Date,
   lastError: string,
 ): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(webmentionOutbox)
     .set({ attempts, nextRetryAt, lastError, updatedAt: new Date() })
     .where(eq(webmentionOutbox.id, id))
@@ -108,7 +104,7 @@ export async function markWebmentionOutboxTerminal(
   lastError?: string,
   attempts?: number,
 ): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(webmentionOutbox)
     .set({
       status,
@@ -125,7 +121,7 @@ export async function listWebmentionOutboxForAdmin(
   offset: number,
   limit: number,
 ): Promise<WebmentionOutboxRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(webmentionOutbox)
     .where(status === undefined ? undefined : eq(webmentionOutbox.status, status))
@@ -135,7 +131,7 @@ export async function listWebmentionOutboxForAdmin(
 }
 
 export async function countWebmentionOutboxByStatus(db: Database): Promise<WebmentionOutboxStatusCounts> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ status: webmentionOutbox.status, count: count() })
     .from(webmentionOutbox)
     .groupBy(webmentionOutbox.status)

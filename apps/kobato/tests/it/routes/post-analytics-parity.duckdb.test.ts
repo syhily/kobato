@@ -2,7 +2,6 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { METRIC_GROUPS, METRIC_GROUP_TABS, type AdminPostAnalyticsData } from '@kobato/api/contracts/admin/analytics'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
@@ -61,7 +60,7 @@ afterAll(async () => {
 })
 
 async function seedPost(overrides: Record<string, unknown> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({
       slug: `post-${Math.random().toString(36).slice(2)}`,
@@ -80,11 +79,8 @@ async function seedPost(overrides: Record<string, unknown> = {}): Promise<number
 }
 
 async function seedPostTag(postId: number, name: string): Promise<void> {
-  const [tag] = await sqliteOf(db)
-    .insert(tagTable)
-    .values({ name, slug: name.toLowerCase() })
-    .returning({ id: tagTable.id })
-  await sqliteOf(db).insert(postTag).values({ postId, tagId: tag!.id })
+  const [tag] = await db.insert(tagTable).values({ name, slug: name.toLowerCase() }).returning({ id: tagTable.id })
+  await db.insert(postTag).values({ postId, tagId: tag!.id })
 }
 
 async function seedViews(postId: number): Promise<void> {

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { eq } from 'drizzle-orm'
@@ -24,7 +23,7 @@ function auditInfos() {
 const db = getTestDb()
 
 async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageMetaTable)
     .values({
       slug: overrides.slug ?? `page-${Math.random().toString(36).slice(2)}`,
@@ -36,7 +35,7 @@ async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = 
 }
 
 async function seedRevision(ownerId: number, overrides: Partial<typeof contentTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(contentTable)
     .values({
       type: 'page',
@@ -53,7 +52,7 @@ async function seedRevision(ownerId: number, overrides: Partial<typeof contentTa
 }
 
 async function contentRows(ownerId: number) {
-  return sqliteOf(db).select().from(contentTable).where(eq(contentTable.ownerId, ownerId))
+  return db.select().from(contentTable).where(eq(contentTable.ownerId, ownerId))
 }
 
 const VALID_BODY = lexicalBodyWith([lexicalHeading('h2', 'Hello world')])
@@ -95,7 +94,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
     ).rejects.toMatchObject({
       code: 'NOT_FOUND',
     })
-    expect(await sqliteOf(db).select().from(contentTable)).toHaveLength(0)
+    expect(await db.select().from(contentTable)).toHaveLength(0)
   })
 
   it('persists the body with derived imageSources and headings on the revision row', async () => {
@@ -166,7 +165,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
       expect(result.revision.revisionNo).toBe(1)
     }
 
-    const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
+    const row = await db.select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
     expect(row[0]?.published).toBe(true)
     expect(row[0]?.publishedRevisionId).not.toBeNull()
     expect(row[0]?.firstPublishedAt).not.toBeNull()
@@ -296,7 +295,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       expect(result.expectedToken).toBe('newer-than-client')
     }
 
-    const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
+    const row = await db.select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
     expect(row[0]?.published).toBe(false)
     expect(row[0]?.publishedRevisionId).toBeNull()
   })
@@ -336,7 +335,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       clientExpectedToken: 'cli-token',
     })
 
-    const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
+    const row = await db.select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
     expect(row[0]?.published).toBe(true)
     expect(row[0]?.publishedRevisionId).toBe(overwritten.id)
   })

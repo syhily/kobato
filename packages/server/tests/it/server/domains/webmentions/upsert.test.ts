@@ -1,6 +1,5 @@
 import type { NewWebmention } from '@kobato/db/sqlite/types'
 
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setWebmentionStatus, upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { upsertWebmentionVerificationFailure } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
@@ -31,7 +30,7 @@ function mentionValues(overrides: Partial<NewWebmention> = {}): NewWebmention {
 }
 
 async function rowOf(id: number) {
-  const rows = await sqliteOf(db).select().from(webmention).where(eq(webmention.id, id))
+  const rows = await db.select().from(webmention).where(eq(webmention.id, id))
   return rows[0]!
 }
 
@@ -40,7 +39,7 @@ describe('integration / upsertWebmention (re-mention update semantics)', () => {
     const { row, outcome } = await upsertWebmention(db, mentionValues())
     expect(outcome).toBe('inserted')
     expect(row.status).toBe('pending')
-    expect(await sqliteOf(db).select().from(webmention)).toHaveLength(1)
+    expect(await db.select().from(webmention)).toHaveLength(1)
   })
 
   it('refreshes a pending row in place and reports `updated`', async () => {
@@ -52,7 +51,7 @@ describe('integration / upsertWebmention (re-mention update semantics)', () => {
 
     expect(second.outcome).toBe('updated')
     expect(second.row.id).toBe(first.row.id)
-    expect(await sqliteOf(db).select().from(webmention)).toHaveLength(1)
+    expect(await db.select().from(webmention)).toHaveLength(1)
 
     const row = await rowOf(first.row.id)
     expect(row.status).toBe('pending')
@@ -148,7 +147,7 @@ describe('integration / upsertWebmention (re-mention update semantics)', () => {
     const outcomes = [a.outcome, b.outcome].sort()
     expect(outcomes).toEqual(['inserted', 'updated'])
     expect(a.row.id).toBe(b.row.id)
-    expect(await sqliteOf(db).select().from(webmention)).toHaveLength(1)
+    expect(await db.select().from(webmention)).toHaveLength(1)
   })
 })
 
@@ -180,7 +179,7 @@ describe('integration / upsertWebmentionVerificationFailure (terminal receive-ti
     const second = await upsertWebmentionVerificationFailure(db, failureValues('second failure'))
 
     expect(second.id).toBe(first.id)
-    expect(await sqliteOf(db).select().from(webmention)).toHaveLength(1)
+    expect(await db.select().from(webmention)).toHaveLength(1)
     const row = await rowOf(first.id)
     expect(row.lastError).toBe('second failure')
     expect(row.status).toBe('pending')

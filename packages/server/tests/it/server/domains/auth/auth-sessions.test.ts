@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -14,7 +13,7 @@ beforeEach(async () => {
 
 describe('listSessionsByUser', () => {
   it('returns parsed metadata for each live session row of the user', async () => {
-    const [u] = await sqliteOf(db)
+    const [u] = await db
       .insert(user)
       .values({ name: 'T', email: 'sessions@example.com', password: 'hashed', role: 'admin' })
       .returning()
@@ -26,14 +25,12 @@ describe('listSessionsByUser', () => {
       { sid: 'sid-b', userAgent: null, ip: '203.0.113.2' },
     ] as const
     for (const seed of seeds) {
-      await sqliteOf(db)
-        .insert(sessionTable)
-        .values({
-          id: seed.sid,
-          userId,
-          data: {},
-          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-        })
+      await db.insert(sessionTable).values({
+        id: seed.sid,
+        userId,
+        data: {},
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      })
       await recordSessionLogin(db, { sid: seed.sid, userId, userAgent: seed.userAgent, ip: seed.ip, loginAt })
     }
 

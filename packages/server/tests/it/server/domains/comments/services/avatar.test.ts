@@ -3,7 +3,6 @@ import type { AvatarSource } from '@kobato/api/floor/assets/avatar'
 import { GRAVATAR_MIRROR_URLS } from '@kobato/api/floor/assets/gravatar'
 import { encodedEmail } from '@kobato/api/floor/auth/security'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'
@@ -57,7 +56,7 @@ async function pngOfSize(width: number): Promise<Buffer> {
 }
 
 async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({
       name: opts.name ?? 'Alice',

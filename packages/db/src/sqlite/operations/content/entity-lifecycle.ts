@@ -7,7 +7,6 @@ import type { EntityType } from '../../target'
 import type { ContentRow, NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '../../types'
 import type { AnyMetaRow, AnyNewMeta } from './entity-meta'
 
-import { sqliteOf } from '../../database'
 import { isUniqueConstraintError } from '../../errors'
 import { slugRegistry } from '../../schema/config'
 import { content as contentTable, postSearchIndex } from '../../schema/content'
@@ -83,7 +82,7 @@ export function createEntityWithSlug(
 ): PageMetaRow
 export function createEntityWithSlug(db: Database, input: CreateEntityWithSlugInput): AnyMetaRow
 export function createEntityWithSlug(db: Database, input: CreateEntityWithSlugInput): AnyMetaRow {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     reserveSlugTx(tx, input.entityType, input.slug, undefined)
     const table = metaTableFor(input.entityType)
     const inserted = tx
@@ -118,7 +117,7 @@ export function updateEntityWithSlug(
 ): PageMetaRow | null
 export function updateEntityWithSlug(db: Database, input: UpdateEntityWithSlugInput): AnyMetaRow | null
 export function updateEntityWithSlug(db: Database, input: UpdateEntityWithSlugInput): AnyMetaRow | null {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     if (input.slugChanged) {
       reserveSlugTx(tx, input.entityType, input.slug, input.id)
     }
@@ -146,7 +145,7 @@ export function updateEntityWithSlug(db: Database, input: UpdateEntityWithSlugIn
 }
 
 export function softDeleteEntityWithSlug(db: Database, entityType: EntityType, entityId: number): boolean {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const table = metaTableFor(entityType)
     const deleted = tx
       .update(table)
@@ -180,7 +179,7 @@ export function restoreEntityReclaimingSlug(
   entityType: EntityType,
   entityId: number,
 ): RestoreEntityResult {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const table = metaTableFor(entityType)
     const restoredRows = tx
       .update(table)

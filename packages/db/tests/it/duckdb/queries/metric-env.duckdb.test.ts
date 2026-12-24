@@ -2,7 +2,6 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { SeedAccessEvent, SeedDeviceEnvClientRow } from '../../../utils/analytics-db'
 
-import { analyticsReaderOf, engineOf } from '../../../../src/duckdb/connection'
 import { queryMetric } from '../../../../src/duckdb/queries/metric'
 import {
   clearAccessEvents,
@@ -32,7 +31,7 @@ function visitsByName(rows: { name: string; visits: number }[]): Record<string, 
 
 beforeEach(async () => {
   await clearAccessEvents(handle)
-  await engineOf(handle).writer.run('DELETE FROM device_env_client')
+  await handle.writer.run('DELETE FROM device_env_client')
 })
 
 afterAll(async () => {
@@ -49,7 +48,7 @@ describe('analytics/metric — environment dimensions', () => {
       { eventId: '00000000-0000-4000-8000-0000000000a5', timestamp: TS, hasStatic: true, screenW: 3840, screenH: 2160 },
     ])
 
-    const rows = await queryMetric(analyticsReaderOf(handle), { range: RANGE }, 'screen')
+    const rows = await queryMetric(handle.reader, { range: RANGE }, 'screen')
     expect(visitsByName(rows)).toEqual({ '1920×1080': 2, '2560×1440': 1 })
     expect(rows.find((row) => row.name === '3840×2160')).toBeUndefined()
   })
@@ -62,7 +61,7 @@ describe('analytics/metric — environment dimensions', () => {
       })
     }
 
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE }, 'viewport'))).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE }, 'viewport'))).toEqual({
       '≤480': 1,
       '≤768': 2,
       '≤1024': 2,
@@ -78,7 +77,7 @@ describe('analytics/metric — environment dimensions', () => {
       await seedPair(`00000000-0000-4000-8000-0000000002${index.toString(16).padStart(2, '0')}`, { dpr })
     }
 
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE }, 'dpr'))).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE }, 'dpr'))).toEqual({
       '1x': 1,
       '1.5x': 1,
       '2x': 1,
@@ -94,7 +93,7 @@ describe('analytics/metric — environment dimensions', () => {
       await seedPair(`00000000-0000-4000-8000-0000000003${index.toString(16).padStart(2, '0')}`, { touchPoints })
     }
 
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE }, 'touch'))).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE }, 'touch'))).toEqual({
       none: 1,
       '1-5': 2,
       '6-10': 2,
@@ -108,11 +107,11 @@ describe('analytics/metric — environment dimensions', () => {
     await seedPair('00000000-0000-4000-8000-000000000403', { colorScheme: 'light', netEffectiveType: '' })
     await seedPair('00000000-0000-4000-8000-000000000404', { colorScheme: '', netEffectiveType: '' })
 
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE }, 'colorScheme'))).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE }, 'colorScheme'))).toEqual({
       dark: 2,
       light: 1,
     })
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE }, 'netEffectiveType'))).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE }, 'netEffectiveType'))).toEqual({
       '4g': 1,
       '3g': 1,
     })
@@ -123,14 +122,10 @@ describe('analytics/metric — environment dimensions', () => {
     await seedPair('00000000-0000-4000-8000-000000000502', { viewportW: 600 }, { country: 'US' })
     await seedPair('00000000-0000-4000-8000-000000000503', { viewportW: 700 }, { country: 'CN' })
 
-    expect(
-      visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE, country: 'US' }, 'viewport')),
-    ).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE, country: 'US' }, 'viewport'))).toEqual({
       '≤768': 2,
     })
-    expect(
-      visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE, country: 'CN' }, 'viewport')),
-    ).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE, country: 'CN' }, 'viewport'))).toEqual({
       '≤768': 1,
     })
   })
@@ -139,12 +134,10 @@ describe('analytics/metric — environment dimensions', () => {
     await seedPair('00000000-0000-4000-8000-000000000601', { viewportW: 500 }, { country: 'US' })
     await seedPair('00000000-0000-4000-8000-000000000602', { viewportW: 500 }, { country: '' })
 
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE }, 'viewport'))).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE }, 'viewport'))).toEqual({
       '≤768': 1,
     })
-    expect(
-      visitsByName(await queryMetric(analyticsReaderOf(handle), { range: RANGE, includeUnknown: true }, 'viewport')),
-    ).toEqual({
+    expect(visitsByName(await queryMetric(handle.reader, { range: RANGE, includeUnknown: true }, 'viewport'))).toEqual({
       '≤768': 2,
     })
   })
@@ -155,10 +148,10 @@ describe('analytics/metric — environment dimensions', () => {
     await seedPair('00000000-0000-4000-8000-000000000703', { viewportW: 1600 }, { country: 'CN' })
 
     const input = { range: RANGE, viewport: '≤480' }
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), input, 'country'))).toEqual({ US: 1 })
+    expect(visitsByName(await queryMetric(handle.reader, input, 'country'))).toEqual({ US: 1 })
 
     const multi = { range: RANGE, viewport: '≤480,≤768' }
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), multi, 'country'))).toEqual({ US: 2 })
+    expect(visitsByName(await queryMetric(handle.reader, multi, 'country'))).toEqual({ US: 2 })
   })
 
   it('applies a static-dimension filter without grouping by it', async () => {
@@ -170,6 +163,6 @@ describe('analytics/metric — environment dimensions', () => {
     )
 
     const input = { range: RANGE, screen: '1920×1080' }
-    expect(visitsByName(await queryMetric(analyticsReaderOf(handle), input, 'path'))).toEqual({ '/': 1 })
+    expect(visitsByName(await queryMetric(handle.reader, input, 'path'))).toEqual({ '/': 1 })
   })
 })

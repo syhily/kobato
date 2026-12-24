@@ -5,7 +5,6 @@ import { and, count, desc, eq, inArray, isNotNull, isNull, lt, notInArray, or, t
 import type { Database } from '../../database'
 import type { NewNotificationRecipient, NotificationRecipientRow, NotificationRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { notification, notificationRecipient } from '../../schema/notification'
 
 const FAN_OUT_CHUNK_SIZE = 500
@@ -30,7 +29,7 @@ export function createNotificationWithRecipients(
   recipientIds: readonly number[],
   options?: { readRecipientIds?: readonly number[] },
 ): NotificationRow {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const inserted = tx
       .insert(notification)
       .values({
@@ -103,7 +102,7 @@ export function notificationInboxQuery(db: Database, userId: number, filters: In
   if (filters.cursorId !== undefined) {
     conditions.push(lt(notification.id, filters.cursorId))
   }
-  return sqliteOf(db)
+  return db
     .select({ message: notification, recipient: notificationRecipient })
     .from(notificationRecipient)
     .innerJoin(notification, eq(notificationRecipient.notificationId, notification.id))
@@ -113,7 +112,7 @@ export function notificationInboxQuery(db: Database, userId: number, filters: In
 }
 
 export function countUnreadNotifications(db: Database, userId: number): number {
-  const rows = sqliteOf(db)
+  const rows = db
     .select({ value: count() })
     .from(notificationRecipient)
     .innerJoin(notification, eq(notificationRecipient.notificationId, notification.id))
@@ -133,7 +132,7 @@ export function markNotificationsRead(db: Database, userId: number, ids?: readon
   if (ids !== undefined) {
     conditions.push(inArray(notificationRecipient.notificationId, [...ids]))
   }
-  const result = sqliteOf(db)
+  const result = db
     .update(notificationRecipient)
     .set({ readAt: new Date() })
     .where(and(...conditions))
@@ -142,7 +141,7 @@ export function markNotificationsRead(db: Database, userId: number, ids?: readon
 }
 
 export function markNotificationsUnread(db: Database, userId: number, ids: readonly number[]): number {
-  const result = sqliteOf(db)
+  const result = db
     .update(notificationRecipient)
     .set({ readAt: null })
     .where(
@@ -157,11 +156,11 @@ export function markNotificationsUnread(db: Database, userId: number, ids: reado
 }
 
 export async function listThreadNotifications(db: Database, threadId: number): Promise<NotificationRow[]> {
-  return sqliteOf(db).select().from(notification).where(eq(notification.threadId, threadId)).orderBy(notification.id)
+  return db.select().from(notification).where(eq(notification.threadId, threadId)).orderBy(notification.id)
 }
 
 export function findNotificationById(db: Database, id: number): NotificationRow | null {
-  return sqliteOf(db).select().from(notification).where(eq(notification.id, id)).limit(1).all()[0] ?? null
+  return db.select().from(notification).where(eq(notification.id, id)).limit(1).all()[0] ?? null
 }
 
 export interface RecallNotificationResult {
@@ -170,7 +169,7 @@ export interface RecallNotificationResult {
 }
 
 export function recallNotification(db: Database, id: number): RecallNotificationResult | null {
-  const updated = sqliteOf(db)
+  const updated = db
     .update(notification)
     .set({ recalledAt: new Date() })
     .where(and(eq(notification.id, id), isNull(notification.recalledAt)))
@@ -189,7 +188,7 @@ export interface NotificationPruneCounts {
 
 export function pruneNotifications(db: Database, now: Date = new Date()): NotificationPruneCounts {
   const cutoff = new Date(now.getTime() - NOTIFICATION_RETENTION_DAYS * 86_400_000)
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const agedMessageIds = tx
       .select({ id: notification.id })
       .from(notification)

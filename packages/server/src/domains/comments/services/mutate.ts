@@ -8,7 +8,7 @@ import {
   findCommentWithSourceUser,
   recentCommentsForUserDedupe,
 } from '@kobato/db/sqlite/operations/engagement/comment'
-import { insertCommentWithPendingGate } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
+import { countApprovedCommentsByUser, insertComment } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { hasRegisteredAccount, insertCommentUser, updateLastLogin } from '@kobato/db/sqlite/operations/identity/user'
 import { createHash } from 'node:crypto'
 
@@ -28,6 +28,7 @@ import { sendNewComment, sendNewReply } from './email'
 import {
   DEDUPE_SAMPLE_LIMIT,
   DEDUPE_WINDOW_MS,
+  decideInitialPending,
   decideCommenterGate,
   decideContentGate,
   decideEmailGate,
@@ -132,7 +133,8 @@ async function persistComment(
     voteDown: 0,
     rootId: sub.rootId,
   }
-  const cr = insertCommentWithPendingGate(db, newComment)
+  const isPending = decideInitialPending(countApprovedCommentsByUser(db, newComment.userId))
+  const cr = insertComment(db, { ...newComment, isPending })
   if (cr === null) {
     throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('comments.error.createFailed'))
   }

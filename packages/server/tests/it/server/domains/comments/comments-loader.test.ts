@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -17,7 +16,7 @@ beforeEach(async () => {
 })
 
 async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({
       name: opts.name ?? 'Alice',
@@ -30,7 +29,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
 }
 
 async function seedPost(slug: string, title?: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug,
@@ -44,7 +43,7 @@ async function seedPost(slug: string, title?: string): Promise<number> {
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(comment)
     .values({
       type: opts.type ?? 'post',

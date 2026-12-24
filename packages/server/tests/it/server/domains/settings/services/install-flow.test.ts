@@ -1,7 +1,6 @@
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { asc } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -100,11 +99,11 @@ describe('server/domains/settings/services/install-flow', () => {
     it('persists every row inside the caller-supplied transaction, in order', async () => {
       const rows = builtRows()
 
-      sqliteOf(db).transaction(() => {
+      db.transaction(() => {
         seedInstallSections(db, rows, 7)
       })
 
-      const stored = await sqliteOf(db).select().from(setting).orderBy(asc(setting.id))
+      const stored = await db.select().from(setting).orderBy(asc(setting.id))
       expect(stored).toHaveLength(19)
       expect(stored.map((row) => row.scope)).toEqual(rows.map((row) => row.scope))
       for (const [index, row] of stored.entries()) {
@@ -119,12 +118,12 @@ describe('server/domains/settings/services/install-flow', () => {
       const rows = [...builtRows().slice(0, 2), { scope: 'blog.mail', payload: circular }]
 
       expect(() =>
-        sqliteOf(db).transaction(() => {
+        db.transaction(() => {
           seedInstallSections(db, rows, null)
         }),
       ).toThrow()
 
-      expect(await sqliteOf(db).select().from(setting)).toHaveLength(0)
+      expect(await db.select().from(setting)).toHaveLength(0)
     })
   })
 })

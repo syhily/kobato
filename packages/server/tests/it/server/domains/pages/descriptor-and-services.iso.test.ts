@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
@@ -37,7 +36,7 @@ beforeEach(async () => {
 })
 
 async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageMetaTable)
     .values({
       slug: overrides.slug ?? `page-${Math.random().toString(36).slice(2)}`,
@@ -49,7 +48,7 @@ async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = 
 }
 
 async function seedRevision(ownerId: number, status: 'draft' | 'published' = 'published', body?: unknown) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(content)
     .values({
       type: 'page',
@@ -118,7 +117,7 @@ describe('pages/descriptor — createPageMeta', () => {
     await seedPage({ slug: 'raced', title: 'Existing' })
     let raced: unknown
     try {
-      sqliteOf(db).insert(pageMetaTable).values({ slug: 'raced', title: 'Race' }).run()
+      db.insert(pageMetaTable).values({ slug: 'raced', title: 'Race' }).run()
     } catch (error) {
       raced = error
     }
@@ -155,7 +154,7 @@ describe('pages/descriptor — updatePageMeta', () => {
     await seedPage({ slug: 'raced-taken', title: 'Existing' })
     let raced: unknown
     try {
-      sqliteOf(db).insert(pageMetaTable).values({ slug: 'raced-taken', title: 'Race' }).run()
+      db.insert(pageMetaTable).values({ slug: 'raced-taken', title: 'Race' }).run()
     } catch (error) {
       raced = error
     }
@@ -247,7 +246,7 @@ describe('pages/services/admin-query — getPageDetailForAdmin', () => {
   it('returns page with revisions when they exist', async () => {
     const p = await seedPage({ publishedRevisionId: null })
     const rev = await seedRevision(p.id, 'draft')
-    await sqliteOf(db).update(pageMetaTable).set({ publishedRevisionId: rev.id }).where(eq(pageMetaTable.id, p.id))
+    await db.update(pageMetaTable).set({ publishedRevisionId: rev.id }).where(eq(pageMetaTable.id, p.id))
 
     const r = await getPageDetailForAdmin(db, p.id)
     expect(r.publishedRevision).not.toBeNull()

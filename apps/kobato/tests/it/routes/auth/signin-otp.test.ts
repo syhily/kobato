@@ -5,7 +5,6 @@ import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
@@ -82,7 +81,7 @@ afterAll(async () => {
 const TEST_PASSWORD = 'correcthorsebatterystaple'
 
 async function seedGateAdmin() {
-  await sqliteOf(db).insert(user).values({
+  await db.insert(user).values({
     name: 'Gatekeeper',
     email: 'gatekeeper@example.com',
     password: 'not-a-real-hash',
@@ -92,7 +91,7 @@ async function seedGateAdmin() {
 
 async function seedAdminUser() {
   const hashedPassword = await bcrypt.hash(TEST_PASSWORD, 12)
-  const [inserted] = await sqliteOf(db)
+  const [inserted] = await db
     .insert(user)
     .values({
       name: 'Admin',
@@ -208,7 +207,7 @@ async function doLogin(): Promise<string> {
 }
 
 async function getOtpRow(userId: number) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(verification)
     .where(and(eq(verification.purpose, 'signin-otp'), eq(verification.userId, userId)))
@@ -216,12 +215,12 @@ async function getOtpRow(userId: number) {
 }
 
 async function sessionRowsFor(userId: number) {
-  return sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.userId, userId))
+  return db.select().from(sessionTable).where(eq(sessionTable.userId, userId))
 }
 
 async function auditRowsFor(actionName: string) {
   await flushAuditLog()
-  return sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, actionName))
+  return db.select().from(auditLog).where(eq(auditLog.action, actionName))
 }
 
 describe('integration: OTP login flow (real DB)', () => {
@@ -369,7 +368,7 @@ describe('integration: OTP login flow (real DB)', () => {
     const admin = await seedAdminUser()
     const otpCode = await doLogin()
 
-    await sqliteOf(db)
+    await db
       .update(verification)
       .set({ expiresAt: new Date(Date.now() - 1000) })
       .where(and(eq(verification.purpose, 'signin-otp'), eq(verification.userId, admin.id)))

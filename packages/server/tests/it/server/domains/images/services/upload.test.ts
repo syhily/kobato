@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { eq } from 'drizzle-orm'
 import { randomBytes } from 'node:crypto'
@@ -81,7 +80,7 @@ function avif(brand = 'avif'): Buffer {
 }
 
 async function allImageRows() {
-  return sqliteOf(db).select().from(image)
+  return db.select().from(image)
 }
 
 describe('images/services/upload — pure validation + mime detection', () => {
@@ -223,7 +222,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
       try {
         vi.setSystemTime(new Date('2026-07-30T12:34:56.789Z'))
         const key = buildObjectKey({ kind: 'generic', now: new Date() })
-        await sqliteOf(db).insert(image).values({
+        await db.insert(image).values({
           storagePath: key,
           storageDriver: 's3',
           mimeType: 'image/jpeg',
@@ -347,7 +346,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         uploader: null,
       })
       expect(dto.note).toBe('hello')
-      const rows = await sqliteOf(db).select().from(image).where(eq(image.storagePath, dto.storagePath))
+      const rows = await db.select().from(image).where(eq(image.storagePath, dto.storagePath))
       expect(rows[0].note).toBe('hello')
     })
 
@@ -386,7 +385,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
       })
       expect(dto.uploaderId).toBe('42')
       expect(dto.uploaderName).toBe('alice')
-      const rows = await sqliteOf(db).select().from(image).where(eq(image.storagePath, dto.storagePath))
+      const rows = await db.select().from(image).where(eq(image.storagePath, dto.storagePath))
       expect(rows[0].uploaderId).toBe(42)
     })
 

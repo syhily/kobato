@@ -2,7 +2,6 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -65,7 +64,7 @@ const fetchMock = vi.fn<typeof fetch>()
 let seq = 0
 async function seedUser(role: Role, name: string): Promise<number> {
   seq += 1
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })
@@ -392,7 +391,7 @@ describe('notifications email — descriptor resolution', () => {
     const title = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
     const { createNotificationWithRecipients } = await import('@kobato/db/sqlite/operations/engagement/notification')
     const { sendNotificationEmail } = await import('../../../../../src/domains/notifications/email')
-    const adminRows = sqliteOf(db).select().from(user).all()
+    const adminRows = db.select().from(user).all()
 
     const row = createNotificationWithRecipients(
       db,

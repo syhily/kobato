@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { eq } from 'drizzle-orm'
@@ -22,7 +21,7 @@ afterEach(() => {
 })
 
 async function seedFriend(opts: Partial<typeof friend.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(friend)
     .values({
       website: opts.website ?? 'Site',
@@ -42,7 +41,7 @@ function posterFor(homepage: string): string {
 
 async function seedUploadedPoster(homepage: string, body = Buffer.from('friend poster')): Promise<void> {
   const storagePath = `images/links/${new URL(homepage).hostname}.jpg`
-  await sqliteOf(db).insert(image).values({
+  await db.insert(image).values({
     storagePath,
     storageDriver: 's3',
     mimeType: 'image/jpeg',
@@ -298,7 +297,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
     expect(dto.poster).toBe('/storage/images/links/new.example.com.jpg?v=123')
     expect(mem.store.has('images/links/old.example.com.jpg')).toBe(false)
     expect(mem.store.get('images/links/new.example.com.jpg')?.body.toString()).toBe('friend poster')
-    const images = await sqliteOf(db).select().from(image)
+    const images = await db.select().from(image)
     expect(images).toHaveLength(1)
     expect(images[0]?.storagePath).toBe('images/links/new.example.com.jpg')
   })
@@ -338,7 +337,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
         visible: true,
       }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND', descriptor: { messageKey: 'images.error.objectMissing' } })
-    const [unchanged] = await sqliteOf(db).select().from(friend).where(eq(friend.id, id))
+    const [unchanged] = await db.select().from(friend).where(eq(friend.id, id))
     expect(unchanged?.homepage).toBe(previousHomepage)
   })
 })

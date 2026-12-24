@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -12,25 +11,23 @@ const db = getTestDb()
 beforeEach(async () => {
   await clearAllTables(db)
   resetBlogSettingsForTests()
-  await sqliteOf(db)
-    .insert(setting)
-    .values({
-      scope: 'blog.assets',
-      data: {
-        asset: { host: 'cdn.example.com', scheme: 'https' },
-        storage: {
-          enabled: false,
-          endpoint: '',
-          region: '',
-          bucket: '',
-          accessKeyId: '',
-          secretAccessKey: '',
-          forcePathStyle: false,
-          urlTemplate: '',
-        },
-        upload: { maxBytes: 5 * 1024 * 1024, jpegQuality: 85 },
+  await db.insert(setting).values({
+    scope: 'blog.assets',
+    data: {
+      asset: { host: 'cdn.example.com', scheme: 'https' },
+      storage: {
+        enabled: false,
+        endpoint: '',
+        region: '',
+        bucket: '',
+        accessKeyId: '',
+        secretAccessKey: '',
+        forcePathStyle: false,
+        urlTemplate: '',
       },
-    })
+      upload: { maxBytes: 5 * 1024 * 1024, jpegQuality: 85 },
+    },
+  })
 })
 
 describe('settings service — ENCRYPTION_KEY guard', () => {
@@ -55,7 +52,7 @@ describe('settings service — ENCRYPTION_KEY guard', () => {
     expect(result).not.toBeNull()
     expect(result.bundle?.siteIdentity?.title).toBe('Test')
 
-    const rows = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.general'))
+    const rows = await db.select().from(setting).where(eq(setting.scope, 'blog.general'))
     expect(rows).toHaveLength(1)
     expect(rows[0].data).toMatchObject({
       title: 'Test',

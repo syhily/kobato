@@ -3,7 +3,6 @@ import type { AnalyticsHandle } from './connection'
 import type { DuckDBLogger } from './logger'
 
 import { findSettingByScope, upsertSetting } from '../sqlite/operations/system/setting'
-import { engineOf } from './connection'
 
 const BOOT_FLAG_SCOPE = 'system.analytics-blob-migration'
 
@@ -43,7 +42,7 @@ FROM access_log
 `
 
 async function legacyTableExists(handle: AnalyticsHandle): Promise<boolean> {
-  const result = await engineOf(handle).reader.runAndReadAll(
+  const result = await handle.reader.runAndReadAll(
     `SELECT count(*) AS c FROM duckdb_tables() WHERE table_name = 'access_log'`,
   )
   return Number(result.getRowObjects()[0]?.c ?? 0) > 0
@@ -53,7 +52,7 @@ export async function migrateLegacyAccessLog(handle: AnalyticsHandle): Promise<n
   if (!(await legacyTableExists(handle))) {
     return null
   }
-  const { writer } = engineOf(handle)
+  const { writer } = handle
   await writer.run('BEGIN TRANSACTION')
   try {
     await writer.run(MIGRATION_SQL)

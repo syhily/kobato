@@ -3,7 +3,6 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { PostMetaRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { post as postMetaTable } from '../../schema/post'
 import { liveEntityWhere } from './entity-meta'
 
@@ -12,7 +11,7 @@ export async function listPinnedLiveVisiblePostMetas(
   limit: number,
   now = new Date(),
 ): Promise<PostMetaRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(postMetaTable)
     .where(
@@ -31,7 +30,7 @@ export async function listLiveVisiblePostIds(
   limit: number | undefined,
   now = new Date(),
 ): Promise<number[]> {
-  const base = sqliteOf(db)
+  const base = db
     .select({ id: postMetaTable.id })
     .from(postMetaTable)
     .where(and(liveEntityWhere(postMetaTable, { asOf: now }), eq(postMetaTable.visible, true)))
@@ -45,7 +44,7 @@ export async function listLiveVisiblePostMetasWithCover(
   limit: number,
   now = new Date(),
 ): Promise<PostMetaRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(postMetaTable)
     .where(
@@ -60,7 +59,7 @@ export async function listLiveVisiblePostMetasWithCover(
 }
 
 export async function listVisibleLivePostIdsOrderedById(db: Database): Promise<number[]> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ id: postMetaTable.id })
     .from(postMetaTable)
     .where(and(liveEntityWhere(postMetaTable), eq(postMetaTable.visible, true)))
@@ -72,7 +71,7 @@ export async function listPostMetasByIds(db: Database, ids: readonly number[]): 
   if (ids.length === 0) {
     return []
   }
-  return sqliteOf(db)
+  return db
     .select()
     .from(postMetaTable)
     .where(inArray(postMetaTable.id, [...ids]))

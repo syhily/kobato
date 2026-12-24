@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { EntityType } from '../../src/sqlite/target'
 
-import { sqliteOf } from '../../src/sqlite/database'
 import { reserveSlugTx } from '../../src/sqlite/operations/content/entity-lifecycle'
 import { SlugOccupiedError } from '../../src/sqlite/operations/content/entity-meta'
 import { slugRegistry } from '../../src/sqlite/schema/config'
@@ -17,7 +16,7 @@ beforeEach(async () => {
 })
 
 async function seedPost(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({ slug, title: `Post ${slug}`, published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
@@ -25,7 +24,7 @@ async function seedPost(slug: string): Promise<number> {
 }
 
 async function seedPage(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(page)
     .values({ slug, title: `Page ${slug}` })
     .returning({ id: page.id })
@@ -33,7 +32,7 @@ async function seedPage(slug: string): Promise<number> {
 }
 
 async function seedRegistryRow(slug: string, entityType: 'post' | 'page', entityId: number): Promise<void> {
-  await sqliteOf(db).insert(slugRegistry).values({ slug, entityType, entityId })
+  await db.insert(slugRegistry).values({ slug, entityType, entityId })
 }
 
 function reserveSlugInTransaction(
@@ -43,7 +42,7 @@ function reserveSlugInTransaction(
   ownEntityId: number | undefined,
   _options: unknown,
 ): void {
-  reserveSlugTx(sqliteOf(db), entityType, slug, ownEntityId)
+  reserveSlugTx(db, entityType, slug, ownEntityId)
 }
 
 describe('reserveSlugTx', () => {

@@ -1,7 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
@@ -43,7 +42,7 @@ afterAll(async () => {
 type RpcError = { code: string; status: number; message: string }
 
 async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(userTable)
     .values({
       name: opts.name ?? 'User',
@@ -57,22 +56,20 @@ async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Prom
 }
 
 async function seedSession(sid: string, userId: number): Promise<void> {
-  await sqliteOf(db)
-    .insert(sessionTable)
-    .values({
-      id: sid,
-      userId,
-      data: {},
-      userAgent: 'vitest',
-      ip: '127.0.0.1',
-      loginAt: new Date('2024-01-01T00:00:00.000Z'),
-      lastActiveAt: new Date('2024-01-02T00:00:00.000Z'),
-      expiresAt: new Date(Date.now() + 3_600_000),
-    })
+  await db.insert(sessionTable).values({
+    id: sid,
+    userId,
+    data: {},
+    userAgent: 'vitest',
+    ip: '127.0.0.1',
+    loginAt: new Date('2024-01-01T00:00:00.000Z'),
+    lastActiveAt: new Date('2024-01-02T00:00:00.000Z'),
+    expiresAt: new Date(Date.now() + 3_600_000),
+  })
 }
 
 async function seedPost(opts: Partial<typeof postTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({
       slug: opts.slug ?? `post-${Math.random().toString(36).slice(2)}`,
@@ -90,15 +87,13 @@ async function seedPost(opts: Partial<typeof postTable.$inferInsert> = {}): Prom
 }
 
 async function seedComment(userId: number, overrides: Partial<typeof commentTable.$inferInsert> = {}): Promise<void> {
-  await sqliteOf(db)
-    .insert(commentTable)
-    .values({
-      type: 'post',
-      ownerId: 1,
-      userId,
-      content: 'hello',
-      ...overrides,
-    })
+  await db.insert(commentTable).values({
+    type: 'post',
+    ownerId: 1,
+    userId,
+    content: 'hello',
+    ...overrides,
+  })
 }
 
 describe('account.profile', () => {
@@ -191,31 +186,29 @@ describe('admin badge endpoints (count / passkeyFlag / pendingCounts)', () => {
   })
 
   it('admin.webmentions.pendingCount counts pending mention rows', async () => {
-    await sqliteOf(db)
-      .insert(webmentionTable)
-      .values([
-        {
-          sourceUrl: 'https://a.example/1',
-          targetUrl: 'https://blog.example/posts/1',
-          targetType: 'post',
-          targetOwnerId: 1,
-          status: 'pending',
-        },
-        {
-          sourceUrl: 'https://b.example/2',
-          targetUrl: 'https://blog.example/posts/1',
-          targetType: 'post',
-          targetOwnerId: 1,
-          status: 'pending',
-        },
-        {
-          sourceUrl: 'https://c.example/3',
-          targetUrl: 'https://blog.example/posts/1',
-          targetType: 'post',
-          targetOwnerId: 1,
-          status: 'approved',
-        },
-      ])
+    await db.insert(webmentionTable).values([
+      {
+        sourceUrl: 'https://a.example/1',
+        targetUrl: 'https://blog.example/posts/1',
+        targetType: 'post',
+        targetOwnerId: 1,
+        status: 'pending',
+      },
+      {
+        sourceUrl: 'https://b.example/2',
+        targetUrl: 'https://blog.example/posts/1',
+        targetType: 'post',
+        targetOwnerId: 1,
+        status: 'pending',
+      },
+      {
+        sourceUrl: 'https://c.example/3',
+        targetUrl: 'https://blog.example/posts/1',
+        targetType: 'post',
+        targetOwnerId: 1,
+        status: 'approved',
+      },
+    ])
 
     const res = await callRpc('/admin/webmentions/pendingCount', undefined, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
@@ -516,12 +509,10 @@ describe('admin.analytics.mentions', () => {
 describe('admin.settings.bootstrap', () => {
   it('hydrates + backfills the bundle, redacts secrets, and lists timezones', async () => {
     resetBlogSettingsForTests()
-    await sqliteOf(db)
-      .insert(setting)
-      .values([
-        { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity },
-        { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets },
-      ])
+    await db.insert(setting).values([
+      { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity },
+      { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets },
+    ])
 
     const res = await callRpc('/admin/settings/bootstrap', undefined, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)

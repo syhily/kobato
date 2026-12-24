@@ -1,6 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -67,7 +66,7 @@ afterEach(() => {
 })
 
 async function findUserRow(email: string) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       id: user.id,
       role: user.role,
@@ -80,10 +79,7 @@ async function findUserRow(email: string) {
 }
 
 async function countSetupTokensFor(userId: number): Promise<number> {
-  const rows = await sqliteOf(db)
-    .select({ id: verification.id })
-    .from(verification)
-    .where(eq(verification.userId, userId))
+  const rows = await db.select({ id: verification.id }).from(verification).where(eq(verification.userId, userId))
   return rows.length
 }
 
@@ -147,11 +143,11 @@ describe('integration / inviteAuthorWithRollback', () => {
   })
 
   it('preserves atomicity when the token store fails mid-transaction', async () => {
-    const ddlRows = sqliteOf(db).all<{ type: string; name: string; sql: string }>(
+    const ddlRows = db.all<{ type: string; name: string; sql: string }>(
       sql`SELECT type, name, sql FROM sqlite_master WHERE tbl_name = 'verification' AND sql IS NOT NULL ORDER BY type = 'index', name`,
     )
     expect(ddlRows.length).toBeGreaterThan(1)
-    sqliteOf(db).run(sql`DROP TABLE verification`)
+    db.run(sql`DROP TABLE verification`)
 
     try {
       await expect(
@@ -162,7 +158,7 @@ describe('integration / inviteAuthorWithRollback', () => {
       expect(row).toBeNull()
     } finally {
       for (const row of ddlRows) {
-        sqliteOf(db).run(sql.raw(row.sql))
+        db.run(sql.raw(row.sql))
       }
     }
   })

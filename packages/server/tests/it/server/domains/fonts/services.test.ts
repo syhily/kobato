@@ -1,7 +1,6 @@
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { eq } from 'drizzle-orm'
@@ -44,7 +43,7 @@ let hashCounter = 0
 
 async function seedFont(overrides: Partial<typeof font.$inferInsert> = {}): Promise<FontRow> {
   const hash = overrides.hash ?? `hash-${++hashCounter}`
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(font)
     .values({
       familyName: 'Test Sans',
@@ -87,7 +86,7 @@ function storedCss(cssKey: string): string {
 }
 
 async function readFontsSettingsData(): Promise<Record<string, unknown> | null> {
-  const rows = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.fonts'))
+  const rows = await db.select().from(setting).where(eq(setting.scope, 'blog.fonts'))
   return unsafeCast<Record<string, unknown> | undefined>(rows[0]?.data) ?? null
 }
 
@@ -114,7 +113,7 @@ describe('fonts/services/mutate — deleteFont', () => {
     const deleted = await deleteFont(db, target.id)
 
     expect(deleted.id).toBe(target.id)
-    const remaining = await sqliteOf(db).select().from(font).where(eq(font.id, target.id))
+    const remaining = await db.select().from(font).where(eq(font.id, target.id))
     expect(remaining).toHaveLength(0)
     expect(packageKeys(target.hash)).toHaveLength(0)
     expect(mem.deletedKeys).toContain(`fonts/${target.hash}/result.css`)
@@ -131,7 +130,7 @@ describe('fonts/services/mutate — deleteFont', () => {
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('CONFLICT')
     expect(assertInstance(error, DomainError).message).toContain('global')
-    const remaining = await sqliteOf(db).select().from(font).where(eq(font.id, target.id))
+    const remaining = await db.select().from(font).where(eq(font.id, target.id))
     expect(remaining).toHaveLength(1)
     expect(packageKeys(target.hash)).toHaveLength(4)
     expect(mem.deletedKeys).toHaveLength(0)
@@ -156,7 +155,7 @@ describe('fonts/services/mutate — deleteFont', () => {
     expect(assertInstance(error, DomainError).message).toContain('global')
     expect(assertInstance(error, DomainError).message).toContain('post')
     expect(assertInstance(error, DomainError).message).not.toContain('code')
-    const remaining = await sqliteOf(db).select().from(font).where(eq(font.id, target.id))
+    const remaining = await db.select().from(font).where(eq(font.id, target.id))
     expect(remaining).toHaveLength(1)
   })
 })
@@ -199,7 +198,7 @@ describe('fonts/services/upload — uploadFont', () => {
     expect(fontSplit).toHaveBeenCalledTimes(1)
     expect(b.id).toBe(a.id)
     expect(b.familyName).toBe('Serif A')
-    const rows = await sqliteOf(db).select().from(font).where(eq(font.hash, FONT_HASH))
+    const rows = await db.select().from(font).where(eq(font.hash, FONT_HASH))
     expect(rows).toHaveLength(1)
     expect(rows[0]?.familyName).toBe('Serif A')
   })
@@ -213,7 +212,7 @@ describe('fonts/services/upload — uploadFont', () => {
     expect(renamed.familyName).toBe('Serif B')
     expect(fontSplit).toHaveBeenCalledTimes(2)
     expect(vi.mocked(fontSplit).mock.calls[1]?.[0].css?.fontFamily).toBe('Serif B')
-    const rows = await sqliteOf(db).select().from(font).where(eq(font.hash, FONT_HASH))
+    const rows = await db.select().from(font).where(eq(font.hash, FONT_HASH))
     expect(rows).toHaveLength(1)
     expect(rows[0]?.familyName).toBe('Serif B')
     expect(storedCss(renamed.cssKey)).toContain('font-family:"Serif B"')

@@ -1,8 +1,6 @@
 import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { databaseOf } from '@kobato/db/sqlite/database'
-
 import { finishJobRun, startJobRun } from './db/job-run-recorder'
 import { onDevHostDispose, readDevHostValue, writeDevHostValue } from './dev-host-state'
 import { registerShutdownHook, unregisterShutdownHook } from './lifecycle'
@@ -294,7 +292,7 @@ export function jobHandle(): DatabaseHandle {
 }
 
 export function jobDb(): Database {
-  return databaseOf(jobHandle())
+  return jobHandle().db
 }
 
 export function __resetJobRegistrationsForTests(): void {

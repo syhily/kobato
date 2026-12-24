@@ -1,6 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { installFetch } from '@kobato/test/fetch'
@@ -57,7 +56,7 @@ async function apply(input: Record<string, unknown>): Promise<Response> {
 }
 
 async function friendRows(): Promise<(typeof friend.$inferSelect)[]> {
-  return sqliteOf(db).select().from(friend)
+  return db.select().from(friend)
 }
 
 function lastMailBody(): { to: string; subject: string; html: string } {
@@ -72,7 +71,7 @@ function lastMailBody(): { to: string; subject: string; html: string } {
 }
 
 async function seedAdmin(): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({
       name: 'Admin',
@@ -222,14 +221,14 @@ describe('integration / friends apply → admin approve', () => {
       expect(mockFetch.calls).toHaveLength(1)
     })
 
-    const before = await sqliteOf(db).select().from(friend).where(eq(friend.homepage, 'https://approve.example.com'))
+    const before = await db.select().from(friend).where(eq(friend.homepage, 'https://approve.example.com'))
     expect(before).toHaveLength(1)
     expect(before[0]!.visible).toBe(false)
     expect(await listPublicFriends(db)).toEqual([])
 
     const adminId = await seedAdmin()
     const uploadedPoster = '/storage/images/links/approve.example.com.jpg'
-    await sqliteOf(db).update(friend).set({ poster: uploadedPoster }).where(eq(friend.id, before[0]!.id))
+    await db.update(friend).set({ poster: uploadedPoster }).where(eq(friend.id, before[0]!.id))
     const approveRes = await call(
       adminFriendsRouter.upsert,
       {
@@ -243,7 +242,7 @@ describe('integration / friends apply → admin approve', () => {
     )
     expect(approveRes.friend.visible).toBe(true)
 
-    const after = await sqliteOf(db).select().from(friend).where(eq(friend.id, before[0]!.id))
+    const after = await db.select().from(friend).where(eq(friend.id, before[0]!.id))
     expect(after[0]!.visible).toBe(true)
 
     const publicFriends = await listPublicFriends(db)

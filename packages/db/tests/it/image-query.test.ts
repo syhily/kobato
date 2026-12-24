@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { sqliteOf } from '../../src/sqlite/database'
 import { upsertImageByStoragePath } from '../../src/sqlite/operations/content/image'
 import { image } from '../../src/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '../utils/integration-db'
@@ -42,7 +41,7 @@ describe('db/query/image — upsertImageByStoragePath', () => {
       note: null,
     })
 
-    await sqliteOf(db).update(image).set({ deletedAt: new Date() }).where(eq(image.id, first.id))
+    await db.update(image).set({ deletedAt: new Date() }).where(eq(image.id, first.id))
 
     const second = await upsertImageByStoragePath(db, {
       storagePath: 'images/2026/05/bar.jpg',

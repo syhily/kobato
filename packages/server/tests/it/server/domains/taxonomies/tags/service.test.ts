@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { tag } from '@kobato/db/sqlite/schema/taxonomy'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -12,7 +11,7 @@ beforeEach(async () => {
 })
 
 async function seedTag(name: string, slug: string): Promise<typeof tag.$inferSelect> {
-  const rows = await sqliteOf(db).insert(tag).values({ name, slug }).returning()
+  const rows = await db.insert(tag).values({ name, slug }).returning()
   return rows[0]!
 }
 

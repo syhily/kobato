@@ -1,6 +1,5 @@
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { databaseOf } from '@kobato/db/sqlite/database'
 import { pruneNotifications } from '@kobato/db/sqlite/operations/engagement/notification'
 import { runSqlitePragmaMaintenance } from '@kobato/db/sqlite/operations/system/maintenance'
 
@@ -14,7 +13,7 @@ const log = getLogger('db.maintenance')
 export function runDbMaintenance(handle: DatabaseHandle): void {
   try {
     const { before, after } = runSqlitePragmaMaintenance(handle)
-    const db = databaseOf(handle)
+    const db = handle.db
     const jobRunsPruned = pruneJobRuns(db)
     const { recipientsPruned: notificationRecipientsPruned, notificationsPruned } = pruneNotifications(db)
     log.info('database maintenance completed', {

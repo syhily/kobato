@@ -3,7 +3,6 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { engineOf } from '@kobato/db/duckdb/connection'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -93,8 +92,8 @@ describe('analytics batcher (DuckDB appender)', () => {
     analyticsHandle = await createTestAnalyticsDb()
     __resetAnalyticsEngineForTests()
     __adoptAnalyticsHandleForTests(analyticsHandle)
-    await engineOf(analyticsHandle).writer.run('DELETE FROM access_events')
-    await engineOf(analyticsHandle).writer.run('DELETE FROM device_env_server')
+    await analyticsHandle.writer.run('DELETE FROM access_events')
+    await analyticsHandle.writer.run('DELETE FROM device_env_server')
     initAllBatchers(handle)
   })
 
@@ -114,7 +113,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     const result = await flushAccessLog()
     expect(result).toEqual({ committed: 1, deadLettered: 0 })
 
-    const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
+    const rows = await analyticsHandle.reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, blob1 AS path, index1, is_bot FROM access_events',
     )
     const objects = rows.getRowObjects()
@@ -131,7 +130,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     pushAccessEvent(makeItem())
     await flushAccessLog()
 
-    const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
+    const rows = await analyticsHandle.reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, platform, arch, accept_language AS acceptLanguage FROM device_env_server',
     )
     expect(rows.getRowObjects()).toEqual([
@@ -145,7 +144,7 @@ describe('analytics batcher (DuckDB appender)', () => {
   })
 
   it('rolls back access_events when the paired device_env_server write fails', async () => {
-    await engineOf(analyticsHandle).writer.run(
+    await analyticsHandle.writer.run(
       `INSERT INTO device_env_server (event_id, timestamp) VALUES ('00000000-0000-4000-8000-0000000000ee', to_timestamp(0))`,
     )
 
@@ -158,7 +157,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     expect(failed.deadLettered).toBe(1)
     expect(failed.committed).toBe(0)
 
-    const events = await engineOf(analyticsHandle).reader.runAndReadAll(
+    const events = await analyticsHandle.reader.runAndReadAll(
       `SELECT count(*) AS c FROM access_events WHERE blob1 = '/must-not-orphan'`,
     )
     expect(events.getRowObjects()[0]?.c).toBe(0n)
@@ -169,7 +168,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     )
     pushAccessEvent(retryItem)
     expect(await flushAccessLog()).toEqual({ committed: 1, deadLettered: 0 })
-    const retried = await engineOf(analyticsHandle).reader.runAndReadAll(
+    const retried = await analyticsHandle.reader.runAndReadAll(
       `SELECT count(*) AS c FROM access_events WHERE blob1 = '/must-not-orphan'`,
     )
     expect(retried.getRowObjects()[0]?.c).toBe(1n)
@@ -179,7 +178,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     pushAccessEvent(makeItem({}, null))
     await flushAccessLog()
 
-    const rows = await engineOf(analyticsHandle).reader.runAndReadAll('SELECT count(*) AS c FROM device_env_server')
+    const rows = await analyticsHandle.reader.runAndReadAll('SELECT count(*) AS c FROM device_env_server')
     expect(rows.getRowObjects()[0]?.c).toBe(0n)
   })
 
@@ -205,7 +204,7 @@ describe('analytics batcher (DuckDB appender)', () => {
       expect(await replayDeadLetterAccessLog(path)).toEqual({ replayed: 1, failed: 0 })
       await flushAccessLog()
 
-      const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
+      const rows = await analyticsHandle.reader.runAndReadAll(
         'SELECT event_id::VARCHAR AS eventId, blob1 AS path FROM access_events',
       )
       const eventRows = rows.getRowObjects()
@@ -213,9 +212,7 @@ describe('analytics batcher (DuckDB appender)', () => {
       expect(eventRows[0]!.path).toBe('/')
       expect(eventRows[0]!.eventId).toMatch(/^[0-9a-f-]{36}$/)
 
-      const envRows = await engineOf(analyticsHandle).reader.runAndReadAll(
-        'SELECT count(*) AS c FROM device_env_server',
-      )
+      const envRows = await analyticsHandle.reader.runAndReadAll('SELECT count(*) AS c FROM device_env_server')
       expect(envRows.getRowObjects()[0]?.c).toBe(0n)
     } finally {
       rmSync(dir, { recursive: true, force: true })

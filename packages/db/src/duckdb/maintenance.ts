@@ -4,7 +4,6 @@ import type { AnalyticsHandle } from './connection'
 import type { DuckDBLogger } from './logger'
 
 import { ACCESS_EVENTS_RETENTION_DAYS } from './access-events'
-import { engineOf } from './connection'
 import { checkpointAnalyticsDatabase } from './database'
 import { ANALYTICS_TABLES } from './schema'
 
@@ -17,7 +16,7 @@ async function analyticsFileSize(handle: AnalyticsHandle): Promise<number | null
 }
 
 async function countRetentionRows(handle: AnalyticsHandle): Promise<bigint> {
-  const { reader } = engineOf(handle)
+  const { reader } = handle
   let total = 0n
   for (const table of ANALYTICS_TABLES) {
     const result = await reader.runAndReadAll(`SELECT count(*) AS c FROM ${table}`)
@@ -37,7 +36,7 @@ export async function runAccessLogRetention(handle: AnalyticsHandle, logger?: Du
 
     const cutoffSec = Math.floor((Date.now() - ACCESS_EVENTS_RETENTION_DAYS * 24 * 60 * 60 * 1000) / 1000)
     for (const table of ANALYTICS_TABLES) {
-      await engineOf(handle).writer.runAndReadAll(`DELETE FROM ${table} WHERE timestamp < to_timestamp(?)`, [cutoffSec])
+      await handle.writer.runAndReadAll(`DELETE FROM ${table} WHERE timestamp < to_timestamp(?)`, [cutoffSec])
     }
     await checkpointAnalyticsDatabase(handle)
 

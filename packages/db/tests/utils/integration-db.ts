@@ -6,7 +6,7 @@ import { afterAll } from 'vitest'
 
 import type { Database, DatabaseHandle } from '../../src/sqlite/database'
 
-import { closeDatabase, databaseOf, openDatabase, sqliteOf } from '../../src/sqlite/database'
+import { closeDatabase, openDatabase } from '../../src/sqlite/database'
 import { MIGRATIONS_TABLE, migrateDatabase } from '../../src/sqlite/migrate'
 
 const fileHandles: DatabaseHandle[] = []
@@ -15,13 +15,13 @@ let sharedHandle: DatabaseHandle | null = null
 
 function openMigratedHandle(path: string): DatabaseHandle {
   const handle = openDatabase(path)
-  migrateDatabase(databaseOf(handle))
+  migrateDatabase(handle.db)
   return handle
 }
 
 export function getTestDb(): Database {
   sharedHandle ??= openMigratedHandle(':memory:')
-  return databaseOf(sharedHandle)
+  return sharedHandle.db
 }
 
 export function createTestDatabaseFile(): DatabaseHandle {
@@ -54,7 +54,7 @@ afterAll(() => {
 })
 
 export function clearAllTables(db: Database): void {
-  const sdb = sqliteOf(db)
+  const sdb = db
   const rows = sdb.all<{ name: string }>(sql`
     SELECT name
     FROM sqlite_master

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSlugRegistryBySlug } from '@kobato/db/sqlite/operations/content/slug-registry'
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -24,7 +23,7 @@ describe('integration / admin pages restore', () => {
     const deleteRes = await callRpc('/admin/pages/delete', { id: a.page.id }, ctx)
     expect(deleteRes.status).toBe(200)
 
-    await sqliteOf(db).insert(slugRegistry).values({
+    await db.insert(slugRegistry).values({
       slug: 'shared-slug',
       entityType: 'page',
       entityId: 999999,

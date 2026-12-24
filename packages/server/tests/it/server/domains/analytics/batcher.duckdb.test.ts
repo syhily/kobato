@@ -2,7 +2,6 @@ import type { DuckDBType, DuckDBValue } from '@duckdb/node-api'
 import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { engineOf } from '@kobato/db/duckdb/connection'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -60,7 +59,7 @@ afterAll(async () => {
 beforeEach(() => {
   ingestShouldFail = false
   __resetAnalyticsEngineForTests()
-  const realWriter = engineOf(analyticsHandle).writer
+  const realWriter = analyticsHandle.writer
   __adoptAnalyticsHandleForTests(
     unsafeCast<AnalyticsHandle>({
       ...analyticsHandle,

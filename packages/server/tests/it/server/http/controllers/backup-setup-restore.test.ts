@@ -1,6 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { databaseOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { call } from '@orpc/server'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -102,7 +101,7 @@ function adminContext(): HandlerContext {
 }
 
 async function seedAdmin(target: Database = db): Promise<number> {
-  const rows = await sqliteOf(target)
+  const rows = await target
     .insert(userTable)
     .values({
       name: 'Admin',
@@ -291,11 +290,11 @@ describe('account.setup.restore', () => {
 
   it('accepts restore and applies content only with the claimed file name', async () => {
     const restored = createTestDatabaseFile()
-    const adminId = await seedAdmin(databaseOf(restored))
+    const adminId = await seedAdmin(restored.db)
     mockLiveSetupToken.mockResolvedValue('current-token')
     mockStartRestoreJob.mockImplementation(async (fn, afterReopenFn) => {
       await fn()
-      await afterReopenFn?.(databaseOf(restored))
+      await afterReopenFn?.(restored.db)
     })
     const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'test.db.tar.gz')
     const result = await call(

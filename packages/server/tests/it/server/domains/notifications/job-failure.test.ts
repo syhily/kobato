@@ -1,6 +1,5 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
 
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -13,7 +12,7 @@ const db = getTestDb()
 let seq = 0
 async function seedUser(role: Role, name: string): Promise<number> {
   seq += 1
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })

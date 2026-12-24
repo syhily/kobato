@@ -4,8 +4,6 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 
 import type { AnalyticsWriter } from './connection'
 
-import { writerConnection } from './connection'
-
 const activeTransactions = new AsyncLocalStorage<DuckDBConnection>()
 const writerQueues = new WeakMap<DuckDBConnection, Promise<void>>()
 
@@ -34,7 +32,7 @@ async function executeTransaction<T>(connection: DuckDBConnection, run: () => Pr
 }
 
 export function runInAnalyticsWriterTransaction<T>(writer: AnalyticsWriter, run: () => Promise<T>): Promise<T> {
-  const connection = writerConnection(writer)
+  const connection = writer
   if (activeTransactions.getStore() === connection) {
     return run()
   }

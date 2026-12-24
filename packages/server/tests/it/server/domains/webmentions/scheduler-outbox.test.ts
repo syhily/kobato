@@ -1,5 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
@@ -38,7 +37,7 @@ async function seedDueRow(nextRetryAt?: Date): Promise<void> {
 }
 
 function statusCount(status: 'pending' | 'no-endpoint'): number {
-  return sqliteOf(db).select().from(webmentionOutbox).where(eq(webmentionOutbox.status, status)).all().length
+  return db.select().from(webmentionOutbox).where(eq(webmentionOutbox.status, status)).all().length
 }
 
 beforeEach(async () => {

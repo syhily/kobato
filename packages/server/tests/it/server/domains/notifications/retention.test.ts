@@ -1,6 +1,5 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
 
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { NOTIFICATION_RETENTION_DAYS, pruneNotifications } from '@kobato/db/sqlite/operations/engagement/notification'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -28,7 +27,7 @@ const INSIDE_DAYS = NOTIFICATION_RETENTION_DAYS - 80
 let seq = 0
 async function seedUser(role: Role, name: string): Promise<number> {
   seq += 1
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })
@@ -36,23 +35,22 @@ async function seedUser(role: Role, name: string): Promise<number> {
 }
 
 function backdateMessage(id: number, days: number): void {
-  sqliteOf(db)
-    .update(notification)
+  db.update(notification)
     .set({ createdAt: new Date(NOW.getTime() - days * DAY_MS) })
     .where(eq(notification.id, id))
     .run()
 }
 
 function dropRecipients(notificationId: number): void {
-  sqliteOf(db).delete(notificationRecipient).where(eq(notificationRecipient.notificationId, notificationId)).run()
+  db.delete(notificationRecipient).where(eq(notificationRecipient.notificationId, notificationId)).run()
 }
 
 function messageExists(id: number): boolean {
-  return sqliteOf(db).select({ id: notification.id }).from(notification).where(eq(notification.id, id)).all().length > 0
+  return db.select({ id: notification.id }).from(notification).where(eq(notification.id, id)).all().length > 0
 }
 
 function recipientRows(notificationId: number) {
-  return sqliteOf(db)
+  return db
     .select({ userId: notificationRecipient.userId, readAt: notificationRecipient.readAt })
     .from(notificationRecipient)
     .where(eq(notificationRecipient.notificationId, notificationId))
@@ -60,11 +58,11 @@ function recipientRows(notificationId: number) {
 }
 
 function recipientTableCount(): number {
-  return sqliteOf(db).select({ value: count() }).from(notificationRecipient).all()[0]!.value
+  return db.select({ value: count() }).from(notificationRecipient).all()[0]!.value
 }
 
 function messageTableCount(): number {
-  return sqliteOf(db).select({ value: count() }).from(notification).all()[0]!.value
+  return db.select({ value: count() }).from(notification).all()[0]!.value
 }
 
 beforeEach(async () => {

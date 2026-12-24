@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { sqliteOf } from '../../src/sqlite/database'
 import { removePostSearchIndex, searchPostSlugs } from '../../src/sqlite/operations/content/post-search'
 import { postSearchIndex } from '../../src/sqlite/schema/content'
 import { post } from '../../src/sqlite/schema/post'
@@ -13,7 +12,7 @@ beforeEach(() => {
 })
 
 async function seedScheduledPost(): Promise<void> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug: 'scheduled',
@@ -24,7 +23,7 @@ async function seedScheduledPost(): Promise<void> {
       publishedAt: new Date(Date.now() + 86_400_000),
     })
     .returning({ id: post.id })
-  await sqliteOf(db).insert(postSearchIndex).values({ postId: rows[0]!.id, plainText: 'Scheduled Test' })
+  await db.insert(postSearchIndex).values({ postId: rows[0]!.id, plainText: 'Scheduled Test' })
 }
 
 describe('removePostSearchIndex', () => {

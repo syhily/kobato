@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -19,7 +18,7 @@ const ETAG = `deadbeef${'0'.repeat(56)}`
 const VERSION = 3735928559
 
 async function seedFont(overrides: Partial<typeof font.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(font)
     .values({
       id: 'font-1',

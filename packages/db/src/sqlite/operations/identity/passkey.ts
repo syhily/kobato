@@ -5,7 +5,6 @@ import { and, eq } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { NewPasskeyCredential, PasskeyCredentialRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { passkeyCredential } from '../../schema/passkey'
 import { user } from '../../schema/user'
 
@@ -15,7 +14,7 @@ export interface PasskeyCredentialIdRow {
 }
 
 export async function listCredentialIdsForUser(db: Database, userId: number): Promise<PasskeyCredentialIdRow[]> {
-  return sqliteOf(db)
+  return db
     .select({ credentialId: passkeyCredential.credentialId, transports: passkeyCredential.transports })
     .from(passkeyCredential)
     .where(eq(passkeyCredential.userId, userId))
@@ -25,7 +24,7 @@ export async function findPasskeyByCredentialId(
   db: Database,
   credentialId: string,
 ): Promise<PasskeyCredentialRow | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(passkeyCredential)
     .where(eq(passkeyCredential.credentialId, credentialId))
@@ -37,15 +36,12 @@ export async function insertPasskeyCredential(
   db: Database,
   values: NewPasskeyCredential,
 ): Promise<PasskeyCredentialRow | null> {
-  const rows = await sqliteOf(db).insert(passkeyCredential).values(values).returning()
+  const rows = await db.insert(passkeyCredential).values(values).returning()
   return rows[0] ?? null
 }
 
 export async function updatePasskeyCounter(db: Database, id: number, counter: number): Promise<void> {
-  await sqliteOf(db)
-    .update(passkeyCredential)
-    .set({ counter, updatedAt: new Date() })
-    .where(eq(passkeyCredential.id, id))
+  await db.update(passkeyCredential).set({ counter, updatedAt: new Date() }).where(eq(passkeyCredential.id, id))
 }
 
 export interface PasskeyCredentialMetaRow {
@@ -56,7 +52,7 @@ export interface PasskeyCredentialMetaRow {
 }
 
 export async function listCredentialMetasForUser(db: Database, userId: number): Promise<PasskeyCredentialMetaRow[]> {
-  return sqliteOf(db)
+  return db
     .select({
       credentialId: passkeyCredential.credentialId,
       deviceName: passkeyCredential.deviceName,
@@ -72,7 +68,7 @@ export function deletePasskeyCredentialsAndMaybeRevertLogin(
   db: Database,
   input: { credentialId?: string; userId: number },
 ): number {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const deleted =
       input.credentialId === undefined
         ? tx
@@ -112,7 +108,7 @@ export function setUserLoginMethod(
   userId: number,
   method: LoginMethod,
 ): { ok: boolean; reason?: 'passkey-requires-credential' } {
-  const sdb = sqliteOf(db)
+  const sdb = db
   if (method === 'passkey') {
     const credentials = sdb
       .select({ id: passkeyCredential.id })

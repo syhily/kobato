@@ -5,7 +5,6 @@ import { and, eq, isNull } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { StorageMigrationRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { backup as backupTable } from '../../schema/backup'
 import { font as fontTable } from '../../schema/font'
 import { image, music } from '../../schema/media'
@@ -18,7 +17,7 @@ export interface LocalStorageObjectCounts {
 }
 
 export async function countLocalStorageObjects(db: Database): Promise<LocalStorageObjectCounts> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   const [localImages, localMusic, localBackups] = await Promise.all([
     sdb
       .select({ path: image.storagePath })
@@ -34,30 +33,30 @@ export async function countLocalStorageObjects(db: Database): Promise<LocalStora
 }
 
 export async function findStorageMigrationRow(db: Database): Promise<StorageMigrationRow | null> {
-  const rows = await sqliteOf(db).select().from(storageMigration).where(eq(storageMigration.id, 1))
+  const rows = await db.select().from(storageMigration).where(eq(storageMigration.id, 1))
   return rows[0] ?? null
 }
 
 export async function upsertStorageMigrationRow(db: Database, values: Omit<StorageMigrationRow, 'id'>): Promise<void> {
-  await sqliteOf(db)
+  await db
     .insert(storageMigration)
     .values({ id: 1, ...values })
     .onConflictDoUpdate({ target: storageMigration.id, set: values })
 }
 
 export async function updateStorageMigrationPhase(db: Database, phase: StorageMigrationPersistedPhase): Promise<void> {
-  await sqliteOf(db).update(storageMigration).set({ phase, updatedAt: new Date() }).where(eq(storageMigration.id, 1))
+  await db.update(storageMigration).set({ phase, updatedAt: new Date() }).where(eq(storageMigration.id, 1))
 }
 
 export async function resumeStorageMigrationRow(db: Database): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(storageMigration)
     .set({ phase: 'copying', error: null, updatedAt: new Date(), finishedAt: null })
     .where(eq(storageMigration.id, 1))
 }
 
 export async function cancelStorageMigrationRow(db: Database): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(storageMigration)
     .set({ phase: 'cancelled', error: null, updatedAt: new Date(), finishedAt: new Date() })
     .where(eq(storageMigration.id, 1))
@@ -68,7 +67,7 @@ export async function persistStorageMigrationCounters(
   counters: { copiedObjects: number; copiedBytes: number; skippedObjects: number },
   cursor: string | null,
 ): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(storageMigration)
     .set({
       copiedObjects: counters.copiedObjects,
@@ -81,7 +80,7 @@ export async function persistStorageMigrationCounters(
 }
 
 export async function completeStorageMigrationRow(db: Database, verificationJson: string): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(storageMigration)
     .set({
       phase: 'completed',
@@ -97,7 +96,7 @@ export async function failStorageMigrationRow(
   phase: 'failed' | 'cancelled',
   error: string | null,
 ): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(storageMigration)
     .set({
       phase,
@@ -109,7 +108,7 @@ export async function failStorageMigrationRow(
 }
 
 export async function flipStorageDriverColumns(db: Database, from: 'local' | 's3', to: 'local' | 's3'): Promise<void> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   await sdb.update(image).set({ storageDriver: to }).where(eq(image.storageDriver, from))
   await sdb.update(music).set({ storageDriver: to }).where(eq(music.storageDriver, from))
   await sdb.update(fontTable).set({ storageDriver: to }).where(eq(fontTable.storageDriver, from))

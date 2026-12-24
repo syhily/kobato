@@ -1,5 +1,4 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -84,7 +83,7 @@ describe('integration / comment threading', () => {
     const created = await parseRpcJson<{ comment: { id: string } }>(commentRes)
 
     const expected = await canonicalizeCommentBody(input)
-    const rows = await sqliteOf(db)
+    const rows = await db
       .select()
       .from(comment)
       .where(eq(comment.id, Number(created.comment.id)))

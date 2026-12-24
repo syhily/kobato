@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { eq } from 'drizzle-orm'
@@ -42,18 +41,12 @@ beforeEach(async () => {
 })
 
 async function postIdBySlug(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
-    .select({ id: postMetaTable.id })
-    .from(postMetaTable)
-    .where(eq(postMetaTable.slug, slug))
+  const rows = await db.select({ id: postMetaTable.id }).from(postMetaTable).where(eq(postMetaTable.slug, slug))
   return rows[0]!.id
 }
 
 async function pageIdBySlug(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
-    .select({ id: pageMetaTable.id })
-    .from(pageMetaTable)
-    .where(eq(pageMetaTable.slug, slug))
+  const rows = await db.select({ id: pageMetaTable.id }).from(pageMetaTable).where(eq(pageMetaTable.slug, slug))
   return rows[0]!.id
 }
 

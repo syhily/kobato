@@ -2,7 +2,6 @@ import type { NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { newsletterSubscriber } from '@kobato/db/sqlite/schema/newsletter'
 import { installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
@@ -51,11 +50,7 @@ beforeEach(async () => {
 })
 
 async function findRow(email: string): Promise<NewsletterSubscriberRow | null> {
-  const rows = await sqliteOf(db)
-    .select()
-    .from(newsletterSubscriber)
-    .where(eq(newsletterSubscriber.email, email))
-    .limit(1)
+  const rows = await db.select().from(newsletterSubscriber).where(eq(newsletterSubscriber.email, email)).limit(1)
   return rows[0] ?? null
 }
 
@@ -113,7 +108,7 @@ describe('integration / newsletter', () => {
     expect(resub.status).toBe(200)
     const second = await findRow('dup@example.com')
 
-    const all = await sqliteOf(db).select().from(newsletterSubscriber)
+    const all = await db.select().from(newsletterSubscriber)
     expect(all).toHaveLength(1)
     expect(second!.id).toBe(first!.id)
     expect(second!.status).toBe('pending')

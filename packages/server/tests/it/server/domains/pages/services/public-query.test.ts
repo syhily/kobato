@@ -1,6 +1,5 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { eq } from 'drizzle-orm'
@@ -33,7 +32,7 @@ async function seedPage(opts: {
   bodyHtmlFeed?: string
   withRevision?: boolean
 }): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageTable)
     .values({
       slug: opts.slug,
@@ -46,7 +45,7 @@ async function seedPage(opts: {
     .returning({ id: pageTable.id })
   const pageId = rows[0]!.id
   if (opts.withRevision ?? true) {
-    const revisions = await sqliteOf(db)
+    const revisions = await db
       .insert(contentTable)
       .values({
         type: 'page',
@@ -58,7 +57,7 @@ async function seedPage(opts: {
         bodyHtmlFeed: opts.bodyHtmlFeed ?? null,
       })
       .returning({ id: contentTable.id })
-    await sqliteOf(db).update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+    await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
   }
   return pageId
 }

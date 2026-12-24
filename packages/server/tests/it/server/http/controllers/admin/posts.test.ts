@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
@@ -30,7 +29,7 @@ afterEach(async () => {
 })
 
 async function seedAdmin(): Promise<number> {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(user)
     .values({ name: 'Admin', email: `admin-${++seq}@example.com`, password: 'hashed', role: 'admin' })
     .returning({ id: user.id })
@@ -38,7 +37,7 @@ async function seedAdmin(): Promise<number> {
 }
 
 async function seedAuthor(): Promise<number> {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(user)
     .values({ name: 'Author', email: `author-${++seq}@example.com`, password: 'hashed', role: 'author' })
     .returning({ id: user.id })
@@ -46,7 +45,7 @@ async function seedAuthor(): Promise<number> {
 }
 
 async function seedPost(overrides: Partial<typeof postTable.$inferInsert> = {}) {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(postTable)
     .values({
       slug: `post-${++seq}`,
@@ -60,16 +59,16 @@ async function seedPost(overrides: Partial<typeof postTable.$inferInsert> = {}) 
 }
 
 async function seedPublishedRevision(postId: number): Promise<number> {
-  const [rev] = await sqliteOf(db)
+  const [rev] = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: emptyLexicalBody() })
     .returning({ id: contentTable.id })
-  await sqliteOf(db).update(postTable).set({ publishedRevisionId: rev.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: rev.id }).where(eq(postTable.id, postId))
   return rev.id
 }
 
 async function seedRevision(postId: number, revisionNo: number, status: 'draft' | 'published' = 'published') {
-  const [rev] = await sqliteOf(db)
+  const [rev] = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo, status, body: emptyLexicalBody() })
     .returning({ id: contentTable.id })
@@ -86,7 +85,7 @@ function authorCtx(userId: number) {
 
 async function auditRowsFor(action: string) {
   await flushAuditLog()
-  return sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, action))
+  return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 
 describe('adminPostsRouter.get', () => {
@@ -128,12 +127,12 @@ describe('adminPostsRouter.delete', () => {
     const res = await call(adminPostsRouter.delete, { id: String(seeded.id) }, { context: adminCtx(admin) })
 
     expect(res).toBeUndefined()
-    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
     expect(row).toBeDefined()
     expect(row!.deletedAt).not.toBeNull()
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'post_deleted'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'post_deleted'))
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
       resourceType: 'post',
@@ -152,7 +151,7 @@ describe('adminPostsRouter.restore', () => {
     const res = await call(adminPostsRouter.restore, { id: String(seeded.id) }, { context: adminCtx(admin) })
 
     expect(res).toEqual({ success: true })
-    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
     expect(row!.deletedAt).toBeNull()
 
     const audits = await auditRowsFor('post_restored')
@@ -178,7 +177,7 @@ describe('adminPostsRouter.restore', () => {
     const res = await call(adminPostsRouter.restore, { id: String(seeded.id) }, { context: authorCtx(author) })
 
     expect(res).toEqual({ success: true })
-    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
     expect(row!.deletedAt).toBeNull()
 
     const audits = await auditRowsFor('post_restored')
@@ -200,7 +199,7 @@ describe('adminPostsRouter.restore', () => {
       call(adminPostsRouter.restore, { id: String(seeded.id) }, { context: authorCtx(other) }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
 
-    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
     expect(row!.deletedAt).not.toBeNull()
     expect(await auditRowsFor('post_restored')).toHaveLength(0)
   })
@@ -215,7 +214,7 @@ describe('adminPostsRouter.unpublish', () => {
 
     expect(res.post.id).toBe(String(seeded.id))
     expect(res.post.published).toBe(false)
-    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
     expect(row!.published).toBe(false)
 
     const audits = await auditRowsFor('post_unpublished')
@@ -248,7 +247,7 @@ describe('adminPostsRouter.unpublish', () => {
       call(adminPostsRouter.unpublish, { id: String(seeded.id) }, { context: authorCtx(other) }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
 
-    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
     expect(row!.published).toBe(true)
     expect(await auditRowsFor('post_unpublished')).toHaveLength(0)
   })
@@ -306,7 +305,7 @@ describe('adminPostsRouter.saveDraft', () => {
     expect(res.revision?.status).toBe('draft')
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'post_draft_saved'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'post_draft_saved'))
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ resourceType: 'post', resourceId: String(seeded.id), actorId: admin })
   })
@@ -358,7 +357,7 @@ describe('adminPostsRouter.upsertMeta — shared content metadata round trip', (
       alias: ['meta-alias'],
     })
 
-    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.slug, 'metadata-round-trip'))
+    const [row] = await db.select().from(postTable).where(eq(postTable.slug, 'metadata-round-trip'))
     expect(row).toMatchObject({
       title: 'Metadata Round Trip',
       summary: 'The summary',

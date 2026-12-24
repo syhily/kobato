@@ -1,6 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 
-import { sqliteOf } from '../../src/sqlite/database'
 import { findTagNamesByPostId, findTagNamesByPostIds, setPostTags } from '../../src/sqlite/operations/taxonomy/tag'
 import { post } from '../../src/sqlite/schema/post'
 import { tag } from '../../src/sqlite/schema/taxonomy'
@@ -13,7 +12,7 @@ beforeEach(async () => {
 })
 
 async function seedPost(overrides: Partial<typeof post.$inferInsert> = {}) {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(post)
     .values({
       slug: 'test-post',
@@ -36,7 +35,7 @@ async function seedPost(overrides: Partial<typeof post.$inferInsert> = {}) {
 }
 
 async function seedTags(names: string[]) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(tag)
     .values(names.map((name) => ({ name, slug: name })))
     .returning()

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
@@ -23,7 +22,7 @@ function encryptLegacy(plaintext: string, key: string): string {
 }
 
 async function seedSetting(scope: string, data: Record<string, unknown>): Promise<void> {
-  await sqliteOf(db).insert(setting).values({ scope, data })
+  await db.insert(setting).values({ scope, data })
 }
 
 async function readData(scope: string): Promise<Record<string, unknown>> {

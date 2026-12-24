@@ -1,6 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmentionInbox } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -44,11 +43,11 @@ async function callReceive(input: { source: string; target: string }, clientAddr
 }
 
 async function seedLivePost(slug: string, title = 'Mentioned Post'): Promise<void> {
-  await sqliteOf(db).insert(post).values({ slug, title, published: true, publishedRevisionId: 1 })
+  await db.insert(post).values({ slug, title, published: true, publishedRevisionId: 1 })
 }
 
 async function seedLivePage(slug: string, title = 'Mentioned Page'): Promise<void> {
-  await sqliteOf(db).insert(page).values({ slug, title, published: true, publishedRevisionId: 1 })
+  await db.insert(page).values({ slug, title, published: true, publishedRevisionId: 1 })
 }
 
 const SOURCE = 'https://sender.example/blog/mentioning-post'
@@ -71,8 +70,8 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
     expect(answer).toEqual({ kind: 'accepted' })
 
     expect(mockFetch.calls).toHaveLength(0)
-    expect(await sqliteOf(db).select().from(webmention)).toHaveLength(0)
-    const queued = await sqliteOf(db).select().from(webmentionInbox)
+    expect(await db.select().from(webmention)).toHaveLength(0)
+    const queued = await db.select().from(webmentionInbox)
     expect(queued).toHaveLength(1)
     expect(queued[0]!.sourceUrl).toBe(SOURCE)
     expect(queued[0]!.targetUrl).toBe('https://example.com/posts/wm-target/')
@@ -85,7 +84,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
 
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/wm-page/' })
     expect(res.status).toBe(200)
-    const queued = await sqliteOf(db).select().from(webmentionInbox)
+    const queued = await db.select().from(webmentionInbox)
     expect(queued).toHaveLength(1)
     expect(queued[0]!.targetUrl).toBe('https://example.com/wm-page/')
   })
@@ -97,7 +96,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
     const awaited2 = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
     expect(awaited2.status).toBe(200)
 
-    expect(await sqliteOf(db).select().from(webmentionInbox)).toHaveLength(1)
+    expect(await db.select().from(webmentionInbox)).toHaveLength(1)
   })
 
   it('converges source URL variants (fragment / trailing slash) onto one queued row', async () => {
@@ -107,7 +106,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
       expect(awaited3.status).toBe(200)
     }
 
-    const queued = await sqliteOf(db).select().from(webmentionInbox)
+    const queued = await db.select().from(webmentionInbox)
     expect(queued).toHaveLength(1)
     expect(queued[0]!.sourceUrl).toBe(SOURCE)
   })
@@ -124,7 +123,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
       const answer = await parseRpcJson<{ kind: string; message: string }>(res)
       expect(answer).toEqual({ kind: 'invalid', message: INVALID_MESSAGE })
     }
-    expect(await sqliteOf(db).select().from(webmentionInbox)).toHaveLength(0)
+    expect(await db.select().from(webmentionInbox)).toHaveLength(0)
   })
 
   it('answers the captured NOT_FOUND error for targets that are not live resources', async () => {
@@ -138,7 +137,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
     expect(envelope.json.code).toBe('NOT_FOUND')
     expect(envelope.json.message).toBe(TARGET_NOT_FOUND_MESSAGE)
     expect(mockFetch.calls).toHaveLength(0)
-    expect(await sqliteOf(db).select().from(webmentionInbox)).toHaveLength(0)
+    expect(await db.select().from(webmentionInbox)).toHaveLength(0)
   })
 })
 
@@ -154,7 +153,7 @@ describe('integration / public.webmentions.receive — receive switch (G5)', () 
     const answer = await parseRpcJson<{ kind: string; message: string }>(res)
     expect(answer).toEqual({ kind: 'disabled', message: DISABLED_MESSAGE })
     expect(mockFetch.calls).toHaveLength(0)
-    const awaited4 = await sqliteOf(db).select().from(webmentionInbox)
+    const awaited4 = await db.select().from(webmentionInbox)
     expect(awaited4.length).toBe(0)
   })
 
@@ -165,7 +164,7 @@ describe('integration / public.webmentions.receive — receive switch (G5)', () 
     const envelope = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
     expect(envelope.json.code).toBe('NOT_FOUND')
     expect(envelope.json.message).toBe(TARGET_NOT_FOUND_MESSAGE)
-    const awaited5 = await sqliteOf(db).select().from(webmentionInbox)
+    const awaited5 = await db.select().from(webmentionInbox)
     expect(awaited5.length).toBe(0)
   })
 })

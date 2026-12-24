@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
@@ -14,7 +13,7 @@ import { setBlogSettingsBundleForTests } from '../../../../utils/blog-settings'
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
 const db = getTestDb()
-const sdb = sqliteOf(db)
+const sdb = db
 
 beforeEach(async () => {
   await clearAllTables(db)

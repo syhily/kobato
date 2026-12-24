@@ -1,6 +1,6 @@
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { closeDatabase, databaseOf, sqliteOf } from '@kobato/db/sqlite/database'
+import { closeDatabase } from '@kobato/db/sqlite/database'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { createWriteStream } from 'node:fs'
 import { mkdtemp, open, readdir, readFile, rm, stat } from 'node:fs/promises'
@@ -70,14 +70,12 @@ beforeAll(async () => {
   fixturesDir = await mkdtemp(join(tmpdir(), 'kobato-memory-backup-'))
 
   const handle = createTestDatabaseFile()
-  await sqliteOf(databaseOf(handle))
-    .insert(userTable)
-    .values({
-      name: 'Admin',
-      email: `admin-${crypto.randomUUID()}@example.com`,
-      password: 'not-a-real-hash',
-      role: 'admin',
-    })
+  await handle.db.insert(userTable).values({
+    name: 'Admin',
+    email: `admin-${crypto.randomUUID()}@example.com`,
+    password: 'not-a-real-hash',
+    role: 'admin',
+  })
   const contentDbPath = handle.path
   closeDatabase(handle)
   const contentDbInfo = await stat(contentDbPath)

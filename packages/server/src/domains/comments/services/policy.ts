@@ -15,6 +15,10 @@ export const OWN_EDIT_GRACE_MS = 30 * 60 * 1000
 
 export type OwnEditDecision = 'silent-edit' | 're-pend'
 
+export function decideInitialPending(approvedCommentCount: number): boolean {
+  return approvedCommentCount === 0
+}
+
 export function decideOwnEdit(existing: { createAt: Date }, now: number): OwnEditDecision {
   return now - existing.createAt.getTime() < OWN_EDIT_GRACE_MS ? 'silent-edit' : 're-pend'
 }

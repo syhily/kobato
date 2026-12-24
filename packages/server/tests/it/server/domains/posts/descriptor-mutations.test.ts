@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -18,7 +17,7 @@ describe('posts/descriptor — createPostMeta published guard', () => {
 
     expect(dto.published).toBe(false)
 
-    const rows = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.slug, 'test'))
+    const rows = await db.select().from(postMetaTable).where(eq(postMetaTable.slug, 'test'))
     expect(rows[0]?.published).toBe(false)
   })
 
@@ -27,7 +26,7 @@ describe('posts/descriptor — createPostMeta published guard', () => {
 
     expect(dto.published).toBe(false)
 
-    const rows = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.slug, 'test'))
+    const rows = await db.select().from(postMetaTable).where(eq(postMetaTable.slug, 'test'))
     expect(rows[0]?.published).toBe(false)
   })
 })
@@ -35,7 +34,7 @@ describe('posts/descriptor — createPostMeta published guard', () => {
 describe('posts/descriptor — updatePostMeta ignores published', () => {
   it('leaves existing status=published untouched even when input says false', async () => {
     const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, null)
-    await sqliteOf(db)
+    await db
       .update(postMetaTable)
       .set({ published: true })
       .where(eq(postMetaTable.id, Number(created.id)))
@@ -48,7 +47,7 @@ describe('posts/descriptor — updatePostMeta ignores published', () => {
     })
     expect(dto.title).toBe('Updated')
 
-    const rows = await sqliteOf(db)
+    const rows = await db
       .select()
       .from(postMetaTable)
       .where(eq(postMetaTable.id, Number(created.id)))
@@ -66,7 +65,7 @@ describe('posts/descriptor — updatePostMeta ignores published', () => {
     })
     expect(dto.title).toBe('Updated')
 
-    const rows = await sqliteOf(db)
+    const rows = await db
       .select()
       .from(postMetaTable)
       .where(eq(postMetaTable.id, Number(created.id)))

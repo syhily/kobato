@@ -1,6 +1,5 @@
 import type { Mock } from 'vitest'
 
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { updateCommentBodyIfUnchanged } from '@kobato/db/sqlite/operations/engagement/comment'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { eq } from 'drizzle-orm'
@@ -62,7 +61,7 @@ function makeLogger(): Logger & { info: Mock<LogFn>; error: Mock<LogFn> } {
 }
 
 async function seedComment(body: string, content = '<p>hello</p>'): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(comment)
     .values({ type: 'post', ownerId: 1, userId: 1, body, content, rid: 0, rootId: 0, isPending: false })
     .returning({ id: comment.id })
@@ -70,10 +69,7 @@ async function seedComment(body: string, content = '<p>hello</p>'): Promise<numb
 }
 
 async function readBody(id: number): Promise<{ body: string; content: string | null }> {
-  const rows = await sqliteOf(db)
-    .select({ body: comment.body, content: comment.content })
-    .from(comment)
-    .where(eq(comment.id, id))
+  const rows = await db.select({ body: comment.body, content: comment.content }).from(comment).where(eq(comment.id, id))
   return rows[0]!
 }
 

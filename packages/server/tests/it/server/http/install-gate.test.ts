@@ -1,5 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -87,9 +86,7 @@ describe('honoInstallGateMiddleware', () => {
 
   async function seedAdmin(): Promise<void> {
     const hashed = await bcrypt.hash('Password123!', 12)
-    await sqliteOf(db)
-      .insert(user)
-      .values({ name: 'Admin', email: 'admin@example.com', password: hashed, role: 'admin' })
+    await db.insert(user).values({ name: 'Admin', email: 'admin@example.com', password: hashed, role: 'admin' })
   }
 
   describe('exempt paths (noAdmin → passes through)', () => {
@@ -120,7 +117,7 @@ describe('honoInstallGateMiddleware', () => {
       const app = await makeApp()
       const res = await app.request('/posts/hello')
       expect(res.status).toBe(200)
-      const admins = await sqliteOf(db).select().from(user).where(eq(user.role, 'admin'))
+      const admins = await db.select().from(user).where(eq(user.role, 'admin'))
       expect(admins.length).toBe(1)
     })
   })

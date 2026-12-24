@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { eq } from 'drizzle-orm'
@@ -11,7 +10,7 @@ import { emptyLexicalBody } from '../../../../../utils/lexical'
 const db = getTestDb()
 
 async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageMetaTable)
     .values({
       slug: overrides.slug ?? `page-${Math.random().toString(36).slice(2)}`,
@@ -23,7 +22,7 @@ async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = 
 }
 
 async function seedRevision(ownerId: number, overrides: Partial<typeof contentTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(contentTable)
     .values({
       type: 'page',
@@ -65,7 +64,7 @@ describe('pages/admin-query — listPagesForAdmin / getPageDetailForAdmin', () =
     const published = await seedRevision(0, { revisionNo: 3, status: 'published' })
     const meta = await seedPage({ publishedRevisionId: published.id })
     const draft = await seedRevision(meta.id, { revisionNo: 4, status: 'draft' })
-    await sqliteOf(db).update(contentTable).set({ ownerId: meta.id }).where(eq(contentTable.id, published.id))
+    await db.update(contentTable).set({ ownerId: meta.id }).where(eq(contentTable.id, published.id))
 
     const detail = await getPageDetailForAdmin(db, meta.id)
     expect(detail.page.id).toBe(String(meta.id))

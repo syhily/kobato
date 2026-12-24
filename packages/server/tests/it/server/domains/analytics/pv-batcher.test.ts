@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -15,7 +14,7 @@ async function freshBatcher() {
 }
 
 function failMetricUpdates(): void {
-  sqliteOf(db).run(sql`
+  db.run(sql`
     CREATE TEMP TRIGGER it_fail_metric_update
     BEFORE UPDATE ON metric
     BEGIN
@@ -25,7 +24,7 @@ function failMetricUpdates(): void {
 }
 
 function healMetricUpdates(): void {
-  sqliteOf(db).run(sql`DROP TRIGGER IF EXISTS it_fail_metric_update`)
+  db.run(sql`DROP TRIGGER IF EXISTS it_fail_metric_update`)
 }
 
 async function pvOf(type: 'post' | 'page', ownerId: number): Promise<number> {

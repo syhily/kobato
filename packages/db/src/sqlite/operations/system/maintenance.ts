@@ -2,14 +2,12 @@ import { sql } from 'drizzle-orm'
 
 import type { Database, DatabaseHandle, SqliteEngine } from '../../database'
 
-import { sqliteEngineOf, sqliteOf } from '../../database'
-
 export function vacuumDatabaseInto(db: Database, targetPath: string): void {
-  sqliteOf(db).run(sql.raw(`VACUUM INTO '${targetPath.replaceAll("'", "''")}'`))
+  db.run(sql.raw(`VACUUM INTO '${targetPath.replaceAll("'", "''")}'`))
 }
 
 export function analyzeDatabase(db: Database): void {
-  sqliteOf(db).run(sql`ANALYZE`)
+  db.run(sql`ANALYZE`)
 }
 
 export interface SqlitePageStats {
@@ -23,7 +21,7 @@ export interface SqliteMaintenanceStats {
 }
 
 export function runSqlitePragmaMaintenance(handle: DatabaseHandle): SqliteMaintenanceStats {
-  const engine = sqliteEngineOf(handle)
+  const engine = handle
   const before = pageStats(engine)
   engine.client.exec('PRAGMA incremental_vacuum')
   engine.client.exec('PRAGMA optimize')

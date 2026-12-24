@@ -2,7 +2,6 @@ import type { ServerType } from '@hono/node-server'
 
 import { serve } from '@hono/node-server'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { Hono } from 'hono'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -54,7 +53,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await clearAllTables(db)
   resetBlogSettingsForTests()
-  await sqliteOf(db).insert(userTable).values({
+  await db.insert(userTable).values({
     name: 'Admin',
     email: 'admin@example.com',
     password: 'not-a-real-hash',

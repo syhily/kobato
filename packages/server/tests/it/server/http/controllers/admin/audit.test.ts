@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { call } from '@orpc/server'
@@ -17,7 +16,7 @@ const ctx = makeAuthedCtx({ role: 'admin', db })
 let seq = 0
 
 async function seedUser(name: string): Promise<number> {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(user)
     .values({ name, email: `user-${++seq}@example.com`, password: 'hashed', role: 'admin' })
     .returning({ id: user.id })
@@ -32,9 +31,7 @@ async function seedAuditRows(count: number, overrides: Partial<typeof auditLog.$
     ...overrides,
   }))
   for (let i = 0; i < values.length; i += 500) {
-    await sqliteOf(db)
-      .insert(auditLog)
-      .values(values.slice(i, i + 500))
+    await db.insert(auditLog).values(values.slice(i, i + 500))
   }
 }
 

@@ -3,7 +3,6 @@ import { asc, count, eq, gt, isNull, lte, or, sql } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { WebmentionInboxRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { escapeLikePattern } from '../../like-escape'
 import { webmentionInbox } from '../../schema/webmention'
 
@@ -12,7 +11,7 @@ export async function upsertWebmentionInbox(
   values: { sourceUrl: string; targetUrl: string },
 ): Promise<void> {
   const now = new Date()
-  await sqliteOf(db)
+  await db
     .insert(webmentionInbox)
     .values({
       sourceUrl: values.sourceUrl,
@@ -27,12 +26,12 @@ export async function upsertWebmentionInbox(
 }
 
 export async function countQueuedWebmentionInbox(db: Database): Promise<number> {
-  const rows = await sqliteOf(db).select({ value: count() }).from(webmentionInbox)
+  const rows = await db.select({ value: count() }).from(webmentionInbox)
   return rows[0]?.value ?? 0
 }
 
 export async function countQueuedWebmentionInboxBySourceHost(db: Database, origin: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ value: count() })
     .from(webmentionInbox)
     .where(sql`${webmentionInbox.sourceUrl} LIKE ${`${escapeLikePattern(origin)}/%`} ESCAPE '\\'`)
@@ -40,7 +39,7 @@ export async function countQueuedWebmentionInboxBySourceHost(db: Database, origi
 }
 
 export async function pickDueWebmentionInbox(db: Database, now: Date, limit: number): Promise<WebmentionInboxRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(webmentionInbox)
     .where(or(isNull(webmentionInbox.nextRetryAt), lte(webmentionInbox.nextRetryAt, now)))
@@ -49,7 +48,7 @@ export async function pickDueWebmentionInbox(db: Database, now: Date, limit: num
 }
 
 export function findNextWebmentionInboxDueAt(db: Database): Date | 'now' | null {
-  const rows = sqliteOf(db)
+  const rows = db
     .select({ nextRetryAt: webmentionInbox.nextRetryAt })
     .from(webmentionInbox)
     .orderBy(asc(webmentionInbox.nextRetryAt))
@@ -69,30 +68,27 @@ export async function markWebmentionInboxRetry(
   nextRetryAt: Date,
   error: string,
 ): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(webmentionInbox)
     .set({ attempts, nextRetryAt, lastError: error, updatedAt: new Date() })
     .where(eq(webmentionInbox.id, id))
 }
 
 export async function deleteWebmentionInbox(db: Database, id: number): Promise<void> {
-  await sqliteOf(db).delete(webmentionInbox).where(eq(webmentionInbox.id, id))
+  await db.delete(webmentionInbox).where(eq(webmentionInbox.id, id))
 }
 
 export async function clearWebmentionInbox(db: Database): Promise<number> {
-  const rows = await sqliteOf(db).delete(webmentionInbox).returning({ id: webmentionInbox.id })
+  const rows = await db.delete(webmentionInbox).returning({ id: webmentionInbox.id })
   return rows.length
 }
 
 export async function listWebmentionInbox(db: Database): Promise<WebmentionInboxRow[]> {
-  return sqliteOf(db).select().from(webmentionInbox).orderBy(asc(webmentionInbox.id))
+  return db.select().from(webmentionInbox).orderBy(asc(webmentionInbox.id))
 }
 
 export async function countWebmentionInbox(db: Database): Promise<{ depth: number; attention: number }> {
-  const depthRows = await sqliteOf(db).select({ value: count() }).from(webmentionInbox)
-  const attentionRows = await sqliteOf(db)
-    .select({ value: count() })
-    .from(webmentionInbox)
-    .where(gt(webmentionInbox.attempts, 0))
+  const depthRows = await db.select({ value: count() }).from(webmentionInbox)
+  const attentionRows = await db.select({ value: count() }).from(webmentionInbox).where(gt(webmentionInbox.attempts, 0))
   return { depth: depthRows[0]?.value ?? 0, attention: attentionRows[0]?.value ?? 0 }
 }

@@ -1,5 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -48,7 +47,7 @@ afterEach(async () => {
 })
 
 async function readMintedSetupToken(): Promise<string> {
-  const rows = await sqliteOf(db).select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))
+  const rows = await db.select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))
   expect(rows).toHaveLength(1)
   return unsafeCast<string>(rows[0]!.payload)
 }
@@ -115,13 +114,13 @@ describe('integration: /admin/setup full install flow', () => {
     expect(response.status).toBe(302)
     expect(response.headers.get('Location')).toBe('/admin')
 
-    const adminRows = await sqliteOf(db).select().from(user).where(eq(user.role, 'admin'))
+    const adminRows = await db.select().from(user).where(eq(user.role, 'admin'))
     expect(adminRows).toHaveLength(1)
     expect(adminRows[0]?.name).toBe('Admin')
     expect(adminRows[0]?.email).toBe('admin@example.com')
     expect(adminRows[0]?.role).toBe('admin')
 
-    const settingRows = await sqliteOf(db)
+    const settingRows = await db
       .select()
       .from(setting)
       .where(sql`${setting.scope} like 'blog.%'`)
@@ -157,7 +156,7 @@ describe('integration: /admin/setup full install flow', () => {
     expect(getBlogSettingsBundleSync()?.siteIdentity?.title).toBe('My Blog')
     expect(getBlogSettingsBundleSync()?.siteIdentity?.locale).toBe('en-US')
 
-    expect(await sqliteOf(db).select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))).toHaveLength(0)
+    expect(await db.select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))).toHaveLength(0)
 
     expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
   })

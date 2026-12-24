@@ -1,5 +1,4 @@
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -50,7 +49,7 @@ function seedAssetsRow(): void {
 }
 
 async function seedAdmin(): Promise<number> {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(user)
     .values({ name: 'Admin', email: 'admin@example.com', password: 'hashed', role: 'admin' })
     .returning({ id: user.id })
@@ -80,7 +79,7 @@ describe('adminBrandingRouter.clear', () => {
     expect(res).toEqual({ slot: 'logoSvg', success: true })
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'branding_cleared'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'branding_cleared'))
     expect(rows).toHaveLength(1)
     expect(rows[0].resourceType).toBe('branding')
     expect(rows[0].resourceId).toBe('logoSvg')
@@ -97,7 +96,7 @@ describe('adminBrandingRouter.clear', () => {
     })
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'branding_cleared'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'branding_cleared'))
     expect(rows).toHaveLength(0)
   })
 
@@ -140,7 +139,7 @@ describe('adminBrandingRouter.upload', () => {
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'branding_uploaded'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'branding_uploaded'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceId).toBe('faviconSvg')
   })

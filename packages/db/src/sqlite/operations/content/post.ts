@@ -3,7 +3,6 @@ import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { ContentRow, PostMetaRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { content as contentTable } from '../../schema/content'
 import { post as postMetaTable } from '../../schema/post'
 import { postTag } from '../../schema/post-tag'
@@ -46,7 +45,7 @@ export async function listPublicPostMetas(
   now = new Date(),
 ): Promise<PostMetaRow[]> {
   const col = filters.sortBy === 'updatedAt' ? postMetaTable.updatedAt : postMetaTable.firstPublishedAt
-  const base = sqliteOf(db).select().from(postMetaTable).where(buildPublicPostsWhere(filters, now)).orderBy(desc(col))
+  const base = db.select().from(postMetaTable).where(buildPublicPostsWhere(filters, now)).orderBy(desc(col))
   if (filters.limit !== undefined) {
     if (filters.offset !== undefined && filters.offset > 0) {
       return base.limit(filters.limit).offset(filters.offset)
@@ -64,7 +63,7 @@ export async function countPublicPosts(
   filters: Omit<PublicPostFilters, 'sortBy' | 'limit' | 'offset'> = {},
   now = new Date(),
 ): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ count: sql<number>`count(*)`.mapWith(Number) })
     .from(postMetaTable)
     .where(buildPublicPostsWhere(filters, now))
@@ -78,7 +77,7 @@ export interface SitemapPostRow {
 }
 
 export async function listSitemapPosts(db: Database, now = new Date()): Promise<SitemapPostRow[]> {
-  return sqliteOf(db)
+  return db
     .select({
       slug: postMetaTable.slug,
       firstPublishedAt: postMetaTable.firstPublishedAt,
@@ -90,7 +89,7 @@ export async function listSitemapPosts(db: Database, now = new Date()): Promise<
 }
 
 export async function findLivePostBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ id: postMetaTable.id, title: postMetaTable.title })
     .from(postMetaTable)
     .where(and(eq(postMetaTable.slug, slug), liveEntityWhere(postMetaTable)))
@@ -108,7 +107,7 @@ function whereSlugOrAlias(slug: string): SQL {
 }
 
 async function findPostWithRevisionWhere(db: Database, where: SQL): Promise<PostWithRevision | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(postMetaTable)
     .leftJoin(contentTable, eq(postMetaTable.publishedRevisionId, contentTable.id))
@@ -136,7 +135,7 @@ export async function listPostMetasBySlugs(db: Database, slugs: readonly string[
   if (slugs.length === 0) {
     return []
   }
-  return sqliteOf(db)
+  return db
     .select()
     .from(postMetaTable)
     .where(and(inArray(postMetaTable.slug, [...slugs]), isNull(postMetaTable.deletedAt)))

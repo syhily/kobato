@@ -7,7 +7,7 @@ import type { DuckDBLogger } from './logger'
 import type { MigrateAnalyticsDatabaseOptions } from './migrate'
 
 import { isInMemoryPath } from '../sqlite/database'
-import { analyticsHandleOf, engineOf, type AnalyticsHandle, type DuckDbEngine } from './connection'
+import { type AnalyticsHandle, type DuckDbEngine } from './connection'
 import { migrateAnalyticsDatabase } from './migrate'
 
 export type OpenAnalyticsDatabaseOptions = MigrateAnalyticsDatabaseOptions
@@ -77,7 +77,7 @@ export async function openAnalyticsDatabase(
   const writer = await instance.connect()
   const reader = await instance.connect()
   const engine: DuckDbEngine = { instance, writer, reader, path: analyticsPath, inMemory, closed: false }
-  const handle = analyticsHandleOf(engine)
+  const handle = engine
   try {
     await migrateAnalyticsDatabase(handle, options)
     return handle
@@ -91,7 +91,7 @@ export async function openAnalyticsDatabase(
 }
 
 export async function checkpointAnalyticsDatabase(handle: AnalyticsHandle): Promise<void> {
-  await engineOf(handle).writer.run('CHECKPOINT')
+  await handle.writer.run('CHECKPOINT')
 }
 
 export async function closeAnalyticsDatabase(handle: AnalyticsHandle): Promise<void> {
@@ -100,7 +100,7 @@ export async function closeAnalyticsDatabase(handle: AnalyticsHandle): Promise<v
   }
   handle.closed = true
   await checkpointAnalyticsDatabase(handle)
-  const engine = engineOf(handle)
+  const engine = handle
   engine.writer.closeSync()
   engine.reader.closeSync()
   engine.instance.closeSync()

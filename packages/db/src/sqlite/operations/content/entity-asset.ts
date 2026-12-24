@@ -3,7 +3,6 @@ import { count, eq, inArray, ne } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { EntityType } from '../../target'
 
-import { sqliteOf } from '../../database'
 import { content as contentTable } from '../../schema/content'
 import { friend } from '../../schema/friend'
 import { page } from '../../schema/page'
@@ -20,7 +19,7 @@ export async function findEntitySlugTitle(
   db: Database,
   target: { type: 'post' | 'page'; ownerId: number },
 ): Promise<{ slug: string; title: string } | null> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   if (target.type === 'post') {
     const rows = await sdb
       .select({ slug: post.slug, title: post.title })
@@ -60,7 +59,7 @@ export async function resolveEntitiesForComments(
       pageIds.push(p.ownerId)
     }
   }
-  const sdb = sqliteOf(db)
+  const sdb = db
   if (postIds.length > 0) {
     const rows = await sdb
       .select({ id: post.id, slug: post.slug, title: post.title })
@@ -88,7 +87,7 @@ export interface ContentBodyRow {
 }
 
 export async function listContentBodies(db: Database): Promise<ContentBodyRow[]> {
-  return sqliteOf(db).select({ id: contentTable.id, body: contentTable.body }).from(contentTable)
+  return db.select({ id: contentTable.id, body: contentTable.body }).from(contentTable)
 }
 
 export async function updateContentBody(
@@ -96,7 +95,7 @@ export async function updateContentBody(
   id: number,
   values: { body: unknown; projections?: { bodyHtml: string; bodyText: string; bodyHtmlFeed: string } | null },
 ): Promise<void> {
-  await sqliteOf(db)
+  await db
     .update(contentTable)
     .set(
       values.projections === null || values.projections === undefined
@@ -119,7 +118,7 @@ export interface EntityCoverRow {
 }
 
 export async function listNonEmptyCoverRows(db: Database, entity: CoverOwnerEntity): Promise<EntityCoverRow[]> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   switch (entity) {
     case 'post':
       return sdb.select({ id: post.id, url: post.cover }).from(post).where(ne(post.cover, ''))
@@ -138,7 +137,7 @@ export async function updateEntityCover(
   id: number,
   cover: string,
 ): Promise<void> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   switch (entity) {
     case 'post':
       await sdb.update(post).set({ cover }).where(eq(post.id, id))
@@ -170,7 +169,7 @@ export async function listContentProjectionRows(
   offset: number,
   limit: number,
 ): Promise<ContentProjectionRow[]> {
-  return sqliteOf(db)
+  return db
     .select({
       id: contentTable.id,
       type: contentTable.type,
@@ -188,7 +187,7 @@ export async function listContentProjectionRows(
 }
 
 export async function countContentRows(db: Database): Promise<number> {
-  const rows = await sqliteOf(db).select({ count: count() }).from(contentTable)
+  const rows = await db.select({ count: count() }).from(contentTable)
   return rows[0].count
 }
 
@@ -197,5 +196,5 @@ export async function updateContentProjections(
   id: number,
   projections: { bodyHtml: string; bodyText: string; bodyHtmlFeed: string },
 ): Promise<void> {
-  await sqliteOf(db).update(contentTable).set(projections).where(eq(contentTable.id, id))
+  await db.update(contentTable).set(projections).where(eq(contentTable.id, id))
 }

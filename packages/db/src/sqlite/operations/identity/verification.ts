@@ -3,7 +3,6 @@ import { and, eq, lt } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { NewVerification } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { verification } from '../../schema/user'
 
 export type VerificationPurpose = 'password-reset' | 'author-invite' | 'signin-otp' | 'signin-link'
@@ -15,8 +14,7 @@ export interface VerificationTokenRow {
 }
 
 export function upsertVerification(db: Database, values: NewVerification & { updatedAt: Date }): void {
-  sqliteOf(db)
-    .insert(verification)
+  db.insert(verification)
     .values(values)
     .onConflictDoUpdate({
       target: [verification.purpose, verification.userId],
@@ -31,7 +29,7 @@ export function upsertVerification(db: Database, values: NewVerification & { upd
 }
 
 export async function findVerificationByValue(db: Database, value: string): Promise<VerificationTokenRow | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       purpose: verification.purpose,
       userId: verification.userId,
@@ -44,7 +42,7 @@ export async function findVerificationByValue(db: Database, value: string): Prom
 }
 
 export async function consumeVerificationByValue(db: Database, value: string): Promise<VerificationTokenRow | null> {
-  const rows = await sqliteOf(db).delete(verification).where(eq(verification.value, value)).returning({
+  const rows = await db.delete(verification).where(eq(verification.value, value)).returning({
     purpose: verification.purpose,
     userId: verification.userId,
     expiresAt: verification.expiresAt,
@@ -57,13 +55,11 @@ export async function revokeVerificationsFor(
   userId: number,
   purpose: VerificationPurpose,
 ): Promise<void> {
-  await sqliteOf(db)
-    .delete(verification)
-    .where(and(eq(verification.purpose, purpose), eq(verification.userId, userId)))
+  await db.delete(verification).where(and(eq(verification.purpose, purpose), eq(verification.userId, userId)))
 }
 
 export async function purgeExpiredVerifications(db: Database, olderThan: Date): Promise<number> {
-  const result = await sqliteOf(db).delete(verification).where(lt(verification.expiresAt, olderThan))
+  const result = await db.delete(verification).where(lt(verification.expiresAt, olderThan))
   return Number(result.changes)
 }
 
@@ -76,7 +72,7 @@ export function consumeSignInOtp(
   userId: number,
   isValidCode: (storedValue: string) => boolean,
 ): OtpConsumption | null {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const rows = tx
       .select({
         id: verification.id,

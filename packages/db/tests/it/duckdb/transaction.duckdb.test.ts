@@ -4,7 +4,6 @@ import type { EnrichedAccessEvent } from '../../../src/duckdb/access-events'
 import type { AnalyticsHandle } from '../../../src/duckdb/connection'
 
 import { appendAccessEvents } from '../../../src/duckdb/access-events'
-import { analyticsWriterOf, engineOf } from '../../../src/duckdb/connection'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../../src/duckdb/database'
 import { runInAnalyticsWriterTransaction } from '../../../src/duckdb/transaction'
 
@@ -44,7 +43,7 @@ function makeEvent(eventId: string, path = '/'): EnrichedAccessEvent {
 }
 
 async function countEvents(handle: AnalyticsHandle): Promise<bigint> {
-  const result = await engineOf(handle).reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
+  const result = await handle.reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
   const count = result.getRowObjects()[0]?.c
   return typeof count === 'bigint' ? count : 0n
 }
@@ -58,7 +57,7 @@ afterEach(async () => {
 describe('analytics writer transactions', () => {
   it('rolls back every row of a batch when a later row violates the primary key', async () => {
     const handle = await openHandle()
-    const writer = analyticsWriterOf(handle)
+    const writer = handle.writer
     const duplicate = '00000000-0000-4000-8000-000000000001'
     const fresh = '00000000-0000-4000-8000-000000000002'
 
@@ -73,14 +72,14 @@ describe('analytics writer transactions', () => {
 
   it('serializes concurrent transactions on the same writer without nested BEGIN errors', async () => {
     const handle = await openHandle()
-    const writer = analyticsWriterOf(handle)
+    const writer = handle.writer
     const ids = Array.from({ length: 8 }, (_, i) => `00000000-0000-4000-8000-${String(i + 10).padStart(12, '0')}`)
 
     await Promise.all(
       ids.map((id) =>
         runInAnalyticsWriterTransaction(writer, async () => {
-          await engineOf(handle).writer.run('CREATE OR REPLACE TEMP TABLE tx_probe (n INTEGER)')
-          await engineOf(handle).writer.run('INSERT INTO tx_probe VALUES (1)')
+          await handle.writer.run('CREATE OR REPLACE TEMP TABLE tx_probe (n INTEGER)')
+          await handle.writer.run('INSERT INTO tx_probe VALUES (1)')
           await appendAccessEvents(writer, [makeEvent(id)])
         }),
       ),
@@ -91,7 +90,7 @@ describe('analytics writer transactions', () => {
 
   it('nests inside an outer transaction on the same writer instead of opening a second one', async () => {
     const handle = await openHandle()
-    const writer = analyticsWriterOf(handle)
+    const writer = handle.writer
 
     await expect(
       runInAnalyticsWriterTransaction(writer, async () => {

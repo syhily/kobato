@@ -1,6 +1,6 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { closeDatabase, databaseOf, openDatabase, sqliteOf } from '@kobato/db/sqlite/database'
+import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { MIGRATIONS_TABLE, migrateDatabase } from '@kobato/db/sqlite/migrate'
 import { sql } from 'drizzle-orm'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -22,7 +22,7 @@ export function ensureTestDatabase(): Promise<void> {
 }
 
 export function getTestDb(): Database {
-  return databaseOf(getDatabaseHandle())
+  return getDatabaseHandle().db
 }
 
 export function getTestDatabaseHandle(): DatabaseHandle {
@@ -33,7 +33,7 @@ export function createTestDatabaseFile(): DatabaseHandle {
   const dir = mkdtempSync(join(tmpdir(), 'kobato-it-'))
   tempDirs.push(dir)
   const handle = openDatabase(join(dir, 'test.db'))
-  migrateDatabase(databaseOf(handle))
+  migrateDatabase(handle.db)
   openHandles.push(handle)
   return handle
 }
@@ -54,7 +54,7 @@ afterAll(() => {
 })
 
 export async function clearAllTables(db: Database): Promise<void> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   const rows = sdb.all<{ name: string }>(sql`
     SELECT name
     FROM sqlite_master

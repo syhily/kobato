@@ -4,7 +4,6 @@ import { eq } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 
-import { sqliteOf } from '../../database'
 import { user } from '../../schema/user'
 
 export function withUploader<TColumns extends SelectedFields>(options: {
@@ -16,7 +15,7 @@ export function withUploader<TColumns extends SelectedFields>(options: {
   const columns = { ...options.columns, uploaderName: user.name } as const
 
   function selectJoined(db: Database) {
-    return sqliteOf(db).select(columns).from(options.table).leftJoin(user, eq(user.id, options.uploaderIdColumn))
+    return db.select(columns).from(options.table).leftJoin(user, eq(user.id, options.uploaderIdColumn))
   }
 
   async function findJoinedRowById(db: Database, id: number) {

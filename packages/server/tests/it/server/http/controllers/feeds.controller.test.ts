@@ -1,7 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
@@ -59,7 +58,7 @@ async function waitForCachedFeed(scope: string, locale: AppLocale = 'zh-CN'): Pr
 }
 
 async function seedFeedPost(slug: string, categoryId?: number, tagId?: number): Promise<void> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({
       slug,
@@ -74,17 +73,17 @@ async function seedFeedPost(slug: string, categoryId?: number, tagId?: number): 
     .returning({ id: postTable.id })
   const postId = rows[0]!.id
   if (tagId !== undefined) {
-    await sqliteOf(db).insert(postTag).values({ postId, tagId })
+    await db.insert(postTag).values({ postId, tagId })
   }
-  const revisions = await sqliteOf(db)
+  const revisions = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await sqliteOf(db).update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
 }
 
 async function seedCategory(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(categoryTable)
     .values({ name: slug, slug, cover: '' })
     .returning({ id: categoryTable.id })
@@ -92,7 +91,7 @@ async function seedCategory(slug: string): Promise<number> {
 }
 
 async function seedTag(slug: string): Promise<number> {
-  const rows = await sqliteOf(db).insert(tagTable).values({ name: slug, slug }).returning({ id: tagTable.id })
+  const rows = await db.insert(tagTable).values({ name: slug, slug }).returning({ id: tagTable.id })
   return rows[0]!.id
 }
 

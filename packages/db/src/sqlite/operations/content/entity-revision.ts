@@ -7,7 +7,6 @@ import { isDeepStrictEqual } from 'node:util'
 import type { Database } from '../../database'
 import type { ContentRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { content as contentTable } from '../../schema/content'
 import { page as pageMetaTable } from '../../schema/page'
 import { post as postMetaTable } from '../../schema/post'
@@ -54,7 +53,7 @@ export type PublishRevisionResult =
   | { status: 'conflict'; latest: ContentRow; expectedToken: string }
 
 export function findContentById(db: Database, id: number): ContentRow | null {
-  const rows = sqliteOf(db).select().from(contentTable).where(eq(contentTable.id, id)).limit(1).all()
+  const rows = db.select().from(contentTable).where(eq(contentTable.id, id)).limit(1).all()
   return rows[0] ?? null
 }
 
@@ -62,7 +61,7 @@ export async function findContentsByIds(db: Database, ids: number[]): Promise<Co
   if (ids.length === 0) {
     return []
   }
-  return sqliteOf(db).select().from(contentTable).where(inArray(contentTable.id, ids))
+  return db.select().from(contentTable).where(inArray(contentTable.id, ids))
 }
 
 export async function hydratePublishedRevisions(
@@ -82,7 +81,7 @@ export async function hydratePublishedRevisions(
 }
 
 export async function findLatestRevision(db: Database, type: ContentType, ownerId: number): Promise<ContentRow | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(contentTable)
     .where(and(eq(contentTable.type, type), eq(contentTable.ownerId, ownerId)))
@@ -92,7 +91,7 @@ export async function findLatestRevision(db: Database, type: ContentType, ownerI
 }
 
 export async function findLatestDraft(db: Database, type: ContentType, ownerId: number): Promise<ContentRow | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(contentTable)
     .where(and(eq(contentTable.type, type), eq(contentTable.ownerId, ownerId), eq(contentTable.status, 'draft')))
@@ -107,7 +106,7 @@ export async function listRevisions(
   ownerId: number,
   limit = 100,
 ): Promise<ContentRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(contentTable)
     .where(and(eq(contentTable.type, type), eq(contentTable.ownerId, ownerId)))
@@ -121,7 +120,7 @@ interface LockedMeta {
 }
 
 export function lockMetaAndLoadLatest(
-  tx: Parameters<Parameters<ReturnType<typeof sqliteOf>['transaction']>[0]>[0],
+  tx: Parameters<Parameters<Database['transaction']>[0]>[0],
   type: ContentType,
   ownerId: number,
 ): { meta: LockedMeta; latest: ContentRow | undefined } {
@@ -173,7 +172,7 @@ function isEquivalentToPublishedLatest(latest: ContentRow | undefined, input: Sa
 }
 
 function writeRevisionRow(
-  tx: Parameters<Parameters<ReturnType<typeof sqliteOf>['transaction']>[0]>[0],
+  tx: Parameters<Parameters<Database['transaction']>[0]>[0],
   type: ContentType,
   latest: ContentRow | undefined,
   input: SaveRevisionInput,
@@ -235,7 +234,7 @@ function writeRevisionRow(
 
 export function saveDraftRevision(db: Database, type: ContentType, input: SaveRevisionInput): SaveRevisionResult {
   const metaTable = type === 'page' ? pageMetaTable : postMetaTable
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const { latest } = lockMetaAndLoadLatest(tx, type, input.ownerId)
 
     const conflict = checkTokenConflict(latest, input)
@@ -262,7 +261,7 @@ export function publishLatestRevision(
   input: PublishRevisionInput,
 ): PublishRevisionResult {
   const metaTable = type === 'page' ? pageMetaTable : postMetaTable
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const { meta, latest } = lockMetaAndLoadLatest(tx, type, input.ownerId)
 
     const written = writeRevisionRow(tx, type, latest, input, 'published')

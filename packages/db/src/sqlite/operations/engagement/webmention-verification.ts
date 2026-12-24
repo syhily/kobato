@@ -3,7 +3,6 @@ import { and, asc, eq, gte, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { NewWebmention, WebmentionRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { webmention } from '../../schema/webmention'
 import { findWebmentionByPair, insertWebmentionRow } from './webmention'
 
@@ -49,7 +48,7 @@ export async function upsertWebmentionVerificationFailure(
     const { row } = await insertWebmentionRow(db, rowValues, () => failureSet)
     return row
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .update(webmention)
     .set({
       verificationStatus: 'failed',
@@ -76,7 +75,7 @@ function reverifyCycleWhere() {
 
 export async function pickWebmentionsDueForReverify(db: Database, now: Date, limit: number): Promise<WebmentionRow[]> {
   const cutoff = new Date(now.getTime() - WEBMENTION_REVERIFY_INTERVAL_MS)
-  return sqliteOf(db)
+  return db
     .select()
     .from(webmention)
     .where(and(reverifyCycleWhere(), or(isNull(webmention.lastVerifiedAt), lte(webmention.lastVerifiedAt, cutoff))))
@@ -85,7 +84,7 @@ export async function pickWebmentionsDueForReverify(db: Database, now: Date, lim
 }
 
 export async function hideExhaustedPendingWebmentions(db: Database): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .update(webmention)
     .set({ status: 'hidden', updatedAt: new Date() })
     .where(
@@ -100,7 +99,7 @@ export async function hideExhaustedPendingWebmentions(db: Database): Promise<num
 }
 
 export function findNextWebmentionReverifyDueAt(db: Database): Date | 'now' | null {
-  const rows = sqliteOf(db)
+  const rows = db
     .select({ lastVerifiedAt: webmention.lastVerifiedAt })
     .from(webmention)
     .where(reverifyCycleWhere())
@@ -128,7 +127,7 @@ export async function applyWebmentionReverifySuccess(
   },
 ): Promise<WebmentionRow | null> {
   const now = new Date()
-  const rows = await sqliteOf(db)
+  const rows = await db
     .update(webmention)
     .set({
       status: sql`CASE WHEN ${webmention.status} = 'hidden' THEN 'approved' ELSE ${webmention.status} END`,
@@ -154,7 +153,7 @@ export async function applyWebmentionReverifyFailure(
 ): Promise<WebmentionRow | null> {
   const now = new Date()
   const daily = values.count === 'daily'
-  const rows = await sqliteOf(db)
+  const rows = await db
     .update(webmention)
     .set({
       status: daily

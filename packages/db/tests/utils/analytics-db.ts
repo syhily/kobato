@@ -9,7 +9,6 @@ import type { AnalyticsHandle } from '../../src/duckdb/connection'
 import type { DeviceEnvClientRow, DeviceEnvServerRow } from '../../src/duckdb/device-env'
 
 import { appendAccessEvents } from '../../src/duckdb/access-events'
-import { analyticsWriterOf, engineOf } from '../../src/duckdb/connection'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../src/duckdb/database'
 import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '../../src/duckdb/device-env'
 
@@ -95,11 +94,11 @@ export async function seedAccessEvents(handle: AnalyticsHandle, events: SeedAcce
     deviceType: e.deviceType ?? null,
     isBot: e.isBot ?? false,
   }))
-  await appendAccessEvents(analyticsWriterOf(handle), enriched)
+  await appendAccessEvents(handle.writer, enriched)
 }
 
 export async function clearAccessEvents(handle: AnalyticsHandle): Promise<void> {
-  await engineOf(handle).writer.run('DELETE FROM access_events')
+  await handle.writer.run('DELETE FROM access_events')
 }
 
 export type SeedDeviceEnvServerRow = Pick<DeviceEnvServerRow, 'eventId' | 'timestamp'> &
@@ -107,7 +106,7 @@ export type SeedDeviceEnvServerRow = Pick<DeviceEnvServerRow, 'eventId' | 'times
 
 export async function seedDeviceEnvServerRows(handle: AnalyticsHandle, rows: SeedDeviceEnvServerRow[]): Promise<void> {
   await appendDeviceEnvServerRows(
-    analyticsWriterOf(handle),
+    handle.writer,
     rows.map((row) => ({
       uaFullVersion: '',
       platform: '',
@@ -129,7 +128,7 @@ export type SeedDeviceEnvClientRow = Pick<DeviceEnvClientRow, 'eventId' | 'times
 
 export async function seedDeviceEnvClientRows(handle: AnalyticsHandle, rows: SeedDeviceEnvClientRow[]): Promise<void> {
   await appendDeviceEnvClientRows(
-    analyticsWriterOf(handle),
+    handle.writer,
     rows.map((row) => ({
       screenW: null,
       screenH: null,

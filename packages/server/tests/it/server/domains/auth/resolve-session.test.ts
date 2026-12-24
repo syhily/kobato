@@ -1,7 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { eq } from 'drizzle-orm'
@@ -20,7 +19,7 @@ beforeEach(async () => {
 })
 
 async function seedUser(overrides: Record<string, unknown> = {}) {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(userTable)
     .values({
       name: 'legacy',
@@ -41,7 +40,7 @@ async function sessionCookie(
   sidCounter += 1
   const sid = `test-sid-${sidCounter}`
   const setCookie = await commitSession(buildSessionWithSid(sid, {}))
-  await sqliteOf(db)
+  await db
     .update(sessionTable)
     .set({ data, userId: opts.userId ?? null })
     .where(eq(sessionTable.id, sid))
@@ -99,7 +98,7 @@ describe('auth/primitives — resolveSessionContext (real session storage + db)'
     expect(result.dirty).toBe(false)
     expect(result.user).toEqual(modernUser)
 
-    const [row] = await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.id, sid))
+    const [row] = await db.select().from(sessionTable).where(eq(sessionTable.id, sid))
     expect(row!.lastActiveAt).not.toBeNull()
   })
 

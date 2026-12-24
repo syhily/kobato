@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { image as imageTable } from '@kobato/db/sqlite/schema/media'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -21,7 +20,7 @@ function quote(children: unknown[]) {
 }
 
 async function seedImage(overrides: Partial<typeof imageTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(imageTable)
     .values({
       storagePath: overrides.storagePath ?? `p/${Math.random().toString(36).slice(2)}.jpg`,
@@ -36,7 +35,7 @@ async function seedImage(overrides: Partial<typeof imageTable.$inferInsert> = {}
 }
 
 async function imageNote(id: number): Promise<string | null> {
-  const rows = await sqliteOf(db).select({ note: imageTable.note }).from(imageTable).where(eq(imageTable.id, id))
+  const rows = await db.select({ note: imageTable.note }).from(imageTable).where(eq(imageTable.id, id))
   return rows[0]?.note ?? null
 }
 

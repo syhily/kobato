@@ -1,5 +1,4 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -18,7 +17,7 @@ beforeEach(async () => {
 })
 
 async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({
       name: opts.name ?? 'Alice',
@@ -32,7 +31,7 @@ async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promis
 }
 
 async function seedPost(title: string, slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug,
@@ -46,7 +45,7 @@ async function seedPost(title: string, slug: string): Promise<number> {
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(comment)
     .values({
       type: opts.type ?? 'post',

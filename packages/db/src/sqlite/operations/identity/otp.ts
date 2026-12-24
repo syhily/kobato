@@ -3,11 +3,10 @@ import { and, eq, gt, inArray, lt } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { NewOneTimeToken } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { oneTimeToken } from '../../schema/one-time-token'
 
 export async function findLiveOneTimeToken(db: Database, key: string): Promise<unknown> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ payload: oneTimeToken.payload })
     .from(oneTimeToken)
     .where(and(eq(oneTimeToken.key, key), gt(oneTimeToken.expiresAt, new Date())))
@@ -19,7 +18,7 @@ export async function upsertOneTimeToken(
   db: Database,
   values: { key: string; payload: unknown; expiresAt: Date },
 ): Promise<void> {
-  await sqliteOf(db)
+  await db
     .insert(oneTimeToken)
     .values(values)
     .onConflictDoUpdate({
@@ -29,15 +28,15 @@ export async function upsertOneTimeToken(
 }
 
 export async function insertOneTimeToken(db: Database, values: NewOneTimeToken): Promise<void> {
-  await sqliteOf(db).insert(oneTimeToken).values(values)
+  await db.insert(oneTimeToken).values(values)
 }
 
 export async function deleteOneTimeToken(db: Database, key: string): Promise<void> {
-  await sqliteOf(db).delete(oneTimeToken).where(eq(oneTimeToken.key, key))
+  await db.delete(oneTimeToken).where(eq(oneTimeToken.key, key))
 }
 
 export async function consumeLiveOneTimeToken(db: Database, key: string): Promise<unknown> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .delete(oneTimeToken)
     .where(and(eq(oneTimeToken.key, key), gt(oneTimeToken.expiresAt, new Date())))
     .returning({ payload: oneTimeToken.payload })
@@ -48,7 +47,7 @@ export async function findLiveOneTimeTokenPayloads(db: Database, keys: string[])
   if (keys.length === 0) {
     return new Map()
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ key: oneTimeToken.key, payload: oneTimeToken.payload })
     .from(oneTimeToken)
     .where(and(inArray(oneTimeToken.key, keys), gt(oneTimeToken.expiresAt, new Date())))
@@ -56,5 +55,5 @@ export async function findLiveOneTimeTokenPayloads(db: Database, keys: string[])
 }
 
 export async function purgeExpiredOneTimeTokens(db: Database, now: Date): Promise<void> {
-  await sqliteOf(db).delete(oneTimeToken).where(lt(oneTimeToken.expiresAt, now))
+  await db.delete(oneTimeToken).where(lt(oneTimeToken.expiresAt, now))
 }

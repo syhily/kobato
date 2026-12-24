@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -76,11 +75,11 @@ async function replaceLiveToken(payload: string): Promise<unknown> {
 }
 
 async function tokenRows() {
-  return sqliteOf(db).select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))
+  return db.select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))
 }
 
 async function adminRows() {
-  return sqliteOf(db).select().from(userTable).where(eq(userTable.role, 'admin'))
+  return db.select().from(userTable).where(eq(userTable.role, 'admin'))
 }
 
 const INSTALL_INPUT = {
@@ -230,13 +229,11 @@ describe('account setup controller — install', () => {
   })
 
   it('answers tokenExpired when the setup token row is no longer live and clears the stale flag', async () => {
-    await sqliteOf(db)
-      .insert(oneTimeToken)
-      .values({
-        key: 'setup_token',
-        payload: 'expired-token',
-        expiresAt: new Date(Date.now() - 1000),
-      })
+    await db.insert(oneTimeToken).values({
+      key: 'setup_token',
+      payload: 'expired-token',
+      expiresAt: new Date(Date.now() - 1000),
+    })
 
     const session = verifiedSessionFor('expired-token')
     const markSessionDirty = vi.fn()
@@ -301,7 +298,7 @@ describe('account setup controller — install', () => {
 
   it('answers adminExists without re-installing when an admin already exists', async () => {
     const token = await getSetupToken(db)
-    await sqliteOf(db).insert(userTable).values({
+    await db.insert(userTable).values({
       name: 'Existing',
       email: 'existing@example.com',
       password: 'not-a-real-hash',

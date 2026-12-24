@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { AnalyticsHandle } from '../../../src/duckdb/connection'
 
-import { engineOf } from '../../../src/duckdb/connection'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '../../../src/duckdb/database'
 import { defaultAnalyticsMigrationsFolder } from '../../../src/duckdb/migrate'
 
@@ -29,7 +28,7 @@ async function open(path: string, migrationsFolder?: string): Promise<AnalyticsH
 }
 
 async function journalRows(handle: AnalyticsHandle) {
-  const result = await engineOf(handle).reader.runAndReadAll(
+  const result = await handle.reader.runAndReadAll(
     'SELECT hash, created_at FROM drizzle.__drizzle_migrations ORDER BY created_at',
   )
   return result.getRowObjects()
@@ -49,7 +48,7 @@ afterEach(async () => {
 describe('DuckDB schema migrations', () => {
   it('creates the current schema and journal in memory', async () => {
     const handle = await open(':memory:')
-    const tables = await engineOf(handle).reader.runAndReadAll(
+    const tables = await handle.reader.runAndReadAll(
       `SELECT table_name FROM duckdb_tables() WHERE table_name IN ('access_events', 'device_env_server', 'device_env_client')`,
     )
     expect(
@@ -75,7 +74,7 @@ describe('DuckDB schema migrations', () => {
     instance.closeSync()
 
     const handle = await open(path)
-    const rows = await engineOf(handle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
+    const rows = await handle.reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
     expect(rows.getRowObjects()).toEqual([{ path: '/adopted' }])
     expect(await journalRows(handle)).toHaveLength(1)
 
@@ -96,11 +95,11 @@ describe('DuckDB schema migrations', () => {
 
     const handle = await open(join(dir, 'analytics.duckdb'), migrations)
     expect(await journalRows(handle)).toHaveLength(2)
-    await engineOf(handle).writer.run('INSERT INTO migration_probe VALUES (1)')
+    await handle.writer.run('INSERT INTO migration_probe VALUES (1)')
     await closeAnalyticsDatabase(handle)
 
     const reopened = await open(join(dir, 'analytics.duckdb'), migrations)
-    const rows = await engineOf(reopened).reader.runAndReadAll('SELECT id FROM migration_probe')
+    const rows = await reopened.reader.runAndReadAll('SELECT id FROM migration_probe')
     expect(rows.getRowObjects()).toEqual([{ id: 1 }])
     expect(await journalRows(reopened)).toHaveLength(2)
   })

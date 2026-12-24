@@ -1,6 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { pickWebmentionsDueForReverify } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -34,7 +33,7 @@ const dueAt = () => new Date(Date.now() - DAY_MS - 60_000)
 const freshAt = () => new Date(Date.now() - 60_000)
 
 async function seedLivePost(slug = 'wm-target'): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({ slug, title: 'Mentioned Post', published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
@@ -42,7 +41,7 @@ async function seedLivePost(slug = 'wm-target'): Promise<number> {
 }
 
 async function rowOf(id: number) {
-  const rows = await sqliteOf(db).select().from(webmention).where(eq(webmention.id, id))
+  const rows = await db.select().from(webmention).where(eq(webmention.id, id))
   return rows[0]!
 }
 
@@ -310,7 +309,7 @@ describe('integration / admin reverify procedure (audit + wire)', () => {
   })
 
   async function seedAdmin(): Promise<number> {
-    const rows = await sqliteOf(db)
+    const rows = await db
       .insert(user)
       .values({
         name: 'Admin',
@@ -346,7 +345,7 @@ describe('integration / admin reverify procedure (audit + wire)', () => {
     expect(wire.id).toBe(id.toString())
 
     await flushAuditLog()
-    const audits = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'webmention_verified'))
+    const audits = await db.select().from(auditLog).where(eq(auditLog.action, 'webmention_verified'))
     expect(audits).toHaveLength(1)
     expect(audits[0]!.resourceType).toBe('webmention')
     expect(audits[0]!.resourceId).toBe(id.toString())

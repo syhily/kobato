@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { AnalyticsHandle } from '../../../src/duckdb/connection'
 import type { DuckDBLogger } from '../../../src/duckdb/logger'
 
-import { engineOf } from '../../../src/duckdb/connection'
 import { runAccessLogRetention } from '../../../src/duckdb/maintenance'
 import {
   closeTestAnalyticsDb,
@@ -48,9 +47,7 @@ describe('db maintenance — DuckDB retention + checkpoint (plan §1.11)', () =>
 
     await runAccessLogRetention(analyticsHandle, log)
 
-    const result = await engineOf(analyticsHandle).reader.runAndReadAll(
-      'SELECT blob1 AS path FROM access_events ORDER BY blob1',
-    )
+    const result = await analyticsHandle.reader.runAndReadAll('SELECT blob1 AS path FROM access_events ORDER BY blob1')
     const paths = result.getRowObjects().map((row) => row.path)
     expect(paths).toEqual(['/recent'])
     const completed = log.lines.find((line) => line.msg === 'analytics maintenance completed')
@@ -86,15 +83,11 @@ describe('db maintenance — DuckDB retention + checkpoint (plan §1.11)', () =>
 
     await runAccessLogRetention(analyticsHandle, log)
 
-    const paths = await engineOf(analyticsHandle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
+    const paths = await analyticsHandle.reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
     expect(paths.getRowObjects()).toEqual([{ path: '/recent' }])
-    const server = await engineOf(analyticsHandle).reader.runAndReadAll(
-      'SELECT event_id::VARCHAR AS id FROM device_env_server',
-    )
+    const server = await analyticsHandle.reader.runAndReadAll('SELECT event_id::VARCHAR AS id FROM device_env_server')
     expect(server.getRowObjects()).toEqual([{ id: recentId }])
-    const client = await engineOf(analyticsHandle).reader.runAndReadAll(
-      'SELECT event_id::VARCHAR AS id FROM device_env_client',
-    )
+    const client = await analyticsHandle.reader.runAndReadAll('SELECT event_id::VARCHAR AS id FROM device_env_client')
     expect(client.getRowObjects()).toEqual([{ id: recentId }])
 
     const completed = log.lines.find((line) => line.msg === 'analytics maintenance completed')
@@ -108,8 +101,8 @@ describe('db maintenance — DuckDB retention + checkpoint (plan §1.11)', () =>
   })
 
   it('applies the same absolute cutoff regardless of the session TimeZone', async () => {
-    await engineOf(analyticsHandle).writer.run(`SET TimeZone='America/Los_Angeles'`)
-    await engineOf(analyticsHandle).reader.run(`SET TimeZone='Pacific/Auckland'`)
+    await analyticsHandle.writer.run(`SET TimeZone='America/Los_Angeles'`)
+    await analyticsHandle.reader.run(`SET TimeZone='Pacific/Auckland'`)
     const justOld = new Date(Date.now() - 181 * 24 * 60 * 60 * 1000)
     const justNew = new Date(Date.now() - 179 * 24 * 60 * 60 * 1000)
     await seedAccessEvents(analyticsHandle, [
@@ -119,7 +112,7 @@ describe('db maintenance — DuckDB retention + checkpoint (plan §1.11)', () =>
 
     await runAccessLogRetention(analyticsHandle, log)
 
-    const result = await engineOf(analyticsHandle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
+    const result = await analyticsHandle.reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
     expect(result.getRowObjects().map((row) => row.path)).toEqual(['/inside-cutoff'])
 
     await closeTestAnalyticsDb(analyticsHandle)

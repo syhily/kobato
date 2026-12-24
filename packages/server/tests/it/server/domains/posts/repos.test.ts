@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { image as imageTable } from '@kobato/db/sqlite/schema/media'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
@@ -17,7 +16,7 @@ beforeEach(async () => {
 })
 
 async function seedPost(opts: Partial<typeof postMetaTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postMetaTable)
     .values({
       slug: opts.slug ?? `post-${Math.random().toString(36).slice(2)}`,
@@ -36,7 +35,7 @@ async function seedPost(opts: Partial<typeof postMetaTable.$inferInsert> = {}): 
 }
 
 async function seedContent(opts: Partial<typeof contentTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(contentTable)
     .values({
       type: opts.type ?? 'post',
@@ -51,7 +50,7 @@ async function seedContent(opts: Partial<typeof contentTable.$inferInsert> = {})
 }
 
 async function seedTag(name: string, slug?: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(tagTable)
     .values({ name, slug: slug ?? name.toLowerCase() })
     .returning({ id: tagTable.id })
@@ -59,7 +58,7 @@ async function seedTag(name: string, slug?: string): Promise<number> {
 }
 
 async function seedCategory(name: string, slug?: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(categoryTable)
     .values({ name, slug: slug ?? name.toLowerCase(), cover: '' })
     .returning({ id: categoryTable.id })
@@ -67,11 +66,11 @@ async function seedCategory(name: string, slug?: string): Promise<number> {
 }
 
 async function linkTag(postId: number, tagId: number): Promise<void> {
-  await sqliteOf(db).insert(postTag).values({ postId, tagId })
+  await db.insert(postTag).values({ postId, tagId })
 }
 
 async function seedImage(overrides: Partial<typeof imageTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(imageTable)
     .values({
       storagePath: 'images/cover.png',
@@ -254,7 +253,7 @@ describe('posts/repos/listing — listPostCards', () => {
     const techId = await seedCategory('Tech')
     const pid = await seedPost({ slug: 'card', publishedRevisionId: 1, categoryId: techId, cover: '/images/cover.png' })
     await linkTag(pid, tid)
-    const rows = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, pid))
+    const rows = await db.select().from(postMetaTable).where(eq(postMetaTable.id, pid))
     const { listPostCards } = await import('../../../../../src/domains/posts/repos/listing')
     const cards = await listPostCards(db, rows)
     expect(cards).toEqual([
@@ -278,13 +277,13 @@ describe('posts/repos/listing — listPostCards', () => {
     await seedPost({ slug: 'card-cat', categoryId: techId })
     await seedPost({ slug: 'card-cat-null', categoryId: null })
     await seedPost({ slug: 'card-cat-dangling', categoryId: ghostId })
-    sqliteOf(db).run(sql`PRAGMA foreign_keys = OFF`)
+    db.run(sql`PRAGMA foreign_keys = OFF`)
     try {
-      await sqliteOf(db).delete(categoryTable).where(eq(categoryTable.id, ghostId))
+      await db.delete(categoryTable).where(eq(categoryTable.id, ghostId))
     } finally {
-      sqliteOf(db).run(sql`PRAGMA foreign_keys = ON`)
+      db.run(sql`PRAGMA foreign_keys = ON`)
     }
-    const rows = await sqliteOf(db).select().from(postMetaTable)
+    const rows = await db.select().from(postMetaTable)
     const { listPostCards } = await import('../../../../../src/domains/posts/repos/listing')
     const cards = await listPostCards(db, rows)
     const bySlug = new Map(cards.map((card) => [card.slug, card]))
@@ -302,7 +301,7 @@ describe('posts/repos/listing — listPostCards', () => {
     await linkTag(bare, tid)
     await linkTag(covered, tid)
     await linkTag(categorized, tid)
-    const rows = await sqliteOf(db).select().from(postMetaTable)
+    const rows = await db.select().from(postMetaTable)
     const { db: counting, queries } = countingDatabaseOf()
     const { listPostCards } = await import('../../../../../src/domains/posts/repos/listing')
 
@@ -324,7 +323,7 @@ describe('posts/repos/listing — listFeedPosts', () => {
     const tid = await seedTag('React')
     const pid = await seedPost({ slug: 'feed-dangling', publishedRevisionId: 1 })
     await linkTag(pid, tid)
-    const rows = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, pid))
+    const rows = await db.select().from(postMetaTable).where(eq(postMetaTable.id, pid))
     const { listFeedPosts } = await import('../../../../../src/domains/posts/repos/listing')
     const posts = await listFeedPosts(db, rows)
     expect(posts).toHaveLength(1)
@@ -347,7 +346,7 @@ describe('posts/repos/listing — listFeedPosts', () => {
     })
     await seedPost({ slug: 'feed-rev', publishedRevisionId: revId, cover: '/images/cover.png' })
     await seedPost({ slug: 'feed-rev-none', publishedRevisionId: null })
-    const rows = await sqliteOf(db).select().from(postMetaTable)
+    const rows = await db.select().from(postMetaTable)
     const { listFeedPosts } = await import('../../../../../src/domains/posts/repos/listing')
     const posts = await listFeedPosts(db, rows)
     const bySlug = new Map(posts.map((p) => [p.slug, p]))

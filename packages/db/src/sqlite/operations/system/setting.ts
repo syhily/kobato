@@ -3,16 +3,15 @@ import { eq, like } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { Setting } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { setting } from '../../schema/config'
 
 export function findSettingByScope(db: Database, scope: string): Setting | null {
-  const rows = sqliteOf(db).select().from(setting).where(eq(setting.scope, scope)).limit(1).all()
+  const rows = db.select().from(setting).where(eq(setting.scope, scope)).limit(1).all()
   return rows[0] ?? null
 }
 
 export function findSettingsByScopePrefix(db: Database, prefix: string): Setting[] {
-  return sqliteOf(db)
+  return db
     .select()
     .from(setting)
     .where(like(setting.scope, `${prefix}%`))
@@ -26,7 +25,7 @@ export function upsertSetting(
   scope: string,
 ): Setting {
   const now = new Date()
-  const result = sqliteOf(db)
+  const result = db
     .insert(setting)
     .values({
       scope,
@@ -48,7 +47,7 @@ export function updateSettingTransactionally(
   scope: string,
   compute: (stored: Setting | null) => { data: Record<string, unknown>; updatedBy: number | null },
 ): void {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const storedRows = tx.select().from(setting).where(eq(setting.scope, scope)).limit(1).all()
     const stored = storedRows[0] ?? null
     const computed = compute(stored)

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable, postSearchIndex } from '@kobato/db/sqlite/schema/content'
@@ -51,12 +50,12 @@ beforeEach(async () => {
 const VALID_BODY = lexicalBodyWith([lexicalParagraph('hi')])
 
 async function seedPublishedPost(slug: string): Promise<{ postId: number; revisionId: number }> {
-  const contentRows = await sqliteOf(db)
+  const contentRows = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: 0, revisionNo: 1, status: 'published', body: VALID_BODY, bodyText: 'hi' })
     .returning({ id: contentTable.id })
   const revisionId = contentRows[0]!.id
-  const postRows = await sqliteOf(db)
+  const postRows = await db
     .insert(postMetaTable)
     .values({
       slug,
@@ -68,17 +67,17 @@ async function seedPublishedPost(slug: string): Promise<{ postId: number; revisi
     })
     .returning({ id: postMetaTable.id })
   const postId = postRows[0]!.id
-  await sqliteOf(db).update(contentTable).set({ ownerId: postId }).where(eq(contentTable.id, revisionId))
-  await sqliteOf(db).insert(slugRegistry).values({ slug, entityType: 'post', entityId: postId })
+  await db.update(contentTable).set({ ownerId: postId }).where(eq(contentTable.id, revisionId))
+  await db.insert(slugRegistry).values({ slug, entityType: 'post', entityId: postId })
   return { postId, revisionId }
 }
 
 async function seedIndexRow(postId: number, plainText = 'hi'): Promise<void> {
-  await sqliteOf(db).insert(postSearchIndex).values({ postId, plainText, updatedAt: new Date() })
+  await db.insert(postSearchIndex).values({ postId, plainText, updatedAt: new Date() })
 }
 
 async function indexRows(): Promise<(typeof postSearchIndex.$inferSelect)[]> {
-  return sqliteOf(db).select().from(postSearchIndex)
+  return db.select().from(postSearchIndex)
 }
 
 describe('posts/descriptor — createPostMeta', () => {
@@ -88,10 +87,10 @@ describe('posts/descriptor — createPostMeta', () => {
     expect(dto.slug).toBe('hello')
     expect(dto.tags).toEqual(['tag1'])
 
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.slug, 'hello'))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.slug, 'hello'))
     expect(meta).toHaveLength(1)
     expect(meta[0]?.authorId).toBe(1)
-    const registry = await sqliteOf(db).select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
+    const registry = await db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
     expect(registry[0]?.entityType).toBe('post')
     expect(registry[0]?.entityId).toBe(meta[0]!.id)
   })
@@ -99,7 +98,7 @@ describe('posts/descriptor — createPostMeta', () => {
   it('creates a post on behalf of a non-admin viewer', async () => {
     const dto = await createPostMeta(db, { slug: 'hello', title: 'Hello' }, null, { id: '2', role: 'author' })
 
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.slug, 'hello'))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.slug, 'hello'))
     expect(meta[0]?.authorId).toBe(2)
     expect(dto.id).toBe(String(meta[0]!.id))
   })
@@ -116,8 +115,8 @@ describe('posts/descriptor — createPostMeta', () => {
   })
 
   it('throws CONFLICT when a page already holds the slug in the registry', async () => {
-    const pageRows = await sqliteOf(db).insert(pageTable).values({ slug: 'cross', title: 'Page cross' }).returning()
-    await sqliteOf(db).insert(slugRegistry).values({ slug: 'cross', entityType: 'page', entityId: pageRows[0]!.id })
+    const pageRows = await db.insert(pageTable).values({ slug: 'cross', title: 'Page cross' }).returning()
+    await db.insert(slugRegistry).values({ slug: 'cross', entityType: 'page', entityId: pageRows[0]!.id })
 
     await expect(createPostMeta(db, { slug: 'cross', title: 'Cross' }, 1)).rejects.toMatchObject({
       code: 'CONFLICT',
@@ -128,7 +127,7 @@ describe('posts/descriptor — createPostMeta', () => {
   })
 
   it('throws CONFLICT when a stale registry row owns the slug (the registry constraint leg)', async () => {
-    await sqliteOf(db).insert(slugRegistry).values({ slug: 'stale', entityType: 'post', entityId: 999 })
+    await db.insert(slugRegistry).values({ slug: 'stale', entityType: 'post', entityId: 999 })
 
     await expect(createPostMeta(db, { slug: 'stale', title: 'Stale' }, 1)).rejects.toMatchObject({
       code: 'CONFLICT',
@@ -149,18 +148,18 @@ describe('posts/descriptor — updatePostMeta', () => {
     expect(dto.slug).toBe('new')
     expect(dto.title).toBe('New')
     expect(dto.tags).toEqual(['tag1'])
-    const registry = await sqliteOf(db).select().from(slugRegistry).where(eq(slugRegistry.entityId, postId))
+    const registry = await db.select().from(slugRegistry).where(eq(slugRegistry.entityId, postId))
     expect(registry[0]?.slug).toBe('new')
   })
 
   it('keeps the original pinnedAt when an already-pinned post is re-saved with a fresh stamp', async () => {
     const { postId } = await seedPublishedPost('pinned')
     const original = new Date('2026-01-15T08:00:00.000Z')
-    await sqliteOf(db).update(postMetaTable).set({ pinnedAt: original }).where(eq(postMetaTable.id, postId))
+    await db.update(postMetaTable).set({ pinnedAt: original }).where(eq(postMetaTable.id, postId))
 
     await updatePostMeta(db, { id: postId, slug: 'pinned', title: 'Post pinned', pinnedAt: new Date() })
 
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.pinnedAt?.getTime()).toBe(original.getTime())
   })
 
@@ -170,21 +169,21 @@ describe('posts/descriptor — updatePostMeta', () => {
 
     await updatePostMeta(db, { id: postId, slug: 'pin-me', title: 'Post pin-me', pinnedAt: stamp })
 
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.pinnedAt?.getTime()).toBe(stamp.getTime())
   })
 
   it('clears pinnedAt on unpin and leaves it untouched when omitted', async () => {
     const { postId } = await seedPublishedPost('pin-cycle')
     const original = new Date('2026-01-15T08:00:00.000Z')
-    await sqliteOf(db).update(postMetaTable).set({ pinnedAt: original }).where(eq(postMetaTable.id, postId))
+    await db.update(postMetaTable).set({ pinnedAt: original }).where(eq(postMetaTable.id, postId))
 
     await updatePostMeta(db, { id: postId, slug: 'pin-cycle', title: 'Post pin-cycle' })
-    let meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    let meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.pinnedAt?.getTime()).toBe(original.getTime())
 
     await updatePostMeta(db, { id: postId, slug: 'pin-cycle', title: 'Post pin-cycle', pinnedAt: null })
-    meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.pinnedAt).toBeNull()
   })
 
@@ -217,7 +216,7 @@ describe('posts/descriptor — updatePostMeta', () => {
   it('publishedAt: null cancels a pending schedule — stays unpublished, drops the future timestamp', async () => {
     const { postId } = await seedPublishedPost('scheduled')
     const future = new Date(Date.now() + 86_400_000)
-    await sqliteOf(db).update(postMetaTable).set({ publishedAt: future }).where(eq(postMetaTable.id, postId))
+    await db.update(postMetaTable).set({ publishedAt: future }).where(eq(postMetaTable.id, postId))
 
     const dto = await updatePostMeta(db, {
       id: postId,
@@ -227,7 +226,7 @@ describe('posts/descriptor — updatePostMeta', () => {
     })
 
     expect(dto.published).toBe(false)
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.published).toBe(false)
     expect(meta[0]?.publishedAt.getTime()).toBeLessThanOrEqual(Date.now())
     expect(
@@ -243,11 +242,11 @@ describe('posts/descriptor — updatePostMeta', () => {
   it('omitting publishedAt leaves an existing schedule untouched', async () => {
     const { postId } = await seedPublishedPost('scheduled')
     const future = new Date(Date.now() + 86_400_000)
-    await sqliteOf(db).update(postMetaTable).set({ publishedAt: future }).where(eq(postMetaTable.id, postId))
+    await db.update(postMetaTable).set({ publishedAt: future }).where(eq(postMetaTable.id, postId))
 
     await updatePostMeta(db, { id: postId, slug: 'scheduled', title: 'Post scheduled' })
 
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.published).toBe(true)
     expect(meta[0]?.publishedAt.getTime()).toBe(future.getTime())
   })
@@ -262,9 +261,9 @@ describe('posts/descriptor — deletePostMeta', () => {
     const result = await deletePostMeta(db, postId)
 
     expect(result.deleted).toBe(true)
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.deletedAt).not.toBeNull()
-    expect(await sqliteOf(db).select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))).toHaveLength(0)
+    expect(await db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))).toHaveLength(0)
     expect(await indexRows()).toHaveLength(0)
     expect(upsertPostSearchIndexMock).not.toHaveBeenCalled()
     expect(indexPostFromRevisionMock).not.toHaveBeenCalled()
@@ -290,13 +289,13 @@ describe('posts/descriptor — unpublishPostMeta', () => {
     const created = await createPostMeta(db, { slug: 'draft', title: 'Draft' }, 1)
     const postId = Number(created.id)
     const stamp = new Date('2026-01-15T08:00:00.000Z')
-    await sqliteOf(db).update(postMetaTable).set({ updatedAt: stamp }).where(eq(postMetaTable.id, postId))
+    await db.update(postMetaTable).set({ updatedAt: stamp }).where(eq(postMetaTable.id, postId))
     vi.clearAllMocks()
 
     const result = await unpublishPostMeta(db, postId)
 
     expect(result.unpublished).toBe(false)
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.published).toBe(false)
     expect(meta[0]?.updatedAt.getTime()).toBe(stamp.getTime())
     expect(invalidateContentMock).not.toHaveBeenCalled()
@@ -330,9 +329,9 @@ describe('posts/descriptor — restorePostMeta', () => {
     const result = await restorePostMeta(db, postId)
 
     expect(result).toEqual({ restored: true, warning: undefined })
-    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.id, postId))
     expect(meta[0]?.deletedAt).toBeNull()
-    const registry = await sqliteOf(db).select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
+    const registry = await db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
     expect(registry[0]?.entityId).toBe(postId)
     expect(indexPostFromRevisionMock).toHaveBeenCalledTimes(1)
     const rows = await indexRows()
@@ -359,7 +358,7 @@ describe('posts/descriptor — restorePostMeta', () => {
   it('returns the index-failure warning when the published revision body is not a Lexical state', async () => {
     const { postId, revisionId } = await seedPublishedPost('legacy')
     await deletePostMeta(db, postId)
-    await sqliteOf(db)
+    await db
       .update(contentTable)
       .set({
         body: [{ _type: 'block', _key: 'b1', style: 'normal', children: [{ _type: 'span', _key: 's1', text: 'hi' }] }],
@@ -382,8 +381,8 @@ describe('posts/descriptor — restorePostMeta', () => {
   it('warns when the restored slug is now owned by a page', async () => {
     const { postId } = await seedPublishedPost('hello')
     await deletePostMeta(db, postId)
-    const pageRows = await sqliteOf(db).insert(pageTable).values({ slug: 'hello', title: 'Page hello' }).returning()
-    await sqliteOf(db).insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0]!.id })
+    const pageRows = await db.insert(pageTable).values({ slug: 'hello', title: 'Page hello' }).returning()
+    await db.insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0]!.id })
 
     const result = await restorePostMeta(db, postId)
 
@@ -392,15 +391,15 @@ describe('posts/descriptor — restorePostMeta', () => {
       messageKey: 'content.warning.slugTakenOnRestore',
       params: { slug: 'hello', occupant: 'page', target: 'post' },
     })
-    const registry = await sqliteOf(db).select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
+    const registry = await db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
     expect(registry[0]?.entityType).toBe('page')
   })
 
   it('prepends the slug warning ahead of the index warning', async () => {
     const { postId } = await seedPublishedPost('hello')
     await deletePostMeta(db, postId)
-    const pageRows = await sqliteOf(db).insert(pageTable).values({ slug: 'hello', title: 'Page hello' }).returning()
-    await sqliteOf(db).insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0]!.id })
+    const pageRows = await db.insert(pageTable).values({ slug: 'hello', title: 'Page hello' }).returning()
+    await db.insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0]!.id })
     indexPostFromRevisionMock.mockRejectedValueOnce(new Error('embedding down'))
 
     const result = await restorePostMeta(db, postId)

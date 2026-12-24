@@ -7,7 +7,6 @@ import { eq, sql } from 'drizzle-orm'
 
 import type { AnalyticsCompilable, AnalyticsQuery, AnalyticsReader } from './connection'
 
-import { analyticsQueryOf, compilableQuery, readerConnection } from './connection'
 import { accessEvents, deviceEnvClient } from './schema'
 
 const identifierPattern = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?$/
@@ -74,8 +73,8 @@ export async function executeAnalyticsQuery(
   reader: AnalyticsReader,
   query: AnalyticsQuery,
 ): Promise<Record<string, unknown>[]> {
-  const compiled = compileAnalyticsQuery(compilableQuery(query))
-  const result = await readerConnection(reader).runAndReadAll(compiled.sql, toBoundParameters(compiled.params))
+  const compiled = compileAnalyticsQuery(query)
+  const result = await reader.runAndReadAll(compiled.sql, toBoundParameters(compiled.params))
   return result
     .getRowObjects()
     .map((row) =>
@@ -97,7 +96,7 @@ export async function runAnalyticsQuery(
   query: AnalyticsCompilable,
   operation: AnalyticsOperation,
 ): Promise<Record<string, unknown>[]> {
-  const token = analyticsQueryOf(query)
+  const token = query
   if (executor !== null) {
     return executor(reader, token, operation)
   }

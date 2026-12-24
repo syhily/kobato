@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { sqliteOf } from '../../src/sqlite/database'
 import { hasAdmin, findFirstAdminUser } from '../../src/sqlite/operations/identity/user'
 import { user } from '../../src/sqlite/schema/user'
 import { clearAllTables, getTestDb } from '../utils/integration-db'
@@ -17,7 +16,7 @@ describe('db/operations/user — hasAdmin', () => {
   })
 
   it('returns false when the only admin is soft-deleted', async () => {
-    await sqliteOf(db).insert(user).values({
+    await db.insert(user).values({
       name: 'Deleted Admin',
       email: 'deleted@example.com',
       password: 'hashed',
@@ -29,7 +28,7 @@ describe('db/operations/user — hasAdmin', () => {
   })
 
   it('returns true when an active admin exists', async () => {
-    await sqliteOf(db).insert(user).values({
+    await db.insert(user).values({
       name: 'Active Admin',
       email: 'active@example.com',
       password: 'hashed',
@@ -40,13 +39,11 @@ describe('db/operations/user — hasAdmin', () => {
   })
 
   it('returns true when at least one admin is active among mixed roles and deletions', async () => {
-    await sqliteOf(db)
-      .insert(user)
-      .values([
-        { name: 'Visitor', email: 'v@example.com', password: '', role: 'visitor' },
-        { name: 'Deleted Admin', email: 'd@example.com', password: 'hashed', role: 'admin', deletedAt: new Date() },
-        { name: 'Active Admin', email: 'a@example.com', password: 'hashed', role: 'admin' },
-      ])
+    await db.insert(user).values([
+      { name: 'Visitor', email: 'v@example.com', password: '', role: 'visitor' },
+      { name: 'Deleted Admin', email: 'd@example.com', password: 'hashed', role: 'admin', deletedAt: new Date() },
+      { name: 'Active Admin', email: 'a@example.com', password: 'hashed', role: 'admin' },
+    ])
 
     expect(await hasAdmin(db)).toBe(true)
   })
@@ -58,7 +55,7 @@ describe('db/operations/user — findFirstAdminUser', () => {
   })
 
   it('returns null when the only admin is soft-deleted', async () => {
-    await sqliteOf(db).insert(user).values({
+    await db.insert(user).values({
       name: 'Deleted Admin',
       email: 'deleted@example.com',
       password: 'hashed',
@@ -70,7 +67,7 @@ describe('db/operations/user — findFirstAdminUser', () => {
   })
 
   it('returns the active admin when one exists', async () => {
-    await sqliteOf(db).insert(user).values({
+    await db.insert(user).values({
       name: 'Active Admin',
       email: 'active@example.com',
       password: 'hashed',
@@ -84,13 +81,11 @@ describe('db/operations/user — findFirstAdminUser', () => {
   })
 
   it('skips soft-deleted admins and returns the first active one', async () => {
-    await sqliteOf(db)
-      .insert(user)
-      .values([
-        { name: 'Deleted Admin', email: 'd1@example.com', password: 'hashed', role: 'admin', deletedAt: new Date() },
-        { name: 'Active Admin', email: 'a@example.com', password: 'hashed', role: 'admin' },
-        { name: 'Deleted Admin 2', email: 'd2@example.com', password: 'hashed', role: 'admin', deletedAt: new Date() },
-      ])
+    await db.insert(user).values([
+      { name: 'Deleted Admin', email: 'd1@example.com', password: 'hashed', role: 'admin', deletedAt: new Date() },
+      { name: 'Active Admin', email: 'a@example.com', password: 'hashed', role: 'admin' },
+      { name: 'Deleted Admin 2', email: 'd2@example.com', password: 'hashed', role: 'admin', deletedAt: new Date() },
+    ])
 
     const admin = await findFirstAdminUser(db)
     expect(admin).not.toBeNull()

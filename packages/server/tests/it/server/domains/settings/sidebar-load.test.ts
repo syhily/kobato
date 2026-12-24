@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -14,15 +13,15 @@ const db = getTestDb()
 beforeEach(async () => {
   await clearAllTables(db)
 
-  const [commenter] = await sqliteOf(db)
+  const [commenter] = await db
     .insert(user)
     .values({ name: 'Alice', email: 'alice@example.com', password: 'hashed', role: 'visitor' })
     .returning({ id: user.id })
-  const [p] = await sqliteOf(db)
+  const [p] = await db
     .insert(post)
     .values({ slug: 'hello', title: 'Hello', summary: '', published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
-  await sqliteOf(db).insert(comment).values({
+  await db.insert(comment).values({
     type: 'post',
     ownerId: p.id,
     userId: commenter.id,

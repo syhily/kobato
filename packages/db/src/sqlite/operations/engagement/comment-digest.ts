@@ -3,14 +3,13 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { PendingCommentRow } from './comment'
 
-import { sqliteOf } from '../../database'
 import { comment } from '../../schema/comment'
 import { user } from '../../schema/user'
 import { targetSlugTitleSubquery } from './comment'
 
 export async function pendingComments(db: Database, limit: number): Promise<PendingCommentRow[]> {
   const entity = targetSlugTitleSubquery(db)
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       id: comment.id,
       type: comment.type,
@@ -44,7 +43,7 @@ export async function pendingComments(db: Database, limit: number): Promise<Pend
 }
 
 export async function adminUserIds(db: Database): Promise<number[]> {
-  const rows = await sqliteOf(db).select({ id: user.id }).from(user).where(eq(user.role, 'admin'))
+  const rows = await db.select({ id: user.id }).from(user).where(eq(user.role, 'admin'))
   return rows.map((r) => r.id)
 }
 
@@ -67,7 +66,7 @@ export function latestDistinctCommentIdsQuery(adminIds: number[], limit: number)
 }
 
 export async function latestDistinctCommentIds(db: Database, adminIds: number[], limit: number): Promise<number[]> {
-  const rows = sqliteOf(db).all<{ id: number }>(latestDistinctCommentIdsQuery(adminIds, limit))
+  const rows = db.all<{ id: number }>(latestDistinctCommentIdsQuery(adminIds, limit))
   return rows.map((row) => row.id)
 }
 
@@ -76,7 +75,7 @@ export async function commentsByIds(db: Database, ids: number[], limit: number):
     return []
   }
   const entity = targetSlugTitleSubquery(db)
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       id: comment.id,
       type: comment.type,

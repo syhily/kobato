@@ -2,7 +2,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { NewAuditLog } from '@kobato/db/sqlite/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { databaseOf } from '@kobato/db/sqlite/database'
 import { insertAuditLogRows } from '@kobato/db/sqlite/operations/system/audit-log'
 
 import type { AuditEventInput, AuditEventRecord } from '../types'
@@ -104,7 +103,7 @@ async function insertPerRow(db: Database, events: AuditEventRecord[]): Promise<F
   return { committed: successCount, deadLettered: failedEvents.length }
 }
 
-const auditLogBatcherToken = registerBatcher('AuditLogBatcher', (handle) => new AuditLogBatcher(databaseOf(handle)), {
+const auditLogBatcherToken = registerBatcher('AuditLogBatcher', (handle) => new AuditLogBatcher(handle.db), {
   replayDeadLetter: () => replayDeadLetterAuditLog(),
 })
 

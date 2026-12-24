@@ -1,7 +1,6 @@
 import type { UploadImageMetadata } from '@kobato/api/contracts/admin/images'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -73,7 +72,7 @@ afterEach(async () => {
 let seq = 0
 
 async function seedAdmin(): Promise<number> {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(user)
     .values({ name: 'Admin', email: `admin-${++seq}@example.com`, password: 'hashed', role: 'admin' })
     .returning({ id: user.id })
@@ -81,7 +80,7 @@ async function seedAdmin(): Promise<number> {
 }
 
 async function seedImage(overrides: Partial<typeof image.$inferInsert> = {}) {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(image)
     .values({
       storagePath: `images/generic/img-${++seq}.jpg`,
@@ -145,13 +144,13 @@ describe('adminImagesRouter.delete', () => {
 
     expect(res).toBeUndefined()
 
-    const [row] = await sqliteOf(db).select().from(image).where(eq(image.id, seeded.id))
+    const [row] = await db.select().from(image).where(eq(image.id, seeded.id))
     expect(row!.deletedAt).not.toBeNull()
     expect(memory.deletedKeys).toContain(seeded.storagePath)
     expect(memory.store.has(seeded.storagePath)).toBe(false)
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'image_deleted'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'image_deleted'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('image')
     expect(rows[0]!.resourceId).toBe(String(seeded.id))
@@ -171,11 +170,11 @@ describe('adminImagesRouter.updateNote', () => {
     )
 
     expect(res.image.note).toBe('Updated note')
-    const [row] = await sqliteOf(db).select().from(image).where(eq(image.id, seeded.id))
+    const [row] = await db.select().from(image).where(eq(image.id, seeded.id))
     expect(row!.note).toBe('Updated note')
 
     await flushAuditLog()
-    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'image_note_updated'))
+    const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'image_note_updated'))
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceType).toBe('image')
     expect(rows[0]!.resourceId).toBe(String(seeded.id))
@@ -262,7 +261,7 @@ describe('adminImagesRouter.upload', () => {
   })
 
   it('lets an author complete a generic image', async () => {
-    const author = await sqliteOf(db)
+    const author = await db
       .insert(user)
       .values({ name: 'Author', email: `author-generic-${++seq}@example.com`, password: 'hashed', role: 'author' })
       .returning({ id: user.id })
@@ -299,7 +298,7 @@ describe('adminImagesRouter.upload', () => {
   })
 
   it('rejects category/friend kinds for authors at the claim (site-global state keys are admin-only)', async () => {
-    const author = await sqliteOf(db)
+    const author = await db
       .insert(user)
       .values({ name: 'Author', email: `author-${++seq}@example.com`, password: 'hashed', role: 'author' })
       .returning({ id: user.id })

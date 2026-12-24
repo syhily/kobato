@@ -3,7 +3,6 @@ import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, or, sql
 import type { Database } from '../../database'
 import type { EntityType } from '../../target'
 
-import { sqliteOf } from '../../database'
 import { comment } from '../../schema/comment'
 import { page } from '../../schema/page'
 import { post } from '../../schema/post'
@@ -61,7 +60,7 @@ export interface PendingCommentRow {
 }
 
 export function targetSlugTitleSubquery(db: Database) {
-  return sqliteOf(db)
+  return db
     .select({
       type: sql<EntityType>`'post'`.as('type'),
       ownerId: post.id,
@@ -71,7 +70,7 @@ export function targetSlugTitleSubquery(db: Database) {
     })
     .from(post)
     .unionAll(
-      sqliteOf(db)
+      db
         .select({
           type: sql<EntityType>`'page'`.as('type'),
           ownerId: page.id,
@@ -103,7 +102,7 @@ export interface ParentCommentRow {
 }
 
 export async function findCommentWithUserById(db: Database, id: number): Promise<CommentWithUser | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select(commentWithUser)
     .from(comment)
     .innerJoin(user, eq(comment.userId, user.id))
@@ -116,7 +115,7 @@ export async function findCommentsByIds(db: Database, ids: number[]): Promise<Co
   if (ids.length === 0) {
     return []
   }
-  return sqliteOf(db)
+  return db
     .select(commentWithUser)
     .from(comment)
     .innerJoin(user, eq(comment.userId, user.id))
@@ -124,7 +123,7 @@ export async function findCommentsByIds(db: Database, ids: number[]): Promise<Co
 }
 
 export async function countApprovedRepliesOfComment(db: Database, commentId: number): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ count: count() })
     .from(comment)
     .where(and(eq(comment.rid, commentId), eq(comment.isPending, false), isNull(comment.deletedAt)))
@@ -132,7 +131,7 @@ export async function countApprovedRepliesOfComment(db: Database, commentId: num
 }
 
 export function countApprovedCommentsByUser(db: Database, userId: number): number {
-  const rows = sqliteOf(db)
+  const rows = db
     .select({ count: count() })
     .from(comment)
     .where(and(eq(comment.userId, userId), eq(comment.isPending, false)))
@@ -146,7 +145,7 @@ export async function recentCommentsForUserDedupe(
   since: Date,
   limit: number,
 ): Promise<Array<{ contentHash: string | null }>> {
-  return sqliteOf(db)
+  return db
     .select({ contentHash: comment.contentHash })
     .from(comment)
     .where(and(eq(comment.userId, userId), gte(comment.createdAt, since)))
@@ -155,7 +154,7 @@ export async function recentCommentsForUserDedupe(
 }
 
 export async function findCommentWithSourceUser(db: Database, id: number) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(comment)
     .innerJoin(user, eq(comment.userId, user.id))
@@ -169,7 +168,7 @@ export async function findParentCommentsByIds(db: Database, ids: number[]): Prom
   if (ids.length === 0) {
     return out
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       id: comment.id,
       userId: comment.userId,
@@ -208,7 +207,7 @@ export async function countCommentsAndRoots(
   currentUserId?: number,
 ): Promise<{ total: number; roots: number }> {
   const baseConditions = [whereTarget(target), whereViewerVisible(pendingValues, currentUserId)]
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       total: count(),
       roots: sql<number>`COUNT(*) FILTER (WHERE ${comment.rootId} = 0)`.mapWith(Number),
@@ -228,7 +227,7 @@ export async function findRootComments(
   currentUserId?: number,
 ): Promise<CommentWithUser[]> {
   const baseConditions = [whereTarget(target), eq(comment.rootId, 0), whereViewerVisible(pendingValues, currentUserId)]
-  return sqliteOf(db)
+  return db
     .select(commentWithUser)
     .from(comment)
     .innerJoin(user, eq(comment.userId, user.id))
@@ -253,7 +252,7 @@ export async function findChildComments(
     inArray(comment.rootId, rootIds),
     whereViewerVisible(pendingValues, currentUserId),
   ]
-  return sqliteOf(db)
+  return db
     .select(commentWithUser)
     .from(comment)
     .innerJoin(user, eq(comment.userId, user.id))
@@ -261,7 +260,7 @@ export async function findChildComments(
 }
 
 export async function commentFingerprintRows(db: Database, target: { type: EntityType; ownerId: number }) {
-  return sqliteOf(db)
+  return db
     .select({
       id: comment.id,
       createAt: comment.createdAt,
@@ -293,7 +292,7 @@ export async function commentFingerprintRows(db: Database, target: { type: Entit
 }
 
 export async function findCommentRootId(db: Database, id: number): Promise<number | null> {
-  const rows = await sqliteOf(db).select({ rootId: comment.rootId }).from(comment).where(eq(comment.id, id)).limit(1)
+  const rows = await db.select({ rootId: comment.rootId }).from(comment).where(eq(comment.id, id)).limit(1)
   return rows[0]?.rootId ?? null
 }
 
@@ -303,7 +302,7 @@ export interface CommentBodyPageRow {
 }
 
 export async function listCommentBodyPage(db: Database, afterId: number, limit: number): Promise<CommentBodyPageRow[]> {
-  return sqliteOf(db)
+  return db
     .select({ id: comment.id, body: comment.body })
     .from(comment)
     .where(gt(comment.id, afterId))
@@ -317,7 +316,7 @@ export async function updateCommentBodyIfUnchanged(
   expectedBody: string,
   body: string,
 ): Promise<number> {
-  const result = await sqliteOf(db)
+  const result = await db
     .update(comment)
     .set({ body })
     .where(and(eq(comment.id, id), eq(comment.body, expectedBody)))

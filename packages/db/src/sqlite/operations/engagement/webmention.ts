@@ -4,7 +4,6 @@ import type { Database } from '../../database'
 import type { EntityTarget } from '../../target'
 import type { NewWebmention, WebmentionRow } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { isUniqueConstraintError } from '../../errors'
 import { page } from '../../schema/page'
 import { post } from '../../schema/post'
@@ -26,7 +25,7 @@ export async function findWebmentionByPair(
   sourceUrl: string,
   targetUrl: string,
 ): Promise<WebmentionRow | null> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(webmention)
     .where(and(eq(webmention.sourceUrl, sourceUrl), eq(webmention.targetUrl, targetUrl)))
@@ -55,7 +54,7 @@ export async function insertWebmentionRow(
 ): Promise<{ row: WebmentionRow; raced: boolean }> {
   const now = new Date()
   try {
-    const rows = await sqliteOf(db)
+    const rows = await db
       .insert(webmention)
       .values({ ...values, createdAt: now, updatedAt: now })
       .returning()
@@ -64,7 +63,7 @@ export async function insertWebmentionRow(
     if (!isUniqueConstraintError(err)) {
       throw err
     }
-    const rows = await sqliteOf(db)
+    const rows = await db
       .insert(webmention)
       .values({ ...values, createdAt: now, updatedAt: now })
       .onConflictDoUpdate({
@@ -89,7 +88,7 @@ export async function upsertWebmention(db: Database, values: NewWebmention): Pro
   }
 
   const demoted = existing.status === 'approved'
-  const rows = await sqliteOf(db)
+  const rows = await db
     .update(webmention)
     .set({ ...refreshSet(values, now), status: demoted ? 'pending' : existing.status })
     .where(eq(webmention.id, existing.id))
@@ -98,7 +97,7 @@ export async function upsertWebmention(db: Database, values: NewWebmention): Pro
 }
 
 export async function findWebmentionById(db: Database, id: number): Promise<WebmentionRow | null> {
-  const rows = await sqliteOf(db).select().from(webmention).where(eq(webmention.id, id)).limit(1)
+  const rows = await db.select().from(webmention).where(eq(webmention.id, id)).limit(1)
   return rows[0] ?? null
 }
 
@@ -108,7 +107,7 @@ export async function listWebmentionsByStatus(
   offset: number,
   limit: number,
 ): Promise<WebmentionRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(webmention)
     .where(status === undefined ? undefined : eq(webmention.status, status))
@@ -118,7 +117,7 @@ export async function listWebmentionsByStatus(
 }
 
 export async function countWebmentions(db: Database, status: WebmentionStatus | undefined): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ count: count() })
     .from(webmention)
     .where(status === undefined ? undefined : eq(webmention.status, status))
@@ -126,7 +125,7 @@ export async function countWebmentions(db: Database, status: WebmentionStatus | 
 }
 
 export async function countWebmentionsByStatus(db: Database): Promise<WebmentionStatusCounts> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ status: webmention.status, count: count() })
     .from(webmention)
     .groupBy(webmention.status)
@@ -143,7 +142,7 @@ export async function listApprovedWebmentionsForTarget(
   target: EntityTarget,
   limit = 50,
 ): Promise<WebmentionRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(webmention)
     .where(
@@ -163,7 +162,7 @@ export async function setWebmentionStatus(
   status: WebmentionStatus,
 ): Promise<WebmentionRow | null> {
   const now = new Date()
-  const rows = await sqliteOf(db)
+  const rows = await db
     .update(webmention)
     .set({
       status,
@@ -177,7 +176,7 @@ export async function setWebmentionStatus(
 }
 
 export async function isEntityWebmentionsEnabled(db: Database, target: EntityTarget): Promise<boolean> {
-  const sdb = sqliteOf(db)
+  const sdb = db
   if (target.type === 'post') {
     const rows = await sdb
       .select({ enabled: post.webmentionsEnabled })

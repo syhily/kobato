@@ -1,7 +1,6 @@
 import type { BlogSettingsBundle, BrandingObjectRef } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { backup as backupTable } from '@kobato/db/sqlite/schema/backup'
 import { image, music } from '@kobato/db/sqlite/schema/media'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -29,7 +28,7 @@ function nextRowId(): number {
 
 async function seedImage(overrides: Partial<typeof image.$inferInsert> = {}) {
   const n = nextRowId()
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(image)
     .values({
       storagePath: `images/stats-${n}.jpg`,
@@ -46,7 +45,7 @@ async function seedImage(overrides: Partial<typeof image.$inferInsert> = {}) {
 
 async function seedMusic(overrides: Partial<typeof music.$inferInsert> = {}) {
   const n = nextRowId()
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(music)
     .values({
       source: 'netease',
@@ -66,7 +65,7 @@ async function seedMusic(overrides: Partial<typeof music.$inferInsert> = {}) {
 
 async function seedBackup(overrides: Partial<typeof backupTable.$inferInsert> = {}) {
   const n = nextRowId()
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(backupTable)
     .values({
       timestamp: `2026-07-15T00-00-${String(n).padStart(2, '0')}`,

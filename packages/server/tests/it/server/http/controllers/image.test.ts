@@ -3,7 +3,6 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { image as imageTable } from '@kobato/db/sqlite/schema/media'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
@@ -51,7 +50,7 @@ const COVER_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
 async function seedLivePost(slug: string, overrides: { summary?: string } = {}): Promise<void> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postTable)
     .values({
       slug,
@@ -64,18 +63,15 @@ async function seedLivePost(slug: string, overrides: { summary?: string } = {}):
       visible: true,
     })
     .returning({ id: postTable.id })
-  const revisions = await sqliteOf(db)
+  const revisions = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: rows[0]!.id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await sqliteOf(db)
-    .update(postTable)
-    .set({ publishedRevisionId: revisions[0]!.id })
-    .where(eq(postTable.id, rows[0]!.id))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, rows[0]!.id))
 }
 
 async function seedLivePage(slug: string): Promise<void> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageTable)
     .values({
       slug,
@@ -87,14 +83,11 @@ async function seedLivePage(slug: string): Promise<void> {
       firstPublishedAt: new Date('2024-01-01'),
     })
     .returning({ id: pageTable.id })
-  const revisions = await sqliteOf(db)
+  const revisions = await db
     .insert(contentTable)
     .values({ type: 'page', ownerId: rows[0]!.id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await sqliteOf(db)
-    .update(pageTable)
-    .set({ publishedRevisionId: revisions[0]!.id })
-    .where(eq(pageTable.id, rows[0]!.id))
+  await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, rows[0]!.id))
 }
 
 beforeEach(async () => {
@@ -103,7 +96,7 @@ beforeEach(async () => {
 })
 
 async function seedImage(overrides: Partial<typeof imageTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(imageTable)
     .values({
       storagePath: 'images/test.jpg',
@@ -252,9 +245,7 @@ describe('imageRouter.og', () => {
   })
 
   it('renders the category variant only on the category scope', async () => {
-    await sqliteOf(db)
-      .insert(categoryTable)
-      .values({ name: 'Code', slug: 'code', description: '', cover: COVER_DATA_URI })
+    await db.insert(categoryTable).values({ name: 'Code', slug: 'code', description: '', cover: COVER_DATA_URI })
     const entity = await callOg({ slug: 'code', category: true })
     expect(entity.kind).toBe('ok')
     const withoutScope = await callOg({ slug: 'code' })

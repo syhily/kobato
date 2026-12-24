@@ -1,5 +1,4 @@
 import { JOB_RUN_ERROR_PROCESS_RESTART } from '@kobato/api/contracts/admin/jobs'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { jobRun } from '@kobato/db/sqlite/schema/job-run'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,7 +24,7 @@ beforeEach(async () => {
 })
 
 function insertRow(values: { taskKey: string; startedAt?: Date; status?: 'running' | 'success' | 'failed' }): number {
-  const result = sqliteOf(db)
+  const result = db
     .insert(jobRun)
     .values({
       taskKey: values.taskKey,
@@ -44,7 +43,7 @@ describe('job-run-recorder — start/finish', () => {
 
     finishJobRun(id, 'success')
 
-    const row = sqliteOf(db).select().from(jobRun).where(eq(jobRun.id, id!)).get()!
+    const row = db.select().from(jobRun).where(eq(jobRun.id, id!)).get()!
     expect(row.status).toBe('success')
     expect(row.trigger).toBe('manual')
     expect(row.finishedAt).toBeInstanceOf(Date)
@@ -56,7 +55,7 @@ describe('job-run-recorder — start/finish', () => {
     const id = startJobRun('backup', 'scheduled')!
     finishJobRun(id, 'failed', 'x'.repeat(1000))
 
-    const row = sqliteOf(db).select().from(jobRun).where(eq(jobRun.id, id)).get()!
+    const row = db.select().from(jobRun).where(eq(jobRun.id, id)).get()!
     expect(row.status).toBe('failed')
     expect(row.error).toHaveLength(500)
   })
@@ -125,7 +124,7 @@ describe('job-run-recorder — failure notifier', () => {
 
     const id = startJobRun('backup', 'scheduled')!
     expect(() => finishJobRun(id, 'failed', 'boom')).not.toThrow()
-    const row = sqliteOf(db).select().from(jobRun).where(eq(jobRun.id, id)).get()!
+    const row = db.select().from(jobRun).where(eq(jobRun.id, id)).get()!
     expect(row.status).toBe('failed')
     expect(row.error).toBe('boom')
   })
@@ -145,7 +144,7 @@ describe('job-run-recorder — orphan sweep', () => {
 
     sweepOrphanedJobRuns(db)
 
-    const row = sqliteOf(db).select().from(jobRun).where(eq(jobRun.id, id)).get()!
+    const row = db.select().from(jobRun).where(eq(jobRun.id, id)).get()!
     expect(row.status).toBe('failed')
     expect(row.error).toBe(JOB_RUN_ERROR_PROCESS_RESTART)
     expect(row.finishedAt).toBeInstanceOf(Date)

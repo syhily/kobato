@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { sqliteOf } from '../../src/sqlite/database'
 import { isUniqueConstraintError } from '../../src/sqlite/errors'
 import { restoreEntityReclaimingSlug } from '../../src/sqlite/operations/content/entity-lifecycle'
 import { slugRegistry } from '../../src/sqlite/schema/config'
@@ -16,11 +15,11 @@ beforeEach(async () => {
 })
 
 async function seedRegistryRow(slug: string, entityType: 'post' | 'page', entityId: number): Promise<void> {
-  await sqliteOf(db).insert(slugRegistry).values({ slug, entityType, entityId })
+  await db.insert(slugRegistry).values({ slug, entityType, entityId })
 }
 
 async function registryRowFor(slug: string) {
-  const rows = await sqliteOf(db).select().from(slugRegistry).where(eq(slugRegistry.slug, slug))
+  const rows = await db.select().from(slugRegistry).where(eq(slugRegistry.slug, slug))
   return rows[0] ?? null
 }
 
@@ -35,7 +34,7 @@ function catchSync(fn: () => unknown): unknown {
 
 function restoreSlug(entityType: 'post' | 'page', entityId: number, slug: string) {
   const table = entityType === 'post' ? post : page
-  sqliteOf(db).insert(table).values({ id: entityId, slug, title: 'Restore', deletedAt: new Date() }).run()
+  db.insert(table).values({ id: entityId, slug, title: 'Restore', deletedAt: new Date() }).run()
   return restoreEntityReclaimingSlug(db, entityType, entityId)
 }
 

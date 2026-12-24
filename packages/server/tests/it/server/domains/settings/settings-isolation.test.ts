@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -43,7 +42,7 @@ describe('services/settings — write isolation', () => {
       ),
     ])
 
-    const rows = await sqliteOf(db).select().from(setting)
+    const rows = await db.select().from(setting)
     const scopes = new Set(rows.map((r) => r.scope))
     expect(scopes).toEqual(new Set(['blog.mail', 'blog.cache']))
 
@@ -77,21 +76,19 @@ describe('services/settings — write isolation', () => {
       null,
     )
 
-    const rows = await sqliteOf(db).select().from(setting)
+    const rows = await db.select().from(setting)
     expect(rows).toHaveLength(1)
     expect(rows[0].scope).toBe('blog.sidebar')
   })
 
   it('mail save with omitted smtpPass reads ONLY the mail scope, not any other section', async () => {
-    await sqliteOf(db)
-      .insert(setting)
-      .values({
-        scope: 'blog.mail',
-        data: {
-          mail: { enabled: true, smtpHost: 'old.example.com', smtpPass: 'KEEP-ME', sender: 'a@b.co' },
-        },
-        updatedBy: null,
-      })
+    await db.insert(setting).values({
+      scope: 'blog.mail',
+      data: {
+        mail: { enabled: true, smtpHost: 'old.example.com', smtpPass: 'KEEP-ME', sender: 'a@b.co' },
+      },
+      updatedBy: null,
+    })
 
     await updateBlogSettingsSection(
       db,
@@ -100,7 +97,7 @@ describe('services/settings — write isolation', () => {
       null,
     )
 
-    const rows = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.mail'))
+    const rows = await db.select().from(setting).where(eq(setting.scope, 'blog.mail'))
     expect(rows).toHaveLength(1)
     const mail = assertRecord(assertRecord(rows[0].data).mail)
     expect(typeof mail.smtpPass).toBe('string')

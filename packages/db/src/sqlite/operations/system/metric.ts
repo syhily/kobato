@@ -6,7 +6,6 @@ import type { Database } from '../../database'
 import type { EntityTarget } from '../../target'
 import type { MetricRow, NewMetric } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { metric } from '../../schema/metric'
 
 function whereTarget(target: EntityTarget) {
@@ -25,7 +24,7 @@ export async function ensureMetric(db: Database, target: EntityTarget): Promise<
     voteDown: 0,
     pv: 0,
   }
-  const result = await sqliteOf(db)
+  const result = await db
     .insert(metric)
     .values(np)
     .onConflictDoUpdate({
@@ -47,7 +46,7 @@ export async function ensureMetricsBatch(db: Database, targets: EntityTarget[]):
     voteDown: 0,
     pv: 0,
   }))
-  return sqliteOf(db)
+  return db
     .insert(metric)
     .values(values)
     .onConflictDoUpdate({
@@ -58,12 +57,12 @@ export async function ensureMetricsBatch(db: Database, targets: EntityTarget[]):
 }
 
 export async function findMetricByPublicId(db: Database, publicId: string): Promise<MetricRow | null> {
-  const rows = await sqliteOf(db).select().from(metric).where(eq(metric.publicId, publicId)).limit(1)
+  const rows = await db.select().from(metric).where(eq(metric.publicId, publicId)).limit(1)
   return rows[0] ?? null
 }
 
 export async function findMetricByTarget(db: Database, target: EntityTarget): Promise<MetricRow | null> {
-  const rows = await sqliteOf(db).select().from(metric).where(whereTarget(target)).limit(1)
+  const rows = await db.select().from(metric).where(whereTarget(target)).limit(1)
   return rows[0] ?? null
 }
 
@@ -88,7 +87,7 @@ export async function incrementMetricPvBatch(db: Database, deltas: Map<string, n
     return
   }
 
-  sqliteOf(db).transaction((tx) => {
+  db.transaction((tx) => {
     for (const [type, ownerId, delta] of positive) {
       tx.update(metric)
         .set({ pv: sql`COALESCE(${metric.pv}, 0) + ${delta}` })

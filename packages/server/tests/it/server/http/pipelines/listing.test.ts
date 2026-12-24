@@ -1,6 +1,5 @@
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { eq } from 'drizzle-orm'
@@ -19,7 +18,7 @@ beforeEach(async () => {
 async function seedLivePosts(count: number): Promise<void> {
   for (let i = 0; i < count; i++) {
     const date = new Date(Date.UTC(2024, 0, i + 1))
-    const rows = await sqliteOf(db)
+    const rows = await db
       .insert(postTable)
       .values({
         slug: `post-${i}`,
@@ -31,11 +30,11 @@ async function seedLivePosts(count: number): Promise<void> {
       })
       .returning({ id: postTable.id })
     const postId = rows[0]!.id
-    const revisions = await sqliteOf(db)
+    const revisions = await db
       .insert(contentTable)
       .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: [] })
       .returning({ id: contentTable.id })
-    await sqliteOf(db).update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+    await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
   }
 }
 

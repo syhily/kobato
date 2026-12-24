@@ -5,7 +5,6 @@ import { and, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm'
 import type { Database } from '../../database'
 import type { EntityTarget, EntityType } from '../../target'
 
-import { sqliteOf } from '../../database'
 import { comment } from '../../schema/comment'
 import { like, metric } from '../../schema/metric'
 import { decrementMetricVotesTx } from '../system/metric'
@@ -15,7 +14,7 @@ function whereLikeTarget(target: EntityTarget) {
 }
 
 export async function recordLikeAndCount(db: Database, token: string, target: EntityTarget): Promise<number> {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const now = new Date()
     tx.insert(like)
       .values({
@@ -48,7 +47,7 @@ export function consumeActiveLikeTokenTx(tx: NodeSQLiteDatabase, target: EntityT
 }
 
 export async function metricVoteUp(db: Database, target: EntityTarget): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ like: metric.voteUp })
     .from(metric)
     .where(and(eq(metric.type, target.type), eq(metric.ownerId, target.ownerId)))
@@ -68,7 +67,7 @@ export async function metricsByOwnerIds(db: Database, type: EntityType, ownerIds
   if (ownerIds.length === 0) {
     return []
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       type: metric.type,
       ownerId: metric.ownerId,
@@ -100,7 +99,7 @@ export async function commentCountsByOwnerIds(
   if (ownerIds.length === 0) {
     return []
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ ownerId: comment.ownerId, count: sql<number>`COUNT(*)`.mapWith(Number) })
     .from(comment)
     .where(
@@ -118,13 +117,11 @@ export async function commentCountsByOwnerIds(
 }
 
 export async function purgeOldLikeTokens(db: Database, before: Date): Promise<void> {
-  await sqliteOf(db)
-    .delete(like)
-    .where(and(isNotNull(like.deletedAt), lt(like.deletedAt, before)))
+  await db.delete(like).where(and(isNotNull(like.deletedAt), lt(like.deletedAt, before)))
 }
 
 export async function existsActiveLikeToken(db: Database, target: EntityTarget, token: string): Promise<boolean> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ id: like.id })
     .from(like)
     .where(and(eq(like.token, token), whereLikeTarget(target), isNull(like.deletedAt)))
@@ -133,7 +130,7 @@ export async function existsActiveLikeToken(db: Database, target: EntityTarget, 
 }
 
 export function consumeLikeAndDecrement(db: Database, target: EntityTarget, token: string): boolean {
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const consumed = consumeActiveLikeTokenTx(tx, target, token)
     if (consumed) {
       decrementMetricVotesTx(tx, target)

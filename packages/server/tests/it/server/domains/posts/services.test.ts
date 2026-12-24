@@ -1,7 +1,6 @@
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
@@ -50,7 +49,7 @@ beforeEach(async () => {
 })
 
 async function seedPost(opts: Partial<typeof postMetaTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(postMetaTable)
     .values({
       slug: opts.slug ?? `post-${Math.random().toString(36).slice(2)}`,
@@ -66,7 +65,7 @@ async function seedPost(opts: Partial<typeof postMetaTable.$inferInsert> = {}): 
 }
 
 async function seedContent(opts: Partial<typeof contentTable.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(contentTable)
     .values({
       type: opts.type ?? 'post',
@@ -81,7 +80,7 @@ async function seedContent(opts: Partial<typeof contentTable.$inferInsert> = {})
 }
 
 async function seedCategory(name: string, slug?: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(categoryTable)
     .values({ name, slug: slug ?? name.toLowerCase(), cover: '' })
     .returning({ id: categoryTable.id })
@@ -89,7 +88,7 @@ async function seedCategory(name: string, slug?: string): Promise<number> {
 }
 
 async function seedTag(name: string, slug?: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(tagTable)
     .values({ name, slug: slug ?? name.toLowerCase() })
     .returning({ id: tagTable.id })
@@ -97,7 +96,7 @@ async function seedTag(name: string, slug?: string): Promise<number> {
 }
 
 async function linkTag(postId: number, tagId: number): Promise<void> {
-  await sqliteOf(db).insert(postTag).values({ postId, tagId })
+  await db.insert(postTag).values({ postId, tagId })
 }
 
 describe('posts/services/admin-query — listPostsForAdmin', () => {
@@ -267,7 +266,7 @@ describe('posts/descriptor — deletePostMeta / restorePostMeta / unpublishPostM
   })
   it('unpublishes a published post', async () => {
     const created = await createPostMeta(db, { title: 'To Unpublish' }, null)
-    await sqliteOf(db)
+    await db
       .update(postMetaTable)
       .set({ published: true, publishedRevisionId: 1 })
       .where(eq(postMetaTable.id, Number(created.id)))
@@ -356,7 +355,7 @@ describe('posts/services/search-index — indexPostFromRevision', () => {
     const indexed = await indexPostFromRevision(db, pid, revision!)
     expect(indexed).toBe(true)
     const { postSearchIndex } = await import('@kobato/db/sqlite/schema/content')
-    const rows = await sqliteOf(db).select().from(postSearchIndex)
+    const rows = await db.select().from(postSearchIndex)
     expect(rows).toHaveLength(1)
     expect(rows[0]?.plainText).toBe('body')
   })

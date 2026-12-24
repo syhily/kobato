@@ -1,6 +1,5 @@
 import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { generalSchema } from '@kobato/api/floor/settings/sections/general'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -28,7 +27,7 @@ function seedInstalledSite(): void {
   if (!built.ok) {
     throw new Error(`expected ok rows, got: ${built.descriptor.fallbackMessage}`)
   }
-  sqliteOf(db).transaction(() => {
+  db.transaction(() => {
     seedInstallSections(db, built.rows, null)
   })
 }

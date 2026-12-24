@@ -3,7 +3,6 @@ import { and, count, desc, eq, gt, gte, inArray, isNotNull, lt, sql } from 'driz
 import type { Database } from '../../database'
 import type { AuditLogRow, NewAuditLog } from '../../types'
 
-import { sqliteOf } from '../../database'
 import { likeEscape } from '../../like-escape'
 import { auditLog } from '../../schema/config'
 import { user } from '../../schema/user'
@@ -41,7 +40,7 @@ export function buildAuditLogWhere(filter: AuditLogFilter) {
 }
 
 export async function countAuditLogs(db: Database, filter: AuditLogFilter): Promise<number> {
-  const countResult = await sqliteOf(db).select({ value: count() }).from(auditLog).where(buildAuditLogWhere(filter))
+  const countResult = await db.select({ value: count() }).from(auditLog).where(buildAuditLogWhere(filter))
   return countResult[0]?.value ?? 0
 }
 
@@ -51,7 +50,7 @@ export async function listAuditLogs(
   offset: number,
   limit: number,
 ): Promise<AuditLogRow[]> {
-  return sqliteOf(db)
+  return db
     .select()
     .from(auditLog)
     .where(buildAuditLogWhere(filter))
@@ -66,10 +65,7 @@ export async function fetchAuditLogActorMap(db: Database, rows: readonly AuditLo
   if (uniqueActorIds.length === 0) {
     return new Map()
   }
-  const users = await sqliteOf(db)
-    .select({ id: user.id, name: user.name })
-    .from(user)
-    .where(inArray(user.id, uniqueActorIds))
+  const users = await db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, uniqueActorIds))
   return new Map(users.map((u) => [String(u.id), u.name]))
 }
 
@@ -80,7 +76,7 @@ export interface AuditActorRow {
 }
 
 export async function fetchAuditLogActors(db: Database): Promise<AuditActorRow[]> {
-  const actorRows = await sqliteOf(db)
+  const actorRows = await db
     .select({ actorId: auditLog.actorId })
     .from(auditLog)
     .where(isNotNull(auditLog.actorId))
@@ -90,7 +86,7 @@ export async function fetchAuditLogActors(db: Database): Promise<AuditActorRow[]
   if (actorIds.length === 0) {
     return []
   }
-  return sqliteOf(db)
+  return db
     .select({ id: user.id, name: user.name, email: user.email })
     .from(user)
     .where(inArray(user.id, actorIds))
@@ -103,7 +99,7 @@ export interface AuditArchiveDay {
 }
 
 export async function listAuditArchiveDaysBefore(db: Database, cutoff: Date): Promise<AuditArchiveDay[]> {
-  return sqliteOf(db)
+  return db
     .select({
       day: sql<string>`date(${auditLog.createdAt} / 1000, 'unixepoch')`,
       count: sql<number>`count(*)`.mapWith(Number),
@@ -122,7 +118,7 @@ export async function listAuditLogPageForArchive(
   if (range.afterId !== undefined) {
     conditions.push(gt(auditLog.id, range.afterId))
   }
-  return sqliteOf(db)
+  return db
     .select()
     .from(auditLog)
     .where(and(...conditions))
@@ -132,7 +128,7 @@ export async function listAuditLogPageForArchive(
 
 export async function deleteAuditLogsByIds(db: Database, ids: readonly number[], batchSize = 5000): Promise<number> {
   let deleted = 0
-  const sdb = sqliteOf(db)
+  const sdb = db
   for (let start = 0; start < ids.length; start += batchSize) {
     const result = await sdb.delete(auditLog).where(inArray(auditLog.id, ids.slice(start, start + batchSize)))
     deleted += Number(result.changes)
@@ -141,10 +137,10 @@ export async function deleteAuditLogsByIds(db: Database, ids: readonly number[],
 }
 
 export async function purgeAuditLogsBefore(db: Database, cutoff: Date): Promise<number> {
-  const result = await sqliteOf(db).delete(auditLog).where(lt(auditLog.createdAt, cutoff))
+  const result = await db.delete(auditLog).where(lt(auditLog.createdAt, cutoff))
   return Number(result.changes)
 }
 
 export function insertAuditLogRows(db: Database, rows: NewAuditLog[]): void {
-  sqliteOf(db).insert(auditLog).values(rows).run()
+  db.insert(auditLog).values(rows).run()
 }

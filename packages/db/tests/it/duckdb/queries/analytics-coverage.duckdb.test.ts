@@ -1,6 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { analyticsReaderOf } from '../../../../src/duckdb/connection'
 import { queryExportRows } from '../../../../src/duckdb/queries/export'
 import { queryHeatmap } from '../../../../src/duckdb/queries/heatmap'
 import { queryMetric } from '../../../../src/duckdb/queries/metric'
@@ -30,17 +29,17 @@ function ts(iso: string): Date {
 describe('analytics/views — queryViews', () => {
   it('returns empty points when no rows match', async () => {
     const now = Math.floor(Date.now() / 1000)
-    const result = await queryViews(analyticsReaderOf(handle), { range: { startAt: now - 3600, endAt: now } })
+    const result = await queryViews(handle.reader, { range: { startAt: now - 3600, endAt: now } })
     expect(result.points).toEqual([])
     expect(result.unit).toBe('minute')
   })
 
   it('derives the unit from the range when not given', async () => {
-    const minute = await queryViews(analyticsReaderOf(handle), { range: { startAt: 0, endAt: 3600 } })
+    const minute = await queryViews(handle.reader, { range: { startAt: 0, endAt: 3600 } })
     expect(minute.unit).toBe('minute')
-    const hour = await queryViews(analyticsReaderOf(handle), { range: { startAt: 0, endAt: 24 * 3600 } })
+    const hour = await queryViews(handle.reader, { range: { startAt: 0, endAt: 24 * 3600 } })
     expect(hour.unit).toBe('hour')
-    const day = await queryViews(analyticsReaderOf(handle), { range: { startAt: 0, endAt: 7 * 24 * 3600 } })
+    const day = await queryViews(handle.reader, { range: { startAt: 0, endAt: 7 * 24 * 3600 } })
     expect(day.unit).toBe('day')
   })
 
@@ -51,7 +50,7 @@ describe('analytics/views — queryViews', () => {
       { ts: ts('2026-01-15T11:05:30Z'), visitorHash: 'a', path: '/', country: 'US' },
       { ts: ts('2026-01-15T11:25:00Z'), visitorHash: 'b', path: '/', country: 'US' },
     ])
-    const result = await queryViews(analyticsReaderOf(handle), {
+    const result = await queryViews(handle.reader, {
       range: { startAt: Math.floor(start.getTime() / 1000), endAt: Math.floor(start.getTime() / 1000) + 3600 },
     })
     expect(result.points).toEqual([
@@ -66,9 +65,9 @@ describe('analytics/views — queryViews', () => {
       startAt: Math.floor(ts('2026-01-15T00:00:00Z').getTime() / 1000),
       endAt: Math.floor(ts('2026-01-17T00:00:00Z').getTime() / 1000),
     }
-    const utc = await queryViews(analyticsReaderOf(handle), { range, unit: 'day', clientTimezone: 'Etc/UTC' })
+    const utc = await queryViews(handle.reader, { range, unit: 'day', clientTimezone: 'Etc/UTC' })
     expect(utc.points.map((p) => p.time)).toEqual(['2026-01-15'])
-    const shanghai = await queryViews(analyticsReaderOf(handle), {
+    const shanghai = await queryViews(handle.reader, {
       range,
       unit: 'day',
       clientTimezone: 'Asia/Shanghai',
@@ -79,7 +78,7 @@ describe('analytics/views — queryViews', () => {
 
   it('falls back to Etc/UTC for an invalid clientTimezone', async () => {
     await seedAccessEvents(handle, [{ ts: ts('2026-01-15T23:30:00Z'), visitorHash: 'a', path: '/', country: 'US' }])
-    const result = await queryViews(analyticsReaderOf(handle), {
+    const result = await queryViews(handle.reader, {
       range: {
         startAt: Math.floor(ts('2026-01-15T00:00:00Z').getTime() / 1000),
         endAt: Math.floor(ts('2026-01-17T00:00:00Z').getTime() / 1000),
@@ -107,7 +106,7 @@ describe('analytics/realtime — queryRealtimeTail', () => {
       { ts: ts('2026-01-15T11:01:00Z'), visitorHash: 'b', path: '/p2' },
     ])
     const since = ts('2026-01-15T10:55:00Z')
-    const result = await queryRealtimeTail(analyticsReaderOf(handle), since, 10)
+    const result = await queryRealtimeTail(handle.reader, since, 10)
     expect(result.length).toBeGreaterThanOrEqual(2)
     expect(result[0]!.path).toBe('/p2')
     expect(result[0]!.ts).toMatch(/^\d{4}-/)
@@ -116,7 +115,7 @@ describe('analytics/realtime — queryRealtimeTail', () => {
   })
 
   it('returns an empty array when no rows match', async () => {
-    const result = await queryRealtimeTail(analyticsReaderOf(handle), new Date('2030-01-01T00:00:00Z'), 10)
+    const result = await queryRealtimeTail(handle.reader, new Date('2030-01-01T00:00:00Z'), 10)
     expect(result).toEqual([])
   })
 })
@@ -130,12 +129,12 @@ describe('analytics/metric — queryMetric', () => {
       { ts: ts('2026-01-15T11:03:00Z'), visitorHash: 'd', path: '/', country: '' },
     ])
     const now = Math.floor(Date.now() / 1000)
-    const excluded = await queryMetric(analyticsReaderOf(handle), { range: { startAt: 0, endAt: now } }, 'country')
+    const excluded = await queryMetric(handle.reader, { range: { startAt: 0, endAt: now } }, 'country')
     expect(excluded.length).toBeGreaterThan(0)
     expect(excluded.find((r) => r.name === '(unknown)')).toBeUndefined()
 
     const included = await queryMetric(
-      analyticsReaderOf(handle),
+      handle.reader,
       { range: { startAt: 0, endAt: now }, includeUnknown: true },
       'country',
     )
@@ -162,7 +161,7 @@ describe('analytics/metric — queryMetric', () => {
       },
     ])
     const now = Math.floor(Date.now() / 1000)
-    const result = await queryMetric(analyticsReaderOf(handle), { range: { startAt: 0, endAt: now } }, 'referer')
+    const result = await queryMetric(handle.reader, { range: { startAt: 0, endAt: now } }, 'referer')
     expect(result).toEqual([{ name: 'google.com', visits: 2, visitors: 2 }])
   })
 })
@@ -175,10 +174,10 @@ describe('analytics/heatmap — queryHeatmap', () => {
     ])
     const range = { range: { startAt: 0, endAt: Math.floor(Date.now() / 1000) } }
 
-    const utc = await queryHeatmap(analyticsReaderOf(handle), { ...range, clientTimezone: 'Etc/UTC' })
+    const utc = await queryHeatmap(handle.reader, { ...range, clientTimezone: 'Etc/UTC' })
     expect(utc).toEqual([{ weekday: 4, hour: 23, visits: 2, visitors: 2 }])
 
-    const shanghai = await queryHeatmap(analyticsReaderOf(handle), { ...range, clientTimezone: 'Asia/Shanghai' })
+    const shanghai = await queryHeatmap(handle.reader, { ...range, clientTimezone: 'Asia/Shanghai' })
     expect(shanghai).toEqual([{ weekday: 5, hour: 7, visits: 2, visitors: 2 }])
   })
 })
@@ -190,7 +189,7 @@ describe('analytics/export — queryExportRows', () => {
       { ts: ts('2026-01-15T11:01:00Z'), visitorHash: 'a', path: '/hello', refererHost: 'google.com', country: 'US' },
       { ts: ts('2026-01-15T11:02:00Z'), visitorHash: 'b', path: '/world', country: 'US' },
     ])
-    const rows = await queryExportRows(analyticsReaderOf(handle), {
+    const rows = await queryExportRows(handle.reader, {
       range: { startAt: 0, endAt: Math.floor(Date.now() / 1000) },
     })
     expect(rows).toEqual([
@@ -203,7 +202,7 @@ describe('analytics/export — queryExportRows', () => {
     await seedAccessEvents(handle, [
       { ts: ts('2026-01-15T11:00:00Z'), visitorHash: 'a', path: '/weird,"path"', country: 'US' },
     ])
-    const rows = await queryExportRows(analyticsReaderOf(handle), {
+    const rows = await queryExportRows(handle.reader, {
       range: { startAt: 0, endAt: Math.floor(Date.now() / 1000) },
     })
     expect(rows).toEqual([{ path: '/weird,"path"', views: 1, visitors: 1, referers: 0 }])
@@ -213,7 +212,7 @@ describe('analytics/export — queryExportRows', () => {
     await seedAccessEvents(handle, [
       { ts: ts('2026-01-15T11:00:00Z'), visitorHash: 'a', path: '=HYPERLINK("https://evil.example")', country: 'US' },
     ])
-    const rows = await queryExportRows(analyticsReaderOf(handle), {
+    const rows = await queryExportRows(handle.reader, {
       range: { startAt: 0, endAt: Math.floor(Date.now() / 1000) },
     })
     expect(rows).toEqual([{ path: '=HYPERLINK("https://evil.example")', views: 1, visitors: 1, referers: 0 }])
@@ -228,7 +227,7 @@ describe('analytics/export — queryExportRows', () => {
       { ts: ts('2026-01-15T11:04:00Z'), visitorHash: 'c', path: '/b', country: 'US' },
       { ts: ts('2026-01-15T11:05:00Z'), visitorHash: 'd', path: '/c', country: 'US' },
     ])
-    const rows = await queryExportRows(analyticsReaderOf(handle), {
+    const rows = await queryExportRows(handle.reader, {
       range: { startAt: 0, endAt: Math.floor(Date.now() / 1000) },
       limit: 2,
     })

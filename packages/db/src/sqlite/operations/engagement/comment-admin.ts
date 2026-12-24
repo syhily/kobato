@@ -4,7 +4,6 @@ import type { Database } from '../../database'
 import type { EntityType } from '../../target'
 import type { CommentAuthor, PageOption } from './comment'
 
-import { sqliteOf } from '../../database'
 import { likeEscape } from '../../like-escape'
 import { comment } from '../../schema/comment'
 import { metric } from '../../schema/metric'
@@ -77,7 +76,7 @@ function adminPendingWhere(kind: AdminPendingKind) {
 
 export async function findCommentWithUserAndTarget(db: Database, id: number) {
   const entity = targetSlugTitleSubquery(db)
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       comment,
       user,
@@ -107,7 +106,7 @@ export async function searchPages(
   } else if (q) {
     conditions.push(likeEscape(entity.title, q))
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ key: metric.publicId, title: entity.title })
     .from(metric)
     .innerJoin(entity, and(eq(entity.type, metric.type), eq(entity.ownerId, metric.ownerId)))
@@ -129,7 +128,7 @@ export async function searchCommentAuthors(
   } else if (q) {
     conditions.push(likeEscape(user.name, q))
   }
-  return sqliteOf(db)
+  return db
     .selectDistinct({ id: user.id, name: user.name })
     .from(comment)
     .innerJoin(user, eq(comment.userId, user.id))
@@ -140,7 +139,7 @@ export async function searchCommentAuthors(
 
 export async function countAllComments(db: Database, filters: AdminCommentListFilters): Promise<number> {
   const conditions = buildAdminListConditions(filters)
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({ counts: count() })
     .from(comment)
     .where(and(...conditions))
@@ -152,7 +151,7 @@ export async function countAdminComments(
   baseFilters: Omit<AdminCommentListFilters, 'status'>,
 ): Promise<{ all: number; pending: number; approved: number; deleteRequested: number }> {
   const conditions = buildAdminListConditions({ ...baseFilters, status: 'all' })
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       all: sql<number>`COUNT(*) FILTER (WHERE ${comment.deletedAt} IS NULL)`.mapWith(Number),
       pending:
@@ -181,7 +180,7 @@ export async function countAdminComments(
 export async function listAdminComments(db: Database, offset: number, limit: number, filters: AdminCommentListFilters) {
   const conditions = buildAdminListConditions(filters)
   const entity = targetSlugTitleSubquery(db)
-  return sqliteOf(db)
+  return db
     .select({
       ...commentWithUser,
       type: comment.type,
@@ -221,7 +220,7 @@ export async function listAdminPendingDashboard(
   limit: number,
 ): Promise<AdminPendingRow[]> {
   const entity = targetSlugTitleSubquery(db)
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       id: comment.id,
       createdAt: comment.createdAt,
@@ -250,7 +249,7 @@ export async function countAdminPendingDashboard(db: Database): Promise<{
   approval: number
   deletion: number
 }> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       all: sql<number>`COUNT(*) FILTER (WHERE ${comment.deletedAt} IS NULL AND (${comment.isPending} = TRUE OR ${comment.deleteRequestedAt} IS NOT NULL))`.mapWith(
         Number,

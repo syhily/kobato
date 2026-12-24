@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findEntitySlugTitle, resolveEntitiesForComments } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -13,7 +12,7 @@ beforeEach(async () => {
 })
 
 async function seedPost(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug,
@@ -27,7 +26,7 @@ async function seedPost(slug: string): Promise<number> {
 }
 
 async function seedPageEntity(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(page)
     .values({ slug, title: `Page ${slug}` })
     .returning({ id: page.id })

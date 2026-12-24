@@ -4,7 +4,6 @@ import { count, desc, eq, inArray, lt, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 
-import { sqliteOf } from '../../database'
 import { jobRun } from '../../schema/job-run'
 
 export interface JobRunRow {
@@ -19,18 +18,11 @@ export interface JobRunRow {
 }
 
 export function sweepOrphanedJobRuns(db: Database, error: string): void {
-  sqliteOf(db)
-    .update(jobRun)
-    .set({ status: 'failed', finishedAt: new Date(), error })
-    .where(eq(jobRun.status, 'running'))
-    .run()
+  db.update(jobRun).set({ status: 'failed', finishedAt: new Date(), error }).where(eq(jobRun.status, 'running')).run()
 }
 
 export function startJobRun(db: Database, taskKey: string, trigger: JobRunTrigger): number {
-  const result = sqliteOf(db)
-    .insert(jobRun)
-    .values({ taskKey, trigger, status: 'running', startedAt: new Date() })
-    .run()
+  const result = db.insert(jobRun).values({ taskKey, trigger, status: 'running', startedAt: new Date() }).run()
   return Number(result.lastInsertRowid)
 }
 
@@ -41,7 +33,7 @@ export function finishJobRun(
   error: string | null,
 ): string | null {
   const finishedAt = new Date()
-  const updated = sqliteOf(db)
+  const updated = db
     .update(jobRun)
     .set({
       status,
@@ -59,7 +51,7 @@ export function listJobRuns(
   db: Database,
   filter: { taskKey: string; offset: number; limit: number },
 ): { items: JobRunRow[]; total: number } {
-  const sdb = sqliteOf(db)
+  const sdb = db
   const items = sdb
     .select()
     .from(jobRun)
@@ -74,7 +66,7 @@ export function listJobRuns(
 
 export function latestJobRunsByTask(db: Database): Map<string, JobRunRow> {
   const latest = new Map<string, JobRunRow>()
-  const sdb = sqliteOf(db)
+  const sdb = db
   const latestIds = sdb
     .select({ id: sql<number>`MAX(${jobRun.id})`.mapWith(Number).as('id') })
     .from(jobRun)
@@ -93,7 +85,7 @@ export function latestJobRunsByTask(db: Database): Map<string, JobRunRow> {
 
 export function pruneJobRuns(db: Database, retentionDays: number, keepPerTask: number, now: Date = new Date()): number {
   const cutoff = new Date(now.getTime() - retentionDays * 24 * 60 * 60 * 1000)
-  return sqliteOf(db).transaction((tx) => {
+  return db.transaction((tx) => {
     const aged = tx.delete(jobRun).where(lt(jobRun.startedAt, cutoff)).run()
     const overflow = tx.run(sql`
       DELETE FROM job_run WHERE id IN (

@@ -5,8 +5,6 @@ import { dirname, join } from 'node:path'
 import type { AnalyticsHandle } from './connection'
 import type { DuckDBLogger } from './logger'
 
-import { engineOf } from './connection'
-
 export const ANALYTICS_MIGRATIONS_TABLE = '__drizzle_migrations'
 
 export interface MigrateAnalyticsDatabaseOptions {
@@ -35,7 +33,7 @@ export async function migrateAnalyticsDatabase(
     embedded: options.embedded === true,
   })
   try {
-    await migrate(drizzle(engineOf(handle).writer), {
+    await migrate(drizzle(handle.writer), {
       migrationsFolder: folder,
       migrationsTable: ANALYTICS_MIGRATIONS_TABLE,
     })

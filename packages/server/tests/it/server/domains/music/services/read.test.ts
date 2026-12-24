@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -22,7 +21,7 @@ beforeEach(async () => {
 })
 
 async function seedMusic(overrides: Partial<typeof music.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(music)
     .values({
       source: 'manual',

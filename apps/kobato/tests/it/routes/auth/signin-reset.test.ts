@@ -2,7 +2,6 @@ import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
@@ -36,7 +35,7 @@ let markSessionDirty: Mock<() => void>
 beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
-  await sqliteOf(db).insert(user).values({
+  await db.insert(user).values({
     name: 'Gatekeeper',
     email: 'gatekeeper@example.com',
     password: 'not-a-real-hash',
@@ -55,7 +54,7 @@ afterEach(async () => {
 
 async function seedUser(overrides: Record<string, unknown> = {}) {
   const hashed = await bcrypt.hash('OldPassword1', 4)
-  const [inserted] = await sqliteOf(db)
+  const [inserted] = await db
     .insert(user)
     .values({
       name: 'tester',
@@ -100,57 +99,51 @@ describe('routes/signin — password-reset session-revocation (real db + tokens)
       callResetAction({ reset_token: 'bogus-token', password: 'LongEnough1' }),
     )
     expect(result.error).toBe('链接无效或已过期。')
-    expect(await sqliteOf(db).select().from(sessionTable)).toHaveLength(0)
+    expect(await db.select().from(sessionTable)).toHaveLength(0)
   })
 
   it('revokes every pre-existing session on a successful reset (the §1.2 invariant, on the real table)', async () => {
     const admin = await seedUser({ loginMethod: 'passkey' })
-    await sqliteOf(db)
-      .insert(passkeyCredential)
-      .values({
-        userId: admin.id,
-        credentialId: 'cred-1',
-        publicKey: Buffer.from([1, 2, 3]),
-        counter: 0,
-        transports: [],
-      })
+    await db.insert(passkeyCredential).values({
+      userId: admin.id,
+      credentialId: 'cred-1',
+      publicKey: Buffer.from([1, 2, 3]),
+      counter: 0,
+      transports: [],
+    })
     for (const sid of ['old-sid-1', 'old-sid-2']) {
-      await sqliteOf(db)
-        .insert(sessionTable)
-        .values({
-          id: sid,
-          userId: admin.id,
-          data: {},
-          expiresAt: new Date(Date.now() + 3_600_000),
-        })
+      await db.insert(sessionTable).values({
+        id: sid,
+        userId: admin.id,
+        data: {},
+        expiresAt: new Date(Date.now() + 3_600_000),
+      })
     }
     const { token } = issueResetToken(db, admin.id)
 
     await callResetAction({ reset_token: token, password: 'LongEnough1' })
     expect(orpcStubCookies().some((cookie) => cookie.startsWith('__session='))).toBe(true)
 
-    const sessions = await sqliteOf(db).select().from(sessionTable)
+    const sessions = await db.select().from(sessionTable)
     expect(sessions).toHaveLength(1)
     expect(sessions[0]!.userId).toBe(admin.id)
     expect(['old-sid-1', 'old-sid-2']).not.toContain(sessions[0]!.id)
 
-    const [row] = await sqliteOf(db).select().from(user).where(eq(user.id, admin.id))
+    const [row] = await db.select().from(user).where(eq(user.id, admin.id))
     expect(await bcrypt.compare('LongEnough1', row!.password)).toBe(true)
     expect(row!.loginMethod).toBe('password')
-    expect(
-      await sqliteOf(db).select().from(passkeyCredential).where(eq(passkeyCredential.userId, admin.id)),
-    ).toHaveLength(0)
-    const tokens = await sqliteOf(db)
+    expect(await db.select().from(passkeyCredential).where(eq(passkeyCredential.userId, admin.id))).toHaveLength(0)
+    const tokens = await db
       .select()
       .from(verification)
       .where(and(eq(verification.purpose, 'password-reset'), eq(verification.userId, admin.id)))
     expect(tokens).toHaveLength(0)
 
     await flushAuditLog()
-    const completes = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'password_reset_complete'))
+    const completes = await db.select().from(auditLog).where(eq(auditLog.action, 'password_reset_complete'))
     expect(completes).toHaveLength(1)
     expect(completes[0]!.resourceId).toBe(String(admin.id))
-    const logins = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'login'))
+    const logins = await db.select().from(auditLog).where(eq(auditLog.action, 'login'))
     expect(logins).toHaveLength(1)
     expect(logins[0]!.resourceId).toBe(sessions[0]!.id)
     expect(logins[0]!.details).toMatchObject({ method: 'credential_rotation' })

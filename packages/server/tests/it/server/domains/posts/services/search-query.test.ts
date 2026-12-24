@@ -1,5 +1,4 @@
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { existsSync } from 'node:fs'
@@ -29,7 +28,7 @@ beforeEach(async () => {
 })
 
 async function seedPost({ plainText, ...overrides }: Partial<typeof post.$inferInsert> & { plainText?: string } = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug: 'test-post',
@@ -40,12 +39,10 @@ async function seedPost({ plainText, ...overrides }: Partial<typeof post.$inferI
       ...overrides,
     })
     .returning()
-  await sqliteOf(db)
-    .insert(postSearchIndex)
-    .values({
-      postId: rows[0].id,
-      plainText: plainText ?? overrides.summary ?? 'A test summary',
-    })
+  await db.insert(postSearchIndex).values({
+    postId: rows[0].id,
+    plainText: plainText ?? overrides.summary ?? 'A test summary',
+  })
   return rows[0]
 }
 

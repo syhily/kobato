@@ -5,7 +5,6 @@ import { serve } from '@hono/node-server'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { ORPCError, ResponseError } from '@orpc/client'
@@ -88,7 +87,7 @@ async function catchRpcError(promise: Promise<unknown>): Promise<unknown> {
 }
 
 async function seedAdminSession(): Promise<{ cookie: string; userId: number }> {
-  const [admin] = await sqliteOf(db)
+  const [admin] = await db
     .insert(userTable)
     .values({ name: 'Admin', email: 'admin@example.com', password: 'not-a-real-hash', role: 'admin' })
     .returning({ id: userTable.id })
@@ -160,7 +159,7 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
     expect(boot.currentUser).toEqual({ id: String(userId), name: 'Admin', email: 'admin@example.com', role: 'admin' })
 
     await flushAuditLog()
-    expect(await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'logout'))).toHaveLength(0)
+    expect(await db.select().from(auditLog).where(eq(auditLog.action, 'logout'))).toHaveLength(0)
   })
 })
 

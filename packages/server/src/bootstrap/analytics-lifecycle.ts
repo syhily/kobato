@@ -2,7 +2,6 @@ import type { AnalyticsHandle, AnalyticsReader } from '@kobato/db/duckdb/connect
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { runAnalyticsBlobMigrationAtBoot } from '@kobato/db/duckdb/blob-migration'
-import { analyticsReaderOf, analyticsWriterOf } from '@kobato/db/duckdb/connection'
 import { checkpointAnalyticsDatabase, closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { runAccessLogRetention } from '@kobato/db/duckdb/maintenance'
 import { copyFile } from 'node:fs/promises'
@@ -32,8 +31,8 @@ const engine = new ManagedEngine<AnalyticsHandle>(
   'analyticsHandle',
 )
 
-wireAccessLogBatcher({ getWriter: () => analyticsWriterOf(engine.get()) })
-wireDeviceEnvBeaconBatcher({ getWriter: () => analyticsWriterOf(engine.get()) })
+wireAccessLogBatcher({ getWriter: () => engine.get().writer })
+wireDeviceEnvBeaconBatcher({ getWriter: () => engine.get().writer })
 
 let analyticsMutationLock: Promise<void> = Promise.resolve()
 
@@ -90,7 +89,7 @@ export function __resetAnalyticsEngineForTests(): void {
 registerProductStateReset(__resetAnalyticsEngineForTests)
 
 export function getAnalyticsReader(): AnalyticsReader {
-  return analyticsReaderOf(getAnalyticsHandle())
+  return getAnalyticsHandle().reader
 }
 
 export async function snapshotAnalyticsTo(stagingPath: string): Promise<boolean> {

@@ -4,7 +4,6 @@ import type { Database } from '../../database'
 import type { EntityType } from '../../target'
 import type { CommentWithUser } from './comment'
 
-import { sqliteOf } from '../../database'
 import { likeEscape } from '../../like-escape'
 import { comment } from '../../schema/comment'
 import { user } from '../../schema/user'
@@ -64,7 +63,7 @@ export async function listMyComments(
   filters: MyCommentsFilters = {},
   cutoff: Date = mineSoftDeleteCutoff(),
 ): Promise<CommentWithUser[]> {
-  return sqliteOf(db)
+  return db
     .select(commentWithUser)
     .from(comment)
     .innerJoin(user, eq(comment.userId, user.id))
@@ -80,7 +79,7 @@ export async function countMyComments(
   filters: MyCommentsFilters = {},
   cutoff: Date = mineSoftDeleteCutoff(),
 ): Promise<{ total: number; pending: number; deleteRequested: number; deleted: number }> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select({
       total: count(),
       pending: sql<number>`COUNT(*) FILTER (WHERE ${comment.isPending} = TRUE)`.mapWith(Number),
@@ -108,7 +107,7 @@ export async function listMyCommentEntities(
   if (q !== '') {
     conditions.push(likeEscape(entity.title, q))
   }
-  const rows = await sqliteOf(db)
+  const rows = await db
     .selectDistinct({
       type: entity.type,
       ownerId: entity.ownerId,

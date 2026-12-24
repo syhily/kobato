@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { sqliteOf } from '../../src/sqlite/database'
 import { countPageMetas, listPageMetas } from '../../src/sqlite/operations/content/entity-list'
 import { page as pageMetaTable } from '../../src/sqlite/schema/page'
 import { user } from '../../src/sqlite/schema/user'
@@ -13,7 +12,7 @@ beforeEach(async () => {
 })
 
 async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = {}) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(pageMetaTable)
     .values({
       slug: overrides.slug ?? `page-${Math.random().toString(36).slice(2)}`,
@@ -25,7 +24,7 @@ async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = 
 }
 
 async function seedAuthor() {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({ name: 'Author', email: `a${Math.random().toString(36).slice(2)}@example.com`, password: 'x' })
     .returning()

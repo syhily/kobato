@@ -4,8 +4,6 @@ import { dirname, join } from 'node:path'
 
 import type { Database } from './database'
 
-import { sqliteOf } from './database'
-
 export const MIGRATIONS_TABLE = '__drizzle_migrations'
 
 export interface MigrationLogger {
@@ -33,7 +31,7 @@ export function migrateDatabase(db: Database, options: MigrateDatabaseOptions = 
   logger?.info('Running database migrations', { migrationsFolder: folder, embedded: options.embedded === true })
 
   try {
-    migrate(sqliteOf(db), { migrationsFolder: folder, migrationsTable: MIGRATIONS_TABLE })
+    migrate(db, { migrationsFolder: folder, migrationsTable: MIGRATIONS_TABLE })
     logger?.info('Database migrations completed')
   } catch (error) {
     logger?.error('Database migrations failed', {

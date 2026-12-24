@@ -4,7 +4,6 @@ import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
@@ -84,7 +83,7 @@ afterAll(async () => {
 const TEST_PASSWORD = 'correcthorsebatterystaple'
 
 async function seedGateAdmin() {
-  await sqliteOf(db).insert(user).values({
+  await db.insert(user).values({
     name: 'Gatekeeper',
     email: 'gatekeeper@example.com',
     password: 'not-a-real-hash',
@@ -94,7 +93,7 @@ async function seedGateAdmin() {
 
 async function seedUser(loginMethod: 'password' | 'magic-link' | 'passkey', email = 'admin@example.com') {
   const hashedPassword = await bcrypt.hash(TEST_PASSWORD, 12)
-  const [inserted] = await sqliteOf(db)
+  const [inserted] = await db
     .insert(user)
     .values({
       name: 'Admin',
@@ -202,7 +201,7 @@ function magicLinkFormData(token: string) {
 }
 
 async function getLinkRow(userId: number) {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .select()
     .from(verification)
     .where(and(eq(verification.purpose, 'signin-link'), eq(verification.userId, userId)))
@@ -211,7 +210,7 @@ async function getLinkRow(userId: number) {
 
 async function auditRowsFor(actionName: string) {
   await flushAuditLog()
-  return sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, actionName))
+  return db.select().from(auditLog).where(eq(auditLog.action, actionName))
 }
 
 function linkFromBody(body: string): string {
@@ -299,7 +298,7 @@ describe('integration: magic-link signin flow (real DB)', () => {
     expect(result.headers.get('Location')).toBe('/admin')
     expect(getSetCookie()).toMatch(/^__session=/)
 
-    const sessions = await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.userId, admin.id))
+    const sessions = await db.select().from(sessionTable).where(eq(sessionTable.userId, admin.id))
     expect(sessions).toHaveLength(1)
 
     const logins = await auditRowsFor('login')
@@ -317,7 +316,7 @@ describe('integration: magic-link signin flow (real DB)', () => {
     const admin = await seedUser('magic-link')
     const token = await identifyAndExtractToken()
 
-    await sqliteOf(db)
+    await db
       .update(verification)
       .set({ expiresAt: new Date(Date.now() - 1000) })
       .where(and(eq(verification.purpose, 'signin-link'), eq(verification.userId, admin.id)))
@@ -328,7 +327,7 @@ describe('integration: magic-link signin flow (real DB)', () => {
 
     const result = await callAction('magiclink', magicLinkFormData(token))
     expect(result.data?.error).toBe('链接无效或已过期，请重新获取。')
-    expect(await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.userId, admin.id))).toHaveLength(0)
+    expect(await db.select().from(sessionTable).where(eq(sessionTable.userId, admin.id))).toHaveLength(0)
   })
 
   it('rate limiting blocks the 4th link send', async () => {

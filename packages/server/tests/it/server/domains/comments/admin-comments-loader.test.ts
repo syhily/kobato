@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -17,7 +16,7 @@ beforeEach(async () => {
 })
 
 async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(user)
     .values({
       name: opts.name ?? 'Alice',
@@ -30,7 +29,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
 }
 
 async function seedPost(slug: string): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(post)
     .values({
       slug,
@@ -44,7 +43,7 @@ async function seedPost(slug: string): Promise<number> {
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(comment)
     .values({
       type: opts.type ?? 'post',
@@ -62,7 +61,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
 }
 
 async function seedMetricRow(type: 'post' | 'page', ownerId: number, publicId: string): Promise<string> {
-  await sqliteOf(db).insert(metric).values({ type, ownerId, publicId })
+  await db.insert(metric).values({ type, ownerId, publicId })
   return publicId
 }
 

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -21,7 +20,7 @@ async function seedContent(overrides: {
   imageSources?: string[]
   headings?: unknown
 }) {
-  const [row] = await sqliteOf(db)
+  const [row] = await db
     .insert(contentTable)
     .values({
       type: overrides.type,

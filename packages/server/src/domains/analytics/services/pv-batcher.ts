@@ -1,7 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 
-import { databaseOf } from '@kobato/db/sqlite/database'
 import { incrementMetricPvBatch } from '@kobato/db/sqlite/operations/system/metric'
 import { targetKey } from '@kobato/db/sqlite/target'
 
@@ -85,7 +84,7 @@ const pageViewBatcherToken = registerBatcher(
         flushIntervalMs: 60_000,
         flushThreshold: 50,
       },
-      databaseOf(handle),
+      handle.db,
     ),
 )
 

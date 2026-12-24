@@ -1,5 +1,4 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -60,7 +59,7 @@ function ctxWithSession(
 }
 
 async function seedLoginUser(): Promise<number> {
-  const rows = await sqliteOf(db)
+  const rows = await db
     .insert(userTable)
     .values({
       name: 'Admin',
@@ -77,7 +76,7 @@ async function seedLoginUser(): Promise<number> {
 
 async function auditRowsFor(action: string) {
   await flushAuditLog()
-  return sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, action))
+  return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 
 const STATUS_INPUT = { redirectTo: null, action: null, token: null, error: null }
@@ -217,7 +216,7 @@ describe('account auth controller — login', () => {
     expect('setCookie' in result).toBe(false)
     expect(ctx.responseHeaders.get('Set-Cookie')).toMatch(/^__session=/)
 
-    const sessions = await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.userId, id))
+    const sessions = await db.select().from(sessionTable).where(eq(sessionTable.userId, id))
     expect(sessions).toHaveLength(1)
     const logins = await auditRowsFor('login')
     expect(logins).toHaveLength(1)

@@ -1,4 +1,3 @@
-import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { call } from '@orpc/server'
@@ -19,8 +18,8 @@ describe('integration / admin webmentions outbox', () => {
   it('lists rows with per-status counts, newest first', async () => {
     await upsertWebmentionOutbox(db, { sourceUrl: 'https://example.com/posts/a/', targetUrl: 'https://x.dev/1' })
     await upsertWebmentionOutbox(db, { sourceUrl: 'https://example.com/posts/a/', targetUrl: 'https://x.dev/2' })
-    const rows = await sqliteOf(db).select().from(webmentionOutbox)
-    await sqliteOf(db)
+    const rows = await db.select().from(webmentionOutbox)
+    await db
       .update(webmentionOutbox)
       .set({ status: 'sent', endpoint: 'https://x.dev/wm', sentAt: new Date() })
       .where(eq(webmentionOutbox.id, rows[0]!.id))

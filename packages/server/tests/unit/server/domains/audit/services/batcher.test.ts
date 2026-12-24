@@ -1,7 +1,6 @@
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { databaseOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -38,11 +37,8 @@ describe('audit batcher', () => {
     vi.clearAllMocks()
     await resetAllBatchers()
     handle = getTestDatabaseHandle()
-    await clearAllTables(databaseOf(handle))
-    sqliteOf(databaseOf(handle))
-      .insert(user)
-      .values({ name: 'Admin', email: 'admin@test.dev', password: 'x', role: 'admin' })
-      .run()
+    await clearAllTables(handle.db)
+    handle.db.insert(user).values({ name: 'Admin', email: 'admin@test.dev', password: 'x', role: 'admin' }).run()
     initAllBatchers(handle)
   })
 
@@ -60,7 +56,7 @@ describe('audit batcher', () => {
     const result = await flushAuditLog()
     expect(result).toEqual({ committed: 1, deadLettered: 0 })
 
-    const rows = sqliteOf(databaseOf(handle)).select().from(auditLog).all()
+    const rows = handle.db.select().from(auditLog).all()
     expect(rows).toHaveLength(1)
     expect(rows[0]!.action).toBe('post_created')
     expect(rows[0]!.actorId).toBe(1)
@@ -71,7 +67,7 @@ describe('audit batcher', () => {
     pushAuditEvent(makeEvent({ action: 'logout' }))
     const result = await flushAuditLog()
     expect(result).toEqual({ committed: 2, deadLettered: 0 })
-    expect(sqliteOf(databaseOf(handle)).select().from(auditLog).all()).toHaveLength(2)
+    expect(handle.db.select().from(auditLog).all()).toHaveLength(2)
   })
 
   it('falls back to per-row inserts when the batch fails (bad row dead-letters, good row commits)', async () => {
@@ -82,7 +78,7 @@ describe('audit batcher', () => {
 
     expect(result.committed).toBe(1)
     expect(result.deadLettered).toBe(1)
-    const rows = sqliteOf(databaseOf(handle)).select().from(auditLog).all()
+    const rows = handle.db.select().from(auditLog).all()
     expect(rows).toHaveLength(1)
     expect(rows[0]!.action).toBe('search')
   })
