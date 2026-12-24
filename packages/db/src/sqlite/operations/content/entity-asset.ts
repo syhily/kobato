@@ -1,6 +1,8 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityType } from '@kobato/db/sqlite/target'
+import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
+import { metaTableFor } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { page } from '@kobato/db/sqlite/schema/page'
@@ -18,19 +20,11 @@ export async function findEntitySlugTitle(
   db: Database,
   target: { type: 'post' | 'page'; ownerId: number },
 ): Promise<{ slug: string; title: string } | null> {
-  const sdb = db
-  if (target.type === 'post') {
-    const rows = await sdb
-      .select({ slug: post.slug, title: post.title })
-      .from(post)
-      .where(eq(post.id, target.ownerId))
-      .limit(1)
-    return rows[0] ?? null
-  }
-  const rows = await sdb
-    .select({ slug: page.slug, title: page.title })
-    .from(page)
-    .where(eq(page.id, target.ownerId))
+  const table = metaTableFor(target.type)
+  const rows = await db
+    .select({ slug: table.slug, title: table.title })
+    .from(table)
+    .where(eq(table.id, target.ownerId))
     .limit(1)
   return rows[0] ?? null
 }
@@ -43,38 +37,28 @@ export async function resolveEntitiesForComments(
   if (pairs.length === 0) {
     return out
   }
-  const postIds: number[] = []
-  const pageIds: number[] = []
+  const idsByType: Record<EntityType, number[]> = { post: [], page: [] }
   const seen = new Set<string>()
-  for (const p of pairs) {
-    const key = `${p.type}:${p.ownerId}`
+  for (const pair of pairs) {
+    const key = `${pair.type}:${pair.ownerId}`
     if (seen.has(key)) {
       continue
     }
     seen.add(key)
-    if (p.type === 'post') {
-      postIds.push(p.ownerId)
-    } else if (p.type === 'page') {
-      pageIds.push(p.ownerId)
-    }
+    idsByType[pair.type].push(pair.ownerId)
   }
-  const sdb = db
-  if (postIds.length > 0) {
-    const rows = await sdb
-      .select({ id: post.id, slug: post.slug, title: post.title })
-      .from(post)
-      .where(inArray(post.id, postIds))
-    for (const r of rows) {
-      out.set(`post:${r.id}`, { type: 'post', slug: r.slug, title: r.title })
+  for (const type of ['post', 'page'] as const) {
+    const ids = idsByType[type]
+    if (ids.length === 0) {
+      continue
     }
-  }
-  if (pageIds.length > 0) {
-    const rows = await sdb
-      .select({ id: page.id, slug: page.slug, title: page.title })
-      .from(page)
-      .where(inArray(page.id, pageIds))
-    for (const r of rows) {
-      out.set(`page:${r.id}`, { type: 'page', slug: r.slug, title: r.title })
+    const table = metaTableFor(type)
+    const rows = await db
+      .select({ id: table.id, slug: table.slug, title: table.title })
+      .from(table)
+      .where(inArray(table.id, ids))
+    for (const row of rows) {
+      out.set(`${type}:${row.id}`, { type, slug: row.slug, title: row.title })
     }
   }
   return out
@@ -116,18 +100,27 @@ export interface EntityCoverRow {
   url: string
 }
 
-export async function listNonEmptyCoverRows(db: Database, entity: CoverOwnerEntity): Promise<EntityCoverRow[]> {
-  const sdb = db
-  switch (entity) {
-    case 'post':
-      return sdb.select({ id: post.id, url: post.cover }).from(post).where(ne(post.cover, ''))
-    case 'page':
-      return sdb.select({ id: page.id, url: page.cover }).from(page).where(ne(page.cover, ''))
-    case 'friend':
-      return sdb.select({ id: friend.id, url: friend.poster }).from(friend).where(ne(friend.poster, ''))
-    case 'category':
-      return sdb.select({ id: category.id, url: category.cover }).from(category).where(ne(category.cover, ''))
+function coverColumnFor(entity: CoverOwnerEntity): AnySQLiteColumn {
+  if (entity === 'friend') {
+    return friend.poster
   }
+  if (entity === 'page') {
+    return page.cover
+  }
+  if (entity === 'category') {
+    return category.cover
+  }
+  return post.cover
+}
+
+export async function listNonEmptyCoverRows(db: Database, entity: CoverOwnerEntity): Promise<EntityCoverRow[]> {
+  const idCol =
+    entity === 'friend' ? friend.id : entity === 'page' ? page.id : entity === 'category' ? category.id : post.id
+  const coverCol = coverColumnFor(entity)
+  return db
+    .select({ id: idCol, url: coverCol })
+    .from(entity === 'friend' ? friend : entity === 'page' ? page : entity === 'category' ? category : post)
+    .where(ne(coverCol, ''))
 }
 
 export async function updateEntityCover(
@@ -136,20 +129,19 @@ export async function updateEntityCover(
   id: number,
   cover: string,
 ): Promise<void> {
-  const sdb = db
-  switch (entity) {
-    case 'post':
-      await sdb.update(post).set({ cover }).where(eq(post.id, id))
-      return
-    case 'page':
-      await sdb.update(page).set({ cover }).where(eq(page.id, id))
-      return
-    case 'friend':
-      await sdb.update(friend).set({ poster: cover }).where(eq(friend.id, id))
-      return
-    case 'category':
-      await sdb.update(category).set({ cover }).where(eq(category.id, id))
+  if (entity === 'friend') {
+    await db.update(friend).set({ poster: cover }).where(eq(friend.id, id))
+    return
   }
+  if (entity === 'page') {
+    await db.update(page).set({ cover }).where(eq(page.id, id))
+    return
+  }
+  if (entity === 'category') {
+    await db.update(category).set({ cover }).where(eq(category.id, id))
+    return
+  }
+  await db.update(post).set({ cover }).where(eq(post.id, id))
 }
 
 export interface ContentProjectionRow {

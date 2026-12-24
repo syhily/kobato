@@ -15,17 +15,16 @@ export interface LocalStorageObjectCounts {
 }
 
 export async function countLocalStorageObjects(db: Database): Promise<LocalStorageObjectCounts> {
-  const sdb = db
   const [localImages, localMusic, localBackups] = await Promise.all([
-    sdb
+    db
       .select({ path: image.storagePath })
       .from(image)
       .where(and(eq(image.storageDriver, 'local'), isNull(image.deletedAt))),
-    sdb
+    db
       .select({ id: music.id })
       .from(music)
       .where(and(eq(music.storageDriver, 'local'), isNull(music.deletedAt))),
-    sdb.select({ id: backupTable.id }).from(backupTable).where(eq(backupTable.storageDriver, 'local')),
+    db.select({ id: backupTable.id }).from(backupTable).where(eq(backupTable.storageDriver, 'local')),
   ])
   return { images: localImages.length, music: localMusic.length, backups: localBackups.length }
 }
@@ -106,9 +105,8 @@ export async function failStorageMigrationRow(
 }
 
 export async function flipStorageDriverColumns(db: Database, from: 'local' | 's3', to: 'local' | 's3'): Promise<void> {
-  const sdb = db
-  await sdb.update(image).set({ storageDriver: to }).where(eq(image.storageDriver, from))
-  await sdb.update(music).set({ storageDriver: to }).where(eq(music.storageDriver, from))
-  await sdb.update(fontTable).set({ storageDriver: to }).where(eq(fontTable.storageDriver, from))
-  await sdb.update(backupTable).set({ storageDriver: to }).where(eq(backupTable.storageDriver, from))
+  await db.update(image).set({ storageDriver: to }).where(eq(image.storageDriver, from))
+  await db.update(music).set({ storageDriver: to }).where(eq(music.storageDriver, from))
+  await db.update(fontTable).set({ storageDriver: to }).where(eq(fontTable.storageDriver, from))
+  await db.update(backupTable).set({ storageDriver: to }).where(eq(backupTable.storageDriver, from))
 }

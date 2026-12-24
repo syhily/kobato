@@ -45,9 +45,8 @@ export async function countPostsByTaxonomy(
     return new Map()
   }
 
-  const sdb = db
   if (options.kind === 'category') {
-    const base = sdb
+    const base = db
       .select({ name: categoryTable.name, count: sql<number>`count(${postMetaTable.id})`.mapWith(Number) })
       .from(categoryTable)
       .leftJoin(postMetaTable, and(eq(postMetaTable.categoryId, categoryTable.id), gate))
@@ -62,7 +61,7 @@ export async function countPostsByTaxonomy(
     return new Map(rows.map((row) => [row.name, row.count]))
   }
 
-  const base = sdb
+  const base = db
     .select({ name: tagTable.name, count: sql<number>`count(${postMetaTable.id})`.mapWith(Number) })
     .from(tagTable)
     .leftJoin(postTag, eq(postTag.tagId, tagTable.id))

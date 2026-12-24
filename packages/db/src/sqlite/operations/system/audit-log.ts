@@ -127,9 +127,8 @@ export async function listAuditLogPageForArchive(
 
 export async function deleteAuditLogsByIds(db: Database, ids: readonly number[], batchSize = 5000): Promise<number> {
   let deleted = 0
-  const sdb = db
   for (let start = 0; start < ids.length; start += batchSize) {
-    const result = await sdb.delete(auditLog).where(inArray(auditLog.id, ids.slice(start, start + batchSize)))
+    const result = await db.delete(auditLog).where(inArray(auditLog.id, ids.slice(start, start + batchSize)))
     deleted += Number(result.changes)
   }
   return deleted

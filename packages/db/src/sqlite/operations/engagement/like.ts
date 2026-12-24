@@ -75,13 +75,7 @@ export async function metricsByOwnerIds(db: Database, type: EntityType, ownerIds
     })
     .from(metric)
     .where(and(eq(metric.type, type), inArray(metric.ownerId, ownerIds)))
-  return rows.map((r) => ({
-    type: r.type,
-    ownerId: r.ownerId,
-    publicId: r.publicId,
-    like: r.like,
-    view: r.view,
-  }))
+  return rows
 }
 
 export interface TargetCommentCountRow {
@@ -109,9 +103,7 @@ export async function commentCountsByOwnerIds(
       ),
     )
     .groupBy(comment.ownerId)
-  return rows
-    .filter((r): r is { ownerId: number; count: number } => r.ownerId !== null)
-    .map((r) => ({ ownerId: r.ownerId, count: r.count }))
+  return rows.filter((r) => r.ownerId !== null)
 }
 
 export async function purgeOldLikeTokens(db: Database, before: Date): Promise<void> {

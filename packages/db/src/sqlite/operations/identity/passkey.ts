@@ -106,9 +106,8 @@ export function setUserLoginMethod(
   userId: number,
   method: LoginMethod,
 ): { ok: boolean; reason?: 'passkey-requires-credential' } {
-  const sdb = db
   if (method === 'passkey') {
-    const credentials = sdb
+    const credentials = db
       .select({ id: passkeyCredential.id })
       .from(passkeyCredential)
       .where(eq(passkeyCredential.userId, userId))
@@ -118,6 +117,6 @@ export function setUserLoginMethod(
       return { ok: false, reason: 'passkey-requires-credential' }
     }
   }
-  sdb.update(user).set({ loginMethod: method }).where(eq(user.id, userId)).run()
+  db.update(user).set({ loginMethod: method }).where(eq(user.id, userId)).run()
   return { ok: true }
 }

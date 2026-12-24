@@ -5,38 +5,30 @@ import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { and, asc, count, sql } from 'drizzle-orm'
 
+function nextScheduledFor(
+  db: Database,
+  table: typeof postMetaTable | typeof pageMetaTable,
+  now: Date,
+): Date | undefined {
+  const rows = db
+    .select({ publishedAt: table.publishedAt })
+    .from(table)
+    .where(and(liveEntityWhere(table, { includeScheduled: true }), sql`${table.publishedAt} > ${now.getTime()}`))
+    .orderBy(asc(table.publishedAt))
+    .limit(1)
+    .all()
+  return rows[0]?.publishedAt ?? undefined
+}
+
 export function findNextScheduledPublishAt(db: Database): Date | null {
-  const sdb = db
   const now = new Date()
-  const nextPost = sdb
-    .select({ publishedAt: postMetaTable.publishedAt })
-    .from(postMetaTable)
-    .where(
-      and(
-        liveEntityWhere(postMetaTable, { includeScheduled: true }),
-        sql`${postMetaTable.publishedAt} > ${now.getTime()}`,
-      ),
-    )
-    .orderBy(asc(postMetaTable.publishedAt))
-    .limit(1)
-    .all()[0]
-  const nextPage = sdb
-    .select({ publishedAt: pageMetaTable.publishedAt })
-    .from(pageMetaTable)
-    .where(
-      and(
-        liveEntityWhere(pageMetaTable, { includeScheduled: true }),
-        sql`${pageMetaTable.publishedAt} > ${now.getTime()}`,
-      ),
-    )
-    .orderBy(asc(pageMetaTable.publishedAt))
-    .limit(1)
-    .all()[0]
-  const candidates = [nextPost?.publishedAt, nextPage?.publishedAt].filter((at): at is Date => at !== undefined)
-  if (candidates.length === 0) {
+  const times = [nextScheduledFor(db, postMetaTable, now), nextScheduledFor(db, pageMetaTable, now)].filter(
+    (at): at is Date => at !== undefined,
+  )
+  if (times.length === 0) {
     return null
   }
-  return new Date(Math.min(...candidates.map((at) => at.getTime())))
+  return new Date(Math.min(...times.map((at) => at.getTime())))
 }
 
 export interface LivePostReindexRow {
@@ -51,9 +43,8 @@ export async function listLivePostReindexBatch(
   offset: number,
   limit: number,
 ): Promise<{ rows: LivePostReindexRow[]; total: number }> {
-  const sdb = db
   const liveIncludingScheduled = liveEntityWhere(postMetaTable, { includeScheduled: true })
-  const rows = await sdb
+  const rows = await db
     .select({
       id: postMetaTable.id,
       title: postMetaTable.title,
@@ -65,6 +56,6 @@ export async function listLivePostReindexBatch(
     .orderBy(postMetaTable.id)
     .limit(limit)
     .offset(offset)
-  const totalRows = await sdb.select({ count: count() }).from(postMetaTable).where(liveIncludingScheduled)
+  const totalRows = await db.select({ count: count() }).from(postMetaTable).where(liveIncludingScheduled)
   return { rows, total: totalRows[0].count }
 }

@@ -49,8 +49,7 @@ export function listJobRuns(
   db: Database,
   filter: { taskKey: string; offset: number; limit: number },
 ): { items: JobRunRow[]; total: number } {
-  const sdb = db
-  const items = sdb
+  const items = db
     .select()
     .from(jobRun)
     .where(eq(jobRun.taskKey, filter.taskKey))
@@ -58,14 +57,13 @@ export function listJobRuns(
     .offset(filter.offset)
     .limit(filter.limit)
     .all()
-  const total = sdb.select({ value: count() }).from(jobRun).where(eq(jobRun.taskKey, filter.taskKey)).get()?.value ?? 0
+  const total = db.select({ value: count() }).from(jobRun).where(eq(jobRun.taskKey, filter.taskKey)).get()?.value ?? 0
   return { items, total }
 }
 
 export function latestJobRunsByTask(db: Database): Map<string, JobRunRow> {
   const latest = new Map<string, JobRunRow>()
-  const sdb = db
-  const latestIds = sdb
+  const latestIds = db
     .select({ id: sql<number>`MAX(${jobRun.id})`.mapWith(Number).as('id') })
     .from(jobRun)
     .groupBy(jobRun.taskKey)
@@ -74,7 +72,7 @@ export function latestJobRunsByTask(db: Database): Map<string, JobRunRow> {
   if (latestIds.length === 0) {
     return latest
   }
-  const rows = sdb.select().from(jobRun).where(inArray(jobRun.id, latestIds)).all()
+  const rows = db.select().from(jobRun).where(inArray(jobRun.id, latestIds)).all()
   for (const row of rows) {
     latest.set(row.taskKey, row)
   }

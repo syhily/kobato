@@ -175,16 +175,15 @@ export async function setWebmentionStatus(
 }
 
 export async function isEntityWebmentionsEnabled(db: Database, target: EntityTarget): Promise<boolean> {
-  const sdb = db
   if (target.type === 'post') {
-    const rows = await sdb
+    const rows = await db
       .select({ enabled: post.webmentionsEnabled })
       .from(post)
       .where(eq(post.id, target.ownerId))
       .limit(1)
     return rows[0]?.enabled ?? false
   }
-  const rows = await sdb
+  const rows = await db
     .select({ enabled: page.webmentionsEnabled })
     .from(page)
     .where(eq(page.id, target.ownerId))
