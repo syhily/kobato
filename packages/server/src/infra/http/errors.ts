@@ -4,6 +4,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
@@ -65,11 +66,18 @@ export interface DomainErrorWire {
   message: string
   descriptor?: ErrorMessageDescriptor
   issues?: DomainErrorIssue[]
+  retryable?: boolean
 }
 
+// Internal worker-thread boundary: retryable guides local retry loops and is never exposed on HTTP WireError.
 export function domainErrorFromWire(error: DomainErrorWire): DomainError | null {
   if (error.name === 'DomainError' && error.code !== undefined && isDomainErrorCode(error.code)) {
-    return new DomainError(error.code, error.descriptor ?? rawMessageDescriptor(error.message), error.issues)
+    return new DomainError(
+      error.code,
+      error.descriptor ?? rawMessageDescriptor(error.message),
+      error.issues,
+      error.retryable,
+    )
   }
   return null
 }
@@ -234,10 +242,6 @@ function causeIssues(cause: unknown): DomainErrorIssue[] | undefined {
     issues.push({ message: item.message, ...(path === undefined ? {} : { path }) })
   }
   return issues.length === 0 ? undefined : issues
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function summarize(message: string, issues: ErrorIssueWire[] | undefined, translator: ServerTranslator): string {

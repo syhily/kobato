@@ -239,6 +239,30 @@ describe('server/infra/http/errors — DomainErrorWire', () => {
     expect(domainErrorFromWire({ name: 'TypeError', message: 'boom' })).toBeNull()
     expect(domainErrorFromWire({ name: 'DomainError', code: 'NOPE', message: 'boom' })).toBeNull()
   })
+
+  it('preserves retryable across the internal worker-thread boundary while keeping it off HTTP wire', () => {
+    const revived = domainErrorFromWire({
+      name: 'DomainError',
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'flaky',
+      retryable: true,
+    })
+    expect(revived?.retryable).toBe(true)
+    const wire = toWireError(revived!, translator('en-US'))
+    expect('retryable' in wire).toBe(false)
+  })
+
+  it('preserves retryable across the internal worker-thread boundary while keeping it off HTTP wire', () => {
+    const revived = domainErrorFromWire({
+      name: 'DomainError',
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'flaky',
+      retryable: true,
+    })
+    expect(revived?.retryable).toBe(true)
+    const wire = toWireError(revived!, translator('en-US'))
+    expect('retryable' in wire).toBe(false)
+  })
 })
 
 describe('server/infra/http/errors — message ids', () => {

@@ -166,7 +166,10 @@ export async function backfillSettingsSections(
     try {
       upsertSetting(db, meta.defaults, null, meta.scope)
       mutable[key] = meta.defaults
-    } catch {}
+    } catch (err) {
+      // In-memory defaults still apply below; surface a failed backfill write instead of silently diverging on restart.
+      getLogger('settings.hydrate').warn('settings defaults backfill failed', { section, err })
+    }
   }
   return mutable
 }

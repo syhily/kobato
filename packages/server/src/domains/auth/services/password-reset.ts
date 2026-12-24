@@ -16,6 +16,7 @@ import {
 import bcrypt from 'bcryptjs'
 
 import { sendPasswordReset } from '../../../infra/email/sender'
+import { getLogger } from '../../../infra/logger'
 import { tryPasswordResetByEmailRateLimit, tryPasswordResetRateLimit } from '../../../infra/rate-limit'
 import { recordAuditEvent } from '../../audit/services/record'
 import { resolveSiteOrigin } from '../../settings/site-origin'
@@ -115,7 +116,13 @@ export async function resetPasswordWithToken(
   await revokeTokensFor(db, result.userId, 'signin-otp')
   try {
     await deleteAllCredentials(db, result.userId)
-  } catch {}
+  } catch (err) {
+    // Best-effort: password login is already active; passkey cleanup failures surface for operators to retry.
+    getLogger('auth.password-reset').warn('passkey cleanup after password reset failed', {
+      userId: String(result.userId),
+      err,
+    })
+  }
 
   const dbUser = await findUserById(db, result.userId)
   if (!dbUser?.role || dbUser.deletedAt) {

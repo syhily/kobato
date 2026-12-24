@@ -73,18 +73,21 @@ export class WorkerDomainError extends Error {
   readonly code: string
   readonly issues?: { message: string; path?: string[] }[]
   readonly descriptor?: WorkerErrorDescriptor
+  readonly retryable?: boolean
 
   constructor(
     code: string,
     message: string,
     issues?: { message: string; path?: string[] }[],
     descriptor?: WorkerErrorDescriptor,
+    retryable?: boolean,
   ) {
     super(message)
     this.name = 'DomainError'
     this.code = code
     this.issues = issues
     this.descriptor = descriptor
+    this.retryable = retryable
   }
 }
 
@@ -305,6 +308,7 @@ async function handle(req: WorkerRequest): Promise<WorkerResponse> {
           message: err.message,
           issues: err.issues,
           ...(err.descriptor === undefined ? {} : { descriptor: err.descriptor }),
+          ...(err.retryable === undefined ? {} : { retryable: err.retryable }),
         },
       } satisfies WorkerErrResponse
     }

@@ -77,7 +77,10 @@ export async function establishLoginSession(
       platformHint,
       ip: clientAddress,
     })
-  } catch {}
+  } catch (err) {
+    // The signed cookie session and audit record are already written; a missing session-meta row must not fail login.
+    getLogger('auth').warn('session login record failed', { userId: String(dbUser.id), err })
+  }
 
   recordAuditEvent({
     action: 'login',
@@ -148,7 +151,12 @@ export async function resolveSessionContext(
   }
 
   if (user) {
-    recordSessionActivity(db, session.id)
+    try {
+      recordSessionActivity(db, session.id)
+    } catch (err) {
+      // Session activity is a sliding-expiry hint; a transient write failure must not reject a live session.
+      getLogger('auth').warn('session activity update failed', { sid: session.id, err })
+    }
   }
 
   return { session, user, dirty }

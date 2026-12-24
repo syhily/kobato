@@ -3,6 +3,7 @@ import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 import type z from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { getLogger } from '@kobato/sdk/document/logger'
@@ -50,16 +51,33 @@ interface UseSettingsCardResult<TSource extends object, TState extends FieldValu
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
+type PathContainer = Record<string, unknown> | unknown[]
 
-function isFieldErrorRecord(value: unknown): value is Record<string, unknown> {
-  return isRecord(value)
+function isPathContainer(value: unknown): value is PathContainer {
+  return isRecord(value) || Array.isArray(value)
 }
 
 function pathKey(p: PropertyKey): string {
   return typeof p === 'string' ? p : String(p)
+}
+
+function childAt(value: PathContainer, key: string): unknown {
+  if (Array.isArray(value)) {
+    const index = Number(key)
+    return Number.isInteger(index) && index >= 0 ? value[index] : undefined
+  }
+  return value[key]
+}
+
+function assignChild(container: PathContainer, key: string, value: unknown): void {
+  if (Array.isArray(container)) {
+    const index = Number(key)
+    if (Number.isInteger(index) && index >= 0) {
+      container[index] = value
+    }
+    return
+  }
+  container[key] = value
 }
 
 function buildZodErrors<T extends FieldValues>(
@@ -67,22 +85,25 @@ function buildZodErrors<T extends FieldValues>(
 ): FieldErrors<T> {
   const errors: Record<string, unknown> = {}
   for (const issue of issues) {
-    let current: Record<string, unknown> = errors
+    if (issue.path.length === 0) {
+      errors.root = { type: issue.code, message: issue.message } satisfies FieldError
+      continue
+    }
+    let current: PathContainer = errors
     for (let i = 0; i < issue.path.length - 1; i++) {
       const key = pathKey(issue.path[i])
       const nextKey = issue.path[i + 1]
-      if (current[key] === undefined) {
-        current[key] = typeof nextKey === 'number' ? [] : {}
+      const existing = childAt(current, key)
+      const next: PathContainer = isPathContainer(existing) ? existing : typeof nextKey === 'number' ? [] : {}
+      if (next !== existing) {
+        assignChild(current, key, next)
       }
-      const stepped = current[key]
-      if (isFieldErrorRecord(stepped)) {
-        current = stepped
-      } else {
-        current = unsafeCast<Record<string, unknown>>(stepped)
-      }
+      current = next
     }
-    const lastKey = pathKey(issue.path[issue.path.length - 1])
-    current[lastKey] = { type: issue.code, message: issue.message } satisfies FieldError
+    assignChild(current, pathKey(issue.path[issue.path.length - 1] ?? 'root'), {
+      type: issue.code,
+      message: issue.message,
+    } satisfies FieldError)
   }
   return unsafeCast<FieldErrors<T>>(errors)
 }
@@ -114,21 +135,26 @@ function firstErrorMessage(node: unknown): string | undefined {
 function getPathValue(values: unknown, path: string): unknown {
   let node = values
   for (const key of path.split('.')) {
-    if (!isRecord(node) && !Array.isArray(node)) {
+    if (!isPathContainer(node)) {
       return undefined
     }
-    node = unsafeCast<Record<string, unknown>>(node)[key]
+    node = childAt(node, key)
   }
   return node
 }
 
 function setPathValue(draft: unknown, path: string, value: unknown): void {
   const keys = path.split('.')
-  let node = unsafeCast<Record<string, unknown>>(draft)
+  let node = draft
   for (const key of keys.slice(0, -1)) {
-    node = unsafeCast<Record<string, unknown>>(node[key])
+    if (!isPathContainer(node)) {
+      return
+    }
+    node = childAt(node, key)
   }
-  node[keys[keys.length - 1]!] = value
+  if (isPathContainer(node) && keys.length > 0) {
+    assignChild(node, keys[keys.length - 1] ?? '', value)
+  }
 }
 
 function sparseDiff(base: unknown, next: unknown): unknown {
@@ -148,6 +174,13 @@ function sparseDiff(base: unknown, next: unknown): unknown {
     return JSON.stringify(base) === JSON.stringify(next) ? undefined : next
   }
   return Object.is(base, next) ? undefined : next
+}
+
+function sparseSectionPatch<Section extends SettingsSection>(
+  base: SettingsSectionPatch<Section>,
+  next: SettingsSectionPatch<Section>,
+): SettingsSectionPatch<Section> | undefined {
+  return unsafeCast<SettingsSectionPatch<Section> | undefined>(sparseDiff(base, next))
 }
 
 export function useSettingsCard<TSource extends object, TState extends FieldValues>({
@@ -171,7 +204,7 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
   )
   const { registerFlush } = useSettingsFlushContext()
 
-  const initialValues = useMemo(() => unsafeCast<DefaultValues<TState>>(toState(source)), [source, toState])
+  const initialValues = useMemo<TState>(() => toState(source), [source, toState])
 
   const resolver = useMemo<Resolver<TState> | undefined>(() => {
     if (!schema) {
@@ -187,15 +220,15 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
   }, [schema, localizeIssues])
 
   const form = useForm<TState>({
-    defaultValues: initialValues,
+    defaultValues: unsafeCast<DefaultValues<TState>>(initialValues),
     resolver,
     mode: 'onChange',
   })
   const { reset, handleSubmit, getValues, setValue } = form
 
-  const [lastCommitted, setLastCommittedState] = useState<DefaultValues<TState>>(initialValues)
+  const [lastCommitted, setLastCommittedState] = useState<TState>(initialValues)
   const lastCommittedRef = useRef(lastCommitted)
-  const setLastCommitted = useCallback((next: DefaultValues<TState>) => {
+  const setLastCommitted = useCallback((next: TState) => {
     lastCommittedRef.current = next
     setLastCommittedState(next)
   }, [])
@@ -211,9 +244,9 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
     const hasUncommittedEdits = JSON.stringify(currentValues) !== JSON.stringify(lastCommitted)
 
     if (!hasUncommittedEdits) {
-      const next = unsafeCast<DefaultValues<TState>>(toState(source))
+      const next = toState(source)
       if (JSON.stringify(next) !== JSON.stringify(currentValues)) {
-        reset(next)
+        reset(unsafeCast<DefaultValues<TState>>(next))
         setLastCommittedState(next)
       }
       if (savedSource !== null) {
@@ -248,18 +281,18 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
   const commitWhole = useCallback(
     (): Promise<boolean> =>
       runExclusive(async () => {
-        const submittedRaw = unsafeCast<DefaultValues<TState>>(getValues())
+        const submittedRaw = getValues()
         return new Promise<boolean>((resolve) => {
           void handleSubmit(
             async (values) => {
               try {
-                const patch = sparseDiff(fromState(unsafeCast<TState>(lastCommittedRef.current)), fromState(values))
+                const patch = sparseSectionPatch(fromState(lastCommittedRef.current), fromState(values))
                 if (patch === undefined) {
                   setLastCommitted(submittedRaw)
                   resolve(true)
                   return
                 }
-                const result = await commit(section, unsafeCast<SettingsSectionPatch<typeof section>>(patch))
+                const result = await commit(section, patch)
                 if (result.ok) {
                   const savedSection = unsafeCast<TSource>(result.section)
                   setSavedSource(savedSection)
@@ -290,7 +323,7 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
   )
 
   const revertField = useCallback(
-    (field: string, base: DefaultValues<TState>, submitted: unknown) => {
+    (field: string, base: TState, submitted: unknown) => {
       if (!Object.is(getPathValue(getValues(), field), submitted)) {
         return
       }
@@ -307,7 +340,7 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
         const scoped = structuredClone(base)
         setPathValue(scoped, field, submitted)
 
-        const patch = sparseDiff(fromState(unsafeCast<TState>(base)), fromState(unsafeCast<TState>(scoped)))
+        const patch = sparseSectionPatch(fromState(base), fromState(scoped))
         if (patch === undefined) {
           return true
         }
@@ -327,7 +360,7 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
         }
 
         try {
-          const result = await commit(section, unsafeCast<SettingsSectionPatch<typeof section>>(patch))
+          const result = await commit(section, patch)
           if (result.ok) {
             const savedSection = unsafeCast<TSource>(result.section)
             setSavedSource(savedSection)
