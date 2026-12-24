@@ -1,11 +1,12 @@
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
+import { getDirectRemoteAddress, visitorAddress } from '@kobato/api/client/client-address'
+
 import type { KobatoHonoOptions } from './options'
 
 import { createForwardKobatoFamilies } from './forward'
 import { createRumIntakeRelay } from './rum-intake'
 import { createSchemeFix } from './scheme-fix'
-import { getDirectRemoteAddress, visitorAddress } from './visitor-address'
 import { createWebmentionReceive } from './webmention-receive'
 
 export interface KobatoHono<E extends BlankEnv = BlankEnv> {
@@ -14,7 +15,7 @@ export interface KobatoHono<E extends BlankEnv = BlankEnv> {
   rumIntakeRelay: MiddlewareHandler<E>
   webmentionReceive: MiddlewareHandler<E>
   visitorAddress: (request: Request, directPeer: string | undefined) => string | undefined
-  getDirectRemoteAddress: (c: { env: unknown }) => string | undefined
+  getDirectRemoteAddress: (c: { env?: unknown }) => string | undefined
 }
 
 export function createKobatoHono<E extends BlankEnv = BlankEnv>(options: KobatoHonoOptions): KobatoHono<E> {

@@ -1,5 +1,5 @@
 import { isValidTrustedProxyEntry } from '@kobato/api/floor/auth/trusted-proxy'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -142,13 +142,22 @@ const fileSchema = z.strictObject({
     .optional(),
 })
 
+function ensureChildRecord(parent: Record<string, unknown>, key: string): Record<string, unknown> {
+  const existing = parent[key]
+  if (isRecord(existing)) {
+    return existing
+  }
+  const child: Record<string, unknown> = {}
+  parent[key] = child
+  return child
+}
+
 function defaultFileContents(): Record<string, unknown> {
   const root: Record<string, unknown> = {}
   for (const entry of CONFIG_TABLE) {
     let node = root
     for (const key of entry.path.slice(0, -1)) {
-      node[key] ??= {}
-      node = unsafeCast<Record<string, unknown>>(node[key])
+      node = ensureChildRecord(node, key)
     }
     node[entry.path[entry.path.length - 1]] = entry.fileDefault
   }
@@ -163,10 +172,10 @@ function fail(message: string): never {
 function getPath(obj: Record<string, unknown>, path: readonly string[]): unknown {
   let node: unknown = obj
   for (const key of path) {
-    if (node === null || typeof node !== 'object' || Array.isArray(node)) {
+    if (!isRecord(node)) {
       return undefined
     }
-    node = unsafeCast<Record<string, unknown>>(node)[key]
+    node = node[key]
   }
   return node
 }
@@ -174,8 +183,7 @@ function getPath(obj: Record<string, unknown>, path: readonly string[]): unknown
 function setPath(obj: Record<string, unknown>, path: readonly string[], value: unknown): void {
   let node = obj
   for (const key of path.slice(0, -1)) {
-    node[key] ??= {}
-    node = unsafeCast<Record<string, unknown>>(node[key])
+    node = ensureChildRecord(node, key)
   }
   node[path[path.length - 1]] = value
 }
@@ -191,10 +199,6 @@ function parseEnvValue(entry: ConfigEntry, raw: string): unknown {
     return raw
   }
   return value
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function stripEmptyStrings(value: unknown): unknown {
@@ -338,7 +342,10 @@ export function parseConfigFileJson(raw: string): ParsedConfigFile {
   if (!result.success) {
     throw new ConfigFileError('schema', `包含无效内容:\n${formatIssues(result.error.issues)}`)
   }
-  return { data: unsafeCast<Record<string, unknown>>(stripped), migrated, notes }
+  if (!isRecord(stripped)) {
+    throw new ConfigFileError('schema', '配置文件根节点必须是 JSON 对象')
+  }
+  return { data: stripped, migrated, notes }
 }
 
 export function parseRestorableConfigJson(raw: string): ParsedConfigFile {
@@ -465,6 +472,33 @@ export interface ServerConfig {
   }
 }
 
+function isServerConfig(value: unknown): value is ServerConfig {
+  if (!isRecord(value) || !isRecord(value.server) || !isRecord(value.security) || !isRecord(value.storage)) {
+    return false
+  }
+  const { server, security, storage } = value
+  const loggingLevel = server.loggingLevel
+  return (
+    typeof server.host === 'string' &&
+    typeof server.port === 'number' &&
+    (loggingLevel === undefined ||
+      loggingLevel === 'debug' ||
+      loggingLevel === 'info' ||
+      loggingLevel === 'warn' ||
+      loggingLevel === 'error' ||
+      loggingLevel === 'silent') &&
+    Array.isArray(security.sessionSecret) &&
+    security.sessionSecret.every((s) => typeof s === 'string') &&
+    typeof security.encryptionKey === 'string' &&
+    Array.isArray(security.trustedProxies) &&
+    security.trustedProxies.every((s) => typeof s === 'string') &&
+    typeof storage.data === 'string' &&
+    typeof storage.database === 'string' &&
+    typeof storage.analyticsDatabase === 'string' &&
+    (storage.defaultFont === undefined || typeof storage.defaultFont === 'string')
+  )
+}
+
 export function loadServerConfig(): ServerConfig {
   const raw = loadConfig()
   const config: Record<string, unknown> = {}
@@ -502,7 +536,10 @@ export function loadServerConfig(): ServerConfig {
     )
     process.exit(1)
   }
-  return unsafeCast<ServerConfig>(config)
+  if (!isServerConfig(config)) {
+    fail('配置结构校验失败：解析后的配置字段不完整。')
+  }
+  return config
 }
 
 export const serverConfig: ServerConfig = loadServerConfig()

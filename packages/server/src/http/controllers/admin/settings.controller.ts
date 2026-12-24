@@ -1,7 +1,5 @@
-import type { BlogSettingsBundle, SettingsBundle } from '@kobato/api/floor/settings/types'
-
+import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
 
 import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
@@ -53,8 +51,9 @@ const bootstrap = impl.bootstrap.handler(async ({ context }) => {
       sections: missing.join(', '),
     })
   }
-  const masks = computeSecretMasks(unsafeCast<BlogSettingsBundle>(mutable))
-  const redacted = unsafeCast<SettingsBundle>(redactSecretsFromBundle(unsafeCast<BlogSettingsBundle>(mutable)))
+  const completeBundle = settingsBundleSchema.parse(mutable)
+  const masks = computeSecretMasks(completeBundle)
+  const redacted = settingsBundleSchema.parse(redactSecretsFromBundle(completeBundle))
   return { bundle: redacted, timeZones: getSupportedTimeZones(), masks }
 })
 

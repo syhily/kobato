@@ -333,14 +333,8 @@ export async function refreshBlogSettings(db: Database): Promise<BlogSettingsBun
   return hydrateBlogSettings(db)
 }
 
-export async function backfillSettingsSections(
-  db: Database,
-  bundle: BlogSettingsBundle,
-): Promise<Record<string, unknown>> {
-  const mutable: Record<string, unknown> = {}
-  for (const [key, value] of Object.entries(bundle)) {
-    mutable[key] = value
-  }
+export async function backfillSettingsSections(db: Database, bundle: BlogSettingsBundle): Promise<BlogSettingsBundle> {
+  const mutable = { ...bundle }
   for (const section of SETTINGS_SECTIONS) {
     const meta = SECTION_REGISTRY[section]
     const key = meta.key
@@ -352,7 +346,7 @@ export async function backfillSettingsSections(
     }
     try {
       upsertSetting(db, meta.defaults, null, meta.scope)
-      mutable[key] = meta.defaults
+      writeValidatedSection(mutable, section, meta.defaults)
     } catch (err) {
       // In-memory defaults still apply below; surface a failed backfill write instead of silently diverging on restart.
       getLogger('settings.hydrate').warn('settings defaults backfill failed', { section, err })

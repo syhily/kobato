@@ -7,7 +7,7 @@ import { secretMasksShape } from '../../floor/settings/secret-masks'
 import { type SettingsSection, SETTINGS_SECTIONS } from '../../floor/settings/sections'
 import { sectionAdminOutputSchemas, settingsBundleShape } from '../../floor/settings/sections/registry'
 
-const settingsBundleSchema: z.ZodType<SettingsBundle> = z.object(settingsBundleShape)
+export const settingsBundleSchema: z.ZodType<SettingsBundle> = z.object(settingsBundleShape)
 
 const supportedTimeZonesSchema: z.ZodType<readonly string[]> = z.array(z.string().trim())
 

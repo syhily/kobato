@@ -103,3 +103,43 @@ describe('api/client/client-address — getClientAddress', () => {
     expect(getClientAddress(req, '127.0.0.1', [])).toBe('198.51.100.53')
   })
 })
+
+describe('api/client/client-address — getDirectRemoteAddress & isLoopbackAddress', () => {
+  it('reads socket remoteAddress from Node-style and Hono-node-server env shapes', async () => {
+    const { getDirectRemoteAddress } = await import('../../../src/client/client-address')
+    expect(getDirectRemoteAddress({ env: { incoming: { socket: { remoteAddress: '10.0.0.2' } } } })).toBe('10.0.0.2')
+    expect(getDirectRemoteAddress({ env: { server: { incoming: { socket: { remoteAddress: '10.0.0.3' } } } } })).toBe(
+      '10.0.0.3',
+    )
+    expect(getDirectRemoteAddress({ env: { incoming: { socket: { remotePort: 43210 } } } })).toBe('port:43210')
+    expect(getDirectRemoteAddress({ env: null })).toBeUndefined()
+    expect(getDirectRemoteAddress({ env: 'string' })).toBeUndefined()
+    expect(getDirectRemoteAddress({})).toBeUndefined()
+  })
+
+  it('identifies loopback addresses including mapped IPv6 loopbacks', async () => {
+    const { isLoopbackAddress } = await import('../../../src/client/client-address')
+    expect(isLoopbackAddress('127.0.0.1')).toBe(true)
+    expect(isLoopbackAddress('127.8.9.10')).toBe(true)
+    expect(isLoopbackAddress('::1')).toBe(true)
+    expect(isLoopbackAddress('::ffff:127.0.0.1')).toBe(true)
+    expect(isLoopbackAddress('203.0.113.1')).toBe(false)
+  })
+})
+
+describe('api/client/client-address — visitorAddress', () => {
+  it('returns undefined when the direct peer is unknown', async () => {
+    const { visitorAddress } = await import('../../../src/client/client-address')
+    expect(visitorAddress(new Request('http://sayaka.local/'), undefined, [])).toBeUndefined()
+  })
+
+  it('trusts forwarding headers from loopback and configured proxies only', async () => {
+    const { visitorAddress } = await import('../../../src/client/client-address')
+    const req = new Request('http://sayaka.local/', {
+      headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.5' },
+    })
+    expect(visitorAddress(req, '127.0.0.1', [])).toBe('10.0.0.5')
+    expect(visitorAddress(req, '192.0.2.10', [])).toBe('192.0.2.10')
+    expect(visitorAddress(req, '172.18.0.2', ['172.18.0.0/16'])).toBe('10.0.0.5')
+  })
+})

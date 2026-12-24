@@ -1,5 +1,4 @@
-import { getClientAddress } from '@kobato/api/client/client-address'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getClientAddress, getDirectRemoteAddress } from '@kobato/api/client/client-address'
 import { defineMiddleware } from 'hono/handler'
 import { randomBytes } from 'node:crypto'
 
@@ -22,23 +21,6 @@ import { serverConfig } from '../../infra/config'
 import { parseCookieValue } from '../../infra/http/cookie'
 import { isPublicReadRpcPath } from '../request/public-read-rpc-path'
 import { extractRequestFacts } from '../request/request-facts'
-
-function getDirectRemoteAddress(c: { env: unknown }): string | undefined {
-  const env = unsafeCast<Record<string, unknown> | undefined>(c.env)
-  const incoming =
-    unsafeCast<Record<string, unknown> | undefined>(env?.incoming) ??
-    unsafeCast<Record<string, unknown> | undefined>(env?.server)?.incoming
-  const socket = unsafeCast<Record<string, unknown> | undefined>(
-    unsafeCast<Record<string, unknown> | undefined>(incoming)?.socket,
-  )
-  if (typeof socket?.remoteAddress === 'string') {
-    return socket.remoteAddress
-  }
-  if (typeof socket?.remotePort === 'number') {
-    return `port:${socket.remotePort}`
-  }
-  return undefined
-}
 
 export interface DerivedRequest {
   requestContext: RequestContext

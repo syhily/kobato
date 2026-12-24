@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 
 import { type BinarySlot } from '../../assets/defaults'
@@ -42,12 +42,11 @@ export async function uploadBrandingAsset(
         refs[derived] = await putBrandingObject(derived, pack[derived])
         uploaded.push(derived)
       }
-      const merged = unsafeCast<Record<BrandingSlot, BrandingObjectRef>>({ ...refs, [slot]: primaryRef })
-      await persistBranding(db, merged)
+      await persistBranding(db, { ...refs, [slot]: primaryRef })
       return primaryRef
     }
 
-    await persistBranding(db, unsafeCast<Record<BrandingSlot, BrandingObjectRef>>({ [slot]: primaryRef }))
+    await persistBranding(db, { [slot]: primaryRef })
     return primaryRef
   } catch (error) {
     log.warn('Branding upload failed; rolling back uploaded objects', { slot, driver, uploaded, error: String(error) })
@@ -59,8 +58,14 @@ export async function uploadBrandingAsset(
 export async function clearBrandingAsset(db: Database, slot: BrandingSlot): Promise<void> {
   const slotsToClear: BrandingSlot[] = slot === 'faviconSvg' ? [slot, ...FAVICON_DERIVED_SLOTS] : [slot]
   const row = await readAssetsRow(db)
-  const branding = unsafeCast<Record<string, BrandingObjectRef>>(row.branding ?? {})
-  await Promise.all(slotsToClear.map((s) => deleteBrandingObject(s, branding[s]?.driver ?? 's3')))
+  const branding = isRecord(row.branding) ? row.branding : {}
+  await Promise.all(
+    slotsToClear.map((s) => {
+      const ref: unknown = Reflect.get(branding, s)
+      const driver = isRecord(ref) && (ref.driver === 's3' || ref.driver === 'local') ? ref.driver : 's3'
+      return deleteBrandingObject(s, driver)
+    }),
+  )
   await persistBrandingDelete(db, slotsToClear)
 }
 
@@ -69,12 +74,15 @@ async function readAssetsRow(db: Database): Promise<Record<string, unknown>> {
   if (!existing) {
     throw new ActionFailure(409, descriptorFor('assets.error.settingsNotInstalled'))
   }
-  return { ...unsafeCast<Record<string, unknown>>(existing.data) }
+  if (!isRecord(existing.data)) {
+    throw new ActionFailure(409, descriptorFor('assets.error.settingsNotInstalled'))
+  }
+  return { ...existing.data }
 }
 
-async function persistBranding(db: Database, refs: Record<string, BrandingObjectRef>): Promise<void> {
+async function persistBranding(db: Database, refs: Partial<Record<BrandingSlot, BrandingObjectRef>>): Promise<void> {
   const row = await readAssetsRow(db)
-  const branding = { ...unsafeCast<Record<string, unknown> | undefined>(row.branding) }
+  const branding = isRecord(row.branding) ? { ...row.branding } : {}
   for (const [slot, ref] of Object.entries(refs)) {
     branding[slot] = ref
   }
@@ -85,7 +93,7 @@ async function persistBranding(db: Database, refs: Record<string, BrandingObject
 
 async function persistBrandingDelete(db: Database, slots: BrandingSlot[]): Promise<void> {
   const row = await readAssetsRow(db)
-  const branding = { ...unsafeCast<Record<string, unknown> | undefined>(row.branding) }
+  const branding = isRecord(row.branding) ? { ...row.branding } : {}
   for (const slot of slots) {
     delete branding[slot]
   }

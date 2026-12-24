@@ -1,11 +1,12 @@
 import { isValidIp, matchesTrustedProxy } from '../floor/auth/trusted-proxy'
+import { isRecord } from '../floor/utils/type-guards'
 
 function sanitizeIp(raw: string): string | null {
   const trimmed = raw.trim()
   return isValidIp(trimmed) ? trimmed : null
 }
 
-function isLoopback(ip: string): boolean {
+export function isLoopbackAddress(ip: string): boolean {
   if (ip === '127.0.0.1' || ip === '::1') {
     return true
   }
@@ -24,7 +25,7 @@ export function getClientAddress(request: Request, directIp?: string, trustedPro
   }
   const base = directIp
 
-  if (!isLoopback(base) && !matchesTrustedProxy(base, trustedProxies)) {
+  if (!isLoopbackAddress(base) && !matchesTrustedProxy(base, trustedProxies)) {
     return base
   }
 
@@ -56,4 +57,39 @@ export function getClientAddress(request: Request, directIp?: string, trustedPro
   }
 
   return base
+}
+
+export function getDirectRemoteAddress(c: { env?: unknown }): string | undefined {
+  if (!isRecord(c.env)) {
+    return undefined
+  }
+  const env = c.env
+  const server = isRecord(env.server) ? env.server : undefined
+  const incoming = isRecord(env.incoming)
+    ? env.incoming
+    : server && isRecord(server.incoming)
+      ? server.incoming
+      : undefined
+  const socket = incoming && isRecord(incoming.socket) ? incoming.socket : undefined
+  if (!socket) {
+    return undefined
+  }
+  if (typeof socket.remoteAddress === 'string') {
+    return socket.remoteAddress
+  }
+  if (typeof socket.remotePort === 'number') {
+    return `port:${socket.remotePort}`
+  }
+  return undefined
+}
+
+export function visitorAddress(
+  request: Request,
+  directPeer: string | undefined,
+  trustedProxies: readonly string[],
+): string | undefined {
+  if (directPeer === undefined) {
+    return undefined
+  }
+  return getClientAddress(request, directPeer, trustedProxies)
 }
