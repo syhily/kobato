@@ -46,11 +46,7 @@ export class FakeHttpRequest {
 
   private settle: ((response: FakeHttpResponse) => void) | null = null
 
-  constructor(
-    private readonly stack: FakeHttpStack,
-    method: string,
-    url: string,
-  ) {
+  constructor(_stack: FakeHttpStack, method: string, url: string) {
     this.method = method
     this.url = url
   }

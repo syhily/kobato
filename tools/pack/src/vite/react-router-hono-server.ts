@@ -78,10 +78,18 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
                 }
                 return 'assets/[name]-[hash].js'
               },
-              manualChunks: (id, meta) => {
-                if (meta.getModuleInfo(id)?.importers.some((importer) => importer.includes(serverEntryPoint))) {
-                  return path.basename(id, path.extname(id))
-                }
+              codeSplitting: {
+                groups: [
+                  {
+                    debugName: 'route-entry-chunks',
+                    name: (id, ctx) => {
+                      if (ctx.getModuleInfo(id)?.importers.some((importer) => importer.includes(serverEntryPoint))) {
+                        return path.basename(id, path.extname(id))
+                      }
+                      return null
+                    },
+                  },
+                ],
               },
             },
           },

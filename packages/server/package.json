@@ -54,7 +54,6 @@
     "@simplewebauthn/server": "catalog:",
     "@smithy/types": "catalog:",
     "@types/node": "catalog:",
-    "@types/nodemailer": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "bcryptjs": "catalog:",

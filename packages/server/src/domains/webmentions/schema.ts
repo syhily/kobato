@@ -7,13 +7,13 @@ export const webmentionReceiveSchema = z.object({
   source: z
     .string()
     .trim()
-    .min(1, { message: 'source is required' })
+    .min(1, { error: 'source is required' })
     .max(MAX_URL_LENGTH)
     .refine(isHttpUrl, { error: 'source must be a valid http(s) URL' }),
   target: z
     .string()
     .trim()
-    .min(1, { message: 'target is required' })
+    .min(1, { error: 'target is required' })
     .max(MAX_URL_LENGTH)
     .refine(isHttpUrl, { error: 'target must be a valid http(s) URL' }),
 })

@@ -39,7 +39,7 @@ export const generalFormSchema = z.object({
   title: z.string().trim().min(1, MSG.titleRequired).max(120, MSG.max120),
   titleSeparator: z.string().trim().min(1, MSG.separatorRequired).max(10, MSG.max10),
   description: z.string().trim().min(1, MSG.descriptionRequired).max(240, MSG.max240),
-  website: z.url({ message: MSG.websiteInvalid }),
+  website: z.url({ error: MSG.websiteInvalid }),
   keywords: z
     .array(
       z.object({
@@ -49,10 +49,10 @@ export const generalFormSchema = z.object({
     .max(20, MSG.keywordsMax),
   author: z.object({
     name: z.string().trim().min(1, MSG.authorNameRequired).max(60, MSG.max60),
-    email: z.email({ message: MSG.emailInvalid }),
-    url: z.url({ message: MSG.websiteInvalid }),
+    email: z.email({ error: MSG.emailInvalid }),
+    url: z.url({ error: MSG.websiteInvalid }),
   }),
-  locale: z.enum(SUPPORTED_LOCALES, { message: MSG.localeRequired }),
+  locale: z.enum(SUPPORTED_LOCALES, { error: MSG.localeRequired }),
   timeZone: z.string().trim().min(1, MSG.timeZoneRequired).max(64, MSG.max64),
   timeFormat: z.string().trim().min(1, MSG.timeFormatRequired).max(40, MSG.max40).nullable(),
   initialYear: z.coerce.number().int().min(1970, MSG.initialYearMin).max(9999, MSG.initialYearMax),

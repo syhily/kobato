@@ -79,7 +79,7 @@ export const commentRidSchema = z.object({
   rid: z
     .string()
     .trim()
-    .regex(/^\d+$/, { message: 'comments.error.idInvalid' as const }),
+    .regex(/^\d+$/, { error: 'comments.error.idInvalid' as const }),
 })
 
 export const commentEditInputSchema = commentRidSchema.extend({ body: commentBodySchema })

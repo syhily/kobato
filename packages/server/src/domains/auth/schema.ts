@@ -22,11 +22,11 @@ export type SignInInput = z.output<typeof signInSchema>
 
 export const signUpAdminSchema = z.object({
   title: z
-    .string({ message: authValidationMessages.siteNameRequired })
+    .string({ error: authValidationMessages.siteNameRequired })
     .trim()
     .min(1, authValidationMessages.siteNameRequired),
-  name: z.string({ message: authValidationMessages.nameRequired }).trim().min(1, authValidationMessages.nameRequired),
-  email: z.email({ message: authValidationMessages.emailInvalid }),
+  name: z.string({ error: authValidationMessages.nameRequired }).trim().min(1, authValidationMessages.nameRequired),
+  email: z.email({ error: authValidationMessages.emailInvalid }),
   password: newPasswordSchema,
   locale: z.enum(SUPPORTED_LOCALES).default(DEFAULT_LOCALE),
 })

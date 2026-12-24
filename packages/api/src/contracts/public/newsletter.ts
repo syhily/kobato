@@ -26,7 +26,7 @@ export const newsletterConfirmSchema = z.object({
 export type NewsletterConfirmInput = z.output<typeof newsletterConfirmSchema>
 
 export const newsletterUnsubscribeSchema = z.object({
-  id: z.string().trim().regex(/^\d+$/, { message: newsletterValidationMessages.invalidId }),
+  id: z.string().trim().regex(/^\d+$/, { error: newsletterValidationMessages.invalidId }),
   sig: z.string().trim().min(1).max(128),
 })
 export type NewsletterUnsubscribeInput = z.output<typeof newsletterUnsubscribeSchema>

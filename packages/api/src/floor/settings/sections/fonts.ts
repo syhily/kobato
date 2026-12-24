@@ -14,7 +14,7 @@ const fontFamilySchema = z.union([
     .min(1)
     .max(100)
     .regex(/^[^"'\\;{}]+$/u, {
-      message: fontsValidationMessages.familyInvalid,
+      error: fontsValidationMessages.familyInvalid,
     }),
 ])
 

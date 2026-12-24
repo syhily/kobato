@@ -37,7 +37,7 @@ export const generalSchema = z.object({
 })
 
 export const generalWriteSchema = generalSchema.extend({
-  locale: z.enum(SUPPORTED_LOCALES, { message: generalMessages.localeInvalid }),
+  locale: z.enum(SUPPORTED_LOCALES, { error: generalMessages.localeInvalid }),
   timeFormat: z.string().trim().min(1).max(40).nullable(),
 })
 

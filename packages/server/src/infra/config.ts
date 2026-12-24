@@ -119,24 +119,24 @@ export function configCandidates(argv: string[], env?: ConfigCandidateEnv): stri
 const fileSchema = z.strictObject({
   server: z
     .strictObject({
-      host: serverHostSchema.optional(),
-      port: serverPortSchema.optional(),
-      loggingLevel: serverLoggingLevelSchema.optional(),
+      host: serverHostSchema,
+      port: serverPortSchema,
+      loggingLevel: serverLoggingLevelSchema,
     })
     .optional(),
   security: z
     .strictObject({
       sessionSecret: sessionSecretSchema.optional(),
       encryptionKey: encryptionKeySchema.optional(),
-      trustedProxies: trustedProxiesSchema.optional(),
+      trustedProxies: trustedProxiesSchema,
     })
     .optional(),
   storage: z
     .strictObject({
       data: storageDataSchema.optional(),
-      database: storageDatabaseSchema.optional(),
-      analyticsDatabase: storageAnalyticsDatabaseSchema.optional(),
-      defaultFont: storageDefaultFontSchema.optional(),
+      database: storageDatabaseSchema,
+      analyticsDatabase: storageAnalyticsDatabaseSchema,
+      defaultFont: storageDefaultFontSchema,
     })
     .optional(),
 })
