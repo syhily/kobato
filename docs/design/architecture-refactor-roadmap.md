@@ -8,6 +8,12 @@
 
 - [x] **M0 基线与现状盘点**：确认 Mega Batch 5 已全量验证并提交；产出三份精确清单（受众错配表、信封契约表、domain
       `viewer?` 参数清单）。
+- [ ] **M5 后台任务与批处理生命周期统一**：所有定时任务、周期
+      flush、批处理器收敛到一个注册/调度入口；批处理只保留一套通用队列与 dead-letter 重放机制；关停顺序集中管理。
+- [ ] **M6 管理端组件原语统一与设置表单去样板**：两套平行 base-ui
+      原语合并为单一组件层；`SettingsInput/Select/Switch/Checkbox/Combobox` 壳收敛；`useSettingsCard` 取消
+      `toState/fromState`。
+- [ ] **M7 审计发射与横切关注点统一**：审计事件改为统一声明点或领域事件发射；审计 `action` 测试改为文案映射完整性断言。
 - [ ] **M1 战役一：oRPC 受众归位与声明式鉴权**：`public` 纯匿名可达、`account` 登录自助、`admin`
       管理端；权限矩阵收敛到契约元数据与统一 guard；消灭 domain 层可选 `viewer?` 跳过权限检查的隐患。
 - [ ] **M2 战役二：读链路去信封与 SDK 边界净化**：内部 oRPC output 去掉重复的 `{ kind: 'ok', etag, ... }`
@@ -748,119 +754,206 @@ cd ../sdk && pnpm exec tsc --noEmit
 ### 6.1 立即生效的三处全局修订
 
 1. **第 0 节“进度总览”末尾追加以下清单项**（M0～M4 原条目保留，其中 M4 的完成判定按 6.2 扩展后的范围执行）：
-   - [ ] **M5 后台任务与批处理生命周期统一**：所有定时任务、周期 flush、批处理器收敛到一个注册/调度入口；批处理只保留一套通用队列与 dead-letter 重放机制；关停顺序（停新任务 → 排空批处理 → 关存储）集中管理；测试不再到处手工调 `flushXxx()` 等内部落盘。
-   - [ ] **M6 管理端组件原语统一与设置表单去样板**：`apps/kobato/src/ui/design/components` 与 `packages/sdk/src/document/ui` 两套平行 base-ui 原语合并为单一组件层（业务组件留在 app）；`SettingsInput/Select/Switch/Checkbox/Combobox` 重复包装壳收敛；`useSettingsCard` 取消 `toState/fromState` 字段改名，直接用原 section 嵌套结构。
-   - [ ] **M7 审计发射与横切关注点统一**：审计事件从各 controller handler 散写改为统一声明点或领域事件发射；审计 `action` 测试从“字符串字面量计数 pin”改为类型与文案映射完整性断言。
+   - [ ] **M5 后台任务与批处理生命周期统一**：所有定时任务、周期
+         flush、批处理器收敛到一个注册/调度入口；批处理只保留一套通用队列与 dead-letter 重放机制；关停顺序（停新任务 →
+         排空批处理 → 关存储）集中管理；测试不再到处手工调 `flushXxx()` 等内部落盘。
+   - [ ] **M6 管理端组件原语统一与设置表单去样板**：`apps/kobato/src/ui/design/components` 与
+         `packages/sdk/src/document/ui` 两套平行 base-ui 原语合并为单一组件层（业务组件留在
+         app）；`SettingsInput/Select/Switch/Checkbox/Combobox` 重复包装壳收敛；`useSettingsCard` 取消
+         `toState/fromState` 字段改名，直接用原 section 嵌套结构。
+   - [ ] **M7 审计发射与横切关注点统一**：审计事件从各 controller handler 散写改为统一声明点或领域事件发射；审计
+         `action` 测试从“字符串字面量计数 pin”改为类型与文案映射完整性断言。
 2. **第 3 节“防漂移硬条款”的作用范围扩展**：
-   - 将该节中的字符串 `直到四个阶段里程碑全部完成之前一律如此`（以及所有指代“四个战役 / M1～M4”的约束表述）扩展为 **M1～M7 全部完成之前**。
-   - 补充条款：**M6（前端 UI/表单）和 M7（审计）在 M3（领域合并）和 M4（Runtime 与事务）完成前不得作为独立批次开工**；它们允许顺手清理当前批次已经触碰到的组件/文件，但不许跨文件专门去改 `catch {}` 块（全仓审计时 `src` 内有 105 处 `catch {`、分布 69 个文件，单独去改纯属高风险的噪声改动）。
+   - 将该节中的字符串 `直到四个阶段里程碑全部完成之前一律如此`（以及所有指代“四个战役 / M1～M4”的约束表述）扩展为
+     **M1～M7 全部完成之前**。
+   - 补充条款：**M6（前端 UI/表单）和 M7（审计）在 M3（领域合并）和 M4（Runtime
+     与事务）完成前不得作为独立批次开工**；它们允许顺手清理当前批次已经触碰到的组件/文件，但不许跨文件专门去改
+     `catch {}` 块（全仓审计时 `src` 内有 105 处 `catch {`、分布 69 个文件，单独去改纯属高风险的噪声改动）。
 3. **测试护栏的红线提醒**：
-   - 新增的所有架构守护测试，**必须用正例探测断言守护测试本身有效**（参照 `server-layers.test.ts` 中 `probeSnippets` 对 `bannedPatterns` 的写法：断言每条规则至少能匹配一个构造的违规字符串，防止正则写错导致永远 0 匹配假绿）。
+   - 新增的所有架构守护测试，**必须用正例探测断言守护测试本身有效**（参照 `server-layers.test.ts` 中 `probeSnippets` 对
+     `bannedPatterns` 的写法：断言每条规则至少能匹配一个构造的违规字符串，防止正则写错导致永远 0 匹配假绿）。
 
 ---
 
 ### 6.2 M4 扩展范围：Runtime 依赖注入、配置统一与数据库生命周期收敛
 
-> 本小节**取代并扩充**前文 4.4 节的范围：M4 不再只做“跨表事务上移 + 测试契约化”，而是把**跨表事务上移、依赖注入（消灭全局 `CallbackSlot`）、配置/密钥单轨化、数据库与备份恢复生命周期收敛**放在同一个里程碑里一次做透。
+> 本小节**取代并扩充**前文 4.4 节的范围：M4 不再只做“跨表事务上移 +
+> 测试契约化”，而是把**跨表事务上移、依赖注入（消灭全局
+> `CallbackSlot`）、配置/密钥单轨化、数据库与备份恢复生命周期收敛**放在同一个里程碑里一次做透。
 > 原因：这四件事都在改“domain 函数的签名和依赖来源”。拆成四波做会让同一批 domain 函数签名被连续重写四次。
 
 #### A. 已核实的现状病灶（实证）
 
 1. **隐式全局依赖与可变单例**：
-   - `packages/server/src/infra/shared-instance.ts` 在 `globalThis[Symbol.for('kobato.server.shared-instances')]` 上挂 `Map<string, unknown>`，并通过 `CallbackSlot<T>`（`set/clear/has/require`）注入函数。
-   - 审计时全仓 `src` 有 **49 处 `sharedInstance(` 调用、分布 15 个文件**（`auth/session-storage.ts` 的 `sessionDbSlot`、`infra/db/job-run-recorder.ts` 的 db/notifier 双 slot、`rate-limit.ts`、`cache/memory-store.ts`、`domains/storage/s3-migration.ts` 等）。
-   - 测试污染直接写进生产模块：审计时生产 `src` 里有 **78 处 `__reset*ForTests` / `registerProductStateReset`、分布 23 个文件**（例如 `domains/auth/setup-token.ts` 里的 `__resetSetupTokenForTests` 直接定义在 `src` 并注册到 `infra/test-state.ts`；`test-state.ts` 的 `resetProductStateForTests()` 还用 `catch {}` 吞掉 reset 错误）。
+   - `packages/server/src/infra/shared-instance.ts` 在 `globalThis[Symbol.for('kobato.server.shared-instances')]` 上挂
+     `Map<string, unknown>`，并通过 `CallbackSlot<T>`（`set/clear/has/require`）注入函数。
+   - 审计时全仓 `src` 有 **49 处 `sharedInstance(` 调用、分布 15 个文件**（`auth/session-storage.ts` 的
+     `sessionDbSlot`、`infra/db/job-run-recorder.ts` 的 db/notifier 双
+     slot、`rate-limit.ts`、`cache/memory-store.ts`、`domains/storage/s3-migration.ts` 等）。
+   - 测试污染直接写进生产模块：审计时生产 `src` 里有 **78 处 `__reset*ForTests` / `registerProductStateReset`、分布 23
+     个文件**（例如 `domains/auth/setup-token.ts` 里的 `__resetSetupTokenForTests` 直接定义在 `src` 并注册到
+     `infra/test-state.ts`；`test-state.ts` 的 `resetProductStateForTests()` 还用 `catch {}` 吞掉 reset 错误）。
 2. **两套并行全局状态机制**：
-   - `domains/auth/session-storage.ts`、`domains/backup/restore-machine.ts`、`infra/cache/memory-store.ts` 等用 `globalThis` Symbol（跨 HMR 存活）；
-   - `packages/server/src/floor/settings/snapshot.ts` 却用模块内普通 `let storage`（HMR 后随模块重置），并用 `BOOT_ID + seq` 生成 revision 字符串。
+   - `domains/auth/session-storage.ts`、`domains/backup/restore-machine.ts`、`infra/cache/memory-store.ts` 等用
+     `globalThis` Symbol（跨 HMR 存活）；
+   - `packages/server/src/floor/settings/snapshot.ts` 却用模块内普通 `let storage`（HMR 后随模块重置），并用
+     `BOOT_ID + seq` 生成 revision 字符串。
 3. **domain 层偷读全局 settings 快照，迫使测试塞满全局注入**：
-   - 大量 domain 函数签名上没有 settings 参数，内部却直接 `requireSettingsSection('...')` 读全局快照（已确认例子：`domains/comments/public-query.ts` 的 `latestComments` 内读 `requireSettingsSection('sidebar', settings)` 和 `requireSettingsSection('comments').comments.size`；`domains/comments/avatar.ts` 的 `fetchAvatarImage`/`fetchAvatarByChain`/`resolveAvatarForEmail` 内读 `requireSettingsSection('siteIdentity')` 与 `requireSettingsSection('comments')`）。
-   - 直接后果：测试文件里遍布 `setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)`（如 `avatar.test.ts` 每个 `beforeEach` 和 `withAvatarConfig` 都要重新写全局快照），测一个函数要先恢复整个站点的全局设置。
+   - 大量 domain 函数签名上没有 settings 参数，内部却直接 `requireSettingsSection('...')`
+     读全局快照（已确认例子：`domains/comments/public-query.ts` 的 `latestComments` 内读
+     `requireSettingsSection('sidebar', settings)` 和
+     `requireSettingsSection('comments').comments.size`；`domains/comments/avatar.ts` 的
+     `fetchAvatarImage`/`fetchAvatarByChain`/`resolveAvatarForEmail` 内读 `requireSettingsSection('siteIdentity')` 与
+     `requireSettingsSection('comments')`）。
+   - 直接后果：测试文件里遍布 `setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)`（如 `avatar.test.ts` 每个
+     `beforeEach` 和 `withAvatarConfig` 都要重新写全局快照），测一个函数要先恢复整个站点的全局设置。
 4. **配置双轨制**：
-   - `process.env` 在 domain 层散落读取（审计时确认 `domains/newsletter/signing.ts`、`domains/auth/csrf.ts`、`domains/auth/session-storage.ts`、`domains/analytics/geoip/lookup.ts` 均直接引用 `process.env`），与 522 行的 `infra/config.ts`（`serverConfig`）和 DB settings 并存。密钥来源（CSRF secret、session secret、newsletter 签名密钥）分散，备份/轮换时容易失配。
+   - `process.env` 在 domain 层散落读取（审计时确认
+     `domains/newsletter/signing.ts`、`domains/auth/csrf.ts`、`domains/auth/session-storage.ts`、`domains/analytics/geoip/lookup.ts`
+     均直接引用 `process.env`），与 522 行的 `infra/config.ts`（`serverConfig`）和 DB settings 并存。密钥来源（CSRF
+     secret、session secret、newsletter 签名密钥）分散，备份/轮换时容易失配。
 5. **`bootstrap/db-lifecycle.ts` 越界做全局装配**：
-   - 打开并迁移 SQLite 的同一文件里，连续调用 `wireSessionStorageDb`、`wireJobRunRecorder`、`wireJobFailureNotifier`、`rescheduleGeoipUpdate`、`flipBrandingDrivers`（`bootstrap/db-lifecycle.ts` 第 85～87 行附近）。开关数据库的代码被迫知道所有业务域的 wiring 细节。
+   - 打开并迁移 SQLite 的同一文件里，连续调用
+     `wireSessionStorageDb`、`wireJobRunRecorder`、`wireJobFailureNotifier`、`rescheduleGeoipUpdate`、`flipBrandingDrivers`（`bootstrap/db-lifecycle.ts`
+     第 85～87 行附近）。开关数据库的代码被迫知道所有业务域的 wiring 细节。
 6. **DB JSON 列缺 `$type` 声明导致下游猜类型**：
-   - `packages/db/src/sqlite/schema/` 中除 `post.alias`（已在 Mega Batch 4 补 `.$type<string[]>()`）和 `passkey.transports` 外，`content.body`、`content.imageSources`、`content.headings`、`config.ts` 的 `setting.data` 与 `audit-log.details`、`one-time-token.payload`、`session.data` 都是 `mode: 'json'` 却没有 `.$type`，导致读取方只能靠 `typeof x === 'string'` 或 Zod `.catch` 猜测。
+   - `packages/db/src/sqlite/schema/` 中除 `post.alias`（已在 Mega Batch 4 补 `.$type<string[]>()`）和
+     `passkey.transports` 外，`content.body`、`content.imageSources`、`content.headings`、`config.ts` 的 `setting.data`
+     与 `audit-log.details`、`one-time-token.payload`、`session.data` 都是 `mode: 'json'` 却没有
+     `.$type`，导致读取方只能靠 `typeof x === 'string'` 或 Zod `.catch` 猜测。
 7. **事务内类型谎报**：
-   - `packages/db/src/sqlite/operations/content/entity-lifecycle.ts` 手写 `type SqliteTx = NodeSQLiteDatabase`（第 17 行），而 drizzle 事务回调传入的 `tx` 并非完整 `NodeSQLiteDatabase` 实例；同时该文件内部硬编码 `if (entityType === 'post')` 同步 `tag` / `post_tag` 表和 `postSearchIndex`，`entity-meta.ts` 里还放着依赖标签表的 `postTagNameCondition`。
+   - `packages/db/src/sqlite/operations/content/entity-lifecycle.ts` 手写 `type SqliteTx = NodeSQLiteDatabase`（第 17
+     行），而 drizzle 事务回调传入的 `tx` 并非完整 `NodeSQLiteDatabase` 实例；同时该文件内部硬编码
+     `if (entityType === 'post')` 同步 `tag` / `post_tag` 表和 `postSearchIndex`，`entity-meta.ts` 里还放着依赖标签表的
+     `postTagNameCondition`。
 
 #### B. 目标设计
 
 **1. 引入显式的 `AppRuntime` 与窄接口注入（严格不违反分层红线）**
 
-- **类型放置位置**：`AppRuntime` 接口放在 `packages/server/src/infra/runtime.ts`（或 `bootstrap/runtime.ts`，优先 `infra/runtime.ts` 以便 domain 引用窄类型而不依赖 `bootstrap`）。
-  - **红线检查（必读）**：`server-layers.test.ts` 规定 **`infra` 不能 import `domains`/`http`/`render`/`bootstrap`**。因此 `infra/runtime.ts` 里只能引用来自 `@kobato/api/*`、`@kobato/db/*` 和 `packages/server/src/infra/**` 的类型！
-  - 若某个 runtime 成员需要引用 domain 类型（例如 `cache` 接口、scheduler 任务回调），就在 `infra` 中定义结构接口（例如 `interface ScheduledTask { key: string; run(): Promise<void> }`、`interface SettingsReader { getSection<K extends SettingsSection>(section: K): SectionOutput<K> }`——注意 `SectionOutput` 来自 `@kobato/api/floor/settings/types` 或对应的 zod schema 类型，属 `api` 包，允许 `infra` 引用）。
+- **类型放置位置**：`AppRuntime` 接口放在 `packages/server/src/infra/runtime.ts`（或 `bootstrap/runtime.ts`，优先
+  `infra/runtime.ts` 以便 domain 引用窄类型而不依赖 `bootstrap`）。
+  - **红线检查（必读）**：`server-layers.test.ts` 规定 **`infra` 不能 import
+    `domains`/`http`/`render`/`bootstrap`**。因此 `infra/runtime.ts` 里只能引用来自 `@kobato/api/*`、`@kobato/db/*` 和
+    `packages/server/src/infra/**` 的类型！
+  - 若某个 runtime 成员需要引用 domain 类型（例如 `cache` 接口、scheduler 任务回调），就在 `infra` 中定义结构接口（例如
+    `interface ScheduledTask { key: string; run(): Promise<void> }`、`interface SettingsReader { getSection<K extends SettingsSection>(section: K): SectionOutput<K> }`——注意
+    `SectionOutput` 来自 `@kobato/api/floor/settings/types` 或对应的 zod schema 类型，属 `api` 包，允许 `infra` 引用）。
 - `AppRuntime` 包含的依赖（按实际使用收敛，不搞巨型臃肿接口，domain 函数**只接收它用到的窄接口片段**）：
   - `db: Database`（读写 SQLite 的主连接；事务内通过 `db.transaction(tx => ...)` 传 `tx`，类型用 `DbExecutor`，见下）
   - `settings: SettingsReader`（只读接口，供 domain 读取配置）
-  - `storage`：按 driver 获取存储后端的工厂（如 `backendFor(driver)` 对应接口）或媒体存取抽象，以 `infra/storage` 现有类型为准
+  - `storage`：按 driver 获取存储后端的工厂（如 `backendFor(driver)` 对应接口）或媒体存取抽象，以 `infra/storage`
+    现有类型为准
   - `tasks`：任务/定时器注册与句柄（M5 统一调度时补齐接口，M4 先预留或最小接口）
 - **domain 函数改签名**：优先接收**窄参数**而不是整个 `AppRuntime` 大对象。例如：
-  - 写操作需要 DB 和当前操作者：`savePostBody(db, actor, settings, input, mode)`（或内聚为一个领域服务工厂 `createPublishingService({ db, settings })` 返回 `{ savePostBody(actor, input, mode), ... }` —— 一个域选一个统一风格，推荐 **`createXxxService(deps)` 服务工厂**：domain 文件内部私有函数直接闭包引用 `deps.db` / `deps.settings`，导出函数签名极干净）。
-  - controller 在模块顶层或请求处理中调用 `createPublishingService(...)`（由 `http` 边界从统一 runtime provider 取 runtime 依赖；`http` 允许 import `infra` 和 `bootstrap` 的公开装配点，但禁止 import `bootstrap/start-kobato.ts` 本身——`server-layers.test.ts` 禁止任何内部模块 import `start-kobato`）。
+  - 写操作需要 DB 和当前操作者：`savePostBody(db, actor, settings, input, mode)`（或内聚为一个领域服务工厂
+    `createPublishingService({ db, settings })` 返回 `{ savePostBody(actor, input, mode), ... }` ——
+    一个域选一个统一风格，推荐 **`createXxxService(deps)` 服务工厂**：domain 文件内部私有函数直接闭包引用 `deps.db` /
+    `deps.settings`，导出函数签名极干净）。
+  - controller 在模块顶层或请求处理中调用 `createPublishingService(...)`（由 `http` 边界从统一 runtime provider 取
+    runtime 依赖；`http` 允许 import `infra` 和 `bootstrap` 的公开装配点，但禁止 import `bootstrap/start-kobato.ts`
+    本身——`server-layers.test.ts` 禁止任何内部模块 import `start-kobato`）。
 - **消灭生产代码里的 `__reset*ForTests` 与 `registerProductStateReset`**：
-  - 测试不再共享进程级可变单例，而是每个测试（或每个 describe 作用域）创建一个独立的 runtime（带独立内存 SQLite `openDatabase(':memory:')` 或测试 engine）并传给被测服务。
-  - 所有写死在 `src` 里的 `__reset*ForTests` 函数连同 `registerProductStateReset` 调用一起删除；`infra/test-state.ts` 若最终为空直接删除。测试确实需要的局部状态清理放入测试自己的 `tests/utils/` 工厂闭包里，不外泄到生产 `src`。
+  - 测试不再共享进程级可变单例，而是每个测试（或每个 describe 作用域）创建一个独立的 runtime（带独立内存 SQLite
+    `openDatabase(':memory:')` 或测试 engine）并传给被测服务。
+  - 所有写死在 `src` 里的 `__reset*ForTests` 函数连同 `registerProductStateReset` 调用一起删除；`infra/test-state.ts`
+    若最终为空直接删除。测试确实需要的局部状态清理放入测试自己的 `tests/utils/` 工厂闭包里，不外泄到生产 `src`。
 
 **2. `floor/settings/snapshot.ts` 的正确归宿（防止撞 `floor` 红线）**
 
-- **红线检查**：`server-layers.test.ts` 规定 **`floor` 不能 import `infra`、`domains`、`http`、`render`、`bootstrap`**。所以**绝对不允许**为了让 `floor/settings/snapshot.ts` 去读 `infra/runtime` 而让它 import `infra/runtime.ts`！
+- **红线检查**：`server-layers.test.ts` 规定 **`floor` 不能 import
+  `infra`、`domains`、`http`、`render`、`bootstrap`**。所以**绝对不允许**为了让 `floor/settings/snapshot.ts` 去读
+  `infra/runtime` 而让它 import `infra/runtime.ts`！
 - 处理方式：
-  - `floor/settings/snapshot.ts` 保持**零依赖纯内存 holder**（只存当前快照值、提供同步读写与 revision 计数，删掉 `BOOT_ID` 隐式复杂度若无需跨 chunk 持久，或者保留它作为启动到 runtime 就绪前的快照槽——迁移期间保留兼容读取接口，逐步减少调用方）。
-  - **新代码方向**：`domains/**` 一律不再 import `floor/settings/snapshot` 的 `requireSettingsSection`/`getBlogSettingsBundleSync`，改为从入参（`settings` slice 或 `SettingsReader`）获取。settings section 本身的纯读取默认值函数继续放 `api/floor/settings/getters` 或 domain 本地，不依赖 server `floor` 全局态。
+  - `floor/settings/snapshot.ts` 保持**零依赖纯内存 holder**（只存当前快照值、提供同步读写与 revision 计数，删掉
+    `BOOT_ID` 隐式复杂度若无需跨 chunk 持久，或者保留它作为启动到 runtime
+    就绪前的快照槽——迁移期间保留兼容读取接口，逐步减少调用方）。
+  - **新代码方向**：`domains/**` 一律不再 import `floor/settings/snapshot` 的
+    `requireSettingsSection`/`getBlogSettingsBundleSync`，改为从入参（`settings` slice 或
+    `SettingsReader`）获取。settings section 本身的纯读取默认值函数继续放 `api/floor/settings/getters` 或 domain
+    本地，不依赖 server `floor` 全局态。
   - 由 `bootstrap` / `http` 边界把 runtime 里的 settings 注入 domain。迁移完成的判定用架构测试钉死（见 D 节）。
 
 **3. 配置单轨化与密钥来源收敛**
 
-- `process.env` 的读取只允许出现在 `infra/config.ts`、`bootstrap/` 入口、CLI/工具脚本与测试文件。domain、http handler、infra 内部模块（如 storage backend 工厂运行时部分）不再各自 `process.env.XXX`，统一从 config 对象或 runtime 参数读取。
+- `process.env` 的读取只允许出现在 `infra/config.ts`、`bootstrap/` 入口、CLI/工具脚本与测试文件。domain、http
+  handler、infra 内部模块（如 storage backend 工厂运行时部分）不再各自 `process.env.XXX`，统一从 config 对象或 runtime
+  参数读取。
 - 在 `infra/config.ts` 中明确拆清两类配置（类型与注释写清楚）：
   - 静态引导配置（端口、DB 路径、数据目录、静态密钥/加密口令解析结果）；
   - 默认值/兼容回退值（当 DB settings 尚未 hydrate 时的启动默认值）。
-- 加密/签名密钥（newsletter `signing`、CSRF `csrf`、session cookie 签名）统一从启动解析出的 runtime secrets 获取，保证备份加密密码、cookie 签名、newsletter 退订签名在重启与备份恢复后行为一致且来源唯一。
+- 加密/签名密钥（newsletter `signing`、CSRF `csrf`、session cookie 签名）统一从启动解析出的 runtime secrets
+  获取，保证备份加密密码、cookie 签名、newsletter 退订签名在重启与备份恢复后行为一致且来源唯一。
 
 **4. 数据库生命周期与备份恢复收敛**
 
 - 拆分 `bootstrap/db-lifecycle.ts`：
   - 底层只做“打开 SQLite + 执行迁移 + 返回连接/handle”；
-  - runtime 装配函数（在 bootstrap 层新建专门的装配模块，如 `bootstrap/runtime-assembly.ts`）显式按依赖顺序组装 `AppRuntime`：settings 仓储与 hydrate → identity（session secret/db）→ media（storage registry）→ publishing / engagement → 任务调度器注册。
-- 备份恢复的 `reopenAfterSwap` 回调组合（目前测试里要手搓 `{ drain, prepareForSwap, reopenAfterSwap, complete }`）收进 runtime 的一个生命周期方法（例如 `runtime.replaceDatabase(newHandle)`），由 runtime 内部按固定顺序执行：暂停定时任务与新任务领取 → 排空批处理器 → 切换 DB handle → 刷新 settings 快照与 storage driver 映射 → 恢复任务。测试不再需要伪造四五个空回调。
+  - runtime 装配函数（在 bootstrap 层新建专门的装配模块，如 `bootstrap/runtime-assembly.ts`）显式按依赖顺序组装
+    `AppRuntime`：settings 仓储与 hydrate → identity（session secret/db）→ media（storage registry）→ publishing /
+    engagement → 任务调度器注册。
+- 备份恢复的 `reopenAfterSwap` 回调组合（目前测试里要手搓 `{ drain, prepareForSwap, reopenAfterSwap, complete }`）收进
+  runtime 的一个生命周期方法（例如 `runtime.replaceDatabase(newHandle)`），由 runtime
+  内部按固定顺序执行：暂停定时任务与新任务领取 → 排空批处理器 → 切换 DB handle → 刷新 settings 快照与 storage driver
+  映射 → 恢复任务。测试不再需要伪造四五个空回调。
 
 **5. 跨表事务上移与 `DbExecutor` 类型（原文 M4 内容按此细化）**
 
-- 在 `packages/db/src/sqlite/database.ts` 导出 `DbExecutor`：用真实 drizzle 类型推导（如 `type TransactionCallback = Parameters<Database['transaction']>[0]`，`export type DbExecutor = Database | Parameters<TransactionCallback>[0]`，实施时先在 `packages/db` 跑 `tsc --noEmit` 验证回调参数推导准确），确保所有接受 `db: Database` 的原子读写原语都能同时接受外部传入的 `tx`。
+- 在 `packages/db/src/sqlite/database.ts` 导出 `DbExecutor`：用真实 drizzle 类型推导（如
+  `type TransactionCallback = Parameters<Database['transaction']>[0]`，`export type DbExecutor = Database | Parameters<TransactionCallback>[0]`，实施时先在
+  `packages/db` 跑 `tsc --noEmit` 验证回调参数推导准确），确保所有接受 `db: Database`
+  的原子读写原语都能同时接受外部传入的 `tx`。
 - 拆解 `entity-lifecycle.ts` 跨聚合副作用：
   - slug 唯一性校验与 `slug_registry` 读写放入独立的 slug 原语模块（只操作 `slug_registry`）；
   - 标签种子 upsert 与 `post_tag` 关联同步移到标签/taxonomy 原语模块；
   - 删除 `postSearchIndex` 移到搜索索引原语模块（`post-search.ts`）；
   - `entity-meta.ts` 的 `postTagNameCondition` 移入 post-taxonomy 或 publishing 查询条件模块。
-- 由 `publishing` 域的服务方法在一个**同步** `db.transaction((tx) => { ... })` 里按序调用上述纯 DB 原语。**严禁** `db.transaction(async (tx) => ...)`（node-sqlite 事务回调内禁止 `await` 异步 IO）；bcrypt、远端拉取、图片处理、S3 上传全在事务前完成，失败回滚补偿逻辑在事务外显式处理。
+- 由 `publishing` 域的服务方法在一个**同步** `db.transaction((tx) => { ... })` 里按序调用上述纯 DB 原语。**严禁**
+  `db.transaction(async (tx) => ...)`（node-sqlite 事务回调内禁止 `await` 异步 IO）；bcrypt、远端拉取、图片处理、S3
+  上传全在事务前完成，失败回滚补偿逻辑在事务外显式处理。
 - 给 `packages/db/src/sqlite/schema/` 下所有 `mode: 'json'` 列补齐 `$type<T>()`：
-  - `session.data` → 对应的 session 数据接口类型（注意 schema 在 `db` 包，`db` 不能 import `server`！所以 session 持久化 JSON 的基础类型放 `db` 或 `api` 层共享，server 的 Zod schema 与它对齐；不要让 `db/schema/session.ts` 反向 import `server`）；
-  - `setting.data` → `Record<string, unknown>`（settings 各 section 的具体类型在读取边界 Zod parse 后再窄化，不在 schema 里伪造全知类型）；
+  - `session.data` → 对应的 session 数据接口类型（注意 schema 在 `db` 包，`db` 不能 import `server`！所以 session 持久化
+    JSON 的基础类型放 `db` 或 `api` 层共享，server 的 Zod schema 与它对齐；不要让 `db/schema/session.ts` 反向 import
+    `server`）；
+  - `setting.data` → `Record<string, unknown>`（settings 各 section 的具体类型在读取边界 Zod parse 后再窄化，不在 schema
+    里伪造全知类型）；
   - `audit-log.details` → `Record<string, unknown> | null`；
   - `one-time-token.payload` → `unknown` 或具体的 token payload 类型（保持与写入方一致）；
-  - `content.body` / `imageSources` / `headings`：若填 `$type`，必须同步在 domain 读取边界保留 Zod 校验（持久化 JSON 属不可信边界，写 `$type<string[]>()` 只是声明列形态，读取时仍要 `safeParse`/`parse` 兜底，不能靠 TS 断言裸读）。**原则：db 层只给确定写入形态的 `$type`，领域层边界校验照旧**。
+  - `content.body` / `imageSources` / `headings`：若填 `$type`，必须同步在 domain 读取边界保留 Zod 校验（持久化 JSON
+    属不可信边界，写 `$type<string[]>()` 只是声明列形态，读取时仍要 `safeParse`/`parse` 兜底，不能靠 TS
+    断言裸读）。**原则：db 层只给确定写入形态的 `$type`，领域层边界校验照旧**。
 
 #### C. M4 扩展的分批执行建议（避免一次改 500 个文件）
 
 M4 扩展体量大，**明确拆成 4 个顺序子批次**，每个子批次独立 `tsc` 通过后跑一次全量四件套并提交：
 
-- **M4.1**：`DbExecutor` 类型统一 + `entity-lifecycle.ts` 跨聚合写表拆解与事务上移到 `publishing` domain + JSON 列 `$type` 补齐与读取边界 Zod 兜底。
-- **M4.2**：建立 `infra/runtime.ts` 的 `AppRuntime` 与 `bootstrap/runtime-assembly.ts` 显式装配；先把 `identity`（session/passkey/users）和 `settings` hydrate 改走 runtime 注入（删掉 `session-storage` 的 `CallbackSlot` 全局 DB），跑通全量。
-- **M4.3**：把其余域里的 `requireSettingsSection`/`getBlogSettingsBundleSync` 隐式全局读取改为参数或窄 `SettingsReader` 注入（按域逐个替换，删测试里的 `setBlogSettingsBundleForTests` 样板），同步把 `process.env` 从 `domains/**` 清出。
-- **M4.4**：清理其余 `sharedInstance`/`CallbackSlot`（job-run-recorder、rate-limit、cache、storage registry 等）与全部 `__reset*ForTests`/`registerProductStateReset` 生产导出；把 `db-lifecycle` 的备份恢复切换收敛为 runtime 生命周期方法；完成测试 `parseRpcJson`/`loaderData` 的 Zod 桥接替换（见 4.4.2 B 节）。
+- **M4.1**：`DbExecutor` 类型统一 + `entity-lifecycle.ts` 跨聚合写表拆解与事务上移到 `publishing` domain + JSON 列
+  `$type` 补齐与读取边界 Zod 兜底。
+- **M4.2**：建立 `infra/runtime.ts` 的 `AppRuntime` 与 `bootstrap/runtime-assembly.ts` 显式装配；先把
+  `identity`（session/passkey/users）和 `settings` hydrate 改走 runtime 注入（删掉 `session-storage` 的 `CallbackSlot`
+  全局 DB），跑通全量。
+- **M4.3**：把其余域里的 `requireSettingsSection`/`getBlogSettingsBundleSync` 隐式全局读取改为参数或窄 `SettingsReader`
+  注入（按域逐个替换，删测试里的 `setBlogSettingsBundleForTests` 样板），同步把 `process.env` 从 `domains/**` 清出。
+- **M4.4**：清理其余 `sharedInstance`/`CallbackSlot`（job-run-recorder、rate-limit、cache、storage registry 等）与全部
+  `__reset*ForTests`/`registerProductStateReset` 生产导出；把 `db-lifecycle` 的备份恢复切换收敛为 runtime
+  生命周期方法；完成测试 `parseRpcJson`/`loaderData` 的 Zod 桥接替换（见 4.4.2 B 节）。
 
 #### D. M4 扩展验收标准与新增架构测试
 
-在 `apps/kobato/tests/arch/`（建议放进 `server-layers.test.ts` 或新增 `server-runtime-boundaries.test.ts` 并加入测试项目 include）新增以下守护并保证正例探测通过：
+在 `apps/kobato/tests/arch/`（建议放进 `server-layers.test.ts` 或新增 `server-runtime-boundaries.test.ts` 并加入测试项目
+include）新增以下守护并保证正例探测通过：
 
-1. `packages/server/src/domains` 下禁止 import `floor/settings/snapshot`（原代码若有个别极难改的调用，先列进显式 `TEMP_SETTINGS_SNAPSHOT_DEBT` 白名单数组并在 M4.3 结束时清零该数组为空）。
-2. `packages/server/src/domains` 下禁止出现 `process.env`（含 `process['env']` 等绕法不需要过度防御，匹配 `\bprocess\.env\b` 即可）。
-3. `packages/server/src` 下禁止定义以 `__reset` 开头且以 `ForTests` 结尾的导出函数，禁止 import `registerProductStateReset`（M4.4 结束时生效）。
-4. `packages/server/src` 中新增 `sharedInstance(` / `new CallbackSlot(` 调用必须为空（允许保留 `infra/shared-instance.ts` 定义文件本身直到确认零引用后一并删除文件）。
-5. `packages/db/src/sqlite/schema/` 中所有 `mode: 'json'` 列均带 `.$type`（用源码文本或 drizzle table 元数据检查；若用元数据，注意 drizzle 内部 symbol 属性名随版本变，读 drizzle `.mapToDriverValue` 不可行时用源码 AST/正则匹配列声明链，并在测试中 pin 具体列清单）。
+1. `packages/server/src/domains` 下禁止 import `floor/settings/snapshot`（原代码若有个别极难改的调用，先列进显式
+   `TEMP_SETTINGS_SNAPSHOT_DEBT` 白名单数组并在 M4.3 结束时清零该数组为空）。
+2. `packages/server/src/domains` 下禁止出现 `process.env`（含 `process['env']` 等绕法不需要过度防御，匹配
+   `\bprocess\.env\b` 即可）。
+3. `packages/server/src` 下禁止定义以 `__reset` 开头且以 `ForTests` 结尾的导出函数，禁止 import
+   `registerProductStateReset`（M4.4 结束时生效）。
+4. `packages/server/src` 中新增 `sharedInstance(` / `new CallbackSlot(` 调用必须为空（允许保留
+   `infra/shared-instance.ts` 定义文件本身直到确认零引用后一并删除文件）。
+5. `packages/db/src/sqlite/schema/` 中所有 `mode: 'json'` 列均带 `.$type`（用源码文本或 drizzle table
+   元数据检查；若用元数据，注意 drizzle 内部 symbol 属性名随版本变，读 drizzle `.mapToDriverValue` 不可行时用源码
+   AST/正则匹配列声明链，并在测试中 pin 具体列清单）。
 6. 原文 M4 的跨表写表检查、无 `type SqliteTx = NodeSQLiteDatabase` 谎报、`parseRpcJson` 必须传 schema 全部通过。
 
 ---
@@ -871,52 +964,98 @@ M4 扩展体量大，**明确拆成 4 个顺序子批次**，每个子批次独�
 
 - 三套定时机制并行：
   - `infra/job-registry.ts`（注册后台周期 job、`setJobHandleGetter` 取 DB、`job-run-recorder` 记运行历史）；
-  - `infra/db/insert-batcher.ts` 的 `FlushLoop` 抽象类自己持有 `setTimeout`、`flushing` Promise、`paused` 状态，并在构造函数里直接 `registerShutdownHook(this.shutdownHook, 100)`；派生类有 `analytics/batcher.ts`、`analytics/pv-batcher.ts`、`analytics/env-beacon.ts`、`audit/batcher.ts` 四个，再靠 `infra/db/batcher-registry.ts` 的 `initAllBatchers` / `resetAllBatchers` 集中手工收集；
-  - 各 domain 下的独立 `*scheduler.ts`（`domains/audit/scheduler.ts`、`analytics/geoip/scheduler.ts`、token purge scheduler、webmention scheduler 等）各自管理 timer 并向多处注册。
-- 测试与内部实现强耦合：`flushAuditLog` 在审计时被发现被 **39 个测试文件**直接调用（`flushPageViews`、`flushAccessLog`、`flushTrackedEvents`、`flushDeviceEnvBeacons` 同理），测试为了拿到刚写入的数据不得不 import 内部 batcher 的手动 flush 函数。
+  - `infra/db/insert-batcher.ts` 的 `FlushLoop` 抽象类自己持有 `setTimeout`、`flushing` Promise、`paused`
+    状态，并在构造函数里直接 `registerShutdownHook(this.shutdownHook, 100)`；派生类有
+    `analytics/batcher.ts`、`analytics/pv-batcher.ts`、`analytics/env-beacon.ts`、`audit/batcher.ts` 四个，再靠
+    `infra/db/batcher-registry.ts` 的 `initAllBatchers` / `resetAllBatchers` 集中手工收集；
+  - 各 domain 下的独立 `*scheduler.ts`（`domains/audit/scheduler.ts`、`analytics/geoip/scheduler.ts`、token purge
+    scheduler、webmention scheduler 等）各自管理 timer 并向多处注册。
+- 测试与内部实现强耦合：`flushAuditLog` 在审计时被发现被 **39
+  个测试文件**直接调用（`flushPageViews`、`flushAccessLog`、`flushTrackedEvents`、`flushDeviceEnvBeacons`
+  同理），测试为了拿到刚写入的数据不得不 import 内部 batcher 的手动 flush 函数。
 
 #### B. 目标设计
 
-1. **唯一调度注册表**：扩展/收敛 `infra/job-registry.ts` 为 runtime 下的统一任务调度器（持有任务列表、timer 句柄、运行中 Promise 集合与关停状态），所有周期任务（包括 4 个 batcher 的定时 flush）通过它注册。`batcher-registry.ts` 不再单独维护一套并行生命周期。
-2. **一个通用批处理器实现**：把队列缓冲、达到阈值触发、定时触发、并发去重（`flushing` 合并）、dead-letter 落盘与重放抽成一个泛型 `BatchQueue<T>`（取代现在 4 个 batcher 里各自复制粘贴的队列/dead-letter/重放代码；`FlushLoop` 里的暂停/排空逻辑并入 `BatchQueue`）。
-3. **关停顺序固化**：统一由 runtime 的 `shutdown()` 执行：停止接受新定时 tick → `stopAllScheduledJobs` → 排空所有注册队列（调用各队列的 drain）→ 关闭 DB handle（含 WAL checkpoint 由 `closeDatabase` 负责）。删掉 `registerShutdownHook` 在构造器里各自为政抢 priority=100 的做法（shutdown hooks 只保留最顶层 server 关闭信号→调 `runtime.shutdown()` 这一条链路）。
-4. **测试统一排空接口**：测试断言“刚才写入的审计/统计已入库”时，调用统一测试工具 `drainRuntimeTasks(ctx)`（封装排空全部已注册 batch queue），删除测试对具体 `flushAuditLog`/`flushPageViews` 内部函数的 import；生产模块里纯粹只为测试导出而存在的 `flushXxx` 包装函数随之取消 `export` 或内联。
+1. **唯一调度注册表**：扩展/收敛 `infra/job-registry.ts` 为 runtime 下的统一任务调度器（持有任务列表、timer 句柄、运行中
+   Promise 集合与关停状态），所有周期任务（包括 4 个 batcher 的定时 flush）通过它注册。`batcher-registry.ts`
+   不再单独维护一套并行生命周期。
+2. **一个通用批处理器实现**：把队列缓冲、达到阈值触发、定时触发、并发去重（`flushing` 合并）、dead-letter
+   落盘与重放抽成一个泛型 `BatchQueue<T>`（取代现在 4 个 batcher 里各自复制粘贴的队列/dead-letter/重放代码；`FlushLoop`
+   里的暂停/排空逻辑并入 `BatchQueue`）。
+3. **关停顺序固化**：统一由 runtime 的 `shutdown()` 执行：停止接受新定时 tick → `stopAllScheduledJobs` →
+   排空所有注册队列（调用各队列的 drain）→ 关闭 DB handle（含 WAL checkpoint 由 `closeDatabase` 负责）。删掉
+   `registerShutdownHook` 在构造器里各自为政抢 priority=100 的做法（shutdown hooks 只保留最顶层 server 关闭信号→调
+   `runtime.shutdown()` 这一条链路）。
+4. **测试统一排空接口**：测试断言“刚才写入的审计/统计已入库”时，调用统一测试工具
+   `drainRuntimeTasks(ctx)`（封装排空全部已注册 batch queue），删除测试对具体 `flushAuditLog`/`flushPageViews`
+   内部函数的 import；生产模块里纯粹只为测试导出而存在的 `flushXxx` 包装函数随之取消 `export` 或内联。
 
 #### C. M5 验收标准
 
-- `rg "registerShutdownHook" packages/server/src/domains packages/server/src/infra/db/insert-batcher.ts` 零匹配（或仅保留最顶层 bootstrap 一处）。
+- `rg "registerShutdownHook" packages/server/src/domains packages/server/src/infra/db/insert-batcher.ts`
+  零匹配（或仅保留最顶层 bootstrap 一处）。
 - 新增一个周期任务只需在 runtime 装配处注册一次，不需要同时改 `job-registry`、`batcher-registry` 和 `test-state`。
-- 39 个测试文件中不再直接 import `@kobato/server/domains/audit/batcher` 的 `flushAuditLog`（改调统一 drain helper）；全量测试与备份恢复/优雅关停测试通过。
+- 39 个测试文件中不再直接 import `@kobato/server/domains/audit/batcher` 的 `flushAuditLog`（改调统一 drain
+  helper）；全量测试与备份恢复/优雅关停测试通过。
 
 ---
 
 ### 6.4 M6：管理端组件原语统一与设置表单去样板
 
-> 前置条件：M3、M4 已完成（避免与后端大改交织产生测试定位困难）。本里程碑聚焦 `apps/kobato` 与 `packages/sdk/src/document`，按 3 个子批次独立全量验证提交。
+> 前置条件：M3、M4 已完成（避免与后端大改交织产生测试定位困难）。本里程碑聚焦 `apps/kobato` 与
+> `packages/sdk/src/document`，按 3 个子批次独立全量验证提交。
 
 #### A. 子批次 M6.1：合并两套 base-ui 原语
 
-1. **实证**：审计时 `apps/kobato` 中 `@kobato/sdk/document/ui/*` 有 **259 处 import（150 个文件）**，`@/ui/design/components/*` 有 **269 处 import（149 个文件）**，两者底层都是 `@base-ui/react` + `cva`。大量同一组件族两边各写一套（checkbox、radio-group、select、combobox、popover、separator、badge、field、switch 等）。
+1. **实证**：审计时 `apps/kobato` 中 `@kobato/sdk/document/ui/*` 有 **259 处 import（150
+   个文件）**，`@/ui/design/components/*` 有 **269 处 import（149 个文件）**，两者底层都是 `@base-ui/react` +
+   `cva`。大量同一组件族两边各写一套（checkbox、radio-group、select、combobox、popover、separator、badge、field、switch
+   等）。
 2. **归属决策（遵守 `AGENTS.md` placement judgment）**：
-   - 无业务语义、可被 `sayaka` 和 `kobato` 共享的纯 UI 原语统一归 `@kobato/sdk/document/ui/<name>`；管理端特有的复合业务组件（`ConfirmDialog`、filter-bar、图片裁剪编辑器、上传进度组件、列表 skeleton 等）留在 `apps/kobato/src/ui/`。
-   - 合并时以**视觉/交互行为最接近当前调用方主流用法的那一份样式**为基准，把 `cva` 变体收敛成有限的语义档位（合并 `xs-tight`、`iconSm`、`iconMd` 等泛滥的私有尺寸名为有限档位，或在原语上支持 `size` + `className` 覆盖）。注意：若 `sayaka` 公开站点的视觉会变（颜色 token `bg-btn-primary-bg` 等映射到 sayaka 主题不同），**不要硬套管理端 class 到 sayaka**——若两个 app 的主题 token 类名含义不同，原语只做结构与 base-ui 行为封装，视觉 token 用各自 CSS 变量映射。动工前先读 `packages/sdk/src/document/ui/button.tsx` 与 sayaka 主题 token 定义确认兼容性；有分歧时保持 sayaka 现有视觉快照测试不变为第一优先级。
-3. **禁止 barrel**：合并后在 `packages/sdk/src` 和 `apps/kobato/src/ui/design/components` 都不能搞 `export * from` 桶文件，消费方直接 import 具体组件文件路径（如 `@kobato/sdk/document/ui/checkbox`）。`sdk/src` 原有禁止 re-export 的 `structure-conventions.test.ts` 照样生效。
-4. 逐步把 `apps/kobato` 中对重复原语的 269 处 import 迁到统一原语模块，删除 `design/components` 下对应的重复文件；加一条架构测试断言：`apps/kobato/src` 中凡是 `sdk/document/ui` 已提供的同名原语，禁止再从 `@/ui/design/components/<同名>` import（白名单过渡期数组在 M6.1 结束时清零）。
+   - 无业务语义、可被 `sayaka` 和 `kobato` 共享的纯 UI 原语统一归
+     `@kobato/sdk/document/ui/<name>`；管理端特有的复合业务组件（`ConfirmDialog`、filter-bar、图片裁剪编辑器、上传进度组件、列表
+     skeleton 等）留在 `apps/kobato/src/ui/`。
+   - 合并时以**视觉/交互行为最接近当前调用方主流用法的那一份样式**为基准，把 `cva` 变体收敛成有限的语义档位（合并
+     `xs-tight`、`iconSm`、`iconMd` 等泛滥的私有尺寸名为有限档位，或在原语上支持 `size` + `className` 覆盖）。注意：若
+     `sayaka` 公开站点的视觉会变（颜色 token `bg-btn-primary-bg` 等映射到 sayaka 主题不同），**不要硬套管理端 class 到
+     sayaka**——若两个 app 的主题 token 类名含义不同，原语只做结构与 base-ui 行为封装，视觉 token 用各自 CSS
+     变量映射。动工前先读 `packages/sdk/src/document/ui/button.tsx` 与 sayaka 主题 token 定义确认兼容性；有分歧时保持
+     sayaka 现有视觉快照测试不变为第一优先级。
+3. **禁止 barrel**：合并后在 `packages/sdk/src` 和 `apps/kobato/src/ui/design/components` 都不能搞 `export * from`
+   桶文件，消费方直接 import 具体组件文件路径（如 `@kobato/sdk/document/ui/checkbox`）。`sdk/src` 原有禁止 re-export 的
+   `structure-conventions.test.ts` 照样生效。
+4. 逐步把 `apps/kobato` 中对重复原语的 269 处 import 迁到统一原语模块，删除 `design/components`
+   下对应的重复文件；加一条架构测试断言：`apps/kobato/src` 中凡是 `sdk/document/ui` 已提供的同名原语，禁止再从
+   `@/ui/design/components/<同名>` import（白名单过渡期数组在 M6.1 结束时清零）。
 
 #### B. 子批次 M6.2：设置表单去 `toState/fromState` 与包装壳
 
-1. **实证**：40+ 个 `*Card.tsx`/`*Form.tsx` 调用 `useSettingsCard`（每个 50～80 行），`ContentPaginationCard.tsx` 把 `source.pagination.posts` 改名成 `pagPosts` 再 `fromState` 映射回去，并手写重复 `<SettingsRow label=...><SettingsInput {...form.register('pagPosts', { valueAsNumber: true })} /></SettingsRow>`；`SettingsInput/Select/Switch/Checkbox/Combobox` 5 个壳组件被 38 个文件使用 53 次。`use-settings-card.tsx` 内部靠 `JSON.stringify` 比对 dirty 和 `setPathValue` 字符串路径做字段回滚，共 453 行。
+1. **实证**：40+ 个 `*Card.tsx`/`*Form.tsx` 调用 `useSettingsCard`（每个 50～80 行），`ContentPaginationCard.tsx` 把
+   `source.pagination.posts` 改名成 `pagPosts` 再 `fromState` 映射回去，并手写重复
+   `<SettingsRow label=...><SettingsInput {...form.register('pagPosts', { valueAsNumber: true })} /></SettingsRow>`；`SettingsInput/Select/Switch/Checkbox/Combobox`
+   5 个壳组件被 38 个文件使用 53 次。`use-settings-card.tsx` 内部靠 `JSON.stringify` 比对 dirty 和 `setPathValue`
+   字符串路径做字段回滚，共 453 行。
 2. **目标改造**：
-   - `useSettingsCard` 的 `form` 直接使用 section 自身的嵌套类型（`defaultValues` 为 section source 本身；注意前面 Mega Batch 4 的教训：**必须保留 `defaultValues` 非受控语义，不可改成受控 `values`**，否则会触发输入焦点丢失测试失败；`DefaultValues<T>` 的条件类型边界允许保留集中 `unsafeCast`）。
-   - 删除所有调用方的 `toState`/`fromState` 改名映射（若某个设置卡只想暴露子路径如 `source.pagination`，用可选参数 `path: 'pagination'` 让 hook 内部用类型安全的方式定位子对象，或该卡直接管理子结构而提交时拼回 `{ pagination: values }`）。
-   - dirty patch 直接用 RHF 的 `formState.dirtyFields`（或保持现有的局部 diff，但比较基准变成原生 section 结构，不再经过 `pagPosts` 中间层）递归提取有变更的嵌套路径值生成 patch；保留现有的串行队列 `chainRef`、字段回滚失败恢复和 `registerFlush` 集成（这些有真实并发/竞态测试覆盖）。
-   - 收敛 `SettingsInput` 等壳组件为少量组合原语（或直接让业务组件用 `FormField` 包装 RHF `register`/`Controller` + label/hint/error），减少 53 处重复样板。
+   - `useSettingsCard` 的 `form` 直接使用 section 自身的嵌套类型（`defaultValues` 为 section source 本身；注意前面 Mega
+     Batch 4 的教训：**必须保留 `defaultValues` 非受控语义，不可改成受控
+     `values`**，否则会触发输入焦点丢失测试失败；`DefaultValues<T>` 的条件类型边界允许保留集中 `unsafeCast`）。
+   - 删除所有调用方的 `toState`/`fromState` 改名映射（若某个设置卡只想暴露子路径如 `source.pagination`，用可选参数
+     `path: 'pagination'` 让 hook 内部用类型安全的方式定位子对象，或该卡直接管理子结构而提交时拼回
+     `{ pagination: values }`）。
+   - dirty patch 直接用 RHF 的 `formState.dirtyFields`（或保持现有的局部 diff，但比较基准变成原生 section 结构，不再经过
+     `pagPosts` 中间层）递归提取有变更的嵌套路径值生成 patch；保留现有的串行队列 `chainRef`、字段回滚失败恢复和
+     `registerFlush` 集成（这些有真实并发/竞态测试覆盖）。
+   - 收敛 `SettingsInput` 等壳组件为少量组合原语（或直接让业务组件用 `FormField` 包装 RHF `register`/`Controller` +
+     label/hint/error），减少 53 处重复样板。
 
 #### C. M6 验收标准
 
-- `apps/kobato` 对 `@/ui/design/components/<原语名>` 的平行原语 import 清零（文件已删除），统一从 `@kobato/sdk/document/ui/...` 引入。
-- 所有调用 `useSettingsCard` 的设置组件不再传 `toState`/`fromState` 纯字段改名函数（纯函数变换如字符串 trim 可按需在提交处处理）。
-- 设置页焦点保持测试（`socials-editor-focus.test.tsx` 等）、blur flush / 保存失败回滚 / dirty 判断测试全部通过；sayaka 视觉快照测试无意外 diff。
+- `apps/kobato` 对 `@/ui/design/components/<原语名>` 的平行原语 import 清零（文件已删除），统一从
+  `@kobato/sdk/document/ui/...` 引入。
+- 所有调用 `useSettingsCard` 的设置组件不再传 `toState`/`fromState` 纯字段改名函数（纯函数变换如字符串 trim
+  可按需在提交处处理）。
+- 设置页焦点保持测试（`socials-editor-focus.test.tsx` 等）、blur flush / 保存失败回滚 / dirty 判断测试全部通过；sayaka
+  视觉快照测试无意外 diff。
 
 ---
 
@@ -926,29 +1065,50 @@ M4 扩展体量大，**明确拆成 4 个顺序子批次**，每个子批次独�
 
 #### A. 现状实证
 
-- 审计事件几乎全在各 controller handler 末尾手写 `recordAuditEventFromContext(context, { action, resourceType, resourceId, details })`：
-  - 同文件重复（如 `fonts.controller.ts` 两次 `font_uploaded`、`backup.controller.ts` 多处 `backup_restored`、tags/categories/friends 各自拼 `simpleEntityAuditActions`）；
-  - `tags`/`categories` 的 upsert 中在 controller 算 `id === undefined ? auditActions.created : auditActions.updated`，而真正写库成功与否发生在 domain 事务内；
-  - `audit-action-vocabulary.test.ts` 用正则统计 `action:` 字符串字面量个数并 pin 死为 78，逼开发者为了避开计数而造 `auditActions.created` 变量映射——映射本身有合理查表作用，但“数字面量个数 = 78”是脆弱的结构 pin（改个写法就会误报，加新动作要先算常数）。
+- 审计事件几乎全在各 controller handler 末尾手写
+  `recordAuditEventFromContext(context, { action, resourceType, resourceId, details })`：
+  - 同文件重复（如 `fonts.controller.ts` 两次 `font_uploaded`、`backup.controller.ts` 多处
+    `backup_restored`、tags/categories/friends 各自拼 `simpleEntityAuditActions`）；
+  - `tags`/`categories` 的 upsert 中在 controller 算
+    `id === undefined ? auditActions.created : auditActions.updated`，而真正写库成功与否发生在 domain 事务内；
+  - `audit-action-vocabulary.test.ts` 用正则统计 `action:` 字符串字面量个数并 pin 死为 78，逼开发者为了避开计数而造
+    `auditActions.created` 变量映射——映射本身有合理查表作用，但“数字面量个数 = 78”是脆弱的结构
+    pin（改个写法就会误报，加新动作要先算常数）。
 - 错误日志不规范：散见 `catch (e) { log.error('...', { error: String(e) }) }` 丢失 stack 与 cause。
 
 #### B. 目标设计
 
 1. **审计声明上移到契约 meta 或域服务统一钩子（二选一，优先契约 meta + 统一中间件）**：
-   - 在 `packages/api/src/rpc/define-procedure.ts` 的 kobato meta 增加可选 `audit?: { resourceType: string; action: AuditAction | ((input: unknown, output: unknown) => AuditAction | null); resourceId?: (input: unknown, output: unknown) => string | undefined }`（类型定义在 `api` 包，用泛型推导 `input`/`output` 的精确类型，禁止为了写 meta 而用 `as`）。
-   - 在 `packages/server/src/http/orpc-base.ts` 的 guard 链中实现一个 `auditEventMiddleware`：只有 handler 正常返回成功结果时才记录审计（失败 throw `DomainError`/`ORPCError` 时不记录成功动作，严格保持与旧行为一致——注意像 `author_invite_rolled_back` 这种**在 catch 特定 DomainError 分支里专门记录失败/回滚事件**的场景属于例外，保留在显式业务分支里）。
-   - 迁移顺序：先接好中间件并迁移 2～3 个简单域（tags、categories、friends）跑全量验证，再批量迁移剩余 controller 中同构的 `recordAuditEventFromContext` 调用，最后 controller 层只剩少量复杂的失败/条件审计直写。
-   - 审计上下文（`actorId`、`actorRole`、`ipAddress`、`userAgent`）继续从 handler context 统一提取（复用 `buildAuditContext`），不在各 handler 重复拼 `details` 或手动 stringify id。
+   - 在 `packages/api/src/rpc/define-procedure.ts` 的 kobato meta 增加可选
+     `audit?: { resourceType: string; action: AuditAction | ((input: unknown, output: unknown) => AuditAction | null); resourceId?: (input: unknown, output: unknown) => string | undefined }`（类型定义在
+     `api` 包，用泛型推导 `input`/`output` 的精确类型，禁止为了写 meta 而用 `as`）。
+   - 在 `packages/server/src/http/orpc-base.ts` 的 guard 链中实现一个 `auditEventMiddleware`：只有 handler
+     正常返回成功结果时才记录审计（失败 throw `DomainError`/`ORPCError` 时不记录成功动作，严格保持与旧行为一致——注意像
+     `author_invite_rolled_back` 这种**在 catch 特定 DomainError
+     分支里专门记录失败/回滚事件**的场景属于例外，保留在显式业务分支里）。
+   - 迁移顺序：先接好中间件并迁移 2～3 个简单域（tags、categories、friends）跑全量验证，再批量迁移剩余 controller
+     中同构的 `recordAuditEventFromContext` 调用，最后 controller 层只剩少量复杂的失败/条件审计直写。
+   - 审计上下文（`actorId`、`actorRole`、`ipAddress`、`userAgent`）继续从 handler context 统一提取（复用
+     `buildAuditContext`），不在各 handler 重复拼 `details` 或手动 stringify id。
    - **注意 `audit-action-vocabulary.test.ts` 与 `admin-delete-miss-choreography.test.ts`**：
-     - 迁移时检查 `admin-delete-miss-choreography.test.ts` 的正则匹配规则（原红线是禁止 controller 出现 `if (!ok) { throw localizedOrpcError(... 'NOT_FOUND') }` 紧跟 `recordAuditEventFromContext`）；把“记录审计紧跟在 controller 的 if-not-found throw 后”整体改成 domain 抛 `DomainError('NOT_FOUND', descriptorFor(...))` 或在 meta 声明审计后，该正则本身不再命中；若该测试变成全仓恒不匹配的废测试，更新其探测样例或替换为“审计不在失败响应路径误发”的行为测试。
-     - 把 `audit-action-vocabulary.test.ts` 的字面量计数 pin（78）改为真正有价值的断言：所有实际发射的 action 值都属于契约 `AuditAction` 联合类型（TS 静态保证）且在 UI 审计日志展示文案表中有对应文案（i18n key 存在性测试）。删掉“凑齐 78 个字符串字面量”的假护栏。
+     - 迁移时检查 `admin-delete-miss-choreography.test.ts` 的正则匹配规则（原红线是禁止 controller 出现
+       `if (!ok) { throw localizedOrpcError(... 'NOT_FOUND') }` 紧跟 `recordAuditEventFromContext`）；把“记录审计紧跟在
+       controller 的 if-not-found throw 后”整体改成 domain 抛 `DomainError('NOT_FOUND', descriptorFor(...))` 或在 meta
+       声明审计后，该正则本身不再命中；若该测试变成全仓恒不匹配的废测试，更新其探测样例或替换为“审计不在失败响应路径误发”的行为测试。
+     - 把 `audit-action-vocabulary.test.ts` 的字面量计数 pin（78）改为真正有价值的断言：所有实际发射的 action
+       值都属于契约 `AuditAction` 联合类型（TS 静态保证）且在 UI 审计日志展示文案表中有对应文案（i18n key
+       存在性测试）。删掉“凑齐 78 个字符串字面量”的假护栏。
 2. **顺带收紧错误日志序列化（不开独立批次）**：
-   - 只在 M7 触碰到的 audit/controller 文件中，把 `String(e)` / `String(err)` 的错误日志参数改为直接传 `error: e`（先确认 `infra/logger` 的序列化器对 `Error` 实例会输出 `message + stack`，读一下 `infra/logger.ts` 确认字段约定后统一用约定字段名）。
+   - 只在 M7 触碰到的 audit/controller 文件中，把 `String(e)` / `String(err)` 的错误日志参数改为直接传
+     `error: e`（先确认 `infra/logger` 的序列化器对 `Error` 实例会输出 `message + stack`，读一下 `infra/logger.ts`
+     确认字段约定后统一用约定字段名）。
 
 #### C. M7 验收标准
 
-- 常规 CRUD 成功审计不再由每个 controller handler 手写 `recordAuditEventFromContext` 重复块，由契约 meta / 统一中间件发射；失败请求不误记成功审计（保留现有权限/失败审计测试全绿）。
-- `audit-action-vocabulary.test.ts` 不再包含“`action:` 出现次数等于 78”的计数断言，改为覆盖所有 action 的文案映射完整性检查。
+- 常规 CRUD 成功审计不再由每个 controller handler 手写 `recordAuditEventFromContext` 重复块，由契约 meta /
+  统一中间件发射；失败请求不误记成功审计（保留现有权限/失败审计测试全绿）。
+- `audit-action-vocabulary.test.ts` 不再包含“`action:` 出现次数等于 78”的计数断言，改为覆盖所有 action
+  的文案映射完整性检查。
 
 ---
 
@@ -957,10 +1117,14 @@ M4 扩展体量大，**明确拆成 4 个顺序子批次**，每个子批次独�
 > 严格串行推进主里程碑，防止两条大改线同时改同一批 controller/domain 文件导致全量验证互相踩踏。
 
 1. **M0** 基线盘点与 Mega Batch 5 收尾提交。
-2. **M1** oRPC 受众归位（`public` 纯公开、`account` 登录自助、`admin` 管理）+ 契约 `access` meta + 消灭 domain `viewer?` 可选权限参数（顺带引入必填 `Actor`）。
-3. **M2** 内部 RPC 去 `{ kind, etag, payload }` 传输信封、ETag/Cache 归 HTTP 边界、sayaka `unwrap` 瘦身、Hono 服务端中间件剥离出 `@kobato/sdk` 公共面。
-4. **M3** 领域合并为 15 域（M3a publishing → M3b engagement & media → M3c identity 与跨域 `service.ts`/`query.ts` 公开面收紧）。
-5. **M4（扩展版 6.2）**：M4.1 事务与 `DbExecutor` → M4.2 Runtime 与 identity/settings 注入 → M4.3 domain 去全局 settings 读取与 `process.env` → M4.4 清 `CallbackSlot`/`__reset*ForTests`、DB 生命周期收敛与测试 Zod 桥接。
+2. **M1** oRPC 受众归位（`public` 纯公开、`account` 登录自助、`admin` 管理）+ 契约 `access` meta + 消灭 domain `viewer?`
+   可选权限参数（顺带引入必填 `Actor`）。
+3. **M2** 内部 RPC 去 `{ kind, etag, payload }` 传输信封、ETag/Cache 归 HTTP 边界、sayaka `unwrap` 瘦身、Hono
+   服务端中间件剥离出 `@kobato/sdk` 公共面。
+4. **M3** 领域合并为 15 域（M3a publishing → M3b engagement & media → M3c identity 与跨域 `service.ts`/`query.ts`
+   公开面收紧）。
+5. **M4（扩展版 6.2）**：M4.1 事务与 `DbExecutor` → M4.2 Runtime 与 identity/settings 注入 → M4.3 domain 去全局 settings
+   读取与 `process.env` → M4.4 清 `CallbackSlot`/`__reset*ForTests`、DB 生命周期收敛与测试 Zod 桥接。
 6. **M5** 后台任务与批处理生命周期统一（依赖 M4 的 runtime 容器承载统一调度器）。
 7. **M7** 审计发射横切统一（放在 M5 后或 M6 前，趁后端 guard/meta 刚建好时把审计收口，比 M6 后再回改后端文件更顺）。
 8. **M6** 管理端 UI 组件原语统一与设置表单去样板（纯前端大块清理，放在后端架构全部稳定之后一次性推进）。
@@ -991,7 +1155,6 @@ rg "from '@/ui/design/components/(checkbox|radio-group|select|combobox|popover|s
 rg -c "recordAuditEventFromContext" packages/server/src/http/controllers | wc -l
 ```
 
-
 ---
 
 ## 附录：M0 精确盘点表（基线 HEAD `bccc2bdb2` + Mega Batch 6 提交）
@@ -999,34 +1162,56 @@ rg -c "recordAuditEventFromContext" packages/server/src/http/controllers | wc -l
 ### 受众错配表
 
 - 挂在 `public` 下但引用鉴权实现器的 controller：
-  - `controllers/public/notifications.controller.ts`：`implementAuthed(notificationsContract)`，6 个 procedure（`list`、`unreadCount`、`markRead`、`markUnread`、`thread`、`reply`）全部读取 `context.viewer.id` → **M1 整体迁入 `account.notifications`**。
-  - `controllers/public/comments.controller.ts`：分组使用 `implementPublic` 与 `implementAuthed`（登录编辑自己的评论、删除请求、我的评论与公开读取/提交混在一个契约中） → **M1 评论域拆分归位**。
+  - `controllers/public/notifications.controller.ts`：`implementAuthed(notificationsContract)`，6 个
+    procedure（`list`、`unreadCount`、`markRead`、`markUnread`、`thread`、`reply`）全部读取 `context.viewer.id` → **M1
+    整体迁入 `account.notifications`**。
+  - `controllers/public/comments.controller.ts`：分组使用 `implementPublic` 与
+    `implementAuthed`（登录编辑自己的评论、删除请求、我的评论与公开读取/提交混在一个契约中） → **M1 评论域拆分归位**。
 - `account` 下使用 `implementPublic` 的 controller（均合理，非错配）：
   - `account/auth.controller.ts`（登录/注册/OTP/密码重置前流程，本身面向未登录访客）；
-  - `account/passkey.controller.ts`（passkey 登录 begin/finish 属未登录认证流程；注册/删除等已登录端点用 `implementAuthed`）；
+  - `account/passkey.controller.ts`（passkey 登录 begin/finish 属未登录认证流程；注册/删除等已登录端点用
+    `implementAuthed`）；
   - `account/setup.controller.ts`（首次安装 setup token 流程，安装前无用户）。
 
 ### 信封契约表
 
-全部位于 `packages/api/src/contracts/public/content.ts`（对应 `rpc/public/content.ts` 同名 procedure），统一形状为 `contentNotModifiedSignalSchema`（`{ kind: 'not-modified', etag }`）与 `{ kind: 'ok', etag, listing | payload }` 的判别联合：
+全部位于 `packages/api/src/contracts/public/content.ts`（对应 `rpc/public/content.ts` 同名 procedure），统一形状为
+`contentNotModifiedSignalSchema`（`{ kind: 'not-modified', etag }`）与 `{ kind: 'ok', etag, listing | payload }`
+的判别联合：
 
 1. `contentHomeOutputSchema`（`public.content.home`）— `kind: 'ok'`, `etag`, `listing: homeListingPageLoaderDataSchema`
-2. `contentPostsListOutputSchema`（`public.content.posts.list`）— `kind: 'ok'`, `etag`, `listing: listingPageLoaderDataSchema`
+2. `contentPostsListOutputSchema`（`public.content.posts.list`）— `kind: 'ok'`, `etag`,
+   `listing: listingPageLoaderDataSchema`
 3. `contentSearchOutputSchema`（`public.content.search`）— `kind: 'ok'`, `etag`, `listing: listingPageLoaderDataSchema`
-4. `contentPostBySlugOutputSchema`（`public.content.posts.bySlug`）— `kind: 'ok'`, `etag: string | null`, `payload: postDetailPayloadSchema`
-5. `contentPageBySlugOutputSchema`（`public.content.pages.bySlug`）— `kind: 'ok'`, `etag: string | null`, `payload: pageDetailPayloadSchema`
-6. `contentCategoriesListOutputSchema`（`public.content.categories.list`）— `kind: 'ok'`, `etag`, `payload: categoriesListPayloadSchema`
+4. `contentPostBySlugOutputSchema`（`public.content.posts.bySlug`）— `kind: 'ok'`, `etag: string | null`,
+   `payload: postDetailPayloadSchema`
+5. `contentPageBySlugOutputSchema`（`public.content.pages.bySlug`）— `kind: 'ok'`, `etag: string | null`,
+   `payload: pageDetailPayloadSchema`
+6. `contentCategoriesListOutputSchema`（`public.content.categories.list`）— `kind: 'ok'`, `etag`,
+   `payload: categoriesListPayloadSchema`
 7. `contentArchivesOutputSchema`（`public.content.archives`）— `kind: 'ok'`, `etag`, `payload: archivesPayloadSchema`
 
-消费侧：服务端 `http/controllers/public/content.controller.ts` 与 `http/pipelines/{home,listing,post-detail,page-preview,search}.ts` 组装信号信封；`apps/sayaka` 经 `src/server/unwrap.ts`（`unwrapListingPayload`、`unwrapDetail`、`streamDetailExtras`）拆解后由各公开路由 loader 消费。另：`public.feeds.*`、`public.images.*` 等资源接口也使用 `kind` 信封，M2 时按“真实业务多态（资源协商）vs 纯包装信封”区分处理。
+消费侧：服务端 `http/controllers/public/content.controller.ts` 与
+`http/pipelines/{home,listing,post-detail,page-preview,search}.ts` 组装信号信封；`apps/sayaka` 经
+`src/server/unwrap.ts`（`unwrapListingPayload`、`unwrapDetail`、`streamDetailExtras`）拆解后由各公开路由 loader
+消费。另：`public.feeds.*`、`public.images.*` 等资源接口也使用 `kind` 信封，M2 时按“真实业务多态（资源协商）vs
+纯包装信封”区分处理。
 
 ### domain 权限参数清单（`viewer?` / 可选 `role?`）
 
-- `domains/posts/mutations.ts`：`assertOwnPostOr404`、`canPreviewPostDraft`、`createPostMeta`、`updatePostMeta`、`deletePostMeta`、`restorePostMeta`、`unpublishPostMeta`、`savePostBody`、`loadPostDraftPreview`（`viewer?: ViewerIdentity` / `viewer?: ...`）→ **全部改为必填 `actor`**。
-- `domains/posts/admin-query.ts`：`listPostsForAdmin`、`getPostDetailForAdmin`、`listPostRevisionsForAdmin`（`viewer?: ViewerIdentity`）→ **后台读改为必填 `actor`**。
-- `domains/images/admin-mutate.ts`：`requireEditableAdminImage`、`deleteImage`、`updateImageNote`、`recalculateImageThumbhash`（`viewer?: ViewerIdentity`）→ **改为必填 `actor`**。
-- `domains/music/mutate.ts`：`assertMusicEditableByViewer`、`deleteMusic`、`updateMusicMetadata`（`viewer?: ViewerIdentity`）→ **改为必填 `actor`**。
-- `domains/taxonomies/tags/service.ts`：`upsertAdminTag(db, input, viewer?: ViewerIdentity)` → **改为必填 `actor`，显式保留 create/update 既有权限语义或按契约 matrix 明确**。
-- `domains/pages/mutations.ts`：`canPreviewPageDraft`、`loadPageDraftPreview`（`viewer: { role: string } | undefined`）→ **改为必填 `Actor`**。
-- `domains/content/lifecycle.ts`：`RevisionLifecycle.assertAccess`、`canPreviewDraft`、`saveBody`、`loadDraftPreviewBySlug`（`viewer?: TViewer` / `TViewer | undefined`）→ **泛型参数改为非空 `TActor`（或纯公开读路径不接收 actor）**。
-- `domains/audit/types.ts` 的 `AuditContext.viewer: { id: ...; role?: string } | null` 是审计上下文的可空匿名观察者字段，不是跳过写操作鉴权的参数，保留 `role?` 不属于权限绕过。
+- `domains/posts/mutations.ts`：`assertOwnPostOr404`、`canPreviewPostDraft`、`createPostMeta`、`updatePostMeta`、`deletePostMeta`、`restorePostMeta`、`unpublishPostMeta`、`savePostBody`、`loadPostDraftPreview`（`viewer?: ViewerIdentity`
+  / `viewer?: ...`）→ **全部改为必填 `actor`**。
+- `domains/posts/admin-query.ts`：`listPostsForAdmin`、`getPostDetailForAdmin`、`listPostRevisionsForAdmin`（`viewer?: ViewerIdentity`）→
+  **后台读改为必填 `actor`**。
+- `domains/images/admin-mutate.ts`：`requireEditableAdminImage`、`deleteImage`、`updateImageNote`、`recalculateImageThumbhash`（`viewer?: ViewerIdentity`）→
+  **改为必填 `actor`**。
+- `domains/music/mutate.ts`：`assertMusicEditableByViewer`、`deleteMusic`、`updateMusicMetadata`（`viewer?: ViewerIdentity`）→
+  **改为必填 `actor`**。
+- `domains/taxonomies/tags/service.ts`：`upsertAdminTag(db, input, viewer?: ViewerIdentity)` → **改为必填
+  `actor`，显式保留 create/update 既有权限语义或按契约 matrix 明确**。
+- `domains/pages/mutations.ts`：`canPreviewPageDraft`、`loadPageDraftPreview`（`viewer: { role: string } | undefined`）→
+  **改为必填 `Actor`**。
+- `domains/content/lifecycle.ts`：`RevisionLifecycle.assertAccess`、`canPreviewDraft`、`saveBody`、`loadDraftPreviewBySlug`（`viewer?: TViewer`
+  / `TViewer | undefined`）→ **泛型参数改为非空 `TActor`（或纯公开读路径不接收 actor）**。
+- `domains/audit/types.ts` 的 `AuditContext.viewer: { id: ...; role?: string } | null`
+  是审计上下文的可空匿名观察者字段，不是跳过写操作鉴权的参数，保留 `role?` 不属于权限绕过。

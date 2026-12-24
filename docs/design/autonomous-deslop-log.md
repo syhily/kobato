@@ -1,0 +1,159 @@
+# Autonomous Deslop Loop — 持久化台账
+
+> 本文件是自主重构循环（阶段二）与阶段一收尾的唯一跨会话/跨上下文压缩记忆。 **每个 goal turn 开始前必须读本文件**（连同
+> `docs/design/architecture-refactor-roadmap.md`、`git status`、`git log --oneline -15`）。
+> 每次全量验证结束（无论绿或红）、每次回退、每次 commit 后，**立即更新本文件并随代码一起
+> commit**（若只改文档则不单独跑测试）。
+> 只记录已确认的事实，禁止把“计划要做”写成“已完成”。
+
+---
+
+## 1. 当前阶段与进度计数器
+
+- **当前阶段**：`Stage 1`（取值：`Stage 1` = 执行 `architecture-refactor-roadmap.md`；`Stage 2` = 自主 Loop）
+- **Mega Batch 5 / Mega Batch 6 基线收尾状态**：已完成（Mega Batch 5 全量全绿后分 5 commit 提交；Mega Batch 6 56
+  文件全量全绿后分 5 commit 提交；M0 盘点已写入 roadmap 并提交于 `f7338d13a`）。
+- **Stage 1 状态**：未完成（对应 roadmap 的 M0～M7，以 roadmap 勾选为准）
+- **Stage 2 已完成的真实源码迭代数**：`0` / `8`（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
+- **累计回退次数**：`0`
+
+---
+
+## 2. 每轮开始前的 60 秒自检清单
+
+1. 读 `git status`：工作区是否残留上一轮未验证/未提交的源码？
+   - 若干净 → 选下一个任务继续；
+   - 若有残留改动 → 先确认这些改动属于台账里哪个“进行中的子批次”，用 `tsc`/`oxlint`
+     快速定位是半成品还是已验证待提交；若对应的后台全量任务还在跑（`TaskList`），**不要改源码**，在回合内用
+     `TaskOutput`/`WaitFor`（正 timeout）等它出结果。
+2. 确认当前工作的里程碑编号（或阶段二迭代编号）在下方“进行中工作”一节有记录；没有则先补写一行再动手改文件。
+3. 确认本轮工作**不属于**下面第 5 节列出的“禁区/有意契约”。
+
+---
+
+## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
+
+> 格式：`- [子批次 ID] 目标：... | 计划触碰的目录：... | 当前子步骤：... | 已连续全量失败次数：0` 完成后将其移入第 4
+> 节“已完成记录”，并把本节恢复为“- [M1.1] 目标：契约 `access` meta 驱动 implementer guard 链；`notifications` 整体迁入
+> `account`；评论域拆分（`public.comments` 纯公开/评论 token 6 项、`account.comments` 收拢 3
+> 项自助写、`admin.comments.getRaw` 供后台原文读取）；`tags` 单一 implementer + `delete` `access: 'admin'` |
+> 计划触碰的目录：`packages/api`、`packages/server/src/http`、`packages/sdk`、`apps/kobato/src/ui`、`apps/sayaka/src/ui/comments` |
+> 当前子步骤：全量四件套验证（前三次失败根因均为 implementer 子链或旧退役 URL 测试 pin，最后一次聚焦 55
+> 测试已确认全绿） | 已连续全量失败次数：0（未连续 3 次且不收敛）”。
+
+（无）
+
+---
+
+## 4. 已完成的真实源码迭代记录（按时间顺序追加）
+
+> 阶段二的迭代计入“已完成迭代数”的判定标准： ①
+> 有实质性源码结构/耦合/控制流改动（非纯文档、非纯测试改名、非单纯清类型别名）； ② 全量 `fmt + lint + test + build` 以
+> `EXIT=0` 通过； ③ 已按主题 commit 且 `git status` 干净； ④ 附带了防复发护栏（新增/扩展架构测试、lint
+> 规则、类型约束），或写明为何该问题由既有类型/边界约束已能防复发。
+
+<!-- 记录模板：
+### [S1] <标题> — 完成于 <日期>
+- 证据起点：<哪些文件/机制导致了问题>
+- 改了什么：<具体改动摘要>
+- 量化变化：删除文件 X 个 / 新增 Y 个；改动 N 个文件；净删代码约 M 行（以 `git diff --shortstat` 为准）
+- 外部兼容确认：<确认哪些公开 URL/状态码/权限/脱敏行为未变>
+- 防复发护栏：<新增的测试文件/规则名；违规探测样例是否通过>
+- Commits：<commit hashes 列表>
+- 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
+-->
+
+（暂无）
+
+---
+
+## 5. 已确认的有意契约与历史暗礁（禁区清单——不要把它们当 bug “修”）
+
+> 每条都是上一轮重构中用测试失败换来的真实教训，压缩上下文后也不要再踩：
+
+1. **`mailFailedRolledBack` 错误响应不得包含 `params` / `userId` / 邮箱**：
+   - `users-admin.test.ts` 专门断言序列化响应不含
+     `"params"`、`"userId"`、被邀请人邮箱。这是**用户隐私脱敏契约**，不是丢参数 bug。`users.controller.ts` 在 catch
+     中重建 `DomainError` 剥离 params 是有意的，禁止改成直接 `throw err`。
+2. **RHF `useForm` 必须用非受控 `defaultValues`，禁止换成受控 `values`**：
+   - `use-settings-card.tsx` 若改成 `values: initialValues`，`toState`
+     引用变化会重置表单并触发输入焦点丢失，`socials-editor-focus.test.tsx` 会失败。`DefaultValues<T>` 条件类型的
+     `unsafeCast` 是保留的合法边界。
+3. **oRPC `contract-implementation.ts` 的 `buildImplementer` 递归树有真实职责**：
+   - 它让子 procedure 继承根 `.use(guard)`，同时 `.router()` 走未挂 guard 的 `bareChain` 避免 guard 被应用两次（测试断言
+     `orderedMiddlewares` 长度与 `.use()` 不重复执行）。不要为了“消掉一处 `unsafeCast`”把 `implement(contract).use(...)`
+     直接强转返回。
+4. **controller 禁散落“`if (!ok)` throw `NOT_FOUND` 后紧跟审计写入”的伪删除模式**：
+   - 由 `admin-delete-miss-choreography.test.ts` 正则 pin；domain 抛 `DomainError('NOT_FOUND', descriptorFor(...))` 或在
+     M7 统一走 meta 审计。
+5. **`audit-action-vocabulary.test.ts` 字面量计数当前 pin 为 78**：
+   - 阶段一到达 M7
+     之前，新增审计动作必须用既有映射表（`CONTENT_AUDIT_ACTIONS`、`simpleEntityAuditActions`）或注意该计数断言，不要硬写新的
+     `action: 'xxx'` 字面量。
+6. **错误响应 envelope 与客户端解析**：
+   - 业务错误 wire 结构为 `{ error: { code, message, descriptor, issues? } }`（见 `rpc-serialization.ts` 的
+     `perimeterError`），而成功 payload 在 oRPC RPC envelope 的 `.json` 字段内。改序列化/边界解析时两个都要对齐。
+7. **跨受众 wire 类型下沉与 sayaka 公开 bundle 红线**：
+   - `contracts/admin/*` 里的类型不能为了让前端方便而挪进 `contracts/public/*`；反之共享词汇按
+     `public → account → admin` 方向下沉。sayaka 公开模块图绝不能 import `apiContract` 或 `contracts/admin/*`（会拉入
+     admin i18n key 报错）。
+8. **node-sqlite 事务是同步的**：
+   - `db.transaction((tx) => ...)` 回调内禁止 `async` /
+     `await`（会导致事务提前结束、异步后续语句在事务外执行）。bcrypt、S3 put/get、图片压缩、HTTP fetch
+     必须在事务外先完成。
+
+---
+
+## 6. 已否决 / 延期 / 失败回退的候选（防止重复提出）
+
+> 格式：`- <候选一句话> | 状态（rejected/deferred/rolled-back） | 原因与失败教训 | 触发回退的日期` 每因“连续 3
+> 次全量失败”触发一次回退，必须在这里写清失败原因、哪个测试/护栏挡住了它，以及以后若重试必须先满足什么前提。
+
+（暂无）
+
+---
+
+## 7. 已建立的防复发护栏登记表
+
+> 每新增一条 oxlint 规则或架构测试断言，在这里登记一行；后续迭代优先**扩展已有护栏**而不是重复写相似测试。
+
+| 护栏名称/位置                                                  | 禁止/保证的模式                                                                   | 覆盖阶段                          | 正例探测样例已验证 |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- | ------------------ |
+| （既有）`apps/kobato/tests/arch/structure-conventions.test.ts` | 无桶文件 re-export、契约受众方向、无孤儿契约、完整包路径 import                   | 全程                              | 既有               |
+| （既有）`apps/kobato/tests/arch/server-layers.test.ts`         | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite | 全程（M3 更新白名单与公开面规则） | 既有               |
+
+---
+
+## 8. 自主审计维度轮换计数（阶段二防偏科用）
+
+> 每次立项一个阶段二迭代（S 种子也归入对应字母维度），完成后给对应维度计数
+> +1。连续两次立项不得选同一个维度，优先选当前计数最低且近期没做的维度。
+
+| 维度 | 范围摘要                                                                                                                 | 已立项迭代次数 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| A    | 跨层传输与控制流暗号（特殊 header 劫持响应、异常 cause 藏对象、全局 Map 配对、绕过框架的 monkey-patch）                  | 0              |
+| B    | 状态所有权与缓存双源（模块级可变变量 vs DB、React state vs Query cache、多层缓存失效不一致、section-changes 隐式副作用） | 0              |
+| C    | 鉴权/安全边界与隐式信任（信任前端传 role/ownerId、重复实现的 SSRF/路径/限流规则）                                        | 0              |
+| D    | 假抽象、镜像双胞胎与错误放置层（A/B 只差少数字段的两套 CRUD、过度分层、domain 调 client 工具）                           | 0              |
+| E    | 数据模型与序列化冗余（Row→Domain→Wire 三份同构手抄映射、各资源重复分页筛选解析器）                                       | 0              |
+| F    | 前端交互/契约现代化（URL search params 重复编解码、storage JSON 无 Zod 解析、useEffect 异步竞态）                        | 0              |
+
+---
+
+## 9. 阶段二下一个候选观察池（未立项，仅供下次挖掘起点参考）
+
+> 每条只写**已读代码确认的现象与出处文件**，不写未经核实的猜测。立项后才移入第 3 节。
+
+- 公开二进制/feed 走 oRPC 信封 + `RESOURCE_STREAM_HEADER` 队列偷换（种子
+  S1，证据：`create-server-client.ts:230-245`、`image.controller.ts:102,168`、`feeds.controller.ts:63`、`media-resource.ts`、`sayaka/server/unwrap.ts:222-260`）。→
+  进阶段二后第 1 个做。
+- 管理端双缓存源（`admin/settings/layout.tsx` clientLoader + Outlet context vs `useSettingsCard` 的 `savedSource` 本地
+  state）与 20 处重复 `guardLoader`（种子 S2）。
+- `ActionFailure` / `LocalizedHttpException` / `DomainError` / `localizedOrpcError` 四套错误类并存，且
+  `leaked-response.ts` 用 `err.message === '' && err.cause instanceof Response` 捞暗号（种子 S3，S1 删资源流旁路后删
+  `leaked-response.ts`）。
+- sayaka `cookie-relay.ts` 仅 `isHtmlContentType` 才转发 `Set-Cookie`；sayaka/server 的 `wp-decoy.ts` 20
+  行逐字重复、`trailing-slash.ts` 95% 重复（种子 S4）。
+- i18n `ui/en-US.ts`（3344 行）等 4 个巨型文件强绑同一 `UiMessages` 类型，且每个错误 descriptor 都带英文
+  `fallbackMessage` 上 wire（可作为后期候选，优先级低于 1～6 结构问题）。
+- `useSettingsCard` 之外仍可能存在手写受控表单字符串拼接、`filter-fields.ts` 系列重复 URL 编解码逻辑（待实证后再立项）。
