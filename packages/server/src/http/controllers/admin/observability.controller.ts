@@ -3,6 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminObservabilityContract } from '@kobato/api/rpc/admin/observability'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { currentObservabilityAssetFingerprint } from '@kobato/server/domains/observability/assets'
@@ -21,7 +22,6 @@ import {
 } from '@kobato/server/domains/observability/runtime-manager'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { safeBigInt } from '@kobato/server/infra/coerce'
 import { DomainError, carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/errors'
 
 function readSavedSite(context: AuthedHandlerContext): ObservabilitySettingsSlice | null {
@@ -40,9 +40,10 @@ function requireSavedSite(context: AuthedHandlerContext): ObservabilitySettingsS
 }
 
 function settingsWriter(context: AuthedHandlerContext) {
-  const editorId = safeBigInt(context.viewer.id)
-  return (patch: { rumClientToken?: string; provisionedFingerprint?: string; verifiedFingerprint?: string }) =>
-    updateBlogSettingsSection(context.db, 'observability', { observability: patch }, editorId).then(() => undefined)
+  const editorId = idFromString(context.viewer.id)
+  return async (patch: { rumClientToken?: string; provisionedFingerprint?: string; verifiedFingerprint?: string }) => {
+    await updateBlogSettingsSection(context.db, 'observability', { observability: patch }, editorId)
+  }
 }
 
 function provisionFailureDescriptor(error: unknown): ErrorMessageDescriptor {

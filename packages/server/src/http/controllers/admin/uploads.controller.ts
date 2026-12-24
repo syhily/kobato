@@ -27,6 +27,7 @@ import {
   localizedOrpcErrorDescriptor,
   rateLimitByIp,
 } from '@kobato/server/http/orpc-base'
+import { uploadRequiresAdmin } from '@kobato/server/http/staged-upload-claim'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementAuthed({
@@ -40,8 +41,7 @@ const createImpl = implementAuthed({ create: adminUploadsContract.create }).use(
 )
 
 function ensureCreateRole(context: AuthedHandlerContext, input: AdminUploadCreateInput): void {
-  const adminOnly = input.kind !== 'image' || input.metadata.kind !== 'generic'
-  if (adminOnly && !hasAtLeast(context.viewer.role, 'admin')) {
+  if (uploadRequiresAdmin(input) && !hasAtLeast(context.viewer.role, 'admin')) {
     throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
   }
 }

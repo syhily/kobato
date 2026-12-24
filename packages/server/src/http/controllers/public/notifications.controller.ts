@@ -1,3 +1,4 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { notificationsContract } from '@kobato/api/rpc/public/notifications'
 import {
   countUnreadNotifications,
@@ -10,40 +11,40 @@ import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '
 const impl = implementAuthed(notificationsContract)
 
 const list = impl.list.handler(({ input, context }) =>
-  listInbox(context.db, Number(context.viewer.id), {
+  listInbox(context.db, idFromString(context.viewer.id), {
     tab: input.tab,
-    cursor: input.cursor !== undefined ? Number(input.cursor) : undefined,
+    cursor: input.cursor !== undefined ? idFromString(input.cursor) : undefined,
     limit: input.limit,
     locale: context.localization.locale,
   }),
 )
 
 const unread = impl.unreadCount.handler(({ context }) => ({
-  count: countUnreadNotifications(context.db, Number(context.viewer.id)),
+  count: countUnreadNotifications(context.db, idFromString(context.viewer.id)),
 }))
 
 const markReadProc = impl.markRead.handler(({ input, context }) => {
-  const userId = Number(context.viewer.id)
+  const userId = idFromString(context.viewer.id)
   markNotificationsRead(
     context.db,
     userId,
-    input.ids?.map((id) => Number(id)),
+    input.ids?.map((id) => idFromString(id)),
   )
   return { count: countUnreadNotifications(context.db, userId) }
 })
 
 const markUnreadProc = impl.markUnread.handler(({ input, context }) => {
-  const userId = Number(context.viewer.id)
+  const userId = idFromString(context.viewer.id)
   markNotificationsUnread(
     context.db,
     userId,
-    input.ids.map((id) => Number(id)),
+    input.ids.map((id) => idFromString(id)),
   )
   return { count: countUnreadNotifications(context.db, userId) }
 })
 
 const thread = impl.thread.handler(({ input, context }) =>
-  getThread(context.db, context.viewer, Number(input.threadId), context.localization.locale),
+  getThread(context.db, context.viewer, idFromString(input.threadId), context.localization.locale),
 )
 
 const reply = impl
@@ -51,7 +52,7 @@ const reply = impl
   .use(notificationReplyRateLimit)
   .reply.handler(async ({ input, context }) => {
     const result = await replyToThread(context.db, context.viewer, {
-      threadId: Number(input.threadId),
+      threadId: idFromString(input.threadId),
       body: input.body,
     })
     return { message: result.message, threadId: String(result.threadId) }

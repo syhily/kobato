@@ -38,12 +38,13 @@ export interface ClaimedStagedUpload<K extends UploadCreateInput['kind']> {
   payload: Extract<UploadCreateInput, { kind: K }>
 }
 
-function orpcErrorStatus(error: unknown): number {
-  if (!(error instanceof ORPCError)) {
-    return 500
-  }
+function orpcErrorStatus(error: { code: string }): number {
   const status: unknown = Reflect.get(COMMON_ERROR_STATUSES, error.code)
   return typeof status === 'number' ? status : 500
+}
+
+export function uploadRequiresAdmin(payload: UploadCreateInput): boolean {
+  return payload.kind !== 'setupBackup' && (payload.kind !== 'image' || payload.metadata.kind !== 'generic')
 }
 
 function hasPayloadKind<K extends UploadCreateInput['kind']>(
@@ -62,16 +63,6 @@ function isDefinitiveDomainRejection(error: unknown): boolean {
   }
   const status = orpcErrorStatus(error)
   return status >= 400 && status < 500
-}
-
-function ensureClaimRole(context: HandlerContext, payload: UploadCreateInput): void {
-  if (payload.kind === 'setupBackup') {
-    return
-  }
-  const adminOnly = payload.kind !== 'image' || payload.metadata.kind !== 'generic'
-  if (adminOnly && (context.viewer === null || !hasAtLeast(context.viewer.role, 'admin'))) {
-    throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
-  }
 }
 
 export async function claimedFile<K extends UploadCreateInput['kind']>(claimed: ClaimedStagedUpload<K>): Promise<File> {
@@ -103,7 +94,12 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
         if (record.size !== record.payload.file.byteLength) {
           throw localizedOrpcError(context, 'CONFLICT', 'uploads.error.incomplete')
         }
-        ensureClaimRole(context, record.payload)
+        if (
+          uploadRequiresAdmin(record.payload) &&
+          (context.viewer === null || !hasAtLeast(context.viewer.role, 'admin'))
+        ) {
+          throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
+        }
         if (record.payload.kind === 'branding') {
           assertBrandingSlot(record.payload.slot)
         }

@@ -1,3 +1,4 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminNotificationsContract } from '@kobato/api/rpc/admin/notifications'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
@@ -6,7 +7,7 @@ import { implementAdmin } from '@kobato/server/http/orpc-base'
 const impl = implementAdmin(adminNotificationsContract)
 
 const sendDirect = impl.sendDirect.handler(({ input, context }) => {
-  const row = sendDirectMessage(context.db, Number(context.viewer.id), Number(input.userId), {
+  const row = sendDirectMessage(context.db, idFromString(context.viewer.id), idFromString(input.userId), {
     title: input.title,
     body: input.body,
   })
@@ -19,7 +20,7 @@ const sendDirect = impl.sendDirect.handler(({ input, context }) => {
 })
 
 const sendBroadcastProc = impl.sendBroadcast.handler(({ input, context }) => {
-  const row = sendBroadcast(context.db, Number(context.viewer.id), {
+  const row = sendBroadcast(context.db, idFromString(context.viewer.id), {
     title: input.title,
     body: input.body,
     replyable: input.replyable,
@@ -33,7 +34,7 @@ const sendBroadcastProc = impl.sendBroadcast.handler(({ input, context }) => {
 })
 
 const recall = impl.recall.handler(({ input, context }) => {
-  const result = recallMessage(context.db, Number(input.id))
+  const result = recallMessage(context.db, idFromString(input.id))
   if (result.newlyRecalled) {
     recordAuditEventFromContext(context, {
       action: result.kind === 'broadcast' ? 'notification_broadcast_recalled' : 'notification_admin_recalled',

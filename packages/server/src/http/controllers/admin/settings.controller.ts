@@ -1,5 +1,6 @@
 import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { projectSectionUpdateEnvelope } from '@kobato/server/domains/settings/admin-projection'
@@ -8,13 +9,12 @@ import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/doma
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
 import { isStorageMigrationActive } from '@kobato/server/domains/storage/s3-migration'
 import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { safeBigInt } from '@kobato/server/infra/coerce'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementAdmin(adminSettingsContract)
 
 const update = impl.update.handler(async ({ input, context }) => {
-  const editorId = safeBigInt(context.viewer.id)
+  const editorId = idFromString(context.viewer.id)
   const { bundle, warnings } = await updateBlogSettingsSection(context.db, input.section, input.payload, editorId, {
     isStorageMigrationActive: () => isStorageMigrationActive(context.db),
   })
