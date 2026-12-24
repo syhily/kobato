@@ -1,6 +1,6 @@
 import { image } from '@kobato/db/sqlite/schema/media'
 import { buildObjectKey } from '@kobato/server/domains/media/images/key'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
@@ -38,7 +38,7 @@ const insertImageMock = vi.mocked(insertImage)
 const db = getTestDb()
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   vi.clearAllMocks()
   processImageBufferMock.mockImplementation(async ({ buffer }: { buffer: Buffer }) => ({
@@ -51,7 +51,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 

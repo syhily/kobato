@@ -3,9 +3,9 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { countEntryFiles, wipeCache } from '@kobato/server/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
 import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -53,10 +53,10 @@ async function callSitemap(input: Record<string, unknown>): Promise<Response> {
 
 beforeEach(async () => {
   throughSpy.mockClear()
-  __resetRateLimitsForTests()
+  clearRateLimits()
   await clearAllTables(db)
   await wipeCache()
-  __resetMemoryCacheForTests()
+  wipeMemoryCache()
   resetCacheCounterMemo()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })

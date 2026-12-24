@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
+import { setStorageDirOverride } from '@kobato/server/infra/data-paths'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { localBackend, resolveLocalPath } from '@kobato/server/infra/storage/backends/local'
@@ -10,10 +10,10 @@ import { Readable } from 'node:stream'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const root = mkdtempSync(join(tmpdir(), 'local-storage-'))
-__setStorageDirForTests(root)
+setStorageDirOverride(root)
 
 afterAll(() => {
-  __setStorageDirForTests(null)
+  setStorageDirOverride(null)
   rmSync(root, { recursive: true, force: true })
 })
 

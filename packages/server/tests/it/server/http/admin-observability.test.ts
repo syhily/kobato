@@ -10,7 +10,7 @@ import {
   observabilityConnectionFingerprint,
 } from '@kobato/server/domains/observability/config'
 import {
-  __resetObservabilityRuntimeForTests,
+  resetObservabilityRuntime,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
@@ -144,7 +144,7 @@ async function storedObservability(): Promise<{
 beforeEach(async () => {
   await clearAllTables(db)
   resetBlogSettingsForTests()
-  __resetObservabilityRuntimeForTests()
+  resetObservabilityRuntime()
   initAllBatchers(getTestDatabaseHandle())
   runtimeMock.startTraceRuntime.mockReset()
   runtimeMock.stopTraceRuntime.mockReset()
@@ -167,7 +167,7 @@ afterEach(async () => {
   await resetAllBatchers()
   vi.unstubAllGlobals()
   resetBlogSettingsForTests()
-  __resetObservabilityRuntimeForTests()
+  resetObservabilityRuntime()
 })
 
 describe('admin.observability.testConnection', () => {

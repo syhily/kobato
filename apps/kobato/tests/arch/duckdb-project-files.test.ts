@@ -16,7 +16,7 @@ const ENGINE_MARKERS = [
   'closeTestAnalyticsDb',
   'closeAnalyticsDatabase',
   'DuckDBInstance',
-  '__adoptAnalyticsHandleForTests',
+  'adoptAnalyticsHandle',
   'initAnalyticsDatabase(',
   'runDuckDbSelfCheck',
 ]

@@ -7,7 +7,7 @@ import {
   renderMusicPlayerCard,
 } from '@kobato/document/headless/cards/music-player'
 import { MusicPlayerCard } from '@kobato/sdk/cards/music-player/music-player'
-import { __resetProgrammaticVolumeSupportForTests } from '@kobato/sdk/cards/use-music-playback'
+import { resetProgrammaticVolumeSupport } from '@kobato/sdk/cards/use-music-playback'
 import { wrapWithInklingHost } from '@kobato/sdk/tests/utils/host'
 import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
 import { diffHtmlStructures, structureFromHtml } from '@kobato/test/dom-structure'
@@ -138,7 +138,7 @@ describe('cards/music-player/music-player', () => {
         void Promise.resolve(value)
       },
     })
-    __resetProgrammaticVolumeSupportForTests()
+    resetProgrammaticVolumeSupport()
     try {
       const html = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} />))
       expect(html).not.toContain('aria-label="音量"')
@@ -147,7 +147,7 @@ describe('cards/music-player/music-player', () => {
       if (original) {
         Object.defineProperty(window.HTMLMediaElement.prototype, 'volume', original)
       }
-      __resetProgrammaticVolumeSupportForTests()
+      resetProgrammaticVolumeSupport()
     }
   })
 

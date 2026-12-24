@@ -3,7 +3,7 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -27,7 +27,7 @@ async function seedUser(role: 'admin' | 'visitor', name: string): Promise<number
 beforeEach(async () => {
   await flushAuditLog()
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
 })
 
 async function callJson(

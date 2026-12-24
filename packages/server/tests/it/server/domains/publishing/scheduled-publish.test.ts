@@ -6,7 +6,7 @@ import { rescheduleScheduledPublish } from '@kobato/server/domains/publishing/sc
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
-import { __resetCacheCountersForTests, bumpCounter, getCounter, set } from '@kobato/server/infra/cache/registry'
+import { resetCacheCounterMemo, bumpCounter, getCounter, set } from '@kobato/server/infra/cache/registry'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -71,7 +71,7 @@ beforeEach(async () => {
   vi.useFakeTimers()
   stopAllScheduledJobs()
   await clearAllTables(db)
-  __resetCacheCountersForTests()
+  resetCacheCounterMemo()
 })
 
 afterEach(() => {

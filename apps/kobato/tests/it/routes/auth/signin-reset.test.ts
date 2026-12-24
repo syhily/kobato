@@ -8,7 +8,7 @@ import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { issueResetToken } from '@kobato/server/domains/identity/verification-tokens'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { makeRouteContext } from '@tests/utils/context'
@@ -39,7 +39,7 @@ beforeEach(async () => {
     password: 'not-a-real-hash',
     role: 'admin',
   })
-  __resetRateLimitsForTests()
+  clearRateLimits()
   testSession = makeSession({})
   testSession.set('csrfToken', CSRF_TOKEN)
   testSession.markClean()

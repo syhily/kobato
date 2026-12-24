@@ -103,7 +103,7 @@ function runtime(): RumRuntimeState {
   return state
 }
 
-export function __resetRumForTests(): void {
+export function resetRumRuntime(): void {
   const existing: unknown = Reflect.get(globalThis, RUM_RUNTIME_KEY)
   if (isRumRuntimeState(existing)) {
     stopStatusPolling(existing)
@@ -243,7 +243,7 @@ export function stopRum(): void {
   state.route = null
 }
 
-export async function __pollRumStatusForTests(): Promise<void> {
+export async function awaitRumStatusPoll(): Promise<void> {
   const state = runtime()
   while (state.pollInFlight) {
     await new Promise((resolve) => setTimeout(resolve, 0))

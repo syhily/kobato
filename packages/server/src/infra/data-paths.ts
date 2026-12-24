@@ -13,24 +13,24 @@ export const MAXMIND_META_PATH = path.resolve(DATA_PATH, 'maxmind', 'GeoLite2-Ci
 export const STORAGE_DIR = path.resolve(DATA_PATH, 'storage')
 export const UPLOADS_DIR = path.resolve(DATA_PATH, 'uploads')
 
-let storageDirForTests: string | null = null
+let storageDirOverride: string | null = null
 
-export function __setStorageDirForTests(dir: string | null): void {
-  storageDirForTests = dir
+export function setStorageDirOverride(dir: string | null): void {
+  storageDirOverride = dir
 }
 
 export function storageDir(): string {
-  return storageDirForTests ?? STORAGE_DIR
+  return storageDirOverride ?? STORAGE_DIR
 }
 
-let uploadsDirForTests: string | null = null
+let uploadsDirOverride: string | null = null
 
-export function __setUploadsDirForTests(dir: string | null): void {
-  uploadsDirForTests = dir
+export function setUploadsDirOverride(dir: string | null): void {
+  uploadsDirOverride = dir
 }
 
 export function uploadsDir(): string {
-  return uploadsDirForTests ?? UPLOADS_DIR
+  return uploadsDirOverride ?? UPLOADS_DIR
 }
 
 export function isPathInside(target: string, root: string): boolean {

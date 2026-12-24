@@ -1,11 +1,5 @@
 import { logger, root } from '@kobato/server/infra/logger'
-import {
-  __resetLogSinkForTests,
-  clearLogSink,
-  pushLogLine,
-  setLogSink,
-  type LogSink,
-} from '@kobato/server/infra/logger/sink'
+import { resetLogSink, clearLogSink, pushLogLine, setLogSink, type LogSink } from '@kobato/server/infra/logger/sink'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 
 const originalRootLevel = root.level
@@ -14,7 +8,7 @@ let stdoutSpy: MockInstance<typeof process.stdout.write> | undefined
 let stdoutLines: string[] = []
 
 beforeEach(() => {
-  __resetLogSinkForTests()
+  resetLogSink()
   root.level = 'debug'
   stdoutLines = []
   stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(((chunk: unknown) => {
@@ -25,7 +19,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
-  __resetLogSinkForTests()
+  resetLogSink()
   root.level = originalRootLevel
   stdoutSpy?.mockRestore()
   stdoutSpy = undefined

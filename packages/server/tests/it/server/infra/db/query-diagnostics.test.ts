@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { startQueryDiagnostics, stopQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import diagnostics_channel from 'node:diagnostics_channel'
@@ -26,7 +26,7 @@ afterAll(() => {
 })
 
 beforeEach(() => {
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
   messages.length = 0
   stopQueryDiagnostics()
 })
@@ -46,7 +46,7 @@ describe("'sqlite.db.query' diagnostics channel", () => {
 
     getTestDb().all(sql`SELECT ${'s3cret-bound-value'} AS v, ${42} AS n`)
 
-    const entry = __logCaptureForTests().find((e) => e.scope === 'db.query' && e.msg === 'sqlite query')
+    const entry = capturedLogs().find((e) => e.scope === 'db.query' && e.msg === 'sqlite query')
     expect(entry).toBeDefined()
     expect(entry!.level).toBe('debug')
     const logged = entry!.ctx.sql
@@ -62,13 +62,13 @@ describe("'sqlite.db.query' diagnostics channel", () => {
 
     getTestDb().all(sql`SELECT ${'should-not-be-logged'} AS v`)
 
-    expect(__logCaptureForTests().filter((e) => e.scope === 'db.query')).toEqual([])
+    expect(capturedLogs().filter((e) => e.scope === 'db.query')).toEqual([])
   })
 
   it('does not duplicate log lines when modules re-evaluate, and unsubscribes from a re-evaluated module', async () => {
     startQueryDiagnostics({ enabledInTests: true })
     getTestDb().all(sql`SELECT 1 AS baseline`)
-    const baselineLogs = __logCaptureForTests().filter((e) => e.scope === 'db.query').length
+    const baselineLogs = capturedLogs().filter((e) => e.scope === 'db.query').length
     expect(baselineLogs).toBe(1)
 
     for (let i = 0; i < 3; i += 1) {
@@ -77,15 +77,15 @@ describe("'sqlite.db.query' diagnostics channel", () => {
       reloaded.startQueryDiagnostics({ enabledInTests: true })
     }
 
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     getTestDb().all(sql`SELECT 2 AS after_reload`)
-    const afterReloadLogs = __logCaptureForTests().filter((e) => e.scope === 'db.query')
+    const afterReloadLogs = capturedLogs().filter((e) => e.scope === 'db.query')
     expect(afterReloadLogs).toHaveLength(1)
 
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     const reloaded = await import('@kobato/server/infra/db/query-diagnostics')
     reloaded.stopQueryDiagnostics()
     getTestDb().all(sql`SELECT 3 AS after_stop`)
-    expect(__logCaptureForTests().filter((e) => e.scope === 'db.query')).toHaveLength(0)
+    expect(capturedLogs().filter((e) => e.scope === 'db.query')).toHaveLength(0)
   })
 })

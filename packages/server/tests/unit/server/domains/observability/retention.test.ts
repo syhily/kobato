@@ -32,7 +32,7 @@ afterAll(() => {
 
 import { O2ClientError } from '@kobato/server/domains/observability/o2-client'
 import {
-  __resetObservabilityRetentionForTests,
+  clearObservabilityRetentionQueue,
   isKobatoOwnedStream,
   syncObservabilityRetention,
 } from '@kobato/server/domains/observability/retention'
@@ -85,12 +85,12 @@ beforeEach(() => {
       setStreamRetention: clientMock.setStreamRetention,
     }),
   )
-  __resetObservabilityRetentionForTests()
+  clearObservabilityRetentionQueue()
 })
 
 afterEach(() => {
   resetBlogSettingsForTests()
-  __resetObservabilityRetentionForTests()
+  clearObservabilityRetentionQueue()
 })
 
 describe('isKobatoOwnedStream', () => {

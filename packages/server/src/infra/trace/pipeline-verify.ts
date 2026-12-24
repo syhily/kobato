@@ -147,7 +147,7 @@ export async function verifyRumPrivacyPipeline(
   }
 }
 
-export const __pipelineVerification = {
+export const pipelineVerification = {
   verifiedPipeline,
   verifiedFunctionBody,
   description: RUM_PRIVACY_PIPELINE_DESCRIPTION,

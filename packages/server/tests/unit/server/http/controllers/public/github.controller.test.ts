@@ -1,16 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { githubRouter } from '@kobato/server/http/controllers/public/github.controller'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
-import { __flushCacheWritesForTests, clear } from '@kobato/server/infra/cache/registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
+import { flushPendingCacheWrites, clear } from '@kobato/server/infra/cache/registry'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
-__setDnsLookupForTests(dnsSeam)
+setDnsLookupOverride(dnsSeam)
 
 const { RPCHandler } = await import('@orpc/server/fetch')
 const handler = new RPCHandler(githubRouter)
@@ -35,12 +35,12 @@ describe('github controller', () => {
 
   beforeEach(async () => {
     mockFetch.reset()
-    __resetRateLimitsForTests()
+    clearRateLimits()
     globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
-    await __flushCacheWritesForTests()
+    await flushPendingCacheWrites()
     clear('githubAvatar')
     clear('githubRelease')
-    __resetMemoryCacheForTests()
+    wipeMemoryCache()
   })
 
   it('avatar returns the data URL produced by the domain service', async () => {

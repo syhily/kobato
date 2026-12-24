@@ -9,7 +9,7 @@ import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/no
 import { user } from '@kobato/db/sqlite/schema/user'
 import { recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
 import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertArray, assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -66,7 +66,7 @@ function messageTableCount(): number {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 describe('notifications / retention prune', () => {
@@ -214,7 +214,7 @@ describe('notifications / retention prune', () => {
     runDbMaintenance(getTestDatabaseHandle())
 
     expect(messageExists(row.id)).toBe(false)
-    const entry = __logCaptureForTests().find((entry) => entry.msg === 'database maintenance completed')
+    const entry = capturedLogs().find((entry) => entry.msg === 'database maintenance completed')
     expect(entry).toBeDefined()
     expect(entry!.level).toBe('info')
     expect(entry!.ctx).toMatchObject({ notificationRecipientsPruned: 1, notificationsPruned: 1 })

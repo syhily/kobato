@@ -11,8 +11,8 @@ import {
   StagedUploadAppendError,
   StagedUploadBusyError,
   StagedUploadInvalidIdError,
-  __resetStagedUploadsForTests,
-  __stagedUploadTurnCountForTests,
+  resetStagedUploadTurns,
+  stagedUploadTurnCount,
   appendStagedUpload,
   createStagedUpload,
   readStagedUpload,
@@ -382,7 +382,7 @@ describe('staged upload store — turn map cleanup', () => {
 
       await removeStagedUpload(record)
       await vi.advanceTimersByTimeAsync(0)
-      expect(__stagedUploadTurnCountForTests()).toBe(0)
+      expect(stagedUploadTurnCount()).toBe(0)
     }
   })
 
@@ -415,7 +415,7 @@ describe('staged upload store — turn map cleanup', () => {
     expect(order).toEqual(['holder', 'late'])
 
     await vi.advanceTimersByTimeAsync(0)
-    expect(__stagedUploadTurnCountForTests()).toBe(0)
+    expect(stagedUploadTurnCount()).toBe(0)
   })
 })
 
@@ -426,7 +426,7 @@ describe('staged upload store — restart recovery', () => {
       await createStagedUpload({ scope: 'admin', ownerKey: 'owner-1', payload: adminPayload(64) })
     }
 
-    __resetStagedUploadsForTests()
+    resetStagedUploadTurns()
 
     expect(await readStagedUpload(first.id)).toEqual({ ...first, size: 0 })
     await expect(withStagedUpload(first.id, async (record) => record?.id)).resolves.toBe(first.id)

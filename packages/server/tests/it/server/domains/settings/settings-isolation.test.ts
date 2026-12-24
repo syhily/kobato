@@ -1,5 +1,5 @@
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
+import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 beforeEach(async () => {
-  __clearSectionChangeHandlersForTests()
+  clearSectionChangeHandlers()
   await clearAllTables(db)
   resetBlogSettingsForTests()
 })

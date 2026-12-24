@@ -5,7 +5,7 @@ import { serve } from '@hono/node-server'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { configureMiddleware } from '@kobato/server/http/middleware-pipeline'
-import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
+import { setStorageDirOverride } from '@kobato/server/infra/data-paths'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { Hono } from 'hono'
@@ -22,7 +22,7 @@ const FONT_HASH = 'a'.repeat(64)
 const FONT_BYTES = new Uint8Array(2048).map((_, index) => index & 0xff)
 
 const root = mkdtempSync(join(tmpdir(), 'media-stream-compression-'))
-__setStorageDirForTests(root)
+setStorageDirOverride(root)
 
 let server: ServerType
 let rpcUrl: string
@@ -44,7 +44,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()))
-  __setStorageDirForTests(null)
+  setStorageDirOverride(null)
   rmSync(root, { recursive: true, force: true })
 })
 

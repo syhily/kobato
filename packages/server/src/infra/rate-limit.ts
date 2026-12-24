@@ -2,10 +2,9 @@ import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/setti
 import type { RateLimiter, RateLimitResult as RateLimitDecision } from '@orpc/ratelimit'
 
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
+import { globalSlot } from '@kobato/server/infra/global-slot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
-import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { createHash } from 'node:crypto'
 import { isIPv6 } from 'node:net'
 
@@ -93,8 +92,11 @@ export class RateLimitWindowStore {
   }
 }
 
-const windowsInstanceKey = defineSharedInstance<RateLimitWindowStore>('infra/rate-limit.windows')
-const windows = sharedInstance(windowsInstanceKey, () => new RateLimitWindowStore())
+const windows = globalSlot(
+  Symbol.for('kobato.server.rate-limit.windows'),
+  () => new RateLimitWindowStore(),
+  (v): v is RateLimitWindowStore => v instanceof RateLimitWindowStore,
+)
 
 function hashEmail(email: string): string {
   const normalized = email.trim().toLowerCase()
@@ -159,13 +161,11 @@ export function rateLimitEntryCount(): number {
   return windows.entryCount()
 }
 
-export function __resetRateLimitsForTests(): void {
+export function clearRateLimits(): void {
   windows.clear()
 }
 
-registerProductStateReset(__resetRateLimitsForTests)
-
-export function __rateLimitKeysForTests(): string[] {
+export function listRateLimitKeys(): string[] {
   return windows.keys()
 }
 

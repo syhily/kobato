@@ -3,7 +3,6 @@ import { RUM_PRIVACY_VRL_SHA256 } from '@kobato/server/floor/settings/telemetry/
 import { secretHmac } from '@kobato/server/infra/crypto/secret-encryption'
 import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
 import { getLogger } from '@kobato/server/infra/logger'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -90,8 +89,6 @@ export function currentObservabilityAssetFingerprint(): string | null {
   }
 }
 
-function __resetObservabilityAssetsForTests(): void {
+export function resetObservabilityAssetsCache(): void {
   cached = undefined
 }
-
-registerProductStateReset(__resetObservabilityAssetsForTests)

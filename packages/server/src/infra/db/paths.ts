@@ -4,7 +4,7 @@ import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distributi
 
 let testPaths: { database: string; analytics: string } | null = null
 
-export function __setEnginePathsForTests(paths: { database: string; analytics: string } | null): void {
+export function setEnginePathsOverride(paths: { database: string; analytics: string } | null): void {
   testPaths = paths
 }
 

@@ -6,9 +6,9 @@ import type {
 } from '@kobato/server/infra/trace/config'
 
 import { traceEnvironment } from '@kobato/server/infra/trace/config'
-import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade } from '@kobato/server/infra/trace/facade'
 import {
-  __resetFrontendGateForTests,
+  resetFrontendGate,
   activateFrontendGate,
   deactivateFrontendGate,
   verifiedFrontendBootstrap,
@@ -54,14 +54,14 @@ function resolution(): TraceConfigResolution {
 beforeEach(() => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
-  __resetFrontendGateForTests()
+  resetTraceFacade()
+  resetFrontendGate()
 })
 
 afterEach(async () => {
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
-  __resetFrontendGateForTests()
+  resetTraceFacade()
+  resetFrontendGate()
   vi.unstubAllEnvs()
 })
 

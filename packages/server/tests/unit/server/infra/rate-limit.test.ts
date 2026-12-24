@@ -1,6 +1,6 @@
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import {
   tryRateLimit,
   tryInviteRateLimit,
@@ -27,7 +27,7 @@ import {
   tryKeyedRateLimit,
   rateLimitEntryCount,
   rateLimitIpKey,
-  __resetRateLimitsForTests,
+  clearRateLimits,
   type RateLimitResult,
 } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -38,11 +38,11 @@ const T0 = new Date('2026-01-01T00:00:00.000Z').getTime()
 
 describe('rate-limit', () => {
   beforeEach(() => {
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     vi.useFakeTimers()
     vi.setSystemTime(T0)
     vi.clearAllMocks()
-    __resetRateLimitsForTests()
+    clearRateLimits()
   })
 
   afterEach(() => {
@@ -104,7 +104,7 @@ describe('rate-limit', () => {
     vi.setSystemTime(T0 + 61_000)
     await tryKeyedRateLimit('spray:new', bucket)
     expect(rateLimitEntryCount()).toBe(1)
-    expect(__logCaptureForTests().some((e) => e.level === 'warn')).toBe(false)
+    expect(capturedLogs().some((e) => e.level === 'warn')).toBe(false)
   })
 
   it('evicts the oldest windows and warns when the map is full of live entries', async () => {
@@ -114,7 +114,7 @@ describe('rate-limit', () => {
     }
     await tryKeyedRateLimit('spray:overflow', bucket)
     expect(rateLimitEntryCount()).toBe(10_000)
-    expect(__logCaptureForTests().filter((e) => e.level === 'warn')).toHaveLength(1)
+    expect(capturedLogs().filter((e) => e.level === 'warn')).toHaveLength(1)
     expect(await tryKeyedRateLimit('spray:overflow', bucket)).toEqual({ count: 2, exceeded: false })
     expect(await tryKeyedRateLimit('spray:0', bucket)).toEqual({ count: 1, exceeded: false })
   })

@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { runBootSteps, type BootStep } from '@kobato/server/bootstrap/boot-steps'
-import { __installDevHostStateForTests, __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
+import { enableDevHostState, disableDevHostState } from '@kobato/server/infra/dev-host-state'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ function recordingCtx(): { db: Database } {
 }
 
 afterEach(() => {
-  __resetDevHostStateForTests()
+  disableDevHostState()
 })
 
 function recordingStep(name: string, runs: string[], options: { once?: boolean } = {}): BootStep {
@@ -43,7 +43,7 @@ function detachedStep(name: string, detached: Promise<void>): BootStep {
 
 describe('bootstrap/boot-steps — runBootSteps', () => {
   it('runs the steps in order and reports the executed names', async () => {
-    __installDevHostStateForTests()
+    enableDevHostState()
     const runs: string[] = []
     const steps = [recordingStep('a', runs), recordingStep('b', runs), recordingStep('c', runs)]
 
@@ -54,7 +54,7 @@ describe('bootstrap/boot-steps — runBootSteps', () => {
   })
 
   it('skips the once steps after a completed run and marks the flag', async () => {
-    const state = __installDevHostStateForTests()
+    const state = enableDevHostState()
     const runs: string[] = []
     const steps = [recordingStep('once-a', runs, { once: true }), recordingStep('always-b', runs)]
 
@@ -65,7 +65,7 @@ describe('bootstrap/boot-steps — runBootSteps', () => {
   })
 
   it('aborts at the first failing step, skips the later steps, and leaves the once steps pending', async () => {
-    const state = __installDevHostStateForTests()
+    const state = enableDevHostState()
     const runs: string[] = []
     const failure = new Error('step exploded')
     const steps = [
@@ -86,7 +86,7 @@ describe('bootstrap/boot-steps — runBootSteps', () => {
   })
 
   it('resolves past a detached step without awaiting its promise', async () => {
-    __installDevHostStateForTests()
+    enableDevHostState()
     let resolveDetached!: () => void
     const detached = new Promise<void>((resolve) => {
       resolveDetached = resolve

@@ -1,5 +1,5 @@
 import {
-  __clearSectionChangeHandlersForTests,
+  clearSectionChangeHandlers,
   registerSectionChangeHandler,
   runAllSectionChangeHandlers,
   sectionChangeHandler,
@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('server/domains/settings/services/section-changes', () => {
   beforeEach(() => {
-    __clearSectionChangeHandlersForTests()
+    clearSectionChangeHandlers()
   })
 
   it('is empty before registration (no import-time side effects)', () => {
@@ -37,7 +37,7 @@ describe('server/domains/settings/services/section-changes', () => {
   it('clears all registrations (the test seam)', () => {
     registerSectionChangeHandler('backup', vi.fn())
     registerSectionChangeHandler('limits', vi.fn())
-    __clearSectionChangeHandlersForTests()
+    clearSectionChangeHandlers()
 
     expect(sectionChangeHandler('backup')).toBeUndefined()
     expect(sectionChangeHandler('limits')).toBeUndefined()

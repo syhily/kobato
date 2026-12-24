@@ -5,8 +5,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const {
-  __resetJobHandleForTests,
-  __resetJobRegistrationsForTests,
+  clearJobHandleGetter,
+  clearJobRegistrations,
   jobDb,
   jobHandle,
   registerJob,
@@ -14,8 +14,7 @@ const {
   startAllRegisteredJobs,
   stopAllScheduledJobs,
 } = await import('@kobato/server/infra/job-registry')
-const { __installDevHostStateForTests, __resetDevHostStateForTests } =
-  await import('@kobato/server/infra/dev-host-state')
+const { enableDevHostState, disableDevHostState } = await import('@kobato/server/infra/dev-host-state')
 
 const fakeClient = new DatabaseSync(':memory:')
 function fakeHandle(db: Database): SqliteEngine {
@@ -27,14 +26,14 @@ describe('job registry', () => {
     vi.useFakeTimers()
     vi.clearAllMocks()
     stopAllScheduledJobs()
-    __resetJobRegistrationsForTests()
-    __resetJobHandleForTests()
+    clearJobRegistrations()
+    clearJobHandleGetter()
   })
 
   afterEach(() => {
     stopAllScheduledJobs()
-    __resetJobRegistrationsForTests()
-    __resetDevHostStateForTests()
+    clearJobRegistrations()
+    disableDevHostState()
     vi.resetModules()
     vi.useRealTimers()
   })
@@ -216,7 +215,7 @@ describe('job registry', () => {
     const db: Database = drizzle.mock()
     const run = vi.fn()
     const handle = { getDatabaseHandle: () => fakeHandle(db) }
-    __installDevHostStateForTests()
+    enableDevHostState()
     vi.resetModules()
     const first = await import('@kobato/server/infra/job-registry')
     first.setJobHandleGetter(handle)
@@ -233,6 +232,6 @@ describe('job registry', () => {
 
     vi.advanceTimersByTime(10_000)
     expect(run).toHaveBeenCalledTimes(1)
-    __resetJobRegistrationsForTests()
+    clearJobRegistrations()
   })
 })

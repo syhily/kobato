@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
-import { __resetFrontendGateForTests, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
+import { resetFrontendGate, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -13,11 +13,11 @@ const RELAY = {
 } as const
 
 beforeEach(() => {
-  __resetFrontendGateForTests()
+  resetFrontendGate()
 })
 
 afterEach(() => {
-  __resetFrontendGateForTests()
+  resetFrontendGate()
 })
 
 function activate(): void {

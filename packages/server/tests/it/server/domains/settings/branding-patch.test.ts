@@ -1,5 +1,5 @@
 import { setting } from '@kobato/db/sqlite/schema/config'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
+import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/service'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -32,7 +32,7 @@ const SAMPLE_REF = {
 }
 
 beforeEach(async () => {
-  __clearSectionChangeHandlersForTests()
+  clearSectionChangeHandlers()
   await clearAllTables(db)
   resetBlogSettingsForTests()
 

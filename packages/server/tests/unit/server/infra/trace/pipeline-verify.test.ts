@@ -7,7 +7,7 @@ import {
   RUM_PRIVACY_PIPELINE_NAME,
 } from '@kobato/server/floor/settings/telemetry/pipeline'
 import {
-  __pipelineVerification,
+  pipelineVerification,
   canonicalFunctionBody,
   sha256Text,
   verifyRumPrivacyPipeline,
@@ -101,15 +101,15 @@ afterEach(() => {
 
 describe('RUM privacy pipeline verifier', () => {
   it('accepts the named, enabled, versioned, wired after_flatten pipeline and exact function hash', () => {
-    expect(__pipelineVerification.verifiedPipeline(pipeline(), 'default')).toBe(true)
-    expect(__pipelineVerification.verifiedFunctionBody(functions())).toBe(true)
-    expect(sha256Text(canonicalFunctionBody(`${BODY} \n .`))).toBe(__pipelineVerification.expectedHash)
+    expect(pipelineVerification.verifiedPipeline(pipeline(), 'default')).toBe(true)
+    expect(pipelineVerification.verifiedFunctionBody(functions())).toBe(true)
+    expect(sha256Text(canonicalFunctionBody(`${BODY} \n .`))).toBe(pipelineVerification.expectedHash)
     expect(canonicalFunctionBody(`${BODY} \n .`)).toBe(BODY)
   })
 
   it('rejects wrong source stream, missing edges, disabled nodes, wrong function and pre-flatten', () => {
     expect(
-      __pipelineVerification.verifiedPipeline(
+      pipelineVerification.verifiedPipeline(
         pipeline({
           source: {
             source_type: 'realtime',
@@ -122,19 +122,19 @@ describe('RUM privacy pipeline verifier', () => {
       ),
     ).toBe(false)
     expect(
-      __pipelineVerification.verifiedPipeline(
+      pipelineVerification.verifiedPipeline(
         pipeline({ edges: [{ id: 'e1', source: 'input', target: 'output' }] }),
         'default',
       ),
     ).toBe(false)
     expect(
-      __pipelineVerification.verifiedPipeline(
+      pipelineVerification.verifiedPipeline(
         pipeline({ nodes: [{ id: 'input', io_type: 'input', is_disabled: true }] }),
         'default',
       ),
     ).toBe(false)
     expect(
-      __pipelineVerification.verifiedPipeline(
+      pipelineVerification.verifiedPipeline(
         pipeline({
           nodes: [
             {
@@ -148,7 +148,7 @@ describe('RUM privacy pipeline verifier', () => {
       ),
     ).toBe(false)
     expect(
-      __pipelineVerification.verifiedPipeline(
+      pipelineVerification.verifiedPipeline(
         pipeline({
           nodes: [
             {
@@ -164,9 +164,9 @@ describe('RUM privacy pipeline verifier', () => {
   })
 
   it('requires enabled === true and exactly three nodes with two ordered edges', () => {
-    expect(__pipelineVerification.verifiedPipeline(pipeline({ enabled: false }), 'default')).toBe(false)
-    expect(__pipelineVerification.verifiedPipeline(pipeline({ enabled: undefined }), 'default')).toBe(false)
-    expect(__pipelineVerification.verifiedPipeline(pipeline({ enabled: 'true' }), 'default')).toBe(false)
+    expect(pipelineVerification.verifiedPipeline(pipeline({ enabled: false }), 'default')).toBe(false)
+    expect(pipelineVerification.verifiedPipeline(pipeline({ enabled: undefined }), 'default')).toBe(false)
+    expect(pipelineVerification.verifiedPipeline(pipeline({ enabled: 'true' }), 'default')).toBe(false)
 
     const extraNode = [
       ...unsafeCast<unknown[]>(pipeline().nodes),
@@ -176,16 +176,16 @@ describe('RUM privacy pipeline verifier', () => {
         data: { node_type: 'function', name: RUM_PRIVACY_FUNCTION_NAME, after_flatten: true },
       },
     ]
-    expect(__pipelineVerification.verifiedPipeline(pipeline({ nodes: extraNode }), 'default')).toBe(false)
+    expect(pipelineVerification.verifiedPipeline(pipeline({ nodes: extraNode }), 'default')).toBe(false)
 
     const extraEdge = [
       ...unsafeCast<unknown[]>(pipeline().edges),
       { id: 'einput-output', source: 'input', target: 'output' },
     ]
-    expect(__pipelineVerification.verifiedPipeline(pipeline({ edges: extraEdge }), 'default')).toBe(false)
+    expect(pipelineVerification.verifiedPipeline(pipeline({ edges: extraEdge }), 'default')).toBe(false)
 
     expect(
-      __pipelineVerification.verifiedPipeline(
+      pipelineVerification.verifiedPipeline(
         pipeline({
           edges: [
             { id: 'einput-privacy', source: 'input', target: 'privacy' },
@@ -198,8 +198,8 @@ describe('RUM privacy pipeline verifier', () => {
   })
 
   it('rejects a wrong function body even when the pipeline description is correct', () => {
-    expect(__pipelineVerification.verifiedFunctionBody(functions('# tampered'))).toBe(false)
-    expect(__pipelineVerification.verifiedFunctionBody(functions(''))).toBe(false)
+    expect(pipelineVerification.verifiedFunctionBody(functions('# tampered'))).toBe(false)
+    expect(pipelineVerification.verifiedFunctionBody(functions(''))).toBe(false)
   })
 
   it('returns false on non-OK responses or fetch failures', async () => {

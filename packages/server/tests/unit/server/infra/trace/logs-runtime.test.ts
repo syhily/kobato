@@ -6,10 +6,10 @@ import type {
 import type { LogRecordExporter, ReadableLogRecord } from '@opentelemetry/sdk-logs'
 
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { __resetLogSinkForTests, pushLogLine } from '@kobato/server/infra/logger/sink'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
+import { resetLogSink, pushLogLine } from '@kobato/server/infra/logger/sink'
 import {
-  __resetTraceFacadeForTests,
+  resetTraceFacade,
   activeTraceIds,
   uninstallTraceDelegate,
   withSpanAsync,
@@ -141,9 +141,9 @@ function line(record: Record<string, unknown> = {}): string {
 let harness: LogHarness
 
 beforeEach(() => {
-  __resetTraceFacadeForTests()
-  __resetLogSinkForTests()
-  __clearLogCaptureForTests()
+  resetTraceFacade()
+  resetLogSink()
+  clearCapturedLogs()
   exporterState.options.length = 0
   exporterState.throwOnConstruct = false
   harness = createLogHarness()
@@ -152,8 +152,8 @@ beforeEach(() => {
 afterEach(async () => {
   await stopTraceRuntime()
   uninstallTraceDelegate()
-  __resetTraceFacadeForTests()
-  __resetLogSinkForTests()
+  resetTraceFacade()
+  resetLogSink()
   vi.unstubAllEnvs()
 })
 
@@ -328,7 +328,7 @@ describe('trace runtime — log pipeline lifecycle', () => {
     await handle.forceFlush()
 
     expect(harness.records.map((record) => record.body)).toEqual(['through the runtime'])
-    const enabled = __logCaptureForTests().filter((entry) => entry.msg === 'OpenObserve tracing enabled')
+    const enabled = capturedLogs().filter((entry) => entry.msg === 'OpenObserve tracing enabled')
     expect(enabled.at(-1)?.ctx.logs).toBe(true)
   })
 
@@ -343,7 +343,7 @@ describe('trace runtime — log pipeline lifecycle', () => {
     await handle.forceFlush()
 
     expect(harness.records.map((record) => record.body)).toEqual(['production log'])
-    const enabled = __logCaptureForTests().filter((entry) => entry.msg === 'OpenObserve tracing enabled')
+    const enabled = capturedLogs().filter((entry) => entry.msg === 'OpenObserve tracing enabled')
     expect(enabled.at(-1)?.ctx.logs).toBe(true)
   })
 
@@ -394,7 +394,7 @@ describe('trace runtime — log pipeline lifecycle', () => {
 
     expect(handle.started).toBe(true)
     expect(isTraceRuntimeRunning()).toBe(true)
-    const warnings = __logCaptureForTests().filter((entry) => entry.msg.includes('log pipeline could not start'))
+    const warnings = capturedLogs().filter((entry) => entry.msg.includes('log pipeline could not start'))
     expect(warnings).toHaveLength(1)
 
     pushLogLine(line())

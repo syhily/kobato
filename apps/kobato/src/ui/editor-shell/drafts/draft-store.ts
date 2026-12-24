@@ -31,11 +31,11 @@ interface DraftsDB extends DBSchema {
 
 let dbPromise: Promise<IDBPDatabase<DraftsDB>> | null = null
 
-export function __resetDbForTests(): void {
+export function resetDraftDbConnection(): void {
   dbPromise = null
 }
 
-export async function __clearAllDraftsForTests(): Promise<void> {
+export async function clearAllDrafts(): Promise<void> {
   const db = await openDB<DraftsDB>(DB_NAME, DB_VERSION, { upgrade: upgradeDraftsDb })
   try {
     const tx = db.transaction(STORE_NAME, 'readwrite')

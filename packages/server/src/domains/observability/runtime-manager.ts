@@ -12,7 +12,6 @@ import { syncObservabilityRetention } from '@kobato/server/domains/observability
 import { onDevHostDispose, readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createTaskQueue } from '@kobato/server/infra/task-queue'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { logTraceDiagnostics, resolveTraceConfig, traceEnvironment } from '@kobato/server/infra/trace/config'
 import { lastExportFailure } from '@kobato/server/infra/trace/export-health'
 
@@ -176,13 +175,11 @@ export function syncObservabilityRuntime(settings: BlogSettingsBundle | null): P
     })
 }
 
-export function __resetObservabilityRuntimeForTests(): void {
+export function resetObservabilityRuntime(): void {
   cancelPostStartRetentionSync()
   state = { phase: 'disabled', fingerprint: null, lastError: null, started: false }
   runtimeQueue.clear()
 }
-
-registerProductStateReset(__resetObservabilityRuntimeForTests)
 
 onDevHostDispose('domains/observability/runtime-manager', () => {
   void stopRuntime()

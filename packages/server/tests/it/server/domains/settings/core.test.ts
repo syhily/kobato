@@ -5,13 +5,13 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { computeSecretMasks } from '@kobato/server/domains/settings/masks'
 import {
-  __clearSectionChangeHandlersForTests,
+  clearSectionChangeHandlers,
   registerSectionChangeHandler,
 } from '@kobato/server/domains/settings/section-changes'
 import { refreshBlogSettings, updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -24,8 +24,8 @@ const db = getTestDb()
 beforeEach(async () => {
   await clearAllTables(db)
   resetBlogSettingsForTests()
-  __clearSectionChangeHandlersForTests()
-  __clearLogCaptureForTests()
+  clearSectionChangeHandlers()
+  clearCapturedLogs()
   await db.insert(setting).values([
     {
       scope: 'blog.general',
@@ -138,7 +138,7 @@ describe('server/domains/settings/services/core', () => {
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
     expect(result.warnings).toHaveLength(1)
-    expect(__logCaptureForTests()).toContainEqual(
+    expect(capturedLogs()).toContainEqual(
       expect.objectContaining({
         level: 'error',
         msg: 'Section change handler failed',
@@ -162,7 +162,7 @@ describe('server/domains/settings/services/core', () => {
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
     expect(result.warnings).toHaveLength(1)
-    expect(__logCaptureForTests()).toContainEqual(
+    expect(capturedLogs()).toContainEqual(
       expect.objectContaining({
         level: 'error',
         msg: 'Section change handler failed',

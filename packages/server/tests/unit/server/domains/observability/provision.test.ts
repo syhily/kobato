@@ -12,12 +12,12 @@ import {
   upgradeObservabilityProvisioningAtBoot,
 } from '@kobato/server/domains/observability/provision'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it, vi } from 'vitest'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
-__setDnsLookupForTests(dnsSeam)
+setDnsLookupOverride(dnsSeam)
 
 const SITE: ObservabilitySettingsSlice = {
   enabled: true,

@@ -7,8 +7,8 @@ import {
   replayDeadLetter,
   writeDeadLetter,
 } from '@kobato/server/infra/db/insert-batcher'
-import { __getLifecycleContainer } from '@kobato/server/infra/lifecycle'
-import { __clearLogCaptureForTests, __logCaptureForTests, getLogger } from '@kobato/server/infra/logger'
+import { getLifecycleContainer } from '@kobato/server/infra/lifecycle'
+import { clearCapturedLogs, capturedLogs, getLogger } from '@kobato/server/infra/logger'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -41,7 +41,7 @@ function fakeDb(): Database {
 const log = getLogger('insert-batcher-test')
 
 function bufferFullWarns() {
-  return __logCaptureForTests().filter((entry) => entry.msg === 'insert batcher buffer full; dropping incoming events')
+  return capturedLogs().filter((entry) => entry.msg === 'insert batcher buffer full; dropping incoming events')
 }
 
 class TestBatcher extends InsertBatcher<string> {
@@ -148,7 +148,7 @@ describe('server/infra/db/insert-batcher — flush mechanics', () => {
 
   it('the shutdown hook flushes through the pause gate (SIGTERM inside a backup window)', async () => {
     TestBatcher.inserted = []
-    const hooks = __getLifecycleContainer().hooks
+    const hooks = getLifecycleContainer().hooks
     const known = new Set(hooks.map((entry) => entry.fn))
     const batcher = track(new TestBatcher({ flushIntervalMs: 60_000, flushThreshold: 100 }, 'test', () => fakeDb()))
     await batcher.pause()
@@ -319,7 +319,7 @@ describe('server/infra/db/insert-batcher — buffer cap', () => {
     vi.useFakeTimers()
     try {
       TestBatcher.inserted = []
-      __clearLogCaptureForTests()
+      clearCapturedLogs()
       const batcher = track(
         new TestBatcher({ flushIntervalMs: 60_000, flushThreshold: 1_000, maxBufferSize: 5 }, 'test', () => fakeDb()),
       )
@@ -343,7 +343,7 @@ describe('server/infra/db/insert-batcher — buffer cap', () => {
     vi.useFakeTimers()
     try {
       TestBatcher.inserted = []
-      __clearLogCaptureForTests()
+      clearCapturedLogs()
       const batcher = track(
         new TestBatcher({ flushIntervalMs: 60_000, flushThreshold: 1_000, maxBufferSize: 2 }, 'test', () => fakeDb()),
       )
@@ -375,7 +375,7 @@ describe('server/infra/db/insert-batcher — buffer cap', () => {
     vi.useFakeTimers()
     try {
       TestBatcher.inserted = []
-      __clearLogCaptureForTests()
+      clearCapturedLogs()
       const batcher = track(
         new TestBatcher({ flushIntervalMs: 60_000, flushThreshold: DEFAULT_MAX_BUFFER_SIZE + 1 }, 'test', () =>
           fakeDb(),

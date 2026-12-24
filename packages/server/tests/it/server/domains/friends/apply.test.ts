@@ -7,7 +7,7 @@ import { listPublicFriends } from '@kobato/server/domains/friends/service'
 import { adminFriendsRouter } from '@kobato/server/http/controllers/admin/friends.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -44,7 +44,7 @@ function enableMail() {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   mockFetch.reset()
   globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
   enableMail()

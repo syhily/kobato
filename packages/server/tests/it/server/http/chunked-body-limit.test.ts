@@ -6,7 +6,7 @@ import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { postChunked } from '@kobato/test/post-chunked'
@@ -39,7 +39,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   initAllBatchers(getTestDatabaseHandle())
   resetBlogSettingsForTests()
 })

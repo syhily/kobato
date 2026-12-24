@@ -4,8 +4,8 @@ import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
-import { __resetRateLimitsForTests as resetRumLimits } from '@kobato/server/infra/rate-limit'
-import { __resetFrontendGateForTests, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
+import { clearRateLimits as resetRumLimits } from '@kobato/server/infra/rate-limit'
+import { resetFrontendGate, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
@@ -81,7 +81,7 @@ function batchInput(
 }
 
 beforeEach(() => {
-  __resetFrontendGateForTests()
+  resetFrontendGate()
   activateFrontendGate(
     {},
     {
@@ -100,14 +100,14 @@ beforeEach(() => {
 })
 
 afterAll(() => {
-  __resetFrontendGateForTests()
+  resetFrontendGate()
   safeFetch.mockRestore()
   recordRumRelayOutcome.mockRestore()
 })
 
 describe('public.observability.rumIntake', () => {
   it('answers the disabled error and never forwards while the verification gate is closed', async () => {
-    __resetFrontendGateForTests()
+    resetFrontendGate()
 
     const res = await callRumIntake(batchInput())
     expect(res.status).toBe(200)

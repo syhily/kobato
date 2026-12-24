@@ -1,5 +1,5 @@
 import { frontendRumBootstrapSchema } from '@kobato/api/floor/settings/telemetry/rum'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import {
   deriveOtlpUrls,
   formatTraceDiagnostic,
@@ -41,12 +41,12 @@ const DEV = { environment: 'development' } as const
 const PROD = { environment: 'production' } as const
 
 beforeEach(() => {
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 afterEach(() => {
   vi.restoreAllMocks()
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 describe('trace config — OTLP URL derivation', () => {
@@ -385,7 +385,7 @@ describe('trace config — safe projections and diagnostics', () => {
 
     logTraceDiagnostics(resolution.diagnostics)
 
-    const entries = __logCaptureForTests().filter((entry) => entry.scope === 'trace')
+    const entries = capturedLogs().filter((entry) => entry.scope === 'trace')
     expect(entries).toHaveLength(1)
     expect(entries[0]?.level).toBe('error')
     expect(entries[0]?.msg).toContain('observability.endpoint')

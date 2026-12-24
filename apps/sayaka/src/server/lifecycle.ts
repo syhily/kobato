@@ -19,7 +19,7 @@ const state: LifecycleState = {
   shuttingDown: false,
 }
 
-export function __getLifecycleStateForTests(): LifecycleState {
+export function getLifecycleState(): LifecycleState {
   return state
 }
 

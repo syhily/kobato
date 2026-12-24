@@ -1,12 +1,9 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
-import { __getRealtimeConnectionCountForTests } from '@kobato/server/domains/analytics/realtime-connections'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
+import { activeRealtimeConnectionCount } from '@kobato/server/domains/analytics/realtime-connections'
 import { analyticsRouter } from '@kobato/server/http/controllers/admin/analytics.controller'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
@@ -21,16 +18,16 @@ let analyticsHandle: AnalyticsHandle
 
 beforeAll(async () => {
   analyticsHandle = await createTestAnalyticsDb()
-  __adoptAnalyticsHandleForTests(analyticsHandle)
+  adoptAnalyticsHandle(analyticsHandle)
 })
 
 beforeEach(async () => {
   await clearAccessEvents(analyticsHandle)
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 afterAll(async () => {
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
 
@@ -39,12 +36,12 @@ async function openStream(sessionId: string, clientAddress = '127.0.0.1', since?
 }
 
 async function closeStream(iterator: AsyncIterator<unknown>): Promise<void> {
-  const before = __getRealtimeConnectionCountForTests()
+  const before = activeRealtimeConnectionCount()
   await iterator.return?.()
   if (before === 0) {
     return
   }
-  expect(await waitUntil(() => __getRealtimeConnectionCountForTests() < before, 2_000)).toBe(true)
+  expect(await waitUntil(() => activeRealtimeConnectionCount() < before, 2_000)).toBe(true)
 }
 
 async function waitUntil(condition: () => boolean, timeoutMs: number): Promise<boolean> {
@@ -111,20 +108,19 @@ describe('admin.analytics.events realtime tail', () => {
   })
 
   it('logs a warning when the realtime query fails', async () => {
-    __resetAnalyticsEngineForTests()
+    resetAnalyticsEngine()
     try {
       const iterator = await openStream('session-warn')
       void iterator.next()
       expect(
         await waitUntil(
-          () =>
-            __logCaptureForTests().some((entry) => entry.level === 'warn' && entry.msg === 'queryRealtimeTail failed'),
+          () => capturedLogs().some((entry) => entry.level === 'warn' && entry.msg === 'queryRealtimeTail failed'),
           10_000,
         ),
       ).toBe(true)
       await closeStream(iterator)
     } finally {
-      __adoptAnalyticsHandleForTests(analyticsHandle)
+      adoptAnalyticsHandle(analyticsHandle)
     }
   })
 })

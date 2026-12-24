@@ -6,7 +6,7 @@ import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, createTestDatabaseFile, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -70,7 +70,6 @@ vi.mock('@kobato/server/domains/backup/restore-machine', () => ({
   startRestoreJob: (...args: Parameters<typeof mockStartRestoreJob>) => mockStartRestoreJob(...args),
   withRestoreClaim: (...args: Parameters<typeof mockWithRestoreClaim>) => mockWithRestoreClaim(...args),
   peekRestoreJobPhase: (...args: Parameters<typeof mockPeekRestoreJobPhase>) => mockPeekRestoreJobPhase(...args),
-  wireRestoreMachine: () => undefined,
   consumeRestoreJobReport: () => ({ phase: 'idle', startedAt: '' }),
 }))
 
@@ -138,7 +137,7 @@ const SETUP_SESSION_ID = 'test-session'
 beforeEach(async () => {
   vi.clearAllMocks()
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   uploadsRoot = await armStagedUploadsForTests()
   mockIsSetupTokenActive.mockResolvedValue(true)
   mockAssertStagedBackupContainsAdmin.mockResolvedValue(undefined)

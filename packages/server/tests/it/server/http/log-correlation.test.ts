@@ -5,8 +5,8 @@ import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { root } from '@kobato/server/infra/logger'
 import { resBindings, sanitizeReqHeaders } from '@kobato/server/infra/logger/sanitizer'
-import { __resetLogSinkForTests } from '@kobato/server/infra/logger/sink'
-import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
+import { resetLogSink } from '@kobato/server/infra/logger/sink'
+import { resetTraceFacade } from '@kobato/server/infra/trace/facade'
 import { devTraceRequestMiddleware } from '@kobato/server/infra/trace/middleware'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
@@ -112,8 +112,8 @@ const originalRootLevel = root.level
 let stdoutSpy: MockInstance<typeof process.stdout.write> | undefined
 
 beforeEach(async () => {
-  __resetTraceFacadeForTests()
-  __resetLogSinkForTests()
+  resetTraceFacade()
+  resetLogSink()
   root.level = 'debug'
   stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation((() => true) as typeof process.stdout.write)
 
@@ -131,8 +131,8 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
-  __resetLogSinkForTests()
+  resetTraceFacade()
+  resetLogSink()
   stdoutSpy?.mockRestore()
   stdoutSpy = undefined
   root.level = originalRootLevel

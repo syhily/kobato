@@ -4,7 +4,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { warmContentRenderCaches } from '@kobato/server/domains/publishing/render-warmup'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { clear } from '@kobato/server/infra/cache/registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import '@kobato/server/render/warmup/content-cache'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,13 +18,13 @@ afterAll(() => {
 
 beforeEach(() => {
   setBlogSettingsBundleForTests(BUNDLE)
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
   clear('og')
   clear('calendar')
 })
 
 function captured(msg: string) {
-  return __logCaptureForTests().filter((entry) => entry.msg === msg)
+  return capturedLogs().filter((entry) => entry.msg === msg)
 }
 
 const PNG_1X1 =

@@ -3,7 +3,7 @@ import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade, counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
 import {
   addHttpServerActive,
   recordCacheLookup,
@@ -39,13 +39,13 @@ let reader: TestMetricReader
 beforeEach(() => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   reader = new TestMetricReader()
 })
 
 afterEach(async () => {
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

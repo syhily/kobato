@@ -11,8 +11,8 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  __pollRumStatusForTests,
-  __resetRumForTests,
+  awaitRumStatusPoll,
+  resetRumRuntime,
   rumIntakeProxyUrl,
   startRum,
   stopRum,
@@ -78,7 +78,7 @@ function initConfiguration(): StubRumConfiguration {
 beforeEach(() => {
   Object.defineProperty(window.navigator, 'doNotTrack', { configurable: true, value: null })
   globalThis.sessionStorage.clear()
-  __resetRumForTests()
+  resetRumRuntime()
   sdk.init.mockReset()
   sdk.setViewName.mockReset()
   sdk.setTrackingConsent.mockReset()
@@ -91,7 +91,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  __resetRumForTests()
+  resetRumRuntime()
   vi.unstubAllGlobals()
 })
 
@@ -209,7 +209,7 @@ describe('startRum initialization', () => {
       'fetch',
       vi.fn(async () => statusResponse(true)),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
 
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('granted')
     expect(sdk.startView).toHaveBeenLastCalledWith(ROUTE.id)
@@ -277,7 +277,7 @@ describe('runtime status polling', () => {
       'fetch',
       vi.fn(async () => statusResponse(false)),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('not-granted')
     expect(sdk.stopSession).toHaveBeenCalledOnce()
     expect(sdk.startView).not.toHaveBeenCalled()
@@ -286,7 +286,7 @@ describe('runtime status polling', () => {
       'fetch',
       vi.fn(async () => statusResponse(true)),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('granted')
     expect(sdk.startView).toHaveBeenCalledOnce()
     expect(sdk.startView).toHaveBeenCalledWith(ROUTE.id)
@@ -323,7 +323,7 @@ describe('runtime status polling', () => {
       'fetch',
       vi.fn(async () => statusResponse(true)),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('granted')
     expect(sdk.startView).toHaveBeenCalledOnce()
     expect(sdk.startView).toHaveBeenCalledWith(adminRoute.id)
@@ -337,12 +337,12 @@ describe('runtime status polling', () => {
       'fetch',
       vi.fn(async () => statusResponse(false)),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => statusResponse(true)),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
 
     expect(sdk.startView).toHaveBeenCalledWith('routes/editor/post/edit')
   })
@@ -365,7 +365,7 @@ describe('runtime status polling', () => {
       vi.fn(() => pending),
     )
 
-    const polling = __pollRumStatusForTests()
+    const polling = awaitRumStatusPoll()
     stopRum()
     resolveFetch(statusResponse(true))
     await polling
@@ -381,7 +381,7 @@ describe('runtime status polling', () => {
         throw new Error('offline')
       }),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('not-granted')
 
     sdk.setTrackingConsent.mockReset()
@@ -389,13 +389,13 @@ describe('runtime status polling', () => {
       'fetch',
       vi.fn(async () => statusResponse('yes')),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('not-granted')
   })
 
   it('never grants or starts a view while DNT is enabled', async () => {
     await startRum(BOOTSTRAP, ROUTE)
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('granted')
 
     Object.defineProperty(window.navigator, 'doNotTrack', { configurable: true, value: '1' })
@@ -403,7 +403,7 @@ describe('runtime status polling', () => {
       'fetch',
       vi.fn(async () => statusResponse(true)),
     )
-    await __pollRumStatusForTests()
+    await awaitRumStatusPoll()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('not-granted')
     expect(sdk.stopSession).toHaveBeenCalledOnce()
     expect(sdk.startView).not.toHaveBeenCalled()

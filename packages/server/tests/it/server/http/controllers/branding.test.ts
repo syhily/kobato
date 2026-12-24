@@ -6,7 +6,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { ensureCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { createApiApp } from '@kobato/server/http/app'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -61,14 +61,14 @@ function createApp() {
 let uploadsRoot: string
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   seedAssetsRow()
   uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
   await disarmStagedUploadsForTests(uploadsRoot)
 })

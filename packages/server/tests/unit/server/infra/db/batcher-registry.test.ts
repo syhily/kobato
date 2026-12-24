@@ -7,7 +7,7 @@ import {
   resetAllBatchers,
   settleAllBatchers,
 } from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,7 +27,7 @@ function fakeBatcher() {
 describe('server/infra/db/batcher-registry', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     await resetAllBatchers()
   })
 
@@ -118,7 +118,7 @@ describe('server/infra/db/batcher-registry', () => {
     await expect(flushAllBatchers()).resolves.toBeUndefined()
 
     expect(healthy.flush).toHaveBeenCalledOnce()
-    expect(__logCaptureForTests()).toContainEqual(
+    expect(capturedLogs()).toContainEqual(
       expect.objectContaining({
         level: 'warn',
         msg: 'batcher flush failed; continuing with the rest',
@@ -134,7 +134,7 @@ describe('server/infra/db/batcher-registry', () => {
     await flushAllBatchers()
 
     expect(batcher.flush).not.toHaveBeenCalled()
-    expect(__logCaptureForTests().some((e) => e.level === 'warn')).toBe(false)
+    expect(capturedLogs().some((e) => e.level === 'warn')).toBe(false)
   })
 
   it('resetAllBatchers drops instances but keeps registrations', async () => {

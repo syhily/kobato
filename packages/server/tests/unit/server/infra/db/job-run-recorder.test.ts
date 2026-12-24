@@ -2,7 +2,7 @@ import {
   finishJobRun,
   latestJobRunsByTask,
   listJobRuns,
-  __resetJobRunRecorderForTests,
+  resetJobRunRecorder,
   startJobRun,
   wireJobFailureNotifier,
 } from '@kobato/server/infra/db/job-run-recorder'
@@ -10,11 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('infra/db/job-run-recorder — unwired', () => {
   beforeEach(() => {
-    __resetJobRunRecorderForTests()
+    resetJobRunRecorder()
   })
 
   afterEach(() => {
-    __resetJobRunRecorderForTests()
+    resetJobRunRecorder()
   })
 
   it('startJobRun throws before the boot wired the recorder', () => {

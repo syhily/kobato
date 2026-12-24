@@ -15,25 +15,25 @@ import {
   resetRestoreMachine,
   startRestoreJob,
   tryBeginRestore,
-  wireRestoreMachine,
+  configureRestoreMachine,
 } from '@kobato/server/domains/backup/restore-machine'
 import { resetStagingProgress } from '@kobato/server/domains/backup/restore-progress'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
+import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
 import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { call, ORPCError } from '@orpc/server'
+import { ORPCError, call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 
 const backupModule = await import('@kobato/server/domains/backup/backup')
 const restoreModule = await import('@kobato/server/domains/backup/restore')
@@ -62,12 +62,12 @@ const enginePaths = { database: join(engineDir, 'kobato.db'), analytics: join(en
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   initAllBatchers(getTestDatabaseHandle())
   wireBackupEncryption({ resolveEncryptionPassword: () => null })
-  __setStorageBackendForTests('s3', s3Memory.backend)
-  __setStorageBackendForTests('local', localMemory.backend)
-  __setEnginePathsForTests(enginePaths)
+  setStorageBackend('s3', s3Memory.backend)
+  setStorageBackend('local', localMemory.backend)
+  setEnginePathsOverride(enginePaths)
   writeFileSync(enginePaths.database, 'live-db')
   writeFileSync(enginePaths.analytics, 'live-analytics')
   getBackupStream.mockClear()
@@ -80,7 +80,7 @@ beforeEach(async () => {
     reopenAfterSwap: vi.fn(async () => db),
     complete: vi.fn(async () => undefined),
   }
-  wireRestoreMachine(restoreDeps)
+  configureRestoreMachine(restoreDeps)
 })
 
 afterEach(async () => {
@@ -89,8 +89,8 @@ afterEach(async () => {
   resetRestoreMachine()
   resetPendingEncryptedUploads()
   resetStagingProgress()
-  __resetStorageBackendsForTests()
-  __setEnginePathsForTests(null)
+  resetStorageBackends()
+  setEnginePathsOverride(null)
   rmSync(engineDir, { recursive: true, force: true })
   mkdirSync(engineDir, { recursive: true })
   s3Memory.reset()
@@ -177,7 +177,7 @@ describe('adminBackupRouter.create', () => {
         return s3Memory.backend.putStream(input)
       },
     }
-    __setStorageBackendForTests('s3', gated)
+    setStorageBackend('s3', gated)
 
     const admin = await seedAdmin()
     const ctx = adminCtx(admin)

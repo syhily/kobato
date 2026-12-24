@@ -1,7 +1,6 @@
 import '@kobato/test/setup/snaps'
 import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { resetProductStateForTests } from '@kobato/server/infra/test-state'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { installWebStreamGlobals } from '@kobato/test/web-streams'
 import '@tests/utils/dialog-content-mock'
@@ -15,4 +14,7 @@ afterEach(() => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 
-afterAll(() => resetProductStateForTests())
+afterAll(async () => {
+  const { resetProductState } = await import('@kobato/server/tests/utils/reset-test-state')
+  await resetProductState()
+})

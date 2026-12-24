@@ -2,8 +2,8 @@ import type { MusicProvider } from '@kobato/server/domains/music/providers/types
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { __setProviderForTests } from '@kobato/server/domains/music/providers/registry'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setMusicProvider } from '@kobato/server/domains/music/providers/registry'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +14,7 @@ const getLyric = vi.fn<MusicProvider['getLyric']>()
 const resolveCoverUrl = vi.fn<MusicProvider['resolveCoverUrl']>()
 const resolveAudioUrl = vi.fn<MusicProvider['resolveAudioUrl']>()
 
-__setProviderForTests('netease', { source: 'netease', search, getTrack, getLyric, resolveCoverUrl, resolveAudioUrl })
+setMusicProvider('netease', { source: 'netease', search, getTrack, getLyric, resolveCoverUrl, resolveAudioUrl })
 
 const ROUTES = [
   { route: 'proxyCover', contentType: 'image/jpeg' },
@@ -22,12 +22,12 @@ const ROUTES = [
 ] as const
 
 beforeAll(() => {
-  __setDnsLookupForTests(async () => [{ address: '203.0.113.10', family: 4 }])
+  setDnsLookupOverride(async () => [{ address: '203.0.113.10', family: 4 }])
 })
 
 afterAll(() => {
-  __setDnsLookupForTests(null)
-  __setProviderForTests('netease', null)
+  setDnsLookupOverride(null)
+  setMusicProvider('netease', null)
 })
 
 async function proxy(route: 'proxyCover' | 'proxyAudio', context: HandlerContext = makeAuthedCtx()) {

@@ -8,9 +8,9 @@ import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/sc
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles, wipeCache } from '@kobato/server/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
 import { get, resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -103,10 +103,10 @@ async function callFeed(path: string, input: Record<string, unknown>): Promise<R
 
 beforeEach(async () => {
   generateFeeds.mockClear()
-  __resetRateLimitsForTests()
+  clearRateLimits()
   await clearAllTables(db)
   await wipeCache()
-  __resetMemoryCacheForTests()
+  wipeMemoryCache()
   resetCacheCounterMemo()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await seedFeedPost('hello-feed')

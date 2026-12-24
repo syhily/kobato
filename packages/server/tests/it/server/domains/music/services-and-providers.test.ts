@@ -3,7 +3,7 @@ import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { adminActor } from '@kobato/server/tests/utils/session'
@@ -53,12 +53,12 @@ beforeEach(async () => {
   await clearAllTables(db)
   vi.clearAllMocks()
   s3Put = vi.fn((...args: Parameters<typeof s3Memory.backend.put>) => s3Memory.backend.put(...args))
-  __setStorageBackendForTests('s3', { ...s3Memory.backend, put: s3Put })
-  __setStorageBackendForTests('local', localMemory.backend)
+  setStorageBackend('s3', { ...s3Memory.backend, put: s3Put })
+  setStorageBackend('local', localMemory.backend)
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   s3Memory.reset()
   localMemory.reset()
 })

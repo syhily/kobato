@@ -28,12 +28,12 @@ async function load() {
 describe('bootstrap/managed-engine', () => {
   beforeEach(async () => {
     const { state } = await load()
-    state.__resetDevHostStateForTests()
+    state.disableDevHostState()
   })
 
   afterEach(async () => {
     const { state } = await load()
-    state.__resetDevHostStateForTests()
+    state.disableDevHostState()
     vi.resetModules()
   })
 
@@ -59,10 +59,10 @@ describe('bootstrap/managed-engine', () => {
 
   it('hands a stored handle to the next evaluation instead of opening again, and unregisters the previous shutdown hook', async () => {
     const first = await load()
-    first.state.__installDevHostStateForTests()
+    first.state.enableDevHostState()
     const opened: Handle[] = []
     const engineAdapter = adapter(opened)
-    const firstContainer = first.lifecycle.__getLifecycleContainer()
+    const firstContainer = first.lifecycle.getLifecycleContainer()
     const hooksBefore = firstContainer.hooks.length
     const firstEngine = new first.ManagedEngine<Handle>(engineAdapter, 'db-handle')
     const handle = await firstEngine.init()
@@ -70,7 +70,7 @@ describe('bootstrap/managed-engine', () => {
 
     vi.resetModules()
     const next = await load()
-    const nextContainer = next.lifecycle.__getLifecycleContainer()
+    const nextContainer = next.lifecycle.getLifecycleContainer()
     const nextEngine = new next.ManagedEngine<Handle>(engineAdapter, 'db-handle')
 
     expect(await nextEngine.init()).toBe(handle)
@@ -93,7 +93,7 @@ describe('bootstrap/managed-engine', () => {
 
   it('ignores a stored value that is not an object', async () => {
     const { ManagedEngine, state } = await load()
-    state.__installDevHostStateForTests()
+    state.enableDevHostState()
     state.writeDevHostValue('db-handle', 'not-a-handle')
     const opened: Handle[] = []
     const engineAdapter = adapter(opened)

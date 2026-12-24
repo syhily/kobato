@@ -37,8 +37,8 @@ async function action(args: Record<string, unknown> & { request: Request }): Pro
 beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
-  const { __resetRateLimitsForTests } = await import('@kobato/server/infra/rate-limit')
-  __resetRateLimitsForTests()
+  const { clearRateLimits } = await import('@kobato/server/infra/rate-limit')
+  clearRateLimits()
 })
 
 afterEach(async () => {

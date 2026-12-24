@@ -1,7 +1,5 @@
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 
-import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Buffer } from 'node:buffer'
 
 interface MemoryBudget {
@@ -124,8 +122,7 @@ export class MemoryCacheStore {
   }
 }
 
-const cacheInstanceKey = defineSharedInstance<MemoryCacheStore>('infra/cache.memory-store')
-const cache = sharedInstance(cacheInstanceKey, () => new MemoryCacheStore())
+const cache = new MemoryCacheStore()
 
 export function getMemoryItem(id: CacheBucketId, key: string): unknown {
   return cache.get(id, key)
@@ -142,9 +139,3 @@ export function clearMemoryBucket(id: CacheBucketId): void {
 export function wipeMemoryCache(): void {
   cache.wipe()
 }
-
-export function __resetMemoryCacheForTests(): void {
-  wipeMemoryCache()
-}
-
-registerProductStateReset(__resetMemoryCacheForTests)

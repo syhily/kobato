@@ -7,13 +7,13 @@ import { Buffer } from 'node:buffer'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
-const { __resetRateLimitsForTests } = await import('@kobato/server/infra/rate-limit')
+const { clearRateLimits } = await import('@kobato/server/infra/rate-limit')
 
 const db = getTestDb()
 
 describe('avatarRouter.find', () => {
   beforeEach(() => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   })
 
@@ -46,7 +46,7 @@ describe('avatarRouter.find', () => {
 
 describe('avatarRouter.image', () => {
   beforeEach(() => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   })
 

@@ -1,6 +1,6 @@
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { image } from '@kobato/db/sqlite/schema/media'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
@@ -10,12 +10,12 @@ const db = getTestDb()
 const mem = makeMemoryBackend()
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 

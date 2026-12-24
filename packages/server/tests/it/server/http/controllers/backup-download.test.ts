@@ -1,6 +1,6 @@
 import { insertBackup } from '@kobato/db/sqlite/operations/system/backup'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -14,12 +14,12 @@ const TIMESTAMP = '2026-01-01T00-00-00'
 const STORAGE_KEY = `backup/backup-${TIMESTAMP}.db.tar.gz`
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
   vi.restoreAllMocks()
 })

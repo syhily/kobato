@@ -4,7 +4,6 @@ import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { localBackend } from '@kobato/server/infra/storage/backends/local'
 import { s3Backend } from '@kobato/server/infra/storage/backends/s3'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const backends: Record<StorageDriver, StorageBackend> = {
   s3: s3Backend,
@@ -32,13 +31,11 @@ export function isS3Primary(): boolean {
   return activeBackend().driver === 's3'
 }
 
-export function __setStorageBackendForTests(driver: StorageDriver, backend: StorageBackend): void {
+export function setStorageBackend(driver: StorageDriver, backend: StorageBackend): void {
   backends[driver] = backend
 }
 
-export function __resetStorageBackendsForTests(): void {
+export function resetStorageBackends(): void {
   backends.s3 = s3Backend
   backends.local = localBackend
 }
-
-registerProductStateReset(__resetStorageBackendsForTests)

@@ -2,7 +2,7 @@ import {
   resetRestoreMachine,
   startRestoreJob,
   tryBeginRestore,
-  wireRestoreMachine,
+  configureRestoreMachine,
 } from '@kobato/server/domains/backup/restore-machine'
 import {
   beginStagingProgress,
@@ -15,7 +15,7 @@ import { drizzle } from 'drizzle-orm/node-sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function wireIdleMachine() {
-  wireRestoreMachine({
+  configureRestoreMachine({
     drain: vi.fn(async () => undefined),
     prepareForSwap: vi.fn(async () => undefined),
     reopenAfterSwap: vi.fn(async () => drizzle.mock()),
@@ -54,7 +54,7 @@ describe('restore progress projection', () => {
 
   it("passes the machine's terminal error through", async () => {
     const complete = vi.fn(async () => undefined)
-    wireRestoreMachine({
+    configureRestoreMachine({
       drain: vi.fn(async () => undefined),
       prepareForSwap: vi.fn(async () => undefined),
       reopenAfterSwap: vi.fn(async () => drizzle.mock()),

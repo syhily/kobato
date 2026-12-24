@@ -1,4 +1,4 @@
-import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
+import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { packTar } from '@kobato/server/tests/utils/backup-buffer'
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -35,12 +35,12 @@ beforeEach(() => {
   writeFileSync(holder.dbPath, 'live-db')
   writeFileSync(holder.analyticsPath, 'live-analytics')
   writeFileSync(holder.configPath, '{ "live": true }')
-  __setEnginePathsForTests({ database: holder.dbPath, analytics: holder.analyticsPath })
+  setEnginePathsOverride({ database: holder.dbPath, analytics: holder.analyticsPath })
   vi.stubEnv('KOBATO_CONFIG_FILE', holder.configPath)
 })
 
 afterEach(() => {
-  __setEnginePathsForTests(null)
+  setEnginePathsOverride(null)
   rmSync(holder.dir!, { recursive: true, force: true })
   holder.dir = null
 })

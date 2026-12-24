@@ -1,21 +1,24 @@
 import type { City, ReaderModel } from '@maxmind/geoip2-node'
 
-import { geoipDbPath, setGeoipDbPathOverrideForTests } from '@kobato/server/domains/analytics/geoip/paths'
+import { geoipDbPath, setGeoipDbPathOverride } from '@kobato/server/domains/analytics/geoip/paths'
 import { serverConfig } from '@kobato/server/infra/config'
 import { isPathInside } from '@kobato/server/infra/data-paths'
+import { globalSlot } from '@kobato/server/infra/global-slot'
 import { getLogger } from '@kobato/server/infra/logger'
-import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { Reader } from '@maxmind/geoip2-node'
 import { existsSync } from 'node:fs'
 
 const log = getLogger('analytics.geoip')
 
 type ReaderCacheState = { readerPromise?: Promise<ReaderModel | null> }
-const readerCacheKey = defineSharedInstance<ReaderCacheState>('domains/analytics/geoip.reader-cache')
-const readerCache = sharedInstance(readerCacheKey, (): ReaderCacheState => ({}))
+const readerCache = globalSlot(
+  Symbol.for('kobato.server.geoip.reader-cache'),
+  (): ReaderCacheState => ({}),
+  (value): value is ReaderCacheState => value !== null && typeof value === 'object',
+)
 
-export function __setMaxmindDbPathForTests(path: string | null): void {
-  if (setGeoipDbPathOverrideForTests(path)) {
+export function setMaxmindDbPathOverride(path: string | null): void {
+  if (setGeoipDbPathOverride(path)) {
     resetGeoReader()
   }
 }

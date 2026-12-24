@@ -12,7 +12,7 @@ function resolveAssetsRoot(): string {
 
 let reader = createWarmupManifestReader(resolveAssetsRoot)
 
-export function __setWarmupAssetsDirForTests(dir: string | null): void {
+export function setWarmupAssetsDir(dir: string | null): void {
   testAssetsDir = dir
   reader = createWarmupManifestReader(resolveAssetsRoot)
 }

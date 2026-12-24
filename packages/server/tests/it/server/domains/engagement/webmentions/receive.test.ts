@@ -4,7 +4,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
 import { receiveWebmention } from '@kobato/server/domains/engagement/webmentions/receive'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -12,7 +12,7 @@ import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
-__setDnsLookupForTests(dnsSeam)
+setDnsLookupOverride(dnsSeam)
 
 const sendNewWebmention = vi
   .spyOn(await import('@kobato/server/domains/engagement/webmentions/email'), 'sendNewWebmention')

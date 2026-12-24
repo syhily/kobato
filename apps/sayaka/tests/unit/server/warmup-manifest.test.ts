@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { __setWarmupAssetsDirForTests, getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup-manifest'
+import { setWarmupAssetsDir, getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup-manifest'
 
 let assetsDir: string
 
@@ -14,7 +14,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  __setWarmupAssetsDirForTests(null)
+  setWarmupAssetsDir(null)
   rmSync(assetsDir, { recursive: true, force: true })
 })
 
@@ -46,12 +46,12 @@ function writeManifest(manifest: unknown): void {
 describe('the server warmup-manifest reader', () => {
   it('reads the manifest the build leaves behind', () => {
     writeManifest(fixtureManifest())
-    __setWarmupAssetsDirForTests(assetsDir)
+    setWarmupAssetsDir(assetsDir)
     expect(getWarmupManifest()).toEqual(fixtureManifest())
   })
 
   it('answers null without a manifest, with a malformed one, or with a retired shape', () => {
-    __setWarmupAssetsDirForTests(assetsDir)
+    setWarmupAssetsDir(assetsDir)
     expect(getWarmupManifest()).toBeNull()
 
     writeManifest({ version: 1, tier1: [], tier2: [] })
@@ -63,7 +63,7 @@ describe('the server warmup-manifest reader', () => {
 
   it('collects the entry plus the matched routes chunks for a pathname', () => {
     writeManifest(fixtureManifest())
-    __setWarmupAssetsDirForTests(assetsDir)
+    setWarmupAssetsDir(assetsDir)
 
     expect(getCriticalChunksForPathname('/')).toEqual([
       '/assets/entry.js',
@@ -85,13 +85,13 @@ describe('the server warmup-manifest reader', () => {
 
   it('answers null for a pathname no route matches', () => {
     writeManifest(fixtureManifest())
-    __setWarmupAssetsDirForTests(assetsDir)
+    setWarmupAssetsDir(assetsDir)
 
     expect(getCriticalChunksForPathname('/no/such/route')).toBeNull()
   })
 
   it('answers null without a manifest', () => {
-    __setWarmupAssetsDirForTests(assetsDir)
+    setWarmupAssetsDir(assetsDir)
     expect(getCriticalChunksForPathname('/')).toBeNull()
   })
 })

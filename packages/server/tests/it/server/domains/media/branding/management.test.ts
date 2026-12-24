@@ -3,7 +3,7 @@ import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -52,7 +52,7 @@ function readBranding(): Record<string, unknown> {
 }
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   vi.clearAllMocks()
   generateFaviconPackMock.mockResolvedValue({
@@ -65,7 +65,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 

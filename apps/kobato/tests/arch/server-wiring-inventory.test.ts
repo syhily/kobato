@@ -22,7 +22,6 @@ const ARMING_MODULE: Record<string, string> = {
   wireBackupEncryption: 'bootstrap/runtime-assembly.ts',
   wireWebmentionPostPublishHook: 'bootstrap/db-lifecycle.ts',
   wireS3Migration: 'bootstrap/runtime-assembly.ts',
-  wireRestoreMachine: 'bootstrap/db-lifecycle.ts',
   wireAccessLogBatcher: 'bootstrap/analytics-lifecycle.ts',
   wireDeviceEnvBeaconBatcher: 'bootstrap/analytics-lifecycle.ts',
   wireAnalyticsQueryTelemetry: 'bootstrap/analytics-lifecycle.ts',

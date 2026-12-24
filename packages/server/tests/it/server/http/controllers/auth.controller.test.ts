@@ -11,7 +11,7 @@ import { issueResetToken, issueSignInLinkToken } from '@kobato/server/domains/id
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -29,7 +29,7 @@ beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
-  __resetRateLimitsForTests()
+  clearRateLimits()
 })
 
 afterEach(async () => {

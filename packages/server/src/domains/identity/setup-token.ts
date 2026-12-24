@@ -1,14 +1,12 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { findLiveOneTimeToken, deleteOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
+import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'
 import { boxLog } from '@kobato/server/infra/logger/box-console'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 
 const TOKEN_KEY = 'setup_token'
 const TTL_SECONDS = 7 * 24 * 60 * 60
-
-let tokenInvalidated = false
 
 export async function liveSetupToken(db: Database): Promise<string | null> {
   const payload = await findLiveOneTimeToken(db, TOKEN_KEY)
@@ -16,7 +14,7 @@ export async function liveSetupToken(db: Database): Promise<string | null> {
 }
 
 export async function getSetupToken(db: Database): Promise<string> {
-  if (tokenInvalidated) {
+  if (await hasAdmin(db)) {
     throw new Error('Setup token has been invalidated — an admin already exists')
   }
   const existing = await liveSetupToken(db)
@@ -31,18 +29,11 @@ export async function getSetupToken(db: Database): Promise<string> {
 }
 
 export async function invalidateSetupToken(db: Database): Promise<void> {
-  tokenInvalidated = true
   await deleteOneTimeToken(db, TOKEN_KEY)
 }
 
-export function __resetSetupTokenForTests(): void {
-  tokenInvalidated = false
-}
-
-registerProductStateReset(__resetSetupTokenForTests)
-
 export async function verifySetupToken(db: Database, candidate: string): Promise<boolean> {
-  if (tokenInvalidated) {
+  if (await hasAdmin(db)) {
     return false
   }
   const token = await liveSetupToken(db)

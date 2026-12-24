@@ -31,6 +31,6 @@ export async function runAllSectionChangeHandlers(): Promise<void> {
   }
 }
 
-export function __clearSectionChangeHandlersForTests(): void {
+export function clearSectionChangeHandlers(): void {
   handlers.clear()
 }

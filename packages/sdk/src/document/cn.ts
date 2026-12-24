@@ -249,7 +249,7 @@ export const cn = createCn({
   },
 })
 
-export const __TOKENS_FOR_TESTS = {
+export const cnTokenGroups = {
   registered: {
     text: TEXT_TOKENS,
     color: COLOR_TOKENS,

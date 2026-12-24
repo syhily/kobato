@@ -10,7 +10,7 @@ const fileStoreMock = vi.hoisted(() => ({
 
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 
 const where = vi.fn().mockResolvedValue(undefined)
 const db = Object.assign(drizzle.mock(), { delete: vi.fn(() => ({ where })) })
@@ -36,7 +36,7 @@ describe('kv-maintenance scheduler', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.clearAllMocks()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     fileStoreMock.sweepBucket.mockResolvedValue(undefined)
     currentDb = db
     stopAllScheduledJobs()
@@ -86,7 +86,7 @@ describe('kv-maintenance scheduler', () => {
     where.mockRejectedValueOnce(new Error('sweep failed'))
     startAllRegisteredJobs()
     await vi.advanceTimersByTimeAsync(SWEEP_INTERVAL_MS)
-    expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
+    expect(capturedLogs().some((e) => e.level === 'error')).toBe(true)
     expect(vi.getTimerCount()).toBe(1)
   })
 
@@ -102,7 +102,7 @@ describe('sweepExpiredKvEntries', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.clearAllMocks()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     fileStoreMock.sweepBucket.mockResolvedValue(undefined)
   })
 
@@ -146,7 +146,7 @@ describe('sweepExpiredKvEntries', () => {
     await expect(sweepExpiredKvEntries(localDb)).resolves.toBeUndefined()
     expect(fileStoreMock.sweepBucket).toHaveBeenCalledTimes(CACHE_DECLARATIONS.length)
     expect(
-      __logCaptureForTests().some(
+      capturedLogs().some(
         (entry) => entry.level === 'warn' && (entry.ctx as { bucket?: string } | undefined)?.bucket === failing,
       ),
     ).toBe(true)

@@ -1,5 +1,5 @@
 import {
-  __resetExportHealthForTests,
+  resetExportHealth,
   activateExportHealth,
   deactivateExportHealth,
   lastExportFailure,
@@ -9,7 +9,7 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {
-  __resetExportHealthForTests()
+  resetExportHealth()
 })
 
 describe('export health tracking', () => {

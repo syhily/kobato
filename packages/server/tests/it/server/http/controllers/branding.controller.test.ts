@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
+import { setStorageDirOverride } from '@kobato/server/infra/data-paths'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -20,13 +20,13 @@ const db = getTestDb()
 const storageRoot = mkdtempSync(join(tmpdir(), 'branding-procedure-'))
 
 beforeAll(() => {
-  __setStorageDirForTests(storageRoot)
+  setStorageDirOverride(storageRoot)
   mkdirSync(join(storageRoot, 'branding'), { recursive: true })
   writeFileSync(join(storageRoot, 'branding/favicon.svg'), '<svg>branded</svg>')
 })
 
 afterAll(() => {
-  __setStorageDirForTests(null)
+  setStorageDirOverride(null)
   rmSync(storageRoot, { recursive: true, force: true })
 })
 

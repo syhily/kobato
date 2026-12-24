@@ -17,7 +17,6 @@ import { uploadsDir } from '@kobato/server/infra/data-paths'
 import { registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createTaskQueue } from '@kobato/server/infra/task-queue'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { randomUUID } from 'node:crypto'
 import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -379,18 +378,16 @@ export async function createStagedUpload(input: {
 
 const turns = new Map<string, Promise<void>>()
 
-export function __resetStagedUploadsForTests(): void {
+export function resetStagedUploadTurns(): void {
   turns.clear()
   registryQueue.clear()
 }
 
-registerProductStateReset(__resetStagedUploadsForTests)
-
-export function __stagedUploadTurnCountForTests(): number {
+export function stagedUploadTurnCount(): number {
   return turns.size
 }
 
-export function __stagedUploadEvictMostIdleForTests(
+export function evictMostIdleStagedUpload(
   candidates: StagedUploadSidecar[],
   ownerFilter: { scope: UploadScope; ownerKey: string } | null,
 ): Promise<StagedUploadSidecar | null> {

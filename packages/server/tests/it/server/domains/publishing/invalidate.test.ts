@@ -1,6 +1,6 @@
 import { invalidateContent } from '@kobato/server/domains/publishing/service'
 import { countEntryFiles, resolveCacheRoot, setItem } from '@kobato/server/infra/cache/file-store'
-import { __resetCacheCountersForTests, getCounter } from '@kobato/server/infra/cache/registry'
+import { resetCacheCounterMemo, getCounter } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -12,7 +12,7 @@ const SEEDED_BUCKETS = ['feed', 'sitemap', 'og'] as const
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetCacheCountersForTests()
+  resetCacheCounterMemo()
   for (const bucket of SEEDED_BUCKETS) {
     await setItem(bucket, `${bucket}:entry`, 1)
   }

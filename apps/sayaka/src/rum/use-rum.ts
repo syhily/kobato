@@ -46,12 +46,12 @@ function applyModuleAction(action: 'suspend' | 'stop'): void {
     .catch(() => undefined)
 }
 
-export function __resetRumHookForTests(): void {
+export function resetRumHook(): void {
   cancelPendingStop()
   rumModulePromise = null
 }
 
-export function __isRumModuleRequestedForTests(): boolean {
+export function isRumModuleRequested(): boolean {
   return rumModulePromise !== null
 }
 

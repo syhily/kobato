@@ -5,7 +5,7 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminBrandingRouter } from '@kobato/server/http/controllers/admin/branding.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -53,7 +53,7 @@ async function seedAdmin(): Promise<number> {
 }
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
   seedAssetsRow()
@@ -63,7 +63,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await flushAuditLog()
   await resetAllBatchers()
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
   await disarmStagedUploadsForTests(uploadsRoot)
 })

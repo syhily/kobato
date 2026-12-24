@@ -27,9 +27,9 @@ import {
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
+import { globalSlot } from '@kobato/server/infra/global-slot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { isSameAssetsStorageTarget } from '@kobato/server/infra/storage/assets-storage-config'
 import {
   createS3BackendFromConfig,
@@ -86,16 +86,23 @@ interface MigrationState {
   hooks: S3MigrationHooks | null
 }
 
-const s3MigrationStateKey = defineSharedInstance<MigrationState>('domains/media/storage/s3-migration.state')
-const migrationState = sharedInstance(s3MigrationStateKey, (): MigrationState => ({
-  running: null,
-  targetS3BackendFactory: createS3BackendFromConfig,
-  sourceS3BackendFactory: createS3BackendFromConfig,
-  targetValidator: validateS3Config,
-  hooks: null,
-}))
+function defaultMigrationState(): MigrationState {
+  return {
+    running: null,
+    targetS3BackendFactory: createS3BackendFromConfig,
+    sourceS3BackendFactory: createS3BackendFromConfig,
+    targetValidator: validateS3Config,
+    hooks: null,
+  }
+}
 
-export function __setS3MigrationTargetFactoryForTests(
+const migrationState = globalSlot(
+  Symbol.for('kobato.server.s3-migration.state'),
+  defaultMigrationState,
+  (value): value is MigrationState => value !== null && typeof value === 'object' && 'targetS3BackendFactory' in value,
+)
+
+export function setS3MigrationTargetFactory(
   factory: (storage: S3TargetConfig) => StorageBackend,
   validator?: (storage: S3TargetConfig) => Promise<S3ValidationResult>,
 ): void {
@@ -103,11 +110,11 @@ export function __setS3MigrationTargetFactoryForTests(
   migrationState.targetValidator = validator ?? validateS3Config
 }
 
-export function __setS3MigrationSourceFactoryForTests(factory: (storage: S3TargetConfig) => StorageBackend): void {
+export function setS3MigrationSourceFactory(factory: (storage: S3TargetConfig) => StorageBackend): void {
   migrationState.sourceS3BackendFactory = factory
 }
 
-export function __resetS3MigrationForTests(): void {
+export function resetS3Migration(): void {
   migrationState.running = null
   migrationState.targetS3BackendFactory = createS3BackendFromConfig
   migrationState.sourceS3BackendFactory = createS3BackendFromConfig
@@ -115,7 +122,7 @@ export function __resetS3MigrationForTests(): void {
   migrationState.hooks = null
 }
 
-export async function __awaitStorageMigrationForTests(): Promise<void> {
+export async function awaitStorageMigration(): Promise<void> {
   await migrationState.running?.promise
 }
 

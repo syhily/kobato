@@ -12,7 +12,7 @@ import {
   type OutboxHooks,
 } from '@kobato/server/domains/engagement/webmentions/outbox'
 import { webmentionBackoffMs } from '@kobato/server/domains/engagement/webmentions/queue-run'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -22,12 +22,12 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 afterAll(() => {
-  __setDnsLookupForTests(null)
+  setDnsLookupOverride(null)
 })
 
 const mockFetch = installFetch()
 
-__setDnsLookupForTests(async () => [{ address: '203.0.113.10', family: 4 }])
+setDnsLookupOverride(async () => [{ address: '203.0.113.10', family: 4 }])
 
 const SOURCE = 'https://example.com/posts/hello/'
 const TARGET = 'https://a.dev/article'

@@ -1,5 +1,4 @@
 import {
-  __resetMemoryCacheForTests,
   clearMemoryBucket,
   getMemoryItem,
   setMemoryItem,
@@ -11,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const BUCKET = 'githubAvatar'
 
 beforeEach(() => {
-  __resetMemoryCacheForTests()
+  wipeMemoryCache()
 })
 
 afterEach(() => {

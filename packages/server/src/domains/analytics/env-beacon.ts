@@ -13,7 +13,6 @@ import {
   writeDeadLetter,
 } from '@kobato/server/infra/db/insert-batcher'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import z from 'zod'
 
 const BATCHER_NAME = 'DeviceEnvBeaconBatcher'
@@ -79,17 +78,17 @@ const deviceEnvClientRowSchema: z.ZodType<DeviceEnvClientRow> = z.object({
   hasStatic: z.boolean().catch(false),
 })
 
-const envBeaconWriterKey = defineSharedInstance<CallbackSlot<() => AnalyticsWriter>>(
-  'domains/analytics.device-env-beacon.writer',
-)
-const writerSlot = sharedInstance(envBeaconWriterKey, () => new CallbackSlot<() => AnalyticsWriter>())
+let getEnvBeaconWriter: (() => AnalyticsWriter) | null = null
 
 export function wireDeviceEnvBeaconBatcher(deps: { getWriter: () => AnalyticsWriter }): void {
-  writerSlot.set(deps.getWriter)
+  getEnvBeaconWriter = deps.getWriter
 }
 
 function requireWriter(): AnalyticsWriter {
-  return writerSlot.require('DeviceEnvBeaconBatcher used before wireDeviceEnvBeaconBatcher')()
+  if (getEnvBeaconWriter === null) {
+    throw new Error('DeviceEnvBeaconBatcher used before wireDeviceEnvBeaconBatcher')
+  }
+  return getEnvBeaconWriter()
 }
 
 async function filterAlreadyStored(writer: AnalyticsWriter, rows: DeviceEnvClientRow[]): Promise<DeviceEnvClientRow[]> {

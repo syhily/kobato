@@ -1,4 +1,4 @@
-import type { AppRuntime } from '@kobato/server/infra/runtime'
+import type { DatabaseLifecycle } from '@kobato/server/infra/runtime'
 
 import { type Database, type DatabaseHandle, closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { defaultMigrationsFolder, migrateDatabase } from '@kobato/db/sqlite/migrate'
@@ -14,7 +14,6 @@ import { rescheduleBackup } from '@kobato/server/bootstrap/schedulers/backup-sch
 import { rescheduleGeoipUpdate } from '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
 import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
-import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
 import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/engagement/likes'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/engagement/webmentions/enqueue'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
@@ -71,18 +70,30 @@ function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
   return handle
 }
 
-let activeRuntime: AppRuntime | null = null
-
-export function getAppRuntime(): AppRuntime {
-  if (activeRuntime === null) {
-    throw new Error('AppRuntime has not been assembled — call bootDatabase() first')
-  }
-  return activeRuntime
+const databaseLifecycle: DatabaseLifecycle = {
+  drain: async () => {
+    setServerPhase('restarting')
+    await closeHttpServer()
+  },
+  prepareForSwap: prepareDatabaseForRestore,
+  reopenAfterSwap: reopenDatabaseAndGetDb,
+  complete: createRestoreCompletion({
+    reopenDatabase,
+    getDb,
+    migrateDatabase: migrateContentDatabase,
+    wipeCache: wipeCacheForRestore,
+    notifyCacheWipeFailed: () => notifyCacheWipeFailed(getDb),
+  }),
 }
 
 async function initDatabase(): Promise<void> {
   const handle = wireDatabase(await engine.init())
-  activeRuntime = assembleRuntime({ db: handle.db, getDb, snapshotAnalyticsTo })
+  assembleRuntime({
+    db: handle.db,
+    getDb,
+    snapshotAnalyticsTo,
+    databaseLifecycle,
+  })
   sweepOrphanedJobRuns(handle.db)
 }
 
@@ -108,22 +119,6 @@ async function runBoot(): Promise<void> {
       void replayAllDeadLetters()
       await sweepStaleRestoreDirs()
     }
-
-    wireRestoreMachine({
-      drain: async () => {
-        setServerPhase('restarting')
-        await closeHttpServer()
-      },
-      prepareForSwap: prepareDatabaseForRestore,
-      reopenAfterSwap: reopenDatabaseAndGetDb,
-      complete: createRestoreCompletion({
-        reopenDatabase,
-        getDb,
-        migrateDatabase: migrateContentDatabase,
-        wipeCache: wipeCacheForRestore,
-        notifyCacheWipeFailed: () => notifyCacheWipeFailed(getDb),
-      }),
-    })
 
     const reclaimLocalizedOutputs = () => clearLocalizedOutputs()
     registerSectionChangeHandler('general', reclaimLocalizedOutputs)
@@ -170,7 +165,12 @@ export async function reopenDatabase(): Promise<DatabaseHandle> {
     return open
   }
   const handle = wireDatabase(await engine.init())
-  activeRuntime = assembleRuntime({ db: handle.db, getDb, snapshotAnalyticsTo })
+  assembleRuntime({
+    db: handle.db,
+    getDb,
+    snapshotAnalyticsTo,
+    databaseLifecycle,
+  })
   await initAnalyticsDatabase(handle.db)
   return handle
 }

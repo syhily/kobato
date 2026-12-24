@@ -5,7 +5,6 @@ import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recor
 import { onDevHostDispose, readDevHostValue, writeDevHostValue } from '@kobato/server/infra/dev-host-state'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 
 const log = getLogger('job-registry')
@@ -62,11 +61,9 @@ export function getSchedulerTaskState(taskKey: string): TaskLiveState | null {
   return state === undefined ? null : { ...state }
 }
 
-export function __resetSchedulerTaskStatesForTests(): void {
+export function clearSchedulerTaskStates(): void {
   taskStates.clear()
 }
-
-registerProductStateReset(__resetSchedulerTaskStatesForTests)
 
 interface TaskTracker {
   suspended(): void
@@ -256,7 +253,7 @@ export function registerJob(registration: JobRegistration): JobHandle {
   }
 }
 
-export function __registeredJobsForTests(): RegisteredJobSnapshot[] {
+export function listRegisteredJobs(): RegisteredJobSnapshot[] {
   return entries.map((entry) => ({ name: entry.name, taskKey: entry.task?.key }))
 }
 
@@ -299,13 +296,13 @@ export function jobDb(): Database {
   return jobHandle().db
 }
 
-export function __resetJobRegistrationsForTests(): void {
+export function clearJobRegistrations(): void {
   for (const entry of entries) {
     entry.instance?.stop()
   }
   entries.length = 0
 }
 
-export function __resetJobHandleForTests(): void {
+export function clearJobHandleGetter(): void {
   getHandle = null
 }

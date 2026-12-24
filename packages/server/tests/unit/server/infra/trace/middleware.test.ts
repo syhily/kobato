@@ -1,6 +1,6 @@
 import type { Span, TraceDelegate } from '@kobato/server/infra/trace/facade'
 
-import { __resetTraceFacadeForTests, installTraceDelegate } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade, installTraceDelegate } from '@kobato/server/infra/trace/facade'
 import { devTraceRequestMiddleware } from '@kobato/server/infra/trace/middleware'
 import { Hono } from 'hono'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -53,14 +53,14 @@ let spans: Array<Record<string, unknown>>
 beforeEach(() => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   const recorded = recordingDelegate()
   installTraceDelegate(recorded.delegate)
   spans = recorded.spans
 })
 
 afterEach(() => {
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

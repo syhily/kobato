@@ -7,13 +7,13 @@ import {
   observabilityRuntimeFingerprint,
 } from '@kobato/server/domains/observability/config'
 import {
-  __resetObservabilityRuntimeForTests,
+  resetObservabilityRuntime,
   getObservabilityRuntimeStatus,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import {
-  __resetExportHealthForTests,
+  resetExportHealth,
   activateExportHealth,
   deactivateExportHealth,
   recordExportOutcome,
@@ -82,14 +82,14 @@ beforeEach(() => {
   runtimeMock.startTraceRuntime.mockClear()
   runtimeMock.stopTraceRuntime.mockClear()
   retentionMock.syncObservabilityRetention.mockClear()
-  __resetExportHealthForTests()
-  __resetObservabilityRuntimeForTests()
+  resetExportHealth()
+  resetObservabilityRuntime()
 })
 
 afterEach(() => {
   resetBlogSettingsForTests()
-  __resetExportHealthForTests()
-  __resetObservabilityRuntimeForTests()
+  resetExportHealth()
+  resetObservabilityRuntime()
 })
 
 describe('observability runtime manager — activation gates', () => {

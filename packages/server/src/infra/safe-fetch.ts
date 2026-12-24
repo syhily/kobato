@@ -21,10 +21,10 @@ export const SAFE_FETCH_DEFAULT_MAX_REDIRECTS = 5
 
 type TestDnsLookup = (host: string) => Promise<LookupAddress[]>
 
-let lookupForTests: TestDnsLookup | null = null
+let dnsLookupOverride: TestDnsLookup | null = null
 
-export function __setDnsLookupForTests(fn: TestDnsLookup | null): void {
-  lookupForTests = fn
+export function setDnsLookupOverride(fn: TestDnsLookup | null): void {
+  dnsLookupOverride = fn
 }
 
 export interface SafeFetchOptions {
@@ -121,7 +121,7 @@ async function resolveForDial(
   validate: boolean,
 ): Promise<LookupAddress[]> {
   const addresses =
-    lookupForTests !== null ? await lookupForTests(host) : await lookup(host, { all: true, family, hints })
+    dnsLookupOverride !== null ? await dnsLookupOverride(host) : await lookup(host, { all: true, family, hints })
   if (addresses.length === 0) {
     throw noAddressError(host)
   }
@@ -192,7 +192,7 @@ async function guardTarget(
   }
   let addresses: { address: string; family: number }[]
   try {
-    addresses = lookupForTests !== null ? await lookupForTests(bare) : await lookup(bare, { all: true })
+    addresses = dnsLookupOverride !== null ? await dnsLookupOverride(bare) : await lookup(bare, { all: true })
   } catch (error) {
     return failure('dns-failure', url, null, error)
   }

@@ -9,7 +9,7 @@ import {
 } from '@kobato/server/bootstrap/schedulers/webmentions-scheduler'
 import { REVERIFY_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/reverify'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
@@ -19,12 +19,12 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const db = getTestDb()
 
 afterAll(() => {
-  __setDnsLookupForTests(null)
+  setDnsLookupOverride(null)
 })
 
 const mockFetch = installFetch()
 
-__setDnsLookupForTests(async () => [{ address: '203.0.113.10', family: 4 }])
+setDnsLookupOverride(async () => [{ address: '203.0.113.10', family: 4 }])
 
 const SOURCE = 'https://sender.example/post'
 const TARGET = 'https://example.com/posts/wm-target/'

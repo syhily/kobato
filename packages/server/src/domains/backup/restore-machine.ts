@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { getLogger } from '@kobato/server/infra/logger'
-import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { getActiveRuntime, type DatabaseLifecycle } from '@kobato/server/infra/runtime'
 
 export type RestorePhase = 'idle' | 'draining' | 'restoring' | 'completed' | 'failed'
 
@@ -12,12 +12,7 @@ export interface RestoreJobStatus {
   configApplied?: boolean
 }
 
-export interface RestoreMachineDeps {
-  drain(): Promise<void> | void
-  prepareForSwap(): Promise<void> | void
-  reopenAfterSwap(): Promise<Database>
-  complete(success: boolean, error?: Error): Promise<void>
-}
+export type RestoreMachineDeps = DatabaseLifecycle
 
 export interface RestoreJobInput {
   restoreFn: () => Promise<RestoreChainResult>
@@ -44,10 +39,19 @@ export class RestoreMachine {
     this.last = null
   }
 
-  tryBegin(): boolean {
-    if (this.deps === null) {
-      throw new Error('restore machine used before wireRestoreMachine')
+  private requireDeps(): RestoreMachineDeps {
+    if (this.deps !== null) {
+      return this.deps
     }
+    const runtimeLifecycle = getActiveRuntime()?.database
+    if (runtimeLifecycle !== undefined) {
+      return runtimeLifecycle
+    }
+    throw new Error('restore machine used before configureRestoreMachine')
+  }
+
+  tryBegin(): boolean {
+    this.requireDeps()
     if (this.current !== null) {
       return false
     }
@@ -107,11 +111,11 @@ export class RestoreMachine {
     afterReopenFn?: (db: Database) => Promise<void>,
     onFailureFn?: () => Promise<void> | void,
   ): void {
-    if (this.deps === null || this.current === null) {
+    if (this.current === null) {
       log.error('startRestoreJob without a claimed slot — ignored')
       return
     }
-    const machineDeps = this.deps
+    const machineDeps = this.requireDeps()
 
     const promise = (async () => {
       let success = false
@@ -181,10 +185,9 @@ export class RestoreMachine {
   }
 }
 
-const defaultMachineKey = defineSharedInstance<RestoreMachine>('domains/backup.restore-machine')
-const defaultMachine = sharedInstance(defaultMachineKey, () => new RestoreMachine())
+const defaultMachine = new RestoreMachine()
 
-export function wireRestoreMachine(d: RestoreMachineDeps): void {
+export function configureRestoreMachine(d: RestoreMachineDeps): void {
   defaultMachine.wire(d)
 }
 

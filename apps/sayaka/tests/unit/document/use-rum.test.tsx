@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RumConsent } from '@/rum/rum-consent'
 
-import { __isRumModuleRequestedForTests, __resetRumHookForTests, isRumDenied, useRum } from '@/rum/use-rum'
+import { isRumModuleRequested, resetRumHook, isRumDenied, useRum } from '@/rum/use-rum'
 
 const rum = vi.hoisted(() => ({
   startRum: vi.fn(async () => undefined),
@@ -48,7 +48,7 @@ function stubPolicy(options: { dnt?: string | null; gpc?: boolean } = {}): void 
 }
 
 beforeEach(() => {
-  __resetRumHookForTests()
+  resetRumHook()
   rum.startRum.mockClear()
   rum.stopRum.mockClear()
   rum.suspendRum.mockClear()
@@ -60,7 +60,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  __resetRumHookForTests()
+  resetRumHook()
   vi.unstubAllGlobals()
 })
 
@@ -78,7 +78,7 @@ describe('useRum', () => {
   it('does not even request the SDK chunk when the bootstrap is absent', () => {
     renderHook(() => useRum(null))
 
-    expect(__isRumModuleRequestedForTests()).toBe(false)
+    expect(isRumModuleRequested()).toBe(false)
     expect(rum.startRum).not.toHaveBeenCalled()
     expect(rum.stopRum).not.toHaveBeenCalled()
     expect(rum.suspendRum).not.toHaveBeenCalled()
@@ -89,7 +89,7 @@ describe('useRum', () => {
     renderHook(() => useRum(BOOTSTRAP))
 
     await Promise.resolve()
-    expect(__isRumModuleRequestedForTests()).toBe(false)
+    expect(isRumModuleRequested()).toBe(false)
     expect(rum.startRum).not.toHaveBeenCalled()
     expect(rum.stopRum).not.toHaveBeenCalled()
     expect(rum.suspendRum).not.toHaveBeenCalled()
@@ -100,7 +100,7 @@ describe('useRum', () => {
     renderHook(() => useRum(BOOTSTRAP))
 
     await Promise.resolve()
-    expect(__isRumModuleRequestedForTests()).toBe(false)
+    expect(isRumModuleRequested()).toBe(false)
     expect(rum.startRum).not.toHaveBeenCalled()
     expect(rum.stopRum).not.toHaveBeenCalled()
     expect(rum.suspendRum).not.toHaveBeenCalled()
@@ -110,7 +110,7 @@ describe('useRum', () => {
     renderHook(() => useRum({ ...BOOTSTRAP, applicationId: '' }))
 
     await Promise.resolve()
-    expect(__isRumModuleRequestedForTests()).toBe(false)
+    expect(isRumModuleRequested()).toBe(false)
     expect(rum.startRum).not.toHaveBeenCalled()
     expect(rum.stopRum).not.toHaveBeenCalled()
     expect(rum.suspendRum).not.toHaveBeenCalled()
@@ -147,7 +147,7 @@ describe('useRum', () => {
     })
 
     await waitFor(() => expect(rum.startRum).toHaveBeenCalledOnce())
-    expect(__isRumModuleRequestedForTests()).toBe(true)
+    expect(isRumModuleRequested()).toBe(true)
     expect(rum.stopRum).not.toHaveBeenCalled()
     expect(rum.suspendRum).not.toHaveBeenCalled()
   })
@@ -246,7 +246,7 @@ describe('useRum — forward-mode consent gate', () => {
     renderHook(() => useRum(FORWARD, null))
 
     await Promise.resolve()
-    expect(__isRumModuleRequestedForTests()).toBe(false)
+    expect(isRumModuleRequested()).toBe(false)
     expect(rum.startRum).not.toHaveBeenCalled()
     expect(rum.suspendRum).not.toHaveBeenCalled()
   })
@@ -255,7 +255,7 @@ describe('useRum — forward-mode consent gate', () => {
     renderHook(() => useRum(FORWARD, 'declined'))
 
     await Promise.resolve()
-    expect(__isRumModuleRequestedForTests()).toBe(false)
+    expect(isRumModuleRequested()).toBe(false)
     expect(rum.startRum).not.toHaveBeenCalled()
   })
 

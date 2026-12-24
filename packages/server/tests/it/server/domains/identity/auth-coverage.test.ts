@@ -25,7 +25,6 @@ import {
   invalidateSetupToken,
   verifySetupToken,
   liveSetupToken,
-  __resetSetupTokenForTests,
 } from '@kobato/server/domains/identity/setup-token'
 import {
   issueOtpToken,
@@ -50,7 +49,6 @@ beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  __resetSetupTokenForTests()
 })
 
 afterEach(async () => {
@@ -260,10 +258,20 @@ describe('auth/setup-token — getSetupToken & verify', () => {
     expect(await liveSetupToken(db)).toBeNull()
   })
 
-  it('after invalidate, getSetupToken throws and verify returns false', async () => {
-    await getSetupToken(db)
+  it('after an admin exists, getSetupToken throws and verify returns false', async () => {
+    const token = await getSetupToken(db)
+    await db.insert(user).values({ name: 'Admin', email: 'admin@example.com', password: 'hash', role: 'admin' })
     await invalidateSetupToken(db)
     await expect(getSetupToken(db)).rejects.toThrow(/invalidated/i)
+    expect(await verifySetupToken(db, token)).toBe(false)
+  })
+
+  it('regenerates a fresh token when the previous one is deleted before any admin exists', async () => {
+    const first = await getSetupToken(db)
+    await invalidateSetupToken(db)
+    const next = await getSetupToken(db)
+    expect(next).not.toBe(first)
+    expect(await verifySetupToken(db, next)).toBe(true)
   })
 })
 

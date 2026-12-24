@@ -1,6 +1,6 @@
 import { lookupStoredLocalObject } from '@kobato/server/domains/media/storage/local-object'
 import { mediaBodyAnswer, mediaBufferBody, mediaFileAnswer, parseByteRange } from '@kobato/server/http/media-resource'
-import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
+import { setStorageDirOverride } from '@kobato/server/infra/data-paths'
 import { Buffer } from 'node:buffer'
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -169,10 +169,10 @@ describe('mediaFileAnswer', () => {
 
 describe('lookupStoredLocalObject', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'lookup-stored-'))
-  __setStorageDirForTests(root)
+  setStorageDirOverride(root)
 
   afterAll(() => {
-    __setStorageDirForTests(null)
+    setStorageDirOverride(null)
     rmSync(root, { recursive: true, force: true })
   })
 

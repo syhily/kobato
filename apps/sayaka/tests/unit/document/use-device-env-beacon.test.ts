@@ -5,7 +5,7 @@ import { renderHook } from '@tests/utils/hook'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  __resetDeviceEnvBeaconForTests,
+  resetDeviceEnvBeacon,
   extractAnalyticsEventId,
   sendDeviceEnvBeacon,
   useDeviceEnvBeacon,
@@ -65,7 +65,7 @@ async function sentPayload(sendBeacon: SendBeaconMock, callIndex = 0): Promise<R
 }
 
 beforeEach(() => {
-  __resetDeviceEnvBeaconForTests()
+  resetDeviceEnvBeacon()
 })
 
 afterEach(() => {

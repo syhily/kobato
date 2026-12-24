@@ -3,10 +3,7 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
@@ -40,7 +37,7 @@ function clientLoaderArgs(session: ReturnType<typeof adminSession>): Parameters<
 }
 
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
-__adoptAnalyticsHandleForTests(analyticsHandle)
+adoptAnalyticsHandle(analyticsHandle)
 
 const { clientLoader } = await import('@/routes/admin/dashboard')
 
@@ -50,7 +47,7 @@ beforeEach(async () => {
 })
 
 afterAll(async () => {
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
 

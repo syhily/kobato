@@ -8,7 +8,7 @@ import {
   putBrandingObject,
   s3KeyForSlot,
 } from '@kobato/server/domains/media/branding/storage'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -28,12 +28,12 @@ function descriptorKey(fn: () => unknown): string | undefined {
 
 describe('assets storage', () => {
   beforeEach(() => {
-    __setStorageBackendForTests('s3', mem.backend)
+    setStorageBackend('s3', mem.backend)
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
-    __resetStorageBackendsForTests()
+    resetStorageBackends()
     mem.reset()
   })
 

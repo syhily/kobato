@@ -20,8 +20,8 @@ import {
   tryRateLimit,
   tryResourceRateLimit,
   trySignInByEmailRateLimit,
-  __rateLimitKeysForTests,
-  __resetRateLimitsForTests,
+  listRateLimitKeys,
+  clearRateLimits,
 } from '@kobato/server/infra/rate-limit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -30,7 +30,7 @@ const T0 = new Date('2026-01-01T00:00:00.000Z').getTime()
 describe('rate-limit — bucket routing', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    __resetRateLimitsForTests()
+    clearRateLimits()
   })
 
   it('routes IP-bound buckets to distinct keys', async () => {
@@ -49,7 +49,7 @@ describe('rate-limit — bucket routing', () => {
     await tryPasskeySetForceRateLimit('1.1.1.1')
     await tryPasskeyDeleteRateLimit('1.1.1.1')
 
-    const keys = __rateLimitKeysForTests()
+    const keys = listRateLimitKeys()
     expect(new Set(keys).size).toBe(keys.length)
     for (const k of keys) {
       expect(k.startsWith('rate-limit:')).toBe(true)
@@ -82,7 +82,7 @@ describe('rate-limit — bucket routing', () => {
     await tryOtpSendByEmailRateLimit(email)
     await tryOtpVerifyByEmailRateLimit(email)
 
-    const keys = __rateLimitKeysForTests()
+    const keys = listRateLimitKeys()
     for (const k of keys) {
       expect(k).not.toContain(email)
       expect(k).not.toContain(email.toLowerCase())
@@ -98,14 +98,14 @@ describe('rate-limit — bucket routing', () => {
     expect(first.count).toBe(1)
     expect(second.count).toBe(2)
     expect(third.count).toBe(3)
-    expect(__rateLimitKeysForTests()).toHaveLength(1)
+    expect(listRateLimitKeys()).toHaveLength(1)
   })
 
   it('routes admin+email and target-user-id buckets to their namespaces', async () => {
     await tryInviteByEmailRateLimit(42, 'admin+peer@example.com')
     await tryPasswordResetByTargetRateLimit(99)
 
-    const keys = __rateLimitKeysForTests()
+    const keys = listRateLimitKeys()
     expect(keys[0].startsWith('rate-limit:invite-email:42:')).toBe(true)
     expect(keys[0]).not.toContain('admin+peer@example.com')
     expect(keys[1]).toBe('rate-limit:password-reset-target:99')
@@ -127,7 +127,7 @@ describe('rate-limit — window + exceed branches', () => {
     vi.useFakeTimers()
     vi.setSystemTime(T0)
     vi.clearAllMocks()
-    __resetRateLimitsForTests()
+    clearRateLimits()
   })
 
   afterEach(() => {

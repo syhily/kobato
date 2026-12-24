@@ -21,8 +21,8 @@ import {
   resolveImageVariant,
   sourceImageFormat,
 } from '@kobato/server/domains/media/storage/image-variant'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
-import { __flushCacheWritesForTests, __resetCacheCountersForTests, clear } from '@kobato/server/infra/cache/registry'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
+import { flushPendingCacheWrites, resetCacheCounterMemo, clear } from '@kobato/server/infra/cache/registry'
 
 let root = ''
 const sourcePath = () => path.join(root, 'cover.jpg')
@@ -38,14 +38,14 @@ beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'image-variant-'))
   writeFileSync(sourcePath(), SOURCE_BYTES)
   clear('imageVariant')
-  __resetMemoryCacheForTests()
-  __resetCacheCountersForTests()
+  wipeMemoryCache()
+  resetCacheCounterMemo()
   transformMock.transformImageBuffer.mockReset()
   transformMock.transformImageBuffer.mockResolvedValue(IMAGE)
 })
 
 afterEach(async () => {
-  await __flushCacheWritesForTests()
+  await flushPendingCacheWrites()
   rmSync(root, { recursive: true, force: true })
 })
 
@@ -110,8 +110,8 @@ describe('domains/media/storage/image-variant — resolveImageVariant', () => {
 
   it('serves a repeated request from the cache instead of the worker', async () => {
     const first = await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')
-    await __flushCacheWritesForTests()
-    __resetMemoryCacheForTests()
+    await flushPendingCacheWrites()
+    wipeMemoryCache()
     const second = await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')
 
     expect(second).toEqual(first)
@@ -133,8 +133,8 @@ describe('domains/media/storage/image-variant — resolveImageVariant', () => {
   it('remembers an animated source as a passthrough instead of decoding it again', async () => {
     transformMock.transformImageBuffer.mockResolvedValue(PASSTHROUGH)
     const first = await resolveImageVariant(source(), 'images/banner.webp', request, 'image/webp')
-    await __flushCacheWritesForTests()
-    __resetMemoryCacheForTests()
+    await flushPendingCacheWrites()
+    wipeMemoryCache()
     const second = await resolveImageVariant(source(), 'images/banner.webp', request, 'image/webp')
 
     expect(first).toEqual({ kind: 'passthrough' })
@@ -145,7 +145,7 @@ describe('domains/media/storage/image-variant — resolveImageVariant', () => {
   it('answers failed and caches nothing when the worker rejects the bytes', async () => {
     transformMock.transformImageBuffer.mockRejectedValue(new Error('unsupported image'))
     expect(await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')).toEqual({ kind: 'failed' })
-    await __flushCacheWritesForTests()
+    await flushPendingCacheWrites()
 
     transformMock.transformImageBuffer.mockResolvedValue(IMAGE)
     expect(await resolveImageVariant(source(), 'images/cover.jpg', request, 'image/webp')).toEqual({

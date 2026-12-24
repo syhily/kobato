@@ -1,7 +1,7 @@
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import {
   MAX_TIMER_DELAY_MS,
-  __resetSchedulerTaskStatesForTests,
+  clearSchedulerTaskStates,
   getSchedulerTaskState,
   registerJob,
   stopAllScheduledJobs,
@@ -66,7 +66,7 @@ describe('infra/job-registry — task live state & history', () => {
 
   afterEach(() => {
     stopAllScheduledJobs()
-    __resetSchedulerTaskStatesForTests()
+    clearSchedulerTaskStates()
     vi.useRealTimers()
   })
 

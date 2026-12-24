@@ -10,7 +10,7 @@ import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
@@ -28,7 +28,7 @@ beforeEach(async () => {
   vi.setSystemTime(new Date('2026-11-08T04:00:00.000Z'))
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   trackPageView.mockClear()
 })
 

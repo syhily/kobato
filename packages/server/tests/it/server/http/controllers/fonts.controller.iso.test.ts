@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const { fontsRouter } = await import('@kobato/server/http/controllers/public/fonts.controller')
-const { __setStorageDirForTests } = await import('@kobato/server/infra/data-paths')
+const { setStorageDirOverride } = await import('@kobato/server/infra/data-paths')
 const { RESOURCE_STREAM_HEADER } = await import('@kobato/api/client/resource-stream')
 
 const db = getTestDb()
@@ -21,7 +21,7 @@ const HASH = 'a'.repeat(64)
 const MISSING_HASH = 'b'.repeat(64)
 
 const root = mkdtempSync(join(tmpdir(), 'fonts-embedded-procedure-'))
-__setStorageDirForTests(root)
+setStorageDirOverride(root)
 
 beforeAll(() => {
   mkdirSync(`${root}/fonts/${HASH}`, { recursive: true })
@@ -31,7 +31,7 @@ beforeAll(() => {
 })
 
 afterAll(() => {
-  __setStorageDirForTests(null)
+  setStorageDirOverride(null)
   rmSync(root, { recursive: true, force: true })
 })
 

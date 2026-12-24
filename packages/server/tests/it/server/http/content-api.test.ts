@@ -15,7 +15,7 @@ import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/sc
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { serverMessagesZhCN } from '@kobato/server/floor/i18n/messages/server/zh-CN'
 import { weakEtag } from '@kobato/server/infra/http/etag'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -178,8 +178,7 @@ describe('content.bootstrap', () => {
 
   it('carries the active frontend RUM bootstrap and null when the gate is inactive', async () => {
     const gateToken = {}
-    const { activateFrontendGate, __resetFrontendGateForTests } =
-      await import('@kobato/server/infra/trace/frontend-gate')
+    const { activateFrontendGate, resetFrontendGate } = await import('@kobato/server/infra/trace/frontend-gate')
     const bootstrap = {
       applicationId: 'kobato-web',
       service: 'kobato',
@@ -203,7 +202,7 @@ describe('content.bootstrap', () => {
       expect(json.rum).toEqual(bootstrap)
       expect(JSON.stringify(json.rum)).not.toContain('relay-token')
     } finally {
-      __resetFrontendGateForTests()
+      resetFrontendGate()
     }
   })
 
@@ -822,7 +821,7 @@ describe('content.search', () => {
   })
 
   it('throttles through the shared resource bucket', async () => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
     seedSingleAttemptResourceBucket()
 
     const awaited7 = await callRpc('/public/content/search', { keyword: 'react' }, makePublicCtx({ db }))
@@ -873,7 +872,7 @@ describe('content.archives', () => {
   })
 
   it('throttles the 10k-post fan-out through the shared resource bucket', async () => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
     seedSingleAttemptResourceBucket()
 
     const awaited8 = await callRpc('/public/content/archives', {}, makePublicCtx({ db }))

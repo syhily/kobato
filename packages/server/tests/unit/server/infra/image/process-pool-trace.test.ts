@@ -4,7 +4,7 @@ import type { Worker } from 'node:worker_threads'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { SpanStatusCode } from '@opentelemetry/api'
@@ -13,7 +13,8 @@ import { Buffer } from 'node:buffer'
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { WorkerPool, __setWorkerFactory, __resetWorkerFactory } = await import('@kobato/server/infra/image/process-pool')
+const { WorkerPool, setImageWorkerFactory, resetImageWorkerFactory } =
+  await import('@kobato/server/infra/image/process-pool')
 
 class FakeWorker extends EventEmitter {
   posted: Array<{ id: number; type: string; input: unknown }> = []
@@ -59,8 +60,8 @@ let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
-  __setWorkerFactory(createFakeWorker)
+  resetTraceFacade()
+  setImageWorkerFactory(createFakeWorker)
   exporter = new InMemorySpanExporter()
   spans = []
   const harnessed = {
@@ -76,9 +77,9 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  __resetWorkerFactory()
+  resetImageWorkerFactory()
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

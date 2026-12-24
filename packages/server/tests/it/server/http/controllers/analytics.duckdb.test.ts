@@ -1,9 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
@@ -18,7 +15,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
-__adoptAnalyticsHandleForTests(analyticsHandle)
+adoptAnalyticsHandle(analyticsHandle)
 
 const { analyticsRouter } = await import('@kobato/server/http/controllers/admin/analytics.controller')
 
@@ -29,7 +26,7 @@ beforeEach(async () => {
 })
 
 afterAll(async () => {
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
 

@@ -6,7 +6,7 @@ import {
   observabilityConnectionFingerprint,
 } from '@kobato/server/domains/observability/config'
 import {
-  __resetObservabilityRuntimeForTests,
+  resetObservabilityRuntime,
   getObservabilityRuntimeStatus,
   syncObservabilityRuntime,
 } from '@kobato/server/domains/observability/runtime-manager'
@@ -77,12 +77,12 @@ beforeEach(async () => {
   runtimeMock.stopTraceRuntime.mockReset()
   runtimeMock.startTraceRuntime.mockResolvedValue({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })
   runtimeMock.stopTraceRuntime.mockResolvedValue(undefined)
-  __resetObservabilityRuntimeForTests()
+  resetObservabilityRuntime()
 })
 
 afterEach(() => {
   resetBlogSettingsForTests()
-  __resetObservabilityRuntimeForTests()
+  resetObservabilityRuntime()
 })
 
 describe('observability runtime re-arm after an HMR settings-snapshot loss', () => {

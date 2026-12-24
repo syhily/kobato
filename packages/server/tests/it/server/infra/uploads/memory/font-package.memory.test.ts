@@ -5,7 +5,7 @@ import { fontCssKey } from '@kobato/server/domains/media/fonts/storage'
 import { uploadFont } from '@kobato/server/domains/media/fonts/upload'
 import { fontSplitAlgorithmVersion } from '@kobato/server/domains/media/fonts/vendor/napi-split'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { writeFileBytes } from '@kobato/server/tests/utils/byte-file'
@@ -69,7 +69,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
@@ -80,7 +80,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await resetAllBatchers()
   await disarmStagedUploadsForTests(uploadsRoot)
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 

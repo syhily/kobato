@@ -23,8 +23,8 @@ import {
 } from '@kobato/server/domains/engagement/comments/avatar'
 import { type AvatarEntry, AVATAR_STATUS, get, set } from '@kobato/server/infra/cache/registry'
 import { imageWidth } from '@kobato/server/infra/image/compress'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -37,7 +37,7 @@ const zodSchema1 = z.object({ status: z.union([z.literal(0), z.literal(1)]), buf
 const zodSchema2 = verbatimStringSchema
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
-__setDnsLookupForTests(dnsSeam)
+setDnsLookupOverride(dnsSeam)
 
 const db = getTestDb()
 
@@ -46,7 +46,7 @@ const GRAVATAR_HASH = 'abcdef0123456789'.repeat(4)
 beforeEach(async () => {
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 afterEach(() => {
@@ -209,7 +209,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarImage', () 
     })
     expect(await fetchAvatarImage('abc', 120, getBlogSettingsBundleSync())).toBeNull()
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(__logCaptureForTests()).toContainEqual(
+    expect(capturedLogs()).toContainEqual(
       expect.objectContaining({ level: 'warn', msg: 'avatar mirror url rejected by ssrf guard' }),
     )
   })
@@ -293,7 +293,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarImage', () 
       },
     ])
     expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
-    expect(__logCaptureForTests()).toContainEqual(
+    expect(capturedLogs()).toContainEqual(
       expect.objectContaining({ level: 'warn', msg: 'avatar fetch failed', ctx: { error: 'fetch failed' } }),
     )
   })
@@ -325,7 +325,7 @@ describe('domains/engagement/comments/services/avatar — fetchQQAvatarImage', (
       },
     ])
     expect(await fetchQQAvatarImage('12345@qq.com', 120)).toBeNull()
-    expect(__logCaptureForTests()).toContainEqual(
+    expect(capturedLogs()).toContainEqual(
       expect.objectContaining({ level: 'warn', msg: 'avatar fetch failed', ctx: { error: 'fetch failed' } }),
     )
   })

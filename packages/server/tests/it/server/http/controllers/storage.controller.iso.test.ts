@@ -14,7 +14,7 @@ import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const { storageRouter } = await import('@kobato/server/http/controllers/public/storage.controller')
-const { __setStorageDirForTests } = await import('@kobato/server/infra/data-paths')
+const { setStorageDirOverride } = await import('@kobato/server/infra/data-paths')
 const { RESOURCE_STREAM_HEADER } = await import('@kobato/api/client/resource-stream')
 
 const PHOTO_WIDTH = 96
@@ -44,7 +44,7 @@ const ANIMATED_WEBP = await sharp(ANIMATION_RAW, {
 const db = getTestDb()
 
 const root = mkdtempSync(join(tmpdir(), 'storage-procedure-'))
-__setStorageDirForTests(root)
+setStorageDirOverride(root)
 
 beforeAll(() => {
   mkdirSync(`${root}/images`, { recursive: true })
@@ -65,7 +65,7 @@ beforeAll(() => {
 })
 
 afterAll(() => {
-  __setStorageDirForTests(null)
+  setStorageDirOverride(null)
   rmSync(root, { recursive: true, force: true })
 })
 

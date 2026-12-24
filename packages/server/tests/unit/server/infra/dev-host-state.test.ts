@@ -7,7 +7,7 @@ async function load() {
 describe('infra/dev-host-state', () => {
   afterEach(async () => {
     const state = await load()
-    state.__resetDevHostStateForTests()
+    state.disableDevHostState()
     vi.resetModules()
   })
 
@@ -32,7 +32,7 @@ describe('infra/dev-host-state', () => {
 
   it('carries what an earlier evaluation wrote to a later one', async () => {
     const state = await load()
-    const installed = state.__installDevHostStateForTests()
+    const installed = state.enableDevHostState()
 
     expect(state.devHostState()).toBe(installed)
     state.writeDevHostFlag('migrationsRan', true)
@@ -55,7 +55,7 @@ describe('infra/dev-host-state', () => {
 
   it('runs the previous evaluation’s disposer when a module re-registers under the same key', async () => {
     const state = await load()
-    state.__installDevHostStateForTests()
+    state.enableDevHostState()
 
     const first = vi.fn()
     const second = vi.fn()
@@ -77,14 +77,14 @@ describe('infra/dev-host-state', () => {
 
   it('a fresh install starts empty and forgets every earlier evaluation', async () => {
     const state = await load()
-    const previous = state.__installDevHostStateForTests()
+    const previous = state.enableDevHostState()
     state.writeDevHostFlag('migrationsRan', true)
     const disposed = vi.fn()
     state.onDevHostDispose('infra/lifecycle', disposed)
 
     vi.resetModules()
     const next = await load()
-    const fresh = next.__installDevHostStateForTests()
+    const fresh = next.enableDevHostState()
 
     expect(fresh).not.toBe(previous)
     expect(next.readDevHostFlag('migrationsRan')).toBe(false)

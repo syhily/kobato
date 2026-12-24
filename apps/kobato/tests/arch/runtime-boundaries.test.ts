@@ -86,3 +86,77 @@ describe('M4.3 domain settings and env isolation', () => {
     expect(findImplicitGlobalSettingsOrEnv(readDomainTree('packages/server/src/domains'))).toEqual([])
   })
 })
+
+function walkTsFiles(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = `${dir}/${entry.name}`
+    if (entry.isDirectory()) {
+      out.push(...walkTsFiles(full))
+    } else if (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) {
+      out.push(full)
+    }
+  }
+  return out
+}
+
+const __RESET_EXPORT = /export\s+(?:async\s+)?function\s+__reset[A-Za-z0-9]*ForTests\b/
+const SHARED_INSTANCE_CALL = /\bsharedInstance\s*\(|new\s+CallbackSlot\b/
+const FOR_TESTS_EXPORT = /export\s+(?:async\s+)?function\s+__\w*ForTests\b/
+
+describe('M4.4 shared singleton slots and production test-reset exports are gone', () => {
+  it('detects reset exports and shared-instance slots with positive probes', () => {
+    expect(__RESET_EXPORT.test('export function __resetFooForTests() {}')).toBe(true)
+    expect(SHARED_INSTANCE_CALL.test('const s = sharedInstance(key, () => new Map())')).toBe(true)
+    expect(SHARED_INSTANCE_CALL.test('const s = new CallbackSlot<Foo>()')).toBe(true)
+    expect(FOR_TESTS_EXPORT.test('export function __setFooForTests(x: number) {}')).toBe(true)
+    expect(FOR_TESTS_EXPORT.test('export function clearRateLimits() {}')).toBe(false)
+  })
+
+  it('server src has no test-only __reset*ForTests exports, registerProductStateReset imports, or shared slots', () => {
+    const offenders: string[] = []
+    for (const file of walkTsFiles('packages/server/src')) {
+      const source = readFileSync(file, 'utf8')
+      if (
+        __RESET_EXPORT.test(source) ||
+        FOR_TESTS_EXPORT.test(source) ||
+        source.includes('registerProductStateReset') ||
+        source.includes('@kobato/server/infra/test-state') ||
+        source.includes('@kobato/server/infra/shared-instance') ||
+        SHARED_INSTANCE_CALL.test(source)
+      ) {
+        offenders.push(file)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('deleted shared-instance and test-state modules do not exist', () => {
+    const out = offendersIfPresent([
+      'packages/server/src/infra/shared-instance.ts',
+      'packages/server/src/infra/test-state.ts',
+    ])
+    expect(out).toEqual([])
+  })
+
+  it('db-lifecycle assembles one runtime database lifecycle and restore machine consumes it', () => {
+    const dbLifecycle = readFileSync('packages/server/src/bootstrap/db-lifecycle.ts', 'utf8')
+    expect(dbLifecycle).not.toContain('wireRestoreMachine')
+    expect(dbLifecycle).toContain('databaseLifecycle')
+    expect(dbLifecycle).toContain('assembleRuntime')
+    const assembly = readFileSync('packages/server/src/bootstrap/runtime-assembly.ts', 'utf8')
+    expect(assembly).toContain('databaseLifecycle: input.databaseLifecycle')
+    expect(assembly).toContain('setActiveRuntime')
+  })
+})
+
+function offendersIfPresent(paths: string[]): string[] {
+  return paths.filter((p) => {
+    try {
+      readFileSync(p, 'utf8')
+      return true
+    } catch {
+      return false
+    }
+  })
+}

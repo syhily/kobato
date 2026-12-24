@@ -3,12 +3,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { adminUploadsRouter } from '@kobato/server/http/controllers/admin/uploads.controller'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import {
-  __resetStagedUploadsForTests,
-  createStagedUpload,
-  readStagedUpload,
-  stagedUploadPath,
-} from '@kobato/server/infra/uploads/staged-uploads'
+import { createStagedUpload, readStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import {

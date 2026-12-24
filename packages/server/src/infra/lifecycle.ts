@@ -6,7 +6,6 @@ import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { deleteGlobalSlot, getGlobalSlot, setGlobalSlot } from '@kobato/server/infra/global-slot'
 import { listenHono } from '@kobato/server/infra/http/listener'
 import { getLogger } from '@kobato/server/infra/logger'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Server as NodeHttpServer } from 'node:http'
 
 const log = getLogger('lifecycle')
@@ -63,14 +62,14 @@ function processListenerOwner(): ProcessListenerOwner | undefined {
   return isProcessListenerOwner(candidate) ? candidate : undefined
 }
 
-function detachProcessListeners(): void {
+export function detachLifecycleProcessListeners(): void {
   processListenerOwner()?.detach()
   if (processListenerOwner() === undefined) {
     deleteGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT)
   }
 }
 
-export function __getLifecycleContainer(): LifecycleContainer {
+export function getLifecycleContainer(): LifecycleContainer {
   return container
 }
 
@@ -154,7 +153,7 @@ export function handleUnhandledRejection(error: unknown): void {
 }
 
 export function installProcessLifecycleListeners(): void {
-  detachProcessListeners()
+  detachLifecycleProcessListeners()
   const signalHandlers: Array<[NodeJS.Signals, () => void]> = [
     ['SIGTERM', () => requestShutdown('SIGTERM')],
     ['SIGINT', () => requestShutdown('SIGINT')],
@@ -182,13 +181,7 @@ export function installProcessLifecycleListeners(): void {
   setGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT, owner)
 }
 
-onDevHostDispose('infra/lifecycle', detachProcessListeners)
-
-export function __clearProcessLifecycleListenersForTests(): void {
-  detachProcessListeners()
-}
-
-registerProductStateReset(__clearProcessLifecycleListenersForTests)
+onDevHostDispose('infra/lifecycle', detachLifecycleProcessListeners)
 
 export function getServerPhase(): ServerPhase {
   return container.serverPhase

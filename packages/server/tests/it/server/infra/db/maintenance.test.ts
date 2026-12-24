@@ -2,7 +2,7 @@ import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { jobRun } from '@kobato/db/sqlite/schema/job-run'
 import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -16,7 +16,7 @@ const handle = getTestDatabaseHandle()
 
 beforeEach(() => {
   vi.clearAllMocks()
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
   handle.client.exec('DROP TABLE IF EXISTS maintenance_probe')
 })
 
@@ -35,7 +35,7 @@ describe('db maintenance — SQLite freelist drain (plan §1.11)', () => {
     runDbMaintenance(handle)
 
     expect(pragmaNumber(handle, 'freelist_count')).toBeLessThan(freelistBefore)
-    const entry = __logCaptureForTests().find((entry) => entry.msg === 'database maintenance completed')
+    const entry = capturedLogs().find((entry) => entry.msg === 'database maintenance completed')
     expect(entry).toBeDefined()
     expect(entry!.level).toBe('info')
     expect(typeof entry!.ctx.pagesBefore).toBe('number')
@@ -58,7 +58,7 @@ describe('db maintenance — job_run history prune', () => {
     runDbMaintenance(handle)
 
     expect(db.select().from(jobRun).all()).toHaveLength(1)
-    const entry = __logCaptureForTests().find((entry) => entry.msg === 'database maintenance completed')
+    const entry = capturedLogs().find((entry) => entry.msg === 'database maintenance completed')
     expect(entry).toBeDefined()
     expect(entry!.level).toBe('info')
     expect(entry!.ctx).toMatchObject({ jobRunsPruned: 1 })

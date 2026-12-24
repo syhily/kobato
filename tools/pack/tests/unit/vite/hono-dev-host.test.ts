@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { honoDevHost, withoutViteConfigFlag } from '@kobato/pack/vite/hono-dev-host'
 import { parseConfigArg } from '@kobato/server/infra/config-arg'
-import { __resetDevHostStateForTests, devHostState } from '@kobato/server/infra/dev-host-state'
+import { disableDevHostState, devHostState } from '@kobato/server/infra/dev-host-state'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer as createHttpServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -39,7 +39,7 @@ afterEach(() => {
   process.argv = previousArgv
   Reflect.deleteProperty(globalThis, PROBE)
   Reflect.deleteProperty(globalThis, VITE_DEV_SERVER_SLOT)
-  __resetDevHostStateForTests()
+  disableDevHostState()
   if (previousNodeEnv === undefined) {
     Reflect.deleteProperty(process.env, 'NODE_ENV')
   } else {

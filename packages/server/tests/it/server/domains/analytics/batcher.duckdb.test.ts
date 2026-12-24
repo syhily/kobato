@@ -2,10 +2,7 @@ import type { DuckDBType, DuckDBValue } from '@duckdb/node-api'
 import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/batcher'
 import { initAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
@@ -52,16 +49,16 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
   rmSync(deadLetterDir, { recursive: true, force: true })
 })
 
 beforeEach(() => {
   ingestShouldFail = false
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   const realWriter = analyticsHandle.writer
-  __adoptAnalyticsHandleForTests(
+  adoptAnalyticsHandle(
     unsafeCast<AnalyticsHandle>({
       ...analyticsHandle,
       writer: unsafeCast<DuckDbEngine['writer']>({

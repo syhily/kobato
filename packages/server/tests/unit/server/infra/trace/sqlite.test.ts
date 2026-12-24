@@ -2,7 +2,7 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import {
   isSqliteQueryTraceSubscribed,
@@ -58,7 +58,7 @@ let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   stopSqliteQueryTrace()
   harness = createExporterHarness()
   reader = new TestMetricReader()
@@ -72,7 +72,7 @@ beforeEach(async () => {
 afterEach(async () => {
   stopSqliteQueryTrace()
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

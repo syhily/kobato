@@ -7,7 +7,7 @@ import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { buildAuditContext, recordAuditEvent, recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -30,7 +30,7 @@ function makeRequestFacts(overrides: Partial<RequestFacts> = {}): RequestFacts {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 afterEach(async () => {

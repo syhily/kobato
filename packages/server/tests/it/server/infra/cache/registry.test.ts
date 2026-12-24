@@ -5,7 +5,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import {
-  __resetCacheCountersForTests,
+  resetCacheCounterMemo,
   bumpCounter,
   clear,
   clearLocalizedOutputs,
@@ -29,7 +29,7 @@ const db = getTestDb()
 beforeEach(async () => {
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  __resetCacheCountersForTests()
+  resetCacheCounterMemo()
 })
 
 async function waitForEntry<T>(read: () => Promise<T | null>, expected: T): Promise<void> {
@@ -223,7 +223,7 @@ describe('cache registry (integration)', () => {
     const path = await import('node:path')
     const { resolveCacheRoot } = await import('@kobato/server/infra/cache/file-store')
     writeFileSync(path.join(resolveCacheRoot(), 'searchResult', '_generation'), '9')
-    __resetCacheCountersForTests()
+    resetCacheCounterMemo()
 
     expect(await getCounter('searchResult')).toBe(9)
   })

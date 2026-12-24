@@ -10,7 +10,7 @@ import {
   isValidBackupStoragePath,
 } from '@kobato/server/domains/backup/backup'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -23,12 +23,12 @@ const mem = makeMemoryBackend()
 const db = getTestDb()
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 
@@ -51,7 +51,7 @@ describe('createBackup — single-flight guard', () => {
         return mem.backend.putStream(input)
       },
     }
-    __setStorageBackendForTests('s3', gated)
+    setStorageBackend('s3', gated)
 
     const first = createBackup(db)
     await putStreamEntered

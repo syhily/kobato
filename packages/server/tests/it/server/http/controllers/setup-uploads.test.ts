@@ -7,7 +7,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createSession } from '@kobato/server/domains/identity/session-storage'
 import { getSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
-import { __resetRateLimitsForTests, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { createStagedUpload, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
@@ -30,7 +30,7 @@ let uploadsRoot: string
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   uploadsRoot = await armStagedUploadsForTests()
 })
 

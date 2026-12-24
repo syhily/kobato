@@ -4,7 +4,7 @@ import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
-import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
 import { SpanKind, SpanStatusCode } from '@opentelemetry/api'
@@ -39,7 +39,7 @@ let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   exporter = new InMemorySpanExporter()
   spans = []
   const harnessed = {
@@ -61,7 +61,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.unstubAllGlobals()
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

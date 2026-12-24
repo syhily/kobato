@@ -10,7 +10,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import {
   StagedUploadAdmissionError,
-  __stagedUploadEvictMostIdleForTests,
+  evictMostIdleStagedUpload,
   appendStagedUpload,
   createStagedUpload,
   readStagedUpload,
@@ -380,7 +380,7 @@ describe('staged upload admission — idle eviction', () => {
       appendStagedUpload(staged!, streamOf([bytes(8)]), new AbortController().signal),
     )
 
-    const evicted = await __stagedUploadEvictMostIdleForTests(stale, { scope: 'admin', ownerKey: 'owner-1' })
+    const evicted = await evictMostIdleStagedUpload(stale, { scope: 'admin', ownerKey: 'owner-1' })
 
     expect(evicted).toBeNull()
     const after = await readStagedUpload(candidate)
@@ -396,7 +396,7 @@ describe('staged upload admission — idle eviction', () => {
     vi.setSystemTime(T0.getTime() + 90 * 60_000)
     const stale = await scanSidecars()
 
-    const evicted = await __stagedUploadEvictMostIdleForTests(stale, { scope: 'admin', ownerKey: 'owner-1' })
+    const evicted = await evictMostIdleStagedUpload(stale, { scope: 'admin', ownerKey: 'owner-1' })
 
     expect(evicted?.id).toBe(candidate)
     expect(await readStagedUpload(candidate)).toBeNull()

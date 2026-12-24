@@ -10,7 +10,7 @@ const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => 4
 const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => undefined)
 
 import { registerJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
 
@@ -35,7 +35,7 @@ let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   spans = []
   const harnessed = {
     export(batch: ReadableSpan[], cb: (result: { code: number }) => void) {
@@ -57,7 +57,7 @@ afterEach(async () => {
   stopAllScheduledJobs()
   vi.useRealTimers()
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

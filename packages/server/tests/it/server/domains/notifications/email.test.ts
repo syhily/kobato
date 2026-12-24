@@ -12,7 +12,7 @@ import {
   sendDirectMessage,
 } from '@kobato/server/domains/notifications/service'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertFormData, assertNumber, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -20,7 +20,7 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
 function emailLogs(level: 'warn' | 'error'): Array<{ ctx: Record<string, unknown>; msg: string }> {
-  return __logCaptureForTests().filter((entry) => entry.scope === 'notifications.email' && entry.level === level)
+  return capturedLogs().filter((entry) => entry.scope === 'notifications.email' && entry.level === level)
 }
 
 const db = getTestDb()
@@ -88,7 +88,7 @@ function sentMessage(index: number): FormData {
 beforeEach(async () => {
   await clearAllTables(db)
   seq = 0
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
   fetchMock.mockReset()
   fetchMock.mockResolvedValue(new Response(null, { status: 200 }))
   vi.stubGlobal('fetch', fetchMock)

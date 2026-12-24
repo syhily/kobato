@@ -7,10 +7,10 @@ import { font } from '@kobato/db/sqlite/schema/font'
 import { deleteFont, setFontSlot } from '@kobato/server/domains/media/fonts/mutate'
 import { uploadFont } from '@kobato/server/domains/media/fonts/upload'
 import { fontSplit, FontSplitRejectedError } from '@kobato/server/domains/media/fonts/vendor/napi-split'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
+import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -28,13 +28,13 @@ const mem = makeMemoryBackend({ driver: 'local' })
 const db = getTestDb()
 
 beforeEach(async () => {
-  __setStorageBackendForTests('local', mem.backend)
-  __clearSectionChangeHandlersForTests()
+  setStorageBackend('local', mem.backend)
+  clearSectionChangeHandlers()
   await clearAllTables(db)
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 
@@ -161,7 +161,7 @@ describe('fonts/services/mutate — deleteFont', () => {
 
 describe('fonts/services/upload — uploadFont', () => {
   beforeEach(() => {
-    __setStorageBackendForTests('s3', mem.backend)
+    setStorageBackend('s3', mem.backend)
     vi.mocked(fontSplit).mockReset()
     vi.mocked(fontSplit).mockImplementation(async ({ css }) => slicedPackage(css?.fontFamily ?? 'default'))
   })

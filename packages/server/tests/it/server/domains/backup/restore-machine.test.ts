@@ -1,3 +1,4 @@
+import { capturedLogs, clearCapturedLogs } from '@kobato/server/infra/logger'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const drainMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
@@ -5,12 +6,10 @@ const prepareForSwapMock = vi.hoisted(() => vi.fn())
 const reopenAfterSwapMock = vi.hoisted(() => vi.fn().mockResolvedValue({ fake: 'db' }))
 const completeMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-
 const machine = await import('@kobato/server/domains/backup/restore-machine')
 
 function wire() {
-  machine.wireRestoreMachine({
+  machine.configureRestoreMachine({
     drain: drainMock,
     prepareForSwap: prepareForSwapMock,
     reopenAfterSwap: reopenAfterSwapMock,
@@ -27,7 +26,7 @@ async function settle() {
 describe('backup/restore-machine', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     machine.resetRestoreMachine()
     wire()
   })
@@ -56,9 +55,9 @@ describe('backup/restore-machine', () => {
 
   it('throws when the machine is unwired instead of reporting busy', async () => {
     machine.resetRestoreMachine()
-    expect(() => machine.tryBeginRestore()).toThrow('restore machine used before wireRestoreMachine')
+    expect(() => machine.tryBeginRestore()).toThrow('restore machine used before configureRestoreMachine')
     await expect(machine.withRestoreClaim(async () => null)).rejects.toThrow(
-      'restore machine used before wireRestoreMachine',
+      'restore machine used before configureRestoreMachine',
     )
   })
 
@@ -206,7 +205,7 @@ describe('backup/restore-machine', () => {
 
   it('ignores startRestoreJob without a claimed slot', () => {
     machine.startRestoreJob(vi.fn().mockResolvedValue(undefined))
-    expect(__logCaptureForTests()).toContainEqual(
+    expect(capturedLogs()).toContainEqual(
       expect.objectContaining({ level: 'error', msg: 'startRestoreJob without a claimed slot — ignored' }),
     )
     expect(completeMock).not.toHaveBeenCalled()
@@ -273,13 +272,13 @@ describe('backup/restore-machine', () => {
   it('re-registration replaces the wiring (HMR safety)', async () => {
     const first = vi.fn().mockResolvedValue(undefined)
     const second = vi.fn().mockResolvedValue(undefined)
-    machine.wireRestoreMachine({
+    machine.configureRestoreMachine({
       drain: drainMock,
       prepareForSwap: prepareForSwapMock,
       reopenAfterSwap: reopenAfterSwapMock,
       complete: first,
     })
-    machine.wireRestoreMachine({
+    machine.configureRestoreMachine({
       drain: drainMock,
       prepareForSwap: prepareForSwapMock,
       reopenAfterSwap: reopenAfterSwapMock,

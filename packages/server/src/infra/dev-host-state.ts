@@ -60,14 +60,14 @@ export function onDevHostDispose(key: string, dispose: () => void): void {
   state.disposers.set(key, dispose)
 }
 
-export function __installDevHostStateForTests(): DevHostState {
+export function enableDevHostState(): DevHostState {
   const state = createDevHostState()
   setGlobalSlot(DEV_HOST_MARKER, true)
   setGlobalSlot(DEV_HOST_STATE_SLOT, state)
   return state
 }
 
-export function __resetDevHostStateForTests(): void {
+export function disableDevHostState(): void {
   deleteGlobalSlot(DEV_HOST_MARKER)
   deleteGlobalSlot(DEV_HOST_STATE_SLOT)
 }

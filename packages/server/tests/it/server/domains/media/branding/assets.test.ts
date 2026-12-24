@@ -4,7 +4,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { resolveSiteAsset } from '@kobato/server/domains/media/branding/routes'
 import { fetchBrandingObject } from '@kobato/server/domains/media/branding/storage'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -12,12 +12,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const mem = makeMemoryBackend()
 
 beforeEach(() => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   seedBranding({})
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 

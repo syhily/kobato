@@ -11,7 +11,7 @@ const STATIC_SENT_KEY = 'kobato.env.static'
 const SENT_EVENT_IDS_LIMIT = 500
 const sentEventIds = new Set<string>()
 
-export function __resetDeviceEnvBeaconForTests(): void {
+export function resetDeviceEnvBeacon(): void {
   sentEventIds.clear()
 }
 

@@ -28,7 +28,7 @@ const CSRF_TOKEN = 'setup-route-csrf-token'
 const db = getTestDb()
 
 const flows = await import('@kobato/server/domains/identity/setup')
-const { __resetRateLimitsForTests, tryKeyedRateLimit } = await import('@kobato/server/infra/rate-limit')
+const { clearRateLimits, tryKeyedRateLimit } = await import('@kobato/server/infra/rate-limit')
 const route = await import('@/routes/auth/setup/index')
 
 function routeContext(options: Record<string, unknown> = {}) {
@@ -46,7 +46,7 @@ async function action(args: Record<string, unknown> & { request: Request }): Pro
 beforeEach(async () => {
   await clearAllTables(db)
   vi.clearAllMocks()
-  __resetRateLimitsForTests()
+  clearRateLimits()
   vi.mocked(flows.signUpInitialAdminWithSession).mockResolvedValue({ type: 'redirect', to: '/admin' })
 })
 

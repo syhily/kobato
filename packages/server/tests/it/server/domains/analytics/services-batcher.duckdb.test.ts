@@ -4,10 +4,7 @@ import type { DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 import type { AccessLogItem } from '@kobato/server/domains/analytics/batcher'
 
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -84,8 +81,8 @@ describe('analytics batcher (DuckDB appender)', () => {
     }
     handle = getTestDatabaseHandle()
     analyticsHandle = await createTestAnalyticsDb()
-    __resetAnalyticsEngineForTests()
-    __adoptAnalyticsHandleForTests(analyticsHandle)
+    resetAnalyticsEngine()
+    adoptAnalyticsHandle(analyticsHandle)
     await analyticsHandle.writer.run('DELETE FROM access_events')
     await analyticsHandle.writer.run('DELETE FROM device_env_server')
     initAllBatchers(handle)
@@ -93,7 +90,7 @@ describe('analytics batcher (DuckDB appender)', () => {
 
   afterAll(async () => {
     await resetAllBatchers()
-    __resetAnalyticsEngineForTests()
+    resetAnalyticsEngine()
     await closeTestAnalyticsDb(analyticsHandle)
   })
 

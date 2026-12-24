@@ -1,5 +1,3 @@
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
-
 export type ExportSignal = 'traces' | 'metrics' | 'logs'
 
 export interface ExportFailure {
@@ -92,8 +90,6 @@ export function observeExporter<T extends ExporterLike>(exporter: T, token: obje
   })
 }
 
-export function __resetExportHealthForTests(): void {
+export function resetExportHealth(): void {
   current = null
 }
-
-registerProductStateReset(__resetExportHealthForTests)

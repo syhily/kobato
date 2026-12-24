@@ -17,7 +17,7 @@ import {
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __resetRateLimitsForTests, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { createStagedUpload, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -64,7 +64,7 @@ let uploadsRoot: string
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests()
 })

@@ -11,7 +11,7 @@ import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { accountRouter } from '@kobato/server/http/controllers/account/account.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -47,7 +47,7 @@ const db = getTestDb()
 beforeEach(async () => {
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
-  __resetRateLimitsForTests()
+  clearRateLimits()
   vi.clearAllMocks()
 })
 

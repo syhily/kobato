@@ -23,10 +23,10 @@ vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
 import {
-  __flushCacheWritesForTests,
-  __resetCacheCountersForTests,
+  flushPendingCacheWrites,
+  resetCacheCounterMemo,
   AVATAR_STATUS,
   bumpCounter,
   clear,
@@ -62,8 +62,8 @@ const originalProd = import.meta.env.PROD
 beforeEach(() => {
   vi.clearAllMocks()
   unsafeCast<{ PROD: boolean }>(import.meta.env).PROD = true
-  __resetCacheCountersForTests()
-  __resetMemoryCacheForTests()
+  resetCacheCounterMemo()
+  wipeMemoryCache()
   fileStoreMock.getItemWithExpiry.mockResolvedValue(null)
   fileStoreMock.getItemRawWithExpiry.mockResolvedValue(null)
   fileStoreMock.removeItem.mockResolvedValue(undefined)
@@ -206,7 +206,7 @@ describe('cache registry — through', () => {
     await expect(through('calendar', params, zodSchema3, loader)).resolves.toBe(rendered)
 
     let flushed = false
-    const flushing = __flushCacheWritesForTests().then(() => {
+    const flushing = flushPendingCacheWrites().then(() => {
       flushed = true
     })
     await new Promise((resolve) => setTimeout(resolve, 10))
@@ -214,7 +214,7 @@ describe('cache registry — through', () => {
 
     releaseWrite()
     await expect(flushing).resolves.toBeUndefined()
-    await expect(__flushCacheWritesForTests()).resolves.toBeUndefined()
+    await expect(flushPendingCacheWrites()).resolves.toBeUndefined()
 
     await expect(through('calendar', params, zodSchema3, loader)).resolves.toBe(rendered)
     expect(loader).toHaveBeenCalledTimes(1)
@@ -503,7 +503,7 @@ describe('cache registry — counters', () => {
     fileStoreMock.readGeneration.mockResolvedValue(42)
 
     await expect(getCounter('searchResult')).resolves.toBe(42)
-    __resetCacheCountersForTests()
+    resetCacheCounterMemo()
     await expect(getCounter('searchResult')).resolves.toBe(42)
     expect(fileStoreMock.readGeneration).toHaveBeenCalledTimes(2)
   })

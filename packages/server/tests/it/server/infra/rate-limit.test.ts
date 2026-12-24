@@ -5,7 +5,7 @@ import {
   tryCommentPostRateLimitByEmail,
   tryLikeIncreaseRateLimit,
   tryRateLimit,
-  __resetRateLimitsForTests,
+  clearRateLimits,
 } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ const T0 = new Date('2026-01-01T00:00:00.000Z').getTime()
 beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(T0)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 

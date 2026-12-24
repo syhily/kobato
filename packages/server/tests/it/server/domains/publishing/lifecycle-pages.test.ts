@@ -2,7 +2,7 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { saveBody } from '@kobato/server/domains/publishing/lifecycle'
 import { pageRevisionLifecycle } from '@kobato/server/domains/publishing/mutations'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
@@ -20,7 +20,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const ADMIN_ACTOR = adminActor()
 
 function auditInfos() {
-  return __logCaptureForTests().filter((entry) => entry.scope === 'audit.cms.pages' && entry.level === 'info')
+  return capturedLogs().filter((entry) => entry.scope === 'audit.cms.pages' && entry.level === 'info')
 }
 
 const db = getTestDb()
@@ -63,7 +63,7 @@ const NO_MUSIC = stubMusicResolver()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 describe('pages lifecycle — saveBody draft / publish body validation', () => {

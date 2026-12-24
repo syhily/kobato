@@ -2,10 +2,7 @@ import type { DeviceEnvBeacon } from '@kobato/api/contracts/public/analytics'
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import {
   flushDeviceEnvBeacons,
   pushDeviceEnvBeacon,
@@ -46,15 +43,15 @@ beforeEach(async () => {
   }
   handle = getTestDatabaseHandle()
   analyticsHandle = await createTestAnalyticsDb()
-  __resetAnalyticsEngineForTests()
-  __adoptAnalyticsHandleForTests(analyticsHandle)
+  resetAnalyticsEngine()
+  adoptAnalyticsHandle(analyticsHandle)
   await analyticsHandle.writer.run('DELETE FROM device_env_client')
   initAllBatchers(handle)
 })
 
 afterAll(async () => {
   await resetAllBatchers()
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
 

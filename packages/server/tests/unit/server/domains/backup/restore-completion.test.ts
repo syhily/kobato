@@ -1,6 +1,6 @@
 import type { RestoreCompletionDeps } from '@kobato/server/domains/backup/restore-completion'
 
-import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
+import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,7 +20,7 @@ let enginePaths: { database: string; analytics: string }
 beforeEach(() => {
   const dir = mkdtempSync(join(tmpdir(), 'kobato-restore-completion-'))
   enginePaths = { database: join(dir, 'kobato.db'), analytics: join(dir, 'analytics.duckdb') }
-  __setEnginePathsForTests(enginePaths)
+  setEnginePathsOverride(enginePaths)
   writeFileSync(enginePaths.database, 'restored-db')
   writeFileSync(`${enginePaths.database}.pre-restore`, 'live-db')
   writeFileSync(enginePaths.analytics, 'restored-analytics')
@@ -28,7 +28,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  __setEnginePathsForTests(null)
+  setEnginePathsOverride(null)
   rmSync(join(enginePaths.database, '..'), { recursive: true, force: true })
   restartServer.mockClear()
   rollbackPreRestoreFiles.mockClear()

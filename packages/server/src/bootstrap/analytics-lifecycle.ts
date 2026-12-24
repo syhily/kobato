@@ -13,7 +13,6 @@ import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infr
 import { registerJob } from '@kobato/server/infra/job-registry'
 import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { copyFile } from 'node:fs/promises'
 
 const engine = new ManagedEngine<AnalyticsHandle>(
@@ -78,15 +77,13 @@ function getAnalyticsHandle(): AnalyticsHandle {
   return engine.get()
 }
 
-export function __adoptAnalyticsHandleForTests(handle: AnalyticsHandle): void {
+export function adoptAnalyticsHandle(handle: AnalyticsHandle): void {
   engine.adopt(handle)
 }
 
-export function __resetAnalyticsEngineForTests(): void {
+export function resetAnalyticsEngine(): void {
   engine.reset()
 }
-
-registerProductStateReset(__resetAnalyticsEngineForTests)
 
 export function getAnalyticsReader(): AnalyticsReader {
   return getAnalyticsHandle().reader

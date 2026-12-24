@@ -1,4 +1,4 @@
-import { __TOKENS_FOR_TESTS } from '@kobato/sdk/document/cn'
+import { cnTokenGroups } from '@kobato/sdk/document/cn'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -16,8 +16,8 @@ function parseThemeTokens(css: string): Map<string, Set<string>> {
   const startRe = /@theme(?:\s+inline)?\s*\{/g
   const knownNamespaces = [
     ...new Set([
-      ...Object.keys(__TOKENS_FOR_TESTS.registered),
-      ...__TOKENS_FOR_TESTS.omitted,
+      ...Object.keys(cnTokenGroups.registered),
+      ...cnTokenGroups.omitted,
       ...BELOW_THE_LINE_NAMESPACES,
       'z-index',
     ]),
@@ -56,8 +56,8 @@ describe('shared cn() token registry ↔ front-end @theme sheets', () => {
     describe(sheetRel, () => {
       const css = readFileSync(resolve(REPO_ROOT, sheetRel), 'utf8')
       const byNamespace = parseThemeTokens(css)
-      const registered: Record<string, readonly string[]> = __TOKENS_FOR_TESTS.registered
-      const omitted = new Set<string>(__TOKENS_FOR_TESTS.omitted)
+      const registered: Record<string, readonly string[]> = cnTokenGroups.registered
+      const omitted = new Set<string>(cnTokenGroups.omitted)
 
       it('registers or explicitly omits every @theme namespace', () => {
         const undecided = [...byNamespace.keys()]

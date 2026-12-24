@@ -4,8 +4,8 @@ import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
+  adoptAnalyticsHandle,
+  resetAnalyticsEngine,
   closeAnalyticsForRestore,
   initAnalyticsDatabase,
   runAnalyticsMaintenance,
@@ -65,15 +65,15 @@ beforeEach(async () => {
     await closeTestAnalyticsDb(analyticsHandle)
   }
   analyticsHandle = await createTestAnalyticsDb()
-  __resetAnalyticsEngineForTests()
-  __adoptAnalyticsHandleForTests(analyticsHandle)
+  resetAnalyticsEngine()
+  adoptAnalyticsHandle(analyticsHandle)
   initAllBatchers(getTestDatabaseHandle())
   stagingDir = mkdtempSync(join(tmpdir(), 'kobato-snapshot-'))
 })
 
 afterAll(async () => {
   await resetAllBatchers()
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   if (analyticsHandle?.closed === false) {
     await closeTestAnalyticsDb(analyticsHandle)
   }
@@ -106,8 +106,8 @@ describe('snapshotAnalyticsTo', () => {
       }
       return realWriter.run(sql)
     }
-    __resetAnalyticsEngineForTests()
-    __adoptAnalyticsHandleForTests(unsafeCast<AnalyticsHandle>({ ...analyticsHandle, writer: decorated }))
+    resetAnalyticsEngine()
+    adoptAnalyticsHandle(unsafeCast<AnalyticsHandle>({ ...analyticsHandle, writer: decorated }))
 
     pushAccessEvent({ event: makeEvent({ path: '/before' }), envServer: null })
     expect(await snapshotAnalyticsTo(join(stagingDir, 'analytics.duckdb'))).toBe(true)
@@ -159,8 +159,8 @@ describe('snapshotAnalyticsTo', () => {
       maintenanceStatements.push(sql)
       return realReader.runAndReadAll(sql, params)
     }
-    __resetAnalyticsEngineForTests()
-    __adoptAnalyticsHandleForTests(
+    resetAnalyticsEngine()
+    adoptAnalyticsHandle(
       unsafeCast<AnalyticsHandle>({ ...analyticsHandle, writer: decorated, reader: decoratedReader }),
     )
 
@@ -196,8 +196,8 @@ describe('the analytics.maintenance restore wiring', () => {
       expect(vi.getTimerCount()).toBe(base)
 
       fresh = await createTestAnalyticsDb()
-      __resetAnalyticsEngineForTests()
-      __adoptAnalyticsHandleForTests(fresh)
+      resetAnalyticsEngine()
+      adoptAnalyticsHandle(fresh)
       await initAnalyticsDatabase(getTestDb())
       expect(vi.getTimerCount()).toBe(base + 1)
     } finally {
@@ -206,7 +206,7 @@ describe('the analytics.maintenance restore wiring', () => {
       if (fresh?.closed === false) {
         await closeTestAnalyticsDb(fresh)
       }
-      __resetAnalyticsEngineForTests()
+      resetAnalyticsEngine()
     }
   })
 })

@@ -18,7 +18,7 @@ vi.mock('@/server/logger', () => ({
 }))
 
 const {
-  __getLifecycleStateForTests: getState,
+  getLifecycleState: getState,
   setLifecycleHttpServer,
   closeHttpServer,
   requestShutdown,

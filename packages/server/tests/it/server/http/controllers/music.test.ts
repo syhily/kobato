@@ -1,5 +1,5 @@
 import { music } from '@kobato/db/sqlite/schema/media'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
@@ -10,7 +10,7 @@ const { musicRouter } = await import('@kobato/server/http/controllers/public/mus
 const db = getTestDb()
 
 beforeEach(async () => {
-  __resetRateLimitsForTests()
+  clearRateLimits()
   await clearAllTables(db)
 })
 

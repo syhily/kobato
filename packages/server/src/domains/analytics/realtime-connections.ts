@@ -32,7 +32,7 @@ export function acquireRealtimeConnection(key: string): (() => void) | null {
   }
 }
 
-export function __getRealtimeConnectionCountForTests(): number {
+export function activeRealtimeConnectionCount(): number {
   let total = 0
   for (const count of activeSSEConnections.values()) {
     total += count

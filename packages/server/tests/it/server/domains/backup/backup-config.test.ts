@@ -1,5 +1,5 @@
 import { createBackup } from '@kobato/server/domains/backup/backup'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { extractBackupFile, unpackTar } from '@kobato/server/tests/utils/backup-buffer'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -31,14 +31,14 @@ afterAll(() => {
 })
 
 afterEach(async () => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
   await clearAllTables(db)
 })
 
 describe('createBackup — config file in the archive', () => {
   it('packs the resolved config file as kobato.config.json next to the database', async () => {
-    __setStorageBackendForTests('s3', mem.backend)
+    setStorageBackend('s3', mem.backend)
 
     const result = await createBackup(db)
 
@@ -52,7 +52,7 @@ describe('createBackup — config file in the archive', () => {
 
   it('still archives the database when the config file is unreadable', async () => {
     vi.stubEnv('KOBATO_CONFIG_FILE', join(configDir, 'missing.json'))
-    __setStorageBackendForTests('s3', mem.backend)
+    setStorageBackend('s3', mem.backend)
 
     const result = await createBackup(db)
 

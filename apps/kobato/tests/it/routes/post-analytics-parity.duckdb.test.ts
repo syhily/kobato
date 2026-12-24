@@ -5,10 +5,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import {
   clearAccessEvents,
   closeTestAnalyticsDb,
@@ -34,7 +31,7 @@ vi.mock('@/ui/analytics/PostAnalyticsView', () => ({
 const db = getTestDb()
 
 const analytics: { handle: AnalyticsHandle } = { handle: await createTestAnalyticsDb() }
-__adoptAnalyticsHandleForTests(analytics.handle)
+adoptAnalyticsHandle(analytics.handle)
 
 const adminRoute = await import('@/routes/admin/posts/analytics')
 const editorRoute = await import('@/routes/editor/post/analytics')
@@ -55,7 +52,7 @@ beforeEach(async () => {
 })
 
 afterAll(async () => {
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analytics.handle)
 })
 

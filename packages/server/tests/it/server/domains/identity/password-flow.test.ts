@@ -17,7 +17,7 @@ import {
   peekToken,
 } from '@kobato/server/domains/identity/verification-tokens'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { listRateLimitKeys, clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
@@ -112,7 +112,7 @@ async function resetLinkFromMail(): Promise<URL> {
 beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   vi.clearAllMocks()
   mail.useCapture()
   hasApprovedComments.mockResolvedValue(false)
@@ -186,7 +186,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     )
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
-    expect(__rateLimitKeysForTests().some((key) => key.includes('password-reset-email'))).toBe(false)
+    expect(listRateLimitKeys().some((key) => key.includes('password-reset-email'))).toBe(false)
     expect(await mail.noMessage()).toBe(true)
   })
 

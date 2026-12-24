@@ -3,7 +3,7 @@ import {
   recoverPreRestoreFiles,
   rollbackPreRestoreFiles,
 } from '@kobato/server/domains/backup/restore'
-import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
+import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
 import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,11 +13,11 @@ let dir: string
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'kobato-rollback-test-'))
-  __setEnginePathsForTests({ database: join(dir, 'kobato.db'), analytics: join(dir, 'analytics.duckdb') })
+  setEnginePathsOverride({ database: join(dir, 'kobato.db'), analytics: join(dir, 'analytics.duckdb') })
 })
 
 afterEach(async () => {
-  __setEnginePathsForTests(null)
+  setEnginePathsOverride(null)
   await rm(dir, { recursive: true, force: true })
 })
 

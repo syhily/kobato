@@ -59,7 +59,7 @@ vi.mock('@kobato/server/infra/distribution/release-store', async (importOriginal
 })
 
 const lifecycle = await import('@kobato/server/infra/lifecycle')
-const container = lifecycle.__getLifecycleContainer()
+const container = lifecycle.getLifecycleContainer()
 
 async function loadJob() {
   return import('@kobato/server/domains/update/job')

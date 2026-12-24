@@ -1,8 +1,8 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
+  adoptAnalyticsHandle,
+  resetAnalyticsEngine,
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { closeTestAnalyticsDb, createTestAnalyticsDb, seedAccessEvents } from '@kobato/server/tests/utils/analytics-db'
@@ -21,7 +21,7 @@ import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { createBackup, getBackupBuffer, wireBackupSnapshots } from '@kobato/server/domains/backup/backup'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { extractBackupFile, unpackBackupPayload } from '@kobato/server/tests/utils/backup-buffer'
 
 const mem = makeMemoryBackend()
@@ -29,21 +29,21 @@ const mem = makeMemoryBackend()
 const db = getTestDb()
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   analyticsHandle = await createTestAnalyticsDb()
-  __resetAnalyticsEngineForTests()
-  __adoptAnalyticsHandleForTests(analyticsHandle)
+  resetAnalyticsEngine()
+  adoptAnalyticsHandle(analyticsHandle)
   wireBackupSnapshots({ snapshotAnalyticsTo })
   await clearAllTables(db)
 })
 
 afterEach(() => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 
 afterAll(async () => {
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
 
@@ -159,7 +159,7 @@ describe('backup and restore integration', () => {
   })
 
   it('records the exact stored byte count and a complete gzip header (stream-pipeline regression)', async () => {
-    __setStorageBackendForTests('s3', {
+    setStorageBackend('s3', {
       ...mem.backend,
       async putStream(input) {
         await new Promise((resolve) => setTimeout(resolve, 20))

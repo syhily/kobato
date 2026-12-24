@@ -4,7 +4,7 @@ import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { RESTART_REPLAY_STEPS } from '@kobato/server/bootstrap/start-kobato'
 import {
-  __clearSectionChangeHandlersForTests,
+  clearSectionChangeHandlers,
   registerSectionChangeHandler,
 } from '@kobato/server/domains/settings/section-changes'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
@@ -15,7 +15,7 @@ import {
   setHttpServer,
   setServerPhase,
 } from '@kobato/server/infra/lifecycle'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Server as NodeHttpServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -110,7 +110,7 @@ describe('server/http/restart — restartServer', () => {
 describe('server/http/restart — the boot-step replay', () => {
   beforeEach(() => {
     serveMock.mockClear()
-    __clearSectionChangeHandlersForTests()
+    clearSectionChangeHandlers()
     stopAllScheduledJobs()
   })
 
@@ -174,7 +174,7 @@ describe('server/http/restart — the boot-step replay', () => {
   })
 
   it('warns a rejecting replay step and still runs the later steps into running phase', async () => {
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     const later = vi.fn()
     const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
@@ -190,7 +190,7 @@ describe('server/http/restart — the boot-step replay', () => {
     await restartServer()
     expect(later).toHaveBeenCalledTimes(1)
     expect(getServerPhase()).toBe('running')
-    const warnings = __logCaptureForTests().filter((entry) => entry.msg === 'restart replay step failed')
+    const warnings = capturedLogs().filter((entry) => entry.msg === 'restart replay step failed')
     expect(warnings).toHaveLength(1)
     expect(warnings[0]).toMatchObject({ level: 'warn', ctx: { step: 'a', err: 'boom' } })
   })

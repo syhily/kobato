@@ -14,16 +14,27 @@ import { updateBlogSettingsSection } from '@kobato/server/domains/settings/servi
 import { serverConfig } from '@kobato/server/infra/config'
 import { wireJobFailureNotifier, wireJobRunRecorder } from '@kobato/server/infra/db/job-run-recorder'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
-import { createSettingsReader, type AppRuntime, type SettingsReader } from '@kobato/server/infra/runtime'
+import {
+  createSettingsReader,
+  setActiveRuntime,
+  type AppRuntime,
+  type DatabaseLifecycle,
+  type SettingsReader,
+} from '@kobato/server/infra/runtime'
 import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 export interface RuntimeAssemblyInput {
   db: Database
   getDb: () => Database
   snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean>
+  databaseLifecycle: DatabaseLifecycle
 }
 
-export function createAppRuntime(input: { db: Database; settings: SettingsReader }): AppRuntime {
+export function createAppRuntime(input: {
+  db: Database
+  settings: SettingsReader
+  databaseLifecycle: DatabaseLifecycle
+}): AppRuntime {
   return {
     db: input.db,
     settings: input.settings,
@@ -31,6 +42,7 @@ export function createAppRuntime(input: { db: Database; settings: SettingsReader
       sessionSecret: serverConfig.security.sessionSecret,
       encryptionKey: serverConfig.security.encryptionKey,
     },
+    database: input.databaseLifecycle,
   }
 }
 
@@ -49,7 +61,9 @@ export function assembleRuntime(input: RuntimeAssemblyInput): AppRuntime {
   const runtime = createAppRuntime({
     db: input.db,
     settings: createSettingsReader(() => getBlogSettingsBundleSync()),
+    databaseLifecycle: input.databaseLifecycle,
   })
+  setActiveRuntime(runtime)
   wireDomainIntegrations(input.getDb, input.snapshotAnalyticsTo)
   return runtime
 }

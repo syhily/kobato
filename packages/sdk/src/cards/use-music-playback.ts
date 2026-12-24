@@ -20,7 +20,7 @@ export function isProgrammaticVolumeSupported(): boolean {
   return cachedVolumeSupport
 }
 
-export function __resetProgrammaticVolumeSupportForTests(): void {
+export function resetProgrammaticVolumeSupport(): void {
   cachedVolumeSupport = null
 }
 

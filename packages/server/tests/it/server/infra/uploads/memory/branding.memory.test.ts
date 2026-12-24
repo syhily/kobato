@@ -2,7 +2,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { uploadBrandingAsset } from '@kobato/server/domains/media/branding/management'
 import { SLOT_MAX_BYTES } from '@kobato/server/domains/media/branding/storage'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { seedAssetsRow } from '@kobato/server/tests/utils/assets-settings'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -66,7 +66,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', mem.backend)
+  setStorageBackend('s3', mem.backend)
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
@@ -78,7 +78,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await resetAllBatchers()
   await disarmStagedUploadsForTests(uploadsRoot)
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   mem.reset()
 })
 

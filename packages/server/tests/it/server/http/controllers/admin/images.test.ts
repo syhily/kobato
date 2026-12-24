@@ -7,7 +7,7 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { adminImagesRouter } from '@kobato/server/http/controllers/admin/images.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -50,7 +50,7 @@ const TINY_JPEG = await sharp({ create: { width: 8, height: 8, channels: 3, back
   .toBuffer()
 
 beforeEach(async () => {
-  __setStorageBackendForTests('s3', memory.backend)
+  setStorageBackend('s3', memory.backend)
   vi.clearAllMocks()
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
@@ -58,7 +58,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   memory.reset()
   await flushAuditLog()
   await resetAllBatchers()

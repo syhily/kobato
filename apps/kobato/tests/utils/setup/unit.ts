@@ -2,7 +2,6 @@ import '@kobato/test/setup/dom'
 import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { setAnalyticsQueryExecutor } from '@kobato/db/duckdb/query'
-import { resetProductStateForTests } from '@kobato/server/infra/test-state'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { installWebStreamGlobals } from '@kobato/test/web-streams'
 import { afterAll, afterEach } from 'vitest'
@@ -16,4 +15,7 @@ afterEach(() => {
   setAnalyticsQueryExecutor(null)
 })
 
-afterAll(() => resetProductStateForTests())
+afterAll(async () => {
+  const { resetProductState } = await import('@kobato/server/tests/utils/reset-test-state')
+  await resetProductState()
+})

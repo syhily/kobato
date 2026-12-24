@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { onErrorHandler } from '@kobato/server/http/errors'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -20,11 +20,11 @@ function makeApp(thrower: () => unknown): Hono {
 }
 
 beforeEach(() => {
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 function leakedResponseWarns() {
-  return __logCaptureForTests().filter((entry) => entry.msg === 'leaked-response')
+  return capturedLogs().filter((entry) => entry.msg === 'leaked-response')
 }
 
 describe('server/http/leaked-response — a Response thrown through the handler chain', () => {

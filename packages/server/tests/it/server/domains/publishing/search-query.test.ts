@@ -15,8 +15,8 @@ const zodSchema1 = z.array(z.string().trim())
 const db = getTestDb()
 
 const { searchPosts } = await import('@kobato/server/domains/publishing/search-query')
-const { bumpCounter, getCounter, __resetCacheCountersForTests } = await import('@kobato/server/infra/cache/registry')
-const { __logCaptureForTests, __clearLogCaptureForTests } = await import('@kobato/server/infra/logger')
+const { bumpCounter, getCounter, resetCacheCounterMemo } = await import('@kobato/server/infra/cache/registry')
+const { capturedLogs, clearCapturedLogs } = await import('@kobato/server/infra/logger')
 const { searchPostOptions } = await import('@kobato/server/domains/publishing/search-query')
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
@@ -24,8 +24,8 @@ const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog
 beforeEach(async () => {
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  __resetCacheCountersForTests()
-  __clearLogCaptureForTests()
+  resetCacheCounterMemo()
+  clearCapturedLogs()
 })
 
 async function seedPost({ plainText, ...overrides }: Partial<typeof post.$inferInsert> & { plainText?: string } = {}) {
@@ -184,7 +184,7 @@ describe('services/search — searchResult cache rows (real registry)', () => {
     })
     await searchPosts(db, 'hit probe', 10)
 
-    const hits = __logCaptureForTests().filter((entry) => entry.msg === 'Search result cache hit')
+    const hits = capturedLogs().filter((entry) => entry.msg === 'Search result cache hit')
     expect(hits).toHaveLength(1)
     expect(hits[0].ctx).toEqual({ query: 'hit probe', total: 1 })
   })

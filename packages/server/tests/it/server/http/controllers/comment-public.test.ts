@@ -10,7 +10,7 @@ import { serializeCommentTokensCookie } from '@kobato/server/domains/engagement/
 import { issueCommentToken } from '@kobato/server/domains/engagement/comments/token-store'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -40,7 +40,7 @@ const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   initAllBatchers(getTestDatabaseHandle())
   vi.clearAllMocks()
 })
@@ -255,7 +255,7 @@ describe('commentsRouter.replyComment', () => {
       ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
     } finally {
       setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-      __resetRateLimitsForTests()
+      clearRateLimits()
     }
   })
 
@@ -422,7 +422,7 @@ describe('commentsRouter.edit', () => {
       ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
     } finally {
       setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-      __resetRateLimitsForTests()
+      clearRateLimits()
     }
   })
 
@@ -618,7 +618,7 @@ describe('commentsRouter.preview', () => {
       expect(res.content).toBe('<p><strong>still</strong> allowed</p>')
     } finally {
       setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-      __resetRateLimitsForTests()
+      clearRateLimits()
     }
   })
 
@@ -641,7 +641,7 @@ describe('commentsRouter.preview', () => {
       expect(res.comment).toMatchObject({ name: 'Alice', isPending: true })
     } finally {
       setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-      __resetRateLimitsForTests()
+      clearRateLimits()
     }
   })
 

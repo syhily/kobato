@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -65,7 +65,7 @@ const { deleteAuditLogsByIds } = await import('@kobato/db/sqlite/operations/syst
 describe('audit/archive', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
     await clearAllTables(db)
   })
@@ -131,14 +131,14 @@ describe('audit/archive', () => {
       expect(result).toEqual({ archivedDays: 0, archivedRows: 0, deletedRows: 1 })
       expect(sendMock).not.toHaveBeenCalled()
       expect(await db.select().from(auditLog)).toHaveLength(0)
-      expect(__logCaptureForTests().filter((e) => e.level === 'warn')).toHaveLength(1)
-      expect(__logCaptureForTests()).toContainEqual(
+      expect(capturedLogs().filter((e) => e.level === 'warn')).toHaveLength(1)
+      expect(capturedLogs()).toContainEqual(
         expect.objectContaining({
           level: 'warn',
           msg: 'S3 storage unavailable; purging expired audit logs without archiving',
         }),
       )
-      expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(false)
+      expect(capturedLogs().some((e) => e.level === 'error')).toBe(false)
     })
   })
 

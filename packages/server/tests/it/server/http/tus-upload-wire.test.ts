@@ -5,8 +5,8 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { tusResponseMiddleware } from '@kobato/server/http/middlewares/tus-response'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -49,7 +49,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   initAllBatchers(getTestDatabaseHandle())
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
@@ -422,7 +422,7 @@ describe('tus wire — client disconnect over a real socket', () => {
   it('keeps the acknowledged bytes and logs the disconnect at debug without an error-level log', async () => {
     const auth = await tusAuth()
     const { id, path } = await createUpload(auth, 4096)
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
 
     await patchChunked(
       path,
@@ -436,14 +436,14 @@ describe('tus wire — client disconnect over a real socket', () => {
 
     await pollUntil(
       () =>
-        __logCaptureForTests().some(
+        capturedLogs().some(
           (entry) => entry.level === 'debug' && entry.msg === 'Staged upload request ended before its body settled',
         ),
       { timeoutMs: 5_000, intervalMs: 10 },
     )
     expect(await headOffset(path, auth)).toBe('2048')
 
-    const capture = __logCaptureForTests()
+    const capture = capturedLogs()
     expect(capture.some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
   })
 })

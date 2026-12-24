@@ -1,11 +1,12 @@
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { globalSlot } from '@kobato/server/infra/global-slot'
 import path from 'node:path'
 
-const pathStateKey = defineSharedInstance<{ override: string | null }>('domains/analytics/geoip.path-state')
-const pathState = sharedInstance(pathStateKey, () => ({
-  override: null,
-}))
+const pathState = globalSlot(
+  Symbol.for('kobato.server.geoip.path-state'),
+  () => ({ override: null as string | null }),
+  (value): value is { override: string | null } => value !== null && typeof value === 'object' && 'override' in value,
+)
 
 export function geoipDbPath(): string {
   return pathState.override ?? MAXMIND_DB_PATH
@@ -19,7 +20,7 @@ export function geoipMetaPath(): string {
   return path.join(path.dirname(dbPath), 'GeoLite2-City.meta.json')
 }
 
-export function setGeoipDbPathOverrideForTests(dbPath: string | null): boolean {
+export function setGeoipDbPathOverride(dbPath: string | null): boolean {
   const changed = pathState.override !== dbPath
   pathState.override = dbPath
   return changed

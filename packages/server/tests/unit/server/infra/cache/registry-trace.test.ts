@@ -21,9 +21,9 @@ const fileStoreMock = vi.hoisted(() => ({
 
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
 import { get, through } from '@kobato/server/infra/cache/registry'
-import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf, pointValue } from '@kobato/test/in-memory-metric-reader'
 
@@ -60,8 +60,8 @@ let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
-  __resetTraceFacadeForTests()
-  __resetMemoryCacheForTests()
+  resetTraceFacade()
+  wipeMemoryCache()
   fileStoreMock.getItemWithExpiry.mockResolvedValue(null)
   fileStoreMock.getItemRawWithExpiry.mockResolvedValue(null)
   fileStoreMock.removeItem.mockResolvedValue(undefined)
@@ -88,7 +88,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

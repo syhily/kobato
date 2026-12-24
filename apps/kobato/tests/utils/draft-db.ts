@@ -3,15 +3,15 @@ import 'fake-indexeddb/auto'
 import { vi } from 'vitest'
 
 import {
-  __clearAllDraftsForTests,
-  __resetDbForTests,
+  clearAllDrafts,
+  resetDraftDbConnection,
   setDraft,
   type DraftRecord,
 } from '@/ui/editor-shell/drafts/draft-store'
 
 export async function resetDraftDb(): Promise<void> {
-  await __clearAllDraftsForTests()
-  __resetDbForTests()
+  await clearAllDrafts()
+  resetDraftDbConnection()
 }
 
 async function pumpFakeTimers(ticks: number): Promise<void> {

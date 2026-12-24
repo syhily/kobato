@@ -6,14 +6,11 @@ import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { metric } from '@kobato/db/sqlite/schema/metric'
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { flushAccessLog } from '@kobato/server/domains/analytics/batcher'
 import { flushPageViews } from '@kobato/server/domains/analytics/service'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAccessEvents, closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -23,7 +20,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
-__adoptAnalyticsHandleForTests(analyticsHandle)
+adoptAnalyticsHandle(analyticsHandle)
 
 const { flushTrackedEvents, trackPageView } = await import('@kobato/server/domains/analytics/track')
 
@@ -61,7 +58,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   await clearAccessEvents(analyticsHandle)
   await analyticsHandle.writer.run('DELETE FROM device_env_server')
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 
@@ -73,7 +70,7 @@ afterEach(async () => {
 })
 
 afterAll(async () => {
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
 
@@ -234,6 +231,6 @@ describe('analytics/track — trackPageView', () => {
   it('never throws on internal failure (defensive try/catch)', async () => {
     await resetAllBatchers()
     expect(await track(makeFacts({ userAgent: CHROME_UA }), null)).toBe('00000000-0000-4000-8000-0000000000ab')
-    expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
+    expect(capturedLogs().some((e) => e.level === 'error')).toBe(true)
   })
 })

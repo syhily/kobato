@@ -12,7 +12,7 @@ import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { generateAuthenticationOptions } from '@kobato/server/domains/identity/passkey/service'
 import { signInWithPasskey } from '@kobato/server/domains/identity/passkey/signin'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -99,7 +99,7 @@ function request(): Request {
 beforeEach(async () => {
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
-  __resetRateLimitsForTests()
+  clearRateLimits()
   vi.clearAllMocks()
   setBlogSettingsBundleForTests(PASSKEY_ON)
 })

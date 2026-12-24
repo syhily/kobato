@@ -1,9 +1,9 @@
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 
-import { __getLifecycleContainer } from '@kobato/server/infra/lifecycle'
-import { __resetExportHealthForTests, lastExportFailure } from '@kobato/server/infra/trace/export-health'
+import { getLifecycleContainer } from '@kobato/server/infra/lifecycle'
+import { resetExportHealth, lastExportFailure } from '@kobato/server/infra/trace/export-health'
 import {
-  __resetTraceFacadeForTests,
+  resetTraceFacade,
   activeTraceIds,
   isTraceActive,
   runInSpan,
@@ -67,16 +67,16 @@ let harness: ExporterHarness
 beforeEach(() => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
-  __resetExportHealthForTests()
+  resetTraceFacade()
+  resetExportHealth()
   harness = createExporterHarness()
 })
 
 afterEach(async () => {
   await stopTraceRuntime()
   uninstallTraceDelegate()
-  __resetTraceFacadeForTests()
-  __resetExportHealthForTests()
+  resetTraceFacade()
+  resetExportHealth()
   vi.unstubAllEnvs()
 })
 
@@ -137,7 +137,7 @@ describe('trace runtime — activation gates', () => {
   })
 
   it('registers exactly one bounded shutdown hook and removes it on stop', async () => {
-    const container = __getLifecycleContainer()
+    const container = getLifecycleContainer()
     const before = container.hooks.length
 
     const handle = await start()

@@ -14,8 +14,8 @@ import {
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import {
   createStagedUpload,
   readStagedUpload,
@@ -48,7 +48,7 @@ let uploadsRoot: string
 
 beforeEach(async () => {
   await clearAllTables(db)
-  __resetRateLimitsForTests()
+  clearRateLimits()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   uploadsRoot = await armStagedUploadsForTests()
 })
@@ -97,7 +97,7 @@ const EXPECTED_EXPIRES = new Date(T0.getTime() + UPLOAD_INCOMPLETE_TTL_MS).toUTC
 describe('tus wire — procedure errors keep the protocol headers', () => {
   it('answers 401 for an unauthenticated PATCH with the error body', async () => {
     const { app, csrf } = appFor(emptySession())
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
 
     const res = await tusFetch(app, 'PATCH', `/rpc/tus/admin/${UUID}`, {
       headers: tusHeaders({
@@ -408,7 +408,7 @@ describe('tus wire — turn wait', () => {
     const { app, csrf } = appFor(adminSession())
     const record = await seedUpload('1', 4096)
     const holder = await holdStagedUploadTurn(record.id)
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
 
     const busy = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
       headers: tusHeaders({
@@ -480,7 +480,7 @@ describe('tus wire — client disconnect', () => {
     const record = await seedUpload('1', 4096)
     const { stream } = gatedStream(bytes(1024))
     const controller = new AbortController()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
 
     const patch = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
       headers: tusHeaders({
@@ -501,7 +501,7 @@ describe('tus wire — client disconnect', () => {
     expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
     expect(await stagedDataSize(record.id)).toBe(1024)
 
-    const capture = __logCaptureForTests()
+    const capture = capturedLogs()
     expect(
       capture.some(
         (entry) => entry.level === 'debug' && entry.msg === 'Staged upload request ended before its body settled',
@@ -516,7 +516,7 @@ describe('tus wire — append idle timeout', () => {
     const { app, csrf } = appFor(adminSession())
     const record = await seedUpload('1', 4096)
     const { stream } = gatedStream(bytes(1024))
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
 
     const patch = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
       headers: tusHeaders({
@@ -536,11 +536,11 @@ describe('tus wire — append idle timeout', () => {
     expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
     expect(await stagedDataSize(record.id)).toBe(1024)
 
-    const logged = __logCaptureForTests().find(
+    const logged = capturedLogs().find(
       (entry) => entry.level === 'debug' && entry.msg === 'Staged upload append hit the idle timeout',
     )
     expect(logged?.ctx).toMatchObject({ id: record.id, scope: 'admin', reason: 'idle_timeout' })
-    expect(__logCaptureForTests().some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
+    expect(capturedLogs().some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
   })
 })
 

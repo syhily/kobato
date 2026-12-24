@@ -1,12 +1,12 @@
 import type { SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 
-import { __setUploadsDirForTests } from '@kobato/server/infra/data-paths'
+import { setUploadsDirOverride } from '@kobato/server/infra/data-paths'
 import {
   type StagedUploadPayload,
   type StagedUploadRecord,
   type UploadScope,
-  __resetStagedUploadsForTests,
+  resetStagedUploadTurns,
   createStagedUpload,
   stagedUploadPath,
   withStagedUpload,
@@ -37,14 +37,14 @@ export async function armStagedUploadsForTests(options: { fakeTimers?: boolean }
     vi.setSystemTime(STAGED_UPLOADS_T0)
   }
   const dir = await mkdtemp(join(tmpdir(), 'kobato-staged-uploads-'))
-  __setUploadsDirForTests(dir)
-  __resetStagedUploadsForTests()
+  setUploadsDirOverride(dir)
+  resetStagedUploadTurns()
   return dir
 }
 
 export async function disarmStagedUploadsForTests(dir: string): Promise<void> {
-  __setUploadsDirForTests(null)
-  __resetStagedUploadsForTests()
+  setUploadsDirOverride(null)
+  resetStagedUploadTurns()
   vi.useRealTimers()
   await rm(dir, { recursive: true, force: true })
 }

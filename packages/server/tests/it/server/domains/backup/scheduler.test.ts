@@ -25,10 +25,10 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 
 const lifecycle = await import('@kobato/server/infra/lifecycle')
-const hooksBeforeScheduler = lifecycle.__getLifecycleContainer().hooks.length
+const hooksBeforeScheduler = lifecycle.getLifecycleContainer().hooks.length
 const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
 const { rescheduleBackup } = await import('@kobato/server/bootstrap/schedulers/backup-scheduler')
-const hooksRegisteredByTheScheduler = lifecycle.__getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
+const hooksRegisteredByTheScheduler = lifecycle.getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
 
 const { getTestDb, getTestDatabaseHandle } = await import('@kobato/server/tests/utils/integration-db')
 const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
@@ -88,17 +88,17 @@ describe('backup scheduler', () => {
 
   it('skips quietly when another backup already holds the single-flight slot', async () => {
     const { DomainError } = await import('@kobato/server/infra/http/errors')
-    const { __logCaptureForTests, __clearLogCaptureForTests } = await import('@kobato/server/infra/logger')
+    const { capturedLogs, clearCapturedLogs } = await import('@kobato/server/infra/logger')
     createBackup.mockRejectedValueOnce(new DomainError('CONFLICT'))
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: true, days: 7 } }),
     )
     await rescheduleBackup()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     await vi.advanceTimersByTimeAsync(3_600_000)
 
     expect(createBackup).toHaveBeenCalled()
-    const logs = __logCaptureForTests().filter((entry) => entry.scope === 'backup.scheduler')
+    const logs = capturedLogs().filter((entry) => entry.scope === 'backup.scheduler')
     expect(logs.some((entry) => entry.level === 'error')).toBe(false)
     expect(logs.some((entry) => entry.level === 'info' && entry.msg.includes('skipped'))).toBe(true)
     expect(cleanupOldBackups).not.toHaveBeenCalled()

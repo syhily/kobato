@@ -13,6 +13,6 @@ export function getProvider(source: MetingSource): MusicProvider {
   return providers[source]
 }
 
-export function __setProviderForTests(source: MetingSource, provider: MusicProvider | null): void {
+export function setMusicProvider(source: MetingSource, provider: MusicProvider | null): void {
   providers[source] = provider ?? (source === 'netease' ? neteaseProvider : tencentProvider)
 }

@@ -4,10 +4,9 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { WorkerPool, getProcessPool, stopProcessPool, __setWorkerFactory, __resetWorkerFactory } =
+const { WorkerPool, getProcessPool, stopProcessPool, setImageWorkerFactory, resetImageWorkerFactory } =
   await import('@kobato/server/infra/image/process-pool')
-const { __installDevHostStateForTests, __resetDevHostStateForTests } =
-  await import('@kobato/server/infra/dev-host-state')
+const { enableDevHostState, disableDevHostState } = await import('@kobato/server/infra/dev-host-state')
 
 class FakeWorker extends EventEmitter {
   posted: Array<{ id: number; type: string; input: unknown }> = []
@@ -34,11 +33,11 @@ function workersOf(
 
 describe('WorkerPool', () => {
   beforeEach(() => {
-    __setWorkerFactory(createFakeWorker)
+    setImageWorkerFactory(createFakeWorker)
   })
 
   afterEach(() => {
-    __resetWorkerFactory()
+    resetImageWorkerFactory()
   })
 
   it('starts the configured number of workers and reports stats', async () => {
@@ -285,13 +284,13 @@ describe('WorkerPool', () => {
 
 describe('process-pool singleton', () => {
   beforeEach(() => {
-    __setWorkerFactory(createFakeWorker)
+    setImageWorkerFactory(createFakeWorker)
   })
 
   afterEach(async () => {
     await stopProcessPool()
-    __resetWorkerFactory()
-    __resetDevHostStateForTests()
+    resetImageWorkerFactory()
+    disableDevHostState()
     vi.resetModules()
   })
 
@@ -303,17 +302,17 @@ describe('process-pool singleton', () => {
   })
 
   it('a re-evaluated module under the dev host stops the previous evaluation’s pool instead of stranding its workers', async () => {
-    __installDevHostStateForTests()
+    enableDevHostState()
     vi.resetModules()
     const first = await import('@kobato/server/infra/image/process-pool')
-    first.__setWorkerFactory(createFakeWorker)
+    first.setImageWorkerFactory(createFakeWorker)
     const previous = await first.getProcessPool()
     const previousWorkers = [...workersOf(previous)]
     expect(previousWorkers.length).toBeGreaterThan(0)
 
     vi.resetModules()
     const next = await import('@kobato/server/infra/image/process-pool')
-    next.__setWorkerFactory(createFakeWorker)
+    next.setImageWorkerFactory(createFakeWorker)
     const current = await next.getProcessPool()
 
     expect(current).not.toBe(previous)
@@ -322,6 +321,6 @@ describe('process-pool singleton', () => {
     })
     expect(workersOf(current).map((entry) => entry.worker.terminated)).toEqual(workersOf(current).map(() => false))
     await next.stopProcessPool()
-    __resetWorkerFactory()
+    resetImageWorkerFactory()
   })
 })

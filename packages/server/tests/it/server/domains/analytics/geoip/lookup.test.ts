@@ -2,7 +2,7 @@ import {
   getGeoReader,
   lookupCity,
   resetGeoReader,
-  __setMaxmindDbPathForTests,
+  setMaxmindDbPathOverride,
 } from '@kobato/server/domains/analytics/geoip/lookup'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,18 +12,18 @@ const MISSING_DB = join(tmpdir(), 'kobato-geoip-lookup-missing', 'GeoLite2-City.
 
 describe('analytics/geoip — getGeoReader & lookupCity', () => {
   it('returns null reader when MaxMind DB is not available', async () => {
-    __setMaxmindDbPathForTests(MISSING_DB)
+    setMaxmindDbPathOverride(MISSING_DB)
     resetGeoReader()
     const reader = await getGeoReader()
     expect(reader).toBeNull()
-    __setMaxmindDbPathForTests(null)
+    setMaxmindDbPathOverride(null)
   })
 
   it('lookupCity returns null when the reader is unavailable', async () => {
-    __setMaxmindDbPathForTests(MISSING_DB)
+    setMaxmindDbPathOverride(MISSING_DB)
     resetGeoReader()
     expect(await lookupCity('8.8.8.8')).toBeNull()
-    __setMaxmindDbPathForTests(null)
+    setMaxmindDbPathOverride(null)
   })
 
   it('lookupCity returns null for empty input', async () => {

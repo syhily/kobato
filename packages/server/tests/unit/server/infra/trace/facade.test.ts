@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
-  __resetTraceFacadeForTests,
+  resetTraceFacade,
   activeTraceIds,
   counter,
   histogram,
@@ -87,13 +87,13 @@ function scriptedDelegate(runInSpan: (span: Span, fn: () => unknown) => unknown)
 }
 
 beforeEach(() => {
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
 })
 
 afterEach(() => {
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })

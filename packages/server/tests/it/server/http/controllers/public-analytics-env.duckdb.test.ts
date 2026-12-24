@@ -2,15 +2,12 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  __adoptAnalyticsHandleForTests,
-  __resetAnalyticsEngineForTests,
-} from '@kobato/server/bootstrap/analytics-lifecycle'
+import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { flushDeviceEnvBeacons } from '@kobato/server/domains/analytics/env-beacon'
 import { createApiApp } from '@kobato/server/http/app'
 import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -29,16 +26,16 @@ beforeEach(async () => {
     await closeTestAnalyticsDb(analyticsHandle)
   }
   analyticsHandle = await createTestAnalyticsDb()
-  __resetAnalyticsEngineForTests()
-  __adoptAnalyticsHandleForTests(analyticsHandle)
+  resetAnalyticsEngine()
+  adoptAnalyticsHandle(analyticsHandle)
   initAllBatchers(getTestDatabaseHandle())
   await analyticsHandle.writer.run('DELETE FROM device_env_client')
-  __resetRateLimitsForTests()
+  clearRateLimits()
 })
 
 afterAll(async () => {
   await resetAllBatchers()
-  __resetAnalyticsEngineForTests()
+  resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
 

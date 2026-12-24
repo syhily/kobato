@@ -11,10 +11,35 @@ export interface RuntimeSecrets {
   encryptionKey: string
 }
 
+export interface DatabaseLifecycle {
+  drain(): Promise<void> | void
+  prepareForSwap(): Promise<void> | void
+  reopenAfterSwap(): Promise<Database>
+  complete(success: boolean, error?: Error): Promise<void>
+}
+
 export interface AppRuntime {
   db: Database
   settings: SettingsReader
   secrets: RuntimeSecrets
+  database: DatabaseLifecycle
+}
+
+let activeRuntime: AppRuntime | null = null
+
+export function setActiveRuntime(runtime: AppRuntime): void {
+  activeRuntime = runtime
+}
+
+export function getActiveRuntime(): AppRuntime | null {
+  return activeRuntime
+}
+
+export function getAppRuntime(): AppRuntime {
+  if (activeRuntime === null) {
+    throw new Error('AppRuntime has not been assembled — call bootDatabase() first')
+  }
+  return activeRuntime
 }
 
 export function createSettingsReader(readBundle: () => BlogSettingsBundle | null): SettingsReader {

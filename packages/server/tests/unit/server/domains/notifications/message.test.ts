@@ -2,14 +2,14 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 function warnLines() {
-  return __logCaptureForTests().filter((entry) => entry.level === 'warn')
+  return capturedLogs().filter((entry) => entry.level === 'warn')
 }
 
-const { __resetNotificationMessageWarningsForTests, encodeNotificationDescriptor, resolveNotificationMessage } =
+const { clearNotificationWarningMemo, encodeNotificationDescriptor, resolveNotificationMessage } =
   await import('@kobato/server/domains/notifications/message')
 const { createServerTranslator } = await import('@kobato/server/infra/i18n')
 const { SUPPORTED_LOCALES } = await import('@kobato/api/floor/i18n/locales')
@@ -39,8 +39,8 @@ const JOB_TITLE_PARAMS = { taskKey: 'backup' }
 const JOB_BODY_PARAMS = { taskKey: 'backup', hasError: 'yes', error: 'disk full' }
 
 beforeEach(() => {
-  __clearLogCaptureForTests()
-  __resetNotificationMessageWarningsForTests()
+  clearCapturedLogs()
+  clearNotificationWarningMemo()
 })
 
 describe('notification message — descriptor resolution', () => {

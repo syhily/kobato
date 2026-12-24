@@ -5,7 +5,7 @@ import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { runAnalyticsQuery } from '@kobato/server/domains/analytics/analytics-sql'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
+import { resetTraceFacade, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { SpanStatusCode } from '@opentelemetry/api'
@@ -43,7 +43,7 @@ let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   exporter = new InMemorySpanExporter()
   spanSpy = []
   const harnessed = {
@@ -60,7 +60,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await stopTraceRuntime()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 

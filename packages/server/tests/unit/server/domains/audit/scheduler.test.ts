@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { DatabaseSync } from 'node:sqlite'
@@ -42,7 +42,7 @@ describe('audit scheduler', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.clearAllMocks()
-    __clearLogCaptureForTests()
+    clearCapturedLogs()
     currentDb = db
     setBlogSettingsBundleForTests(null)
     stopAllScheduledJobs()
@@ -94,7 +94,7 @@ describe('audit scheduler', () => {
     seedHydratedSettings()
     await rescheduleArchive()
     await vi.advanceTimersByTimeAsync(ADVANCE_TO_NEXT_RUN_MS)
-    expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
+    expect(capturedLogs().some((e) => e.level === 'error')).toBe(true)
   })
 
   it('reschedules on settings change', async () => {

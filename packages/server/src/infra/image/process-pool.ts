@@ -371,11 +371,11 @@ export async function stopProcessPool(): Promise<void> {
 
 let createWorker: () => Worker = defaultCreateWorker
 
-export function __setWorkerFactory(factory: () => Worker): void {
+export function setImageWorkerFactory(factory: () => Worker): void {
   createWorker = factory
 }
 
-export function __resetWorkerFactory(): void {
+export function resetImageWorkerFactory(): void {
   createWorker = defaultCreateWorker
 }
 

@@ -9,8 +9,8 @@ import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { wipeCache } from '@kobato/server/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
-import { __flushCacheWritesForTests, resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
+import { flushPendingCacheWrites, resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
 import { assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -19,7 +19,7 @@ import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { __resetRateLimitsForTests, tryResourceRateLimit } = await import('@kobato/server/infra/rate-limit')
+const { clearRateLimits, tryResourceRateLimit } = await import('@kobato/server/infra/rate-limit')
 const { imageRouter } = await import('@kobato/server/http/controllers/public/image.controller')
 
 const db = getTestDb()
@@ -90,7 +90,7 @@ async function seedLivePage(slug: string): Promise<void> {
 }
 
 beforeEach(async () => {
-  __resetRateLimitsForTests()
+  clearRateLimits()
   await clearAllTables(db)
 })
 
@@ -191,7 +191,7 @@ async function callCalendar(input: {
 
 describe('imageRouter.og', () => {
   beforeEach(() => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   })
 
@@ -286,11 +286,11 @@ describe('imageRouter.og', () => {
 
 describe('imageRouter.calendar', () => {
   beforeEach(async () => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
     setBlogSettingsBundleForTests(LOCAL_QUOTE_BUNDLE)
-    await __flushCacheWritesForTests()
+    await flushPendingCacheWrites()
     await wipeCache()
-    __resetMemoryCacheForTests()
+    wipeMemoryCache()
     resetCacheCounterMemo()
   })
 

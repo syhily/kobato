@@ -8,7 +8,6 @@ import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
 import { warmContentRenderCaches } from '@kobato/server/domains/publishing/render-warmup'
 import { bumpCounter, clear } from '@kobato/server/infra/cache/registry'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 export type ContentInvalidationEvent =
   | { entity: 'post' }
@@ -53,11 +52,10 @@ export type PostPublishHook = (
   settings: BlogSettingsBundle | null,
 ) => Promise<void>
 
-const postPublishHookKey = defineSharedInstance<CallbackSlot<PostPublishHook>>('domains/posts.publish-hook')
-const slot = sharedInstance(postPublishHookKey, () => new CallbackSlot<PostPublishHook>())
+let postPublishHook: PostPublishHook | null = null
 
 export function wirePostPublishHook(hook: PostPublishHook): void {
-  slot.set(hook)
+  postPublishHook = hook
 }
 
 export async function runPostPublishHooks(
@@ -67,7 +65,10 @@ export async function runPostPublishHooks(
   warnings: ErrorMessageDescriptor[],
   settings: BlogSettingsBundle | null,
 ): Promise<void> {
-  const hook = slot.require('post-publish hooks ran before wirePostPublishHook')
+  if (postPublishHook === null) {
+    throw new Error('post-publish hooks ran before wirePostPublishHook')
+  }
+  const hook = postPublishHook
   try {
     await hook(db, meta, body, warnings, settings)
   } catch (err: unknown) {

@@ -1,7 +1,7 @@
-import { __setMaxmindDbPathForTests, getGeoReader, resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
+import { setMaxmindDbPathOverride, getGeoReader, resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
 import { serverConfig } from '@kobato/server/infra/config'
-import { __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { disableDevHostState } from '@kobato/server/infra/dev-host-state'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { writeMinimalMmdb } from '@kobato/server/tests/utils/minimal-mmdb'
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -13,7 +13,7 @@ const okPath = join(maxmindDir, 'kobato-test-geoip-ok.mmdb')
 const flakyPath = join(maxmindDir, 'kobato-test-geoip-flaky.mmdb')
 
 afterAll(async () => {
-  __setMaxmindDbPathForTests(null)
+  setMaxmindDbPathOverride(null)
   resetGeoReader()
   for (const path of [missingPath, okPath, flakyPath]) {
     await rm(path, { force: true })
@@ -21,22 +21,22 @@ afterAll(async () => {
 })
 
 beforeEach(() => {
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
   resetGeoReader()
 })
 
 afterEach(() => {
-  __resetDevHostStateForTests()
+  disableDevHostState()
   vi.resetModules()
 })
 
 function captured(msg: string): number {
-  return __logCaptureForTests().filter((entry) => entry.msg === msg).length
+  return capturedLogs().filter((entry) => entry.msg === msg).length
 }
 
 describe('analytics/geoip — reader memoization', () => {
   it('memoizes the not-installed state', async () => {
-    __setMaxmindDbPathForTests(missingPath)
+    setMaxmindDbPathOverride(missingPath)
 
     expect(await getGeoReader()).toBeNull()
     expect(await getGeoReader()).toBeNull()
@@ -46,7 +46,7 @@ describe('analytics/geoip — reader memoization', () => {
 
   it('memoizes a successfully opened reader', async () => {
     await writeMinimalMmdb(okPath)
-    __setMaxmindDbPathForTests(okPath)
+    setMaxmindDbPathOverride(okPath)
 
     const first = await getGeoReader()
     expect(first).not.toBeNull()
@@ -56,15 +56,15 @@ describe('analytics/geoip — reader memoization', () => {
   })
 
   it('hands the memoized reader to a re-evaluated module under the dev host instead of opening again', async () => {
-    const { __installDevHostStateForTests } = await import('@kobato/server/infra/dev-host-state')
-    __setMaxmindDbPathForTests(missingPath)
-    __installDevHostStateForTests()
+    const { enableDevHostState } = await import('@kobato/server/infra/dev-host-state')
+    setMaxmindDbPathOverride(missingPath)
+    enableDevHostState()
     const opened = getGeoReader()
     expect(captured('MaxMind DB not found; geo enrichment disabled')).toBe(1)
 
     vi.resetModules()
     const next = await import('@kobato/server/domains/analytics/geoip/lookup')
-    next.__setMaxmindDbPathForTests(missingPath)
+    next.setMaxmindDbPathOverride(missingPath)
 
     expect(next.getGeoReader()).toBe(opened)
 
@@ -72,17 +72,17 @@ describe('analytics/geoip — reader memoization', () => {
   })
 
   it('a re-evaluated module holding a carried reader whose open failed retries on its next lookup', async () => {
-    const { __installDevHostStateForTests } = await import('@kobato/server/infra/dev-host-state')
+    const { enableDevHostState } = await import('@kobato/server/infra/dev-host-state')
     await writeFile(flakyPath, 'not an mmdb file')
-    __installDevHostStateForTests()
+    enableDevHostState()
     vi.resetModules()
     const first = await import('@kobato/server/domains/analytics/geoip/lookup')
-    first.__setMaxmindDbPathForTests(flakyPath)
+    first.setMaxmindDbPathOverride(flakyPath)
     const failing = first.getGeoReader()
 
     vi.resetModules()
     const next = await import('@kobato/server/domains/analytics/geoip/lookup')
-    next.__setMaxmindDbPathForTests(flakyPath)
+    next.setMaxmindDbPathOverride(flakyPath)
     expect(next.getGeoReader()).toBe(failing)
 
     await expect(failing).resolves.toBeNull()
@@ -95,7 +95,7 @@ describe('analytics/geoip — reader memoization', () => {
 
   it('does NOT memoize a failed open — the next lookup retries', async () => {
     await writeFile(flakyPath, 'not an mmdb file')
-    __setMaxmindDbPathForTests(flakyPath)
+    setMaxmindDbPathOverride(flakyPath)
 
     expect(await getGeoReader()).toBeNull()
     expect(captured('MaxMind reader failed to open; will retry on next lookup')).toBe(1)

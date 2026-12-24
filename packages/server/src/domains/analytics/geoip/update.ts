@@ -3,7 +3,6 @@ import { geoipDbPath, geoipMetaPath } from '@kobato/server/domains/analytics/geo
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { nodeReadableFromFetchBody } from '@kobato/server/infra/http/web-stream'
 import { getLogger } from '@kobato/server/infra/logger'
-import { defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 import { createTaskQueue, type TaskQueue } from '@kobato/server/infra/task-queue'
 import { Reader } from '@maxmind/geoip2-node'
 import { createWriteStream, existsSync } from 'node:fs'
@@ -26,11 +25,10 @@ function geoipDownloadUrl(version: string): string {
 }
 
 type GeoipWriteGateState = { queue: TaskQueue; inflightUpdate: Promise<GeoipUpdateResult> | null }
-const writeGateKey = defineSharedInstance<GeoipWriteGateState>('domains/analytics/geoip.write-gate')
-const writeGate = sharedInstance(writeGateKey, () => ({
+const writeGate: GeoipWriteGateState = {
   queue: createTaskQueue(),
   inflightUpdate: null,
-}))
+}
 
 export function withGeoipWriteLock<T>(fn: () => Promise<T>): Promise<T> {
   return writeGate.queue.enqueue(fn)

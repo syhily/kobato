@@ -4,10 +4,10 @@ import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
-import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
+import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { adminFontsRouter } from '@kobato/server/http/controllers/admin/fonts.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -33,15 +33,15 @@ const REAL_TTF = readFileSync(join(dirname(import.meta.filename), '../../../../.
 let uploadsRoot: string
 
 beforeEach(async () => {
-  __setStorageBackendForTests('local', memory.backend)
-  __clearSectionChangeHandlersForTests()
+  setStorageBackend('local', memory.backend)
+  clearSectionChangeHandlers()
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
   uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
-  __resetStorageBackendsForTests()
+  resetStorageBackends()
   memory.reset()
   await flushAuditLog()
   await resetAllBatchers()
@@ -174,7 +174,7 @@ describe('adminFontsRouter — auth gate', () => {
 
 describe('adminFontsRouter.upload', () => {
   beforeEach(() => {
-    __setStorageBackendForTests('s3', memory.backend)
+    setStorageBackend('s3', memory.backend)
   })
 
   it('slices the claimed package with the claimed familyName and sourceName, then removes the upload', async () => {

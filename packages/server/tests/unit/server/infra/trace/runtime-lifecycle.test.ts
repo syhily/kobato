@@ -4,13 +4,8 @@ import type { ELDHistogram } from 'node:perf_hooks'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { __getLifecycleContainer, registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
-import {
-  __resetTraceFacadeForTests,
-  counter,
-  isTraceActive,
-  uninstallTraceDelegate,
-} from '@kobato/server/infra/trace/facade'
+import { getLifecycleContainer, registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
+import { resetTraceFacade, counter, isTraceActive, uninstallTraceDelegate } from '@kobato/server/infra/trace/facade'
 import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import {
   isSqliteQueryTraceSubscribed,
@@ -49,14 +44,14 @@ function fakeGauge(addCallback: (callback: unknown) => void = vi.fn()): Observab
 beforeEach(() => {
   vi.stubEnv('DEV', true)
   vi.stubEnv('PROD', false)
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   stopSqliteQueryTrace()
 })
 
 afterEach(async () => {
   await stopTraceRuntime()
   stopSqliteQueryTrace()
-  __resetTraceFacadeForTests()
+  resetTraceFacade()
   vi.unstubAllEnvs()
 })
 
@@ -181,7 +176,7 @@ describe('trace runtime lifecycle — stop cleanup isolation', () => {
     })
     const stopOrpc = vi.fn()
     const startOrpc = vi.fn(() => stopOrpc)
-    const hookBaseline = __getLifecycleContainer().hooks.length
+    const hookBaseline = getLifecycleContainer().hooks.length
 
     const handle = await startTraceRuntime({
       resolution: resolution(),
@@ -202,7 +197,7 @@ describe('trace runtime lifecycle — stop cleanup isolation', () => {
 
     expect(handle.started).toBe(true)
     expect(startOrpc).toHaveBeenCalledTimes(1)
-    expect(__getLifecycleContainer().hooks).toHaveLength(hookBaseline + 1)
+    expect(getLifecycleContainer().hooks).toHaveLength(hookBaseline + 1)
 
     await expect(stopTraceRuntime()).resolves.toBeUndefined()
 
@@ -215,7 +210,7 @@ describe('trace runtime lifecycle — stop cleanup isolation', () => {
     expect(isTraceRuntimeRunning()).toBe(false)
     expect(isTraceActive()).toBe(false)
     expect(isSqliteQueryTraceSubscribed()).toBe(false)
-    expect(__getLifecycleContainer().hooks).toHaveLength(hookBaseline)
+    expect(getLifecycleContainer().hooks).toHaveLength(hookBaseline)
 
     await stopTraceRuntime()
     await handle.shutdown()
@@ -229,7 +224,7 @@ describe('trace runtime lifecycle — startup rollback', () => {
     const monitor = fakeMonitor()
     const reader = new TestMetricReader()
     const readerShutdown = vi.spyOn(reader, 'shutdown')
-    const hookBaseline = __getLifecycleContainer().hooks.length
+    const hookBaseline = getLifecycleContainer().hooks.length
 
     const handle = await startTraceRuntime({
       resolution: resolution(),
@@ -253,7 +248,7 @@ describe('trace runtime lifecycle — startup rollback', () => {
     expect(isSqliteQueryTraceSubscribed()).toBe(false)
     expect(monitor.disable).toHaveBeenCalledTimes(1)
     expect(readerShutdown).toHaveBeenCalled()
-    expect(__getLifecycleContainer().hooks).toHaveLength(hookBaseline)
+    expect(getLifecycleContainer().hooks).toHaveLength(hookBaseline)
 
     await handle.shutdown()
     await handle.forceFlush()
@@ -274,7 +269,7 @@ describe('trace runtime lifecycle — startup rollback', () => {
     const monitor = fakeMonitor()
     const reader = new TestMetricReader()
     const readerShutdown = vi.spyOn(reader, 'shutdown')
-    const hookBaseline = __getLifecycleContainer().hooks.length
+    const hookBaseline = getLifecycleContainer().hooks.length
 
     const handle = await startTraceRuntime({
       resolution: resolution(),
@@ -301,7 +296,7 @@ describe('trace runtime lifecycle — startup rollback', () => {
     expect(isSqliteQueryTraceSubscribed()).toBe(false)
     expect(monitor.disable).toHaveBeenCalledTimes(1)
     expect(readerShutdown).toHaveBeenCalled()
-    expect(__getLifecycleContainer().hooks).toHaveLength(hookBaseline)
+    expect(getLifecycleContainer().hooks).toHaveLength(hookBaseline)
 
     const restarted = await startTraceRuntime({
       resolution: resolution(),
@@ -310,6 +305,6 @@ describe('trace runtime lifecycle — startup rollback', () => {
     })
     expect(restarted.started).toBe(true)
     await stopTraceRuntime()
-    expect(__getLifecycleContainer().hooks).toHaveLength(hookBaseline)
+    expect(getLifecycleContainer().hooks).toHaveLength(hookBaseline)
   })
 })

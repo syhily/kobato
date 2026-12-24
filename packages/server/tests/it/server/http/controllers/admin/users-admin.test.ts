@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const { RPCHandler } = await import('@orpc/server/fetch')
 const { adminUsersRouter } = await import('@kobato/server/http/controllers/admin/users.controller')
-const { __resetRateLimitsForTests } = await import('@kobato/server/infra/rate-limit')
+const { clearRateLimits } = await import('@kobato/server/infra/rate-limit')
 const handler = new RPCHandler(adminUsersRouter)
 
 const db = getTestDb()
@@ -27,7 +27,7 @@ const MAILGUN_URL = 'https://api.mailgun.net/v3/mail.test/messages'
 beforeEach(async () => {
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
-  __resetRateLimitsForTests()
+  clearRateLimits()
 })
 
 afterEach(async () => {

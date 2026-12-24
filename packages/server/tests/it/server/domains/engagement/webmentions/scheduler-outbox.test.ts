@@ -7,7 +7,7 @@ import {
 } from '@kobato/server/bootstrap/schedulers/webmentions-scheduler'
 import { OUTBOX_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/outbox'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
-import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
@@ -16,12 +16,12 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const db = getTestDb()
 
 afterAll(() => {
-  __setDnsLookupForTests(null)
+  setDnsLookupOverride(null)
 })
 
 const mockFetch = installFetch()
 
-__setDnsLookupForTests(async () => [{ address: '203.0.113.10', family: 4 }])
+setDnsLookupOverride(async () => [{ address: '203.0.113.10', family: 4 }])
 
 const SOURCE = 'https://example.com/posts/scheduled/'
 const HOUR_MS = 3_600_000

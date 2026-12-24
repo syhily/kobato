@@ -14,7 +14,7 @@ vi.mock('@hono/node-server', () => ({
 }))
 
 const {
-  __getLifecycleContainer: getContainer,
+  getLifecycleContainer: getContainer,
   setHttpServer,
   closeHttpServer,
   registerShutdownHook,
@@ -25,8 +25,7 @@ const {
   restartServer,
   handleUnhandledRejection,
 } = await import('@kobato/server/infra/lifecycle')
-const { __logCaptureForTests: logCapture, __clearLogCaptureForTests: clearLogCapture } =
-  await import('@kobato/server/infra/logger')
+const { capturedLogs: logCapture, clearCapturedLogs: clearLogCapture } = await import('@kobato/server/infra/logger')
 
 function fakeNodeServer(onClose: () => void): NodeHttpServer {
   const server = new NodeHttpServer()
@@ -296,7 +295,7 @@ describe('lifecycle', () => {
     vi.resetModules()
     const reloaded = await import('@kobato/server/infra/lifecycle')
     reloaded.installProcessLifecycleListeners()
-    reloaded.__getLifecycleContainer().serverPhase = 'running'
+    reloaded.getLifecycleContainer().serverPhase = 'running'
     const activeHook = vi.fn().mockResolvedValue(undefined)
     reloaded.registerShutdownHook(activeHook, 100)
 
@@ -310,7 +309,7 @@ describe('lifecycle', () => {
     expect(exitSpy).toHaveBeenCalledWith(0)
 
     exitSpy.mockRestore()
-    reloaded.__clearProcessLifecycleListenersForTests()
+    reloaded.detachLifecycleProcessListeners()
     getContainer().serverPhase = 'booting'
     vi.useRealTimers()
   })

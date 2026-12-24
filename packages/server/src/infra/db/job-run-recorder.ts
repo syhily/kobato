@@ -11,7 +11,6 @@ import {
   type JobRunRow,
 } from '@kobato/db/sqlite/operations/system/job-run'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const log = getLogger('job-run-recorder')
 
@@ -25,31 +24,36 @@ export interface JobFailureNotice {
   error: string | null
 }
 
-const dbSlotKey = defineSharedInstance<CallbackSlot<() => Database>>('infra/job-run-recorder.db')
-const resolveDbSlot = sharedInstance(dbSlotKey, () => new CallbackSlot<() => Database>())
-const notifierSlotKey = defineSharedInstance<CallbackSlot<(info: JobFailureNotice) => void>>(
-  'infra/job-run-recorder.notifier',
-)
-const notifyFailureSlot = sharedInstance(notifierSlotKey, () => new CallbackSlot<(info: JobFailureNotice) => void>())
-const noticeTimesKey = defineSharedInstance<Map<string, number>>('infra/job-run-recorder.notice-times')
-const lastFailureNoticeAt = sharedInstance(noticeTimesKey, () => new Map<string, number>())
+let resolveJobRunDb: (() => Database) | null = null
+let notifyFailureFn: ((info: JobFailureNotice) => void) | null = null
+const lastFailureNoticeAt = new Map<string, number>()
 
 export function wireJobFailureNotifier(cb: (info: JobFailureNotice) => void): void {
-  notifyFailureSlot.set(cb)
+  notifyFailureFn = cb
 }
 
 export function resetJobFailureNotifier(): void {
-  notifyFailureSlot.clear()
+  notifyFailureFn = null
   lastFailureNoticeAt.clear()
 }
 
-export function __resetJobRunRecorderForTests(): void {
-  resolveDbSlot.clear()
+export function resetJobRunRecorder(): void {
+  resolveJobRunDb = null
   resetJobFailureNotifier()
 }
 
+function requireJobRunDb(): () => Database {
+  if (resolveJobRunDb === null) {
+    throw new Error('job run recorder used before wireJobRunRecorder')
+  }
+  return resolveJobRunDb
+}
+
 function maybeNotifyFailure(taskKey: string, error: string | null): void {
-  const notifyFailure = notifyFailureSlot.require('job failure notices ran before wireJobFailureNotifier')
+  if (notifyFailureFn === null) {
+    throw new Error('job failure notices ran before wireJobFailureNotifier')
+  }
+  const notifyFailure = notifyFailureFn
   const now = Date.now()
   const last = lastFailureNoticeAt.get(taskKey)
   if (last !== undefined && now - last < JOB_FAILURE_NOTIFY_DEDUPE_MS) {
@@ -64,7 +68,7 @@ function maybeNotifyFailure(taskKey: string, error: string | null): void {
 }
 
 export function wireJobRunRecorder(deps: { getDb: () => Database }): void {
-  resolveDbSlot.set(deps.getDb)
+  resolveJobRunDb = deps.getDb
 }
 
 export function sweepOrphanedJobRuns(db: Database): void {
@@ -76,7 +80,7 @@ export function sweepOrphanedJobRuns(db: Database): void {
 }
 
 export function startJobRun(taskKey: string, trigger: JobRunTrigger): number | null {
-  const resolveDb = resolveDbSlot.require('job run recorder used before wireJobRunRecorder')
+  const resolveDb = requireJobRunDb()
   try {
     return startJobRunOp(resolveDb(), taskKey, trigger)
   } catch (error) {
@@ -86,7 +90,7 @@ export function startJobRun(taskKey: string, trigger: JobRunTrigger): number | n
 }
 
 export function finishJobRun(runId: number | null, status: 'success' | 'failed' | 'cancelled', error?: string): void {
-  const resolveDb = resolveDbSlot.require('job run recorder used before wireJobRunRecorder')
+  const resolveDb = requireJobRunDb()
   if (runId === null) {
     return
   }
@@ -107,12 +111,12 @@ export function listJobRuns(filter: { taskKey: string; offset: number; limit: nu
   items: JobRunRow[]
   total: number
 } {
-  const resolveDb = resolveDbSlot.require('job run recorder used before wireJobRunRecorder')
+  const resolveDb = requireJobRunDb()
   return listJobRunsOp(resolveDb(), filter)
 }
 
 export function latestJobRunsByTask(): Map<string, JobRunRow> {
-  const resolveDb = resolveDbSlot.require('job run recorder used before wireJobRunRecorder')
+  const resolveDb = requireJobRunDb()
   return latestJobRunsByTaskOp(resolveDb())
 }
 

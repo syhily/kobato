@@ -25,7 +25,6 @@ import {
 import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { getLogger } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'
 import { Buffer } from 'node:buffer'
@@ -296,7 +295,7 @@ function writeAfterLoad(id: CacheBucketId, key: string, slot: ResolvedSlot, join
   pendingWrites.set(joinKey, write)
 }
 
-export async function __flushCacheWritesForTests(): Promise<void> {
+export async function flushPendingCacheWrites(): Promise<void> {
   while (pendingWrites.size > 0) {
     await Promise.all(pendingWrites.values())
   }
@@ -458,9 +457,3 @@ export async function wipeCacheForRestore(): Promise<void> {
     resetCacheCounterMemo()
   }
 }
-
-export function __resetCacheCountersForTests(): void {
-  resetCacheCounterMemo()
-}
-
-registerProductStateReset(__resetCacheCountersForTests)

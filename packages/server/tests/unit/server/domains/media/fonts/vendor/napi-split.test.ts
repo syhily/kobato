@@ -3,7 +3,7 @@ import {
   fontSplit,
   fontSplitAlgorithmVersion,
 } from '@kobato/server/domains/media/fonts/vendor/napi-split'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const addon = vi.hoisted(() => ({ fontSplit: vi.fn(), fontSplitAlgorithmVersion: vi.fn(() => 'fingerprint') }))
@@ -19,12 +19,12 @@ const FILES = [
 ]
 
 beforeEach(() => {
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
   addon.fontSplit.mockReset()
 })
 
 afterEach(() => {
-  __clearLogCaptureForTests()
+  clearCapturedLogs()
 })
 
 describe('fontSplit — native binding seam', () => {
@@ -39,7 +39,7 @@ describe('fontSplit — native binding seam', () => {
     expect(result.map((file) => file.name)).toEqual(['result.css', 'abc.woff2'])
     expect(result[1]?.data).toBeInstanceOf(Uint8Array)
     expect(Array.from(result[1]?.data ?? [])).toEqual([0x77, 0x4f, 0x46, 0x32])
-    expect(__logCaptureForTests().filter((entry) => entry.level === 'warn')).toEqual([])
+    expect(capturedLogs().filter((entry) => entry.level === 'warn')).toEqual([])
   })
 
   it('logs every native warning instead of dropping it', async () => {
@@ -49,7 +49,7 @@ describe('fontSplit — native binding seam', () => {
     const result = await fontSplit({ input: new Uint8Array([1]) })
 
     expect(result).toHaveLength(2)
-    expect(__logCaptureForTests()).toEqual([
+    expect(capturedLogs()).toEqual([
       expect.objectContaining({ scope: 'fonts.napi-split', level: 'warn', ctx: { warning } }),
     ])
   })
@@ -58,7 +58,7 @@ describe('fontSplit — native binding seam', () => {
     addon.fontSplit.mockRejectedValue(new Error('font split failed: unreadable cmap'))
 
     await expect(fontSplit({ input: new Uint8Array([1]) })).rejects.toBeInstanceOf(FontSplitRejectedError)
-    expect(__logCaptureForTests()).toEqual([])
+    expect(capturedLogs()).toEqual([])
   })
 
   it('reads the algorithm version from the same binding', () => {

@@ -11,7 +11,7 @@ import {
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
 import { ActionFailure, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
-import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { listRateLimitKeys, clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { oc } from '@orpc/contract'
@@ -61,7 +61,7 @@ async function callPing(input: unknown) {
 
 describe('resourceRateLimit oRPC middleware', () => {
   beforeEach(() => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
   })
 
   it('passes through under the budget, reading the client address from the context', async () => {
@@ -70,7 +70,7 @@ describe('resourceRateLimit oRPC middleware', () => {
     expect(res.status).toBe(200)
     const body = unsafeCast<{ json: { echoed: string } }>(await res.json())
     expect(body.json.echoed).toBe('hi')
-    expect(__rateLimitKeysForTests()).toEqual(['rate-limit:resource:127.0.0.1'])
+    expect(listRateLimitKeys()).toEqual(['rate-limit:resource:127.0.0.1'])
     expect(res.headers.get('ratelimit-limit')).toBe(String(TEST_BLOG_SETTINGS_BUNDLE.rateLimit!.resource.maxAttempts))
     expect(res.headers.get('retry-after')).toBeNull()
   })
@@ -99,13 +99,13 @@ describe('resourceRateLimit oRPC middleware', () => {
     expect(res.status).not.toBe(429)
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(res.status).toBeLessThan(500)
-    expect(__rateLimitKeysForTests()).toEqual([])
+    expect(listRateLimitKeys()).toEqual([])
   })
 })
 
 describe('rateLimitByIp oRPC middleware', () => {
   beforeEach(() => {
-    __resetRateLimitsForTests()
+    clearRateLimits()
     resetBlogSettingsForTests()
   })
 
@@ -129,7 +129,7 @@ describe('rateLimitByIp oRPC middleware', () => {
       expect(result.response.status).toBe(200)
     }
 
-    expect(__rateLimitKeysForTests()).toEqual(['rate-limit:custom-v6-test:2001:db8:0:0::/64'])
+    expect(listRateLimitKeys()).toEqual(['rate-limit:custom-v6-test:2001:db8:0:0::/64'])
   })
 })
 

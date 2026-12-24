@@ -11,9 +11,9 @@ import { liveSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { warmContentRenderCaches } from '@kobato/server/domains/publishing/render-warmup'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/service'
 import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { __installDevHostStateForTests, __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
+import { enableDevHostState, disableDevHostState } from '@kobato/server/infra/dev-host-state'
 import { getSchedulerTaskState } from '@kobato/server/infra/job-registry'
-import { __getLifecycleContainer, getServerPhase } from '@kobato/server/infra/lifecycle'
+import { getLifecycleContainer, getServerPhase } from '@kobato/server/infra/lifecycle'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, ensureTestDatabase, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -45,8 +45,8 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
-  __resetDevHostStateForTests()
-  __installDevHostStateForTests()
+  disableDevHostState()
+  enableDevHostState()
 })
 
 afterEach(() => {
@@ -56,10 +56,10 @@ afterEach(() => {
 
 afterAll(async () => {
   await stopScheduledJobsForTests()
-  const container = __getLifecycleContainer()
+  const container = getLifecycleContainer()
   container.serverPhase = 'booting'
   container.restartInputs = null
-  __resetDevHostStateForTests()
+  disableDevHostState()
 })
 
 describe('bootstrap/start-kobato — the BOOT_STEPS table', () => {

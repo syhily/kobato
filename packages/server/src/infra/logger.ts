@@ -1,7 +1,6 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { isVitest, NODE_ENV, serverConfig, type ServerConfig } from '@kobato/server/infra/config'
 import { pushLogLine } from '@kobato/server/infra/logger/sink'
-import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Writable } from 'node:stream'
 import pino from 'pino'
 
@@ -150,15 +149,13 @@ const CAPTURE_ENABLED = isVitest()
 const CAPTURE_LIMIT = 200
 const captureRing: LogCaptureEntry[] = []
 
-export function __logCaptureForTests(): LogCaptureEntry[] {
+export function capturedLogs(): LogCaptureEntry[] {
   return captureRing
 }
 
-export function __clearLogCaptureForTests(): void {
+export function clearCapturedLogs(): void {
   captureRing.length = 0
 }
-
-registerProductStateReset(__clearLogCaptureForTests)
 
 function makeLogger(scope: string, base: LogContext = {}): Logger {
   const pinoChild = root.child({ scope, ...base })

@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
-  __resetDbForTests,
+  resetDraftDbConnection,
   getDraft,
   removeDraft,
   removeDraftsByPrefix,
@@ -48,7 +48,7 @@ beforeEach(async () => {
     db.close()
   } catch {}
 
-  __resetDbForTests()
+  resetDraftDbConnection()
 })
 
 describe('draft-store', () => {

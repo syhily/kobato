@@ -1,7 +1,7 @@
 import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 
 import { TASK_CATALOG, TASK_KEYS } from '@kobato/api/contracts/admin/jobs'
-import { __registeredJobsForTests } from '@kobato/server/infra/job-registry'
+import { listRegisteredJobs } from '@kobato/server/infra/job-registry'
 import { describe, expect, it } from 'vitest'
 import '@kobato/server/bootstrap/analytics-lifecycle'
 import '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
@@ -17,7 +17,7 @@ import '@kobato/server/infra/uploads/staged-uploads'
 
 describe('job registry — production parity', () => {
   it('carries every scheduled catalog key exactly once under unique job names', () => {
-    const jobs = __registeredJobsForTests()
+    const jobs = listRegisteredJobs()
 
     const names = jobs.map((job) => job.name)
     expect(new Set(names).size).toBe(names.length)

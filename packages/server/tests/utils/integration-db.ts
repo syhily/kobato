@@ -4,7 +4,7 @@ import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { MIGRATIONS_TABLE, migrateDatabase } from '@kobato/db/sqlite/migrate'
 import { bootDatabase, getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { wipeCache } from '@kobato/server/infra/cache/file-store'
-import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
 import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
 import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { sql } from 'drizzle-orm'
@@ -72,7 +72,7 @@ export async function clearAllTables(db: Database): Promise<void> {
     sdb.run(sql`PRAGMA foreign_keys = ON`)
   }
   await wipeCache()
-  __resetMemoryCacheForTests()
+  wipeMemoryCache()
   resetCacheCounterMemo()
   resetRpcCacheStore()
 }

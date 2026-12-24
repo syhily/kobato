@@ -7,18 +7,18 @@ import {
   resetRestoreMachine,
   startRestoreJob,
   tryBeginRestore,
-  wireRestoreMachine,
+  configureRestoreMachine,
   type RestoreMachineDeps,
 } from '@kobato/server/domains/backup/restore-machine'
 import { readyHandler } from '@kobato/server/http/ready'
-import { __getLifecycleContainer, setServerPhase } from '@kobato/server/infra/lifecycle'
+import { getLifecycleContainer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Hono } from 'hono'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 function resetPhaseTo(phase: ServerPhase): void {
-  __getLifecycleContainer().serverPhase = phase
+  getLifecycleContainer().serverPhase = phase
 }
 
 function wireNoopMachine(): void {
@@ -28,7 +28,7 @@ function wireNoopMachine(): void {
     reopenAfterSwap: async () => drizzle.mock(),
     complete: async () => undefined,
   }
-  wireRestoreMachine(deps)
+  configureRestoreMachine(deps)
 }
 
 function app(): Hono<Env> {

@@ -15,7 +15,7 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { DEFAULT_PRIVATE_CACHE_CONTROL, DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
-import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -48,14 +48,14 @@ vi.mock('@aws-sdk/client-s3', () => ({
 const localMem = makeMemoryBackend({ driver: 'local' })
 const s3Mem = makeMemoryBackend()
 const targetMem = makeMemoryBackend()
-__setStorageBackendForTests('local', localMem.backend)
-__setStorageBackendForTests('s3', s3Mem.backend)
+setStorageBackend('local', localMem.backend)
+setStorageBackend('s3', s3Mem.backend)
 
 const {
-  __awaitStorageMigrationForTests,
-  __resetS3MigrationForTests,
-  __setS3MigrationSourceFactoryForTests,
-  __setS3MigrationTargetFactoryForTests,
+  awaitStorageMigration,
+  resetS3Migration,
+  setS3MigrationSourceFactory,
+  setS3MigrationTargetFactory,
   cancelStorageMigration,
   getStorageMigrationStatus,
   isStorageMigrationActive,
@@ -111,10 +111,10 @@ function wireTestHooks(postSwitchBackfill: (hookDb: Database) => Promise<unknown
 }
 
 beforeEach(async () => {
-  __setStorageBackendForTests('local', localMem.backend)
-  __setStorageBackendForTests('s3', s3Mem.backend)
-  __setS3MigrationTargetFactoryForTests(() => targetMem.backend)
-  __setS3MigrationSourceFactoryForTests(() => s3Mem.backend)
+  setStorageBackend('local', localMem.backend)
+  setStorageBackend('s3', s3Mem.backend)
+  setS3MigrationTargetFactory(() => targetMem.backend)
+  setS3MigrationSourceFactory(() => s3Mem.backend)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   s3Probe.send.mockReset()
   s3Probe.send.mockResolvedValue({})
@@ -124,9 +124,9 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  await __awaitStorageMigrationForTests()
-  __resetS3MigrationForTests()
-  __resetStorageBackendsForTests()
+  await awaitStorageMigration()
+  resetS3Migration()
+  resetStorageBackends()
   localMem.reset()
   s3Mem.reset()
   targetMem.reset()
@@ -163,7 +163,7 @@ describe('storage/s3-migration — running state survives module re-evaluation',
   it('keeps reporting the active copy instead of interrupted and blocks a second start after a module reload', async () => {
     setBlogSettingsBundleForTests(bundleWithStorage({ enabled: false }))
     seedObject(localMem, 'images/slow.jpg')
-    __setS3MigrationTargetFactoryForTests(
+    setS3MigrationTargetFactory(
       () => s3Mem.backend,
       async () => ({ ok: true }),
     )
@@ -199,7 +199,7 @@ describe('storage/s3-migration — running state survives module re-evaluation',
       })
     } finally {
       release()
-      await __awaitStorageMigrationForTests()
+      await awaitStorageMigration()
     }
   })
 })
@@ -221,7 +221,7 @@ describe('storage/s3-migration — local-to-s3', () => {
     expect(started.phase).toBe('copying')
     expect(started.direction).toBe('local-to-s3')
 
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -243,7 +243,7 @@ describe('storage/s3-migration — local-to-s3', () => {
     seedObject(localMem, 'images/b.jpg')
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -286,7 +286,7 @@ describe('storage/s3-migration — local-to-s3', () => {
     })
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const awaited1 = await getStorageMigrationStatus(db)
     expect(awaited1.phase).toBe('completed')
@@ -307,7 +307,7 @@ describe('storage/s3-migration — s3-to-local', () => {
     await seedImageRow('images/b.jpg', 's3')
 
     await startStorageMigration(db, { target: 'local' }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -333,7 +333,7 @@ describe('storage/s3-migration — s3-to-s3', () => {
     await seedImageRow('images/c.jpg', 's3')
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -372,7 +372,7 @@ describe('storage/s3-migration — s3-to-s3', () => {
 
     let sourceBucket: string | null = null
     let lateWriteInjected = false
-    __setS3MigrationSourceFactoryForTests((config) => {
+    setS3MigrationSourceFactory((config) => {
       sourceBucket = config.bucket
       return {
         ...s3Mem.backend,
@@ -387,7 +387,7 @@ describe('storage/s3-migration — s3-to-s3', () => {
     })
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     expect(sourceBucket).toBe('kobato-test')
     expect(lateWriteInjected).toBe(true)
@@ -404,7 +404,7 @@ describe('storage/s3-migration — s3-to-s3', () => {
     targetMem.store.set('images/dup.jpg', { body: Buffer.from('x'), contentType: 'application/octet-stream' })
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -431,7 +431,7 @@ describe('storage/s3-migration — header propagation', () => {
     })
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const awaited2 = await getStorageMigrationStatus(db)
     expect(awaited2.phase).toBe('completed')
@@ -453,7 +453,7 @@ describe('storage/s3-migration — header propagation', () => {
     seedObject(localMem, 'images/y.jpg')
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const awaited3 = await getStorageMigrationStatus(db)
     expect(awaited3.phase).toBe('completed')
@@ -478,18 +478,18 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     const realPutStream = broken.backend.putStream.bind(broken.backend)
     broken.backend.putStream = (input) =>
       input.key === 'images/bad.jpg' ? Promise.reject(new Error('boom')) : realPutStream(input)
-    __setS3MigrationTargetFactoryForTests(() => broken.backend)
+    setS3MigrationTargetFactory(() => broken.backend)
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const failed = await getStorageMigrationStatus(db)
     expect(failed.phase).toBe('failed')
     expect(failed.error).toContain('images/bad.jpg')
 
-    __setS3MigrationTargetFactoryForTests(() => targetMem.backend)
+    setS3MigrationTargetFactory(() => targetMem.backend)
     await resumeStorageMigration(db, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -508,11 +508,11 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
       await new Promise((resolve) => setTimeout(resolve, 25))
       return realPutStream(input)
     }
-    __setS3MigrationTargetFactoryForTests(() => slow.backend)
+    setS3MigrationTargetFactory(() => slow.backend)
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await cancelStorageMigration(db)
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('cancelled')
@@ -526,7 +526,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
       return realPutStream(input)
     }
     seedObject(s3Mem, 'images/hold.jpg')
-    __setS3MigrationTargetFactoryForTests(() => slow.backend)
+    setS3MigrationTargetFactory(() => slow.backend)
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await expect(
@@ -537,7 +537,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     })
 
     await cancelStorageMigration(db)
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
   })
 
   it('lets exactly one of two concurrent starts pass (synchronous slot claim)', async () => {
@@ -558,7 +558,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
       code: 'CONFLICT',
     })
 
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
     const awaited4 = await getStorageMigrationStatus(db)
     expect(awaited4.phase).toBe('completed')
   })
@@ -573,10 +573,10 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     const realPutStream = broken.backend.putStream.bind(broken.backend)
     broken.backend.putStream = (input) =>
       input.key === 'images/zzz-fail.jpg' ? Promise.reject(new Error('boom')) : realPutStream(input)
-    __setS3MigrationTargetFactoryForTests(() => broken.backend)
+    setS3MigrationTargetFactory(() => broken.backend)
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const rows = await db.select().from(storageMigration).where(eq(storageMigration.id, 1))
     expect(rows[0]!.phase).toBe('failed')
@@ -597,11 +597,11 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     })
     broken.backend.putStream = (input) =>
       input.key === 'images/aaa-fail.jpg' ? Promise.reject(new Error('boom')) : gate.then(() => realPutStream(input))
-    __setS3MigrationTargetFactoryForTests(() => broken.backend)
+    setS3MigrationTargetFactory(() => broken.backend)
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     setTimeout(() => releaseGate(), 1_500)
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('failed')
@@ -865,7 +865,7 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
     })
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -879,10 +879,10 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
 
     const legacySource = assertRecord({ ...s3Mem.backend })
     delete legacySource.getStreamWithMeta
-    __setS3MigrationSourceFactoryForTests(() => unsafeCast<typeof s3Mem.backend>(legacySource))
+    setS3MigrationSourceFactory(() => unsafeCast<typeof s3Mem.backend>(legacySource))
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
 
     const status = await getStorageMigrationStatus(db)
     expect(status.phase).toBe('completed')
@@ -901,12 +901,12 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
       await new Promise((resolve) => setTimeout(resolve, 25))
       return realPutStream(input)
     }
-    __setS3MigrationTargetFactoryForTests(() => slow.backend)
+    setS3MigrationTargetFactory(() => slow.backend)
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     expect(await isStorageMigrationActive(db)).toBe(true)
 
-    await __awaitStorageMigrationForTests()
+    await awaitStorageMigration()
     expect(await isStorageMigrationActive(db)).toBe(false)
   })
 })
