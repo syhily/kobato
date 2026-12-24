@@ -6,7 +6,7 @@ import type { RouteHandle } from '@/root'
 
 import { getSayakaContext } from '@/server/request-context'
 import { detailHeaders } from '@/server/route-cache-headers'
-import { sinkUnhandledRejection, streamDetailExtras, unwrapDetail } from '@/server/unwrap'
+import { ifNoneMatchOf, loadDetailWithExtras } from '@/server/unwrap'
 import { PostDetailBody } from '@/ui/post/PostDetailBody'
 import { WebmentionList } from '@/ui/webmentions/WebmentionList'
 
@@ -17,16 +17,13 @@ export const headers = detailHeaders
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   const ctx = getSayakaContext({ context })
-  const detailPromise = sinkUnhandledRejection(
+  const { result, extras, headers } = await loadDetailWithExtras(
+    ctx,
     ctx.client.public.content.posts.bySlug({
       slug: params.slug,
-      ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
+      ifNoneMatch: ifNoneMatchOf(request),
     }),
   )
-  const boot = await ctx.bootstrap()
-  const result = await unwrapDetail(detailPromise, boot.i18n.locale)
-
-  const { comments, webmentions } = streamDetailExtras(ctx.client, result.payload.critical.commentKey)
 
   return data(
     {
@@ -35,11 +32,11 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
       visibleTags: result.payload.visibleTags,
       sidebarPosts: result.payload.sidebarPosts,
       tags: result.payload.tags,
-      detail: { ...result.payload.critical, comments, webmentions },
+      detail: { ...result.payload.critical, ...extras },
       draftMarker: result.payload.draftMarker,
       eid: ctx.analyticsEventId,
     },
-    { headers: result.etag === null ? undefined : { ETag: result.etag } },
+    { headers },
   )
 }
 

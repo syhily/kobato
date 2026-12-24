@@ -70,18 +70,18 @@ const ALLOWED_CROSS_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   assets: ['settings'],
   auth: ['audit', 'settings'],
   comments: ['analytics', 'audit', 'auth', 'content'],
-  content: ['auth', 'images', 'settings'],
+  content: ['analytics', 'auth', 'images', 'settings'],
   fonts: ['settings'],
   friends: ['images'],
   images: ['auth'],
   music: ['auth'],
   notifications: ['auth'],
   pages: ['content', 'images'],
-  posts: ['auth', 'comments', 'content', 'images'],
+  posts: ['auth', 'content', 'images'],
   storage: ['audit'],
-  taxonomies: ['auth', 'content', 'images', 'posts'],
+  taxonomies: ['auth', 'content', 'images'],
   users: ['auth'],
-  webmentions: ['content', 'pages', 'posts'],
+  webmentions: ['content', 'posts'],
 }
 describe('server layers', () => {
   it('reads no import.meta.hot — the dev host loads the graph through ssrLoadModule, whose runner has hmr: false, so the run-once state lives in the dev-host store', () => {

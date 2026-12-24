@@ -2,7 +2,7 @@ import { metaWithFallback } from '@kobato/api/floor/catalog/seo/meta'
 
 import { getSayakaContext } from '@/server/request-context'
 import { listingHeaders } from '@/server/route-cache-headers'
-import { respondListing } from '@/server/unwrap'
+import { ifNoneMatchOf, respondListing } from '@/server/unwrap'
 import { PostListingBody } from '@/ui/post/PostListViews'
 
 import type { Route } from './+types/list'
@@ -14,7 +14,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     ctx.client.public.content.search({
       keyword: params.keyword,
       num: params.num,
-      ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
+      ifNoneMatch: ifNoneMatchOf(request),
     }),
   )
 }

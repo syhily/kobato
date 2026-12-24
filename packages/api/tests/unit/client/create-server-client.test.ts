@@ -13,6 +13,14 @@ interface CapturedCall {
   headers: Headers
 }
 
+async function readAllChunks(body: ReadableStream<Uint8Array>): Promise<string[]> {
+  const chunks: string[] = []
+  for await (const chunk of body) {
+    chunks.push(new TextDecoder().decode(chunk))
+  }
+  return chunks
+}
+
 function makeCapturingFetch(
   calls: CapturedCall[],
   setCookies: string[] = [],
@@ -621,7 +629,7 @@ describe('api/client/create-server-client — resource stream capture', () => {
     expect(chunks).toEqual(['first', 'second'])
   })
 
-  it('cancels the previous capture when the same procedure answers again', async () => {
+  it('queues repeated captures of the same procedure in order without cancelling any stream', async () => {
     const bodies: ReadableStream<Uint8Array>[] = []
     const hold = createKobatoServerClient({
       url: 'https://kobato.internal/rpc',
@@ -635,13 +643,14 @@ describe('api/client/create-server-client — resource stream capture', () => {
     await hold.client.public.fonts.embedded({ path: '/fonts/embedded/x' })
     await hold.client.public.fonts.embedded({ path: '/fonts/embedded/x' })
     expect(bodies).toHaveLength(2)
-    const captured = hold.takeResourceStream('public.fonts.embedded')
-    expect(captured!.body).toBe(bodies[1])
-    await vi.waitFor(async () => {
-      const reader = bodies[0]!.getReader()
-      const outcome = await reader.read()
-      expect(outcome.done).toBe(true)
-    })
+
+    const first = hold.takeResourceStream('public.fonts.embedded')
+    const second = hold.takeResourceStream('public.fonts.embedded')
+    expect(first!.body).toBe(bodies[0])
+    expect(second!.body).toBe(bodies[1])
+    expect(hold.takeResourceStream('public.fonts.embedded')).toBeNull()
+    await expect(readAllChunks(first!.body)).resolves.toEqual(['first', 'second'])
+    await expect(readAllChunks(second!.body)).resolves.toEqual(['first', 'second'])
   })
 
   it('answers a plain envelope response without touching the capture', async () => {

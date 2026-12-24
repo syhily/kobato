@@ -6,7 +6,7 @@ import type { RouteHandle } from '@/root'
 
 import { getSayakaContext } from '@/server/request-context'
 import { detailHeaders } from '@/server/route-cache-headers'
-import { sinkUnhandledRejection, streamDetailExtras, unwrapDetail } from '@/server/unwrap'
+import { ifNoneMatchOf, loadDetailWithExtras } from '@/server/unwrap'
 import { FriendApplyForm } from '@/ui/friends/FriendApplyForm'
 import { Friends } from '@/ui/friends/Friends'
 import { PageDetailBody } from '@/ui/post/PageDetailBody'
@@ -21,17 +21,14 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
   const ctx = getSayakaContext({ context })
   const wantsDraftPreview = new URL(request.url).searchParams.get('draft') === 'true'
 
-  const detailPromise = sinkUnhandledRejection(
+  const { result, extras, headers } = await loadDetailWithExtras(
+    ctx,
     ctx.client.public.content.pages.bySlug({
       slug: params.slug,
       draft: wantsDraftPreview,
-      ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
+      ifNoneMatch: ifNoneMatchOf(request),
     }),
   )
-  const boot = await ctx.bootstrap()
-  const result = await unwrapDetail(detailPromise, boot.i18n.locale)
-
-  const { comments, webmentions } = streamDetailExtras(ctx.client, result.payload.critical.commentKey)
 
   return data(
     {
@@ -40,12 +37,10 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
       friends: result.payload.friends,
       showFriends: result.payload.showFriends,
       draftMarker: result.payload.draftMarker,
-      detail: { ...result.payload.critical, comments, webmentions },
+      detail: { ...result.payload.critical, ...extras },
       eid: ctx.analyticsEventId,
     },
-    {
-      headers: result.etag === null ? undefined : { ETag: result.etag },
-    },
+    { headers },
   )
 }
 

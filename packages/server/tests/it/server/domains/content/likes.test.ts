@@ -12,7 +12,7 @@ import {
   queryMetadata,
   resetLikeTokenSweep,
   startLikeTokenSweep,
-} from '@kobato/server/domains/comments/likes'
+} from '@kobato/server/domains/content/likes'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -60,7 +60,7 @@ async function likeRows(): Promise<(typeof like.$inferSelect)[]> {
   return db.select().from(like)
 }
 
-describe('services/comments/likes — increaseLikes / decreaseLikes', () => {
+describe('domains/content/likes — increaseLikes / decreaseLikes', () => {
   it('inserts the token row and bumps the counter atomically', async () => {
     await seedMetricRow(POST_A)
 
@@ -98,7 +98,7 @@ describe('services/comments/likes — increaseLikes / decreaseLikes', () => {
   })
 })
 
-describe('services/comments/likes — queryLikes', () => {
+describe('domains/content/likes — queryLikes', () => {
   it('reads the counter and defaults a missing metric row to 0', async () => {
     await seedMetricRow(POST_A, { voteUp: 11 })
 
@@ -107,7 +107,7 @@ describe('services/comments/likes — queryLikes', () => {
   })
 })
 
-describe('services/comments/likes — queryMetadata', () => {
+describe('domains/content/likes — queryMetadata', () => {
   it('returns an empty map for an empty target list', async () => {
     const result = await queryMetadata(db, [], { likes: true, views: true, comments: true })
     expect(result.size).toBe(0)
@@ -154,7 +154,7 @@ describe('services/comments/likes — queryMetadata', () => {
   })
 })
 
-describe('services/comments/likes — validateLikeToken', () => {
+describe('domains/content/likes — validateLikeToken', () => {
   it('is true only while the token row is active', async () => {
     await seedMetricRow(POST_A)
     const { token } = await increaseLikes(db, POST_A)
@@ -167,7 +167,7 @@ describe('services/comments/likes — validateLikeToken', () => {
   })
 })
 
-describe('services/comments/likes — purgeStaleLikeTokens', () => {
+describe('domains/content/likes — purgeStaleLikeTokens', () => {
   it('physically deletes only soft-deleted tokens older than 30 days', async () => {
     const now = Date.now()
     const dayMs = 24 * 60 * 60 * 1000
@@ -195,7 +195,7 @@ describe('services/comments/likes — purgeStaleLikeTokens', () => {
   })
 })
 
-describe('services/comments/likes — sweep timer', () => {
+describe('domains/content/likes — sweep timer', () => {
   it('purges stale tokens on the hourly tick, starts idempotently, and stops on reset', async () => {
     const seedStaleToken = async (token: string) => {
       const deletedAt = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000)

@@ -84,6 +84,10 @@ export async function unwrapListing<T>(
   return { etag: result.etag, listing: result.listing }
 }
 
+export function ifNoneMatchOf(request: Request): string | undefined {
+  return request.headers.get('if-none-match') ?? undefined
+}
+
 export async function unwrapListingPayload<T>(
   promise: Promise<ListingPayloadResult<T>>,
   locale: string,
@@ -98,6 +102,20 @@ export async function unwrapDetail<T, ETag extends string | null>(
 ): Promise<{ etag: ETag; payload: T }> {
   const result = await unwrapOkContent(promise, locale, 'detail')
   return { etag: result.etag, payload: result.payload }
+}
+
+export async function loadDetailWithExtras<T extends { critical: { commentKey: string } }, ETag extends string | null>(
+  ctx: SayakaRequestContext,
+  promise: Promise<ContentSignal | { kind: 'ok'; etag: ETag; payload: T }>,
+) {
+  const boot = await ctx.bootstrap()
+  const result = await unwrapDetail(sinkUnhandledRejection(promise), boot.i18n.locale)
+  const extras = streamDetailExtras(ctx.client, result.payload.critical.commentKey)
+  return {
+    result,
+    extras,
+    headers: result.etag === null ? undefined : { ETag: result.etag },
+  }
 }
 
 function resourceHeaders(
@@ -187,6 +205,21 @@ export type ResourceAnswer =
   | ResourceBinaryOk
   | ResourceRedirect
 
+export function resourceResponse(promise: Promise<ResourceAnswer>, profile?: ResourceProfile): Promise<Response> {
+  return unwrapResource(sinkUnhandledRejection(promise), profile === undefined ? undefined : { profile })
+}
+
+export function mediaStreamResponse(
+  ctx: SayakaRequestContext,
+  procedure: string,
+  promise: Promise<ResourceAnswer>,
+): Promise<Response> {
+  return unwrapResource(sinkUnhandledRejection(promise), {
+    profile: 'media',
+    takeStream: () => ctx.takeResourceStream(procedure),
+  })
+}
+
 export async function unwrapResource(
   promise: Promise<ResourceAnswer>,
   options?: ResourceRouteOptions,
@@ -237,14 +270,21 @@ export function streamDetailExtras(
   }
 }
 
-export async function respondListing<T extends ListingPageLoaderData>(
+export async function respondListing<TExtra, T extends ListingPageLoaderData<TExtra>>(
   ctx: SayakaRequestContext,
   promise: Promise<ListingResult<T>>,
 ) {
   const listingPromise = sinkUnhandledRejection(promise)
   const boot = await ctx.bootstrap()
   const { etag, listing } = await unwrapListing(listingPromise, boot.i18n.locale)
-  return data({ ...listing, eid: ctx.analyticsEventId } satisfies PublicListingLoaderData, {
+  return data({ ...listing, eid: ctx.analyticsEventId } satisfies PublicListingLoaderData<TExtra>, {
     headers: { ETag: etag },
   })
+}
+
+export async function respondListingPayload<T>(ctx: SayakaRequestContext, promise: Promise<ListingPayloadResult<T>>) {
+  const payloadPromise = sinkUnhandledRejection(promise)
+  const boot = await ctx.bootstrap()
+  const { etag, payload } = await unwrapListingPayload(payloadPromise, boot.i18n.locale)
+  return data({ ...payload, eid: ctx.analyticsEventId }, { headers: { ETag: etag } })
 }

@@ -1,19 +1,17 @@
 import { getSayakaContext } from '@/server/request-context'
-import { sinkUnhandledRejection, unwrapResource } from '@/server/unwrap'
+import { ifNoneMatchOf, resourceResponse } from '@/server/unwrap'
 
 import type { Route } from './+types/branding-asset'
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url)
   const ctx = getSayakaContext({ context })
-  return unwrapResource(
-    sinkUnhandledRejection(
-      ctx.client.public.branding.asset({
-        path: url.pathname,
-        original: url.searchParams.has('original'),
-        ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
-      }),
-    ),
-    { profile: 'binary' },
+  return resourceResponse(
+    ctx.client.public.branding.asset({
+      path: url.pathname,
+      original: url.searchParams.has('original'),
+      ifNoneMatch: ifNoneMatchOf(request),
+    }),
+    'binary',
   )
 }

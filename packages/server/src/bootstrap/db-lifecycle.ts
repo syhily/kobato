@@ -22,11 +22,11 @@ import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/do
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
 import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
 import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
-import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/comments/likes'
 import {
   backfillStorageAssetUrls,
   runAssetUrlBackfillOnceAtBoot,
 } from '@kobato/server/domains/content/asset-url-backfill'
+import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/content/likes'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'

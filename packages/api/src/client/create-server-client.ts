@@ -203,7 +203,7 @@ function capturedStreamHeaders(response: Headers): Headers {
 
 export function createKobatoServerClient(options: KobatoServerClientOptions): KobatoServerClient {
   const responseHeaders = new Headers()
-  const resourceStreams = new Map<string, KobatoResourceStream>()
+  const resourceStreams = new Map<string, KobatoResourceStream[]>()
   const requestHeaders = forwardedHeaders(options.request, options.clientAddress, options.analyticsEventId)
   const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
   const retryAfterWaitBudgetMs = options.retryAfterWaitBudgetMs ?? DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS
@@ -229,16 +229,18 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
           : await globalThis.fetch(requestUrl, initWithSignal)
       if (response.headers.has(RESOURCE_STREAM_HEADER)) {
         const key = resourceStreamKey(path)
-        const previous = resourceStreams.get(key)
-        if (previous !== undefined) {
-          void previous.body.cancel()
-        }
         const declared = Number.parseInt(response.headers.get(RESOURCE_STREAM_HEADER) ?? '', 10)
-        resourceStreams.set(key, {
+        const stream: KobatoResourceStream = {
           status: Number.isInteger(declared) && declared >= 200 && declared <= 599 ? declared : response.status,
           headers: capturedStreamHeaders(response.headers),
           body: response.body ?? new ReadableStream<Uint8Array>({ start: (controller) => controller.close() }),
-        })
+        }
+        const queue = resourceStreams.get(key)
+        if (queue === undefined) {
+          resourceStreams.set(key, [stream])
+        } else {
+          queue.push(stream)
+        }
         return new Response(null, { status: 200, headers: { 'content-type': 'application/json' } })
       }
       return response
@@ -249,11 +251,17 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
     client,
     responseHeaders,
     takeResourceStream: (procedure) => {
-      const captured = resourceStreams.get(procedure)
+      const queue = resourceStreams.get(procedure)
+      if (queue === undefined) {
+        return null
+      }
+      const captured = queue.shift()
       if (captured === undefined) {
         return null
       }
-      resourceStreams.delete(procedure)
+      if (queue.length === 0) {
+        resourceStreams.delete(procedure)
+      }
       return captured
     },
   }

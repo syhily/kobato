@@ -7,7 +7,7 @@ import { regularSession } from '@kobato/server/tests/utils/session'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const commentPublicQuery = await import('@kobato/server/domains/comments/public-query')
-const likes = await import('@kobato/server/domains/comments/likes')
+const likes = await import('@kobato/server/domains/content/likes')
 const sidebar = await import('@kobato/server/http/pipelines/sidebar')
 
 const ensureMetricSpy = vi

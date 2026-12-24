@@ -14,7 +14,7 @@ import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'
 import { startOfDay, subDays } from 'date-fns'
 
-const log = getLogger('comments.likes')
+const log = getLogger('content.likes')
 
 export async function increaseLikes(db: Database, target: EntityTarget): Promise<{ likes: number; token: string }> {
   const token = makeToken(64)
@@ -102,4 +102,4 @@ export function resetLikeTokenSweep(): void {
   }
 }
 
-onDevHostDispose('domains/comments/likes', resetLikeTokenSweep)
+onDevHostDispose('domains/content/likes', resetLikeTokenSweep)
