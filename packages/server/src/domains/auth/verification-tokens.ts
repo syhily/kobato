@@ -6,7 +6,6 @@ import {
   consumeVerificationByValue,
   findVerificationByValue,
   purgeExpiredVerifications,
-  revokeVerificationsFor,
   upsertVerification,
 } from '@kobato/db/sqlite/operations/identity/verification'
 import { generateToken, sha256, TOKEN_LEN_RE } from '@kobato/server/infra/crypto/tokens'
@@ -123,10 +122,6 @@ export async function consumeToken(
     log.error('consumeToken failed', { error })
     return null
   }
-}
-
-export async function revokeTokensFor(db: Database, userId: number, purpose: TokenPurpose): Promise<void> {
-  await revokeVerificationsFor(db, userId, purpose)
 }
 
 export async function purgeExpired(db: Database): Promise<number> {

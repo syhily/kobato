@@ -1,9 +1,6 @@
-import type { RegistrationResponseJSON } from '@simplewebauthn/server'
-
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
-import { findSafeUserById as findSafeAccountUser } from '@kobato/db/sqlite/operations/identity/user'
+import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
@@ -29,20 +26,6 @@ import {
 } from '@kobato/server/infra/rate-limit'
 
 const impl = implementAuthed(accountSelfContract)
-
-function isRegistrationResponseJSON(value: unknown): value is RegistrationResponseJSON {
-  if (!isRecord(value)) {
-    return false
-  }
-  const id = value.id
-  const rawId = value.rawId
-  const resp = value.response
-  const type = value.type
-  if (typeof id !== 'string' || typeof rawId !== 'string' || typeof type !== 'string' || !isRecord(resp)) {
-    return false
-  }
-  return typeof resp.clientDataJSON === 'string' && typeof resp.attestationObject === 'string'
-}
 
 const profile = impl.profile.handler(async ({ context }) => {
   const { db, viewer } = context
@@ -134,7 +117,7 @@ const passkeyRegisterBegin = impl.passkeyRegisterBegin.use(passkeyGuard).handler
   if (limit.exceeded) {
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
   }
-  const dbUser = await findSafeAccountUser(db, idFromString(viewer.id))
+  const dbUser = await findSafeUserById(db, idFromString(viewer.id))
   if (!dbUser) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
   }
@@ -148,12 +131,9 @@ const passkeyRegisterFinish = impl.passkeyRegisterFinish.use(passkeyGuard).handl
   if (limit.exceeded) {
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
   }
-  const dbUser = await findSafeAccountUser(db, idFromString(viewer.id))
+  const dbUser = await findSafeUserById(db, idFromString(viewer.id))
   if (!dbUser) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
-  }
-  if (!isRegistrationResponseJSON(input.response)) {
-    throw localizedOrpcError(context, 'BAD_REQUEST', 'account.error.passkeyResponseInvalid')
   }
   await verifyRegistrationResponse(db, dbUser, {
     response: input.response,

@@ -4,7 +4,7 @@ import type { AuthFlowError } from '@kobato/server/domains/auth/shared'
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
-import { findFirstAdminUser as findFirstAdmin } from '@kobato/db/sqlite/operations/identity/user'
+import { findFirstAdminUser } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/record'
 import { signUpAdminSchema } from '@kobato/server/domains/auth/schema'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/setup'
@@ -132,7 +132,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context, signal }) =
     throw new ActionFailure(400, descriptorFor('backup.error.passwordMissingUpload'))
   }
   return restoreSetupUploadedBackup(staged, fileName, async (db) => {
-    const admin = await findFirstAdmin(db)
+    const admin = await findFirstAdminUser(db)
     if (!admin) {
       log.warn('Setup restore completed without an admin row; audit skipped', { fileName })
       return

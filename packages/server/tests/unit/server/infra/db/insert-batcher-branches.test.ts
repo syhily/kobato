@@ -2,7 +2,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
-  deserializeDeadLetterJsonLine,
   DEFAULT_MAX_BUFFER_SIZE,
   InsertBatcher,
   type FlushResult,
@@ -15,6 +14,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const replayLineSchema = z.string().trim()
+const replayItemSchema = z.object({ id: z.string().trim() })
 
 const tmp = mkdtempSync(join(tmpdir(), 'insert-batcher-test-'))
 afterAll(() => rmSync(tmp, { recursive: true, force: true }))
@@ -291,12 +294,12 @@ describe('server/infra/db/insert-batcher — flush mechanics', () => {
   })
 
   it('replays a dead-letter file back through ingest and truncates it', async () => {
-    writeFileSync(join(tmp, 'replay.jsonl'), 'r1\nr2\n')
+    writeFileSync(join(tmp, 'replay.jsonl'), '"r1"\n"r2"\n')
     const batcher = track(new TestBatcher({ flushIntervalMs: 60_000, flushThreshold: 10 }, 'test', () => fakeDb()))
     TestBatcher.inserted = []
     const result = await replayDeadLetter(
       join(tmp, 'replay.jsonl'),
-      (line) => line,
+      replayLineSchema,
       (events) => batcher.ingest(events),
       log,
     )
@@ -306,12 +309,7 @@ describe('server/infra/db/insert-batcher — flush mechanics', () => {
   })
 
   it('reports a missing dead-letter file as a no-op', async () => {
-    const result = await replayDeadLetter(
-      join(tmp, 'does-not-exist.jsonl'),
-      (line) => line,
-      () => undefined,
-      log,
-    )
+    const result = await replayDeadLetter(join(tmp, 'does-not-exist.jsonl'), replayLineSchema, () => undefined, log)
     expect(result).toEqual({ replayed: 0, failed: 0 })
   })
 })
@@ -397,19 +395,20 @@ describe('server/infra/db/insert-batcher — buffer cap', () => {
   })
 })
 
-describe('deserializeDeadLetterJsonLine', () => {
-  it('passes object JSON to revive and rejects null or primitive JSON lines', async () => {
-    const calls: unknown[] = []
-    const revive = (raw: Record<string, unknown>): string | null => {
-      calls.push(raw)
-      return typeof raw.id === 'string' ? raw.id : ''
-    }
-    expect(deserializeDeadLetterJsonLine('{"id":"a"}', revive)).toBe('a')
-    expect(deserializeDeadLetterJsonLine('null', revive)).toBeNull()
-    expect(deserializeDeadLetterJsonLine('42', revive)).toBeNull()
-    expect(deserializeDeadLetterJsonLine('"str"', revive)).toBeNull()
-    expect(deserializeDeadLetterJsonLine('[1,2]', revive)).toBeNull()
-    expect(deserializeDeadLetterJsonLine('{broken', revive)).toBeNull()
-    expect(calls).toEqual([{ id: 'a' }])
+describe('replayDeadLetter schema parsing', () => {
+  it('replays valid object lines and counts null, primitive, and broken JSON lines as failed', async () => {
+    writeFileSync(join(tmp, 'schema-replay.jsonl'), '{"id":"a"}\nnull\n42\n"str"\n[1,2]\n{broken\n{"id":"b"}\n')
+    const ingested: Array<Array<{ id: string }>> = []
+    const result = await replayDeadLetter(
+      join(tmp, 'schema-replay.jsonl'),
+      replayItemSchema,
+      (events) => {
+        ingested.push(events)
+      },
+      log,
+    )
+    expect(result).toEqual({ replayed: 2, failed: 5 })
+    expect(ingested).toEqual([[{ id: 'a' }, { id: 'b' }]])
+    expect(readFileSync(join(tmp, 'schema-replay.jsonl'), 'utf-8')).toBe('')
   })
 })

@@ -1,7 +1,5 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
@@ -44,20 +42,6 @@ function signinActionUrl(handler: 'identify' | 'passkey' | null, redirectTo?: st
 export function useWebAuthnSupported(): boolean {
   const [supported] = useState(() => typeof window !== 'undefined' && 'PublicKeyCredential' in window)
   return supported
-}
-
-function isAuthBeginResponse(value: unknown): value is { options: PublicKeyCredentialRequestOptionsJSON } {
-  if (!isRecord(value) || !isRecord(value.options)) {
-    return false
-  }
-  return typeof value.options.challenge === 'string'
-}
-
-function extractAuthOptions(value: unknown): PublicKeyCredentialRequestOptionsJSON {
-  if (isAuthBeginResponse(value)) {
-    return value.options
-  }
-  throw new Error('Passkey service returned malformed data')
 }
 
 type LoginStep = 'email' | 'password' | 'passkey'
@@ -103,8 +87,8 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
       setPasskeyError(t('auth.signin.passkeyTimeout'))
     }, PASSKEY_TIMEOUT_MS)
     try {
-      const result: unknown = await orpc.account.passkey.authBegin({ email: email.trim() })
-      const options = extractAuthOptions(result)
+      const result = await orpc.account.passkey.authBegin({ email: email.trim() })
+      const options = result.options
       const challenge = options.challenge
       const assertion = await startAuthentication({ optionsJSON: options })
       clearTimeout(timeoutId)

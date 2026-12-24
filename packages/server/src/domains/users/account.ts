@@ -3,8 +3,8 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { findUserById, PASSWORD_HASH_ROUNDS, updateUserById } from '@kobato/db/sqlite/operations/identity/user'
+import { revokeVerificationsFor } from '@kobato/db/sqlite/operations/identity/verification'
 import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
-import { revokeTokensFor } from '@kobato/server/domains/auth/verification-tokens'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import bcrypt from 'bcryptjs'
 
@@ -100,7 +100,7 @@ export async function updateAccountPassword(
     await deleteAllCredentials(db, dbUser.id)
   } catch {}
   await revokeAllSessionsOfUser(db, dbUser.id, currentSessionId)
-  await revokeTokensFor(db, dbUser.id, 'password-reset')
-  await revokeTokensFor(db, dbUser.id, 'signin-link')
-  await revokeTokensFor(db, dbUser.id, 'signin-otp')
+  await revokeVerificationsFor(db, dbUser.id, 'password-reset')
+  await revokeVerificationsFor(db, dbUser.id, 'signin-link')
+  await revokeVerificationsFor(db, dbUser.id, 'signin-otp')
 }

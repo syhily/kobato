@@ -18,7 +18,6 @@ const log = getLogger('audit.archive')
 
 const S3_ARCHIVE_PREFIX = 'audit-log/archive/'
 const ARCHIVE_PAGE_SIZE = 5000
-const DELETE_BATCH_SIZE = 5000
 
 function s3ArchiveAvailable(): boolean {
   try {
@@ -152,15 +151,7 @@ async function archiveDay(db: Database, day: string, dayStart: Date, dayEnd: Dat
 
   await backendFor('s3').put({ key, body: buffer, contentType: 'application/gzip', visibility: 'private' })
 
-  return deleteArchivedRows(db, archivedIds)
-}
-
-export async function deleteArchivedRows(
-  db: Database,
-  ids: readonly number[],
-  batchSize = DELETE_BATCH_SIZE,
-): Promise<number> {
-  return deleteAuditLogsByIds(db, ids, batchSize)
+  return deleteAuditLogsByIds(db, archivedIds)
 }
 
 export async function cleanupExpiredArchives(): Promise<CleanupResult> {

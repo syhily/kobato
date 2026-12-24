@@ -1,8 +1,8 @@
 import { notificationsContract } from '@kobato/api/rpc/public/notifications'
 import {
-  markNotificationsRead as markRead,
-  markNotificationsUnread as markUnread,
-  countUnreadNotifications as unreadCount,
+  countUnreadNotifications,
+  markNotificationsRead,
+  markNotificationsUnread,
 } from '@kobato/db/sqlite/operations/engagement/notification'
 import { getThread, listInbox, replyToThread } from '@kobato/server/domains/notifications/service'
 import { implementAuthed, notificationReplyRateLimit, resourceRateLimit } from '@kobato/server/http/orpc-base'
@@ -19,27 +19,27 @@ const list = impl.list.handler(({ input, context }) =>
 )
 
 const unread = impl.unreadCount.handler(({ context }) => ({
-  count: unreadCount(context.db, Number(context.viewer.id)),
+  count: countUnreadNotifications(context.db, Number(context.viewer.id)),
 }))
 
 const markReadProc = impl.markRead.handler(({ input, context }) => {
   const userId = Number(context.viewer.id)
-  markRead(
+  markNotificationsRead(
     context.db,
     userId,
     input.ids?.map((id) => Number(id)),
   )
-  return { count: unreadCount(context.db, userId) }
+  return { count: countUnreadNotifications(context.db, userId) }
 })
 
 const markUnreadProc = impl.markUnread.handler(({ input, context }) => {
   const userId = Number(context.viewer.id)
-  markUnread(
+  markNotificationsUnread(
     context.db,
     userId,
     input.ids.map((id) => Number(id)),
   )
-  return { count: unreadCount(context.db, userId) }
+  return { count: countUnreadNotifications(context.db, userId) }
 })
 
 const thread = impl.thread.handler(({ input, context }) =>

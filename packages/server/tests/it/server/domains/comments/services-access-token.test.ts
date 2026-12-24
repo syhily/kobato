@@ -82,7 +82,7 @@ describe('comments/services/moderate — deleteCommentById', () => {
   it('hard-deletes the row', async () => {
     const u1 = await seedUser()
     const id = await seedComment({ userId: u1 })
-    const { deleteCommentById } = await import('@kobato/server/domains/comments/moderate')
+    const { deleteCommentById } = await import('@kobato/db/sqlite/operations/engagement/comment-mutate')
     await deleteCommentById(db, id)
     const rows = await db.select({ id: comment.id }).from(comment)
     expect(rows).toHaveLength(0)

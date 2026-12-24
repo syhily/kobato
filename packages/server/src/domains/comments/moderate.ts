@@ -6,10 +6,9 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { countApprovedRepliesOfComment, findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
 import { findCommentWithUserAndTarget } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import {
-  approveCommentById as approveCommentByIdOp,
-  deleteCommentById as deleteCommentByIdOp,
-  requestDeleteComment as requestDeleteCommentOp,
-  softDeleteCommentById as softDeleteCommentByIdOp,
+  approveCommentById,
+  requestDeleteComment,
+  softDeleteCommentById,
   updateCommentBodyAndContent,
   updateOwnCommentBody,
   updateOwnCommentBodyAndPending,
@@ -30,22 +29,6 @@ import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const adminLog = getLogger('comments.admin')
-
-export async function approveCommentById(db: Database, id: number): Promise<void> {
-  await approveCommentByIdOp(db, id)
-}
-
-export async function deleteCommentById(db: Database, id: number): Promise<void> {
-  await deleteCommentByIdOp(db, id)
-}
-
-export async function softDeleteCommentById(db: Database, id: number): Promise<void> {
-  await softDeleteCommentByIdOp(db, id)
-}
-
-export async function requestDeleteComment(db: Database, id: number, userId: number): Promise<void> {
-  await requestDeleteCommentOp(db, id, userId)
-}
 
 export async function resolveCommentDeleteRequest(
   db: Database,

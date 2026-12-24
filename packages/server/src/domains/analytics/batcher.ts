@@ -9,25 +9,16 @@ import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
 import { ANALYTICS_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
 import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
-  booleanOrFalse,
-  booleanOrNull,
-  dateOrUndefined,
-  nonEmptyStringOrUuid,
-  numberOrNull,
-  oneOfOrNull,
-  stringOrEmpty,
-  stringOrNull,
-} from '@kobato/server/infra/db/field-decoder'
-import {
-  deserializeDeadLetterJsonLine,
   type FlushResult,
   InsertBatcher,
-  replayDeadLetter as replayFromInfra,
+  replayDeadLetter,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
 } from '@kobato/server/infra/db/insert-batcher'
 import { getLogger } from '@kobato/server/infra/logger'
 import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
+import { randomUUID } from 'node:crypto'
+import z from 'zod'
 
 const BATCHER_NAME = 'AccessLogBatcher'
 
@@ -36,76 +27,61 @@ export interface AccessLogItem {
   envServer: DeviceEnvServerRow | null
 }
 
-function reviveEvent(raw: Record<string, unknown>): EnrichedAccessEvent | null {
-  const ts = dateOrUndefined(raw.ts)
-  if (ts === undefined || typeof raw.path !== 'string' || typeof raw.visitorHash !== 'string') {
-    return null
-  }
-  return {
-    eventId: nonEmptyStringOrUuid(raw.eventId),
-    ts,
-    visitorHash: raw.visitorHash,
-    path: raw.path,
-    entityType: oneOfOrNull(['post', 'page'] as const, raw.entityType),
-    entityId: numberOrNull(raw.entityId),
-    referer: stringOrNull(raw.referer),
-    refererHost: stringOrNull(raw.refererHost),
-    country: stringOrNull(raw.country),
-    region: stringOrNull(raw.region),
-    city: stringOrNull(raw.city),
-    latitude: numberOrNull(raw.latitude),
-    longitude: numberOrNull(raw.longitude),
-    timezone: stringOrNull(raw.timezone),
-    language: stringOrNull(raw.language),
-    ua: stringOrNull(raw.ua),
-    browser: stringOrNull(raw.browser),
-    browserType: stringOrNull(raw.browserType),
-    os: stringOrNull(raw.os),
-    device: stringOrNull(raw.device),
-    deviceType: stringOrNull(raw.deviceType),
-    isBot: booleanOrFalse(raw.isBot),
-  }
-}
-
-function reviveEnvServer(value: unknown): DeviceEnvServerRow | null {
-  if (!isRecord(value)) {
-    return null
-  }
-  const timestamp = dateOrUndefined(value.timestamp)
-  if (
-    timestamp === undefined ||
-    typeof value.eventId !== 'string' ||
-    typeof value.uaFullVersion !== 'string' ||
-    typeof value.platform !== 'string'
-  ) {
-    return null
-  }
-  return {
-    eventId: value.eventId,
-    timestamp,
-    uaFullVersion: value.uaFullVersion,
-    platform: value.platform,
-    platformVersion: stringOrEmpty(value.platformVersion),
-    model: stringOrEmpty(value.model),
-    mobile: booleanOrNull(value.mobile),
-    brands: stringOrEmpty(value.brands),
-    arch: stringOrEmpty(value.arch),
-    bitness: stringOrEmpty(value.bitness),
-    formFactors: stringOrEmpty(value.formFactors),
-    acceptLanguage: stringOrEmpty(value.acceptLanguage),
-  }
-}
-
-function deserializeFromDeadLetter(line: string): AccessLogItem | null {
-  return deserializeDeadLetterJsonLine(line, (raw) => {
-    if (isRecord(raw.event)) {
-      const event = reviveEvent(raw.event)
-      return event === null ? null : { event, envServer: reviveEnvServer(raw.envServer) }
-    }
-    const event = reviveEvent({ ...raw, eventId: '' })
-    return event === null ? null : { event, envServer: null }
+/* oxlint-disable zod/prefer-string-schema-with-trim -- dead-letter rows preserve exact strings */
+const requiredDateSchema = z.union([z.date(), z.string(), z.number()]).pipe(z.coerce.date())
+const optionalEnvServerSchema = z
+  .object({
+    eventId: z.string(),
+    timestamp: requiredDateSchema,
+    uaFullVersion: z.string(),
+    platform: z.string(),
+    platformVersion: z.string().catch(''),
+    model: z.string().catch(''),
+    mobile: z.boolean().nullable().catch(null),
+    brands: z.string().catch(''),
+    arch: z.string().catch(''),
+    bitness: z.string().catch(''),
+    formFactors: z.string().catch(''),
+    acceptLanguage: z.string().catch(''),
   })
-}
+  .nullish()
+  .catch(() => null)
+  .transform((row): DeviceEnvServerRow | null => row ?? null)
+
+const accessLogItemSchema: z.ZodType<AccessLogItem> = z.preprocess(
+  (value) =>
+    isRecord(value) && !isRecord(value.event) ? { event: { ...value, eventId: '' }, envServer: null } : value,
+  z.object({
+    event: z.object({
+      eventId: z
+        .string()
+        .min(1)
+        .catch(() => randomUUID()),
+      ts: requiredDateSchema,
+      visitorHash: z.string(),
+      path: z.string(),
+      entityType: z.enum(['post', 'page']).nullable().catch(null),
+      entityId: z.number().nullable().catch(null),
+      referer: z.string().nullable().catch(null),
+      refererHost: z.string().nullable().catch(null),
+      country: z.string().nullable().catch(null),
+      region: z.string().nullable().catch(null),
+      city: z.string().nullable().catch(null),
+      latitude: z.number().nullable().catch(null),
+      longitude: z.number().nullable().catch(null),
+      timezone: z.string().nullable().catch(null),
+      language: z.string().nullable().catch(null),
+      ua: z.string().nullable().catch(null),
+      browser: z.string().nullable().catch(null),
+      browserType: z.string().nullable().catch(null),
+      os: z.string().nullable().catch(null),
+      device: z.string().nullable().catch(null),
+      deviceType: z.string().nullable().catch(null),
+      isBot: z.boolean().catch(false),
+    }),
+    envServer: optionalEnvServerSchema,
+  }),
+)
 
 function deadLetterPath(): string {
   return ANALYTICS_DEAD_LETTER_PATH
@@ -169,9 +145,9 @@ export function flushAccessLog(): Promise<FlushResult> {
 
 export async function replayDeadLetterAccessLog(path?: string): Promise<{ replayed: number; failed: number }> {
   const batcher = requireBatcher(accessLogBatcherToken)
-  return replayFromInfra(
+  return replayDeadLetter(
     path ?? deadLetterPath(),
-    deserializeFromDeadLetter,
+    accessLogItemSchema,
     (items) => batcher.ingest(items),
     getLogger('analytics.batcher'),
   )

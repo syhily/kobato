@@ -1,8 +1,8 @@
 import { likesContract } from '@kobato/api/rpc/public/likes'
 import {
   consumeLikeAndDecrement,
-  metricVoteUp as queryLikes,
-  existsActiveLikeToken as validateLikeToken,
+  existsActiveLikeToken,
+  metricVoteUp,
 } from '@kobato/db/sqlite/operations/engagement/like'
 import { increaseLikes } from '@kobato/server/domains/comments/likes'
 import { resolveMetricTarget, safeResolveMetricTarget } from '@kobato/server/domains/comments/shared'
@@ -27,7 +27,7 @@ const decreaseLike = impl.decrease.handler(async ({ input, context }) => {
   if (!consumed) {
     throw new DomainError('BAD_REQUEST', descriptorFor('likes.error.stale'))
   }
-  return { key: input.key, likes: await queryLikes(context.db, target) }
+  return { key: input.key, likes: await metricVoteUp(context.db, target) }
 })
 
 const validateLike = impl.validate.handler(async ({ input, context }) => {
@@ -35,7 +35,7 @@ const validateLike = impl.validate.handler(async ({ input, context }) => {
   if (target === null) {
     return { key: input.key, valid: false }
   }
-  return { key: input.key, valid: await validateLikeToken(context.db, target, input.token) }
+  return { key: input.key, valid: await existsActiveLikeToken(context.db, target, input.token) }
 })
 
 export const likesRouter = impl.router({

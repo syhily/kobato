@@ -13,6 +13,7 @@ import {
   PASSWORD_HASH_ROUNDS,
   updateUserById,
 } from '@kobato/db/sqlite/operations/identity/user'
+import { revokeVerificationsFor } from '@kobato/db/sqlite/operations/identity/verification'
 import { recordAuditEvent } from '@kobato/server/domains/audit/record'
 import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
@@ -22,7 +23,7 @@ import {
   type AuthFlowResult,
   type AuthFlowContext,
 } from '@kobato/server/domains/auth/shared'
-import { consumeToken, issueResetToken, revokeTokensFor } from '@kobato/server/domains/auth/verification-tokens'
+import { consumeToken, issueResetToken } from '@kobato/server/domains/auth/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
 import { sendPasswordReset } from '@kobato/server/infra/email/sender'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -110,9 +111,9 @@ export async function resetPasswordWithToken(
 
   const hashed = await bcrypt.hash(newPasswordStr, PASSWORD_HASH_ROUNDS)
   await updateUserById(db, result.userId, { password: hashed, loginMethod: 'password' })
-  await revokeTokensFor(db, result.userId, 'password-reset')
-  await revokeTokensFor(db, result.userId, 'signin-link')
-  await revokeTokensFor(db, result.userId, 'signin-otp')
+  await revokeVerificationsFor(db, result.userId, 'password-reset')
+  await revokeVerificationsFor(db, result.userId, 'signin-link')
+  await revokeVerificationsFor(db, result.userId, 'signin-otp')
   try {
     await deleteAllCredentials(db, result.userId)
   } catch (err) {

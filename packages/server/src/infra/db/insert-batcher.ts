@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type z from 'zod'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { toJsonSafe } from '@kobato/server/infra/json'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger, type Logger } from '@kobato/server/infra/logger'
@@ -216,13 +216,10 @@ export function serializeDeadLetterJsonLines(events: unknown[]): string {
   return events.map((event) => JSON.stringify(toJsonSafe(event))).join('\n') + '\n'
 }
 
-export function deserializeDeadLetterJsonLine<T>(
-  line: string,
-  revive: (raw: Record<string, unknown>) => T | null,
-): T | null {
+function deserializeDeadLetterJsonLine<T>(line: string, schema: z.ZodType<T>): T | null {
   try {
-    const raw: unknown = JSON.parse(line)
-    return isRecord(raw) ? revive(raw) : null
+    const result = schema.safeParse(JSON.parse(line))
+    return result.success ? result.data : null
   } catch {
     return null
   }
@@ -247,7 +244,7 @@ export async function writeDeadLetter<T>(
 
 export async function replayDeadLetter<T>(
   path: string,
-  deserialize: (line: string) => T | null,
+  schema: z.ZodType<T>,
   reingest: (events: T[]) => void | Promise<void>,
   log: Logger,
 ): Promise<{ replayed: number; failed: number }> {
@@ -267,7 +264,7 @@ export async function replayDeadLetter<T>(
   const events: T[] = []
   let failed = 0
   for (const line of lines) {
-    const event = deserialize(line)
+    const event = deserializeDeadLetterJsonLine(line, schema)
     if (event !== null) {
       events.push(event)
     } else {

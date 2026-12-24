@@ -7,13 +7,6 @@ import { insertAuditLogRows } from '@kobato/db/sqlite/operations/system/audit-lo
 import { AUDIT_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
 import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
-  dateOrUndefined,
-  idOrUndefined,
-  recordOrUndefined,
-  stringOrUndefined,
-} from '@kobato/server/infra/db/field-decoder'
-import {
-  deserializeDeadLetterJsonLine,
   type FlushResult,
   InsertBatcher,
   replayDeadLetter,
@@ -21,6 +14,7 @@ import {
   writeDeadLetter,
 } from '@kobato/server/infra/db/insert-batcher'
 import { getLogger } from '@kobato/server/infra/logger'
+import z from 'zod'
 
 const log = getLogger('audit.batcher')
 
@@ -28,27 +22,40 @@ function deadLetterPath(): string {
   return AUDIT_DEAD_LETTER_PATH
 }
 
-function deserializeFromDeadLetter(line: string): AuditEventRecord | null {
-  return deserializeDeadLetterJsonLine(line, (raw) => {
-    if (typeof raw.action !== 'string' || typeof raw.resourceType !== 'string') {
-      return null
-    }
-    if (raw.createdAt !== undefined && dateOrUndefined(raw.createdAt) === undefined) {
-      return null
-    }
-    return {
-      action: raw.action,
-      resourceType: raw.resourceType,
-      actorId: idOrUndefined(raw.actorId),
-      actorRole: stringOrUndefined(raw.actorRole),
-      resourceId: stringOrUndefined(raw.resourceId),
-      details: recordOrUndefined(raw.details),
-      ipAddress: stringOrUndefined(raw.ipAddress),
-      userAgent: stringOrUndefined(raw.userAgent),
-      createdAt: raw.createdAt === undefined ? undefined : dateOrUndefined(raw.createdAt),
-    }
-  })
-}
+/* oxlint-disable zod/prefer-string-schema-with-trim -- audit records preserve exact strings */
+const auditEventRecordSchema: z.ZodType<AuditEventRecord> = z.object({
+  action: z.string(),
+  resourceType: z.string(),
+  actorId: z
+    .union([z.number(), z.string()])
+    .nullish()
+    .catch(() => undefined),
+  actorRole: z
+    .string()
+    .nullish()
+    .catch(() => undefined),
+  resourceId: z
+    .string()
+    .nullish()
+    .catch(() => undefined),
+  details: z
+    .record(z.string(), z.json())
+    .optional()
+    .catch(() => undefined),
+  ipAddress: z
+    .string()
+    .nullish()
+    .catch(() => undefined),
+  userAgent: z
+    .string()
+    .nullish()
+    .catch(() => undefined),
+  createdAt: z
+    .union([z.date(), z.string(), z.number()])
+    .pipe(z.coerce.date())
+    .optional()
+    .catch(() => undefined),
+})
 
 function toRow(e: AuditEventRecord): NewAuditLog {
   return {
@@ -124,5 +131,5 @@ export function flushAuditLog(): Promise<FlushResult> {
 
 export async function replayDeadLetterAuditLog(path?: string): Promise<{ replayed: number; failed: number }> {
   const batcher = requireBatcher(auditLogBatcherToken)
-  return replayDeadLetter(path ?? deadLetterPath(), deserializeFromDeadLetter, (events) => batcher.ingest(events), log)
+  return replayDeadLetter(path ?? deadLetterPath(), auditEventRecordSchema, (events) => batcher.ingest(events), log)
 }

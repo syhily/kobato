@@ -3,6 +3,7 @@ import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
+import { revokeVerificationsFor } from '@kobato/db/sqlite/operations/identity/verification'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { verification, user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
@@ -34,7 +35,6 @@ import {
   consumeToken,
   peekToken,
   purgeExpired,
-  revokeTokensFor,
   verifyOtpToken,
 } from '@kobato/server/domains/auth/verification-tokens'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
@@ -165,11 +165,11 @@ describe('auth/verification-tokens — signin-link', () => {
   })
 })
 
-describe('auth/verification-tokens — revokeTokensFor', () => {
+describe('verification — revokeVerificationsFor', () => {
   it('deletes all tokens for the given (user, purpose)', async () => {
     const u = await seedUser('admin', 'rev@example.com')
     const { token } = issueResetToken(db, u.id)
-    await revokeTokensFor(db, u.id, 'password-reset')
+    await revokeVerificationsFor(db, u.id, 'password-reset')
     expect(await peekToken(db, token, 'password-reset')).toBeNull()
   })
 })

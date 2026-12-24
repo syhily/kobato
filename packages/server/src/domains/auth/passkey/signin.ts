@@ -1,5 +1,6 @@
 import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/auth/shared'
 
+import { parsePasskeyAuthenticationResponse } from '@kobato/api/contracts/account/passkey'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import { verifyAuthenticationResponse } from '@kobato/server/domains/auth/passkey/service'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
@@ -20,7 +21,7 @@ export async function signInWithPasskey(
   if (!input.response.trim() || !rawChallenge) {
     return authFlowError('auth.passkey.error.responseMissing')
   }
-  const response = parseAuthenticationResponse(input.response)
+  const response = parsePasskeyAuthenticationResponse(input.response)
   if (response === null) {
     return authFlowError('auth.passkey.error.responseInvalid')
   }
@@ -42,52 +43,5 @@ export async function signInWithPasskey(
       return { type: 'error', message: err.message }
     }
     return authFlowError('auth.passkey.error.verifyFailed')
-  }
-}
-
-import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
-
-export function parseAuthenticationResponse(raw: string): AuthenticationResponseJSON | null {
-  let value: unknown
-  try {
-    value = JSON.parse(raw)
-  } catch {
-    return null
-  }
-  if (
-    typeof value !== 'object' ||
-    value === null ||
-    !('id' in value) ||
-    !('rawId' in value) ||
-    !('type' in value) ||
-    !('response' in value) ||
-    typeof value.id !== 'string' ||
-    typeof value.rawId !== 'string' ||
-    value.type !== 'public-key' ||
-    typeof value.response !== 'object' ||
-    value.response === null ||
-    !('clientDataJSON' in value.response) ||
-    !('authenticatorData' in value.response) ||
-    !('signature' in value.response) ||
-    typeof value.response.clientDataJSON !== 'string' ||
-    typeof value.response.authenticatorData !== 'string' ||
-    typeof value.response.signature !== 'string'
-  ) {
-    return null
-  }
-  const response: AuthenticationResponseJSON['response'] & { userHandle?: string } = {
-    clientDataJSON: value.response.clientDataJSON,
-    authenticatorData: value.response.authenticatorData,
-    signature: value.response.signature,
-  }
-  if ('userHandle' in value.response && typeof value.response.userHandle === 'string') {
-    response.userHandle = value.response.userHandle
-  }
-  return {
-    id: value.id,
-    rawId: value.rawId,
-    type: 'public-key',
-    response,
-    clientExtensionResults: {},
   }
 }

@@ -58,8 +58,8 @@ function commandInput(call: number): SentCommandInput {
   return unsafeCast<{ input: SentCommandInput }>(sendMock.mock.calls[call]![0]).input
 }
 
-const { archiveExpiredAuditLogs, cleanupExpiredArchives, deleteArchivedRows } =
-  await import('@kobato/server/domains/audit/archive')
+const { archiveExpiredAuditLogs, cleanupExpiredArchives } = await import('@kobato/server/domains/audit/archive')
+const { deleteAuditLogsByIds } = await import('@kobato/db/sqlite/operations/system/audit-log')
 
 describe('audit/archive', () => {
   beforeEach(async () => {
@@ -141,7 +141,7 @@ describe('audit/archive', () => {
     })
   })
 
-  describe('deleteArchivedRows', () => {
+  describe('deleteAuditLogsByIds', () => {
     it('deletes in batches when the id list exceeds one batch', async () => {
       for (let i = 0; i < 5; i++) {
         await seedAuditRow()
@@ -151,7 +151,7 @@ describe('audit/archive', () => {
       expect(ids).toHaveLength(5)
       const deleteSpy = vi.spyOn(db, 'delete')
 
-      const deleted = await deleteArchivedRows(db, ids, 2)
+      const deleted = await deleteAuditLogsByIds(db, ids, 2)
 
       expect(deleted).toBe(5)
       expect(deleteSpy).toHaveBeenCalledTimes(3)
@@ -161,7 +161,7 @@ describe('audit/archive', () => {
     it('deletes nothing for an empty id list', async () => {
       const deleteSpy = vi.spyOn(db, 'delete')
 
-      expect(await deleteArchivedRows(db, [])).toBe(0)
+      expect(await deleteAuditLogsByIds(db, [])).toBe(0)
       expect(deleteSpy).not.toHaveBeenCalled()
     })
   })

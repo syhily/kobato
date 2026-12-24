@@ -1,3 +1,4 @@
+import { softDeleteCommentById } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -9,7 +10,6 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const { bulkApproveCommentsByUser, bulkDeleteCommentsByUser } = await import('@kobato/server/domains/comments/moderate')
-const { softDeleteCommentById } = await import('@kobato/server/domains/comments/moderate')
 
 const db = getTestDb()
 const mail = await createCaptureMailFixture()

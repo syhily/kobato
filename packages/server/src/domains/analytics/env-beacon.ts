@@ -6,22 +6,15 @@ import { appendDeviceEnvClientRows, existingDeviceEnvEventIds } from '@kobato/db
 import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
 import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
-  booleanOrFalse,
-  booleanOrNull,
-  dateOrUndefined,
-  numberOrNull,
-  stringOrEmpty,
-} from '@kobato/server/infra/db/field-decoder'
-import {
-  deserializeDeadLetterJsonLine,
   type FlushResult,
   InsertBatcher,
-  replayDeadLetter as replayFromInfra,
+  replayDeadLetter,
   serializeDeadLetterJsonLines,
   writeDeadLetter,
 } from '@kobato/server/infra/db/insert-batcher'
 import { getLogger } from '@kobato/server/infra/logger'
 import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
+import z from 'zod'
 
 const BATCHER_NAME = 'DeviceEnvBeaconBatcher'
 
@@ -58,42 +51,33 @@ export function toDeviceEnvClientRow(beacon: DeviceEnvBeacon, receivedAt: Date =
   }
 }
 
-function reviveClientRow(raw: Record<string, unknown>): DeviceEnvClientRow | null {
-  const timestamp = dateOrUndefined(raw.timestamp)
-  if (typeof raw.eventId !== 'string' || timestamp === undefined) {
-    return null
-  }
-  return {
-    eventId: raw.eventId,
-    timestamp,
-    screenW: numberOrNull(raw.screenW),
-    screenH: numberOrNull(raw.screenH),
-    availW: numberOrNull(raw.availW),
-    availH: numberOrNull(raw.availH),
-    viewportW: numberOrNull(raw.viewportW),
-    viewportH: numberOrNull(raw.viewportH),
-    dpr: numberOrNull(raw.dpr),
-    colorDepth: numberOrNull(raw.colorDepth),
-    touchPoints: numberOrNull(raw.touchPoints),
-    pointer: stringOrEmpty(raw.pointer),
-    hover: stringOrEmpty(raw.hover),
-    colorScheme: stringOrEmpty(raw.colorScheme),
-    reducedMotion: booleanOrNull(raw.reducedMotion),
-    netEffectiveType: stringOrEmpty(raw.netEffectiveType),
-    netDownlink: numberOrNull(raw.netDownlink),
-    netRtt: numberOrNull(raw.netRtt),
-    netSaveData: booleanOrNull(raw.netSaveData),
-    locale: stringOrEmpty(raw.locale),
-    timezone: stringOrEmpty(raw.timezone),
-    hardwareConcurrency: numberOrNull(raw.hardwareConcurrency),
-    deviceMemory: numberOrNull(raw.deviceMemory),
-    hasStatic: booleanOrFalse(raw.hasStatic),
-  }
-}
-
-function deserializeFromDeadLetter(line: string): DeviceEnvClientRow | null {
-  return deserializeDeadLetterJsonLine(line, reviveClientRow)
-}
+/* oxlint-disable zod/prefer-string-schema-with-trim -- dead-letter rows preserve exact strings */
+const deviceEnvClientRowSchema: z.ZodType<DeviceEnvClientRow> = z.object({
+  eventId: z.string(),
+  timestamp: z.union([z.date(), z.string(), z.number()]).pipe(z.coerce.date()),
+  screenW: z.number().nullable().catch(null),
+  screenH: z.number().nullable().catch(null),
+  availW: z.number().nullable().catch(null),
+  availH: z.number().nullable().catch(null),
+  viewportW: z.number().nullable().catch(null),
+  viewportH: z.number().nullable().catch(null),
+  dpr: z.number().nullable().catch(null),
+  colorDepth: z.number().nullable().catch(null),
+  touchPoints: z.number().nullable().catch(null),
+  pointer: z.string().catch(''),
+  hover: z.string().catch(''),
+  colorScheme: z.string().catch(''),
+  reducedMotion: z.boolean().nullable().catch(null),
+  netEffectiveType: z.string().catch(''),
+  netDownlink: z.number().nullable().catch(null),
+  netRtt: z.number().nullable().catch(null),
+  netSaveData: z.boolean().nullable().catch(null),
+  locale: z.string().catch(''),
+  timezone: z.string().catch(''),
+  hardwareConcurrency: z.number().nullable().catch(null),
+  deviceMemory: z.number().nullable().catch(null),
+  hasStatic: z.boolean().catch(false),
+})
 
 const envBeaconWriterKey = defineSharedInstance<CallbackSlot<() => AnalyticsWriter>>(
   'domains/analytics.device-env-beacon.writer',
@@ -163,9 +147,9 @@ export function flushDeviceEnvBeacons(): Promise<FlushResult> {
 
 export async function replayDeadLetterDeviceEnv(path?: string): Promise<{ replayed: number; failed: number }> {
   const batcher = requireBatcher(deviceEnvBeaconBatcherToken)
-  return replayFromInfra(
+  return replayDeadLetter(
     path ?? deadLetterPath(),
-    deserializeFromDeadLetter,
+    deviceEnvClientRowSchema,
     (rows) => batcher.ingest(rows),
     getLogger('analytics.env-beacon'),
   )

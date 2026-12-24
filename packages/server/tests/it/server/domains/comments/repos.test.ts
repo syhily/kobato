@@ -11,7 +11,11 @@ import {
   findRootComments,
   recentCommentsForUserDedupe,
 } from '@kobato/db/sqlite/operations/engagement/comment'
-import { listMyComments } from '@kobato/db/sqlite/operations/engagement/comment-account'
+import {
+  countMyComments,
+  listMyCommentEntities,
+  listMyComments,
+} from '@kobato/db/sqlite/operations/engagement/comment-account'
 import {
   countAdminComments,
   findCommentWithUserAndTarget,
@@ -29,7 +33,11 @@ import {
   pendingComments,
 } from '@kobato/db/sqlite/operations/engagement/comment-digest'
 import {
+  approveCommentById,
+  deleteCommentById,
   insertComment,
+  requestDeleteComment,
+  softDeleteCommentById,
   updateCommentBodyAndContent,
   updateOwnCommentBody,
   updateOwnCommentBodyAndPending,
@@ -42,13 +50,6 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { countMyComments, listMyCommentEntities } from '@kobato/server/domains/comments/mine-comments'
-import {
-  approveCommentById,
-  deleteCommentById,
-  requestDeleteComment,
-  softDeleteCommentById,
-} from '@kobato/server/domains/comments/moderate'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq, sql } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'

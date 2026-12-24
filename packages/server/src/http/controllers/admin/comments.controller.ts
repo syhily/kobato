@@ -2,18 +2,14 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
 import {
   countAdminPendingDashboard,
-  searchCommentAuthors as searchAuthorOptions,
-  searchPages as searchPageOptions,
+  searchCommentAuthors,
+  searchPages,
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
+import { deleteCommentById } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { loadAdminPendingDashboard, loadAllComments } from '@kobato/server/domains/comments/admin-query'
-import { probeAvatarMirrors as probeAvatarMirrorUrls } from '@kobato/server/domains/comments/avatar'
-import {
-  approveComment,
-  deleteCommentById,
-  resolveCommentDeleteRequest,
-  updateComment,
-} from '@kobato/server/domains/comments/moderate'
+import { probeAvatarMirrors } from '@kobato/server/domains/comments/avatar'
+import { approveComment, resolveCommentDeleteRequest, updateComment } from '@kobato/server/domains/comments/moderate'
 import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
 import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
@@ -70,31 +66,24 @@ const loadAll = impl.loadAll.handler(async ({ input, context }) => {
   }
 })
 
-const searchPages = impl.searchPages.handler(async ({ input, context }) => {
+const searchPagesProc = impl.searchPages.handler(async ({ input, context }) => {
   const keys = input.key ? [input.key] : undefined
-  const pages = await searchPageOptions(context.db, input.q, input.limit, keys)
+  const pages = await searchPages(context.db, input.q, input.limit, keys)
   return { pages }
 })
 
-const searchAuthors = impl.searchAuthors.handler(async ({ input, context }) => {
-  function parseBigIntIds(raw: string | undefined): number[] | undefined {
-    if (!raw || raw.length === 0) {
-      return undefined
-    }
-    const out: number[] = []
-    for (const value of raw.split(',')) {
-      const trimmed = value.trim()
-      if (!trimmed) {
-        continue
-      }
+const searchAuthorsProc = impl.searchAuthors.handler(async ({ input, context }) => {
+  const ids = input.ids
+    ?.split(',')
+    .map((value) => value.trim())
+    .flatMap((value) => {
       try {
-        out.push(idFromString(trimmed))
-      } catch {}
-    }
-    return out.length > 0 ? out : undefined
-  }
-  const ids = parseBigIntIds(input.ids)
-  const authors = await searchAuthorOptions(context.db, input.q, input.limit, ids)
+        return value ? [idFromString(value)] : []
+      } catch {
+        return []
+      }
+    })
+  const authors = await searchCommentAuthors(context.db, input.q, input.limit, ids?.length ? ids : undefined)
   return { authors: authors.map((author) => ({ id: String(author.id), name: author.name })) }
 })
 
@@ -112,8 +101,8 @@ const pendingCount = impl.pendingCount.handler(async ({ context }) => {
   return { all: counts.all }
 })
 
-const probeAvatarMirrors = impl.probeAvatarMirrors.handler(async () => {
-  return { results: await probeAvatarMirrorUrls() }
+const probeAvatarMirrorsProc = impl.probeAvatarMirrors.handler(async () => {
+  return { results: await probeAvatarMirrors() }
 })
 
 export const adminCommentsRouter = impl.router({
@@ -121,10 +110,10 @@ export const adminCommentsRouter = impl.router({
   delete: deleteOne,
   edit: editOne,
   loadAll,
-  searchPages,
-  searchAuthors,
+  searchPages: searchPagesProc,
+  searchAuthors: searchAuthorsProc,
   approveCommentDeletion,
   listPendingDashboard,
   pendingCount,
-  probeAvatarMirrors,
+  probeAvatarMirrors: probeAvatarMirrorsProc,
 })

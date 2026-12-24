@@ -178,7 +178,8 @@ function regResponse(overrides: Record<string, unknown> = {}) {
   return {
     id: 'cred-id',
     rawId: 'cred-rawid',
-    type: 'public-key',
+    type: 'public-key' as const,
+    clientExtensionResults: {},
     response: { clientDataJSON: 'cdj', attestationObject: 'ao' },
     ...overrides,
   }
@@ -383,13 +384,22 @@ describe('account controller', () => {
       })
     })
 
+    function fakeRegistrationOptions(
+      challenge: string,
+    ): Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>> {
+      return {
+        rp: { id: 'example.com', name: 'Example' },
+        user: { id: 'u-1', name: 'alice@example.com', displayName: 'Alice' },
+        challenge,
+        pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+      }
+    }
+
     it('throws TOO_MANY_REQUESTS when rate-limited', async () => {
       setBlogSettingsBundleForTests(withBucket(PASSKEY_ON, 'passkeyManage', 1))
       const id = await seedUser()
       const ip = nextIp()
-      swaMocks.generateRegistrationOptions.mockResolvedValue(
-        unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({ challenge: 'reg-rl' }),
-      )
+      swaMocks.generateRegistrationOptions.mockResolvedValue(fakeRegistrationOptions('reg-rl'))
 
       await call(accountRouter.passkeyRegisterBegin, {}, { context: ctxFor(id, { ip }) })
       await expect(call(accountRouter.passkeyRegisterBegin, {}, { context: ctxFor(id, { ip }) })).rejects.toMatchObject(
@@ -407,13 +417,12 @@ describe('account controller', () => {
     it('forwards the SafeUser to the ceremony and stores the challenge row', async () => {
       setBlogSettingsBundleForTests(PASSKEY_ON)
       const id = await seedUser({ email: 'yubi@example.com' })
-      swaMocks.generateRegistrationOptions.mockResolvedValue(
-        unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({ challenge: 'reg-challenge-1' }),
-      )
+      const expectedOptions = fakeRegistrationOptions('reg-challenge-1')
+      swaMocks.generateRegistrationOptions.mockResolvedValue(expectedOptions)
 
       const res = await call(accountRouter.passkeyRegisterBegin, { deviceName: 'YubiKey' }, { context: ctxFor(id) })
 
-      expect(res.options).toEqual({ challenge: 'reg-challenge-1' })
+      expect(res.options).toEqual(expectedOptions)
       expect(swaMocks.generateRegistrationOptions).toHaveBeenCalledWith(
         expect.objectContaining({ userName: 'yubi@example.com' }),
       )

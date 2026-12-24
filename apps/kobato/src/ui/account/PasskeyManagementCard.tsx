@@ -1,7 +1,4 @@
-import type { PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser'
-
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -19,20 +16,6 @@ import { useWebAuthnSupported } from '@/ui/auth/AdminCredentialsForm'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/design/components/card'
 
 const DATE_FORMAT = 'yyyy-LL-dd HH:mm'
-
-function isPublicKeyCredentialCreationOptionsJSON(value: unknown): value is PublicKeyCredentialCreationOptionsJSON {
-  return isRecord(value) && typeof value.challenge === 'string'
-}
-
-function resolveRegistrationOptions(response: unknown): PublicKeyCredentialCreationOptionsJSON {
-  if (!isRecord(response) || !('options' in response)) {
-    throw new Error('Invalid registration response')
-  }
-  if (!isPublicKeyCredentialCreationOptionsJSON(response.options)) {
-    throw new Error('Invalid registration options')
-  }
-  return response.options
-}
 
 function usePasskeyManagement(_userId: string, revalidator: ReturnType<typeof useRevalidator>) {
   const { t } = useI18n()
@@ -69,7 +52,7 @@ function usePasskeyManagement(_userId: string, revalidator: ReturnType<typeof us
     setRegisterMessage(null)
     try {
       const response = await registerBeginMutation.mutateAsync({ deviceName })
-      const opts = resolveRegistrationOptions(response)
+      const opts = response.options
       const registrationResponse = await startRegistration({ optionsJSON: opts })
       await registerFinishMutation.mutateAsync({
         response: registrationResponse,
