@@ -15,12 +15,7 @@ const ASSET_DIR = join(import.meta.dirname, 'assets')
 const ASSET_FINGERPRINT_PURPOSE = 'observability-assets'
 const ASSET_FINGERPRINT_VERSION = 1
 
-export const OBSERVABILITY_DASHBOARD_FILES = [
-  'browser.json',
-  'correlation.json',
-  'overview.json',
-  'server.json',
-] as const
+const OBSERVABILITY_DASHBOARD_FILES = ['browser.json', 'correlation.json', 'overview.json', 'server.json'] as const
 
 export interface ObservabilityDashboardAsset {
   file: string
@@ -95,7 +90,7 @@ export function currentObservabilityAssetFingerprint(): string | null {
   }
 }
 
-export function __resetObservabilityAssetsForTests(): void {
+function __resetObservabilityAssetsForTests(): void {
   cached = undefined
 }
 

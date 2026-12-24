@@ -10,7 +10,7 @@ import { createInflight } from '@kobato/server/infra/cache/inflight'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createHash } from 'node:crypto'
 
-export function detectFontKind(buffer: Uint8Array): 'ttf' | 'otf' | null {
+function detectFontKind(buffer: Uint8Array): 'ttf' | 'otf' | null {
   if (buffer.length < 4) {
     return null
   }
@@ -23,7 +23,7 @@ export function detectFontKind(buffer: Uint8Array): 'ttf' | 'otf' | null {
   return null
 }
 
-export function validateFontTableBounds(buffer: Uint8Array): void {
+function validateFontTableBounds(buffer: Uint8Array): void {
   if (buffer.length < 12) {
     throw new DomainError('BAD_REQUEST', descriptorFor('fonts.error.tableDirectory'))
   }

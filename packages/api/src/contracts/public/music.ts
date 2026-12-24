@@ -1,7 +1,7 @@
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
-export const publicMusicMetaDto = z.object({
+const publicMusicMetaDto = z.object({
   id: z.string().trim(),
   name: z.string().trim(),
   artist: z.string().trim(),

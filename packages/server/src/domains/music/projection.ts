@@ -31,7 +31,7 @@ export function toAdminMusicDto(
   }
 }
 
-export function splitArtist(packed: string): string[] {
+function splitArtist(packed: string): string[] {
   return packed
     .split('/')
     .map((part) => part.trim())

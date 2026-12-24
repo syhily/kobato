@@ -3,7 +3,7 @@ import z from 'zod'
 
 export type UploadRestoreResponse = { accepted: true } | { encrypted: true; token: string }
 
-export const restoreProgressStageDto = z.enum([
+const restoreProgressStageDto = z.enum([
   'decrypting',
   'extracting',
   'draining',
@@ -29,7 +29,7 @@ export const restoreJobStatusDto = z.object({
 })
 export type RestoreJobStatusDto = z.output<typeof restoreJobStatusDto>
 
-export const backupFileDto = z.object({
+const backupFileDto = z.object({
   key: z.string().trim(),
   fileName: z.string().trim(),
   size: z.number(),

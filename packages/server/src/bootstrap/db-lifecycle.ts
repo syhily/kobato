@@ -202,7 +202,7 @@ async function runBoot(): Promise<void> {
   }
 }
 
-export async function prepareDatabaseForRestore(): Promise<void> {
+async function prepareDatabaseForRestore(): Promise<void> {
   await flushAllBatchers()
   await resetAllBatchers()
   resetLikeTokenSweep()
@@ -220,7 +220,7 @@ export async function reopenDatabase(): Promise<DatabaseHandle> {
   return handle
 }
 
-export async function reopenDatabaseAndGetDb(): Promise<Database> {
+async function reopenDatabaseAndGetDb(): Promise<Database> {
   const handle = await reopenDatabase()
   return handle.db
 }

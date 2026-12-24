@@ -3,7 +3,7 @@ import type { StorageDriver } from '@kobato/api/floor/settings/types'
 import { DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
 import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
 
-export function fontPrefix(hash: string, algorithmVersion: string): string {
+function fontPrefix(hash: string, algorithmVersion: string): string {
   return `fonts/${hash}/${algorithmVersion}/`
 }
 

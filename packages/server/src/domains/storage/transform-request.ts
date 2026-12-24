@@ -4,8 +4,8 @@ export interface StorageTransformRequest {
   quality: number | null
 }
 
-export const MAX_TRANSFORM_DIMENSION = 4096
-export const MAX_TRANSFORM_QUALITY = 100
+const MAX_TRANSFORM_DIMENSION = 4096
+const MAX_TRANSFORM_QUALITY = 100
 
 function parseTransformParam(value: string | null, max: number): number | null {
   if (value === null || !/^\d+$/.test(value)) {

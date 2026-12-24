@@ -1,13 +1,13 @@
 import z from 'zod'
 
-export const webmentionsSchema = z.object({
+const webmentionsSchema = z.object({
   webmention: z.object({
     receiveEnabled: z.boolean(),
     displayOnPosts: z.boolean(),
   }),
 })
 
-export const webmentionsDefaults = {
+const webmentionsDefaults = {
   webmention: {
     receiveEnabled: true,
     displayOnPosts: true,

@@ -5,7 +5,7 @@ import { findWebmentionByPair, insertWebmentionRow } from '@kobato/db/sqlite/ope
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
 import { and, asc, eq, gte, isNull, lt, lte, or, sql } from 'drizzle-orm'
 
-export const WEBMENTION_REVERIFY_INTERVAL_MS = 24 * 60 * 60 * 1000
+const WEBMENTION_REVERIFY_INTERVAL_MS = 24 * 60 * 60 * 1000
 
 export const WEBMENTION_HIDE_STREAK = 7
 

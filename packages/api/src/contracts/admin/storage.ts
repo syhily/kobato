@@ -7,7 +7,7 @@ import {
 import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
 import z from 'zod'
 
-export const STORAGE_MIGRATION_IN_FLIGHT_PHASES = ['copying', 'switching', 'catching-up'] as const
+const STORAGE_MIGRATION_IN_FLIGHT_PHASES = ['copying', 'switching', 'catching-up'] as const
 export type StorageMigrationInFlightPhase = (typeof STORAGE_MIGRATION_IN_FLIGHT_PHASES)[number]
 
 export const STORAGE_MIGRATION_PERSISTED_PHASES = [
@@ -22,11 +22,11 @@ export function isStorageMigrationInFlightPhase(phase: string): phase is Storage
   return isMemberOf(STORAGE_MIGRATION_IN_FLIGHT_PHASES, phase)
 }
 
-export const storageMigrationPhaseDto = z.enum(['idle', ...STORAGE_MIGRATION_PERSISTED_PHASES, 'interrupted'])
+const storageMigrationPhaseDto = z.enum(['idle', ...STORAGE_MIGRATION_PERSISTED_PHASES, 'interrupted'])
 export type StorageMigrationPhase = z.output<typeof storageMigrationPhaseDto>
 
 export const STORAGE_MIGRATION_DIRECTIONS = ['local-to-s3', 's3-to-local', 's3-to-s3'] as const
-export const storageMigrationDirectionDto = z.enum(STORAGE_MIGRATION_DIRECTIONS)
+const storageMigrationDirectionDto = z.enum(STORAGE_MIGRATION_DIRECTIONS)
 export type StorageMigrationDirection = (typeof STORAGE_MIGRATION_DIRECTIONS)[number]
 
 export const storageMigrationVerificationDto = z.object({
@@ -63,7 +63,7 @@ export const adminStorageStatsOutputDto = z.object({
 })
 export type AdminStorageStatsOutput = z.output<typeof adminStorageStatsOutputDto>
 
-export const adminStorageS3TargetConfigInput = z
+const adminStorageS3TargetConfigInput = z
   .object({
     endpoint: z.url(),
     region: z.string().trim().min(1).max(60),

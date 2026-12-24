@@ -1,7 +1,7 @@
 import { coerceBooleanDefaultFalse } from '@kobato/api/floor/settings/sections/shared'
 import z from 'zod'
 
-export const newsletterSchema = z.object({
+const newsletterSchema = z.object({
   newsletter: z.object({
     enabled: coerceBooleanDefaultFalse,
     fromName: z.string().trim().max(80).default(''),

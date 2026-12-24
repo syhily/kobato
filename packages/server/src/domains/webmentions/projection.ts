@@ -25,7 +25,7 @@ export function asAdminWebmentionsWire(rows: WebmentionRow[]): AdminWebmentionWi
   return rows.map(asAdminWebmentionWire)
 }
 
-export function asAdminWebmentionOutboxWire(row: WebmentionOutboxRow): AdminWebmentionOutboxWire {
+function asAdminWebmentionOutboxWire(row: WebmentionOutboxRow): AdminWebmentionOutboxWire {
   return {
     id: row.id.toString(),
     sourceUrl: row.sourceUrl,
@@ -44,7 +44,7 @@ export function asAdminWebmentionOutboxListWire(rows: WebmentionOutboxRow[]): Ad
   return rows.map(asAdminWebmentionOutboxWire)
 }
 
-export function asPublicWebmentionWire(row: WebmentionRow): PublicWebmentionWire {
+function asPublicWebmentionWire(row: WebmentionRow): PublicWebmentionWire {
   return {
     id: row.id.toString(),
     sourceUrl: row.sourceUrl,

@@ -8,7 +8,7 @@ import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/serv
 
 const log = getLogger('posts.publish-hooks')
 
-export const POST_PUBLISH_HOOK_WARNING = {
+const POST_PUBLISH_HOOK_WARNING = {
   messageKey: 'content.warning.publishHookFailed',
   fallbackMessage: 'Post-publish processing (e.g. queueing Webmentions) failed; the post itself is unaffected.',
 } as const satisfies ErrorMessageDescriptor

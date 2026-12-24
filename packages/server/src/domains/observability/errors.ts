@@ -8,7 +8,7 @@ export interface O2Failure {
   descriptor: ErrorMessageDescriptor
 }
 
-export function o2Failure(error: O2ClientError, organization: string): O2Failure {
+function o2Failure(error: O2ClientError, organization: string): O2Failure {
   if (error.operation === 'ensure-organization' && error.kind !== 'network' && error.kind !== 'timeout') {
     return {
       code: 'BAD_REQUEST',

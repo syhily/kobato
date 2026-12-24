@@ -4,7 +4,7 @@ import { AVATAR_SOURCES } from '@kobato/api/floor/assets/avatar'
 import { isAllowedMirrorUrl } from '@kobato/api/floor/assets/gravatar'
 import z from 'zod'
 
-export const commentsValidationMessages = {
+const commentsValidationMessages = {
   mirrorInvalid: 'admin.settings.comments.error.mirrorInvalid',
   duplicateSource: 'admin.settings.comments.error.duplicateSource',
 } as const satisfies Record<string, UiMessageId>

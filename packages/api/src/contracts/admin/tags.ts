@@ -1,7 +1,7 @@
 import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
-export const adminTagDto = z.object({
+const adminTagDto = z.object({
   id: idString,
   name: z.string().trim(),
   slug: z.string().trim(),

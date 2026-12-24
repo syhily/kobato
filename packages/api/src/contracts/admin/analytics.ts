@@ -43,7 +43,7 @@ export const METRIC_GROUP_TABS: Record<MetricGroup, MetricType[]> = {
 
 export type Filters = Partial<Record<MetricType, string>>
 
-export function hasControlChars(value: string): boolean {
+function hasControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i++) {
     const code = value.charCodeAt(i)
     if (code <= 0x1f || code === 0x7f) {
@@ -108,7 +108,7 @@ export const countersDto = z.object({
 })
 export type CountersDto = z.output<typeof countersDto>
 
-export const viewsPointDto = z.object({
+const viewsPointDto = z.object({
   time: z.string().trim(),
   visits: z.int().nonnegative(),
   visitors: z.int().nonnegative(),
@@ -122,7 +122,7 @@ export const viewsDto = z.object({
 })
 export type ViewsDto = z.output<typeof viewsDto>
 
-export const heatmapCellDto = z.object({
+const heatmapCellDto = z.object({
   weekday: z.int().min(1).max(7),
   hour: z.int().min(0).max(23),
   visits: z.int().nonnegative(),
@@ -130,14 +130,14 @@ export const heatmapCellDto = z.object({
 })
 export type HeatmapCell = z.output<typeof heatmapCellDto>
 
-export const metricRowDto = z.object({
+const metricRowDto = z.object({
   name: z.string().trim(),
   visits: z.int().nonnegative(),
   visitors: z.int().nonnegative(),
 })
 export type MetricRow = z.output<typeof metricRowDto>
 
-export const initialMetricsSchema = z.partialRecord(z.enum(METRIC_TYPES), z.array(metricRowDto))
+const initialMetricsSchema = z.partialRecord(z.enum(METRIC_TYPES), z.array(metricRowDto))
 export type InitialMetrics = z.output<typeof initialMetricsSchema>
 
 type _InitialMetricsParity = Assert<Equals<InitialMetrics, Partial<Record<MetricType, MetricRow[]>>>>

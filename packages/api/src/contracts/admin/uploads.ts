@@ -2,7 +2,7 @@ import { uploadImageMetadataSchema } from '@kobato/api/contracts/admin/images'
 import { uploadFileFactsSchema } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
-export const adminUploadKinds = z.enum(['image', 'font', 'canvasFont', 'branding', 'maxmind', 'backup'])
+const adminUploadKinds = z.enum(['image', 'font', 'canvasFont', 'branding', 'maxmind', 'backup'])
 export type AdminUploadKind = z.output<typeof adminUploadKinds>
 
 export const adminUploadCreateInput = z.discriminatedUnion('kind', [

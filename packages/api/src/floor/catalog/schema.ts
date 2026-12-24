@@ -72,7 +72,7 @@ export const sidebarPostLinkSchema: z.ZodType<SidebarPostLink> = z.looseObject({
   permalink: verbatimStringSchema,
 })
 
-export const commentFormUserSchema: z.ZodType<CommentFormUser> = z.looseObject({
+const commentFormUserSchema: z.ZodType<CommentFormUser> = z.looseObject({
   id: verbatimStringSchema,
   name: verbatimStringSchema,
   email: verbatimStringSchema,

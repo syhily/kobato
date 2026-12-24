@@ -46,8 +46,7 @@ type StringAssetsStorageKey = {
 }[AssetsStorageKey]
 
 type UnclassifiedAssetsStorageKey = Exclude<AssetsStorageKey, BooleanAssetsStorageKey | StringAssetsStorageKey>
-
-export const NO_UNCLASSIFIED_ASSETS_STORAGE_KEYS: UnclassifiedAssetsStorageKey extends never ? true : never = true
+type _noUnclassifiedAssetsStorageKeys = UnclassifiedAssetsStorageKey extends never ? true : never
 
 function isBooleanAssetsStorageKey(key: AssetsStorageKey): key is BooleanAssetsStorageKey {
   return typeof EMPTY_ASSETS_STORAGE[key] === 'boolean'

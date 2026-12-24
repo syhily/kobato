@@ -48,7 +48,7 @@ const FORWARDED_HEADER_PREFIX = 'sec-ch-ua-'
 const CAPTURED_HEADER_DENYLIST = new Set(['set-cookie', 'content-encoding', 'content-length', RESOURCE_STREAM_HEADER])
 
 export const ANALYTICS_EVENT_HEADER = 'x-kobato-analytics-event'
-export const DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS = 5_000
+const DEFAULT_RETRY_AFTER_WAIT_BUDGET_MS = 5_000
 
 const RETRYABLE_READ_PATHS: ReadonlySet<string> = collectRetryableReadPaths(apiContract)
 

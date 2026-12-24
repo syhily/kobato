@@ -11,7 +11,7 @@ import {
 } from '@kobato/api/floor/settings/cache-bucket'
 import z from 'zod'
 
-export const cacheValidationMessages = {
+const cacheValidationMessages = {
   prefixFormat: 'admin.settings.cache.error.prefixFormat',
   prefixOverlap: 'admin.settings.cache.error.prefixOverlap',
   reservedPrefix: 'admin.settings.cache.error.reservedPrefix',
@@ -29,7 +29,7 @@ const tunableShape = {
   searchResult: cacheBucketSchema,
 } satisfies Record<TunableCacheBucketId, typeof cacheBucketSchema>
 
-export const cacheSchema = z
+const cacheSchema = z
   .object({
     cache: z.object(tunableShape),
   })

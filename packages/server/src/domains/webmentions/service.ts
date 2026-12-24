@@ -82,14 +82,6 @@ export async function listAdminWebmentionOutbox(
   }
 }
 
-export async function listPublicWebmentions(db: Database, target: EntityTarget): Promise<PublicWebmentionWire[]> {
-  return asPublicWebmentionsWire(await listApprovedWebmentionsForTarget(db, target))
-}
-
-export async function pendingWebmentionCount(db: Database): Promise<number> {
-  return countWebmentions(db, 'pending')
-}
-
 export async function loadPublicWebmentionsForTarget(
   db: Database,
   target: EntityTarget,
@@ -100,7 +92,7 @@ export async function loadPublicWebmentionsForTarget(
   if (!(await isEntityWebmentionsEnabled(db, target))) {
     return []
   }
-  return listPublicWebmentions(db, target)
+  return asPublicWebmentionsWire(await listApprovedWebmentionsForTarget(db, target))
 }
 
 async function moderate(db: Database, id: string, status: WebmentionStatus): Promise<void> {

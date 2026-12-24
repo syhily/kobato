@@ -73,7 +73,7 @@ export type UploadAppendOutput = z.output<typeof uploadAppendOutputSchema>
 export const uploadTerminateInputSchema = uploadIdInputSchema
 export type UploadTerminateInput = UploadIdInput
 
-export const safeBoolean = z
+const safeBoolean = z
   .union([z.literal('true'), z.literal('false'), z.boolean()])
   .transform((v) => (v === 'true' ? true : v === 'false' ? false : v))
 export const optionalSafeBoolean = safeBoolean.optional()
@@ -81,7 +81,7 @@ export const optionalSafeBoolean = safeBoolean.optional()
 export const successDto = z.object({ success: z.boolean() })
 export type SuccessOutput = z.output<typeof successDto>
 
-export const resourceRepresentationSchema = z.object({
+const resourceRepresentationSchema = z.object({
   contentType: z.string().trim(),
   cacheControl: z.string().trim(),
   contentLanguage: z.string().trim().nullable(),
@@ -89,7 +89,7 @@ export const resourceRepresentationSchema = z.object({
 })
 export type ResourceRepresentation = z.output<typeof resourceRepresentationSchema>
 
-export const resourceOkSchema = resourceRepresentationSchema.extend({
+const resourceOkSchema = resourceRepresentationSchema.extend({
   kind: z.literal('ok'),
   body: verbatimStringSchema,
   etag: z.string().trim(),
@@ -117,14 +117,14 @@ export const resourceRedirectSchema = z.object({
 })
 export type ResourceRedirect = z.output<typeof resourceRedirectSchema>
 
-export const rangeNotSatisfiableSchema = resourceRepresentationSchema.extend({
+const rangeNotSatisfiableSchema = resourceRepresentationSchema.extend({
   kind: z.literal('range-not-satisfiable'),
   etag: z.string().trim(),
   contentRange: z.string().trim(),
 })
 export type RangeNotSatisfiable = z.output<typeof rangeNotSatisfiableSchema>
 
-export const streamOutputSchema = z.custom<ReadableStream<Uint8Array>>(
+const streamOutputSchema = z.custom<ReadableStream<Uint8Array>>(
   (value) => value instanceof ReadableStream,
   'expected a readable stream',
 )

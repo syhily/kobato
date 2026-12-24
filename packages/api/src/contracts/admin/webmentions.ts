@@ -32,7 +32,7 @@ export const adminWebmentionDto = z.object({
 })
 export type AdminWebmentionWire = z.output<typeof adminWebmentionDto>
 
-export const adminWebmentionOutboxDto = z.object({
+const adminWebmentionOutboxDto = z.object({
   id: idString,
   sourceUrl: z.string().trim(),
   targetUrl: z.string().trim(),
@@ -46,7 +46,7 @@ export const adminWebmentionOutboxDto = z.object({
 })
 export type AdminWebmentionOutboxWire = z.output<typeof adminWebmentionOutboxDto>
 
-export const webmentionStatusCountsSchema = z.object({
+const webmentionStatusCountsSchema = z.object({
   all: z.int(),
   pending: z.int(),
   approved: z.int(),
@@ -59,7 +59,7 @@ type _WebmentionStatusCountsParity = Assert<
   Equals<keyof WebmentionStatusCounts, 'all' | (typeof WEBMENTION_STATUSES)[number]>
 >
 
-export const webmentionOutboxStatusCountsSchema = z.object({
+const webmentionOutboxStatusCountsSchema = z.object({
   all: z.int(),
   pending: z.int(),
   sent: z.int(),

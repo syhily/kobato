@@ -30,7 +30,7 @@ export interface StagedUploadAccess {
   signal?: AbortSignal
 }
 
-export async function withStagedUploadAccess<T>(
+async function withStagedUploadAccess<T>(
   context: HandlerContext,
   access: StagedUploadAccess,
   run: (record: StagedUploadRecord, signal: AbortSignal) => Promise<T>,
@@ -76,13 +76,13 @@ export async function withStagedUploadAccess<T>(
   }
 }
 
-export function ensureAppendOffset(context: HandlerContext, record: StagedUploadRecord, offset: number): void {
+function ensureAppendOffset(context: HandlerContext, record: StagedUploadRecord, offset: number): void {
   if (offset !== record.size) {
     throw localizedOrpcError(context, 'CONFLICT', 'uploads.error.offsetMismatch')
   }
 }
 
-export function ensureContentLengthFits(context: HandlerContext, record: StagedUploadRecord): void {
+function ensureContentLengthFits(context: HandlerContext, record: StagedUploadRecord): void {
   const header = context.request.headers.get('content-length')
   if (header === null) {
     return
@@ -96,11 +96,11 @@ export function ensureContentLengthFits(context: HandlerContext, record: StagedU
   }
 }
 
-export function writeUploadExpires(context: HandlerContext, record: StagedUploadRecord): void {
+function writeUploadExpires(context: HandlerContext, record: StagedUploadRecord): void {
   context.responseHeaders.set('Upload-Expires', new Date(record.expiresAt).toUTCString())
 }
 
-export async function appendedUploadExpires(context: HandlerContext, record: StagedUploadRecord): Promise<void> {
+async function appendedUploadExpires(context: HandlerContext, record: StagedUploadRecord): Promise<void> {
   const advanced = await readStagedUpload(record.id)
   writeUploadExpires(context, advanced ?? record)
 }

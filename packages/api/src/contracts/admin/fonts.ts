@@ -4,7 +4,7 @@ import z from 'zod'
 export const FONT_MAX_BYTES = 60 * 1024 * 1024
 export const CANVAS_FONT_MAX_BYTES = 60 * 1024 * 1024
 
-export const fontSlot = z.enum(['global', 'post', 'code'])
+const fontSlot = z.enum(['global', 'post', 'code'])
 export type FontSlot = z.output<typeof fontSlot>
 
 export const adminFontDto = z.object({

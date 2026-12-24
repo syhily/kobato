@@ -1,11 +1,11 @@
 import z from 'zod'
 
-export const commentTokenEntrySchema = z.object({
+const commentTokenEntrySchema = z.object({
   token: z.string().trim(),
   expiresAt: z.number(),
 })
 
-export const commentTokenCookieSchema = z.record(z.string(), z.array(commentTokenEntrySchema))
+const commentTokenCookieSchema = z.record(z.string(), z.array(commentTokenEntrySchema))
 
 export type CommentTokenCookieEntry = z.output<typeof commentTokenEntrySchema>
 export type CommentTokenCookie = z.output<typeof commentTokenCookieSchema>

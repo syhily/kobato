@@ -27,7 +27,7 @@ function incomplete(field: 'endpoint' | 'organization' | 'username' | 'password'
   throw new DomainError('BAD_REQUEST', descriptorFor('admin.settings.observability.error.incomplete', { field }))
 }
 
-export function assertObservabilityConnectionConfig(site: ObservabilitySettingsSlice): void {
+function assertObservabilityConnectionConfig(site: ObservabilitySettingsSlice): void {
   if (site.endpoint.trim() === '') {
     incomplete('endpoint')
   }
@@ -100,7 +100,7 @@ export async function testObservabilityConnection(
   }
 }
 
-export function __resetObservabilityConnectionForTests(): void {
+function __resetObservabilityConnectionForTests(): void {
   lastProbedVersion = null
 }
 

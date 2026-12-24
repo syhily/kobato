@@ -21,7 +21,7 @@ const rateLimitShape = {
 
 export const rateLimitBucketsSchema = z.object(rateLimitShape)
 
-export const rateLimitSchema = z.preprocess(upgradeLegacyRateLimitBuckets, rateLimitBucketsSchema)
+const rateLimitSchema = z.preprocess(upgradeLegacyRateLimitBuckets, rateLimitBucketsSchema)
 
 export const rateLimitSection = {
   scope: 'blog.rateLimit',

@@ -2,7 +2,7 @@ import { isPrivateIp } from '@kobato/api/floor/auth/network'
 
 export const OBSERVABILITY_ORGANIZATION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
 
-export function isObservabilityLoopbackHost(hostname: string): boolean {
+function isObservabilityLoopbackHost(hostname: string): boolean {
   const host = hostname.toLowerCase()
   if (host === 'localhost' || host === '[::1]' || host === '::1') {
     return true

@@ -3,7 +3,7 @@ import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contract
 import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
 import z from 'zod'
 
-export const adminUserDto = z.object({
+const adminUserDto = z.object({
   id: idString,
   name: z.string().trim(),
   email: z.string().trim(),
@@ -85,7 +85,7 @@ export type AdminBulkApproveCommentsOutput = z.output<typeof adminBulkApproveCom
 export const adminBulkDeleteCommentsOutputDto = z.object({ deleted: z.number() })
 export type AdminBulkDeleteCommentsOutput = z.output<typeof adminBulkDeleteCommentsOutputDto>
 
-export const adminSessionDto = z.object({
+const adminSessionDto = z.object({
   ...accountSessionDto.shape,
   userName: z.string().trim(),
   userEmail: z.string().trim(),

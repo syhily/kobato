@@ -69,7 +69,7 @@ export const listPostRevisionsOutputDto = z.object({
 })
 export type ListPostRevisionsOutput = z.output<typeof listPostRevisionsOutputDto>
 
-export const draftSummaryDto = z.object({
+const draftSummaryDto = z.object({
   id: z.string().trim(),
   title: z.string().trim(),
   updatedAtIso: z.string().trim(),

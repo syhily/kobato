@@ -25,7 +25,7 @@ export const contentSchema = z.object({
     .default({ sectionTitle: DEFAULT_FOOTNOTES_SECTION_TITLE }),
 })
 
-export const contentDefaults = {
+const contentDefaults = {
   pagination: { posts: 10, category: 10, tags: 10, search: 10 },
   feed: { full: false, size: 20 },
   post: { sort: 'desc' as const, sortBy: 'publishedAt' as const, featureEnabled: false },

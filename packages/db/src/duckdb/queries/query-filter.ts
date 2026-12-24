@@ -47,7 +47,7 @@ export function resolveAnalyticsRange(query: AnalyticsRangeInput): DateRange {
   return computeDateRange(query.preset ?? 'last-7d')
 }
 
-export function isValidTimezone(tz: string): boolean {
+function isValidTimezone(tz: string): boolean {
   try {
     Intl.DateTimeFormat(undefined, { timeZone: tz }).resolvedOptions()
     return true

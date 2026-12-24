@@ -7,7 +7,7 @@ import {
 } from '@kobato/api/floor/settings/sections/shared'
 import z from 'zod'
 
-export const mailValidationMessages = {
+const mailValidationMessages = {
   hostnameInvalid: 'admin.settings.mail.error.hostnameInvalid',
 } as const satisfies Record<string, UiMessageId>
 

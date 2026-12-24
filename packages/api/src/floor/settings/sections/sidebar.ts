@@ -3,7 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { coerceBoolean } from '@kobato/api/floor/settings/sections/shared'
 import z from 'zod'
 
-export const sidebarValidationMessages = {
+const sidebarValidationMessages = {
   customQuotesTooFew: 'admin.settings.sidebar.error.customQuotesTooFew',
 } as const satisfies Record<string, UiMessageId>
 
@@ -34,7 +34,7 @@ export const sidebarSchema = z.object({
   }),
 })
 
-export const sidebarDefaults = {
+const sidebarDefaults = {
   sidebar: {
     widgets: [
       { type: 'search' as const, enabled: false },

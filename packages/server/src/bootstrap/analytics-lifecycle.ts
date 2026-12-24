@@ -74,7 +74,7 @@ export async function initAnalyticsDatabase(db: Database): Promise<void> {
   analyticsMaintenanceJob.reschedule()
 }
 
-export function getAnalyticsHandle(): AnalyticsHandle {
+function getAnalyticsHandle(): AnalyticsHandle {
   return engine.get()
 }
 

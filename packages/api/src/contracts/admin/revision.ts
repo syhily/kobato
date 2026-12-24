@@ -3,7 +3,7 @@ import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
-export const markdownHeadingDto = z.object({
+const markdownHeadingDto = z.object({
   depth: z.int().min(1).max(6),
   slug: z.string().trim(),
   text: verbatimStringSchema,

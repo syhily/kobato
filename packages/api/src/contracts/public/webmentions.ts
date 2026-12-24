@@ -27,9 +27,9 @@ export const webmentionReceiveInputSchema = z.object({
 })
 export type WebmentionReceiveInput = z.output<typeof webmentionReceiveInputSchema>
 
-export const webmentionAcceptedSchema = z.object({ kind: z.literal('accepted') })
-export const webmentionInvalidSchema = z.object({ kind: z.literal('invalid'), message: z.string().trim() })
-export const webmentionDisabledSchema = z.object({ kind: z.literal('disabled'), message: z.string().trim() })
+const webmentionAcceptedSchema = z.object({ kind: z.literal('accepted') })
+const webmentionInvalidSchema = z.object({ kind: z.literal('invalid'), message: z.string().trim() })
+const webmentionDisabledSchema = z.object({ kind: z.literal('disabled'), message: z.string().trim() })
 
 export const webmentionReceiveOutputSchema = z.union([
   webmentionAcceptedSchema,

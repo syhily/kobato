@@ -36,7 +36,7 @@ export const generalSchema = z.object({
   moeIcpNo: z.string().trim().max(60).optional(),
 })
 
-export const generalWriteSchema = generalSchema.extend({
+const generalWriteSchema = generalSchema.extend({
   locale: z.enum(SUPPORTED_LOCALES, { error: generalMessages.localeInvalid }),
   timeFormat: z.string().trim().min(1).max(40).nullable(),
 })

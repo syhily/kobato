@@ -13,7 +13,7 @@ export const LOGIN_METHODS = ['password', 'magic-link', 'passkey'] as const
 export const loginMethodSchema = z.enum(LOGIN_METHODS)
 export type LoginMethod = z.output<typeof loginMethodSchema>
 
-export const passwordValidationMessages = {
+const passwordValidationMessages = {
   passwordTooShort: 'auth.validation.passwordTooShort',
   passwordTooLong: 'auth.validation.passwordTooLong',
   passwordComplexity: 'auth.validation.passwordComplexity',
@@ -36,7 +36,7 @@ export const newPasswordSchema = z
     }
   })
 
-export const accountProfileDto = z.object({
+const accountProfileDto = z.object({
   id: z.string().trim(),
   name: z.string().trim(),
   email: z.string().trim(),
@@ -83,7 +83,7 @@ export type AccountSessionDto = z.output<typeof accountSessionDto>
 export const accountSessionsOutputSchema = z.array(accountSessionDto)
 export type AccountSessionsOutput = z.output<typeof accountSessionsOutputSchema>
 
-export const accountUserDto = z.object({
+const accountUserDto = z.object({
   id: z.string().trim(),
   name: z.string().trim(),
   email: z.string().trim(),

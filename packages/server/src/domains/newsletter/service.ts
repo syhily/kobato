@@ -23,7 +23,7 @@ const CONFIRM_TTL_HOURS = CONFIRM_TTL_MS / (60 * 60 * 1000)
 const INVALID_CONFIRM_DESCRIPTOR = descriptorFor('newsletter.error.invalidConfirm')
 const INVALID_UNSUBSCRIBE_DESCRIPTOR = descriptorFor('newsletter.error.invalidUnsubscribe')
 
-export function normalizeEmail(email: string): string {
+function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
@@ -37,7 +37,7 @@ function requireNewsletterEnabled(): void {
   }
 }
 
-export function buildConfirmUrl(token: string): string {
+function buildConfirmUrl(token: string): string {
   const { website } = requireSettingsSection('siteIdentity')
   return `${website}/newsletter/confirm?token=${encodeURIComponent(token)}`
 }

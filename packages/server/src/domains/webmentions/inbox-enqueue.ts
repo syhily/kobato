@@ -11,7 +11,7 @@ import { resolveWebmentionTargetOrThrow } from '@kobato/server/domains/webmentio
 import { requireSourceKey } from '@kobato/server/domains/webmentions/verify'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-export const INBOX_MAX_QUEUED = 5000
+const INBOX_MAX_QUEUED = 5000
 export const INBOX_MAX_QUEUED_PER_SOURCE_HOST = 50
 
 export async function enqueueWebmention(db: Database, input: WebmentionReceiveInput): Promise<void> {

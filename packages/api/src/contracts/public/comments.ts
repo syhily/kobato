@@ -42,7 +42,7 @@ export const commentBaseDto = z.object({
   badgeTextColor: z.string().trim().nullable(),
 })
 
-export const commentItemDto = commentBaseDto.extend({
+const commentItemDto = commentBaseDto.extend({
   get children() {
     return z.array(commentItemDto).optional()
   },

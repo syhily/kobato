@@ -28,14 +28,14 @@ export const adminPendingDashboardDto = z.object({
 })
 export type AdminPendingDashboardDto = z.output<typeof adminPendingDashboardDto>
 
-export const adminCommentBaseDto = z.object({
+const adminCommentBaseDto = z.object({
   ...commentBaseDto.shape,
   ua: z.string().trim().nullable(),
   ip: z.string().trim().nullable(),
   email: z.string().trim(),
 })
 
-export const adminCommentDto = adminCommentBaseDto.extend({
+const adminCommentDto = adminCommentBaseDto.extend({
   pageTitle: z.string().trim().nullable(),
   pagePublicId: z.string().trim().nullable(),
   pageCover: z.string().trim().nullable(),

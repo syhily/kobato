@@ -48,7 +48,7 @@ async function legacyTableExists(handle: AnalyticsHandle): Promise<boolean> {
   return Number(result.getRowObjects()[0]?.c ?? 0) > 0
 }
 
-export async function migrateLegacyAccessLog(handle: AnalyticsHandle): Promise<number | null> {
+async function migrateLegacyAccessLog(handle: AnalyticsHandle): Promise<number | null> {
   if (!(await legacyTableExists(handle))) {
     return null
   }

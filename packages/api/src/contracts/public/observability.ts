@@ -17,9 +17,9 @@ export const rumIntakeInputSchema = z.object({
 })
 export type RumIntakeInput = z.output<typeof rumIntakeInputSchema>
 
-export const rumIntakeAcceptedSchema = z.object({ kind: z.literal('accepted') })
+const rumIntakeAcceptedSchema = z.object({ kind: z.literal('accepted') })
 
-export const rumIntakeErrorSchema = z.object({
+const rumIntakeErrorSchema = z.object({
   kind: z.literal('error'),
   status: z.union([z.literal(404), z.literal(413), z.literal(414), z.literal(429), z.literal(502)]),
   message: verbatimStringSchema,

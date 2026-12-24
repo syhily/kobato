@@ -83,10 +83,10 @@ export const AUDIT_ACTIONS = [
 ] as const
 export type AuditActionLiteral = (typeof AUDIT_ACTIONS)[number]
 
-export const AUDIT_SIMPLE_ENTITY_PREFIXES = ['tag', 'friend', 'category'] as const
+const AUDIT_SIMPLE_ENTITY_PREFIXES = ['tag', 'friend', 'category'] as const
 export type AuditedSimpleEntity = (typeof AUDIT_SIMPLE_ENTITY_PREFIXES)[number]
 
-export const AUDIT_CONTENT_PREFIXES = ['post', 'page'] as const
+const AUDIT_CONTENT_PREFIXES = ['post', 'page'] as const
 export type AuditContentPrefix = (typeof AUDIT_CONTENT_PREFIXES)[number]
 
 type DerivedAuditAction =
@@ -154,7 +154,7 @@ export const auditLogListOutput = z.object({
 })
 export type AuditLogListOutput = z.output<typeof auditLogListOutput>
 
-export const auditLogActorDto = z.object({
+const auditLogActorDto = z.object({
   actorId: z.string().trim(),
   actorName: z.string().trim(),
   email: z.string().trim(),

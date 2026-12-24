@@ -8,7 +8,7 @@ export function __setEnginePathsForTests(paths: { database: string; analytics: s
   testPaths = paths
 }
 
-export function resolveEnginePath(configured: string, fallbackName: string): string {
+function resolveEnginePath(configured: string, fallbackName: string): string {
   return resolveStoragePath(configured, fallbackName, serverConfig.storage.data)
 }
 

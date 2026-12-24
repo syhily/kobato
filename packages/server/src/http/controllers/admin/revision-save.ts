@@ -8,7 +8,7 @@ import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/query'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
-export function localizeSaveResult(result: SaveBodyOutcome, context: AuthedHandlerContext): SaveBodyResult {
+function localizeSaveResult(result: SaveBodyOutcome, context: AuthedHandlerContext): SaveBodyResult {
   const { warningDescriptors, ...rest } = result
   const warning = formatWarningDescriptors(warningDescriptors, createServerTranslator(context.localization.locale))
   return warning === undefined ? rest : { ...rest, warning }

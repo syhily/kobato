@@ -46,7 +46,7 @@ export type AdminImageNoteInput = z.output<typeof adminImageNoteInput>
 export const adminImageUploadInput = z.object({ uploadId: z.uuid() })
 export type AdminImageUploadInput = z.output<typeof adminImageUploadInput>
 
-export const adminImageDto = z.object({
+const adminImageDto = z.object({
   id: idString,
   kind: z.enum(['generic', 'category', 'friend']),
   storagePath: z.string().trim(),

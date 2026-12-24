@@ -43,7 +43,7 @@ export function blankSecretValueInPlace(target: object, bundleKey: string, path:
   }
 }
 
-export function declareSecret<
+function declareSecret<
   S extends SettingsSection,
   P extends BucketKeysOf<SectionDto<S>> & string,
   F extends OptionalStringKeysOf<SectionDto<S>[P]> & string,

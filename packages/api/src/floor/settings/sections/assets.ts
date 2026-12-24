@@ -165,7 +165,7 @@ export const assetsWriteSchema = assetsSchema.superRefine((value, ctx) => {
   }
 })
 
-export const brandingSlotStatusSchema = z.object({ etag: z.string().trim() })
+const brandingSlotStatusSchema = z.object({ etag: z.string().trim() })
 
 export type BrandingSlotStatus = z.output<typeof brandingSlotStatusSchema>
 

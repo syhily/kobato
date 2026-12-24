@@ -41,7 +41,7 @@ export const contentRedirectSignalSchema = z.object({
 })
 export type ContentRedirectSignal = z.output<typeof contentRedirectSignalSchema>
 
-export const contentNotModifiedSignalSchema = z.object({
+const contentNotModifiedSignalSchema = z.object({
   kind: z.literal('not-modified'),
   etag: z.string().trim(),
 })
@@ -66,7 +66,7 @@ const inklingLabelTableSchema = z
   .record(z.string(), verbatimStringSchema)
   .refine((table) => Object.keys(table).length > 0, 'malformed inkling label table')
 
-export const contentBootstrapI18nSchema = z.object({
+const contentBootstrapI18nSchema = z.object({
   locale: z.enum(SUPPORTED_LOCALES),
   revision: verbatimStringSchema,
   messages: uiMessageCatalogSchema,

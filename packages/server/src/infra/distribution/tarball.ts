@@ -5,7 +5,7 @@ import { createGunzip } from 'node:zlib'
 
 const BLOCK_SIZE = 512
 
-export const TARBALL_LIMITS = {
+const TARBALL_LIMITS = {
   entries: 50_000,
   totalBytes: 1024 * 1024 * 1024,
   fileBytes: 512 * 1024 * 1024,

@@ -159,7 +159,7 @@ function slotToKebabLegacy(slot: BrandingSlot): string {
   return slot.replace(/([A-Z0-9]+)/g, (_, c: string) => `-${c.toLowerCase()}`)
 }
 
-export function legacyKeyForSlot(slot: BrandingSlot): string {
+function legacyKeyForSlot(slot: BrandingSlot): string {
   return `branding/${slotToKebabLegacy(slot)}`
 }
 

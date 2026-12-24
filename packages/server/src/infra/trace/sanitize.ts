@@ -28,7 +28,7 @@ const SPAN_ATTRIBUTE_KEYS: ReadonlySet<string> = new Set([
   'error.category',
 ])
 
-export const SAFE_FETCH_OPERATIONS = [
+const SAFE_FETCH_OPERATIONS = [
   'unspecified',
   'music.asset',
   'music.proxy',
@@ -47,25 +47,19 @@ export const SAFE_FETCH_OPERATIONS = [
 ] as const
 export type SafeFetchOperation = (typeof SAFE_FETCH_OPERATIONS)[number]
 
-export const IMAGE_OPERATIONS = [
-  'unspecified',
-  'images.upload',
-  'images.mutate',
-  'music.cover',
-  'storage.variant',
-] as const
+const IMAGE_OPERATIONS = ['unspecified', 'images.upload', 'images.mutate', 'music.cover', 'storage.variant'] as const
 export type ImageOperation = (typeof IMAGE_OPERATIONS)[number]
 
-export const IMAGE_SIZE_BUCKETS = ['unknown', 'lt_64kb', 'lt_256kb', 'lt_1mb', 'lt_4mb', 'gte_4mb'] as const
+const IMAGE_SIZE_BUCKETS = ['unknown', 'lt_64kb', 'lt_256kb', 'lt_1mb', 'lt_4mb', 'gte_4mb'] as const
 export type ImageSizeBucket = (typeof IMAGE_SIZE_BUCKETS)[number]
 
-export const DB_ENGINES = ['sqlite', 'duckdb'] as const
+const DB_ENGINES = ['sqlite', 'duckdb'] as const
 export type DbEngine = (typeof DB_ENGINES)[number]
 
-export const DB_OUTCOMES = ['success', 'error'] as const
+const DB_OUTCOMES = ['success', 'error'] as const
 export type DbOutcome = (typeof DB_OUTCOMES)[number]
 
-export const RUM_RELAY_OUTCOMES = ['ok', 'upstream_error', 'rate_limited', 'oversized'] as const
+const RUM_RELAY_OUTCOMES = ['ok', 'upstream_error', 'rate_limited', 'oversized'] as const
 export type RumRelayOutcome = (typeof RUM_RELAY_OUTCOMES)[number]
 
 const MAX_ATTRIBUTE_STRING_LENGTH = 128

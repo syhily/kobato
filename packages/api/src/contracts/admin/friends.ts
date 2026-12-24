@@ -2,7 +2,7 @@ import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
 import { friendPosterStoragePath, friendPosterStoragePathFromUrl } from '@kobato/api/floor/assets/images'
 import z from 'zod'
 
-export const adminFriendDto = z.object({
+const adminFriendDto = z.object({
   id: idString,
   website: z.string().trim(),
   description: z.string().trim().nullable(),

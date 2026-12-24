@@ -1,18 +1,18 @@
 import z from 'zod'
 
-export const observabilityRuntimePhaseSchema = z.enum(['disabled', 'unverified', 'invalid', 'running', 'failed'])
+const observabilityRuntimePhaseSchema = z.enum(['disabled', 'unverified', 'invalid', 'running', 'failed'])
 
-export const observabilityProvisionStepSchema = z.enum(['created', 'exists'])
+const observabilityProvisionStepSchema = z.enum(['created', 'exists'])
 
 const errorMessageParamsSchema = z.record(z.string(), z.union([z.string().trim(), z.number(), z.boolean(), z.null()]))
 
-export const observabilityErrorDescriptorSchema = z.strictObject({
+const observabilityErrorDescriptorSchema = z.strictObject({
   messageKey: z.string().trim(),
   params: errorMessageParamsSchema.optional(),
   fallbackMessage: z.string().trim(),
 })
 
-export const observabilityProvisionSummarySchema = z.strictObject({
+const observabilityProvisionSummarySchema = z.strictObject({
   organization: observabilityProvisionStepSchema,
   rumToken: observabilityProvisionStepSchema,
   pipeline: z.literal('installed'),
@@ -20,7 +20,7 @@ export const observabilityProvisionSummarySchema = z.strictObject({
   provisionedFingerprint: z.string().trim().min(1),
 })
 
-export const observabilityProvisionOutcomeSchema = z.discriminatedUnion('status', [
+const observabilityProvisionOutcomeSchema = z.discriminatedUnion('status', [
   observabilityProvisionSummarySchema.extend({ status: z.literal('succeeded') }).strict(),
   z.strictObject({ status: z.literal('failed'), descriptor: observabilityErrorDescriptorSchema }),
 ])
@@ -40,7 +40,7 @@ export const observabilityProvisionOutputSchema = observabilityProvisionSummaryS
 
 export const observabilityStatusInputSchema = z.strictObject({})
 
-export const observabilityExportErrorSchema = z.strictObject({
+const observabilityExportErrorSchema = z.strictObject({
   signal: z.enum(['traces', 'metrics', 'logs']),
   error: z.string().trim(),
   at: z.number(),

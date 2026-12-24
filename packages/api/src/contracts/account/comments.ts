@@ -2,7 +2,7 @@ import { commentBodySchema } from '@kobato/api/contracts/public/comments'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
-export const myCommentItemDto = z.object({
+const myCommentItemDto = z.object({
   id: z.string().trim(),
   body: commentBodySchema,
   content: nullableVerbatimStringSchema,

@@ -2,7 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import z from 'zod'
 
-export const fontsValidationMessages = {
+const fontsValidationMessages = {
   familyInvalid: 'admin.settings.fonts.error.familyInvalid',
 } as const satisfies Record<string, UiMessageId>
 
@@ -28,7 +28,7 @@ export const fontsSchema = z.object({
   code: slotFontListSchema,
 })
 
-export const fontsDefaults = {
+const fontsDefaults = {
   og: { family: 'NotoSansCJK' },
   calendar: { family: 'NotoSansCJK' },
   global: [],

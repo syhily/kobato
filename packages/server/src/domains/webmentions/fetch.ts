@@ -6,7 +6,7 @@ import { safeFetch } from '@kobato/server/infra/safe-fetch'
 
 const log = getLogger('webmentions.fetch')
 
-export const MAX_SOURCE_BYTES = 1024 * 1024
+const MAX_SOURCE_BYTES = 1024 * 1024
 
 const WEBMENTION_UA = 'Kobato Webmention Receiver (+https://yufan.me/webmention)'
 

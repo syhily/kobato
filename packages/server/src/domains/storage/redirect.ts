@@ -6,7 +6,7 @@ import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getPublicBaseUrl } from '@kobato/server/infra/storage/public-url'
 import { isS3Primary } from '@kobato/server/infra/storage/registry'
 
-export const STORAGE_REDIRECT_CACHE_CONTROL = 'public, max-age=300'
+const STORAGE_REDIRECT_CACHE_CONTROL = 'public, max-age=300'
 
 const TEMPLATE_DEFAULT_QUALITY = 100
 

@@ -6,7 +6,7 @@ const L3_CLOSE = '{/E}'
 
 const AUDIT_L3_KEYS = new Set([...L3_KEYS].filter((k) => k !== 'name'))
 
-export function isL3Tagged(value: string): boolean {
+function isL3Tagged(value: string): boolean {
   return value.startsWith(L3_OPEN) && value.endsWith(L3_CLOSE)
 }
 

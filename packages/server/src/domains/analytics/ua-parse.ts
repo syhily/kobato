@@ -86,7 +86,7 @@ function normalizePlatformHint(hint: string | null | undefined): string | null {
   return unquoted === '' ? null : unquoted
 }
 
-export const UNKNOWN_UA_LABEL = 'Unknown device'
+const UNKNOWN_UA_LABEL = 'Unknown device'
 
 export function formatUaLabel(
   ua: string | null | undefined,

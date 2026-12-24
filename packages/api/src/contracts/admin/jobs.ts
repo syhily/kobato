@@ -13,7 +13,7 @@ export const JOB_RUN_STATUSES = ['running', 'success', 'failed', 'cancelled'] as
 export type JobRunStatus = (typeof JOB_RUN_STATUSES)[number]
 
 export const JOB_RUN_ERROR_PROCESS_RESTART = 'process-restart'
-export const JOB_RUN_ERROR_CODES = [JOB_RUN_ERROR_PROCESS_RESTART] as const
+const JOB_RUN_ERROR_CODES = [JOB_RUN_ERROR_PROCESS_RESTART] as const
 export type JobRunErrorCode = (typeof JOB_RUN_ERROR_CODES)[number]
 
 export const TASK_KEYS = [
@@ -145,7 +145,7 @@ export const TASK_CATALOG = [
 
 type _TaskCatalogKeyParity = Assert<Equals<TaskKey, (typeof TASK_CATALOG)[number]['key']>>
 
-export const jobRunDto = z.object({
+const jobRunDto = z.object({
   id: z.int(),
   taskKey: z.string().trim(),
   trigger: z.enum(JOB_RUN_TRIGGERS),
@@ -157,21 +157,21 @@ export const jobRunDto = z.object({
 })
 export type JobRunDto = z.output<typeof jobRunDto>
 
-export const taskLiveStateDto = z.object({
+const taskLiveStateDto = z.object({
   suspended: z.boolean(),
   nextRunAt: nullableIsoDateTime,
   running: z.boolean(),
 })
 export type TaskLiveStateDto = z.output<typeof taskLiveStateDto>
 
-export const queueTaskStatsDto = z.object({
+const queueTaskStatsDto = z.object({
   depth: z.int(),
   nextDueAt: nullableIsoDateTime,
   attentionCount: z.int().nullable(),
 })
 export type QueueTaskStatsDto = z.output<typeof queueTaskStatsDto>
 
-export const jobSummaryDto = z.object({
+const jobSummaryDto = z.object({
   taskKey: z.enum(TASK_KEYS),
   label: uiMessageIdSchema,
   description: uiMessageIdSchema,

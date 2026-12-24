@@ -18,8 +18,8 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('webmentions.inbox')
 
-export const INBOX_BATCH_SIZE = 5
-export const INBOX_MAX_ATTEMPTS = 3
+const INBOX_BATCH_SIZE = 5
+const INBOX_MAX_ATTEMPTS = 3
 
 export async function processWebmentionInboxRow(db: Database, row: WebmentionInboxRow): Promise<void> {
   try {

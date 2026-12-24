@@ -4,7 +4,7 @@ import { SOCIAL_NETWORK_META, SOCIAL_NETWORKS } from '@kobato/api/floor/settings
 import { httpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
 import z from 'zod'
 
-export const socialsValidationMessages = {
+const socialsValidationMessages = {
   fixedType: 'admin.settings.socials.error.fixedType',
   duplicateNetwork: 'admin.settings.socials.error.duplicateNetwork',
 } as const satisfies Record<string, UiMessageId>
@@ -48,7 +48,7 @@ export const socialsSchema = z
     })
   })
 
-export const socialsDefaults = { socials: [] } as const
+const socialsDefaults = { socials: [] } as const
 
 export const socialsSection = {
   scope: 'blog.socials',

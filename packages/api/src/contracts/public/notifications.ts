@@ -10,13 +10,13 @@ export type NotificationTab = (typeof NOTIFICATION_TABS)[number]
 
 export const JOB_RUN_NOTIFICATION_SOURCE = 'job-run'
 
-export const notificationSenderDto = z.object({
+const notificationSenderDto = z.object({
   id: idString,
   name: z.string().trim(),
 })
 export type NotificationSenderDto = z.output<typeof notificationSenderDto>
 
-export const notificationDto = z.object({
+const notificationDto = z.object({
   id: idString,
   threadId: idString,
   kind: z.enum(NOTIFICATION_KINDS),
@@ -54,7 +54,7 @@ export const markNotificationsUnreadInput = z.object({
   ids: z.array(idString).min(1).max(100),
 })
 
-export const threadMessageDto = z.object({
+const threadMessageDto = z.object({
   id: idString,
   body: verbatimStringSchema,
   sender: notificationSenderDto.nullable(),

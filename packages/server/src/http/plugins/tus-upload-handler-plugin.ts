@@ -19,7 +19,7 @@ const TUS_ID_PATTERN = /^[A-Za-z0-9-]{36}$/
 const TUS_CONTENT_TYPE = 'application/offset+octet-stream'
 const TUS_OFFSET_PATTERN = /^\d+$/
 
-export const tusRequestBodySymbol = Symbol('kobato.tusRequestBody')
+const tusRequestBodySymbol = Symbol('kobato.tusRequestBody')
 
 export function tusRequestBody(context: HandlerContext): ReadableStream<Uint8Array> | undefined {
   const body: unknown = Reflect.get(context, tusRequestBodySymbol)

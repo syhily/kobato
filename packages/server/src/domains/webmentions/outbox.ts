@@ -28,7 +28,7 @@ function senderUa(): string {
 
 export type SendResult = { kind: 'ok' } | { kind: 'rejected'; status: number } | { kind: 'retry'; error: string }
 
-export async function sendWebmention(endpoint: string, sourceUrl: string, targetUrl: string): Promise<SendResult> {
+async function sendWebmention(endpoint: string, sourceUrl: string, targetUrl: string): Promise<SendResult> {
   const result = await safeFetch(endpoint, {
     method: 'POST',
     maxBytes: MAX_RESPONSE_BYTES,

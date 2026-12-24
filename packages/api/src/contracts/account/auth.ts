@@ -9,8 +9,8 @@ const redirectTarget = z.string().trim().nullish()
 
 export const AUTH_SIGNIN_VIEW_ACTIONS = ['magiclink', 'lostpassword', 'resetpassword', 'accept-invite'] as const
 export type AuthSigninViewAction = (typeof AUTH_SIGNIN_VIEW_ACTIONS)[number]
-export const AUTH_SIGNIN_ACTIONS = ['login', 'verifyotp', ...AUTH_SIGNIN_VIEW_ACTIONS] as const
-export const authSigninActionSchema = z.enum(AUTH_SIGNIN_ACTIONS)
+const AUTH_SIGNIN_ACTIONS = ['login', 'verifyotp', ...AUTH_SIGNIN_VIEW_ACTIONS] as const
+const authSigninActionSchema = z.enum(AUTH_SIGNIN_ACTIONS)
 export type AuthSigninAction = z.output<typeof authSigninActionSchema>
 
 export const authStatusInput = z.object({
@@ -21,13 +21,13 @@ export const authStatusInput = z.object({
 })
 export type AuthStatusInput = z.input<typeof authStatusInput>
 
-export const authFlowRedirectDto = z.object({ type: z.literal('redirect'), to: z.string().trim() })
-export const authFlowErrorDto = z.object({
+const authFlowRedirectDto = z.object({ type: z.literal('redirect'), to: z.string().trim() })
+const authFlowErrorDto = z.object({
   type: z.literal('error'),
   message: verbatimStringSchema,
   descriptor: optionalErrorMessageDescriptorSchema,
 })
-export const authFlowSuccessDto = z.object({
+const authFlowSuccessDto = z.object({
   type: z.literal('success'),
   message: verbatimStringSchema,
   descriptor: optionalErrorMessageDescriptorSchema,
@@ -39,8 +39,8 @@ export const authFlowOutputSchema = z.discriminatedUnion('type', [
 ])
 export type AuthFlowOutput = z.output<typeof authFlowOutputSchema>
 
-export const authStatusRedirectDto = z.object({ kind: z.literal('redirect'), to: z.string().trim() })
-export const authStatusViewDto = z.object({
+const authStatusRedirectDto = z.object({ kind: z.literal('redirect'), to: z.string().trim() })
+const authStatusViewDto = z.object({
   kind: z.literal('view'),
   redirectTo: z.string().trim(),
   action: authSigninActionSchema,

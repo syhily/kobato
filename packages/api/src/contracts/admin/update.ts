@@ -12,7 +12,7 @@ export const updateCheckResultDto = z.object({
 })
 export type UpdateCheckResult = z.output<typeof updateCheckResultDto>
 
-export const updateJobStateDto = z.enum(['idle', 'downloading', 'verifying', 'swapping', 'restarting', 'failed'])
+const updateJobStateDto = z.enum(['idle', 'downloading', 'verifying', 'swapping', 'restarting', 'failed'])
 export type UpdateJobState = z.output<typeof updateJobStateDto>
 
 export const updateJobStatusDto = z.object({

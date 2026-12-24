@@ -9,14 +9,14 @@ import { CONTENT_LANGUAGE_MAX_LENGTH } from '@kobato/api/floor/i18n/content-lang
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
-export const slugSchema = z
+const slugSchema = z
   .string()
   .trim()
   .min(1)
   .max(80)
   .regex(/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/, 'Invalid slug')
 
-export const contentLanguageField = z.string().trim().max(CONTENT_LANGUAGE_MAX_LENGTH).nullish()
+const contentLanguageField = z.string().trim().max(CONTENT_LANGUAGE_MAX_LENGTH).nullish()
 
 export const upsertMetaBaseSchema = z.object({
   id: z.string().trim().min(1).optional(),

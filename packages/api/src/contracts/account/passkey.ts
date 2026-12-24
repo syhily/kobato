@@ -14,7 +14,7 @@ const descriptorSchema = z.object({
   transports: z.array(verbatimStringSchema).optional(),
 })
 
-export const passkeyCreationOptionsSchema = z.object({
+const passkeyCreationOptionsSchema = z.object({
   rp: z.object({ id: z.string().trim().optional(), name: z.string().trim() }),
   user: z.object({
     id: verbatimStringSchema,
@@ -38,7 +38,7 @@ export const passkeyCreationOptionsSchema = z.object({
   hints: z.array(z.enum(['security-key', 'client-device', 'hybrid'])).optional(),
 })
 
-export const passkeyRequestOptionsSchema = z.object({
+const passkeyRequestOptionsSchema = z.object({
   challenge: verbatimStringSchema,
   timeout: z.number().optional(),
   rpId: z.string().trim().optional(),
@@ -75,7 +75,7 @@ const clientExtensionResultsSchema = z.object({
   hmacCreateSecret: z.boolean().optional(),
 })
 
-export const passkeyRegistrationResponseSchema = z.object({
+const passkeyRegistrationResponseSchema = z.object({
   id: verbatimStringSchema,
   rawId: verbatimStringSchema,
   type: z.literal('public-key'),
@@ -92,7 +92,7 @@ export const passkeyRegistrationResponseSchema = z.object({
 })
 export type PasskeyRegistrationResponse = z.output<typeof passkeyRegistrationResponseSchema>
 
-export const passkeyAuthenticationResponseSchema = z.object({
+const passkeyAuthenticationResponseSchema = z.object({
   id: verbatimStringSchema,
   rawId: verbatimStringSchema,
   type: z.literal('public-key'),
