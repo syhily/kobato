@@ -7,7 +7,7 @@ import { afterEach } from 'vitest'
 let installed: ReturnType<typeof installStubKobatoFetch> | null = null
 
 export interface StubbedKobato {
-  callsFor(path: StubRoute): Record<string, unknown>[]
+  callsFor(path: StubRoute): (Record<string, unknown> | undefined)[]
 }
 
 export function installStubKobato(handlers: Partial<Record<StubRoute, StubHandler>>): StubbedKobato {

@@ -1,7 +1,7 @@
-import type { Database } from '@kobato/db/sqlite/database'
 import type { NewFriend } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { describe, expect, it } from 'vitest'
 
 type ResultRow = Record<string, unknown>
@@ -23,19 +23,15 @@ function createMockDb(rows: ResultRow[] = []) {
     },
   )
 
-  const dbProxy = new Proxy(
-    {},
-    {
-      get(_target, prop) {
-        if (typeof prop !== 'string') {
-          return undefined
-        }
-        return () => builder
-      },
+  return new Proxy(drizzle.mock(), {
+    get(target, prop, receiver) {
+      if (typeof prop !== 'string') {
+        const value: unknown = Reflect.get(target, prop, receiver)
+        return value
+      }
+      return () => builder
     },
-  )
-
-  return unsafeCast<Database>(dbProxy)
+  })
 }
 
 describe('infra/db/operations/friend — listPublicFriendRows', () => {

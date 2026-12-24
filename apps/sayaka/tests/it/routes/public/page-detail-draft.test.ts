@@ -44,14 +44,14 @@ describe('routes/page.detail draft preview', () => {
 
     const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about')))
     expect(result.draftMarker).toBeNull()
-    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input.draft).toBe(false)
+    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input?.draft).toBe(false)
   })
 
   it('forwards `?draft=true` verbatim — kobato owns the viewer rule', async () => {
     const stub = stubWith(makePayload())
 
     const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about?draft=true')))
-    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input.draft).toBe(true)
+    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input?.draft).toBe(true)
     expect(result.draftMarker).toBeNull()
   })
 

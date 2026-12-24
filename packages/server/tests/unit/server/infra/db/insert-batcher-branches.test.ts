@@ -1,6 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   DEFAULT_MAX_BUFFER_SIZE,
   InsertBatcher,
@@ -10,6 +9,7 @@ import {
 } from '@kobato/server/infra/db/insert-batcher'
 import { __getLifecycleContainer } from '@kobato/server/infra/lifecycle'
 import { __clearLogCaptureForTests, __logCaptureForTests, getLogger } from '@kobato/server/infra/logger'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -35,7 +35,7 @@ afterAll(() => {
 })
 
 function fakeDb(): Database {
-  return unsafeCast<Database>({})
+  return drizzle.mock()
 }
 
 const log = getLogger('insert-batcher-test')

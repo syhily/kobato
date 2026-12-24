@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 class FakeQuery extends Promise<unknown[]> {
@@ -69,17 +69,6 @@ class FakeQuery extends Promise<unknown[]> {
   }
 }
 
-function fakeDb(rows: unknown[] = []): Database {
-  const query = new FakeQuery().withRows(rows)
-  return unsafeCast<Database>({
-    select: () => query.select(),
-    insert: () => query.insert(),
-    update: () => query.update(),
-    delete: () => query.delete(),
-    transaction: (fn: (tx: Database) => unknown) => fn(fakeDb(rows)),
-  })
-}
-
 import {
   commentCountsByOwnerIds,
   consumeLikeAndDecrement,
@@ -89,6 +78,17 @@ import {
   purgeOldLikeTokens,
   recordLikeAndCount,
 } from '@kobato/db/sqlite/operations/engagement/like'
+
+function fakeDb(rows: unknown[] = []): Database {
+  const query = new FakeQuery().withRows(rows)
+  return Object.assign(drizzle.mock(), {
+    select: () => query.select(),
+    insert: () => query.insert(),
+    update: () => query.update(),
+    delete: () => query.delete(),
+    transaction: (fn: (tx: Database) => unknown) => fn(fakeDb(rows)),
+  })
+}
 
 describe('like operations', () => {
   beforeEach(() => {

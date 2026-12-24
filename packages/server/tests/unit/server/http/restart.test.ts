@@ -1,5 +1,4 @@
 import type { ServerType } from '@hono/node-server'
-import type { Database } from '@kobato/db/sqlite/database'
 import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -17,6 +16,7 @@ import {
   setServerPhase,
 } from '@kobato/server/infra/lifecycle'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Server as NodeHttpServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,7 +40,7 @@ const serveMock = vi.mocked(serve)
 function fakeRestartInputs(app: RestartInputs['app']): RestartInputs {
   return {
     app,
-    getDb: () => unsafeCast<Database>({}),
+    getDb: () => drizzle.mock(),
     refreshSettings: () => Promise.resolve(undefined),
     replaySteps: [],
   }
@@ -132,7 +132,7 @@ describe('server/http/restart — the boot-step replay', () => {
     const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
       app: fakeApp,
-      getDb: () => unsafeCast<Database>({}),
+      getDb: () => drizzle.mock(),
       refreshSettings: () => {
         order.push('refresh')
         return Promise.resolve(undefined)
@@ -163,7 +163,7 @@ describe('server/http/restart — the boot-step replay', () => {
     const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
       app: fakeApp,
-      getDb: () => unsafeCast<Database>({}),
+      getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.reject(new Error('refresh failed')),
       replaySteps: [{ name: 'job-registry', run: replay }],
     })
@@ -179,7 +179,7 @@ describe('server/http/restart — the boot-step replay', () => {
     const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
       app: fakeApp,
-      getDb: () => unsafeCast<Database>({}),
+      getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: [
         { name: 'a', run: () => Promise.reject(new Error('boom')) },
@@ -212,7 +212,7 @@ describe('server/http/restart — the boot-step replay', () => {
     const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
       app: fakeApp,
-      getDb: () => unsafeCast<Database>({}),
+      getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: RESTART_REPLAY_STEPS,
     })
@@ -230,7 +230,7 @@ describe('server/http/restart — the boot-step replay', () => {
     const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
       app: fakeApp,
-      getDb: () => unsafeCast<Database>({}),
+      getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.reject(new Error('refresh failed')),
       replaySteps: RESTART_REPLAY_STEPS,
     })

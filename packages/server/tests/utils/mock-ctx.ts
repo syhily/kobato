@@ -3,9 +3,8 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
-import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
+import { createSession } from '@kobato/server/domains/auth/session-storage'
+import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 
 export interface MockCtxOptions {
   userId?: string
@@ -21,26 +20,16 @@ export interface MockCtxOptions {
   settings?: BlogSettingsBundle | null
 }
 
-function makeSessionStub(
-  user: { id: string; name: string; email: string; website: string | null; role: string } | undefined,
-  sessionId: string,
-  csrfToken?: string,
-) {
-  return unsafeCast<HandlerContext['session']>({
-    id: sessionId,
-    get: (key: string) => {
-      if (key === 'user') {
-        return user
-      }
-      if (key === 'csrfToken') {
-        return csrfToken
-      }
-      return undefined
-    },
-    set: () => undefined,
-    unset: () => undefined,
-    flash: () => undefined,
-  })
+function contextInput(opts: MockCtxOptions) {
+  return {
+    request: new Request(opts.url ?? 'http://localhost/rpc', {
+      headers: { ...(opts.cookie === undefined ? undefined : { Cookie: opts.cookie }), ...opts.headers },
+    }),
+    clientAddress: opts.clientAddress ?? '127.0.0.1',
+    ...(opts.db === undefined ? {} : { db: opts.db }),
+    localization: opts.localization,
+    settings: opts.settings,
+  }
 }
 
 export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
@@ -51,49 +40,17 @@ export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
     website: null,
     role: opts.role ?? 'admin',
   }
-  const request = new Request(opts.url ?? 'http://localhost/rpc', {
-    headers: { ...(opts.cookie === undefined ? undefined : { Cookie: opts.cookie }), ...opts.headers },
+  const session = createSession(opts.sessionId ?? 'session-1', {
+    user: sessionUser,
+    ...(opts.csrfToken === undefined ? {} : { csrfToken: opts.csrfToken }),
   })
-  const accessors = lazyAppAccessors(opts)
-  return {
-    request,
-    requestFacts: extractRequestFacts(request),
-    session: makeSessionStub(sessionUser, opts.sessionId ?? 'session-1', opts.csrfToken),
-    viewer: sessionUser,
-    clientAddress: opts.clientAddress ?? '127.0.0.1',
-    url: new URL(opts.url ?? 'http://localhost/rpc'),
-    cspNonce: 'mock-nonce',
-    responseHeaders: new Headers(),
-    db: opts.db ?? unsafeCast<Database>({}),
-    get settings() {
-      return accessors.settings
-    },
-    get localization() {
-      return accessors.localization
-    },
-  }
+  return makeRequestContext({ ...contextInput(opts), session, user: sessionUser })
 }
 
 export function makePublicCtx(opts: MockCtxOptions = {}): HandlerContext {
-  const request = new Request(opts.url ?? 'http://localhost/rpc', {
-    headers: { ...(opts.cookie === undefined ? undefined : { Cookie: opts.cookie }), ...opts.headers },
-  })
-  const accessors = lazyAppAccessors(opts)
-  return {
-    request,
-    requestFacts: extractRequestFacts(request),
-    session: makeSessionStub(undefined, opts.sessionId ?? 'session-1', opts.csrfToken),
-    viewer: null,
-    clientAddress: opts.clientAddress ?? '127.0.0.1',
-    url: new URL(opts.url ?? 'http://localhost/rpc'),
-    cspNonce: 'mock-nonce',
-    responseHeaders: new Headers(),
-    db: opts.db ?? unsafeCast<Database>({}),
-    get settings() {
-      return accessors.settings
-    },
-    get localization() {
-      return accessors.localization
-    },
-  }
+  const session = createSession(
+    opts.sessionId ?? 'session-1',
+    opts.csrfToken === undefined ? {} : { csrfToken: opts.csrfToken },
+  )
+  return makeRequestContext({ ...contextInput(opts), session, user: null })
 }

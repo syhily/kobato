@@ -1,4 +1,3 @@
-import type { Database } from '@kobato/db/sqlite/database'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { ServerPhase } from '@kobato/server/infra/lifecycle'
 
@@ -14,6 +13,7 @@ import {
 import { readyHandler } from '@kobato/server/http/ready'
 import { __getLifecycleContainer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Hono } from 'hono'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -25,7 +25,7 @@ function wireNoopMachine(): void {
   const deps: RestoreMachineDeps = {
     drain: () => undefined,
     prepareForSwap: () => undefined,
-    reopenAfterSwap: async () => unsafeCast<Database>({}),
+    reopenAfterSwap: async () => drizzle.mock(),
     complete: async () => undefined,
   }
   wireRestoreMachine(deps)

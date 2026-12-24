@@ -165,7 +165,7 @@ describe('routes/tag.list loader', () => {
     await tagLoader(args(stub, new Request('http://localhost/tags/typescript'), { slug: 'typescript' }))
 
     const calls = stubCallsFor(stub, 'public.content.posts.list')
-    expect(calls[0]?.input.scope).toEqual({ type: 'tag', slug: 'typescript' })
+    expect(calls[0]?.input?.scope).toEqual({ type: 'tag', slug: 'typescript' })
   })
 
   it('relays hidden tag posts untouched for public visitors', async () => {

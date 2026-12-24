@@ -286,7 +286,7 @@ describe('routes/page.detail loader', () => {
     )
 
     const result = await pageLoader(args(stub, new Request('http://localhost/about?draft=true'), { slug: 'about' }))
-    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input.draft).toBe(true)
+    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input?.draft).toBe(true)
     expect(loaderHeaders(result).ETag).toBeUndefined()
   })
 
@@ -294,7 +294,7 @@ describe('routes/page.detail loader', () => {
     const stub = createStubKobato(detailHandlers('public.content.pages.bySlug', makePagePayload()))
 
     await pageLoader(args(stub, new Request('http://localhost/about'), { slug: 'about' }))
-    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input.draft).toBe(false)
+    expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input?.draft).toBe(false)
   })
 })
 

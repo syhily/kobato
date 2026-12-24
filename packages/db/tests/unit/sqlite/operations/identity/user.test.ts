@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { describe, expect, it, vi } from 'vitest'
 
 const SAFE_USER_COLUMNS = [
@@ -23,7 +23,7 @@ const SAFE_USER_COLUMNS = [
 
 function createSelectCapture(rows: unknown[]) {
   const captured: { projections: Record<string, unknown>[] } = { projections: [] }
-  const db = unsafeCast<Database>({
+  const db: Database = Object.assign(drizzle.mock(), {
     select: vi.fn((projection: Record<string, unknown>) => {
       captured.projections.push(projection)
       return {

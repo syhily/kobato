@@ -4,10 +4,10 @@ import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/sessi
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
 import { regularSession } from '@kobato/server/tests/utils/session'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 
 export interface MakeRequestContextOptions {
   request?: Request
@@ -25,12 +25,12 @@ export function makeRequestContext({
   session = regularSession(),
   user,
   clientAddress = '127.0.0.1',
-  db,
+  db = drizzle.mock(),
   cspNonce = 'test-csp-nonce',
   localization,
   settings,
 }: MakeRequestContextOptions = {}): HandlerContext {
-  const resolvedUser = user === undefined ? (unsafeCast<SessionUser | undefined>(session?.data?.user) ?? null) : user
+  const resolvedUser = user === undefined ? (session.get('user') ?? null) : user
   const accessors = lazyAppAccessors({ localization, settings })
   return {
     request,
@@ -40,7 +40,7 @@ export function makeRequestContext({
     clientAddress,
     url: new URL(request.url),
     requestFacts: extractRequestFacts(request),
-    db: unsafeCast<Database>(db ?? {}),
+    db,
     cspNonce,
     get settings() {
       return accessors.settings

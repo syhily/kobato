@@ -1,8 +1,6 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { MemoryCacheStore } from '@kobato/server/infra/cache/memory-store'
 import { RateLimitWindowStore } from '@kobato/server/infra/rate-limit'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {
@@ -78,7 +76,7 @@ describe('infra/shared-instance — module state isolation vs process sharing', 
     const deps = {
       drain: async () => undefined,
       prepareForSwap: async () => undefined,
-      reopenAfterSwap: async () => unsafeCast<Database>({ fake: 'db' }),
+      reopenAfterSwap: async () => drizzle.mock(),
       complete: async () => undefined,
     }
     return import('@kobato/server/domains/backup/restore-machine').then(({ RestoreMachine }) => {

@@ -1,6 +1,8 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { SqliteEngine } from '@kobato/db/sqlite/database'
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { drizzle } from 'drizzle-orm/node-sqlite'
+import { DatabaseSync } from 'node:sqlite'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const fileStoreMock = vi.hoisted(() => ({
   sweepBucket: vi.fn<(bucket: string, now?: number, maxBytes?: number) => Promise<void>>(),
@@ -8,11 +10,10 @@ const fileStoreMock = vi.hoisted(() => ({
 
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 
 const where = vi.fn().mockResolvedValue(undefined)
-const db = { delete: vi.fn(() => ({ where })) }
+const db = Object.assign(drizzle.mock(), { delete: vi.fn(() => ({ where })) })
 
 const { setJobHandleGetter, startAllRegisteredJobs, stopAllScheduledJobs } =
   await import('@kobato/server/infra/job-registry')
@@ -22,9 +23,14 @@ const { CACHE_DECLARATIONS } = await import('@kobato/api/floor/settings/cache-re
 
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000
 
+const handleClient = new DatabaseSync(':memory:')
+function handleFor(database: SqliteEngine['db']): SqliteEngine {
+  return { db: database, client: handleClient, path: ':memory:', inMemory: true, closed: false }
+}
+
 let currentDb = db
-setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
-wireJobRunRecorder({ getDb: () => unsafeCast<never>(currentDb) })
+setJobHandleGetter({ getDatabaseHandle: () => handleFor(currentDb) })
+wireJobRunRecorder({ getDb: () => currentDb })
 
 describe('kv-maintenance scheduler', () => {
   beforeEach(() => {
@@ -40,6 +46,10 @@ describe('kv-maintenance scheduler', () => {
     stopAllScheduledJobs()
   })
 
+  afterAll(() => {
+    handleClient.close()
+  })
+
   it('sweeps both auth tables and every cache bucket when the hourly timer fires', async () => {
     startAllRegisteredJobs()
     expect(vi.getTimerCount()).toBe(1)
@@ -53,7 +63,9 @@ describe('kv-maintenance scheduler', () => {
   it('resolves the db lazily at fire time, not at schedule time', async () => {
     startAllRegisteredJobs()
 
-    const freshDb = { delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })) }
+    const freshDb = Object.assign(drizzle.mock(), {
+      delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })),
+    })
     currentDb = freshDb
 
     await vi.advanceTimersByTimeAsync(SWEEP_INTERVAL_MS)
@@ -96,8 +108,8 @@ describe('sweepExpiredKvEntries', () => {
 
   it('issues one delete per auth table and sweeps every declared bucket', async () => {
     const localWhere = vi.fn().mockResolvedValue(undefined)
-    const localDb = { delete: vi.fn(() => ({ where: localWhere })) }
-    await sweepExpiredKvEntries(unsafeCast<Database>(localDb))
+    const localDb = Object.assign(drizzle.mock(), { delete: vi.fn(() => ({ where: localWhere })) })
+    await sweepExpiredKvEntries(localDb)
     expect(localDb.delete).toHaveBeenCalledTimes(2)
     expect(localWhere).toHaveBeenCalledTimes(2)
     expect(fileStoreMock.sweepBucket.mock.calls.map(([bucket]) => bucket)).toEqual(
@@ -106,8 +118,10 @@ describe('sweepExpiredKvEntries', () => {
   })
 
   it('bounds only the image variant bucket with a byte cap', async () => {
-    const localDb = { delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })) }
-    await sweepExpiredKvEntries(unsafeCast<Database>(localDb))
+    const localDb = Object.assign(drizzle.mock(), {
+      delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })),
+    })
+    await sweepExpiredKvEntries(localDb)
     const capsByBucket = new Map(fileStoreMock.sweepBucket.mock.calls.map(([bucket, , maxBytes]) => [bucket, maxBytes]))
     expect(capsByBucket.get('imageVariant')).toBe(512 * 1024 * 1024)
     for (const declaration of CACHE_DECLARATIONS) {
@@ -125,9 +139,11 @@ describe('sweepExpiredKvEntries', () => {
         throw new Error('bucket unreadable')
       }
     })
-    const localDb = { delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })) }
+    const localDb = Object.assign(drizzle.mock(), {
+      delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })),
+    })
 
-    await expect(sweepExpiredKvEntries(unsafeCast<Database>(localDb))).resolves.toBeUndefined()
+    await expect(sweepExpiredKvEntries(localDb)).resolves.toBeUndefined()
     expect(fileStoreMock.sweepBucket).toHaveBeenCalledTimes(CACHE_DECLARATIONS.length)
     expect(
       __logCaptureForTests().some(

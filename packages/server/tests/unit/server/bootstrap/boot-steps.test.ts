@@ -1,12 +1,12 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { runBootSteps, type BootStep } from '@kobato/server/bootstrap/boot-steps'
 import { __installDevHostStateForTests, __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { afterEach, describe, expect, it } from 'vitest'
 
 function recordingCtx(): { db: Database } {
-  return { db: unsafeCast<Database>({}) }
+  return { db: drizzle.mock() }
 }
 
 afterEach(() => {

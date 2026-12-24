@@ -1,4 +1,3 @@
-import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/request-context'
@@ -8,6 +7,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -134,7 +134,7 @@ describe('createApiApp', () => {
       clientAddress: '127.0.0.1',
       url: new URL('http://localhost/rpc/test'),
       requestFacts: extractRequestFacts(new Request('http://localhost/rpc/test', { method: 'POST' })),
-      db: unsafeCast<Database>({}),
+      db: drizzle.mock(),
       cspNonce: 'test-csp-nonce',
       settings: snapshot().settings,
       localization: snapshot().localization,

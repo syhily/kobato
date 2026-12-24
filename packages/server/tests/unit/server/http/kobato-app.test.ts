@@ -1,11 +1,11 @@
 import type { ServerType } from '@hono/node-server'
-import type { Database } from '@kobato/db/sqlite/database'
 import type { AddressInfo } from 'node:net'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { serverConfig } from '@kobato/server/infra/config'
 import { HTTP_SERVER_OPTIONS } from '@kobato/server/infra/http/listener'
 import { root } from '@kobato/server/infra/logger'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@hono/node-server', () => ({
@@ -100,7 +100,7 @@ describe('listenKobato', () => {
     listenKobato(app)
     configureRestart({
       app,
-      getDb: () => unsafeCast<Database>({}),
+      getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: [],
     })

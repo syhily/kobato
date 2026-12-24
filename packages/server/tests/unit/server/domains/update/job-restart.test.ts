@@ -1,8 +1,8 @@
 import type { ServerType } from '@hono/node-server'
-import type { Database } from '@kobato/db/sqlite/database'
 import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Server as NodeHttpServer } from 'node:http'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -96,7 +96,7 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
     container.httpServer = listeningServer()
     container.restartInputs = {
       app: unsafeCast<RestartInputs['app']>({ fetch: vi.fn() }),
-      getDb: () => unsafeCast<Database>({}),
+      getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: [],
     }

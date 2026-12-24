@@ -16,7 +16,7 @@ afterEach(() => {
 export interface StubbedKobato {
   calls: InstalledStubKobatoFetch['calls']
   requests: InstalledStubKobatoFetch['requests']
-  callsFor(path: StubRoute): Record<string, unknown>[]
+  callsFor(path: StubRoute): (Record<string, unknown> | undefined)[]
 }
 
 export function installStubKobato(handlers: Partial<Record<StubRoute, StubHandler>>): StubbedKobato {

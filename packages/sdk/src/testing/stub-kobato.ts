@@ -19,7 +19,7 @@ export type StubRoute = ContractLeafPaths<typeof apiContract>
 
 export interface StubCall {
   path: StubRoute
-  input: Record<string, unknown>
+  input: Record<string, unknown> | undefined
 }
 
 export type StubHandler = (input: Record<string, unknown>) => unknown
@@ -42,27 +42,59 @@ export interface StubKobato {
   calls: StubCall[]
 }
 
+const STUB_ROUTES = new Set<string>()
+collectLeafPaths(apiContract, [], STUB_ROUTES)
+
+function collectLeafPaths(node: unknown, prefix: string[], out: Set<string>): void {
+  if (node === null || typeof node !== 'object') {
+    return
+  }
+  if ('~orpc' in node) {
+    out.add(prefix.join('.'))
+    return
+  }
+  for (const [key, child] of Object.entries(node)) {
+    collectLeafPaths(child, [...prefix, key], out)
+  }
+}
+
+function isStubRoute(path: string): path is StubRoute {
+  return STUB_ROUTES.has(path)
+}
+
+type StubRouterNode = Record<string, AnyRouter>
+
+function isStubRouterNode(value: unknown): value is StubRouterNode {
+  return isRecord(value) && !('~orpc' in value)
+}
+
 function buildStubRpcHandler(routes: Partial<Record<StubRoute, StubHandler>>, calls: StubCall[]) {
-  const root: Record<string, unknown> = {}
+  const root: StubRouterNode = {}
   for (const [path, handle] of Object.entries(routes)) {
+    if (handle === undefined) {
+      continue
+    }
     const segments = path.split('.')
-    const routePath = unsafeCast<StubRoute>(path)
-    let node = root
+    if (!isStubRoute(path)) {
+      throw new Error(`unknown stub route: ${path}`)
+    }
+    let node: StubRouterNode = root
     for (const segment of segments.slice(0, -1)) {
       const next: unknown = node[segment]
-      if (next !== undefined && !isRecord(next)) {
+      if (next !== undefined && !isStubRouterNode(next)) {
         throw new Error(`stub route segment ${segment} collides with a non-object node`)
       }
-      const nextNode: Record<string, unknown> = isRecord(next) ? next : {}
+      const nextNode: StubRouterNode = isStubRouterNode(next) ? next : {}
       node[segment] = nextNode
       node = nextNode
     }
     node[segments[segments.length - 1]!] = os.handler(({ input }) => {
-      calls.push({ path: routePath, input: unsafeCast<Record<string, unknown>>(input) })
-      return handle(unsafeCast<Record<string, unknown>>(input))
+      const inputRecord = isRecord(input) ? input : {}
+      calls.push({ path, input: input === undefined ? undefined : inputRecord })
+      return handle(inputRecord)
     })
   }
-  return new RPCHandler(unsafeCast<AnyRouter>(root))
+  return new RPCHandler(root)
 }
 
 function stubRoutes(handlers: Partial<Record<StubRoute, StubHandler>>): Partial<Record<StubRoute, StubHandler>> {

@@ -1,9 +1,8 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { seedMetric } from '@kobato/server/tests/utils/db'
 import { regularSession } from '@kobato/server/tests/utils/session'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const commentPublicQuery = await import('@kobato/server/domains/comments/public-query')
@@ -31,7 +30,7 @@ const POST_TIMING = { type: 'post' as const, ownerId: 1 }
 const POST_EMPTY = { type: 'post' as const, ownerId: 2 }
 const POST_ONE_UPSERT = { type: 'post' as const, ownerId: 3 }
 
-const mockDb = unsafeCast<Database>({})
+const mockDb = drizzle.mock()
 
 function deferred<T>() {
   let resolve!: (value: T) => void

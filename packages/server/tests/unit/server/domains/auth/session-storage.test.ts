@@ -1,4 +1,3 @@
-import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSessionData } from '@kobato/server/domains/auth/session-storage'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -12,6 +11,7 @@ import {
   wireSessionStorageDb,
 } from '@kobato/server/domains/auth/session-storage'
 import { serverConfig } from '@kobato/server/infra/config'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { createCookie, createSessionStorage, type Cookie } from 'react-router'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -34,7 +34,7 @@ vi.mock('@kobato/db/sqlite/operations/identity/session', () => ({
 }))
 
 beforeAll(() => {
-  wireSessionStorageDb({ getDb: () => unsafeCast<Database>({}) })
+  wireSessionStorageDb({ getDb: () => drizzle.mock() })
 })
 
 beforeEach(() => {

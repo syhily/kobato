@@ -1,9 +1,9 @@
 import type { ServerType } from '@hono/node-server'
-import type { Database } from '@kobato/db/sqlite/database'
 import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 import type { AddressInfo } from 'node:net'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Server as NodeHttpServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -43,7 +43,7 @@ function fakeNodeServer(onClose: () => void): NodeHttpServer {
 function restartInputs(): RestartInputs {
   return {
     app: unsafeCast<RestartInputs['app']>({ fetch: { bind: vi.fn(() => vi.fn()) } }),
-    getDb: () => unsafeCast<Database>({ id: 'db' }),
+    getDb: () => drizzle.mock(),
     refreshSettings: vi.fn(() => Promise.resolve(undefined)),
     replaySteps: [],
   }
@@ -180,7 +180,7 @@ describe('lifecycle', () => {
         }),
       },
     })
-    const db = unsafeCast<Database>({ id: 'db' })
+    const db = drizzle.mock()
     const refresh = vi.fn(() => {
       order.push('refresh')
       return Promise.resolve(undefined)
@@ -221,7 +221,7 @@ describe('lifecycle', () => {
   it('runs refresh settings during restart and continues on failure', async () => {
     const fakeServer = unsafeCast<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
     const refresh = vi.fn().mockRejectedValue(new Error('refresh failed'))
-    const db = unsafeCast<Database>({ id: 'db' })
+    const db = drizzle.mock()
     configureRestart({ app: restartInputs().app, getDb: () => db, refreshSettings: refresh, replaySteps: [] })
     setHttpServer(fakeServer)
     serveMock.mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))

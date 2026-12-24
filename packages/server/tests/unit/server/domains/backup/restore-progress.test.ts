@@ -1,6 +1,3 @@
-import type { Database } from '@kobato/db/sqlite/database'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   resetRestoreMachine,
   startRestoreJob,
@@ -14,13 +11,14 @@ import {
   reportStagingProgress,
   resetStagingProgress,
 } from '@kobato/server/domains/backup/restore-progress'
+import { drizzle } from 'drizzle-orm/node-sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function wireIdleMachine() {
   wireRestoreMachine({
     drain: vi.fn(async () => undefined),
     prepareForSwap: vi.fn(async () => undefined),
-    reopenAfterSwap: vi.fn(async () => unsafeCast<Database>({})),
+    reopenAfterSwap: vi.fn(async () => drizzle.mock()),
     complete: vi.fn(async () => undefined),
   })
 }
@@ -59,7 +57,7 @@ describe('restore progress projection', () => {
     wireRestoreMachine({
       drain: vi.fn(async () => undefined),
       prepareForSwap: vi.fn(async () => undefined),
-      reopenAfterSwap: vi.fn(async () => unsafeCast<Database>({})),
+      reopenAfterSwap: vi.fn(async () => drizzle.mock()),
       complete,
     })
     expect(tryBeginRestore()).toBe(true)
