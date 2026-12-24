@@ -1,7 +1,7 @@
 import type { FindAvatarOutput } from '@kobato/api/contracts/public/avatar'
 import type {
   CommentItemWire as CommentItemType,
-  ReplyCommentInput,
+  CommentReplyInput,
   ReplyCommentOutput,
 } from '@kobato/api/contracts/public/comments'
 import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
@@ -72,7 +72,7 @@ export function CommentReplyForm({
 
   const reply = useMutation({
     ...orpcQuery.public.comments.replyComment.mutationOptions(),
-    onSuccess: (data: ReplyCommentOutput, variables: ReplyCommentInput) => {
+    onSuccess: (data: ReplyCommentOutput, variables: CommentReplyInput) => {
       setSubmitError(null)
       onReplied(data.comment, replyToId)
       if (!user) {
@@ -124,7 +124,7 @@ export function CommentReplyForm({
     const email = readFormString(data, 'email') ?? user?.email ?? guestProfile?.email ?? ''
     const link = readFormString(data, 'link') ?? guestProfile?.link ?? ''
     const subtitle = readFormString(data, 'subtitle') ?? ''
-    const payload: ReplyCommentInput = {
+    const payload: CommentReplyInput = {
       page_key: commentKey,
       name,
       email,

@@ -45,8 +45,6 @@ export type AdminCommentWire = z.output<typeof adminCommentDto>
 
 export type AdminPendingKind = 'all' | 'approval' | 'deletion'
 
-export type ListPendingDashboardOutput = AdminPendingDashboardDto
-
 export const adminCommentIdInput = z.object({ commentId: z.string().trim() })
 export type AdminCommentIdInput = z.output<typeof adminCommentIdInput>
 

@@ -171,8 +171,6 @@ export interface CommentReq {
 
 export type CommentReplyInput = z.input<typeof commentReplySchema>
 
-export type ReplyCommentInput = CommentReplyInput
-
 export type CommentRidInput = z.output<typeof commentRidSchema>
 
 export type CommentEditInput = z.output<typeof commentEditInputSchema>

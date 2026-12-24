@@ -1,4 +1,4 @@
-import type { AdminPendingItemDto, ListPendingDashboardOutput } from '@kobato/api/contracts/admin/comments'
+import type { AdminPendingDashboardDto, AdminPendingItemDto } from '@kobato/api/contracts/admin/comments'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
@@ -20,7 +20,7 @@ const PAGE_SIZE = 3
 const ROW_DATE_FORMAT = 'LL-dd HH:mm'
 
 export interface PendingModerationPanelProps {
-  initial: ListPendingDashboardOutput
+  initial: AdminPendingDashboardDto
   emptyStateLineId: UiMessageId
 }
 

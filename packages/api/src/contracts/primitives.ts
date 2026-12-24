@@ -55,7 +55,6 @@ export const uploadIdInputSchema = z.object({ id: z.uuid() })
 export type UploadIdInput = z.output<typeof uploadIdInputSchema>
 
 export const uploadStatusInputSchema = uploadIdInputSchema
-export type UploadStatusInput = UploadIdInput
 
 export const uploadStatusOutputSchema = z.object({
   offset: z.int().nonnegative(),
@@ -71,7 +70,6 @@ export const uploadAppendOutputSchema = z.object({ offset: z.int().nonnegative()
 export type UploadAppendOutput = z.output<typeof uploadAppendOutputSchema>
 
 export const uploadTerminateInputSchema = uploadIdInputSchema
-export type UploadTerminateInput = UploadIdInput
 
 const safeBoolean = z
   .union([z.literal('true'), z.literal('false'), z.boolean()])

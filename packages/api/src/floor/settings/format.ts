@@ -113,21 +113,25 @@ function hasComponentOptions(options: Intl.DateTimeFormatOptions): boolean {
   ].some((key) => key in options)
 }
 
+function formatDateTimeWithDefaults(
+  value: Date | string,
+  options: DateFormatOptions,
+  defaultStyle: Pick<Intl.DateTimeFormatOptions, 'dateStyle' | 'timeStyle'>,
+): string {
+  const { locale, timeZone, ...rest } = options
+  const style = hasComponentOptions(rest) ? {} : defaultStyle
+  return dateTimeFormatter(locale, { ...style, ...rest, timeZone }).format(toDate(value))
+}
+
 export function formatDate(value: Date | string, options: DateFormatOptions): string {
-  const { locale, timeZone, ...rest } = options
-  const style = hasComponentOptions(rest) ? {} : { dateStyle: 'short' as const }
-  return dateTimeFormatter(locale, { ...style, ...rest, timeZone }).format(toDate(value))
+  return formatDateTimeWithDefaults(value, options, { dateStyle: 'short' })
 }
 
-export type DateTimeFormatOptions = DateFormatOptions
-
-export function formatDateTime(value: Date | string, options: DateTimeFormatOptions): string {
-  const { locale, timeZone, ...rest } = options
-  const style = hasComponentOptions(rest) ? {} : { dateStyle: 'short' as const, timeStyle: 'short' as const }
-  return dateTimeFormatter(locale, { ...style, ...rest, timeZone }).format(toDate(value))
+export function formatDateTime(value: Date | string, options: DateFormatOptions): string {
+  return formatDateTimeWithDefaults(value, options, { dateStyle: 'short', timeStyle: 'short' })
 }
 
-export function formatIsoDateTimeSafe(iso: string, options: DateTimeFormatOptions): string {
+export function formatIsoDateTimeSafe(iso: string, options: DateFormatOptions): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) {
     return iso
