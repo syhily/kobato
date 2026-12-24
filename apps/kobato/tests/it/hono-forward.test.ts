@@ -2,7 +2,7 @@ import type { ServerType } from '@hono/node-server'
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
-import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
+import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'

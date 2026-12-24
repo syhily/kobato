@@ -1,9 +1,9 @@
-import type { KobatoHonoOptions } from '@kobato/sdk/options'
+import type { KobatoHonoOptions } from '@kobato/sdk/server/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { commonErrorStatus } from '@kobato/api/client/rpc-serialization'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { createRelayClient, readCappedBody } from '@kobato/sdk/relay-shared'
+import { createRelayClient, readCappedBody } from '@kobato/sdk/server/relay-shared'
 import { ORPCError, ResponseError } from '@orpc/client'
 import { defineMiddleware } from 'hono/handler'
 

@@ -1,7 +1,7 @@
 import type { ServerType } from '@hono/node-server'
 
 import { serve } from '@hono/node-server'
-import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
+import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { Hono } from 'hono'
 
 export interface ReferenceFrontOptions {

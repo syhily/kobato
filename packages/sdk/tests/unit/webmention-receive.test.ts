@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
+import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { Hono } from 'hono'

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createSchemeFix } from '@kobato/sdk/scheme-fix'
+import { createSchemeFix } from '@kobato/sdk/server/scheme-fix'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 

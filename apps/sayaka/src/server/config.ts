@@ -1,4 +1,4 @@
-import type { KobatoHonoOptions } from '@kobato/sdk/options'
+import type { KobatoHonoOptions } from '@kobato/sdk/server/options'
 
 import { DEFAULT_REQUEST_TIMEOUT_MS } from '@kobato/api/client/request-timeout'
 import { isValidTrustedProxyEntry } from '@kobato/api/floor/auth/trusted-proxy'

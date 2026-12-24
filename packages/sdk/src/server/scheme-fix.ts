@@ -1,4 +1,4 @@
-import type { KobatoHonoOptions } from '@kobato/sdk/options'
+import type { KobatoHonoOptions } from '@kobato/sdk/server/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { getDirectRemoteAddress, isLoopbackAddress } from '@kobato/api/client/client-address'

@@ -11,13 +11,11 @@
 
 - Put wire vocabulary and pure derivations shared by both sides in `api`, front-end-only composition in `sdk`, backend
   behavior in `server`, persistence in `db`, and application-specific behavior in its owning app. Prefer the owning
-  domain over a new shared layer.
+  domain over a new shared layer. Hono adapters live only in `@kobato/sdk/server/*`.
 - Preserve deployed public, feed, image, WordPress-compatibility, and pagination URLs unless the user explicitly
   requests a breaking change.
-- Intra-package imports use full package paths (`@kobato/...`) in `packages/*` and `tools/*` (only `./+types/...` is exempt);
-  `apps/kobato` and `apps/sayaka` use `@/`.
-- Intra-package imports use full package paths (`@kobato/...`) in `packages/*` and `tools/*` (only `./+types/...` is exempt);
-  `apps/kobato` and `apps/sayaka` use `@/`.
+- Intra-package imports use full package paths (`@kobato/...`) in `packages/*` and `tools/*` (only `./+types/...` is
+  exempt); `apps/kobato` and `apps/sayaka` use `@/`.
 
 ## Runtime judgment
 

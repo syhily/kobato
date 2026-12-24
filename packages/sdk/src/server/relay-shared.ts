@@ -1,5 +1,5 @@
 import type { KobatoServerClient } from '@kobato/api/client/create-server-client'
-import type { KobatoHonoOptions } from '@kobato/sdk/options'
+import type { KobatoHonoOptions } from '@kobato/sdk/server/options'
 import type { Context } from 'hono'
 import type { BlankEnv } from 'hono/types'
 

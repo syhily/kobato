@@ -387,6 +387,25 @@ describe('package DAG', () => {
     }
   })
 
+  it('keeps Hono server middleware in @kobato/sdk/server/* and out of browser-facing sdk modules', () => {
+    const offenders: string[] = []
+    for (const file of model.sourceFiles('packages/sdk/src')) {
+      const isServerModule = file.startsWith('packages/sdk/src/server/')
+      for (const specifier of specifiersOf(file)) {
+        const importsHono = specifier === 'hono' || specifier.startsWith('hono/')
+        const importsServerEntry = specifier.startsWith('@kobato/sdk/server/')
+        if (!isServerModule && (importsHono || importsServerEntry)) {
+          offenders.push(`${file}: ${specifier}`)
+        }
+      }
+    }
+    expect(
+      offenders,
+      'Hono middleware and KobatoHonoOptions belong only in packages/sdk/src/server (@kobato/sdk/server/*); ' +
+        'browser and shared sdk modules must stay Hono-free',
+    ).toEqual([])
+  })
+
   it('@kobato/sdk takes its facts as options and never reads an environment variable', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('packages/sdk/src')) {

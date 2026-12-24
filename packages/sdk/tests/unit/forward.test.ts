@@ -1,4 +1,4 @@
-import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/options'
+import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/server/options'
 
 // @vitest-environment node
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -7,7 +7,7 @@ import {
   createForwardKobatoFamilies,
   isForwardedPath,
   stripHopByHopResponseHeaders,
-} from '@kobato/sdk/forward'
+} from '@kobato/sdk/server/forward'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

@@ -22,7 +22,44 @@ export interface StubCall {
   input: Record<string, unknown> | undefined
 }
 
-export type StubHandler = (input: Record<string, unknown>) => unknown
+export interface StubRequestContext {
+  request: Request
+  responseHeaders: Headers
+}
+
+export type StubHandler = (input: Record<string, unknown>, context: StubRequestContext) => unknown
+
+export function stubWithEtag(
+  etag: string,
+  body: unknown,
+): (input: Record<string, unknown>, context: StubRequestContext) => unknown {
+  return (_input, { responseHeaders }) => {
+    responseHeaders.set('ETag', etag)
+    return body
+  }
+}
+
+export function conditionalStubResponse(
+  etag: string,
+  body: unknown,
+): (input: Record<string, unknown>, context: StubRequestContext) => unknown {
+  return (_input, { request, responseHeaders }) => {
+    responseHeaders.set('ETag', etag)
+    const ifNoneMatch = request.headers.get('if-none-match')
+    if (
+      ifNoneMatch !== null &&
+      (ifNoneMatch === etag ||
+        ifNoneMatch === '*' ||
+        ifNoneMatch
+          .split(',')
+          .map((s) => s.trim())
+          .includes(etag))
+    ) {
+      return { kind: 'not-modified', etag }
+    }
+    return body
+  }
+}
 
 export const STUB_BOOTSTRAP: ContentBootstrapOutput = {
   admin: false,
@@ -40,6 +77,7 @@ export interface StubKobato {
   client: KobatoServerClient['client']
   takeResourceStream: KobatoServerClient['takeResourceStream']
   calls: StubCall[]
+  setInboundRequest: (request: Request) => void
 }
 
 const STUB_ROUTES = new Set<string>()
@@ -88,13 +126,28 @@ function buildStubRpcHandler(routes: Partial<Record<StubRoute, StubHandler>>, ca
       node[segment] = nextNode
       node = nextNode
     }
-    node[segments[segments.length - 1]!] = os.handler(({ input }) => {
+    node[segments[segments.length - 1]!] = os.$context<StubRequestContext>().handler(async ({ input, context }) => {
       const inputRecord = isRecord(input) ? input : {}
       calls.push({ path, input: input === undefined ? undefined : inputRecord })
-      return handle(inputRecord)
+      return handle(inputRecord, context)
     })
   }
   return new RPCHandler(root)
+}
+
+async function handleStubRpc(rpcHandler: ReturnType<typeof buildStubRpcHandler>, request: Request): Promise<Response> {
+  const responseHeaders = new Headers()
+  const result = await rpcHandler.handle(request, { prefix: '/rpc', context: { request, responseHeaders } })
+  const response = result.response ?? new Response('no matching stub procedure', { status: 404 })
+  const merged = new Headers(response.headers)
+  responseHeaders.forEach((value, key) => {
+    if (key.toLowerCase() === 'set-cookie') {
+      merged.append(key, value)
+    } else {
+      merged.set(key, value)
+    }
+  })
+  return new Response(response.body, { status: response.status, headers: merged })
 }
 
 function stubRoutes(handlers: Partial<Record<StubRoute, StubHandler>>): Partial<Record<StubRoute, StubHandler>> {
@@ -107,15 +160,27 @@ function stubRoutes(handlers: Partial<Record<StubRoute, StubHandler>>): Partial<
 export function createStubKobato(handlers: Partial<Record<StubRoute, StubHandler>>): StubKobato {
   const calls: StubCall[] = []
   const rpcHandler = buildStubRpcHandler(stubRoutes(handlers), calls)
+  let inboundRequest = new Request('http://sayaka.test/')
   const { client, takeResourceStream } = createKobatoServerClient({
     url: 'http://kobato.test/rpc',
-    request: new Request('http://sayaka.test/'),
+    request: inboundRequest,
     fetch: async (requestUrl, init) => {
-      const result = await rpcHandler.handle(new Request(requestUrl, init), { prefix: '/rpc' })
-      return result.response ?? new Response('no matching stub procedure', { status: 404 })
+      const headers = new Headers(init?.headers)
+      const ifNoneMatch = inboundRequest.headers.get('if-none-match')
+      if (ifNoneMatch !== null) {
+        headers.set('if-none-match', ifNoneMatch)
+      }
+      return handleStubRpc(rpcHandler, new Request(requestUrl, { ...init, headers }))
     },
   })
-  return { client, takeResourceStream, calls }
+  return {
+    client,
+    takeResourceStream,
+    calls,
+    setInboundRequest: (request) => {
+      inboundRequest = request
+    },
+  }
 }
 
 export interface StubRelayRequest {

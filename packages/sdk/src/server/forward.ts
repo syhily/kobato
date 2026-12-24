@@ -1,4 +1,4 @@
-import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/options'
+import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/server/options'
 import type { Context } from 'hono'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 

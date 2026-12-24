@@ -14,6 +14,7 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
 import { TimeoutLinkPlugin } from '@orpc/client/plugins'
 import { ProcedureContract } from '@orpc/contract'
+import z from 'zod'
 
 export interface KobatoServerClientOptions {
   url: KobatoRpcUrl
@@ -31,11 +32,15 @@ export interface KobatoServerClient {
   takeResourceStream: (procedure: string) => KobatoResourceStream | null
 }
 
+// oxlint-disable-next-line zod/no-dynamic-schema-value -- Headers is a platform global, not an import
+const callHeadersSchema = z.object({ responseHeaders: z.instanceof(Headers).optional() })
+
 const FORWARDED_HEADER_NAMES = new Set([
   'cookie',
   'user-agent',
   'accept-language',
   'referer',
+  'if-none-match',
   'purpose',
   'sec-purpose',
   'traceparent',
@@ -242,6 +247,13 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
           queue.push(stream)
         }
         return new Response(null, { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      const headersCollector = callHeadersSchema.safeParse(fetchOptions.context)
+      if (headersCollector.success && headersCollector.data.responseHeaders !== undefined) {
+        const etag = response.headers.get('etag')
+        if (etag !== null) {
+          headersCollector.data.responseHeaders.set('ETag', etag)
+        }
       }
       return response
     },
