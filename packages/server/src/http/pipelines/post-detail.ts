@@ -5,7 +5,7 @@ import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { canonicalPostPath } from '@kobato/server/domains/content/urls'
 import { loadPostDraftPreview } from '@kobato/server/domains/posts/mutations'
-import { findPostBySlug } from '@kobato/server/domains/posts/services/single'
+import { findPostBySlug } from '@kobato/server/domains/posts/public-query'
 import { toClientPost, toDetailPostShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 

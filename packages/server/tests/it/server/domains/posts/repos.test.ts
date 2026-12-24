@@ -172,7 +172,7 @@ describe('posts/repos/shared — buildPublicPostsWhere', () => {
   it('excludes scheduled rows unless includeScheduled is set', async () => {
     await seedPost({ slug: 'live-now', publishedRevisionId: 1, publishedAt: new Date('2020-01-01') })
     await seedPost({ slug: 'live-future', publishedRevisionId: 1, publishedAt: new Date('2099-01-01') })
-    const { listPublicPosts } = await import('@kobato/server/domains/posts/services/public-query')
+    const { listPublicPostMetas: listPublicPosts } = await import('@kobato/db/sqlite/operations/content/post')
     const scheduledExcluded = await listPublicPosts(db)
     expect(scheduledExcluded.map((r) => r.slug)).toEqual(['live-now'])
     const scheduledIncluded = await listPublicPosts(db, { includeScheduled: true })
@@ -221,7 +221,7 @@ describe('posts/repos/hydrate — hydratePostImages', () => {
 
 describe('posts/repos/hydrate — buildPublicPostFilters', () => {
   it('defaults includeHidden/includeScheduled to false', async () => {
-    const { buildPublicPostFilters } = await import('@kobato/server/domains/posts/services/public-query')
+    const { buildPublicPostFilters } = await import('@kobato/server/domains/posts/public-query')
     expect(buildPublicPostFilters()).toEqual({ includeHidden: false, includeScheduled: false })
     expect(buildPublicPostFilters({ includeHidden: true, includeScheduled: false })).toMatchObject({
       includeHidden: true,

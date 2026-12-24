@@ -11,11 +11,10 @@ import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { imagesContract } from '@kobato/api/rpc/public/images'
+import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { resolveImageRef } from '@kobato/server/domains/images/resolve'
-import { findPublicPageMetaBySlug } from '@kobato/server/domains/pages/services/public-query'
-import { findPublicPostMetaBySlug } from '@kobato/server/domains/posts/services/single'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementPublic, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
@@ -105,7 +104,7 @@ const postOgAdapter: OgAdapter = {
   cacheKeyPrefix: '',
   useSiteSummaryFallback: false,
   async resolve(db, slug) {
-    const post = findPublicPostMetaBySlug(db, slug)
+    const post = findPublicEntityMetaBySlug(db, 'post', slug)
     return post && isLive(post) ? { title: post.title, summary: post.summary, cover: post.cover } : null
   },
 }
@@ -114,7 +113,7 @@ const pageOgAdapter: OgAdapter = {
   cacheKeyPrefix: '',
   useSiteSummaryFallback: true,
   async resolve(db, slug) {
-    const page = findPublicPageMetaBySlug(db, slug)
+    const page = findPublicEntityMetaBySlug(db, 'page', slug)
     return page && isLive(page) ? { title: page.title, summary: page.summary, cover: page.cover } : null
   },
 }

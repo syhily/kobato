@@ -1,7 +1,7 @@
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
-import { likeCacheKeyParts } from '@kobato/server/domains/posts/services/search-query'
+import { likeCacheKeyParts } from '@kobato/server/domains/posts/search-query'
 import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'
 import { get } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -11,10 +11,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
 
-const { searchPosts } = await import('@kobato/server/domains/posts/services/search-query')
+const { searchPosts } = await import('@kobato/server/domains/posts/search-query')
 const { bumpCounter, getCounter, __resetCacheCountersForTests } = await import('@kobato/server/infra/cache/registry')
 const { __logCaptureForTests, __clearLogCaptureForTests } = await import('@kobato/server/infra/logger')
-const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+const { searchPostOptions } = await import('@kobato/server/domains/posts/search-query')
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 

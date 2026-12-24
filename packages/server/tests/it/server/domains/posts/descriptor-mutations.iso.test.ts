@@ -19,7 +19,7 @@ import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const indexPostFromRevisionMock = vi.spyOn(
-  await import('@kobato/server/domains/posts/services/search-index'),
+  await import('@kobato/server/domains/posts/search-index'),
   'indexPostFromRevision',
 )
 const upsertPostSearchIndexMock = vi.spyOn(

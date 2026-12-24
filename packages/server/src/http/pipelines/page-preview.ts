@@ -3,10 +3,10 @@ import type { DetailPageShell, DraftMarker, Page } from '@kobato/api/floor/catal
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
+import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { loadPageDraftPreview } from '@kobato/server/domains/pages/mutations'
-import { findPageBySlug } from '@kobato/server/domains/pages/services/public-query'
-import { findPublicPostMetaBySlug } from '@kobato/server/domains/posts/services/single'
+import { findPageBySlug } from '@kobato/server/domains/pages/public-query'
 import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 
@@ -28,7 +28,7 @@ export async function loadPagePreview({
   wantsDraftPreview: boolean
   viewer: ViewerIdentity | null | undefined
 }): Promise<PagePreviewResult | ContentRedirectSignal> {
-  const postMeta = findPublicPostMetaBySlug(db, slug)
+  const postMeta = findPublicEntityMetaBySlug(db, 'post', slug)
 
   if (postMeta !== null && isLive(postMeta)) {
     return { kind: 'redirect', to: `/posts/${slug}`, status: 301 }

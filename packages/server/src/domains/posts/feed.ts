@@ -1,8 +1,9 @@
 import type { Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { listPublicPostMetas } from '@kobato/db/sqlite/operations/content/post'
 import { listFeedPosts } from '@kobato/server/domains/posts/projection'
-import { buildPublicPostFilters, listPublicPosts } from '@kobato/server/domains/posts/services/public-query'
+import { buildPublicPostFilters } from '@kobato/server/domains/posts/public-query'
 
 export async function listPublicPostsWithContent(
   db: Database,
@@ -14,7 +15,7 @@ export async function listPublicPostsWithContent(
   },
 ): Promise<Post[]> {
   const filters = buildPublicPostFilters(options)
-  const metas = await listPublicPosts(db, {
+  const metas = await listPublicPostMetas(db, {
     ...filters,
     categoryId: options?.categoryId,
     tag: options?.tag,

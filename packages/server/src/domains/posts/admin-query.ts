@@ -1,7 +1,6 @@
 import type { AdminPostDetailDto, AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { PostMetaRow } from '@kobato/db/sqlite/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -15,7 +14,7 @@ import {
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId, findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
-import { listForAdmin } from '@kobato/server/domains/content/services/admin-list'
+import { loadEngagementByOwnerIds } from '@kobato/server/domains/content/services/admin-list'
 import { assertOwnPostOr404 } from '@kobato/server/domains/posts/mutations'
 import { toAdminPostDto, resolveCategoryName } from '@kobato/server/domains/posts/projection'
 
@@ -43,41 +42,38 @@ export async function listPostsForAdmin(
 ): Promise<AdminPostsListResult> {
   const scopedFilters: PostListFilters =
     viewer !== undefined && viewer.role !== 'admin' ? { ...filters, authorId: idFromString(viewer.id) } : filters
-  const { items, total, hasMore } = await listForAdmin<
-    PostListFilters,
-    PostMetaRow & { authorName: string | null },
-    { tags: string[]; categoryName: string },
-    AdminPostDto
-  >(db, {
-    entityType: 'post',
-    filters: scopedFilters,
-    defaultLimit: DEFAULT_ADMIN_LIST_LIMIT,
-    listRows: listPostMetas,
-    countRows: countPostMetas,
-    loadExtras: async (database, rows) => {
-      const [tagMap, categoryMap] = await Promise.all([
-        findTagNamesByPostIds(
-          database,
-          rows.map((row) => row.id),
-        ),
-        findCategoryNamesByIds(
-          database,
-          rows.map((row) => row.categoryId).filter((id): id is number => id !== null),
-        ),
-      ])
-      return new Map(
-        rows.map((row) => [
-          row.id,
-          {
-            tags: tagMap.get(row.id) ?? [],
-            categoryName: (row.categoryId !== null ? categoryMap.get(row.categoryId) : undefined) ?? '',
-          },
-        ]),
-      )
-    },
-    toDto: (row, engagement, extras) => toAdminPostDto(row, { ...engagement, ...extras }),
-  })
-  return { posts: items, total, hasMore }
+  const limit = scopedFilters.limit ?? DEFAULT_ADMIN_LIST_LIMIT
+  const offset = scopedFilters.offset ?? 0
+  const [rows, total] = await Promise.all([
+    listPostMetas(db, { ...scopedFilters, limit, offset }),
+    countPostMetas(db, scopedFilters),
+  ])
+  if (rows.length === 0) {
+    return { posts: [], total, hasMore: false }
+  }
+  const [engagement, tagMap, categoryMap] = await Promise.all([
+    loadEngagementByOwnerIds(
+      db,
+      'post',
+      rows.map((row) => row.id),
+    ),
+    findTagNamesByPostIds(
+      db,
+      rows.map((row) => row.id),
+    ),
+    findCategoryNamesByIds(
+      db,
+      rows.map((row) => row.categoryId).filter((id): id is number => id !== null),
+    ),
+  ])
+  const posts = rows.map((row) =>
+    toAdminPostDto(row, {
+      ...engagement.get(row.id),
+      tags: tagMap.get(row.id) ?? [],
+      categoryName: (row.categoryId !== null ? categoryMap.get(row.categoryId) : undefined) ?? '',
+    }),
+  )
+  return { posts, total, hasMore: offset + rows.length < total }
 }
 
 export async function getPostDetailForAdmin(

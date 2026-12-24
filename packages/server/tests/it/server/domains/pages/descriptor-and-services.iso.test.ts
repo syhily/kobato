@@ -1,12 +1,13 @@
-import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { findEntityMetaById, findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { listSitemapPages } from '@kobato/db/sqlite/operations/content/page'
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { toAdminPageDto } from '@kobato/server/domains/pages/projection'
 import {
   listPageRevisionsForAdmin,
   listPagesForAdmin,
   getPageDetailForAdmin,
-} from '@kobato/server/domains/pages/services/admin-query'
+} from '@kobato/server/domains/pages/admin-query'
+import { toAdminPageDto } from '@kobato/server/domains/pages/projection'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminUser } from '@kobato/server/tests/utils/session'
@@ -18,7 +19,6 @@ const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog
 
 const { createPageMeta, deletePageMeta, restorePageMeta, pageRevisionLifecycle, unpublishPageMeta, updatePageMeta } =
   await import('@kobato/server/domains/pages/mutations')
-const publicQuery = await import('@kobato/server/domains/pages/services/public-query')
 const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
 const lifecycle = await import('@kobato/server/domains/content/lifecycle')
 
@@ -62,12 +62,12 @@ async function seedRevision(ownerId: number, status: 'draft' | 'published' = 'pu
 describe('pages/services/public-query — findPublicPageMetaBySlug', () => {
   it('returns null for soft-deleted', async () => {
     await seedPage({ slug: 'gone', deletedAt: new Date() })
-    expect(publicQuery.findPublicPageMetaBySlug(db, 'gone')).toBeNull()
+    expect(findPublicEntityMetaBySlug(db, 'page', 'gone')).toBeNull()
   })
 
   it('returns the row when not deleted', async () => {
     await seedPage({ slug: 'live' })
-    expect(publicQuery.findPublicPageMetaBySlug(db, 'live')).not.toBeNull()
+    expect(findPublicEntityMetaBySlug(db, 'page', 'live')).not.toBeNull()
   })
 })
 
@@ -79,7 +79,7 @@ describe('pages/services/public-query — listSitemapPages', () => {
     await seedPage({ slug: 'unpub', published: false, publishedRevisionId: rev.id })
     await seedPage({ slug: 'deleted', published: true, publishedRevisionId: rev.id, deletedAt: new Date() })
 
-    const rows = await publicQuery.listSitemapPages(db)
+    const rows = await listSitemapPages(db)
     expect(rows.map((r) => r.slug)).toEqual(['live'])
   })
 
@@ -89,7 +89,7 @@ describe('pages/services/public-query — listSitemapPages', () => {
     future.setHours(future.getHours() + 24)
     await seedPage({ slug: 'future', published: true, publishedRevisionId: rev.id, publishedAt: future })
 
-    expect(await publicQuery.listSitemapPages(db)).toHaveLength(0)
+    expect(await listSitemapPages(db)).toHaveLength(0)
   })
 })
 

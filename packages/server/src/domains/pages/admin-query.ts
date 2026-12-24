@@ -14,7 +14,7 @@ import {
   listRevisions,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
-import { listForAdmin } from '@kobato/server/domains/content/services/admin-list'
+import { loadEngagementByOwnerIds } from '@kobato/server/domains/content/services/admin-list'
 import { toAdminPageDto } from '@kobato/server/domains/pages/projection'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
@@ -38,15 +38,22 @@ export async function listPagesForAdmin(
   db: Database,
   filters: EntityListFiltersBase = {},
 ): Promise<AdminPagesListResult> {
-  const { items, total, hasMore } = await listForAdmin(db, {
-    entityType: 'page',
-    filters,
-    defaultLimit: DEFAULT_ADMIN_LIST_LIMIT,
-    listRows: listPageMetas,
-    countRows: countPageMetas,
-    toDto: (row, engagement) => toAdminPageDto(row, engagement),
-  })
-  return { pages: items, total, hasMore }
+  const limit = filters.limit ?? DEFAULT_ADMIN_LIST_LIMIT
+  const offset = filters.offset ?? 0
+  const [rows, total] = await Promise.all([
+    listPageMetas(db, { ...filters, limit, offset }),
+    countPageMetas(db, filters),
+  ])
+  if (rows.length === 0) {
+    return { pages: [], total, hasMore: false }
+  }
+  const engagement = await loadEngagementByOwnerIds(
+    db,
+    'page',
+    rows.map((row) => row.id),
+  )
+  const pages = rows.map((row) => toAdminPageDto(row, engagement.get(row.id)))
+  return { pages, total, hasMore: offset + rows.length < total }
 }
 
 export async function getPageDetailForAdmin(db: Database, id: number): Promise<AdminPageDetailDto> {

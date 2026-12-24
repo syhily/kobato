@@ -17,18 +17,15 @@ import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
 import { parseThemeCookie } from '@kobato/api/floor/settings/presentation'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { contentContract } from '@kobato/api/rpc/public/content'
+import { countPublicPosts } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
 import { resolveBodyHtml } from '@kobato/server/domains/content/services/body-html'
 import { resolveFontsForRender } from '@kobato/server/domains/fonts/render'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
-import { selectSidebarPosts } from '@kobato/server/domains/posts/services/featured'
-import {
-  countPublicPosts,
-  getClientPostsWithMetadata,
-  listPublicPostCardsPaginated,
-} from '@kobato/server/domains/posts/services/public-query'
+import { selectSidebarPosts } from '@kobato/server/domains/posts/featured'
+import { getClientPostsWithMetadata, listPublicPostCardsPaginated } from '@kobato/server/domains/posts/public-query'
 import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
 import { listAllCategories } from '@kobato/server/domains/taxonomies/categories/query'

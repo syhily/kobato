@@ -1,6 +1,6 @@
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { getPageDetailForAdmin, listPagesForAdmin } from '@kobato/server/domains/pages/services/admin-query'
+import { getPageDetailForAdmin, listPagesForAdmin } from '@kobato/server/domains/pages/admin-query'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'

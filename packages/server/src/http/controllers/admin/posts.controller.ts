@@ -2,6 +2,7 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
+import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findTagNamesByPostId as listTagNamesForPost } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/queries'
@@ -9,6 +10,12 @@ import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
 import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
+import {
+  getPostDetailForAdmin,
+  getPostsSummaryForAdmin,
+  listPostRevisionsForAdmin,
+  listPostsForAdmin,
+} from '@kobato/server/domains/posts/admin-query'
 import {
   assertOwnPostOr404,
   createPostMeta,
@@ -19,13 +26,6 @@ import {
   updatePostMeta,
 } from '@kobato/server/domains/posts/mutations'
 import { toAdminPostDto } from '@kobato/server/domains/posts/projection'
-import {
-  getPostDetailForAdmin,
-  getPostsSummaryForAdmin,
-  listPostRevisionsForAdmin,
-  listPostsForAdmin,
-} from '@kobato/server/domains/posts/services/admin-query'
-import { findPostMetaById } from '@kobato/server/domains/posts/services/single'
 import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
 import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
@@ -128,7 +128,7 @@ const mySummary = impl.mySummary.handler(({ context }) =>
 )
 
 const analytics = impl.analytics.handler(async ({ input, context }) => {
-  const meta = findPostMetaById(context.db, input.postId)
+  const meta = findEntityMetaById(context.db, 'post', input.postId)
   assertOwnPostOr404(meta, context.viewer)
   const tags = await listTagNamesForPost(context.db, input.postId)
   const post = toAdminPostDto(meta, { tags })

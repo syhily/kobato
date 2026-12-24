@@ -1,19 +1,22 @@
-import type { ListingPostCard, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
+import type { ListingPostCard, Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import {
-  countPublicPosts as countPublicPostsOp,
+  findLivePostWithRevisionBySlugOrAlias,
   listPostMetasBySlugs,
   listPublicPostMetas,
-  listSitemapPosts as listSitemapPostsOp,
   type PublicPostFilters,
-  type SitemapPostRow,
 } from '@kobato/db/sqlite/operations/content/post'
+import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { queryMetadata } from '@kobato/server/domains/comments/services/likes'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { listPostCards } from '@kobato/server/domains/posts/projection'
+import {
+  hydratePostImages,
+  listPostCards,
+  resolveCategoryName,
+  toCmsPost,
+} from '@kobato/server/domains/posts/projection'
 
 export type ListPublicPostsFilters = PublicPostFilters
 
@@ -26,24 +29,18 @@ export function buildPublicPostFilters(
   }
 }
 
-export async function listPublicPosts(
-  db: Database,
-  filters: ListPublicPostsFilters = {},
-  now = new Date(),
-): Promise<PostMetaRow[]> {
-  return listPublicPostMetas(db, filters, now)
-}
-
-export async function countPublicPosts(
-  db: Database,
-  filters: Omit<ListPublicPostsFilters, 'sortBy' | 'limit' | 'offset'> = {},
-  now = new Date(),
-): Promise<number> {
-  return countPublicPostsOp(db, filters, now)
-}
-
-export async function listSitemapPosts(db: Database, now = new Date()): Promise<SitemapPostRow[]> {
-  return listSitemapPostsOp(db, now)
+export async function findPostBySlug(db: Database, slug: string): Promise<Post | null> {
+  const result = await findLivePostWithRevisionBySlugOrAlias(db, slug)
+  if (result === null) {
+    return null
+  }
+  const [tags, categoryName] = await Promise.all([
+    findTagNamesByPostId(db, result.meta.id),
+    resolveCategoryName(db, result.meta.categoryId),
+  ])
+  const post = toCmsPost(result.meta, result.revision, { tags, categoryName })
+  await hydratePostImages(db, [post])
+  return post
 }
 
 export async function listPublicPostCardsPaginated(
@@ -59,7 +56,7 @@ export async function listPublicPostCardsPaginated(
 ): Promise<ListingPostCard[]> {
   const filters = buildPublicPostFilters(options)
   const offset = options?.offset ?? (pageNum - 1) * pageSize
-  const metas = await listPublicPosts(db, {
+  const metas = await listPublicPostMetas(db, {
     ...filters,
     sortBy: options?.sortBy,
     categoryId: options?.categoryId,

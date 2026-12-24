@@ -40,7 +40,7 @@ import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/m
 import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
 import { resolveCategoryName, toAdminPostDto, toCmsPost } from '@kobato/server/domains/posts/projection'
 import { runPostPublishHooks } from '@kobato/server/domains/posts/publish-hooks'
-import { indexPostFromRevision } from '@kobato/server/domains/posts/services/search-index'
+import { indexPostFromRevision } from '@kobato/server/domains/posts/search-index'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { computeBodyText } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger } from '@kobato/server/infra/logger'

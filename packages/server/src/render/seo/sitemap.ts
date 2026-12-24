@@ -2,8 +2,8 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { joinUrl } from '@kobato/api/floor/utils/urls'
-import { listSitemapPages } from '@kobato/server/domains/pages/services/public-query'
-import { listSitemapPosts } from '@kobato/server/domains/posts/services/public-query'
+import { listSitemapPages } from '@kobato/db/sqlite/operations/content/page'
+import { listSitemapPosts } from '@kobato/db/sqlite/operations/content/post'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 function escapeXml(s: string): string {

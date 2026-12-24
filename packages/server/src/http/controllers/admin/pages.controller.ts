@@ -6,6 +6,11 @@ import { recordAuditEventFromContext } from '@kobato/server/domains/audit/servic
 import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
 import { metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
 import {
+  getPageDetailForAdmin,
+  listPageRevisionsForAdmin,
+  listPagesForAdmin,
+} from '@kobato/server/domains/pages/admin-query'
+import {
   createPageMeta,
   deletePageMeta,
   restorePageMeta,
@@ -13,11 +18,6 @@ import {
   unpublishPageMeta,
   updatePageMeta,
 } from '@kobato/server/domains/pages/mutations'
-import {
-  getPageDetailForAdmin,
-  listPageRevisionsForAdmin,
-  listPagesForAdmin,
-} from '@kobato/server/domains/pages/services/admin-query'
 import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
 import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'

@@ -1,5 +1,5 @@
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
-import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
+import type { SidebarSelection } from '@kobato/server/domains/posts/featured'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'

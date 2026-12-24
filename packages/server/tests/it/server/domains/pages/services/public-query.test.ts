@@ -1,13 +1,10 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { findLivePageBySlug } from '@kobato/db/sqlite/operations/content/page'
+import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { findLivePageBySlug, listSitemapPages } from '@kobato/db/sqlite/operations/content/page'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
-import {
-  findPageBySlug,
-  findPublicPageMetaBySlug,
-  listSitemapPages,
-} from '@kobato/server/domains/pages/services/public-query'
+import { findPageBySlug } from '@kobato/server/domains/pages/public-query'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
@@ -65,14 +62,14 @@ describe('pages services/public-query', () => {
   it('finds public page meta and lists public pages', async () => {
     await seedPage({ slug: 'hello' })
 
-    const meta = findPublicPageMetaBySlug(db, 'hello')
+    const meta = findPublicEntityMetaBySlug(db, 'page', 'hello')
     expect(meta).toMatchObject({ slug: 'hello', deletedAt: null })
   })
 
   it('excludes soft-deleted rows from the public meta lookup', async () => {
     await seedPage({ slug: 'gone', deletedAt: new Date() })
 
-    expect(findPublicPageMetaBySlug(db, 'gone')).toBeNull()
+    expect(findPublicEntityMetaBySlug(db, 'page', 'gone')).toBeNull()
   })
 
   it('finds a live page by slug with the slim projection', async () => {

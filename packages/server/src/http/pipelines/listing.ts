@@ -7,7 +7,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import { getClientPostsWithMetadata } from '@kobato/server/domains/posts/services/public-query'
+import { getClientPostsWithMetadata } from '@kobato/server/domains/posts/public-query'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
