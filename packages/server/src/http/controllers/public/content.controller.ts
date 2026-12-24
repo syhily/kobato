@@ -29,8 +29,8 @@ import { contentContract } from '@kobato/api/rpc/public/content'
 import { countPublicPosts } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryBySlug } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { resolveMetricTarget } from '@kobato/server/domains/comments/shared'
 import { resolveBodyHtml } from '@kobato/server/domains/content/body-html'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
 import { resolveFontsForRender } from '@kobato/server/domains/fonts/render'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
 import { selectSidebarPosts } from '@kobato/server/domains/posts/featured'
@@ -62,20 +62,21 @@ import {
 import { verifiedFrontendBootstrap } from '@kobato/server/infra/trace/frontend-gate'
 import z from 'zod'
 
-const zodSchema1 = z.union([homeListingPageLoaderDataSchema, contentRedirectSignalSchema])
-const zodSchema2 = z.union([listingPageLoaderDataSchema, contentRedirectSignalSchema])
-const zodSchema3 = z.union([
+const targetDescriptorSchema = z.object({ type: z.enum(['post', 'page']), ownerId: z.int() })
+const cachedHomeListingSchema = z.union([homeListingPageLoaderDataSchema, contentRedirectSignalSchema])
+const cachedScopedListingSchema = z.union([listingPageLoaderDataSchema, contentRedirectSignalSchema])
+const cachedPostDetailSchema = z.union([
   z.object({
     etag: z.string().trim().nullable(),
-    target: z.object({ type: z.enum(['post', 'page']), ownerId: z.int() }),
+    target: targetDescriptorSchema,
     payload: postDetailPayloadSchema,
   }),
   contentRedirectSignalSchema,
 ])
-const zodSchema4 = z.union([
+const cachedPageDetailSchema = z.union([
   z.object({
     etag: z.string().trim().nullable(),
-    target: z.object({ type: z.enum(['post', 'page']), ownerId: z.int() }),
+    target: targetDescriptorSchema,
     payload: pageDetailPayloadSchema,
   }),
   contentRedirectSignalSchema,
@@ -191,7 +192,7 @@ const home = impl.home.handler(async ({ input, context }) => {
             settings: context.settings,
             revision: context.localization.revisions.listing,
           }),
-        zodSchema1,
+        cachedHomeListingSchema,
       ),
     (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
     (value, etag) => ({ kind: 'ok', etag, listing: value }),
@@ -246,7 +247,7 @@ const postsList = impl.posts.list.handler(async ({ input, context }) => {
             ogImageUrl: category.og ?? `/images/og/cats/${category.slug}.png`,
           })
         },
-        zodSchema2,
+        cachedScopedListingSchema,
       ),
     (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
     (value, etag) => ({ kind: 'ok', etag, listing: value }),
@@ -403,7 +404,7 @@ const postBySlug = impl.posts.bySlug.handler(async ({ input, context }) => {
         ['content.posts.bySlug', input.slug],
         DETAIL_READ_CACHE,
         () => loadPostDetailEntry(context, input.slug),
-        zodSchema3,
+        cachedPostDetailSchema,
       ),
     (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
     (value, etag) => ({ kind: 'ok', etag, payload: value }),
@@ -469,7 +470,7 @@ const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
         ['content.pages.bySlug', input.slug, input.draft ?? false],
         DETAIL_READ_CACHE,
         () => loadPageDetailEntry(context, input.slug, input.draft === true),
-        zodSchema4,
+        cachedPageDetailSchema,
       ),
     (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
     (value, etag) => ({ kind: 'ok', etag, payload: value }),
@@ -477,7 +478,7 @@ const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
 })
 
 const commentsByKey = impl.comments.byKey.handler(async ({ input, context }) => {
-  const target = await resolveMetricTarget(context.db, input.pageKey)
+  const target = await resolveEntityTargetByKey(context.db, input.pageKey)
   return loadCommentsAndItems(context.db, context.session, target)
 })
 

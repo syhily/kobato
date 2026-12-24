@@ -5,8 +5,8 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
 
-import { metricVoteUp as queryLikes } from '@kobato/db/sqlite/operations/engagement/like'
-import { ensureMetric as ensureCommentPage } from '@kobato/db/sqlite/operations/system/metric'
+import { countEntityLikes } from '@kobato/db/sqlite/operations/engagement/like'
+import { ensureMetric } from '@kobato/db/sqlite/operations/system/metric'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { asCommentItemsWire } from '@kobato/server/domains/comments/projection'
 import { commentThreadFingerprint, loadComments, parseComments } from '@kobato/server/domains/comments/public-query'
@@ -45,8 +45,8 @@ export async function loadDetailPageCritical(
   const currentUser = toCommentFormUser(user)
 
   const [metricRow, likes, sidebar, commentsFingerprint] = await Promise.all([
-    ensureCommentPage(db, target),
-    queryLikes(db, target),
+    ensureMetric(db, target),
+    countEntityLikes(db, target),
     loadSidebarData(db, session, settings),
     commentThreadFingerprint(db, target),
   ])

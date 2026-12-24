@@ -1,8 +1,8 @@
 import type { CommentReq } from '@kobato/api/contracts/public/comments'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { NewComment } from '@kobato/db/sqlite/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { MetricTarget } from '@kobato/server/domains/comments/shared'
 import type { CommentAndUser } from '@kobato/server/domains/comments/types'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
@@ -26,7 +26,7 @@ import {
   decideContentGate,
   decideEmailGate,
 } from '@kobato/server/domains/comments/policy'
-import { safeResolveMetricTarget } from '@kobato/server/domains/comments/shared'
+import { findEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -40,7 +40,7 @@ export function hashContent(content: string): string {
 }
 
 interface ValidatedSubmission {
-  target: MetricTarget
+  target: EntityTarget
   user: NonNullable<Awaited<ReturnType<typeof insertCommentUser>>>
   canonicalBody: NewComment['body']
   contentSnapshot: string
@@ -55,7 +55,7 @@ async function validateSubmission(
   clientAddress: string,
   session: BlogSession,
 ): Promise<ValidatedSubmission> {
-  const target = await safeResolveMetricTarget(db, commentReq.page_key)
+  const target = await findEntityTargetByKey(db, commentReq.page_key)
   if (target === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.targetPageMissing'))
   }
@@ -152,7 +152,7 @@ async function persistComment(
   })
 }
 
-async function notifyCommentCreated(db: Database, info: CommentAndUser, target: MetricTarget): Promise<void> {
+async function notifyCommentCreated(db: Database, info: CommentAndUser, target: EntityTarget): Promise<void> {
   if (info.email !== requireSettingsSection('siteIdentity').author.email) {
     fireAndForgetNotify(sendNewComment(db, info, target), log, 'new comment')
   }

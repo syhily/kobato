@@ -1,39 +1,32 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { EntityTarget } from '@kobato/db/sqlite/target'
 
 import { findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-export interface MetricTarget {
-  type: 'post' | 'page'
-  ownerId: number
-}
-
-export function asCommentTarget(type: string | null, ownerId: number | null): MetricTarget | null {
-  if (type === null || ownerId === null) {
-    return null
-  }
-  if (type !== 'post' && type !== 'page') {
+export function toEntityTarget(type: string | null, ownerId: number | null): EntityTarget | null {
+  if ((type !== 'post' && type !== 'page') || ownerId === null) {
     return null
   }
   return { type, ownerId }
 }
 
-export async function resolveMetricTarget(db: Database, key: string): Promise<MetricTarget> {
+export async function resolveEntityTargetByKey(db: Database, key: string): Promise<EntityTarget> {
   const row = await findMetricByPublicId(db, key)
   if (row?.type == null || row.ownerId == null) {
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.targetMissing'))
   }
-  const target = asCommentTarget(row.type, row.ownerId)
+  const target = toEntityTarget(row.type, row.ownerId)
   if (target === null) {
     throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.targetTypeInvalid'))
   }
   return target
 }
 
-export async function safeResolveMetricTarget(db: Database, key: string): Promise<MetricTarget | null> {
+export async function findEntityTargetByKey(db: Database, key: string): Promise<EntityTarget | null> {
   const row = await findMetricByPublicId(db, key)
   if (row === null) {
     return null
   }
-  return asCommentTarget(row.type, row.ownerId)
+  return toEntityTarget(row.type, row.ownerId)
 }

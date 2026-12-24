@@ -11,7 +11,7 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { findMetricByPublicId } from '@kobato/db/sqlite/operations/system/metric'
 import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
-import { asCommentTarget } from '@kobato/server/domains/comments/shared'
+import { toEntityTarget } from '@kobato/server/domains/content/entity-target'
 import { entityPermalink } from '@kobato/server/domains/content/urls'
 
 const DASHBOARD_EXCERPT_LIMIT = 120
@@ -93,7 +93,7 @@ export async function loadAllComments(db: Database, options: LoadAllCommentsOpti
   if (filterPublicId) {
     const metricRow = await findMetricByPublicId(db, filterPublicId)
     if (metricRow !== null) {
-      target = asCommentTarget(metricRow.type, metricRow.ownerId) ?? undefined
+      target = toEntityTarget(metricRow.type, metricRow.ownerId) ?? undefined
     }
     if (!target) {
       return {

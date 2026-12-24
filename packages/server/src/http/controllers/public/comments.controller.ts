@@ -20,7 +20,6 @@ import {
   parseComments,
   listCommentsByIds,
 } from '@kobato/server/domains/comments/public-query'
-import { resolveMetricTarget } from '@kobato/server/domains/comments/shared'
 import {
   appendCommentToken,
   issueCommentToken,
@@ -28,6 +27,7 @@ import {
   revokeCommentToken,
   verifyCommentOwnership,
 } from '@kobato/server/domains/comments/token-store'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   implementPublic,
@@ -88,7 +88,7 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
 })
 
 const loadCommentsHandler = impl.loadComments.handler(async ({ input, context }) => {
-  const target = await resolveMetricTarget(context.db, input.page_key)
+  const target = await resolveEntityTargetByKey(context.db, input.page_key)
   const comments = await loadComments(context.db, context.session, target, input.offset)
   if (comments === null) {
     throw localizedOrpcError(context, 'BAD_GATEWAY', 'comments.error.serverUnavailable')

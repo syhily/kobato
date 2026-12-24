@@ -1,6 +1,6 @@
 import {
   consumeLikeAndDecrement as decreaseLikes,
-  metricVoteUp as queryLikes,
+  countEntityLikes,
   existsActiveLikeToken as validateLikeToken,
 } from '@kobato/db/sqlite/operations/engagement/like'
 import { comment } from '@kobato/db/sqlite/schema/comment'
@@ -82,11 +82,11 @@ describe('domains/content/likes — increaseLikes / decreaseLikes', () => {
     const { token } = await increaseLikes(db, POST_A)
 
     expect(decreaseLikes(db, POST_A, token)).toBe(true)
-    expect(await queryLikes(db, POST_A)).toBe(0)
+    expect(await countEntityLikes(db, POST_A)).toBe(0)
     expect(await validateLikeToken(db, POST_A, token)).toBe(false)
 
     expect(decreaseLikes(db, POST_A, token)).toBe(false)
-    expect(await queryLikes(db, POST_A)).toBe(0)
+    expect(await countEntityLikes(db, POST_A)).toBe(0)
   })
 
   it('reports false when the token does not exist', async () => {
@@ -94,7 +94,7 @@ describe('domains/content/likes — increaseLikes / decreaseLikes', () => {
 
     expect(decreaseLikes(db, POST_A, 'stale-token')).toBe(false)
 
-    expect(await queryLikes(db, POST_A)).toBe(3)
+    expect(await countEntityLikes(db, POST_A)).toBe(3)
   })
 })
 
@@ -102,8 +102,8 @@ describe('domains/content/likes — queryLikes', () => {
   it('reads the counter and defaults a missing metric row to 0', async () => {
     await seedMetricRow(POST_A, { voteUp: 11 })
 
-    expect(await queryLikes(db, POST_A)).toBe(11)
-    expect(await queryLikes(db, POST_B)).toBe(0)
+    expect(await countEntityLikes(db, POST_A)).toBe(11)
+    expect(await countEntityLikes(db, POST_B)).toBe(0)
   })
 })
 

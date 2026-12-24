@@ -10,7 +10,7 @@ import { format } from 'date-fns'
 import { Buffer } from 'node:buffer'
 import z from 'zod'
 
-const zodSchema1 = z.instanceof(Buffer)
+const renderedImageBufferSchema = z.instanceof(Buffer)
 
 const log = getLogger('render.warmup')
 
@@ -18,7 +18,7 @@ function warmContentCaches(og: OgWarmTarget): void {
   const snapshot = getBlogSettingsSnapshotSync()
   const localization = resolveAppLocalization(snapshot)
 
-  void through('og', { ...og, settingsRevision: localization.revisions.og }, zodSchema1, () =>
+  void through('og', { ...og, settingsRevision: localization.revisions.og }, renderedImageBufferSchema, () =>
     drawOpenGraph(og, snapshot.bundle),
   ).catch((err: unknown) => {
     log.warn('OG render warmup failed', {
@@ -39,7 +39,7 @@ function warmContentCaches(og: OgWarmTarget): void {
         version: APP_VERSION,
         settingsRevision: localization.revisions.calendar,
       },
-      zodSchema1,
+      renderedImageBufferSchema,
       () => renderCalendar(today, theme, localization.locale, snapshot.bundle),
     ).catch((err: unknown) => {
       log.warn('calendar render warmup failed', {

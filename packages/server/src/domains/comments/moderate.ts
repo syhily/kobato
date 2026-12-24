@@ -23,7 +23,7 @@ import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge
 import { canonicalizeCommentBody } from '@kobato/server/domains/comments/canonicalize'
 import { sendApprovedComment, sendNewComment } from '@kobato/server/domains/comments/email'
 import { decideOwnEdit } from '@kobato/server/domains/comments/policy'
-import { asCommentTarget } from '@kobato/server/domains/comments/shared'
+import { toEntityTarget } from '@kobato/server/domains/content/entity-target'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -66,7 +66,7 @@ export async function approveComment(db: Database, rid: string) {
   await approveCommentById(db, id)
   const c = await findCommentWithUserAndTarget(db, id)
   if (c) {
-    const target = asCommentTarget(c.comment.type, c.comment.ownerId)
+    const target = toEntityTarget(c.comment.type, c.comment.ownerId)
     if (target) {
       void sendApprovedComment(db, c.comment, c.user, target).catch((error) => {
         adminLog.error('failed to send approved comment email', { error })

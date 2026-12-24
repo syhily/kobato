@@ -18,7 +18,7 @@ vi.spyOn(commentPublicQuery, 'parseComments').mockImplementation(async () => [])
 const commentThreadFingerprint = vi
   .spyOn(commentPublicQuery, 'commentThreadFingerprint')
   .mockImplementation(async () => 'comments-fingerprint')
-const metricVoteUpSpy = vi.spyOn(await import('@kobato/db/sqlite/operations/engagement/like'), 'metricVoteUp')
+const countEntityLikesSpy = vi.spyOn(await import('@kobato/db/sqlite/operations/engagement/like'), 'countEntityLikes')
 vi.spyOn(likes, 'startLikeTokenSweep')
 const loadSidebarData = vi.spyOn(sidebar, 'loadSidebarData')
 const { loadCommentsAndItems, loadDetailPageCritical } = await import('@kobato/server/http/pipelines/comments')
@@ -47,13 +47,13 @@ beforeEach(() => {
 })
 
 describe('services/comments/page-data — comments/critical split', () => {
-  it('loadComments + metricVoteUpSpy + loadSidebarData + fingerprint are all in flight before any of them resolves', async () => {
+  it('loadComments + countEntityLikes + loadSidebarData + fingerprint are all in flight before any of them resolves', async () => {
     const commentsGate = deferred<Awaited<ReturnType<typeof commentPublicQuery.loadComments>>>()
     const likesGate = deferred<number>()
     const sidebarGate = deferred<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>()
     const fingerprintGate = deferred<string>()
     loadCommentsSpy.mockImplementation(() => commentsGate.promise)
-    metricVoteUpSpy.mockImplementation(() => likesGate.promise)
+    countEntityLikesSpy.mockImplementation(() => likesGate.promise)
     loadSidebarData.mockImplementation(() => sidebarGate.promise)
     commentThreadFingerprint.mockImplementation(() => fingerprintGate.promise)
 
@@ -64,7 +64,7 @@ describe('services/comments/page-data — comments/critical split', () => {
 
     await vi.waitFor(() => {
       expect(loadCommentsSpy).toHaveBeenCalledOnce()
-      expect(metricVoteUpSpy).toHaveBeenCalledOnce()
+      expect(countEntityLikesSpy).toHaveBeenCalledOnce()
       expect(loadSidebarData).toHaveBeenCalledOnce()
       expect(commentThreadFingerprint).toHaveBeenCalledOnce()
     })
@@ -108,7 +108,7 @@ describe('services/comments/page-data — comments/critical split', () => {
       roots_count: 0,
       comments: [],
     })
-    metricVoteUpSpy.mockResolvedValue(0)
+    countEntityLikesSpy.mockResolvedValue(0)
     loadSidebarData.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
         recentPosts: [],

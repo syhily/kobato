@@ -84,7 +84,7 @@ import {
   commentCountsByOwnerIds,
   consumeLikeAndDecrement,
   existsActiveLikeToken,
-  metricVoteUp,
+  countEntityLikes,
   metricsByOwnerIds,
   purgeOldLikeTokens,
   recordLikeAndCount,
@@ -115,7 +115,7 @@ describe('like operations', () => {
 
   it('reads the current vote-up count', async () => {
     const db = fakeDb([{ like: 10 }])
-    const count = await metricVoteUp(db, { type: 'post', ownerId: 1 })
+    const count = await countEntityLikes(db, { type: 'post', ownerId: 1 })
     expect(count).toBe(10)
   })
 

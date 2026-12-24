@@ -44,7 +44,7 @@ export function consumeActiveLikeTokenTx(tx: NodeSQLiteDatabase, target: EntityT
   return rows.length > 0
 }
 
-export async function metricVoteUp(db: Database, target: EntityTarget): Promise<number> {
+export async function countEntityLikes(db: Database, target: EntityTarget): Promise<number> {
   const rows = await db
     .select({ like: metric.voteUp })
     .from(metric)

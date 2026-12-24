@@ -13,7 +13,7 @@ import { through } from '@kobato/server/infra/cache/registry'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
 import z from 'zod'
 
-const zodSchema1 = z.object({ rss: z.string().trim(), atom: z.string().trim() })
+const cachedFeedPairSchema = z.object({ rss: z.string().trim(), atom: z.string().trim() })
 
 const impl = implementPublic(feedsContract)
 
@@ -56,7 +56,7 @@ async function feedAnswer(
   const feed = await through(
     'feed',
     { scope: cacheKeyFor(scope), locale, version: APP_VERSION, settingsRevision: revisions.feed },
-    zodSchema1,
+    cachedFeedPairSchema,
     () => generateFeeds(db, { ...scope, locale, settings }),
   )
   const body = kind === 'rss' ? feed.rss : feed.atom

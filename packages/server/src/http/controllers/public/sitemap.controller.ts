@@ -6,7 +6,7 @@ import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { through } from '@kobato/server/infra/cache/registry'
 import { buildSitemapXml } from '@kobato/server/render/seo/sitemap'
 
-const zodSchema1 = verbatimStringSchema
+const cachedSitemapXmlSchema = verbatimStringSchema.trim()
 
 const impl = implementPublic(sitemapContract)
 
@@ -23,7 +23,7 @@ const xml = impl.xml.use(rateLimitByIp('sitemap', 'resource')).handler(async ({ 
   const xmlBody = await through(
     'sitemap',
     { settingsRevision: context.localization.revisions.sitemap },
-    zodSchema1.trim(),
+    cachedSitemapXmlSchema,
     () => buildSitemapXml(context.db, context.settings),
   )
   return resourceAnswer(

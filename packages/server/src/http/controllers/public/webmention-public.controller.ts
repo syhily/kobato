@@ -2,7 +2,7 @@ import type { WebmentionReceiveOutput } from '@kobato/api/contracts/public/webme
 
 import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
-import { resolveMetricTarget } from '@kobato/server/domains/comments/shared'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
 import { enqueueWebmention } from '@kobato/server/domains/webmentions/inbox-enqueue'
 import { webmentionReceiveSchema } from '@kobato/server/domains/webmentions/schema'
 import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/webmentions/service'
@@ -13,7 +13,7 @@ const INVALID_WEBMENTION_MESSAGE = 'Invalid webmention request: source and targe
 const DISABLED_WEBMENTION_MESSAGE = 'This endpoint no longer accepts webmentions'
 
 const list = implementPublic(webmentionsContract).list.handler(async ({ input, context }) => {
-  const target = await resolveMetricTarget(context.db, input.page_key)
+  const target = await resolveEntityTargetByKey(context.db, input.page_key)
   const webmentions = await loadPublicWebmentionsForTarget(context.db, target)
   return { webmentions }
 })

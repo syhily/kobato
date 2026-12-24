@@ -22,7 +22,7 @@ import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { Buffer } from 'node:buffer'
 
-const zodSchema1 = verbatimStringSchema
+const githubAvatarDataUrlSchema = verbatimStringSchema.trim()
 
 const MAX_REDIRECT_HOPS = 5
 const FETCH_TIMEOUT_MS = 30_000
@@ -340,7 +340,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 }
 
 export async function fetchGithubAvatarDataUrl(): Promise<string> {
-  return through('githubAvatar', {}, zodSchema1.trim(), async () => {
+  return through('githubAvatar', {}, githubAvatarDataUrlSchema, async () => {
     try {
       const res = await fetch(GITHUB_AVATAR_URL, { signal: AbortSignal.timeout(30_000) })
       if (!res.ok) {
