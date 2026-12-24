@@ -9,6 +9,7 @@ export const post = sqliteTable(
     visible: integer('visible', { mode: 'boolean' }).notNull().default(true),
     categoryId: integer('category_id').references(() => category.id, { onDelete: 'set null' }),
     alias: text('alias', { mode: 'json' })
+      .$type<string[]>()
       .notNull()
       .$defaultFn(() => []),
     pinnedAt: integer('pinned_at', { mode: 'timestamp_ms' }),

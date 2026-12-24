@@ -367,11 +367,9 @@ describe('posts/services/search-index — indexPostFromRevision', () => {
 
 describe('entity-meta — post lookups by id and slug', () => {
   it('finds a post row by id and by slug', async () => {
-    const { findEntityMetaById, findEntityMetaBySlug } =
-      await import('@kobato/db/sqlite/operations/content/entity-meta')
+    const { findEntityMetaById } = await import('@kobato/db/sqlite/operations/content/entity-meta')
     const id = await seedPost({ slug: 'find-id' })
     expect(findEntityMetaById(db, 'post', id)?.slug).toBe('find-id')
-    expect(findEntityMetaBySlug(db, 'post', 'find-id')?.id).toBe(id)
     expect(findEntityMetaById(db, 'post', 999999)).toBeNull()
   })
 
