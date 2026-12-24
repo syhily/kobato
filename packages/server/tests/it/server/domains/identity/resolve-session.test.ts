@@ -15,7 +15,7 @@ async function writeSessionWithRawData(
   rawData: (typeof sessionTable.$inferInsert)['data'],
 ): Promise<{ cookie: string; sid: string }> {
   const sid = crypto.randomUUID()
-  const setCookie = await commitSession(createSession(sid, {}))
+  const setCookie = await commitSession(db, createSession(sid, {}))
   await db.update(sessionTable).set({ data: rawData }).where(eq(sessionTable.id, sid))
   return { cookie: setCookie.split(';')[0]!, sid }
 }

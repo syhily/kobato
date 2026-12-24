@@ -1,4 +1,5 @@
-import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/account/notifications'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
+
 import { type Database, type DatabaseHandle, closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { defaultMigrationsFolder, migrateDatabase } from '@kobato/db/sqlite/migrate'
 import {
@@ -7,32 +8,19 @@ import {
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
+import { assembleRuntime, notifyCacheWipeFailed } from '@kobato/server/bootstrap/runtime-assembly'
 import { rescheduleGeoipUpdate } from '@kobato/server/domains/analytics/geoip/scheduler'
 import { rescheduleArchive } from '@kobato/server/domains/audit/scheduler'
-import {
-  BackupEncryptionMisconfiguredError,
-  wireBackupEncryption,
-  wireBackupSnapshots,
-} from '@kobato/server/domains/backup/backup'
 import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
 import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
 import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
 import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/engagement/likes'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/engagement/webmentions/enqueue'
-import { wireSessionStorageDb } from '@kobato/server/domains/identity/session-storage'
-import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
-import { wireS3Migration } from '@kobato/server/domains/media/storage/s3-migration'
-import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
-import {
-  backfillStorageAssetUrls,
-  runAssetUrlBackfillOnceAtBoot,
-} from '@kobato/server/domains/publishing/asset-url-backfill'
+import { runAssetUrlBackfillOnceAtBoot } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
-import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { clearLocalizedOutputs, wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
 import { isVitest } from '@kobato/server/infra/config'
 import {
@@ -41,19 +29,14 @@ import {
   replayAllDeadLetters,
   resetAllBatchers,
 } from '@kobato/server/infra/db/batcher-registry'
-import {
-  sweepOrphanedJobRuns,
-  wireJobFailureNotifier,
-  wireJobRunRecorder,
-} from '@kobato/server/infra/db/job-run-recorder'
+import { sweepOrphanedJobRuns } from '@kobato/server/infra/db/job-run-recorder'
 import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
 import '@kobato/server/domains/analytics/batcher'
 import '@kobato/server/domains/analytics/service'
 import '@kobato/server/domains/audit/batcher'
+import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { setJobHandleGetter } from '@kobato/server/infra/job-registry'
 import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -80,51 +63,25 @@ async function migrateContentDatabase(db: Database): Promise<void> {
 }
 
 function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
-  wireSessionStorageDb({ getDb })
-  wireJobRunRecorder({ getDb })
-  wireJobFailureNotifier(({ taskKey, error }) => {
-    notifyAdmins(getDb(), {
-      titleKey: 'notification.job.failed.title',
-      titleParams: { taskKey },
-      bodyKey: 'notification.job.failed.body',
-      bodyParams: { taskKey, hasError: error !== null ? 'yes' : 'no', error: error ?? '' },
-      source: JOB_RUN_NOTIFICATION_SOURCE,
-      actionUrl: '/admin/tasks',
-    })
-  })
   setJobHandleGetter({ getDatabaseHandle: () => engine.get() })
-  wireBackupSnapshots({ snapshotAnalyticsTo })
-  wireBackupEncryption({
-    resolveEncryptionPassword: () => {
-      const encryption = getBlogSettingsBundleSync()?.backup?.encryption
-      if (encryption?.enabled !== true) {
-        return null
-      }
-      const password = encryption.password?.trim()
-      if (password === undefined || password === '') {
-        throw new BackupEncryptionMisconfiguredError(descriptorFor('backup.error.encryptionMisconfigured'))
-      }
-      return password
-    },
-  })
   wireWebmentionPostPublishHook()
-  wireS3Migration({
-    persistFlippedStorage: async (db, storage) => {
-      const current = requireSettingsSection('assets')
-      await updateBlogSettingsSection(db, 'assets', { asset: current.asset, upload: current.upload, storage }, null, {
-        allowStorageConfigOverride: true,
-      })
-    },
-    flipBrandingDrivers,
-    postSwitchBackfill: async (db) => backfillStorageAssetUrls(db),
-  })
   initAllBatchers(handle)
   startLikeTokenSweep(handle.db)
   return handle
 }
 
+let activeRuntime: AppRuntime | null = null
+
+export function getAppRuntime(): AppRuntime {
+  if (activeRuntime === null) {
+    throw new Error('AppRuntime has not been assembled — call bootDatabase() first')
+  }
+  return activeRuntime
+}
+
 async function initDatabase(): Promise<void> {
   const handle = wireDatabase(await engine.init())
+  activeRuntime = assembleRuntime({ db: handle.db, getDb, snapshotAnalyticsTo })
   sweepOrphanedJobRuns(handle.db)
 }
 
@@ -163,12 +120,7 @@ async function runBoot(): Promise<void> {
         getDb,
         migrateDatabase: migrateContentDatabase,
         wipeCache: wipeCacheForRestore,
-        notifyCacheWipeFailed: () => {
-          notifyAdmins(getDb(), {
-            titleKey: 'notification.backup.cacheWipeFailed.title',
-            bodyKey: 'notification.backup.cacheWipeFailed.body',
-          })
-        },
+        notifyCacheWipeFailed: () => notifyCacheWipeFailed(getDb),
       }),
     })
 
@@ -214,6 +166,7 @@ export async function reopenDatabase(): Promise<DatabaseHandle> {
     return open
   }
   const handle = wireDatabase(await engine.init())
+  activeRuntime = assembleRuntime({ db: handle.db, getDb, snapshotAnalyticsTo })
   await initAnalyticsDatabase(handle.db)
   return handle
 }

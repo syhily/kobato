@@ -108,7 +108,7 @@ export function createRequestContextMiddleware(options: RequestContextMiddleware
     if (derived.isSessionDirty()) {
       const routeTookOver = c.res.headers.getSetCookie().some((v) => v.startsWith(`${SESSION_COOKIE_NAME}=`))
       if (!routeTookOver) {
-        const setCookie = await commitSessionWithMaxAge(requestContext.session)
+        const setCookie = await commitSessionWithMaxAge(requestContext.db, requestContext.session)
         c.header('Set-Cookie', setCookie, { append: true })
       }
     }

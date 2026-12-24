@@ -15,14 +15,13 @@ const EXPORT_LIST = /export \{([^}]*)\}/g
 const REGISTER_JOB_CALL = /\bregisterJob\(/
 
 const ARMING_MODULE: Record<string, string> = {
-  wireSessionStorageDb: 'bootstrap/db-lifecycle.ts',
-  wireJobRunRecorder: 'bootstrap/db-lifecycle.ts',
-  wireJobFailureNotifier: 'bootstrap/db-lifecycle.ts',
+  wireJobRunRecorder: 'bootstrap/runtime-assembly.ts',
+  wireJobFailureNotifier: 'bootstrap/runtime-assembly.ts',
   setJobHandleGetter: 'bootstrap/db-lifecycle.ts',
-  wireBackupSnapshots: 'bootstrap/db-lifecycle.ts',
-  wireBackupEncryption: 'bootstrap/db-lifecycle.ts',
+  wireBackupSnapshots: 'bootstrap/runtime-assembly.ts',
+  wireBackupEncryption: 'bootstrap/runtime-assembly.ts',
   wireWebmentionPostPublishHook: 'bootstrap/db-lifecycle.ts',
-  wireS3Migration: 'bootstrap/db-lifecycle.ts',
+  wireS3Migration: 'bootstrap/runtime-assembly.ts',
   wireRestoreMachine: 'bootstrap/db-lifecycle.ts',
   wireAccessLogBatcher: 'bootstrap/analytics-lifecycle.ts',
   wireDeviceEnvBeaconBatcher: 'bootstrap/analytics-lifecycle.ts',

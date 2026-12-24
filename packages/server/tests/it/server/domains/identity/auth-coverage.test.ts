@@ -432,7 +432,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
       .insert(user)
       .values({ name: 'N', email: 'norole@example.com', password: 'h', role: null })
       .returning()
-    const session = await getRequestSession(new Request('http://localhost/'))
+    const session = await getRequestSession(db, new Request('http://localhost/'))
     await expect(
       establishLoginSession(
         db,
@@ -449,7 +449,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
 
   it('establishes a login, writes the session row, then logout clears it', async () => {
     const u = await seedUser('admin', 'establish@example.com')
-    const session = await getRequestSession(new Request('http://localhost/'))
+    const session = await getRequestSession(db, new Request('http://localhost/'))
     const request = new Request('http://localhost/', { headers: { 'User-Agent': 'vitest' } })
 
     const result = await establishLoginSession(db, session, unsafeCast<SafeUser>(u), request, '127.0.0.1')
@@ -461,6 +461,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
     expect(rows[0]!.userId).toBe(u.id)
 
     const session2 = await getRequestSession(
+      db,
       new Request('http://localhost/', { headers: { Cookie: result.setCookie.split(';')[0] } }),
     )
     await logout(session2)
@@ -469,7 +470,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
 
   it('revokes other sessions when revokeOtherSessions is set', async () => {
     const u = await seedUser('admin', 'revoke-others@example.com')
-    const session1 = await getRequestSession(new Request('http://localhost/'))
+    const session1 = await getRequestSession(db, new Request('http://localhost/'))
     const first = await establishLoginSession(
       db,
       session1,
@@ -478,7 +479,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
       '127.0.0.1',
     )
 
-    const session2 = await getRequestSession(new Request('http://localhost/'))
+    const session2 = await getRequestSession(db, new Request('http://localhost/'))
     const second = await establishLoginSession(
       db,
       session2,
@@ -506,7 +507,7 @@ describe('auth/primitives — resolveSessionContext', () => {
 
 describe('auth/otp-flow — handleOtpCancel', () => {
   it('redirects to the signin page and clears pending OTP state', async () => {
-    const session = await getRequestSession(new Request('http://localhost/'))
+    const session = await getRequestSession(db, new Request('http://localhost/'))
     session.set('pendingOtpUser', {
       userId: '1',
       email: 't@e.com',
@@ -533,7 +534,7 @@ describe('auth/otp-flow — handleOtpCancel', () => {
 
 describe('auth/otp-flow — handleCredentialLogin', () => {
   it('rejects an empty body with a Chinese error message', async () => {
-    const session = await getRequestSession(new Request('http://localhost/'))
+    const session = await getRequestSession(db, new Request('http://localhost/'))
     const result = await handleCredentialLogin(
       { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
       { email: '', password: '' },
@@ -546,7 +547,7 @@ describe('auth/otp-flow — handleCredentialLogin', () => {
   })
 
   it('returns the invalid-credentials error when the user cannot be verified', async () => {
-    const session = await getRequestSession(new Request('http://localhost/'))
+    const session = await getRequestSession(db, new Request('http://localhost/'))
     const result = await handleCredentialLogin(
       { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
       { email: 'missing@example.com', password: 'whatever' },

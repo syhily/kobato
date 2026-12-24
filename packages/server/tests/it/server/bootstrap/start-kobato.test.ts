@@ -134,8 +134,8 @@ describe('bootstrap/start-kobato over the real engine', () => {
         role: 'admin',
       },
     })
-    const setCookie = await commitSession(session)
-    const restored = await getSession(setCookie.split(';')[0]!)
+    const setCookie = await commitSession(getTestDb(), session)
+    const restored = await getSession(getTestDb(), setCookie.split(';')[0]!)
     expect(restored.data.user?.email).toBe('boot@example.com')
 
     expect(tryBeginRestore()).toBe(true)

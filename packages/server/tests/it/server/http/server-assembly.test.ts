@@ -90,6 +90,7 @@ async function seedAdminSession(): Promise<{ cookie: string; userId: number }> {
     .values({ name: 'Admin', email: 'admin@example.com', password: 'not-a-real-hash', role: 'admin' })
     .returning({ id: userTable.id })
   const setCookie = await commitSession(
+    db,
     createSession(crypto.randomUUID(), {
       user: {
         id: String(admin!.id),

@@ -70,7 +70,7 @@ export async function establishLoginSession(
     await deleteSessionById(db, previousSid)
   }
   const sid = session.id
-  const setCookie = await commitSessionWithMaxAge(session)
+  const setCookie = await commitSessionWithMaxAge(db, session)
   const userAgent = request.headers.get('User-Agent')
   const platformHint = request.headers.get('Sec-CH-UA-Platform')
   await updateLastLogin(db, dbUser.id, clientAddress, userAgent)
@@ -107,7 +107,7 @@ export async function logout(session: BlogSession): Promise<void> {
 }
 
 export async function resolveSessionContext(db: Database, request: Request): Promise<SessionContext> {
-  const session = await getRequestSession(request)
+  const session = await getRequestSession(db, request)
   const user = session.get('user')
   if (!user) {
     return { session, user: undefined, dirty: false }

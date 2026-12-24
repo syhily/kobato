@@ -90,6 +90,7 @@ export async function seedAdminSession(
     })
     .returning({ id: userTable.id })
   const setCookie = await commitSession(
+    db,
     createSession(crypto.randomUUID(), {
       user: { id: String(admin!.id), name: 'Admin', email: 'admin@example.com', website: null, role: 'admin' },
       csrfToken: csrf,

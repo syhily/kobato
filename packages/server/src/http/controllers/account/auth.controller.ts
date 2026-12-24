@@ -136,7 +136,7 @@ const logoutFlow = implementForAccess(accountAuthContract, 'public').logout.hand
       resourceId: session.id,
     })
   }
-  context.responseHeaders.append('Set-Cookie', await destroySession(session))
+  context.responseHeaders.append('Set-Cookie', await destroySession(context.db, session))
   return { type: 'redirect' as const, to: safeActionRedirect(input.redirectTo, context) }
 })
 

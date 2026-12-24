@@ -8,20 +8,8 @@ import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapsho
 import { serverConfig } from '@kobato/server/infra/config'
 import { createSignedCookie } from '@kobato/server/infra/http/signed-cookie'
 import { getLogger } from '@kobato/server/infra/logger'
-import { CallbackSlot, defineSharedInstance, sharedInstance } from '@kobato/server/infra/shared-instance'
 
 const log = getLogger('auth.session-storage')
-
-const sessionDbKey = defineSharedInstance<CallbackSlot<() => Database>>('domains/auth.session-storage.db')
-const resolveDbSlot = sharedInstance(sessionDbKey, () => new CallbackSlot<() => Database>())
-
-export function wireSessionStorageDb(deps: { getDb: () => Database }): void {
-  resolveDbSlot.set(deps.getDb)
-}
-
-function requireDb(): Database {
-  return resolveDbSlot.require('session storage used before wireSessionStorageDb')()
-}
 
 export function createSession(sid = '', initialData: BlogSessionData = {}): BlogSession {
   let current: BlogSessionData = { ...initialData }
@@ -92,18 +80,18 @@ const sessionCookie = createSignedCookie({
   secrets: serverConfig.security.sessionSecret,
 })
 
-async function writeSession(id: string, data: BlogSessionData, expires: Date | undefined): Promise<void> {
+async function writeSession(db: Database, id: string, data: BlogSessionData, expires: Date | undefined): Promise<void> {
   const expiresAt = expires ?? new Date(Date.now() + resolveSessionMaxAge() * 1000)
   const userId = data.user ? idFromString(data.user.id) : null
-  await upsertSession(requireDb(), { id, userId, data, expiresAt })
+  await upsertSession(db, { id, userId, data, expiresAt })
 }
 
-export async function getSession(cookieHeader: string | null): Promise<BlogSession> {
+export async function getSession(db: Database, cookieHeader: string | null): Promise<BlogSession> {
   const sid = await sessionCookie.parse(cookieHeader)
   if (sid === null) {
     return createSession()
   }
-  const raw = await readLiveSessionData(requireDb(), sid)
+  const raw = await readLiveSessionData(db, sid)
   if (raw === null) {
     return createSession()
   }
@@ -115,28 +103,32 @@ export async function getSession(cookieHeader: string | null): Promise<BlogSessi
   return createSession(sid, parsed.data)
 }
 
-export async function commitSession(session: BlogSession, options?: { maxAge?: number }): Promise<string> {
+export async function commitSession(
+  db: Database,
+  session: BlogSession,
+  options?: { maxAge?: number },
+): Promise<string> {
   const maxAge = options?.maxAge ?? SESSION_MAX_AGE
   const expires = new Date(Date.now() + maxAge * 1000)
   const id = session.id || crypto.randomUUID()
-  await writeSession(id, session.data, expires)
+  await writeSession(db, id, session.data, expires)
   session.markClean()
   return sessionCookie.serializeValue(id, maxAge)
 }
 
-export async function destroySession(session: BlogSession): Promise<string> {
+export async function destroySession(db: Database, session: BlogSession): Promise<string> {
   if (session.id) {
-    await deleteSessionById(requireDb(), session.id)
+    await deleteSessionById(db, session.id)
   }
   session.clear()
   session.markClean()
   return sessionCookie.serializeExpired()
 }
 
-export async function commitSessionWithMaxAge(session: BlogSession): Promise<string> {
-  return commitSession(session, { maxAge: resolveSessionMaxAge() })
+export async function commitSessionWithMaxAge(db: Database, session: BlogSession): Promise<string> {
+  return commitSession(db, session, { maxAge: resolveSessionMaxAge() })
 }
 
-export async function getRequestSession(request: Request): Promise<BlogSession> {
-  return getSession(request.headers.get('Cookie'))
+export async function getRequestSession(db: Database, request: Request): Promise<BlogSession> {
+  return getSession(db, request.headers.get('Cookie'))
 }
