@@ -1,6 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { typedKeys } from '@kobato/api/floor/utils/type-guards'
 
 import { type ContentMetaDraftFields, EMPTY_CONTENT_META_DRAFT } from '@/ui/editor-meta/content-meta-draft'
 
@@ -21,7 +21,7 @@ export const EMPTY_POST_META_DRAFT: PostMetaDraft = {
   alias: [],
 }
 
-const POST_META_DRAFT_KEYS = unsafeCast<Array<keyof PostMetaDraft>>(Object.keys(EMPTY_POST_META_DRAFT))
+const POST_META_DRAFT_KEYS = typedKeys(EMPTY_POST_META_DRAFT)
 
 export function postMetaDraftsEqual(a: PostMetaDraft, b: PostMetaDraft): boolean {
   return POST_META_DRAFT_KEYS.every((key) => {

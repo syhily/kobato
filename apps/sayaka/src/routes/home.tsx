@@ -2,9 +2,9 @@ import type { HomeExtra } from '@kobato/api/contracts/public/content'
 import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
 import { metaWithFallback } from '@kobato/api/floor/catalog/seo/meta'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { data } from 'react-router'
 
+import { isRootChromeData } from '@/routes/layout'
 import { getSayakaContext } from '@/server/request-context'
 import { listingHeaders } from '@/server/route-cache-headers'
 import { sinkUnhandledRejection, unwrapListing } from '@/server/unwrap'
@@ -35,7 +35,8 @@ export function meta({ loaderData, matches }: Route.MetaArgs) {
 
 export default function HomeRoute({ loaderData, matches }: Route.ComponentProps) {
   const { pageNum, totalPage, resolvedPosts, extra } = loaderData
-  const rootData = unsafeCast<{ currentUser?: { role: string } | null } | undefined>(matches[0]?.loaderData)
+  const rawRootData: unknown = matches[0]?.loaderData
+  const rootData = isRootChromeData(rawRootData) ? rawRootData : undefined
   return (
     <HomeLayoutBody
       resolvedPosts={resolvedPosts}

@@ -4,7 +4,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { AUTH_ACTION_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { orpc } from '@kobato/sdk/browser/client'
 import { BrandLogo } from '@kobato/sdk/document/BrandLogo'
 import { useI18n, type I18nValue } from '@kobato/sdk/document/I18nProvider'
@@ -180,6 +180,10 @@ function authErrorText(error: string | null, t: I18nValue['t']): string | null {
   return messageId === undefined ? error : t(messageId)
 }
 
+function isPendingOtpPayload(value: unknown): value is { pendingOtpEmail: string; pendingOtpSentAt: number } {
+  return isRecord(value) && typeof value.pendingOtpEmail === 'string' && typeof value.pendingOtpSentAt === 'number'
+}
+
 export default function LoginRoute({ actionData, loaderData }: Route.ComponentProps) {
   const { t } = useI18n()
   const navigation = useNavigation()
@@ -230,10 +234,10 @@ export default function LoginRoute({ actionData, loaderData }: Route.ComponentPr
       {loaderData.action === 'magiclink' && loaderData.magicToken && (
         <MagicLinkConfirmForm token={loaderData.magicToken} isSubmitting={isSubmitting} csrfToken={csrfToken} />
       )}
-      {loaderData.action === 'verifyotp' && 'pendingOtpEmail' in loaderData && 'pendingOtpSentAt' in loaderData && (
+      {isPendingOtpPayload(loaderData) && loaderData.action === 'verifyotp' && (
         <OtpForm
-          email={unsafeCast<string>(loaderData.pendingOtpEmail)}
-          sentAt={unsafeCast<number>(loaderData.pendingOtpSentAt)}
+          email={loaderData.pendingOtpEmail}
+          sentAt={loaderData.pendingOtpSentAt}
           isSubmitting={isSubmitting}
           csrfToken={csrfToken}
           actionData={actionData}

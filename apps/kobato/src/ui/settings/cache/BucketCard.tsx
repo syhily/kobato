@@ -1,9 +1,8 @@
 import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
-import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 import type { CacheSettings } from '@kobato/api/floor/settings/types'
 
 import { formatBytes } from '@kobato/api/floor/settings/format'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Input } from '@kobato/sdk/document/ui/input'
@@ -95,9 +94,7 @@ export function BucketCard({ bucket, settings, allBuckets, isClearPending, clear
   }
 
   const otherBuckets = useMemo(() => {
-    const all = unsafeCast<[CacheBucketId, { prefix: string; ttlSeconds: number }][]>(Object.entries(allBuckets)).map(
-      ([id, slot]) => ({ id, prefix: slot.prefix }),
-    )
+    const all = typedEntries(allBuckets).map(([id, slot]) => ({ id, prefix: slot.prefix }))
     return all.filter((entry) => entry.id !== bucket.id)
   }, [allBuckets, bucket.id])
 

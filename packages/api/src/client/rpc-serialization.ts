@@ -1,6 +1,6 @@
 import { COMMON_ERROR_STATUSES, createORPCErrorFromJson, isORPCErrorJson, ORPCError, RPCSerializer } from '@orpc/client'
 
-import { unsafeCast } from '../floor/utils/unsafe-cast'
+import { isRecord } from '../floor/utils/type-guards'
 
 const COMMON_ERROR_STATUS_BY_CODE: Readonly<Record<string, number>> = COMMON_ERROR_STATUSES
 
@@ -19,8 +19,12 @@ function serializer(): RPCSerializer {
   return new RPCSerializer()
 }
 
-export function serializeKobatoRpcInput(input: unknown): object {
-  return unsafeCast<object>(serializer().serialize(input))
+export function serializeKobatoRpcInput(input: unknown): Record<string, unknown> {
+  const serialized: unknown = serializer().serialize(input)
+  if (!isRecord(serialized)) {
+    throw new Error('RPC input must serialize to a plain record')
+  }
+  return serialized
 }
 
 export function serializeKobatoRpcQueryInput(input: unknown): string {
@@ -29,10 +33,6 @@ export function serializeKobatoRpcQueryInput(input: unknown): string {
 
 function isRpcErrorStatus(status: number): boolean {
   return status < 200 || status >= 400
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function perimeterError(decoded: unknown): ORPCError<string, unknown> | null {

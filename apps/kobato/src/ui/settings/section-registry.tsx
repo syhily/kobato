@@ -11,7 +11,7 @@ import {
   projectCommentsForAdmin,
   projectMailForAdmin,
 } from '@kobato/api/floor/settings/projection'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import {
   Activity,
   Archive,
@@ -232,7 +232,7 @@ export interface SectionNavItem {
 }
 
 export function sectionNavItems(t: I18nValue['t']): SectionNavItem[] {
-  return unsafeCast<Array<[SettingsSection, SectionScreen]>>(Object.entries(SECTION_SCREENS)).map(([id, screen]) => ({
+  return typedEntries(SECTION_SCREENS).map(([id, screen]) => ({
     id,
     label: t(screen.labelId),
     icon: screen.icon,

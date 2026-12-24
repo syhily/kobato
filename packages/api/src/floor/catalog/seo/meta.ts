@@ -5,8 +5,7 @@ import type { BlogSettingsBundle, SiteAssetBranding } from '../../settings/types
 import { fallbackMessages } from '../../i18n/fallback-messages'
 import { isSupportedLocale, toOpenGraphLocale } from '../../i18n/locales'
 import { brandingVersionSuffix, extractXHandle } from '../../settings/presentation'
-import { isRecord } from '../../utils/type-guards'
-import { unsafeCast } from '../../utils/unsafe-cast'
+import { fromKeyValues, isRecord } from '../../utils/type-guards'
 import { joinUrl } from '../../utils/urls'
 import { ogImagePathForSlug } from './og-image'
 
@@ -456,7 +455,12 @@ export function i18nFromMatches(matches: readonly unknown[]): SeoI18n | null {
       return null
     }
   }
-  return { locale, messages: unsafeCast<Readonly<Record<string, string>>>(messages) }
+  return {
+    locale,
+    messages: fromKeyValues(
+      Object.entries(messages).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+    ),
+  }
 }
 
 export function metaWithFallback({

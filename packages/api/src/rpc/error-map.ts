@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { fromKeyValues, typedKeys } from '@kobato/api/floor/utils/type-guards'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { COMMON_ERROR_STATUSES } from '@orpc/client'
 import z from 'zod'
@@ -20,12 +20,12 @@ export const apiErrorDataSchema = z
 
 export type CommonErrorCode = keyof typeof COMMON_ERROR_STATUSES
 
-const COMMON_CODES: CommonErrorCode[] = unsafeCast(Object.keys(COMMON_ERROR_STATUSES))
+const COMMON_CODES: CommonErrorCode[] = typedKeys(COMMON_ERROR_STATUSES)
 
 type KobatoProcedureErrorMap = { [K in CommonErrorCode]: { data: typeof apiErrorDataSchema } }
 
-export const KOBATO_PROCEDURE_ERRORS: KobatoProcedureErrorMap = unsafeCast<KobatoProcedureErrorMap>(
-  Object.fromEntries(COMMON_CODES.map((code) => [code, { data: apiErrorDataSchema }])),
+export const KOBATO_PROCEDURE_ERRORS: KobatoProcedureErrorMap = fromKeyValues(
+  COMMON_CODES.map((code) => [code, { data: apiErrorDataSchema }]),
 )
 
 export type KobatoProcedureErrors = KobatoProcedureErrorMap

@@ -1,18 +1,25 @@
 import { getClientAddress } from '@kobato/api/client/client-address'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 export function getDirectRemoteAddress(c: { env: unknown }): string | undefined {
-  const env = unsafeCast<Record<string, unknown> | undefined>(c.env)
-  const incoming =
-    unsafeCast<Record<string, unknown> | undefined>(env?.incoming) ??
-    unsafeCast<Record<string, unknown> | undefined>(env?.server)?.incoming
-  const socket = unsafeCast<Record<string, unknown> | undefined>(
-    unsafeCast<Record<string, unknown> | undefined>(incoming)?.socket,
-  )
-  if (typeof socket?.remoteAddress === 'string') {
+  if (!isRecord(c.env)) {
+    return undefined
+  }
+  const env = c.env
+  const server = isRecord(env.server) ? env.server : undefined
+  const incoming = isRecord(env.incoming)
+    ? env.incoming
+    : server && isRecord(server.incoming)
+      ? server.incoming
+      : undefined
+  const socket = incoming && isRecord(incoming.socket) ? incoming.socket : undefined
+  if (!socket) {
+    return undefined
+  }
+  if (typeof socket.remoteAddress === 'string') {
     return socket.remoteAddress
   }
-  if (typeof socket?.remotePort === 'number') {
+  if (typeof socket.remotePort === 'number') {
     return `port:${socket.remotePort}`
   }
   return undefined

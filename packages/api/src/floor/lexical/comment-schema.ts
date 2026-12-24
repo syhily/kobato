@@ -1,6 +1,5 @@
 import z from 'zod'
 
-import { unsafeCast } from '../utils/unsafe-cast'
 import { normalizeLexicalDialect } from './dialect'
 import { COMMENT_NODE_TYPES } from './node-whitelist'
 import {
@@ -33,21 +32,19 @@ export type CommentEditorState = z.output<typeof commentEditorStateSchema>
 export function commentEditorStateTextLength(state: CommentEditorState): number {
   let total = 0
   visitLexicalNodes(state, (node) => {
-    const text = unsafeCast<{ text?: unknown }>(node).text
-    if (typeof text === 'string') {
-      total += text.length
+    if ('text' in node && typeof node.text === 'string') {
+      total += node.text.length
       return
     }
     if (node.type === 'linebreak') {
       total += 1
       return
     }
-    const dataset = unsafeCast<{ code?: unknown; tex?: unknown }>(node)
-    if (typeof dataset.code === 'string') {
-      total += dataset.code.length
+    if ('code' in node && typeof node.code === 'string') {
+      total += node.code.length
     }
-    if (typeof dataset.tex === 'string') {
-      total += dataset.tex.length
+    if ('tex' in node && typeof node.tex === 'string') {
+      total += node.tex.length
     }
   })
   return total
@@ -63,11 +60,10 @@ export function isCommentEditorStateBlank(state: CommentEditorState): boolean {
       blank = false
       return
     }
-    const dataset = unsafeCast<{ code?: unknown; tex?: unknown }>(node)
-    if (typeof dataset.code === 'string' && dataset.code.trim().length > 0) {
+    if ('code' in node && typeof node.code === 'string' && node.code.trim().length > 0) {
       blank = false
     }
-    if (typeof dataset.tex === 'string' && dataset.tex.trim().length > 0) {
+    if ('tex' in node && typeof node.tex === 'string' && node.tex.trim().length > 0) {
       blank = false
     }
   })

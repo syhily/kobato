@@ -1,12 +1,10 @@
 import z from 'zod'
 
-import { unsafeCast } from '../../utils/unsafe-cast'
+import { typedKeys } from '../../utils/type-guards'
 import { rateLimitBucketSchema, upgradeLegacyRateLimitBuckets } from '../rate-limit-bucket'
 import { rateLimitDefaults } from '../rate-limit-defaults'
 
-export const RATE_LIMIT_BUCKET_KEYS = unsafeCast<readonly (keyof typeof rateLimitDefaults)[]>(
-  Object.keys(rateLimitDefaults),
-)
+export const RATE_LIMIT_BUCKET_KEYS: readonly (keyof typeof rateLimitDefaults)[] = typedKeys(rateLimitDefaults)
 
 const rateLimitShape = {
   signIn: rateLimitBucketSchema,

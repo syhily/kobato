@@ -1,6 +1,6 @@
 import z from 'zod'
 
-import { unsafeCast } from '../utils/unsafe-cast'
+import { fromKeyValues } from '../utils/type-guards'
 
 export const SECRET_MASK_KEYS = [
   'mailSmtpPassMask',
@@ -18,6 +18,6 @@ export type SecretMasks = Record<SecretMaskKey, string | null>
 
 const secretMaskValueSchema = z.string().trim().nullable()
 
-export const secretMasksShape = unsafeCast<Record<SecretMaskKey, typeof secretMaskValueSchema>>(
-  Object.fromEntries(SECRET_MASK_KEYS.map((key) => [key, secretMaskValueSchema])),
+export const secretMasksShape: Record<SecretMaskKey, typeof secretMaskValueSchema> = fromKeyValues(
+  SECRET_MASK_KEYS.map((key) => [key, secretMaskValueSchema] as const),
 )

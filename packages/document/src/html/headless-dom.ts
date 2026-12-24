@@ -1,5 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
 import type { ExportDOMDom } from '../nodes/base/export-dom'
 
 export const HEADLESS_DOM_MISSING_MESSAGE =
@@ -48,7 +46,6 @@ export function withHeadlessDom<T>(window: ExportDOMDom['window'], fn: () => T):
   if (globalThis.window !== undefined) {
     return fn()
   }
-  const full = unsafeCast<typeof globalThis>(window)
   const previous = {
     window: globalThis.window,
     document: globalThis.document,
@@ -56,12 +53,13 @@ export function withHeadlessDom<T>(window: ExportDOMDom['window'], fn: () => T):
     MutationObserver: globalThis.MutationObserver,
     getComputedStyle: globalThis.getComputedStyle,
   }
+  const view = window.document.defaultView
   Object.assign(globalThis, {
-    window: full,
-    document: full.document,
-    DOMParser: full.DOMParser,
-    MutationObserver: full.MutationObserver,
-    getComputedStyle: full.getComputedStyle.bind(full),
+    window: view ?? window,
+    document: window.document,
+    DOMParser: view?.DOMParser ?? globalThis.DOMParser,
+    MutationObserver: view?.MutationObserver ?? globalThis.MutationObserver,
+    getComputedStyle: view?.getComputedStyle.bind(view) ?? globalThis.getComputedStyle,
   })
   try {
     return fn()

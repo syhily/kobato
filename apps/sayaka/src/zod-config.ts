@@ -1,5 +1,8 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
 if (typeof window !== 'undefined') {
-  unsafeCast<Record<string, unknown>>(globalThis).__zod_globalConfig = { jitless: true }
+  Object.defineProperty(globalThis, '__zod_globalConfig', {
+    value: { jitless: true },
+    writable: true,
+    configurable: true,
+    enumerable: true,
+  })
 }

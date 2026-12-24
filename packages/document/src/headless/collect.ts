@@ -3,7 +3,6 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { toSlug } from '@kobato/api/floor/utils/slug'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import { createHeadingIdTracker as createHeadingSlugTracker } from '../utils/heading-id-tracker'
 
@@ -22,7 +21,7 @@ export function collectLexicalHeadings(
     if (node.type !== 'extended-heading') {
       return
     }
-    const tag = unsafeCast<{ tag?: unknown }>(node).tag
+    const tag = node.tag
     const depth = typeof tag === 'string' && tag.length === 2 ? Number(tag[1]) : Number.NaN
     const rawText = lexicalNodeTextContent(node)
     const slug = track(toSlugText(rawText))
@@ -41,7 +40,7 @@ export function collectLexicalImageStoragePaths(state: LexicalEditorState): stri
     if (node.type !== 'image') {
       return
     }
-    const storagePath = unsafeCast<{ storagePath?: unknown }>(node).storagePath
+    const storagePath = node.storagePath
     if (typeof storagePath === 'string' && storagePath !== '') {
       paths.add(storagePath)
     }
@@ -55,7 +54,7 @@ export function collectLexicalMusicPlayerIds(state: LexicalEditorState): string[
     if (node.type !== 'music-player') {
       return
     }
-    const playerId = unsafeCast<{ playerId?: unknown }>(node).playerId
+    const playerId = node.playerId
     if (typeof playerId === 'string' && playerId !== '') {
       ids.add(playerId)
     }

@@ -1,5 +1,5 @@
 import { getImageSrcset } from '@kobato/api/floor/assets/images'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 import type { DecoratorNodeProperty } from '../../nodes/base/card-specs'
 import type { CardImportSpec } from '../../nodes/base/import-spec'
@@ -59,10 +59,15 @@ export interface KobatoImageRenderEnv {
 
 export function resolveKobatoImageRenderEnv(context: CardRenderContext): KobatoImageRenderEnv | undefined {
   const value: unknown = context.resolveRenderMeta?.(IMAGE_RENDER_ENV_META_KIND, '')
-  if (typeof value !== 'object' || value === null || !('assetHost' in value)) {
+  if (!isRecord(value) || typeof value.assetHost !== 'string') {
     return undefined
   }
-  return unsafeCast<KobatoImageRenderEnv>(value)
+  return {
+    assetHost: value.assetHost,
+    urlTemplate: typeof value.urlTemplate === 'string' ? value.urlTemplate : undefined,
+    localTransforms: typeof value.localTransforms === 'boolean' ? value.localTransforms : undefined,
+    siteOrigin: typeof value.siteOrigin === 'string' ? value.siteOrigin : undefined,
+  }
 }
 
 export interface KobatoImageDataset {
@@ -158,31 +163,39 @@ export function kobatoImageTextContent(node: { __alt?: unknown }): string {
   return alt === '' ? '' : `${alt}\n\n`
 }
 
+function propString(element: object, key: string): string {
+  const value: unknown = Reflect.get(element, key)
+  return typeof value === 'string' ? value : ''
+}
+
 export function readKobatoImageAttributes(element: Element): Record<string, string | number> {
   const attrs: Record<string, string | number> = {}
   if (element.tagName !== 'IMG') {
     return attrs
   }
-  const img = unsafeCast<HTMLImageElement>(element)
 
-  if (img.src) {
-    attrs.src = img.src
+  const src = propString(element, 'src')
+  if (src) {
+    attrs.src = src
   }
-  if (img.width) {
-    attrs.width = img.width
+  const width = Reflect.get(element, 'width')
+  if (typeof width === 'number' && width > 0) {
+    attrs.width = width
   }
-  if (img.height) {
-    attrs.height = img.height
+  const height = Reflect.get(element, 'height')
+  if (typeof height === 'number' && height > 0) {
+    attrs.height = height
   }
-  if (img.alt) {
-    attrs.alt = img.alt
+  const alt = propString(element, 'alt')
+  if (alt) {
+    attrs.alt = alt
   }
-  const title = img.getAttribute('title')
+  const title = element.getAttribute('title')
   if (title) {
     attrs.title = title
   }
 
-  const parent = img.parentElement
+  const parent = element.parentElement
   if (parent?.tagName === 'A') {
     const href = parent.getAttribute('href')
     if (href && href !== attrs.src) {

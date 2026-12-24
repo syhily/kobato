@@ -2,9 +2,8 @@ import type { KobatoServerClient } from '@kobato/api/client/create-server-client
 import type { KobatoResourceStream } from '@kobato/api/client/resource-stream'
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { LoaderFunctionArgs, RouterContextProvider } from 'react-router'
+import type { LoaderFunctionArgs } from 'react-router'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createContext } from 'react-router'
 
 export interface SayakaRequestContext {
@@ -24,8 +23,7 @@ type AnyRouteArgs = {
 }
 
 export function getSayakaContext(args: AnyRouteArgs): SayakaRequestContext {
-  const context = unsafeCast<Readonly<RouterContextProvider>>(args.context)
-  return context.get(sayakaRequestContext)
+  return args.context.get(sayakaRequestContext)
 }
 
 export function createSayakaRequestContext(input: {

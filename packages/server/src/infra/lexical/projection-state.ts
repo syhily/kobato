@@ -1,7 +1,6 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 import { KOBATO_HOST_CARD_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/document/headless/cards/music-player'
 
 export interface ProjectionStateOptions {
@@ -9,34 +8,31 @@ export interface ProjectionStateOptions {
   renderableHostCardTypes?: ReadonlySet<string>
 }
 
-type MutableNode = Record<string, unknown> & { type: string; children?: LexicalNodeJson[] }
-
 export function toProjectionState(state: LexicalEditorState, options: ProjectionStateOptions): LexicalEditorState {
   const copy = structuredClone(state)
-  rewriteChildren(unsafeCast<MutableNode>(copy.root), options)
+  copy.root.children = rewriteChildren(copy.root.children, options)
   return copy
 }
 
-function rewriteChildren(node: MutableNode, options: ProjectionStateOptions): void {
-  if (node.children === undefined) {
-    return
-  }
+function rewriteChildren(children: LexicalNodeJson[], options: ProjectionStateOptions): LexicalNodeJson[] {
   const next: LexicalNodeJson[] = []
-  for (const child of node.children) {
-    const substituted = substituteHostCard(unsafeCast<MutableNode>(child), options)
+  for (const child of children) {
+    const substituted = substituteHostCard(child, options)
     if (substituted === null) {
       continue
     }
-    rewriteChildren(substituted, options)
+    if ('children' in substituted) {
+      substituted.children = rewriteChildren(substituted.children, options)
+    }
     if (options.feed) {
       stripArtifacts(substituted)
     }
-    next.push(unsafeCast<LexicalNodeJson>(substituted))
+    next.push(substituted)
   }
-  node.children = next
+  return next
 }
 
-function substituteHostCard(node: MutableNode, options: ProjectionStateOptions): MutableNode | null {
+function substituteHostCard(node: LexicalNodeJson, options: ProjectionStateOptions): LexicalNodeJson | null {
   if (!(KOBATO_HOST_CARD_NODE_TYPES as readonly string[]).includes(node.type)) {
     return node
   }
@@ -44,17 +40,19 @@ function substituteHostCard(node: MutableNode, options: ProjectionStateOptions):
     return node
   }
   if (node.type === 'music-player') {
-    const name = typeof node.name === 'string' ? node.name : ''
-    const artist = typeof node.artist === 'string' ? node.artist : ''
-    const label = name !== '' ? `🎵 ${name}${artist !== '' ? ` — ${artist}` : ''}` : MUSIC_PLAYER_PROJECTION_PLACEHOLDER
+    const label =
+      node.name !== undefined && node.name !== ''
+        ? `🎵 ${node.name}${node.artist !== undefined && node.artist !== '' ? ` — ${node.artist}` : ''}`
+        : MUSIC_PLAYER_PROJECTION_PLACEHOLDER
     return {
       type: 'paragraph',
       version: 1,
       direction: 'ltr',
       format: '',
       indent: 0,
+      textFormat: 0,
       children: [
-        unsafeCast<LexicalNodeJson>({
+        {
           type: 'extended-text',
           version: 1,
           detail: 0,
@@ -62,20 +60,18 @@ function substituteHostCard(node: MutableNode, options: ProjectionStateOptions):
           mode: 'normal',
           style: '',
           text: label,
-        }),
+        },
       ],
     }
   }
   return null
 }
 
-function stripArtifacts(node: MutableNode): void {
+function stripArtifacts(node: LexicalNodeJson): void {
   if (node.type === 'math' || node.type === 'math-inline') {
     node.mathml = ''
     node.svg = ''
-    return
-  }
-  if (node.type === 'codeblock') {
+  } else if (node.type === 'codeblock') {
     node.highlightedHtml = ''
   }
 }

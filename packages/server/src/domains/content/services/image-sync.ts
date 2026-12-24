@@ -3,24 +3,15 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findImagesByIds, updateImageNote } from '@kobato/db/sqlite/operations/content/image'
 
-interface ImageNodeView extends LexicalNodeJson {
-  src: string
-  alt: string
-  width: number | null
-  height: number | null
-  thumbhash?: string
-  storagePath?: string
-  imageId?: string
-}
+type ImageNodeView = Extract<LexicalNodeJson, { type: 'image' }>
 
 export async function syncLibraryImageBlocks(db: Database, state: LexicalEditorState): Promise<void> {
   const targets: ImageNodeView[] = []
   visitLexicalNodes(state, (node) => {
     if (node.type === 'image') {
-      targets.push(unsafeCast<ImageNodeView>(node))
+      targets.push(node)
     }
   })
   if (targets.length === 0) {

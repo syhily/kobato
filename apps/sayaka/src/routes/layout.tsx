@@ -1,5 +1,4 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useReloadOnChunkError } from '@kobato/sdk/document/use-chunk-error-recovery'
 import { Outlet, useLocation, useMatches, useRouteLoaderData } from 'react-router'
 
@@ -22,12 +21,28 @@ function isRouteHandle(value: unknown): value is RouteHandle {
   return isRecord(value) && typeof value.footer === 'boolean'
 }
 
+export function isRootChromeData(value: unknown): value is RootChromeData {
+  if (!isRecord(value)) {
+    return false
+  }
+  const user = value.currentUser
+  return (
+    user === undefined ||
+    user === null ||
+    (isRecord(user) &&
+      typeof user.id === 'string' &&
+      typeof user.name === 'string' &&
+      (user.role === 'admin' || user.role === 'author' || user.role === 'visitor'))
+  )
+}
+
 function useResolvedChromeProps(): {
   currentUser: NonNullable<RootChromeData['currentUser']> | null
   footer: boolean
 } {
   const matches = useMatches()
-  const rootData = unsafeCast<RootChromeData | undefined>(useRouteLoaderData('root'))
+  const rawRootData: unknown = useRouteLoaderData('root')
+  const rootData = isRootChromeData(rawRootData) ? rawRootData : undefined
   const currentUser = rootData?.currentUser ?? null
 
   const footer = matches.reduce<boolean>((acc, match) => {

@@ -1,16 +1,10 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { BundleKey } from '@kobato/api/floor/settings/sections/registry'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
-import {
-  BUNDLE_KEYS,
-  sectionFromScope,
-  SECTION_REGISTRY,
-  SETTINGS_SCOPE_PREFIX,
-} from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { sectionFromScope, SECTION_REGISTRY, SETTINGS_SCOPE_PREFIX } from '@kobato/api/floor/settings/sections/registry'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingsByScopePrefix, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 
 import { SECRET_FIELDS } from '../../../floor/settings/secrets'
@@ -22,26 +16,219 @@ import { migrateLegacySiteIdentityLocale } from './locale-migration'
 
 const log = getLogger('settings.snapshot')
 
-function bundleSet(bundle: BlogSettingsBundle, key: BundleKey, value: unknown): void {
-  unsafeCast<Record<BundleKey, unknown>>(bundle)[key] = value
-}
-
-function bundleHas(bundle: BlogSettingsBundle, key: BundleKey): boolean {
-  return unsafeCast<Record<BundleKey, unknown>>(bundle)[key] !== null
+function bundleHas(bundle: BlogSettingsBundle, section: SettingsSection): boolean {
+  switch (section) {
+    case 'general':
+      return bundle.siteIdentity !== null
+    case 'assets':
+      return bundle.assets !== null
+    case 'navigation':
+      return bundle.navigation !== null
+    case 'socials':
+      return bundle.socials !== null
+    case 'content':
+      return bundle.content !== null
+    case 'sidebar':
+      return bundle.sidebar !== null
+    case 'comments':
+      return bundle.comments !== null
+    case 'webmentions':
+      return bundle.webmentions !== null
+    case 'seo':
+      return bundle.seo !== null
+    case 'mail':
+      return bundle.mail !== null
+    case 'newsletter':
+      return bundle.newsletter !== null
+    case 'cache':
+      return bundle.cache !== null
+    case 'rateLimit':
+      return bundle.rateLimit !== null
+    case 'fonts':
+      return bundle.fonts !== null
+    case 'backup':
+      return bundle.backup !== null
+    case 'limits':
+      return bundle.limits !== null
+    case 'analytics':
+      return bundle.analytics !== null
+    case 'security':
+      return bundle.security !== null
+    case 'observability':
+      return bundle.observability !== null
+  }
 }
 
 function emptyBundle(): BlogSettingsBundle {
-  return unsafeCast<BlogSettingsBundle>(Object.fromEntries(BUNDLE_KEYS.map((key) => [key, null])))
+  return {
+    siteIdentity: null,
+    assets: null,
+    navigation: null,
+    socials: null,
+    content: null,
+    sidebar: null,
+    comments: null,
+    webmentions: null,
+    seo: null,
+    mail: null,
+    newsletter: null,
+    cache: null,
+    rateLimit: null,
+    fonts: null,
+    backup: null,
+    limits: null,
+    analytics: null,
+    security: null,
+    observability: null,
+  }
+}
+
+function writeValidatedSection(bundle: BlogSettingsBundle, section: SettingsSection, value: unknown): void {
+  switch (section) {
+    case 'general': {
+      const parsed = SECTION_REGISTRY.general.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.siteIdentity = parsed.data
+      }
+      break
+    }
+    case 'assets': {
+      const parsed = SECTION_REGISTRY.assets.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.assets = parsed.data
+      }
+      break
+    }
+    case 'navigation': {
+      const parsed = SECTION_REGISTRY.navigation.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.navigation = parsed.data
+      }
+      break
+    }
+    case 'socials': {
+      const parsed = SECTION_REGISTRY.socials.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.socials = parsed.data
+      }
+      break
+    }
+    case 'content': {
+      const parsed = SECTION_REGISTRY.content.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.content = parsed.data
+      }
+      break
+    }
+    case 'sidebar': {
+      const parsed = SECTION_REGISTRY.sidebar.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.sidebar = parsed.data
+      }
+      break
+    }
+    case 'comments': {
+      const parsed = SECTION_REGISTRY.comments.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.comments = parsed.data
+      }
+      break
+    }
+    case 'webmentions': {
+      const parsed = SECTION_REGISTRY.webmentions.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.webmentions = parsed.data
+      }
+      break
+    }
+    case 'seo': {
+      const parsed = SECTION_REGISTRY.seo.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.seo = parsed.data
+      }
+      break
+    }
+    case 'mail': {
+      const parsed = SECTION_REGISTRY.mail.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.mail = parsed.data
+      }
+      break
+    }
+    case 'newsletter': {
+      const parsed = SECTION_REGISTRY.newsletter.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.newsletter = parsed.data
+      }
+      break
+    }
+    case 'cache': {
+      const parsed = SECTION_REGISTRY.cache.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.cache = parsed.data
+      }
+      break
+    }
+    case 'rateLimit': {
+      const parsed = SECTION_REGISTRY.rateLimit.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.rateLimit = parsed.data
+      }
+      break
+    }
+    case 'fonts': {
+      const parsed = SECTION_REGISTRY.fonts.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.fonts = parsed.data
+      }
+      break
+    }
+    case 'backup': {
+      const parsed = SECTION_REGISTRY.backup.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.backup = parsed.data
+      }
+      break
+    }
+    case 'limits': {
+      const parsed = SECTION_REGISTRY.limits.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.limits = parsed.data
+      }
+      break
+    }
+    case 'analytics': {
+      const parsed = SECTION_REGISTRY.analytics.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.analytics = parsed.data
+      }
+      break
+    }
+    case 'security': {
+      const parsed = SECTION_REGISTRY.security.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.security = parsed.data
+      }
+      break
+    }
+    case 'observability': {
+      const parsed = SECTION_REGISTRY.observability.schema.safeParse(value)
+      if (parsed.success) {
+        bundle.observability = parsed.data
+      }
+      break
+    }
+  }
 }
 
 function decryptSecretsInBundle(bundle: BlogSettingsBundle): void {
   for (const { bundleKey, path, field } of SECRET_FIELDS) {
-    const sectionData = unsafeCast<Record<string, unknown> | null>(bundle[bundleKey])
-    if (sectionData === null) {
+    const sectionData: unknown = bundle[bundleKey]
+    if (!isRecord(sectionData)) {
       continue
     }
-    const bucket = unsafeCast<Record<string, unknown> | undefined>(sectionData[path])
-    if (!bucket) {
+    const bucket: unknown = Object.entries(sectionData).find(([k]) => k === path)?.[1]
+    if (!isRecord(bucket)) {
       continue
     }
     const value = bucket[field]
@@ -79,7 +266,7 @@ function loadSettingsFromDb(db: Database): BlogSettingsBundle | null {
       log.warn('Setting row failed schema validation; skipping', { scope: row.scope })
       continue
     }
-    bundleSet(bundle, meta.key, parsed.data)
+    writeValidatedSection(bundle, section, parsed.data)
   }
 
   if (bundle.siteIdentity === null || bundle.assets === null) {
@@ -102,13 +289,13 @@ function backfillMissingSectionDefaults(bundle: BlogSettingsBundle, db: Database
 
   for (const { section, payload } of candidates) {
     const meta = SECTION_REGISTRY[section]
-    if (bundleHas(bundle, meta.key)) {
+    if (bundleHas(bundle, section)) {
       continue
     }
 
     try {
       upsertSetting(db, payload, null, meta.scope)
-      bundleSet(bundle, meta.key, payload)
+      writeValidatedSection(bundle, section, payload)
       log.info('Backfilled missing section with registry default', { scope: meta.scope })
     } catch (error) {
       log.warn('Failed to backfill missing section default', { scope: meta.scope, error })

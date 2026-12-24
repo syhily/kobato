@@ -1,7 +1,6 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import { SERVER_FILLED_NODE_FIELDS } from './artifacts'
 
@@ -22,7 +21,9 @@ function semanticJson(value: unknown): Json {
     }
     return out
   }
-  return unsafeCast<Json>(value)
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || value === null
+    ? value
+    : null
 }
 
 export function lexicalEditorStateFingerprint(state: LexicalEditorState): string {

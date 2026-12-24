@@ -2,7 +2,7 @@ import type { MetricRow } from '@kobato/api/contracts/admin/analytics'
 
 import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
 import { formatNumber } from '@kobato/api/floor/settings/format'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { VisSingleContainer, VisTooltip, VisTopoJSONMap, VisTopoJSONMapSelectors } from '@unovis/react'
 import { WorldMapTopoJSON } from '@unovis/ts/maps.js'
@@ -47,11 +47,14 @@ export function LocationsMapInner({ rows }: LocationsMapInnerProps) {
   }
 
   const tooltipTemplate = (datum: unknown) => {
-    const wrapped = unsafeCast<{ data?: AreaDatum }>(datum).data
-    const area = wrapped ?? unsafeCast<AreaDatum>(datum)
-    if (!area?.id) {
+    if (!isRecord(datum)) {
       return ''
     }
+    const candidate = isRecord(datum.data) ? datum.data : datum
+    if (typeof candidate.id !== 'string' || !candidate.id) {
+      return ''
+    }
+    const area: AreaDatum = { id: candidate.id, count: typeof candidate.count === 'number' ? candidate.count : 0 }
     return `
       <div class="min-w-[120px] rounded-xl border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
         <div class="font-medium">${escapeHtml(regionDisplayName(area.id, locale))}</div>

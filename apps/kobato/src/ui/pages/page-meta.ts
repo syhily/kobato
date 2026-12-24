@@ -1,6 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { typedKeys } from '@kobato/api/floor/utils/type-guards'
 
 import { type ContentMetaDraftFields, EMPTY_CONTENT_META_DRAFT } from '@/ui/editor-meta/content-meta-draft'
 
@@ -13,7 +13,7 @@ export const EMPTY_PAGE_META_DRAFT: PageMetaDraft = {
   showFriends: false,
 }
 
-const PAGE_META_DRAFT_KEYS = unsafeCast<Array<keyof PageMetaDraft>>(Object.keys(EMPTY_PAGE_META_DRAFT))
+const PAGE_META_DRAFT_KEYS = typedKeys(EMPTY_PAGE_META_DRAFT)
 
 export function pageMetaDraftsEqual(a: PageMetaDraft, b: PageMetaDraft): boolean {
   return PAGE_META_DRAFT_KEYS.every((key) => a[key] === b[key])

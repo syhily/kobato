@@ -8,8 +8,6 @@ import { RPCLink } from '@orpc/client/fetch'
 import type { apiContract } from '../contract'
 import type { publicContract } from '../public-contract'
 
-import { unsafeCast } from '../floor/utils/unsafe-cast'
-
 type RpcLinkOptions = RPCLinkOptions<ClientContext>
 
 export type KobatoRpcUrl = string | (() => string)
@@ -36,6 +34,10 @@ function rpcUrlParser(url: KobatoRpcUrl): () => URL {
   }
 }
 
+function isAbsolutePath(value: string): value is `/${string}` {
+  return value.startsWith('/')
+}
+
 export function createKobatoClient(options: KobatoClientOptions): RouterContractClient<typeof apiContract> {
   const parseRpcUrl = rpcUrlParser(options.url)
   const link = new RPCLink({
@@ -45,7 +47,8 @@ export function createKobatoClient(options: KobatoClientOptions): RouterContract
     origin: () => parseRpcUrl().origin,
     url: () => {
       const parsed = parseRpcUrl()
-      return unsafeCast<`/${string}`>(`${parsed.pathname}${parsed.search}`)
+      const path = `${parsed.pathname}${parsed.search}`
+      return isAbsolutePath(path) ? path : `/${path}`
     },
   })
   return createORPCClient(link)

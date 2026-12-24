@@ -1,18 +1,16 @@
 import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 
 import { SECRET_FIELDS } from '../../../floor/settings/secrets'
 
 export function computeSecretMasks(bundle: BlogSettingsBundle): SecretMasks {
-  return unsafeCast<SecretMasks>(
-    Object.fromEntries(
-      SECRET_FIELDS.map((config) => {
-        const value = config.read(bundle)
-        return [config.maskKey, typeof value === 'string' && value !== '' ? value.slice(-4) : null]
-      }),
-    ),
+  return fromKeyValues(
+    SECRET_FIELDS.map((config) => {
+      const value = config.read(bundle)
+      return [config.maskKey, typeof value === 'string' && value !== '' ? value.slice(-4) : null] as const
+    }),
   )
 }
 

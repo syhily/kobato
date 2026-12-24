@@ -10,11 +10,99 @@ import { normalizeLexicalDialect } from './dialect'
 import { FULL_EDITOR_NODE_TYPES, ROOT_NODE_TYPE } from './node-whitelist'
 import { isSafeUrl } from './sanitize-url'
 
-export type LexicalNodeJson = {
-  type: string
-  version: number
-  children?: LexicalNodeJson[]
+type ElementNodeFields = {
+  children: LexicalNodeJson[]
+  direction: 'ltr' | 'rtl' | null
+  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+  indent: number
+  textFormat?: number
+  textStyle?: string
 }
+
+type TextNodeFields = {
+  detail: number
+  format: number
+  mode: 'normal' | 'token' | 'segmented'
+  style: string
+  text: string
+}
+
+type LinkNodeFields = {
+  url: string
+  target?: string | null
+  rel?: string | null
+  title?: string | null
+} & ElementNodeFields
+
+export type LexicalNodeJson =
+  | ({ type: 'paragraph'; version: number } & ElementNodeFields)
+  | { type: 'linebreak'; version: number }
+  | ({ type: 'extended-heading'; version: number; tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' } & ElementNodeFields)
+  | ({ type: 'extended-quote'; version: number } & ElementNodeFields)
+  | ({
+      type: 'list'
+      version: number
+      listType: 'bullet' | 'number' | 'check'
+      start: number
+      tag: 'ul' | 'ol'
+    } & ElementNodeFields)
+  | ({ type: 'listitem'; version: number; checked?: boolean; value: number } & ElementNodeFields)
+  | ({ type: 'link'; version: number } & LinkNodeFields)
+  | ({ type: 'autolink'; version: number; isUnlinked?: boolean } & LinkNodeFields)
+  | ({ type: 'extended-text'; version: number } & TextNodeFields)
+  | ({ type: 'footnote-ref'; version: number; targetKey: string } & TextNodeFields)
+  | {
+      type: 'image'
+      version: number
+      src: string
+      caption: string
+      title: string
+      alt: string
+      cardWidth: 'regular' | 'wide' | 'full'
+      width: number | null
+      height: number | null
+      href: string
+      thumbhash?: string
+      storagePath?: string
+      imageId?: string
+      layout?: 'left' | 'center' | 'right'
+    }
+  | { type: 'codeblock'; version: number; code: string; language: string; caption: string; highlightedHtml: string }
+  | { type: 'math'; version: number; tex: string; mathml: string; svg: string }
+  | { type: 'math-inline'; version: number; tex: string; mathml: string; svg: string }
+  | { type: 'footnotedefinition'; version: number; content: string; targetKey: string; index: number }
+  | { type: 'horizontalrule'; version: number }
+  | ({
+      type: 'table'
+      version: number
+      colWidths?: number[]
+      rowStriping?: boolean
+      frozenColumnCount?: number
+      frozenRowCount?: number
+    } & ElementNodeFields)
+  | ({ type: 'tablerow'; version: number; height?: number } & ElementNodeFields)
+  | ({
+      type: 'tablecell'
+      version: number
+      headerState: number
+      colSpan?: number
+      rowSpan?: number
+      width?: number
+      backgroundColor?: string | null
+      verticalAlign?: string
+    } & ElementNodeFields)
+  | { type: 'solution'; version: number; content: string }
+  | { type: 'two-column'; version: number; left: string; right: string }
+  | {
+      type: 'music-player'
+      version: number
+      playerId: string
+      name?: string
+      artist?: string
+      cover?: string
+      audioUrl?: string
+      lyric?: string
+    }
 
 export const MAX_TREE_DEPTH = 24
 
@@ -268,9 +356,11 @@ export function checkLexicalNodePolicy(
       }
       childListDepth = listDepth + 1
     }
-    node.children?.forEach((child, index) => {
-      stack.push({ node: child, listDepth: childListDepth, path: [...path, 'children', index] })
-    })
+    if ('children' in node) {
+      node.children.forEach((child, index) => {
+        stack.push({ node: child, listDepth: childListDepth, path: [...path, 'children', index] })
+      })
+    }
   }
 }
 

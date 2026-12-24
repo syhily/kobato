@@ -3,7 +3,7 @@ import z from 'zod'
 import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
 
 import { uiMessageIdSchema } from '../floor/i18n/ui-message-id'
-import { unsafeCast } from '../floor/utils/unsafe-cast'
+import { isDefined, typedKeys } from '../floor/utils/type-guards'
 import { verbatimStringSchema } from '../floor/utils/verbatim-string-schema'
 
 export const TUS_VERSION = '1.0.0'
@@ -180,15 +180,14 @@ export interface ApiErrorData {
   issues?: ErrorIssueWire[]
 }
 
-export function splitMergePatch<T extends { id: string }>(
-  input: T,
-): { id: string; patch: { [K in keyof Omit<T, 'id'>]?: Exclude<Omit<T, 'id'>[K], undefined> } } {
+export function splitMergePatch<T extends { id: string }>(input: T): { id: string; patch: Partial<Omit<T, 'id'>> } {
   const { id, ...rest } = input
-  const patch: Record<string, unknown> = {}
-  for (const [key, value] of Object.entries(rest)) {
-    if (value !== undefined) {
+  const patch: Partial<Omit<T, 'id'>> = {}
+  for (const key of typedKeys(rest)) {
+    const value = rest[key]
+    if (isDefined(value)) {
       patch[key] = value
     }
   }
-  return { id, patch: unsafeCast(patch) }
+  return { id, patch }
 }

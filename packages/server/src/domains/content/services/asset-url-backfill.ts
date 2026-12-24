@@ -1,11 +1,10 @@
-import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 import { SOLUTION_NODE_TYPE, TWO_COLUMN_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   listContentBodies,
   listNonEmptyCoverRows,
@@ -68,10 +67,19 @@ function siteOwnedSrc(storagePath: string): string {
   return `/storage/${storagePath.startsWith('/') ? storagePath.slice(1) : storagePath}`
 }
 
-const NESTED_HTML_DATASET_KEYS: Record<string, readonly string[]> = {
-  [SOLUTION_NODE_TYPE]: ['content'],
-  [TWO_COLUMN_NODE_TYPE]: ['left', 'right'],
-  footnotedefinition: ['content'],
+type NestedHtmlField = 'left' | 'right' | 'content'
+
+function nestedHtmlEntries(node: LexicalNodeJson): Array<[NestedHtmlField, string]> {
+  if (node.type === SOLUTION_NODE_TYPE || node.type === 'footnotedefinition') {
+    return [['content', node.content]]
+  }
+  if (node.type === TWO_COLUMN_NODE_TYPE) {
+    return [
+      ['left', node.left],
+      ['right', node.right],
+    ]
+  }
+  return []
 }
 
 const HTML_ATTR_ENTITIES: Record<string, string> = {
@@ -113,46 +121,38 @@ export function rewriteLexicalBodyAssetUrls(
   let changed = false
   visitLexicalNodes(state, (node) => {
     if (node.type === 'image') {
-      const record = unsafeCast<Record<string, unknown>>(node)
-      if (typeof record.src !== 'string') {
-        return
-      }
       const storagePath =
-        typeof record.storagePath === 'string' && record.storagePath !== ''
-          ? record.storagePath
-          : rewritableStoragePath(record.src, publicBaseUrl)
+        node.storagePath !== undefined && node.storagePath !== ''
+          ? node.storagePath
+          : rewritableStoragePath(node.src, publicBaseUrl)
       if (storagePath === null) {
         return
       }
       const next = siteOwnedSrc(storagePath)
-      if (record.src !== next) {
-        record.src = next
+      if (node.src !== next) {
+        node.src = next
         changed = true
       }
       return
     }
-    const datasetKeys = NESTED_HTML_DATASET_KEYS[node.type]
-    if (datasetKeys === undefined) {
-      return
-    }
-    const record = unsafeCast<Record<string, unknown>>(node)
-    for (const key of datasetKeys) {
-      const html = record[key]
-      if (typeof html !== 'string' || html === '') {
+    for (const [field, html] of nestedHtmlEntries(node)) {
+      if (html === '') {
         continue
       }
       const rewritten = rewriteHtmlImgSrcs(html, (src) => rewriteAssetReference(src, publicBaseUrl))
       if (rewritten.changed) {
-        record[key] = rewritten.html
+        if (field === 'content' && 'content' in node) {
+          node.content = rewritten.html
+        } else if (field === 'left' && 'left' in node) {
+          node.left = rewritten.html
+        } else if (field === 'right' && 'right' in node) {
+          node.right = rewritten.html
+        }
         changed = true
       }
     }
   })
   return { state, changed }
-}
-
-function isLexicalBody(body: unknown): boolean {
-  return isRecord(body) && isRecord(body.root) && Array.isArray(body.root.children)
 }
 
 async function persistRewrittenLexicalRow(db: Database, id: number, state: LexicalEditorState): Promise<void> {
@@ -200,8 +200,9 @@ export async function backfillStorageAssetUrls(db: Database): Promise<AssetUrlBa
   const contentRows = await listContentBodies(db)
   for (const row of contentRows) {
     try {
-      if (isLexicalBody(row.body)) {
-        const { state, changed } = rewriteLexicalBodyAssetUrls(unsafeCast<LexicalEditorState>(row.body), publicBaseUrl)
+      const parsedBody = lexicalEditorStateSchema.safeParse(row.body)
+      if (parsedBody.success) {
+        const { state, changed } = rewriteLexicalBodyAssetUrls(parsedBody.data, publicBaseUrl)
         if (changed) {
           await persistRewrittenLexicalRow(db, row.id, state)
           result.contentRows += 1

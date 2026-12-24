@@ -1,7 +1,6 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
@@ -43,10 +42,7 @@ export function useSettingsMutation(): UseSettingsMutationResult {
     ): Promise<SettingsCommitResult> => {
       setStatus('saving')
       try {
-        const result = await updateMutation.mutateAsync({
-          section,
-          payload: unsafeCast<Record<string, unknown>>(payload),
-        })
+        const result = await updateMutation.mutateAsync({ section, payload: { ...payload } })
         setStatus('saved')
         for (const warning of result.warnings) {
           toast.warning(warning)

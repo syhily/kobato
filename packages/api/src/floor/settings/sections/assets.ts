@@ -2,7 +2,7 @@ import z from 'zod'
 
 import type { UiMessageId } from '../../i18n/messages/ui/en-US'
 
-import { unsafeCast } from '../../utils/unsafe-cast'
+import { fromKeyValues } from '../../utils/type-guards'
 
 export const assetsValidationMessages = {
   endpointHttps: 'admin.settings.assets.error.endpointHttps',
@@ -45,9 +45,7 @@ export const BRANDING_SLOTS = [
 export type BrandingSlot = (typeof BRANDING_SLOTS)[number]
 
 export function brandingSlotRecord<T>(make: (slot: BrandingSlot) => T): Record<BrandingSlot, T> {
-  return unsafeCast<Record<BrandingSlot, T>>(
-    Object.fromEntries(BRANDING_SLOTS.map((slot): [BrandingSlot, T] => [slot, make(slot)])),
-  )
+  return fromKeyValues(BRANDING_SLOTS.map((slot) => [slot, make(slot)] as const))
 }
 
 export const brandingObjectRef = z.object({

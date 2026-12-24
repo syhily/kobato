@@ -1,6 +1,6 @@
 import type { LexicalEditorState } from './schema'
 
-import { unsafeCast } from '../utils/unsafe-cast'
+import { isRecord } from '../utils/type-guards'
 
 type JsonObject = Record<string, unknown>
 
@@ -49,8 +49,8 @@ function walkNodes(root: JsonObject, visit: (node: JsonObject) => void): void {
     const children: unknown = node.children
     if (Array.isArray(children)) {
       for (const child of children as unknown[]) {
-        if (child !== null && typeof child === 'object' && !Array.isArray(child)) {
-          stack.push(unsafeCast<JsonObject>(child))
+        if (isRecord(child)) {
+          stack.push(child)
         }
       }
     }
@@ -115,7 +115,7 @@ export function normalizeLexicalDialect(value: unknown): unknown {
 }
 
 export function compactLexicalEditorState<T extends LexicalEditorState>(state: T): T {
-  const clone = unsafeCast<JsonObject>(structuredClone(state))
-  walkNodes(unsafeCast<JsonObject>(clone.root), stripNode)
-  return unsafeCast<T>(clone)
+  const clone = structuredClone(state)
+  walkNodes(clone.root, stripNode)
+  return clone
 }

@@ -25,13 +25,25 @@ function stripServerFilledFields(state: LexicalEditorState): void {
     if (keys === undefined) {
       return
     }
-    const record = node as Record<string, unknown>
-    for (const key of keys) {
-      if (node.type === 'music-player') {
-        delete record[key]
-      } else {
-        record[key] = ''
+    if (node.type === 'music-player') {
+      if ('name' in node) {
+        delete node.name
       }
+      delete node.artist
+      delete node.cover
+      delete node.audioUrl
+      delete node.lyric
+      return
+    }
+    if (node.type === 'math' || node.type === 'math-inline') {
+      if (keys.includes('mathml')) {
+        node.mathml = ''
+      }
+      if (keys.includes('svg')) {
+        node.svg = ''
+      }
+    } else if (node.type === 'codeblock' && keys.includes('highlightedHtml')) {
+      node.highlightedHtml = ''
     }
   })
 }

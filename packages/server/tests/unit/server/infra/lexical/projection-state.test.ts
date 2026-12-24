@@ -105,6 +105,9 @@ describe('lexical/projection-state — host card substitution', () => {
     const result = toProjectionState(state, { feed: false })
     const quote = result.root.children[0]!
     expect(quote.type).toBe('extended-quote')
-    expect(paragraphText(quote.children![0])).toBe('🎵 Nested')
+    if (!('children' in quote)) {
+      throw new Error('expected element children')
+    }
+    expect(paragraphText(quote.children[0])).toBe('🎵 Nested')
   })
 })

@@ -2,9 +2,6 @@ import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schem
 import type { LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
-type MutableNode = Record<string, unknown> & { type: string; children?: LexicalNodeJson[] }
 
 export function downgradeLegacyCommentMath(state: CommentEditorState): CommentEditorState {
   let hasMath = false
@@ -17,35 +14,36 @@ export function downgradeLegacyCommentMath(state: CommentEditorState): CommentEd
     return state
   }
   const copy = structuredClone(state)
-  rewriteChildren(unsafeCast<MutableNode>(copy.root))
+  rewriteChildren(copy.root.children)
   return copy
 }
 
-function rewriteChildren(node: MutableNode): void {
-  if (node.children === undefined) {
-    return
+function rewriteChildren(children: LexicalNodeJson[]): void {
+  for (let i = 0; i < children.length; i++) {
+    const downgraded = downgradeNode(children[i]!)
+    rewriteNodeChildren(downgraded)
+    children[i] = downgraded
   }
-  node.children = node.children.map((child) => {
-    const mutable = unsafeCast<MutableNode>(child)
-    const downgraded = downgradeNode(mutable)
-    rewriteChildren(downgraded)
-    return unsafeCast<LexicalNodeJson>(downgraded)
-  })
 }
 
-function downgradeNode(node: MutableNode): MutableNode {
+function rewriteNodeChildren(node: LexicalNodeJson): void {
+  if ('children' in node) {
+    rewriteChildren(node.children)
+  }
+}
+
+function downgradeNode(node: LexicalNodeJson): LexicalNodeJson {
   if (node.type === 'math') {
     return {
       type: 'codeblock',
       version: 1,
-      code: typeof node.tex === 'string' ? node.tex : '',
+      code: node.tex,
       language: 'math',
       caption: '',
       highlightedHtml: '',
     }
   }
   if (node.type === 'math-inline') {
-    const tex = typeof node.tex === 'string' ? node.tex : ''
     return {
       type: 'extended-text',
       version: 1,
@@ -53,7 +51,7 @@ function downgradeNode(node: MutableNode): MutableNode {
       format: 0,
       mode: 'normal',
       style: '',
-      text: `$${tex}$`,
+      text: `$${node.tex}$`,
     }
   }
   return node

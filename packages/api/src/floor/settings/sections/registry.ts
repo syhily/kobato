@@ -3,7 +3,6 @@ import z from 'zod'
 import type { Assert } from '../../utils/type-equals'
 import type { SettingsSection } from '../sections'
 
-import { unsafeCast } from '../../utils/unsafe-cast'
 import { SETTINGS_SECTIONS } from '../sections'
 import { analyticsSection } from './analytics'
 import { assetsSection } from './assets'
@@ -84,16 +83,6 @@ type BlogSettingsBundleShape = {
   [Key in BundleKey]: z.ZodUnion<readonly [SettingsBundleShape[Key], z.ZodNull]>
 }
 
-type SectionAdminOutputSchema<Section extends SettingsSection> = (typeof SECTION_REGISTRY)[Section] extends {
-  adminSchema: infer Schema extends z.ZodType
-}
-  ? Schema
-  : (typeof SECTION_REGISTRY)[Section]['schema']
-
-type SectionAdminOutputSchemas = {
-  [Section in SettingsSection]: SectionAdminOutputSchema<Section>
-}[SettingsSection]
-
 export const BUNDLE_KEYS: readonly BundleKey[] = SETTINGS_SECTIONS.map((section) => SECTION_REGISTRY[section].key)
 
 export function sectionFromScope(scope: string): SettingsSection | null {
@@ -110,21 +99,19 @@ export function adminSchemaOf(section: SettingsSection): z.ZodType {
   return meta.adminSchema ?? meta.schema
 }
 
-export const settingsBundleShape = unsafeCast<SettingsBundleShape>(
-  Object.fromEntries(
-    SETTINGS_SECTIONS.map((section) => [SECTION_REGISTRY[section].key, SECTION_REGISTRY[section].schema] as const),
-  ),
-)
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- SETTINGS_SECTIONS is a non-tuple array, so TS widens the mapped entries
+export const settingsBundleShape = Object.fromEntries(
+  SETTINGS_SECTIONS.map((section) => [SECTION_REGISTRY[section].key, SECTION_REGISTRY[section].schema] as const),
+) as SettingsBundleShape
 
-const blogBundleEntries: [BundleKey, z.ZodType][] = []
+const blogBundleEntries: Array<[BundleKey, z.ZodType]> = []
 
 for (const key of BUNDLE_KEYS) {
   // oxlint-disable-next-line zod/no-dynamic-schema-value -- the union is derived from settingsBundleShape so a key cannot be half-added
   blogBundleEntries.push([key, z.union([settingsBundleShape[key], z.null()])])
 }
 
-export const blogSettingsBundleShape = unsafeCast<BlogSettingsBundleShape>(Object.fromEntries(blogBundleEntries))
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- blogBundleEntries covers every BUNDLE_KEYS key
+export const blogSettingsBundleShape = Object.fromEntries(blogBundleEntries) as BlogSettingsBundleShape
 
-export const sectionAdminOutputSchemas = unsafeCast<readonly SectionAdminOutputSchemas[]>(
-  SETTINGS_SECTIONS.map(adminSchemaOf),
-)
+export const sectionAdminOutputSchemas: readonly z.ZodType[] = SETTINGS_SECTIONS.map(adminSchemaOf)

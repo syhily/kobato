@@ -3,7 +3,7 @@ import z from 'zod'
 import type { UiMessageId } from '../floor/i18n/messages/ui/en-US'
 import type { ErrorMessageParams } from './primitives'
 
-import { unsafeCast } from '../floor/utils/unsafe-cast'
+import { isRecord } from '../floor/utils/type-guards'
 
 export type ZodIssueParamValue = string | number | boolean | null
 
@@ -11,10 +11,6 @@ export type ZodIssueParams = Record<string, ZodIssueParamValue>
 
 function isParamValue(value: unknown): value is ZodIssueParamValue {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || value === null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function addNumericBounds(issue: object, params: ZodIssueParams): void {
@@ -124,9 +120,8 @@ function receivedTypeOf(input: unknown): string {
 }
 
 function recordParams(issue: z.core.$ZodRawIssue, params: ErrorMessageParams): void {
-  const record = unsafeCast<Record<string, unknown>>(issue)
-  const existing = isRecord(record.params) ? record.params : {}
-  record.params = { ...existing, ...params }
+  const existing: unknown = 'params' in issue ? issue.params : undefined
+  Object.assign(issue, { params: { ...(isRecord(existing) ? existing : {}), ...params } })
 }
 
 interface ZodBoundIssue {
@@ -187,7 +182,7 @@ export function zodMessageIdErrorMap(issue: z.core.$ZodRawIssue): string {
       if (stringRule !== undefined) {
         const params: ErrorMessageParams = { rule: stringRule.rule }
         if (stringRule.field !== undefined) {
-          params.value = textOf(unsafeCast<Record<string, unknown>>(issue)[stringRule.field])
+          params.value = textOf(stringRule.field in issue ? issue[stringRule.field as keyof typeof issue] : undefined)
         }
         recordParams(issue, params)
         return ZOD_MESSAGE_KEYS.invalidString

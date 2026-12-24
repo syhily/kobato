@@ -1,3 +1,8 @@
 if (typeof window !== 'undefined') {
-  ;(globalThis as Record<string, unknown>).__zod_globalConfig = { jitless: true }
+  Object.defineProperty(globalThis, '__zod_globalConfig', {
+    value: { jitless: true },
+    writable: true,
+    configurable: true,
+    enumerable: true,
+  })
 }

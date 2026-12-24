@@ -1,7 +1,7 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import {
@@ -47,7 +47,7 @@ const SORT_LABEL_IDS: Record<MusicSortBy, UiMessageId> = {
 }
 
 function sortLabelEntries(): [MusicSortBy, UiMessageId][] {
-  return unsafeCast<[MusicSortBy, UiMessageId][]>(Object.entries(SORT_LABEL_IDS))
+  return typedEntries(SORT_LABEL_IDS)
 }
 
 export function SortIcon({ sortBy, sortOrder }: { sortBy: MusicSortBy; sortOrder: MusicSortOrder }) {

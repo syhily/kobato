@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { optionalVerbatimStringSchema, verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -124,20 +124,32 @@ function toTrack(song: RawTencentSong): ProviderTrack {
   }
 }
 
+const searchBodySchema = z.object({
+  song: z
+    .object({
+      list: z.array(rawTencentSongSchema),
+    })
+    .optional(),
+})
+
+const searchEnvelopeSchema = z.object({
+  data: z.object({ body: searchBodySchema.optional() }).optional(),
+})
+
 const musicuSearchResponseSchema = z.looseObject({
-  req_1: z
+  req_1: searchEnvelopeSchema.optional(),
+  'music.search.SearchCgiService': searchEnvelopeSchema.optional(),
+})
+
+const vkeyResponseSchema = z.looseObject({
+  req_0: z
     .object({
       data: z
         .object({
-          body: z
-            .object({
-              song: z
-                .object({
-                  list: z.array(rawTencentSongSchema),
-                })
-                .optional(),
-            })
+          midurlinfo: z
+            .array(z.looseObject({ vkey: optionalVerbatimStringSchema, purl: optionalVerbatimStringSchema }))
             .optional(),
+          sip: z.array(verbatimStringSchema).optional(),
         })
         .optional(),
     })
@@ -197,14 +209,8 @@ export const tencentProvider: MusicProvider = {
       throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
     }
 
-    const typedRes = unsafeCast<Record<string, unknown>>(res)
-    const batchData = unsafeCast<Record<string, unknown> | undefined>(typedRes.req_1)
-    const serviceData = unsafeCast<Record<string, unknown> | undefined>(typedRes['music.search.SearchCgiService'])
-    const dataBlock = unsafeCast<Record<string, unknown> | undefined>(batchData ?? serviceData)
-    const innerData = unsafeCast<Record<string, unknown> | undefined>(dataBlock?.data)
-    const body = unsafeCast<Record<string, unknown> | undefined>(innerData?.body)
-    const song = unsafeCast<Record<string, unknown> | undefined>(body?.song)
-    const songs = unsafeCast<RawTencentSong[] | undefined>(song?.list) ?? []
+    const envelope = parsed.data.req_1 ?? parsed.data['music.search.SearchCgiService']
+    const songs = envelope?.data?.body?.song?.list ?? []
     const tracks = songs.map(toTrack)
 
     const hasMore = songs.length > 0
@@ -245,10 +251,14 @@ export const tencentProvider: MusicProvider = {
       },
     })
 
-    const typedDetail = unsafeCast<Record<string, unknown>>(detailRes)
-    const songinfo = unsafeCast<Record<string, unknown> | undefined>(typedDetail.songinfo)
-    const data = unsafeCast<Record<string, unknown> | undefined>(songinfo?.data)
-    const songData = unsafeCast<RawTencentSong | undefined>(data?.track_info)
+    const parsedDetail = musicuSongDetailResponseSchema.safeParse(detailRes)
+    if (!parsedDetail.success) {
+      log.error('Tencent song detail failed schema validation during URL resolve', {
+        issues: parsedDetail.error.issues,
+      })
+      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+    }
+    const songData = parsedDetail.data.songinfo?.data?.track_info
 
     if (!songData?.file?.media_mid) {
       throw new ActionFailure(404, descriptorFor('music.error.upstreamIncomplete'))
@@ -294,23 +304,24 @@ export const tencentProvider: MusicProvider = {
       data: JSON.stringify(payload),
     })
 
-    const typed = unsafeCast<Record<string, unknown>>(vkeyRes)
-    const req0 = unsafeCast<Record<string, unknown> | undefined>(typed.req_0)
-    const req0Data = unsafeCast<Record<string, unknown> | undefined>(req0?.data)
-    const midurlinfo = unsafeCast<Array<Record<string, string>> | undefined>(req0Data?.midurlinfo)
-    const sip = unsafeCast<string[] | undefined>(req0Data?.sip)
+    const parsedVkey = vkeyResponseSchema.safeParse(vkeyRes)
+    if (!parsedVkey.success) {
+      throw new ActionFailure(404, descriptorFor('music.error.upstreamNoVkey'))
+    }
+    const req0Data = parsedVkey.data.req_0?.data
+    const midurlinfo = req0Data?.midurlinfo
+    const sip = req0Data?.sip
+    const baseUrl = sip?.[0]
 
-    if (!midurlinfo || !sip) {
+    if (!midurlinfo || !baseUrl) {
       throw new ActionFailure(404, descriptorFor('music.error.upstreamNoVkey'))
     }
 
     for (let i = 0; i < QUALITY_MAP.length; i++) {
       const [sizeKey] = QUALITY_MAP[i]
-      if (songData.file[sizeKey] && midurlinfo[i]?.vkey) {
-        const purl = midurlinfo[i].purl
-        if (purl) {
-          return sip[0] + purl
-        }
+      const item = midurlinfo[i]
+      if (songData.file[sizeKey] && item?.vkey && item.purl) {
+        return baseUrl + item.purl
       }
     }
 
@@ -343,15 +354,15 @@ export const tencentProvider: MusicProvider = {
     const jsonpMatch = /^(?:callback|MusicJsonCallback|jsonCallback)\(([\s\S]*)\)$/.exec(text)
     const jsonStr = jsonpMatch?.[1] ?? text
 
-    let data: Record<string, unknown>
+    let parsedJson: unknown
     try {
-      data = unsafeCast<Record<string, unknown>>(JSON.parse(jsonStr))
+      parsedJson = JSON.parse(jsonStr)
     } catch {
       log.warn('Failed to parse Tencent lyric response', { sourceId: track.sourceId })
       return null
     }
 
-    const lyricBase64 = unsafeCast<string | undefined>(data.lyric)
+    const lyricBase64 = isRecord(parsedJson) && typeof parsedJson.lyric === 'string' ? parsedJson.lyric : undefined
     if (!lyricBase64) {
       return null
     }

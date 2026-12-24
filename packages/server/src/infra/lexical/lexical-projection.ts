@@ -8,7 +8,6 @@ import {
   TWO_COLUMN_NODE_TYPE,
 } from '@kobato/api/floor/lexical/node-whitelist'
 import { resolveFootnotesSectionTitle } from '@kobato/api/floor/settings/presentation'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { generateDecoratorNode, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/document/headless'
 import { FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
 import {
@@ -149,32 +148,24 @@ export async function computeCommentContentProjection(state: LexicalEditorState)
   return lexicalStateToHtml(feedState, { onError: failFast })
 }
 
-type MutableProjectionNode = Record<string, unknown> & { type: string; children?: LexicalNodeJson[] }
-
 function renderCommentMathFences(state: LexicalEditorState): void {
-  rewriteMathFences(unsafeCast<MutableProjectionNode>(state.root))
+  rewriteMathFences(state.root.children)
 }
 
-function rewriteMathFences(node: MutableProjectionNode): void {
-  if (node.children === undefined) {
-    return
-  }
-  node.children = node.children.map((child) => {
-    const mutable = unsafeCast<MutableProjectionNode>(child)
-    if (
-      mutable.type === 'codeblock' &&
-      mutable.language === 'math' &&
-      typeof mutable.code === 'string' &&
-      mutable.code.trim() !== ''
-    ) {
+function rewriteMathFences(children: LexicalNodeJson[]): void {
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i]!
+    if (child.type === 'codeblock' && child.language === 'math' && child.code.trim() !== '') {
       try {
-        const mathml = katex.renderToString(mutable.code, { ...KATEX_OPTIONS, displayMode: true })
-        return unsafeCast<LexicalNodeJson>({ type: 'math', version: 1, tex: mutable.code, mathml, svg: '' })
+        const mathml = katex.renderToString(child.code, { ...KATEX_OPTIONS, displayMode: true })
+        children[i] = { type: 'math', version: 1, tex: child.code, mathml, svg: '' }
+        continue
       } catch (err) {
         getLogger('lexical.projection').warn('katex render failed for comment math fence', { error: String(err) })
       }
     }
-    rewriteMathFences(mutable)
-    return child
-  })
+    if ('children' in child) {
+      rewriteMathFences(child.children)
+    }
+  }
 }

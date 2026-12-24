@@ -1,6 +1,6 @@
 import type { UiMessageId } from '../i18n/messages/ui/en-US'
 
-import { unsafeCast } from '../utils/unsafe-cast'
+import { fromKeyValues, isNonEmptyArray } from '../utils/type-guards'
 import { CACHE_DECLARATIONS, FIXED_CACHE_PREFIXES } from './cache-registry'
 
 export const CACHE_PREFIX_PATTERN = /^[a-z0-9_-]+:$/i
@@ -9,9 +9,13 @@ export const MAX_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30
 
 export type CacheBucketId = (typeof CACHE_DECLARATIONS)[number]['id']
 
-export const CACHE_BUCKET_IDS = unsafeCast<readonly [CacheBucketId, ...CacheBucketId[]]>(
-  CACHE_DECLARATIONS.map((entry) => entry.id),
-)
+export const CACHE_BUCKET_IDS: readonly [CacheBucketId, ...CacheBucketId[]] = (() => {
+  const ids = CACHE_DECLARATIONS.map((entry) => entry.id)
+  if (!isNonEmptyArray(ids)) {
+    throw new Error('CACHE_DECLARATIONS must declare at least one cache bucket')
+  }
+  return ids
+})()
 
 export type TunableCacheBucketId = (typeof CACHE_DECLARATIONS)[number] extends infer Entry
   ? Entry extends { readonly tunable: true; readonly id: infer Id }
@@ -39,12 +43,13 @@ export interface CacheBucketSlot {
   ttlSeconds: number
 }
 
-export const CACHE_BUCKET_FALLBACKS = unsafeCast<Record<TunableCacheBucketId, CacheBucketSlot>>(
-  Object.fromEntries(
-    CACHE_DECLARATIONS.filter((entry) => entry.tunable).map((entry) => [
-      entry.id,
-      { prefix: entry.defaultPrefix, ttlSeconds: entry.defaultTtlSeconds },
-    ]),
+const TUNABLE_DECLARATIONS = CACHE_DECLARATIONS.filter(
+  (entry): entry is Extract<(typeof CACHE_DECLARATIONS)[number], { readonly tunable: true }> => entry.tunable,
+)
+
+export const CACHE_BUCKET_FALLBACKS: Record<TunableCacheBucketId, CacheBucketSlot> = fromKeyValues(
+  TUNABLE_DECLARATIONS.map(
+    (entry) => [entry.id, { prefix: entry.defaultPrefix, ttlSeconds: entry.defaultTtlSeconds }] as const,
   ),
 )
 

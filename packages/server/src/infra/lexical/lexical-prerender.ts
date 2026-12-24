@@ -1,7 +1,6 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import katex from 'katex'
 
 import { getLogger } from '../logger'
@@ -11,17 +10,8 @@ import { SHIKI_SUPPORTED_LANGUAGES, SHIKI_THEMES, createShikiHighlighter, shikiT
 
 const log = getLogger('lexical.prerender')
 
-interface MathNodeView extends LexicalNodeJson {
-  tex: string
-  mathml: string
-  svg: string
-}
-
-interface CodeblockNodeView extends LexicalNodeJson {
-  code: string
-  language: string
-  highlightedHtml: string
-}
+type MathNodeView = Extract<LexicalNodeJson, { type: 'math' | 'math-inline' }>
+type CodeblockNodeView = Extract<LexicalNodeJson, { type: 'codeblock' }>
 
 export async function prerenderLexicalEditorState(state: LexicalEditorState): Promise<LexicalEditorState> {
   const mathBlocks: MathNodeView[] = []
@@ -30,7 +20,7 @@ export async function prerenderLexicalEditorState(state: LexicalEditorState): Pr
 
   visitLexicalNodes(state, (node) => {
     if (node.type === 'math' || node.type === 'math-inline') {
-      const view = unsafeCast<MathNodeView>(node)
+      const view = node
       if (view.tex !== '' && view.mathml === '') {
         if (node.type === 'math') {
           mathBlocks.push(view)
@@ -41,7 +31,7 @@ export async function prerenderLexicalEditorState(state: LexicalEditorState): Pr
       return
     }
     if (node.type === 'codeblock') {
-      const view = unsafeCast<CodeblockNodeView>(node)
+      const view = node
       if (view.code !== '' && view.highlightedHtml === '') {
         codeblocks.push(view)
       }
