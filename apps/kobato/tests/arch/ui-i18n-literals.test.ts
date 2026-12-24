@@ -101,7 +101,6 @@ const ALLOWLIST: readonly ScanAllowlistEntry[] = [
   { path: 'apps/kobato/src/ui/users/UserDetailView.tsx', rules: ['jsx-text'], text: 'Passkey' },
   { path: 'apps/kobato/src/ui/users/UserEditForm.tsx', rules: ['jsx-attribute'], text: 'https://example.com' },
   { path: 'packages/api/src/floor/i18n/inkling-labels.ts', rules: ['hardcoded-locale'] },
-  { path: 'packages/inkling/src/labels/load-inkling-labels.ts', rules: ['hardcoded-locale'] },
   { path: 'packages/server/src/render/calendar/locale.ts', rules: ['hardcoded-locale', 'han-literal'] },
   { path: 'packages/sdk/src/document/font-stacks.ts', rules: ['hardcoded-locale'] },
   { path: 'packages/inkling/src/plugins/TKPlugin.tsx', rules: ['jsx-text'], text: 'TK' },

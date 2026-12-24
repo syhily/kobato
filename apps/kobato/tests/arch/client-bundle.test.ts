@@ -341,14 +341,8 @@ const INKLING_LABEL_RULE: ServerOnlyImportRule = {
     /(^|\/)i18n\/inkling-labels\//,
     /^\.\/inkling-labels\//,
   ],
-  owners: [
-    'packages/api/src/floor/i18n/inkling-labels.ts',
-
-    'packages/inkling/src/labels/load-inkling-labels.ts',
-  ],
+  owners: ['packages/api/src/floor/i18n/inkling-labels.ts'],
 }
-
-const INKLING_LABEL_LOADER = 'packages/inkling/src/labels/load-inkling-labels.ts'
 const ROOT_LABEL_READER = 'apps/kobato/src/ui/shared/use-inkling-labels.ts'
 const DOCUMENT_LABEL_READER = 'apps/kobato/src/ui/design/lib/use-document-labels.ts'
 
@@ -374,14 +368,6 @@ function dynamicallyImportsLabelTable(occurrences: readonly ImportOccurrence[], 
 describe('inkling label bundle boundary', () => {
   it('client layers and the root route never value-import an Inkling label table', () => {
     expect(serverOnlyImportViolationsIn(collectScannedSources(), INKLING_LABEL_RULE)).toEqual([])
-  })
-
-  it('the client loader reaches the tables only through per-locale dynamic imports', () => {
-    const loaderOccurrences = importsOf(INKLING_LABEL_LOADER)
-    expect(labelTableSpecifiers(loaderOccurrences)).toEqual([])
-    for (const locale of ['en-US', 'zh-CN', 'zh-HK', 'zh-TW']) {
-      expect(dynamicallyImportsLabelTable(loaderOccurrences, locale)).toBe(true)
-    }
   })
 
   it('the workspace label hook reads the document-shell payload and never a table or the route loader', () => {

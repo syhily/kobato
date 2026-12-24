@@ -6,7 +6,7 @@ import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Suspense, use, useState } from 'react'
 import { browser } from 'react-dom'
 
-import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { BodyProjectionCard } from '@/ui/dashboard/BodyProjectionCard'
 import { pickEmptyStateLineId } from '@/ui/dashboard/empty-state-lines'
 import { PendingModerationPanel } from '@/ui/dashboard/PendingModerationPanel'
@@ -24,7 +24,7 @@ export const meta = titleMeta('meta.title.admin.dashboard')
 const PENDING_PAGE_SIZE = 3
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'author', { pathname: new URL(request.url).pathname })
   const user = boot.currentUser
   const admin = user?.role === 'admin'

@@ -4,7 +4,7 @@ import { data, Outlet } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
-import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
 import { AdminShell } from '@/ui/shell/AdminShell'
 
@@ -15,7 +15,7 @@ import '@/styles/admin.css'
 export const handle: RouteHandle = { postFonts: true }
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'visitor', { pathname: new URL(request.url).pathname })
   const user = boot.currentUser ?? undefined
   const role = user?.role ?? null

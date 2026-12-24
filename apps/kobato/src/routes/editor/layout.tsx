@@ -3,7 +3,7 @@ import { data, Outlet, redirect } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
-import { awaitRootBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
 
 import type { Route } from './+types/layout'
@@ -12,7 +12,7 @@ import '@/styles/admin.css'
 export const handle: RouteHandle = { postFonts: true }
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   const user = boot.currentUser ?? undefined
   const role = user?.role ?? null
   if (!hasAtLeast(role, 'author')) {

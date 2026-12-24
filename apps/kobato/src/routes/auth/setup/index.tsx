@@ -17,7 +17,7 @@ import {
   toClientActionResult,
   type ClientI18nCatalog,
 } from '@/lib/client-action-result'
-import { awaitRootBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { formField, formOptionalField } from '@/routes/auth/flow-response'
 import { AdminInstallForm } from '@/ui/auth/AdminInstallForm'
 import { SetupLocaleSelect } from '@/ui/auth/SetupLocaleSelect'
@@ -30,7 +30,7 @@ function fail(messageKey: UiMessageId, catalog: ClientI18nCatalog) {
 }
 
 export async function clientLoader() {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   if (boot.installState === 'installed') {
     throw redirect('/admin/signin', { status: 303 })
   }
@@ -42,7 +42,7 @@ export async function clientLoader() {
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   const catalog: ClientI18nCatalog = { locale: boot.i18n.locale, messages: boot.i18n.messages }
   if (boot.installState === 'installed') {
     throw redirect('/admin/signin', { status: 303 })

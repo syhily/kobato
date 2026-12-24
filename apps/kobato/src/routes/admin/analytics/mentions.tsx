@@ -2,7 +2,7 @@ import { formatNumber } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
-import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { DateRangePicker } from '@/ui/analytics/DateRangePicker'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 import { Card, CardContent } from '@/ui/design/components/card'
@@ -10,7 +10,7 @@ import { Card, CardContent } from '@/ui/design/components/card'
 import type { Route } from './+types/mentions'
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'admin', { pathname: new URL(request.url).pathname })
   const url = new URL(request.url)
   return orpc.admin.analytics.mentions({ search: url.searchParams.toString() })

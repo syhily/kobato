@@ -6,7 +6,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { isRouteErrorResponse, Outlet, useOutletContext, useRouteError } from 'react-router'
 
 import { isOrpcErrorWithCode } from '@/lib/orpc-error'
-import { awaitRootBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap } from '@/lib/root-bootstrap'
 
 import type { Route } from './+types/layout'
 
@@ -21,7 +21,7 @@ export interface SettingsOutletContext extends ParentContext {
 }
 
 export async function clientLoader() {
-  await awaitRootBootstrap()
+  await loadRootBootstrap()
   try {
     return await orpc.admin.settings.bootstrap()
   } catch (error) {

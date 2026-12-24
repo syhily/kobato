@@ -1,12 +1,12 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 
-import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 
 import type { Route } from './+types/audit-log'
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'admin', { pathname: new URL(request.url).pathname })
   const bundle = boot.blogSettings
   return {

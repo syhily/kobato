@@ -1,13 +1,13 @@
 import { orpc } from '@kobato/sdk/browser/client'
 
-import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { AnalyticsDashboard } from '@/ui/analytics/AnalyticsDashboard'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 
 import type { Route } from './+types/overview'
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'admin', { pathname: new URL(request.url).pathname })
   const url = new URL(request.url)
   return orpc.admin.analytics.overview({ search: url.searchParams.toString() })

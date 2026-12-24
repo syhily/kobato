@@ -9,7 +9,7 @@ import { ORPCError } from '@orpc/server'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
-import { awaitRootBootstrap, loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 
 function makeBoot(
   role: Role | null,
@@ -45,12 +45,12 @@ function makeDeferred(): { promise: Promise<void>; resolve: () => void } {
   return { promise, resolve }
 }
 
-describe('loadRootBootstrap / awaitRootBootstrap', () => {
+describe('loadRootBootstrap', () => {
   it('issues one call shared by the root and children when the root starts first', async () => {
     const stub = installStubKobato({ 'public.content.bootstrap': () => makeBoot('admin') })
     const root = loadRootBootstrap()
-    const childA = awaitRootBootstrap()
-    const childB = awaitRootBootstrap()
+    const childA = loadRootBootstrap()
+    const childB = loadRootBootstrap()
     expect(childA).toBe(root)
     expect(childB).toBe(root)
     await Promise.all([root, childA, childB])
@@ -60,7 +60,7 @@ describe('loadRootBootstrap / awaitRootBootstrap', () => {
   it('issues one call shared by root and children when a child starts first', async () => {
     const deferred = makeDeferred()
     const stub = installStubKobato({ 'public.content.bootstrap': () => deferred.promise.then(() => makeBoot('admin')) })
-    const child = awaitRootBootstrap()
+    const child = loadRootBootstrap()
     const root = loadRootBootstrap()
     expect(root).toBe(child)
     deferred.resolve()
@@ -94,7 +94,7 @@ describe('loadRootBootstrap / awaitRootBootstrap', () => {
       },
     })
     const root = loadRootBootstrap()
-    const child = awaitRootBootstrap()
+    const child = loadRootBootstrap()
     expect(child).toBe(root)
     await expect(root).rejects.toThrow('bootstrap unavailable')
     await expect(child).rejects.toThrow('bootstrap unavailable')

@@ -4,7 +4,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { describe, expect, it, vi } from 'vitest'
 
-import { loadRootBootstrap, awaitRootBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { clientLoader } from '@/root'
 
 function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): ContentBootstrapOutput {
@@ -107,7 +107,7 @@ describe('root clientLoader', () => {
 
     boots.push(bootstrapStub({ theme: 'dark', csrfToken: 'second-navigation' }))
     const navigation = clientLoader(loaderArgs('/admin/dashboard'))
-    const child = awaitRootBootstrap()
+    const child = loadRootBootstrap()
 
     const data = await navigation
     const childBoot = await child

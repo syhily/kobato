@@ -23,16 +23,8 @@ function issueBootstrap(): Promise<ContentBootstrapOutput> {
   return promise
 }
 
-function sharedBootstrap(): Promise<ContentBootstrapOutput> {
-  return inFlight ?? issueBootstrap()
-}
-
 export function loadRootBootstrap(): Promise<ContentBootstrapOutput> {
-  return sharedBootstrap()
-}
-
-export function awaitRootBootstrap(): Promise<ContentBootstrapOutput> {
-  return sharedBootstrap()
+  return inFlight ?? issueBootstrap()
 }
 
 export function requireRoleFromBootstrap(

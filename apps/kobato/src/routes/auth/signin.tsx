@@ -18,7 +18,7 @@ import {
   clientAuthFlowError,
   type ClientI18nCatalog,
 } from '@/lib/client-action-result'
-import { awaitRootBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { formField } from '@/routes/auth/flow-response'
 import { type LoginActionData, LoginForm } from '@/ui/auth/AdminCredentialsForm'
 import { LostPasswordForm } from '@/ui/auth/LostPasswordForm'
@@ -37,7 +37,7 @@ function hasError(data: unknown): data is { error: string } {
 }
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   if (boot.installState === 'noAdmin') {
     throw redirect('/admin/setup', { status: 303 })
   }
@@ -66,7 +66,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   const catalog: ClientI18nCatalog = { locale: boot.i18n.locale, messages: boot.i18n.messages }
   if (boot.installState === 'noAdmin') {
     throw redirect('/admin/setup', { status: 303 })

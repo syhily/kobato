@@ -5,7 +5,7 @@ import { compareDisplayText } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { data } from 'react-router'
 
-import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { SessionsView } from '@/ui/sessions/SessionsView'
 import { DEFAULT_ADMIN_SORT, SESSION_SORT_OPTIONS, parseSessionSort, type SessionSortState } from '@/ui/sessions/sort'
 
@@ -14,7 +14,7 @@ import type { Route } from './+types/sessions'
 export const meta = titleMeta('meta.title.admin.sessions')
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'admin', { pathname: new URL(request.url).pathname })
   const url = new URL(request.url)
   const sort: SessionSortState<'lastActive' | 'loginTime' | 'userName'> = parseSessionSort(

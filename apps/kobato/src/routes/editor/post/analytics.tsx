@@ -5,7 +5,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Link } from 'react-router'
 
 import { isOrpcErrorWithCode } from '@/lib/orpc-error'
-import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { notFound } from '@/lib/route-status'
 import { PostAnalyticsHeader, PostAnalyticsView } from '@/ui/analytics/PostAnalyticsView'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
@@ -13,7 +13,7 @@ import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 import type { Route } from './+types/analytics'
 
 export async function clientLoader({ request, params }: Route.ClientLoaderArgs) {
-  const boot = await awaitRootBootstrap()
+  const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'author', { pathname: new URL(request.url).pathname })
   const url = new URL(request.url)
   const postId = idFromString(params.id)
