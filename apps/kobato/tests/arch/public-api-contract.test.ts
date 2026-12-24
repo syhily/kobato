@@ -14,24 +14,14 @@ const PUBLIC_ROUTE_MANIFEST: Record<string, string> = {
   'content.archives': 'GET /content.archives',
   'comments.replyComment': 'POST /comments.replyComment',
   'comments.loadComments': 'GET /comments.loadComments',
-  'comments.getRaw': 'GET /comments.getRaw',
   'comments.edit': 'POST /comments.edit',
   'comments.preview': 'POST /comments.preview',
-  'comments.updateOwn': 'POST /comments.updateOwn',
-  'comments.requestDeleteOwn': 'POST /comments.requestDeleteOwn',
-  'comments.cancelDeleteOwn': 'POST /comments.cancelDeleteOwn',
   'comments.revokeToken': 'POST /comments.revokeToken',
   'comments.myComments': 'GET /comments.myComments',
   'likes.increase': 'POST /likes.increase',
   'likes.decrease': 'POST /likes.decrease',
   'likes.validate': 'GET /likes.validate',
   'friends.submit': 'POST /friends.submit',
-  'notifications.list': 'GET /notifications.list',
-  'notifications.unreadCount': 'GET /notifications.unreadCount',
-  'notifications.markRead': 'POST /notifications.markRead',
-  'notifications.markUnread': 'POST /notifications.markUnread',
-  'notifications.thread': 'GET /notifications.thread',
-  'notifications.reply': 'POST /notifications.reply',
   'newsletter.subscribe': 'POST /newsletter.subscribe',
   'newsletter.confirm': 'POST /newsletter.confirm',
   'newsletter.unsubscribe': 'POST /newsletter.unsubscribe',
@@ -60,16 +50,10 @@ const PUBLIC_POST_PROCEDURES: readonly string[] = [
   'comments.replyComment',
   'comments.edit',
   'comments.preview',
-  'comments.updateOwn',
-  'comments.requestDeleteOwn',
-  'comments.cancelDeleteOwn',
   'comments.revokeToken',
   'likes.increase',
   'likes.decrease',
   'friends.submit',
-  'notifications.markRead',
-  'notifications.markUnread',
-  'notifications.reply',
   'newsletter.subscribe',
   'newsletter.confirm',
   'newsletter.unsubscribe',
@@ -100,13 +84,12 @@ function flatten(value: unknown, prefix = '', out: Map<string, ContractProcedure
 describe('public API contract seam', () => {
   const publicProcedures = flatten(publicContract)
 
-  it('exposes exactly the eighteen public domains', () => {
+  it('exposes exactly the seventeen public domains', () => {
     expect(Object.keys(publicContract)).toEqual([
       'content',
       'comments',
       'likes',
       'friends',
-      'notifications',
       'newsletter',
       'webmentions',
       'avatar',
@@ -140,16 +123,15 @@ describe('public API contract seam', () => {
     )
   })
 
-  it('keeps public mutations to the comment writes, likes, friend apply, the notification writes, newsletter, the anonymous device beacon, and the two inbound protocols', () => {
+  it('keeps public mutations to the comment writes, likes, friend apply, newsletter, the anonymous device beacon, and the two inbound protocols', () => {
     const posts = [...publicProcedures]
       .filter(([, procedure]) => httpMethodOfProcedure(procedure) === 'POST')
       .map(([key]) => key)
     expect(posts.sort()).toEqual([...PUBLIC_POST_PROCEDURES].sort())
   })
 
-  it('keeps the comment token reads on GET', () => {
+  it('keeps the comment token list read on GET', () => {
     expect(httpMethodOfProcedure(publicProcedures.get('comments.myComments')!)).toBe('GET')
-    expect(httpMethodOfProcedure(publicProcedures.get('comments.getRaw')!)).toBe('GET')
   })
 
   it('never mixes account or admin procedures into the public tree', () => {

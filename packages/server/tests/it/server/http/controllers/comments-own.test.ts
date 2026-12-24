@@ -2,7 +2,7 @@ import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { publicCommentsRouter } from '@kobato/server/http/controllers/public/comments.controller'
+import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -79,7 +79,7 @@ describe('publicCommentsRouter — delete-request wire shape', () => {
     const pid = await seedPost('Delete Audit Post', 'delete-audit-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
-    const res = await call(publicCommentsRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
+    const res = await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
     expect(res.comment.id).toBe(String(cid))
     expect(res.comment.deleteRequestedAt).not.toBeNull()
   })
@@ -89,8 +89,8 @@ describe('publicCommentsRouter — delete-request wire shape', () => {
     const pid = await seedPost('Delete Audit Twice', 'delete-audit-twice')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
-    await call(publicCommentsRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
-    const res = await call(publicCommentsRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
+    await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
+    const res = await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
     expect(res.comment.deleteRequestedAt).not.toBeNull()
   })
 
@@ -99,14 +99,14 @@ describe('publicCommentsRouter — delete-request wire shape', () => {
     const pid = await seedPost('Cancel Audit Post', 'cancel-audit-post')
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
-    await call(publicCommentsRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
-    const res = await call(publicCommentsRouter.cancelDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
+    await call(commentsAuthedRouter.requestDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
+    const res = await call(commentsAuthedRouter.cancelDeleteOwn, { commentId: String(cid) }, { context: ctxFor(u) })
     expect(res.comment.id).toBe(String(cid))
     expect(res.comment.deleteRequestedAt).toBeNull()
   })
 })
 
-describe('publicCommentsRouter.updateOwn', () => {
+describe('commentsAuthedRouter.updateOwn', () => {
   beforeEach(() => {
     initAllBatchers(getTestDatabaseHandle())
   })
@@ -121,7 +121,7 @@ describe('publicCommentsRouter.updateOwn', () => {
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const body = makeCommentBody('edited body')
-    const res = await call(publicCommentsRouter.updateOwn, { commentId: String(cid), body }, { context: ctxFor(u) })
+    const res = await call(commentsAuthedRouter.updateOwn, { commentId: String(cid), body }, { context: ctxFor(u) })
 
     expect(res.comment.id).toBe(String(cid))
     expect(res.comment.userId).toBe(String(u))

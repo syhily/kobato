@@ -44,7 +44,7 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
   const [lastRawData, setLastRawData] = useState<typeof rawData>(undefined)
 
   const rawQuery = useQuery(
-    orpcQuery.public.comments.getRaw.queryOptions({
+    orpcQuery.admin.comments.getRaw.queryOptions({
       input: { rid: comment ? comment.id : '0' },
       enabled: !!comment,
     }),

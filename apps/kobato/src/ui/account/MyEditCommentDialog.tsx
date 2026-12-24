@@ -36,7 +36,7 @@ export function MyEditCommentDialog({ target, onClose, onSaved }: MyEditCommentD
   })
 
   const update = useMutation({
-    ...orpcQuery.public.comments.updateOwn.mutationOptions(),
+    ...orpcQuery.account.comments.updateOwn.mutationOptions(),
     onSuccess: () => onSaved(),
     onError: onMutationError('admin.toast.commentSaveFailed', t),
   })

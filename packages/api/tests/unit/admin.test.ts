@@ -243,7 +243,11 @@ import {
   uploadTicketOutputSchema,
   voidOutput,
 } from '@kobato/api/contracts/primitives'
-import { ownCommentMutationDto } from '@kobato/api/contracts/public/comments'
+import {
+  commentGetRawOutputSchema,
+  commentRidSchema,
+  ownCommentMutationDto,
+} from '@kobato/api/contracts/public/comments'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
 import { adminAuditContract } from '@kobato/api/rpc/admin/audit'
@@ -406,6 +410,7 @@ const ADMIN_ROUTES = {
     approve: { method: 'POST' },
     delete: { method: 'POST' },
     edit: { method: 'POST' },
+    getRaw: { method: 'GET' },
     loadAll: { method: 'GET' },
     searchPages: { method: 'GET' },
     searchAuthors: { method: 'GET' },
@@ -596,6 +601,7 @@ const ADMIN_SCHEMAS = {
     approve: { input: adminCommentIdInput, output: voidOutput },
     delete: { input: adminCommentIdInput, output: voidOutput },
     edit: { input: adminCommentEditInput, output: ownCommentMutationDto },
+    getRaw: { input: commentRidSchema, output: commentGetRawOutputSchema },
     loadAll: { input: adminCommentsLoadAllInput, output: adminCommentsLoadAllOutputDto },
     searchPages: { input: adminCommentFilterAutocompleteInput, output: adminCommentSearchPagesOutputDto },
     searchAuthors: { input: adminCommentFilterAutocompleteInput, output: adminCommentSearchAuthorsOutputDto },

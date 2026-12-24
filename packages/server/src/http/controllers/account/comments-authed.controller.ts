@@ -3,7 +3,13 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { countMyComments, listMyCommentEntities } from '@kobato/db/sqlite/operations/engagement/comment-account'
 import { loadMineCommentsPage, resolveCommentEntity } from '@kobato/server/domains/comments/mine-comments'
-import { implementAuthed } from '@kobato/server/http/orpc-base'
+import {
+  cancelOwnCommentDeletion,
+  editOwnComment,
+  requestOwnCommentDeletion,
+} from '@kobato/server/domains/comments/moderate'
+import { asCommentItemWire } from '@kobato/server/domains/comments/projection'
+import { implementAuthed, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 const impl = implementAuthed(commentsAuthedContract)
 
@@ -41,9 +47,31 @@ const resolveEntity = impl.resolveEntity.handler(async ({ input, context }) => {
   return resolveCommentEntity(context.db, parsed)
 })
 
+const updateOwn = impl.updateOwn.handler(async ({ input, context }) => {
+  const commentId = input.commentId ? idFromString(input.commentId) : 0
+  if (commentId === 0) {
+    throw localizedOrpcError(context, 'BAD_REQUEST', 'comments.error.commentIdRequired')
+  }
+  const updated = await editOwnComment(context.db, input.commentId, input.body, context.viewer, context)
+  return { comment: asCommentItemWire(updated) }
+})
+
+const requestDeleteOwn = impl.requestDeleteOwn.handler(async ({ input, context }) => {
+  const updated = await requestOwnCommentDeletion(context.db, input.commentId, context.viewer, context)
+  return { comment: asCommentItemWire(updated) }
+})
+
+const cancelDeleteOwn = impl.cancelDeleteOwn.handler(async ({ input, context }) => {
+  const updated = await cancelOwnCommentDeletion(context.db, input.commentId, context.viewer, context)
+  return { comment: asCommentItemWire(updated) }
+})
+
 export const commentsAuthedRouter = impl.router({
   loadMine,
   searchMineEntities,
   myCounts,
   resolveEntity,
+  updateOwn,
+  requestDeleteOwn,
+  cancelDeleteOwn,
 })

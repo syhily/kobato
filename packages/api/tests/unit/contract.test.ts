@@ -60,7 +60,6 @@ describe('apiContract composition', () => {
       'comments',
       'likes',
       'friends',
-      'notifications',
       'newsletter',
       'webmentions',
       'avatar',
@@ -85,10 +84,10 @@ describe('apiContract composition', () => {
     expect(procedures.validate).toBe(likesContract.validate)
   })
 
-  it('leaves the promoted domains out of the account group', () => {
+  it('keeps non-account domains out of the account group and mounts viewer-session notifications', () => {
     expect('likes' in apiContract.account).toBe(false)
     expect('friends' in apiContract.account).toBe(false)
-    expect('notifications' in apiContract.account).toBe(false)
+    expect('notifications' in apiContract.account).toBe(true)
     expect('newsletter' in apiContract.account).toBe(false)
   })
 })

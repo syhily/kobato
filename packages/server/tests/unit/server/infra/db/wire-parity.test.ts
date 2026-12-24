@@ -1,3 +1,4 @@
+import { NOTIFICATION_KINDS } from '@kobato/api/contracts/account/notifications'
 import { LOGIN_METHODS, loginMethodSchema } from '@kobato/api/contracts/account/self'
 import { STORAGE_MIGRATION_DIRECTIONS, STORAGE_MIGRATION_PERSISTED_PHASES } from '@kobato/api/contracts/admin/storage'
 import {
@@ -5,7 +6,6 @@ import {
   WEBMENTION_STATUSES,
   WEBMENTION_VERIFY_STATUSES,
 } from '@kobato/api/contracts/admin/webmentions'
-import { NOTIFICATION_KINDS } from '@kobato/api/contracts/public/notifications'
 import { WEBMENTION_TYPES } from '@kobato/api/contracts/public/webmentions'
 import { jobRun } from '@kobato/db/sqlite/schema/job-run'
 import { notification } from '@kobato/db/sqlite/schema/notification'

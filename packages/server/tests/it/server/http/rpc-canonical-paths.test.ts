@@ -121,7 +121,7 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
       expect(loadComments.status).not.toBe(403)
     })
 
-    it.each(['/rpc/public/comments/getRaw', '/rpc/public/comments/replyComment', '/rpc/public/comments/myComments'])(
+    it.each(['/rpc/public/comments/replyComment', '/rpc/public/comments/myComments'])(
       'still rejects the token read / comment mutation %s with CSRF 403',
       async (path) => {
         const app = makeApiApp()
@@ -132,7 +132,7 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
       },
     )
 
-    it.each(['/rpc/public/notifications/list', '/rpc/admin/analytics/overview'])(
+    it.each(['/rpc/account/notifications/list', '/rpc/admin/analytics/overview'])(
       'keeps the CSRF guard in front of the viewer-session public surface and the admin surface %s',
       async (path) => {
         const app = makeApiApp()
@@ -171,7 +171,7 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
       expect(response.status).toBe(400)
     })
 
-    it.each(['/rpc/public/notifications/list', '/rpc/admin/analytics/overview'])(
+    it.each(['/rpc/account/notifications/list', '/rpc/admin/analytics/overview'])(
       'keeps the auth guard on the canonical viewer-session public surface and the admin surface %s behind a valid CSRF token',
       async (path) => {
         const app = makeApiApp()
@@ -188,12 +188,13 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
       '/rpc/account/likes/increase',
       '/rpc/account/likes/validate',
       '/rpc/account/friends/submit',
-      '/rpc/account/notifications/list',
-      '/rpc/account/notifications/unreadCount',
+      '/rpc/public/notifications/list',
+      '/rpc/public/notifications/unreadCount',
+      '/rpc/public/comments/updateOwn',
+      '/rpc/public/comments/requestDeleteOwn',
+      '/rpc/public/comments/cancelDeleteOwn',
+      '/rpc/public/comments/getRaw',
       '/rpc/account/newsletter/subscribe',
-      '/rpc/account/comments/updateOwn',
-      '/rpc/account/comments/requestDeleteOwn',
-      '/rpc/account/comments/cancelDeleteOwn',
     ])('no longer matches the pre-promotion account URL %s (404 behind a valid CSRF token)', async (path) => {
       const app = makeApiApp()
 
@@ -229,11 +230,11 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
     })
 
     it.each([
-      '/rpc/public/notifications/list',
-      '/rpc/public/notifications/unreadCount',
-      '/rpc/public/comments/updateOwn',
-      '/rpc/public/comments/requestDeleteOwn',
-      '/rpc/public/comments/cancelDeleteOwn',
+      '/rpc/account/notifications/list',
+      '/rpc/account/notifications/unreadCount',
+      '/rpc/account/comments/updateOwn',
+      '/rpc/account/comments/requestDeleteOwn',
+      '/rpc/account/comments/cancelDeleteOwn',
     ])(
       'answers the viewer-session procedure %s with the unauthorized error behind a valid CSRF token',
       async (path) => {
@@ -246,11 +247,11 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
     )
 
     it.each([
-      '/rpc/public/notifications/list',
-      '/rpc/public/notifications/unreadCount',
-      '/rpc/public/comments/updateOwn',
-      '/rpc/public/comments/requestDeleteOwn',
-      '/rpc/public/comments/cancelDeleteOwn',
+      '/rpc/account/notifications/list',
+      '/rpc/account/notifications/unreadCount',
+      '/rpc/account/comments/updateOwn',
+      '/rpc/account/comments/requestDeleteOwn',
+      '/rpc/account/comments/cancelDeleteOwn',
     ])('still rejects the viewer-session procedure %s without a CSRF token', async (path) => {
       const app = makeApiApp()
 

@@ -9,8 +9,6 @@ import {
 import { brandingAssetInputSchema, brandingAssetOutputSchema } from '@kobato/api/contracts/public/branding'
 import {
   commentEditInputSchema,
-  commentGetRawOutputSchema,
-  commentIdInputSchema,
   commentListInputSchema,
   commentListOutputSchema,
   commentMyCommentsInputSchema,
@@ -20,7 +18,6 @@ import {
   commentRevokeTokenInputSchema,
   commentRevokeTokenOutputSchema,
   commentRidSchema,
-  commentUpdateOwnInputSchema,
   myCommentsOutputSchema,
   ownCommentMutationDto,
   replyCommentOutputSchema,
@@ -74,17 +71,6 @@ import {
   newsletterUnsubscribeSchema,
 } from '@kobato/api/contracts/public/newsletter'
 import {
-  listNotificationsInput,
-  listNotificationsOutput,
-  markNotificationsReadInput,
-  markNotificationsUnreadInput,
-  notificationThreadInput,
-  notificationThreadOutput,
-  replyNotificationInput,
-  replyNotificationOutput,
-  unreadCountOutput,
-} from '@kobato/api/contracts/public/notifications'
-import {
   publicRumStatusInputSchema,
   publicRumStatusOutputSchema,
   rumIntakeInputSchema,
@@ -114,7 +100,6 @@ import { imagesContract } from '@kobato/api/rpc/public/images'
 import { likesContract } from '@kobato/api/rpc/public/likes'
 import { musicContract } from '@kobato/api/rpc/public/music'
 import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
-import { notificationsContract } from '@kobato/api/rpc/public/notifications'
 import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
 import { sitemapContract } from '@kobato/api/rpc/public/sitemap'
 import { storageContract } from '@kobato/api/rpc/public/storage'
@@ -167,37 +152,6 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
     contract: unsafeCast<Record<string, unknown>>(friendsContract),
     routes: {
       submit: { method: 'POST', input: applyFriendSchema, output: friendsApplyOutputSchema },
-    },
-  },
-  notifications: {
-    contract: unsafeCast<Record<string, unknown>>(notificationsContract),
-    routes: {
-      list: {
-        method: 'GET',
-        input: listNotificationsInput,
-        output: listNotificationsOutput,
-      },
-      unreadCount: { method: 'GET', output: unreadCountOutput },
-      markRead: {
-        method: 'POST',
-        input: markNotificationsReadInput,
-        output: unreadCountOutput,
-      },
-      markUnread: {
-        method: 'POST',
-        input: markNotificationsUnreadInput,
-        output: unreadCountOutput,
-      },
-      thread: {
-        method: 'GET',
-        input: notificationThreadInput,
-        output: notificationThreadOutput,
-      },
-      reply: {
-        method: 'POST',
-        input: replyNotificationInput,
-        output: replyNotificationOutput,
-      },
     },
   },
   newsletter: {
@@ -320,11 +274,6 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
         input: commentListInputSchema,
         output: commentListOutputSchema,
       },
-      getRaw: {
-        method: 'GET',
-        input: commentRidSchema,
-        output: commentGetRawOutputSchema,
-      },
       edit: {
         method: 'POST',
         input: commentEditInputSchema,
@@ -334,21 +283,6 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
         method: 'POST',
         input: commentPreviewInputSchema,
         output: commentPreviewOutputSchema,
-      },
-      updateOwn: {
-        method: 'POST',
-        input: commentUpdateOwnInputSchema,
-        output: ownCommentMutationDto,
-      },
-      requestDeleteOwn: {
-        method: 'POST',
-        input: commentIdInputSchema,
-        output: ownCommentMutationDto,
-      },
-      cancelDeleteOwn: {
-        method: 'POST',
-        input: commentIdInputSchema,
-        output: ownCommentMutationDto,
       },
       revokeToken: {
         method: 'POST',
@@ -500,16 +434,12 @@ describe('public contract shapes', () => {
 })
 
 describe('composed public domain contracts', () => {
-  it('exposes commentsContract as one flat 10-procedure table', () => {
+  it('exposes commentsContract as one flat 6-procedure table', () => {
     expect(Object.keys(commentsContract)).toEqual([
       'replyComment',
       'loadComments',
-      'getRaw',
       'edit',
       'preview',
-      'updateOwn',
-      'requestDeleteOwn',
-      'cancelDeleteOwn',
       'revokeToken',
       'myComments',
     ])

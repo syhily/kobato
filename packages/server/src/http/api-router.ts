@@ -4,6 +4,7 @@ import type { ContractImplementation } from '@kobato/server/http/contract-implem
 import { accountRouter } from '@kobato/server/http/controllers/account/account.controller'
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
 import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
+import { accountNotificationsRouter } from '@kobato/server/http/controllers/account/notifications.controller'
 import { passkeyRouter } from '@kobato/server/http/controllers/account/passkey.controller'
 import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
 import { analyticsRouter } from '@kobato/server/http/controllers/admin/analytics.controller'
@@ -45,7 +46,6 @@ import { imageRouter } from '@kobato/server/http/controllers/public/image.contro
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
 import { musicRouter } from '@kobato/server/http/controllers/public/music.controller'
 import { newsletterRouter } from '@kobato/server/http/controllers/public/newsletter.controller'
-import { notificationsRouter } from '@kobato/server/http/controllers/public/notifications.controller'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
 import { sitemapRouter } from '@kobato/server/http/controllers/public/sitemap.controller'
 import { storageRouter } from '@kobato/server/http/controllers/public/storage.controller'
@@ -57,7 +57,6 @@ export const apiRouter = {
     comments: publicCommentsRouter,
     likes: likesRouter,
     friends: friendsRouter,
-    notifications: notificationsRouter,
     newsletter: newsletterRouter,
     webmentions: webmentionPublicRouter,
     avatar: avatarRouter,
@@ -74,6 +73,7 @@ export const apiRouter = {
   },
   account: {
     ...accountRouter,
+    notifications: accountNotificationsRouter,
     auth: authRouter,
     setup: setupRouter,
     comments: commentsAuthedRouter,

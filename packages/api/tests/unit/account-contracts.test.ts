@@ -66,9 +66,15 @@ import {
   uploadTicketOutputSchema,
   voidOutput,
 } from '@kobato/api/contracts/primitives'
+import {
+  commentIdInputSchema,
+  commentUpdateOwnInputSchema,
+  ownCommentMutationDto,
+} from '@kobato/api/contracts/public/comments'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
+import { accountNotificationsContract } from '@kobato/api/rpc/account/notifications'
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
@@ -152,6 +158,13 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
         input: commentsResolveEntityInputSchema,
         output: commentsResolveEntityOutputSchema,
       },
+      updateOwn: {
+        method: 'POST',
+        input: commentUpdateOwnInputSchema,
+        output: ownCommentMutationDto,
+      },
+      requestDeleteOwn: { method: 'POST', input: commentIdInputSchema, output: ownCommentMutationDto },
+      cancelDeleteOwn: { method: 'POST', input: commentIdInputSchema, output: ownCommentMutationDto },
     },
   },
   passkey: {
@@ -306,20 +319,30 @@ describe('accountContract composition', () => {
       'auth',
       'setup',
       'comments',
+      'notifications',
       'passkey',
     ])
     expect(accountContract.profile).toBe(accountSelfContract.profile)
     expect(accountContract.auth).toBe(accountAuthContract)
     expect(accountContract.setup).toBe(accountSetupContract)
     expect(accountContract.comments).toBe(commentsAuthedContract)
+    expect(accountContract.notifications).toBe(accountNotificationsContract)
     expect(accountContract.passkey).toBe(passkeyContract)
   })
 
-  it('carries only authentication, install, self, passkey, and the my-comments reads', () => {
-    expect(Object.keys(commentsAuthedContract)).toEqual(['loadMine', 'searchMineEntities', 'myCounts', 'resolveEntity'])
+  it('carries authentication, install, self, passkey, notifications, and my-comments reads', () => {
+    expect(Object.keys(commentsAuthedContract)).toEqual([
+      'loadMine',
+      'searchMineEntities',
+      'myCounts',
+      'resolveEntity',
+      'updateOwn',
+      'requestDeleteOwn',
+      'cancelDeleteOwn',
+    ])
     expect('likes' in accountContract).toBe(false)
     expect('friends' in accountContract).toBe(false)
-    expect('notifications' in accountContract).toBe(false)
+    expect('notifications' in accountContract).toBe(true)
     expect('newsletter' in accountContract).toBe(false)
   })
 })

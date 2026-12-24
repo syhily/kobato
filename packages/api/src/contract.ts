@@ -1,5 +1,6 @@
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
+import { accountNotificationsContract } from '@kobato/api/rpc/account/notifications'
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
@@ -42,7 +43,6 @@ import { imagesContract } from '@kobato/api/rpc/public/images'
 import { likesContract } from '@kobato/api/rpc/public/likes'
 import { musicContract } from '@kobato/api/rpc/public/music'
 import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
-import { notificationsContract } from '@kobato/api/rpc/public/notifications'
 import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
 import { sitemapContract } from '@kobato/api/rpc/public/sitemap'
 import { storageContract } from '@kobato/api/rpc/public/storage'
@@ -82,7 +82,6 @@ export const publicContract = {
   comments: commentsContract,
   likes: likesContract,
   friends: friendsContract,
-  notifications: notificationsContract,
   newsletter: newsletterContract,
   webmentions: webmentionsContract,
   avatar: avatarContract,
@@ -103,6 +102,7 @@ export const accountContract = {
   auth: accountAuthContract,
   setup: accountSetupContract,
   comments: commentsAuthedContract,
+  notifications: accountNotificationsContract,
   passkey: passkeyContract,
 }
 

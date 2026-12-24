@@ -13,7 +13,7 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -31,6 +31,7 @@ const publicQuery = await import('@kobato/server/domains/comments/public-query')
 const loadCommentsSpy = vi.spyOn(publicQuery, 'loadComments')
 const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
 const { publicCommentsRouter } = await import('@kobato/server/http/controllers/public/comments.controller')
+const { adminCommentsRouter } = await import('@kobato/server/http/controllers/admin/comments.controller')
 const commentsRouter = publicCommentsRouter
 
 const { likesRouter } = await import('@kobato/server/http/controllers/public/likes.controller')
@@ -326,26 +327,24 @@ describe('commentsRouter.replyComment', () => {
   })
 })
 
-describe('commentsRouter.getRaw', () => {
+describe('adminCommentsRouter.getRaw', () => {
   it('throws BAD_REQUEST when rid is not numeric', async () => {
-    const ctx = makePublicCtx({ db })
-    await expect(call(commentsRouter.getRaw, { rid: 'not-a-number' }, { context: ctx })).rejects.toMatchObject({
+    const ctx = makeAuthedCtx({ db, role: 'admin', userId: '1' })
+    await expect(call(adminCommentsRouter.getRaw, { rid: 'not-a-number' }, { context: ctx })).rejects.toMatchObject({
       code: 'BAD_REQUEST',
     })
   })
 
-  it('returns the body and refreshes the comment-token cookie on a valid token', async () => {
+  it('returns the comment markdown to an admin without issuing comment tokens', async () => {
     const uid = await seedUser({ name: 'Alice', email: 'alice@example.com' })
     const pid = await seedPost('raw-target')
     const id = await seedComment({ userId: uid, ownerId: pid, body: validBody })
-    const token = await issueCommentToken(db, id, uid, 'pk-1', 60)
-    const cookie = serializeCommentTokensCookie({ 'pk-1': [{ token, expiresAt: Date.now() + 60_000 }] })
-    const ctx = makePublicCtxWithCookie(cookie)
+    const ctx = makeAuthedCtx({ db, role: 'admin', userId: '1' })
 
-    const res = await call(commentsRouter.getRaw, { rid: String(id) }, { context: ctx })
+    const res = await call(adminCommentsRouter.getRaw, { rid: String(id) }, { context: ctx })
 
     expect(res.body).toEqual(validBody)
-    expect(ctx.responseHeaders.get('Set-Cookie')).toContain('__comment_tokens=')
+    expect(ctx.responseHeaders.get('Set-Cookie')).toBeNull()
   })
 
   it('answers a legacy serialized state as exported markdown', async () => {
@@ -375,25 +374,35 @@ describe('commentsRouter.getRaw', () => {
       },
     })
     const id = await seedComment({ userId: uid, ownerId: pid, body: legacyBody })
-    const token = await issueCommentToken(db, id, uid, 'pk-1', 60)
-    const cookie = serializeCommentTokensCookie({ 'pk-1': [{ token, expiresAt: Date.now() + 60_000 }] })
-    const ctx = makePublicCtxWithCookie(cookie)
+    const ctx = makeAuthedCtx({ db, role: 'admin', userId: '1' })
 
-    const res = await call(commentsRouter.getRaw, { rid: String(id) }, { context: ctx })
+    const res = await call(adminCommentsRouter.getRaw, { rid: String(id) }, { context: ctx })
 
     expect(res.body).toBe('legacy')
   })
 
-  it('throws FORBIDDEN without refreshing the cookie when no token matches', async () => {
+  it('rejects non-admin callers and visitors', async () => {
     const uid = await seedUser({ name: 'Alice', email: 'alice@example.com' })
     const pid = await seedPost('raw-forbidden')
     const id = await seedComment({ userId: uid, ownerId: pid, body: validBody })
-    const ctx = makePublicCtx({ db })
+    const anonCtx = makePublicCtx({ db })
+    const visitorCtx = makeAuthedCtx({ db, role: 'visitor', userId: String(uid) })
 
-    await expect(call(commentsRouter.getRaw, { rid: String(id) }, { context: ctx })).rejects.toMatchObject({
+    await expect(call(adminCommentsRouter.getRaw, { rid: String(id) }, { context: anonCtx })).rejects.toMatchObject({
+      code: 'UNAUTHORIZED',
+    })
+    await expect(call(adminCommentsRouter.getRaw, { rid: String(id) }, { context: visitorCtx })).rejects.toMatchObject({
       code: 'FORBIDDEN',
     })
-    expect(ctx.responseHeaders.get('Set-Cookie')).toBeNull()
+    await expect(
+      call(
+        adminCommentsRouter.getRaw,
+        { rid: '999999' },
+        { context: makeAuthedCtx({ db, role: 'admin', userId: '1' }) },
+      ),
+    ).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
   })
 })
 

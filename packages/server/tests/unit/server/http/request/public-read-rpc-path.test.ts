@@ -92,7 +92,7 @@ describe('isPublicReadRpcPath', () => {
     '/rpc/comments/edit',
     '/rpc/public/comments/revokeToken',
     '/rpc/comments/revokeToken',
-    '/rpc/public/notifications/list',
+    '/rpc/account/notifications/list',
     '/rpc/account/notifications/list',
     '/rpc/notifications/list',
     '/rpc/public/likes/increase',

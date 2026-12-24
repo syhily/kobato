@@ -163,7 +163,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
     expect(getBlogSettingsBundleSync()).toBeNull()
 
     const { app } = makeApiApp()
-    const response = await app.request('/rpc/public/comments/getRaw', {
+    const response = await app.request('/rpc/public/comments/edit', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{}',

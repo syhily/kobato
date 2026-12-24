@@ -11,6 +11,7 @@ import { loadAdminPendingDashboard, loadAllComments } from '@kobato/server/domai
 import { probeAvatarMirrors } from '@kobato/server/domains/comments/avatar'
 import { approveComment, resolveCommentDeleteRequest, updateComment } from '@kobato/server/domains/comments/moderate'
 import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
+import { loadCommentMarkdown } from '@kobato/server/domains/comments/public-query'
 import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(adminCommentsContract)
@@ -44,6 +45,14 @@ const editOne = impl.edit.handler(async ({ input, context }) => {
     resourceId: input.commentId,
   })
   return { comment: asCommentItemWire(updated) }
+})
+
+const getRaw = impl.getRaw.handler(async ({ input, context }) => {
+  const body = await loadCommentMarkdown(context.db, idFromString(input.rid))
+  if (body === null) {
+    throw localizedOrpcError(context, 'NOT_FOUND', 'comments.error.notFound')
+  }
+  return { body }
 })
 
 const loadAll = impl.loadAll.handler(async ({ input, context }) => {
@@ -116,4 +125,5 @@ export const adminCommentsRouter = impl.router({
   listPendingDashboard,
   pendingCount,
   probeAvatarMirrors: probeAvatarMirrorsProc,
+  getRaw,
 })

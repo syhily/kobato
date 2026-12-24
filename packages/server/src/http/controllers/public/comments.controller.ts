@@ -6,20 +6,10 @@ import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record
 import { verifyCommentAccess } from '@kobato/server/domains/comments/access'
 import { previewCommentContent } from '@kobato/server/domains/comments/canonicalize'
 import { parseCommentTokensCookie, serializeCommentTokensCookie } from '@kobato/server/domains/comments/comment-token'
-import {
-  applyOwnCommentEdit,
-  cancelOwnCommentDeletion,
-  editOwnComment,
-  requestOwnCommentDeletion,
-} from '@kobato/server/domains/comments/moderate'
+import { applyOwnCommentEdit } from '@kobato/server/domains/comments/moderate'
 import { createComment } from '@kobato/server/domains/comments/mutate'
 import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
-import {
-  loadCommentMarkdown,
-  loadComments,
-  parseComments,
-  listCommentsByIds,
-} from '@kobato/server/domains/comments/public-query'
+import { loadComments, parseComments, listCommentsByIds } from '@kobato/server/domains/comments/public-query'
 import {
   appendCommentToken,
   issueCommentToken,
@@ -31,7 +21,6 @@ import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   implementPublic,
-  implementAuthed,
   commentPostRateLimit,
   commentTokenCookie,
   localizedOrpcError,
@@ -42,7 +31,6 @@ import { getLogger } from '@kobato/server/infra/logger'
 import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
 
 const impl = implementPublic(commentsContract)
-const authedImpl = implementAuthed(commentsContract)
 
 const replyImpl = impl.use(commentPostRateLimit)
 
@@ -98,20 +86,6 @@ const loadCommentsHandler = impl.loadComments.handler(async ({ input, context })
   return { comments: asCommentItemsWire(items), next }
 })
 
-const getRaw = impl.getRaw.use(commentTokenCookie).handler(async ({ input, context }) => {
-  const sessionUser = context.viewer ?? undefined
-  const { ok, cleaned } = await verifyCommentAccess(context.db, context.commentTokens.cookie, input.rid, sessionUser)
-  if (!ok) {
-    throw localizedOrpcError(context, 'FORBIDDEN', 'comments.error.viewForbidden')
-  }
-  context.commentTokens.refreshed = cleaned
-  const body = await loadCommentMarkdown(context.db, idFromString(input.rid))
-  if (body === null) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'comments.error.notFound')
-  }
-  return { body }
-})
-
 const edit = impl
   .use(resourceRateLimit)
   .edit.use(commentTokenCookie)
@@ -134,25 +108,6 @@ const edit = impl
 const preview = impl.preview.use(rateLimitByIp('comment-preview', 'resource')).handler(async ({ input }) => {
   const content = await previewCommentContent(input.body)
   return { content }
-})
-
-const updateOwn = authedImpl.updateOwn.handler(async ({ input, context }) => {
-  const commentId = input.commentId ? idFromString(input.commentId) : 0
-  if (commentId === 0) {
-    throw localizedOrpcError(context, 'BAD_REQUEST', 'comments.error.commentIdRequired')
-  }
-  const updated = await editOwnComment(context.db, input.commentId, input.body, context.viewer, context)
-  return { comment: asCommentItemWire(updated) }
-})
-
-const requestDeleteOwn = authedImpl.requestDeleteOwn.handler(async ({ input, context }) => {
-  const updated = await requestOwnCommentDeletion(context.db, input.commentId, context.viewer, context)
-  return { comment: asCommentItemWire(updated) }
-})
-
-const cancelDeleteOwn = authedImpl.cancelDeleteOwn.handler(async ({ input, context }) => {
-  const updated = await cancelOwnCommentDeletion(context.db, input.commentId, context.viewer, context)
-  return { comment: asCommentItemWire(updated) }
 })
 
 const revokeToken = impl.revokeToken.use(commentTokenCookie).handler(async ({ input, context }) => {
@@ -195,12 +150,8 @@ const myComments = impl.myComments.use(commentTokenCookie).handler(async ({ inpu
 export const publicCommentsRouter = impl.router({
   replyComment,
   loadComments: loadCommentsHandler,
-  getRaw,
   edit,
   preview,
-  updateOwn,
-  requestDeleteOwn,
-  cancelDeleteOwn,
   revokeToken,
   myComments,
 })

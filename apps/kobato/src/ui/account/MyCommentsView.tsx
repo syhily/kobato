@@ -59,12 +59,12 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
   const { total } = list
 
   const requestDelete = useMutation({
-    ...orpcQuery.public.comments.requestDeleteOwn.mutationOptions(),
+    ...orpcQuery.account.comments.requestDeleteOwn.mutationOptions(),
     onSuccess: list.invalidate,
     onError: onMutationError('admin.toast.deleteRequestFailed', t),
   })
   const cancelDelete = useMutation({
-    ...orpcQuery.public.comments.cancelDeleteOwn.mutationOptions(),
+    ...orpcQuery.account.comments.cancelDeleteOwn.mutationOptions(),
     onSuccess: list.invalidate,
     onError: onMutationError('admin.toast.deleteRequestWithdrawFailed', t),
   })

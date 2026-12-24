@@ -68,7 +68,7 @@ describe('publicRead metadata on the contract tree', () => {
     expect(publicReadMetaOf(leaf)).toBe(true)
   })
 
-  it.each(['comments.getRaw', 'comments.myComments', 'comments.replyComment', 'comments.edit', 'comments.revokeToken'])(
+  it.each(['comments.myComments', 'comments.replyComment', 'comments.edit', 'comments.revokeToken'])(
     'keeps the token read / comment mutation %s unmarked',
     (key) => {
       const leaf = [...leavesOf(publicContract).entries()].find(([path]) => path === key)?.[1]
@@ -86,6 +86,6 @@ describe('publicRead metadata on the contract tree', () => {
 
   it('reads declared meta through getKobatoMeta', () => {
     expect(getKobatoMeta(publicContract.content.home)).toEqual({ publicRead: true, httpMethod: 'GET' })
-    expect(getKobatoMeta(publicContract.comments.getRaw)).toEqual({ httpMethod: 'GET' })
+    expect(getKobatoMeta(publicContract.comments.edit)).toEqual({ httpMethod: 'POST' })
   })
 })

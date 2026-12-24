@@ -104,12 +104,12 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
   )
   await check(
     ctx,
-    'promoted /rpc/public/notifications/unreadCount through sayaka answers the same viewer-session 401 without a session',
+    'account /rpc/account/notifications/unreadCount through sayaka answers the same viewer-session 401 without a session',
     async () => {
       if (promotedCsrf === null) {
         throw new Error('skipped: no csrf token')
       }
-      const unauthorized = await promoted.rpc('/public/notifications/unreadCount', {}, { csrfToken: promotedCsrf })
+      const unauthorized = await promoted.rpc('/account/notifications/unreadCount', {}, { csrfToken: promotedCsrf })
       if (unauthorized.status !== 401) {
         throw new Error(`got ${unauthorized.status}, expected 401 for an anonymous viewer`)
       }
