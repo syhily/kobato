@@ -3,22 +3,24 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { CalendarIcon, ListChecksIcon, NetworkIcon, SearchIcon, UserIcon } from 'lucide-react'
+import z from 'zod'
 
 import type { FilterFieldSpec, FilterOptionItem } from '@/ui/design/components/filter-bar/types'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
-import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type AuditLogFilterFieldKey = 'action' | 'resourceType' | 'actor' | 'ip' | 'date'
 
-export type AuditFilterQuery = {
-  action?: string
-  resourceType?: string
-  actorId?: string
-  ip?: string
-  dateFrom?: string
-  dateTo?: string
-}
+export const auditFilterQuerySchema = z.object({
+  action: z.string().trim().optional(),
+  resourceType: z.string().trim().optional(),
+  actorId: z.string().trim().optional(),
+  ip: z.string().trim().optional(),
+  dateFrom: z.string().trim().optional(),
+  dateTo: z.string().trim().optional(),
+})
+export type AuditFilterQuery = z.output<typeof auditFilterQuerySchema>
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, UiMessageId> = {
   login: 'admin.audit.action.login',
@@ -230,6 +232,6 @@ export function buildAuditFilterCodec(
   const fields = buildAuditFilterFields(actors, t)
   return {
     fields,
-    toQuery: (filters) => filtersToQuery(filters, fields),
+    toQuery: (filters) => auditFilterQuerySchema.parse(filtersToQueryRecord(filters, fields)),
   }
 }

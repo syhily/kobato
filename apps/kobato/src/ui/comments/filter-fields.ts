@@ -4,6 +4,7 @@ import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { CalendarIcon, FileTextIcon, ListChecksIcon, SearchIcon, UserIcon } from 'lucide-react'
+import z from 'zod'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec } from '@/ui/design/components/filter-bar/types'
@@ -17,7 +18,7 @@ import {
   singleDateFilterLabel,
 } from '@/ui/design/components/filter-bar/date-filter'
 import { parseTextFilterValue, textFilterValueLabel } from '@/ui/design/components/filter-bar/text-filter'
-import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type CommentFilterFieldKey = 'status' | 'page' | 'author' | 'text' | 'date'
 
@@ -58,15 +59,16 @@ export const STATUS_OPTIONS = [
   { value: 'deleteRequested', labelId: 'admin.comments.filter.status.deleteRequested' },
 ] as const satisfies readonly { value: Exclude<AdminCommentStatus, 'all'>; labelId: UiMessageId }[]
 
-export type CommentsFilterQuery = {
-  pageKey?: string
-  userId?: string
-  status?: Exclude<AdminCommentStatus, 'all'>
-  q?: string
-  match?: TextFilterOperator
-  createdAfter?: string
-  createdBefore?: string
-}
+export const commentsFilterQuerySchema = z.object({
+  pageKey: z.string().trim().optional(),
+  userId: z.string().trim().optional(),
+  status: z.enum(['pending', 'approved', 'deleteRequested']).optional(),
+  q: z.string().trim().optional(),
+  match: z.enum(['contains', 'does-not-contain']).optional(),
+  createdAfter: z.string().trim().optional(),
+  createdBefore: z.string().trim().optional(),
+})
+export type CommentsFilterQuery = z.output<typeof commentsFilterQuerySchema>
 
 interface SearchPagesData {
   pages: { key: string; title: string | null }[]
@@ -244,7 +246,7 @@ export function buildCommentFilterCodec(
   const fields = buildCommentFilterFields(t)
   return {
     fields,
-    toQuery: (filters) => filtersToQuery(filters, fields),
+    toQuery: (filters) => commentsFilterQuerySchema.parse(filtersToQueryRecord(filters, fields)),
     url: {
       fromSearch: commentFiltersFromSearch,
       toSearch: commentFiltersToSearch,

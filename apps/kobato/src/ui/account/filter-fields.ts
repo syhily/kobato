@@ -5,6 +5,7 @@ import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { FileTextIcon, ListChecksIcon, SearchIcon } from 'lucide-react'
+import z from 'zod'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, FilterOptionItem, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
@@ -16,15 +17,16 @@ import {
   textFilterLabel,
   type TextFilterValue,
 } from '@/ui/comments/filter-fields'
-import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type MyCommentFilterFieldKey = 'status' | 'page' | 'text'
 
-export type MyCommentsFilterQuery = {
-  status?: Exclude<MyCommentsStatus, 'all'>
-  q?: string
-  entity?: string
-}
+export const myCommentsFilterQuerySchema = z.object({
+  status: z.enum(['pending', 'deleteRequested', 'deleted']).optional(),
+  q: z.string().trim().optional(),
+  entity: z.string().trim().optional(),
+})
+export type MyCommentsFilterQuery = z.output<typeof myCommentsFilterQuerySchema>
 
 export const MY_STATUS_OPTIONS: readonly { value: Exclude<MyCommentsStatus, 'all'>; labelId: UiMessageId }[] = [
   { value: 'pending', labelId: 'admin.my.filter.status.pending' },
@@ -108,7 +110,7 @@ export function buildMyCommentFilterCodec(
   const fields = buildMyCommentFilterFields(entityOptions, t)
   return {
     fields,
-    toQuery: (filters) => filtersToQuery(filters, fields),
+    toQuery: (filters) => myCommentsFilterQuerySchema.parse(filtersToQueryRecord(filters, fields)),
     url: {
       fromSearch: (search) => {
         const params = new URLSearchParams(search)

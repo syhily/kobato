@@ -2,13 +2,14 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { FolderIcon, ListChecksIcon, TagsIcon, UserIcon } from 'lucide-react'
+import z from 'zod'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
-import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type PostFilterFieldKey = 'status' | 'category' | 'tag' | 'author'
 
@@ -32,14 +33,15 @@ export function deriveStatusFields(status: string): FilterQueryPatch {
   return deriveStatusQueryFields(status, POST_STATUS_FIELDS)
 }
 
-export type PostsFilterQuery = {
-  deletedStatus?: 'all' | 'deleted' | 'normal'
-  published?: boolean
-  visible?: boolean
-  categoryId?: string
-  tag?: string
-  authorId?: string
-}
+export const postsFilterQuerySchema = z.object({
+  deletedStatus: z.enum(['all', 'deleted', 'normal']).optional(),
+  published: z.boolean().optional(),
+  visible: z.boolean().optional(),
+  categoryId: z.string().trim().optional(),
+  tag: z.string().trim().optional(),
+  authorId: z.string().trim().optional(),
+})
+export type PostsFilterQuery = z.output<typeof postsFilterQuerySchema>
 
 export interface PostFilterFieldSources {
   categories: readonly { id: string; name: string }[]
@@ -99,7 +101,7 @@ export function buildPostFilterCodec(
   const fields = buildPostFilterFields(sources, t)
   return {
     fields,
-    toQuery: (filters) => filtersToQuery(filters, fields),
+    toQuery: (filters) => postsFilterQuerySchema.parse(filtersToQueryRecord(filters, fields)),
     url: { fromSearch: postFiltersFromSearch, toSearch: postFiltersToSearch },
   }
 }

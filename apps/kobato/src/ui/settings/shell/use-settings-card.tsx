@@ -12,8 +12,6 @@ import {
   type DefaultValues,
   type FieldError,
   type FieldErrors,
-  type FieldPath,
-  type FieldPathValue,
   type FieldValues,
   type Resolver,
   type UseFormReturn,
@@ -221,7 +219,7 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
     resolver,
     mode: 'onChange',
   })
-  const { reset, handleSubmit, getValues, setValue } = form
+  const { reset, handleSubmit, getValues, setValues } = form
 
   const [lastCommitted, setLastCommittedState] = useState<TState>(initialValues)
   const lastCommittedRef = useRef(lastCommitted)
@@ -323,12 +321,13 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
       if (!Object.is(getPathValue(getValues(), field), submitted)) {
         return
       }
-      setValue(
-        unsafeCast<FieldPath<TState>>(field),
-        unsafeCast<FieldPathValue<TState, FieldPath<TState>>>(getPathValue(base, field)),
-      )
+      setValues((current) => {
+        const next = structuredClone(current)
+        setPathValue(next, field, getPathValue(base, field))
+        return next
+      })
     },
-    [getValues, setValue],
+    [getValues, setValues],
   )
 
   const commitField = useCallback(

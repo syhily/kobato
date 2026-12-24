@@ -2,12 +2,13 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { ListChecksIcon, UserIcon } from 'lucide-react'
+import z from 'zod'
 
 import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
-import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type PageFilterFieldKey = 'status' | 'author'
 
@@ -29,11 +30,12 @@ export function deriveStatusFields(status: string): FilterQueryPatch {
   return deriveStatusQueryFields(status, PAGE_STATUS_FIELDS)
 }
 
-export type PagesFilterQuery = {
-  deletedStatus?: 'all' | 'deleted' | 'normal'
-  published?: boolean
-  authorId?: string
-}
+export const pagesFilterQuerySchema = z.object({
+  deletedStatus: z.enum(['all', 'deleted', 'normal']).optional(),
+  published: z.boolean().optional(),
+  authorId: z.string().trim().optional(),
+})
+export type PagesFilterQuery = z.output<typeof pagesFilterQuerySchema>
 
 export function buildPageFilterFields(
   authors: readonly { id: string; name: string }[],
@@ -66,6 +68,6 @@ export function buildPageFilterCodec(
   const fields = buildPageFilterFields(authors, t)
   return {
     fields,
-    toQuery: (filters) => filtersToQuery(filters, fields),
+    toQuery: (filters) => pagesFilterQuerySchema.parse(filtersToQueryRecord(filters, fields)),
   }
 }
