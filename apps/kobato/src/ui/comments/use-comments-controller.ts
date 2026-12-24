@@ -1,6 +1,5 @@
 import type { AdminCommentWire as AdminComment, AdminCommentsLoadAllOutput } from '@kobato/api/contracts/admin/comments'
 
-import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
@@ -62,7 +61,7 @@ function moveStatusCount(
 }
 
 export function removeCommentFromPages(data: AdminCommentsData, id: string): AdminCommentsData {
-  const removed = data.pages.flatMap((page) => page.comments).find((comment) => idStr(comment.id) === id)
+  const removed = data.pages.flatMap((page) => page.comments).find((comment) => String(comment.id) === id)
   if (removed === undefined) {
     return data
   }
@@ -70,7 +69,7 @@ export function removeCommentFromPages(data: AdminCommentsData, id: string): Adm
     ...data,
     pages: data.pages.map((page) => ({
       ...page,
-      comments: page.comments.filter((comment) => idStr(comment.id) !== id),
+      comments: page.comments.filter((comment) => String(comment.id) !== id),
       statusCounts: {
         ...moveStatusCount(page.statusCounts, commentBucketOf(removed), null),
         all: Math.max(0, page.statusCounts.all - 1),
@@ -84,7 +83,7 @@ export function approveCommentInPages(data: AdminCommentsData, id: string): Admi
   const pages = data.pages.map((page) => {
     let pageChanged = false
     const statusCounts = page.comments.reduce<StatusCounts>((counts, comment) => {
-      if (idStr(comment.id) !== id) {
+      if (String(comment.id) !== id) {
         return counts
       }
       const from = commentBucketOf(comment)
@@ -101,7 +100,9 @@ export function approveCommentInPages(data: AdminCommentsData, id: string): Admi
     changed = true
     return {
       ...page,
-      comments: page.comments.map((comment) => (idStr(comment.id) === id ? { ...comment, isPending: false } : comment)),
+      comments: page.comments.map((comment) =>
+        String(comment.id) === id ? { ...comment, isPending: false } : comment,
+      ),
       statusCounts,
     }
   })
@@ -118,7 +119,7 @@ export function updateCommentBodyInPages(
     ...data,
     pages: data.pages.map((page) => ({
       ...page,
-      comments: page.comments.map((comment) => (idStr(comment.id) === id ? { ...comment, body, content } : comment)),
+      comments: page.comments.map((comment) => (String(comment.id) === id ? { ...comment, body, content } : comment)),
     })),
   }
 }
@@ -127,14 +128,14 @@ export function clearDeleteRequestInPages(data: AdminCommentsData, id: string, i
   return {
     ...data,
     pages: data.pages.map((page) => {
-      const hit = page.comments.find((comment) => idStr(comment.id) === id)
+      const hit = page.comments.find((comment) => String(comment.id) === id)
       if (hit?.deleteRequestedAt == null) {
         return page
       }
       return {
         ...page,
         comments: page.comments.map((comment) =>
-          idStr(comment.id) === id ? { ...comment, deleteRequestedAt: null } : comment,
+          String(comment.id) === id ? { ...comment, deleteRequestedAt: null } : comment,
         ),
         statusCounts: moveStatusCount(page.statusCounts, 'deleteRequested', isPending ? 'pending' : 'approved'),
       }
@@ -226,7 +227,7 @@ export function useCommentsController({ list, dispatch, intents }: UseCommentsCo
         description: t('admin.comments.confirm.approveBody'),
         actionLabel: t('admin.comments.row.approve'),
         destructive: false,
-        onConfirm: () => approveMutation.mutate({ commentId: idStr(comment.id) }),
+        onConfirm: () => approveMutation.mutate({ commentId: String(comment.id) }),
       }),
     remove: (comment) =>
       setConfirm({
@@ -234,7 +235,7 @@ export function useCommentsController({ list, dispatch, intents }: UseCommentsCo
         description: t('admin.comments.confirm.deleteBody'),
         actionLabel: t('common.action.delete'),
         destructive: true,
-        onConfirm: () => deleteMutation.mutate({ commentId: idStr(comment.id) }),
+        onConfirm: () => deleteMutation.mutate({ commentId: String(comment.id) }),
       }),
     approveDeletion: (comment) =>
       setConfirm({
@@ -244,8 +245,8 @@ export function useCommentsController({ list, dispatch, intents }: UseCommentsCo
         destructive: true,
         onConfirm: () =>
           resolveDeletionMutation.mutate(
-            { commentId: idStr(comment.id), approve: true },
-            { onSuccess: () => removeComment(idStr(comment.id)) },
+            { commentId: String(comment.id), approve: true },
+            { onSuccess: () => removeComment(String(comment.id)) },
           ),
       }),
     rejectDeletion: (comment) =>
@@ -256,8 +257,8 @@ export function useCommentsController({ list, dispatch, intents }: UseCommentsCo
         destructive: false,
         onConfirm: () =>
           resolveDeletionMutation.mutate(
-            { commentId: idStr(comment.id), approve: false },
-            { onSuccess: () => clearCommentDeleteRequest(idStr(comment.id), comment.isPending === true) },
+            { commentId: String(comment.id), approve: false },
+            { onSuccess: () => clearCommentDeleteRequest(String(comment.id), comment.isPending === true) },
           ),
       }),
     filterByPage: (pageKey, pageTitle) => {
@@ -272,10 +273,10 @@ export function useCommentsController({ list, dispatch, intents }: UseCommentsCo
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }
     },
-    isApproving: (comment) => approveMutation.isPending && approveMutation.variables?.commentId === idStr(comment.id),
-    isRemoving: (comment) => deleteMutation.isPending && deleteMutation.variables?.commentId === idStr(comment.id),
+    isApproving: (comment) => approveMutation.isPending && approveMutation.variables?.commentId === String(comment.id),
+    isRemoving: (comment) => deleteMutation.isPending && deleteMutation.variables?.commentId === String(comment.id),
     isResolvingDeletion: (comment) =>
-      resolveDeletionMutation.isPending && resolveDeletionMutation.variables?.commentId === idStr(comment.id),
+      resolveDeletionMutation.isPending && resolveDeletionMutation.variables?.commentId === String(comment.id),
   }
 
   return {

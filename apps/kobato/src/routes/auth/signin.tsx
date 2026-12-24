@@ -135,9 +135,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       case 'password':
         return data<LoginActionData>({ method: 'password' })
       case 'magic-link-sent':
-        return data(authMessagePayload(result.message, result.descriptor, catalog))
+        return data(authMessagePayload(result, catalog))
       case 'error':
-        return data(authErrorPayload(result.message, result.descriptor, catalog))
+        return data(authErrorPayload(result, catalog))
     }
   }
 

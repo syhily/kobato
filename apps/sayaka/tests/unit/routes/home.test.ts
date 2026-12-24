@@ -68,7 +68,7 @@ describe('notFound / notModifiedResponse', () => {
     }
   })
 
-  it('notModifiedResponse defaults to the detail cache profile', () => {
+  it('notModifiedResponse defaults to the document cache profile', () => {
     const response = notModifiedResponse('W/"x"', 'en-US')
     expect(response.status).toBe(304)
     expect(response.headers.get('cache-control')).toBe('private, no-cache')

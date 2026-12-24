@@ -37,13 +37,13 @@ export function notFound(message = 'Not Found'): never {
   throw new Response(message, { status: 404 })
 }
 
-export function notModifiedResponse(etag: string, locale: string, profile: 'detail' | 'listing' = 'detail'): Response {
+export function notModifiedResponse(etag: string, locale: string): Response {
   return new Response(null, {
     status: 304,
     headers: {
       ETag: etag,
       'Content-Language': locale,
-      'Cache-Control': CACHE_PROFILES[profile],
+      'Cache-Control': CACHE_PROFILES.document,
       Vary: 'Cookie',
     },
   })
@@ -56,7 +56,6 @@ type ListingPayloadResult<T> = ContentNotModifiedSignal | { kind: 'ok'; etag: st
 async function unwrapOkContent<R extends { kind: 'ok'; etag: string | null }>(
   promise: Promise<R | ContentSignal>,
   locale: string,
-  profile: 'detail' | 'listing',
 ): Promise<R> {
   let result: R | ContentSignal
   try {
@@ -68,7 +67,7 @@ async function unwrapOkContent<R extends { kind: 'ok'; etag: string | null }>(
     throw error
   }
   if (result.kind === 'not-modified') {
-    throw notModifiedResponse(result.etag, locale, profile)
+    throw notModifiedResponse(result.etag, locale)
   }
   if (result.kind === 'redirect') {
     throw redirect(result.to, { status: result.status })
@@ -80,7 +79,7 @@ export async function unwrapListing<T>(
   promise: Promise<ListingResult<T>>,
   locale: string,
 ): Promise<{ etag: string; listing: T }> {
-  const result = await unwrapOkContent(promise, locale, 'listing')
+  const result = await unwrapOkContent(promise, locale)
   return { etag: result.etag, listing: result.listing }
 }
 
@@ -92,7 +91,7 @@ export async function unwrapListingPayload<T>(
   promise: Promise<ListingPayloadResult<T>>,
   locale: string,
 ): Promise<{ etag: string; payload: T }> {
-  const result = await unwrapOkContent(promise, locale, 'listing')
+  const result = await unwrapOkContent(promise, locale)
   return { etag: result.etag, payload: result.payload }
 }
 
@@ -100,7 +99,7 @@ export async function unwrapDetail<T, ETag extends string | null>(
   promise: Promise<ContentSignal | { kind: 'ok'; etag: ETag; payload: T }>,
   locale: string,
 ): Promise<{ etag: ETag; payload: T }> {
-  const result = await unwrapOkContent(promise, locale, 'detail')
+  const result = await unwrapOkContent(promise, locale)
   return { etag: result.etag, payload: result.payload }
 }
 

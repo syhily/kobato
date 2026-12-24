@@ -1,7 +1,7 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 
+import { listingHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { listingHeaders } from '@/server/route-cache-headers'
 import { ifNoneMatchOf, respondListingPayload } from '@/server/unwrap'
 import { ArchivesBody } from '@/ui/post/ArchivesBody'
 

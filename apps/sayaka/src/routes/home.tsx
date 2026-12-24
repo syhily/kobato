@@ -1,8 +1,8 @@
 import { metaWithFallback } from '@kobato/api/floor/catalog/seo/meta'
 
 import { isRootChromeData } from '@/routes/layout'
+import { listingHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { listingHeaders } from '@/server/route-cache-headers'
 import { ifNoneMatchOf, respondListing } from '@/server/unwrap'
 import { HomeLayoutBody } from '@/ui/post/PostListViews'
 

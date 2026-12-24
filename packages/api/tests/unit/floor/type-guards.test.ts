@@ -1,11 +1,4 @@
-import {
-  fromKeyValues,
-  isDefined,
-  isNonEmptyArray,
-  isRecord,
-  typedEntries,
-  typedKeys,
-} from '@kobato/api/floor/utils/type-guards'
+import { fromKeyValues, isNonEmptyArray, isRecord, typedEntries, typedKeys } from '@kobato/api/floor/utils/type-guards'
 import { describe, expect, it } from 'vitest'
 
 describe('floor/utils/type-guards — isRecord', () => {
@@ -43,12 +36,6 @@ describe('type-guards', () => {
     expect(isRecord([1, 2])).toBe(false)
     expect(isRecord('x')).toBe(false)
     expect(isRecord(undefined)).toBe(false)
-  })
-
-  it('isDefined narrows away undefined while keeping null', () => {
-    expect(isDefined(null)).toBe(true)
-    expect(isDefined(0)).toBe(true)
-    expect(isDefined(undefined)).toBe(false)
   })
 
   it('isNonEmptyArray narrows empty and non-empty arrays', () => {

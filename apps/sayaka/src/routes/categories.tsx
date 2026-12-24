@@ -1,8 +1,8 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
+import { listingHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { listingHeaders } from '@/server/route-cache-headers'
 import { ifNoneMatchOf, respondListingPayload } from '@/server/unwrap'
 import { CategoriesBody } from '@/ui/post/CategoriesBody'
 

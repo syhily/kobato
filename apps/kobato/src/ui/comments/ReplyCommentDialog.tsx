@@ -1,6 +1,5 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 
-import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { CommentMarkdownEditor } from '@kobato/sdk/document/CommentMarkdownEditor'
@@ -81,7 +80,7 @@ export function ReplyCommentDialog({ comment, authorName, authorEmail, onClose, 
               name: authorName,
               email: authorEmail,
               body,
-              rid: Number.parseInt(idStr(comment.id), 10),
+              rid: Number.parseInt(String(comment.id), 10),
             })
           }}
           className="flex flex-col gap-4"

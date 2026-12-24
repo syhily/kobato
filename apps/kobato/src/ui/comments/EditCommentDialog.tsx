@@ -1,6 +1,5 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 
-import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { CommentMarkdownEditor } from '@kobato/sdk/document/CommentMarkdownEditor'
@@ -46,7 +45,7 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
 
   const rawQuery = useQuery(
     orpcQuery.public.comments.getRaw.queryOptions({
-      input: { rid: comment ? idStr(comment.id) : '0' },
+      input: { rid: comment ? String(comment.id) : '0' },
       enabled: !!comment,
     }),
   )
@@ -86,7 +85,7 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
               toast.error(t('admin.comments.edit.empty'))
               return
             }
-            editMutation.mutate({ commentId: idStr(comment.id), body })
+            editMutation.mutate({ commentId: String(comment.id), body })
           }}
           className="flex flex-col gap-4"
         >

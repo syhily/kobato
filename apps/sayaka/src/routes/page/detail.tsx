@@ -4,8 +4,8 @@ import { Await, data } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
+import { detailHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { detailHeaders } from '@/server/route-cache-headers'
 import { ifNoneMatchOf, loadDetailWithExtras } from '@/server/unwrap'
 import { FriendApplyForm } from '@/ui/friends/FriendApplyForm'
 import { Friends } from '@/ui/friends/Friends'

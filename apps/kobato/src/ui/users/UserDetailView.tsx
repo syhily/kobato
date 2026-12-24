@@ -5,7 +5,6 @@ import type { NavigateFunction } from 'react-router'
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
-import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
@@ -47,7 +46,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
       for (const [, data] of queryClient.getQueriesData<InfiniteData<UsersListPage, number>>({
         queryKey: orpcQuery.admin.users.list.key(),
       })) {
-        const row = data?.pages.flatMap((page) => page.users).find((candidate) => idStr(candidate.id) === userId)
+        const row = data?.pages.flatMap((page) => page.users).find((candidate) => String(candidate.id) === userId)
         if (row) {
           return { user: row }
         }
@@ -227,7 +226,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
               ) : (
                 <ul className="flex flex-col gap-3">
                   {comments.map((c) => (
-                    <li key={idStr(c.id)} className="border-b pb-3 last:border-b-0 last:pb-0">
+                    <li key={String(c.id)} className="border-b pb-3 last:border-b-0 last:pb-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         {c.pageTitle && c.pagePublicId && (
                           <Link

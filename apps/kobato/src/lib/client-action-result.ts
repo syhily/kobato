@@ -27,27 +27,28 @@ function flowCopy(
   return formatUiMessage(catalog.locale, catalog.messages, descriptor.messageKey, descriptor.params)
 }
 
-export function authErrorPayload(
-  message: string,
-  descriptor: ErrorMessageDescriptor | undefined,
+function errorPayloadOf(
+  flow: { message: string; descriptor?: ErrorMessageDescriptor },
   catalog: ClientI18nCatalog,
 ): { error: string; errorDescriptor?: ErrorMessageDescriptor } {
   return {
-    error: flowCopy({ message, descriptor }, catalog),
-    ...(descriptor === undefined ? {} : { errorDescriptor: descriptor }),
+    error: flowCopy(flow, catalog),
+    ...(flow.descriptor === undefined ? {} : { errorDescriptor: flow.descriptor }),
   }
 }
 
-export function authMessagePayload(
-  message: string,
-  descriptor: ErrorMessageDescriptor | undefined,
+function messagePayloadOf(
+  flow: { message: string; descriptor?: ErrorMessageDescriptor },
   catalog: ClientI18nCatalog,
 ): { message: string; messageDescriptor?: ErrorMessageDescriptor } {
   return {
-    message: flowCopy({ message, descriptor }, catalog),
-    ...(descriptor === undefined ? {} : { messageDescriptor: descriptor }),
+    message: flowCopy(flow, catalog),
+    ...(flow.descriptor === undefined ? {} : { messageDescriptor: flow.descriptor }),
   }
 }
+
+export const authErrorPayload = errorPayloadOf
+export const authMessagePayload = messagePayloadOf
 
 export function clientAuthFlowError(
   messageKey: UiMessageId,
@@ -84,16 +85,8 @@ export function toClientActionResult(
     case 'redirect':
       return redirect(result.to)
     case 'error':
-      return data({
-        error: flowCopy(result, catalog),
-        ...(result.descriptor === undefined ? {} : { errorDescriptor: result.descriptor }),
-        ...extraData,
-      })
+      return data({ ...errorPayloadOf(result, catalog), ...extraData })
     case 'success':
-      return data({
-        message: flowCopy(result, catalog),
-        ...(result.descriptor === undefined ? {} : { messageDescriptor: result.descriptor }),
-        ...extraData,
-      })
+      return data({ ...messagePayloadOf(result, catalog), ...extraData })
   }
 }

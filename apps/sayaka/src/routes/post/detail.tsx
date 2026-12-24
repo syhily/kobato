@@ -4,8 +4,8 @@ import { Await, data } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
+import { detailHeaders } from '@/server/headers'
 import { getSayakaContext } from '@/server/request-context'
-import { detailHeaders } from '@/server/route-cache-headers'
 import { ifNoneMatchOf, loadDetailWithExtras } from '@/server/unwrap'
 import { PostDetailBody } from '@/ui/post/PostDetailBody'
 import { WebmentionList } from '@/ui/webmentions/WebmentionList'

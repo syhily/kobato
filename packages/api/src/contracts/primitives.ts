@@ -1,7 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { uiMessageIdSchema } from '@kobato/api/floor/i18n/ui-message-id'
-import { isDefined, typedKeys } from '@kobato/api/floor/utils/type-guards'
+import { typedKeys } from '@kobato/api/floor/utils/type-guards'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -184,7 +184,7 @@ export function splitMergePatch<T extends { id: string }>(input: T): { id: strin
   const patch: Partial<Omit<T, 'id'>> = {}
   for (const key of typedKeys(rest)) {
     const value = rest[key]
-    if (isDefined(value)) {
+    if (value !== undefined) {
       patch[key] = value
     }
   }

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
-import { idStr } from '@kobato/api/floor/utils/id'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
@@ -62,7 +61,7 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => actions.filterByAuthor(idStr(comment.userId), comment.name)}
+              onClick={() => actions.filterByAuthor(String(comment.userId), comment.name)}
               title={t('admin.comments.row.filterByAuthor', { name: comment.name })}
               className="cursor-pointer truncate text-left font-semibold hover:text-primary focus-visible:text-primary focus-visible:outline-none"
             >

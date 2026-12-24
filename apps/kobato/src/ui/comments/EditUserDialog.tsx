@@ -1,7 +1,6 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 import type { AdminUserUpdateInput } from '@kobato/api/contracts/admin/users'
 
-import { idStr } from '@kobato/api/floor/utils/id'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
@@ -93,7 +92,7 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
               useTextOverride,
               badgeTextColor,
             })
-            mutation.mutate({ ...payload, id: idStr(comment.userId) })
+            mutation.mutate({ ...payload, id: String(comment.userId) })
           }}
           className="grid gap-4 sm:grid-cols-2"
         >

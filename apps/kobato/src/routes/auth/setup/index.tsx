@@ -64,10 +64,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     if (result.kind === 'verified') {
       return data({ setupTokenVerified: true })
     }
-    return data(
-      authErrorPayload(result.message, result.descriptor, catalog),
-      result.status === undefined ? undefined : { status: result.status },
-    )
+    return data(authErrorPayload(result, catalog), result.status === undefined ? undefined : { status: result.status })
   }
 
   if (intent === 'install' || intent === null) {
@@ -93,7 +90,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     if (result.type === 'redirect') {
       throw redirect(result.to)
     }
-    return data(authErrorPayload(result.message, result.descriptor, catalog))
+    return data(authErrorPayload(result, catalog))
   }
 
   return fail('auth.setup.error.unknownAction', catalog)

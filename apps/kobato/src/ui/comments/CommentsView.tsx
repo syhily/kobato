@@ -1,6 +1,5 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 
-import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
@@ -54,7 +53,7 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
     },
   })
 
-  const parentLookup = useMemo(() => new Map(comments.map((c) => [idStr(c.id), c])), [comments])
+  const parentLookup = useMemo(() => new Map(comments.map((c) => [String(c.id), c])), [comments])
 
   return (
     <>
@@ -75,7 +74,7 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
               </div>
             }
             empty={{ icon: <SearchIcon />, title: t('admin.comments.empty') }}
-            rowKey={(comment) => idStr(comment.id)}
+            rowKey={(comment) => String(comment.id)}
           >
             {(comment) => <AdminCommentRow comment={comment} parentLookup={parentLookup} actions={actions} />}
           </AdminInfiniteListBody>
@@ -87,7 +86,7 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
         onClose={() => setEditTarget(null)}
         onSaved={(c) => {
           if (editTarget) {
-            updateCommentBody(idStr(editTarget.id), c.body, c.content)
+            updateCommentBody(String(editTarget.id), c.body, c.content)
           }
           setEditTarget(null)
         }}

@@ -1,8 +1,7 @@
 import type { HeadersFunction } from 'react-router'
 
 export const CACHE_PROFILES = {
-  listing: 'private, no-cache',
-  detail: 'private, no-cache',
+  document: 'private, no-cache',
   imageImmutable: 'public, max-age=86400, immutable',
 } as const
 
@@ -37,3 +36,6 @@ export function cacheHeaders(profile: keyof typeof CACHE_PROFILES): HeadersFunct
     return headers
   }
 }
+
+export const listingHeaders = cacheHeaders('document')
+export const detailHeaders = cacheHeaders('document')

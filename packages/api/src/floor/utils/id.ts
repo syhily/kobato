@@ -15,7 +15,3 @@ export function idFromString(value: string | number): number {
   }
   return parsed
 }
-
-export function idStr(value: number | string): string {
-  return String(value)
-}
