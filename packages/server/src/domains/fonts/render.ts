@@ -2,7 +2,7 @@ import type { ResolvedFont, ResolvedFonts } from '@kobato/api/floor/assets/fonts
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { findFontRowsByIds as findFontsByIds } from '@kobato/db/sqlite/operations/system/font'
+import { findFontRowsByIds } from '@kobato/db/sqlite/operations/system/font'
 import { resolveSlotOrder } from '@kobato/server/domains/fonts/read'
 import { getLogger } from '@kobato/server/infra/logger'
 import { resolveAssetUrl } from '@kobato/server/infra/storage/public-url'
@@ -28,7 +28,7 @@ export async function resolveFontsForRender(
     return EMPTY
   }
 
-  const byId = await findFontsByIds(db, allIds)
+  const byId = await findFontRowsByIds(db, allIds)
   if (byId.size === 0) {
     return EMPTY
   }

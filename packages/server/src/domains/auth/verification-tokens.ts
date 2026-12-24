@@ -17,8 +17,6 @@ const log = getLogger('verification-tokens')
 const RESET_TTL_MS = 15 * 60 * 1000
 const SETUP_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
-export type TokenPurpose = VerificationPurpose
-
 export interface TokenResult {
   token: string
   expiresAt: Date
@@ -56,7 +54,7 @@ export function issueSignInLinkToken(db: Database, userId: number): TokenResult 
   return issueToken(db, userId, 'signin-link', SIGNIN_LINK_TTL_MS)
 }
 
-function issueToken(db: Database, userId: number, purpose: TokenPurpose, ttlMs: number): TokenResult {
+function issueToken(db: Database, userId: number, purpose: VerificationPurpose, ttlMs: number): TokenResult {
   const raw = generateToken()
   const value = sha256(raw)
   const expiresAt = new Date(Date.now() + ttlMs)
@@ -80,7 +78,7 @@ interface ValidatedToken {
 
 function validatedTokenRow(
   row: { purpose: string; userId: number; expiresAt: Date } | null,
-  purpose: TokenPurpose,
+  purpose: VerificationPurpose,
 ): ValidatedToken | null {
   if (!row) {
     return null
@@ -94,7 +92,11 @@ function validatedTokenRow(
   return { userId: row.userId }
 }
 
-export async function peekToken(db: Database, rawToken: string, purpose: TokenPurpose): Promise<ValidatedToken | null> {
+export async function peekToken(
+  db: Database,
+  rawToken: string,
+  purpose: VerificationPurpose,
+): Promise<ValidatedToken | null> {
   if (!TOKEN_LEN_RE.test(rawToken)) {
     return null
   }
@@ -110,7 +112,7 @@ export async function peekToken(db: Database, rawToken: string, purpose: TokenPu
 export async function consumeToken(
   db: Database,
   rawToken: string,
-  purpose: TokenPurpose,
+  purpose: VerificationPurpose,
 ): Promise<ValidatedToken | null> {
   if (!TOKEN_LEN_RE.test(rawToken)) {
     return null

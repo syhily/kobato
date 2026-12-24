@@ -28,7 +28,7 @@ async function parseCommentMarkdown(markdown: string): Promise<CommentEditorStat
   }
 }
 
-async function renderCommentContent(markdown: string): Promise<string> {
+export async function previewCommentContent(markdown: string): Promise<string> {
   const parsed = await parseCommentMarkdown(markdown)
 
   if (parsed.root.children.length > COMMENT_MAX_BLOCKS) {
@@ -62,12 +62,8 @@ async function renderCommentContent(markdown: string): Promise<string> {
 }
 
 export async function canonicalizeCommentBody(markdown: string): Promise<{ body: string; content: string }> {
-  const content = await renderCommentContent(markdown)
+  const content = await previewCommentContent(markdown)
   return { body: markdown, content }
-}
-
-export async function previewCommentContent(markdown: string): Promise<string> {
-  return renderCommentContent(markdown)
 }
 
 function stripServerFilledFields(state: CommentEditorState): void {

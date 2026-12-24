@@ -10,7 +10,7 @@ const TTL_SECONDS = 7 * 24 * 60 * 60
 
 let tokenInvalidated = false
 
-async function readSetupToken(db: Database): Promise<string | null> {
+export async function liveSetupToken(db: Database): Promise<string | null> {
   const payload = await findLiveOneTimeToken(db, TOKEN_KEY)
   return typeof payload === 'string' ? payload : null
 }
@@ -19,7 +19,7 @@ export async function getSetupToken(db: Database): Promise<string> {
   if (tokenInvalidated) {
     throw new Error('Setup token has been invalidated — an admin already exists')
   }
-  const existing = await readSetupToken(db)
+  const existing = await liveSetupToken(db)
   if (existing !== null) {
     return existing
   }
@@ -45,7 +45,7 @@ export async function verifySetupToken(db: Database, candidate: string): Promise
   if (tokenInvalidated) {
     return false
   }
-  const token = await readSetupToken(db)
+  const token = await liveSetupToken(db)
   if (!token) {
     return false
   }
@@ -53,8 +53,4 @@ export async function verifySetupToken(db: Database, candidate: string): Promise
     return false
   }
   return timingSafeEqual(Buffer.from(candidate), Buffer.from(token))
-}
-
-export async function liveSetupToken(db: Database): Promise<string | null> {
-  return readSetupToken(db)
 }

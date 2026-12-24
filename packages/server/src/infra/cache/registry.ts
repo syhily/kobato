@@ -391,10 +391,6 @@ export function clear(id: CacheBucketId): void {
   }
 }
 
-export function evictBucketMemory(id: CacheBucketId): void {
-  clearMemoryBucket(id)
-}
-
 export function clearLocalizedOutputs(): void {
   let failure: unknown
   for (const id of ['feed', 'calendar', 'og', 'sitemap'] as const) {

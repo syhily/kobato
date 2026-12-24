@@ -46,7 +46,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
       for (const [, data] of queryClient.getQueriesData<InfiniteData<UsersListPage, number>>({
         queryKey: orpcQuery.admin.users.list.key(),
       })) {
-        const row = data?.pages.flatMap((page) => page.users).find((candidate) => String(candidate.id) === userId)
+        const row = data?.pages.flatMap((page) => page.users).find((candidate) => candidate.id === userId)
         if (row) {
           return { user: row }
         }
@@ -226,7 +226,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
               ) : (
                 <ul className="flex flex-col gap-3">
                   {comments.map((c) => (
-                    <li key={String(c.id)} className="border-b pb-3 last:border-b-0 last:pb-0">
+                    <li key={c.id} className="border-b pb-3 last:border-b-0 last:pb-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         {c.pageTitle && c.pagePublicId && (
                           <Link

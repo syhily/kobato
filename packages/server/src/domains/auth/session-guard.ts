@@ -1,10 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import {
-  revokeSessionById as deleteSessionRow,
-  deleteSessionsOfUser as revokeAllSessionsOfUser,
-} from '@kobato/db/sqlite/operations/identity/session'
+import { deleteSessionsOfUser, revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { findSessionMeta } from '@kobato/server/domains/auth/sessions'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -19,13 +16,13 @@ export async function revokeOwnSessionWithGuard(
   actor: ViewerIdentity,
 ): Promise<SessionRevocation> {
   const meta = await findSessionMeta(db, sessionId)
-  if (!meta) {
+  if (meta === null) {
     return { targetUserId: null }
   }
   if (meta.userId.toString() !== actor.id) {
     throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbidden'))
   }
-  await deleteSessionRow(db, sessionId, meta.userId)
+  await revokeSessionById(db, sessionId, meta.userId)
   return { targetUserId: meta.userId }
 }
 
@@ -35,7 +32,7 @@ export async function revokeSessionWithGuard(
   actor: ViewerIdentity,
 ): Promise<SessionRevocation> {
   const meta = await findSessionMeta(db, sessionId)
-  if (!meta) {
+  if (meta === null) {
     return { targetUserId: null }
   }
   if (actor.role === 'admin' && meta.userId.toString() !== actor.id) {
@@ -44,7 +41,7 @@ export async function revokeSessionWithGuard(
       throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbiddenRevoke'))
     }
   }
-  await deleteSessionRow(db, sessionId, meta.userId)
+  await revokeSessionById(db, sessionId, meta.userId)
   return { targetUserId: meta.userId }
 }
 
@@ -57,5 +54,5 @@ export async function revokeAllSessionsWithGuard(
   if (targetUser?.role === 'admin' && targetUserId.toString() !== actor.id) {
     throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbiddenRevokeAll'))
   }
-  await revokeAllSessionsOfUser(db, targetUserId)
+  await deleteSessionsOfUser(db, targetUserId)
 }

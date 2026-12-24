@@ -1,7 +1,7 @@
 import type { AccountProfile } from '@kobato/api/contracts/account/self'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
+import { deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import { findUserById, PASSWORD_HASH_ROUNDS, updateUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { revokeVerificationsFor } from '@kobato/db/sqlite/operations/identity/verification'
 import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
@@ -34,16 +34,21 @@ export async function getAccountProfile(db: Database, userId: number): Promise<A
   }
 }
 
+async function requireActiveAccountUser(db: Database, userId: number) {
+  const dbUser = await findUserById(db, userId)
+  if (!dbUser || dbUser.deletedAt) {
+    throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
+  }
+  return dbUser
+}
+
 export async function updateAccountProfile(
   db: Database,
   userId: number,
   input: AccountProfileInput,
   viewerRole: string | null | undefined,
 ) {
-  const dbUser = await findUserById(db, userId)
-  if (!dbUser || dbUser.deletedAt) {
-    throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
-  }
+  const dbUser = await requireActiveAccountUser(db, userId)
 
   const canSetBadge = viewerRole === 'admin' || viewerRole === 'author'
   const patch: Parameters<typeof updateUserById>[2] = {}
@@ -86,21 +91,18 @@ export async function updateAccountPassword(
   newPassword: string,
   currentSessionId?: string,
 ) {
-  const dbUser = await findUserById(db, userId)
-  if (!dbUser || dbUser.deletedAt) {
-    throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
-  }
+  const dbUser = await requireActiveAccountUser(db, userId)
   const ok = await bcrypt.compare(oldPassword, dbUser.password)
   if (!ok) {
     throw new DomainError('FORBIDDEN', descriptorFor('account.error.passwordWrong'))
   }
   const hashed = await bcrypt.hash(newPassword, PASSWORD_HASH_ROUNDS)
   await updateUserById(db, dbUser.id, { password: hashed, loginMethod: 'password' })
-  try {
-    await deleteAllCredentials(db, dbUser.id)
-  } catch {}
-  await revokeAllSessionsOfUser(db, dbUser.id, currentSessionId)
-  await revokeVerificationsFor(db, dbUser.id, 'password-reset')
-  await revokeVerificationsFor(db, dbUser.id, 'signin-link')
-  await revokeVerificationsFor(db, dbUser.id, 'signin-otp')
+  await deleteAllCredentials(db, dbUser.id)
+  await deleteSessionsOfUser(db, dbUser.id, currentSessionId)
+  await Promise.all([
+    revokeVerificationsFor(db, dbUser.id, 'password-reset'),
+    revokeVerificationsFor(db, dbUser.id, 'signin-link'),
+    revokeVerificationsFor(db, dbUser.id, 'signin-otp'),
+  ])
 }

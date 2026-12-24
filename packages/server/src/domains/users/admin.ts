@@ -2,7 +2,7 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
 
-import { deleteSessionsOfUser as revokeAllSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
+import { deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import {
   findUserByEmail,
   restoreUserById,
@@ -25,7 +25,7 @@ import {
   softDeleteUserGuarded,
 } from '@kobato/db/sqlite/operations/identity/user-workflow'
 import { issueResetToken, mintSetupTokenValues } from '@kobato/server/domains/auth/verification-tokens'
-import { sendAuthorInvite, sendPasswordReset as sendPasswordResetEmail } from '@kobato/server/infra/email/sender'
+import { sendAuthorInvite, sendPasswordReset } from '@kobato/server/infra/email/sender'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryPasswordResetByTargetRateLimit } from '@kobato/server/infra/rate-limit'
@@ -127,7 +127,7 @@ export async function updateUserRoleWithGuard(
   if (outcome.outcome === 'sole-admin') {
     throw new DomainError('CONFLICT', descriptorFor('users.error.cannotDemoteSoleAdmin'))
   }
-  await revokeAllSessionsOfUser(db, targetId)
+  await deleteSessionsOfUser(db, targetId)
   return { user: outcome.user, previousRole: outcome.previousRole }
 }
 
@@ -203,7 +203,7 @@ export async function sendPasswordResetToUser(
   }
   const { token } = issueResetToken(db, user.id)
   const link = `${origin}/admin/signin?action=resetpassword&token=${encodeURIComponent(token)}`
-  await sendPasswordResetEmail(user, link)
+  await sendPasswordReset(user, link)
   return { userId: user.id }
 }
 
@@ -222,6 +222,6 @@ export async function softDeleteUserWithGuard(
   if (outcome.outcome === 'sole-admin') {
     throw new DomainError('CONFLICT', descriptorFor('users.error.cannotDeleteSoleAdmin'))
   }
-  await revokeAllSessionsOfUser(db, targetId)
+  await deleteSessionsOfUser(db, targetId)
   return { previousRole: outcome.previousRole }
 }

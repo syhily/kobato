@@ -1,7 +1,7 @@
 import type { apiContract } from '@kobato/api/contract'
 import type { ContractImplementation } from '@kobato/server/http/contract-implementation'
 
-import { accountRouter as accountSelfRouter } from '@kobato/server/http/controllers/account/account.controller'
+import { accountRouter } from '@kobato/server/http/controllers/account/account.controller'
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
 import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
 import { passkeyRouter } from '@kobato/server/http/controllers/account/passkey.controller'
@@ -73,7 +73,7 @@ export const apiRouter = {
     sitemap: sitemapRouter,
   },
   account: {
-    ...accountSelfRouter,
+    ...accountRouter,
     auth: authRouter,
     setup: setupRouter,
     comments: commentsAuthedRouter,

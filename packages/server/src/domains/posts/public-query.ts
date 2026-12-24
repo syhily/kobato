@@ -18,8 +18,6 @@ import {
   toCmsPost,
 } from '@kobato/server/domains/posts/projection'
 
-export type ListPublicPostsFilters = PublicPostFilters
-
 export function buildPublicPostFilters(
   options?: PostVisibilityOptions,
 ): Omit<PublicPostFilters, 'sortBy' | 'limit' | 'offset'> {

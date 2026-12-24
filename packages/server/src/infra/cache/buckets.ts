@@ -8,7 +8,8 @@ import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 import { countLiveSessions } from '@kobato/db/sqlite/operations/identity/session'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { clearBucketDir, clearBucketEntries, statBucket } from '@kobato/server/infra/cache/file-store'
-import { bumpCounter, evictBucketMemory, isCounterBucket, resolveCacheSlot } from '@kobato/server/infra/cache/registry'
+import { clearMemoryBucket } from '@kobato/server/infra/cache/memory-store'
+import { bumpCounter, isCounterBucket, resolveCacheSlot } from '@kobato/server/infra/cache/registry'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { rateLimitEntryCount } from '@kobato/server/infra/rate-limit'
 
@@ -32,7 +33,7 @@ export function getBucket(id: CacheBucketId): CacheBucket | undefined {
 }
 
 export async function clearBucket(bucket: CacheBucket): Promise<number> {
-  evictBucketMemory(bucket.id)
+  clearMemoryBucket(bucket.id)
   if (isCounterBucket(bucket.id)) {
     const generation = bumpCounter(bucket.id)
     if (generation === null) {

@@ -53,7 +53,7 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
     },
   })
 
-  const parentLookup = useMemo(() => new Map(comments.map((c) => [String(c.id), c])), [comments])
+  const parentLookup = useMemo(() => new Map(comments.map((c) => [c.id, c])), [comments])
 
   return (
     <>
@@ -74,7 +74,7 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
               </div>
             }
             empty={{ icon: <SearchIcon />, title: t('admin.comments.empty') }}
-            rowKey={(comment) => String(comment.id)}
+            rowKey={(comment) => comment.id}
           >
             {(comment) => <AdminCommentRow comment={comment} parentLookup={parentLookup} actions={actions} />}
           </AdminInfiniteListBody>
@@ -86,7 +86,7 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
         onClose={() => setEditTarget(null)}
         onSaved={(c) => {
           if (editTarget) {
-            updateCommentBody(String(editTarget.id), c.body, c.content)
+            updateCommentBody(editTarget.id, c.body, c.content)
           }
           setEditTarget(null)
         }}

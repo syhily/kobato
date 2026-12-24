@@ -22,7 +22,7 @@ import {
   commentsByIds,
   latestDistinctCommentIds,
 } from '@kobato/db/sqlite/operations/engagement/comment-digest'
-import { ensureMetric as ensureCommentPage } from '@kobato/db/sqlite/operations/system/metric'
+import { ensureMetric } from '@kobato/db/sqlite/operations/system/metric'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { toCommentMarkdown } from '@kobato/server/domains/comments/comment-body'
 import { toLatestComment } from '@kobato/server/domains/comments/projection'
@@ -68,7 +68,7 @@ export async function loadComments(
   const currentUserId = user?.id ? idFromString(user.id) : undefined
 
   const [, counts, rootComments] = await Promise.all([
-    ensurePage ? ensureCommentPage(db, target) : Promise.resolve(null),
+    ensurePage ? ensureMetric(db, target) : Promise.resolve(null),
     countCommentsAndRoots(db, target, pendingArray, currentUserId),
     findRootComments(db, target, pendingArray, offset, requireSettingsSection('comments').comments.size, currentUserId),
   ])

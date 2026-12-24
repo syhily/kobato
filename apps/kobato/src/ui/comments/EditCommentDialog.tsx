@@ -45,7 +45,7 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
 
   const rawQuery = useQuery(
     orpcQuery.public.comments.getRaw.queryOptions({
-      input: { rid: comment ? String(comment.id) : '0' },
+      input: { rid: comment ? comment.id : '0' },
       enabled: !!comment,
     }),
   )
@@ -85,7 +85,7 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
               toast.error(t('admin.comments.edit.empty'))
               return
             }
-            editMutation.mutate({ commentId: String(comment.id), body })
+            editMutation.mutate({ commentId: comment.id, body })
           }}
           className="flex flex-col gap-4"
         >

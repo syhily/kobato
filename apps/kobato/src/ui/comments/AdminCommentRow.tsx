@@ -61,7 +61,7 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => actions.filterByAuthor(String(comment.userId), comment.name)}
+              onClick={() => actions.filterByAuthor(comment.userId, comment.name)}
               title={t('admin.comments.row.filterByAuthor', { name: comment.name })}
               className="cursor-pointer truncate text-left font-semibold hover:text-primary focus-visible:text-primary focus-visible:outline-none"
             >

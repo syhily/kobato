@@ -26,7 +26,7 @@ import type { MetricReader } from '@opentelemetry/sdk-metrics'
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { APP_VERSION as TRACER_VERSION } from '@kobato/server/infra/app-identity'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -345,7 +345,7 @@ function createInstrumentCache(meter: Meter | null): InstrumentCache {
 }
 
 function createDelegate(provider: TracerProvider, meter: Meter | null): TraceDelegate {
-  const tracer = provider.getTracer(TRACER_NAME, TRACER_VERSION)
+  const tracer = provider.getTracer(TRACER_NAME, APP_VERSION)
   const propagator = new W3CTraceContextPropagator()
   const instruments = createInstrumentCache(meter)
 
@@ -438,7 +438,7 @@ function buildMetricPipeline(
   })
   let meter: Meter
   try {
-    meter = provider.getMeter(TRACER_NAME, TRACER_VERSION)
+    meter = provider.getMeter(TRACER_NAME, APP_VERSION)
   } catch (error) {
     void provider.shutdown().catch(() => undefined)
     throw error

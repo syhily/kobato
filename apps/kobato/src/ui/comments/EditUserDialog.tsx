@@ -92,7 +92,7 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
               useTextOverride,
               badgeTextColor,
             })
-            mutation.mutate({ ...payload, id: String(comment.userId) })
+            mutation.mutate({ ...payload, id: comment.userId })
           }}
           className="grid gap-4 sm:grid-cols-2"
         >

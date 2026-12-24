@@ -80,7 +80,7 @@ export function ReplyCommentDialog({ comment, authorName, authorEmail, onClose, 
               name: authorName,
               email: authorEmail,
               body,
-              rid: Number.parseInt(String(comment.id), 10),
+              rid: Number.parseInt(comment.id, 10),
             })
           }}
           className="flex flex-col gap-4"

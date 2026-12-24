@@ -5,7 +5,7 @@ import type { LogRecord, SeverityNumber } from '@opentelemetry/api'
 import type { LogRecordExporter } from '@opentelemetry/sdk-logs'
 
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
-import { APP_VERSION as LOGGER_VERSION } from '@kobato/server/infra/app-identity'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { observeExporter } from '@kobato/server/infra/trace/export-health'
 import { projectLogLine } from '@kobato/server/infra/trace/log-record'
 import { traceResourceAttributes } from '@kobato/server/infra/trace/resource'
@@ -75,7 +75,7 @@ export function buildLogPipeline(config: TraceLogsRuntimeConfig, options: LogPip
       },
     })
     const created = provider
-    const otelLogger = created.getLogger(LOGGER_NAME, LOGGER_VERSION)
+    const otelLogger = created.getLogger(LOGGER_NAME, APP_VERSION)
 
     let stopped = false
     const sink: LogSink = {
