@@ -1,11 +1,11 @@
 import type { MetingSearchHit } from '@kobato/api/contracts/admin/music'
 import type { MouseEvent } from 'react'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Image } from '@kobato/sdk/document/ui/image'
 import { Loader2, Pause, Play, Plus } from 'lucide-react'
 
-import { Image } from '@/ui/design/components/Image'
-import { cn } from '@/ui/design/lib/cn'
 import { Equalizer } from '@/ui/music/Equalizer'
 
 export interface SearchAlbumCardProps {

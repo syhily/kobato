@@ -2,15 +2,10 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications } from '@kobato/sdk/browser/use-notifications'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
-import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { CheckIcon, Loader2Icon, SearchIcon } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
-
-import { Button } from '@/ui/design/components/Button'
+import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -18,13 +13,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/design/components/Dialog'
-import { Input } from '@/ui/design/components/Input'
-import { Label } from '@/ui/design/components/Label'
-import { Switch } from '@/ui/design/components/Switch'
-import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/Tabs'
-import { Textarea } from '@/ui/design/components/Textarea'
-import { cn } from '@/ui/design/lib/cn'
+} from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { Switch } from '@kobato/sdk/document/ui/switch'
+import { Tabs, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
+import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { CheckIcon, Loader2Icon, SearchIcon } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
 
 interface ComposeNotificationDialogProps {
   open: boolean

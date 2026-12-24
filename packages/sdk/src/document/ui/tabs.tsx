@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react'
 
 import { Tabs as BaseTabs } from '@base-ui/react/tabs'
-import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '../cn'
+import { cva, type VariantProps } from '../cva'
 
 const tabsVariants = cva('flex flex-col', {
   variants: {

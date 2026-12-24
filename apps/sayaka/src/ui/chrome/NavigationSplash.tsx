@@ -1,9 +1,8 @@
 import { BrandLogo } from '@kobato/sdk/document/BrandLogo'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigation } from 'react-router'
-
-import { cn } from '@/ui/design/lib/cn'
 
 const THRESHOLD_MS = 300
 const MIN_VISIBLE_MS = 300

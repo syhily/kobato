@@ -2,11 +2,11 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { UploadState } from '@kobato/sdk/browser/resumable-upload'
 import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CheckIcon, Loader2Icon } from 'lucide-react'
 
 import { UploadStatus, type UploadStatusActions } from '@/ui/design/components/upload-status'
-import { cn } from '@/ui/design/lib/cn'
 
 export type RestoreStep = 'uploading' | 'decrypting' | 'extracting' | 'switching' | 'restarting'
 

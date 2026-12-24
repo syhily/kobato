@@ -1,7 +1,7 @@
 import type { ComponentProps, FocusEventHandler } from 'react'
 
-import { Input } from '@/ui/design/components/input'
-import { Textarea } from '@/ui/design/components/textarea'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
 
 type InputProps = ComponentProps<typeof Input>
 

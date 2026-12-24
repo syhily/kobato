@@ -3,12 +3,12 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { CommentMarkdownEditor } from '@/ui/comments/CommentMarkdownEditor'
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
-import { Button } from '@/ui/design/components/Button'
 
 interface InlineEditFormProps {
   comment: CommentItemType

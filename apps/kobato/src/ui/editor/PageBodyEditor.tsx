@@ -8,11 +8,11 @@ import { blockQuoteAsideCycle } from '@kobato/inkling/hooks/block-quote-aside-cy
 import { useEditorSurface } from '@kobato/inkling/hooks/use-editor-surface'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { InklingHostBridge } from '@kobato/sdk/document/InklingHostBridge'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { FocusIcon } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo } from 'react'
 
-import { Button } from '@/ui/design/components/button'
 import { registerKobatoImageInsertCommands } from '@/ui/editor/image-insert-override'
 import { makePageEditorCardConfig } from '@/ui/editor/page-editor-card-config'
 import { PAGE_EDITOR_NODES } from '@/ui/editor/page-editor-nodes'

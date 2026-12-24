@@ -2,16 +2,16 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Switch } from '@kobato/sdk/document/ui/switch'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { Button } from '@/ui/design/components/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/ui/design/components/dialog'
 import { FieldLabel } from '@/ui/design/components/field'
 import { LabelledRadio } from '@/ui/design/components/form/LabelledRadio'
-import { Input } from '@/ui/design/components/input'
 import { RadioGroup } from '@/ui/design/components/radio-group'
-import { Switch } from '@/ui/design/components/switch'
 
 interface StorageMigrationDialogProps {
   open: boolean

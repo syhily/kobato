@@ -1,8 +1,7 @@
 import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
+import { cn } from '@kobato/sdk/document/cn'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { useMemo } from 'react'
-
-import { cn } from '@/ui/design/lib/cn'
 
 const commentContentHtmlVariants = cva('comment-content typeset typeset-comment wrap-break-word whitespace-normal', {
   variants: {

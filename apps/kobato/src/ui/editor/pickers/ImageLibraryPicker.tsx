@@ -1,17 +1,17 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { useQuery } from '@tanstack/react-query'
 import { ImageIcon, SearchIcon, UploadIcon } from 'lucide-react'
 import { type ReactNode, isValidElement, useState } from 'react'
 
-import { Button } from '@/ui/design/components/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/design/components/dialog'
 import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
-import { Input } from '@/ui/design/components/input'
-import { cn } from '@/ui/design/lib/cn'
 export interface ImageLibraryPickerProps {
   trigger?: ReactNode
   onPick: (image: AdminImageDto) => void

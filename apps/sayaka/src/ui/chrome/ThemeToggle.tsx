@@ -1,9 +1,8 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useTheme } from '@kobato/sdk/document/ThemeProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
 import { Moon, Sun } from 'lucide-react'
-
-import { Button } from '@/ui/design/components/Button'
-import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
 
 interface ThemeToggleProps {
   mode: 'public' | 'admin'

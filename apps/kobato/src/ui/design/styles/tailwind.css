@@ -758,6 +758,13 @@ pre.shiki span {
   --spacing-dialog-viewer: min(900px, 92dvh);
   --spacing-dialog-top: 12vh;
   --spacing-card-panel: 500px;
+  --ease-pop: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  --shadow-like-hover: 0 12px 32px -6px color-mix(in oklab, var(--color-black) 25%, transparent);
+  --spacing-heart: 1.1em;
+  --spacing-footer-gap: 0.5em;
+  --spacing-reply-top: 0.4rem;
+  --spacing-chip-pad-y: 0.15rem;
+  --text-chip: 0.9rem;
 
   @keyframes comments-shimmer {
     0% {

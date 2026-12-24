@@ -4,11 +4,11 @@ import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
+import { cn } from '@kobato/sdk/document/cn'
+import { AvatarSkeleton } from '@kobato/sdk/document/ui/avatar'
 import { useEffect, useRef, useState } from 'react'
 
 import { commentAuthorClass, commentAvatarClass } from '@/ui/comments/comment-item/presentation'
-import { AvatarSkeleton } from '@/ui/design/components/Avatar'
-import { cn } from '@/ui/design/lib/cn'
 
 type AvatarLoadState = 'loading' | 'loaded' | 'error'
 

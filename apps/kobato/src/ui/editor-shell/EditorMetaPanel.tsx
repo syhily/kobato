@@ -3,6 +3,8 @@ import type { ReactNode, Dispatch, SetStateAction } from 'react'
 import type { NavigateFunction } from 'react-router'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@kobato/sdk/document/ui/sheet'
 import { Trash2Icon, Undo2Icon } from 'lucide-react'
 
 import type {
@@ -12,9 +14,7 @@ import type {
   SidebarSaveStatus,
 } from '@/ui/editor-shell/editor-shell-types'
 
-import { Button } from '@/ui/design/components/button'
 import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/ui/design/components/sheet'
 import { RevisionHistoryDrawer } from '@/ui/editor-shell/RevisionsDrawer'
 import { useEditorDeleteRestore } from '@/ui/editor-shell/use-editor-delete-restore'
 

@@ -1,9 +1,8 @@
+import { cn } from '@kobato/sdk/document/cn'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { MoveDiagonal2Icon } from 'lucide-react'
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-
-import { cn } from '@/ui/design/lib/cn'
 const MAX_PREVIEW_DIMENSION = 1600
 
 export interface CropRect {

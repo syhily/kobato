@@ -5,13 +5,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
-import { useMutation } from '@tanstack/react-query'
-import { SendIcon, XIcon } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
-
-import { Button } from '@/ui/design/components/button'
-import { CommentMarkdownEditor } from '@/ui/design/components/CommentMarkdownEditor'
+import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -19,8 +13,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/design/components/dialog'
-import { Label } from '@/ui/design/components/label'
+} from '@kobato/sdk/document/ui/dialog'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { useMutation } from '@tanstack/react-query'
+import { SendIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+
+import { CommentMarkdownEditor } from '@/ui/design/components/CommentMarkdownEditor'
 import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
 export interface ReplyCommentDialogProps {

@@ -3,16 +3,10 @@ import type { NotificationDto } from '@kobato/api/contracts/public/notifications
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { formatNotificationTime, notificationMeta } from '@kobato/sdk/document/notification-meta'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
-import { useNow } from '@kobato/sdk/document/use-now'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowLeftIcon, ExternalLinkIcon, Loader2Icon, SendIcon, Undo2Icon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { toast } from 'sonner'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,10 +16,15 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/ui/design/components/alert-dialog'
-import { Button } from '@/ui/design/components/button'
-import { Textarea } from '@/ui/design/components/textarea'
-import { cn } from '@/ui/design/lib/cn'
+} from '@kobato/sdk/document/ui/alert-dialog'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
+import { useNow } from '@kobato/sdk/document/use-now'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { ArrowLeftIcon, ExternalLinkIcon, Loader2Icon, SendIcon, Undo2Icon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
 
 interface NotificationDetailPaneProps {
   item: NotificationDto

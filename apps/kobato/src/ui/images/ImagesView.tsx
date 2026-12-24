@@ -5,12 +5,12 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useAssetsSettings, useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
 import { useMutation } from '@tanstack/react-query'
 import { ImageOffIcon, PlusIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
-import { Button } from '@/ui/design/components/button'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
 import {

@@ -5,6 +5,12 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@kobato/sdk/document/ui/dropdown-menu'
+import {
   ArrowDownAZ,
   ArrowUpAZ,
   CalendarArrowDown,
@@ -18,12 +24,6 @@ import {
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/ui/design/components/dropdown-menu'
 import {
   AdminInfiniteListBody,
   type AdminInfiniteListBodyRows,

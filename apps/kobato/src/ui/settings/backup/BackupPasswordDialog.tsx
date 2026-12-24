@@ -1,6 +1,4 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { useState } from 'react'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,8 +8,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/ui/design/components/alert-dialog'
-import { Input } from '@/ui/design/components/input'
+} from '@kobato/sdk/document/ui/alert-dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { useState } from 'react'
 
 interface BackupPasswordDialogProps {
   title: string

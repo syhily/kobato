@@ -3,13 +3,7 @@ import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { useQueryClient } from '@tanstack/react-query'
-import { CircleCheckIcon, UploadIcon } from 'lucide-react'
-import { type ChangeEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
-import { useRevalidator } from 'react-router'
-import { toast } from 'sonner'
-
-import { Button } from '@/ui/design/components/button'
+import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -17,8 +11,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/design/components/dialog'
-import { Input } from '@/ui/design/components/input'
+} from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { useQueryClient } from '@tanstack/react-query'
+import { CircleCheckIcon, UploadIcon } from 'lucide-react'
+import { type ChangeEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import { useRevalidator } from 'react-router'
+import { toast } from 'sonner'
+
 import { UploadStatus } from '@/ui/design/components/upload-status'
 import { type FileUploadStatus, useFileUpload } from '@/ui/design/lib/use-file-upload'
 

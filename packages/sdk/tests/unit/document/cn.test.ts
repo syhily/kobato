@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-// @vitest-environment happy-dom
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '../../../src/document/cn'
 
 describe('cn() — Tailwind utility merging', () => {
   it('drops falsy entries without leaving stray spaces', () => {

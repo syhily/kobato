@@ -1,8 +1,7 @@
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ExternalLinkIcon, XIcon } from 'lucide-react'
 import { Link } from 'react-router'
-
-import { cn } from '@/ui/design/lib/cn'
 
 export interface ActionBannerProps {
   kind: 'draft' | 'published'

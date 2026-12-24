@@ -1,8 +1,7 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowRightIcon } from 'lucide-react'
 import { Form } from 'react-router'
-
-import { Button } from '@/ui/design/components/button'
 
 export interface MagicLinkConfirmFormProps {
   action?: string

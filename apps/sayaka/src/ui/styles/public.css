@@ -55,11 +55,6 @@
   left: -10000px;
 }
 
-@utility content-empty {
-  --tw-content: '';
-  content: var(--tw-content);
-}
-
 @utility content-hash {
   --tw-content: '#';
   content: var(--tw-content);

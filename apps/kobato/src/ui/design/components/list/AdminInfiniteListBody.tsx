@@ -2,8 +2,8 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { FragmentInstance, Key, ReactNode, Ref } from 'react'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 
-import { Button } from '@/ui/design/components/button'
 import {
   Empty,
   EmptyContent,

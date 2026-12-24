@@ -5,6 +5,8 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError, onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Label } from '@kobato/sdk/document/ui/label'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCheckIcon,
@@ -19,10 +21,8 @@ import {
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { Button } from '@/ui/design/components/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/design/components/card'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
-import { Label } from '@/ui/design/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { invalidateUsersCache } from '@/ui/users/users-cache'
 

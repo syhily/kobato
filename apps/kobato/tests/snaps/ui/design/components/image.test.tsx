@@ -1,8 +1,7 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { Image, RawImage } from '@kobato/sdk/document/ui/image'
 import { renderToHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
-
-import { Image, RawImage } from '@/ui/design/components/Image'
 
 describe('snapshot: Image', () => {
   it('renders an optimized img tag with the test asset host', () => {

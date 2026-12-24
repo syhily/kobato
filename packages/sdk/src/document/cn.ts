@@ -1,8 +1,9 @@
 import { createCn } from 'cn/config'
 
 const TEXT_TOKENS = [
-  'admin-sm',
+  '2xl',
   'admin-base',
+  'admin-sm',
   'badge',
   'btn-lg',
   'calendar',
@@ -19,7 +20,6 @@ const TEXT_TOKENS = [
   'toc-link',
   'toc-title',
   'toc-toggle',
-  '2xl',
 ] as const
 
 const COLOR_TOKENS = [
@@ -133,13 +133,13 @@ const SHADOW_TOKENS = [
   'card',
   'focus',
   'like-active',
+  'like-hover',
   'modal',
-  'popup-close',
   'popover',
+  'popup-close',
   'raised',
   'toc-toggle',
   'tooltip',
-  'like-hover',
 ] as const
 
 const RADIUS_TOKENS = ['xs', 'sm', 'md', 'lg', 'xl', 'input', 'pill', 'addon'] as const

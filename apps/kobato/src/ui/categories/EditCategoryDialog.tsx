@@ -4,11 +4,7 @@ import { isSafeImageSegment } from '@kobato/api/floor/assets/images'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
-import { useMutation } from '@tanstack/react-query'
-import { SaveIcon, XIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
-
-import { Button } from '@/ui/design/components/button'
+import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -16,11 +12,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/design/components/dialog'
+} from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
+import { useMutation } from '@tanstack/react-query'
+import { SaveIcon, XIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
+
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
-import { Textarea } from '@/ui/design/components/textarea'
 import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
 export interface EditCategoryDialogProps {

@@ -1,8 +1,8 @@
 import type { AvatarSource } from '@kobato/api/floor/assets/avatar'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
-import { cn } from '@/ui/design/lib/cn'
 import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
 import { AVATAR_SOURCE_LABEL_IDS } from '@/ui/settings/comments/model'
 

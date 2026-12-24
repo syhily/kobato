@@ -1,1 +1,11 @@
 @source '../document';
+@utility transition-like {
+  transition-property: transform, box-shadow, background-color, border-color;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility content-empty {
+  --tw-content: '';
+  content: var(--tw-content);
+}

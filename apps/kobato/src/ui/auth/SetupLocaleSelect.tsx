@@ -1,7 +1,7 @@
 import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Label } from '@kobato/sdk/document/ui/label'
 
-import { Label } from '@/ui/design/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 
 const LOCALE_ITEMS = SUPPORTED_LOCALES.map((locale) => ({ value: locale, label: LOCALE_DISPLAY_NAMES[locale] }))

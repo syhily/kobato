@@ -1,5 +1,4 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
-import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import {
   type ComponentProps,
   type ReactNode,
@@ -10,7 +9,8 @@ import {
   use,
 } from 'react'
 
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '../cn'
+import { cva, type VariantProps } from '../cva'
 export type TooltipPlacement = 'top' | 'left'
 
 const PUBLIC_BASE_CLASS =
@@ -57,6 +57,8 @@ const tooltipTriggerVariants = cva('', {
     variant: {
       hint: 'cursor-help truncate text-left text-admin-sm text-muted-foreground hover:text-foreground focus-visible:rounded-sm focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       icon: 'inline-flex cursor-help text-muted-foreground transition-colors hover:text-foreground',
+      'widget-title':
+        'relative border-t-2 border-widget-border px-0 py-5 text-base text-brand before:absolute before:-top-0.5 before:left-0 before:h-0.5 before:w-8 before:bg-brand before:content-empty',
     },
   },
 })

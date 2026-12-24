@@ -1,8 +1,7 @@
 import type { ComponentProps } from 'react'
 
-import { cva, type VariantProps } from '@kobato/sdk/document/cva'
-
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '../cn'
+import { cva, type VariantProps } from '../cva'
 
 const labelVariants = cva(
   'flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',

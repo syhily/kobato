@@ -3,15 +3,15 @@ import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/brow
 
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
 import { startAuthentication, WebAuthnAbortService } from '@simplewebauthn/browser'
 import { ArrowRightIcon, FingerprintIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Form, Link } from 'react-router'
 
 import { PasswordToggle } from '@/ui/auth/PasswordToggle'
-import { Button } from '@/ui/design/components/button'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
 
 export interface LoginActionData {
   method?: 'passkey' | 'password'

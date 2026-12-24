@@ -1,6 +1,7 @@
-import { Label } from '@/ui/design/components/label'
+import { cn } from '@kobato/sdk/document/cn'
+import { Label } from '@kobato/sdk/document/ui/label'
+
 import { RadioGroupItem } from '@/ui/design/components/radio-group'
-import { cn } from '@/ui/design/lib/cn'
 
 export interface LabelledRadioProps {
   id: string

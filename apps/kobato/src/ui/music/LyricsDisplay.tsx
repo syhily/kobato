@@ -1,8 +1,7 @@
 import { parseLrc } from '@kobato/sdk/cards/music-player/lrc'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMemo, useRef, useEffect } from 'react'
-
-import { cn } from '@/ui/design/lib/cn'
 
 export interface LyricsDisplayProps {
   lrcText?: string | null

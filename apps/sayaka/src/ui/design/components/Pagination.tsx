@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
-
-import { cn } from '@/ui/design/lib/cn'
 
 function Pagination({ className, ...props }: ComponentProps<'nav'>) {
   const { t } = useI18n()

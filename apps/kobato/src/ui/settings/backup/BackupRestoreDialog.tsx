@@ -1,6 +1,4 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Loader2Icon } from 'lucide-react'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,7 +8,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/ui/design/components/alert-dialog'
+} from '@kobato/sdk/document/ui/alert-dialog'
+import { Loader2Icon } from 'lucide-react'
 
 type RestorePhase = 'confirm' | 'waiting'
 

@@ -31,6 +31,7 @@
     }
   },
   "dependencies": {
+    "@base-ui/react": "catalog:",
     "@kobato/api": "workspace:*",
     "cn": "catalog:",
     "lucide-react": "catalog:",
@@ -52,6 +53,7 @@
     "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

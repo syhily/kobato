@@ -2,9 +2,6 @@ import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
 import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Trash2Icon, XIcon } from 'lucide-react'
-import { useState } from 'react'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +11,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/ui/design/components/alert-dialog'
+} from '@kobato/sdk/document/ui/alert-dialog'
+import { Trash2Icon, XIcon } from 'lucide-react'
+import { useState } from 'react'
 
 interface ConfirmClearDialogProps {
   open: boolean

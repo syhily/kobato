@@ -1,4 +1,4 @@
-import { Skeleton } from '@/ui/design/components/skeleton'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 
 interface ContentEntityRowsSkeletonProps {
   rows: number

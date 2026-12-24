@@ -1,11 +1,10 @@
 import type { ComponentProps } from 'react'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
-
-import { buttonVariants, type ButtonProps } from '@/ui/design/components/button'
-import { Input } from '@/ui/design/components/input'
-import { Textarea } from '@/ui/design/components/textarea'
-import { cn } from '@/ui/design/lib/cn'
+import { buttonVariants, type ButtonProps } from '@kobato/sdk/document/ui/button'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
 
 function InputGroup({ className, ...props }: ComponentProps<'fieldset'>) {
   return (

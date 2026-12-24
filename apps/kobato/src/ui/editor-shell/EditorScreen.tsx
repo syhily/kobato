@@ -3,6 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { NavigateFunction } from 'react-router'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { type ReactNode, useMemo } from 'react'
 
 import type { CreateDraftConfig } from '@/ui/editor-shell/drafts/use-create-draft'
@@ -15,7 +16,6 @@ import type {
 } from '@/ui/editor-shell/editor-shell-types'
 import type { MetaSidebarSlotProps } from '@/ui/editor-shell/EditorMetaPanel'
 
-import { cn } from '@/ui/design/lib/cn'
 import { CreateModeBanner } from '@/ui/editor-meta/CreateModeBanner'
 import { TitleSlugStrip } from '@/ui/editor-meta/TitleSlugStrip'
 import { ActionBanner } from '@/ui/editor-shell/ActionBanner'

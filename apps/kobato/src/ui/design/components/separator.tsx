@@ -1,8 +1,7 @@
 import type { ComponentProps } from 'react'
 
 import { Separator as BaseSeparator } from '@base-ui/react/separator'
-
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '@kobato/sdk/document/cn'
 
 type SeparatorProps = ComponentProps<typeof BaseSeparator>
 

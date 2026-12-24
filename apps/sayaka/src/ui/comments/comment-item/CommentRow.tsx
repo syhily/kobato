@@ -1,5 +1,6 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { XIcon } from 'lucide-react'
 import { useState, type ReactNode, useSyncExternalStore } from 'react'
@@ -25,7 +26,6 @@ import {
 } from '@/ui/comments/comment-item/presentation'
 import { CommentContentHtml } from '@/ui/comments/CommentContentHtml'
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
-import { cn } from '@/ui/design/lib/cn'
 
 interface CommentRowProps {
   comment: CommentItemType

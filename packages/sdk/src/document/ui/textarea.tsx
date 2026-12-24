@@ -1,8 +1,7 @@
 import type { ComponentProps } from 'react'
 
-import { cva, type VariantProps } from '@kobato/sdk/document/cva'
-
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '../cn'
+import { cva, type VariantProps } from '../cva'
 
 const textareaVariants = cva(
   'flex field-sizing-content w-full rounded-sm border border-line-muted bg-transparent px-3 py-2 text-base transition-interactive outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm',
@@ -16,6 +15,7 @@ const textareaVariants = cva(
         default: '',
         control: 'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0',
         editor: 'min-h-24 rounded-none border-0 focus-visible:border-transparent focus-visible:shadow-none',
+        canvas: 'bg-canvas',
       },
     },
     defaultVariants: {

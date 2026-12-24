@@ -8,15 +8,15 @@ import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Image } from '@kobato/sdk/document/ui/image'
 import { CheckIcon, ImageIcon, LinkIcon, ReplyIcon, SquarePenIcon, Trash2Icon, UserIcon, XIcon } from 'lucide-react'
 
 import type { CommentActions } from '@/ui/comments/use-comments-controller'
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import { Badge } from '@/ui/design/components/badge'
-import { Button } from '@/ui/design/components/button'
 import { CommentContentHtml } from '@/ui/design/components/CommentContentHtml'
-import { Image } from '@/ui/design/components/Image'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 

@@ -2,8 +2,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { formatDuration } from '@kobato/api/floor/settings/format'
-
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '@kobato/sdk/document/cn'
 
 export function asKey(value: number | string): string {
   return String(value)

@@ -1,11 +1,10 @@
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { type MouseEvent, Suspense, lazy, useState } from 'react'
 
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
-
-import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/Avatar'
-import { Button } from '@/ui/design/components/Button'
 const UserMenu = lazy(() => import('@/ui/chrome/UserMenu').then((module) => ({ default: module.UserMenu })))
 
 export const warmUserMenuChunk = () => void import('@/ui/chrome/UserMenu')

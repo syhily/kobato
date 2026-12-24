@@ -1,8 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-
-import { Input } from '@/ui/design/components/input'
+import { Input } from '@kobato/sdk/document/ui/input'
 
 interface TitleSlugStripProps {
   entityLabelId: UiMessageId

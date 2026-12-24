@@ -5,13 +5,13 @@ import type { CacheSettings } from '@kobato/api/floor/settings/types'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Input } from '@kobato/sdk/document/ui/input'
 import { SaveIcon, SquarePenIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { type SubmitEventHandler, type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 
 import type { ClearStatus } from '@/ui/settings/cache/cache-status'
 
-import { Button } from '@/ui/design/components/button'
-import { Input } from '@/ui/design/components/input'
 import { MAX_TTL_HOURS, MIN_TTL_HOURS, SECONDS_PER_HOUR } from '@/ui/settings/cache/cache-constants'
 import { clamp, formatTtl, hoursToSeconds } from '@/ui/settings/cache/cache-formatters'
 import {

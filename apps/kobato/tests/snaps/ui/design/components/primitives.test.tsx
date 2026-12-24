@@ -2,11 +2,35 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('sonner', async (importOriginal) => importOriginal<typeof import('sonner')>())
 
+import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
+import { Button } from '@kobato/sdk/document/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@kobato/sdk/document/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@kobato/sdk/document/ui/dropdown-menu'
+import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@kobato/sdk/document/ui/sheet'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { Switch } from '@kobato/sdk/document/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
+import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
 import { renderToHtml } from '@tests/utils/render'
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import { Badge } from '@/ui/design/components/badge'
-import { Button } from '@/ui/design/components/button'
 import {
   Card,
   CardAction,
@@ -17,21 +41,6 @@ import {
   CardTitle,
 } from '@/ui/design/components/card'
 import { Checkbox } from '@/ui/design/components/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/ui/design/components/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/ui/design/components/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import {
   Field,
@@ -43,8 +52,6 @@ import {
   FieldLegend,
   FieldSet,
 } from '@/ui/design/components/field'
-import { IconButtonContent } from '@/ui/design/components/icon-button-content'
-import { Input } from '@/ui/design/components/input'
 import {
   InputGroup,
   InputGroupAddon,
@@ -53,12 +60,10 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from '@/ui/design/components/input-group'
-import { Label } from '@/ui/design/components/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
 import { RadioGroup, RadioGroupItem } from '@/ui/design/components/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { Separator } from '@/ui/design/components/separator'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/ui/design/components/sheet'
 import {
   Sidebar,
   SidebarContent,
@@ -68,9 +73,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/ui/design/components/sidebar'
-import { Skeleton } from '@/ui/design/components/skeleton'
 import { Toaster } from '@/ui/design/components/sonner'
-import { Switch } from '@/ui/design/components/switch'
 import {
   Table,
   TableBody,
@@ -80,9 +83,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/ui/design/components/table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
-import { Textarea } from '@/ui/design/components/textarea'
-import { Tooltip } from '@/ui/design/components/tooltip'
 
 describe('snapshot: Button primitives', () => {
   it('renders the default variant', () => {

@@ -1,8 +1,8 @@
+import { Input } from '@kobato/sdk/document/ui/input'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { Database, FileText, Mail, Settings } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 
-import { Input } from '@/ui/design/components/input'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
 import { SettingsCloseButton } from '@/ui/settings/shell/SettingsHeader'

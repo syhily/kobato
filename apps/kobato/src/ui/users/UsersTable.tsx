@@ -4,20 +4,20 @@ import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate, formatShowDate } from '@kobato/api/floor/settings/site-date'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 import { useDocumentClock } from '@kobato/sdk/document/use-document-clock'
 import { SearchIcon } from 'lucide-react'
 import { memo } from 'react'
 import { Link, useNavigate } from 'react-router'
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import {
   AdminInfiniteListBody,
   type AdminInfiniteListBodyList,
 } from '@/ui/design/components/list/AdminInfiniteListBody'
-import { Skeleton } from '@/ui/design/components/skeleton'
 import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
-import { cn } from '@/ui/design/lib/cn'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 
 const DATE_FORMAT = 'yyyy-LL-dd'

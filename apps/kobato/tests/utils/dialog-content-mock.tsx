@@ -5,8 +5,8 @@ import { vi } from 'vitest'
 
 const DialogOpenContext = createContext(false)
 
-vi.mock('@/ui/design/components/dialog', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/ui/design/components/dialog')>()
+vi.mock('@kobato/sdk/document/ui/dialog', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/sdk/document/ui/dialog')>()
 
   function Dialog({ open, defaultOpen, ...props }: ComponentProps<typeof actual.Dialog>) {
     return (

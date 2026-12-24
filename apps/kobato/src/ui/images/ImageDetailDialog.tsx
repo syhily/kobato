@@ -3,12 +3,9 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { formatBytes, formatDateTime } from '@kobato/api/floor/settings/format'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
-import { CheckIcon, CopyIcon, ExternalLinkIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
-
-import { Button } from '@/ui/design/components/button'
+import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -16,10 +13,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/design/components/dialog'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
-import { cn } from '@/ui/design/lib/cn'
+} from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
+import { CheckIcon, CopyIcon, ExternalLinkIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 interface ImageDetailDialogProps {
   image: AdminImageDto | null
   open: boolean

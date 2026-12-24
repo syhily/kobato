@@ -2,9 +2,9 @@ import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 import type { DateRange } from 'react-day-picker'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { CalendarIcon } from 'lucide-react'
 
-import { Button } from '@/ui/design/components/button'
 import { Calendar } from '@/ui/design/components/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
 

@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react'
 
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
+import { cn } from '@kobato/sdk/document/cn'
 import { CheckIcon } from 'lucide-react'
-
-import { cn } from '@/ui/design/lib/cn'
 
 function Checkbox({ className, ...props }: ComponentProps<typeof BaseCheckbox.Root>) {
   return (

@@ -5,7 +5,10 @@ import { APP_AUTHOR, APP_DESCRIPTION, APP_HOMEPAGE, APP_NAME, APP_VERSION } from
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import GithubIcon from '@kobato/sdk/document/brand/github.svg?react'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@kobato/sdk/document/ui/dialog'
+import { Image } from '@kobato/sdk/document/ui/image'
 import { useQuery } from '@tanstack/react-query'
 import {
   AlertCircleIcon,
@@ -17,10 +20,6 @@ import {
   TagIcon,
 } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
-
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/ui/design/components/dialog'
-import { Image } from '@/ui/design/components/Image'
-import { cn } from '@/ui/design/lib/cn'
 type CheckState = 'idle' | 'loading' | 'up-to-date' | 'available' | 'dev' | 'error'
 
 const IS_DEV_BUILD = APP_VERSION.includes('-dev')

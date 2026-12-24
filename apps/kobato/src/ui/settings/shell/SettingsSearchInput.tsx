@@ -1,8 +1,8 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Input } from '@kobato/sdk/document/ui/input'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
-import { Input } from '@/ui/design/components/input'
 import { SearchShortcutHint } from '@/ui/design/components/SearchShortcutHint'
 import { useSettingsSearchFilter } from '@/ui/settings/shell/use-settings-search'
 

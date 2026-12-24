@@ -113,7 +113,7 @@ function isForbiddenBrowserHookImport(specifier: string): boolean {
 }
 
 const BROWSER_HOOK_TRIPWIRE_CASES = [
-  { specifier: '@/ui/design/components/button', typeOnly: false, banned: true },
+  { specifier: '@/ui/design/components/card', typeOnly: false, banned: true },
   { specifier: '@/ui/design/lib/use-logout', typeOnly: false, banned: true },
   { specifier: '@kobato/inkling', typeOnly: false, banned: true },
   { specifier: '@/ui/design/components/CommentMarkdownEditor', typeOnly: false, banned: true },

@@ -1,15 +1,15 @@
 import { Separator as BaseSeparator } from '@base-ui/react/separator'
 import { useRender } from '@base-ui/react/use-render'
 import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
+import { cn } from '@kobato/sdk/document/cn'
 import { type VariantProps, cva } from '@kobato/sdk/document/cva'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { buttonVariants } from '@kobato/sdk/document/ui/button'
+import { Sheet, SheetContent } from '@kobato/sdk/document/ui/sheet'
+import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
 import { PanelLeft } from 'lucide-react'
 import { type ComponentProps, useCallback, useMemo, useState } from 'react'
 
-import { buttonVariants } from '@/ui/design/components/button'
-import { Sheet, SheetContent } from '@/ui/design/components/sheet'
-import { Tooltip } from '@/ui/design/components/tooltip'
-import { cn } from '@/ui/design/lib/cn'
 import { SidebarContext, type SidebarContextValue, useSidebar } from '@/ui/design/lib/sidebar-context'
 
 interface SidebarProviderProps extends ComponentProps<'div'> {

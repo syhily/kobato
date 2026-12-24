@@ -2,10 +2,10 @@ import type { VariantProps } from '@kobato/sdk/document/cva'
 import type { QRCodeSVG as QRCodeSVGComponent } from 'qrcode.react'
 import type { ReactNode } from 'react'
 
+import { Button, buttonVariants } from '@kobato/sdk/document/ui/button'
+import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
 import { Suspense, lazy, useCallback, useState } from 'react'
 
-import { Button, buttonVariants } from '@/ui/design/components/Button'
-import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
 import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 
 export interface QRDialogProps extends VariantProps<typeof buttonVariants> {

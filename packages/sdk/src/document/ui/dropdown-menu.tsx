@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'react'
 
 import { Menu as BaseMenu } from '@base-ui/react/menu'
-import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
 
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '../cn'
+import { cva, type VariantProps } from '../cva'
 
 function DropdownMenu({ ...props }: ComponentProps<typeof BaseMenu.Root>) {
   return <BaseMenu.Root data-slot="dropdown-menu" loopFocus highlightItemOnHover {...props} />
@@ -161,6 +161,7 @@ const dropdownMenuLabelVariants = cva('px-2 py-1.5 text-sm font-medium data-inse
     variant: {
       default: '',
       media: 'flex items-center gap-3 rounded-xl p-3',
+      stack: 'flex flex-col gap-0.5',
     },
   },
   defaultVariants: {

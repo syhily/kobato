@@ -1,14 +1,14 @@
 import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Image } from '@kobato/sdk/document/ui/image'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
 import { ExternalLinkIcon, GripVerticalIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { Fragment, memo } from 'react'
 import { Link } from 'react-router'
 
-import { Image } from '@/ui/design/components/Image'
-import { Skeleton } from '@/ui/design/components/skeleton'
-import { Tooltip } from '@/ui/design/components/tooltip'
-import { cn } from '@/ui/design/lib/cn'
 import { useSortableRow } from '@/ui/design/lib/sortable'
 
 interface CategoryRowProps {

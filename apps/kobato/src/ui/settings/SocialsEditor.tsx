@@ -3,9 +3,9 @@ import type { SocialItem, SocialsSettings } from '@kobato/api/floor/settings/typ
 import { type SocialNetwork, SOCIAL_NETWORKS, getSocialNetworkMeta } from '@kobato/api/floor/settings/socials'
 import { SOCIAL_NETWORK_ICONS } from '@kobato/sdk/document/brand'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Label } from '@kobato/sdk/document/ui/label'
 import { useFieldArray, useWatch } from 'react-hook-form'
 
-import { Label } from '@/ui/design/components/label'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'

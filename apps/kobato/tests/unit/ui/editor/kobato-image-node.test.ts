@@ -10,11 +10,10 @@ import {
 } from '@kobato/document/headless/cards/kobato-image'
 import { $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
+import { DARK_IMAGE_DIM_CLASS } from '@kobato/sdk/document/ui/image'
 import { createHeadlessEditor } from '@lexical/headless'
 import { JSDOM } from 'jsdom'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-import { DARK_IMAGE_DIM_CLASS } from '@/ui/design/components/Image'
 
 const dom = new JSDOM('')
 

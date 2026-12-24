@@ -806,12 +806,6 @@ pre.shiki span {
   filter: brightness(0.72) contrast(0.95) saturate(0.9);
 }
 
-@utility transition-like {
-  transition-property: transform, box-shadow, background-color, border-color;
-  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-  transition-duration: var(--tw-duration, var(--default-transition-duration));
-}
-
 @utility grid-cols-form-row {
   grid-template-columns: 12rem minmax(0, 1fr);
 }

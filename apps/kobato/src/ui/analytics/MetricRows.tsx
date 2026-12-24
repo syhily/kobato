@@ -1,10 +1,10 @@
 import type { MetricRow, MetricType } from '@kobato/api/contracts/admin/analytics'
 
 import { formatNumber } from '@kobato/api/floor/settings/format'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 import { MetricName } from '@/ui/analytics/MetricName'
-import { cn } from '@/ui/design/lib/cn'
 
 export interface MetricRowsProps {
   rows: MetricRow[]

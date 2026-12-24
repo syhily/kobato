@@ -3,12 +3,7 @@ import type { AdminMusicDto, MetingSearchHit, MetingSource } from '@kobato/api/c
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
-import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
-import { useMutation } from '@tanstack/react-query'
-import { Loader2Icon, SearchIcon, XIcon } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-
-import { Button } from '@/ui/design/components/button'
+import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -16,12 +11,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/design/components/dialog'
+} from '@kobato/sdk/document/ui/dialog'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
+import { useMutation } from '@tanstack/react-query'
+import { Loader2Icon, SearchIcon, XIcon } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/ui/design/components/input-group'
-import { Label } from '@/ui/design/components/label'
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
-import { Skeleton } from '@/ui/design/components/skeleton'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { hitToPreviewTrack, isPreviewId, SOURCE_OPTIONS } from '@/ui/music/meting-search'
 import { useMusicPlayerActions, useMusicPlayerState } from '@/ui/music/player/music-player-context'

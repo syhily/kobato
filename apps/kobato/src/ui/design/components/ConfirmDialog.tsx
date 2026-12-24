@@ -1,7 +1,4 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { CheckIcon, Trash2Icon, XIcon } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,7 +8,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/ui/design/components/alert-dialog'
+} from '@kobato/sdk/document/ui/alert-dialog'
+import { CheckIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
 
 export interface ConfirmState {
   title: string

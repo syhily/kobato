@@ -1,10 +1,10 @@
 import type { ClientCategory } from '@kobato/api/floor/catalog/model'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Image } from '@kobato/sdk/document/ui/image'
 import { Link } from 'react-router'
 
-import { Image } from '@/ui/design/components/Image'
-import { cn } from '@/ui/design/lib/cn'
 import { postTitleClass } from '@/ui/post/postChrome'
 
 export interface CategoriesBodyProps {

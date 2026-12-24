@@ -1,10 +1,9 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowLeftIcon, AlertTriangleIcon } from 'lucide-react'
 import { Link } from 'react-router'
-
-import { Button } from '@/ui/design/components/button'
 
 export interface EditorRouteErrorProps {
   message: string

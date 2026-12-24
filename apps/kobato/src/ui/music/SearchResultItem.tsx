@@ -1,11 +1,10 @@
 import type { MetingSearchHit } from '@kobato/api/contracts/admin/music'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Image } from '@kobato/sdk/document/ui/image'
 import { Loader2Icon, Pause, Play, PlusIcon } from 'lucide-react'
-
-import { Button } from '@/ui/design/components/button'
-import { Image } from '@/ui/design/components/Image'
-import { cn } from '@/ui/design/lib/cn'
 
 export interface SearchResultItemProps {
   hit: MetingSearchHit

@@ -1,10 +1,10 @@
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
-import { Button } from '@/ui/design/components/button'
 import { generalFormSchema, toFormValues, type GeneralFormValues } from '@/ui/settings/general/form-schema'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

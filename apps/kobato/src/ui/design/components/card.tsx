@@ -1,8 +1,7 @@
 import type { ComponentProps } from 'react'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
-
-import { cn } from '@/ui/design/lib/cn'
 
 const cardVariants = cva('flex flex-col rounded-xl border bg-card text-card-foreground', {
   variants: {

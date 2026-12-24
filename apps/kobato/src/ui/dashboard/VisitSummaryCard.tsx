@@ -4,6 +4,8 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { formatNumber } from '@kobato/api/floor/settings/format'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, EyeIcon, GlobeIcon, TrendingUpIcon, UsersIcon } from 'lucide-react'
@@ -12,8 +14,6 @@ import { Link } from 'react-router'
 
 import { dayKeyOfLabel } from '@/ui/analytics/time-labels'
 import { getClientTimezone } from '@/ui/analytics/use-analytics-state'
-import { Button } from '@/ui/design/components/button'
-import { Skeleton } from '@/ui/design/components/skeleton'
 
 interface VisitSummaryCardProps {
   summary: CountersDto

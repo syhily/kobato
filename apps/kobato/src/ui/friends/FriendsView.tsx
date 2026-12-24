@@ -4,15 +4,15 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Input } from '@kobato/sdk/document/ui/input'
 import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
-import { Button } from '@/ui/design/components/button'
 import { Checkbox } from '@/ui/design/components/checkbox'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
-import { Input } from '@/ui/design/components/input'
 import {
   AdminInfiniteListBody,
   type AdminInfiniteListBodyRows,

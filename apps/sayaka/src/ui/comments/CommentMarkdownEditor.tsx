@@ -1,6 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { LucideIcon } from 'lucide-react'
 
+import { cn } from '@kobato/sdk/document/cn'
 import {
   applyMarkdownAction,
   MARKDOWN_ACTIONS,
@@ -8,6 +9,10 @@ import {
 } from '@kobato/sdk/document/comment-markdown-insert'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
+import { Textarea } from '@kobato/sdk/document/ui/textarea'
 import { useCommentPreview } from '@kobato/sdk/document/use-comment-preview'
 import {
   BoldIcon,
@@ -23,11 +28,6 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { CommentContentHtml } from '@/ui/comments/CommentContentHtml'
-import { Button } from '@/ui/design/components/Button'
-import { Skeleton } from '@/ui/design/components/Skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/design/components/Tabs'
-import { Textarea } from '@/ui/design/components/Textarea'
-import { cn } from '@/ui/design/lib/cn'
 
 const TOOLBAR_ITEMS: Record<MarkdownAction, { icon: LucideIcon; labelId: UiMessageId }> = {
   bold: { icon: BoldIcon, labelId: 'public.comments.toolbarBold' },

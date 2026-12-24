@@ -5,17 +5,17 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@kobato/sdk/document/ui/sheet'
+import { Tabs, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
 import { useMutation } from '@tanstack/react-query'
 import { CheckCheckIcon, SquarePenIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button } from '@/ui/design/components/button'
 import { ComposeNotificationDialog } from '@/ui/design/components/notifications/ComposeNotificationDialog'
 import { NotificationBadge } from '@/ui/design/components/notifications/NotificationBadge'
 import { NotificationDetailPane } from '@/ui/design/components/notifications/NotificationDetailPane'
 import { NotificationListPane } from '@/ui/design/components/notifications/NotificationListPane'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/ui/design/components/sheet'
-import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
 
 interface NotificationsDrawerProps {
   open: boolean

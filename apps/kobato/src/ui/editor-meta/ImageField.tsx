@@ -1,15 +1,15 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
 import { ImageOffIcon, ImagePlusIcon, LinkIcon, SparklesIcon, XIcon } from 'lucide-react'
 import { type ReactNode, type DragEvent, useState } from 'react'
 
 import { Badge } from '@/ui/design/components/badge'
-import { Button } from '@/ui/design/components/button'
 import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
-import { cn } from '@/ui/design/lib/cn'
 import { useErroredSrc } from '@/ui/design/lib/use-errored-src'
 import { ImageLibraryPicker } from '@/ui/editor/pickers/ImageLibraryPicker'
 export interface ImageFieldProps {

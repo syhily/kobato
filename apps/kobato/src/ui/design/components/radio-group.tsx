@@ -2,9 +2,8 @@ import type { ComponentProps } from 'react'
 
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
+import { cn } from '@kobato/sdk/document/cn'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
-
-import { cn } from '@/ui/design/lib/cn'
 
 const radioGroupVariants = cva('grid w-full', {
   variants: {

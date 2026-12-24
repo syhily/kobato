@@ -1,12 +1,12 @@
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { UploadIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { Button } from '@/ui/design/components/button'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

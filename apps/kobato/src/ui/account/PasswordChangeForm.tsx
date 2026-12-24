@@ -1,13 +1,13 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
 import { useMutation } from '@tanstack/react-query'
 import { EyeIcon, EyeOffIcon, KeyRoundIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button } from '@/ui/design/components/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/design/components/card'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
 
 export function PasswordChangeForm() {
   const { t } = useI18n()

@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-
-import { cn } from '@/ui/design/lib/cn'
 
 function Table({ className, ...props }: ComponentProps<'table'>) {
   const { t } = useI18n()

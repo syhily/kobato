@@ -14,6 +14,7 @@ import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { configureLogger } from '@kobato/sdk/document/logger'
 import { defaultTransition } from '@kobato/sdk/document/motion'
 import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 import { useChunkErrorRecovery, useReloadOnChunkError } from '@kobato/sdk/document/use-chunk-error-recovery'
 import { useIosNoZoomOnFocus } from '@kobato/sdk/document/use-ios-no-zoom'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -23,7 +24,6 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, 
 
 import { documentFactsFrom } from '@/document/document-facts'
 import { loadRootBootstrap } from '@/lib/root-bootstrap'
-import { Skeleton } from '@/ui/design/components/skeleton'
 import '@/styles/admin.css'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
 

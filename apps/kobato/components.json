@@ -12,7 +12,7 @@
   },
   "aliases": {
     "components": "@/ui/design/components",
-    "utils": "@/ui/design/lib/cn",
+    "utils": "@kobato/sdk/document/cn",
     "ui": "@/ui/design/components",
     "lib": "@/ui/design/lib"
   },

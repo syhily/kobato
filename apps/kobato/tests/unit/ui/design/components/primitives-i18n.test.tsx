@@ -9,10 +9,10 @@ vi.mock('sonner', async (importOriginal) => importOriginal<typeof import('sonner
 
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
+import { Dialog, DialogContent, DialogTitle } from '@kobato/sdk/document/ui/dialog'
+import { Sheet, SheetContent, SheetTitle } from '@kobato/sdk/document/ui/sheet'
 import { renderWithI18n } from '@tests/utils/i18n-render'
 
-import { Dialog, DialogContent, DialogTitle } from '@/ui/design/components/dialog'
-import { Sheet, SheetContent, SheetTitle } from '@/ui/design/components/sheet'
 import { SidebarProvider, SidebarTrigger } from '@/ui/design/components/sidebar'
 import { Toaster } from '@/ui/design/components/sonner'
 import { Table, TableBody, TableCell, TableRow } from '@/ui/design/components/table'

@@ -2,12 +2,12 @@ import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/asse
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRightLeftIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Controller } from 'react-hook-form'
 
-import { Button } from '@/ui/design/components/button'
 import { FieldLabel } from '@/ui/design/components/field'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SettingsRow } from '@/ui/settings/SettingsSection'

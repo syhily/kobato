@@ -1,7 +1,7 @@
+import { Input } from '@kobato/sdk/document/ui/input'
 import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
-import { Input } from '@/ui/design/components/input'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 
 describe('snapshot: SettingsRow', () => {

@@ -1,4 +1,4 @@
-import { cn } from '@/ui/design/lib/cn'
+import { cn } from '@kobato/sdk/document/cn'
 
 export function NotificationBadge({ count, className }: { count: number; className?: string }) {
   if (count <= 0) {

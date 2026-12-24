@@ -378,7 +378,7 @@ describe('package DAG', () => {
     ).toEqual(['@kobato/api'])
     expect(
       existsSync(`${REPO_ROOT}/packages/ui`),
-      'packages/ui is gone: the design system is apps/kobato/src/ui/design',
+      'packages/ui is gone: shared primitives live in @kobato/sdk/document/ui and host-only design code in apps/kobato/src/ui/design',
     ).toBe(false)
     expect(
       existsSync(`${REPO_ROOT}/packages/base`),

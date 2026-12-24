@@ -1,7 +1,9 @@
 import type { MetricRow, MetricType } from '@kobato/api/contracts/admin/analytics'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
 import { useQuery } from '@tanstack/react-query'
 
 import { useAnalyticsDashboardState } from '@/ui/analytics/analytics-state-context'
@@ -10,8 +12,6 @@ import { MetricDetailsDialog } from '@/ui/analytics/MetricDetailsDialog'
 import { MetricRows } from '@/ui/analytics/MetricRows'
 import { useAnalyticsQueryData } from '@/ui/analytics/use-analytics-query'
 import { buildAnalyticsInput, type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
-import { Skeleton } from '@/ui/design/components/skeleton'
-import { cn } from '@/ui/design/lib/cn'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 
 export interface MetricListProps {

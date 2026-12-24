@@ -1,12 +1,12 @@
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
+import { Input } from '@kobato/sdk/document/ui/input'
 import { SearchIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Form, useNavigate, type NavigateFunction } from 'react-router'
 
-import { Button } from '@/ui/design/components/Button'
-import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
-import { Input } from '@/ui/design/components/Input'
-import { cn } from '@/ui/design/lib/cn'
 import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 
 const sidebarSearchInputClass = cn(

@@ -1,10 +1,6 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { useMutation } from '@tanstack/react-query'
-import { SendIcon, XIcon } from 'lucide-react'
-import { useState } from 'react'
-
-import { Button } from '@/ui/design/components/button'
+import { Button } from '@kobato/sdk/document/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -12,9 +8,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/design/components/dialog'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
+} from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
+import { useMutation } from '@tanstack/react-query'
+import { SendIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
 
 interface Props {
   open: boolean

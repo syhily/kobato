@@ -1,7 +1,7 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Tabs, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
 
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
-import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
 import { WebmentionInboxView } from '@/ui/webmentions/WebmentionInboxView'
 import { WebmentionOutboxView } from '@/ui/webmentions/WebmentionOutboxView'
 

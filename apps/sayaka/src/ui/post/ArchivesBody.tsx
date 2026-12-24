@@ -3,9 +3,9 @@ import type { ListingPostCardWithMetadata } from '@kobato/api/floor/catalog/mode
 import { formatDate } from '@kobato/api/floor/settings/format'
 import { localDateParts } from '@kobato/api/floor/settings/site-date'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
-import { cn } from '@/ui/design/lib/cn'
 import { postTitleClass } from '@/ui/post/postChrome'
 import { PostSquare } from '@/ui/post/PostListViews'
 

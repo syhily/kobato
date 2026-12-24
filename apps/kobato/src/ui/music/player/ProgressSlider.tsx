@@ -1,6 +1,5 @@
+import { cn } from '@kobato/sdk/document/cn'
 import { type PointerEvent as ReactPointerEvent, useCallback, useRef, useState } from 'react'
-
-import { cn } from '@/ui/design/lib/cn'
 export interface ProgressSliderProps {
   value: number
   max: number

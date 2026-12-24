@@ -4,6 +4,17 @@ import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@kobato/sdk/document/ui/dialog'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
 import { RotateCwIcon, SaveIcon, UploadIcon, XIcon } from 'lucide-react'
 import {
   type SubmitEventHandler,
@@ -18,17 +29,6 @@ import {
 
 import type { LockedAspect } from '@/ui/design/components/image-edit/ImageEditorCanvas'
 
-import { Button } from '@/ui/design/components/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/ui/design/components/dialog'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
 import { UploadStatus } from '@/ui/design/components/upload-status'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 const ImageEditorCanvas = lazy(() =>

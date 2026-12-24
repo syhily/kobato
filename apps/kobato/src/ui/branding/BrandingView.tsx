@@ -3,18 +3,18 @@ import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/api/floor/se
 import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { formatNumber } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { useCallback, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { toast } from 'sonner'
 
 import { type SlotGroup, type SlotMeta, SLOT_GROUPS } from '@/ui/branding/branding-slot-groups'
-import { Button } from '@/ui/design/components/button'
 import { Card, CardContent } from '@/ui/design/components/card'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { UploadStatus } from '@/ui/design/components/upload-status'
-import { cn } from '@/ui/design/lib/cn'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 
 interface BrandingViewProps {

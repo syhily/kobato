@@ -2,11 +2,11 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { UploadPhase, UploadState } from '@kobato/sdk/browser/resumable-upload'
 import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button, type ButtonProps } from '@kobato/sdk/document/ui/button'
 
-import { Button, type ButtonProps } from '@/ui/design/components/button'
 import { UploadProgress } from '@/ui/design/components/upload-progress'
-import { cn } from '@/ui/design/lib/cn'
 import { useRetryCountdown } from '@/ui/design/lib/use-retry-countdown'
 
 export interface UploadStatusActions {

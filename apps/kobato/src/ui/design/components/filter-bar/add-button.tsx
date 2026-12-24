@@ -1,11 +1,11 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowLeftIcon, FunnelIcon, FunnelPlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, SearchFieldState } from '@/ui/design/components/filter-bar/types'
 
-import { Button } from '@/ui/design/components/button'
 import { DEFAULT_SINGLE_DATE_OPERATOR } from '@/ui/design/components/filter-bar/date-filter'
 import { InlineSearchList, SearchableOptionList } from '@/ui/design/components/filter-bar/option-list'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'

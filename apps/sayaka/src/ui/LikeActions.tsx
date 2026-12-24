@@ -11,13 +11,13 @@ import QQIcon from '@kobato/sdk/document/brand/qq.svg?react'
 import WechatIcon from '@kobato/sdk/document/brand/wechat.svg?react'
 import WeiboIcon from '@kobato/sdk/document/brand/weibo.svg?react'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
 import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useMutation } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
 import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic, useRef, useState } from 'react'
 
-import { Button } from '@/ui/design/components/Button'
-import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
 import { QRDialog } from '@/ui/widgets/QRDialog'
 
 export interface LikeButtonProps {

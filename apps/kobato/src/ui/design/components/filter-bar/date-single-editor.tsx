@@ -1,14 +1,14 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { CalendarIcon, CheckIcon, ChevronDownIcon } from 'lucide-react'
-import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
-
-import { Calendar } from '@/ui/design/components/calendar'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/ui/design/components/dropdown-menu'
+} from '@kobato/sdk/document/ui/dropdown-menu'
+import { CalendarIcon, CheckIcon, ChevronDownIcon } from 'lucide-react'
+import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
+
+import { Calendar } from '@/ui/design/components/calendar'
 import {
   DEFAULT_SINGLE_DATE_OPERATOR,
   SINGLE_DATE_FILTER_OPERATOR_LABEL_IDS,

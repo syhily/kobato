@@ -1,10 +1,9 @@
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { CheckIcon, Loader2Icon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-
-import { Button } from '@/ui/design/components/button'
 
 interface ReprojectProgress {
   phase: 'idle' | 'running' | 'success'

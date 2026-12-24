@@ -1,9 +1,8 @@
 import { Separator as BaseSeparator } from '@base-ui/react/separator'
+import { cn } from '@kobato/sdk/document/cn'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
+import { labelVariants } from '@kobato/sdk/document/ui/label'
 import { type ComponentProps, type ReactNode, useMemo } from 'react'
-
-import { labelVariants } from '@/ui/design/components/label'
-import { cn } from '@/ui/design/lib/cn'
 function FieldSet({ className, ...props }: ComponentProps<'fieldset'>) {
   return (
     <fieldset

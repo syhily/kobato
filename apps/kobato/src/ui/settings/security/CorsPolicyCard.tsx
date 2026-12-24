@@ -1,10 +1,10 @@
 import type { SecuritySettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { Controller, useFieldArray } from 'react-hook-form'
 
-import { Button } from '@/ui/design/components/button'
 import { FieldLabel } from '@/ui/design/components/field'
 import { type OriginRow, MAX_ORIGINS } from '@/ui/settings/security/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'

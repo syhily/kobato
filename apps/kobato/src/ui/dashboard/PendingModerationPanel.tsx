@@ -7,6 +7,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
+import { Button } from '@kobato/sdk/document/ui/button'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, CheckIcon, LightbulbIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
@@ -14,7 +15,6 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 
 import { Badge } from '@/ui/design/components/badge'
-import { Button } from '@/ui/design/components/button'
 
 const PAGE_SIZE = 3
 const ROW_DATE_FORMAT = 'LL-dd HH:mm'

@@ -1,9 +1,8 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { Button } from '@kobato/sdk/document/ui/button'
+import { Input } from '@kobato/sdk/document/ui/input'
+import { Label } from '@kobato/sdk/document/ui/label'
 import { Form } from 'react-router'
-
-import { Button } from '@/ui/design/components/button'
-import { Input } from '@/ui/design/components/input'
-import { Label } from '@/ui/design/components/label'
 
 export interface SetupTokenVerifyFormProps {
   isSubmitting: boolean

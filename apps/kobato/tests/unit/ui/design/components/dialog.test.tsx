@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@kobato/sdk/document/ui/dialog'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { renderWithI18n, wrapWithI18n } from '@tests/utils/i18n-render'
 import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
-
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/ui/design/components/dialog'
 
 function OpenDialog({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   return (
