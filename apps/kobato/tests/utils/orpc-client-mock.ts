@@ -3,7 +3,7 @@ import type { MakeRequestContextOptions } from '@kobato/server/tests/utils/reque
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { apiRouter } from '@kobato/server/http/api-router'
-import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
+import { domainErrorBoundaryInterceptor } from '@kobato/server/http/orpc-base'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { createRouterClient } from '@orpc/server'
 import { vi } from 'vitest'
@@ -29,7 +29,7 @@ function makeStubNode(path: string[]): StubCall {
     }
     let node: unknown = createRouterClient(apiRouter, {
       context,
-      interceptors: [orpcInputValidationInterceptor],
+      interceptors: [domainErrorBoundaryInterceptor],
     })
     for (const key of path) {
       node = unsafeCast<AnyRecord>(node)[key]

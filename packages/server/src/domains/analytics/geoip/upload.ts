@@ -1,19 +1,19 @@
 import { resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
 import { geoipDbPath } from '@kobato/server/domains/analytics/geoip/paths'
 import { withGeoipWriteLock, writeGeoipMetaBestEffort } from '@kobato/server/domains/analytics/geoip/update'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { Reader } from '@maxmind/geoip2-node'
 import { mkdir, rename, stat } from 'node:fs/promises'
 import path from 'node:path'
 
 export async function uploadGeoipDatabase(sourcePath: string, fileName: string): Promise<{ size: number }> {
   if (!fileName.toLowerCase().endsWith('.mmdb')) {
-    throw new ActionFailure(400, descriptorFor('maxmind.error.wrongFormat'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('maxmind.error.wrongFormat'))
   }
   const info = await stat(sourcePath)
   const size = info.size
   if (size === 0) {
-    throw new ActionFailure(400, descriptorFor('common.error.uploadEmpty'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('common.error.uploadEmpty'))
   }
 
   const targetPath = geoipDbPath()
@@ -30,7 +30,7 @@ export async function uploadGeoipDatabase(sourcePath: string, fileName: string):
     return true
   })
   if (!installed) {
-    throw new ActionFailure(400, descriptorFor('maxmind.error.invalidDb'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('maxmind.error.invalidDb'))
   }
   return { size }
 }

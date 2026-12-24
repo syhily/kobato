@@ -1,5 +1,5 @@
 import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { packTar } from '@kobato/server/tests/utils/backup-buffer'
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -193,7 +193,7 @@ describe('restore — a config the next boot would reject never reaches the swap
     const { stageBackup } = await import('@kobato/server/domains/backup/restore')
     const archive = archiveWithConfig(Buffer.from(JSON.stringify({ security: { sessionSecret: 'x' } })))
 
-    await expect(stageBackup(archive)).rejects.toThrow(ActionFailure)
+    await expect(stageBackup(archive)).rejects.toThrow(DomainError)
     await expect(stageBackup(archive)).rejects.toMatchObject({
       descriptor: { messageKey: 'backup.error.configRejected' },
     })
@@ -226,7 +226,7 @@ describe('restore — a config the next boot would reject never reaches the swap
           { dir, content: contentPath, analytics: null, config: configPath },
           'backup-test.db.tar.gz',
         ),
-      ).rejects.toThrow(ActionFailure)
+      ).rejects.toThrow(DomainError)
 
       expect(readFileSync(holder.dbPath!, 'utf8')).toBe('live-db')
       expect(readFileSync(holder.configPath!, 'utf8')).toBe('{ "live": true }')

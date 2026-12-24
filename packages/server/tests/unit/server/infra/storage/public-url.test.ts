@@ -1,6 +1,6 @@
 import { EMBEDDED_FONT_ROUTE_PREFIX, STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import {
   getPublicBaseUrl,
   parseAssetUrl,
@@ -87,17 +87,17 @@ describe('resolveAssetUrl — site-owned URLs', () => {
 })
 
 describe('resolveAssetUrl — missing-origin guard', () => {
-  it('throws ActionFailure(503) when the site origin is empty (no relative URL)', () => {
+  it('throws DomainError(503) when the site origin is empty (no relative URL)', () => {
     seedSettings({ website: '' })
-    expect(() => resolveAssetUrl('images/a.jpg')).toThrow(ActionFailure)
+    expect(() => resolveAssetUrl('images/a.jpg')).toThrow(DomainError)
     const error = captureError(() => resolveAssetUrl('images/a.jpg'))
-    expect(assertInstance(error, ActionFailure).descriptor).toMatchObject({
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
       messageKey: 'storage.error.siteUrlMissing',
     })
     expect(safeResolveAssetUrl('images/a.jpg')).toBeNull()
   })
 
-  it('re-throws non-ActionFailure errors from safeResolveAssetUrl', () => {
+  it('re-throws non-DomainError errors from safeResolveAssetUrl', () => {
     setBlogSettingsBundleForTests(null)
     expect(() => safeResolveAssetUrl('images/a.jpg')).toThrow('not been hydrated')
   })
@@ -125,9 +125,9 @@ describe('resolveAssetUrl — route override (font options bag)', () => {
     )
   })
 
-  it('still throws ActionFailure(503) when the site origin is empty', () => {
+  it('still throws DomainError(503) when the site origin is empty', () => {
     seedSettings({ website: '' })
-    expect(() => resolveAssetUrl(CSS_KEY, undefined, FONT_OPTIONS)).toThrow(ActionFailure)
+    expect(() => resolveAssetUrl(CSS_KEY, undefined, FONT_OPTIONS)).toThrow(DomainError)
   })
 })
 

@@ -17,7 +17,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/music'
 import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
 import { getProvider } from '@kobato/server/domains/music/providers/registry'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, codeForStatus, descriptorFor } from '@kobato/server/infra/http/errors'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 
@@ -157,7 +157,7 @@ export async function proxyMusicAsset(
   const provider = getProvider(source)
   const track = await provider.getTrack(sourceId)
   if (track === null) {
-    throw new ActionFailure(404, descriptorFor('music.error.notFoundOrDeleted'))
+    throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFoundOrDeleted'))
   }
   const targetUrl = kind === 'cover' ? await provider.resolveCoverUrl(track) : await provider.resolveAudioUrl(track)
   const result = await safeFetch(targetUrl, {
@@ -173,10 +173,10 @@ export async function proxyMusicAsset(
   })
   if (!result.ok) {
     const status = result.reason === 'http-error' && result.status !== null ? result.status : 502
-    throw new ActionFailure(status, descriptorFor('music.error.upstreamUnavailable'))
+    throw new DomainError(codeForStatus(status), descriptorFor('music.error.upstreamUnavailable'))
   }
   if (result.response.body === null) {
-    throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+    throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
   }
   const upstreamType = result.response.headers.get('content-type') ?? ''
   const playable = upstreamType.startsWith('image/') || upstreamType.startsWith('audio/')

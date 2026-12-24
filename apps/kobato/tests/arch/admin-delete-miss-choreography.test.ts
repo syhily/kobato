@@ -4,16 +4,13 @@ import { describe, expect, it } from 'vitest'
 const ADMIN_CONTROLLERS_DIR = 'packages/server/src/http/controllers/admin'
 
 const GUARD_LINE = /^\s*if \(!.+\) \{$/
-const THROW_LINE = /^\s*throw localizedOrpcError\(/
+const THROW_LINE = /^\s*throw new DomainError\(/
 const CLOSE_LINE = /^\s*\}$/
 const AUDIT_LINE = /\brecordAuditEventFromContext\(/
 const NOT_FOUND_LITERAL = "'NOT_FOUND'"
 const NOT_FOUND_OFFSETS: readonly number[] = [0, 1, 2, 3]
 
-const DELETE_MISS_ALLOWLIST: Record<string, string> = {
-  'packages/server/src/http/controllers/admin/users.controller.ts':
-    'clearPasskeys guards the admin-user refetch that follows credential deletion (passkeys_cleared), not a simple entity delete miss',
-}
+const DELETE_MISS_ALLOWLIST: Record<string, string> = {}
 
 function hasDeleteMissChoreography(source: string): boolean {
   const lines = source.split('\n')
@@ -51,7 +48,7 @@ describe('admin delete-miss choreography pin', () => {
         [
           'const ok = await remove(context.db, idFromString(input.id), viewerOf(context))',
           'if (!ok) {',
-          "  throw localizedOrpcError(context, 'NOT_FOUND', 'taxonomy.error.notFound', { entity: 'tag' })",
+          "  throw new DomainError(context, 'NOT_FOUND', 'taxonomy.error.notFound', { entity: 'tag' })",
           '}',
           'recordAuditEventFromContext(context, {',
           "  action: 'tag_deleted',",
@@ -64,7 +61,7 @@ describe('admin delete-miss choreography pin', () => {
         [
           'const ok = await remove(context.db, idFromString(input.id), viewerOf(context))',
           'if (!ok) {',
-          '  throw localizedOrpcError(',
+          '  throw new DomainError(',
           '    context,',
           "    'NOT_FOUND',",
           "    'taxonomy.error.notFoundWithAnIdentifierLongEnoughToWrapPastPrintWidth',",
@@ -85,7 +82,7 @@ describe('admin delete-miss choreography pin', () => {
         [
           'const ok = await remove(context.db, 9)',
           'if (!ok) {',
-          '  throw localizedOrpcError(',
+          '  throw new DomainError(',
           '    context,',
           "    'GONE',",
           "    'x.error.goneWithAnIdentifierLongEnoughToWrapPastPrintWidth',",
@@ -101,7 +98,7 @@ describe('admin delete-miss choreography pin', () => {
         [
           'const ok = await remove(context.db, 9)',
           'if (!ok) {',
-          "  throw localizedOrpcError(context, 'NOT_FOUND', 'x.error.notFound')",
+          "  throw new DomainError(context, 'NOT_FOUND', 'x.error.notFound')",
           '}',
           "log.error('unexpected')",
           'recordAuditEventFromContext(context, {',
@@ -114,7 +111,7 @@ describe('admin delete-miss choreography pin', () => {
         [
           'const ok = await remove(context.db, 9)',
           'if (!ok) {',
-          "  throw localizedOrpcError(context, 'GONE', 'x.error.notFound')",
+          "  throw new DomainError(context, 'GONE', 'x.error.notFound')",
           '}',
           'recordAuditEventFromContext(context, {',
           '})',
@@ -126,7 +123,7 @@ describe('admin delete-miss choreography pin', () => {
         [
           'const ok = await remove(context.db, 9)',
           'if (ok === false) {',
-          "  throw localizedOrpcError(context, 'NOT_FOUND', 'x.error.notFound')",
+          "  throw new DomainError(context, 'NOT_FOUND', 'x.error.notFound')",
           '}',
           'recordAuditEventFromContext(context, {',
           '})',

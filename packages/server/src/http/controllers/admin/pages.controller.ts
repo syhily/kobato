@@ -17,9 +17,9 @@ import {
   updatePageMeta,
 } from '@kobato/server/domains/publishing/mutations'
 import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
-import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
-import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor, formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementForAccess(adminPagesContract, 'admin')
@@ -41,14 +41,14 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
 const deletePage = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
   const result = await deletePageMeta(context.db, idFromString(input.id), context.settings)
   if (!result.deleted) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'page' })
+    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
   }
 })
 
 const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
   const result = await restorePageMeta(context.db, idFromString(input.id))
   if (!result.restored) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'page' })
+    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotDeleted', { entity: 'page' }))
   }
   return {
     success: true,

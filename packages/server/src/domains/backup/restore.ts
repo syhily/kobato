@@ -12,7 +12,7 @@ import {
   resolveConfigFilePath,
 } from '@kobato/server/infra/config'
 import { resolveAnalyticsPath, resolveDatabasePath } from '@kobato/server/infra/db/paths'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createReadStream, createWriteStream, rmSync, statSync } from 'node:fs'
 import {
@@ -59,16 +59,16 @@ export function hasDuckdbMagic(buffer: Buffer): boolean {
 
 export function assertSqliteBackup(buffer: Buffer): void {
   if (buffer.length > BACKUP_FILE_MAX_BYTES) {
-    throw new ActionFailure(400, descriptorFor('backup.error.fileTooLarge'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.fileTooLarge'))
   }
   if (!hasSqliteMagic(buffer)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.notSqlite'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.notSqlite'))
   }
 }
 
 export function assertDuckdbBackup(buffer: Buffer): void {
   if (!hasDuckdbMagic(buffer)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.notDuckdb'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.notDuckdb'))
   }
 }
 
@@ -79,13 +79,6 @@ export class EncryptedBackupPasswordRequired extends Error {
   ) {
     super('This backup is encrypted; a backup password is required')
     this.name = 'EncryptedBackupPasswordRequired'
-  }
-}
-
-export class BackupPasswordError extends ActionFailure {
-  constructor() {
-    super(400, descriptorFor('backup.error.passwordWrong'))
-    this.name = 'BackupPasswordError'
   }
 }
 
@@ -121,7 +114,7 @@ export function decompressedSizeGuard(maxBytes: number): Transform {
     transform(chunk: Buffer, _encoding, callback) {
       total += chunk.length
       if (total > maxBytes) {
-        callback(new ActionFailure(400, descriptorFor('backup.error.fileTooLarge')))
+        callback(new DomainError('BAD_REQUEST', descriptorFor('backup.error.fileTooLarge')))
         return
       }
       callback(null, chunk)
@@ -137,12 +130,12 @@ async function assertConfigBackup(configPath: string): Promise<void> {
       throw error
     }
     if (error.kind === 'json') {
-      throw new ActionFailure(400, descriptorFor('backup.error.configNotJson'))
+      throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.configNotJson'))
     }
     if (error.kind === 'shape') {
-      throw new ActionFailure(400, descriptorFor('backup.error.configInvalid'))
+      throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.configInvalid'))
     }
-    throw new ActionFailure(400, descriptorFor('backup.error.configRejected', { message: error.message }))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.configRejected', { message: error.message }))
   }
 }
 
@@ -195,10 +188,10 @@ export async function stageBackup(source: Buffer | Readable, options: StageBacku
       } catch (error) {
         if (error instanceof BackupDecryptionError) {
           if (error.kind === 'auth') {
-            throw new BackupPasswordError()
+            throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordWrong'))
           }
           log.warn('backup decrypt failed (format)', { error: error.message })
-          throw new ActionFailure(400, descriptorFor('backup.error.archiveCorrupt'))
+          throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.archiveCorrupt'))
         }
         throw error
       }
@@ -222,7 +215,7 @@ export async function stageBackup(source: Buffer | Readable, options: StageBacku
     }
     const { size } = await stat(rawPath)
     if (size > maxBytes) {
-      throw new ActionFailure(400, descriptorFor('backup.error.fileTooLarge'))
+      throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.fileTooLarge'))
     }
 
     const head = await readPrefix(rawPath, HEAD_BYTES)
@@ -230,7 +223,7 @@ export async function stageBackup(source: Buffer | Readable, options: StageBacku
       const entries = await listTarEntriesInFile(rawPath)
       const content = entries.find((entry) => entry.name === 'kobato.db')
       if (content === undefined) {
-        throw new ActionFailure(400, descriptorFor('backup.error.missingContentDb'))
+        throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.missingContentDb'))
       }
       const contentPath = join(dir, 'kobato.db')
       await copyRange(rawPath, content.offset, content.size, contentPath)
@@ -296,10 +289,10 @@ export async function sweepStaleRestoreDirs(): Promise<void> {
 
 export async function assertStagedBackupContainsAdmin(staged: StagedBackup): Promise<void> {
   if (staged.content === null) {
-    throw new ActionFailure(400, descriptorFor('backup.error.noAdmin'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.noAdmin'))
   }
   if (!stagedContentDbHasLiveAdmin(staged.content)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.noAdmin'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.noAdmin'))
   }
 }
 
@@ -470,7 +463,7 @@ export async function restoreFromStagedBackup(
     if (staged.content !== null) {
       const dbPath = resolveDatabasePath()
       if (isInMemoryPath(dbPath)) {
-        throw new ActionFailure(400, descriptorFor('backup.error.memoryDb'))
+        throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.memoryDb'))
       }
       await swapStagedFile(staged.content, dbPath)
     }

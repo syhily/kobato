@@ -1,4 +1,3 @@
-import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
 import type { RpcProcedureAccess } from '@kobato/api/rpc/define-procedure'
@@ -25,11 +24,8 @@ import {
 import { isPasskeyEnabled } from '@kobato/server/domains/identity/passkey/gate'
 import { composeGuardedImplementer } from '@kobato/server/http/contract-implementation'
 import {
-  ActionFailure,
   descriptorFor,
-  descriptorWireError,
   DomainError,
-  isKnownError,
   orpcErrorFromWire,
   orpcValidationIssues,
   toWireError,
@@ -45,12 +41,10 @@ import {
   resourceRateLimiter,
 } from '@kobato/server/infra/rate-limit'
 import { ratelimit } from '@orpc/ratelimit'
-import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError, type AnyMiddleware } from '@orpc/server'
+import { ORPCError, os, TimeoutError, type AnyMiddleware } from '@orpc/server'
 import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 const root = os.$context<HandlerContext>()
-
-export type OrpcErrorCode = keyof typeof COMMON_ERROR_STATUSES
 
 export const DEFAULT_RPC_TIMEOUT_MS = 30_000
 
@@ -63,7 +57,10 @@ export const kobatoTimeoutInterceptor: StandardHandlerInterceptor<HandlerContext
     return await options.next()
   } catch (error) {
     if (options.request.signal?.reason instanceof TimeoutError) {
-      throw localizedOrpcError(options.context, 'SERVICE_UNAVAILABLE', 'error.api.timeout')
+      throw toLocalizedOrpcError(
+        new DomainError('SERVICE_UNAVAILABLE', descriptorFor('error.api.timeout')),
+        options.context,
+      )
     }
     throw error
   }
@@ -76,57 +73,40 @@ export function isAllowedKobatoRpcMethod(method: string, procedure: { '~orpc': {
   return RPC_DEFAULT_ALLOW_METHODS.some((allowed: string) => allowed === method)
 }
 
-export function localizedOrpcError(
-  context: HandlerContext,
-  code: OrpcErrorCode,
-  messageKey: UiMessageId,
-  params?: ErrorMessageParams,
-): ORPCError<OrpcErrorCode, unknown> {
-  return localizedOrpcErrorDescriptor(context, code, descriptorFor(messageKey, params))
-}
-
-export function localizedOrpcErrorDescriptor(
-  context: HandlerContext,
-  code: OrpcErrorCode,
-  descriptor: ErrorMessageDescriptor,
-): ORPCError<OrpcErrorCode, unknown> {
-  const translator = createServerTranslator(context.localization.locale)
-  return orpcErrorFromWire(descriptorWireError(COMMON_ERROR_STATUSES[code], code, descriptor, translator))
-}
-
-const domainErrorGuard = root.middleware(async ({ context, next }) => {
-  try {
-    return await next({})
-  } catch (error) {
-    if (error instanceof DomainError || error instanceof ActionFailure) {
-      const wire = toWireError(error, createServerTranslator(context.localization.locale))
-      if (wire.headers !== undefined) {
-        new Headers(wire.headers).forEach((value, key) => {
-          context.responseHeaders.append(key, value)
-        })
-      }
-      throw orpcErrorFromWire(wire)
+function toLocalizedOrpcError(error: unknown, context: HandlerContext): unknown {
+  if (error instanceof DomainError) {
+    const wire = toWireError(error, createServerTranslator(context.localization.locale))
+    if (wire.headers !== undefined) {
+      new Headers(wire.headers).forEach((value, key) => {
+        context.responseHeaders.append(key, value)
+      })
     }
-    throw error
+    return orpcErrorFromWire(wire)
   }
-})
+  if (error instanceof ORPCError && orpcValidationIssues(error) !== undefined) {
+    return orpcErrorFromWire(toWireError(error, createServerTranslator(context.localization.locale)))
+  }
+  return error
+}
 
-export async function orpcInputValidationInterceptor<TOutput>(options: {
+export async function domainErrorBoundaryInterceptor<TOutput>(options: {
   context: HandlerContext
   next(): Promise<TOutput>
 }): Promise<TOutput> {
   try {
     return await options.next()
   } catch (error) {
-    if (!isKnownError(error) || !(error instanceof ORPCError)) {
-      throw error
-    }
-    if (orpcValidationIssues(error) === undefined) {
-      throw error
-    }
-    throw orpcErrorFromWire(toWireError(error, createServerTranslator(options.context.localization.locale)))
+    throw toLocalizedOrpcError(error, options.context)
   }
 }
+
+const domainErrorGuard = root.middleware(async ({ context, next }) => {
+  try {
+    return await next({})
+  } catch (error) {
+    throw toLocalizedOrpcError(error, context)
+  }
+})
 
 function csrfHeaderValue(value: string | string[] | undefined): string | undefined {
   if (Array.isArray(value)) {
@@ -143,7 +123,7 @@ export const kobatoCsrfInterceptor: StandardHandlerInterceptor<HandlerContext> =
     if (!isCsrfValidationSkipped(settings) && !isPathExempt(pathname, settings?.security?.csrf.exemptPaths)) {
       const token = csrfHeaderValue(options.request.headers[CSRF_HEADER])
       if (!validateCsrfToken(options.context.session, token)) {
-        throw localizedOrpcError(options.context, 'FORBIDDEN', 'error.api.csrfFailed')
+        throw toLocalizedOrpcError(new DomainError('FORBIDDEN', descriptorFor('error.api.csrfFailed')), options.context)
       }
     }
   }
@@ -152,7 +132,7 @@ export const kobatoCsrfInterceptor: StandardHandlerInterceptor<HandlerContext> =
 
 function ensureViewer(context: HandlerContext): SessionUser {
   if (!context.viewer) {
-    throw localizedOrpcError(context, 'UNAUTHORIZED', 'error.api.unauthorized')
+    throw new DomainError('UNAUTHORIZED', descriptorFor('error.api.unauthorized'))
   }
   return context.viewer
 }
@@ -166,48 +146,49 @@ function requireRole(role: Role) {
   return root.middleware(({ context, next }) => {
     const viewer = ensureViewer(context)
     if (!hasAtLeast(viewer.role, role)) {
-      throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
+      throw new DomainError('FORBIDDEN', descriptorFor('error.api.insufficientPermissions'))
     }
     return next({ context: { viewer } })
   })
 }
 
-function rateLimited(messageKey: UiMessageId) {
-  return (_result: unknown, { context }: { context: HandlerContext }) =>
-    localizedOrpcError(context, 'TOO_MANY_REQUESTS', messageKey)
+function rateLimitMiddleware(messageKey: UiMessageId, options: RateLimitMiddlewareOptions<HandlerContext, unknown>) {
+  const check = root.middleware(ratelimit<HandlerContext, unknown>(options))
+  return root.middleware(async (opts, input, done) => {
+    try {
+      return await check(opts, input, done)
+    } catch (error) {
+      if (error instanceof ORPCError && error.code === 'TOO_MANY_REQUESTS' && !('descriptor' in (error.data ?? {}))) {
+        throw toLocalizedOrpcError(new DomainError('TOO_MANY_REQUESTS', descriptorFor(messageKey)), opts.context)
+      }
+      throw error
+    }
+  })
 }
 
-function rateLimitMiddleware(options: RateLimitMiddlewareOptions<HandlerContext, unknown>) {
-  return root.middleware(ratelimit<HandlerContext, unknown>(options))
-}
-
-export const resourceRateLimit = rateLimitMiddleware({
+export const resourceRateLimit = rateLimitMiddleware('error.api.rateLimited', {
   limiter: resourceRateLimiter,
   key: ({ context }) => `resource:${rateLimitIpKey(context.clientAddress)}`,
-  error: rateLimited('error.api.rateLimited'),
 })
 
 export function rateLimitByIp(key: string, bucketOrName: RateLimitBucket | keyof RateLimitSettings) {
   const limiter = new BucketRateLimiter(() =>
     typeof bucketOrName === 'string' ? readBucket(bucketOrName) : bucketOrName,
   )
-  return rateLimitMiddleware({
+  return rateLimitMiddleware('error.api.rateLimited', {
     limiter,
     key: ({ context }) => `${key}:${rateLimitIpKey(context.clientAddress)}`,
-    error: rateLimited('error.api.rateLimited'),
   })
 }
 
-export const commentPostRateLimit = rateLimitMiddleware({
+export const commentPostRateLimit = rateLimitMiddleware('error.api.rateLimited', {
   limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : commentPostRateLimiter),
   key: ({ context }) => `comment-post:${rateLimitIpKey(context.clientAddress)}`,
-  error: rateLimited('error.api.rateLimited'),
 })
 
-export const notificationReplyRateLimit = rateLimitMiddleware({
+export const notificationReplyRateLimit = rateLimitMiddleware('error.api.replyRateLimited', {
   limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : notificationReplyRateLimiter),
   key: ({ context }) => `notification-reply:${context.viewer!.id}`,
-  error: rateLimited('error.api.replyRateLimited'),
 })
 
 export const passkeyGuard = root.middleware(({ context, next }) => {
@@ -237,9 +218,9 @@ export const commentTokenCookie = root.middleware(async ({ context, next }) => {
 
 const AUTH_GUARD_CHAINS = {
   public: [domainErrorGuard],
-  authenticated: [requireAuth, domainErrorGuard],
-  author: [requireRole('author'), domainErrorGuard],
-  admin: [requireRole('admin'), domainErrorGuard],
+  authenticated: [domainErrorGuard, requireAuth],
+  author: [domainErrorGuard, requireRole('author')],
+  admin: [domainErrorGuard, requireRole('admin')],
 } satisfies Record<RpcProcedureAccess, readonly AnyMiddleware[]>
 
 export function implementForAccess<T extends RouterContract, TAccess extends RpcProcedureAccess>(

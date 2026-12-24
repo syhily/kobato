@@ -1,7 +1,7 @@
 import type { Readable } from 'node:stream'
 
 import { isPathInside, storageDir } from '@kobato/server/infra/data-paths'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   MAX_OBJECT_BUFFER_SIZE,
@@ -35,12 +35,12 @@ function metaFromStat(key: string, st: { size: number; mtimeMs: number; mtime: D
 
 export function resolveLocalPath(key: string): string {
   if (key === '' || key.startsWith('/') || UNSAFE_KEY_CHARS.test(key)) {
-    throw new ActionFailure(400, descriptorFor('storage.error.invalidPath', { key }))
+    throw new DomainError('BAD_REQUEST', descriptorFor('storage.error.invalidPath', { key }))
   }
   const root = storageDir()
   const abs = path.resolve(root, key)
   if (!isPathInside(abs, root)) {
-    throw new ActionFailure(400, descriptorFor('storage.error.invalidPath', { key }))
+    throw new DomainError('BAD_REQUEST', descriptorFor('storage.error.invalidPath', { key }))
   }
   return abs
 }
@@ -121,8 +121,8 @@ export const localBackend: StorageBackend = {
       throw new StorageObjectNotFound(key)
     }
     if (st.size > MAX_OBJECT_BUFFER_SIZE) {
-      throw new ActionFailure(
-        413,
+      throw new DomainError(
+        'PAYLOAD_TOO_LARGE',
         descriptorFor('storage.error.localFileTooLarge', { size: st.size, max: MAX_OBJECT_BUFFER_SIZE }),
       )
     }

@@ -1,4 +1,4 @@
-import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
+import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
@@ -17,7 +17,6 @@ import {
 } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { getLogger } from '@kobato/server/infra/logger'
-import { HTTPException } from 'hono/http-exception'
 
 const log = getLogger('http.error')
 
@@ -65,19 +64,6 @@ function respond(c: Context<Env>, wire: WireError): Response {
     },
     httpStatusOf(wire.status),
   )
-}
-
-export class LocalizedHttpException extends HTTPException {
-  readonly descriptor: ErrorMessageDescriptor
-
-  constructor(status: ContentfulStatusCode, descriptor: ErrorMessageDescriptor) {
-    super(status, { message: descriptor.fallbackMessage })
-    this.descriptor = descriptor
-  }
-}
-
-export function localizedHttpException(status: ContentfulStatusCode, messageKey: UiMessageId): LocalizedHttpException {
-  return new LocalizedHttpException(status, descriptorFor(messageKey))
 }
 
 export function errorJsonResponse(

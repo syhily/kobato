@@ -28,8 +28,8 @@ import {
   updateUserRoleWithGuard,
 } from '@kobato/server/domains/identity/users-admin'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/service'
-import { implementForAccess, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { tryInviteByEmailRateLimit, tryInviteRateLimit } from '@kobato/server/infra/rate-limit'
 
@@ -61,7 +61,7 @@ const list = impl.list.handler(async ({ input, context }) => {
 const get = impl.get.handler(async ({ input, context }) => {
   const user = await fetchAdminUserDto(context.db, idFromString(input.id))
   if (!user) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'users.error.notFound')
+    throw new DomainError('NOT_FOUND', descriptorFor('users.error.notFound'))
   }
   return { user }
 })
@@ -69,12 +69,6 @@ const get = impl.get.handler(async ({ input, context }) => {
 const update = impl.update.handler(async ({ input, context }) => {
   const { id, patch } = splitMergePatch(input)
   await updateUser(context.db, idFromString(id), patch)
-  recordAuditEventFromContext(context, {
-    action: 'user_updated',
-    resourceType: 'user',
-    resourceId: id,
-    details: { fields: Object.keys(patch) },
-  })
   return { success: true }
 })
 
@@ -119,7 +113,7 @@ const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
     tryInviteByEmailRateLimit(idFromString(context.viewer.id), input.email),
   ])
   if (ipLimit.exceeded || emailLimit.exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'users.error.inviteTooFrequent')
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('users.error.inviteTooFrequent'))
   }
 
   const origin = resolveSiteOrigin(context.request, context.settings)
@@ -146,7 +140,9 @@ const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
         resourceId: String(params.userId ?? ''),
         details: { email: input.email, reason: params.reason, message: params.message },
       })
-      throw new DomainError(err.code, descriptorFor(err.descriptor.messageKey), err.issues, err.retryable)
+      throw new DomainError(err.code, descriptorFor(err.descriptor.messageKey), err.issues, {
+        retryable: err.retryable,
+      })
     }
     throw err
   }
@@ -180,13 +176,8 @@ const clearPasskeys = impl.clearPasskeys.use(passkeyGuard).handler(async ({ inpu
   await deleteAllCredentials(context.db, targetId)
   const dto = await fetchAdminUserDto(context.db, targetId)
   if (!dto) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'users.error.notFound')
+    throw new DomainError('NOT_FOUND', descriptorFor('users.error.notFound'))
   }
-  recordAuditEventFromContext(context, {
-    action: 'passkeys_cleared',
-    resourceType: 'user',
-    resourceId: input.id,
-  })
   return { user: dto }
 })
 
@@ -227,7 +218,7 @@ const revokeAllSessions = impl.revokeAllSessions.handler(async ({ input, context
   try {
     targetId = idFromString(input.userId)
   } catch {
-    throw localizedOrpcError(context, 'BAD_REQUEST', 'account.error.invalidUserId')
+    throw new DomainError('BAD_REQUEST', descriptorFor('account.error.invalidUserId'))
   }
   await revokeAllSessionsWithGuard(context.db, targetId, toActor(context.viewer))
   recordAuditEventFromContext(context, {

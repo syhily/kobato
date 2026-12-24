@@ -16,7 +16,8 @@ import { toActor } from '@kobato/server/domains/identity/service'
 import { revokeOwnSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
 import { listSessionsByUser } from '@kobato/server/domains/identity/sessions'
 import { isMailLoginReady } from '@kobato/server/domains/identity/shared'
-import { implementForAccess, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
   tryPasskeyDeleteRateLimit,
@@ -72,7 +73,7 @@ const updatePassword = impl.updatePassword.handler(async ({ input, context }) =>
 
   const limit = await tryRateLimit(clientAddress)
   if (limit.exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
 
   await updateAccountPassword(db, idFromString(viewer.id), input.oldPassword, input.newPassword, session.id)
@@ -116,11 +117,11 @@ const passkeyRegisterBegin = impl.passkeyRegisterBegin.use(passkeyGuard).handler
   const { db, viewer, clientAddress } = context
   const limit = await tryPasskeyRegisterBeginRateLimit(clientAddress)
   if (limit.exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
   const dbUser = await findSafeUserById(db, idFromString(viewer.id))
   if (!dbUser) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
+    throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
   }
   const { options } = await generateRegistrationOptions(db, dbUser, input.deviceName, context.settings)
   return { options }
@@ -130,11 +131,11 @@ const passkeyRegisterFinish = impl.passkeyRegisterFinish.use(passkeyGuard).handl
   const { db, viewer, clientAddress } = context
   const limit = await tryPasskeyRegisterFinishRateLimit(clientAddress)
   if (limit.exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
   const dbUser = await findSafeUserById(db, idFromString(viewer.id))
   if (!dbUser) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
+    throw new DomainError('NOT_FOUND', descriptorFor('account.error.userNotFound'))
   }
   await verifyRegistrationResponse(
     db,
@@ -158,12 +159,12 @@ const passkeyDelete = impl.passkeyDelete.use(passkeyGuard).handler(async ({ inpu
   const { db, viewer, clientAddress } = context
   const limit = await tryPasskeyDeleteRateLimit(clientAddress)
   if (limit.exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
   const userId = idFromString(viewer.id)
   const ok = await deleteCredential(db, input.credentialId, userId)
   if (!ok) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.credentialNotFound')
+    throw new DomainError('NOT_FOUND', descriptorFor('account.error.credentialNotFound'))
   }
   recordAuditEventFromContext(context, {
     action: 'passkey_deleted',
@@ -177,13 +178,13 @@ const setLoginMethodProc = impl.setLoginMethod.handler(async ({ input, context }
   const { db, viewer, clientAddress } = context
   const limit = await tryPasskeySetForceRateLimit(clientAddress)
   if (limit.exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
   if (input.method === 'passkey' && !isPasskeyEnabled(context.settings)) {
-    throw localizedOrpcError(context, 'BAD_REQUEST', 'auth.passkey.error.disabled')
+    throw new DomainError('BAD_REQUEST', descriptorFor('auth.passkey.error.disabled'))
   }
   if (input.method === 'magic-link' && !isMailLoginReady(context.settings)) {
-    throw localizedOrpcError(context, 'BAD_REQUEST', 'account.error.mailNotConfigured')
+    throw new DomainError('BAD_REQUEST', descriptorFor('account.error.mailNotConfigured'))
   }
   await setLoginMethod(db, idFromString(viewer.id), input.method)
   recordAuditEventFromContext(context, {

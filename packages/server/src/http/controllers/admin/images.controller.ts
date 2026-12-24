@@ -11,8 +11,9 @@ import {
 } from '@kobato/server/domains/media/images/admin-mutate'
 import { listImagesForAdmin } from '@kobato/server/domains/media/images/admin-read'
 import { checkImageUpload, uploadImage } from '@kobato/server/domains/media/images/upload'
-import { implementForAccess, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { readFile } from 'node:fs/promises'
 
@@ -64,7 +65,7 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
         context.localization.locale,
       )
       if (rejection !== null) {
-        throw localizedOrpcErrorDescriptor(context, rejection.code, rejection.descriptor)
+        throw new DomainError(rejection.code, rejection.descriptor)
       }
       const uploader = { id: idFromString(context.viewer.id), name: context.viewer.name }
       const buffer = await readFile(claimed.path)

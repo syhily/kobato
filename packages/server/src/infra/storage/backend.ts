@@ -2,7 +2,7 @@ import type { StorageDriver } from '@kobato/api/floor/settings/types'
 import type { ObjectVisibility } from '@kobato/server/infra/storage/key-policy'
 import type { Readable } from 'node:stream'
 
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 export interface StoredObjectMeta {
   key: string
@@ -48,9 +48,9 @@ export interface StorageBackend {
   list(prefix: string, opts?: { maxKeys?: number; startAfter?: string }): Promise<StoredObjectMeta[]>
 }
 
-export class StorageObjectNotFound extends ActionFailure {
+export class StorageObjectNotFound extends DomainError {
   constructor(readonly key: string) {
-    super(404, descriptorFor('storage.error.objectNotFound', { key }))
+    super('NOT_FOUND', descriptorFor('storage.error.objectNotFound', { key }))
     this.name = 'StorageObjectNotFound'
   }
 }

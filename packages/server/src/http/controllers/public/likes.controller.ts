@@ -6,7 +6,7 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/like'
 import { increaseLikes } from '@kobato/server/domains/engagement/likes'
 import { findEntityTargetByKey, resolveEntityTargetByKey } from '@kobato/server/domains/publishing/query'
-import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'
 
@@ -15,7 +15,7 @@ const impl = implementForAccess(likesContract, 'public')
 const increaseLike = impl.increase.handler(async ({ input, context }) => {
   const limit = await tryLikeIncreaseRateLimit(context.clientAddress)
   if (limit.exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'likes.error.rateLimited')
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('likes.error.rateLimited'))
   }
   const target = await resolveEntityTargetByKey(context.db, input.key)
   return { ...(await increaseLikes(context.db, target)), key: input.key }

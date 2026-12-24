@@ -11,7 +11,8 @@ import {
   hydrateBlogSettings,
   updateBlogSettingsSection,
 } from '@kobato/server/domains/settings/service'
-import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementForAccess(adminSettingsContract, 'admin')
@@ -23,7 +24,7 @@ const update = impl.update.handler(async ({ input, context }) => {
     currentBundle: context.settings,
   })
   if (bundle === null) {
-    throw localizedOrpcError(context, 'INTERNAL_SERVER_ERROR', 'admin.settings.errors.saveReadFailed')
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('admin.settings.errors.saveReadFailed'))
   }
   const masks = computeSecretMasks(bundle)
   const translator = createServerTranslator(context.localization.locale)
@@ -39,16 +40,19 @@ const bootstrap = impl.bootstrap.handler(async ({ context }) => {
   const { db } = context
   const bundle = await hydrateBlogSettings(db)
   if (bundle === null) {
-    throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'admin.settings.errors.notInstalled')
+    throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('admin.settings.errors.notInstalled'))
   }
   const mutable = await backfillSettingsSections(db, bundle)
   const missing = Object.entries(mutable)
     .filter(([, value]) => value === null)
     .map(([key]) => key)
   if (missing.length > 0) {
-    throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'admin.settings.errors.incompleteSections', {
-      sections: missing.join(', '),
-    })
+    throw new DomainError(
+      'SERVICE_UNAVAILABLE',
+      descriptorFor('admin.settings.errors.incompleteSections', {
+        sections: missing.join(', '),
+      }),
+    )
   }
   const completeBundle = fullSettingsBundleSchema.parse(mutable)
   const masks = computeSecretMasks(completeBundle)

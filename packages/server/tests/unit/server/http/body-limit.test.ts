@@ -2,14 +2,24 @@ import type { Env } from '@kobato/server/http/hono-env'
 import type { Context } from 'hono'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { errorJsonResponse, onErrorHandler } from '@kobato/server/http/errors'
 import { dynamicBodyLimit } from '@kobato/server/http/middlewares/dynamic-body-limit'
 import { Hono } from 'hono'
 import { describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const bodyLimitErrorSchema = z.object({ error: z.object({ code: z.string().trim(), message: z.string().trim() }) })
 
 describe('dynamicBodyLimit', () => {
   function makeApp(maxSize: number | (() => number), onError?: (c: Context<Env>) => Response) {
     const app = new Hono<Env>()
-    app.use(dynamicBodyLimit({ maxSize, onError }))
+    app.onError(onErrorHandler)
+    app.use(
+      dynamicBodyLimit({
+        maxSize,
+        onError: onError ?? ((c) => errorJsonResponse(c, 413, 'error.api.payloadTooLarge')),
+      }),
+    )
     app.post('/test', async (c) => {
       await c.req.text()
       return c.json({ ok: true })
@@ -46,7 +56,8 @@ describe('dynamicBodyLimit', () => {
       headers: { 'content-length': '200' },
     })
     expect(res.status).toBe(413)
-    expect(await res.text()).toBe('Payload Too Large')
+    const body = bodyLimitErrorSchema.parse(await res.json())
+    expect(body.error.code).toBe('PAYLOAD_TOO_LARGE')
   })
 
   it('allows stream body within limit', async () => {

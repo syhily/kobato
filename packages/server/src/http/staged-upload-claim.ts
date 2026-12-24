@@ -4,8 +4,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { assertBrandingSlot } from '@kobato/server/domains/media/branding/storage'
-import { localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { ActionFailure, DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   type StagedUploadRecord,
@@ -52,7 +51,7 @@ export function assertUploadRoleAllowed(
   payload: UploadCreateInput,
 ): asserts context is HandlerContext & { viewer: NonNullable<HandlerContext['viewer']> } {
   if (uploadRequiresAdmin(payload) && (context.viewer === null || !hasAtLeast(context.viewer.role, 'admin'))) {
-    throw localizedOrpcError(context, 'FORBIDDEN', 'error.api.insufficientPermissions')
+    throw new DomainError('FORBIDDEN', descriptorFor('error.api.insufficientPermissions'))
   }
 }
 
@@ -64,7 +63,7 @@ function hasPayloadKind<K extends UploadCreateInput['kind']>(
 }
 
 function isDefinitiveDomainRejection(error: unknown): boolean {
-  if (error instanceof DomainError || error instanceof ActionFailure) {
+  if (error instanceof DomainError) {
     return true
   }
   if (!(error instanceof ORPCError)) {
@@ -95,13 +94,13 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
           record.ownerKey !== access.ownerKey ||
           record.payload.kind !== access.kind
         ) {
-          throw localizedOrpcError(context, 'NOT_FOUND', 'uploads.error.notFound')
+          throw new DomainError('NOT_FOUND', descriptorFor('uploads.error.notFound'))
         }
         if (Date.parse(record.expiresAt) <= Date.now()) {
-          throw localizedOrpcError(context, 'GONE', 'uploads.error.expired')
+          throw new DomainError('GONE', descriptorFor('uploads.error.expired'))
         }
         if (record.size !== record.payload.file.byteLength) {
-          throw localizedOrpcError(context, 'CONFLICT', 'uploads.error.incomplete')
+          throw new DomainError('CONFLICT', descriptorFor('uploads.error.incomplete'))
         }
         assertUploadRoleAllowed(context, record.payload)
         if (record.payload.kind === 'branding') {
@@ -133,11 +132,11 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
     )
   } catch (error) {
     if (error instanceof StagedUploadBusyError) {
-      throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'uploads.error.busy')
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('uploads.error.busy'))
     }
     if (!(error instanceof ORPCError) && !isDefinitiveDomainRejection(error) && access.signal?.aborted) {
       log.debug('Staged upload request ended before its body settled', { id: access.id, scope: access.scope })
-      throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'error.api.timeout')
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('error.api.timeout'))
     }
     throw error
   }

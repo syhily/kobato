@@ -3,7 +3,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { likesContract } from '@kobato/api/rpc/public/likes'
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
-import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
+import { domainErrorBoundaryInterceptor } from '@kobato/server/http/orpc-base'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, it } from 'vitest'
@@ -45,7 +45,7 @@ describe('likesRouter ⇄ likesContract parity', () => {
 const handler = new RPCHandler<HandlerContext>(
   { likes: likesRouter },
   {
-    clientInterceptors: [orpcInputValidationInterceptor],
+    clientInterceptors: [domainErrorBoundaryInterceptor],
   },
 )
 

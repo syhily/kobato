@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setStorageDirOverride } from '@kobato/server/infra/data-paths'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { localBackend, resolveLocalPath } from '@kobato/server/infra/storage/backends/local'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -31,7 +31,7 @@ describe('storage/local — resolveLocalPath (security)', () => {
     ['control char', 'images/x\x07.jpg'],
     ['DEL', 'images/x\x7f.jpg'],
   ])('rejects %s keys', (_label, key) => {
-    expect(() => resolveLocalPath(key)).toThrow(ActionFailure)
+    expect(() => resolveLocalPath(key)).toThrow(DomainError)
   })
 
   it('carries a typed invalid-path descriptor instead of prose', () => {

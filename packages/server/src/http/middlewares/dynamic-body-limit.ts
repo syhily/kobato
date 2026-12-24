@@ -3,8 +3,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { Context, MiddlewareHandler } from 'hono'
 
-import { localizedHttpException } from '@kobato/server/http/errors'
-import { HTTPException } from 'hono/http-exception'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 type OnError = (c: Context<Env>) => Response | Promise<Response>
 
@@ -13,14 +12,11 @@ interface DynamicBodyLimitOptions {
   onError?: OnError
 }
 
-const DEFAULT_ERROR_MESSAGE = 'Payload Too Large'
-
 export function dynamicBodyLimit(options: DynamicBodyLimitOptions): MiddlewareHandler<Env> {
   const onError: OnError =
-    options.onError ||
+    options.onError ??
     (() => {
-      const res = new Response(DEFAULT_ERROR_MESSAGE, { status: 413 })
-      throw new HTTPException(413, { res })
+      throw new DomainError('PAYLOAD_TOO_LARGE', descriptorFor('error.api.payloadTooLarge'))
     })
 
   function resolveMaxSize(): number {
@@ -58,7 +54,7 @@ export function dynamicBodyLimit(options: DynamicBodyLimitOptions): MiddlewareHa
         size += value.byteLength
         if (size > maxSize) {
           void rawReader.cancel().catch(() => undefined)
-          controller.error(localizedHttpException(413, 'error.api.payloadTooLarge'))
+          controller.error(new DomainError('PAYLOAD_TOO_LARGE', descriptorFor('error.api.payloadTooLarge')))
           return
         }
         controller.enqueue(value)

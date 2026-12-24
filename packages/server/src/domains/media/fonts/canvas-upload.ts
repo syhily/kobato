@@ -1,5 +1,5 @@
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { copyFile, mkdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -18,12 +18,12 @@ export async function uploadCanvasFont(input: {
   const lower = input.fileName.toLowerCase()
   const contentType = lower.endsWith('.ttf') ? 'font/ttf' : lower.endsWith('.otf') ? 'font/otf' : null
   if (contentType === null) {
-    throw new ActionFailure(400, descriptorFor('fonts.error.wrongFormat'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('fonts.error.wrongFormat'))
   }
   const info = await stat(input.path)
   const size = info.size
   if (size === 0) {
-    throw new ActionFailure(400, descriptorFor('common.error.uploadEmpty'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('common.error.uploadEmpty'))
   }
 
   await mkdir(FONT_DIR, { recursive: true })

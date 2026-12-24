@@ -7,12 +7,10 @@ import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { localizedHttpException } from '@kobato/server/http/errors'
 import {
-  ActionFailure,
+  DomainError,
   descriptorFor,
   descriptorWireError,
-  DomainError,
   domainErrorFromWire,
   formatWarningDescriptors,
   isKnownError,
@@ -106,7 +104,7 @@ describe('server/infra/http/errors — code ⇄ status derivation', () => {
 describe('server/infra/http/errors — isKnownError', () => {
   it('recognizes every error kind toWireError handles and rejects the rest', () => {
     expect(isKnownError(new DomainError('NOT_FOUND'))).toBe(true)
-    expect(isKnownError(new ActionFailure(403, descriptorFor('error.api.forbidden')))).toBe(true)
+    expect(isKnownError(new DomainError('FORBIDDEN', descriptorFor('error.api.forbidden')))).toBe(true)
     expect(isKnownError(new HTTPException(503, { message: 'x' }))).toBe(true)
     expect(isKnownError(zodErrorOf())).toBe(true)
     const issue = windowMinZodIssue()
@@ -175,22 +173,22 @@ describe('server/infra/http/errors — DomainError', () => {
   })
 
   it('exposes DomainError as the name and carries the retryable flag', () => {
-    const err = new DomainError('INTERNAL_SERVER_ERROR', undefined, undefined, true)
+    const err = new DomainError('INTERNAL_SERVER_ERROR', undefined, undefined, { retryable: true })
     expect(err.name).toBe('DomainError')
     expect(err.retryable).toBe(true)
   })
 })
 
-describe('server/infra/http/errors — ActionFailure', () => {
+describe('server/infra/http/errors — DomainError', () => {
   it('stores status, descriptor, issues and headers', () => {
     const descriptor = rawMessageDescriptor('conflict')
-    const err = new ActionFailure(409, descriptor, [{ message: 'dup' }], { 'X-Foo': 'bar' })
+    const err = new DomainError('CONFLICT', descriptor, [{ message: 'dup' }], { headers: { 'X-Foo': 'bar' } })
     expect(err.status).toBe(409)
     expect(err.message).toBe('conflict')
     expect(err.descriptor).toBe(descriptor)
     expect(err.issues).toEqual([{ message: 'dup' }])
     expect(err.headers).toEqual({ 'X-Foo': 'bar' })
-    expect(err.name).toBe('ActionFailure')
+    expect(err.name).toBe('DomainError')
   })
 })
 
@@ -208,7 +206,7 @@ describe('server/infra/http/errors — DomainErrorWire', () => {
           path: ['signIn', 'windowSeconds'],
         },
       ],
-      true,
+      { retryable: true },
     )
     const wire = structuredClone<DomainErrorWire>({
       name: source.name,
@@ -445,7 +443,7 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
 
   it('carries the retryable flag without putting it on the wire', () => {
     const wire = toWireError(
-      new DomainError('BAD_REQUEST', rawMessageDescriptor('flaky'), undefined, true),
+      new DomainError('BAD_REQUEST', rawMessageDescriptor('flaky'), undefined, { retryable: true }),
       translator('en-US'),
     )
     expect(wire.status).toBe(400)
@@ -551,11 +549,16 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
   })
 })
 
-describe('server/infra/http/errors — toWireError: ActionFailure', () => {
+describe('server/infra/http/errors — toWireError: DomainError', () => {
   it('keeps the status, derives the code from the status, maps issues and the headers', () => {
     const headers = { 'Retry-After': '30' }
     const wire = toWireError(
-      new ActionFailure(429, descriptorFor('error.api.invalidInput'), [{ message: 'dup', code: 'custom' }], headers),
+      new DomainError(
+        'TOO_MANY_REQUESTS',
+        descriptorFor('error.api.invalidInput'),
+        [{ message: 'dup', code: 'custom' }],
+        { headers: headers },
+      ),
       translator('en-US'),
     )
     expect(wire.status).toBe(429)
@@ -576,7 +579,7 @@ describe('server/infra/http/errors — toWireError: ActionFailure', () => {
 
   it('summarizes a raw message with its raw issues in the request locale', () => {
     const wire = toWireError(
-      new ActionFailure(429, rawMessageDescriptor('slow down'), [{ message: 'dup' }]),
+      new DomainError('TOO_MANY_REQUESTS', rawMessageDescriptor('slow down'), [{ message: 'dup' }]),
       translator('zh-CN'),
     )
     expect(wire.status).toBe(429)
@@ -591,7 +594,10 @@ describe('server/infra/http/errors — toWireError: ActionFailure', () => {
   })
 
   it('leaves issues and headers undefined for a bare failure', () => {
-    const wire = toWireError(new ActionFailure(503, rawMessageDescriptor('upload disabled')), translator('en-US'))
+    const wire = toWireError(
+      new DomainError('SERVICE_UNAVAILABLE', rawMessageDescriptor('upload disabled')),
+      translator('en-US'),
+    )
     expect(wire.status).toBe(503)
     expect(wire.message).toBe('upload disabled')
     expect(wire.code).toBe('SERVICE_UNAVAILABLE')
@@ -612,7 +618,10 @@ describe('server/infra/http/errors — toWireError: HTTPException', () => {
   })
 
   it('localizes a carried descriptor without issues', () => {
-    const wire = toWireError(localizedHttpException(503, 'error.api.timeout'), translator('zh-CN'))
+    const wire = toWireError(
+      new DomainError('SERVICE_UNAVAILABLE', descriptorFor('error.api.timeout')),
+      translator('zh-CN'),
+    )
     expect(wire.status).toBe(503)
     expect(wire.code).toBe('SERVICE_UNAVAILABLE')
     expect(wire.message).toBe('请求超时，请稍后再试。')

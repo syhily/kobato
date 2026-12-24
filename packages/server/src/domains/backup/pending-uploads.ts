@@ -1,4 +1,4 @@
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { randomBytes } from 'node:crypto'
@@ -62,7 +62,7 @@ export function parkEncryptedUpload(entry: { dir: string; uploadPath: string; fi
       }
     }
     if (oldest === null) {
-      throw new ActionFailure(429, descriptorFor('backup.error.decryptQueueFull'))
+      throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('backup.error.decryptQueueFull'))
     }
     dropEntry(oldest.token)
     log.info('Pending encrypted upload evicted (cap reached)', { fileName: oldest.fileName })

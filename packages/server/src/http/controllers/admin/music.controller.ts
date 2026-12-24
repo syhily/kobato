@@ -3,7 +3,8 @@ import { adminMusicContract } from '@kobato/api/rpc/admin/music'
 import { toActor } from '@kobato/server/domains/identity/service'
 import { addMusic, deleteMusic, updateMusicMetadata } from '@kobato/server/domains/music/mutate'
 import { findMusicDtoById, listMusicForAdmin, searchMusic } from '@kobato/server/domains/music/query'
-import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementForAccess(adminMusicContract, 'author')
 
@@ -51,7 +52,7 @@ const update = impl.update.handler(async ({ input, context }) => {
 const get = impl.get.handler(async ({ input, context }) => {
   const music = await findMusicDtoById(context.db, idFromString(input.id))
   if (music === null) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'music.error.notFoundOrDeleted')
+    throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFoundOrDeleted'))
   }
   return { music }
 })

@@ -19,9 +19,9 @@ import {
   stagedUploadProcedures,
   stagedUploadTicket,
 } from '@kobato/server/http/controllers/uploads-shared'
-import { implementForAccess, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { assertUploadRoleAllowed } from '@kobato/server/http/staged-upload-claim'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 const impl = implementForAccess(
@@ -79,7 +79,7 @@ const create = createImpl.create.handler(async ({ input, context }) => {
   }
   const rejection = createRejection(input, context.localization.locale)
   if (rejection !== null) {
-    throw localizedOrpcErrorDescriptor(context, rejection.code, rejection.descriptor)
+    throw new DomainError(rejection.code, rejection.descriptor)
   }
   const record = await admitStagedUpload(context, {
     scope: 'admin',

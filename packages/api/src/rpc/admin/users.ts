@@ -28,7 +28,17 @@ export const adminUsersContract = {
   passkeyFlag: defineQuery({ access: 'admin' }).output(adminUsersPasskeyFlagOutputSchema),
   list: defineQuery({ access: 'admin' }).input(adminUsersListInput).output(adminUsersListOutputDto),
   get: defineQuery({ access: 'admin' }).input(adminUserIdInput).output(adminUserEnvelopeDto),
-  update: defineMutation({ access: 'admin' }).input(adminUserUpdateInput).output(successDto),
+  update: defineMutation({ access: 'admin' })
+    .input(adminUserUpdateInput)
+    .output(successDto)
+    .meta(
+      auditMeta(adminUserUpdateInput, successDto, {
+        resourceType: 'user',
+        action: 'user_updated',
+        resourceId: (input) => input.id,
+        details: (input) => ({ fields: Object.keys(input).filter((key) => key !== 'id') }),
+      }),
+    ),
   softDelete: defineMutation({ access: 'admin' }).input(adminUserIdInput).output(voidOutput),
   restore: defineMutation({ access: 'admin' })
     .input(adminUserIdInput)
@@ -53,7 +63,16 @@ export const adminUsersContract = {
   updateRole: defineMutation({ access: 'admin' }).input(adminUserUpdateRoleInput).output(adminUserUpdateRoleOutputDto),
   inviteAuthor: defineMutation({ access: 'admin' }).input(adminUserInviteAuthorInput).output(successDto),
   sendPasswordReset: defineMutation({ access: 'admin' }).input(adminUserSendPasswordResetInput).output(successDto),
-  clearPasskeys: defineMutation({ access: 'admin' }).input(adminUserClearPasskeysInput).output(adminUserEnvelopeDto),
+  clearPasskeys: defineMutation({ access: 'admin' })
+    .input(adminUserClearPasskeysInput)
+    .output(adminUserEnvelopeDto)
+    .meta(
+      auditMeta(adminUserClearPasskeysInput, adminUserEnvelopeDto, {
+        resourceType: 'user',
+        action: 'passkeys_cleared',
+        resourceId: (input) => input.id,
+      }),
+    ),
   listSessions: defineQuery({ access: 'admin' }).output(adminUsersListSessionsOutputSchema),
   revokeSession: defineMutation({ access: 'admin' }).input(adminRevokeSessionInput).output(adminRevokeSessionOutputDto),
   revokeAllSessions: defineMutation({ access: 'admin' }).input(adminUserIdParamInput).output(successDto),

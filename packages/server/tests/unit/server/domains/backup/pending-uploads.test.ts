@@ -6,7 +6,7 @@ import {
   releaseEncryptedUpload,
   resetPendingEncryptedUploads,
 } from '@kobato/server/domains/backup/pending-uploads'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { startAllRegisteredJobs, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -104,9 +104,9 @@ describe('pending encrypted uploads', () => {
         return caught
       }
     })()
-    expect(error).toBeInstanceOf(ActionFailure)
-    expect(assertInstance(error, ActionFailure).status).toBe(429)
-    expect(assertInstance(error, ActionFailure).descriptor).toMatchObject({
+    expect(error).toBeInstanceOf(DomainError)
+    expect(assertInstance(error, DomainError).status).toBe(429)
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
       messageKey: 'backup.error.decryptQueueFull',
     })
   })

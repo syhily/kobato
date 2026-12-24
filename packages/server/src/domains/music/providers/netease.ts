@@ -1,7 +1,7 @@
 import type { MusicProvider, ProviderSearchResult, ProviderTrack } from '@kobato/server/domains/music/providers/types'
 
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import z from 'zod'
@@ -165,7 +165,7 @@ export const neteaseProvider: MusicProvider = {
       log.error('Netease search response failed schema validation', {
         issues: parsed.error.issues,
       })
-      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+      throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
     }
 
     const songs = parsed.data.result?.songs ?? []
@@ -185,7 +185,7 @@ export const neteaseProvider: MusicProvider = {
       log.error('Netease song detail response failed schema validation', {
         issues: parsed.error.issues,
       })
-      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+      throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
     }
 
     const songs = parsed.data.songs ?? []
@@ -204,13 +204,13 @@ export const neteaseProvider: MusicProvider = {
       log.error('Netease stream URL response failed schema validation', {
         issues: parsed.error.issues,
       })
-      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+      throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
     }
 
     const first = parsed.data.data?.[0]
     const url = first?.url || first?.uf?.url || ''
     if (url.trim() === '') {
-      throw new ActionFailure(404, descriptorFor('music.error.upstreamNoAudio'))
+      throw new DomainError('NOT_FOUND', descriptorFor('music.error.upstreamNoAudio'))
     }
     return url
   },
@@ -233,7 +233,7 @@ export const neteaseProvider: MusicProvider = {
       log.error('Netease lyric response failed schema validation', {
         issues: parsed.error.issues,
       })
-      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+      throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
     }
 
     const text = (parsed.data.lrc?.lyric ?? '').trim()

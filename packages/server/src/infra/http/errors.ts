@@ -6,33 +6,42 @@ import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { isRecord, typedEntries } from '@kobato/api/floor/utils/type-guards'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
 import z from 'zod'
 
-const CODE_MESSAGE_IDS = {
+const CODE_MESSAGE_IDS: Partial<Record<DomainErrorCode, UiMessageId>> = {
   BAD_REQUEST: 'error.api.badRequest',
   UNAUTHORIZED: 'error.api.unauthorized',
   FORBIDDEN: 'error.api.forbidden',
   NOT_FOUND: 'error.api.notFound',
   CONFLICT: 'error.api.conflict',
+  PAYLOAD_TOO_LARGE: 'error.api.payloadTooLarge',
   TOO_MANY_REQUESTS: 'error.api.rateLimited',
   INTERNAL_SERVER_ERROR: 'error.api.internal',
-} as const satisfies Record<string, UiMessageId>
+  SERVICE_UNAVAILABLE: 'error.api.serviceUnavailable',
+}
 
-export type DomainErrorCode = keyof typeof CODE_MESSAGE_IDS
+export type DomainErrorCode = keyof typeof COMMON_ERROR_STATUSES
 
 export type DomainErrorIssue =
   | { message: string; path?: string[]; code?: string }
   | (ErrorMessageDescriptor & { path?: string[]; code?: string })
 
 function isDomainErrorCode(code: string): code is DomainErrorCode {
-  return Object.hasOwn(CODE_MESSAGE_IDS, code)
+  return Object.hasOwn(COMMON_ERROR_STATUSES, code)
 }
 
-function defaultDescriptor(code: string): ErrorMessageDescriptor {
-  return descriptorFor(isDomainErrorCode(code) ? CODE_MESSAGE_IDS[code] : 'error.api.internal')
+function defaultDescriptor(code: DomainErrorCode): ErrorMessageDescriptor {
+  const key = CODE_MESSAGE_IDS[code] ?? 'error.api.internal'
+  return descriptorFor(key)
+}
+
+export interface DomainErrorOptions {
+  retryable?: boolean
+  headers?: HeadersInit
 }
 
 export class DomainError extends Error {
@@ -40,20 +49,26 @@ export class DomainError extends Error {
   readonly issues?: DomainErrorIssue[]
   readonly descriptor: ErrorMessageDescriptor
   readonly retryable?: boolean
+  readonly headers?: HeadersInit
 
   constructor(
     code: DomainErrorCode,
     descriptor?: ErrorMessageDescriptor,
     issues?: DomainErrorIssue[],
-    retryable?: boolean,
+    options?: DomainErrorOptions,
   ) {
     const resolved = descriptor ?? defaultDescriptor(code)
     super(resolved.fallbackMessage)
     this.code = code
     this.issues = issues
-    this.retryable = retryable
+    this.retryable = options?.retryable
+    this.headers = options?.headers
     this.descriptor = resolved
     this.name = 'DomainError'
+  }
+
+  get status(): number {
+    return COMMON_ERROR_STATUSES[this.code]
   }
 }
 
@@ -73,26 +88,10 @@ export function domainErrorFromWire(error: DomainErrorWire): DomainError | null 
       error.code,
       error.descriptor ?? rawMessageDescriptor(error.message),
       error.issues,
-      error.retryable,
+      error.retryable === undefined ? undefined : { retryable: error.retryable },
     )
   }
   return null
-}
-
-export class ActionFailure extends Error {
-  readonly status: number
-  readonly issues?: DomainErrorIssue[]
-  readonly headers?: HeadersInit
-  readonly descriptor: ErrorMessageDescriptor
-
-  constructor(status: number, descriptor: ErrorMessageDescriptor, issues?: DomainErrorIssue[], headers?: HeadersInit) {
-    super(descriptor.fallbackMessage)
-    this.status = status
-    this.issues = issues
-    this.headers = headers
-    this.descriptor = descriptor
-    this.name = 'ActionFailure'
-  }
 }
 
 const RAW_MESSAGE_KEY = 'error.api.rawMessage'
@@ -148,6 +147,39 @@ function zodIssueToWire(issue: z.core.$ZodIssue, translator?: ServerTranslator):
   }
 }
 
+const carriedIssueSchema = z.object({
+  messageKey: z.string().trim(),
+  params: z.record(z.string(), z.union([verbatimStringSchema, z.number(), z.boolean(), z.null()])).optional(),
+  fallbackMessage: verbatimStringSchema,
+  message: verbatimStringSchema,
+  code: z.string().trim().optional(),
+  path: z.array(z.string().trim()).optional(),
+})
+
+function carriedOrZodIssuesToWire(issues: readonly unknown[], translator?: ServerTranslator): ErrorIssueWire[] {
+  const out: ErrorIssueWire[] = []
+  for (const item of issues) {
+    const carried = carriedIssueSchema.safeParse(item)
+    if (carried.success) {
+      const data = carried.data
+      const descriptor = isUiMessageId(data.messageKey)
+        ? messageDescriptor(data.messageKey, data.params)
+        : rawMessageDescriptor(data.message)
+      out.push({
+        ...descriptor,
+        message: isUiMessageId(data.messageKey) ? descriptorMessage(descriptor, translator) : data.message,
+        ...(data.code === undefined ? {} : { code: data.code }),
+        ...(data.path === undefined ? {} : { path: data.path }),
+      })
+      continue
+    }
+    if (isZodIssueShape(item)) {
+      out.push(zodIssueToWire(item, translator))
+    }
+  }
+  return out
+}
+
 export function zodIssuesToWire(issues: readonly z.core.$ZodIssue[], translator?: ServerTranslator): ErrorIssueWire[] {
   return issues.map((issue) => zodIssueToWire(issue, translator))
 }
@@ -178,10 +210,12 @@ function isZodIssueShape(value: unknown): value is z.core.$ZodIssue {
   return isRecord(value) && typeof value.code === 'string' && Array.isArray(value.path)
 }
 
-export function orpcValidationIssues(
-  error: ORPCError<keyof typeof COMMON_ERROR_STATUSES, unknown>,
-): readonly z.core.$ZodIssue[] | undefined {
-  const { cause, data } = error
+export function orpcValidationIssues(error: unknown): readonly unknown[] | undefined {
+  if (!isRecord(error)) {
+    return undefined
+  }
+  const cause: unknown = error.cause
+  const data: unknown = error.data
   const rawIssues: unknown =
     cause instanceof ValidationError && Array.isArray(cause.issues) && cause.issues.length > 0
       ? cause.issues
@@ -200,7 +234,6 @@ export function orpcErrorFromWire(wire: WireError): ORPCError<keyof typeof COMMO
 
 type KnownError =
   | DomainError
-  | ActionFailure
   | HTTPException
   | z.ZodError
   | (ORPCError<keyof typeof COMMON_ERROR_STATUSES, unknown> & { cause: ValidationError })
@@ -208,10 +241,9 @@ type KnownError =
 export function isKnownError(error: unknown): error is KnownError {
   return (
     error instanceof DomainError ||
-    error instanceof ActionFailure ||
     error instanceof HTTPException ||
     error instanceof z.ZodError ||
-    (error instanceof ORPCError && error.cause instanceof ValidationError)
+    (error instanceof ORPCError && orpcValidationIssues(error) !== undefined)
   )
 }
 
@@ -287,18 +319,9 @@ export function descriptorWireError(
 }
 
 export function toWireError(error: unknown, translator: ServerTranslator): WireError {
-  if (error instanceof DomainError || error instanceof ActionFailure) {
+  if (error instanceof DomainError) {
     const issues = error.issues?.map((issue) => issueToWire(issue, translator))
-    const status = error instanceof ActionFailure ? error.status : COMMON_ERROR_STATUSES[error.code]
-    const code = error instanceof ActionFailure ? codeForStatus(error.status) : error.code
-    return descriptorWireError(
-      status,
-      code,
-      error.descriptor,
-      translator,
-      issues,
-      error instanceof ActionFailure ? error.headers : undefined,
-    )
+    return descriptorWireError(error.status, error.code, error.descriptor, translator, issues, error.headers)
   }
 
   if (error instanceof HTTPException) {
@@ -317,7 +340,7 @@ export function toWireError(error: unknown, translator: ServerTranslator): WireE
     )
   }
 
-  if (isKnownError(error) && error instanceof ORPCError) {
+  if (error instanceof ORPCError) {
     const issues = orpcValidationIssues(error)
     if (issues !== undefined) {
       return descriptorWireError(
@@ -325,7 +348,7 @@ export function toWireError(error: unknown, translator: ServerTranslator): WireE
         'BAD_REQUEST',
         descriptorFor('error.api.invalidInput'),
         translator,
-        zodIssuesToWire(issues, translator),
+        carriedOrZodIssuesToWire(issues, translator),
       )
     }
   }

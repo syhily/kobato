@@ -13,7 +13,7 @@ import {
   putBrandingObject,
 } from '@kobato/server/domains/media/branding/storage'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/service'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { activeBackend } from '@kobato/server/infra/storage/registry'
 import z from 'zod'
@@ -78,7 +78,7 @@ const storageDriverSchema = z.enum(['s3', 'local']).catch('s3')
 async function readAssetsRow(db: Database): Promise<Record<string, unknown>> {
   const existing = findSettingByScope(db, SECTION_REGISTRY.assets.scope)
   if (!existing || !isRecord(existing.data)) {
-    throw new ActionFailure(409, descriptorFor('assets.error.settingsNotInstalled'))
+    throw new DomainError('CONFLICT', descriptorFor('assets.error.settingsNotInstalled'))
   }
   return { ...existing.data }
 }

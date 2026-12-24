@@ -20,7 +20,7 @@ import { notification } from '@kobato/db/sqlite/schema/notification'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { createBackup, getBackupBuffer, wireBackupSnapshots } from '@kobato/server/domains/backup/backup'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { extractBackupFile, unpackBackupPayload } from '@kobato/server/tests/utils/backup-buffer'
 
@@ -179,13 +179,13 @@ describe('backup and restore integration', () => {
   })
 
   it('rejects a payload that is not a SQLite database', () => {
-    expect(() => unpackBackupPayload(Buffer.from([0x00, 0x00, 0x00, 0x00]))).toThrow(ActionFailure)
+    expect(() => unpackBackupPayload(Buffer.from([0x00, 0x00, 0x00, 0x00]))).toThrow(DomainError)
     expect(() => unpackBackupPayload(Buffer.from([0x00, 0x00, 0x00, 0x00]))).toThrow('SQLite')
   })
 
   it('rejects an oversize payload', () => {
     const big = Buffer.concat([Buffer.from('SQLite format 3\0', 'latin1'), Buffer.alloc(501 * 1024 * 1024, 0)])
-    expect(() => unpackBackupPayload(big)).toThrow(ActionFailure)
+    expect(() => unpackBackupPayload(big)).toThrow(DomainError)
   })
 
   it('passes a legacy raw (ungzipped) SQLite file through as content-only', async () => {
@@ -223,7 +223,7 @@ describe('encrypted backups', () => {
       force: true,
     })
 
-    await expect(stageBackup(buffer!, { password: 'wrong-password' })).rejects.toThrow(ActionFailure)
+    await expect(stageBackup(buffer!, { password: 'wrong-password' })).rejects.toThrow(DomainError)
 
     const staged = await stageBackup(buffer!, { password: 'correct horse battery staple' })
     try {
@@ -265,7 +265,7 @@ describe('encrypted backups', () => {
       const { fileName } = await createBackup(db, null, { passwordOverride: 'one-off-password' })
       const buffer = mem.store.get(`backup/${fileName}`)?.body
       expect(buffer).toBeDefined()
-      await expect(stageBackup(buffer!, { password: 'settings-password' })).rejects.toThrow(ActionFailure)
+      await expect(stageBackup(buffer!, { password: 'settings-password' })).rejects.toThrow(DomainError)
       const staged = await stageBackup(buffer!, { password: 'one-off-password' })
       rmSync(staged.dir, { recursive: true, force: true })
       expect(staged.content).not.toBeNull()

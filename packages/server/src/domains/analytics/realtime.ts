@@ -3,7 +3,7 @@ import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
 
 import { queryRealtimeTail } from '@kobato/db/duckdb/queries/realtime'
 import { acquireRealtimeConnection } from '@kobato/server/domains/analytics/realtime-connections'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const POLL_INTERVAL_MS = 2_000
@@ -28,7 +28,7 @@ export function realtimeEventBatches(
 ): AsyncGenerator<RealtimeEvent[], void, void> {
   const releaseConnection = acquireRealtimeConnection(connectionKey)
   if (releaseConnection === null) {
-    throw new ActionFailure(429, descriptorFor('error.api.rateLimited'))
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('error.api.rateLimited'))
   }
   let lastSeen = since === undefined ? new Date(Date.now() - 60_000) : new Date(since)
   if (Number.isNaN(lastSeen.getTime())) {

@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { MiddlewareHandler } from 'hono'
 
-import { localizedHttpException } from '@kobato/server/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 const DEFAULT_TIMEOUT_MS = 30_000
 
@@ -34,14 +34,14 @@ export function requestTimeout(timeoutMs = DEFAULT_TIMEOUT_MS): MiddlewareHandle
       await next()
     } catch (err) {
       if (timedOut()) {
-        throw localizedHttpException(503, 'error.api.timeout')
+        throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('error.api.timeout'))
       }
       throw err
     } finally {
       clearTimeout(timer)
     }
     if (timedOut() && c.error !== undefined) {
-      throw localizedHttpException(503, 'error.api.timeout')
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('error.api.timeout'))
     }
   }
 }

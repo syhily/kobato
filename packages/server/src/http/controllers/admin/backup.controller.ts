@@ -13,7 +13,6 @@ import {
   resolveStoredEncryptionPassword,
 } from '@kobato/server/domains/backup/backup'
 import {
-  BackupPasswordError,
   EncryptedBackupPasswordRequired,
   restoreFromStagedBackup,
   stageBackup,
@@ -36,7 +35,7 @@ import {
 } from '@kobato/server/domains/backup/upload-restore'
 import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { nodeStreamToWeb } from '@kobato/server/infra/node-streams'
 import { tryBackupRestorePasswordRateLimit } from '@kobato/server/infra/rate-limit'
@@ -69,14 +68,14 @@ const decryptImpl = implementForAccess({ uploadRestoreDecrypt: adminBackupContra
 
 function assertValidBackupKey(key: string): void {
   if (!isValidBackupKey(key)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.invalidKey'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.invalidKey'))
   }
 }
 
 function assertRestoreNotRunning(): void {
   const phase = peekRestoreJobPhase().phase
   if (phase === 'draining' || phase === 'restoring') {
-    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+    throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
   }
 }
 
@@ -120,7 +119,7 @@ const restore = impl.restore.handler(async ({ input, context }) => {
   if (encrypted && explicitPassword !== null) {
     const passwordLimit = await tryBackupRestorePasswordRateLimit(context.viewer.id, input.key)
     if (passwordLimit.exceeded) {
-      throw new ActionFailure(429, descriptorFor('backup.error.passwordAttempts'))
+      throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('backup.error.passwordAttempts'))
     }
   }
 
@@ -140,7 +139,12 @@ const restore = impl.restore.handler(async ({ input, context }) => {
         rmSync(error.dir, { recursive: true, force: true })
         return null
       }
-      if (encrypted && explicitPassword === null && error instanceof BackupPasswordError) {
+      if (
+        encrypted &&
+        explicitPassword === null &&
+        error instanceof DomainError &&
+        error.descriptor.messageKey === 'backup.error.passwordWrong'
+      ) {
         return null
       }
       throw error
@@ -165,7 +169,7 @@ const restore = impl.restore.handler(async ({ input, context }) => {
     }
   })
   if (outcome === 'busy') {
-    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+    throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
   }
   if (outcome === 'declined') {
     return { passwordRequired: true }
@@ -205,7 +209,7 @@ const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context, 
     afterReopen: recordRestoredAudit(context),
   })
   if (outcome === 'busy') {
-    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+    throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
   }
   return { accepted: true as const }
 })

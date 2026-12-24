@@ -3,7 +3,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { onErrorHandler } from '@kobato/server/http/errors'
-import { ActionFailure, descriptorFor, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
@@ -109,9 +109,9 @@ describe('server/http/errors — onErrorHandler', () => {
     expect(res.body.error.message).toBe('bad：invalid')
   })
 
-  it('translates an ActionFailure descriptor and keeps its issues on the wire', async () => {
+  it('translates an DomainError descriptor and keeps its issues on the wire', async () => {
     const res = await run(
-      new ActionFailure(429, descriptorFor('error.api.invalidInput'), [{ message: 'dup', path: ['a'] }]),
+      new DomainError('TOO_MANY_REQUESTS', descriptorFor('error.api.invalidInput'), [{ message: 'dup', path: ['a'] }]),
     )
     expect(res.status).toBe(429)
     expect(res.body.error.code).toBe('TOO_MANY_REQUESTS')
@@ -125,9 +125,11 @@ describe('server/http/errors — onErrorHandler', () => {
     })
   })
 
-  it('appends ActionFailure headers onto the response', async () => {
+  it('appends DomainError headers onto the response', async () => {
     const res = await run(
-      new ActionFailure(429, rawMessageDescriptor('slow down'), undefined, { 'X-RateLimit': '100' }),
+      new DomainError('TOO_MANY_REQUESTS', rawMessageDescriptor('slow down'), undefined, {
+        headers: { 'X-RateLimit': '100' },
+      }),
     )
     expect(res.status).toBe(429)
     expect(res.header('X-RateLimit')).toBe('100')

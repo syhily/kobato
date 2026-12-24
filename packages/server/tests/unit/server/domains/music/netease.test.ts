@@ -170,7 +170,7 @@ describe('neteaseProvider resolveAudioUrl', () => {
     vi.unstubAllGlobals()
   })
 
-  it('throws ActionFailure when no URL available', async () => {
+  it('throws DomainError when no URL available', async () => {
     mockFetch({ data: [{ url: '', size: 0, br: 0 }] })
 
     await expect(neteaseProvider.resolveAudioUrl(makeTrack({ urlId: '505' }))).rejects.toMatchObject({
@@ -179,7 +179,7 @@ describe('neteaseProvider resolveAudioUrl', () => {
     vi.unstubAllGlobals()
   })
 
-  it('throws ActionFailure when data is absent', async () => {
+  it('throws DomainError when data is absent', async () => {
     mockFetch({})
 
     await expect(neteaseProvider.resolveAudioUrl(makeTrack({ urlId: '505' }))).rejects.toMatchObject({

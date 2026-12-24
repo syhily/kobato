@@ -20,10 +20,10 @@ import {
   stagedUploadProcedures,
   stagedUploadTicket,
 } from '@kobato/server/http/controllers/uploads-shared'
-import { implementForAccess, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { sha256 } from '@kobato/server/infra/crypto/tokens'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 
@@ -110,7 +110,7 @@ const restoreImpl = implementForAccess({ restore: accountSetupContract.restore }
 const restore = restoreImpl.restore.handler(async ({ input, context, signal }) => {
   const restorePhase = peekRestoreJobPhase().phase
   if (restorePhase === 'draining' || restorePhase === 'restoring') {
-    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+    throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
   }
   const rawPassword = input.password?.trim() ?? ''
   const { staged, fileName } = await claimStagedUpload(
@@ -129,7 +129,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context, signal }) =
     },
   )
   if ('encrypted' in staged) {
-    throw new ActionFailure(400, descriptorFor('backup.error.passwordMissingUpload'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordMissingUpload'))
   }
   return restoreSetupUploadedBackup(staged, fileName, async (db) => {
     const admin = await findFirstAdminUser(db)
@@ -163,7 +163,7 @@ const createUploadImpl = uploadsImpl.use(rateLimitByIp('setupUploadCreate', { wi
 
 const createUpload = createUploadImpl.create.handler(async ({ input, context }) => {
   if (input.file.byteLength > BACKUP_FILE_MAX_BYTES) {
-    throw localizedOrpcErrorDescriptor(context, 'PAYLOAD_TOO_LARGE', descriptorFor('backup.error.uploadTooLarge'))
+    throw new DomainError('PAYLOAD_TOO_LARGE', descriptorFor('backup.error.uploadTooLarge'))
   }
   const record = await admitStagedUpload(context, {
     scope: 'account-setup',

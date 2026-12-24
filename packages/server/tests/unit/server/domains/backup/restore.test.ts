@@ -5,7 +5,7 @@ import {
   decompressedSizeGuard,
   stageBackup,
 } from '@kobato/server/domains/backup/restore'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { extractBackupFile, unpackBackupPayload, packTar } from '@kobato/server/tests/utils/backup-buffer'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { Readable } from 'node:stream'
@@ -97,17 +97,17 @@ describe('services/backup — unpackBackupPayload', () => {
   })
 
   it('rejects a payload without the SQLite magic header', () => {
-    expect(() => unpackBackupPayload(Buffer.from('not a database at all'))).toThrow(ActionFailure)
+    expect(() => unpackBackupPayload(Buffer.from('not a database at all'))).toThrow(DomainError)
     expect(() => unpackBackupPayload(Buffer.from('not a database at all'))).toThrow('SQLite')
   })
 
   it('rejects an empty payload', () => {
-    expect(() => unpackBackupPayload(Buffer.alloc(0))).toThrow(ActionFailure)
+    expect(() => unpackBackupPayload(Buffer.alloc(0))).toThrow(DomainError)
   })
 
   it('rejects an oversize payload', () => {
     const big = Buffer.concat([SQLITE_HEADER, Buffer.alloc(501 * 1024 * 1024, 0)])
-    expect(() => unpackBackupPayload(big)).toThrow(ActionFailure)
+    expect(() => unpackBackupPayload(big)).toThrow(DomainError)
   })
 })
 
@@ -124,7 +124,7 @@ describe('services/backup — stageBackup streaming size guard', () => {
 
   it('aborts a gzip stream whose decompressed size exceeds the cap, without staging it in full', async () => {
     const zipped = await gzipBytes(fakeSqliteFile(4096))
-    await expect(stageBackup(Readable.from(zipped), { maxBytes: 1024 })).rejects.toThrow(ActionFailure)
+    await expect(stageBackup(Readable.from(zipped), { maxBytes: 1024 })).rejects.toThrow(DomainError)
     await expect(stageBackup(Readable.from(zipped), { maxBytes: 1024 })).rejects.toMatchObject({
       descriptor: { messageKey: 'backup.error.fileTooLarge' },
     })
@@ -142,7 +142,7 @@ describe('services/backup — stageBackup streaming size guard', () => {
           }
         },
       ),
-    ).rejects.toThrow(ActionFailure)
+    ).rejects.toThrow(DomainError)
     await expect(
       pipeline(
         Readable.from([Buffer.alloc(64), Buffer.alloc(64)]),
@@ -190,7 +190,7 @@ describe('services/backup — stageBackup config entry', () => {
       { name: 'kobato.db', data: fakeSqliteFile() },
       { name: 'kobato.config.json', data: Buffer.from('not json at all') },
     ])
-    await expect(stageBackup(archive)).rejects.toThrow(ActionFailure)
+    await expect(stageBackup(archive)).rejects.toThrow(DomainError)
     await expect(stageBackup(archive)).rejects.toMatchObject({
       descriptor: { messageKey: 'backup.error.configNotJson' },
     })
@@ -223,9 +223,9 @@ describe('services/backup — stageBackup encrypted archives', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it('rejects a wrong password as a 400 ActionFailure and sweeps the staged dir', async () => {
+  it('rejects a wrong password as a 400 DomainError and sweeps the staged dir', async () => {
     const encrypted = await encryptBytes(await gzipBytes(fakeSqliteFile()), 'right-password')
-    await expect(stageBackup(encrypted, { password: 'wrong-password' })).rejects.toThrow(ActionFailure)
+    await expect(stageBackup(encrypted, { password: 'wrong-password' })).rejects.toThrow(DomainError)
     await expect(stageBackup(encrypted, { password: 'wrong-password' })).rejects.toMatchObject({
       descriptor: { messageKey: 'backup.error.passwordWrong' },
     })

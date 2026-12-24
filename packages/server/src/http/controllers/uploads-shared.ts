@@ -1,9 +1,9 @@
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { uploadChunkSize } from '@kobato/api/contracts/primitives'
-import { localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { tusRequestBody } from '@kobato/server/http/plugins/tus-upload-handler-plugin'
 import { resolveMaxBodySize } from '@kobato/server/http/request/max-body-size'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   StagedUploadAdmissionError,
@@ -41,10 +41,10 @@ async function withStagedUploadAccess<T>(
       access.id,
       async (record) => {
         if (record === null || record.scope !== access.scope || record.ownerKey !== access.ownerKey) {
-          throw localizedOrpcError(context, 'NOT_FOUND', 'uploads.error.notFound')
+          throw new DomainError('NOT_FOUND', descriptorFor('uploads.error.notFound'))
         }
         if (Date.parse(record.expiresAt) <= Date.now()) {
-          throw localizedOrpcError(context, 'GONE', 'uploads.error.expired')
+          throw new DomainError('GONE', descriptorFor('uploads.error.expired'))
         }
         return run(record, signal)
       },
@@ -53,24 +53,24 @@ async function withStagedUploadAccess<T>(
   } catch (error) {
     if (error instanceof StagedUploadAppendError) {
       if (error.reason === 'over_length') {
-        throw localizedOrpcError(context, 'PAYLOAD_TOO_LARGE', 'uploads.error.overLength')
+        throw new DomainError('PAYLOAD_TOO_LARGE', descriptorFor('uploads.error.overLength'))
       }
       log.debug('Staged upload append hit the idle timeout', {
         id: access.id,
         scope: access.scope,
         reason: error.reason,
       })
-      throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'error.api.timeout')
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('error.api.timeout'))
     }
     if (error instanceof StagedUploadBusyError) {
-      throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'uploads.error.busy')
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('uploads.error.busy'))
     }
     if (error instanceof HTTPException && error.status === 413) {
-      throw localizedOrpcError(context, 'PAYLOAD_TOO_LARGE', 'error.api.payloadTooLarge')
+      throw new DomainError('PAYLOAD_TOO_LARGE', descriptorFor('error.api.payloadTooLarge'))
     }
     if (!(error instanceof ORPCError) && signal.aborted) {
       log.debug('Staged upload request ended before its body settled', { id: access.id, scope: access.scope })
-      throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'error.api.timeout')
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('error.api.timeout'))
     }
     throw error
   }
@@ -78,7 +78,7 @@ async function withStagedUploadAccess<T>(
 
 function ensureAppendOffset(context: HandlerContext, record: StagedUploadRecord, offset: number): void {
   if (offset !== record.size) {
-    throw localizedOrpcError(context, 'CONFLICT', 'uploads.error.offsetMismatch')
+    throw new DomainError('CONFLICT', descriptorFor('uploads.error.offsetMismatch'))
   }
 }
 
@@ -92,7 +92,7 @@ function ensureContentLengthFits(context: HandlerContext, record: StagedUploadRe
     return
   }
   if (record.size + contentLength > record.payload.file.byteLength) {
-    throw localizedOrpcError(context, 'PAYLOAD_TOO_LARGE', 'uploads.error.overLength')
+    throw new DomainError('PAYLOAD_TOO_LARGE', descriptorFor('uploads.error.overLength'))
   }
 }
 
@@ -113,10 +113,9 @@ export async function admitStagedUpload(
     return await createStagedUpload(input)
   } catch (error) {
     if (error instanceof StagedUploadAdmissionError) {
-      throw localizedOrpcError(
-        context,
+      throw new DomainError(
         'TOO_MANY_REQUESTS',
-        error.reason === 'owner_cap' ? 'uploads.error.tooManyPending' : 'uploads.error.stagingFull',
+        descriptorFor(error.reason === 'owner_cap' ? 'uploads.error.tooManyPending' : 'uploads.error.stagingFull'),
       )
     }
     throw error
@@ -168,7 +167,7 @@ export function stagedUploadProcedures<C extends HandlerContext>(
         ensureAppendOffset(context, record, input.offset)
         const body = tusRequestBody(context)
         if (body === undefined) {
-          throw localizedOrpcError(context, 'BAD_REQUEST', 'error.api.badRequest')
+          throw new DomainError('BAD_REQUEST', descriptorFor('error.api.badRequest'))
         }
         const offset = await appendStagedUpload(record, body, pumpSignal)
         await appendedUploadExpires(context, record)

@@ -5,12 +5,12 @@ import { parseCommentTokensCookie } from '@kobato/server/domains/engagement/comm
 import {
   commentTokenCookie,
   implementForAccess,
-  orpcInputValidationInterceptor,
+  domainErrorBoundaryInterceptor,
   passkeyGuard,
   rateLimitByIp,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
-import { ActionFailure, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { listRateLimitKeys, clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -40,7 +40,7 @@ const router = pingImpl.router({
 })
 
 const handler = new RPCHandler(router, {
-  clientInterceptors: [orpcInputValidationInterceptor],
+  clientInterceptors: [domainErrorBoundaryInterceptor],
   plugins: [new RateLimitHandlerPlugin()],
 })
 
@@ -197,7 +197,9 @@ const failingContract = {
 const failingImpl = implementForAccess(failingContract, 'public')
 const failingRouter = failingImpl.router({
   actionFailure: failingImpl.actionFailure.handler(() => {
-    throw new ActionFailure(429, rawMessageDescriptor('slow down'), [{ message: 'dup' }], { 'Retry-After': '30' })
+    throw new DomainError('TOO_MANY_REQUESTS', rawMessageDescriptor('slow down'), [{ message: 'dup' }], {
+      headers: { 'Retry-After': '30' },
+    })
   }),
   domainError: failingImpl.domainError.handler(() => {
     throw new DomainError('BAD_REQUEST', rawMessageDescriptor('bad patch'), [{ message: 'unknown key', path: ['seo'] }])
@@ -234,7 +236,7 @@ describe('domainErrorGuard translation', () => {
     expect(body.json.data.issues[0]).toMatchObject({ path: ['msg'] })
   })
 
-  it('forwards ActionFailure status, summarized message, and the descriptor data', async () => {
+  it('forwards DomainError status, summarized message, and the descriptor data', async () => {
     const ctx = makePublicCtx()
     await expect(call(failingRouter.actionFailure, {}, { context: ctx })).rejects.toMatchObject({
       code: 'TOO_MANY_REQUESTS',
@@ -310,7 +312,7 @@ describe('domainErrorGuard translation', () => {
   })
 })
 
-describe('orpcInputValidationInterceptor', () => {
+describe('domainErrorBoundaryInterceptor', () => {
   it('rethrows an oRPC validation error whose data carries no issue array, unchanged', async () => {
     const original = new ORPCError('BAD_REQUEST', {
       message: 'validation failed elsewhere',
@@ -319,7 +321,7 @@ describe('orpcInputValidationInterceptor', () => {
     })
 
     await expect(
-      orpcInputValidationInterceptor({ context: makePublicCtx(), next: () => Promise.reject(original) }),
+      domainErrorBoundaryInterceptor({ context: makePublicCtx(), next: () => Promise.reject(original) }),
     ).rejects.toBe(original)
   })
 

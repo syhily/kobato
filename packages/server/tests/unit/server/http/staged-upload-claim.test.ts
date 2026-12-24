@@ -2,7 +2,7 @@ import { UPLOAD_TURN_WAIT_MS } from '@kobato/api/contracts/primitives'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { adminUploadsRouter } from '@kobato/server/http/controllers/admin/uploads.controller'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createStagedUpload, readStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -91,7 +91,7 @@ describe('claimStagedUpload — claim checks', () => {
       claimStagedUpload(ctx, { id, scope: 'admin', kind: 'backup', ownerKey: 'someone-else' }, async () => 'never'),
     ).rejects.toMatchObject({
       code: 'NOT_FOUND',
-      data: { descriptor: { messageKey: 'uploads.error.notFound' } },
+      descriptor: { messageKey: 'uploads.error.notFound' },
     })
     expect(await readStagedUpload(id)).not.toBeNull()
   })
@@ -113,7 +113,7 @@ describe('claimStagedUpload — claim checks', () => {
       claimStagedUpload(ctx, { id, scope: 'admin', kind: 'backup', ownerKey: OWNER }, async () => 'never'),
     ).rejects.toMatchObject({
       code: 'GONE',
-      data: { descriptor: { messageKey: 'uploads.error.expired' } },
+      descriptor: { messageKey: 'uploads.error.expired' },
     })
     expect(await readStagedUpload(id)).not.toBeNull()
   })
@@ -131,7 +131,7 @@ describe('claimStagedUpload — claim checks', () => {
       claimStagedUpload(ctx, { id: record.id, scope: 'admin', kind: 'backup', ownerKey: OWNER }, async () => 'never'),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
-      data: { descriptor: { messageKey: 'uploads.error.incomplete' } },
+      descriptor: { messageKey: 'uploads.error.incomplete' },
     })
     expect(await readStagedUpload(record.id)).not.toBeNull()
   })
@@ -147,7 +147,7 @@ describe('claimStagedUpload — claim checks', () => {
       ),
     ).rejects.toMatchObject({
       code: 'FORBIDDEN',
-      data: { descriptor: { messageKey: 'error.api.insufficientPermissions' } },
+      descriptor: { messageKey: 'error.api.insufficientPermissions' },
     })
     const record = await readStagedUpload(id)
     expect(record).not.toBeNull()
@@ -162,7 +162,7 @@ describe('claimStagedUpload — claim checks', () => {
       claimStagedUpload(ctx, { id, scope: 'admin', kind: 'backup', ownerKey: OWNER }, async () => 'never'),
     ).rejects.toMatchObject({
       code: 'SERVICE_UNAVAILABLE',
-      data: { descriptor: { messageKey: 'uploads.error.busy' } },
+      descriptor: { messageKey: 'uploads.error.busy' },
     })
     await vi.advanceTimersByTimeAsync(UPLOAD_TURN_WAIT_MS)
     await waiting
@@ -184,7 +184,7 @@ describe('claimStagedUpload — claim checks', () => {
     controller.abort(new Error('request aborted'))
     await expect(waiting).rejects.toMatchObject({
       code: 'SERVICE_UNAVAILABLE',
-      data: { descriptor: { messageKey: 'error.api.timeout' } },
+      descriptor: { messageKey: 'error.api.timeout' },
     })
 
     holder.release()
@@ -205,14 +205,14 @@ describe('claimStagedUpload — completion outcomes', () => {
     expect(await readStagedUpload(id)).toBeNull()
   })
 
-  it('consumes the upload on a definitive ActionFailure', async () => {
+  it('consumes the upload on a definitive DomainError', async () => {
     const id = await stageCompleteBackup()
 
     await expect(
       claimStagedUpload(ctx, { id, scope: 'admin', kind: 'backup', ownerKey: OWNER }, async () => {
-        throw new ActionFailure(400, descriptorFor('branding.error.unknownSlot'))
+        throw new DomainError('BAD_REQUEST', descriptorFor('branding.error.unknownSlot'))
       }),
-    ).rejects.toBeInstanceOf(ActionFailure)
+    ).rejects.toBeInstanceOf(DomainError)
     expect(await readStagedUpload(id)).toBeNull()
   })
 

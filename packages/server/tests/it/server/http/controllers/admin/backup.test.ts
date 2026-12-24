@@ -19,7 +19,7 @@ import {
 import { resetStagingProgress } from '@kobato/server/domains/backup/restore-progress'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
 import { setEnginePathsOverride } from '@kobato/server/infra/db/paths'
-import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { rawMessageDescriptor, DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
@@ -493,7 +493,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     try {
       stageBackup.mockImplementationOnce(async (source: unknown) => {
         destroyStageSource(source)
-        throw new restoreModule.BackupPasswordError()
+        throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordWrong'))
       })
       await expect(
         call(
@@ -521,7 +521,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     try {
       stageBackup.mockImplementationOnce(async (source: unknown) => {
         destroyStageSource(source)
-        throw new ActionFailure(400, rawMessageDescriptor('备份归档中缺少内容数据库 kobato.db'))
+        throw new DomainError('BAD_REQUEST', rawMessageDescriptor('备份归档中缺少内容数据库 kobato.db'))
       })
       await expect(
         call(

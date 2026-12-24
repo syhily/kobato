@@ -107,7 +107,6 @@ const SAFE_ERROR_TYPES: ReadonlySet<string> = new Set([
   'ORPCError',
   'HTTPException',
   'DomainError',
-  'ActionFailure',
 ])
 
 const STABLE_CODE_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,63}$/

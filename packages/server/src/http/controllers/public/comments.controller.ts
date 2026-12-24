@@ -26,10 +26,10 @@ import {
   commentPostRateLimit,
   commentTokenCookie,
   implementForAccess,
-  localizedOrpcError,
   rateLimitByIp,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
 
@@ -43,7 +43,7 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
   if (!isAdmin) {
     const byEmail = await tryCommentPostRateLimitByEmail(input.email)
     if (byEmail.exceeded) {
-      throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'error.api.rateLimited')
+      throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('error.api.rateLimited'))
     }
   }
   const commentPayload: CommentReq = {
@@ -89,7 +89,7 @@ const loadCommentsHandler = impl.loadComments.handler(async ({ input, context })
   const target = await resolveEntityTargetByKey(context.db, input.page_key)
   const comments = await loadComments(context.db, context.session, target, input.offset, { settings: context.settings })
   if (comments === null) {
-    throw localizedOrpcError(context, 'BAD_GATEWAY', 'comments.error.serverUnavailable')
+    throw new DomainError('BAD_GATEWAY', descriptorFor('comments.error.serverUnavailable'))
   }
   const items = await parseComments(comments.comments)
   const next =
@@ -104,7 +104,7 @@ const edit = impl
     const sessionUser = context.viewer ?? undefined
     const { ok, cleaned } = await verifyCommentAccess(context.db, context.commentTokens.cookie, input.rid, sessionUser)
     if (!ok) {
-      throw localizedOrpcError(context, 'FORBIDDEN', 'comments.error.editForbidden')
+      throw new DomainError('FORBIDDEN', descriptorFor('comments.error.editForbidden'))
     }
     context.commentTokens.refreshed = cleaned
     const updated = await applyOwnCommentEdit(

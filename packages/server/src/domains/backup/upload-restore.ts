@@ -9,7 +9,6 @@ import {
 } from '@kobato/server/domains/backup/pending-uploads'
 import {
   assertStagedBackupContainsAdmin,
-  BackupPasswordError,
   EncryptedBackupPasswordRequired,
   restoreFromStagedBackup,
   stageBackup,
@@ -20,7 +19,7 @@ import {
   endStagingProgress,
   reportStagingProgress,
 } from '@kobato/server/domains/backup/restore-progress'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { nodeReadableFromFetchBody } from '@kobato/server/infra/http/web-stream'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createReadStream, rmSync } from 'node:fs'
@@ -57,7 +56,7 @@ export async function stageUploadedBackup(
     if (error instanceof EncryptedBackupPasswordRequired) {
       if (options.parkEncrypted === false) {
         rmSync(error.dir, { recursive: true, force: true })
-        throw new ActionFailure(400, descriptorFor('backup.error.passwordMissingUpload'))
+        throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordMissingUpload'))
       }
       try {
         const token = parkEncryptedUpload({ dir: error.dir, uploadPath: error.uploadPath, fileName: file.name })
@@ -67,10 +66,10 @@ export async function stageUploadedBackup(
         throw parkError
       }
     }
-    if (error instanceof ActionFailure) {
+    if (error instanceof DomainError) {
       throw error
     }
-    throw new ActionFailure(400, descriptorFor('backup.error.invalidFile'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.invalidFile'))
   } finally {
     if (progressOwned) {
       endStagingProgress()
@@ -81,7 +80,7 @@ export async function stageUploadedBackup(
       await assertStagedBackupContainsAdmin(staged)
     } catch {
       rmSync(staged.dir, { recursive: true, force: true })
-      throw new ActionFailure(400, descriptorFor('backup.error.invalidFileNoAdmin'))
+      throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.invalidFileNoAdmin'))
     }
   }
   return staged
@@ -129,7 +128,7 @@ export async function restoreSetupUploadedBackup(
   }))
   if (outcome === 'busy') {
     rmSync(staged.dir, { recursive: true, force: true })
-    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+    throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
   }
   return { accepted: true }
 }
@@ -140,18 +139,18 @@ export async function decryptParkedUploadAndRestore(
 ): Promise<{ accepted: true }> {
   const { token, password } = input
   if (token === '' || password === '') {
-    throw new ActionFailure(400, descriptorFor('backup.error.passwordMissing'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordMissing'))
   }
   if (password.length > 512) {
-    throw new ActionFailure(400, descriptorFor('backup.error.passwordTooLong'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.passwordTooLong'))
   }
 
   const claim = claimEncryptedUploadForDecrypt(token)
   if (!claim.ok) {
     if (claim.reason === 'in-flight') {
-      throw new ActionFailure(409, descriptorFor('backup.error.decryptInProgress'))
+      throw new DomainError('CONFLICT', descriptorFor('backup.error.decryptInProgress'))
     }
-    throw new ActionFailure(410, descriptorFor('backup.error.uploadExpired'))
+    throw new DomainError('GONE', descriptorFor('backup.error.uploadExpired'))
   }
   const parked = claim.entry
 
@@ -167,14 +166,14 @@ export async function decryptParkedUploadAndRestore(
           : undefined,
       })
     } catch (error) {
-      if (error instanceof BackupPasswordError) {
+      if (error instanceof DomainError && error.descriptor.messageKey === 'backup.error.passwordWrong') {
         fate = 'keep'
         throw error
       }
-      if (error instanceof ActionFailure) {
-        throw new ActionFailure(410, error.descriptor, error.issues)
+      if (error instanceof DomainError) {
+        throw new DomainError('GONE', error.descriptor, error.issues)
       }
-      throw new ActionFailure(410, descriptorFor('backup.error.invalidFileReupload'))
+      throw new DomainError('GONE', descriptorFor('backup.error.invalidFileReupload'))
     } finally {
       if (progressOwned) {
         endStagingProgress()
@@ -185,13 +184,13 @@ export async function decryptParkedUploadAndRestore(
       await assertStagedBackupContainsAdmin(staged)
     } catch {
       rmSync(staged.dir, { recursive: true, force: true })
-      throw new ActionFailure(410, descriptorFor('backup.error.invalidFileNoAdminReupload'))
+      throw new DomainError('GONE', descriptorFor('backup.error.invalidFileNoAdminReupload'))
     }
 
     const outcome = await startRestoreFromStaged(staged, parked.fileName, { afterReopen: options.afterReopen })
     if (outcome === 'busy') {
       fate = 'keep'
-      throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+      throw new DomainError('CONFLICT', descriptorFor('backup.error.restoreRunning'))
     }
     return { accepted: true }
   } finally {

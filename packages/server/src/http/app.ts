@@ -13,7 +13,7 @@ import {
   kobatoCsrfInterceptor,
   kobatoRpcTimeoutMs,
   kobatoTimeoutInterceptor,
-  orpcInputValidationInterceptor,
+  domainErrorBoundaryInterceptor,
 } from '@kobato/server/http/orpc-base'
 import { TusUploadHandlerPlugin } from '@kobato/server/http/plugins/tus-upload-handler-plugin'
 import { createPublicResourcesApp } from '@kobato/server/http/public-resources'
@@ -31,8 +31,8 @@ import { Hono, type Context } from 'hono'
 
 const handler = new RPCHandler(apiRouter, {
   allowMethods: isAllowedKobatoRpcMethod,
-  clientInterceptors: [orpcInputValidationInterceptor],
-  interceptors: [kobatoTimeoutInterceptor, kobatoCsrfInterceptor],
+  clientInterceptors: [domainErrorBoundaryInterceptor],
+  interceptors: [domainErrorBoundaryInterceptor, kobatoTimeoutInterceptor, kobatoCsrfInterceptor],
   plugins: [
     new GetMethodCsrfProtectionHandlerPlugin(),
     new SignalSyncHandlerPlugin(),

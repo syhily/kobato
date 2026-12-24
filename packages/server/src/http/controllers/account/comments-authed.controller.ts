@@ -11,7 +11,8 @@ import {
 } from '@kobato/server/domains/engagement/comments/moderate'
 import { asCommentItemWire } from '@kobato/server/domains/engagement/comments/projection'
 import { toActor } from '@kobato/server/domains/identity/service'
-import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementForAccess(commentsAuthedContract, 'authenticated')
 
@@ -52,7 +53,7 @@ const resolveEntity = impl.resolveEntity.handler(async ({ input, context }) => {
 const updateOwn = impl.updateOwn.handler(async ({ input, context }) => {
   const commentId = input.commentId ? idFromString(input.commentId) : 0
   if (commentId === 0) {
-    throw localizedOrpcError(context, 'BAD_REQUEST', 'comments.error.commentIdRequired')
+    throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.commentIdRequired'))
   }
   const siteIdentity = requireBlogSettingsSection('siteIdentity', context.settings)
   const updated = await editOwnComment(

@@ -17,7 +17,7 @@ import { createBackupCipher } from '@kobato/server/domains/backup/crypto'
 import { createTarReadStream } from '@kobato/server/domains/backup/tar'
 import { CONFIG_FILE_NAME, resolveConfigFilePath } from '@kobato/server/infra/config'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { ActionFailure, DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { activeBackend, allBackends, backendFor } from '@kobato/server/infra/storage/registry'
 import { randomBytes } from 'node:crypto'
@@ -304,10 +304,10 @@ function parseOffset(token: string | undefined): number | null {
 export async function getBackupBuffer(db: Database, timestamp: string): Promise<Buffer> {
   const row = await findBackupByTimestamp(db, timestamp)
   if (row === null) {
-    throw new ActionFailure(404, descriptorFor('backup.error.notFound'))
+    throw new DomainError('NOT_FOUND', descriptorFor('backup.error.notFound'))
   }
   if (!isValidBackupStoragePath(row.storagePath)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.storagePathRead'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.storagePathRead'))
   }
   return backendFor(row.storageDriver).get(row.storagePath)
 }
@@ -318,10 +318,10 @@ export async function getBackupStream(
 ): Promise<{ stream: Readable; byteSize: number; encrypted: boolean; fileName: string }> {
   const row = await findBackupByTimestamp(db, timestamp)
   if (row === null) {
-    throw new ActionFailure(404, descriptorFor('backup.error.notFound'))
+    throw new DomainError('NOT_FOUND', descriptorFor('backup.error.notFound'))
   }
   if (!isValidBackupStoragePath(row.storagePath)) {
-    throw new ActionFailure(400, descriptorFor('backup.error.storagePathDownload'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.storagePathDownload'))
   }
   const stream = await backendFor(row.storageDriver).getStream(row.storagePath)
   return {
@@ -335,7 +335,7 @@ export async function getBackupStream(
 export async function isBackupEncrypted(db: Database, timestamp: string): Promise<boolean> {
   const row = await findBackupByTimestamp(db, timestamp)
   if (row === null) {
-    throw new ActionFailure(404, descriptorFor('backup.error.notFound'))
+    throw new DomainError('NOT_FOUND', descriptorFor('backup.error.notFound'))
   }
   return isEncryptedBackupKey(row.storagePath)
 }

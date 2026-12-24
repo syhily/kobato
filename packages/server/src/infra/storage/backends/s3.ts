@@ -11,7 +11,7 @@ import type {
 import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy/types'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { ASSETS_STORAGE_TARGET_KEYS } from '@kobato/server/infra/storage/assets-storage-config'
@@ -77,10 +77,10 @@ async function resolveS3Context(options?: { requireEnabled?: boolean }): Promise
   const settings = requireSettingsSection('assets')
   const storage = settings.storage
   if (options?.requireEnabled !== false && !storage.enabled) {
-    throw new ActionFailure(503, descriptorFor('storage.error.disabled'))
+    throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.disabled'))
   }
   if ((storage.secretAccessKey ?? '') === '') {
-    throw new ActionFailure(503, descriptorFor('storage.error.credentialsMissing'))
+    throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.credentialsMissing'))
   }
 
   const fingerprint = fingerprintFor(storage)
@@ -258,7 +258,10 @@ async function getObjectBuffer(ctx: S3StorageContext, key: string, maxSize = MAX
   }
   const contentLength = response.ContentLength
   if (contentLength !== undefined && contentLength > maxSize) {
-    throw new ActionFailure(413, descriptorFor('storage.error.objectTooLarge', { size: contentLength, max: maxSize }))
+    throw new DomainError(
+      'PAYLOAD_TOO_LARGE',
+      descriptorFor('storage.error.objectTooLarge', { size: contentLength, max: maxSize }),
+    )
   }
   const stream = asReadableBody(response.Body)
   const chunks: Buffer[] = []
@@ -268,7 +271,9 @@ async function getObjectBuffer(ctx: S3StorageContext, key: string, maxSize = MAX
       received += chunk.length
       if (received > maxSize) {
         stream.destroy()
-        reject(new ActionFailure(413, descriptorFor('storage.error.objectStreamTooLarge', { max: maxSize })))
+        reject(
+          new DomainError('PAYLOAD_TOO_LARGE', descriptorFor('storage.error.objectStreamTooLarge', { max: maxSize })),
+        )
         return
       }
       chunks.push(chunk)

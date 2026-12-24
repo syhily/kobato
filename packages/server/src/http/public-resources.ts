@@ -27,7 +27,7 @@ import { resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/s
 import { httpStatusOf } from '@kobato/server/http/errors'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
-import { ActionFailure, DomainError, descriptorFor, isKnownError, toWireError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor, isKnownError, toWireError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { BucketRateLimiter, rateLimitIpKey, readBucket, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
@@ -238,7 +238,7 @@ function s3RedirectOrThrow(
     return null
   }
   if (redirect === 'unavailable') {
-    throw new ActionFailure(503, descriptorFor('storage.error.unavailable'))
+    throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.unavailable'))
   }
   return redirectResponse(redirect.location, redirect.cacheControl, { 'X-Content-Type-Options': 'nosniff' })
 }

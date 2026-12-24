@@ -9,7 +9,7 @@ import { isMemberOf, isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { SVG_SLOTS } from '@kobato/server/assets/defaults'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/service'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
@@ -25,7 +25,7 @@ export function isBrandingSlot(value: unknown): value is BrandingSlot {
 
 export function assertBrandingSlot(value: string): BrandingSlot {
   if (!isBrandingSlot(value)) {
-    throw new ActionFailure(400, descriptorFor('branding.error.unknownSlot'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('branding.error.unknownSlot'))
   }
   return value
 }
@@ -82,12 +82,12 @@ function looksLikeSvg(buffer: Buffer): boolean {
 
 function validateSvg(buffer: Buffer): void {
   if (!looksLikeSvg(buffer)) {
-    throw new ActionFailure(400, descriptorFor('assets.error.invalidSvg'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('assets.error.invalidSvg'))
   }
   const text = buffer.toString('utf8')
   for (const pattern of SVG_DANGEROUS) {
     if (pattern.test(text)) {
-      throw new ActionFailure(400, descriptorFor('assets.error.svgScript'))
+      throw new DomainError('BAD_REQUEST', descriptorFor('assets.error.svgScript'))
     }
   }
 }
@@ -116,16 +116,19 @@ function validateBinary(slot: BinarySlot, buffer: Buffer): void {
   const detected = detectBinaryContentType(buffer)
   const expected = SLOT_CONTENT_TYPE[slot]
   if (detected !== expected) {
-    throw new ActionFailure(400, descriptorFor('assets.error.slotFormat', { slot, type: expected }))
+    throw new DomainError('BAD_REQUEST', descriptorFor('assets.error.slotFormat', { slot, type: expected }))
   }
 }
 
 export function ensureMatchesSlot(slot: BrandingSlot, buffer: Buffer): void {
   if (buffer.length === 0) {
-    throw new ActionFailure(400, descriptorFor('common.error.uploadEmpty'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('common.error.uploadEmpty'))
   }
   if (buffer.length > SLOT_MAX_BYTES[slot]) {
-    throw new ActionFailure(400, descriptorFor('assets.error.slotTooLarge', { slot, max: SLOT_MAX_BYTES[slot] }))
+    throw new DomainError(
+      'BAD_REQUEST',
+      descriptorFor('assets.error.slotTooLarge', { slot, max: SLOT_MAX_BYTES[slot] }),
+    )
   }
   if (isSvgSlot(slot)) {
     validateSvg(buffer)

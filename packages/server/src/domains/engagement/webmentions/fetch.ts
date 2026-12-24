@@ -26,17 +26,21 @@ function sourceFetchError(result: SafeFetchFailure): DomainError {
       return new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.fetchInvalidRedirect'))
     case 'dns-failure':
       log.warn('Webmention source DNS resolution failed', { url: result.url, error: result.error })
-      return new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.fetchDnsFailure'), undefined, true)
+      return new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.fetchDnsFailure'), undefined, {
+        retryable: true,
+      })
     case 'timeout':
     case 'fetch-failed':
       log.warn('Webmention source fetch failed', { url: result.url, error: result.error })
-      return new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.fetchUnreachable'), undefined, true)
+      return new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.fetchUnreachable'), undefined, {
+        retryable: true,
+      })
     case 'http-error':
       return new DomainError(
         'BAD_REQUEST',
         descriptorFor('webmentions.error.fetchHttpStatus', { status: result.status }),
         undefined,
-        result.status !== null && result.status >= 500,
+        { retryable: result.status !== null && result.status >= 500 },
       )
     case 'too-large':
       return new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.fetchTooLarge'))

@@ -1,5 +1,5 @@
 import { isOnSiteOrigin, parseAssetUrlPath, type ParsedAssetUrl } from '@kobato/api/floor/assets/asset-url'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 export function getPublicBaseUrl(): string | null {
@@ -39,7 +39,7 @@ export interface ResolveAssetUrlOptions {
 export function resolveAssetUrl(storagePath: string, updatedAtMs?: number, options?: ResolveAssetUrlOptions): string {
   const website = getGeneralWebsite()
   if (website === '') {
-    throw new ActionFailure(503, descriptorFor('storage.error.siteUrlMissing'))
+    throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.siteUrlMissing'))
   }
   let key = trimLeadingSlash(storagePath)
   if (options?.stripPrefix !== undefined && key.startsWith(options.stripPrefix)) {
@@ -53,7 +53,7 @@ export function safeResolveAssetUrl(storagePath: string, updatedAtMs?: number): 
   try {
     return resolveAssetUrl(storagePath, updatedAtMs)
   } catch (error) {
-    if (error instanceof ActionFailure) {
+    if (error instanceof DomainError) {
       return null
     }
     throw error

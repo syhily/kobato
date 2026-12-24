@@ -15,7 +15,7 @@
   文件全量全绿后分 5 commit 提交；M0 盘点已写入 roadmap 并提交于 `f7338d13a`）。
 - **Stage 1 状态**：**已完成**（roadmap M0～M7 全部完成并勾选提交，阶段一于 2026-12-25 完成，立即转入 Stage 2 自主去
   SLOP 循环）
-- **Stage 2 已完成的真实源码迭代数**：`2` / `8`（S1、S2 完成）（下限，达到且全部满足 completionCriterion 才允许
+- **Stage 2 已完成的真实源码迭代数**：`3` / `8`（S1、S2、S3 完成）（下限，达到且全部满足 completionCriterion 才允许
   `UpdateGoal complete`）
 - **累计回退次数**：`0`
 
@@ -35,7 +35,7 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [S3] 维度 C/D（错误控制流与平行抽象） | 目标：业务错误体系统一为单一 `DomainError`（`code` 扩至 `keyof typeof COMMON_ERROR_STATUSES`，携带 `descriptor`/`issues`/`retryable`/`headers`），删除 `ActionFailure`、`LocalizedHttpException`、`localizedHttpException` 及 `BackupPasswordError`/`StorageObjectNotFound`/`EncryptedBackupPasswordRequired` 平行业务错误链（`EncryptedBackupPasswordRequired` 与 `StorageObjectNotFound` 保留为脱离 `ActionFailure` 的纯 infra 内部信号类或直接映射 DomainError）；清除 controller 中 55+ 处 `localizedOrpcError`/`localizedOrpcErrorDescriptor` 直抛（改抛 `DomainError` 由 `domainErrorGuard` 统一翻译为 wire 错误，wire `{ code, message, data: { descriptor } }` 完全不变）；`toWireError`/`isKnownError`/`domainErrorGuard` 消除 `DomainError || ActionFailure` 双分支。外部兼容边界：HTTP/oRPC 状态码、错误 code、message、descriptor、issues、headers、隐私脱敏（`mailFailedRolledBack` 剥离 params）全部保持原样。防复发护栏：架构测试禁 `ActionFailure`/`LocalizedHttpException`/`localizedHttpException`/`localizedOrpcError`/`localizedOrpcErrorDescriptor` 在 domain 与 controller 中 import/调用、禁新增 `extends Error` 业务错误类白名单外类名，附正例 probe。
+（当前无进行中子批次；下一个做 S4：cookieRelay Set-Cookie 语义修复与 wp-decoy/trailing-slash/HSTS 合并，随后进入 A～F 维度轮换自主挖掘）
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -54,12 +54,57 @@
 - Commits：<commit hashes 列表>
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
+### [S3] 业务错误体系统一为单一 `DomainError` 并收敛错误边界翻译（维度 C/D） — 完成于 2026-12-25
+
+- 证据起点：`DomainError`（7 个 code + retryable）、`ActionFailure`（数字 status + headers）、`LocalizedHttpException`（继承
+  Hono `HTTPException`）、`localizedOrpcError`/`localizedOrpcErrorDescriptor`（controller 中 60+ 处手搓 `ORPCError`）四套业务错误并存；
+  `BackupPasswordError`、`StorageObjectNotFound` 继承 `ActionFailure`；`domainErrorGuard`/`toWireError`/`isKnownError` 写多分支
+  `instanceof`；`isKnownError` 靠 `error.cause instanceof ValidationError` 暗号识别校验错误，且 `toWireError` 会把已是 wire 结构的
+  `data.issues` 当原始 `$ZodIssue` 二次转换而丢失 `messageKey`。
+- 改了什么：
+  - **单一 `DomainError`**（`infra/http/errors.ts`）：`DomainErrorCode` 扩到 `keyof typeof COMMON_ERROR_STATUSES`（23 个标准码），新增
+    `.status` getter、`headers` 字段与 `DomainErrorOptions { retryable?, headers? }`（第 4 参，替代原 boolean `retryable` 位置参数）。
+    删除 `ActionFailure` 类（全仓 76 处构造及测试引用迁移为 `DomainError`）、`BackupPasswordError` 子类（改抛 `DomainError` +
+    `descriptor.messageKey === 'backup.error.passwordWrong'` 判别）、`LocalizedHttpException` 与 `localizedHttpException`（
+    `request-timeout.ts` 和 `dynamic-body-limit.ts` 改抛 `DomainError`，`dynamic-body-limit` 默认 `onError` 与测试对齐生产
+    `errorJsonResponse(c, 413, ...)` 契约）。`StorageObjectNotFound` 改为继承 `DomainError`（单一基类）。
+  - **错误边界唯一转换**：删除 controller 与 `staged-upload-claim.ts` 中全部 `localizedOrpcError`/`localizedOrpcErrorDescriptor`
+    直抛（改抛 `new DomainError(code, descriptorFor(key, params))`），`orpc-base.ts` 删除这两个导出函数，收敛出唯一
+    `toLocalizedOrpcError`（处理 `DomainError` → 按 context 本地化翻译 `toWireError` + 透传 `headers` 到 `responseHeaders` →
+    `orpcErrorFromWire`；处理带 `orpcValidationIssues` 的 `ORPCError`）。`domainErrorGuard`（procedure middleware）与
+    `domainErrorBoundaryInterceptor`（server `interceptors` 首位；`clientInterceptors` 亦用同一函数保证测试直接构造 RPCHandler 行为一致）
+    共用这一个函数；`domainErrorGuard` 在 `AUTH_GUARD_CHAINS` 中放到 `requireAuth`/`requireRole` 外层使 auth guard 的 `DomainError`
+    也被统一翻译；`kobatoTimeoutInterceptor`/`kobatoCsrfInterceptor` 自包含地通过 `toLocalizedOrpcError` 输出 `DomainError` 转换结果。
+  - **ratelimit 本地化与 headers 兼得**：`rateLimitMiddleware` 包装 `ratelimit` middleware，仅捕获库默认抛出的无 descriptor
+    `TOO_MANY_REQUESTS` `ORPCError` 并转成带本地化 `descriptor` 的错误，保留 `RateLimitHandlerPlugin` 的 `ratelimit-*`/`Retry-After` 头注入。
+  - **校验错误识别去 cause 暗号**：`orpcValidationIssues` 入参改 `unknown` 并用 `isRecord` 收窄，识别 `cause.issues` 或 `data.issues`
+    数组而不再依赖 `cause instanceof ValidationError`；`isKnownError` 与 `toWireError` 的 `ORPCError` 分支统一以
+    `orpcValidationIssues(error) !== undefined` 判定。新增顶层 Zod schema `carriedIssueSchema` 区分已序列化的 `ErrorIssueWire`
+    （保留原 `messageKey`/`params` 重新本地化）与原始 `$ZodIssue`（走 `zodIssueToWire`），消除二次转换丢 `messageKey` 的隐患，全程零 `as`。
+  - **顺带清理手搓审计**：`users.controller.ts` 的 `update`（`user_updated` 含 `details.fields`）和 `clearPasskeys`（`passkeys_cleared`）
+    迁移到契约 `auditMeta`（`packages/api/src/rpc/admin/users.ts`），删除 controller 手搓 `recordAuditEventFromContext`。
+- 量化变化：改动约 90 个文件；净删平行错误类/子类 5 个、`orpc-base.ts` 手搓 ORPCError 导出函数 2 个、controller `localizedOrpcError` 调用 60+ 处。
+- 外部兼容确认：业务错误 wire 结构 `{ error: { code, message, descriptor, issues? } }`（HTTP）和 oRPC `{ code, message, data: { descriptor, issues? } }`
+  及 HTTP 状态码、403/401/404/409/410/413/429/502/503 状态语义、`Retry-After`/`ratelimit-*` 头、本地化文案、`mailFailedRolledBack` 脱敏全部保持不变。
+- 防复发护栏：
+  - 新增 `apps/kobato/tests/arch/s3-domain-error-surface.test.ts`（含正例 probe）：禁 `ActionFailure`/`LocalizedHttpException`/
+    `localizedHttpException`/`localizedOrpcError`/`localizedOrpcErrorDescriptor`/`BackupPasswordError` 任何源码引用；禁 domain/controller
+    出现继承自非 `DomainError` 或白名单外 `extends Error` 的业务错误类（显式白名单 5 个纯内部技术信号类并写明理由）。
+  - 更新 `admin-delete-miss-choreography.test.ts` 探测器匹配 `throw new DomainError`（正例 probe 同步更新），`DELETE_MISS_ALLOWLIST` 清空为 `{}`。
+- 全量验证日志路径与结果：第 1 次 `/tmp/s3-r1.log` 全测试仅 `admin-delete-miss-choreography` 白名单因正则仍 pin `localizedOrpcError` 失败
+  （更新探测器为正则匹配新抛法并顺手迁移 `users.controller` 两处手搓审计）；第 2 次 `/tmp/s3-r2.log` `EXIT=0`，1549 files / 14863 tests
+  全部通过，lint 0 warnings 0 errors，build 全绿。
+- Commits：见本次 git log（`refactor(errors)` 主题提交）。
+
+
+
 ### [S2] 管理面板设置数据源统一 TanStack Query、权限 `handle.minRole` 收敛与 bootstrap 缓存统一（维度 B） — 完成于 2026-12-25
 
 - 证据起点：
   - `routes/admin/settings/layout.tsx` 用 `clientLoader` 拉 `orpc.admin.settings.bootstrap` 经 `<Outlet context>` 传给
-    `SettingsWorkspace`，与组件内 `useQuery` 双轨；`useSettingsCard` 用 `savedSource ?? source` 本地 state 保存响应，同 section
-    其他卡片与页面仍读旧 `bundle`；`useSettingsMutation` 保存响应不含 `masks`，导致 `observability` 密码 mask 跨页不更新。
+    `SettingsWorkspace`，与组件内 `useQuery` 双轨；`useSettingsCard` 用 `savedSource ?? source` 本地 state 保存响应，同
+    section 其他卡片与页面仍读旧 `bundle`；`useSettingsMutation` 保存响应不含 `masks`，导致 `observability` 密码 mask
+    跨页不更新。
   - 20+ 处路由重复 `clientLoader = guardLoader('...')`（`lib/guard-loader.ts`）和 `admin/layout.tsx` 的
     `<Outlet context={{ currentUser }}>` 透传。
   - `lib/root-bootstrap.ts` 用模块级 `inFlight` Promise 手写去重缓存，绕开 TanStack Query cache。
@@ -67,35 +112,47 @@
   - **设置单缓存源**：`AdminSettingsBootstrapOutput.bundle` 契约升级为服务端投影好的 `AdminSettingsBundle`（每 key 对应
     `SectionAdminOutput`，schema 为 `adminSettingsBundleShape`），新增共享纯函数 `projectAdminSettingsBundle`（
     `packages/api/src/floor/settings/projection.ts`），服务端 `bootstrap` controller 与前端共享同一投影逻辑；
-    `section-registry.tsx` 直接消费投影后的 bundle，不再二次投影。`adminSettingsUpdateOutput` 每个分支补 `masks: secretMasksSchema`（工厂函数曾因
-    `zod/no-dynamic-schema-value` 改回 19 个字面量 `z.object`）。`useSettingsMutation` 成功时 `queryClient.setQueryData` 调
-    `applySectionUpdateToBootstrap` 原子更新对应 section 与 `masks`。
+    `section-registry.tsx` 直接消费投影后的 bundle，不再二次投影。`adminSettingsUpdateOutput` 每个分支补
+    `masks: secretMasksSchema`（工厂函数曾因 `zod/no-dynamic-schema-value` 改回 19 个字面量
+    `z.object`）。`useSettingsMutation` 成功时 `queryClient.setQueryData` 调 `applySectionUpdateToBootstrap`
+    原子更新对应 section 与 `masks`。
   - `settings/layout.tsx` 删 `clientLoader` 与 `SettingsOutletContext` 只保留 `<Outlet />` 与 ErrorBoundary；
-    `settings/index.tsx` 的 `clientLoader` 只负责 `queryClient.query` 预热缓存并 `requireRoleFromBootstrap`，组件渲染订阅同一缓存的
-    `SettingsWorkspace`（内部 `useSuspenseQuery(settingsBootstrapQueryOptions)`）。`useSettingsCard` 删除 `savedSource` state，`display` 恒等于 `source`。
-  - **权限收敛**：删除 `lib/guard-loader.ts` 与 21 处纯 guard `clientLoader`，改为路由 `export const handle = { minRole }` +
-    新增 `ui/shell/RouteRoleBoundary.tsx`（读取 `useMatches()` 所有激活 `handle.minRole` 最大值与 fallback 比较；未登录 `<Navigate>` 到
-    `/admin/signin?redirect_to=...`，角色不足渲染 i18n 403 面板）在 `admin/layout.tsx` 与 `editor/layout.tsx` 包裹 `<Outlet />` 统一兜底。
-    带数据 `clientLoader` 的路由保留 loader 内 `requireRoleFromBootstrap`（确保未授权时不发出子 loader RPC），settings/index loader 亦补齐。
-    删掉 `admin/layout.tsx` 的 `<Outlet context={{ currentUser }}>` 及全 `src/` 所有 `useOutletContext` 消费（改读 root bootstrap query cache）。
-  - **root bootstrap 缓存统一**：`root-bootstrap.ts` 导出 `rootBootstrapQueryOptions`（`orpcQuery.public.content.bootstrap.queryOptions`，
-    `staleTime: 30s`），`loadRootBootstrap()` 改用 `queryClient.query({ staleTime: 0 })`（TanStack 原生 in-flight 去重、并发共享、失败不自动重试）；
-    `root.tsx` 使用 `lib/query-client.ts` 的模块级 `queryClient` 实例（不再组件内另建 QueryClient 实例导致 loader 与组件缓存分裂）。
-  - 测试同步：删除 pin 旧 `guardLoader` 的单测，新增 `route-role-boundary.test.tsx` 与 `projection-update-cache.test.ts`；更新
-    `admin-routes.test.tsx`/`editor-routes.test.tsx`/`tree-guards.test.ts`/`root-client-loader.test.ts`/`dashboard.duckdb.test.ts`/`admin-api.duckdb.test.ts` 等。
-- 量化变化：删除 `apps/kobato/src/lib/guard-loader.ts`、`guard-loader.test.ts`；净改约 80 个文件（`SettingsOutletContext`、`guardLoader`、
-  `useOutletContext` 在 `apps/kobato/src` 归零）。
-- 外部兼容确认：admin 设置页 URL 不变；匿名访问 admin/editor 仍重定向 `/admin/signin?redirect_to=<pathname>`；低权限访问受保护路由仍 403；
+    `settings/index.tsx` 的 `clientLoader` 只负责 `queryClient.query` 预热缓存并
+    `requireRoleFromBootstrap`，组件渲染订阅同一缓存的 `SettingsWorkspace`（内部
+    `useSuspenseQuery(settingsBootstrapQueryOptions)`）。`useSettingsCard` 删除 `savedSource` state，`display` 恒等于
+    `source`。
+  - **权限收敛**：删除 `lib/guard-loader.ts` 与 21 处纯 guard `clientLoader`，改为路由
+    `export const handle = { minRole }` + 新增 `ui/shell/RouteRoleBoundary.tsx`（读取 `useMatches()` 所有激活
+    `handle.minRole` 最大值与 fallback 比较；未登录 `<Navigate>` 到 `/admin/signin?redirect_to=...`，角色不足渲染 i18n
+    403 面板）在 `admin/layout.tsx` 与 `editor/layout.tsx` 包裹 `<Outlet />` 统一兜底。
+    带数据 `clientLoader` 的路由保留 loader 内 `requireRoleFromBootstrap`（确保未授权时不发出子 loader
+    RPC），settings/index loader 亦补齐。
+    删掉 `admin/layout.tsx` 的 `<Outlet context={{ currentUser }}>` 及全 `src/` 所有 `useOutletContext` 消费（改读 root
+    bootstrap query cache）。
+  - **root bootstrap 缓存统一**：`root-bootstrap.ts` 导出
+    `rootBootstrapQueryOptions`（`orpcQuery.public.content.bootstrap.queryOptions`，
+    `staleTime: 30s`），`loadRootBootstrap()` 改用 `queryClient.query({ staleTime: 0 })`（TanStack 原生 in-flight
+    去重、并发共享、失败不自动重试）； `root.tsx` 使用 `lib/query-client.ts` 的模块级 `queryClient` 实例（不再组件内另建
+    QueryClient 实例导致 loader 与组件缓存分裂）。
+  - 测试同步：删除 pin 旧 `guardLoader` 的单测，新增 `route-role-boundary.test.tsx` 与
+    `projection-update-cache.test.ts`；更新
+    `admin-routes.test.tsx`/`editor-routes.test.tsx`/`tree-guards.test.ts`/`root-client-loader.test.ts`/`dashboard.duckdb.test.ts`/`admin-api.duckdb.test.ts`
+    等。
+- 量化变化：删除 `apps/kobato/src/lib/guard-loader.ts`、`guard-loader.test.ts`；净改约 80
+  个文件（`SettingsOutletContext`、`guardLoader`、 `useOutletContext` 在 `apps/kobato/src` 归零）。
+- 外部兼容确认：admin 设置页 URL 不变；匿名访问 admin/editor 仍重定向
+  `/admin/signin?redirect_to=<pathname>`；低权限访问受保护路由仍 403；
   设置保存仍走 `admin.settings.update` 且 wire 错误不变；公开 feed/二进制 URL 无改动。
-- 防复发护栏：`apps/kobato/tests/arch/s2-query-cache-source.test.ts`（含正例 probe）：禁 `guard-loader`/`guardLoader` 存在与引用、
-  禁 `savedSource` 与 `SettingsOutletContext`、禁 settings layout 出现 `clientLoader` 或 `<Outlet context>`、禁 `root-bootstrap.ts` 出现 `inFlight`、
-  要求 admin/editor layout 使用 `RouteRoleBoundary` 且声明 `handle.minRole`、无数据 `clientLoader` 的路由必须声明 `handle.minRole`、有数据 `clientLoader` 的必须含 `requireRoleFromBootstrap`。
-- 全量验证日志路径与结果：第 1、3 次在 lint 阶段拦截未用变量（修复后全仓 `oxlint` 0 警告 0 错误）；第 2 次 `/tmp/s2-r2.log` 全测试仅 2 处
-  i18n 字面量/旧 Outlet context 快照失败；第 4 次 `/tmp/s2-r4.log` 仅 1 处测试文案 pin 失败；第 5 次 `/tmp/s2-r5.log` `EXIT=0`，
-  1548 files / 14859 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
+- 防复发护栏：`apps/kobato/tests/arch/s2-query-cache-source.test.ts`（含正例 probe）：禁 `guard-loader`/`guardLoader`
+  存在与引用、
+  禁 `savedSource` 与 `SettingsOutletContext`、禁 settings layout 出现 `clientLoader` 或 `<Outlet context>`、禁
+  `root-bootstrap.ts` 出现 `inFlight`、
+  要求 admin/editor layout 使用 `RouteRoleBoundary` 且声明 `handle.minRole`、无数据 `clientLoader` 的路由必须声明
+  `handle.minRole`、有数据 `clientLoader` 的必须含 `requireRoleFromBootstrap`。
+- 全量验证日志路径与结果：第 1、3 次在 lint 阶段拦截未用变量（修复后全仓 `oxlint` 0 警告 0 错误）；第 2 次
+  `/tmp/s2-r2.log` 全测试仅 2 处 i18n 字面量/旧 Outlet context 快照失败；第 4 次 `/tmp/s2-r4.log` 仅 1 处测试文案 pin
+  失败；第 5 次 `/tmp/s2-r5.log` `EXIT=0`， 1548 files / 14859 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
 - Commits：见本次 git log（`refactor(settings)` 主题提交）。
-
-
 
 ### [S1] 公开二进制、Feed 与音乐代理退出 oRPC 序列化，收敛到纯 HTTP 资源路由（维度 A） — 完成于 2026-12-25
 
@@ -510,8 +567,8 @@
 | ---- | ------------------------------------------------------------------------------------------------------------------------ | -------------- |
 | A    | 跨层传输与控制流暗号（特殊 header 劫持响应、异常 cause 藏对象、全局 Map 配对、绕过框架的 monkey-patch）                  | 1（S1）        |
 | B    | 状态所有权与缓存双源（模块级可变变量 vs DB、React state vs Query cache、多层缓存失效不一致、section-changes 隐式副作用） | 1（S2）        |
-| C    | 鉴权/安全边界与隐式信任（信任前端传 role/ownerId、重复实现的 SSRF/路径/限流规则）                                        | 0              |
-| D    | 假抽象、镜像双胞胎与错误放置层（A/B 只差少数字段的两套 CRUD、过度分层、domain 调 client 工具）                           | 0              |
+| C    | 鉴权/安全边界与隐式信任（信任前端传 role/ownerId、重复实现的 SSRF/路径/限流规则；S3 错误边界跨 C/D 记 0.5 不计，统一记 D） | 0              |
+| D    | 假抽象、镜像双胞胎与错误放置层（A/B 只差少数字段的两套 CRUD、过度分层、domain 调 client 工具）                           | 1（S3）        |
 | E    | 数据模型与序列化冗余（Row→Domain→Wire 三份同构手抄映射、各资源重复分页筛选解析器）                                       | 0              |
 | F    | 前端交互/契约现代化（URL search params 重复编解码、storage JSON 无 Zod 解析、useEffect 异步竞态）                        | 0              |
 
@@ -521,9 +578,6 @@
 
 > 每条只写**已读代码确认的现象与出处文件**，不写未经核实的猜测。立项后才移入第 3 节。
 
-- `ActionFailure` / `LocalizedHttpException` / `DomainError` / `localizedOrpcError` 四套错误类并存，且
-  `leaked-response.ts` 用 `err.message === '' && err.cause instanceof Response` 捞暗号（种子 S3，S1 删资源流旁路后删
-  `leaked-response.ts`）。
 - sayaka `cookie-relay.ts` 仅 `isHtmlContentType` 才转发 `Set-Cookie`；sayaka/server 的 `wp-decoy.ts` 20
   行逐字重复、`trailing-slash.ts` 95% 重复（种子 S4）。
 - i18n `ui/en-US.ts`（3344 行）等 4 个巨型文件强绑同一 `UiMessages` 类型，且每个错误 descriptor 都带英文

@@ -16,7 +16,8 @@ import {
 } from '@kobato/server/domains/engagement/comments/moderate'
 import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/engagement/comments/projection'
 import { loadCommentMarkdown } from '@kobato/server/domains/engagement/comments/public-query'
-import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { implementForAccess } from '@kobato/server/http/orpc-base'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementForAccess(adminCommentsContract, 'admin')
 
@@ -31,7 +32,7 @@ const deleteOne = impl.delete.handler(async ({ input, context }) => {
 const editOne = impl.edit.handler(async ({ input, context }) => {
   const updated = await updateComment(context.db, input.commentId, input.body)
   if (!updated) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'comments.error.updateFailed')
+    throw new DomainError('NOT_FOUND', descriptorFor('comments.error.updateFailed'))
   }
   return { comment: asCommentItemWire(updated) }
 })
@@ -39,7 +40,7 @@ const editOne = impl.edit.handler(async ({ input, context }) => {
 const getRaw = impl.getRaw.handler(async ({ input, context }) => {
   const body = await loadCommentMarkdown(context.db, idFromString(input.rid))
   if (body === null) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'comments.error.notFound')
+    throw new DomainError('NOT_FOUND', descriptorFor('comments.error.notFound'))
   }
   return { body }
 })

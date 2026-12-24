@@ -146,7 +146,7 @@ describe('storage/backends/s3 — put', () => {
     expect(commandInput(0).CacheControl).toBe('private, max-age=31536000')
   })
 
-  it('rejects with ActionFailure(503) when storage is disabled', async () => {
+  it('rejects with DomainError(503) when storage is disabled', async () => {
     const backend = await importBackend()
     setBundle(bundleWithStorage({ enabled: false }))
     await expect(backend.put({ key: 'a', body: Buffer.from('x'), contentType: 'image/png' })).rejects.toMatchObject({
@@ -154,7 +154,7 @@ describe('storage/backends/s3 — put', () => {
     })
   })
 
-  it('rejects with ActionFailure(503) when secretAccessKey is empty', async () => {
+  it('rejects with DomainError(503) when secretAccessKey is empty', async () => {
     const backend = await importBackend()
     setBundle(bundleWithStorage({ secretAccessKey: '' }))
     await expect(backend.put({ key: 'a', body: Buffer.from('x'), contentType: 'image/png' })).rejects.toMatchObject({

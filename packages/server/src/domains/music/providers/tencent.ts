@@ -2,7 +2,7 @@ import type { MusicProvider, ProviderSearchResult, ProviderTrack } from '@kobato
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { optionalVerbatimStringSchema, verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
-import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import z from 'zod'
 
@@ -205,7 +205,7 @@ export const tencentProvider: MusicProvider = {
     const parsed = musicuSearchResponseSchema.safeParse(res)
     if (!parsed.success) {
       log.error('Tencent search response failed schema validation', { issues: parsed.error.issues })
-      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+      throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
     }
 
     const envelope = parsed.data.req_1 ?? parsed.data['music.search.SearchCgiService']
@@ -231,7 +231,7 @@ export const tencentProvider: MusicProvider = {
     const parsed = musicuSongDetailResponseSchema.safeParse(res)
     if (!parsed.success) {
       log.error('Tencent song detail response failed schema validation', { issues: parsed.error.issues })
-      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+      throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
     }
 
     const trackInfo = parsed.data.songinfo?.data?.track_info
@@ -255,12 +255,12 @@ export const tencentProvider: MusicProvider = {
       log.error('Tencent song detail failed schema validation during URL resolve', {
         issues: parsedDetail.error.issues,
       })
-      throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
+      throw new DomainError('BAD_GATEWAY', descriptorFor('music.error.upstreamUnavailable'))
     }
     const songData = parsedDetail.data.songinfo?.data?.track_info
 
     if (!songData?.file?.media_mid) {
-      throw new ActionFailure(404, descriptorFor('music.error.upstreamIncomplete'))
+      throw new DomainError('NOT_FOUND', descriptorFor('music.error.upstreamIncomplete'))
     }
     const mediaMid = songData.file.media_mid
 
@@ -305,7 +305,7 @@ export const tencentProvider: MusicProvider = {
 
     const parsedVkey = vkeyResponseSchema.safeParse(vkeyRes)
     if (!parsedVkey.success) {
-      throw new ActionFailure(404, descriptorFor('music.error.upstreamNoVkey'))
+      throw new DomainError('NOT_FOUND', descriptorFor('music.error.upstreamNoVkey'))
     }
     const req0Data = parsedVkey.data.req_0?.data
     const midurlinfo = req0Data?.midurlinfo
@@ -313,7 +313,7 @@ export const tencentProvider: MusicProvider = {
     const baseUrl = sip?.[0]
 
     if (!midurlinfo || !baseUrl) {
-      throw new ActionFailure(404, descriptorFor('music.error.upstreamNoVkey'))
+      throw new DomainError('NOT_FOUND', descriptorFor('music.error.upstreamNoVkey'))
     }
 
     for (let i = 0; i < QUALITY_MAP.length; i++) {
@@ -324,7 +324,7 @@ export const tencentProvider: MusicProvider = {
       }
     }
 
-    throw new ActionFailure(404, descriptorFor('music.error.upstreamNoAudio'))
+    throw new DomainError('NOT_FOUND', descriptorFor('music.error.upstreamNoAudio'))
   },
 
   async resolveCoverUrl(track: ProviderTrack): Promise<string> {
