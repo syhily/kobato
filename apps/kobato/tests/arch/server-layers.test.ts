@@ -49,14 +49,14 @@ function offendersOf(entries: typeof scanned): string[] {
 
 const RENDER_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   'feed/generator.tsx': [
-    'domains/content/body-html',
-    'domains/posts/feed',
+    'domains/publishing/body-html',
+    'domains/publishing/feed',
     'domains/taxonomies/categories/query',
     'domains/taxonomies/tags/service',
   ],
   'og/assets.ts': ['domains/assets/routes'],
-  'seo/listing-seo.ts': ['domains/content/urls'],
-  'warmup/content-cache.ts': ['domains/content/render-warmup'],
+  'seo/listing-seo.ts': ['domains/publishing/urls'],
+  'warmup/content-cache.ts': ['domains/publishing/render-warmup'],
 }
 
 const ALLOWED_CROSS_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
@@ -69,20 +69,20 @@ const ALLOWED_CROSS_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   update: [],
   assets: ['settings'],
   auth: ['audit', 'settings'],
-  comments: ['analytics', 'audit', 'auth', 'content'],
-  content: ['analytics', 'auth', 'images', 'settings'],
+  comments: ['audit', 'auth', 'publishing'],
+  engagement: ['analytics'],
   fonts: ['settings'],
   friends: ['images'],
   images: ['auth'],
   music: ['auth'],
   notifications: ['auth'],
-  pages: ['auth', 'content', 'images'],
-  posts: ['auth', 'content', 'images'],
+  publishing: ['auth', 'engagement', 'images', 'settings'],
   storage: ['audit'],
-  taxonomies: ['auth', 'content', 'images'],
+  taxonomies: ['images', 'publishing'],
   users: ['auth'],
-  webmentions: ['content', 'posts'],
+  webmentions: ['publishing'],
 }
+
 describe('server layers', () => {
   it('reads no import.meta.hot — the dev host loads the graph through ssrLoadModule, whose runner has hmr: false, so the run-once state lives in the dev-host store', () => {
     const offenders = walkFiles(SERVER_DIR).filter((file) => readRaw(file).includes('import.meta.hot'))

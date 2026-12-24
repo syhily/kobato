@@ -2,7 +2,7 @@ import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signa
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
-import { listPublicPostCardsPaginated } from '@kobato/server/domains/posts/public-query'
+import { listPublicPostCardsPaginated } from '@kobato/server/domains/publishing/public-query'
 import { listingPipeline } from '@kobato/server/http/pipelines/listing'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'

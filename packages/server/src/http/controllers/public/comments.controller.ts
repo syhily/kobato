@@ -17,7 +17,7 @@ import {
   revokeCommentToken,
   verifyCommentOwnership,
 } from '@kobato/server/domains/comments/token-store'
-import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   commentPostRateLimit,

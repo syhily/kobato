@@ -12,7 +12,7 @@ import {
   mineSoftDeleteCutoff,
 } from '@kobato/db/sqlite/operations/engagement/comment-account'
 import { toCommentMarkdown } from '@kobato/server/domains/comments/comment-body'
-import { entityPermalink } from '@kobato/server/domains/content/urls'
+import { entityPermalink } from '@kobato/server/domains/publishing/urls'
 
 export interface MineCommentItem {
   id: string

@@ -8,7 +8,7 @@ import { BOOT_STEPS, startKobato } from '@kobato/server/bootstrap/start-kobato'
 import { commitSession, createSession, getSession } from '@kobato/server/domains/auth/session-storage'
 import { liveSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '@kobato/server/domains/backup/restore-machine'
-import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
+import { warmContentRenderCaches } from '@kobato/server/domains/publishing/render-warmup'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/install-flow'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
@@ -78,7 +78,7 @@ describe('bootstrap/start-kobato — the BOOT_STEPS table', () => {
 
 describe('bootstrap/start-kobato over the real engine', () => {
   it('loads the content render warm-up before the listener is created', async () => {
-    const warmup = await import('@kobato/server/domains/content/render-warmup')
+    const warmup = await import('@kobato/server/domains/publishing/render-warmup')
     const kobatoApp = await import('@kobato/server/http/kobato-app')
     const wireWarmupSpy = vi.spyOn(warmup, 'wireContentRenderWarmup')
     const listenKobatoSpy = vi.spyOn(kobatoApp, 'listenKobato').mockImplementation(() => unsafeCast<ServerType>({}))

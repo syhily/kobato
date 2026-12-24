@@ -59,9 +59,9 @@ describe('taxonomy cache invalidation', () => {
     const primed = await listAllTags(db)
     expect(primed.find((t) => t.name === 'CacheTag')).toBeUndefined()
 
-    const { createPostMeta, postRevisionLifecycle } = await import('@kobato/server/domains/posts/mutations')
+    const { createPostMeta, postRevisionLifecycle } = await import('@kobato/server/domains/publishing/mutations')
     const created = await createPostMeta(db, { title: 'Cache Post', tags: ['CacheTag'] }, null, ADMIN_ACTOR)
-    const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
+    const { saveBody } = await import('@kobato/server/domains/publishing/lifecycle')
     const r = await saveBody(
       db,
       postRevisionLifecycle,

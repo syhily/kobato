@@ -1,6 +1,6 @@
 import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
-import type { SidebarSelection } from '@kobato/server/domains/posts/featured'
+import type { SidebarSelection } from '@kobato/server/domains/publishing/featured'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
 import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'

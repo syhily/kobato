@@ -1,13 +1,13 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
-import { metaWriteInputFromWire } from '@kobato/server/domains/content/meta-fields'
 import {
   getPageDetailForAdmin,
   listPageRevisionsForAdmin,
   listPagesForAdmin,
-} from '@kobato/server/domains/pages/admin-query'
+} from '@kobato/server/domains/publishing/admin-query'
+import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/publishing/audit'
+import { metaWriteInputFromWire } from '@kobato/server/domains/publishing/meta-fields'
 import {
   createPageMeta,
   deletePageMeta,
@@ -15,7 +15,7 @@ import {
   savePageBody,
   unpublishPageMeta,
   updatePageMeta,
-} from '@kobato/server/domains/pages/mutations'
+} from '@kobato/server/domains/publishing/mutations'
 import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
 import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'

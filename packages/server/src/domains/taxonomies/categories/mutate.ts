@@ -1,7 +1,7 @@
 import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { CategoryRow } from '@kobato/db/sqlite/types'
-import type { OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
+import type { OgWarmTarget } from '@kobato/server/domains/publishing/render-warmup'
 import type { UpsertCategoryInputs } from '@kobato/server/domains/taxonomies/categories/projection'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -13,7 +13,7 @@ import {
   reorderCategories,
   updateCategory,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
-import { invalidateContent } from '@kobato/server/domains/content/invalidate'
+import { invalidateContent } from '@kobato/server/domains/publishing/invalidate'
 import { toAdminCategoryDto } from '@kobato/server/domains/taxonomies/categories/projection'
 import {
   assertUniqueTaxonomyNameAndSlug,

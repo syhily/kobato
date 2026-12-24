@@ -6,24 +6,24 @@ import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle
 import { loadAnalyticsOverview, parseAnalyticsSearch } from '@kobato/server/domains/analytics/admin-query'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { toActor } from '@kobato/server/domains/auth/rbac'
-import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/content/audit'
-import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/meta-fields'
+import { assertOwnPostOr404 } from '@kobato/server/domains/publishing/access'
 import {
   getPostDetailForAdmin,
   getPostsSummaryForAdmin,
   listPostRevisionsForAdmin,
   listPostsForAdmin,
-} from '@kobato/server/domains/posts/admin-query'
+} from '@kobato/server/domains/publishing/admin-query'
+import { CONTENT_AUDIT_ACTIONS } from '@kobato/server/domains/publishing/audit'
+import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/publishing/meta-fields'
 import {
-  assertOwnPostOr404,
   createPostMeta,
   deletePostMeta,
   restorePostMeta,
   savePostBody,
   unpublishPostMeta,
   updatePostMeta,
-} from '@kobato/server/domains/posts/mutations'
-import { toAdminPostDto } from '@kobato/server/domains/posts/projection'
+} from '@kobato/server/domains/publishing/mutations'
+import { toAdminPostDto } from '@kobato/server/domains/publishing/projection'
 import { runRevisionSave } from '@kobato/server/http/controllers/admin/revision-save'
 import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'

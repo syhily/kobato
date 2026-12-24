@@ -4,8 +4,8 @@ import {
   existsActiveLikeToken,
   countEntityLikes,
 } from '@kobato/db/sqlite/operations/engagement/like'
-import { findEntityTargetByKey, resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
-import { increaseLikes } from '@kobato/server/domains/content/likes'
+import { increaseLikes } from '@kobato/server/domains/engagement/likes'
+import { findEntityTargetByKey, resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
 import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'

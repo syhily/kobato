@@ -4,9 +4,9 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { Actor } from '@kobato/server/domains/auth/rbac'
 
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { isLive } from '@kobato/server/domains/content/live-gate'
-import { loadPageDraftPreview } from '@kobato/server/domains/pages/mutations'
-import { findPageBySlug } from '@kobato/server/domains/pages/public-query'
+import { isLive } from '@kobato/server/domains/publishing/live-gate'
+import { loadPageDraftPreview } from '@kobato/server/domains/publishing/mutations'
+import { findPageBySlug } from '@kobato/server/domains/publishing/public-query'
 import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 

@@ -121,13 +121,13 @@
 
 > 每新增一条 oxlint 规则或架构测试断言，在这里登记一行；后续迭代优先**扩展已有护栏**而不是重复写相似测试。
 
-| 护栏名称/位置                                                  | 禁止/保证的模式                                                                                                                                                                                                      | 覆盖阶段                          | 正例探测样例已验证             |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------ |
-| （既有）`apps/kobato/tests/arch/structure-conventions.test.ts` | 无桶文件 re-export、契约受众方向、无孤儿契约、完整包路径 import                                                                                                                                                      | 全程                              | 既有                           |
-| （既有）`apps/kobato/tests/arch/server-layers.test.ts`         | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite                                                                                                                                    | 全程（M3 更新白名单与公开面规则） | 既有                           |
-| `apps/kobato/tests/arch/rpc-access-audience.test.ts`           | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限 | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
-| `apps/kobato/tests/arch/m2-content-surface.test.ts` + `package-dag.test.ts` 新断言 | 禁止 `public/content` 出现纯 `{ kind: 'ok', etag, payload/listing }` 信封；sayaka `src/server` 无 `unwrap.ts` 与 `unwrapListing`/`unwrapDetail`/`sinkUnhandledRejection`；Hono 与 `KobatoHonoOptions` 只在 `packages/sdk/src/server/` | M2 起（全程） | 是（内置违规 probe 样例） |
-| `apps/kobato/tests/arch/rpc-access-audience.test.ts`           | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限 | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
+| 护栏名称/位置                                                                      | 禁止/保证的模式                                                                                                                                                                                                                       | 覆盖阶段                          | 正例探测样例已验证             |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------ |
+| （既有）`apps/kobato/tests/arch/structure-conventions.test.ts`                     | 无桶文件 re-export、契约受众方向、无孤儿契约、完整包路径 import                                                                                                                                                                       | 全程                              | 既有                           |
+| （既有）`apps/kobato/tests/arch/server-layers.test.ts`                             | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite                                                                                                                                                     | 全程（M3 更新白名单与公开面规则） | 既有                           |
+| `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
+| `apps/kobato/tests/arch/m2-content-surface.test.ts` + `package-dag.test.ts` 新断言 | 禁止 `public/content` 出现纯 `{ kind: 'ok', etag, payload/listing }` 信封；sayaka `src/server` 无 `unwrap.ts` 与 `unwrapListing`/`unwrapDetail`/`sinkUnhandledRejection`；Hono 与 `KobatoHonoOptions` 只在 `packages/sdk/src/server/` | M2 起（全程）                     | 是（内置违规 probe 样例）      |
+| `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 
 ---
 
@@ -182,15 +182,34 @@
   `EXIT=0`，`Test Files 1555 passed (1555)`、`Tests 15004 passed (15004)`、lint `0 warnings 0 errors`、build 全绿。
 
 ### [M2] 读链路去信封与 SDK Hono 边界净化 — 完成于 2026-12-25（阶段一里程碑，不计入阶段二迭代数）
+
 - 改了什么：
-  - SDK 根目录 7 个 Hono 服务端模块迁入 `packages/sdk/src/server/`，通过 `@kobato/sdk/server/*` 导出（`package.json` `./server/*` wildcard 按仓库规范不带扩展名），同步迁移 sayaka perimeter/config、`tools/pack` reference-front、kobato 测试与 SDK 测试。
-  - 7 个 `public.content` 契约 output 去掉 `{ kind: 'ok', etag, payload/listing }` 纯包装信封，成功返回纯业务 DTO；`ETag` 由 `servePublicRead` 写入 `context.responseHeaders`，`If-None-Match` 优先读 HTTP 请求头，`create-server-client` 转发 `if-none-match` 请求头并支持按调用 context 的 `responseHeaders` 收集每次调用的 `ETag`（无共享状态并发串扰）。
-  - 纯信号 schema/类型/守卫（`contentRedirectSignalSchema`/`contentNotModifiedSignalSchema`/`isContentRedirectSignal`/`isContentNotModifiedSignal`）下沉到零 settings 依赖的 `packages/api/src/floor/catalog/content-signals.ts`，避免 sayaka 公开模块图经 `contracts/public/content` 拉入 admin settings registry 的文案（`public-message-namespaces` 红线）。
-  - 删除 sayaka `apps/sayaka/src/server/unwrap.ts` 与 `sinkUnhandledRejection`，拆为 `content-response.ts`（`fetchContent`/`respondListing` 统一处理 404/301/302/304/ETag）和 `resource-response.ts`（二进制/feed 资源响应，留给阶段二 S1 收口）。
+  - SDK 根目录 7 个 Hono 服务端模块迁入 `packages/sdk/src/server/`，通过 `@kobato/sdk/server/*` 导出（`package.json`
+    `./server/*` wildcard 按仓库规范不带扩展名），同步迁移 sayaka perimeter/config、`tools/pack` reference-front、kobato
+    测试与 SDK 测试。
+  - 7 个 `public.content` 契约 output 去掉 `{ kind: 'ok', etag, payload/listing }` 纯包装信封，成功返回纯业务
+    DTO；`ETag` 由 `servePublicRead` 写入 `context.responseHeaders`，`If-None-Match` 优先读 HTTP
+    请求头，`create-server-client` 转发 `if-none-match` 请求头并支持按调用 context 的 `responseHeaders` 收集每次调用的
+    `ETag`（无共享状态并发串扰）。
+  - 纯信号
+    schema/类型/守卫（`contentRedirectSignalSchema`/`contentNotModifiedSignalSchema`/`isContentRedirectSignal`/`isContentNotModifiedSignal`）下沉到零
+    settings 依赖的 `packages/api/src/floor/catalog/content-signals.ts`，避免 sayaka 公开模块图经
+    `contracts/public/content` 拉入 admin settings registry 的文案（`public-message-namespaces` 红线）。
+  - 删除 sayaka `apps/sayaka/src/server/unwrap.ts` 与 `sinkUnhandledRejection`，拆为
+    `content-response.ts`（`fetchContent`/`respondListing` 统一处理 404/301/302/304/ETag）和
+    `resource-response.ts`（二进制/feed 资源响应，留给阶段二 S1 收口）。
 - 量化变化：净删约 150+ 行信封与重复拆包代码（M2 批次总 diff 约 70+ 文件），新增 2 个精简模块替代 1 个 289 行混杂文件。
-- 外部兼容确认：公开 URL、页面 HTML、ETag/304 响应头（含 `Content-Language`、`Cache-Control`、`Vary: Cookie`）、301/302 跳转目标与状态码全部保持（由原集成测试改写后验证通过）；`KOBATO_HONO` 转发族不变。
-- 防复发护栏：`apps/kobato/tests/arch/m2-content-surface.test.ts`（含正例 probe）；`package-dag.test.ts` 禁止非 `server/` sdk 模块 import `hono` 或 `@kobato/sdk/server/*`；`server-layers` 无变化通过。
-- 全量验证日志路径与结果：`/tmp/m2-batch3.log` `EXIT=0`，`Test Files 1556 passed (1556)`、`Tests 15010 passed (15010)`、lint `0 warnings 0 errors`、build 全绿。
+- 外部兼容确认：公开 URL、页面 HTML、ETag/304 响应头（含 `Content-Language`、`Cache-Control`、`Vary: Cookie`）、301/302
+  跳转目标与状态码全部保持（由原集成测试改写后验证通过）；`KOBATO_HONO` 转发族不变。
+- 防复发护栏：`apps/kobato/tests/arch/m2-content-surface.test.ts`（含正例 probe）；`package-dag.test.ts` 禁止非
+  `server/` sdk 模块 import `hono` 或 `@kobato/sdk/server/*`；`server-layers` 无变化通过。
+- 全量验证日志路径与结果：`/tmp/m2-batch3.log`
+  `EXIT=0`，`Test Files 1556 passed (1556)`、`Tests 15010 passed (15010)`、lint `0 warnings 0 errors`、build 全绿。
+
+### [M3a] 合并 publishing 域（阶段一子批次） — 完成于 2026-12-25
+- 改了什么：`posts/*` 与 `content/*`（除 `likes.ts` 迁 `domains/engagement/likes.ts`）并入 `domains/publishing/`；`pages/mutations|admin-query|public-query|projection` 与 `content/projection` 合并进 `publishing/` 同名模块（`audit.ts` → `publishing/audit.ts`）；抽取 `publishing/access.ts` 放纯权限断言与预览策略（`assertOwnPostOr404`/`assertPageOr404`/`canPreviewPostDraft`/`canPreviewPageDraft`），`deleteMetaById`/`unpublishMetaById` 泛型私有 helper 收敛 posts/pages 重复骨架；权限读模型不再反向 import `mutations.ts`；`server-layers` 的 `ALLOWED_CROSS_DOMAIN_IMPORTS` 收紧为当前最小实际边集；测试目录同步迁入 `tests/{unit,it}/server/domains/publishing` 与 `engagement`。
+- 外部兼容确认：全部 RPC 契约、公开 URL 与权限矩阵未变。
+- 全量验证：`/tmp/m3a.log` `EXIT=0`，1556 files / 15010 tests 通过，lint 0 warnings 0 errors，build 全绿。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

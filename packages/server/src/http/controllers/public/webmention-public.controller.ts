@@ -2,7 +2,7 @@ import type { WebmentionReceiveOutput } from '@kobato/api/contracts/public/webme
 
 import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
-import { resolveEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
+import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
 import { enqueueWebmention } from '@kobato/server/domains/webmentions/inbox-enqueue'
 import { webmentionReceiveSchema } from '@kobato/server/domains/webmentions/schema'
 import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/webmentions/service'

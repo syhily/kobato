@@ -7,7 +7,7 @@ import type z from 'zod'
 import { type CommentItemWire, type LatestComment, commentBaseDto } from '@kobato/api/contracts/public/comments'
 import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
 import { toCommentMarkdown } from '@kobato/server/domains/comments/comment-body'
-import { entityPermalink, trimSiteSuffix } from '@kobato/server/domains/content/urls'
+import { entityPermalink, trimSiteSuffix } from '@kobato/server/domains/publishing/urls'
 
 type _publicWireKeyParity = Assert<
   Equals<keyof z.output<typeof commentBaseDto>, keyof Omit<CommentAndUser, 'ua' | 'ip' | 'email'>>

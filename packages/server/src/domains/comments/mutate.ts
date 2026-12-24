@@ -26,7 +26,7 @@ import {
   decideContentGate,
   decideEmailGate,
 } from '@kobato/server/domains/comments/policy'
-import { findEntityTargetByKey } from '@kobato/server/domains/content/entity-target'
+import { findEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'

@@ -1,6 +1,6 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
 import type { Actor } from '@kobato/server/domains/auth/rbac'
-import type { SaveBodyInput, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/content/lifecycle'
+import type { SaveBodyInput, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/publishing/lifecycle'
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'

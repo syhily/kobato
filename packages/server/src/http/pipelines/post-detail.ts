@@ -3,9 +3,9 @@ import type { DetailPostShell, DraftMarker, Post } from '@kobato/api/floor/catal
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Actor } from '@kobato/server/domains/auth/rbac'
 
-import { canonicalPostPath } from '@kobato/server/domains/content/urls'
-import { loadPostDraftPreview } from '@kobato/server/domains/posts/mutations'
-import { findPostBySlug } from '@kobato/server/domains/posts/public-query'
+import { loadPostDraftPreview } from '@kobato/server/domains/publishing/mutations'
+import { findPostBySlug } from '@kobato/server/domains/publishing/public-query'
+import { canonicalPostPath } from '@kobato/server/domains/publishing/urls'
 import { toClientPost, toDetailPostShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 

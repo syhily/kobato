@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe('infra/shared-instance — module state isolation vs process sharing', () => {
   it('CallbackSlot keeps a wired callback across module re-evaluations', async () => {
-    const first = await import('@kobato/server/domains/content/render-warmup')
+    const first = await import('@kobato/server/domains/publishing/render-warmup')
     const calls: string[] = []
     first.wireContentRenderWarmup((og) => {
       calls.push(og.slug)
@@ -18,7 +18,7 @@ describe('infra/shared-instance — module state isolation vs process sharing', 
     first.warmContentRenderCaches({ slug: 'before', title: '', summary: '', cover: '' })
 
     vi.resetModules()
-    const reloaded = await import('@kobato/server/domains/content/render-warmup')
+    const reloaded = await import('@kobato/server/domains/publishing/render-warmup')
     reloaded.warmContentRenderCaches({ slug: 'after', title: '', summary: '', cover: '' })
 
     expect(calls).toEqual(['before', 'after'])

@@ -1,7 +1,5 @@
-import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
-
 import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/account/notifications'
-import { closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
+import { type Database, type DatabaseHandle, closeDatabase, openDatabase } from '@kobato/db/sqlite/database'
 import { defaultMigrationsFolder, migrateDatabase } from '@kobato/db/sqlite/migrate'
 import {
   closeAnalyticsForRestore,
@@ -22,14 +20,14 @@ import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/do
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
 import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
 import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
-import {
-  backfillStorageAssetUrls,
-  runAssetUrlBackfillOnceAtBoot,
-} from '@kobato/server/domains/content/asset-url-backfill'
-import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/content/likes'
+import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/engagement/likes'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
+import {
+  backfillStorageAssetUrls,
+  runAssetUrlBackfillOnceAtBoot,
+} from '@kobato/server/domains/publishing/asset-url-backfill'
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/section-changes'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
 import { wireS3Migration } from '@kobato/server/domains/storage/s3-migration'

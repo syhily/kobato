@@ -3,7 +3,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { type FeedLinkOptions, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
-import { pagePath } from '@kobato/server/domains/content/urls'
+import { pagePath } from '@kobato/server/domains/publishing/urls'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 export interface ListingSeoProps {

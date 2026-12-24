@@ -23,7 +23,7 @@ import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge
 import { canonicalizeCommentBody } from '@kobato/server/domains/comments/canonicalize'
 import { sendApprovedComment, sendNewComment } from '@kobato/server/domains/comments/email'
 import { decideOwnEdit } from '@kobato/server/domains/comments/policy'
-import { toEntityTarget } from '@kobato/server/domains/content/entity-target'
+import { toEntityTarget } from '@kobato/server/domains/publishing/entity-target'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
