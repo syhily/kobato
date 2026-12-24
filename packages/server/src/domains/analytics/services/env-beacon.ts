@@ -7,6 +7,13 @@ import { appendDeviceEnvClientRows, existingDeviceEnvEventIds } from '@kobato/db
 import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '../../../infra/data-paths'
 import { getBatcher, registerBatcher, requireBatcher } from '../../../infra/db/batcher-registry'
 import {
+  booleanOrFalse,
+  booleanOrNull,
+  dateOrUndefined,
+  numberOrNull,
+  stringOrEmpty,
+} from '../../../infra/db/field-decoder'
+import {
   deserializeDeadLetterJsonLine,
   type FlushResult,
   InsertBatcher,
@@ -52,43 +59,36 @@ export function toDeviceEnvClientRow(beacon: DeviceEnvBeacon, receivedAt: Date =
   }
 }
 
-function nullableNumber(value: unknown): number | null {
-  return typeof value === 'number' ? value : null
-}
-
 function reviveClientRow(raw: Record<string, unknown>): DeviceEnvClientRow | null {
-  if (typeof raw.eventId !== 'string' || (typeof raw.timestamp !== 'number' && typeof raw.timestamp !== 'string')) {
-    return null
-  }
-  const timestamp = new Date(raw.timestamp)
-  if (Number.isNaN(timestamp.getTime())) {
+  const timestamp = dateOrUndefined(raw.timestamp)
+  if (typeof raw.eventId !== 'string' || timestamp === undefined) {
     return null
   }
   return {
     eventId: raw.eventId,
     timestamp,
-    screenW: nullableNumber(raw.screenW),
-    screenH: nullableNumber(raw.screenH),
-    availW: nullableNumber(raw.availW),
-    availH: nullableNumber(raw.availH),
-    viewportW: nullableNumber(raw.viewportW),
-    viewportH: nullableNumber(raw.viewportH),
-    dpr: nullableNumber(raw.dpr),
-    colorDepth: nullableNumber(raw.colorDepth),
-    touchPoints: nullableNumber(raw.touchPoints),
-    pointer: typeof raw.pointer === 'string' ? raw.pointer : '',
-    hover: typeof raw.hover === 'string' ? raw.hover : '',
-    colorScheme: typeof raw.colorScheme === 'string' ? raw.colorScheme : '',
-    reducedMotion: typeof raw.reducedMotion === 'boolean' ? raw.reducedMotion : null,
-    netEffectiveType: typeof raw.netEffectiveType === 'string' ? raw.netEffectiveType : '',
-    netDownlink: nullableNumber(raw.netDownlink),
-    netRtt: nullableNumber(raw.netRtt),
-    netSaveData: typeof raw.netSaveData === 'boolean' ? raw.netSaveData : null,
-    locale: typeof raw.locale === 'string' ? raw.locale : '',
-    timezone: typeof raw.timezone === 'string' ? raw.timezone : '',
-    hardwareConcurrency: nullableNumber(raw.hardwareConcurrency),
-    deviceMemory: nullableNumber(raw.deviceMemory),
-    hasStatic: raw.hasStatic === true,
+    screenW: numberOrNull(raw.screenW),
+    screenH: numberOrNull(raw.screenH),
+    availW: numberOrNull(raw.availW),
+    availH: numberOrNull(raw.availH),
+    viewportW: numberOrNull(raw.viewportW),
+    viewportH: numberOrNull(raw.viewportH),
+    dpr: numberOrNull(raw.dpr),
+    colorDepth: numberOrNull(raw.colorDepth),
+    touchPoints: numberOrNull(raw.touchPoints),
+    pointer: stringOrEmpty(raw.pointer),
+    hover: stringOrEmpty(raw.hover),
+    colorScheme: stringOrEmpty(raw.colorScheme),
+    reducedMotion: booleanOrNull(raw.reducedMotion),
+    netEffectiveType: stringOrEmpty(raw.netEffectiveType),
+    netDownlink: numberOrNull(raw.netDownlink),
+    netRtt: numberOrNull(raw.netRtt),
+    netSaveData: booleanOrNull(raw.netSaveData),
+    locale: stringOrEmpty(raw.locale),
+    timezone: stringOrEmpty(raw.timezone),
+    hardwareConcurrency: numberOrNull(raw.hardwareConcurrency),
+    deviceMemory: numberOrNull(raw.deviceMemory),
+    hasStatic: booleanOrFalse(raw.hasStatic),
   }
 }
 
@@ -146,16 +146,16 @@ class DeviceEnvBeaconBatcher extends InsertBatcher<DeviceEnvClientRow, Analytics
   }
 }
 
-registerBatcher(BATCHER_NAME, () => new DeviceEnvBeaconBatcher(), {
+export const deviceEnvBeaconBatcherToken = registerBatcher(BATCHER_NAME, () => new DeviceEnvBeaconBatcher(), {
   replayDeadLetter: () => replayDeadLetterDeviceEnv(),
 })
 
 export function pushDeviceEnvBeacon(beacon: DeviceEnvBeacon): void {
-  requireBatcher<DeviceEnvBeaconBatcher>(BATCHER_NAME).push(toDeviceEnvClientRow(beacon))
+  requireBatcher(deviceEnvBeaconBatcherToken).push(toDeviceEnvClientRow(beacon))
 }
 
 export function flushDeviceEnvBeacons(): Promise<FlushResult> {
-  const batcher = getBatcher<DeviceEnvBeaconBatcher>(BATCHER_NAME)
+  const batcher = getBatcher(deviceEnvBeaconBatcherToken)
   if (!batcher) {
     return Promise.resolve({ committed: 0, deadLettered: 0 })
   }
@@ -163,7 +163,7 @@ export function flushDeviceEnvBeacons(): Promise<FlushResult> {
 }
 
 export async function replayDeadLetterDeviceEnv(path?: string): Promise<{ replayed: number; failed: number }> {
-  const batcher = requireBatcher<DeviceEnvBeaconBatcher>(BATCHER_NAME)
+  const batcher = requireBatcher(deviceEnvBeaconBatcherToken)
   return replayFromInfra(
     path ?? deadLetterPath(),
     deserializeFromDeadLetter,

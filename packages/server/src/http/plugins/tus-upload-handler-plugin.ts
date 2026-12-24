@@ -9,7 +9,6 @@ import type {
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import type { HandlerContext } from '../orpc-base'
 
@@ -29,7 +28,7 @@ export function tusRequestBody(context: HandlerContext): ReadableStream<Uint8Arr
   if (!(body instanceof ReadableStream)) {
     return undefined
   }
-  return unsafeCast<ReadableStream<Uint8Array>>(body)
+  return body
 }
 
 export interface TusUploadMount {

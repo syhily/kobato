@@ -8,8 +8,8 @@ import { runAccessLogRetention } from '@kobato/db/duckdb/maintenance'
 import { copyFile } from 'node:fs/promises'
 
 import { wireAnalyticsQueryTelemetry } from '../domains/analytics/services/analytics-sql'
-import { wireAccessLogBatcher } from '../domains/analytics/services/batcher'
-import { wireDeviceEnvBeaconBatcher } from '../domains/analytics/services/env-beacon'
+import { accessLogBatcherToken, wireAccessLogBatcher } from '../domains/analytics/services/batcher'
+import { deviceEnvBeaconBatcherToken, wireDeviceEnvBeaconBatcher } from '../domains/analytics/services/env-beacon'
 import { getBatcher } from '../infra/db/batcher-registry'
 import { resolveAnalyticsPath, resolveMigrationsRoot } from '../infra/db/paths'
 import { registerJob } from '../infra/job-registry'
@@ -99,7 +99,7 @@ export async function snapshotAnalyticsTo(stagingPath: string): Promise<boolean>
     return false
   }
   return withAnalyticsMutationLock(async () => {
-    const batchers = [getBatcher('AccessLogBatcher'), getBatcher('DeviceEnvBeaconBatcher')]
+    const batchers = [getBatcher(accessLogBatcherToken), getBatcher(deviceEnvBeaconBatcherToken)]
     for (const batcher of batchers) {
       await batcher?.pause?.()
     }

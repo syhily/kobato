@@ -42,15 +42,11 @@ async function copyTree(source: string, dest: string, exclude?: (posixRelativePa
       if (src === source) {
         return true
       }
-      return (
-        exclude === undefined ||
-        !exclude(
-          src
-            .slice(source.length + 1)
-            .split('\\')
-            .join('/'),
-        )
-      )
+      const relative = src
+        .slice(source.length + 1)
+        .split('\\')
+        .join('/')
+      return !exclude?.(relative)
     },
   })
 }

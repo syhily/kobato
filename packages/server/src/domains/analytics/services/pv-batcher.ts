@@ -77,10 +77,8 @@ class PageViewBatcher extends FlushLoop<Map<string, number>, void> {
   }
 }
 
-const BATCHER_NAME = 'PageViewBatcher'
-
-registerBatcher(
-  BATCHER_NAME,
+const pageViewBatcherToken = registerBatcher(
+  'PageViewBatcher',
   (handle) =>
     new PageViewBatcher(
       {
@@ -92,15 +90,15 @@ registerBatcher(
 )
 
 export function bumpPageView(target: EntityTarget): void {
-  requireBatcher<PageViewBatcher>(BATCHER_NAME).increment(targetKey(target))
+  requireBatcher(pageViewBatcherToken).increment(targetKey(target))
 }
 
 export function pendingViewDelta(target: EntityTarget): number {
-  return getBatcher<PageViewBatcher>(BATCHER_NAME)?.pendingDelta(targetKey(target)) ?? 0
+  return getBatcher(pageViewBatcherToken)?.pendingDelta(targetKey(target)) ?? 0
 }
 
 export function flushPageViews(): Promise<void> {
-  const batcher = getBatcher<PageViewBatcher>(BATCHER_NAME)
+  const batcher = getBatcher(pageViewBatcherToken)
   if (!batcher) {
     return Promise.resolve()
   }

@@ -1,6 +1,5 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { NewPageMeta, NewPostMeta } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
@@ -79,7 +78,7 @@ export function makeEntityMutations<
         createEntityWithSlug(db, {
           entityType: descriptor.entityType,
           slug,
-          values: unsafeCast<NewPostMeta | NewPageMeta>({
+          values: {
             slug,
             title: input.title,
             summary: input.summary ?? '',
@@ -94,7 +93,7 @@ export function makeEntityMutations<
             publishedAt: input.publishedAt ?? now,
             authorId: resolvedAuthorId,
             ...mutations.insertExtras(input),
-          }),
+          },
           tagSeeds: tagSeedsFor(input),
         }),
       )
@@ -121,7 +120,7 @@ export function makeEntityMutations<
           id,
           slug,
           slugChanged: existing.slug !== slug,
-          patch: unsafeCast<Partial<NewPostMeta> | Partial<NewPageMeta>>({
+          patch: {
             slug,
             title: input.title,
             summary: input.summary ?? existing.summary,
@@ -135,7 +134,7 @@ export function makeEntityMutations<
             publishedAt: input.publishedAt === undefined ? existing.publishedAt : (input.publishedAt ?? now),
             ...(input.publishedAt === null ? { published: false } : {}),
             ...mutations.updateExtras(input, existing),
-          }),
+          },
           tagSeeds: tagSeedsFor(input),
         }),
       )
@@ -178,7 +177,7 @@ export function makeEntityMutations<
     let slugWarning: ErrorMessageDescriptor | undefined
     let restoreWarning: ErrorMessageDescriptor | undefined
     if (result.restored && result.meta !== null) {
-      const restoredMeta = unsafeCast<TMeta>(result.meta)
+      const restoredMeta = result.meta
       if (result.slugConflict !== undefined) {
         slugWarning = descriptorFor('content.warning.slugTakenOnRestore', {
           slug: restoredMeta.slug,
@@ -213,14 +212,7 @@ export function makeEntityMutations<
       const extras = await mutations.mutationExtras?.(db, existing, { kind: 'unpublish' })
       return { unpublished: false, dto: descriptor.adminDto.project(existing, extras) }
     }
-    const updated = unsafeCast<TMeta | null>(
-      updateEntityMetaById(
-        db,
-        descriptor.entityType,
-        id,
-        unsafeCast<Partial<NewPostMeta> | Partial<NewPageMeta>>({ published: false }),
-      ),
-    )
+    const updated = unsafeCast<TMeta | null>(updateEntityMetaById(db, descriptor.entityType, id, { published: false }))
     if (updated === null) {
       throw new DomainError(
         'NOT_FOUND',

@@ -117,7 +117,7 @@ describe('headless boundary', () => {
     for (const file of walk(HEADLESS_DIR, [])) {
       for (const specifier of runtimeImportSpecifiers(readFileSync(file, 'utf8'))) {
         const resolved = resolveInternal(specifier, file)
-        if (resolved !== null && resolved.startsWith(`${join(DOCUMENT_SRC, 'nodes')}/`)) {
+        if (resolved?.startsWith(`${join(DOCUMENT_SRC, 'nodes')}/`)) {
           nodesEdges.add(resolved.slice(DOCUMENT_SRC.length + 1).replace(/\.tsx?$/, ''))
         }
       }

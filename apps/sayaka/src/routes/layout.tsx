@@ -1,3 +1,4 @@
+import { isRole } from '@kobato/api/floor/auth/roles'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { useReloadOnChunkError } from '@kobato/sdk/document/use-chunk-error-recovery'
 import { Outlet, useLocation, useMatches, useRouteLoaderData } from 'react-router'
@@ -29,10 +30,7 @@ export function isRootChromeData(value: unknown): value is RootChromeData {
   return (
     user === undefined ||
     user === null ||
-    (isRecord(user) &&
-      typeof user.id === 'string' &&
-      typeof user.name === 'string' &&
-      (user.role === 'admin' || user.role === 'author' || user.role === 'visitor'))
+    (isRecord(user) && typeof user.id === 'string' && typeof user.name === 'string' && isRole(user.role))
   )
 }
 

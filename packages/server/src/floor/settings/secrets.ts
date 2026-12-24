@@ -22,6 +22,19 @@ type BucketKeysOf<T> = { [K in keyof T]-?: T[K] extends object | undefined ? K :
 
 type OptionalStringKeysOf<T> = { [K in keyof T]-?: string | undefined extends T[K] ? K : never }[keyof T]
 
+function readSecretValue(source: object, bundleKey: string, path: string, field: string): string | undefined {
+  const section: unknown = Reflect.get(source, bundleKey)
+  if (!isRecord(section)) {
+    return undefined
+  }
+  const bucket = section[path]
+  if (!isRecord(bucket)) {
+    return undefined
+  }
+  const value = bucket[field]
+  return typeof value === 'string' ? value : undefined
+}
+
 export function declareSecret<
   S extends SettingsSection,
   P extends BucketKeysOf<SectionDto<S>> & string,
@@ -35,46 +48,28 @@ export function declareSecret<
 }): SecretFieldConfig & { section: S; path: P; field: F; maskKey: M } {
   const bundleKey = SECTION_REGISTRY[decl.section].key
 
-  const read = (bundle: BlogSettingsBundle): string | undefined => {
-    const sectionData = bundle[bundleKey]
-    if (!isRecord(sectionData) || !(decl.path in sectionData)) {
-      return undefined
-    }
-    const bucket = Object.entries(sectionData).find(([key]) => key === decl.path)?.[1]
-    if (!isRecord(bucket)) {
-      return undefined
-    }
-    const value = bucket[decl.field]
-    return typeof value === 'string' ? value : undefined
-  }
-
   const redact = (bundle: BlogSettingsBundle): BlogSettingsBundle => {
-    const sectionData = bundle[bundleKey]
-    if (!isRecord(sectionData) || !(decl.path in sectionData)) {
-      return bundle
-    }
-    const bucket = Object.entries(sectionData).find(([key]) => key === decl.path)?.[1]
-    if (!isRecord(bucket)) {
-      return bundle
-    }
-    const value = bucket[decl.field]
-    if (typeof value !== 'string' || value === '') {
+    if (!readSecretValue(bundle, bundleKey, decl.path, decl.field)) {
       return bundle
     }
     const next = structuredClone(bundle)
-    const targetSection = Reflect.get(next, bundleKey)
-    if (!isRecord(targetSection)) {
-      return bundle
+    const section: unknown = Reflect.get(next, bundleKey)
+    if (!isRecord(section)) {
+      return next
     }
-    const targetBucket = Reflect.get(targetSection, decl.path)
-    if (!isRecord(targetBucket)) {
-      return bundle
+    const bucket = section[decl.path]
+    if (isRecord(bucket)) {
+      bucket[decl.field] = ''
     }
-    Reflect.set(targetBucket, decl.field, '')
     return next
   }
 
-  return { ...decl, bundleKey, read, redact }
+  return {
+    ...decl,
+    bundleKey,
+    read: (bundle) => readSecretValue(bundle, bundleKey, decl.path, decl.field),
+    redact,
+  }
 }
 
 export const SECRET_FIELDS = [

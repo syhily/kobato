@@ -178,11 +178,11 @@ export function readKobatoImageAttributes(element: Element): Record<string, stri
   if (src) {
     attrs.src = src
   }
-  const width = Reflect.get(element, 'width')
+  const width: unknown = Reflect.get(element, 'width')
   if (typeof width === 'number' && width > 0) {
     attrs.width = width
   }
-  const height = Reflect.get(element, 'height')
+  const height: unknown = Reflect.get(element, 'height')
   if (typeof height === 'number' && height > 0) {
     attrs.height = height
   }

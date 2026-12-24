@@ -27,7 +27,6 @@
     "./http/kobato-app": "./src/http/kobato-app.ts",
     "./http/middlewares/cache": "./src/http/middlewares/cache.ts",
     "./http/middlewares/request-context": "./src/http/middlewares/request-context.ts",
-    "./http/middlewares/wp-decoy": "./src/http/middlewares/wp-decoy.ts",
     "./http/orpc-base": "./src/http/orpc-base.ts",
     "./http/request-context": "./src/http/request-context.ts",
     "./infra/app-identity": "./src/infra/app-identity.ts",

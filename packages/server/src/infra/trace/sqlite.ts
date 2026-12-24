@@ -4,6 +4,7 @@ import diagnostics_channel from 'node:diagnostics_channel'
 import { isVitest } from '../config'
 import { redactBoundValues } from '../db/query-diagnostics'
 import { onDevHostDispose } from '../dev-host-state'
+import { globalSlot } from '../global-slot'
 import { activeTraceIds, isTraceActive, startSpan } from './facade'
 import { recordDbOperation } from './metrics'
 
@@ -54,21 +55,14 @@ interface SubscriptionSlot {
 const SUBSCRIPTION_SLOT = Symbol.for('kobato.server.sqlite-query-trace-subscription')
 
 function isSubscriptionSlot(value: unknown): value is SubscriptionSlot {
-  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'subscribed') === 'boolean'
+  return isRecord(value) && typeof value.subscribed === 'boolean'
 }
 
-function subscriptionSlot(): SubscriptionSlot {
-  const candidate: unknown = Reflect.get(globalThis, SUBSCRIPTION_SLOT)
-  const existing = isSubscriptionSlot(candidate) ? candidate : undefined
-  if (existing !== undefined) {
-    return existing
-  }
-  const created: SubscriptionSlot = { subscribed: false, state: null }
-  Reflect.set(globalThis, SUBSCRIPTION_SLOT, created)
-  return created
-}
-
-const slot = subscriptionSlot()
+const slot = globalSlot(
+  SUBSCRIPTION_SLOT,
+  (): SubscriptionSlot => ({ subscribed: false, state: null }),
+  isSubscriptionSlot,
+)
 
 export function sqlOperation(sql: string): string {
   const match = /^\s*([A-Za-z]+)/.exec(sql)

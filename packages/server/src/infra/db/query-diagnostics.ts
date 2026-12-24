@@ -3,6 +3,7 @@ import diagnostics_channel from 'node:diagnostics_channel'
 
 import { isVitest } from '../config'
 import { onDevHostDispose } from '../dev-host-state'
+import { globalSlot } from '../global-slot'
 import { getLogger, root } from '../logger'
 
 const log = getLogger('db.query')
@@ -85,21 +86,14 @@ interface QueryDiagnosticsSubscription {
 const SUBSCRIPTION_SLOT = Symbol.for('kobato.server.query-diagnostics-subscription')
 
 function isSubscriptionSlot(value: unknown): value is QueryDiagnosticsSubscription {
-  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'subscribed') === 'boolean'
+  return isRecord(value) && typeof value.subscribed === 'boolean'
 }
 
-function subscriptionSlot(): QueryDiagnosticsSubscription {
-  const candidate: unknown = Reflect.get(globalThis, SUBSCRIPTION_SLOT)
-  const existing = isSubscriptionSlot(candidate) ? candidate : undefined
-  if (existing !== undefined) {
-    return existing
-  }
-  const created: QueryDiagnosticsSubscription = { subscribed: false }
-  Reflect.set(globalThis, SUBSCRIPTION_SLOT, created)
-  return created
-}
-
-const slot = subscriptionSlot()
+const slot = globalSlot(
+  SUBSCRIPTION_SLOT,
+  (): QueryDiagnosticsSubscription => ({ subscribed: false }),
+  isSubscriptionSlot,
+)
 
 export function startQueryDiagnostics(options?: { enabledInTests?: boolean }): void {
   if (slot.subscribed) {

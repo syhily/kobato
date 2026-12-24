@@ -15,5 +15,6 @@ export function normalizeCardWidth(width: unknown): CardWidth | undefined {
 }
 
 export function decorateCardWidth(node: LexicalNode): CardWidth {
-  return normalizeCardWidth(Reflect.get(node, 'cardWidth')) ?? 'regular'
+  const width: unknown = Reflect.get(node, 'cardWidth')
+  return normalizeCardWidth(width) ?? 'regular'
 }

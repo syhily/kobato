@@ -67,20 +67,27 @@ interface ExporterLike {
 const EXPORT_RESULT_SUCCESS = 0
 
 export function observeExporter<T extends ExporterLike>(exporter: T, token: object, signal: ExportSignal): T {
+  const wrappedExport: ExporterLike['export'] = (items, resultCallback) => {
+    exporter.export(items, (result) => {
+      try {
+        recordExportOutcome(token, signal, result.code === EXPORT_RESULT_SUCCESS, result.error)
+      } catch {}
+      resultCallback(result)
+    })
+  }
   return new Proxy(exporter, {
     get(target, prop, receiver) {
       if (prop === 'export') {
-        return (items: unknown, resultCallback: (result: ExportResultLike) => void) => {
-          target.export(items, (result) => {
-            try {
-              recordExportOutcome(token, signal, result.code === EXPORT_RESULT_SUCCESS, result.error)
-            } catch {}
-            resultCallback(result)
-          })
-        }
+        return wrappedExport
       }
       const value: unknown = Reflect.get(target, prop, receiver)
-      return typeof value === 'function' ? value.bind(target) : value
+      if (typeof value !== 'function') {
+        return value
+      }
+      return (...args: unknown[]) => {
+        const result: unknown = Reflect.apply(value, target, args)
+        return result
+      }
     },
   })
 }

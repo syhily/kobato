@@ -24,7 +24,7 @@ type ChainableImplementer = {
 }
 
 function composeSingleMountImplementer(chain: ChainableImplementer, bare: ChainableImplementer): ChainableImplementer {
-  const composed: Record<string, unknown> = { ...unsafeCast<Record<string, unknown>>(chain) }
+  const composed: Record<string, unknown> = { ...chain }
   const bareTree = unsafeCast<Record<string, unknown>>(bare)
   composed.router = bareTree.router
   composed.use = (middleware: AnyMiddleware) => composeSingleMountImplementer(chain.use(middleware), bare)
@@ -36,10 +36,10 @@ export function contractImplementer<
   TInitialContext extends Context,
   TInjectedContext extends Context,
 >(contract: T, middlewares: readonly AnyMiddleware[]): ContractImplementer<T, TInitialContext, TInjectedContext> {
-  const bare = unsafeCast<ChainableImplementer>(implement(contract))
+  const bare = implement(contract)
   const chain = middlewares.reduce(
     (current: ChainableImplementer, middleware) => current.use(middleware),
-    unsafeCast<ChainableImplementer>(implement(contract)),
+    implement(contract),
   )
   return unsafeCast<ContractImplementer<T, TInitialContext, TInjectedContext>>(
     composeSingleMountImplementer(chain, bare),

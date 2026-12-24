@@ -1,15 +1,15 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
+import { globalSlot } from './global-slot'
+
 const SHARED_INSTANCES_SLOT = Symbol.for('kobato.server.shared-instances')
 
+function isUnknownMap(value: unknown): value is Map<string, unknown> {
+  return value instanceof Map
+}
+
 function sharedInstances(): Map<string, unknown> {
-  const existing: unknown = Reflect.get(globalThis, SHARED_INSTANCES_SLOT)
-  if (existing instanceof Map) {
-    return existing
-  }
-  const created = new Map<string, unknown>()
-  Reflect.set(globalThis, SHARED_INSTANCES_SLOT, created)
-  return created
+  return globalSlot(SHARED_INSTANCES_SLOT, () => new Map<string, unknown>(), isUnknownMap)
 }
 
 export function sharedInstance<T>(key: string, create: () => T): T {

@@ -185,7 +185,7 @@ export async function expireOgRecord(page: Page): Promise<string> {
       }
       for (let index = 0; index < localStorage.length; index += 1) {
         const storageKey = localStorage.key(index)
-        if (storageKey === null || !storageKey.startsWith(prefix)) {
+        if (!storageKey?.startsWith(prefix)) {
           continue
         }
         const raw = localStorage.getItem(storageKey)

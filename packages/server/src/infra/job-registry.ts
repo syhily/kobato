@@ -1,7 +1,6 @@
 import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf } from '@kobato/db/sqlite/database'
 
 import { finishJobRun, startJobRun } from './db/job-run-recorder'
@@ -47,8 +46,15 @@ export interface TaskLiveState {
 
 const ENTRIES_KEY = 'infra/job-registry.entries'
 
-const storedEntries = readDevHostValue(ENTRIES_KEY)
-const entries: JobEntry[] = Array.isArray(storedEntries) ? unsafeCast<JobEntry[]>(storedEntries) : []
+function isJobEntryArray(value: unknown): value is JobEntry[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => typeof item === 'object' && item !== null && 'name' in item && 'run' in item)
+  )
+}
+
+const storedEntries: unknown = readDevHostValue(ENTRIES_KEY)
+const entries: JobEntry[] = isJobEntryArray(storedEntries) ? storedEntries : []
 writeDevHostValue(ENTRIES_KEY, entries)
 
 const taskStates = new Map<string, TaskLiveState>()

@@ -1,13 +1,11 @@
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
 import { onDevHostDispose } from '../dev-host-state'
 import { getLogger } from '../logger'
 
 const log = getLogger('batcher-registry')
 
-interface RegisteredBatcher {
+export interface BatcherControl {
   flush(): Promise<unknown>
   flushForTeardown?(): Promise<unknown>
   settle?(): Promise<unknown>
@@ -16,58 +14,81 @@ interface RegisteredBatcher {
   dispose?(): void
 }
 
-interface BatcherEntry {
-  name: string
-  init: (handle: DatabaseHandle) => RegisteredBatcher
-  replayDeadLetter?: () => Promise<unknown>
-  instance: RegisteredBatcher | undefined
+export interface BatcherToken<T extends BatcherControl = BatcherControl> {
+  readonly name: string
+  current: T | undefined
 }
 
-const entries: BatcherEntry[] = []
+interface BatcherRegistration {
+  readonly token: BatcherToken
+  readonly init: (handle: DatabaseHandle) => BatcherControl
+  readonly replayDeadLetter?: () => Promise<unknown>
+}
+
+const registrations = new Map<string, BatcherRegistration>()
 
 onDevHostDispose('infra/db/batcher-registry', () => {
-  for (const entry of entries) {
-    entry.instance?.dispose?.()
-    entry.instance = undefined
+  for (const { token } of registrations.values()) {
+    token.current?.dispose?.()
+    token.current = undefined
   }
 })
 
-export function registerBatcher(
+export interface RegisterBatcherOptions {
+  replayDeadLetter?: () => Promise<unknown>
+}
+
+export function registerBatcher<T extends BatcherControl>(
   name: string,
-  init: (handle: DatabaseHandle) => RegisteredBatcher,
-  options: { replayDeadLetter?: () => Promise<unknown> } = {},
-): void {
-  const index = entries.findIndex((entry) => entry.name === name)
-  if (index !== -1) {
-    entries[index]!.instance?.dispose?.()
-    entries[index] = { name, init, replayDeadLetter: options.replayDeadLetter, instance: undefined }
-    return
+  init: (handle: DatabaseHandle) => T,
+  options: RegisterBatcherOptions = {},
+): BatcherToken<T> {
+  const previous = registrations.get(name)?.token
+  if (previous !== undefined) {
+    previous.current?.dispose?.()
+    previous.current = undefined
   }
-  entries.push({ name, init, replayDeadLetter: options.replayDeadLetter, instance: undefined })
+  const token: BatcherToken<T> = { name, current: undefined }
+  const registration: BatcherRegistration = { token, init, replayDeadLetter: options.replayDeadLetter }
+  registrations.set(name, registration)
+  return token
+}
+
+export function getBatcher<T extends BatcherControl>(token: BatcherToken<T>): T | undefined {
+  return token.current
+}
+
+export function requireBatcher<T extends BatcherControl>(token: BatcherToken<T>): T {
+  const batcher = token.current
+  if (batcher === undefined) {
+    throw new Error(`${token.name} not initialized — call initAllBatchers(handle) first`)
+  }
+  return batcher
 }
 
 export function initAllBatchers(handle: DatabaseHandle): void {
-  for (const entry of entries) {
-    entry.instance?.dispose?.()
-    entry.instance = entry.init(handle)
+  for (const { token, init } of registrations.values()) {
+    token.current?.dispose?.()
+    token.current = init(handle)
   }
-  log.debug('batchers initialized', { count: entries.length })
+  log.debug('batchers initialized', { count: registrations.size })
 }
 
 export async function flushAllBatchers(): Promise<void> {
-  for (const entry of entries) {
-    if (!entry.instance) {
+  for (const { token } of registrations.values()) {
+    const batcher = token.current
+    if (batcher === undefined) {
       continue
     }
     try {
-      if (entry.instance.flushForTeardown) {
-        await entry.instance.flushForTeardown()
+      if (batcher.flushForTeardown !== undefined) {
+        await batcher.flushForTeardown()
       } else {
-        await entry.instance.flush()
+        await batcher.flush()
       }
     } catch (error) {
       log.warn('batcher flush failed; continuing with the rest', {
-        batcher: entry.name,
+        batcher: token.name,
         err: error instanceof Error ? error.message : String(error),
       })
     }
@@ -76,9 +97,9 @@ export async function flushAllBatchers(): Promise<void> {
 
 function settleInflightFlushes(): Promise<void> {
   const inflight: Promise<unknown>[] = []
-  for (const entry of entries) {
-    const settle = entry.instance?.settle?.()
-    if (settle) {
+  for (const { token } of registrations.values()) {
+    const settle = token.current?.settle?.()
+    if (settle !== undefined) {
       inflight.push(Promise.resolve(settle).catch(() => undefined))
     }
   }
@@ -91,40 +112,25 @@ export function settleAllBatchers(): Promise<void> {
 
 export function resetAllBatchers(): Promise<void> {
   const inflight = settleInflightFlushes()
-  for (const entry of entries) {
-    entry.instance?.dispose?.()
-    entry.instance = undefined
+  for (const { token } of registrations.values()) {
+    token.current?.dispose?.()
+    token.current = undefined
   }
   return inflight
 }
 
 export async function replayAllDeadLetters(): Promise<void> {
-  for (const entry of entries) {
-    if (!entry.replayDeadLetter) {
+  for (const { token, replayDeadLetter } of registrations.values()) {
+    if (replayDeadLetter === undefined) {
       continue
     }
     try {
-      await entry.replayDeadLetter()
+      await replayDeadLetter()
     } catch (error) {
       log.warn('dead-letter replay failed; continuing with the rest', {
-        batcher: entry.name,
+        batcher: token.name,
         err: error instanceof Error ? error.message : String(error),
       })
     }
   }
-}
-
-// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-export function getBatcher<T extends RegisteredBatcher>(name: string): T | undefined {
-  const entry = entries.find((candidate) => candidate.name === name)
-  return entry?.instance === undefined ? undefined : unsafeCast<T>(entry.instance)
-}
-
-// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-export function requireBatcher<T extends RegisteredBatcher>(name: string): T {
-  const batcher = getBatcher<T>(name)
-  if (!batcher) {
-    throw new Error(`${name} not initialized — call initAllBatchers(handle) first`)
-  }
-  return batcher
 }

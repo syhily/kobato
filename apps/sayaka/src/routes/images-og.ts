@@ -1,18 +1,16 @@
+import { pngStem } from '@/server/png-route'
 import { getSayakaContext } from '@/server/request-context'
-import { sinkUnhandledRejection, unwrapResource, notFound } from '@/server/unwrap'
+import { sinkUnhandledRejection, unwrapResource } from '@/server/unwrap'
 
 import type { Route } from './+types/images-og'
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
-  const filename = params.filename
-  if (filename === undefined || !filename.endsWith('.png')) {
-    notFound()
-  }
+  const stem = pngStem(params)
   const ctx = getSayakaContext({ context })
   return unwrapResource(
     sinkUnhandledRejection(
       ctx.client.public.images.og({
-        slug: filename.slice(0, -'.png'.length),
+        slug: stem,
         ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
       }),
     ),

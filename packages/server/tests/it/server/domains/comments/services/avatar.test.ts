@@ -25,7 +25,7 @@ import {
   resolveAvatarSize,
   serveAvatar,
 } from '../../../../../../src/domains/comments/services/avatar'
-import { type AvatarEntry, AvatarStatus, get, set } from '../../../../../../src/infra/cache/registry'
+import { type AvatarEntry, AVATAR_STATUS, get, set } from '../../../../../../src/infra/cache/registry'
 import { imageWidth } from '../../../../../../src/infra/image/compress'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../../src/infra/logger'
 import { __setDnsLookupForTests } from '../../../../../../src/infra/safe-fetch'
@@ -582,7 +582,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
     const hash = await resolveAvatarForEmail('12345@qq.com')
 
     const entry = await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)
-    expect(entry?.status).toBe(AvatarStatus.HAVE_AVATAR)
+    expect(entry?.status).toBe(AVATAR_STATUS.HAVE_AVATAR)
     expect(entry?.buffer).toBeInstanceOf(Buffer)
   })
 
@@ -592,7 +592,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
     const hash = await resolveAvatarForEmail('12345@qq.com')
 
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
-      status: AvatarStatus.NO_AVATAR,
+      status: AVATAR_STATUS.NO_AVATAR,
       buffer: null,
     })
   })
@@ -602,7 +602,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
     await set(
       'avatar',
       { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash },
-      { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from('cached-av') },
+      { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from('cached-av') },
     )
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
@@ -611,7 +611,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
-      status: AvatarStatus.HAVE_AVATAR,
+      status: AVATAR_STATUS.HAVE_AVATAR,
       buffer: Buffer.from('cached-av'),
     })
   })
@@ -621,7 +621,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
     await set(
       'avatar',
       { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash },
-      { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from('cached-av') },
+      { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from('cached-av') },
     )
     const fetchSpy = mockFetch([
       () => {
@@ -633,7 +633,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
-      status: AvatarStatus.HAVE_AVATAR,
+      status: AVATAR_STATUS.HAVE_AVATAR,
       buffer: Buffer.from('cached-av'),
     })
   })
@@ -643,7 +643,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
     await set(
       'avatar',
       { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash },
-      { status: AvatarStatus.NO_AVATAR, buffer: null },
+      { status: AVATAR_STATUS.NO_AVATAR, buffer: null },
     )
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
@@ -652,7 +652,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
-      status: AvatarStatus.NO_AVATAR,
+      status: AVATAR_STATUS.NO_AVATAR,
       buffer: null,
     })
   })
@@ -670,7 +670,7 @@ describe('domains/comments/services/avatar — resolveAvatarForEmail', () => {
 
     expect(fetchFn).toHaveBeenCalledTimes(2)
     const entry = await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)
-    expect(entry?.status).toBe(AvatarStatus.HAVE_AVATAR)
+    expect(entry?.status).toBe(AVATAR_STATUS.HAVE_AVATAR)
     expect(entry?.buffer).toBeInstanceOf(Buffer)
   })
 })
@@ -690,7 +690,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
   it('serves a QQ positive cache hit as png without fetching upstream (read-through)', async () => {
     const id = await seedUser({ email: '12345@qq.com' })
     const hash = await encodedEmail('12345@qq.com')
-    await set('avatar', { size: 120, email: hash }, { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from('qq-av') })
+    await set('avatar', { size: 120, email: hash }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from('qq-av') })
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
@@ -712,13 +712,13 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
     expect(fetchFn).toHaveBeenCalledTimes(1)
     const hash = await encodedEmail('12345@qq.com')
     const entry = await cachedAvatar(120, hash)
-    expect(entry?.status).toBe(AvatarStatus.HAVE_AVATAR)
+    expect(entry?.status).toBe(AVATAR_STATUS.HAVE_AVATAR)
   })
 
   it('redirects on a QQ negative-cache entry without fetching upstream', async () => {
     const id = await seedUser({ email: '12345@qq.com' })
     const hash = await encodedEmail('12345@qq.com')
-    await set('avatar', { size: 120, email: hash }, { status: AvatarStatus.NO_AVATAR, buffer: null })
+    await set('avatar', { size: 120, email: hash }, { status: AVATAR_STATUS.NO_AVATAR, buffer: null })
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
@@ -739,7 +739,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
     expect(second).toEqual({ kind: 'redirect' })
     expect(fetchFn).toHaveBeenCalledTimes(1)
     const hash = await encodedEmail('12345@qq.com')
-    expect(await cachedAvatar(120, hash)).toEqual({ status: AvatarStatus.NO_AVATAR, buffer: null })
+    expect(await cachedAvatar(120, hash)).toEqual({ status: AVATAR_STATUS.NO_AVATAR, buffer: null })
   })
 
   it('writes a negative entry and redirects when a cold QQ fetch misses', async () => {
@@ -750,7 +750,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
 
     expect(result).toEqual({ kind: 'redirect' })
     const hash = await encodedEmail('12345@qq.com')
-    expect(await cachedAvatar(120, hash)).toEqual({ status: AvatarStatus.NO_AVATAR, buffer: null })
+    expect(await cachedAvatar(120, hash)).toEqual({ status: AVATAR_STATUS.NO_AVATAR, buffer: null })
   })
 
   it('serves a gravatar cache hit as png without fetching upstream', async () => {
@@ -759,7 +759,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
     await set(
       'avatar',
       { size: 120, email: GRAVATAR_HASH },
-      { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from('av') },
+      { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from('av') },
     )
 
     const result = await serveAvatar(db, GRAVATAR_HASH, 120)
@@ -771,7 +771,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
   it('redirects on a gravatar negative-cache entry without fetching upstream', async () => {
     const spy = vi.fn()
     vi.stubGlobal('fetch', spy)
-    await set('avatar', { size: 120, email: GRAVATAR_HASH }, { status: AvatarStatus.NO_AVATAR, buffer: null })
+    await set('avatar', { size: 120, email: GRAVATAR_HASH }, { status: AVATAR_STATUS.NO_AVATAR, buffer: null })
 
     const result = await serveAvatar(db, GRAVATAR_HASH, 120)
 
@@ -785,7 +785,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
     const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120))
 
     expect(result).toEqual({ kind: 'redirect' })
-    expect(await cachedAvatar(120, GRAVATAR_HASH)).toEqual({ status: AvatarStatus.NO_AVATAR, buffer: null })
+    expect(await cachedAvatar(120, GRAVATAR_HASH)).toEqual({ status: AVATAR_STATUS.NO_AVATAR, buffer: null })
   })
 
   it('serves the fetched bytes and caches HAVE_AVATAR on a gravatar fetch hit', async () => {
@@ -796,7 +796,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
     expect(result.kind).toBe('png')
     if (result.kind === 'png') {
       const entry = await cachedAvatar(120, GRAVATAR_HASH)
-      expect(entry?.status).toBe(AvatarStatus.HAVE_AVATAR)
+      expect(entry?.status).toBe(AVATAR_STATUS.HAVE_AVATAR)
       expect(entry?.buffer?.equals(result.buffer)).toBe(true)
     }
   })
@@ -804,7 +804,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
   it('persists a HAVE_AVATAR entry with a null buffer as NO_AVATAR and redirects without fetching', async () => {
     const spy = vi.fn()
     vi.stubGlobal('fetch', spy)
-    await set('avatar', { size: 120, email: GRAVATAR_HASH }, { status: AvatarStatus.HAVE_AVATAR, buffer: null })
+    await set('avatar', { size: 120, email: GRAVATAR_HASH }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: null })
 
     const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120))
 
@@ -830,7 +830,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
     const result = await withAllowedMirror(() => serveAvatar(db, md5, 120))
 
     expect(result).toEqual({ kind: 'redirect' })
-    expect(await cachedAvatar(120, md5)).toEqual({ status: AvatarStatus.NO_AVATAR, buffer: null })
+    expect(await cachedAvatar(120, md5)).toEqual({ status: AVATAR_STATUS.NO_AVATAR, buffer: null })
   })
 
   it('follows the configured source order — gravatar wins over qq for a QQ email', async () => {

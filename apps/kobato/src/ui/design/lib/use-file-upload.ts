@@ -238,7 +238,7 @@ export function useFileUpload<TOutput>(options: UseFileUploadOptions<TOutput>): 
         void resumable.cancel()
       },
       retry: () => {
-        if (state?.phase === 'error' && (state.error === null || !state.error.resumable)) {
+        if (state?.phase === 'error' && !state.error?.resumable) {
           onStartOver?.()
           return
         }

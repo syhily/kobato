@@ -155,9 +155,11 @@ export interface StoredEntry<T> {
 
 export async function getItemWithExpiry<T>(bucket: string, fullKey: string): Promise<StoredEntry<T> | null> {
   const envelope = await readEnvelope(bucket, fullKey)
-  return envelope === null
-    ? null
-    : { value: unsafeCast<T>(JSON.parse(envelope.payload.toString('utf8'))), expiresAtMs: envelope.expiresAtMs }
+  if (envelope === null) {
+    return null
+  }
+  const parsed: unknown = JSON.parse(envelope.payload.toString('utf8'))
+  return { value: unsafeCast<T>(parsed), expiresAtMs: envelope.expiresAtMs }
 }
 
 export async function setItem(

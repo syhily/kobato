@@ -7,7 +7,6 @@ import type { ContentRow, NewPostMeta, PostMetaRow } from '@kobato/db/sqlite/typ
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   findEntityMetaById,
   findEntityMetaBySlug,
@@ -285,7 +284,7 @@ export const postDescriptor: MetaEntityDescriptor<
       if (result.meta === null || !isPromoted(result.meta) || result.publishedRevision === null) {
         return null
       }
-      const meta = unsafeCast<PostMetaRow>(result.meta)
+      const meta = result.meta
       return { id: meta.id, revision: result.publishedRevision }
     },
     async afterRestore(db, indexable) {

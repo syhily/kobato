@@ -1,6 +1,6 @@
 import type { BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 
-import { fromKeyValues, typedEntries } from '@kobato/api/floor/utils/type-guards'
+import { fromKeyValues, isMemberOf, typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { createHash } from 'node:crypto'
 
 export const SVG_SLOTS = [
@@ -11,7 +11,6 @@ export const SVG_SLOTS = [
   'logoLargeDarkSvg',
 ] as const satisfies readonly BrandingSlot[]
 export type SvgSlot = (typeof SVG_SLOTS)[number]
-const SVG_SLOT_SET = new Set<string>(SVG_SLOTS)
 
 export const BINARY_SLOTS = [
   'faviconIco',
@@ -25,7 +24,6 @@ export const BINARY_SLOTS = [
   'defaultMusicCover',
 ] as const satisfies readonly BrandingSlot[]
 export type BinarySlot = (typeof BINARY_SLOTS)[number]
-const BINARY_SLOT_SET = new Set<string>(BINARY_SLOTS)
 
 const svgModules: Record<string, string> = import.meta.glob('./defaults/**/*.svg', {
   query: '?raw',
@@ -50,37 +48,32 @@ function keyForFile(path: string): string {
   return ext === 'png' ? stem : `${stem}${ext === 'svg' ? 'Svg' : 'Ico'}`
 }
 
-function isExpectedSlot<S extends string>(expected: Set<string>, slot: string): slot is S {
-  return expected.has(slot)
-}
-
-function indexBySlot<T, U, S extends string>(
+function indexBySlot<T, U, const Slots extends readonly string[]>(
   modules: Record<string, T>,
-  expected: Set<string>,
+  expected: Slots,
   kind: 'svg' | 'binary',
   transform: (value: T) => U,
-): Record<S, U> {
-  const byKey = new Map<S, U>()
+): Record<Slots[number], U> {
+  const byKey = new Map<Slots[number], U>()
   for (const [path, value] of Object.entries(modules)) {
     const slot = keyForFile(path)
-    if (!isExpectedSlot<S>(expected, slot)) {
+    if (!isMemberOf(expected, slot)) {
       throw new Error(`Default ${kind} asset ${path} maps to unknown slot "${slot}"`)
     }
     byKey.set(slot, transform(value))
   }
-  const entries: Array<[S, U]> = []
+  const entries: Array<[Slots[number], U]> = []
   for (const slot of expected) {
-    const narrowed = isExpectedSlot<S>(expected, slot) ? slot : undefined
-    const value = byKey.get(narrowed!)
-    if (narrowed === undefined || value === undefined) {
+    const value = byKey.get(slot)
+    if (value === undefined) {
       throw new Error(`Missing default ${kind} asset for slot "${slot}"`)
     }
-    entries.push([narrowed, value])
+    entries.push([slot, value])
   }
   return fromKeyValues(entries)
 }
 
-export const DEFAULT_SVG: Readonly<Record<SvgSlot, string>> = indexBySlot(svgModules, SVG_SLOT_SET, 'svg', (raw) => raw)
+export const DEFAULT_SVG: Readonly<Record<SvgSlot, string>> = indexBySlot(svgModules, SVG_SLOTS, 'svg', (raw) => raw)
 
 function dataUriToBuffer(uri: string): Buffer {
   const match = /^data:[^;]+;base64,(.+)$/.exec(uri)
@@ -92,7 +85,7 @@ function dataUriToBuffer(uri: string): Buffer {
 
 export const DEFAULT_BINARY: Readonly<Record<BinarySlot, Buffer>> = indexBySlot(
   binaryModules,
-  BINARY_SLOT_SET,
+  BINARY_SLOTS,
   'binary',
   dataUriToBuffer,
 )

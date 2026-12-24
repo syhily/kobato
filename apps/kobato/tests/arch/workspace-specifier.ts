@@ -66,7 +66,7 @@ function directoryListing(dir: string): ReadonlySet<string> | null {
 
 function isFile(path: string): boolean {
   const names = directoryListing(dirname(path))
-  if (names === null || !names.has(basename(path))) {
+  if (!names?.has(basename(path))) {
     return false
   }
   return statSync(path).isFile()

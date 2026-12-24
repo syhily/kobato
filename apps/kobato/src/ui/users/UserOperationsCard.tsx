@@ -1,6 +1,6 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
-import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
+import { isRole, ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -144,8 +144,7 @@ export function UserOperationsCard({ user, currentUserId, passkeyEnabled, onDele
                     setRoleDraft('')
                     return
                   }
-                  const nextRole: Role | '' =
-                    value === 'admin' || value === 'author' || value === 'visitor' ? value : ''
+                  const nextRole: Role | '' = isRole(value) ? value : ''
                   if (nextRole === '') {
                     return
                   }

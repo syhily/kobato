@@ -1,6 +1,7 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { isRole } from '@kobato/api/floor/auth/roles'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { deleteSessionById, readLiveSessionData, upsertSession } from '@kobato/db/sqlite/operations/identity/session'
@@ -65,7 +66,7 @@ function isSessionUser(value: unknown): value is StoredSessionUser {
     typeof value.name === 'string' &&
     typeof value.email === 'string' &&
     (typeof value.website === 'string' || value.website === null) &&
-    (value.role === undefined || value.role === 'visitor' || value.role === 'author' || value.role === 'admin')
+    (value.role === undefined || isRole(value.role))
   )
 }
 
@@ -79,45 +80,38 @@ function isPendingOtpUser(value: unknown): value is PendingOtpUser {
   )
 }
 
+function assignField<K extends keyof BlogSessionData>(
+  target: BlogSessionData,
+  key: K,
+  value: unknown,
+  guard: (value: unknown) => value is BlogSessionData[K],
+): void {
+  if (guard(value)) {
+    target[key] = value
+  }
+}
+
+function isNumber(value: unknown): value is number {
+  return typeof value === 'number'
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === 'string'
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === 'boolean'
+}
+
 function sessionDataFromRecord(raw: Record<string, unknown>): BlogSessionData {
   const data: BlogSessionData = {}
-  const extras = new Map<string, unknown>()
-  for (const [key, value] of Object.entries(raw)) {
-    extras.set(key, value)
-  }
-  if (isSessionUser(raw.user)) {
-    data.user = raw.user
-    extras.delete('user')
-  } else {
-    extras.delete('user')
-  }
-  if (isPendingOtpUser(raw.pendingOtpUser)) {
-    data.pendingOtpUser = raw.pendingOtpUser
-  }
-  extras.delete('pendingOtpUser')
-  if (typeof raw.otpFailCount === 'number') {
-    data.otpFailCount = raw.otpFailCount
-  }
-  extras.delete('otpFailCount')
-  if (typeof raw.csrfToken === 'string') {
-    data.csrfToken = raw.csrfToken
-  }
-  extras.delete('csrfToken')
-  if (typeof raw.absoluteExpiry === 'number') {
-    data.absoluteExpiry = raw.absoluteExpiry
-  }
-  extras.delete('absoluteExpiry')
-  if (typeof raw.setupTokenVerified === 'boolean') {
-    data.setupTokenVerified = raw.setupTokenVerified
-  }
-  extras.delete('setupTokenVerified')
-  if (typeof raw.setupTokenVerifiedFor === 'string') {
-    data.setupTokenVerifiedFor = raw.setupTokenVerifiedFor
-  }
-  extras.delete('setupTokenVerifiedFor')
-  for (const [key, value] of extras) {
-    Reflect.set(data, key, value)
-  }
+  assignField(data, 'user', raw.user, isSessionUser)
+  assignField(data, 'pendingOtpUser', raw.pendingOtpUser, isPendingOtpUser)
+  assignField(data, 'otpFailCount', raw.otpFailCount, isNumber)
+  assignField(data, 'csrfToken', raw.csrfToken, isString)
+  assignField(data, 'absoluteExpiry', raw.absoluteExpiry, isNumber)
+  assignField(data, 'setupTokenVerified', raw.setupTokenVerified, isBoolean)
+  assignField(data, 'setupTokenVerifiedFor', raw.setupTokenVerifiedFor, isString)
   return data
 }
 

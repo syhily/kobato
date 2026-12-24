@@ -5,6 +5,7 @@ import type { Hono } from 'hono'
 import { Server as NodeHttpServer } from 'node:http'
 
 import { onDevHostDispose } from './dev-host-state'
+import { deleteGlobalSlot, getGlobalSlot, setGlobalSlot } from './global-slot'
 import { listenHono } from './http/listener'
 import { getLogger } from './logger'
 import { registerProductStateReset } from './test-state'
@@ -55,18 +56,18 @@ interface ProcessListenerOwner {
 }
 
 function isProcessListenerOwner(value: unknown): value is ProcessListenerOwner {
-  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'detach') === 'function'
+  return typeof value === 'object' && value !== null && 'detach' in value && typeof value.detach === 'function'
 }
 
 function processListenerOwner(): ProcessListenerOwner | undefined {
-  const candidate: unknown = Reflect.get(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT)
+  const candidate: unknown = getGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT)
   return isProcessListenerOwner(candidate) ? candidate : undefined
 }
 
 function detachProcessListeners(): void {
   processListenerOwner()?.detach()
   if (processListenerOwner() === undefined) {
-    Reflect.deleteProperty(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT)
+    deleteGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT)
   }
 }
 
@@ -174,12 +175,12 @@ export function installProcessLifecycleListeners(): void {
   const owner: ProcessListenerOwner = {
     detach: () => {
       if (processListenerOwner() === owner) {
-        Reflect.deleteProperty(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT)
+        deleteGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT)
       }
       detach()
     },
   }
-  Reflect.set(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT, owner)
+  setGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT, owner)
 }
 
 onDevHostDispose('infra/lifecycle', detachProcessListeners)

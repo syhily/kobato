@@ -63,10 +63,12 @@ interface CacheBehavior<P> {
   counter?: boolean
 }
 
-export enum AvatarStatus {
-  HAVE_AVATAR = 0,
-  NO_AVATAR = 1,
-}
+export const AVATAR_STATUS = {
+  HAVE_AVATAR: 0,
+  NO_AVATAR: 1,
+} as const
+
+export type AvatarStatus = (typeof AVATAR_STATUS)[keyof typeof AVATAR_STATUS]
 
 export interface AvatarEntry {
   status: AvatarStatus
@@ -80,17 +82,17 @@ function isAvatarEntry(value: unknown): value is AvatarEntry {
   const status = value.status
   const buffer = value.buffer
   return (
-    (status === AvatarStatus.NO_AVATAR || status === AvatarStatus.HAVE_AVATAR) &&
+    (status === AVATAR_STATUS.NO_AVATAR || status === AVATAR_STATUS.HAVE_AVATAR) &&
     (buffer === null || Buffer.isBuffer(buffer))
   )
 }
 
 function encodeAvatar(value: unknown): Buffer {
-  if (!isAvatarEntry(value) || value.status === AvatarStatus.NO_AVATAR || value.buffer === null) {
-    return Buffer.from([AvatarStatus.NO_AVATAR])
+  if (!isAvatarEntry(value) || value.status === AVATAR_STATUS.NO_AVATAR || value.buffer === null) {
+    return Buffer.from([AVATAR_STATUS.NO_AVATAR])
   }
   const out = Buffer.allocUnsafe(value.buffer.length + 1)
-  out[0] = AvatarStatus.HAVE_AVATAR
+  out[0] = AVATAR_STATUS.HAVE_AVATAR
   value.buffer.copy(out, 1)
   return out
 }
@@ -99,12 +101,12 @@ function decodeAvatar(raw: Buffer): AvatarEntry | null {
   if (raw.length === 0) {
     return null
   }
-  const sentinel: number = raw[0]!
-  if (sentinel === AvatarStatus.NO_AVATAR) {
-    return { status: AvatarStatus.NO_AVATAR, buffer: null }
+  const sentinel = raw[0]
+  if (sentinel === AVATAR_STATUS.NO_AVATAR) {
+    return { status: AVATAR_STATUS.NO_AVATAR, buffer: null }
   }
-  if (sentinel === AvatarStatus.HAVE_AVATAR) {
-    return { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from(raw.subarray(1)) }
+  if (sentinel === AVATAR_STATUS.HAVE_AVATAR) {
+    return { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from(raw.subarray(1)) }
   }
   return null
 }

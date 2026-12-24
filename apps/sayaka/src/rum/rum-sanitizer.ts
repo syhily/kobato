@@ -1,5 +1,6 @@
 import type { RumBeforeSend, RumEvent, RumEventDomainContext } from '@openobserve/browser-rum-slim'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import type { RumBudgetStore } from '@/rum/rum-budget'
@@ -158,10 +159,6 @@ function isSafeOrigin(value: unknown): value is string {
   } catch {
     return false
   }
-}
-
-function isRecord(value: unknown): value is JsonRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function recordField(value: unknown, key: string): JsonRecord | null {
@@ -750,10 +747,7 @@ function stableCodeFromContext(context: RumEventDomainContext | undefined): stri
     return null
   }
   const error = context.error
-  if (error === null || (typeof error !== 'object' && typeof error !== 'function')) {
-    return null
-  }
-  const code = Reflect.get(error, 'code') as unknown
+  const code = safeGet(error, 'code')
   return typeof code === 'string' && ERROR_CODE_PATTERN.test(code) ? code : null
 }
 

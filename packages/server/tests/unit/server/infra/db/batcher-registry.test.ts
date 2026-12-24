@@ -28,19 +28,19 @@ describe('server/infra/db/batcher-registry', () => {
   it('initAllBatchers constructs every registered batcher with the handle', () => {
     const batcher = fakeBatcher()
     const init = vi.fn(() => batcher)
-    registerBatcher('test-init', init)
+    const token = registerBatcher('test-init', init)
 
     initAllBatchers(handle)
 
     expect(init).toHaveBeenCalledWith(handle)
-    expect(getBatcher('test-init')).toBe(batcher)
+    expect(getBatcher(token)).toBe(batcher)
   })
 
   it('getBatcher returns undefined and requireBatcher throws before initialization', () => {
-    registerBatcher('test-uninitialized', () => fakeBatcher())
+    const token = registerBatcher('test-uninitialized', () => fakeBatcher())
 
-    expect(getBatcher('test-uninitialized')).toBeUndefined()
-    expect(() => requireBatcher('test-uninitialized')).toThrow(
+    expect(getBatcher(token)).toBeUndefined()
+    expect(() => requireBatcher(token)).toThrow(
       'test-uninitialized not initialized — call initAllBatchers(handle) first',
     )
   })
@@ -48,15 +48,26 @@ describe('server/infra/db/batcher-registry', () => {
   it('re-registering a name replaces the factory and drops the live instance', () => {
     const first = fakeBatcher()
     const second = fakeBatcher()
-    registerBatcher('test-reregister', () => first)
+    const token = registerBatcher('test-reregister', () => first)
     initAllBatchers(handle)
-    expect(requireBatcher('test-reregister')).toBe(first)
+    expect(requireBatcher(token)).toBe(first)
 
     registerBatcher('test-reregister', () => second)
-    expect(getBatcher('test-reregister')).toBeUndefined()
+    expect(getBatcher(token)).toBeUndefined()
+  })
+
+  it('re-registering disposes the replaced live instance and resolves lookups via the latest token', () => {
+    const first = { ...fakeBatcher(), dispose: vi.fn() }
+    const second = fakeBatcher()
+    const staleToken = registerBatcher('test-reregister-token', () => first)
+    initAllBatchers(handle)
+
+    const freshToken = registerBatcher('test-reregister-token', () => second)
+    expect(first.dispose).toHaveBeenCalledOnce()
+    expect(getBatcher(staleToken)).toBeUndefined()
 
     initAllBatchers(handle)
-    expect(requireBatcher('test-reregister')).toBe(second)
+    expect(requireBatcher(freshToken)).toBe(second)
   })
 
   it('flushAllBatchers flushes in registration order', async () => {
@@ -123,30 +134,30 @@ describe('server/infra/db/batcher-registry', () => {
   it('resetAllBatchers drops instances but keeps registrations', async () => {
     const batcher = fakeBatcher()
     const init = vi.fn(() => batcher)
-    registerBatcher('test-reset', init)
+    const token = registerBatcher('test-reset', init)
     initAllBatchers(handle)
-    expect(requireBatcher('test-reset')).toBe(batcher)
+    expect(requireBatcher(token)).toBe(batcher)
 
     await resetAllBatchers()
-    expect(() => requireBatcher('test-reset')).toThrow('test-reset not initialized')
+    expect(() => requireBatcher(token)).toThrow('test-reset not initialized')
 
     initAllBatchers(handle)
     expect(init).toHaveBeenCalledTimes(2)
-    expect(requireBatcher('test-reset')).toBe(batcher)
+    expect(requireBatcher(token)).toBe(batcher)
   })
 
   it('resetAllBatchers joins an in-flight flush before resolving', async () => {
     let release!: () => void
     let inflight: Promise<void> | null = new Promise<void>((resolve) => (release = resolve))
     const batcher = { ...fakeBatcher(), settle: vi.fn(() => inflight ?? Promise.resolve()) }
-    registerBatcher('test-settle-join', () => batcher)
+    const token = registerBatcher('test-settle-join', () => batcher)
     initAllBatchers(handle)
 
     let resolved = false
     const reset = resetAllBatchers().then(() => {
       resolved = true
     })
-    expect(() => requireBatcher('test-settle-join')).toThrow('test-settle-join not initialized')
+    expect(() => requireBatcher(token)).toThrow('test-settle-join not initialized')
     await Promise.resolve()
     expect(resolved).toBe(false)
 
@@ -166,12 +177,12 @@ describe('server/infra/db/batcher-registry', () => {
 
   it('settleAllBatchers joins in-flight flushes without dropping instances', async () => {
     const batcher = { ...fakeBatcher(), settle: vi.fn(async () => undefined) }
-    registerBatcher('test-settle-keep', () => batcher)
+    const token = registerBatcher('test-settle-keep', () => batcher)
     initAllBatchers(handle)
 
     await settleAllBatchers()
 
     expect(batcher.settle).toHaveBeenCalledOnce()
-    expect(requireBatcher('test-settle-keep')).toBe(batcher)
+    expect(requireBatcher(token)).toBe(batcher)
   })
 })

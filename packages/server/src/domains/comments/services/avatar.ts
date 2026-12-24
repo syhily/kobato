@@ -11,7 +11,7 @@ import { Buffer } from 'node:buffer'
 import z from 'zod'
 
 import { getBlogSettingsBundleSync, requireSettingsSection } from '../../../floor/settings/snapshot'
-import { type AvatarEntry, AvatarStatus, get, set, through } from '../../../infra/cache/registry'
+import { AVATAR_STATUS, type AvatarEntry, get, set, through } from '../../../infra/cache/registry'
 import { isNumeric } from '../../../infra/coerce'
 import { compressImage, imageWidth } from '../../../infra/image/compress'
 import { getLogger } from '../../../infra/logger'
@@ -265,8 +265,8 @@ export async function resolveAvatarForEmail(email: string): Promise<string> {
         'avatar',
         { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash },
         buffer === null
-          ? { status: AvatarStatus.NO_AVATAR, buffer: null }
-          : { status: AvatarStatus.HAVE_AVATAR, buffer },
+          ? { status: AVATAR_STATUS.NO_AVATAR, buffer: null }
+          : { status: AVATAR_STATUS.HAVE_AVATAR, buffer },
       )
     }
   }
@@ -302,7 +302,7 @@ export async function serveAvatar(db: Database, hash: string, size: number): Pro
 
   const cached = await get<'avatar', AvatarEntry>('avatar', { size, email: canonical })
   if (cached !== null) {
-    if (cached.status === AvatarStatus.NO_AVATAR) {
+    if (cached.status === AVATAR_STATUS.NO_AVATAR) {
       return { kind: 'redirect' }
     }
     if (cached.buffer !== null) {
@@ -312,10 +312,10 @@ export async function serveAvatar(db: Database, hash: string, size: number): Pro
 
   const buffer = await fetchAvatarByChain({ email, hash: canonical }, size)
   if (buffer === null) {
-    await set('avatar', { size, email: canonical }, { status: AvatarStatus.NO_AVATAR, buffer: null })
+    await set('avatar', { size, email: canonical }, { status: AVATAR_STATUS.NO_AVATAR, buffer: null })
     return { kind: 'redirect' }
   }
-  await set('avatar', { size, email: canonical }, { status: AvatarStatus.HAVE_AVATAR, buffer })
+  await set('avatar', { size, email: canonical }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer })
   return { kind: 'png', buffer }
 }
 

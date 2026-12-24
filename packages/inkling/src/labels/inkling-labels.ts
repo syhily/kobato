@@ -1,5 +1,4 @@
 import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { CARD_DECLARATIONS, type CardMenuLabelKey } from '@kobato/document/nodes/cards/index'
 
 import { TABLE_MENU_COPY } from '../nodes/table/table-menu-copy'
@@ -162,19 +161,18 @@ export interface InklingLabels extends InklingCardMenuLabels {
 }
 
 function cardMenuFallbackLabels(): InklingCardMenuLabels {
-  const labels: Record<string, string> = {}
+  const entries: Array<[InklingCardMenuLabelKey, string]> = []
   for (const declaration of CARD_DECLARATIONS) {
     const menu = 'menu' in declaration ? declaration.menu : undefined
     for (const entry of menu ?? []) {
-      labels[`menu.${entry.labelKey}.label`] = entry.label
+      entries.push([`menu.${entry.labelKey}.label`, entry.label])
       if (entry.desc !== undefined) {
-        labels[`menu.${entry.labelKey}.desc`] = entry.desc
+        entries.push([`menu.${entry.labelKey}.desc`, entry.desc])
       }
     }
   }
-  labels['menu.table.label'] = TABLE_MENU_COPY.label
-  labels['menu.table.desc'] = TABLE_MENU_COPY.desc
-  return unsafeCast(fromKeyValues(Object.entries(labels)))
+  entries.push(['menu.table.label', TABLE_MENU_COPY.label], ['menu.table.desc', TABLE_MENU_COPY.desc])
+  return fromKeyValues(entries)
 }
 
 export const DEFAULT_LABELS: InklingLabels = {
@@ -343,10 +341,7 @@ export function resolveLabels(input?: InklingLabelsInput): InklingLabels {
 }
 
 export function lookupLabel(labels: InklingLabels, key: string, fallback: string): string {
-  if (!(key in labels)) {
-    return fallback
-  }
-  const value: unknown = Reflect.get(labels, key)
+  const value: unknown = key in labels ? Reflect.get(labels, key) : undefined
   return typeof value === 'string' ? value : fallback
 }
 

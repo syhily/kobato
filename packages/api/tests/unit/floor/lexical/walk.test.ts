@@ -104,7 +104,7 @@ describe('lexical/walk — lexicalNodeTextContent', () => {
       { type: 'codeblock', version: 1, code: 'const a = 1', language: 'ts', caption: '', highlightedHtml: '' },
       { type: 'music-player', version: 1, playerId: 'p1' },
     ]) {
-      expect(lexicalNodeTextContent(decorator as LexicalNodeJson), decorator.type).toBe('')
+      expect(lexicalNodeTextContent(unsafeCast<LexicalNodeJson>(decorator)), decorator.type).toBe('')
     }
   })
 

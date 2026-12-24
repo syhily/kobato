@@ -194,7 +194,8 @@ describe('storage/s3-migration — running state survives module re-evaluation',
       vi.resetModules()
       const reloaded = await import('../../../../../src/domains/storage/s3-migration')
       expect(reloaded.getStorageMigrationStatus).toBeDefined()
-      expect((await reloaded.getStorageMigrationStatus(db)).phase).toBe('copying')
+      const status = await reloaded.getStorageMigrationStatus(db)
+      expect(status.phase).toBe('copying')
       expect(await reloaded.isStorageMigrationActive(db)).toBe(true)
       await expect(reloaded.startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })).rejects.toMatchObject({
         code: 'CONFLICT',

@@ -1,19 +1,17 @@
+import { calendarPngParams } from '@/server/png-route'
 import { getSayakaContext } from '@/server/request-context'
-import { sinkUnhandledRejection, unwrapResource, notFound } from '@/server/unwrap'
+import { sinkUnhandledRejection, unwrapResource } from '@/server/unwrap'
 
 import type { Route } from './+types/images-calendar-dark'
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
-  const filename = params.filename
-  if (params.year === undefined || filename === undefined || !filename.endsWith('.png')) {
-    notFound()
-  }
+  const { year, time } = calendarPngParams(params)
   const ctx = getSayakaContext({ context })
   return unwrapResource(
     sinkUnhandledRejection(
       ctx.client.public.images.calendar({
-        year: params.year,
-        time: filename.slice(0, -'.png'.length),
+        year,
+        time,
         theme: 'dark',
         ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
       }),

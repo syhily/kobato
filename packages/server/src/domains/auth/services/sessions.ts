@@ -109,7 +109,14 @@ export async function listAllSessions(db: Database): Promise<SessionWithUser[]> 
   return metas.map((meta) => {
     const u = userById.get(meta.userId.toString())
     return {
-      ...meta,
+      sid: meta.sid,
+      userId: meta.userId,
+      userAgent: meta.userAgent,
+      platformHint: meta.platformHint,
+      ip: meta.ip,
+      loginAt: meta.loginAt,
+      lastActiveAt: meta.lastActiveAt,
+      expiresAt: meta.expiresAt,
       userName: u?.name ?? '',
       userEmail: u?.email ?? '',
       userRole: u?.role ?? null,

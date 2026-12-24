@@ -26,7 +26,7 @@ import { __resetMemoryCacheForTests } from '../../../../../src/infra/cache/memor
 import {
   __flushCacheWritesForTests,
   __resetCacheCountersForTests,
-  AvatarStatus,
+  AVATAR_STATUS,
   bumpCounter,
   clear,
   clearLocalizedOutputs,
@@ -338,7 +338,7 @@ describe('cache registry — key shapes', () => {
   })
 
   it('carries the fetch size in the avatar key', async () => {
-    await set('avatar', { size: 120, email: 'a@b.c' }, { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from('x') })
+    await set('avatar', { size: 120, email: 'a@b.c' }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from('x') })
 
     expect(fileStoreMock.setItemRaw.mock.calls[0]?.[1]).toBe('avatar:120:a@b.c')
   })
@@ -352,45 +352,45 @@ describe('cache registry — key shapes', () => {
 
 describe('cache registry — avatar sentinel codec', () => {
   it('encodes a present avatar as sentinel byte 0 + payload', async () => {
-    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from('png') })
+    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from('png') })
 
     const blob = unsafeCast<Buffer>(fileStoreMock.setItemRaw.mock.calls[0]?.[2])
-    expect(blob[0]).toBe(AvatarStatus.HAVE_AVATAR)
+    expect(blob[0]).toBe(AVATAR_STATUS.HAVE_AVATAR)
     expect(blob.subarray(1).toString()).toBe('png')
   })
 
   it('encodes a missing avatar as the lone sentinel byte 1', async () => {
-    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AvatarStatus.NO_AVATAR, buffer: null })
+    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AVATAR_STATUS.NO_AVATAR, buffer: null })
 
     const blob = unsafeCast<Buffer>(fileStoreMock.setItemRaw.mock.calls[0]?.[2])
-    expect(blob).toEqual(Buffer.from([AvatarStatus.NO_AVATAR]))
+    expect(blob).toEqual(Buffer.from([AVATAR_STATUS.NO_AVATAR]))
   })
 
   it('treats a HAVE_AVATAR entry with a null buffer as the negative sentinel', async () => {
-    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AvatarStatus.HAVE_AVATAR, buffer: null })
+    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: null })
 
     const blob = unsafeCast<Buffer>(fileStoreMock.setItemRaw.mock.calls[0]?.[2])
-    expect(blob).toEqual(Buffer.from([AvatarStatus.NO_AVATAR]))
+    expect(blob).toEqual(Buffer.from([AVATAR_STATUS.NO_AVATAR]))
   })
 
   it('round-trips the NO_AVATAR sentinel through get', async () => {
     fileStoreMock.getItemRawWithExpiry.mockResolvedValueOnce({
-      value: Buffer.from([AvatarStatus.NO_AVATAR]),
+      value: Buffer.from([AVATAR_STATUS.NO_AVATAR]),
       expiresAtMs: 0,
     })
     await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
-      status: AvatarStatus.NO_AVATAR,
+      status: AVATAR_STATUS.NO_AVATAR,
       buffer: null,
     })
   })
 
   it('round-trips the HAVE_AVATAR sentinel through get', async () => {
     fileStoreMock.getItemRawWithExpiry.mockResolvedValueOnce({
-      value: Buffer.concat([Buffer.from([AvatarStatus.HAVE_AVATAR]), Buffer.from('png')]),
+      value: Buffer.concat([Buffer.from([AVATAR_STATUS.HAVE_AVATAR]), Buffer.from('png')]),
       expiresAtMs: 0,
     })
     await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
-      status: AvatarStatus.HAVE_AVATAR,
+      status: AVATAR_STATUS.HAVE_AVATAR,
       buffer: Buffer.from('png'),
     })
   })
@@ -504,12 +504,12 @@ describe('cache registry — L1 memory tier', () => {
 
   it('backfills the decoded binary value', async () => {
     fileStoreMock.getItemRawWithExpiry.mockResolvedValue({
-      value: Buffer.concat([Buffer.from([AvatarStatus.HAVE_AVATAR]), Buffer.from('png')]),
+      value: Buffer.concat([Buffer.from([AVATAR_STATUS.HAVE_AVATAR]), Buffer.from('png')]),
       expiresAtMs: 0,
     })
 
     await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
-      status: AvatarStatus.HAVE_AVATAR,
+      status: AVATAR_STATUS.HAVE_AVATAR,
       buffer: Buffer.from('png'),
     })
     await get('avatar', { size: 80, email: 'a@b.c' })
@@ -518,10 +518,10 @@ describe('cache registry — L1 memory tier', () => {
   })
 
   it('mirrors the decoded binary shape, not the raw write value', async () => {
-    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AvatarStatus.HAVE_AVATAR, buffer: null })
+    await set('avatar', { size: 80, email: 'a@b.c' }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: null })
 
     await expect(get('avatar', { size: 80, email: 'a@b.c' })).resolves.toEqual({
-      status: AvatarStatus.NO_AVATAR,
+      status: AVATAR_STATUS.NO_AVATAR,
       buffer: null,
     })
     expect(fileStoreMock.getItemRawWithExpiry).not.toHaveBeenCalled()

@@ -453,51 +453,26 @@ export function loadConfig(): Record<string, unknown> {
   return runtimeEnv
 }
 
-export interface ServerConfig {
-  server: {
-    host: string
-    port: number
-    loggingLevel?: 'debug' | 'info' | 'warn' | 'error' | 'silent' | undefined
-  }
-  security: {
-    sessionSecret: string[]
-    encryptionKey: string
-    trustedProxies: string[]
-  }
-  storage: {
-    data: string
-    database: string
-    analyticsDatabase: string
-    defaultFont?: string | undefined
-  }
-}
+const resolvedConfigSchema = z.object({
+  server: z.object({
+    host: serverHostSchema,
+    port: serverPortSchema,
+    loggingLevel: serverLoggingLevelSchema,
+  }),
+  security: z.object({
+    sessionSecret: z.array(z.string().trim()),
+    encryptionKey: encryptionKeySchema,
+    trustedProxies: trustedProxiesSchema,
+  }),
+  storage: z.object({
+    data: storageDataSchema,
+    database: z.string().trim(),
+    analyticsDatabase: z.string().trim(),
+    defaultFont: storageDefaultFontSchema,
+  }),
+})
 
-function isServerConfig(value: unknown): value is ServerConfig {
-  if (!isRecord(value) || !isRecord(value.server) || !isRecord(value.security) || !isRecord(value.storage)) {
-    return false
-  }
-  const { server, security, storage } = value
-  const loggingLevel = server.loggingLevel
-  return (
-    typeof server.host === 'string' &&
-    typeof server.port === 'number' &&
-    (loggingLevel === undefined ||
-      loggingLevel === 'debug' ||
-      loggingLevel === 'info' ||
-      loggingLevel === 'warn' ||
-      loggingLevel === 'error' ||
-      loggingLevel === 'silent') &&
-    Array.isArray(security.sessionSecret) &&
-    security.sessionSecret.every((s) => typeof s === 'string') &&
-    typeof security.encryptionKey === 'string' &&
-    Array.isArray(security.trustedProxies) &&
-    security.trustedProxies.every((s) => typeof s === 'string') &&
-    typeof storage.data === 'string' &&
-    typeof storage.database === 'string' &&
-    typeof storage.analyticsDatabase === 'string' &&
-    (storage.defaultFont === undefined || typeof storage.defaultFont === 'string')
-  )
-}
+export type ServerConfig = z.output<typeof resolvedConfigSchema>
 
 export function loadServerConfig(): ServerConfig {
   const raw = loadConfig()
@@ -536,10 +511,7 @@ export function loadServerConfig(): ServerConfig {
     )
     process.exit(1)
   }
-  if (!isServerConfig(config)) {
-    fail('配置结构校验失败：解析后的配置字段不完整。')
-  }
-  return config
+  return resolvedConfigSchema.parse(config, OPERATOR_DIAGNOSTICS)
 }
 
 export const serverConfig: ServerConfig = loadServerConfig()

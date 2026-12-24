@@ -24,7 +24,7 @@ export function useFootnotePreviews(containerRef: RefObject<HTMLElement | null>,
 
     const show = (anchor: HTMLAnchorElement) => {
       const href = anchor.getAttribute('href')
-      if (href === null || !href.startsWith('#')) {
+      if (!href?.startsWith('#')) {
         return
       }
       const target = document.getElementById(href.slice(1))

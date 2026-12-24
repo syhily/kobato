@@ -88,7 +88,7 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   if (value === null || (typeof value !== 'object' && typeof value !== 'function')) {
     return false
   }
-  return typeof Reflect.get(value, 'then') === 'function'
+  return 'then' in value && typeof value.then === 'function'
 }
 
 function reportFailure(operation: string, error: unknown): void {

@@ -11,7 +11,7 @@ export function insertCommentWithPendingGate(db: Database, values: NewComment): 
     const approvedRows = tx
       .select({ count: count() })
       .from(comment)
-      .where(and(eq(comment.userId, values.userId as number), eq(comment.isPending, false)))
+      .where(and(eq(comment.userId, values.userId), eq(comment.isPending, false)))
       .all()
     const approvedCount = approvedRows[0]?.count ?? 0
     const isPending = approvedCount === 0

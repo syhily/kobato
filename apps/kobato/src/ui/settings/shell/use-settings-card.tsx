@@ -246,7 +246,7 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
     if (!hasUncommittedEdits) {
       const next = toState(source)
       if (JSON.stringify(next) !== JSON.stringify(currentValues)) {
-        reset(unsafeCast<DefaultValues<TState>>(next))
+        reset(next)
         setLastCommittedState(next)
       }
       if (savedSource !== null) {

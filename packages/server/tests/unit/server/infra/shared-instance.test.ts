@@ -35,11 +35,13 @@ describe('infra/shared-instance — module state isolation vs process sharing', 
 
     const first = await import('../../../../src/infra/rate-limit')
     first.__resetRateLimitsForTests()
-    expect((await first.tryKeyedRateLimit(key, bucket)).count).toBe(1)
+    const firstHit = await first.tryKeyedRateLimit(key, bucket)
+    expect(firstHit.count).toBe(1)
 
     vi.resetModules()
     const second = await import('../../../../src/infra/rate-limit')
-    expect((await second.tryKeyedRateLimit(key, bucket)).count).toBe(2)
+    const secondHit = await second.tryKeyedRateLimit(key, bucket)
+    expect(secondHit.count).toBe(2)
     expect(second.rateLimitEntryCount()).toBe(1)
     second.__resetRateLimitsForTests()
   })

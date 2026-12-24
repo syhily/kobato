@@ -1,10 +1,16 @@
 import type { UiMessageId } from '../i18n/messages/ui/en-US'
 
+import { isMemberOf } from '../utils/type-guards'
+
 export const ROLE_LEVELS = { visitor: 1, author: 2, admin: 3 } as const
 
 export type Role = keyof typeof ROLE_LEVELS
 
 export type RoleOrNull = Role | null
+
+export function isRole(value: unknown): value is Role {
+  return isMemberOf(Object.keys(ROLE_LEVELS), value)
+}
 
 export function hasAtLeast(role: RoleOrNull | undefined, min: Role): boolean {
   if (!role) {

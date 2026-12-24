@@ -6,10 +6,19 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
 import { appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
 import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
-import { randomUUID } from 'node:crypto'
 
 import { ANALYTICS_DEAD_LETTER_PATH } from '../../../infra/data-paths'
 import { getBatcher, registerBatcher, requireBatcher } from '../../../infra/db/batcher-registry'
+import {
+  booleanOrFalse,
+  booleanOrNull,
+  dateOrUndefined,
+  nonEmptyStringOrUuid,
+  numberOrNull,
+  oneOfOrNull,
+  stringOrEmpty,
+  stringOrNull,
+} from '../../../infra/db/field-decoder'
 import {
   deserializeDeadLetterJsonLine,
   type FlushResult,
@@ -28,104 +37,79 @@ export interface AccessLogItem {
   envServer: DeviceEnvServerRow | null
 }
 
-function deadLetterPath(): string {
-  return ANALYTICS_DEAD_LETTER_PATH
-}
-
-function parseRevivedDate(value: unknown): Date | null {
-  if (typeof value !== 'number' && typeof value !== 'string') {
-    return null
-  }
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? null : date
-}
-
-function strOrNull(value: unknown): string | null {
-  return typeof value === 'string' ? value : null
-}
-
-function numOrNull(value: unknown): number | null {
-  return typeof value === 'number' ? value : null
-}
-
-function reviveEventTimestamp(raw: Record<string, unknown>): EnrichedAccessEvent | null {
-  const ts = parseRevivedDate(raw.ts)
-  if (ts === null || typeof raw.path !== 'string' || typeof raw.visitorHash !== 'string') {
+function reviveEvent(raw: Record<string, unknown>): EnrichedAccessEvent | null {
+  const ts = dateOrUndefined(raw.ts)
+  if (ts === undefined || typeof raw.path !== 'string' || typeof raw.visitorHash !== 'string') {
     return null
   }
   return {
-    eventId: typeof raw.eventId === 'string' && raw.eventId !== '' ? raw.eventId : randomUUID(),
+    eventId: nonEmptyStringOrUuid(raw.eventId),
     ts,
     visitorHash: raw.visitorHash,
     path: raw.path,
-    entityType: raw.entityType === 'post' || raw.entityType === 'page' ? raw.entityType : null,
-    entityId: numOrNull(raw.entityId),
-    referer: strOrNull(raw.referer),
-    refererHost: strOrNull(raw.refererHost),
-    country: strOrNull(raw.country),
-    region: strOrNull(raw.region),
-    city: strOrNull(raw.city),
-    latitude: numOrNull(raw.latitude),
-    longitude: numOrNull(raw.longitude),
-    timezone: strOrNull(raw.timezone),
-    language: strOrNull(raw.language),
-    ua: strOrNull(raw.ua),
-    browser: strOrNull(raw.browser),
-    browserType: strOrNull(raw.browserType),
-    os: strOrNull(raw.os),
-    device: strOrNull(raw.device),
-    deviceType: strOrNull(raw.deviceType),
-    isBot: raw.isBot === true,
+    entityType: oneOfOrNull(['post', 'page'] as const, raw.entityType),
+    entityId: numberOrNull(raw.entityId),
+    referer: stringOrNull(raw.referer),
+    refererHost: stringOrNull(raw.refererHost),
+    country: stringOrNull(raw.country),
+    region: stringOrNull(raw.region),
+    city: stringOrNull(raw.city),
+    latitude: numberOrNull(raw.latitude),
+    longitude: numberOrNull(raw.longitude),
+    timezone: stringOrNull(raw.timezone),
+    language: stringOrNull(raw.language),
+    ua: stringOrNull(raw.ua),
+    browser: stringOrNull(raw.browser),
+    browserType: stringOrNull(raw.browserType),
+    os: stringOrNull(raw.os),
+    device: stringOrNull(raw.device),
+    deviceType: stringOrNull(raw.deviceType),
+    isBot: booleanOrFalse(raw.isBot),
   }
 }
 
-function reviveEnvServerTimestamp(raw: unknown): DeviceEnvServerRow | null {
-  if (!isRecord(raw)) {
+function reviveEnvServer(value: unknown): DeviceEnvServerRow | null {
+  if (!isRecord(value)) {
     return null
   }
-  const timestamp = parseRevivedDate(raw.timestamp)
+  const timestamp = dateOrUndefined(value.timestamp)
   if (
-    timestamp === null ||
-    typeof raw.eventId !== 'string' ||
-    typeof raw.uaFullVersion !== 'string' ||
-    typeof raw.platform !== 'string'
+    timestamp === undefined ||
+    typeof value.eventId !== 'string' ||
+    typeof value.uaFullVersion !== 'string' ||
+    typeof value.platform !== 'string'
   ) {
     return null
   }
   return {
-    eventId: raw.eventId,
+    eventId: value.eventId,
     timestamp,
-    uaFullVersion: raw.uaFullVersion,
-    platform: raw.platform,
-    platformVersion: strOrNull(raw.platformVersion) ?? '',
-    model: strOrNull(raw.model) ?? '',
-    mobile: typeof raw.mobile === 'boolean' ? raw.mobile : null,
-    brands: strOrNull(raw.brands) ?? '',
-    arch: strOrNull(raw.arch) ?? '',
-    bitness: strOrNull(raw.bitness) ?? '',
-    formFactors: strOrNull(raw.formFactors) ?? '',
-    acceptLanguage: strOrNull(raw.acceptLanguage) ?? '',
+    uaFullVersion: value.uaFullVersion,
+    platform: value.platform,
+    platformVersion: stringOrEmpty(value.platformVersion),
+    model: stringOrEmpty(value.model),
+    mobile: booleanOrNull(value.mobile),
+    brands: stringOrEmpty(value.brands),
+    arch: stringOrEmpty(value.arch),
+    bitness: stringOrEmpty(value.bitness),
+    formFactors: stringOrEmpty(value.formFactors),
+    acceptLanguage: stringOrEmpty(value.acceptLanguage),
   }
 }
 
 function deserializeFromDeadLetter(line: string): AccessLogItem | null {
   return deserializeDeadLetterJsonLine(line, (raw) => {
     if (isRecord(raw.event)) {
-      const event = reviveEventTimestamp(raw.event)
-      if (event === null) {
-        return null
-      }
-      const envServer =
-        raw.envServer === null || raw.envServer === undefined ? null : reviveEnvServerTimestamp(raw.envServer)
-      return { event, envServer }
+      const event = reviveEvent(raw.event)
+      return event === null ? null : { event, envServer: reviveEnvServer(raw.envServer) }
     }
-    const event = reviveEventTimestamp(raw)
-    if (event === null) {
-      return null
-    }
-    event.eventId = randomUUID()
-    return { event, envServer: null }
+    const event = reviveEvent({ ...raw, eventId: '' })
+    return event === null ? null : { event, envServer: null }
   })
+}
+
+function deadLetterPath(): string {
+  return ANALYTICS_DEAD_LETTER_PATH
 }
 
 const writerSlot = sharedInstance(
@@ -168,16 +152,16 @@ class AccessLogBatcher extends InsertBatcher<AccessLogItem, AnalyticsWriter> {
   }
 }
 
-registerBatcher(BATCHER_NAME, () => new AccessLogBatcher(), {
+export const accessLogBatcherToken = registerBatcher(BATCHER_NAME, () => new AccessLogBatcher(), {
   replayDeadLetter: () => replayDeadLetterAccessLog(),
 })
 
 export function pushAccessEvent(item: AccessLogItem): void {
-  requireBatcher<AccessLogBatcher>(BATCHER_NAME).push(item)
+  requireBatcher(accessLogBatcherToken).push(item)
 }
 
 export function flushAccessLog(): Promise<FlushResult> {
-  const batcher = getBatcher<AccessLogBatcher>(BATCHER_NAME)
+  const batcher = getBatcher(accessLogBatcherToken)
   if (!batcher) {
     return Promise.resolve({ committed: 0, deadLettered: 0 })
   }
@@ -185,7 +169,7 @@ export function flushAccessLog(): Promise<FlushResult> {
 }
 
 export async function replayDeadLetterAccessLog(path?: string): Promise<{ replayed: number; failed: number }> {
-  const batcher = requireBatcher<AccessLogBatcher>(BATCHER_NAME)
+  const batcher = requireBatcher(accessLogBatcherToken)
   return replayFromInfra(
     path ?? deadLetterPath(),
     deserializeFromDeadLetter,

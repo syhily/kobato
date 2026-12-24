@@ -97,7 +97,7 @@ function projectAdminCommentBase(
 
 export function asCommentItemWire(comment: CommentItem | CommentAndUser): CommentItemWire {
   const wire = withCommentBadgeTextColor(projectPublicCommentBase(comment))
-  if ('children' in comment && comment.children !== undefined) {
+  if ('children' in comment && comment.children) {
     wire.children = comment.children.map((c) => asCommentItemWire(c))
   }
   if ('childrenTruncated' in comment && comment.childrenTruncated !== undefined) {
