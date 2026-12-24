@@ -15,7 +15,7 @@ export async function readLiveSessionData(db: Database, id: string): Promise<unk
 
 export async function upsertSession(
   db: Database,
-  values: { id: string; userId: number | null; data: unknown; expiresAt: Date },
+  values: { id: string; userId: number | null; data: Record<string, unknown>; expiresAt: Date },
 ): Promise<void> {
   await db
     .insert(sessionTable)

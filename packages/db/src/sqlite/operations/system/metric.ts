@@ -1,7 +1,6 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { Database, DbExecutor } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { MetricRow, NewMetric } from '@kobato/db/sqlite/types'
-import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { and, eq, sql } from 'drizzle-orm'
@@ -95,7 +94,7 @@ export async function incrementMetricPvBatch(db: Database, deltas: Map<string, n
   })
 }
 
-export function decrementMetricVotesTx(tx: NodeSQLiteDatabase, target: EntityTarget): void {
+export function decrementMetricVotesTx(tx: DbExecutor, target: EntityTarget): void {
   tx.update(metric)
     .set({ voteUp: sql`MAX(${metric.voteUp} - 1, 0)` })
     .where(whereTarget(target))

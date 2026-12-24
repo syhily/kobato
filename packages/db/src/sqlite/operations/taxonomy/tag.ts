@@ -1,10 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { Database, DbExecutor } from '@kobato/db/sqlite/database'
 import type { NewTag, TagRow } from '@kobato/db/sqlite/types'
 
 import { likeEscape } from '@kobato/db/sqlite/like-escape'
+import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag } from '@kobato/db/sqlite/schema/taxonomy'
-import { asc, count, eq, inArray, or, type SQL } from 'drizzle-orm'
+import { asc, count, eq, inArray, or, sql, type SQL } from 'drizzle-orm'
 
 export interface AdminTagsListFilters {
   q?: string
@@ -128,4 +129,23 @@ export async function findTagNamesByPostId(db: Database, postId: number): Promis
     .where(eq(postTag.postId, postId))
     .orderBy(tag.name)
   return rows.map((r) => r.name)
+}
+
+export function postTagNameCondition(tagName: string): SQL {
+  return sql`EXISTS (
+    SELECT 1 FROM ${postTag}
+    INNER JOIN ${tag} ON ${eq(postTag.tagId, tag.id)}
+    WHERE ${eq(postTag.postId, postMetaTable.id)} AND ${eq(tag.name, tagName)}
+  )`
+}
+
+export function ensureTagRows(db: DbExecutor, tagSeeds: readonly { name: string; slug: string }[]): void {
+  if (tagSeeds.length === 0) {
+    return
+  }
+  const now = new Date()
+  db.insert(tag)
+    .values(tagSeeds.map((seed) => ({ name: seed.name, slug: seed.slug, createdAt: now, updatedAt: now })))
+    .onConflictDoNothing({ target: tag.name })
+    .run()
 }

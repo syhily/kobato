@@ -1,11 +1,9 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { DbExecutor } from '@kobato/db/sqlite/database'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { postTag } from '@kobato/db/sqlite/schema/post-tag'
-import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { type SQL, and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 
 export type AnyMetaRow = PostMetaRow | PageMetaRow
@@ -54,7 +52,7 @@ export function metaTableFor(entityType: EntityType) {
 }
 
 export function findEntityMetaById<T extends EntityType>(
-  db: Database,
+  db: DbExecutor,
   entityType: T,
   id: number,
 ): EntityMetaRow<T> | null {
@@ -66,7 +64,7 @@ export function findEntityMetaById<T extends EntityType>(
 }
 
 export function findPublicEntityMetaBySlug<T extends EntityType>(
-  db: Database,
+  db: DbExecutor,
   entityType: T,
   slug: string,
 ): EntityMetaRow<T> | null {
@@ -88,7 +86,7 @@ export function findPublicEntityMetaBySlug<T extends EntityType>(
 }
 
 export function updateEntityMetaById<T extends EntityType>(
-  db: Database,
+  db: DbExecutor,
   entityType: T,
   id: number,
   patch: EntityMetaPatch<T>,
@@ -117,7 +115,7 @@ export interface EntitySitemapRow {
 }
 
 export async function findLiveEntityBySlug(
-  db: Database,
+  db: DbExecutor,
   entityType: EntityType,
   slug: string,
 ): Promise<{ id: number; title: string } | null> {
@@ -131,7 +129,7 @@ export async function findLiveEntityBySlug(
 }
 
 export async function listSitemapEntityRows(
-  db: Database,
+  db: DbExecutor,
   entityType: EntityType,
   now = new Date(),
 ): Promise<EntitySitemapRow[]> {
@@ -147,10 +145,55 @@ export async function listSitemapEntityRows(
     .orderBy(desc(table.firstPublishedAt))
 }
 
-export function postTagNameCondition(tagName: string): SQL {
-  return sql`EXISTS (
-    SELECT 1 FROM ${postTag}
-    INNER JOIN ${tagTable} ON ${eq(postTag.tagId, tagTable.id)}
-    WHERE ${eq(postTag.postId, postMetaTable.id)} AND ${eq(tagTable.name, tagName)}
-  )`
+export function insertPageMetaRow(db: DbExecutor, values: NewPageMeta): PageMetaRow {
+  return db.insert(pageMetaTable).values(values).returning().all()[0]!
+}
+
+export function insertPostMetaRow(db: DbExecutor, values: NewPostMeta): PostMetaRow {
+  return db.insert(postMetaTable).values(values).returning().all()[0]!
+}
+
+export function updatePageMetaRow(db: DbExecutor, id: number, patch: Partial<NewPageMeta>): PageMetaRow | null {
+  const rows = db
+    .update(pageMetaTable)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(pageMetaTable.id, id))
+    .returning()
+    .all()
+  return rows[0] ?? null
+}
+
+export function updatePostMetaRow(db: DbExecutor, id: number, patch: Partial<NewPostMeta>): PostMetaRow | null {
+  const rows = db
+    .update(postMetaTable)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(postMetaTable.id, id))
+    .returning()
+    .all()
+  return rows[0] ?? null
+}
+
+export function softDeleteEntityMetaRow(db: DbExecutor, entityType: EntityType, id: number): boolean {
+  const table = metaTableFor(entityType)
+  const deleted = db
+    .update(table)
+    .set({ deletedAt: new Date(), updatedAt: new Date() })
+    .where(and(eq(table.id, id), isNull(table.deletedAt)))
+    .returning({ id: table.id })
+    .all()
+  return deleted.length > 0
+}
+
+export function restoreEntityMetaRow(db: DbExecutor, entityType: EntityType, id: number): AnyMetaRow | null {
+  const table = metaTableFor(entityType)
+  const rows = db
+    .update(table)
+    .set({ deletedAt: null, updatedAt: new Date() })
+    .where(eq(table.id, id))
+    .returning({ id: table.id })
+    .all()
+  if (rows.length === 0) {
+    return null
+  }
+  return findEntityMetaById(db, entityType, id)
 }

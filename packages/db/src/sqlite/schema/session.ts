@@ -8,7 +8,7 @@ export const session = sqliteTable(
     userId: integer('user_id').references(() => user.id, {
       onDelete: 'cascade',
     }),
-    data: text('data', { mode: 'json' }).notNull(),
+    data: text('data', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     userAgent: text('user_agent'),
     platformHint: text('platform_hint'),
     ip: text('ip'),

@@ -5,6 +5,7 @@ export const setting = sqliteTable('setting', {
   id: integer('id').primaryKey({ autoIncrement: true }).notNull(),
   scope: text('scope').unique().notNull().default('blog'),
   data: text('data', { mode: 'json' })
+    .$type<Record<string, unknown>>()
     .notNull()
     .$defaultFn(() => ({})),
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
@@ -24,7 +25,7 @@ export const auditLog = sqliteTable(
     actorRole: text('actor_role'),
     resourceType: text('resource_type').notNull(),
     resourceId: text('resource_id'),
-    details: text('details', { mode: 'json' }),
+    details: text('details', { mode: 'json' }).$type<Record<string, unknown>>(),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })

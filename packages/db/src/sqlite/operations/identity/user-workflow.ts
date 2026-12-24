@@ -1,7 +1,6 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { Database, DbExecutor } from '@kobato/db/sqlite/database'
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import type { User } from '@kobato/db/sqlite/types'
-import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
 import { newAdminUserValues, safeUserColumns } from '@kobato/db/sqlite/operations/identity/user'
 import { setting } from '@kobato/db/sqlite/schema/config'
@@ -13,7 +12,7 @@ export type UserRoleUpdateOutcome =
   | { outcome: 'sole-admin' }
   | { outcome: 'updated'; user: User; previousRole: User['role'] }
 
-function adminCountTx(tx: NodeSQLiteDatabase): number {
+function adminCountTx(tx: DbExecutor): number {
   const rows = tx
     .select({ count: count() })
     .from(user)

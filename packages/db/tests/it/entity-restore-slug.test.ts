@@ -1,5 +1,6 @@
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
-import { restoreEntityReclaimingSlug } from '@kobato/db/sqlite/operations/content/entity-lifecycle'
+import { restoreEntityMetaRow } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { claimSlugForRestore } from '@kobato/db/sqlite/operations/content/slug-registry'
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -34,7 +35,35 @@ function catchSync(fn: () => unknown): unknown {
 function restoreSlug(entityType: 'post' | 'page', entityId: number, slug: string) {
   const table = entityType === 'post' ? post : page
   db.insert(table).values({ id: entityId, slug, title: 'Restore', deletedAt: new Date() }).run()
-  return restoreEntityReclaimingSlug(db, entityType, entityId)
+  return db.transaction((tx) => {
+    const meta = restoreEntityMetaRow(tx, entityType, entityId)
+    if (meta === null) {
+      const emptyResult: {
+        restored: boolean
+        meta: typeof meta
+        slugConflict?: { occupantType: 'post' | 'page' }
+        slugStolen?: boolean
+        publishedRevision: null
+      } = { restored: false, meta: null, publishedRevision: null }
+      return emptyResult
+    }
+    const claim = claimSlugForRestore(tx, entityType, meta.slug, entityId)
+    const result: {
+      restored: boolean
+      meta: typeof meta
+      slugConflict?: { occupantType: 'post' | 'page' }
+      slugStolen?: boolean
+      publishedRevision: null
+    } = { restored: true, meta, publishedRevision: null }
+    if (!claim.claimed) {
+      if (claim.reason === 'stolen') {
+        result.slugStolen = true
+      } else if (claim.occupantType !== undefined) {
+        result.slugConflict = { occupantType: claim.occupantType }
+      }
+    }
+    return result
+  })
 }
 
 describe('restoreEntityReclaimingSlug', () => {

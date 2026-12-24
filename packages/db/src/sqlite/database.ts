@@ -4,6 +4,15 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
 export type Database = NodeSQLiteDatabase
+export type DbExecutor = Database | Parameters<Parameters<Database['transaction']>[0]>[0]
+
+export function runInTransaction<R>(
+  db: Database,
+  work: (tx: DbExecutor) => R & (R extends Promise<unknown> ? never : unknown),
+): R
+export function runInTransaction(db: Database, work: (tx: DbExecutor) => unknown): unknown {
+  return db.transaction(work)
+}
 
 export interface SqliteEngine {
   db: NodeSQLiteDatabase

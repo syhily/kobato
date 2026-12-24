@@ -139,8 +139,8 @@ function seedObject(target: { store: Map<string, { body: Buffer; contentType: st
 }
 
 async function seedSettingsRows(bundle: BlogSettingsBundle): Promise<void> {
-  await db.insert(setting).values({ scope: 'blog.general', data: bundle.siteIdentity })
-  await db.insert(setting).values({ scope: 'blog.assets', data: bundle.assets })
+  await db.insert(setting).values({ scope: 'blog.general', data: bundle.siteIdentity! })
+  await db.insert(setting).values({ scope: 'blog.assets', data: bundle.assets! })
 }
 
 async function seedImageRow(storagePath: string, storageDriver: 's3' | 'local') {

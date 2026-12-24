@@ -127,7 +127,8 @@
 | （既有）`apps/kobato/tests/arch/server-layers.test.ts`                             | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite                                                                                                                                                     | 全程（M3 更新白名单与公开面规则） | 既有                           |
 | `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 | `apps/kobato/tests/arch/m2-content-surface.test.ts` + `package-dag.test.ts` 新断言 | 禁止 `public/content` 出现纯 `{ kind: 'ok', etag, payload/listing }` 信封；sayaka `src/server` 无 `unwrap.ts` 与 `unwrapListing`/`unwrapDetail`/`sinkUnhandledRejection`；Hono 与 `KobatoHonoOptions` 只在 `packages/sdk/src/server/` | M2 起（全程）                     | 是（内置违规 probe 样例）      |
-| `apps/kobato/tests/arch/server-layers.test.ts`（M3c 扩展） | 15 个域目录精确集合；跨域 import 仅允许 `service.ts`/`query.ts`/`types.ts`/`model.ts` | M3c 起（全程） | 是（内置跨域违规 probe） |
+| `apps/kobato/tests/arch/server-layers.test.ts`（M3c 扩展）                         | 15 个域目录精确集合；跨域 import 仅允许 `service.ts`/`query.ts`/`types.ts`/`model.ts`                                                                                                                                                 | M3c 起（全程）                    | 是（内置跨域违规 probe）       |
+| `apps/kobato/tests/arch/db-transaction-boundaries.test.ts` | 无 async 事务回调、operations 无 `NodeSQLiteDatabase` 假 tx 类型、`entity-meta` 不引 tag 表、`slug-registry`/`post-tag` 单表写、JSON 列 `$type` 完整 | M4.1 起（全程） | 是（内置违规 probe） |
 | `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 
 ---
@@ -228,10 +229,26 @@
 - 全量验证：`/tmp/m3b-r2.log` `EXIT=0`，1556 files / 15010 tests 通过，lint 0 warnings 0 errors，build 全绿。
 
 ### [M3c] 合并 identity 域与跨域公开面收敛（阶段一子批次，完成 M3） — 完成于 2026-12-25
-- 改了什么：`auth` 与 `users` 合并为 `identity`（`users/admin.ts` → `identity/users-admin.ts`、`users/account.ts` → `identity/account.ts`）；跨域公开面收敛到各域 `service.ts`/`query.ts`/`types.ts`/`model.ts`（`audit/service.ts`、`settings/service.ts`、`identity/service.ts`+`identity/types.ts`、`media/query.ts`、`engagement/query.ts`、`analytics/service.ts`、`publishing/query.ts`+`publishing/model.ts`+`publishing/service.ts`+`publishing/types.ts`），全部为真实现迁移，零 `export *` 桶文件、零薄包装转发函数。`server-layers.test.ts` 新增 15 域精确目录与 allowlist 键集合断言、跨域 import 仅允许 `service.ts|query.ts|types.ts|model.ts` 断言（带违规正例探测），白名单收紧为最小实际边集；`audit-action-vocabulary.test.ts` recorder 路径更新为 `audit/service.ts`。
+
+- 改了什么：`auth` 与 `users` 合并为 `identity`（`users/admin.ts` → `identity/users-admin.ts`、`users/account.ts` →
+  `identity/account.ts`）；跨域公开面收敛到各域
+  `service.ts`/`query.ts`/`types.ts`/`model.ts`（`audit/service.ts`、`settings/service.ts`、`identity/service.ts`+`identity/types.ts`、`media/query.ts`、`engagement/query.ts`、`analytics/service.ts`、`publishing/query.ts`+`publishing/model.ts`+`publishing/service.ts`+`publishing/types.ts`），全部为真实现迁移，零
+  `export *` 桶文件、零薄包装转发函数。`server-layers.test.ts` 新增 15 域精确目录与 allowlist 键集合断言、跨域 import
+  仅允许 `service.ts|query.ts|types.ts|model.ts`
+  断言（带违规正例探测），白名单收紧为最小实际边集；`audit-action-vocabulary.test.ts` recorder 路径更新为
+  `audit/service.ts`。
 - 外部兼容确认：公开 URL、鉴权、会话、设置更新语义未变。
 - 防复发护栏：`server-layers.test.ts` 两条新断言 + 正例 probe（15 域目录精确集合、跨域公开文件白名单）。
 - 全量验证：`/tmp/m3c-r2.log` `EXIT=0`，1556 files / 15013 tests 通过，lint 0 warnings 0 errors，build 全绿。
+
+### [M4.1] DbExecutor 与跨表事务上移、JSON 列 `$type`（阶段一子批次） — 完成于 2026-12-25
+- 改了什么：
+  - `packages/db/src/sqlite/database.ts` 导出 `DbExecutor` 与 `runInTransaction`（用 `R & (R extends Promise ? never : unknown)` 在编译期禁止 async 事务回调，保持精确返回类型）。
+  - 删除 `entity-lifecycle.ts` 与 `NodeSQLiteDatabase` 假 tx 类型；拆分为纯单表写原语：`entity-meta.ts`（纯 meta 行 insert/update/softDelete/restore，参数用 `DbExecutor`）、`slug-registry.ts`（只写 `slug_registry` 表）、`post-tag.ts`（只写 `post_tag` 表）、`tag.ts` 的 `ensureTagRows`（只写 `tag` 表，同时接管 `postTagNameCondition` 查询条件）。
+  - 跨聚合同步事务编排在 `publishing/entity-store.ts`（调 `runInTransaction` 组合单表原语，不直接写 query builder 或 `db.transaction`，完全满足既有 `persistence-ownership.test.ts` 红线）。
+  - 所有 `mode: 'json'` schema 列补齐 `.$type<...>()`。
+- 防复发护栏：新增 `apps/kobato/tests/arch/db-transaction-boundaries.test.ts`（9 项断言，含正例 probe：禁止 async 事务回调、禁止 `NodeSQLiteDatabase` 出现在 operations、禁止 `entity-meta.ts` import tag 表、禁止 `slug-registry.ts` 写非 slug_registry 表、所有 JSON 列必须有 `$type`、`entity-store` 不直引 schema/强转）。
+- 全量验证：`/tmp/m41-r3.log` `EXIT=0`，1557 files / 15022 tests 通过，lint 0 warnings 0 errors，build 全绿。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

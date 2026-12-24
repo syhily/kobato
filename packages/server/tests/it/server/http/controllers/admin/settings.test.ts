@@ -21,8 +21,8 @@ let adminId = 0
 
 async function seedBaselineSettings(): Promise<void> {
   await db.insert(setting).values([
-    { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity },
-    { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets },
+    { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity! },
+    { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets! },
   ])
 }
 

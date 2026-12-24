@@ -9,12 +9,6 @@ import type { ContentRow, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/typ
 import type { Actor } from '@kobato/server/domains/identity/service'
 
 import {
-  createEntityWithSlug,
-  restoreEntityReclaimingSlug,
-  softDeleteEntityWithSlug,
-  updateEntityWithSlug,
-} from '@kobato/db/sqlite/operations/content/entity-lifecycle'
-import {
   type EntityMetaRow,
   findEntityMetaById,
   findPublicEntityMetaBySlug,
@@ -30,6 +24,12 @@ import {
   canPreviewPageDraft,
   canPreviewPostDraft,
 } from '@kobato/server/domains/publishing/access'
+import {
+  createEntityWithSlug,
+  restoreEntityReclaimingSlug,
+  softDeleteEntityWithSlug,
+  updateEntityWithSlug,
+} from '@kobato/server/domains/publishing/entity-store'
 import {
   type DraftPreviewResult,
   type RevisionLifecycle,

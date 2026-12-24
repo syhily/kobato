@@ -1,7 +1,8 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
-import { liveEntityWhere, postTagNameCondition } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { liveEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { postTagNameCondition } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'

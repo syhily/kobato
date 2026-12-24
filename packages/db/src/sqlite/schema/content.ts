@@ -15,11 +15,13 @@ export const content = sqliteTable(
     ownerId: integer('owner_id').notNull(),
     revisionNo: integer('revision_no').notNull(),
     status: text('status').notNull().default('draft'),
-    body: text('body', { mode: 'json' }).notNull(),
+    body: text('body', { mode: 'json' }).$type<unknown>().notNull(),
     imageSources: text('image_sources', { mode: 'json' })
+      .$type<string[]>()
       .notNull()
       .$defaultFn(() => []),
     headings: text('headings', { mode: 'json' })
+      .$type<unknown>()
       .notNull()
       .$defaultFn(() => []),
     bodyHtml: text('body_html'),

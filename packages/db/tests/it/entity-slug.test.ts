@@ -1,7 +1,5 @@
-import type { EntityType } from '@kobato/db/sqlite/target'
-
-import { reserveSlugTx } from '@kobato/db/sqlite/operations/content/entity-lifecycle'
 import { SlugOccupiedError } from '@kobato/db/sqlite/operations/content/entity-meta'
+import { assertSlugAvailable } from '@kobato/db/sqlite/operations/content/slug-registry'
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -34,47 +32,35 @@ async function seedRegistryRow(slug: string, entityType: 'post' | 'page', entity
   await db.insert(slugRegistry).values({ slug, entityType, entityId })
 }
 
-function reserveSlugInTransaction(
-  _db: unknown,
-  entityType: EntityType,
-  slug: string,
-  ownEntityId: number | undefined,
-  _options: unknown,
-): void {
-  reserveSlugTx(db, entityType, slug, ownEntityId)
-}
-
-describe('reserveSlugTx', () => {
+describe('assertSlugAvailable', () => {
   it('allows the slug when no own meta and no registry entry exists', () => {
-    expect(() => reserveSlugInTransaction(db, 'post', 'hello', undefined, {})).not.toThrow()
+    expect(() => assertSlugAvailable(db, 'post', 'hello', undefined)).not.toThrow()
   })
 
   it('throws CONFLICT when another own entity has the same slug', async () => {
     await seedPost('hello')
 
-    expect(() => reserveSlugInTransaction(db, 'post', 'hello', 999, {})).toThrow(SlugOccupiedError)
-    expect(() => reserveSlugInTransaction(db, 'post', 'hello', 999, {})).toThrow("slug 'hello' is taken by a post")
+    expect(() => assertSlugAvailable(db, 'post', 'hello', 999)).toThrow(SlugOccupiedError)
+    expect(() => assertSlugAvailable(db, 'post', 'hello', 999)).toThrow("slug 'hello' is taken by a post")
   })
 
   it('throws CONFLICT when a different entity type holds the slug', async () => {
     const pageId = await seedPage('hello')
     await seedRegistryRow('hello', 'page', pageId)
 
-    expect(() => reserveSlugInTransaction(db, 'post', 'hello', undefined, {})).toThrow(
-      "slug 'hello' is taken by a page",
-    )
+    expect(() => assertSlugAvailable(db, 'post', 'hello', undefined)).toThrow("slug 'hello' is taken by a page")
   })
 
   it('allows updating the same entity with its existing slug', async () => {
     const postId = await seedPost('hello')
     await seedRegistryRow('hello', 'post', postId)
 
-    expect(() => reserveSlugInTransaction(db, 'post', 'hello', postId, {})).not.toThrow()
+    expect(() => assertSlugAvailable(db, 'post', 'hello', postId)).not.toThrow()
   })
 
   it('uses page wording for own-page collisions', async () => {
     await seedPage('about')
 
-    expect(() => reserveSlugInTransaction(db, 'page', 'about', 999, {})).toThrow("slug 'about' is taken by a page")
+    expect(() => assertSlugAvailable(db, 'page', 'about', 999)).toThrow("slug 'about' is taken by a page")
   })
 })

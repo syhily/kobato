@@ -1,11 +1,11 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { Database, DbExecutor } from '@kobato/db/sqlite/database'
 
 import { escapeLikePattern, likeEscape } from '@kobato/db/sqlite/like-escape'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { and, desc, eq, or, sql, type SQL } from 'drizzle-orm'
 
-export function upsertPostSearchIndex(db: Database, postId: number, plainText: string): void {
+export function upsertPostSearchIndex(db: DbExecutor, postId: number, plainText: string): void {
   const now = new Date()
   db.insert(postSearchIndex)
     .values({ postId, plainText, updatedAt: now })
@@ -16,7 +16,7 @@ export function upsertPostSearchIndex(db: Database, postId: number, plainText: s
     .run()
 }
 
-export function removePostSearchIndex(db: Database, postId: number): void {
+export function removePostSearchIndex(db: DbExecutor, postId: number): void {
   db.delete(postSearchIndex).where(eq(postSearchIndex.postId, postId)).run()
 }
 

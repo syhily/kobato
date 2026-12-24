@@ -1,6 +1,5 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { Database, DbExecutor } from '@kobato/db/sqlite/database'
 import type { EntityTarget, EntityType } from '@kobato/db/sqlite/target'
-import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
 import { decrementMetricVotesTx } from '@kobato/db/sqlite/operations/system/metric'
 import { comment } from '@kobato/db/sqlite/schema/comment'
@@ -33,7 +32,7 @@ export async function recordLikeAndCount(db: Database, token: string, target: En
   })
 }
 
-export function consumeActiveLikeTokenTx(tx: NodeSQLiteDatabase, target: EntityTarget, token: string): boolean {
+export function consumeActiveLikeTokenTx(tx: DbExecutor, target: EntityTarget, token: string): boolean {
   const now = new Date()
   const rows = tx
     .update(like)

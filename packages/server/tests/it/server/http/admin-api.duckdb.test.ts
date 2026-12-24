@@ -509,8 +509,8 @@ describe('admin.settings.bootstrap', () => {
   it('hydrates + backfills the bundle, redacts secrets, and lists timezones', async () => {
     resetBlogSettingsForTests()
     await db.insert(setting).values([
-      { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity },
-      { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets },
+      { scope: 'blog.general', data: TEST_BLOG_SETTINGS_BUNDLE.siteIdentity! },
+      { scope: 'blog.assets', data: TEST_BLOG_SETTINGS_BUNDLE.assets! },
     ])
 
     const res = await callRpc('/admin/settings/bootstrap', undefined, makeAuthedCtx({ db }))
