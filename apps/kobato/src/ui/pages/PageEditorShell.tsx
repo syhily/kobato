@@ -1,7 +1,7 @@
 import type {
   AdminPageDetailDto,
   AdminPageDto,
-  AdminPageUpsertMetaOutput as UpsertPageMetaOutput,
+  AdminPageUpsertMetaOutput,
   UpsertPageMetaInput,
 } from '@kobato/api/contracts/admin/pages'
 import type { NavigateFunction } from 'react-router'
@@ -30,7 +30,7 @@ const PAGE_EDITOR_ADAPTER_CONFIG: EditorAdapterConfig<
   AdminPageDto,
   AdminPageDetailDto,
   UpsertPageMetaInput,
-  UpsertPageMetaOutput
+  AdminPageUpsertMetaOutput
 > = {
   entityKind: 'page',
   entityLabelId: 'admin.editor.entity.page',

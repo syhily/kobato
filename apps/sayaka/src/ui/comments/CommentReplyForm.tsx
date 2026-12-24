@@ -1,9 +1,5 @@
 import type { FindAvatarOutput } from '@kobato/api/contracts/public/avatar'
-import type {
-  CommentItemWire as CommentItemType,
-  CommentReplyInput,
-  ReplyCommentOutput,
-} from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire, CommentReplyInput, ReplyCommentOutput } from '@kobato/api/contracts/public/comments'
 import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
@@ -26,9 +22,9 @@ export interface CommentReplyFormProps {
   commentKey: string
   user?: CommentFormUser
   replyToId: number
-  replyTarget?: CommentItemType
+  replyTarget?: CommentItemWire
   onCancel: () => void
-  onReplied: (comment: CommentItemType, rid: number) => void
+  onReplied: (comment: CommentItemWire, rid: number) => void
 }
 
 export function CommentReplyForm({

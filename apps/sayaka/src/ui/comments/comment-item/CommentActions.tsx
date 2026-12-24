@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
@@ -23,7 +23,7 @@ import { commentFooterButtonClass } from '@/ui/comments/comment-item/presentatio
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
 interface CommentActionsProps {
-  comment: CommentItemType
+  comment: CommentItemWire
   onEditAdmin: () => void
   onEditOwn: () => void
 }

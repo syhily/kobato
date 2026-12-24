@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import { memo } from 'react'
 
@@ -8,7 +8,7 @@ import { useCommentsReplySlot } from '@/ui/comments/comments-context'
 
 export interface CommentItemProps {
   depth: number
-  comment: CommentItemType
+  comment: CommentItemWire
   pending?: boolean
 }
 

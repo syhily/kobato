@@ -1,4 +1,4 @@
-import type { ClientTag } from '@kobato/api/floor/catalog/model'
+import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 import type { SidebarSelection } from '@kobato/server/domains/posts/featured'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
@@ -38,7 +38,7 @@ export function sidebarSelection({
   }
 }
 
-export function selectSidebarTags(tags: ClientTag[], selection: SidebarSelection): ClientTag[] {
+export function selectSidebarTags(tags: Tag[], selection: SidebarSelection): Tag[] {
   const randomSize = getSidebarWidgetCount(selection.settings, 'randomTags')
   if (randomSize <= 0) {
     return []

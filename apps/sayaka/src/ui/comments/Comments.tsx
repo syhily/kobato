@@ -1,5 +1,5 @@
 import type {
-  CommentItemWire as CommentItemType,
+  CommentItemWire,
   Comments as CommentsData,
   LoadCommentsInput,
   LoadCommentsOutput,
@@ -31,7 +31,7 @@ import {
 export interface CommentsProps {
   commentKey: string
   comments: CommentsData | null
-  items: CommentItemType[]
+  items: CommentItemWire[]
   user?: CommentFormUser
 }
 
@@ -39,7 +39,7 @@ function asKey(value: number | string): string {
   return String(value)
 }
 
-function mapTree(items: CommentItemType[], fn: (item: CommentItemType) => CommentItemType): CommentItemType[] {
+function mapTree(items: CommentItemWire[], fn: (item: CommentItemWire) => CommentItemWire): CommentItemWire[] {
   return items.map((item) => {
     const next = fn(item)
     if (next.children && next.children.length > 0) {
@@ -50,7 +50,7 @@ function mapTree(items: CommentItemType[], fn: (item: CommentItemType) => Commen
   })
 }
 
-function filterTree(items: CommentItemType[], predicate: (item: CommentItemType) => boolean): CommentItemType[] {
+function filterTree(items: CommentItemWire[], predicate: (item: CommentItemWire) => boolean): CommentItemWire[] {
   return items.filter(predicate).map((item) => {
     if (item.children && item.children.length > 0) {
       return Object.assign({}, item, { children: filterTree(item.children, predicate) })
@@ -131,8 +131,8 @@ function reducer(state: CommentTreeState, action: CommentTreeAction): CommentTre
         const replacement = action.comments.find((c) => asKey(c.id) === asKey(item.id))!
         return { ...replacement, children: item.children }
       })
-      const newRoots: CommentItemType[] = []
-      const newChildren: CommentItemType[] = []
+      const newRoots: CommentItemWire[] = []
+      const newChildren: CommentItemWire[] = []
       for (const c of action.comments) {
         if (findComment(items, Number(c.id))) {
           continue
@@ -171,7 +171,7 @@ function reducer(state: CommentTreeState, action: CommentTreeAction): CommentTre
   }
 }
 
-function createCommentTreeState(items: CommentItemType[], rootsCount: number): CommentTreeState {
+function createCommentTreeState(items: CommentItemWire[], rootsCount: number): CommentTreeState {
   return {
     items,
     rootsLoaded: Math.min(items.length, rootsCount),
@@ -210,7 +210,7 @@ export function Comments({ commentKey, comments, items, user }: CommentsProps) {
 
 interface CommentsRootProps {
   commentKey: string
-  initialItems: CommentItemType[]
+  initialItems: CommentItemWire[]
   rootsCount: number
   totalCount: number
   user?: CommentFormUser
@@ -240,7 +240,7 @@ function CommentsRoot({ commentKey, initialItems, rootsCount, totalCount, user, 
     [focusReplyForm],
   )
   const onCancelReply = useCallback(() => dispatch({ type: 'setReplyTo', rid: 0 }), [])
-  const onEdited = useCallback((comment: CommentItemType) => dispatch({ type: 'updateComment', comment }), [])
+  const onEdited = useCallback((comment: CommentItemWire) => dispatch({ type: 'updateComment', comment }), [])
   const onApproved = useCallback((id: number | string) => dispatch({ type: 'approveComment', id }), [])
   const onDeleted = useCallback((id: number | string) => dispatch({ type: 'removeComment', id }), [])
   const { mutate: revokeToken } = useMutation({
@@ -260,7 +260,7 @@ function CommentsRoot({ commentKey, initialItems, rootsCount, totalCount, user, 
     },
     [revokeToken],
   )
-  const onReplied = useCallback((comment: CommentItemType, rid: number) => {
+  const onReplied = useCallback((comment: CommentItemWire, rid: number) => {
     dispatch({ type: 'insertReply', comment, rid })
     dispatch({ type: 'setReplyTo', rid: 0 })
   }, [])
@@ -409,7 +409,7 @@ function CommentsLoadMore() {
   )
 }
 
-function findComment(items: CommentItemType[], rid: number): CommentItemType | undefined {
+function findComment(items: CommentItemWire[], rid: number): CommentItemWire | undefined {
   const target = asKey(rid)
   for (const item of items) {
     if (asKey(item.id) === target) {

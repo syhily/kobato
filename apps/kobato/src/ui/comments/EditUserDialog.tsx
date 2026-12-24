@@ -1,4 +1,4 @@
-import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
 import type { AdminUserUpdateInput } from '@kobato/api/contracts/admin/users'
 
 import { orpc } from '@kobato/sdk/browser/client'
@@ -26,7 +26,7 @@ import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 const DEFAULT_BADGE_TEXT_COLOR = '#ffffff'
 
 export interface EditUserDialogProps {
-  comment: AdminComment | null
+  comment: AdminCommentWire | null
   onClose: () => void
   onSaved: () => void
 }

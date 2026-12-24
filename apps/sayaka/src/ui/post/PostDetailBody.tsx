@@ -1,5 +1,5 @@
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
-import type { ClientTag, CommentFormUser, DetailPostShell, DraftMarker } from '@kobato/api/floor/catalog/model'
+import type { Tag, CommentFormUser, DetailPostShell, DraftMarker } from '@kobato/api/floor/catalog/model'
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
@@ -21,7 +21,7 @@ export interface PostDetailBodyProps {
   post: DetailPostShell
   headings: MarkdownHeading[]
   bodyHtml: string
-  visibleTags: ClientTag[]
+  visibleTags: Tag[]
   mode: 'admin' | 'public'
   likes: number
   commentKey: string

@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
@@ -11,16 +11,16 @@ import { useState } from 'react'
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
 interface InlineEditFormProps {
-  comment: CommentItemType
+  comment: CommentItemWire
   onCancel: () => void
-  onSaved: (comment: CommentItemType) => void
+  onSaved: (comment: CommentItemWire) => void
 }
 
 export function InlineEditForm({ comment, onCancel, onSaved }: InlineEditFormProps) {
   const { t } = useI18n()
   const actions = useCommentsActions('InlineEditForm')
   const identity = useCommentsIdentity('InlineEditForm')
-  const onSuccess = (payload: { comment: CommentItemType }) => {
+  const onSuccess = (payload: { comment: CommentItemWire }) => {
     actions.onEdited(payload.comment)
     onSaved(payload.comment)
   }

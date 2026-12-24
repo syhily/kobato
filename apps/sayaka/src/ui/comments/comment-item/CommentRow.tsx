@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { CommentContentHtml } from '@kobato/sdk/document/CommentContentHtml'
@@ -28,7 +28,7 @@ import {
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
 interface CommentRowProps {
-  comment: CommentItemType
+  comment: CommentItemWire
   depth: number
   pending?: boolean
   children?: ReactNode

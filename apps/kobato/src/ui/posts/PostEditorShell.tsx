@@ -1,7 +1,7 @@
 import type {
   AdminPostDetailDto,
   AdminPostDto,
-  AdminPostUpsertMetaOutput as UpsertPostMetaOutput,
+  AdminPostUpsertMetaOutput,
   UpsertPostMetaInput,
 } from '@kobato/api/contracts/admin/posts'
 import type { NavigateFunction } from 'react-router'
@@ -31,7 +31,7 @@ const POST_EDITOR_ADAPTER_CONFIG: EditorAdapterConfig<
   AdminPostDto,
   AdminPostDetailDto,
   UpsertPostMetaInput,
-  UpsertPostMetaOutput
+  AdminPostUpsertMetaOutput
 > = {
   entityKind: 'post',
   entityLabelId: 'admin.editor.entity.post',

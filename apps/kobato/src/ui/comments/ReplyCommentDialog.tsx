@@ -1,4 +1,4 @@
-import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
@@ -23,7 +23,7 @@ import { toast } from 'sonner'
 import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
 export interface ReplyCommentDialogProps {
-  comment: AdminComment | null
+  comment: AdminCommentWire | null
   authorName: string
   authorEmail: string
   onClose: () => void

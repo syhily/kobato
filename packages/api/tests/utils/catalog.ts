@@ -8,10 +8,10 @@ import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 import type {
-  ClientCategory,
+  Category,
   ClientPage,
   ClientPost,
-  ClientTag,
+  Tag,
   DetailPageShell,
   DetailPostShell,
 } from '@kobato/api/floor/catalog/model'
@@ -36,7 +36,7 @@ function nextNumericId(): string {
   return String(idCounter)
 }
 
-export function makeTag(overrides: Partial<ClientTag> = {}): ClientTag {
+export function makeTag(overrides: Partial<Tag> = {}): Tag {
   const slug = overrides.slug ?? nextId('tag')
   return {
     name: overrides.name ?? slug,
@@ -46,7 +46,7 @@ export function makeTag(overrides: Partial<ClientTag> = {}): ClientTag {
   }
 }
 
-export function makeCategory(overrides: Partial<ClientCategory> = {}): ClientCategory {
+export function makeCategory(overrides: Partial<Category> = {}): Category {
   const slug = overrides.slug ?? nextId('category')
   return {
     name: overrides.name ?? slug,

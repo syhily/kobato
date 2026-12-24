@@ -3,7 +3,7 @@ import type { ResolvedFonts } from '@kobato/api/floor/assets/fonts'
 import type { Role } from '@kobato/api/floor/auth/roles'
 import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 import type {
-  ClientTag,
+  Tag,
   CommentFormUser,
   DetailPageShell,
   DetailPostShell,
@@ -17,7 +17,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import { detailPageCommentsSchema } from '@kobato/api/contracts/public/comments'
 import {
   categorySchema,
-  clientTagSchema,
+  tagSchema,
   optionalCommentFormUserSchema,
   detailPageShellSchema,
   detailPostShellSchema,
@@ -118,7 +118,7 @@ export type ContentBootstrapOutput = z.output<typeof contentBootstrapOutputSchem
 
 export interface HomeSidebarPayload {
   posts: SidebarPostLink[]
-  tags: ClientTag[]
+  tags: Tag[]
   recentComments: LatestComment[]
 }
 
@@ -137,7 +137,7 @@ const latestCommentSchema: z.ZodType<LatestComment> = z.looseObject({
 
 const homeSidebarPayloadSchema: z.ZodType<HomeSidebarPayload> = z.looseObject({
   posts: z.array(sidebarPostLinkSchema),
-  tags: z.array(clientTagSchema),
+  tags: z.array(tagSchema),
   recentComments: z.array(latestCommentSchema),
 })
 
@@ -213,9 +213,9 @@ export const contentPostBySlugInputSchema = z.object({
 export interface PostDetailPayload {
   post: DetailPostShell
   bodyHtml: string
-  visibleTags: ClientTag[]
+  visibleTags: Tag[]
   sidebarPosts: SidebarPostLink[]
-  tags: ClientTag[]
+  tags: Tag[]
   draftMarker: DraftMarker
   critical: DetailCriticalPayload
 }
@@ -223,9 +223,9 @@ export interface PostDetailPayload {
 export const postDetailPayloadSchema: z.ZodType<PostDetailPayload> = z.looseObject({
   post: detailPostShellSchema,
   bodyHtml: verbatimStringSchema,
-  visibleTags: z.array(clientTagSchema),
+  visibleTags: z.array(tagSchema),
   sidebarPosts: z.array(sidebarPostLinkSchema),
-  tags: z.array(clientTagSchema),
+  tags: z.array(tagSchema),
   draftMarker: draftMarkerSchema,
   critical: detailCriticalPayloadSchema,
 })

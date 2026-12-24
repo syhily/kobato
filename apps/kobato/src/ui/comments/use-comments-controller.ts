@@ -1,4 +1,4 @@
-import type { AdminCommentWire as AdminComment, AdminCommentsLoadAllOutput } from '@kobato/api/contracts/admin/comments'
+import type { AdminCommentWire, AdminCommentsLoadAllOutput } from '@kobato/api/contracts/admin/comments'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -22,7 +22,7 @@ export type AdminCommentsPage = AdminCommentsLoadAllOutput
 export type AdminCommentsData = InfiniteData<AdminCommentsPage, number>
 
 export interface CommentList {
-  rows: AdminComment[]
+  rows: AdminCommentWire[]
   total: number
   firstPage: AdminCommentsPage | undefined
   isLoading: boolean
@@ -35,7 +35,7 @@ export interface CommentList {
 
 const ZERO_STATUS_COUNTS: StatusCounts = { all: 0, pending: 0, approved: 0, deleteRequested: 0 }
 
-function commentBucketOf(comment: Pick<AdminComment, 'isPending' | 'deleteRequestedAt'>): keyof StatusCounts {
+function commentBucketOf(comment: Pick<AdminCommentWire, 'isPending' | 'deleteRequestedAt'>): keyof StatusCounts {
   if (comment.deleteRequestedAt != null) {
     return 'deleteRequested'
   }
@@ -142,21 +142,21 @@ export function clearDeleteRequestInPages(data: AdminCommentsData, id: string, i
 }
 
 export interface CommentIntents {
-  edit(comment: AdminComment): void
-  reply(comment: AdminComment): void
-  editUser(comment: AdminComment): void
+  edit(comment: AdminCommentWire): void
+  reply(comment: AdminCommentWire): void
+  editUser(comment: AdminCommentWire): void
 }
 
 export interface CommentActions extends CommentIntents {
-  approve(comment: AdminComment): void
-  remove(comment: AdminComment): void
-  approveDeletion(comment: AdminComment): void
-  rejectDeletion(comment: AdminComment): void
+  approve(comment: AdminCommentWire): void
+  remove(comment: AdminCommentWire): void
+  approveDeletion(comment: AdminCommentWire): void
+  rejectDeletion(comment: AdminCommentWire): void
   filterByPage(pageKey: string, pageTitle: string): void
   filterByAuthor(userId: string, name: string): void
-  isApproving(comment: AdminComment): boolean
-  isRemoving(comment: AdminComment): boolean
-  isResolvingDeletion(comment: AdminComment): boolean
+  isApproving(comment: AdminCommentWire): boolean
+  isRemoving(comment: AdminCommentWire): boolean
+  isResolvingDeletion(comment: AdminCommentWire): boolean
 }
 
 export interface UseCommentsControllerOptions {

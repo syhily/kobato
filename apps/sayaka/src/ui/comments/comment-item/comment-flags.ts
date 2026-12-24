@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import type { MyCommentOwnership } from '@/ui/comments/comments-context'
 
@@ -16,7 +16,7 @@ export interface CommentFlags {
   myExpiresAt: number | undefined
 }
 
-export function commentFlags(comment: CommentItemType, identity: CommentIdentity): CommentFlags {
+export function commentFlags(comment: CommentItemWire, identity: CommentIdentity): CommentFlags {
   const key = asKey(comment.id)
   const mine = identity.myComments.get(key)
   return {

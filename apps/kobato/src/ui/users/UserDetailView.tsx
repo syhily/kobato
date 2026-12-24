@@ -1,4 +1,4 @@
-import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { NavigateFunction } from 'react-router'
 
@@ -62,7 +62,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
   )
 
   const user = userQuery.data?.user ?? null
-  const comments: AdminComment[] = commentsQuery.data?.comments ?? []
+  const comments: AdminCommentWire[] = commentsQuery.data?.comments ?? []
 
   if (userQuery.isError) {
     return (

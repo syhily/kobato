@@ -1,8 +1,4 @@
-import type {
-  LikeDecreaseOutput as DecreaseLikeOutput,
-  LikeIncreaseOutput as IncreaseLikeOutput,
-  LikeValidateOutput as ValidateLikeTokenOutput,
-} from '@kobato/api/contracts/public/likes'
+import type { LikeDecreaseOutput, LikeIncreaseOutput, LikeValidateOutput } from '@kobato/api/contracts/public/likes'
 
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
@@ -140,7 +136,7 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
     validateMutate(
       { key: commentKey, token },
       {
-        onSuccess: (data: ValidateLikeTokenOutput) => {
+        onSuccess: (data: LikeValidateOutput) => {
           if (stateRef.permalink !== permalink || stateRef.version !== versionAtStart) {
             return
           }
@@ -173,7 +169,7 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
       startTransition(async () => {
         addOptimistic('unlike')
         try {
-          const result: DecreaseLikeOutput = await decreaseMutateAsync({ key: commentKey, token })
+          const result: LikeDecreaseOutput = await decreaseMutateAsync({ key: commentKey, token })
           if (
             interactionStateRef.current.permalink !== expectedPermalink ||
             interactionStateRef.current.version !== versionAtClick
@@ -192,7 +188,7 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
       startTransition(async () => {
         addOptimistic('like')
         try {
-          const result: IncreaseLikeOutput = await increaseMutateAsync({ key: commentKey })
+          const result: LikeIncreaseOutput = await increaseMutateAsync({ key: commentKey })
           if (
             interactionStateRef.current.permalink !== expectedPermalink ||
             interactionStateRef.current.version !== versionAtClick

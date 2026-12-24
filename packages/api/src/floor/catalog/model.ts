@@ -74,9 +74,6 @@ export interface ClientPost {
   pinnedAt?: Date
 }
 
-export type ClientCategory = Category
-export type ClientTag = Tag
-
 export interface PostMetadata {
   likes: number
   views: number

@@ -1,5 +1,5 @@
 import type { LatestComment } from '@kobato/api/contracts/public/comments'
-import type { ClientTag, SidebarPostLink } from '@kobato/api/floor/catalog/model'
+import type { Tag, SidebarPostLink } from '@kobato/api/floor/catalog/model'
 import type { ReactNode } from 'react'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
@@ -38,7 +38,7 @@ const tagcloudLinkClass = cn(
 
 export interface SidebarData {
   posts: SidebarPostLink[]
-  tags: ClientTag[]
+  tags: Tag[]
   recentComments: LatestComment[]
 }
 
@@ -162,7 +162,7 @@ function CommentLink({ comment }: { comment: LatestComment }) {
 }
 
 interface RandomTagsProps {
-  tags: ClientTag[]
+  tags: Tag[]
 }
 
 function RandomTags({ tags }: RandomTagsProps) {

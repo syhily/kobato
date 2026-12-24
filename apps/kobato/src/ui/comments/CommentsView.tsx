@@ -1,4 +1,4 @@
-import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -27,9 +27,9 @@ const PAGE_SIZE = 10
 
 export function CommentsView({ currentUserName, currentUserEmail }: CommentsViewProps) {
   const { t } = useI18n()
-  const [editTarget, setEditTarget] = useState<AdminComment | null>(null)
-  const [replyTarget, setReplyTarget] = useState<AdminComment | null>(null)
-  const [editUserTarget, setEditUserTarget] = useState<AdminComment | null>(null)
+  const [editTarget, setEditTarget] = useState<AdminCommentWire | null>(null)
+  const [replyTarget, setReplyTarget] = useState<AdminCommentWire | null>(null)
+  const [editUserTarget, setEditUserTarget] = useState<AdminCommentWire | null>(null)
 
   const codec = useMemo(() => buildCommentFilterCodec(t), [t])
   const { pills, headerFilters, list } = useListPage({

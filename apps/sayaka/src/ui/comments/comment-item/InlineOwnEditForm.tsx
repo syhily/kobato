@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
@@ -11,7 +11,7 @@ import { useState } from 'react'
 import { useCommentsActions } from '@/ui/comments/comments-context'
 
 interface InlineOwnEditFormProps {
-  comment: CommentItemType
+  comment: CommentItemWire
   onCancel: () => void
   onSaved: () => void
 }

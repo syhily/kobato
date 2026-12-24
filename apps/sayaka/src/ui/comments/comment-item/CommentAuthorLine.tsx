@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
@@ -12,7 +12,7 @@ import { commentAuthorClass, commentAvatarClass } from '@/ui/comments/comment-it
 
 type AvatarLoadState = 'loading' | 'loaded' | 'error'
 
-export function CommentAvatar({ comment, depth }: { comment: CommentItemType; depth: number }) {
+export function CommentAvatar({ comment, depth }: { comment: CommentItemWire; depth: number }) {
   const assets = useAssetsSettingsOptional()
   const defaultAvatar = `/images/default-avatar.png${brandingVersionSuffix(assets?.branding?.defaultAvatar)}`
   const avatarSrc = avatarImageUrl(comment.userId)
@@ -57,7 +57,7 @@ export function CommentAvatar({ comment, depth }: { comment: CommentItemType; de
   )
 }
 
-export function CommentAuthorLine({ comment }: { comment: CommentItemType }) {
+export function CommentAuthorLine({ comment }: { comment: CommentItemWire }) {
   const authorHref = safeHref(comment.link)
   const badgeStyle: { [key: `--${string}`]: string | undefined } = {
     '--badge-bg': comment.badgeColor || 'var(--brand)',

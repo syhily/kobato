@@ -1,4 +1,4 @@
-import type { ClientCategory } from '@kobato/api/floor/catalog/model'
+import type { Category } from '@kobato/api/floor/catalog/model'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -9,7 +9,7 @@ import { postTitleClass } from '@/ui/post/postChrome'
 
 export interface CategoriesBodyProps {
   title: string
-  categories: ClientCategory[]
+  categories: Category[]
 }
 
 export function CategoriesBody({ title, categories }: CategoriesBodyProps) {

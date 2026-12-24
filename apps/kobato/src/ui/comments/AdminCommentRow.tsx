@@ -1,4 +1,4 @@
-import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
 import type { ReactNode } from 'react'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
@@ -25,8 +25,8 @@ export function renderReplyAuthor(chunks: ReactNode[]): ReactNode {
 const REPLY_SNIPPET_MAX = 60
 
 export interface AdminCommentRowProps {
-  comment: AdminComment
-  parentLookup: Map<string, AdminComment>
+  comment: AdminCommentWire
+  parentLookup: Map<string, AdminCommentWire>
   actions: CommentActions
 }
 
@@ -240,7 +240,10 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
   )
 }
 
-function resolveParent(comment: AdminComment, parentLookup: Map<string, AdminComment>): AdminComment | null {
+function resolveParent(
+  comment: AdminCommentWire,
+  parentLookup: Map<string, AdminCommentWire>,
+): AdminCommentWire | null {
   if (comment.rootId) {
     const direct = parentLookup.get(comment.rootId)
     if (direct) {
@@ -257,7 +260,7 @@ function resolveParent(comment: AdminComment, parentLookup: Map<string, AdminCom
   return null
 }
 
-function snippet(body: AdminComment['body'], max: number): string {
+function snippet(body: AdminCommentWire['body'], max: number): string {
   const text = commentBodyPlainText(body).replace(/\s+/g, ' ').trim()
   if (text.length <= max) {
     return text

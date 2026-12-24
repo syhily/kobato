@@ -1,4 +1,4 @@
-import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
+import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
 import { type ReactNode, type Dispatch, createContext, use } from 'react'
 export interface MyCommentOwnership {
@@ -6,7 +6,7 @@ export interface MyCommentOwnership {
 }
 
 export interface CommentTreeState {
-  items: CommentItemType[]
+  items: CommentItemWire[]
   rootsLoaded: number
   rootsTotal: number
   replyToId: number
@@ -14,14 +14,14 @@ export interface CommentTreeState {
 }
 
 export type CommentTreeAction =
-  | { type: 'reset'; items: CommentItemType[]; rootsTotal: number; rootsLoaded: number }
-  | { type: 'append'; items: CommentItemType[]; rootsLoaded: number }
-  | { type: 'insertReply'; comment: CommentItemType; rid: number }
-  | { type: 'updateComment'; comment: CommentItemType }
+  | { type: 'reset'; items: CommentItemWire[]; rootsTotal: number; rootsLoaded: number }
+  | { type: 'append'; items: CommentItemWire[]; rootsLoaded: number }
+  | { type: 'insertReply'; comment: CommentItemWire; rid: number }
+  | { type: 'updateComment'; comment: CommentItemWire }
   | { type: 'removeComment'; id: number | string }
   | { type: 'approveComment'; id: number | string }
   | { type: 'setReplyTo'; rid: number }
-  | { type: 'mergeMyComments'; comments: CommentItemType[]; expiresAt: Record<string, number> }
+  | { type: 'mergeMyComments'; comments: CommentItemWire[]; expiresAt: Record<string, number> }
   | { type: 'dismissMyComment'; id: string }
 
 export interface CommentsTreeContextValue {
@@ -44,7 +44,7 @@ export interface CommentsReplySlotContextValue {
 export interface CommentsActionsContextValue {
   onReply: (rid: number) => void
   onCancelReply: () => void
-  onEdited: (comment: CommentItemType) => void
+  onEdited: (comment: CommentItemWire) => void
   onApproved: (id: number | string) => void
   onDeleted: (id: number | string) => void
   onDismissMyComment: (id: number | string) => void

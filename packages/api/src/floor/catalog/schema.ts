@@ -1,7 +1,7 @@
 import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 import type {
   Category,
-  ClientTag,
+  Tag,
   CommentFormUser,
   DetailPageShell,
   DetailPostShell,
@@ -59,7 +59,7 @@ export const categorySchema: z.ZodType<Category> = z.looseObject({
   permalink: verbatimStringSchema,
 })
 
-export const clientTagSchema: z.ZodType<ClientTag> = z.looseObject({
+export const tagSchema: z.ZodType<Tag> = z.looseObject({
   name: verbatimStringSchema,
   slug: verbatimStringSchema,
   counts: z.number(),
