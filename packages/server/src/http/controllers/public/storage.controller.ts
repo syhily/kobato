@@ -3,10 +3,10 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { storageContract } from '@kobato/api/rpc/public/storage'
-import { resolveImageVariant } from '@kobato/server/domains/storage/image-variant'
-import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-object'
-import { s3StorageRedirect } from '@kobato/server/domains/storage/redirect'
-import { parseTransformRequest } from '@kobato/server/domains/storage/transform-request'
+import { resolveImageVariant } from '@kobato/server/domains/media/storage/image-variant'
+import { lookupStoredLocalObject } from '@kobato/server/domains/media/storage/local-object'
+import { s3StorageRedirect } from '@kobato/server/domains/media/storage/redirect'
+import { parseTransformRequest } from '@kobato/server/domains/media/storage/transform-request'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import {
   mediaAnswerOutput,

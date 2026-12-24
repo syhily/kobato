@@ -13,7 +13,7 @@ import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/dom
 import { logout } from '@kobato/server/domains/auth/primitives'
 import { destroySession } from '@kobato/server/domains/auth/session-storage'
 import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
-import { hasApprovedComments } from '@kobato/server/domains/comments/public-query'
+import { hasApprovedComments } from '@kobato/server/domains/engagement/comments/public-query'
 import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { createServerTranslator } from '@kobato/server/infra/i18n'

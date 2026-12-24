@@ -10,7 +10,7 @@ import {
   resolveAvatarForEmail,
   resolveAvatarSize,
   serveAvatar,
-} from '@kobato/server/domains/comments/avatar'
+} from '@kobato/server/domains/engagement/comments/avatar'
 import { implementForAccess, localizedOrpcError, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'

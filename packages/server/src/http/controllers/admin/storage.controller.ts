@@ -7,8 +7,8 @@ import {
   getStorageMigrationStatus,
   resumeStorageMigration,
   startStorageMigration,
-} from '@kobato/server/domains/storage/s3-migration'
-import { getLocalStorageMigrationStats, type MigrationStats } from '@kobato/server/domains/storage/stats'
+} from '@kobato/server/domains/media/storage/s3-migration'
+import { getLocalStorageMigrationStats, type MigrationStats } from '@kobato/server/domains/media/storage/stats'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { isS3Primary } from '@kobato/server/infra/storage/registry'
 

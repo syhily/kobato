@@ -8,8 +8,12 @@ import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/sessi
 import { countEntityLikes } from '@kobato/db/sqlite/operations/engagement/like'
 import { ensureMetric } from '@kobato/db/sqlite/operations/system/metric'
 import { userSession } from '@kobato/server/domains/auth/primitives'
-import { asCommentItemsWire } from '@kobato/server/domains/comments/projection'
-import { commentThreadFingerprint, loadComments, parseComments } from '@kobato/server/domains/comments/public-query'
+import { asCommentItemsWire } from '@kobato/server/domains/engagement/comments/projection'
+import {
+  commentThreadFingerprint,
+  loadComments,
+  parseComments,
+} from '@kobato/server/domains/engagement/comments/public-query'
 import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
 
 function toCommentFormUser(user: SessionUser | undefined): CommentFormUser | undefined {

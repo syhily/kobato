@@ -7,11 +7,15 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { deleteCommentById } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { loadAdminPendingDashboard, loadAllComments } from '@kobato/server/domains/comments/admin-query'
-import { probeAvatarMirrors } from '@kobato/server/domains/comments/avatar'
-import { approveComment, resolveCommentDeleteRequest, updateComment } from '@kobato/server/domains/comments/moderate'
-import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
-import { loadCommentMarkdown } from '@kobato/server/domains/comments/public-query'
+import { loadAdminPendingDashboard, loadAllComments } from '@kobato/server/domains/engagement/comments/admin-query'
+import { probeAvatarMirrors } from '@kobato/server/domains/engagement/comments/avatar'
+import {
+  approveComment,
+  resolveCommentDeleteRequest,
+  updateComment,
+} from '@kobato/server/domains/engagement/comments/moderate'
+import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/engagement/comments/projection'
+import { loadCommentMarkdown } from '@kobato/server/domains/engagement/comments/public-query'
 import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 const impl = implementForAccess(adminCommentsContract, 'admin')

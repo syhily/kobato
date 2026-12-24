@@ -1,14 +1,14 @@
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
 import { countWebmentions } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { asAdminWebmentionWire } from '@kobato/server/domains/webmentions/projection'
-import { reverifyWebmention } from '@kobato/server/domains/webmentions/reverify'
+import { asAdminWebmentionWire } from '@kobato/server/domains/engagement/webmentions/projection'
+import { reverifyWebmention } from '@kobato/server/domains/engagement/webmentions/reverify'
 import {
   approveWebmention,
   listAdminWebmentionOutbox,
   listAdminWebmentions,
   rejectWebmention,
-} from '@kobato/server/domains/webmentions/service'
+} from '@kobato/server/domains/engagement/webmentions/service'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 
 const impl = implementForAccess(adminWebmentionsContract, 'admin')

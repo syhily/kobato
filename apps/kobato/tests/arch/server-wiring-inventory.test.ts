@@ -27,7 +27,7 @@ const ARMING_MODULE: Record<string, string> = {
   wireAccessLogBatcher: 'bootstrap/analytics-lifecycle.ts',
   wireDeviceEnvBeaconBatcher: 'bootstrap/analytics-lifecycle.ts',
   wireAnalyticsQueryTelemetry: 'bootstrap/analytics-lifecycle.ts',
-  wirePostPublishHook: 'domains/webmentions/enqueue.ts',
+  wirePostPublishHook: 'domains/engagement/webmentions/enqueue.ts',
   wireContentRenderWarmup: 'render/warmup/content-cache.ts',
 }
 

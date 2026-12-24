@@ -4,12 +4,12 @@ import type {
   ResourceNotModified,
   ResourceRepresentation,
 } from '@kobato/api/contracts/primitives'
-import type { StoredLocalObject } from '@kobato/server/domains/storage/local-object'
+import type { StoredLocalObject } from '@kobato/server/domains/media/storage/local-object'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
 import { notModifiedVerdict } from '@kobato/api/floor/utils/etag'
-import { openStoredLocalObject } from '@kobato/server/domains/storage/local-object'
+import { openStoredLocalObject } from '@kobato/server/domains/media/storage/local-object'
 
 export interface MediaFileHeadersInput {
   ifNoneMatch: string | undefined

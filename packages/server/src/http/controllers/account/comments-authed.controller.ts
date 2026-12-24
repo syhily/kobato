@@ -3,13 +3,13 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { countMyComments, listMyCommentEntities } from '@kobato/db/sqlite/operations/engagement/comment-account'
 import { toActor } from '@kobato/server/domains/auth/rbac'
-import { loadMineCommentsPage, resolveCommentEntity } from '@kobato/server/domains/comments/mine-comments'
+import { loadMineCommentsPage, resolveCommentEntity } from '@kobato/server/domains/engagement/comments/mine-comments'
 import {
   cancelOwnCommentDeletion,
   editOwnComment,
   requestOwnCommentDeletion,
-} from '@kobato/server/domains/comments/moderate'
-import { asCommentItemWire } from '@kobato/server/domains/comments/projection'
+} from '@kobato/server/domains/engagement/comments/moderate'
+import { asCommentItemWire } from '@kobato/server/domains/engagement/comments/projection'
 import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
 const impl = implementForAccess(commentsAuthedContract, 'authenticated')

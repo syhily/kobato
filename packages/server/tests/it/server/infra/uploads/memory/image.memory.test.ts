@@ -1,7 +1,7 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { uploadImage } from '@kobato/server/domains/images/upload'
+import { uploadImage } from '@kobato/server/domains/media/images/upload'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'

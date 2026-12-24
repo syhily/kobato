@@ -3,20 +3,23 @@ import type { CommentReq } from '@kobato/api/contracts/public/comments'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsContract } from '@kobato/api/rpc/public/comments'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { verifyCommentAccess } from '@kobato/server/domains/comments/access'
-import { previewCommentContent } from '@kobato/server/domains/comments/canonicalize'
-import { parseCommentTokensCookie, serializeCommentTokensCookie } from '@kobato/server/domains/comments/comment-token'
-import { applyOwnCommentEdit } from '@kobato/server/domains/comments/moderate'
-import { createComment } from '@kobato/server/domains/comments/mutate'
-import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
-import { loadComments, parseComments, listCommentsByIds } from '@kobato/server/domains/comments/public-query'
+import { verifyCommentAccess } from '@kobato/server/domains/engagement/comments/access'
+import { previewCommentContent } from '@kobato/server/domains/engagement/comments/canonicalize'
+import {
+  parseCommentTokensCookie,
+  serializeCommentTokensCookie,
+} from '@kobato/server/domains/engagement/comments/comment-token'
+import { applyOwnCommentEdit } from '@kobato/server/domains/engagement/comments/moderate'
+import { createComment } from '@kobato/server/domains/engagement/comments/mutate'
+import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/engagement/comments/projection'
+import { loadComments, parseComments, listCommentsByIds } from '@kobato/server/domains/engagement/comments/public-query'
 import {
   appendCommentToken,
   issueCommentToken,
   cleanupExpiredTokens,
   revokeCommentToken,
   verifyCommentOwnership,
-} from '@kobato/server/domains/comments/token-store'
+} from '@kobato/server/domains/engagement/comments/token-store'
 import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {

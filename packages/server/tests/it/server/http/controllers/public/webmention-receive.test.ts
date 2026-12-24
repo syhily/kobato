@@ -4,7 +4,7 @@ import { upsertWebmentionInbox } from '@kobato/db/sqlite/operations/engagement/w
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention, webmentionInbox } from '@kobato/db/sqlite/schema/webmention'
-import { INBOX_MAX_QUEUED_PER_SOURCE_HOST } from '@kobato/server/domains/webmentions/inbox-enqueue'
+import { INBOX_MAX_QUEUED_PER_SOURCE_HOST } from '@kobato/server/domains/engagement/webmentions/inbox-enqueue'
 import { webmentionPublicRouter } from '@kobato/server/http/controllers/public/webmention-public.controller'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'

@@ -12,7 +12,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/post'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { queryMetadata } from '@kobato/server/domains/engagement/likes'
-import { hydrateImageRefs } from '@kobato/server/domains/images/enhance'
+import { hydrateImageRefs } from '@kobato/server/domains/media/images/enhance'
 import { isLive } from '@kobato/server/domains/publishing/live-gate'
 import {
   hydratePostImages,

@@ -3,7 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
 import type { RpcProcedureAccess } from '@kobato/api/rpc/define-procedure'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
-import type { CommentTokenCookie } from '@kobato/server/domains/comments/comment-token'
+import type { CommentTokenCookie } from '@kobato/server/domains/engagement/comments/comment-token'
 import type { ContractImplementer } from '@kobato/server/http/contract-implementation'
 import type { AuthedHandlerContext, HandlerContext } from '@kobato/server/http/request-context'
 import type { Meta, RouterContract } from '@orpc/contract'
@@ -14,7 +14,10 @@ import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
 import { getKobatoMeta, httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
 import { CSRF_HEADER, isCsrfValidationSkipped, isPathExempt, validateCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
-import { parseCommentTokensCookie, serializeCommentTokensCookie } from '@kobato/server/domains/comments/comment-token'
+import {
+  parseCommentTokensCookie,
+  serializeCommentTokensCookie,
+} from '@kobato/server/domains/engagement/comments/comment-token'
 import { composeGuardedImplementer } from '@kobato/server/http/contract-implementation'
 import {
   ActionFailure,

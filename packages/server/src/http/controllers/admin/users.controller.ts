@@ -11,7 +11,10 @@ import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/servic
 import { toActor } from '@kobato/server/domains/auth/rbac'
 import { revokeAllSessionsWithGuard, revokeSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
 import { listAllSessions } from '@kobato/server/domains/auth/sessions'
-import { bulkApproveCommentsByUser, bulkDeleteCommentsByUser } from '@kobato/server/domains/comments/moderate'
+import {
+  bulkApproveCommentsByUser,
+  bulkDeleteCommentsByUser,
+} from '@kobato/server/domains/engagement/comments/moderate'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
 import {
   fetchAdminUserDto,

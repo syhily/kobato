@@ -207,9 +207,21 @@
   `EXIT=0`，`Test Files 1556 passed (1556)`、`Tests 15010 passed (15010)`、lint `0 warnings 0 errors`、build 全绿。
 
 ### [M3a] 合并 publishing 域（阶段一子批次） — 完成于 2026-12-25
-- 改了什么：`posts/*` 与 `content/*`（除 `likes.ts` 迁 `domains/engagement/likes.ts`）并入 `domains/publishing/`；`pages/mutations|admin-query|public-query|projection` 与 `content/projection` 合并进 `publishing/` 同名模块（`audit.ts` → `publishing/audit.ts`）；抽取 `publishing/access.ts` 放纯权限断言与预览策略（`assertOwnPostOr404`/`assertPageOr404`/`canPreviewPostDraft`/`canPreviewPageDraft`），`deleteMetaById`/`unpublishMetaById` 泛型私有 helper 收敛 posts/pages 重复骨架；权限读模型不再反向 import `mutations.ts`；`server-layers` 的 `ALLOWED_CROSS_DOMAIN_IMPORTS` 收紧为当前最小实际边集；测试目录同步迁入 `tests/{unit,it}/server/domains/publishing` 与 `engagement`。
+
+- 改了什么：`posts/*` 与 `content/*`（除 `likes.ts` 迁 `domains/engagement/likes.ts`）并入
+  `domains/publishing/`；`pages/mutations|admin-query|public-query|projection` 与 `content/projection` 合并进
+  `publishing/` 同名模块（`audit.ts` → `publishing/audit.ts`）；抽取 `publishing/access.ts`
+  放纯权限断言与预览策略（`assertOwnPostOr404`/`assertPageOr404`/`canPreviewPostDraft`/`canPreviewPageDraft`），`deleteMetaById`/`unpublishMetaById`
+  泛型私有 helper 收敛 posts/pages 重复骨架；权限读模型不再反向 import `mutations.ts`；`server-layers` 的
+  `ALLOWED_CROSS_DOMAIN_IMPORTS` 收紧为当前最小实际边集；测试目录同步迁入 `tests/{unit,it}/server/domains/publishing` 与
+  `engagement`。
 - 外部兼容确认：全部 RPC 契约、公开 URL 与权限矩阵未变。
 - 全量验证：`/tmp/m3a.log` `EXIT=0`，1556 files / 15010 tests 通过，lint 0 warnings 0 errors，build 全绿。
+
+### [M3b] 合并 engagement 与 media 域（阶段一子批次） — 完成于 2026-12-25
+- 改了什么：`comments/*` + `webmentions/*` 迁入 `engagement/comments/` 与 `engagement/webmentions/`（`likes.ts` 留在 `engagement/likes.ts`）；`images`/`assets`/`fonts`/`storage` 迁入 `media/{images,branding,fonts,storage}/`；同步迁移测试目录与所有 import、`server-layers` 白名单收紧为最小实际边集。
+- 外部兼容确认：公开 URL、权限、缓存与渲染行为未变。
+- 全量验证：`/tmp/m3b-r2.log` `EXIT=0`，1556 files / 15010 tests 通过，lint 0 warnings 0 errors，build 全绿。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

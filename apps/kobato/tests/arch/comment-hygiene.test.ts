@@ -20,7 +20,7 @@ const BUILD_OUTPUT = /^(?:apps|packages|tools)\/[^/]+\/(?:build|dist|\.vite|cove
 
 const SHEBANG = /^#!\/(?:usr\/bin\/env )?(?:bin\/)?(?:sh|bash|dash|zsh)\b/
 
-const VENDORED_TREES = ['packages/db/drizzle/', 'packages/server/src/domains/fonts/vendor/']
+const VENDORED_TREES = ['packages/db/drizzle/', 'packages/server/src/domains/media/fonts/vendor/']
 
 const BANNED_PATTERNS: readonly { pattern: RegExp; label: string }[] = [
   { pattern: /\bmoved (from|here|into|out of)\b/i, label: 'moved-from narration' },

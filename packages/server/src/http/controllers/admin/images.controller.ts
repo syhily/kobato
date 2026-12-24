@@ -4,9 +4,13 @@ import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
 import { toActor } from '@kobato/server/domains/auth/rbac'
-import { deleteImage, recalculateImageThumbhash, updateImageNote } from '@kobato/server/domains/images/admin-mutate'
-import { listImagesForAdmin } from '@kobato/server/domains/images/admin-read'
-import { checkImageUpload, uploadImage } from '@kobato/server/domains/images/upload'
+import {
+  deleteImage,
+  recalculateImageThumbhash,
+  updateImageNote,
+} from '@kobato/server/domains/media/images/admin-mutate'
+import { listImagesForAdmin } from '@kobato/server/domains/media/images/admin-read'
+import { checkImageUpload, uploadImage } from '@kobato/server/domains/media/images/upload'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { implementForAccess, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'

@@ -24,8 +24,8 @@ import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const adminMutate = await import('@kobato/server/domains/images/admin-mutate')
-const uploadService = await import('@kobato/server/domains/images/upload')
+const adminMutate = await import('@kobato/server/domains/media/images/admin-mutate')
+const uploadService = await import('@kobato/server/domains/media/images/upload')
 const recalculateImageThumbhash = vi.spyOn(adminMutate, 'recalculateImageThumbhash')
 const uploadImage = vi.spyOn(uploadService, 'uploadImage')
 

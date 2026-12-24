@@ -3,7 +3,7 @@ import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { assertBrandingSlot } from '@kobato/server/domains/assets/storage'
+import { assertBrandingSlot } from '@kobato/server/domains/media/branding/storage'
 import { localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { ActionFailure, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

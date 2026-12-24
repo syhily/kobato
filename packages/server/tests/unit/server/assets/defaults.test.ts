@@ -1,6 +1,6 @@
 import { BRANDING_SLOTS } from '@kobato/api/floor/settings/sections/assets'
 import { BINARY_SLOTS, DEFAULT_BINARY, DEFAULT_SVG, SVG_SLOTS } from '@kobato/server/assets/defaults'
-import { generateFaviconPack } from '@kobato/server/domains/assets/generate'
+import { generateFaviconPack } from '@kobato/server/domains/media/branding/generate'
 import { describe, expect, it } from 'vitest'
 
 describe('branding slot partitions', () => {

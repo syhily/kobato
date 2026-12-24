@@ -1,5 +1,5 @@
 import { githubContract } from '@kobato/api/rpc/public/github'
-import { fetchGithubAvatarDataUrl } from '@kobato/server/domains/comments/avatar'
+import { fetchGithubAvatarDataUrl } from '@kobato/server/domains/engagement/comments/avatar'
 import { fetchLatestRelease } from '@kobato/server/domains/update/release'
 import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { DomainError } from '@kobato/server/infra/http/errors'

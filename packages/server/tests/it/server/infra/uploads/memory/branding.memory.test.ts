@@ -1,6 +1,6 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { uploadBrandingAsset } from '@kobato/server/domains/assets/management'
-import { SLOT_MAX_BYTES } from '@kobato/server/domains/assets/storage'
+import { uploadBrandingAsset } from '@kobato/server/domains/media/branding/management'
+import { SLOT_MAX_BYTES } from '@kobato/server/domains/media/branding/storage'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'

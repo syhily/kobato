@@ -1,0 +1,116 @@
+import type { WebmentionRow } from '@kobato/db/sqlite/types'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { afterAll, describe, expect, it, vi } from 'vitest'
+
+const sendAdminNotification = vi
+  .spyOn(await import('@kobato/server/infra/email/admin-notification'), 'sendAdminNotification')
+  .mockImplementation(async () => ({ ok: true }))
+const { sendNewWebmention } = await import('@kobato/server/domains/engagement/webmentions/email')
+
+afterAll(() => {
+  sendAdminNotification.mockRestore()
+})
+
+const mention = unsafeCast<WebmentionRow>({
+  sourceUrl: 'https://sender.example/mentioning-post',
+  title: '提及了你的文章',
+  authorName: 'Jane Doe',
+  summary: '一段摘要。',
+})
+
+const target = { title: '目标文章标题', canonicalUrl: 'https://example.com/posts/target/' }
+
+function lastCall(): { subject: string; props: Record<string, unknown> } {
+  const calls = sendAdminNotification.mock.calls
+  const [{ subject, element }] = calls[calls.length - 1]
+  return { subject, props: assertRecord(element.props) }
+}
+
+describe('webmentions/email — sendNewWebmention', () => {
+  it('maps the mention onto the admin-notification layout', async () => {
+    const result = await sendNewWebmention(mention, target)
+
+    expect(result).toEqual({ ok: true })
+    const { subject, props } = lastCall()
+    expect(subject).toBe('收到了新的 Webmention')
+    expect(props.title).toBe('新 Webmention')
+    expect(props.preview).toBe('《目标文章标题》收到一条新的 Webmention')
+    expect(props.contextLine).toEqual({
+      label: '目标文章：',
+      link: { text: '目标文章标题', href: 'https://example.com/posts/target/' },
+    })
+    expect(props.mutedNote).toBe('该提及已通过来源校验，等待审核')
+    expect(props.rows).toEqual([
+      { label: '来源：', value: '提及了你的文章' },
+      { label: '作者：', value: 'Jane Doe' },
+      { value: '一段摘要。' },
+    ])
+    expect(props.cta).toEqual({ label: '查看来源', href: 'https://sender.example/mentioning-post' })
+  })
+
+  it('renders through AdminNotificationEmail', async () => {
+    await sendNewWebmention(mention, target)
+
+    const calls = sendAdminNotification.mock.calls
+    expect(calls[calls.length - 1][0].element.type).toBe(AdminNotificationEmail)
+  })
+
+  it('falls back to the source URL and drops the optional rows', async () => {
+    await sendNewWebmention({ ...mention, title: null, authorName: null, summary: null }, target)
+
+    const { props } = lastCall()
+    expect(props.rows).toEqual([{ label: '来源：', value: 'https://sender.example/mentioning-post' }])
+  })
+
+  it('marks the copy as an update re-review when `updated` is set', async () => {
+    await sendNewWebmention(mention, target, { updated: true })
+
+    const { subject, props } = lastCall()
+    expect(subject).toBe('Webmention 内容已更新，等待重新审核')
+    expect(props.title).toBe('Webmention 已更新')
+    expect(props.preview).toBe('《目标文章标题》的一条 Webmention 内容已更新')
+    expect(props.mutedNote).toBe('该提及的内容已更新，已通过来源校验，等待重新审核')
+  })
+})
+
+describe('webmentions/email — site locale at send time', () => {
+  it('renders the English mapping (new and updated) when the site locale is en-US', async () => {
+    setBlogSettingsBundleForTests({
+      ...TEST_BLOG_SETTINGS_BUNDLE,
+      siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, locale: 'en-US' },
+    })
+    try {
+      await sendNewWebmention(mention, target)
+      const fresh = lastCall()
+      expect(fresh.subject).toBe('New Webmention received')
+      expect(fresh.props.title).toBe('New Webmention')
+      expect(fresh.props.preview).toBe('"目标文章标题" received a new Webmention')
+      expect(fresh.props.contextLine).toEqual({
+        label: 'Target post:',
+        link: { text: '目标文章标题', href: 'https://example.com/posts/target/' },
+      })
+      expect(fresh.props.mutedNote).toBe('The mention passed source verification and is awaiting review')
+      expect(fresh.props.rows).toEqual([
+        { label: 'Source:', value: '提及了你的文章' },
+        { label: 'Author:', value: 'Jane Doe' },
+        { value: '一段摘要。' },
+      ])
+      expect(fresh.props.cta).toEqual({ label: 'View source', href: 'https://sender.example/mentioning-post' })
+
+      await sendNewWebmention(mention, target, { updated: true })
+      const updated = lastCall()
+      expect(updated.subject).toBe('Webmention content updated; awaiting re-review')
+      expect(updated.props.title).toBe('Webmention updated')
+      expect(updated.props.mutedNote).toBe(
+        'The mention was updated and already passed source verification; it is awaiting re-review',
+      )
+    } finally {
+      setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
+    }
+  })
+})

@@ -2,10 +2,10 @@ import type { WebmentionReceiveOutput } from '@kobato/api/contracts/public/webme
 
 import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
+import { enqueueWebmention } from '@kobato/server/domains/engagement/webmentions/inbox-enqueue'
+import { webmentionReceiveSchema } from '@kobato/server/domains/engagement/webmentions/schema'
+import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/engagement/webmentions/service'
 import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/entity-target'
-import { enqueueWebmention } from '@kobato/server/domains/webmentions/inbox-enqueue'
-import { webmentionReceiveSchema } from '@kobato/server/domains/webmentions/schema'
-import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/webmentions/service'
 import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 

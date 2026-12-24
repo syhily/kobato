@@ -21,7 +21,7 @@ import {
   updateFriend,
 } from '@kobato/db/sqlite/operations/engagement/friend'
 import { sendNewFriendApplication } from '@kobato/server/domains/friends/email'
-import { hydrateImageRefs } from '@kobato/server/domains/images/enhance'
+import { hydrateImageRefs } from '@kobato/server/domains/media/images/enhance'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

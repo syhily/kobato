@@ -12,7 +12,7 @@ import {
   listPublicCategoryRows,
   findCategoryBySlug,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
-import { hydrateImageRefs } from '@kobato/server/domains/images/enhance'
+import { hydrateImageRefs } from '@kobato/server/domains/media/images/enhance'
 import { toAdminCategoryDto } from '@kobato/server/domains/taxonomies/categories/projection'
 
 export async function listCategoriesForAdmin(
