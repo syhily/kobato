@@ -1,4 +1,4 @@
-import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
+import type { AdminFriendDto, AdminFriendsListOutput } from '@kobato/api/contracts/admin/friends'
 import type { Friend } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FriendRow } from '@kobato/db/sqlite/types'
@@ -11,7 +11,6 @@ import {
 } from '@kobato/api/floor/assets/images'
 import { findImagesByStoragePaths, updateImageStoragePath } from '@kobato/db/sqlite/operations/content/image'
 import {
-  deleteFriend,
   type AdminFriendsListFilters,
   countAdminFriends,
   findFriendByHomepage,
@@ -66,16 +65,10 @@ export async function listPublicFriends(db: Database): Promise<PublicFriend[]> {
   return rows.map(toPublicFriend)
 }
 
-export interface AdminFriendsListResult {
-  friends: AdminFriendDto[]
-  total: number
-  hasMore: boolean
-}
-
 export async function listFriendsForAdmin(
   db: Database,
   filters: AdminFriendsListFilters,
-): Promise<AdminFriendsListResult> {
+): Promise<AdminFriendsListOutput> {
   const offset = filters.offset ?? 0
   const [rows, total] = await Promise.all([
     listAdminFriendRows(db, filters),
@@ -98,18 +91,22 @@ export interface UpsertFriendInputs {
   visible: boolean
 }
 
+async function assertHomepageAvailable(db: Database, homepage: string, excludeId?: number): Promise<void> {
+  const dup = await findFriendByHomepage(db, homepage)
+  if (dup !== null && dup.id !== excludeId) {
+    throw new DomainError('CONFLICT', descriptorFor('friends.error.duplicateHomepage'), [
+      { ...descriptorFor('friends.error.homepageTaken'), path: ['homepage'] },
+    ])
+  }
+}
+
 export async function upsertAdminFriend(db: Database, input: UpsertFriendInputs): Promise<AdminFriendDto> {
   const description = normaliseNullable(input.description)
   const rssUrl = normaliseNullable(input.rssUrl)
   const poster = assertUploadedPoster(input.homepage, input.poster)
 
   if (input.id === undefined) {
-    const dup = await findFriendByHomepage(db, input.homepage)
-    if (dup !== null) {
-      throw new DomainError('CONFLICT', descriptorFor('friends.error.duplicateHomepage'), [
-        { ...descriptorFor('friends.error.homepageTaken'), path: ['homepage'] },
-      ])
-    }
+    await assertHomepageAvailable(db, input.homepage)
     const row = await insertFriend(db, {
       website: input.website,
       description,
@@ -126,12 +123,7 @@ export async function upsertAdminFriend(db: Database, input: UpsertFriendInputs)
     throw new DomainError('NOT_FOUND', descriptorFor('friends.error.notFound'))
   }
   if (existing.homepage !== input.homepage) {
-    const dup = await findFriendByHomepage(db, input.homepage)
-    if (dup !== null && dup.id !== input.id) {
-      throw new DomainError('CONFLICT', descriptorFor('friends.error.duplicateHomepage'), [
-        { ...descriptorFor('friends.error.homepageTaken'), path: ['homepage'] },
-      ])
-    }
+    await assertHomepageAvailable(db, input.homepage, input.id)
   }
   const nextPoster = await relocatePosterForHomepage(db, existing.homepage, existing.poster, input.homepage, poster)
   const updated = await updateFriend(db, input.id, {
@@ -273,8 +265,4 @@ export async function listAllFriends(db: Database): Promise<Friend[]> {
   }))
   await hydrateFriendImages(db, friends)
   return friends
-}
-
-export async function deleteAdminFriend(db: Database, id: number): Promise<boolean> {
-  return deleteFriend(db, id)
 }

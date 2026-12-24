@@ -36,7 +36,7 @@ const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) 
 })
 
 const remove = adminImpl.delete.use(contentWrite).handler(async ({ input, context }) => {
-  if (!(await deleteAdminTag(context.db, idFromString(input.id), context.viewer))) {
+  if (!(await deleteAdminTag(context.db, idFromString(input.id)))) {
     throw new DomainError('NOT_FOUND', descriptorFor('taxonomy.error.notFound', { entity: 'tag' }))
   }
   recordAuditEventFromContext(context, {

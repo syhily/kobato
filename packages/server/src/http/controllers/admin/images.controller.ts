@@ -1,16 +1,28 @@
+import type { UploadImageMetadata, UploadKind } from '@kobato/api/contracts/admin/images'
+
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { userSession } from '@kobato/server/domains/auth/primitives'
 import { deleteImage, recalculateImageThumbhash, updateImageNote } from '@kobato/server/domains/images/admin-mutate'
 import { listImagesForAdmin } from '@kobato/server/domains/images/admin-read'
 import { checkImageUpload, uploadImage } from '@kobato/server/domains/images/upload'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { implementAuthor, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
+import { implementAuthor, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { readFile } from 'node:fs/promises'
 
 const impl = implementAuthor(adminImagesContract)
+
+function uploadKindOf(metadata: UploadImageMetadata): UploadKind {
+  switch (metadata.kind) {
+    case 'category':
+      return { kind: 'category', slug: metadata.slug }
+    case 'friend':
+      return { kind: 'friend', host: metadata.host }
+    case 'generic':
+      return { kind: 'generic' }
+  }
+}
 
 const list = impl.list.handler(({ input, context }) =>
   listImagesForAdmin(context.db, {
@@ -55,28 +67,17 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
       if (rejection !== null) {
         throw localizedOrpcErrorDescriptor(context, rejection.code, rejection.descriptor)
       }
-      const sessionUser = userSession(context.session)
-      if (!sessionUser) {
-        throw localizedOrpcError(context, 'UNAUTHORIZED', 'error.api.unauthorized')
-      }
-      const uploader = { id: idFromString(sessionUser.id), name: sessionUser.name }
+      const uploader = { id: idFromString(context.viewer.id), name: context.viewer.name }
       const buffer = await readFile(claimed.path)
       const { metadata } = claimed.payload
-      const baseArgs = {
+      const image = await uploadImage(context.db, {
+        kind: uploadKindOf(metadata),
         buffer,
         note: metadata.note ?? null,
         uploader,
         maxBytes: settings.upload.maxBytes,
         jpegQuality: settings.upload.jpegQuality,
-      }
-      let image
-      if (metadata.kind === 'generic') {
-        image = await uploadImage(context.db, { kind: { kind: 'generic' }, ...baseArgs })
-      } else if (metadata.kind === 'category') {
-        image = await uploadImage(context.db, { kind: { kind: 'category', slug: metadata.slug }, ...baseArgs })
-      } else {
-        image = await uploadImage(context.db, { kind: { kind: 'friend', host: metadata.host }, ...baseArgs })
-      }
+      })
       recordAuditEventFromContext(context, {
         action: 'image_uploaded',
         resourceType: 'image',

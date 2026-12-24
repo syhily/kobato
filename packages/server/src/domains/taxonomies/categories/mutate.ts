@@ -10,7 +10,7 @@ import {
   findCategoryById,
   insertCategory,
   listPublicCategoryRows,
-  reorderCategories as reorderCategoryRows,
+  reorderCategories,
   updateCategory,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
@@ -36,16 +36,17 @@ function categoryOgTarget(row: CategoryRow): OgWarmTarget {
 export async function upsertAdminCategory(db: Database, input: UpsertCategoryInputs): Promise<AdminCategoryDto> {
   const slug = resolveSlug(input.slug, input.name, { entity: 'taxonomy' })
 
+  const values = {
+    name: input.name,
+    slug,
+    cover: input.cover,
+    og: input.og,
+    description: input.description,
+    ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+  }
   if (input.id === undefined) {
     await assertUniqueTaxonomyNameAndSlug(db, 'category', { name: input.name, slug })
-    const row = await insertCategory(db, {
-      name: input.name,
-      slug,
-      cover: input.cover,
-      og: input.og,
-      description: input.description,
-      ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
-    })
+    const row = await insertCategory(db, values)
     invalidateContent({ entity: 'category' }, categoryOgTarget(row))
     const counts = await countPostsByTaxonomy(db, { kind: 'category', gate: 'admin', name: row.name })
     return toAdminCategoryDto(row, counts.get(row.name) ?? 0)
@@ -56,14 +57,7 @@ export async function upsertAdminCategory(db: Database, input: UpsertCategoryInp
     throw taxonomyNotFound('category')
   }
   await assertUniqueTaxonomyNameAndSlug(db, 'category', { id: input.id, name: input.name, slug })
-  const updated = await updateCategory(db, input.id, {
-    name: input.name,
-    slug,
-    cover: input.cover,
-    og: input.og,
-    description: input.description,
-    ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
-  })
+  const updated = await updateCategory(db, input.id, values)
   if (updated === null) {
     throw taxonomyNotFound('category')
   }
@@ -93,7 +87,7 @@ export async function reorderAdminCategories(db: Database, orderedIds: readonly 
   }
 
   const [updated, counts] = await Promise.all([
-    reorderCategoryRows(
+    reorderCategories(
       db,
       orderedIds.map((id) => idFromString(id)),
     ),

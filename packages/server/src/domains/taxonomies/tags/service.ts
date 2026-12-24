@@ -1,4 +1,4 @@
-import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
+import type { AdminTagDto, AdminTagsListOutput } from '@kobato/api/contracts/admin/tags'
 import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { TagRow } from '@kobato/db/sqlite/types'
@@ -39,13 +39,7 @@ export function toAdminTagDto(row: TagRow, postCount: number): AdminTagDto {
   }
 }
 
-export interface AdminTagsListResult {
-  tags: AdminTagDto[]
-  total: number
-  hasMore: boolean
-}
-
-export async function listTagsForAdmin(db: Database, filters: AdminTagsListFilters): Promise<AdminTagsListResult> {
+export async function listTagsForAdmin(db: Database, filters: AdminTagsListFilters): Promise<AdminTagsListOutput> {
   const offset = filters.offset ?? 0
   const [rows, total, counts] = await Promise.all([
     listAdminTagRows(db, filters),
@@ -73,33 +67,30 @@ export async function upsertAdminTag(
 ): Promise<AdminTagDto> {
   const slug = resolveSlug(input.slug, input.name, { entity: 'taxonomy' })
 
+  let row: TagRow | null
   if (input.id === undefined) {
     await assertUniqueTaxonomyNameAndSlug(db, 'tag', { name: input.name, slug })
-    const row = await insertTag(db, { name: input.name, slug, ogImage: input.ogImage ?? '' })
-    invalidateContent({ entity: 'tag' })
-    const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'admin', name: row.name })
-    return toAdminTagDto(row, counts.get(row.name) ?? 0)
-  }
-
-  if (viewer && !hasAtLeast(viewer.role, 'admin')) {
-    throw new DomainError('FORBIDDEN')
-  }
-
-  const existing = await findTagById(db, input.id)
-  if (existing === null) {
-    throw taxonomyNotFound('tag')
-  }
-  await assertUniqueTaxonomyNameAndSlug(db, 'tag', { id: input.id, name: input.name, slug })
-  const updated = await updateTag(db, input.id, { name: input.name, slug, ogImage: input.ogImage })
-  if (updated === null) {
-    throw taxonomyNotFound('tag')
+    row = await insertTag(db, { name: input.name, slug, ogImage: input.ogImage ?? '' })
+  } else {
+    if (viewer && !hasAtLeast(viewer.role, 'admin')) {
+      throw new DomainError('FORBIDDEN')
+    }
+    const existing = await findTagById(db, input.id)
+    if (existing === null) {
+      throw taxonomyNotFound('tag')
+    }
+    await assertUniqueTaxonomyNameAndSlug(db, 'tag', { id: input.id, name: input.name, slug })
+    row = await updateTag(db, input.id, { name: input.name, slug, ogImage: input.ogImage })
+    if (row === null) {
+      throw taxonomyNotFound('tag')
+    }
   }
   invalidateContent({ entity: 'tag' })
-  const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'admin', name: updated.name })
-  return toAdminTagDto(updated, counts.get(updated.name) ?? 0)
+  const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'admin', name: row.name })
+  return toAdminTagDto(row, counts.get(row.name) ?? 0)
 }
 
-export async function deleteAdminTag(db: Database, id: number, _viewer?: ViewerIdentity): Promise<boolean> {
+export async function deleteAdminTag(db: Database, id: number): Promise<boolean> {
   const deleted = await deleteUnusedTaxonomy(db, 'tag', id)
   if (deleted) {
     invalidateContent({ entity: 'tag' })

@@ -3,7 +3,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import {
   findAdminImageRowById,
-  findImageById,
   softDeleteImage,
   updateImageNoteWithUploader,
   updateImageThumbhashWithUploader,
@@ -18,14 +17,19 @@ import { backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('images.service')
 
-export async function deleteImage(db: Database, id: number, viewer?: ViewerIdentity): Promise<void> {
-  const existing = await findImageById(db, id)
+async function requireEditableAdminImage(db: Database, id: number, viewer?: ViewerIdentity) {
+  const existing = await findAdminImageRowById(db, id)
   if (existing === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
   }
-  if (viewer && !canEditImage(viewer, existing)) {
+  if (viewer !== undefined && !canEditImage(viewer, existing)) {
     throw new DomainError('NOT_FOUND')
   }
+  return existing
+}
+
+export async function deleteImage(db: Database, id: number, viewer?: ViewerIdentity): Promise<void> {
+  const existing = await requireEditableAdminImage(db, id, viewer)
 
   try {
     await backendFor(existing.storageDriver).delete(existing.storagePath)
@@ -50,13 +54,7 @@ export async function updateImageNote(
   note: string | null,
   viewer?: ViewerIdentity,
 ): Promise<AdminImageDto> {
-  const existing = await findImageById(db, id)
-  if (existing === null) {
-    throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
-  }
-  if (viewer && !canEditImage(viewer, existing)) {
-    throw new DomainError('NOT_FOUND')
-  }
+  await requireEditableAdminImage(db, id, viewer)
   const updated = await updateImageNoteWithUploader(db, id, note)
   if (updated === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
@@ -69,13 +67,7 @@ export async function recalculateImageThumbhash(
   id: number,
   viewer?: ViewerIdentity,
 ): Promise<AdminImageDto> {
-  const existing = await findAdminImageRowById(db, id)
-  if (existing === null) {
-    throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
-  }
-  if (viewer && !canEditImage(viewer, existing)) {
-    throw new DomainError('NOT_FOUND')
-  }
+  const existing = await requireEditableAdminImage(db, id, viewer)
 
   let buffer: Buffer
   try {
