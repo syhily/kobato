@@ -31,6 +31,7 @@ import { decryptIfNeeded, encryptIfNeeded } from '../../infra/crypto/secret-encr
 import { finishJobRun, startJobRun } from '../../infra/db/job-run-recorder'
 import { DomainError, descriptorFor } from '../../infra/http/errors'
 import { getLogger } from '../../infra/logger'
+import { sharedInstance } from '../../infra/shared-instance'
 import { isSameAssetsStorageTarget } from '../../infra/storage/assets-storage-config'
 import { createS3BackendFromConfig, validateS3Config, type S3ValidationResult } from '../../infra/storage/backends/s3'
 import { contentTypeForKey, visibilityForKey } from '../../infra/storage/key-policy'
@@ -76,36 +77,44 @@ interface RunningHandle {
   runId?: number | null
 }
 
-let running: RunningHandle | null = null
+interface MigrationState {
+  running: RunningHandle | null
+  targetS3BackendFactory: (storage: S3TargetConfig) => StorageBackend
+  sourceS3BackendFactory: (storage: S3TargetConfig) => StorageBackend
+  targetValidator: (storage: S3TargetConfig) => Promise<S3ValidationResult>
+  hooks: S3MigrationHooks | null
+}
 
-let targetS3BackendFactory: (storage: S3TargetConfig) => StorageBackend = createS3BackendFromConfig
-
-let sourceS3BackendFactory: (storage: S3TargetConfig) => StorageBackend = createS3BackendFromConfig
-
-let targetValidator: (storage: S3TargetConfig) => Promise<S3ValidationResult> = validateS3Config
+const migrationState = sharedInstance('domains/storage/s3-migration.state', (): MigrationState => ({
+  running: null,
+  targetS3BackendFactory: createS3BackendFromConfig,
+  sourceS3BackendFactory: createS3BackendFromConfig,
+  targetValidator: validateS3Config,
+  hooks: null,
+}))
 
 export function __setS3MigrationTargetFactoryForTests(
   factory: (storage: S3TargetConfig) => StorageBackend,
   validator?: (storage: S3TargetConfig) => Promise<S3ValidationResult>,
 ): void {
-  targetS3BackendFactory = factory
-  targetValidator = validator ?? (() => Promise.resolve({ ok: true }))
+  migrationState.targetS3BackendFactory = factory
+  migrationState.targetValidator = validator ?? validateS3Config
 }
 
 export function __setS3MigrationSourceFactoryForTests(factory: (storage: S3TargetConfig) => StorageBackend): void {
-  sourceS3BackendFactory = factory
+  migrationState.sourceS3BackendFactory = factory
 }
 
 export function __resetS3MigrationForTests(): void {
-  running = null
-  targetS3BackendFactory = createS3BackendFromConfig
-  sourceS3BackendFactory = createS3BackendFromConfig
-  targetValidator = validateS3Config
-  hooks = null
+  migrationState.running = null
+  migrationState.targetS3BackendFactory = createS3BackendFromConfig
+  migrationState.sourceS3BackendFactory = createS3BackendFromConfig
+  migrationState.targetValidator = validateS3Config
+  migrationState.hooks = null
 }
 
 export async function __awaitStorageMigrationForTests(): Promise<void> {
-  await running?.promise
+  await migrationState.running?.promise
 }
 
 export interface S3MigrationHooks {
@@ -114,13 +123,12 @@ export interface S3MigrationHooks {
   readonly postSwitchBackfill: (db: Database) => Promise<unknown>
 }
 
-let hooks: S3MigrationHooks | null = null
-
 export function wireS3Migration(wired: S3MigrationHooks): void {
-  hooks = wired
+  migrationState.hooks = wired
 }
 
 function requireHooks(): S3MigrationHooks {
+  const hooks = migrationState.hooks
   if (hooks === null) {
     throw new Error('storage migration ran before wireS3Migration')
   }
@@ -128,7 +136,7 @@ function requireHooks(): S3MigrationHooks {
 }
 
 export async function isStorageMigrationActive(db: Database): Promise<boolean> {
-  if (running !== null) {
+  if (migrationState.running !== null) {
     return true
   }
   const row = await readRow(db)
@@ -151,7 +159,7 @@ function rowToStatus(row: MigrationRow | null): StorageMigrationStatus {
       ? { bucket: targetConfig.bucket, endpoint: targetConfig.endpoint }
       : null
   const phase: StorageMigrationPhase =
-    isStorageMigrationInFlightPhase(row.phase) && running === null ? 'interrupted' : row.phase
+    isStorageMigrationInFlightPhase(row.phase) && migrationState.running === null ? 'interrupted' : row.phase
   return {
     phase,
     direction: row.direction,
@@ -215,11 +223,11 @@ function serializeStorageConfig(config: S3TargetConfig): string {
 }
 
 export async function startStorageMigration(db: Database, input: StartMigrationInput): Promise<StorageMigrationStatus> {
-  if (running !== null) {
+  if (migrationState.running !== null) {
     throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationRunning'))
   }
   const handle: RunningHandle = { cancelRequested: false, promise: Promise.resolve() }
-  running = handle
+  migrationState.running = handle
 
   let direction: StorageMigrationDirection
   let targetConfig: S3TargetConfig | null = null
@@ -249,7 +257,7 @@ export async function startStorageMigration(db: Database, input: StartMigrationI
       } else {
         direction = 'local-to-s3'
       }
-      const validation = await targetValidator(candidate)
+      const validation = await migrationState.targetValidator(candidate)
       if (!validation.ok) {
         throw new DomainError('BAD_REQUEST', validation.descriptor)
       }
@@ -274,8 +282,8 @@ export async function startStorageMigration(db: Database, input: StartMigrationI
     }
     await upsertStorageMigrationRow(db, row)
   } catch (error) {
-    if (running === handle) {
-      running = null
+    if (migrationState.running === handle) {
+      migrationState.running = null
     }
     throw error
   }
@@ -289,8 +297,8 @@ export async function cancelStorageMigration(db: Database): Promise<StorageMigra
   if (row === null || !isStorageMigrationInFlightPhase(row.phase)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('storage.error.noActiveMigration'))
   }
-  if (running !== null) {
-    running.cancelRequested = true
+  if (migrationState.running !== null) {
+    migrationState.running.cancelRequested = true
   } else {
     await cancelStorageMigrationRow(db)
   }
@@ -298,11 +306,11 @@ export async function cancelStorageMigration(db: Database): Promise<StorageMigra
 }
 
 export async function resumeStorageMigration(db: Database): Promise<StorageMigrationStatus> {
-  if (running !== null) {
+  if (migrationState.running !== null) {
     throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationRunning'))
   }
   const handle: RunningHandle = { cancelRequested: false, promise: Promise.resolve() }
-  running = handle
+  migrationState.running = handle
 
   let row: MigrationRow
   try {
@@ -319,8 +327,8 @@ export async function resumeStorageMigration(db: Database): Promise<StorageMigra
 
     await resumeStorageMigrationRow(db)
   } catch (error) {
-    if (running === handle) {
-      running = null
+    if (migrationState.running === handle) {
+      migrationState.running = null
     }
     throw error
   }
@@ -345,8 +353,8 @@ function launch(
       log.error('Storage migration crashed', { error: String(error) })
     })
     .finally(() => {
-      if (running === handle) {
-        running = null
+      if (migrationState.running === handle) {
+        migrationState.running = null
       }
     })
 }
@@ -379,9 +387,13 @@ function resolveEndpoints(
   targetConfig: S3TargetConfig | null,
 ): ResolvedEndpoints {
   const source =
-    direction === 'local-to-s3' ? backendFor('local') : sourceS3BackendFactory(requireSnapshot(sourceConfig, 'source'))
+    direction === 'local-to-s3'
+      ? backendFor('local')
+      : migrationState.sourceS3BackendFactory(requireSnapshot(sourceConfig, 'source'))
   const target =
-    direction === 's3-to-local' ? backendFor('local') : targetS3BackendFactory(requireSnapshot(targetConfig, 'target'))
+    direction === 's3-to-local'
+      ? backendFor('local')
+      : migrationState.targetS3BackendFactory(requireSnapshot(targetConfig, 'target'))
   return direction === 's3-to-local'
     ? { direction, source, target }
     : { direction, source, target, targetConfig: requireSnapshot(targetConfig, 'target') }

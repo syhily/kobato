@@ -164,6 +164,48 @@ async function readDriver(storagePath: string): Promise<string> {
   return rows[0]!.storageDriver
 }
 
+describe('storage/s3-migration — running state survives module re-evaluation', () => {
+  it('keeps reporting the active copy instead of interrupted and blocks a second start after a module reload', async () => {
+    setBlogSettingsBundleForTests(bundleWithStorage({ enabled: false }))
+    seedObject(localMem, 'images/slow.jpg')
+    __setS3MigrationTargetFactoryForTests(
+      () => s3Mem.backend,
+      async () => ({ ok: true }),
+    )
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let firstPutStarted!: () => void
+    const startedSignal = new Promise<void>((resolve) => {
+      firstPutStarted = resolve
+    })
+    const basePutStream = s3Mem.backend.putStream.bind(s3Mem.backend)
+    vi.spyOn(s3Mem.backend, 'putStream').mockImplementationOnce(async (input) => {
+      firstPutStarted()
+      await gate
+      return basePutStream(input)
+    })
+
+    try {
+      await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+      await startedSignal
+
+      vi.resetModules()
+      const reloaded = await import('../../../../../src/domains/storage/s3-migration')
+      expect(reloaded.getStorageMigrationStatus).toBeDefined()
+      expect((await reloaded.getStorageMigrationStatus(db)).phase).toBe('copying')
+      expect(await reloaded.isStorageMigrationActive(db)).toBe(true)
+      await expect(reloaded.startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })).rejects.toMatchObject({
+        code: 'CONFLICT',
+      })
+    } finally {
+      release()
+      await __awaitStorageMigrationForTests()
+    }
+  })
+})
+
 describe('storage/s3-migration — local-to-s3', () => {
   it('copies every local object, flips driver columns and enables the S3 config', async () => {
     const bundle = bundleWithStorage({ enabled: false })
