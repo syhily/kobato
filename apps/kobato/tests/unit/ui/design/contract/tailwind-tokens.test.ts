@@ -137,7 +137,9 @@ describe('tailwind.css transition utilities', () => {
     const ds = await __unstable__loadDesignSystem(stub + readFileSync(CSS_PATH, 'utf-8'), {
       base: dirname(CSS_PATH),
       loadStylesheet: (id, basedir) => {
-        const file = resolve(basedir, id)
+        const file = id.startsWith('@kobato/sdk/')
+          ? resolve(process.cwd(), 'packages/sdk/src', id.slice('@kobato/sdk/'.length))
+          : resolve(basedir, id)
         return Promise.resolve({ path: file, content: readFileSync(file, 'utf-8'), base: dirname(file) })
       },
     })

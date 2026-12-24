@@ -1,5 +1,5 @@
-@import './dark-variant.css';
-@import './base-defaults.css';
+@import '@kobato/sdk/styles/dark-variant.css';
+@import '@kobato/sdk/styles/base-defaults.css';
 
 @custom-variant sidebar {
   &:where([data-sidebar='sidebar'], [data-sidebar='sidebar'] *) {

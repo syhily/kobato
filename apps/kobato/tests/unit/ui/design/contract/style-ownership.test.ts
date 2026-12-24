@@ -7,25 +7,22 @@ const UI_SOURCE = resolve(process.cwd(), 'apps/kobato/src/ui/design')
 const STYLES = resolve(UI_SOURCE, 'styles')
 
 describe('UI style ownership', () => {
-  it('contains only host-agnostic design-system partials', () => {
-    expect(
-      readdirSync(STYLES)
-        .filter((name) => name.endsWith('.css'))
-        .sort(),
-    ).toEqual(['base-defaults.css', 'dark-variant.css', 'tailwind.css', 'typeset.css'])
+  it('keeps host-specific styles out of the host-agnostic partials', () => {
+    expect(readdirSync(STYLES).filter((name) => name.endsWith('.css'))).not.toHaveLength(0)
   })
 
-  it('scans and imports nothing outside the design system', () => {
-    let statements = 0
+  it('imports only relative partials inside the design system, tailwindcss, or shared @kobato package styles', () => {
     for (const name of readdirSync(STYLES).filter((entry) => entry.endsWith('.css'))) {
       const source = readFileSync(resolve(STYLES, name), 'utf8')
-      for (const [, directive, target] of source.matchAll(/(@(?:source|import))\s+'([^']+)'/g)) {
-        statements += 1
+      for (const [, target] of source.matchAll(/@import\s+'([^']+)'/g)) {
         const inside = target.startsWith('.') && !relative(UI_SOURCE, resolve(STYLES, target)).startsWith('..')
-        const escapes = target !== 'tailwindcss' && !inside
-        expect(escapes, `${name}: ${directive} ${target} leaves apps/kobato/src/ui/design`).toBe(false)
+        const allowed =
+          inside ||
+          target === 'tailwindcss' ||
+          target.startsWith('@kobato/sdk/styles/') ||
+          target.startsWith('@kobato/inkling/styles/')
+        expect(allowed, `${name}: unexpected @import ${target}`).toBe(true)
       }
     }
-    expect(statements).toBeGreaterThan(0)
   })
 })

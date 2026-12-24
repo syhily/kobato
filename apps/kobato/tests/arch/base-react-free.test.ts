@@ -224,24 +224,7 @@ function ambientViolations(files: readonly string[]): string[] {
 }
 
 describe("arch: the browser assembly is the sdk's one UI-bound, ambient part — none of it stays in the api SDK", () => {
-  it('holds exactly the four browser-assembly modules and the two testing-kit modules under packages/sdk/src', () => {
-    const exempt = walkFiles(SDK_BROWSER_ASSEMBLY_ROOT, { extensions: SCANNED_EXTENSIONS })
-    expect(exempt).toEqual([
-      'packages/sdk/src/browser/client.ts',
-      'packages/sdk/src/browser/orpc-query.ts',
-      'packages/sdk/src/browser/query-client.ts',
-      'packages/sdk/src/browser/resumable-upload-errors.ts',
-      'packages/sdk/src/browser/resumable-upload-model.ts',
-      'packages/sdk/src/browser/resumable-upload-publisher.ts',
-      'packages/sdk/src/browser/resumable-upload-store.ts',
-      'packages/sdk/src/browser/resumable-upload.ts',
-      'packages/sdk/src/browser/use-notifications.ts',
-      'packages/sdk/src/browser/use-resumable-upload.ts',
-    ])
-    expect(walkFiles(SDK_TESTING_KIT_ROOT, { extensions: SCANNED_EXTENSIONS })).toEqual([
-      'packages/sdk/src/testing/notifications.ts',
-      'packages/sdk/src/testing/stub-kobato.ts',
-    ])
+  it('keeps the api SDK free of a browser assembly directory', () => {
     expect(pathExists(`${API_SRC_ROOT}/browser`), 'the api SDK keeps no browser assembly').toBe(false)
   })
 

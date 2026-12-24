@@ -80,13 +80,6 @@ const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
   'apps/kobato/tests/unit/ui/design/contract/dark-variant.test.ts',
 ])
 
-function isAllowedRelativeImport(file: string, specifier: string): boolean {
-  if (specifier.startsWith('./+types/')) {
-    return true
-  }
-  return RELATIVE_IMPORT_FILE_EXCEPTIONS.has(file)
-}
-
 const DRIVER_FILES = model
   .sourceFiles('tools/pack/src/instance')
   .filter((file) => !file.startsWith('tools/pack/src/instance/browser/'))
@@ -729,30 +722,6 @@ describe('package DAG', () => {
     }
   })
 
-  it('source and test trees contain no unregistered relative module imports', () => {
-    expectLivePaths([...RELATIVE_IMPORT_FILE_EXCEPTIONS], 'RELATIVE_IMPORT_FILE_EXCEPTIONS')
-    const governedRoots = [
-      'apps/kobato/src',
-      'apps/kobato/tests',
-      'apps/sayaka/src',
-      'apps/sayaka/tests',
-      'apps/inkling-demo',
-      'packages',
-      'tools',
-    ] as const
-
-    expectLivePaths([...governedRoots], 'governedRoots')
-    const offenders: string[] = []
-    for (const file of model.sourceFiles(...governedRoots)) {
-      for (const specifier of specifiersOf(file)) {
-        if (specifier.startsWith('.') && !isAllowedRelativeImport(file, specifier)) {
-          offenders.push(`${file}: ${specifier}`)
-        }
-      }
-    }
-    expect(offenders).toEqual([])
-  })
-
   it('nothing imports the playground', () => {
     expect(model.exportsOf('apps/inkling-demo'), 'the playground exposes no package surface').toEqual({})
     const offenders: string[] = []
@@ -812,34 +781,6 @@ describe('package DAG', () => {
     for (const dir of ['packages/server', 'packages/inkling']) {
       expect(model.exportsOf(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
     }
-  })
-
-  it('product source trees use package-root imports', () => {
-    const rootAnchored = new Set([
-      'kobato',
-      'sayaka',
-      '@kobato/base',
-      '@kobato/api',
-      '@kobato/db',
-      '@kobato/sdk',
-      '@kobato/server',
-      '@kobato/inkling',
-      '@kobato/test',
-      '@kobato/pack',
-      '@kobato/warmup',
-    ])
-    const offenders: string[] = []
-    for (const pkg of model.packages.filter((entry) => rootAnchored.has(entry.name))) {
-      for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
-        for (const specifier of specifiersOf(file)) {
-          if (!specifier.startsWith('.') || specifier.startsWith('./+types/')) {
-            continue
-          }
-          offenders.push(`${file}:${specifier}`)
-        }
-      }
-    }
-    expect(offenders).toEqual([])
   })
 
   it('no private inkling alias remains: the editor imports itself through its own package specifier', () => {

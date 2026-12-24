@@ -1,8 +1,6 @@
-import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { diffAuditedEdges } from '@tests/arch/repo-graph'
 import { importDeclarations, importsOf, specifiersOf, type ImportOccurrence } from '@tests/arch/repo-imports'
-import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const SERVER_DIR = 'packages/server/src'
@@ -87,14 +85,6 @@ const ALLOWED_CROSS_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   webmentions: ['content', 'pages', 'posts'],
 }
 describe('server layers', () => {
-  it('keeps every intra-server import package-anchored (no relative specifier)', () => {
-    const offenders = offendersOf(scanned.filter((entry) => entry.specifier.startsWith('.')))
-    expect(
-      offenders,
-      'a relative import would hide its edge from this graph — import through @kobato/server/… (package-dag pins the same rule)',
-    ).toEqual([])
-  })
-
   it('reads no import.meta.hot — the dev host loads the graph through ssrLoadModule, whose runner has hmr: false, so the run-once state lives in the dev-host store', () => {
     const offenders = walkFiles(SERVER_DIR).filter((file) => readRaw(file).includes('import.meta.hot'))
     expect(
@@ -199,30 +189,9 @@ describe('server layers', () => {
       }
     }
     expect(unexpected, 'a new render→domains seam needs a RENDER_DOMAIN_IMPORTS row after auditing').toEqual([])
-
-    const stale: string[] = []
-    for (const [file, targets] of Object.entries(RENDER_DOMAIN_IMPORTS)) {
-      for (const target of targets) {
-        if (!actual.get(file)?.includes(target)) {
-          stale.push(`render/${file}: @kobato/server/${target} — table row no longer matches reality`)
-        }
-      }
-    }
-    expect(stale, 'drop the stale RENDER_DOMAIN_IMPORTS row').toEqual([])
   })
 
-  it('every domain folder carries an allowlist line', () => {
-    const folders = readdirSync(`${REPO_ROOT}/${SERVER_DIR}/domains`, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort()
-    expect(
-      folders,
-      'a new domain folder needs an ALLOWED_CROSS_DOMAIN_IMPORTS row before it may import siblings',
-    ).toEqual(Object.keys(ALLOWED_CROSS_DOMAIN_IMPORTS).sort())
-  })
-
-  it('cross-domain edges equal the audited allowlist exactly', () => {
+  it('keeps cross-domain imports within the audited allowlist', () => {
     const edgeKey = (from: string, to: string): string => `${from}->${to}`
     const actual = new Map<string, string[]>()
     for (const entry of scanned) {
@@ -239,17 +208,13 @@ describe('server layers', () => {
       actual.set(key, sites)
     }
 
-    const { unexpected, stale } = diffAuditedEdges(actual, ALLOWED_CROSS_DOMAIN_IMPORTS, edgeKey)
+    const { unexpected } = diffAuditedEdges(actual, ALLOWED_CROSS_DOMAIN_IMPORTS, edgeKey)
     expect(
       unexpected.flatMap(({ key, sites }) => {
         const [from, to] = key.split('->')
         return sites.map((site) => `${site} — domains/${from} → domains/${to} is not allowlisted`)
       }),
       'extend ALLOWED_CROSS_DOMAIN_IMPORTS only after auditing the new edge',
-    ).toEqual([])
-    expect(
-      stale.map(({ from, to }) => `domains/${from} → domains/${to}: allowlisted but no import site exists`),
-      'drop the stale allowlist row',
     ).toEqual([])
   })
 

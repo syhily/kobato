@@ -4,12 +4,13 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const STYLES = resolve(process.cwd(), 'apps/kobato/src/ui/design/styles')
+const SHARED_VARIANT = resolve(process.cwd(), 'packages/sdk/src/styles/dark-variant.css')
 
 const read = (name: string) => readFileSync(resolve(STYLES, name), 'utf8')
 
 describe('dark variant contract', () => {
   it('single-sources the hybrid variant in dark-variant.css', () => {
-    const partial = read('dark-variant.css')
+    const partial = readFileSync(SHARED_VARIANT, 'utf8')
     expect(partial).toContain('@custom-variant dark')
     expect(partial).toContain('&:where(.dark, .dark *)')
     expect(partial).toContain('@media (prefers-color-scheme: dark)')
@@ -25,8 +26,8 @@ describe('dark variant contract', () => {
   it('the token partial registers the variant before its utility compile', () => {
     for (const name of ['tailwind.css']) {
       const css = read(name)
-      expect(css).toContain("@import './dark-variant.css';")
-      const variantAt = css.indexOf("@import './dark-variant.css';")
+      expect(css).toContain("@import '@kobato/sdk/styles/dark-variant.css';")
+      const variantAt = css.indexOf("@import '@kobato/sdk/styles/dark-variant.css';")
       const inklingAt = css.indexOf('@kobato/inkling/styles/index.css')
       if (inklingAt !== -1) {
         expect(variantAt, `${name}: dark-variant import must precede the inkling sheet`).toBeLessThan(inklingAt)

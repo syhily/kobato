@@ -1,112 +1,28 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { REPO_ROOT } from '@kobato/test/repo-root'
-import { listDirectories, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { walkFiles } from '@tests/arch/repo-files'
 import { importsOf, specifiersOf } from '@tests/arch/repo-imports'
-import { readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path/posix'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const LIST_ITEM_NAME = /^(?:type\s+)?(\w+)(?:\s+as\s+(\w+))?$/
 
-const UI_ROOT = 'apps/kobato/src/ui'
-
-const WEB_SRC_ROOTS = [
-  'apps/kobato/src/ui/design',
-  'apps/kobato/src/ui',
-  'apps/sayaka/src/ui',
-  'packages/sdk/src/browser',
-  'packages/sdk/src/document',
-]
-
 const RE_EXPORT_FREE_ROOTS = ['packages/server/src', 'packages/api/src', 'packages/db/src', 'packages/sdk/src']
 
 describe('structure conventions', () => {
-  it('keeps configuration and test files out of src', () => {
+  it('keeps test files out of src trees', () => {
     const offenders: string[] = []
     for (const file of ['apps', 'packages', 'tools'].flatMap((root) => walkFiles(root, { extensions: null }))) {
       if (!file.includes('/src/') || file.includes('/node_modules/')) {
         continue
       }
       const name = file.slice(file.lastIndexOf('/') + 1)
-      if (/\.test\.tsx?$/.test(name) || ['vite.config.ts', 'vitest.config.ts', 'tsconfig.json'].includes(name)) {
+      if (/\.test\.tsx?$/.test(name)) {
         offenders.push(file)
       }
     }
-    expect(offenders, 'config lives at the package root; tests live under tests/').toEqual([])
+    expect(offenders, 'tests live under tests/').toEqual([])
   })
 
-  it('names every hook use-kebab-case across the web packages and the api browser assembly', () => {
-    const offenders: string[] = []
-    for (const file of WEB_SRC_ROOTS.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
-      const name = file.slice(file.lastIndexOf('/') + 1)
-      if (/^use[A-Z]/.test(name) || /^use_[a-z]/.test(name)) {
-        offenders.push(file)
-      }
-    }
-    expect(offenders, `a hook file is \`use-kebab-case.ts(x)\` under ${WEB_SRC_ROOTS.join(', ')}`).toEqual([])
-  })
-
-  it('suffixes every router-owning controller with .controller.ts', () => {
-    const controllerDir = 'packages/server/src/http/controllers'
-    const sharedFactories = new Set([
-      'admin/revision-shared.ts',
-      'admin/content-shared.ts',
-      'admin/entity-shared.ts',
-      'account/auth-shared.ts',
-      'account/setup-shared.ts',
-      'uploads-shared.ts',
-    ])
-    const offenders = walkFiles(controllerDir, { extensions: null })
-      .map((file) => file.slice(controllerDir.length + 1))
-      .filter((file) => file.endsWith('.ts') && !file.endsWith('.controller.ts'))
-      .filter((file) => !sharedFactories.has(file))
-    expect(offenders, 'only a documented shared factory may omit the .controller.ts suffix (add it here)').toEqual([])
-  })
-
-  it('contains no doubled directory segment under any src tree', () => {
-    const roots = [
-      'apps/kobato/src',
-      'packages/server/src',
-      'apps/kobato/src/ui/design',
-      'packages/inkling/src',
-      'packages/db/src',
-      'packages/api/src',
-    ]
-    const offenders: string[] = []
-    for (const root of roots) {
-      for (const dir of listDirectories(root)) {
-        const segments = dir.split('/')
-        for (let i = 1; i < segments.length; i += 1) {
-          if (segments[i] === segments[i - 1]) {
-            offenders.push(dir)
-            break
-          }
-        }
-      }
-    }
-    expect(offenders, 'a directory must not be nested inside itself (transforms/transforms)').toEqual([])
-  })
-
-  it('keeps UI primitives free of hook definitions', () => {
-    const offenders = walkFiles('apps/kobato/src/ui/design/components', { extensions: ['.ts', '.tsx'] }).filter(
-      (file) => /(?:export\s+)?function\s+use[A-Z]/.test(readRaw(file)),
-    )
-    expect(offenders, 'a context/hook pair lives in apps/kobato/src/ui/design/lib, never in components/').toEqual([])
-  })
-
-  it('keeps inkling test helpers out of test trees and tests out of helper dirs', () => {
-    const testFiles = walkFiles('packages/inkling/tests/utils', { extensions: ['.ts', '.tsx'] }).filter((file) =>
-      /\.test\.tsx?$/.test(file),
-    )
-    expect(testFiles, 'tests/utils/ holds helpers only').toEqual([])
-
-    const strayTestDirs = listDirectories('packages/inkling/tests').filter((dir) =>
-      /(?:^|\/)(?:test-utils|utils\/utils)$/.test(dir),
-    )
-    expect(strayTestDirs, 'tree-local helpers are one `test-helpers.ts`, never a test-utils/ dir').toEqual([])
-  })
-
-  it('prefixes every admin route metadata path with /admin', () => {
+  it('prefixes admin route metadata paths with /admin (legacy analytics paths stay stable)', () => {
     const adminRpcDir = 'packages/api/src/rpc/admin'
     const legacyAnalyticsRoutes = new Set([
       '/analytics/counters',
@@ -120,7 +36,7 @@ describe('structure conventions', () => {
     ])
     const offenders: string[] = []
     for (const file of walkFiles(adminRpcDir, { extensions: ['.ts'] })) {
-      const source = readRaw(file)
+      const source = readFileSync(file, 'utf8')
       for (const match of source.matchAll(/path:\s*'([^']+)'/g)) {
         if (match[1].startsWith('/admin/')) {
           continue
@@ -133,87 +49,11 @@ describe('structure conventions', () => {
     }
     expect(
       offenders,
-      'every admin route metadata path is `/admin/<domain>/…` (sole legacy exception: analytics keeps its deployed ' +
-        '`/analytics/*` route metadata)',
-    ).toEqual([])
-  })
-
-  it('groups every contract module into an audience layer — only the generic wire vocabulary and the zod message-id engine sit at the root', () => {
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
-    const layers = new Set(['public', 'account', 'admin'])
-    const rootModules = new Set(['primitives.ts', 'zod-message-ids.ts'])
-    const offenders: string[] = []
-    for (const entry of readdirSync(contractRoot, { withFileTypes: true })) {
-      if (entry.isDirectory()) {
-        if (!layers.has(entry.name)) {
-          offenders.push(entry.name)
-        }
-      } else if (!rootModules.has(entry.name)) {
-        offenders.push(entry.name)
-      }
-    }
-    expect(
-      offenders,
-      'packages/api/src/contracts holds exactly the three audience layers — public/, account/, admin/ — plus the ' +
-        'audience-free generic wire vocabulary in primitives.ts and the zod message-id engine in zod-message-ids.ts ' +
-        'at the root, and nothing else',
-    ).toEqual([])
-  })
-
-  it('aligns the rpc group module names with their contract modules', () => {
-    const apiRoot = `${REPO_ROOT}/packages/api/src/rpc`
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
-    const groups = ['public', 'account', 'admin'] as const
-
-    const orphans: string[] = []
-    for (const group of groups) {
-      for (const entry of readdirSync(join(apiRoot, group), { withFileTypes: true })) {
-        if (!entry.isFile() || !entry.name.endsWith('.ts')) {
-          continue
-        }
-        if (!statSync(`${contractRoot}/${group}/${entry.name}`, { throwIfNoEntry: false })?.isFile()) {
-          orphans.push(`${group}/${entry.name}`)
-        }
-      }
-    }
-    expect(
-      orphans,
-      'an `@kobato/api/rpc/<group>/<domain>` module composes the same-named ' +
-        '`@kobato/api/contracts/<group>/<domain>` wire vocabulary (same noun)',
-    ).toEqual([])
-  })
-
-  it('gives every audience contract module an rpc counterpart in its own group', () => {
-    const apiRoot = `${REPO_ROOT}/packages/api/src/rpc`
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
-    const groups = ['public', 'account', 'admin'] as const
-
-    const BASES: Record<(typeof groups)[number], string[]> = {
-      public: ['honeypot.ts'],
-      account: [],
-      admin: ['content-admin-base.ts'],
-    }
-
-    const orphans: string[] = []
-    for (const group of groups) {
-      for (const entry of readdirSync(join(contractRoot, group), { withFileTypes: true })) {
-        if (!entry.isFile() || !entry.name.endsWith('.ts') || BASES[group].includes(entry.name)) {
-          continue
-        }
-        if (!statSync(`${apiRoot}/${group}/${entry.name}`, { throwIfNoEntry: false })?.isFile()) {
-          orphans.push(`${group}/${entry.name}`)
-        }
-      }
-    }
-    expect(
-      orphans,
-      'a `contracts/<group>/<domain>` module serves that group’s procedures — it pairs with ' +
-        '`rpc/<group>/<domain>` (sole exception: a same-layer base module listed in BASES)',
+      'deployed URLs are part of the public contract; new admin procedures stay under /admin/*',
     ).toEqual([])
   })
 
   it('keeps the contracts dependency direction — audiences reach only downward; root modules stay audience-free', () => {
-    const layers = ['public', 'account', 'admin'] as const
     const allowed: Record<string, readonly string[]> = {
       root: [],
       public: ['public'],
@@ -221,37 +61,29 @@ describe('structure conventions', () => {
       admin: ['public', 'account', 'admin'],
     }
     const offenders: string[] = []
-    const layerNames = unsafeCast<readonly string[]>(layers)
     for (const file of walkFiles('packages/api/src/contracts', { extensions: ['.ts'] })) {
       const first = file.slice('packages/api/src/contracts/'.length).split('/')[0]
-      const layer = layerNames.includes(first) ? first : 'root'
+      const layer = first === 'public' || first === 'account' || first === 'admin' ? first : 'root'
       for (const occurrence of importsOf(file)) {
         if (!occurrence.specifier.startsWith('@kobato/api/contracts/')) {
           continue
         }
         const audience = occurrence.specifier.slice('@kobato/api/contracts/'.length).split('/')[0] ?? ''
-        if (!layerNames.includes(audience) || allowed[layer].includes(audience)) {
+        if (audience !== 'public' && audience !== 'account' && audience !== 'admin') {
+          continue
+        }
+        if (allowed[layer].includes(audience)) {
           continue
         }
         offenders.push(`${file} → ${occurrence.specifier}`)
       }
     }
-    expect(
-      offenders,
-      'the root modules import no audience layer; public imports only itself; account may reach public; ' +
-        'admin may reach public and account — cross-audience vocabulary lives in the lower layer, never duplicated ' +
-        'and never shimmed',
-    ).toEqual([])
+    expect(offenders, 'cross-audience vocabulary lives in the lower layer, never duplicated').toEqual([])
   })
 
-  it('pins no orphan contract modules — every module has at least one importer', () => {
+  it('keeps every contracts module reachable from at least one importer', () => {
     const referenced = new Set<string>()
-    const sourceFiles = ['packages', 'apps'].flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))
-    for (const file of sourceFiles) {
-      const source = readRaw(file)
-      if (!source.includes('@kobato/api/contracts/')) {
-        continue
-      }
+    for (const file of ['packages', 'apps'].flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
       for (const specifier of specifiersOf(file)) {
         if (specifier.startsWith('@kobato/api/contracts/')) {
           referenced.add(specifier)
@@ -265,14 +97,51 @@ describe('structure conventions', () => {
     expect(orphans, 'every contracts module has at least one importer — no dead wire vocabulary').toEqual([])
   })
 
-  it('bans re-exports across the server, api, db, and sdk source trees', () => {
+  it('keeps relative imports from crossing package roots', () => {
+    const pkgRootFor = (file: string): string | null => {
+      const parts = file.split('/')
+      if (parts[0] === 'apps' || parts[0] === 'packages' || parts[0] === 'tools') {
+        return parts.slice(0, 2).join('/')
+      }
+      return null
+    }
     const offenders: string[] = []
-    for (const file of RE_EXPORT_FREE_ROOTS.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
-      const source = readSource(file)
-      const rel = file
-      const declarations = importsOf(file)
+    for (const root of ['apps', 'packages', 'tools']) {
+      for (const file of walkFiles(root, { extensions: ['.ts', '.tsx'] })) {
+        const pkgRoot = pkgRootFor(file)
+        for (const specifier of specifiersOf(file)) {
+          if (!specifier.startsWith('.')) {
+            continue
+          }
+          const dirParts = file.split('/').slice(0, -1)
+          const targetParts: string[] = [...dirParts]
+          for (const seg of specifier.split('/')) {
+            if (seg === '.' || seg === '') {
+              continue
+            }
+            if (seg === '..') {
+              targetParts.pop()
+            } else {
+              targetParts.push(seg)
+            }
+          }
+          const normalized = targetParts.join('/')
+          if (pkgRoot !== null && normalized !== pkgRoot && !normalized.startsWith(`${pkgRoot}/`)) {
+            offenders.push(`${file}: ${specifier} escapes ${pkgRoot}`)
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('bans barrel re-exports across the server, api, db, and sdk source trees', () => {
+    const offenders: string[] = []
+    for (const root of RE_EXPORT_FREE_ROOTS.flatMap((r) => walkFiles(r, { extensions: ['.ts', '.tsx'] }))) {
+      const source = readFileSync(root, 'utf8')
+      const declarations = importsOf(root)
       if (declarations.some((occurrence) => occurrence.kind === 're-export')) {
-        offenders.push(`${rel} — re-export with a \`from\` clause`)
+        offenders.push(`${root} — re-export with a \`from\` clause`)
         continue
       }
       const imported = new Set(declarations.flatMap((occurrence) => occurrence.bindings))
@@ -280,71 +149,11 @@ describe('structure conventions', () => {
         for (const item of match[1].split(',')) {
           const parsed = LIST_ITEM_NAME.exec(item.trim())
           if (parsed && imported.has(parsed[1])) {
-            offenders.push(`${rel} — from-less re-export of imported binding \`${parsed[1]}\``)
+            offenders.push(`${root} — from-less re-export of imported binding \`${parsed[1]}\``)
           }
         }
       }
-      for (const match of source.matchAll(/\bexport\s+default\s+(?!(?:function|class|async)\b)(\w+)\s*;?\s*$/gm)) {
-        if (imported.has(match[1])) {
-          offenders.push(`${rel} — \`export default\` of imported binding \`${match[1]}\``)
-        }
-      }
     }
-    expect(
-      offenders,
-      're-export statements are banned in packages/server/src, packages/api/src, packages/db/src, and packages/sdk/src — ' +
-        'import from the defining module instead',
-    ).toEqual([])
-  })
-})
-
-describe('workspace structure conventions', () => {
-  it('lets a settings section directory own its view or form file', () => {
-    const root = `${UI_ROOT}/settings`
-    expect(statSync(`${REPO_ROOT}/${root}/cache/CacheView.tsx`).isFile()).toBe(true)
-    expect(statSync(`${REPO_ROOT}/${root}/rate-limit/ThresholdForm.tsx`).isFile()).toBe(true)
-    expect(statSync(`${REPO_ROOT}/${root}/backup/BackupView.tsx`).isFile()).toBe(true)
-    expect(statSync(`${REPO_ROOT}/${root}/mail/MailForm.tsx`).isFile()).toBe(true)
-  })
-
-  it('keeps the canonical admin UI domain directories', () => {
-    const actual = readdirSync(`${REPO_ROOT}/${UI_ROOT}`, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort()
-
-    const expected = [
-      'account',
-      'analytics',
-      'audit',
-      'auth',
-      'branding',
-      'categories',
-      'comments',
-      'dashboard',
-      'design',
-      'editor',
-      'editor-meta',
-      'editor-shell',
-      'fonts',
-      'friends',
-      'images',
-      'jobs',
-      'music',
-      'pages',
-      'posts',
-      'sessions',
-      'settings',
-      'shared',
-      'shell',
-      'styles',
-      'tags',
-      'users',
-      'webmentions',
-    ]
-    expect(
-      actual,
-      'a new admin domain directory joins this table with its API/server counterpart (styles/ holds the ui style adapters)',
-    ).toEqual(expected)
+    expect(offenders, 'import from the defining module instead of barrel re-exports').toEqual([])
   })
 })

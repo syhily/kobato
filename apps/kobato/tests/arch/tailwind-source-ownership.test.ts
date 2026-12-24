@@ -133,7 +133,7 @@ describe('Tailwind source ownership', () => {
       expect(source, `${file}: no reference import survives the design-system merge`).not.toContain(' reference;')
       const tokenSheet = readRaw(`${posixDirname(file)}/${sheets}/tailwind.css`)
       expect(
-        /^@import '\.\/base-defaults\.css';$/m.test(tokenSheet),
+        /^@import '@kobato\/sdk\/styles\/base-defaults\.css';$/m.test(tokenSheet),
         `${file}: must emit the base default after its own preflight or the sheet turns bordered elements black`,
       ).toBe(true)
     }
@@ -147,8 +147,9 @@ describe('Tailwind source ownership', () => {
     ).toMatch(/^@import '\.\.\/ui\/design\/styles\/tokens\.css';$/m)
     expect(source).toMatch(/^@import '\.\.\/ui\/design\/styles\/typeset\.css';$/m)
     expect(
-      /^@import '\.\.\/ui\/design\/styles\/base-defaults\.css';$/m.test(source) ||
-        /^@import '\.\/base-defaults\.css';$/m.test(readRaw('apps/sayaka/src/ui/design/styles/tokens.css')),
+      /^@import '@kobato\/sdk\/styles\/base-defaults\.css';$/m.test(
+        readRaw('apps/sayaka/src/ui/design/styles/tokens.css'),
+      ),
       'sayaka: must emit the base default after its own preflight or the sheet turns bordered elements black',
     ).toBe(true)
     expect(source).not.toContain('@/ui/design/styles')
