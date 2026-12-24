@@ -2,10 +2,11 @@ import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { PublishRevisionResult, SaveRevisionResult } from '@kobato/db/sqlite/operations/content/entity-revision'
+import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/music-snapshot'
-import type { ContentType, PublishLatestResult, SaveDraftResult } from '@kobato/server/domains/content/revision'
 
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
@@ -18,11 +19,11 @@ import {
   saveDraftRevision,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { collectLexicalHeadings, collectLexicalImageStoragePaths } from '@kobato/document/headless/collect'
+import { isEquivalentPublishedContent } from '@kobato/document/headless/equivalence'
 import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/canonicalize'
 import { syncLibraryImageBlocks } from '@kobato/server/domains/content/image-sync'
 import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/music-snapshot'
 import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
-import { isEquivalentToPublishedLatest } from '@kobato/server/domains/content/revision'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { computeBodyProjections, type BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
@@ -36,7 +37,7 @@ export interface RevisionLifecycle<
   TPreview,
   TViewer = ViewerIdentity,
 > {
-  entityType: ContentType
+  entityType: EntityType
   findMetaById(db: Database, id: number): TMeta | null
   findPublicMetaBySlug(db: Database, slug: string): TMeta | null
   assertAccess: (meta: TMeta | null, viewer?: TViewer) => asserts meta is TMeta
@@ -138,7 +139,7 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   }
 
   let projections: BodyProjections | null = null
-  if (!(mode === 'draft' && isEquivalentToPublishedLatest(latestRevision ?? undefined, repoInput))) {
+  if (!(mode === 'draft' && isEquivalentPublishedContent(latestRevision ?? undefined, repoInput))) {
     try {
       projections = await computeBodyProjections(body)
     } catch (err: unknown) {
@@ -151,7 +152,7 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
     }
   }
 
-  const result: SaveDraftResult | PublishLatestResult = (() => {
+  const result: SaveRevisionResult | PublishRevisionResult = (() => {
     try {
       return mode === 'draft'
         ? saveDraftRevision(db, lifecycle.entityType, { ...repoInput, projections })
@@ -218,7 +219,7 @@ function mapMissingOwner(error: unknown): never {
   throw error
 }
 
-function projectSaveResult(result: SaveDraftResult | PublishLatestResult): SaveBodyResult {
+function projectSaveResult(result: SaveRevisionResult | PublishRevisionResult): SaveBodyResult {
   if (result.status === 'conflict') {
     return {
       status: 'conflict',
@@ -229,7 +230,7 @@ function projectSaveResult(result: SaveDraftResult | PublishLatestResult): SaveB
   return { status: 'saved', revision: toAdminRevisionDto(result.row) }
 }
 
-export function rethrowSlugConflict(err: unknown, entityType: ContentType, slug: string): never {
+export function rethrowSlugConflict(err: unknown, entityType: EntityType, slug: string): never {
   if (isUniqueConstraintError(err, `${entityType}.slug`) || isUniqueConstraintError(err, 'slug_registry.slug')) {
     throw new DomainError('CONFLICT', descriptorFor('content.error.slugConflict', { slug }))
   }

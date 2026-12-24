@@ -1,10 +1,11 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { authFlowMessage } from '@kobato/server/domains/auth/shared'
 import { serverMessagesFor } from '@kobato/server/floor/i18n/server-catalog'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { toClientActionResult } from '@/lib/client-action-result'
@@ -68,21 +69,21 @@ describe('toClientActionResult', () => {
 
   it('maps an error outcome and keeps the descriptor in the payload', () => {
     const data = payload(toClientActionResult(tooShort, catalog))
-    expect(data.error).toBe(authFlowMessage(mustDescriptor(tooShort.descriptor), locale))
+    expect(data.error).toBe(formatDescriptor(mustDescriptor(tooShort.descriptor), locale))
     expect(data.errorDescriptor).toEqual(tooShort.descriptor)
     expect(data).not.toHaveProperty('message')
   })
 
-  it('formats descriptor copy identically to authFlowMessage for the same input', () => {
+  it('formats descriptor copy identically to the server translator for the same input', () => {
     const enCatalog = {
       locale: unsafeCast<AppLocale>('en-US'),
       messages: { ...uiMessagesFor('en-US'), ...serverMessagesFor('en-US') },
     }
     expect(payload(toClientActionResult(tooShort, enCatalog)).error).toBe(
-      authFlowMessage(mustDescriptor(tooShort.descriptor), 'en-US'),
+      formatDescriptor(mustDescriptor(tooShort.descriptor), 'en-US'),
     )
     expect(payload(toClientActionResult(tooLong, catalog)).error).toBe(
-      authFlowMessage(mustDescriptor(tooLong.descriptor), locale),
+      formatDescriptor(mustDescriptor(tooLong.descriptor), locale),
     )
   })
 
@@ -90,7 +91,7 @@ describe('toClientActionResult', () => {
     const emptyCatalog = { locale, messages: {} }
     const data = payload(toClientActionResult(invalidToken, emptyCatalog))
     expect(data.error).toBe('auth.signin.error.invalidToken')
-    expect(data.error).not.toBe(authFlowMessage(mustDescriptor(invalidToken.descriptor), locale))
+    expect(data.error).not.toBe(formatDescriptor(mustDescriptor(invalidToken.descriptor), locale))
   })
 
   it('keeps the raw message when no descriptor is present', () => {
@@ -109,3 +110,8 @@ describe('toClientActionResult', () => {
     expect(data).toMatchObject({ message: 'Signed in.', flow: 'signin' })
   })
 })
+
+function formatDescriptor(descriptor: ErrorMessageDescriptor, locale: AppLocale): string {
+  const translator = createServerTranslator(locale)
+  return translator.format(descriptor.messageKey, descriptor.params)
+}

@@ -14,7 +14,7 @@ function reactIntlFormat(locale: 'en-US' | 'zh-CN', id: string, values?: Record<
 }
 
 describe('formatUiMessage', () => {
-  it('matches react-intl formatting for real catalog keys, the authFlowMessage path', () => {
+  it('matches react-intl formatting for real catalog keys', () => {
     const locale = 'zh-CN'
     const messages: Record<string, string> = { ...uiMessagesFor(locale) }
     expect(formatUiMessage(locale, messages, 'error.api.forbidden')).toBe(

@@ -1,8 +1,8 @@
 import type { AuditAction } from '@kobato/api/contracts/admin/audit'
-import type { ContentType } from '@kobato/server/domains/content/revision'
+import type { EntityType } from '@kobato/db/sqlite/target'
 
 export const CONTENT_AUDIT_ACTIONS: {
-  [C in ContentType]: {
+  [C in EntityType]: {
     created: `${C}_created`
     metaUpdated: `${C}_meta_updated`
     deleted: `${C}_deleted`
@@ -24,4 +24,4 @@ export const CONTENT_AUDIT_ACTIONS: {
     restored: 'page_restored',
     unpublished: 'page_unpublished',
   },
-} satisfies Record<ContentType, Record<string, AuditAction>>
+} satisfies Record<EntityType, Record<string, AuditAction>>

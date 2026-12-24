@@ -94,11 +94,6 @@ export function sectionFromScope(scope: string): SettingsSection | null {
   return null
 }
 
-export function adminSchemaOf(section: SettingsSection): z.ZodType {
-  const meta: SectionMeta = SECTION_REGISTRY[section]
-  return meta.adminSchema ?? meta.schema
-}
-
 export const settingsBundleShape = {
   siteIdentity: generalSection.schema,
   assets: assetsSection.schema,

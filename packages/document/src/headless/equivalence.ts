@@ -1,5 +1,6 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
 
@@ -35,4 +36,24 @@ export function lexicalNodeFingerprint(node: LexicalNodeJson): string {
 
 export function areLexicalEditorStatesEquivalent(left: LexicalEditorState, right: LexicalEditorState): boolean {
   return lexicalEditorStateFingerprint(left) === lexicalEditorStateFingerprint(right)
+}
+
+export function isEquivalentPublishedContent<
+  TRow extends { status: string; body: unknown; imageSources: unknown; headings: unknown },
+>(
+  latest: TRow | undefined,
+  input: { body: unknown; imageSources: unknown; headings: unknown },
+): latest is TRow & { status: 'published' } {
+  if (latest?.status !== 'published') {
+    return false
+  }
+  const inputBody = lexicalEditorStateSchema.safeParse(input.body)
+  const latestBody = lexicalEditorStateSchema.safeParse(latest.body)
+  return (
+    inputBody.success &&
+    latestBody.success &&
+    areLexicalEditorStatesEquivalent(inputBody.data, latestBody.data) &&
+    JSON.stringify(semanticJson(input.imageSources)) === JSON.stringify(semanticJson(latest.imageSources)) &&
+    JSON.stringify(semanticJson(input.headings)) === JSON.stringify(semanticJson(latest.headings))
+  )
 }

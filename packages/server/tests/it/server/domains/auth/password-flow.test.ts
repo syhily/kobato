@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { SigninFlowContext } from '@kobato/server/domains/auth/shared'
+import type { AuthFlowContext } from '@kobato/server/domains/auth/shared'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -76,7 +76,7 @@ async function auditRowsFor(action: string) {
   return db.select().from(auditLog).where(eq(auditLog.action, action))
 }
 
-function flowCtx(session: BlogSession): SigninFlowContext {
+function flowCtx(session: BlogSession): AuthFlowContext {
   return { db, session, clientAddress: CLIENT, request: request() }
 }
 

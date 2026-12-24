@@ -2,14 +2,12 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 
-import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
+import { isEquivalentPublishedContent } from '@kobato/document/headless/equivalence'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
-import { isDeepStrictEqual } from 'node:util'
 
 export class MissingContentOwnerError extends Error {
   constructor(
@@ -154,21 +152,6 @@ export function checkTokenConflict(
   return { status: 'conflict', latest, expectedToken: latest.clientRevisionToken }
 }
 
-function isEquivalentToPublishedLatest(latest: ContentRow | undefined, input: SaveRevisionInput): latest is ContentRow {
-  if (latest?.status !== 'published') {
-    return false
-  }
-  const inputBody = lexicalEditorStateSchema.safeParse(input.body)
-  const latestBody = lexicalEditorStateSchema.safeParse(latest.body)
-  return (
-    inputBody.success &&
-    latestBody.success &&
-    areLexicalEditorStatesEquivalent(inputBody.data, latestBody.data) &&
-    isDeepStrictEqual(input.imageSources, latest.imageSources) &&
-    isDeepStrictEqual(input.headings, latest.headings)
-  )
-}
-
 function writeRevisionRow(
   tx: Parameters<Parameters<Database['transaction']>[0]>[0],
   type: EntityType,
@@ -233,7 +216,7 @@ export function saveDraftRevision(db: Database, type: EntityType, input: SaveRev
     if (conflict !== null) {
       return conflict
     }
-    if (isEquivalentToPublishedLatest(latest, input)) {
+    if (isEquivalentPublishedContent(latest, input)) {
       return { status: 'saved' as const, row: latest }
     }
 
