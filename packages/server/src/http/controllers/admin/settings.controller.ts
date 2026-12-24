@@ -2,7 +2,7 @@ import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/record'
-import { projectSectionForAdmin } from '@kobato/server/domains/settings/admin-projection'
+import { projectSectionUpdateEnvelope } from '@kobato/server/domains/settings/admin-projection'
 import { backfillSettingsSections, hydrateBlogSettings } from '@kobato/server/domains/settings/hydrate'
 import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/section-update'
@@ -29,11 +29,12 @@ const update = impl.update.handler(async ({ input, context }) => {
   }
   const masks = computeSecretMasks(bundle)
   const translator = createServerTranslator(context.localization.locale)
-  return {
-    section: input.section,
-    value: projectSectionForAdmin(input.section, bundle, masks),
-    warnings: warnings.map((warning) => translator.format(warning.messageKey, warning.params)),
-  }
+  return projectSectionUpdateEnvelope(
+    input.section,
+    bundle,
+    masks,
+    warnings.map((warning) => translator.format(warning.messageKey, warning.params)),
+  )
 })
 
 const bootstrap = impl.bootstrap.handler(async ({ context }) => {

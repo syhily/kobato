@@ -1,8 +1,9 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { adminSettingsUpdateOutput } from '@kobato/api/contracts/admin/settings'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { projectSectionForAdmin } from '@kobato/server/domains/settings/admin-projection'
+import { projectSectionForAdmin, projectSectionUpdateEnvelope } from '@kobato/server/domains/settings/admin-projection'
 import { computeSecretMasks } from '@kobato/server/domains/settings/masks'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
@@ -106,5 +107,24 @@ describe('projectSectionForAdmin', () => {
       fallbackMessage:
         'The limits settings do not match the shape the admin panel expects (maxRequestBodySize): Invalid input: expected a number, received NaN',
     })
+  })
+})
+
+describe('projectSectionUpdateEnvelope', () => {
+  it('emits an envelope that passes the discriminated union output schema', () => {
+    const bundle = bundleWithSecrets()
+    const envelope = projectSectionUpdateEnvelope('limits', bundle, computeSecretMasks(bundle), [])
+    const parsed = adminSettingsUpdateOutput.safeParse(envelope)
+    expect(parsed.success).toBe(true)
+    if (parsed.success && parsed.data.section === 'limits') {
+      expect(parsed.data.value.maxRequestBodySize).toBe(envelope.value.maxRequestBodySize)
+    }
+  })
+
+  it('rejects a value paired with a different section tag', () => {
+    const bundle = bundleWithSecrets()
+    const limitsEnvelope = projectSectionUpdateEnvelope('limits', bundle, computeSecretMasks(bundle), [])
+    const swapped = { ...limitsEnvelope, section: 'security' }
+    expect(adminSettingsUpdateOutput.safeParse(swapped).success).toBe(false)
   })
 })

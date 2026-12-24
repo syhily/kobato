@@ -29,8 +29,12 @@ export interface SectionUpdateOptions {
   isStorageMigrationActive?: () => Promise<boolean>
 }
 
-export interface SectionBehaviour {
-  projectForAdmin?: (redactedBundle: BlogSettingsBundle, masks: SecretMasks) => unknown
+type SectionSlice<Section extends SettingsSection> = NonNullable<
+  BlogSettingsBundle[(typeof SECTION_REGISTRY)[Section]['key']]
+>
+
+export interface SectionBehaviour<Section extends SettingsSection> {
+  projectForAdmin?: (section: SectionSlice<Section>, masks: SecretMasks) => unknown
   beforeWrite?: (db: Database, payload: unknown, options: SectionUpdateOptions) => Promise<void>
   afterValidate?: (validated: unknown) => void
   mergeStored?: (row: Record<string, unknown>, storedRow: Setting | null) => Record<string, unknown>
@@ -42,34 +46,31 @@ type AdminShapedSections = {
 }[SettingsSection]
 
 type SectionBehaviourRequirements = {
-  [Section in AdminShapedSections]: SectionBehaviour & {
-    projectForAdmin: NonNullable<SectionBehaviour['projectForAdmin']>
-  }
+  [Section in SettingsSection]?: SectionBehaviour<Section>
 } & {
-  [Section in Exclude<SettingsSection, AdminShapedSections>]?: Omit<SectionBehaviour, 'projectForAdmin'>
+  [Section in AdminShapedSections]: SectionBehaviour<Section> & {
+    projectForAdmin: NonNullable<SectionBehaviour<Section>['projectForAdmin']>
+  }
 }
 
-export const SECTION_BEHAVIOURS: Partial<Record<SettingsSection, SectionBehaviour>> = {
+export const SECTION_BEHAVIOURS: { [Section in SettingsSection]?: SectionBehaviour<Section> } = {
   assets: {
-    projectForAdmin: (bundle, masks) =>
-      projectAssetsForAdmin(requireBundleSection(bundle, 'assets'), masks.assetsSecretAccessKeyMask),
+    projectForAdmin: (assets, masks) => projectAssetsForAdmin(assets, masks.assetsSecretAccessKeyMask),
     beforeWrite: assertAssetsStoragePatchAllowed,
     mergeStored: preserveBrandingOnPatch,
   },
   mail: {
-    projectForAdmin: (bundle, masks) =>
-      projectMailForAdmin(requireBundleSection(bundle, 'mail'), {
+    projectForAdmin: (mail, masks) =>
+      projectMailForAdmin(mail, {
         smtpPassMask: masks.mailSmtpPassMask,
         mailgunApiKeyMask: masks.mailMailgunApiKeyMask,
       }),
   },
   comments: {
-    projectForAdmin: (bundle, masks) =>
-      projectCommentsForAdmin(requireBundleSection(bundle, 'comments'), masks.commentsGithubTokenMask),
+    projectForAdmin: (comments, masks) => projectCommentsForAdmin(comments, masks.commentsGithubTokenMask),
   },
   backup: {
-    projectForAdmin: (bundle, masks) =>
-      projectBackupForAdmin(requireBundleSection(bundle, 'backup'), masks.backupEncryptionPasswordMask),
+    projectForAdmin: (backup, masks) => projectBackupForAdmin(backup, masks.backupEncryptionPasswordMask),
   },
   security: {
     afterValidate: assertSecurityPasskeyDomain,
@@ -78,20 +79,6 @@ export const SECTION_BEHAVIOURS: Partial<Record<SettingsSection, SectionBehaviou
     writeSchema: observabilityWriteSchema,
   },
 } satisfies SectionBehaviourRequirements
-
-function requireBundleSection<K extends keyof BlogSettingsBundle>(
-  bundle: BlogSettingsBundle,
-  key: K,
-): NonNullable<BlogSettingsBundle[K]> {
-  const value = bundle[key]
-  if (value === null) {
-    throw new DomainError(
-      'INTERNAL_SERVER_ERROR',
-      descriptorFor('admin.settings.errors.incompleteSections', { sections: key }),
-    )
-  }
-  return value
-}
 
 async function assertAssetsStoragePatchAllowed(
   db: Database,

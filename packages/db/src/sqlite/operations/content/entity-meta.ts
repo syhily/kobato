@@ -2,6 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
@@ -9,6 +10,15 @@ import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { type SQL, and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 
 export type AnyMetaRow = PostMetaRow | PageMetaRow
+
+interface EntityMetaTypes {
+  post: { row: PostMetaRow; insert: NewPostMeta; patch: Partial<NewPostMeta> }
+  page: { row: PageMetaRow; insert: NewPageMeta; patch: Partial<NewPageMeta> }
+}
+
+export type EntityMetaRow<T extends EntityType> = EntityMetaTypes[T]['row']
+type EntityMetaInsert<T extends EntityType> = EntityMetaTypes[T]['insert']
+type EntityMetaPatch<T extends EntityType> = EntityMetaTypes[T]['patch']
 
 export class SlugOccupiedError extends Error {
   constructor(
@@ -45,73 +55,59 @@ export function metaTableFor(entityType: EntityType) {
   return entityType === 'page' ? pageMetaTable : postMetaTable
 }
 
-export function findEntityMetaById(db: Database, entityType: 'post', id: number): PostMetaRow | null
-export function findEntityMetaById(db: Database, entityType: 'page', id: number): PageMetaRow | null
-export function findEntityMetaById(db: Database, entityType: EntityType, id: number): AnyMetaRow | null
-export function findEntityMetaById(db: Database, entityType: EntityType, id: number): AnyMetaRow | null {
+function selectMetaRow<T extends EntityType>(
+  db: Database,
+  entityType: T,
+  where: SQL | undefined,
+): EntityMetaRow<T> | null {
   const table = metaTableFor(entityType)
-  const rows = db.select().from(table).where(eq(table.id, id)).limit(1).all()
-  return rows[0] ?? null
+  const rows = db.select().from(table).where(where).limit(1).all()
+  return rows[0] === undefined ? null : unsafeCast<EntityMetaRow<T>>(rows[0])
 }
 
-export function findEntityMetaBySlug(db: Database, entityType: 'post', slug: string): PostMetaRow | null
-export function findEntityMetaBySlug(db: Database, entityType: 'page', slug: string): PageMetaRow | null
-export function findEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null
-export function findEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null {
-  const table = metaTableFor(entityType)
-  const rows = db.select().from(table).where(eq(table.slug, slug)).limit(1).all()
-  return rows[0] ?? null
+export function findEntityMetaById<T extends EntityType>(
+  db: Database,
+  entityType: T,
+  id: number,
+): EntityMetaRow<T> | null {
+  return selectMetaRow(db, entityType, eq(metaTableFor(entityType).id, id))
 }
 
-export function findPublicEntityMetaBySlug(db: Database, entityType: 'post', slug: string): PostMetaRow | null
-export function findPublicEntityMetaBySlug(db: Database, entityType: 'page', slug: string): PageMetaRow | null
-export function findPublicEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null
-export function findPublicEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null {
-  const table = metaTableFor(entityType)
-  const rows = db
-    .select()
-    .from(table)
-    .where(and(eq(table.slug, slug), isNull(table.deletedAt)))
-    .limit(1)
-    .all()
-  return rows[0] ?? null
+export function findEntityMetaBySlug<T extends EntityType>(
+  db: Database,
+  entityType: T,
+  slug: string,
+): EntityMetaRow<T> | null {
+  return selectMetaRow(db, entityType, eq(metaTableFor(entityType).slug, slug))
 }
 
-export function insertEntityMeta(db: Database, entityType: 'post', values: NewPostMeta): PostMetaRow
-export function insertEntityMeta(db: Database, entityType: 'page', values: NewPageMeta): PageMetaRow
-export function insertEntityMeta(db: Database, entityType: EntityType, values: NewPostMeta | NewPageMeta): AnyMetaRow
-export function insertEntityMeta(db: Database, entityType: EntityType, values: NewPostMeta | NewPageMeta): AnyMetaRow {
+export function findPublicEntityMetaBySlug<T extends EntityType>(
+  db: Database,
+  entityType: T,
+  slug: string,
+): EntityMetaRow<T> | null {
+  const table = metaTableFor(entityType)
+  return selectMetaRow(db, entityType, and(eq(table.slug, slug), isNull(table.deletedAt)))
+}
+
+export function insertEntityMeta<T extends EntityType>(
+  db: Database,
+  entityType: T,
+  values: EntityMetaInsert<T>,
+): EntityMetaRow<T> {
   const rows =
     entityType === 'post'
       ? db.insert(postMetaTable).values(values).returning().all()
       : db.insert(pageMetaTable).values(values).returning().all()
-  return rows[0]!
+  return unsafeCast<EntityMetaRow<T>>(rows[0])
 }
 
-export function updateEntityMetaById(
+export function updateEntityMetaById<T extends EntityType>(
   db: Database,
-  entityType: 'post',
+  entityType: T,
   id: number,
-  patch: Partial<NewPostMeta>,
-): PostMetaRow | null
-export function updateEntityMetaById(
-  db: Database,
-  entityType: 'page',
-  id: number,
-  patch: Partial<NewPageMeta>,
-): PageMetaRow | null
-export function updateEntityMetaById(
-  db: Database,
-  entityType: EntityType,
-  id: number,
-  patch: Partial<NewPostMeta> | Partial<NewPageMeta>,
-): AnyMetaRow | null
-export function updateEntityMetaById(
-  db: Database,
-  entityType: EntityType,
-  id: number,
-  patch: Partial<NewPostMeta> | Partial<NewPageMeta>,
-): AnyMetaRow | null {
+  patch: EntityMetaPatch<T>,
+): EntityMetaRow<T> | null {
   const table = metaTableFor(entityType)
   const rows = db
     .update(table)
@@ -119,7 +115,7 @@ export function updateEntityMetaById(
     .where(eq(table.id, id))
     .returning()
     .all()
-  return rows[0] ?? null
+  return rows[0] === undefined ? null : unsafeCast<EntityMetaRow<T>>(rows[0])
 }
 
 export interface EntitySitemapRow {

@@ -22,17 +22,25 @@ type BucketKeysOf<T> = { [K in keyof T]-?: T[K] extends object | undefined ? K :
 
 type OptionalStringKeysOf<T> = { [K in keyof T]-?: string | undefined extends T[K] ? K : never }[keyof T]
 
-function readSecretValue(source: object, bundleKey: string, path: string, field: string): string | undefined {
+function secretBucketOf(source: object, bundleKey: string, path: string): Record<string, unknown> | undefined {
   const section: unknown = Reflect.get(source, bundleKey)
   if (!isRecord(section)) {
     return undefined
   }
-  const bucket = section[path]
-  if (!isRecord(bucket)) {
-    return undefined
-  }
-  const value = bucket[field]
+  const bucket: unknown = Reflect.get(section, path)
+  return isRecord(bucket) ? bucket : undefined
+}
+
+function readSecretValue(source: object, bundleKey: string, path: string, field: string): string | undefined {
+  const value = secretBucketOf(source, bundleKey, path)?.[field]
   return typeof value === 'string' ? value : undefined
+}
+
+export function blankSecretValueInPlace(target: object, bundleKey: string, path: string, field: string): void {
+  const bucket = secretBucketOf(target, bundleKey, path)
+  if (bucket !== undefined && typeof bucket[field] === 'string') {
+    Reflect.set(bucket, field, '')
+  }
 }
 
 export function declareSecret<
@@ -53,14 +61,7 @@ export function declareSecret<
       return bundle
     }
     const next = structuredClone(bundle)
-    const section: unknown = Reflect.get(next, bundleKey)
-    if (!isRecord(section)) {
-      return next
-    }
-    const bucket = section[decl.path]
-    if (isRecord(bucket)) {
-      bucket[decl.field] = ''
-    }
+    blankSecretValueInPlace(next, bundleKey, decl.path, decl.field)
     return next
   }
 
