@@ -142,6 +142,37 @@ describe('analytics batcher (DuckDB appender)', () => {
     ])
   })
 
+  it('rolls back access_events when the paired device_env_server write fails', async () => {
+    await engineOf(analyticsHandle).writer.run(
+      `INSERT INTO device_env_server (event_id, timestamp) VALUES ('00000000-0000-4000-8000-0000000000ee', to_timestamp(0))`,
+    )
+
+    const item = makeItem(
+      { eventId: '00000000-0000-4000-8000-0000000000bb', path: '/must-not-orphan' },
+      makeEnvServer({ eventId: '00000000-0000-4000-8000-0000000000ee' }),
+    )
+    pushAccessEvent(item)
+    const failed = await flushAccessLog()
+    expect(failed.deadLettered).toBe(1)
+    expect(failed.committed).toBe(0)
+
+    const events = await engineOf(analyticsHandle).reader.runAndReadAll(
+      `SELECT count(*) AS c FROM access_events WHERE blob1 = '/must-not-orphan'`,
+    )
+    expect(events.getRowObjects()[0]?.c).toBe(0n)
+
+    const retryItem = makeItem(
+      { eventId: '00000000-0000-4000-8000-0000000000bb', path: '/must-not-orphan' },
+      makeEnvServer({ eventId: '00000000-0000-4000-8000-0000000000bb' }),
+    )
+    pushAccessEvent(retryItem)
+    expect(await flushAccessLog()).toEqual({ committed: 1, deadLettered: 0 })
+    const retried = await engineOf(analyticsHandle).reader.runAndReadAll(
+      `SELECT count(*) AS c FROM access_events WHERE blob1 = '/must-not-orphan'`,
+    )
+    expect(retried.getRowObjects()[0]?.c).toBe(1n)
+  })
+
   it('skips the sidecar append for a legacy item (envServer null)', async () => {
     pushAccessEvent(makeItem({}, null))
     await flushAccessLog()

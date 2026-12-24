@@ -13,6 +13,7 @@ import {
 } from '@duckdb/node-api'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { writerConnection } from '@kobato/db/duckdb/connection'
+import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
 
 export const ACCESS_EVENTS_RETENTION_DAYS = 180
 
@@ -130,15 +131,23 @@ function accessEventColumns(events: EnrichedAccessEvent[]): DuckDBValue[][] {
 }
 
 export async function appendAccessEvents(writer: AnalyticsWriter, events: EnrichedAccessEvent[]): Promise<void> {
-  const appender = await writerConnection(writer).createAppender('access_events')
-  try {
-    for (let offset = 0; offset < events.length; offset += 2048) {
-      const chunk = DuckDBDataChunk.create(ACCESS_EVENTS_CHUNK_TYPES)
-      chunk.setColumns(accessEventColumns(events.slice(offset, offset + 2048)))
-      appender.appendDataChunk(chunk)
-      appender.flushSync()
-    }
-  } finally {
-    appender.closeSync()
+  if (events.length === 0) {
+    return
   }
+  await runInAnalyticsWriterTransaction(writer, async () => {
+    const appender = await writerConnection(writer).createAppender('access_events')
+    try {
+      for (let offset = 0; offset < events.length; offset += 2048) {
+        const chunk = DuckDBDataChunk.create(ACCESS_EVENTS_CHUNK_TYPES)
+        chunk.setColumns(accessEventColumns(events.slice(offset, offset + 2048)))
+        appender.appendDataChunk(chunk)
+        appender.flushSync()
+      }
+    } catch (error) {
+      appender.clear()
+      throw error
+    } finally {
+      appender.closeSync()
+    }
+  })
 }

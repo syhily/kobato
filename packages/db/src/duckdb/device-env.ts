@@ -1,4 +1,4 @@
-import type { DuckDBConnection, DuckDBType, DuckDBValue } from '@duckdb/node-api'
+import type { DuckDBType, DuckDBValue } from '@duckdb/node-api'
 import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 
 import {
@@ -13,6 +13,7 @@ import {
   VARCHAR,
 } from '@duckdb/node-api'
 import { writerConnection } from '@kobato/db/duckdb/connection'
+import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
 
 export interface DeviceEnvServerRow {
   eventId: string
@@ -150,41 +151,40 @@ function deviceEnvClientColumns(rows: DeviceEnvClientRow[]): DuckDBValue[][] {
 }
 
 async function appendRows(
-  writer: DuckDBConnection,
+  writer: AnalyticsWriter,
   table: 'device_env_server' | 'device_env_client',
   types: DuckDBType[],
   columns: DuckDBValue[][],
 ): Promise<void> {
-  const appender = await writer.createAppender(table)
-  try {
-    const rowCount = columns[0]?.length ?? 0
-    for (let offset = 0; offset < rowCount; offset += 2048) {
-      const chunk = DuckDBDataChunk.create(types)
-      chunk.setColumns(columns.map((column) => column.slice(offset, offset + 2048)))
-      appender.appendDataChunk(chunk)
-      appender.flushSync()
-    }
-  } finally {
-    appender.closeSync()
+  const rowCount = columns[0]?.length ?? 0
+  if (rowCount === 0) {
+    return
   }
+  await runInAnalyticsWriterTransaction(writer, async () => {
+    const connection = writerConnection(writer)
+    const appender = await connection.createAppender(table)
+    try {
+      for (let offset = 0; offset < rowCount; offset += 2048) {
+        const chunk = DuckDBDataChunk.create(types)
+        chunk.setColumns(columns.map((column) => column.slice(offset, offset + 2048)))
+        appender.appendDataChunk(chunk)
+        appender.flushSync()
+      }
+    } catch (error) {
+      appender.clear()
+      throw error
+    } finally {
+      appender.closeSync()
+    }
+  })
 }
 
 export async function appendDeviceEnvServerRows(writer: AnalyticsWriter, rows: DeviceEnvServerRow[]): Promise<void> {
-  await appendRows(
-    writerConnection(writer),
-    'device_env_server',
-    DEVICE_ENV_SERVER_CHUNK_TYPES,
-    deviceEnvServerColumns(rows),
-  )
+  await appendRows(writer, 'device_env_server', DEVICE_ENV_SERVER_CHUNK_TYPES, deviceEnvServerColumns(rows))
 }
 
 export async function appendDeviceEnvClientRows(writer: AnalyticsWriter, rows: DeviceEnvClientRow[]): Promise<void> {
-  await appendRows(
-    writerConnection(writer),
-    'device_env_client',
-    DEVICE_ENV_CLIENT_CHUNK_TYPES,
-    deviceEnvClientColumns(rows),
-  )
+  await appendRows(writer, 'device_env_client', DEVICE_ENV_CLIENT_CHUNK_TYPES, deviceEnvClientColumns(rows))
 }
 
 export async function existingDeviceEnvEventIds(writer: AnalyticsWriter, eventIds: string[]): Promise<Set<string>> {

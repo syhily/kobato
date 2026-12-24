@@ -5,6 +5,7 @@ import type { DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
 import { appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
+import { runInAnalyticsWriterTransaction } from '@kobato/db/duckdb/transaction'
 import { ANALYTICS_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
 import { getBatcher, registerBatcher, requireBatcher } from '@kobato/server/infra/db/batcher-registry'
 import {
@@ -70,14 +71,19 @@ class AccessLogBatcher extends InsertBatcher<AccessLogItem, AnalyticsWriter> {
   }
 
   protected async insertBatch(writer: AnalyticsWriter, items: AccessLogItem[]): Promise<void> {
-    await appendAccessEvents(
-      writer,
-      items.map((item) => item.event),
-    )
-    const envRows = items.flatMap((item) => (item.envServer === null ? [] : [item.envServer]))
-    if (envRows.length > 0) {
-      await appendDeviceEnvServerRows(writer, envRows)
+    if (items.length === 0) {
+      return
     }
+    await runInAnalyticsWriterTransaction(writer, async () => {
+      await appendAccessEvents(
+        writer,
+        items.map((item) => item.event),
+      )
+      const envRows = items.flatMap((item) => (item.envServer === null ? [] : [item.envServer]))
+      if (envRows.length > 0) {
+        await appendDeviceEnvServerRows(writer, envRows)
+      }
+    })
   }
 
   protected async onInsertFailed(items: AccessLogItem[]): Promise<FlushResult> {

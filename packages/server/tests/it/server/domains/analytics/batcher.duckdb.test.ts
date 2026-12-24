@@ -1,3 +1,4 @@
+import type { DuckDBType, DuckDBValue } from '@duckdb/node-api'
 import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -63,6 +64,11 @@ beforeEach(() => {
     unsafeCast<AnalyticsHandle>({
       ...analyticsHandle,
       writer: unsafeCast<DuckDbEngine['writer']>({
+        run: (
+          sql: string,
+          values?: DuckDBValue[] | Record<string, DuckDBValue>,
+          types?: DuckDBType[] | Record<string, DuckDBType | undefined>,
+        ) => realWriter.run(sql, values, types),
         createAppender: async (table: string) => {
           if (ingestShouldFail) {
             throw new Error('ingest down')
