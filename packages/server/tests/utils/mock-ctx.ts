@@ -19,7 +19,6 @@ export interface MockCtxOptions {
   db?: Database
   localization?: LocalizationOverride
   settings?: BlogSettingsBundle | null
-  markSessionDirty?: () => void
 }
 
 function makeSessionStub(
@@ -65,7 +64,6 @@ export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
     url: new URL(opts.url ?? 'http://localhost/rpc'),
     cspNonce: 'mock-nonce',
     responseHeaders: new Headers(),
-    markSessionDirty: opts.markSessionDirty ?? (() => undefined),
     db: opts.db ?? unsafeCast<Database>({}),
     get settings() {
       return accessors.settings
@@ -90,7 +88,6 @@ export function makePublicCtx(opts: MockCtxOptions = {}): HandlerContext {
     url: new URL(opts.url ?? 'http://localhost/rpc'),
     cspNonce: 'mock-nonce',
     responseHeaders: new Headers(),
-    markSessionDirty: opts.markSessionDirty ?? (() => undefined),
     db: opts.db ?? unsafeCast<Database>({}),
     get settings() {
       return accessors.settings

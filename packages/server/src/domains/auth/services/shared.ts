@@ -11,22 +11,24 @@ import { checkMailReady } from '@kobato/server/infra/email/sender'
 import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
-export type AuthFlowError = Extract<AuthFlowResult, { type: 'error' }>
-export type AuthFlowSuccess = Extract<AuthFlowResult, { type: 'success' }>
-
 export type AuthFlowResult =
   | { type: 'redirect'; to: string; setCookie?: string }
   | { type: 'error'; message: string; descriptor?: ErrorMessageDescriptor; setCookie?: string }
   | { type: 'success'; message: string; descriptor?: ErrorMessageDescriptor; setCookie?: string }
 
-export function authFlowMessage(
-  message: string,
-  descriptor: ErrorMessageDescriptor | undefined,
-  locale: AppLocale,
-): string {
-  if (descriptor === undefined) {
-    return message
-  }
+export type AuthFlowError = Extract<AuthFlowResult, { type: 'error' }>
+export type AuthFlowSuccess = Extract<AuthFlowResult, { type: 'success' }>
+
+export interface AuthFlowContext {
+  db: Database
+  session: BlogSession
+  clientAddress: string
+  request: Request
+}
+
+export type SigninFlowContext = AuthFlowContext
+
+export function authFlowMessage(descriptor: ErrorMessageDescriptor, locale: AppLocale): string {
   return createServerTranslator(locale).format(descriptor.messageKey, descriptor.params)
 }
 
@@ -47,18 +49,6 @@ export function authFlowValidationError(fallbackKey: UiMessageId, issues: readon
 export function authFlowSuccess(messageKey: UiMessageId, params?: ErrorMessageParams): AuthFlowSuccess {
   const descriptor = descriptorFor(messageKey, params)
   return { type: 'success', message: descriptor.fallbackMessage, descriptor }
-}
-
-export interface SigninFlowContext {
-  db: Database
-  session: BlogSession
-  clientAddress: string
-  markSessionDirty(): void
-}
-
-export function formFieldString(formData: FormData, key: string): string {
-  const value = formData.get(key)
-  return typeof value === 'string' ? value.trim() : ''
 }
 
 export function isMailLoginReady(): boolean {

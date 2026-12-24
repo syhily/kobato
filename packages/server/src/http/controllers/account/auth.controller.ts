@@ -16,18 +16,17 @@ import {
   readLivePendingOtp,
 } from '@kobato/server/domains/auth/services/otp'
 import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/auth/services/password-reset'
-import { authFlowError, authFlowMessage } from '@kobato/server/domains/auth/services/shared'
 import { destroySession } from '@kobato/server/domains/auth/session-storage'
 import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
 import { hasApprovedComments } from '@kobato/server/domains/comments/services/public-query'
 import {
   authFlowContext,
-  authFlowFormData,
   safeActionRedirect,
   authFlowOutputOf,
 } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const VIEW_ACTIONS: readonly string[] = AUTH_SIGNIN_VIEW_ACTIONS
 
@@ -50,8 +49,7 @@ const status = implementPublic(accountAuthContract).status.handler(
       return { kind: 'redirect', to: redirectTo }
     }
 
-    const invalidToken = authFlowError('auth.signin.error.invalidToken')
-    const invalidTokenText = authFlowMessage(invalidToken.message, invalidToken.descriptor, localization.locale)
+    const invalidTokenText = createServerTranslator(localization.locale).format('auth.signin.error.invalidToken')
     let tokenError: string | null = null
     let resetToken: string | null = null
     if (
@@ -88,7 +86,6 @@ const status = implementPublic(accountAuthContract).status.handler(
 
     const otpState = readLivePendingOtp(session)
     if (otpState.expired) {
-      context.markSessionDirty()
       return { kind: 'redirect', to: `/admin/signin?redirect_to=${encodeURIComponent(redirectTo)}` }
     }
     const pendingOtpUser = otpState.pending
@@ -122,12 +119,7 @@ const status = implementPublic(accountAuthContract).status.handler(
 
 const identify = implementPublic(accountAuthContract).identify.handler(async ({ input, context }) => {
   const redirectTo = safeActionRedirect(input.redirectTo, context)
-  const result = await handleIdentify(
-    authFlowContext(context),
-    context.request,
-    authFlowFormData({ email: input.email }),
-    redirectTo,
-  )
+  const result = await handleIdentify(authFlowContext(context), input.email, redirectTo)
   switch (result.kind) {
     case 'passkey':
       return { kind: 'passkey' }
@@ -149,8 +141,7 @@ const identify = implementPublic(accountAuthContract).identify.handler(async ({ 
 const login = implementPublic(accountAuthContract).login.handler(async ({ input, context }) => {
   const result: AuthFlowResult = await handleCredentialLogin(
     authFlowContext(context),
-    context.request,
-    authFlowFormData({ email: input.email, password: input.password }),
+    { email: input.email, password: input.password },
     safeActionRedirect(input.redirectTo, context),
   )
   return authFlowOutputOf(result, context)
@@ -174,8 +165,7 @@ const logoutFlow = implementPublic(accountAuthContract).logout.handler(async ({ 
 const magicLink = implementPublic(accountAuthContract).magicLink.handler(async ({ input, context }) => {
   const result = await handleMagicLinkConsume(
     authFlowContext(context),
-    context.request,
-    authFlowFormData({ magic_token: input.token }),
+    input.token,
     safeActionRedirect(input.redirectTo, context),
   )
   return authFlowOutputOf(result, context)
@@ -184,15 +174,14 @@ const magicLink = implementPublic(accountAuthContract).magicLink.handler(async (
 const otpVerify = implementPublic(accountAuthContract).otpVerify.handler(async ({ input, context }) => {
   const result = await handleOtpVerify(
     authFlowContext(context),
-    context.request,
-    authFlowFormData({ otp_code: input.code }),
+    input.code,
     safeActionRedirect(input.redirectTo, context),
   )
   return authFlowOutputOf(result, context)
 })
 
 const otpResend = implementPublic(accountAuthContract).otpResend.handler(async ({ context }) => {
-  const result = await handleOtpResend(authFlowContext(context), context.request)
+  const result = await handleOtpResend(authFlowContext(context))
   return authFlowOutputOf(result, context)
 })
 
@@ -203,13 +192,7 @@ const otpCancel = implementPublic(accountAuthContract).otpCancel.handler(async (
 
 const passwordResetRequest = implementPublic(accountAuthContract).passwordResetRequest.handler(
   async ({ input, context }) => {
-    const result = await requestPasswordReset(
-      context.db,
-      context.clientAddress,
-      context.request,
-      authFlowFormData({ email: input.email }),
-      { hasApprovedComments },
-    )
+    const result = await requestPasswordReset(authFlowContext(context), input.email, { hasApprovedComments })
     return authFlowOutputOf(result, context)
   },
 )
@@ -217,10 +200,8 @@ const passwordResetRequest = implementPublic(accountAuthContract).passwordResetR
 const passwordReset = implementPublic(accountAuthContract).passwordReset.handler(async ({ input, context }) => {
   const result = await resetPasswordWithToken(
     authFlowContext(context),
-    context.request,
-    authFlowFormData({ reset_token: input.token, password: input.password }),
+    { token: input.token, password: input.password, purpose: input.purpose },
     safeActionRedirect(input.redirectTo, context),
-    input.purpose,
   )
   return authFlowOutputOf(result, context)
 })

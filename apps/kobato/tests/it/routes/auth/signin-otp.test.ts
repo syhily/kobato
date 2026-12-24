@@ -1,7 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -53,7 +52,6 @@ const OTP_TEST_BUNDLE = unsafeCast<BlogSettingsBundle>({
 const { clientAction } = await import('@/routes/auth/signin')
 
 let testSession: BlogSession
-let markSessionDirty: Mock<() => void>
 
 beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
@@ -63,7 +61,7 @@ beforeEach(async () => {
   __resetRateLimitsForTests()
   testSession = makeSession({})
   testSession.set('csrfToken', CSRF_TOKEN)
-  markSessionDirty = vi.fn<() => void>()
+  testSession.markClean()
   await mail.drain()
   mail.applyCaptureMail()
 })
@@ -125,7 +123,6 @@ function setContext(
     clientAddress,
     db,
     request: new Request(url),
-    markSessionDirty,
     localization: { locale, timeZone: 'UTC', timeFormat: null, revision: 'boot-test:0000000000' },
   })
 }
@@ -229,9 +226,9 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const loginResult = await callAction(null, loginFormData())
     const otpCode = await extractOtpFromMail()
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(loginResult.headers.get('Set-Cookie')).toBeNull()
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     const row = await getOtpRow(admin.id)
     expect(row).not.toBeNull()
@@ -290,7 +287,7 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(result.data?.error).toBe('验证码无效或已过期。')
 
     expect(testSession.get('otpFailCount')).toBe(1)
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
 
     const row = await getOtpRow(admin.id)
@@ -308,7 +305,7 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
     expect(testSession.get('otpFailCount')).toBeUndefined()
 
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
 
     const failures = await auditRowsFor('otp_failed')
     const lockout = failures.find((row) => unsafeCast<Record<string, unknown> | null>(row.details)?.lockedOut === true)
@@ -324,7 +321,7 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(result.status).toBe(302)
     expect(result.headers.get('Location')).toContain('error=invalid_credentials')
 
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
     expect(getSetCookie()).toBeNull()
 
     const fails = await auditRowsFor('credential_login_failed')
@@ -346,7 +343,7 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const resendResult = await callAction('resendotp', withCsrf())
     expect(resendResult.data?.message).toBe('验证码已重新发送。')
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
 
     const newOtp = await extractOtpFromMail()
@@ -375,7 +372,7 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const result = await callAction('verifyotp', otpFormData(otpCode))
     expect(result.data?.error).toBe('验证码无效或已过期。')
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
 
     const row = await getOtpRow(admin.id)
@@ -398,10 +395,10 @@ describe('integration: OTP login flow (real DB)', () => {
       expect(sent.to).toContain('admin@example.com')
     }
 
-    markSessionDirty.mockClear()
+    testSession.markClean()
     const result = await callAction(null, loginFormData(), '/admin', uniqueIp)
     expect(result.data?.error).toBe('发送过于频繁，请稍后再试。')
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
     expect(getSetCookie()).toBeNull()
   })
 
@@ -440,7 +437,7 @@ describe('integration: OTP login flow (real DB)', () => {
     const result = await callAction('cancelotp', withCsrf())
     expect(result.status).toBe(302)
     expect(result.headers.get('Location')).toContain('/admin/signin')
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()

@@ -515,8 +515,10 @@ describe('auth/otp-flow — handleOtpCancel', () => {
     })
     session.set('otpFailCount', 2)
 
-    const markSessionDirty = vi.fn()
-    const result = await handleOtpCancel({ db, session, clientAddress: '127.0.0.1', markSessionDirty }, '/admin')
+    const result = await handleOtpCancel(
+      { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
+      '/admin',
+    )
     expect(result.type).toBe('redirect')
     if (result.type === 'redirect') {
       expect(result.to).toContain('signin')
@@ -524,7 +526,7 @@ describe('auth/otp-flow — handleOtpCancel', () => {
     }
     expect(session.get('pendingOtpUser')).toBeUndefined()
     expect(session.get('otpFailCount')).toBeUndefined()
-    expect(markSessionDirty).toHaveBeenCalledTimes(1)
+    expect(session.isDirty()).toBe(true)
     expect(result).not.toHaveProperty('setCookie')
   })
 })
@@ -532,34 +534,24 @@ describe('auth/otp-flow — handleOtpCancel', () => {
 describe('auth/otp-flow — handleCredentialLogin', () => {
   it('rejects an empty body with a Chinese error message', async () => {
     const session = await getRequestSession(new Request('http://localhost/'))
-    const formData = new FormData()
-    const markSessionDirty = vi.fn()
     const result = await handleCredentialLogin(
-      { db, session, clientAddress: '127.0.0.1', markSessionDirty },
-      new Request('http://localhost/'),
-      formData,
+      { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
+      { email: '', password: '' },
       '/admin',
     )
     expect(result.type).toBe('error')
     if (result.type === 'error') {
       expect(result.descriptor).toMatchObject({ messageKey: 'auth.signin.error.credentialsRequired' })
     }
-    expect(markSessionDirty).not.toHaveBeenCalled()
   })
 
   it('returns the invalid-credentials error when the user cannot be verified', async () => {
     const session = await getRequestSession(new Request('http://localhost/'))
-    const formData = new FormData()
-    formData.set('email', 'missing@example.com')
-    formData.set('password', 'whatever')
-    const markSessionDirty = vi.fn()
     const result = await handleCredentialLogin(
-      { db, session, clientAddress: '127.0.0.1', markSessionDirty },
-      new Request('http://localhost/'),
-      formData,
+      { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
+      { email: 'missing@example.com', password: 'whatever' },
       '/admin',
     )
     expect(result.type).toBe('error')
-    expect(markSessionDirty).not.toHaveBeenCalled()
   })
 })

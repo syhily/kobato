@@ -1,5 +1,4 @@
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -30,7 +29,6 @@ const CSRF_TOKEN = 'signin-reset-csrf-token'
 const { clientAction } = await import('@/routes/auth/signin')
 
 let testSession: BlogSession
-let markSessionDirty: Mock<() => void>
 
 beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
@@ -44,7 +42,7 @@ beforeEach(async () => {
   __resetRateLimitsForTests()
   testSession = makeSession({})
   testSession.set('csrfToken', CSRF_TOKEN)
-  markSessionDirty = vi.fn<() => void>()
+  testSession.markClean()
 })
 
 afterEach(async () => {
@@ -69,7 +67,7 @@ async function seedUser(overrides: Record<string, unknown> = {}) {
 
 async function callResetAction(body: Record<string, string>): Promise<unknown> {
   const url = new URL('http://localhost/admin/signin?action=resetpassword')
-  makeRouteContext({ session: testSession, db, request: new Request(url), markSessionDirty })
+  makeRouteContext({ session: testSession, db, request: new Request(url) })
   const request = new Request(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

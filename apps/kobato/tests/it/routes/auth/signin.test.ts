@@ -1,6 +1,5 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -69,7 +68,6 @@ function withBucket(
 const { clientAction, clientLoader } = await import('@/routes/auth/signin')
 
 let testSession: BlogSession
-let markSessionDirty: Mock<() => void>
 
 beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
@@ -78,7 +76,7 @@ beforeEach(async () => {
   __resetRateLimitsForTests()
   testSession = makeSession({})
   testSession.set('csrfToken', CSRF_TOKEN)
-  markSessionDirty = vi.fn<() => void>()
+  testSession.markClean()
   await mail.drain()
   mail.applyCaptureMail()
 })
@@ -140,7 +138,6 @@ function setContext(action: string | null, redirectTo: string | null = '/admin',
     clientAddress,
     db,
     request: new Request(url),
-    markSessionDirty,
   })
 }
 
@@ -165,7 +162,7 @@ async function callAction(
   clientAddress = '127.0.0.1',
 ): Promise<SigninCallResult> {
   const url = contextUrl(actionName, redirectTo)
-  makeRouteContext({ session: testSession, clientAddress, db, request: new Request(url), markSessionDirty })
+  makeRouteContext({ session: testSession, clientAddress, db, request: new Request(url) })
   const request = new Request(url, { method: 'POST', body: formData })
   try {
     return unsafeCast<SigninCallResult>(await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request })))
@@ -329,7 +326,7 @@ describe('routes/signin', () => {
     expect(response.status).toBe(302)
     expect(response.headers.get('location')).toBe('/admin/signin?redirect_to=%2F')
 
-    expect(markSessionDirty).toHaveBeenCalledTimes(1)
+    expect(testSession.isDirty()).toBe(true)
     expect(response.headers.get('Set-Cookie')).toBeNull()
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
     expect(testSession.get('otpFailCount')).toBeUndefined()
@@ -368,13 +365,13 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     await callAction(null, loginFormData())
 
     const otpCode = await extractOtpFromMail()
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(testSession.get('pendingOtpUser')).toEqual(
       expect.objectContaining({ userId: String(admin.id), email: 'admin@example.com' }),
     )
     expect(testSession.get('otpFailCount')).toBe(0)
 
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
 
     const row = await getOtpRow(admin.id)
@@ -392,7 +389,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     expect(getSetCookie()).toMatch(/^__session=/)
     expect(await sessionRowsFor(admin.id)).toHaveLength(1)
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
     expect(await db.select().from(verification)).toHaveLength(0)
   })
 
@@ -405,13 +402,13 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     await parseMail(mail)
     testSession.unset('pendingOtpUser')
     testSession.unset('otpFailCount')
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     const result = await callAction(null, loginFormData())
 
     expect(extractData(result).error).toBe('发送过于频繁，请稍后再试。')
     expect(await mail.noMessage()).toBe(true)
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
     expect(getSetCookie()).toBeNull()
   })
 
@@ -432,19 +429,19 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
 
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.get('user')).toBeDefined()
     expect(await getOtpRow(admin.id)).toBeNull()
   })
 
   it('fails verification with wrong OTP code', async () => {
     const admin = await seedUser()
     const otpCode = await doLogin()
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     await callAction('verifyotp', otpFormData(wrongOtp(otpCode)))
 
     expect(testSession.get('otpFailCount')).toBe(1)
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
     expect(await getOtpRow(admin.id)).not.toBeNull()
   })
@@ -458,7 +455,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     }
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
 
     const failures = await auditRowsFor('otp_failed')
     const lockout = failures.find((row) => unsafeCast<Record<string, unknown> | null>(row.details)?.lockedOut === true)
@@ -470,14 +467,14 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     await seedUser()
     const oldCode = await doLogin()
     testSession.set('otpFailCount', 2)
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     await callAction('resendotp', withCsrf())
 
     const newCode = await extractOtpFromMail()
     expect(newCode).not.toBe(oldCode)
     expect(testSession.get('otpFailCount')).toBe(0)
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
   })
 
@@ -489,7 +486,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
     expect(testSession.get('otpFailCount')).toBeUndefined()
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
   })
 
@@ -501,19 +498,19 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     await callAction('verifyotp', otpFormData(wrongOtp(otpCode)))
     await callAction('verifyotp', otpFormData(wrongOtp(otpCode)))
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     await callAction('verifyotp', otpFormData(otpCode))
 
     expect(await sessionRowsFor(admin.id)).toHaveLength(0)
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('rejects invalid email/password (schema validation)', async () => {
     const result = await callAction(null, loginFormData('not-an-email', ''))
 
     expect(extractData(result).error).toBe('请填写正确的邮箱和密码。')
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('blocks login when login rate limit exceeded', async () => {
@@ -522,12 +519,12 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     await seedUser()
 
     await callAction(null, loginFormData())
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     const result = await callAction(null, loginFormData())
 
     expect(extractData(result).error).toBe('登录失败次数过多，请稍后再试。')
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('wrong password returns redirect without triggering OTP', async () => {
@@ -538,7 +535,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     expect(result.status).toBe(302)
     expect(result.headers.get('Location')).toContain('error=invalid_credentials')
     expect(getSetCookie()).toBeNull()
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
     expect(await mail.noMessage()).toBe(true)
     expect(await db.select().from(verification)).toHaveLength(0)
   })
@@ -552,14 +549,14 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     expect(extractData(result).error).toBe('验证码发送失败，请稍后重试。')
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
 
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('rejects verifyotp when no pendingOtpUser in session', async () => {
     const result = await callAction('verifyotp', otpFormData('123456'))
 
     expect(extractData(result).error).toBe('请先完成登录。')
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('returns error when OTP valid but user not found', async () => {
@@ -567,13 +564,13 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     const otpCode = await doLogin()
 
     await db.delete(user).where(eq(user.id, admin.id))
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     const result = await callAction('verifyotp', otpFormData(otpCode))
 
     expect(extractData(result).error).toBe('账户状态异常，无法登录。')
 
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
     expect(getSetCookie()).toBeNull()
     expect(await db.select().from(sessionTable)).toHaveLength(0)
   })
@@ -586,7 +583,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     await callAction('verifyotp', otpFormData(otpCode))
 
     expect(testSession.get('otpFailCount')).toBeUndefined()
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.get('user')).toBeDefined()
     expect(getSetCookie()).toMatch(/^__session=/)
   })
 
@@ -594,19 +591,19 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     const result = await callAction('resendotp', withCsrf())
 
     expect(extractData(result).error).toBe('请先完成登录。')
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('returns error when email send fails on resend', async () => {
     await seedUser()
     await doLogin()
     mail.useDeadTransport()
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     const result = await callAction('resendotp', withCsrf())
 
     expect(extractData(result).error).toBe('验证码发送失败，请稍后重试。')
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('updates pendingOtpUser with new expiresAt and sentAt on resend', async () => {
@@ -621,7 +618,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     const updated = unsafeCast<{ expiresAt: number; sentAt: number }>(testSession.get('pendingOtpUser'))
     expect(updated.expiresAt).toBeGreaterThan(oldExpires)
     expect(updated.sentAt).toBeGreaterThan(oldSent)
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(true)
   })
 
   it('blocks resend when rate limit exceeded', async () => {
@@ -629,13 +626,13 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     mail.applyCaptureMail()
     await seedUser()
     await doLogin()
-    markSessionDirty.mockClear()
+    testSession.markClean()
 
     const result = await callAction('resendotp', withCsrf())
 
     expect(extractData(result).error).toBe('发送过于频繁，请稍后再试。')
     expect(await mail.noMessage()).toBe(true)
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('preserves redirectTo in cancel redirect', async () => {

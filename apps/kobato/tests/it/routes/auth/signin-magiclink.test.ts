@@ -1,6 +1,5 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -55,7 +54,6 @@ const MAGIC_LINK_TEST_BUNDLE = unsafeCast<BlogSettingsBundle>({
 const { clientAction, clientLoader } = await import('@/routes/auth/signin')
 
 let testSession: BlogSession
-let markSessionDirty: Mock<() => void>
 
 beforeEach(async () => {
   initAllBatchers(getTestDatabaseHandle())
@@ -65,7 +63,7 @@ beforeEach(async () => {
   __resetRateLimitsForTests()
   testSession = makeSession({})
   testSession.set('csrfToken', CSRF_TOKEN)
-  markSessionDirty = vi.fn<() => void>()
+  testSession.markClean()
   await mail.drain()
   mail.applyCaptureMail()
 })
@@ -123,7 +121,6 @@ function setContext(action: string | null, redirectTo = '/admin', clientAddress 
     clientAddress,
     db,
     request: new Request(url),
-    markSessionDirty,
   })
 }
 
@@ -173,7 +170,7 @@ function getSetCookie(): string | null {
 
 async function callLoader(search: string): Promise<SigninCallResult> {
   const url = new URL(`http://localhost/admin/signin${search}`)
-  makeRouteContext({ session: testSession, db, request: new Request(url), markSessionDirty })
+  makeRouteContext({ session: testSession, db, request: new Request(url) })
   try {
     return unsafeCast<SigninCallResult>(
       await clientLoader(unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request(url) })),
@@ -249,7 +246,7 @@ describe('integration: magic-link signin flow (real DB)', () => {
     expect(row).not.toBeNull()
     expect(row!.purpose).toBe('signin-link')
 
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(testSession.isDirty()).toBe(false)
   })
 
   it('builds the emailed link from the configured site origin, never the request Host', async () => {

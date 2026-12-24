@@ -3,12 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
-import {
-  authFlowError,
-  formFieldString,
-  type AuthFlowResult,
-  type SigninFlowContext,
-} from '@kobato/server/domains/auth/services/shared'
+import { type AuthFlowContext, authFlowError, type AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
 import { consumeToken, issueSignInLinkToken } from '@kobato/server/domains/auth/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
 import { sendSignInLink } from '@kobato/server/infra/email/sender'
@@ -19,12 +14,11 @@ import { tryOtpSendByEmailRateLimit, tryOtpSendRateLimit, tryRateLimit } from '@
 const log = getLogger('auth.magic-link')
 
 export async function sendMagicLink(
-  ctx: SigninFlowContext,
-  request: Request,
+  ctx: AuthFlowContext,
   dbUser: { id: number; name: string; email: string },
   redirectTo: string,
 ): Promise<{ descriptor: ErrorMessageDescriptor } | null> {
-  const { db, clientAddress } = ctx
+  const { db, clientAddress, request } = ctx
   const [ipLimit, emailLimit] = await Promise.all([
     tryOtpSendRateLimit(clientAddress),
     tryOtpSendByEmailRateLimit(dbUser.email),
@@ -60,14 +54,13 @@ export async function sendMagicLink(
 }
 
 export async function handleMagicLinkConsume(
-  ctx: SigninFlowContext,
-  request: Request,
-  formData: FormData,
+  ctx: AuthFlowContext,
+  rawToken: string,
   redirectTo: string,
 ): Promise<AuthFlowResult> {
-  const { db, session, clientAddress } = ctx
-  const rawToken = formFieldString(formData, 'magic_token')
-  if (!rawToken) {
+  const { db, session, clientAddress, request } = ctx
+  const token = rawToken.trim()
+  if (!token) {
     return authFlowError('auth.magicLink.error.invalidLink')
   }
 
@@ -76,7 +69,7 @@ export async function handleMagicLinkConsume(
     return authFlowError('auth.signin.error.tooFrequent')
   }
 
-  const result = await consumeToken(db, rawToken, 'signin-link')
+  const result = await consumeToken(db, token, 'signin-link')
   if (result === null) {
     return authFlowError('auth.magicLink.error.invalidLink')
   }

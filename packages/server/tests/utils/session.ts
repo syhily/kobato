@@ -3,7 +3,9 @@ import type { BlogSession, BlogSessionData, SessionUser } from '@kobato/server/d
 import { buildSessionWithSid } from '@kobato/server/domains/auth/session-storage'
 
 export function makeSession(data: Partial<BlogSessionData> = {}): BlogSession {
-  return buildSessionWithSid('test-session', data)
+  const session = buildSessionWithSid('test-session', data)
+  session.markClean()
+  return session
 }
 
 export function adminUser(overrides: Partial<SessionUser> = {}): SessionUser {

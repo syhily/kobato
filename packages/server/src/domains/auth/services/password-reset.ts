@@ -20,7 +20,7 @@ import {
   authFlowError,
   authFlowSuccess,
   type AuthFlowResult,
-  type SigninFlowContext,
+  type AuthFlowContext,
 } from '@kobato/server/domains/auth/services/shared'
 import { consumeToken, issueResetToken, revokeTokensFor } from '@kobato/server/domains/auth/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
@@ -56,14 +56,12 @@ async function issueTokenAndEmail(
 }
 
 export async function requestPasswordReset(
-  db: Database,
-  clientAddress: string,
-  request: Request,
-  formData: FormData,
+  ctx: AuthFlowContext,
+  email: string,
   deps: PasswordResetFlowDeps,
 ): Promise<AuthFlowResult> {
-  const email = formData.get('email')
-  const emailStr = typeof email === 'string' ? email : ''
+  const { db, clientAddress, request } = ctx
+  const emailStr = email.trim()
   const [ipLimit, emailLimit] = await Promise.all([
     tryPasswordResetRateLimit(clientAddress),
     emailStr ? tryPasswordResetByEmailRateLimit(emailStr) : Promise.resolve(null),
@@ -86,17 +84,14 @@ export async function requestPasswordReset(
 }
 
 export async function resetPasswordWithToken(
-  ctx: SigninFlowContext,
-  request: Request,
-  formData: FormData,
+  ctx: AuthFlowContext,
+  input: { token: string; password: string; purpose: 'password-reset' | 'author-invite' },
   redirectTo: string,
-  purpose: 'password-reset' | 'author-invite',
 ): Promise<AuthFlowResult> {
-  const { db, session, clientAddress } = ctx
-  const rawToken = formData.get('reset_token')
-  const newPassword = formData.get('password')
-  const rawTokenStr = typeof rawToken === 'string' ? rawToken : ''
-  const newPasswordStr = typeof newPassword === 'string' ? newPassword : ''
+  const { db, session, clientAddress, request } = ctx
+  const rawTokenStr = input.token.trim()
+  const newPasswordStr = input.password
+  const purpose = input.purpose
 
   if (!newPasswordStr || newPasswordStr.length < MIN_PASSWORD_LENGTH) {
     return authFlowError('auth.passwordReset.error.passwordTooShort', { min: MIN_PASSWORD_LENGTH })

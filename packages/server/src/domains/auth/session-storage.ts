@@ -38,10 +38,8 @@ export interface PendingOtpUser {
   sentAt: number
 }
 
-export type StoredSessionUser = Omit<SessionUser, 'role'> & { role?: Role }
-
 export interface BlogSessionData {
-  user?: StoredSessionUser
+  user?: SessionUser
   pendingOtpUser?: PendingOtpUser
   otpFailCount?: number
   csrfToken?: string
@@ -56,16 +54,22 @@ export interface BlogSession {
   get<Key extends keyof BlogSessionData>(name: Key): BlogSessionData[Key] | undefined
   set<Key extends keyof BlogSessionData>(name: Key, value: BlogSessionData[Key]): void
   unset(name: keyof BlogSessionData): void
+  cacheCsrfToken(token: string): void
+  touch(): void
+  isDirty(): boolean
+  markClean(): void
+  rotateIdentity(user: SessionUser, absoluteExpiry: number): void
+  clear(): void
 }
 
-function isSessionUser(value: unknown): value is StoredSessionUser {
+function isSessionUser(value: unknown): value is SessionUser {
   return (
     isRecord(value) &&
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.email === 'string' &&
     (typeof value.website === 'string' || value.website === null) &&
-    (value.role === undefined || isRole(value.role))
+    isRole(value.role)
   )
 }
 
@@ -114,11 +118,13 @@ function sessionDataFromRecord(raw: Record<string, unknown>): BlogSessionData {
   return data
 }
 
-function createBlogSession(initialData: BlogSessionData = {}, id = ''): BlogSession {
+function createBlogSession(initialData: BlogSessionData = {}, initialId = ''): BlogSession {
   let current: BlogSessionData = { ...initialData }
+  let currentId = initialId
+  let dirty = false
   return {
     get id() {
-      return id
+      return currentId
     },
     get data() {
       return { ...current }
@@ -128,9 +134,40 @@ function createBlogSession(initialData: BlogSessionData = {}, id = ''): BlogSess
     },
     set<Key extends keyof BlogSessionData>(name: Key, value: BlogSessionData[Key]): void {
       current[name] = value
+      dirty = true
     },
     unset(name: keyof BlogSessionData): void {
       delete current[name]
+      dirty = true
+    },
+    cacheCsrfToken(token: string) {
+      current.csrfToken = token
+    },
+    touch() {
+      dirty = true
+    },
+    isDirty() {
+      return dirty
+    },
+    markClean() {
+      dirty = false
+    },
+    rotateIdentity(user: SessionUser, absoluteExpiry: number): void {
+      const csrfToken = current.csrfToken
+      current = { user, absoluteExpiry }
+      if (csrfToken !== undefined) {
+        current.csrfToken = csrfToken
+      }
+      currentId = crypto.randomUUID()
+      dirty = true
+    },
+    clear() {
+      const csrfToken = current.csrfToken
+      current = {}
+      if (csrfToken !== undefined) {
+        current.csrfToken = csrfToken
+      }
+      dirty = true
     },
   }
 }
@@ -183,6 +220,7 @@ export async function commitSession(session: BlogSession, options?: { maxAge?: n
   const expires = new Date(Date.now() + maxAge * 1000)
   const id = session.id || crypto.randomUUID()
   await writeSession(id, session.data, expires)
+  session.markClean()
   return sessionCookie.serializeValue(id, maxAge)
 }
 
@@ -190,6 +228,8 @@ export async function destroySession(session: BlogSession): Promise<string> {
   if (session.id) {
     await deleteSessionById(requireDb(), session.id)
   }
+  session.clear()
+  session.markClean()
   return sessionCookie.serializeExpired()
 }
 

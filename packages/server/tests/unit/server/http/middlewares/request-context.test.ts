@@ -46,7 +46,7 @@ describe('requestContextMiddleware', () => {
     const user = adminUser()
     const session = makeSession({ user })
     if (options.presetCsrfToken !== false) {
-      session.set('csrfToken', 'preset-token')
+      session.cacheCsrfToken('preset-token')
     }
     resolveSessionContext.mockImplementation(async () =>
       unsafeCast<never>({ session, user, dirty: false, ...sessionCtx }),
@@ -77,7 +77,7 @@ describe('requestContextMiddleware', () => {
     expect(captured?.requestFacts).toMatchObject({ path: '/posts/x' })
     expect(captured?.db).toBe(fakeDb)
     expect(captured?.cspNonce).toEqual(expect.any(String))
-    expect(typeof captured?.markSessionDirty).toBe('function')
+    expect(typeof captured?.session.isDirty).toBe('function')
   })
 
   it('pins the settings bundle and localization from ONE snapshot capture', async () => {
@@ -116,10 +116,10 @@ describe('requestContextMiddleware', () => {
     expect(resolveAppLocalization().locale).toBe('en-US')
   })
 
-  it('sets Set-Cookie when the handler marks the session dirty', async () => {
+  it('sets Set-Cookie when the handler mutates the session', async () => {
     const { app } = await buildApp()
     app.get('/', (c) => {
-      c.var.requestContext.markSessionDirty()
+      c.var.requestContext.session.set('csrfToken', 'new-csrf')
       return c.json({ ok: true })
     })
     const res = await app.request('/', { headers: sessionCookie })
@@ -320,10 +320,10 @@ describe('requestContextMiddleware', () => {
     expect(res.headers.getSetCookie().some((cookie) => cookie.startsWith('__csrf='))).toBe(true)
   })
 
-  it('anonymous request can still commit when the route marks the session dirty (OTP/setup explicit flows)', async () => {
+  it('anonymous request can still commit when the route mutates the session (OTP/setup explicit flows)', async () => {
     const { app } = await buildApp()
     app.post('/', (c) => {
-      c.var.requestContext.markSessionDirty()
+      c.var.requestContext.session.set('otpFailCount', 1)
       return c.json({ ok: true })
     })
     const res = await app.request('/', { method: 'POST' })

@@ -66,7 +66,6 @@ const verifyToken = implementPublic(accountSetupContract).verifyToken.handler(
     }
     context.session.set('setupTokenVerified', true)
     context.session.set('setupTokenVerifiedFor', setupTokenFingerprint(input.token))
-    context.markSessionDirty()
     return { kind: 'verified' }
   },
 )

@@ -49,6 +49,14 @@ function payload(result: ReturnType<typeof toClientActionResult>): Record<string
   return unwrapped
 }
 
+type AuthDescriptor = Extract<AuthFlowOutput, { descriptor?: unknown }>['descriptor']
+function mustDescriptor(d: AuthDescriptor): NonNullable<AuthDescriptor> {
+  if (!d) {
+    throw new Error('expected descriptor')
+  }
+  return d
+}
+
 describe('toClientActionResult', () => {
   it('maps a redirect outcome without response headers', () => {
     const result = toClientActionResult({ type: 'redirect', to: '/admin' }, catalog)
@@ -60,7 +68,7 @@ describe('toClientActionResult', () => {
 
   it('maps an error outcome and keeps the descriptor in the payload', () => {
     const data = payload(toClientActionResult(tooShort, catalog))
-    expect(data.error).toBe(authFlowMessage(tooShort.message, tooShort.descriptor, locale))
+    expect(data.error).toBe(authFlowMessage(mustDescriptor(tooShort.descriptor), locale))
     expect(data.errorDescriptor).toEqual(tooShort.descriptor)
     expect(data).not.toHaveProperty('message')
   })
@@ -71,10 +79,10 @@ describe('toClientActionResult', () => {
       messages: { ...uiMessagesFor('en-US'), ...serverMessagesFor('en-US') },
     }
     expect(payload(toClientActionResult(tooShort, enCatalog)).error).toBe(
-      authFlowMessage(tooShort.message, tooShort.descriptor, 'en-US'),
+      authFlowMessage(mustDescriptor(tooShort.descriptor), 'en-US'),
     )
     expect(payload(toClientActionResult(tooLong, catalog)).error).toBe(
-      authFlowMessage(tooLong.message, tooLong.descriptor, locale),
+      authFlowMessage(mustDescriptor(tooLong.descriptor), locale),
     )
   })
 
@@ -82,7 +90,7 @@ describe('toClientActionResult', () => {
     const emptyCatalog = { locale, messages: {} }
     const data = payload(toClientActionResult(invalidToken, emptyCatalog))
     expect(data.error).toBe('auth.signin.error.invalidToken')
-    expect(data.error).not.toBe(authFlowMessage(invalidToken.message, invalidToken.descriptor, locale))
+    expect(data.error).not.toBe(authFlowMessage(mustDescriptor(invalidToken.descriptor), locale))
   })
 
   it('keeps the raw message when no descriptor is present', () => {

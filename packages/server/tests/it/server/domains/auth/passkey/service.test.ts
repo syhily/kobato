@@ -680,11 +680,6 @@ describe('passkey — passkey login method blocks password login', () => {
     await seedUser({ email: 'forced@example.com', loginMethod: 'passkey' })
 
     const { handleCredentialLogin } = await import('@kobato/server/domains/auth/services/credential')
-    const formData = new FormData()
-    formData.set('email', 'forced@example.com')
-    formData.set('password', 'Password123!')
-
-    const markSessionDirty = vi.fn()
     const result = await handleCredentialLogin(
       {
         db,
@@ -696,10 +691,9 @@ describe('passkey — passkey login method blocks password login', () => {
           unset: () => undefined,
         }),
         clientAddress: '127.0.0.1',
-        markSessionDirty,
+        request: new Request('http://localhost'),
       },
-      new Request('http://localhost'),
-      formData,
+      { email: 'forced@example.com', password: 'Password123!' },
       '/admin',
     )
 
@@ -708,7 +702,6 @@ describe('passkey — passkey login method blocks password login', () => {
       expect(result.descriptor).toMatchObject({ messageKey: 'auth.signin.error.passkeyRequired' })
     }
     expect(result.setCookie).toBeUndefined()
-    expect(markSessionDirty).not.toHaveBeenCalled()
   })
 })
 

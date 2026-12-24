@@ -17,7 +17,7 @@ import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
@@ -36,10 +36,7 @@ afterEach(async () => {
 
 let ipCounter = 0
 
-function ctxWithSession(
-  session: BlogSession,
-  opts: { clientAddress?: string; markSessionDirty?: () => void } = {},
-): HandlerContext {
+function ctxWithSession(session: BlogSession, opts: { clientAddress?: string } = {}): HandlerContext {
   ipCounter += 1
   const base = makePublicCtx({
     db,
@@ -49,7 +46,6 @@ function ctxWithSession(
   return {
     ...base,
     session,
-    markSessionDirty: opts.markSessionDirty ?? (() => base.markSessionDirty()),
   }
 }
 
@@ -123,38 +119,26 @@ describe('account setup controller — verifyToken', () => {
   it('verifies a valid token, stores the flag with the token fingerprint, and marks the session dirty', async () => {
     const token = await getSetupToken(db)
     const session = makeSession({ csrfToken: 'setup-csrf' })
-    const markSessionDirty = vi.fn()
-
-    const result = await call(
-      setupRouter.verifyToken,
-      { token },
-      { context: ctxWithSession(session, { markSessionDirty }) },
-    )
+    const result = await call(setupRouter.verifyToken, { token }, { context: ctxWithSession(session) })
 
     expect(result).toEqual({ kind: 'verified' })
     expect(session.data.setupTokenVerified).toBe(true)
     expect(session.data.setupTokenVerifiedFor).toBe(setupTokenFingerprint(token))
     expect(session.data).not.toHaveProperty('setupToken')
-    expect(markSessionDirty).toHaveBeenCalledTimes(1)
+    expect(session.isDirty()).toBe(true)
   })
 
   it('rejects a bogus token without touching the session', async () => {
     await getSetupToken(db)
     const session = makeSession({})
-    const markSessionDirty = vi.fn()
-
-    const result = await call(
-      setupRouter.verifyToken,
-      { token: 'bogus-token' },
-      { context: ctxWithSession(session, { markSessionDirty }) },
-    )
+    const result = await call(setupRouter.verifyToken, { token: 'bogus-token' }, { context: ctxWithSession(session) })
 
     expect(result).toMatchObject({
       kind: 'error',
       descriptor: { messageKey: 'auth.setup.error.tokenInvalid' },
     })
     expect(session.data.setupTokenVerified).toBeUndefined()
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(session.isDirty()).toBe(false)
   })
 
   it('requires a non-empty token before touching the database', async () => {
@@ -175,12 +159,10 @@ describe('account setup controller — verifyToken', () => {
       await tryKeyedRateLimit(`rate-limit:setup-verify:${ip}`, { windowSeconds: 3600, maxAttempts: 10 })
     }
     const session = makeSession({})
-    const markSessionDirty = vi.fn()
-
     const result = await call(
       setupRouter.verifyToken,
       { token: 'any-token' },
-      { context: ctxWithSession(session, { clientAddress: ip, markSessionDirty }) },
+      { context: ctxWithSession(session, { clientAddress: ip }) },
     )
 
     expect(result.kind).toBe('error')
@@ -188,7 +170,7 @@ describe('account setup controller — verifyToken', () => {
       descriptor: { messageKey: 'auth.setup.error.rateLimited' },
       status: 429,
     })
-    expect(markSessionDirty).not.toHaveBeenCalled()
+    expect(session.isDirty()).toBe(false)
     expect(session.data.setupTokenVerified).toBeUndefined()
   })
 })
@@ -232,9 +214,8 @@ describe('account setup controller — install', () => {
     })
 
     const session = verifiedSessionFor('expired-token')
-    const markSessionDirty = vi.fn()
     const result = await call(setupRouter.install, INSTALL_INPUT, {
-      context: ctxWithSession(session, { markSessionDirty }),
+      context: ctxWithSession(session),
     })
 
     expect(result).toMatchObject({
@@ -243,7 +224,7 @@ describe('account setup controller — install', () => {
     })
     expect(session.data.setupTokenVerified).toBeUndefined()
     expect(session.data.setupTokenVerifiedFor).toBeUndefined()
-    expect(markSessionDirty).toHaveBeenCalled()
+    expect(session.isDirty()).toBe(true)
     expect(await adminRows()).toHaveLength(0)
   })
 

@@ -85,7 +85,7 @@ async function beginAuthentication(challenge: string, email?: string): Promise<v
 }
 
 function ctx(session: BlogSession): SigninFlowContext {
-  return { db, session, clientAddress: CLIENT, markSessionDirty: () => undefined }
+  return { db, session, clientAddress: CLIENT, request: request() }
 }
 
 function request(): Request {
@@ -93,13 +93,6 @@ function request(): Request {
     method: 'POST',
     headers: { 'User-Agent': 'vitest' },
   })
-}
-
-function passkeyForm(credentialId = 'cred-1', challenge = 'challenge-1'): FormData {
-  const fd = new FormData()
-  fd.set('passkey_response', JSON.stringify({ id: credentialId }))
-  fd.set('passkey_challenge', challenge)
-  return fd
 }
 
 beforeEach(async () => {
@@ -119,7 +112,19 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
   it('refuses when the passkey feature is disabled', async () => {
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 
-    const result = await signInWithPasskey(ctx(makeSession({})), request(), passkeyForm(), '/admin')
+    const result = await signInWithPasskey(
+      ctx(makeSession({})),
+      {
+        response: JSON.stringify({
+          id: 'cred-1',
+          rawId: 'cred-1',
+          type: 'public-key',
+          response: { clientDataJSON: 'e30', authenticatorData: 'aaa', signature: 'sig' },
+        }),
+        challenge: 'challenge-1',
+      },
+      '/admin',
+    )
 
     expect(result).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.passkey.error.disabled' } })
     expect(swaMocks.verifyAuthenticationResponse).not.toHaveBeenCalled()
@@ -127,17 +132,17 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
   })
 
   it('refuses when the response or challenge field is missing', async () => {
-    const result = await signInWithPasskey(ctx(makeSession({})), request(), new FormData(), '/admin')
+    const result = await signInWithPasskey(ctx(makeSession({})), { response: '', challenge: '' }, '/admin')
 
     expect(result).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.passkey.error.responseMissing' } })
   })
 
   it('refuses a malformed JSON response', async () => {
-    const fd = new FormData()
-    fd.set('passkey_response', '{not-json')
-    fd.set('passkey_challenge', 'challenge-1')
-
-    const result = await signInWithPasskey(ctx(makeSession({})), request(), fd, '/admin')
+    const result = await signInWithPasskey(
+      ctx(makeSession({})),
+      { response: '{not-json', challenge: 'challenge-1' },
+      '/admin',
+    )
 
     expect(result).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.passkey.error.responseInvalid' } })
     expect(swaMocks.verifyAuthenticationResponse).not.toHaveBeenCalled()
@@ -146,10 +151,34 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
   it('refuses when the finish rate limit trips', async () => {
     setBlogSettingsBundleForTests(passkeyFinishBucket(1))
 
-    const first = await signInWithPasskey(ctx(makeSession({})), request(), passkeyForm('nope'), '/admin')
+    const first = await signInWithPasskey(
+      ctx(makeSession({})),
+      {
+        response: JSON.stringify({
+          id: 'cred-1',
+          rawId: 'cred-1',
+          type: 'public-key',
+          response: { clientDataJSON: 'e30', authenticatorData: 'aaa', signature: 'sig' },
+        }),
+        challenge: 'challenge-1',
+      },
+      '/admin',
+    )
     expect(first.type).toBe('error')
 
-    const result = await signInWithPasskey(ctx(makeSession({})), request(), passkeyForm('nope'), '/admin')
+    const result = await signInWithPasskey(
+      ctx(makeSession({})),
+      {
+        response: JSON.stringify({
+          id: 'cred-1',
+          rawId: 'cred-1',
+          type: 'public-key',
+          response: { clientDataJSON: 'e30', authenticatorData: 'aaa', signature: 'sig' },
+        }),
+        challenge: 'challenge-1',
+      },
+      '/admin',
+    )
 
     expect(result).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.signin.error.tooFrequent' } })
   })
@@ -174,7 +203,19 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
     )
 
     const session = makeSession({})
-    const result = await signInWithPasskey(ctx(session), request(), passkeyForm(), '/admin')
+    const result = await signInWithPasskey(
+      ctx(session),
+      {
+        response: JSON.stringify({
+          id: 'cred-1',
+          rawId: 'cred-1',
+          type: 'public-key',
+          response: { clientDataJSON: 'e30', authenticatorData: 'aaa', signature: 'sig' },
+        }),
+        challenge: 'challenge-1',
+      },
+      '/admin',
+    )
 
     expect(result.type).toBe('redirect')
     if (result.type !== 'redirect') {
@@ -211,7 +252,19 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
       unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({ verified: false }),
     )
 
-    const result = await signInWithPasskey(ctx(makeSession({})), request(), passkeyForm(), '/admin')
+    const result = await signInWithPasskey(
+      ctx(makeSession({})),
+      {
+        response: JSON.stringify({
+          id: 'cred-1',
+          rawId: 'cred-1',
+          type: 'public-key',
+          response: { clientDataJSON: 'e30', authenticatorData: 'aaa', signature: 'sig' },
+        }),
+        challenge: 'challenge-1',
+      },
+      '/admin',
+    )
 
     expect(result).toMatchObject({
       type: 'error',
@@ -226,7 +279,19 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
     await beginAuthentication('challenge-1')
     swaMocks.verifyAuthenticationResponse.mockRejectedValueOnce('boom')
 
-    const result = await signInWithPasskey(ctx(makeSession({})), request(), passkeyForm(), '/admin')
+    const result = await signInWithPasskey(
+      ctx(makeSession({})),
+      {
+        response: JSON.stringify({
+          id: 'cred-1',
+          rawId: 'cred-1',
+          type: 'public-key',
+          response: { clientDataJSON: 'e30', authenticatorData: 'aaa', signature: 'sig' },
+        }),
+        challenge: 'challenge-1',
+      },
+      '/admin',
+    )
 
     expect(result).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.passkey.error.verifyFailed' } })
   })

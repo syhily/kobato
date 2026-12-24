@@ -3,7 +3,6 @@ import { generateAuthenticationOptions } from '@kobato/server/domains/auth/passk
 import { signInWithPasskey } from '@kobato/server/domains/auth/passkey/signin'
 import {
   authFlowContext,
-  authFlowFormData,
   safeActionRedirect,
   authFlowOutputOf,
 } from '@kobato/server/http/controllers/account/auth-shared'
@@ -25,8 +24,7 @@ const authBegin = implementPublic(passkeyContract)
 const authFinish = implementPublic(passkeyContract).authFinish.handler(async ({ input, context }) => {
   const result = await signInWithPasskey(
     authFlowContext(context),
-    context.request,
-    authFlowFormData({ passkey_response: input.response, passkey_challenge: input.challenge }),
+    { response: input.response, challenge: input.challenge },
     safeActionRedirect(input.redirectTo, context),
   )
   return authFlowOutputOf(result, context)

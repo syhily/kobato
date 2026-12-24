@@ -8,9 +8,8 @@ import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
 import {
   authFlowError,
   authFlowSuccess,
-  formFieldString,
   type AuthFlowResult,
-  type SigninFlowContext,
+  type AuthFlowContext,
 } from '@kobato/server/domains/auth/services/shared'
 import { issueOtpToken, verifyOtpToken } from '@kobato/server/domains/auth/verification-tokens'
 import { sendSignInOtp } from '@kobato/server/infra/email/sender'
@@ -38,13 +37,12 @@ export function readLivePendingOtp(session: BlogSession): { pending: PendingOtpU
   return { pending, expired: false }
 }
 
-function clearPendingOtp(ctx: SigninFlowContext): void {
+function clearPendingOtp(ctx: AuthFlowContext): void {
   ctx.session.unset('pendingOtpUser')
   ctx.session.unset('otpFailCount')
-  ctx.markSessionDirty()
 }
 
-function parsePendingUserId(ctx: SigninFlowContext, pendingOtpUser: PendingOtpUser): number | null {
+function parsePendingUserId(ctx: AuthFlowContext, pendingOtpUser: PendingOtpUser): number | null {
   try {
     return idFromString(pendingOtpUser.userId)
   } catch {
@@ -70,7 +68,7 @@ async function sendOtpSafely(
 }
 
 async function issueAndSendOtp(
-  ctx: SigninFlowContext,
+  ctx: AuthFlowContext,
   request: Request,
   dbUser: { id: number; name: string; email: string; role: string | null },
   { resend }: { resend: boolean },
@@ -97,7 +95,6 @@ async function issueAndSendOtp(
     sentAt: Date.now(),
   })
   session.set('otpFailCount', 0)
-  ctx.markSessionDirty()
 
   recordAuditEvent({
     action: 'otp_sent',
@@ -113,12 +110,11 @@ async function issueAndSendOtp(
 }
 
 export async function sendOtpAndStageSession(
-  ctx: SigninFlowContext,
-  request: Request,
+  ctx: AuthFlowContext,
   dbUser: { id: number; name: string; email: string; role: string | null },
   redirectTo: string,
 ): Promise<AuthFlowResult> {
-  const failure = await issueAndSendOtp(ctx, request, dbUser, { resend: false })
+  const failure = await issueAndSendOtp(ctx, ctx.request, dbUser, { resend: false })
   if (failure) {
     return failure
   }
@@ -128,7 +124,7 @@ export async function sendOtpAndStageSession(
   }
 }
 
-export async function handleOtpCancel(ctx: SigninFlowContext, redirectTo: string): Promise<AuthFlowResult> {
+export async function handleOtpCancel(ctx: AuthFlowContext, redirectTo: string): Promise<AuthFlowResult> {
   clearPendingOtp(ctx)
   return {
     type: 'redirect',
@@ -136,13 +132,8 @@ export async function handleOtpCancel(ctx: SigninFlowContext, redirectTo: string
   }
 }
 
-export async function handleOtpVerify(
-  ctx: SigninFlowContext,
-  request: Request,
-  formData: FormData,
-  redirectTo: string,
-): Promise<AuthFlowResult> {
-  const { db, session, clientAddress } = ctx
+export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redirectTo: string): Promise<AuthFlowResult> {
+  const { db, session, clientAddress, request } = ctx
   const pendingOtpUser = session.get('pendingOtpUser')
   if (!pendingOtpUser) {
     return authFlowError('auth.otp.error.notStarted')
@@ -161,13 +152,12 @@ export async function handleOtpVerify(
     return authFlowError('auth.otp.error.stateInvalid')
   }
 
-  const otpCode = formFieldString(formData, 'otp_code')
+  const otpCode = code.trim()
   const result = await verifyOtpToken(db, userId, otpCode)
 
   if (result === null) {
     const failCount = (session.get('otpFailCount') ?? 0) + 1
     session.set('otpFailCount', failCount)
-    ctx.markSessionDirty()
     if (failCount >= 3) {
       clearPendingOtp(ctx)
       recordAuditEvent({
@@ -206,7 +196,7 @@ export async function handleOtpVerify(
   return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
 }
 
-export async function handleOtpResend(ctx: SigninFlowContext, request: Request): Promise<AuthFlowResult> {
+export async function handleOtpResend(ctx: AuthFlowContext): Promise<AuthFlowResult> {
   const { db, session } = ctx
   const pendingOtpUser = session.get('pendingOtpUser')
   if (!pendingOtpUser) {
@@ -223,7 +213,7 @@ export async function handleOtpResend(ctx: SigninFlowContext, request: Request):
     return authFlowError('auth.otp.error.accountInvalid')
   }
 
-  const failure = await issueAndSendOtp(ctx, request, dbUser, { resend: true })
+  const failure = await issueAndSendOtp(ctx, ctx.request, dbUser, { resend: true })
   if (failure) {
     return failure
   }

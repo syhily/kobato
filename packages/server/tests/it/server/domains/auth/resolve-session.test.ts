@@ -1,9 +1,4 @@
-import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSessionData } from '@kobato/server/domains/auth/session-storage'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
-import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { resolveSessionContext } from '@kobato/server/domains/auth/primitives'
 import { buildSessionWithSid, commitSession } from '@kobato/server/domains/auth/session-storage'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -16,32 +11,12 @@ beforeEach(async () => {
   await clearAllTables(db)
 })
 
-async function seedUser(overrides: Record<string, unknown> = {}) {
-  const [row] = await db
-    .insert(userTable)
-    .values({
-      name: 'legacy',
-      email: 'legacy@example.com',
-      password: 'hashed',
-      role: 'admin',
-      ...overrides,
-    })
-    .returning()
-  return row!
-}
-
-let sidCounter = 0
-async function sessionCookie(
-  data: BlogSessionData,
-  opts: { userId?: number | null } = {},
+async function writeSessionWithRawData(
+  rawData: (typeof sessionTable.$inferInsert)['data'],
 ): Promise<{ cookie: string; sid: string }> {
-  sidCounter += 1
-  const sid = `test-sid-${sidCounter}`
+  const sid = crypto.randomUUID()
   const setCookie = await commitSession(buildSessionWithSid(sid, {}))
-  await db
-    .update(sessionTable)
-    .set({ data, userId: opts.userId ?? null })
-    .where(eq(sessionTable.id, sid))
+  await db.update(sessionTable).set({ data: rawData }).where(eq(sessionTable.id, sid))
   return { cookie: setCookie.split(';')[0]!, sid }
 }
 
@@ -49,39 +24,17 @@ function requestWithCookie(cookie: string): Request {
   return new Request('http://localhost/', { headers: { Cookie: cookie } })
 }
 
-function legacyUser(id: string, name = 'legacy', email = 'legacy@example.com') {
-  return unsafeCast<BlogSessionData['user']>({ id, name, email, website: null })
-}
-
-describe('auth/primitives — resolveSessionContext (real session storage + db)', () => {
-  it('returns dirty=true when upgrading a legacy session without role', async () => {
-    const u = await seedUser()
-    const { cookie } = await sessionCookie({ user: legacyUser(String(u.id)) }, { userId: u.id })
-
-    const result = await resolveSessionContext(db, requestWithCookie(cookie))
-
-    expect(result.dirty).toBe(true)
-    expect(result.user).toEqual({
-      id: String(u.id),
-      name: u.name,
-      email: u.email,
-      website: u.link,
-      role: u.role,
+describe('auth/primitives — resolveSessionContext', () => {
+  it('ignores a stored session whose user lacks a valid role instead of upgrading it from the database', async () => {
+    const { cookie } = await writeSessionWithRawData({
+      user: { id: '1', name: 'legacy', email: 'legacy@example.com', website: null },
     })
-    expect(result.session.get('user')).toEqual(result.user)
-  })
-
-  it('returns dirty=true when clearing a legacy session for a demoted/gone user', async () => {
-    const { cookie } = await sessionCookie({ user: legacyUser('999999') })
-
     const result = await resolveSessionContext(db, requestWithCookie(cookie))
-
-    expect(result.dirty).toBe(true)
     expect(result.user).toBeUndefined()
     expect(result.session.get('user')).toBeUndefined()
   })
 
-  it('returns dirty=false for a modern session that already has role (no db lookup)', async () => {
+  it('resolves a valid modern session without dirtying it', async () => {
     const modernUser = {
       id: '999999',
       name: 'modern',
@@ -89,10 +42,8 @@ describe('auth/primitives — resolveSessionContext (real session storage + db)'
       website: null,
       role: 'admin' as const,
     }
-    const { cookie, sid } = await sessionCookie({ user: modernUser })
-
+    const { cookie, sid } = await writeSessionWithRawData({ user: modernUser })
     const result = await resolveSessionContext(db, requestWithCookie(cookie))
-
     expect(result.dirty).toBe(false)
     expect(result.user).toEqual(modernUser)
 
@@ -100,25 +51,18 @@ describe('auth/primitives — resolveSessionContext (real session storage + db)'
     expect(row!.lastActiveAt).not.toBeNull()
   })
 
-  it('returns dirty=true and clears user when the back-compat lookup throws', async () => {
-    const u = await seedUser()
-    const { cookie } = await sessionCookie({ user: legacyUser(String(u.id)) }, { userId: u.id })
-    const brokenDb = unsafeCast<Database>({
-      select: () => {
-        throw new Error('connection lost')
-      },
+  it('clears an expired session user and marks the context dirty', async () => {
+    const { cookie } = await writeSessionWithRawData({
+      user: { id: '1', name: 'admin', email: 'a@e.com', website: null, role: 'admin' },
+      absoluteExpiry: Date.now() - 1000,
     })
-
-    const result = await resolveSessionContext(brokenDb, requestWithCookie(cookie))
-
-    expect(result.dirty).toBe(true)
+    const result = await resolveSessionContext(db, requestWithCookie(cookie))
     expect(result.user).toBeUndefined()
-    expect(result.session.get('user')).toBeUndefined()
+    expect(result.dirty).toBe(true)
   })
 
   it('returns dirty=false for an anonymous request', async () => {
     const result = await resolveSessionContext(db, new Request('http://localhost/'))
-
     expect(result.dirty).toBe(false)
     expect(result.user).toBeUndefined()
   })

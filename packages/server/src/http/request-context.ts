@@ -16,7 +16,6 @@ export interface HandlerContext {
   cspNonce: string
   readonly settings: BlogSettingsBundle | null
   readonly localization: AppLocalization
-  markSessionDirty: () => void
 }
 
 export type AuthedHandlerContext = Omit<HandlerContext, 'viewer'> & {

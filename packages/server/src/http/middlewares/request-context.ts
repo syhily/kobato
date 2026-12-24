@@ -35,11 +35,7 @@ export async function deriveRequestContext(input: {
   const { request } = input
   const db = getDb()
 
-  let dirty = false
   const sessionCtx = await resolveSessionContext(db, request)
-  if (sessionCtx.dirty) {
-    dirty = true
-  }
 
   const rawUrl = new URL(request.url)
   const appSnapshot = createLazyAppSnapshot()
@@ -59,11 +55,8 @@ export async function deriveRequestContext(input: {
     get localization() {
       return appSnapshot().localization
     },
-    markSessionDirty() {
-      dirty = true
-    },
   }
-  return { requestContext, isSessionDirty: () => dirty }
+  return { requestContext, isSessionDirty: () => sessionCtx.dirty || requestContext.session.isDirty() }
 }
 
 export interface RequestContextMiddlewareOptions {
@@ -87,19 +80,19 @@ export function createRequestContextMiddleware(options: RequestContextMiddleware
     if (sessionCookieValue) {
       const tokenBefore = requestContext.session.get('csrfToken')
       ensureCsrfToken(requestContext.session)
-      if (requestContext.session.get('csrfToken') !== tokenBefore) {
-        requestContext.markSessionDirty()
+      if (tokenBefore !== requestContext.session.get('csrfToken')) {
+        requestContext.session.touch()
       }
     } else {
       const csrfCookie = parseCookieValue(cookieHeader ?? '', CSRF_COOKIE_NAME)
       if (csrfCookie !== null && isCsrfCookieValue(csrfCookie)) {
-        requestContext.session.set('csrfToken', deriveStatelessCsrfToken(csrfCookie))
+        requestContext.session.cacheCsrfToken(deriveStatelessCsrfToken(csrfCookie))
       } else if (
         (SAFE_METHODS.has(c.req.method) && !isCookieExemptPath(c.req.path)) ||
         isPublicReadRpcPath(c.req.path)
       ) {
         const fresh = mintCsrfCookieValue()
-        requestContext.session.set('csrfToken', deriveStatelessCsrfToken(fresh))
+        requestContext.session.cacheCsrfToken(deriveStatelessCsrfToken(fresh))
         csrfCookieToSet = buildCsrfCookieHeader(fresh)
       }
     }

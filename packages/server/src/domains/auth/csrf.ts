@@ -13,7 +13,7 @@ export const CSRF_COOKIE_NAME = '__csrf'
 
 function generateAndStore(session: BlogSession): string {
   const token = randomBytes(32).toString('hex')
-  session.set(CSRF_SESSION_KEY, token)
+  session.cacheCsrfToken(token)
   return token
 }
 

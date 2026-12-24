@@ -1,6 +1,5 @@
-import type { AuthFlowResult, SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
+import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import { verifyAuthenticationResponse } from '@kobato/server/domains/auth/passkey/service'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
@@ -9,24 +8,20 @@ import { DomainError } from '@kobato/server/infra/http/errors'
 import { tryPasskeyAuthFinishRateLimit } from '@kobato/server/infra/rate-limit'
 
 export async function signInWithPasskey(
-  ctx: SigninFlowContext,
-  request: Request,
-  formData: FormData,
+  ctx: AuthFlowContext,
+  input: { response: string; challenge: string },
   redirectTo: string,
 ): Promise<AuthFlowResult> {
-  const { db, session, clientAddress } = ctx
+  const { db, session, clientAddress, request } = ctx
   if (!isPasskeyEnabled()) {
     return authFlowError('auth.passkey.error.disabled')
   }
-  const rawResponse = formData.get('passkey_response')
-  const rawChallenge = formData.get('passkey_challenge')
-  if (!rawResponse || typeof rawResponse !== 'string' || !rawChallenge || typeof rawChallenge !== 'string') {
+  const rawChallenge = input.challenge.trim()
+  if (!input.response.trim() || !rawChallenge) {
     return authFlowError('auth.passkey.error.responseMissing')
   }
-  let response: unknown
-  try {
-    response = JSON.parse(rawResponse)
-  } catch {
+  const response = parseAuthenticationResponse(input.response)
+  if (response === null) {
     return authFlowError('auth.passkey.error.responseInvalid')
   }
   const limit = await tryPasskeyAuthFinishRateLimit(clientAddress)
@@ -34,9 +29,6 @@ export async function signInWithPasskey(
     return authFlowError('auth.signin.error.tooFrequent')
   }
   try {
-    if (!isAuthenticationResponsePayload(response)) {
-      return authFlowError('auth.passkey.error.responseInvalid')
-    }
     const result = await verifyAuthenticationResponse(db, response, rawChallenge)
     const established = await establishLoginSession(db, session, result.user, request, clientAddress, {
       authMethod: 'passkey',
@@ -53,8 +45,49 @@ export async function signInWithPasskey(
   }
 }
 
-type AuthenticationPayload = Parameters<typeof verifyAuthenticationResponse>[1]
+import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
 
-function isAuthenticationResponsePayload(value: unknown): value is AuthenticationPayload {
-  return isRecord(value)
+export function parseAuthenticationResponse(raw: string): AuthenticationResponseJSON | null {
+  let value: unknown
+  try {
+    value = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('id' in value) ||
+    !('rawId' in value) ||
+    !('type' in value) ||
+    !('response' in value) ||
+    typeof value.id !== 'string' ||
+    typeof value.rawId !== 'string' ||
+    value.type !== 'public-key' ||
+    typeof value.response !== 'object' ||
+    value.response === null ||
+    !('clientDataJSON' in value.response) ||
+    !('authenticatorData' in value.response) ||
+    !('signature' in value.response) ||
+    typeof value.response.clientDataJSON !== 'string' ||
+    typeof value.response.authenticatorData !== 'string' ||
+    typeof value.response.signature !== 'string'
+  ) {
+    return null
+  }
+  const response: AuthenticationResponseJSON['response'] & { userHandle?: string } = {
+    clientDataJSON: value.response.clientDataJSON,
+    authenticatorData: value.response.authenticatorData,
+    signature: value.response.signature,
+  }
+  if ('userHandle' in value.response && typeof value.response.userHandle === 'string') {
+    response.userHandle = value.response.userHandle
+  }
+  return {
+    id: value.id,
+    rawId: value.rawId,
+    type: 'public-key',
+    response,
+    clientExtensionResults: {},
+  }
 }

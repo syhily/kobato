@@ -19,7 +19,7 @@ import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
 import { call } from '@orpc/server'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
@@ -39,10 +39,7 @@ afterEach(async () => {
 
 let ipCounter = 0
 
-function ctxWithSession(
-  session: BlogSession,
-  opts: { url?: string; markSessionDirty?: () => void } = {},
-): HandlerContext {
+function ctxWithSession(session: BlogSession, opts: { url?: string } = {}): HandlerContext {
   ipCounter += 1
   const base = makePublicCtx({
     db,
@@ -53,7 +50,6 @@ function ctxWithSession(
     ...base,
     session,
     viewer: userSession(session) ?? null,
-    markSessionDirty: opts.markSessionDirty ?? (() => base.markSessionDirty()),
   }
 }
 
@@ -177,7 +173,6 @@ describe('account auth controller — status', () => {
   })
 
   it('marks the session dirty and redirects to a clean signin once the pending OTP expired', async () => {
-    const markSessionDirty = vi.fn()
     const session = makeSession({})
     session.set('pendingOtpUser', {
       userId: '1',
@@ -189,11 +184,11 @@ describe('account auth controller — status', () => {
     const result = await call(
       authRouter.status,
       { ...STATUS_INPUT, redirectTo: '/admin/posts' },
-      { context: ctxWithSession(session, { markSessionDirty }) },
+      { context: ctxWithSession(session) },
     )
 
     expect(result).toEqual({ kind: 'redirect', to: '/admin/signin?redirect_to=%2Fadmin%2Fposts' })
-    expect(markSessionDirty).toHaveBeenCalledTimes(1)
+    expect(session.isDirty()).toBe(true)
     expect(session.get('pendingOtpUser')).toBeUndefined()
     expect(session.get('otpFailCount')).toBeUndefined()
   })

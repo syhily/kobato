@@ -12,7 +12,6 @@ import type {
   ListingPostCard,
   SidebarPostLink,
 } from '@kobato/api/floor/catalog/model'
-import type { KobatoInklingLabelTable } from '@kobato/api/floor/i18n/inkling-labels/en-US'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { detailPageCommentsSchema } from '@kobato/api/contracts/public/comments'
@@ -63,13 +62,9 @@ export type ContentBootstrapInput = z.input<typeof contentBootstrapInputSchema>
 
 const uiMessageCatalogSchema: z.ZodType<Readonly<Record<string, string>>> = z.record(z.string(), verbatimStringSchema)
 
-function isLabelTable(table: Record<string, string>): table is KobatoInklingLabelTable {
-  return Object.keys(table).length > 0
-}
-
 const inklingLabelTableSchema = z
   .record(z.string(), verbatimStringSchema)
-  .refine(isLabelTable, 'malformed inkling label table')
+  .refine((table) => Object.keys(table).length > 0, 'malformed inkling label table')
 
 export const contentBootstrapI18nSchema = z.object({
   locale: z.enum(SUPPORTED_LOCALES),

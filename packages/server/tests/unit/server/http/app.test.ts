@@ -138,7 +138,6 @@ describe('createApiApp', () => {
       cspNonce: 'test-csp-nonce',
       settings: snapshot().settings,
       localization: snapshot().localization,
-      markSessionDirty: () => undefined,
     }
     const app = await makeApp(requestContext)
     const res = await matchRpc(app)

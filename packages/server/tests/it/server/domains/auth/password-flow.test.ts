@@ -77,7 +77,7 @@ async function auditRowsFor(action: string) {
 }
 
 function flowCtx(session: BlogSession): SigninFlowContext {
-  return { db, session, clientAddress: CLIENT, markSessionDirty: vi.fn() }
+  return { db, session, clientAddress: CLIENT, request: request() }
 }
 
 function request(): Request {
@@ -85,14 +85,6 @@ function request(): Request {
     method: 'POST',
     headers: { 'User-Agent': 'vitest' },
   })
-}
-
-function formWith(fields: Record<string, string>): FormData {
-  const fd = new FormData()
-  for (const [key, value] of Object.entries(fields)) {
-    fd.set(key, value)
-  }
-  return fd
 }
 
 const mail = await createCaptureMailFixture()
@@ -140,9 +132,17 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     setBlogSettingsBundleForTests(withResetBucket(1))
     await seedUser({ email: 'a@example.com' })
 
-    await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'a@example.com' }), resetDeps)
+    await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'a@example.com',
+      resetDeps,
+    )
 
-    const result = await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'a@example.com' }), resetDeps)
+    const result = await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'a@example.com',
+      resetDeps,
+    )
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     expect(await mail.noMessage()).toBe(true)
@@ -154,13 +154,15 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     setBlogSettingsBundleForTests(withResetBucket(1))
     await seedUser({ email: 'a@example.com' })
 
-    await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'a@example.com' }), resetDeps)
+    await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'a@example.com',
+      resetDeps,
+    )
 
     const result = await requestPasswordReset(
-      db,
-      '198.51.100.9',
-      request(),
-      formWith({ email: 'a@example.com' }),
+      { db, session: makeSession({}), clientAddress: '198.51.100.9', request: request() },
+      'a@example.com',
       resetDeps,
     )
 
@@ -170,7 +172,11 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
   })
 
   it('skips the per-email bucket when the form has no email', async () => {
-    const result = await requestPasswordReset(db, CLIENT, request(), formWith({}), resetDeps)
+    const result = await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      '',
+      resetDeps,
+    )
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     expect(__rateLimitKeysForTests().some((key) => key.includes('password-reset-email'))).toBe(false)
@@ -180,7 +186,11 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
   it('issues one real token, sends one email, and audits once for an existing user', async () => {
     const userId = await seedUser({ email: 'vis@example.com' })
 
-    const result = await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'vis@example.com' }), resetDeps)
+    const result = await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'vis@example.com',
+      resetDeps,
+    )
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
 
@@ -214,7 +224,11 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     mail.applyCaptureMail()
     await seedUser({ email: 'vis@example.com' })
 
-    await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'vis@example.com' }), resetDeps)
+    await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'vis@example.com',
+      resetDeps,
+    )
 
     const url = await resetLinkFromMail()
     expect(url.pathname).toBe('/admin/signin')
@@ -223,10 +237,8 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
 
   it('stays silent for an unknown email (enumeration-safe)', async () => {
     const result = await requestPasswordReset(
-      db,
-      CLIENT,
-      request(),
-      formWith({ email: 'ghost@example.com' }),
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'ghost@example.com',
       resetDeps,
     )
 
@@ -239,7 +251,11 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
   it('stays silent for a deleted user', async () => {
     await seedUser({ email: 'gone@example.com', deletedAt: new Date() })
 
-    const result = await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'gone@example.com' }), resetDeps)
+    const result = await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'gone@example.com',
+      resetDeps,
+    )
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     expect(await db.select().from(verification)).toHaveLength(0)
@@ -250,7 +266,11 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     const userId = await seedUser({ email: 'anon@example.com', role: null, password: '' })
     hasApprovedComments.mockResolvedValue(false)
 
-    const result = await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'anon@example.com' }), resetDeps)
+    const result = await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'anon@example.com',
+      resetDeps,
+    )
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     expect(hasApprovedComments).toHaveBeenCalledWith(db, userId)
@@ -265,7 +285,11 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     const userId = await seedUser({ email: 'anon@example.com', role: null, password: '' })
     hasApprovedComments.mockResolvedValue(true)
 
-    const result = await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'anon@example.com' }), resetDeps)
+    const result = await requestPasswordReset(
+      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      'anon@example.com',
+      resetDeps,
+    )
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     const awaited2 = await userRow(userId)
@@ -280,18 +304,14 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
 })
 
 describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () => {
-  const validForm = (token: string) => formWith({ reset_token: token, password: 'LongEnough1' })
-
   it('rejects a short password before consuming the token', async () => {
     const userId = await seedUser()
     const { token } = issueResetToken(db, userId)
 
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      formWith({ reset_token: token, password: 'Sh0rt' }),
+      { token: token, password: 'Sh0rt', purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(result.type).toBe('error')
@@ -310,10 +330,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      formWith({ reset_token: token, password: 'alllowercase1' }),
+      { token: token, password: 'alllowercase1', purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(result).toMatchObject({
@@ -326,10 +344,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
   it('returns 链接无效或已过期 when the token does not consume', async () => {
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      validForm('bogus-token'),
+      { token: 'bogus-token', password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(result).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.signin.error.invalidToken' } })
@@ -342,10 +358,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      validForm(token),
+      { token: token, password: 'LongEnough1', purpose: 'author-invite' },
       '/admin',
-      'author-invite',
     )
 
     expect(result.type).toBe('redirect')
@@ -357,19 +371,15 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const wrongPurpose = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      validForm(token),
+      { token: token, password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(wrongPurpose).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.signin.error.invalidToken' } })
     const retry = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      validForm(token),
+      { token: token, password: 'LongEnough1', purpose: 'author-invite' },
       '/admin',
-      'author-invite',
     )
     expect(retry).toMatchObject({ type: 'error', descriptor: { messageKey: 'auth.signin.error.invalidToken' } })
   })
@@ -395,10 +405,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      validForm(token),
+      { token: token, password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(result.type).toBe('redirect')
@@ -441,10 +449,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      validForm(token),
+      { token: token, password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(result.type).toBe('redirect')
@@ -463,10 +469,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      formWith({ reset_token: token, password: `${'Aa1'.repeat(24)}x` }),
+      { token: token, password: `${'Aa1'.repeat(24)}x`, purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(result.type).toBe('error')
@@ -491,10 +495,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
       const result = await resetPasswordWithToken(
         flowCtx(makeSession({})),
-        request(),
-        validForm(token),
+        { token: token, password: 'LongEnough1', purpose: 'password-reset' },
         '/admin',
-        'password-reset',
       )
 
       expect(result.type).toBe('redirect')
@@ -514,10 +516,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const result = await resetPasswordWithToken(
       flowCtx(makeSession({})),
-      request(),
-      validForm(token),
+      { token: token, password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
-      'password-reset',
     )
 
     expect(result).toMatchObject({

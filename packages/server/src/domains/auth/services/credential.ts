@@ -1,4 +1,4 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
 
 import { findUserByEmail, verifyUserPassword } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
@@ -6,54 +6,31 @@ import { isPasskeySigninUser } from '@kobato/server/domains/auth/passkey/gate'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'
 import { signInSchema } from '@kobato/server/domains/auth/schema'
 import { sendOtpAndStageSession } from '@kobato/server/domains/auth/services/otp'
-import {
-  authFlowError,
-  formFieldString,
-  isMailLoginReady,
-  type AuthFlowResult,
-  type SigninFlowContext,
-} from '@kobato/server/domains/auth/services/shared'
+import { authFlowError, isMailLoginReady } from '@kobato/server/domains/auth/services/shared'
 import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 
-function parseLoginInput(formData: FormData): { email: string; password: string } | null {
-  const email = formFieldString(formData, 'email')
-  const password = formFieldString(formData, 'password')
-  const parsed = signInSchema.safeParse({ email, password })
-  return parsed.success ? parsed.data : null
-}
-
-async function checkLoginRateLimits(clientAddress: string, email: string): Promise<{ exceeded: boolean }> {
-  const [loginLimit, signInEmailLimit] = await Promise.all([
-    tryRateLimit(clientAddress),
-    trySignInByEmailRateLimit(email),
-  ])
-  return { exceeded: loginLimit.exceeded || signInEmailLimit.exceeded }
-}
-
-async function checkPasskeyMethod(db: Database, email: string): Promise<boolean> {
-  const existingUser = await findUserByEmail(db, email)
-  return isPasskeySigninUser(existingUser)
-}
-
 export async function handleCredentialLogin(
-  ctx: SigninFlowContext,
-  request: Request,
-  formData: FormData,
+  ctx: AuthFlowContext,
+  rawInput: { email: string; password: string },
   redirectTo: string,
 ): Promise<AuthFlowResult> {
-  const { db, clientAddress, session } = ctx
-  const input = parseLoginInput(formData)
-  if (!input) {
+  const { db, session, clientAddress, request } = ctx
+  const parsed = signInSchema.safeParse({ email: rawInput.email, password: rawInput.password })
+  if (!parsed.success) {
     return authFlowError('auth.signin.error.credentialsRequired')
   }
+  const input = { email: parsed.data.email, password: rawInput.password }
 
-  const rateLimit = await checkLoginRateLimits(clientAddress, input.email)
-  if (rateLimit.exceeded) {
+  const [loginLimit, signInEmailLimit] = await Promise.all([
+    tryRateLimit(clientAddress),
+    trySignInByEmailRateLimit(input.email),
+  ])
+  if (loginLimit.exceeded || signInEmailLimit.exceeded) {
     return authFlowError('auth.signin.error.tooManyAttempts')
   }
 
-  const passkeyMethod = await checkPasskeyMethod(db, input.email)
-  if (passkeyMethod) {
+  const existingUser = await findUserByEmail(db, input.email)
+  if (isPasskeySigninUser(existingUser)) {
     return authFlowError('auth.signin.error.passkeyRequired')
   }
 
@@ -77,7 +54,7 @@ export async function handleCredentialLogin(
   }
 
   if (isMailLoginReady()) {
-    return sendOtpAndStageSession(ctx, request, dbUser, redirectTo)
+    return sendOtpAndStageSession(ctx, dbUser, redirectTo)
   }
 
   const established = await establishLoginSession(db, session, dbUser, request, clientAddress)

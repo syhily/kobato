@@ -18,7 +18,6 @@ export interface MakeRequestContextOptions {
   cspNonce?: string
   localization?: LocalizationOverride
   settings?: BlogSettingsBundle | null
-  markSessionDirty?: () => void
 }
 
 export function makeRequestContext({
@@ -30,7 +29,6 @@ export function makeRequestContext({
   cspNonce = 'test-csp-nonce',
   localization,
   settings,
-  markSessionDirty = () => undefined,
 }: MakeRequestContextOptions = {}): HandlerContext {
   const resolvedUser = user === undefined ? (unsafeCast<SessionUser | undefined>(session?.data?.user) ?? null) : user
   const accessors = lazyAppAccessors({ localization, settings })
@@ -50,6 +48,5 @@ export function makeRequestContext({
     get localization() {
       return accessors.localization
     },
-    markSessionDirty,
   }
 }
