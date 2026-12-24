@@ -1,4 +1,4 @@
-import { THEME_COOKIE, THEME_COOKIE as STORAGE_KEY } from '@kobato/api/floor/utils/theme-cookie'
+import { THEME_COOKIE, THEME_COOKIE as STORAGE_KEY } from '@kobato/api/floor/settings/presentation'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 

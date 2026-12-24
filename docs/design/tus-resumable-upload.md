@@ -227,10 +227,10 @@ positive safe integer, so a chunk always fits both the direct server and the spl
 
 ### 5.2 `admin.uploads`
 
-Routes and meta (`rpc/admin/uploads.ts`); all four are `POST`. Every procedure URL in this document is the served
-router-key path under `/rpc`; the `path` declared in `defineProcedure` is vocabulary metadata and can differ from it
-(for example `admin.fonts.uploadCanvas` is served at `/rpc/admin/fonts/uploadCanvas`, while `/rpc/admin/fonts/upload`
-serves `admin.fonts.upload`):
+Routes and meta (`rpc/admin/uploads.ts`); all four are `POST` via `defineMutation()`. Every procedure URL in this
+document is the served router-key path under `/rpc`, derived directly from the `apiContract` tree keys (for example
+`admin.fonts.uploadCanvas` is served at `/rpc/admin/fonts/uploadCanvas`, while `/rpc/admin/fonts/upload` serves
+`admin.fonts.upload`):
 
 | Procedure   | Route                      | Meta                                                    |
 | ----------- | -------------------------- | ------------------------------------------------------- |

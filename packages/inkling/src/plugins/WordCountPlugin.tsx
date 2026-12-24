@@ -1,8 +1,8 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useContext, useLayoutEffect, useRef } from 'react'
 
+import { useWordCountHandle } from '../context/composer-handles'
 import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
-import { useWordCountHandle } from '../context/WordCountHandleContext'
 import { publishWordCountCallback } from './behaviour/word-count-handle'
 import { createWordCounter, type WordCounter } from './behaviour/word-counter'
 export const WordCountPlugin = ({

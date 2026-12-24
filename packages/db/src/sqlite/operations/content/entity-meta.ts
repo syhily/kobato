@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm'
+import { type SQL, and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 import type { EntityType } from '../../target'
@@ -122,27 +122,4 @@ export function updateEntityMetaById(
     .returning()
     .all()
   return rows[0] ?? null
-}
-
-export function softDeleteEntityMeta(db: Database, entityType: EntityType, id: number): boolean {
-  const table = metaTableFor(entityType)
-  const now = new Date()
-  const rows = db
-    .update(table)
-    .set({ deletedAt: now, updatedAt: now })
-    .where(and(eq(table.id, id), isNull(table.deletedAt)))
-    .returning({ id: table.id })
-    .all()
-  return rows.length > 0
-}
-
-export function restoreEntityMeta(db: Database, entityType: EntityType, id: number): boolean {
-  const table = metaTableFor(entityType)
-  const rows = db
-    .update(table)
-    .set({ deletedAt: null, updatedAt: new Date() })
-    .where(eq(table.id, id))
-    .returning({ id: table.id })
-    .all()
-  return rows.length > 0
 }

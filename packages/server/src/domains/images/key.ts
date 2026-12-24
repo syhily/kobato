@@ -43,28 +43,3 @@ export function buildObjectKey(spec: ImageKindSpec): string {
       return `images/links/${assertSafePathSegment(spec.host, 'friendHost')}.jpg`
   }
 }
-
-export function extractHostForFriendKey(homepage: string): string {
-  let host: string
-  try {
-    host = new URL(homepage).hostname.toLowerCase()
-  } catch {
-    throw new DomainError('BAD_REQUEST', descriptorFor('images.error.invalidHomepageUrl'), [
-      {
-        messageKey: 'images.error.homepageUrlInvalid',
-        fallbackMessage: 'The homepage URL is invalid',
-        path: ['homepage'],
-      },
-    ])
-  }
-  if (host === '') {
-    throw new DomainError('BAD_REQUEST', descriptorFor('images.error.invalidHomepageUrl'), [
-      {
-        messageKey: 'images.error.homepageUrlInvalid',
-        fallbackMessage: 'The homepage URL is invalid',
-        path: ['homepage'],
-      },
-    ])
-  }
-  return assertSafePathSegment(host, 'friendHost')
-}

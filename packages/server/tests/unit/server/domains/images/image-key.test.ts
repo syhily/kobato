@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildObjectKey, extractHostForFriendKey } from '../../../../../src/domains/images/key'
+import { buildObjectKey } from '../../../../../src/domains/images/key'
 import { DomainError } from '../../../../../src/infra/http/errors'
 
 describe('server/images/key — buildObjectKey', () => {
@@ -47,21 +47,5 @@ describe('server/images/key — buildObjectKey', () => {
     it('rejects hosts with a slash', () => {
       expect(() => buildObjectKey({ kind: 'friend', host: 'blog.example.com/path' })).toThrow(DomainError)
     })
-  })
-})
-
-describe('server/images/key — extractHostForFriendKey', () => {
-  it('strips scheme + port + path + query and lowercases the host', () => {
-    expect(extractHostForFriendKey('https://Example.COM:8080/path?q=1')).toBe('example.com')
-    expect(extractHostForFriendKey('http://blog.foo.com/post/1')).toBe('blog.foo.com')
-  })
-
-  it('rejects values that are not parseable URLs', () => {
-    expect(() => extractHostForFriendKey('not-a-url')).toThrow(DomainError)
-    expect(() => extractHostForFriendKey('')).toThrow(DomainError)
-  })
-
-  it('returns punycoded host for IDN URLs (whitelist still accepts xn-- form)', () => {
-    expect(extractHostForFriendKey('https://测试.example')).toMatch(/^xn--[a-z0-9.-]+$/)
   })
 })

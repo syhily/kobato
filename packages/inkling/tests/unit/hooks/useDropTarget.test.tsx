@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ContainerDragHandlers, DraggableInfo } from '../../../src/utils/draggable/DragDropContainer'
 
-import { DragDropHandleContext } from '../../../src/context/DragDropHandleContext'
+import { DragDropHandleContext } from '../../../src/context/composer-handles'
 import useDropTarget from '../../../src/hooks/useDropTarget'
 import { createDragDropHandle } from '../../../src/plugins/behaviour/drag-drop-handle'
 import { DragDropHandler } from '../../../src/utils/draggable/DragDropHandler'

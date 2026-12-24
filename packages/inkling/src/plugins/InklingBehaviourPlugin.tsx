@@ -5,8 +5,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { mergeRegister } from '@lexical/utils'
 import { type RefObject, useEffect, useMemo } from 'react'
 
-import { useCardPickerStore } from '../context/CardPickerStoreContext'
-import { useCardSelectionStore } from '../context/CardSelectionStoreContext'
+import { useCardPickerStore, useCardSelectionStore } from '../context/composer-handles'
 import { getModifierState } from './behaviour/clipboard-protocol'
 import { registerCardCommands } from './behaviour/register-card-commands'
 import { registerCardSelection } from './behaviour/register-card-selection'

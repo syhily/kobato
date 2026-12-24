@@ -2,9 +2,8 @@ import { REPO_ROOT } from '@kobato/test/repo-root'
 import { compile } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'
 import { readRaw, walkFiles } from '@tests/arch/repo-files'
-import { rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
@@ -50,7 +49,7 @@ interface CompiledSheet {
   root: string
 }
 
-async function compileEntry(entryRel: string): Promise<CompiledSheet> {
+async function compileEntry(entryRel: string, sourceOverride?: string): Promise<CompiledSheet> {
   const entry = resolve(REPO_ROOT, entryRel)
   const base = dirname(entry)
   const resolver =
@@ -63,7 +62,7 @@ async function compileEntry(entryRel: string): Promise<CompiledSheet> {
         return false
       }
     }
-  const compiler = await compile(readRaw(entryRel), {
+  const compiler = await compile(sourceOverride ?? readRaw(entryRel), {
     base,
     onDependency: () => undefined,
     customCssResolver: resolver(true),
@@ -205,24 +204,15 @@ describe('Tailwind compile contract', () => {
     }
   })
   it('every utility the persisted headless card markup uses is emitted by the public sheet — the sdk partial carries it without scanning inkling', async () => {
-    const referenceRel = 'apps/sayaka/src/styles/.headless-cards-reference.css'
-    const reference = join(REPO_ROOT, referenceRel)
-    writeFileSync(
-      reference,
-      readRaw(ENTRIES.sayaka) + "\n@source '../../../../packages/document/src/headless/cards';\n",
+    const referenceSource = readRaw(ENTRIES.sayaka) + "\n@source '../../../../packages/document/src/headless/cards';\n"
+    const [publicSheet, referenceSheet] = await Promise.all([
+      compileEntry(ENTRIES.sayaka),
+      compileEntry(ENTRIES.sayaka, referenceSource),
+    ])
+    const missing = [...selectorsOf(referenceSheet.css)].filter(
+      (selector) => !selectorsOf(publicSheet.css).has(selector),
     )
-    try {
-      const [publicSheet, referenceSheet] = await Promise.all([
-        compileEntry(ENTRIES.sayaka),
-        compileEntry(referenceRel),
-      ])
-      const missing = [...selectorsOf(referenceSheet.css)].filter(
-        (selector) => !selectorsOf(publicSheet.css).has(selector),
-      )
-      expect(missing, 'a class the server persists into body_html has no rule in the public sheet').toEqual([])
-    } finally {
-      rmSync(reference, { force: true })
-    }
+    expect(missing, 'a class the server persists into body_html has no rule in the public sheet').toEqual([])
   })
 })
 

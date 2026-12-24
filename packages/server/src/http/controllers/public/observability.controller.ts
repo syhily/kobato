@@ -6,10 +6,7 @@ import { getLogger } from '../../../infra/logger'
 import { OBSERVABILITY_ORGANIZATION_PATTERN } from '../../../infra/observability'
 import { tryRumIntakeRateLimit } from '../../../infra/rate-limit'
 import { safeFetch } from '../../../infra/safe-fetch'
-import {
-  verifiedFrontendBootstrap as activeFrontendRum,
-  verifiedFrontendRelay as activeFrontendRelay,
-} from '../../../infra/trace/frontend-gate'
+import { verifiedFrontendBootstrap, verifiedFrontendRelay } from '../../../infra/trace/frontend-gate'
 import { recordRumRelayOutcome } from '../../../infra/trace/metrics'
 import { implementPublic } from '../../orpc-base'
 
@@ -43,12 +40,12 @@ function intakeError(
 
 const rumStatus = implementPublic(publicObservabilityContract).rumStatus.handler(({ context }) => {
   context.responseHeaders.set('Cache-Control', 'no-store')
-  return { enabled: activeFrontendRum() !== null }
+  return { enabled: verifiedFrontendBootstrap() !== null }
 })
 
 const rumIntake = implementPublic(publicObservabilityContract).rumIntake.handler(
   async ({ input, context }): Promise<RumIntakeOutput> => {
-    const relay = activeFrontendRelay()
+    const relay = verifiedFrontendRelay()
     if (relay === null) {
       return intakeError(404, 'RUM intake is disabled')
     }

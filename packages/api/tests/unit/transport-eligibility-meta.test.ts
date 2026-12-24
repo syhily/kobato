@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { accountContract } from '../../src/account-contract'
-import { apiContract } from '../../src/contract'
+import { accountContract, apiContract } from '../../src/contract'
 import { getKobatoMeta } from '../../src/rpc/define-procedure'
 import { collectRpcMetadata, rpcPathsForMetaFlag, TELEMETRY_EXCLUDED_RPC_PATHS } from '../../src/rpc/metadata'
 

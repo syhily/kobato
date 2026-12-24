@@ -7,7 +7,7 @@ import { type MouseEvent, useEffect, useState } from 'react'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { GalleryCard } from '../components/ui/cards/GalleryCard'
-import { useCardIsSelected } from '../context/CardSelectionStoreContext'
+import { useCardIsSelected } from '../context/composer-handles'
 import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
 import { useGalleryImages } from '../hooks/useGalleryImages'
 import useGalleryReorder from '../hooks/useGalleryReorder'

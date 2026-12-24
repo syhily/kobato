@@ -1,5 +1,3 @@
-import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
-
 import { asc, count, eq, inArray, or, type SQL } from 'drizzle-orm'
 
 import type { Database } from '../../database'
@@ -58,13 +56,6 @@ export async function findTagByName(db: Database, name: string): Promise<TagRow 
   return rows[0] ?? null
 }
 
-export function findTagsByNames(db: Database, names: string[]): TagRow[] {
-  if (names.length === 0) {
-    return []
-  }
-  return db.select().from(tag).where(inArray(tag.name, names)).orderBy(tag.name).all()
-}
-
 export async function insertTag(db: Database, values: NewTag): Promise<TagRow> {
   const now = new Date()
   const rows = await db
@@ -88,21 +79,6 @@ export async function deleteTag(db: Database, id: number): Promise<boolean> {
   return result.length > 0
 }
 
-export function seedTagsIfMissing(db: Database, valuesList: NewTag[]): void {
-  seedTagsIfMissingTx(db, valuesList)
-}
-
-export function seedTagsIfMissingTx(tx: NodeSQLiteDatabase, valuesList: NewTag[]): void {
-  if (valuesList.length === 0) {
-    return
-  }
-  const now = new Date()
-  tx.insert(tag)
-    .values(valuesList.map((values) => ({ ...values, createdAt: now, updatedAt: now })))
-    .onConflictDoNothing({ target: tag.name })
-    .run()
-}
-
 export async function findTagBySlug(db: Database, slug: string): Promise<TagRow | null> {
   const rows = await db.select().from(tag).where(eq(tag.slug, slug)).limit(1)
   return rows[0] ?? null
@@ -121,17 +97,6 @@ export async function findTagNameSlugByNames(
   }
   const unique = [...new Set(names)]
   return db.select({ name: tag.name, slug: tag.slug }).from(tag).where(inArray(tag.name, unique))
-}
-
-export function setPostTags(db: Database, postId: number, tagIds: number[]): void {
-  db.delete(postTag).where(eq(postTag.postId, postId)).run()
-  if (tagIds.length === 0) {
-    return
-  }
-  db.insert(postTag)
-    .values(tagIds.map((tagId) => ({ postId, tagId })))
-    .onConflictDoNothing()
-    .run()
 }
 
 export async function findTagNamesByPostIds(db: Database, postIds: number[]): Promise<Map<number, string[]>> {

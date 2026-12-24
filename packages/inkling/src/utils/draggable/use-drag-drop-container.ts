@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ContainerDragHandlers } from './DragDropContainer'
 import type { DraggableContainerHandle } from './DragDropHandler'
 
-import { useDragDropHandleState } from '../../context/DragDropHandleContext'
+import { useDragDropHandleState } from '../../context/composer-handles'
 export interface UseDragDropContainerOptions extends ContainerDragHandlers {
   element: HTMLElement | null
   enabled?: boolean

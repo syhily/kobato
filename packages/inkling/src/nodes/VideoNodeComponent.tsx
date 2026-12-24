@@ -7,7 +7,7 @@ import React, { useState } from 'react'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { VideoCard } from '../components/ui/cards/VideoCard'
-import { useCardIsEditing, useCardIsSelected } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing, useCardIsSelected } from '../context/composer-handles'
 import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
 import { useCardChrome } from '../hooks/useCardChrome'
 import { useMediaCardUpload, useMediaUploader } from '../hooks/useMediaCardUpload'

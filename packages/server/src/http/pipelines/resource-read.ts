@@ -1,6 +1,6 @@
 import type { ResourceNotModified, ResourceOk, ResourceRepresentation } from '@kobato/api/contracts/primitives'
 
-import { notModifiedVerdict } from '@kobato/api/floor/utils/resource-verdict'
+import { notModifiedVerdict } from '@kobato/api/floor/utils/etag'
 
 export type ResourceVerdict<B> = ResourceNotModified | (Omit<ResourceOk, 'body'> & { readonly body: B })
 

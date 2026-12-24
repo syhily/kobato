@@ -5,7 +5,7 @@ import { type NodeKey } from 'lexical'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { AudioCard } from '../components/ui/cards/AudioCard'
-import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../context/composer-handles'
 import { useInklingHostEssentials } from '../context/InklingHostIntegrationContext'
 import { useCardChrome } from '../hooks/useCardChrome'
 import { useMediaCardUpload } from '../hooks/useMediaCardUpload'

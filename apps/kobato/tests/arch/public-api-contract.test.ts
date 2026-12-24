@@ -1,5 +1,4 @@
-import { apiContract } from '@kobato/api/contract'
-import { publicContract } from '@kobato/api/public-contract'
+import { apiContract, publicContract } from '@kobato/api/contract'
 import { getKobatoMeta, httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
 import { describe, expect, it } from 'vitest'
 

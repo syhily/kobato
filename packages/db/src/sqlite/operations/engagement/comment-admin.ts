@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, lte, not, or, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, not, or, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 import type { EntityType } from '../../target'
@@ -135,15 +135,6 @@ export async function searchCommentAuthors(
     .where(and(...conditions))
     .orderBy(user.id)
     .limit(limit)
-}
-
-export async function countAllComments(db: Database, filters: AdminCommentListFilters): Promise<number> {
-  const conditions = buildAdminListConditions(filters)
-  const rows = await db
-    .select({ counts: count() })
-    .from(comment)
-    .where(and(...conditions))
-  return rows[0].counts
 }
 
 export async function countAdminComments(

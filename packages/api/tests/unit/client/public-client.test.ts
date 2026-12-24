@@ -2,7 +2,7 @@ import type { RouterContractClient } from '@orpc/contract'
 
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
-import type { publicContract } from '../../../src/public-contract'
+import type { publicContract } from '../../../src/contract'
 
 import { createKobatoPublicClient } from '../../../src/client/create-client'
 

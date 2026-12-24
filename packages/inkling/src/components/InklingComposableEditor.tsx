@@ -10,7 +10,7 @@ import type { CorePluginEntry, CorePluginScope } from '../plugins/core-plugin-li
 import type { ExternalControlAPI } from '../plugins/ExternalControlPlugin'
 import type { InklingNestedEditorPluginProps } from '../plugins/InklingNestedEditorPlugin'
 
-import { useDragDropHandle } from '../context/DragDropHandleContext'
+import { useDragDropHandle } from '../context/composer-handles'
 import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
 import { useSharedEditorStateContext } from '../context/SharedEditorStateContext'
 import { type HiddenFormat } from '../plugins/behaviour/format-toolbar'

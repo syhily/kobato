@@ -4,14 +4,12 @@ import { act, render } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { WordCountHandle } from '../../../src/plugins/behaviour/word-count-handle'
+
 import InklingNestedComposer from '../../../src/components/InklingNestedComposer'
+import { WordCountHandleContext } from '../../../src/context/composer-handles'
 import InklingCollaborationContext from '../../../src/context/InklingCollaborationContext'
-import { WordCountHandleContext } from '../../../src/context/WordCountHandleContext'
-import {
-  createWordCountHandle,
-  publishWordCountCallback,
-  type WordCountHandle,
-} from '../../../src/plugins/behaviour/word-count-handle'
+import { createWordCountHandle, publishWordCountCallback } from '../../../src/plugins/behaviour/word-count-handle'
 import WordCountPlugin from '../../../src/plugins/WordCountPlugin'
 
 vi.mock('@lexical/react/LexicalNestedComposer', () => ({

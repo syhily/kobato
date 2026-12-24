@@ -6,7 +6,7 @@ import { useContext } from 'react'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { CodeBlockCard } from '../components/ui/cards/CodeBlockCard'
-import { useCardIsEditing, useCardIsSelected } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing, useCardIsSelected } from '../context/composer-handles'
 import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
 import { useCardChrome } from '../hooks/useCardChrome'
 import { useReselectOnEscape } from '../hooks/useReselectOnEscape'

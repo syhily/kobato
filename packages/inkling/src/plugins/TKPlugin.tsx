@@ -8,7 +8,7 @@ import { type MouseEvent, useCallback, useContext, useEffect, useState } from 'r
 import { createPortal } from 'react-dom'
 
 import CardContext from '../context/CardContext'
-import { useTKHandle, useTKHandleState } from '../context/TKHandleContext'
+import { useTKHandle, useTKHandleState } from '../context/composer-handles'
 import { useInklingTextEntity } from '../hooks/useInklingTextEntity'
 import { resolveTkIndicatorPosition } from './behaviour/tk-indicator'
 import { getTKMatch } from './behaviour/tk-matcher'

@@ -1,7 +1,5 @@
-import { accountContract } from '@kobato/api/account-contract'
-import { adminContract } from '@kobato/api/admin-contract'
+import { accountContract, adminContract, publicContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { publicContract } from '@kobato/api/public-contract'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 

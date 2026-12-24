@@ -4,7 +4,7 @@ import { resolveCardPicker } from '@kobato/document/nodes/cards/host-card-regist
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey } from 'lexical'
 
-import { useCardPickerStore } from '../context/CardPickerStoreContext'
+import { useCardPickerStore } from '../context/composer-handles'
 
 export interface CardPickerHandle {
   open: (nodeKey: NodeKey) => void

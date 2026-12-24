@@ -109,10 +109,6 @@ export async function findEmailById(db: Database, id: number): Promise<string | 
   return rows[0]?.email ?? null
 }
 
-export interface InsertAdminOptions {
-  link: string
-}
-
 export async function hashAdminPassword(password: string): Promise<string> {
   return bcrypt.hash(password, PASSWORD_HASH_ROUNDS)
 }
@@ -129,17 +125,6 @@ export function newAdminUserValues(name: string, email: string, password: string
     badgeColor: '#007a82',
     receiveEmail: true,
   }
-}
-
-export function insertAdmin(
-  db: Database,
-  name: string,
-  email: string,
-  hashedPassword: string,
-  options: InsertAdminOptions,
-): SafeUser[] {
-  const admin = newAdminUserValues(name, email, hashedPassword, options.link)
-  return db.insert(user).values(admin).returning(safeUserColumns).all()
 }
 
 export async function insertCommentUser(
@@ -215,15 +200,6 @@ export async function setUserMuted(db: Database, id: number, muted: boolean): Pr
     .where(and(eq(user.id, id), or(isNull(user.role), ne(user.role, 'admin'))))
     .returning()
   return updated[0] ?? null
-}
-
-export function countAdmins(db: Database): number {
-  const rows = db
-    .select({ count: count() })
-    .from(user)
-    .where(and(eq(user.role, 'admin'), isNull(user.deletedAt)))
-    .all()
-  return rows[0]?.count ?? 0
 }
 
 export async function countUsers(db: Database): Promise<number> {

@@ -16,7 +16,6 @@ const API_CONTRACT_EXTERNALS = [
   'date-fns',
   'dompurify',
   'jsdom',
-  'node:http',
   'slugify',
   'zod',
 ]

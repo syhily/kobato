@@ -1,7 +1,7 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
 
-import { useFootnoteHandle } from '../context/FootnoteHandleContext'
+import { useFootnoteHandle } from '../context/composer-handles'
 import { publishFootnoteMaps, registerFootnotes } from './behaviour/footnotes'
 
 export const FootnotePlugin = () => {

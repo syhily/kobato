@@ -11,7 +11,7 @@ import {
 import { useContext, useEffect } from 'react'
 
 import CardContext from '../context/CardContext'
-import { useCardIsSelected } from '../context/CardSelectionStoreContext'
+import { useCardIsSelected } from '../context/composer-handles'
 import {
   registerCaptionArrowHandoff,
   registerCaptionTypeToFocus,

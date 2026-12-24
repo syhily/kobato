@@ -4,7 +4,7 @@ import type { MathNodeInstance } from './MathNode'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { MathCard } from '../components/ui/cards/MathCard'
-import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../context/composer-handles'
 import { useInklingMathSettings } from '../context/InklingHostIntegrationContext'
 import { useCardChrome } from '../hooks/useCardChrome'
 import { useReselectOnEscape } from '../hooks/useReselectOnEscape'

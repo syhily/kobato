@@ -7,7 +7,7 @@ import { type MouseEvent, useCallback, useEffect } from 'react'
 import type { FootnoteDefinitionNodeInstance } from './FootnoteDefinitionNode'
 
 import InklingNestedEditor from '../components/InklingNestedEditor'
-import { useFootnoteHandle, useFootnoteHandleState } from '../context/FootnoteHandleContext'
+import { useFootnoteHandle, useFootnoteHandleState } from '../context/composer-handles'
 import { useInklingLabels } from '../hooks/useInklingLabels'
 import { $removeFootnote } from '../plugins/behaviour/footnotes'
 export interface FootnoteDefinitionNodeComponentProps {

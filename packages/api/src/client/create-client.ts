@@ -5,8 +5,7 @@ import type { RouterContractClient } from '@orpc/contract'
 import { createORPCClient } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
 
-import type { apiContract } from '../contract'
-import type { publicContract } from '../public-contract'
+import type { apiContract, publicContract } from '../contract'
 
 type RpcLinkOptions = RPCLinkOptions<ClientContext>
 

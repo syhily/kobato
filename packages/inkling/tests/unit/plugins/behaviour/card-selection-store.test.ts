@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { useCardSelectionStore } from '../../../../src/context/CardSelectionStoreContext'
+import { useCardSelectionStore } from '../../../../src/context/composer-handles'
 import { createCardSelectionStore } from '../../../../src/plugins/behaviour/card-selection-store'
 import { createCardSelectionStoreWrapper } from '../../../utils/card-selection-store'
 

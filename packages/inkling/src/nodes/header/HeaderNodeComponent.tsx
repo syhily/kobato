@@ -5,7 +5,7 @@ import type { HeaderNodeInstance } from '../HeaderNode'
 
 import { CardActionToolbar } from '../../components/ui/CardActionToolbar'
 import { HeaderCard } from '../../components/ui/cards/HeaderCard/HeaderCard'
-import { useCardIsEditing } from '../../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../../context/composer-handles'
 import { useInklingUploadSettings } from '../../context/InklingHostIntegrationContext'
 import { useCardChrome } from '../../hooks/useCardChrome'
 import { useHeaderBackgroundImage } from '../../hooks/useHeaderBackgroundImage'

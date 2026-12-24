@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { ToggleCard } from '../components/ui/cards/ToggleCard'
-import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../context/composer-handles'
 export function ToggleNodeComponent({
   nodeKey,
   headingEditor,

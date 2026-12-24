@@ -4,7 +4,7 @@ import { mergeRegister, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
 import { useContext, useEffect, useLayoutEffect, useState } from 'react'
 
 import CardContext from '../context/CardContext'
-import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../context/composer-handles'
 import { focusEditorRoot } from './behaviour/card-adjacency'
 import {
   isTypeaheadMenuOpen,

@@ -1,3 +1,4 @@
+import type { ResourceNotModified, ResourceRepresentation } from '../../contracts/primitives'
 export function etagHeaderMatches(header: string | null | undefined, etag: string): boolean {
   if (header === null || header === undefined) {
     return false
@@ -25,4 +26,17 @@ export async function contentEtag(content: string | Uint8Array): Promise<string>
     hex += byte.toString(16).padStart(2, '0')
   }
   return `"${hex.slice(0, 32)}"`
+}
+
+export const PUBLIC_REVALIDATED_CACHE_CONTROL = 'public, max-age=3600, must-revalidate'
+
+export function notModifiedVerdict(
+  ifNoneMatch: string | null | undefined,
+  etag: string,
+  representation: ResourceRepresentation,
+): ResourceNotModified | null {
+  if (!etagHeaderMatches(ifNoneMatch, etag)) {
+    return null
+  }
+  return { ...representation, kind: 'not-modified', etag }
 }

@@ -2,13 +2,13 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
 import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
-import { parseThemeCookie } from '@kobato/api/floor/utils/theme-cookie'
+import { parseThemeCookie } from '@kobato/api/floor/settings/presentation'
 import { contentBootstrapContract } from '@kobato/api/rpc/public/content'
 
 import { resolveFontsForRender } from '../../../domains/fonts/services/render'
 import { getInstallState } from '../../../domains/settings/install-gate'
 import { redactSecretsFromBundle } from '../../../domains/settings/services/masks'
-import { verifiedFrontendBootstrap as activeFrontendRum } from '../../../infra/trace/frontend-gate'
+import { verifiedFrontendBootstrap } from '../../../infra/trace/frontend-gate'
 import { implementPublic } from '../../orpc-base'
 
 function projectSettingsForDocument(bundle: BlogSettingsBundle): BlogSettingsBundle {
@@ -50,7 +50,7 @@ export const contentBootstrap = implementPublic(contentBootstrapContract).bootst
       fonts,
       theme,
       csrfToken,
-      rum: activeFrontendRum(),
+      rum: verifiedFrontendBootstrap(),
       installState: await getInstallState(context.db),
       i18n,
     }

@@ -318,7 +318,9 @@ describe('users/services/admin — updateUserRoleWithGuard', () => {
     expect(
       unsafeCast<{ descriptor?: { messageKey?: string } }>((rejected[0] as PromiseRejectedResult).reason).descriptor,
     ).toMatchObject({ messageKey: 'users.error.cannotDemoteSoleAdmin' })
-    expect(userOps.countAdmins(db)).toBe(1)
+    const fetched = await db.select().from(user).where(eq(user.role, 'admin'))
+    const adminRows = fetched.filter((u) => u.deletedAt === null)
+    expect(adminRows).toHaveLength(1)
   })
 })
 
@@ -360,7 +362,9 @@ describe('users/services/admin — softDeleteUserWithGuard', () => {
     expect(
       unsafeCast<{ descriptor?: { messageKey?: string } }>((rejected[0] as PromiseRejectedResult).reason).descriptor,
     ).toMatchObject({ messageKey: 'users.error.cannotDeleteSoleAdmin' })
-    expect(userOps.countAdmins(db)).toBe(1)
+    const fetched = await db.select().from(user).where(eq(user.role, 'admin'))
+    const adminRows = fetched.filter((u) => u.deletedAt === null)
+    expect(adminRows).toHaveLength(1)
   })
 })
 

@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { useDragDropHandle } from '../../../../src/context/DragDropHandleContext'
+import { useDragDropHandle } from '../../../../src/context/composer-handles'
 import { createDragDropHandle } from '../../../../src/plugins/behaviour/drag-drop-handle'
 
 describe('createDragDropHandle', () => {

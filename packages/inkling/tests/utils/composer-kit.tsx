@@ -29,10 +29,13 @@ import InklingComposerBase from '../../src/components/InklingComposerBase'
 import InklingEditor from '../../src/components/InklingEditor'
 import InklingSurface from '../../src/components/InklingSurface'
 import CardContext from '../../src/context/CardContext'
-import { useCardPickerStore } from '../../src/context/CardPickerStoreContext'
-import { useCardSelectionStore } from '../../src/context/CardSelectionStoreContext'
-import { TKHandleContext, useTKHandle } from '../../src/context/TKHandleContext'
-import { useWordCountHandle } from '../../src/context/WordCountHandleContext'
+import {
+  useCardPickerStore,
+  useCardSelectionStore,
+  TKHandleContext,
+  useTKHandle,
+  useWordCountHandle,
+} from '../../src/context/composer-handles'
 import {
   DESELECT_CARD_COMMAND,
   EDIT_CARD_COMMAND,

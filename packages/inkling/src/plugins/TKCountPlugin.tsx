@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { useTKHandleState } from '../context/TKHandleContext'
+import { useTKHandleState } from '../context/composer-handles'
 export default function TKCountPlugin({ onChange }: { onChange?: (count: number) => void }) {
   const tkCount = useTKHandleState((state) => state.tkCount)
 

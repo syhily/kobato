@@ -8,7 +8,7 @@ import { type ErrorInfo, type ReactNode, lazy, Suspense, useEffect, useMemo, use
 
 import type { EmojiLocale } from '../plugins/behaviour/emoji-datasets'
 
-import { ComposerHandlesProvider } from '../context/ComposerHandlesProvider'
+import { ComposerHandlesProvider } from '../context/composer-handles'
 import InklingCollaborationContext, { noopWebsocketProviderFactory } from '../context/InklingCollaborationContext'
 import { InklingHostIntegrationProvider } from '../context/InklingHostIntegrationContext'
 import InklingUiPrefsContext from '../context/InklingUiPrefsContext'

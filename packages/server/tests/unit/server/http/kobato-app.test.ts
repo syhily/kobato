@@ -2,11 +2,11 @@ import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { AddressInfo } from 'node:net'
 
-import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { serverConfig } from '../../../../src/infra/config'
+import { HTTP_SERVER_OPTIONS } from '../../../../src/infra/http/listener'
 import { root } from '../../../../src/infra/logger'
 
 vi.mock('@hono/node-server', () => ({

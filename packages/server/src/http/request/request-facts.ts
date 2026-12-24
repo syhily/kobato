@@ -1,4 +1,4 @@
-import { ANALYTICS_EVENT_HEADER } from '@kobato/api/client/analytics-event'
+import { ANALYTICS_EVENT_HEADER } from '@kobato/api/client/create-server-client'
 import { randomUUID } from 'node:crypto'
 
 import type { RequestFacts } from '../../infra/http/request-facts'

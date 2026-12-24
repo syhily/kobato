@@ -181,24 +181,12 @@ describe('posts/repos/shared — buildPublicPostsWhere', () => {
   })
 })
 
-describe('posts/repos/write — updatePostMetaById / softDelete / restore', () => {
+describe('posts — updateEntityMetaById', () => {
   it('updates fields by id', async () => {
     const id = await seedPost({ slug: 'u', title: 'Old' })
     const { updateEntityMetaById } = await import('@kobato/db/sqlite/operations/content/entity-meta')
     const updated = updateEntityMetaById(db, 'post', id, { title: 'New' })
     expect(updated?.title).toBe('New')
-  })
-  it('soft-deletes then restores', async () => {
-    const id = await seedPost({ slug: 'sd', title: 'X' })
-    const { softDeleteEntityMeta, restoreEntityMeta } = await import('@kobato/db/sqlite/operations/content/entity-meta')
-    expect(softDeleteEntityMeta(db, 'post', id)).toBe(true)
-    expect(restoreEntityMeta(db, 'post', id)).toBe(true)
-  })
-  it('soft-delete returns false when already deleted', async () => {
-    const id = await seedPost({ slug: 'sd2', title: 'X' })
-    const { softDeleteEntityMeta } = await import('@kobato/db/sqlite/operations/content/entity-meta')
-    softDeleteEntityMeta(db, 'post', id)
-    expect(softDeleteEntityMeta(db, 'post', id)).toBe(false)
   })
 })
 

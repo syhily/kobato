@@ -112,18 +112,6 @@ describe('infra/db/operations/tag — single-row lookups', () => {
   })
 })
 
-describe('infra/db/operations/tag — findTagsByNames', () => {
-  it('short-circuits on empty input', async () => {
-    const { findTagsByNames } = await import('../../../../../src/sqlite/operations/taxonomy/tag')
-    expect(findTagsByNames(createMockDb([{ id: 1 }]), [])).toEqual([])
-  })
-
-  it('queries for non-empty names', async () => {
-    const { findTagsByNames } = await import('../../../../../src/sqlite/operations/taxonomy/tag')
-    expect(findTagsByNames(createMockDb([{ id: 1 }]), ['a', 'b'])).toEqual([{ id: 1 }])
-  })
-})
-
 describe('infra/db/operations/tag — insertTag / updateTag / deleteTag', () => {
   it('inserts and returns the row', async () => {
     const { insertTag } = await import('../../../../../src/sqlite/operations/taxonomy/tag')
@@ -150,22 +138,5 @@ describe('infra/db/operations/tag — insertTag / updateTag / deleteTag', () => 
   it('deleteTag returns false when no row was deleted', async () => {
     const { deleteTag } = await import('../../../../../src/sqlite/operations/taxonomy/tag')
     expect(await deleteTag(createMockDb([]), 1)).toBe(false)
-  })
-})
-
-describe('infra/db/operations/tag — seedTagsIfMissing', () => {
-  it('seedTagsIfMissing short-circuits on empty input', async () => {
-    const { seedTagsIfMissing } = await import('../../../../../src/sqlite/operations/taxonomy/tag')
-    expect(() => seedTagsIfMissing(createMockDb([]), [])).not.toThrow()
-  })
-
-  it('seedTagsIfMissing inserts non-empty input', async () => {
-    const { seedTagsIfMissing } = await import('../../../../../src/sqlite/operations/taxonomy/tag')
-    expect(() =>
-      seedTagsIfMissing(createMockDb([]), [
-        unsafeCast<NewTag>({ name: 'a', slug: 'a' }),
-        unsafeCast<NewTag>({ name: 'b', slug: 'b' }),
-      ]),
-    ).not.toThrow()
   })
 })

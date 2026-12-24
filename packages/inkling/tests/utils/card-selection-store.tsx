@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react'
 
-import { CardSelectionStoreContext } from '../../src/context/CardSelectionStoreContext'
-import {
-  createCardSelectionStore,
-  type CardSelectionState,
-  type CardSelectionStore,
-} from '../../src/plugins/behaviour/card-selection-store'
+import type { CardSelectionState, CardSelectionStore } from '../../src/plugins/behaviour/card-selection-store'
+
+import { CardSelectionStoreContext } from '../../src/context/composer-handles'
+import { createCardSelectionStore } from '../../src/plugins/behaviour/card-selection-store'
 export function createCardSelectionStoreWrapper({
   store = createCardSelectionStore(),
   initialState = {},

@@ -1,10 +1,8 @@
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
-import { accountContract } from '../../src/account-contract'
-import { adminContract } from '../../src/admin-contract'
+import { accountContract, adminContract, publicContract } from '../../src/contract'
 import { unsafeCast } from '../../src/floor/utils/unsafe-cast'
-import { publicContract } from '../../src/public-contract'
 import { getKobatoMeta } from '../../src/rpc/define-procedure'
 
 const PUBLIC_READ_KEYS: readonly string[] = [

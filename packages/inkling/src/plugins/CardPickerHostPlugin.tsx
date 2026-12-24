@@ -3,7 +3,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { $getNodeByKey } from 'lexical'
 import { Fragment, useEffect } from 'react'
 
-import { useCardPickerState, useCardPickerStore } from '../context/CardPickerStoreContext'
+import { useCardPickerState, useCardPickerStore } from '../context/composer-handles'
 export function CardPickerHostPlugin() {
   const [editor] = useLexicalComposerContext()
   const store = useCardPickerStore()

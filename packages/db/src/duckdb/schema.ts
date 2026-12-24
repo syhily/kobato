@@ -27,21 +27,6 @@ export const accessEvents = pgTable('access_events', {
   double2: doublePrecision('double2'),
 })
 
-export const deviceEnvServer = pgTable('device_env_server', {
-  eventId: uuid('event_id').primaryKey(),
-  timestamp: timestamp('timestamp', { withTimezone: true }).notNull(),
-  uaFullVersion: text('ua_full_version').notNull().default(''),
-  platform: text('platform').notNull().default(''),
-  platformVersion: text('platform_version').notNull().default(''),
-  model: text('model').notNull().default(''),
-  mobile: boolean('mobile'),
-  brands: text('brands').notNull().default(''),
-  arch: text('arch').notNull().default(''),
-  bitness: text('bitness').notNull().default(''),
-  formFactors: text('form_factors').notNull().default(''),
-  acceptLanguage: text('accept_language').notNull().default(''),
-})
-
 export const deviceEnvClient = pgTable('device_env_client', {
   eventId: uuid('event_id').primaryKey(),
   timestamp: timestamp('timestamp', { withTimezone: true }).notNull(),

@@ -1,5 +1,5 @@
-import { findSlugRegistryBySlug } from '@kobato/db/sqlite/operations/content/slug-registry'
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
+import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
@@ -40,7 +40,7 @@ describe('integration / admin posts restore', () => {
     expect(restored.warning).toBeTruthy()
     expect(restored.warning).toContain('shared-slug')
 
-    const owner = findSlugRegistryBySlug(db, 'shared-slug')
+    const owner = db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'shared-slug')).get() ?? null
     expect(owner).not.toBeNull()
     expect(owner?.entityType).toBe('post')
     expect(owner?.entityId).toBe(999999)
@@ -66,7 +66,7 @@ describe('integration / admin posts restore', () => {
     expect(restored.success).toBe(true)
     expect(restored.warning).toBeUndefined()
 
-    const owner = findSlugRegistryBySlug(db, 'lonely-post')
+    const owner = db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'lonely-post')).get() ?? null
     expect(owner).not.toBeNull()
     expect(owner?.entityType).toBe('post')
     expect(owner?.entityId).toBe(Number(created.post.id))
@@ -102,7 +102,7 @@ describe('integration / admin posts restore', () => {
     expect(restored.warning).toContain('cross-slug')
     expect(restored.warning).toContain('页面')
 
-    const owner = findSlugRegistryBySlug(db, 'cross-slug')
+    const owner = db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'cross-slug')).get() ?? null
     expect(owner?.entityType).toBe('page')
     expect(owner?.entityId).toBe(Number(page.page.id))
   })

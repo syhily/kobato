@@ -6,7 +6,7 @@ import { useContext } from 'react'
 import IndicatorIcon from '../assets/icons/inkling-indicator-html.svg?react'
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { HtmlCard } from '../components/ui/cards/HtmlCard'
-import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../context/composer-handles'
 import InklingUiPrefsContext from '../context/InklingUiPrefsContext'
 import { useCardChrome } from '../hooks/useCardChrome'
 export function HtmlNodeComponent({ nodeKey, html }: { nodeKey: string; html?: string }) {

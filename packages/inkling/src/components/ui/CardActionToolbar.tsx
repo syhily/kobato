@@ -3,7 +3,7 @@ import { $getNodeByKey, type NodeKey } from 'lexical'
 import { type MouseEvent, type ReactNode, useContext, useState } from 'react'
 
 import CardContext from '../../context/CardContext'
-import { useCardIsEditing, useCardIsSelected } from '../../context/CardSelectionStoreContext'
+import { useCardIsEditing, useCardIsSelected } from '../../context/composer-handles'
 import { useInklingSnippetSettings } from '../../context/InklingHostIntegrationContext'
 import { useInklingLabels } from '../../hooks/useInklingLabels'
 import { getCardToolbarLabel } from '../../nodes/cards/card-facts'

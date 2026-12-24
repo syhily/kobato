@@ -57,11 +57,6 @@ export async function verifySetupToken(db: Database, candidate: string): Promise
   return timingSafeEqual(Buffer.from(candidate), Buffer.from(token))
 }
 
-export async function isSetupTokenActive(db: Database): Promise<boolean> {
-  const token = await readSetupToken(db)
-  return token !== null
-}
-
 export async function liveSetupToken(db: Database): Promise<string | null> {
   return readSetupToken(db)
 }

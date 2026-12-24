@@ -14,7 +14,6 @@ import {
 import { listMyComments } from '@kobato/db/sqlite/operations/engagement/comment-account'
 import {
   countAdminComments,
-  countAllComments,
   findCommentWithUserAndTarget,
   listAdminComments,
   listAdminPendingDashboard,
@@ -119,9 +118,9 @@ describe('comments/repos/shared — whereTarget', () => {
   })
 })
 
-describe('comments/repos/shared — buildAdminListConditions', () => {
+describe('comments — buildAdminListConditions', () => {
   it('returns only the deletedAt guard by default', async () => {
-    await expect(countAllComments(db, {})).resolves.toBe(0)
+    expect(await listAdminComments(db, 0, 10, {})).toEqual([])
   })
 
   it('stacks status, target, user, q, match and date bounds', async () => {
@@ -489,12 +488,6 @@ describe('comments/repos/public-query/digest — commentsByIds', () => {
     const id = await seedComment({ userId: u1, ownerId: pid, isPending: false })
     const rows = await commentsByIds(db, [id], 10)
     expect(rows).toHaveLength(1)
-  })
-})
-
-describe('comments/repos/admin-query — countAllComments', () => {
-  it('returns 0 for an empty table', async () => {
-    expect(await countAllComments(db, {})).toBe(0)
   })
 })
 

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { BookmarkCard } from '../components/ui/cards/BookmarkCard'
-import { useCardIsSelected } from '../context/CardSelectionStoreContext'
+import { useCardIsSelected } from '../context/composer-handles'
 import { useInklingLinkingSettings, useInklingSnippetSettings } from '../context/InklingHostIntegrationContext'
 import { useBookmarkMetadata } from '../hooks/useBookmarkMetadata'
 import { useCardChrome } from '../hooks/useCardChrome'

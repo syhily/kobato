@@ -1,4 +1,4 @@
-import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/cache-control'
+import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/etag'
 import { describe, expect, it } from 'vitest'
 
 import { AVATAR_REPRESENTATION } from '../../../../src/http/controllers/public/avatar.controller'

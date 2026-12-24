@@ -5,8 +5,7 @@ import { useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 
-import { useCardSelectionState } from '../context/CardSelectionStoreContext'
-import { useDragDropHandle, useDragDropHandleState } from '../context/DragDropHandleContext'
+import { useCardSelectionState, useDragDropHandle, useDragDropHandleState } from '../context/composer-handles'
 import { useInklingDragScrollContainerSelector } from '../context/InklingHostIntegrationContext'
 import { getCardDragIcon } from '../nodes/cards/card-menus'
 import {

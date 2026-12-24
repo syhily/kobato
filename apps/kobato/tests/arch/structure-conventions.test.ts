@@ -24,7 +24,7 @@ describe('structure conventions', () => {
   })
 
   it('mounts admin procedures under the admin contract group', async () => {
-    const { adminContract } = await import('@kobato/api/admin-contract')
+    const { adminContract } = await import('@kobato/api/contract')
     const { apiContract } = await import('@kobato/api/contract')
     expect(apiContract.admin).toBe(adminContract)
     expect(Object.keys(adminContract).length).toBeGreaterThan(0)

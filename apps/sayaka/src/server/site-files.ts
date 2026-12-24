@@ -2,9 +2,7 @@ import type { ResourceRepresentation } from '@kobato/api/contracts/primitives'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/cache-control'
-import { contentEtag } from '@kobato/api/floor/utils/etag'
-import { notModifiedVerdict } from '@kobato/api/floor/utils/resource-verdict'
+import { PUBLIC_REVALIDATED_CACHE_CONTROL, contentEtag, notModifiedVerdict } from '@kobato/api/floor/utils/etag'
 
 import { unwrapResource } from '@/server/unwrap'
 

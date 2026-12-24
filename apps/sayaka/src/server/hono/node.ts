@@ -3,7 +3,6 @@ import type { AddressInfo } from 'node:net'
 
 import { type ServerType, serve } from '@hono/node-server'
 import { type ServeStaticOptions, serveStatic } from '@hono/node-server/serve-static'
-import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { type Env, Hono } from 'hono'
 import { defineMiddleware } from 'hono/handler'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +18,12 @@ import { getViteDevServer } from '@/server/hono/dev-server-ref'
 import { getLogger } from '@/server/logger'
 
 const log = getLogger('hono')
+
+const HTTP_SERVER_OPTIONS = {
+  headersTimeout: 20_000,
+  requestTimeout: 0,
+  connectionsCheckingInterval: 10_000,
+}
 
 export function clientAssetsRoot(): string {
   return fileURLToPath(new URL('../client', import.meta.url))

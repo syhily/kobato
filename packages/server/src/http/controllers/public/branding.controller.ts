@@ -1,4 +1,4 @@
-import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/cache-control'
+import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/etag'
 import { brandingContract } from '@kobato/api/rpc/public/branding'
 
 import { ASSET_ROUTES, resolveSiteAsset } from '../../../domains/assets/services/routes'

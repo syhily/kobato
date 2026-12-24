@@ -6,7 +6,7 @@ import { type ChangeEvent, useState } from 'react'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { FileCard } from '../components/ui/cards/FileCard'
-import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../context/composer-handles'
 import { useCardChrome } from '../hooks/useCardChrome'
 import { useInklingLabels } from '../hooks/useInklingLabels'
 import { useMediaCardUpload } from '../hooks/useMediaCardUpload'

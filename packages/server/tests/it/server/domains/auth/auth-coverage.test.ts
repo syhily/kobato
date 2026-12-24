@@ -2,7 +2,7 @@ import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { revokeSessionById as revokeSessionByIdOp } from '@kobato/db/sqlite/operations/identity/session'
+import { revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { verification, user } from '@kobato/db/sqlite/schema/user'
 import { eq } from 'drizzle-orm'
@@ -26,7 +26,7 @@ import {
   getSetupToken,
   invalidateSetupToken,
   verifySetupToken,
-  isSetupTokenActive,
+  liveSetupToken,
   __resetSetupTokenForTests,
 } from '../../../../../src/domains/auth/setup-token'
 import {
@@ -240,7 +240,7 @@ describe('auth/setup-token — getSetupToken & verify', () => {
     const token = await getSetupToken(db)
     expect(token).toMatch(/^[a-f0-9]{64}$/)
     expect(await verifySetupToken(db, token)).toBe(true)
-    expect(await isSetupTokenActive(db)).toBe(true)
+    expect(await liveSetupToken(db)).not.toBeNull()
   })
 
   it('returns the same token across calls until invalidated', async () => {
@@ -257,7 +257,7 @@ describe('auth/setup-token — getSetupToken & verify', () => {
 
   it('returns false when no token exists', async () => {
     expect(await verifySetupToken(db, 'whatever')).toBe(false)
-    expect(await isSetupTokenActive(db)).toBe(false)
+    expect(await liveSetupToken(db)).toBeNull()
   })
 
   it('after invalidate, getSetupToken throws and verify returns false', async () => {
@@ -310,7 +310,7 @@ describe('auth/services/sessions — session meta', () => {
     await seedSessionRow(sid, u.id)
     await recordSessionLogin(db, { sid, userId: u.id, userAgent: 'ua', ip: '1.1.1.1' })
 
-    await revokeSessionByIdOp(db, sid, u.id)
+    await revokeSessionById(db, sid, u.id)
 
     expect(await findSessionMeta(db, sid)).toBeNull()
     const rows = await db.select().from(sessionTable).where(eq(sessionTable.id, sid))

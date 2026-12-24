@@ -6,7 +6,7 @@ import { type NodeKey } from 'lexical'
 
 import { CardActionToolbar } from '../components/ui/CardActionToolbar'
 import { ButtonCard } from '../components/ui/cards/ButtonCard'
-import { useCardIsEditing } from '../context/CardSelectionStoreContext'
+import { useCardIsEditing } from '../context/composer-handles'
 import { useCardChrome } from '../hooks/useCardChrome'
 import { useInklingLabels } from '../hooks/useInklingLabels'
 export interface ButtonNodeComponentProps {

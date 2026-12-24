@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import { type ReactNode, createElement } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { DragDropHandleContext } from '../../../src/context/DragDropHandleContext'
+import { DragDropHandleContext } from '../../../src/context/composer-handles'
 import useGalleryReorder, { type GalleryImage } from '../../../src/hooks/useGalleryReorder'
 import { createDragDropHandle } from '../../../src/plugins/behaviour/drag-drop-handle'
 import { DragDropHandler } from '../../../src/utils/draggable/DragDropHandler'

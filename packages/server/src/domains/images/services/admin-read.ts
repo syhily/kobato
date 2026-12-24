@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
 import { classifyImageKind } from '@kobato/api/floor/assets/images'
-import { clampOffset } from '@kobato/api/floor/utils/pagination'
+import { clampOffset } from '@kobato/api/floor/catalog/listing'
 import {
   type AdminImagesListFilters,
   countAdminImages,

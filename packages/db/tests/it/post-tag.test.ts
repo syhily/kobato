@@ -1,7 +1,9 @@
+import { eq } from 'drizzle-orm'
 import { describe, expect, it, beforeEach } from 'vitest'
 
-import { findTagNamesByPostId, findTagNamesByPostIds, setPostTags } from '../../src/sqlite/operations/taxonomy/tag'
+import { findTagNamesByPostId, findTagNamesByPostIds } from '../../src/sqlite/operations/taxonomy/tag'
 import { post } from '../../src/sqlite/schema/post'
+import { postTag } from '../../src/sqlite/schema/post-tag'
 import { tag } from '../../src/sqlite/schema/taxonomy'
 import { clearAllTables, getTestDb } from '../utils/integration-db'
 
@@ -42,8 +44,17 @@ async function seedTags(names: string[]) {
   return rows
 }
 
+function setPostTags(db: Parameters<typeof findTagNamesByPostIds>[0], postId: number, tagIds: number[]) {
+  db.delete(postTag).where(eq(postTag.postId, postId)).run()
+  if (tagIds.length) {
+    db.insert(postTag)
+      .values(tagIds.map((tagId) => ({ postId, tagId })))
+      .run()
+  }
+}
+
 describe('db/operations/post-tag', () => {
-  describe('setPostTags', () => {
+  describe('post tag assignment', () => {
     it('inserts junction rows for a post and resolves them back', async () => {
       const postRow = await seedPost()
       const tags = await seedTags(['typescript', 'react'])

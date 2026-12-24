@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useTKHandle } from '../../../../src/context/TKHandleContext'
+import { useTKHandle } from '../../../../src/context/composer-handles'
 import { createTKHandle } from '../../../../src/plugins/behaviour/tk-handle'
 import { createTKHandleWrapper } from '../../../utils/tk-handle'
 

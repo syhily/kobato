@@ -13,8 +13,7 @@ import {
 } from 'react'
 
 import CardContext from '../context/CardContext'
-import { useCardSelectionState, useCardSelectionStore } from '../context/CardSelectionStoreContext'
-import { useDragDropHandleState } from '../context/DragDropHandleContext'
+import { useCardSelectionState, useCardSelectionStore, useDragDropHandleState } from '../context/composer-handles'
 import { useSharedEditorStateContext } from '../context/SharedEditorStateContext'
 import { registerCardInteraction } from '../plugins/behaviour/card-interaction'
 import { purgeDeadEditorHistoryEntries } from '../plugins/behaviour/history-purge'

@@ -4,9 +4,14 @@ import type { BlankEnv } from 'hono/types'
 import type { AddressInfo } from 'node:net'
 
 import { serve } from '@hono/node-server'
-import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 
 import { serverConfig } from '../config'
+
+export const HTTP_SERVER_OPTIONS = Object.freeze({
+  headersTimeout: 20_000,
+  requestTimeout: 0,
+  connectionsCheckingInterval: 10_000,
+})
 
 export interface ListenHonoOptions<E extends BlankEnv> {
   app: Hono<E>
