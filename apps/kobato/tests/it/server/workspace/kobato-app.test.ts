@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { createKobatoApp } from '@kobato/server/http/kobato-app'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -45,7 +44,7 @@ function nonceFromCsp(csp: string | null): string | undefined {
 
 describe('the kobato app: the backend shell with the workspace mounted', () => {
   beforeEach(async () => {
-    vi.stubEnv('DEV', unsafeCast<never>(false))
+    vi.stubEnv('DEV', false)
     await clearAllTables(db)
     await db.insert(user).values({
       name: 'Admin',

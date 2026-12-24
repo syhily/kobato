@@ -2,6 +2,7 @@ import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/conten
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installStubKobato } from '@tests/utils/stub-kobato'
+import { RouterContextProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 function bootWith(
@@ -35,6 +36,17 @@ async function catchThrown(promise: Promise<unknown>): Promise<unknown> {
   throw new Error('expected the loader to throw')
 }
 
+function clientLoaderArgs(url: string) {
+  return {
+    request: new Request(url),
+    url: new URL(url),
+    pattern: new URL(url).pathname,
+    params: {},
+    context: new RouterContextProvider(),
+    serverLoader: async () => undefined,
+  }
+}
+
 describe('route-tree guards', () => {
   it('admin layout lets any signed-in viewer through and reads the shell data over orpc', async () => {
     const stub = installStubKobato({
@@ -53,9 +65,7 @@ describe('route-tree guards', () => {
     })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader(
-      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') }),
-    )
+    const result = await clientLoader(clientLoaderArgs('http://localhost/admin'))
 
     expect(result).toMatchObject({
       data: {
@@ -78,9 +88,7 @@ describe('route-tree guards', () => {
     })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader(
-      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') }),
-    )
+    const result = await clientLoader(clientLoaderArgs('http://localhost/admin'))
 
     expect(stub.callsFor('admin.comments.pendingCount')).toHaveLength(0)
     expect(result).toMatchObject({
@@ -92,11 +100,7 @@ describe('route-tree guards', () => {
     installStubKobato({ 'public.content.bootstrap': () => bootWith(null) })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const thrown = await catchThrown(
-      clientLoader(
-        unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin/posts') }),
-      ),
-    )
+    const thrown = await catchThrown(clientLoader(clientLoaderArgs('http://localhost/admin/posts')))
 
     expect(unsafeCast<Response>(thrown).status).toBe(302)
     expect(unsafeCast<Response>(thrown).headers.get('Location')).toBe(
@@ -108,9 +112,7 @@ describe('route-tree guards', () => {
     installStubKobato({ 'public.content.bootstrap': () => bootWith(user('author')) })
 
     const { clientLoader } = await import('@/routes/editor/layout')
-    const result = await clientLoader(
-      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/editor/post/new') }),
-    )
+    const result = await clientLoader(clientLoaderArgs('http://localhost/editor/post/new'))
 
     expect(result).toMatchObject({ data: { currentUser: { id: 'u-author', role: 'author' } } })
   })
@@ -131,9 +133,7 @@ describe('route-tree guards', () => {
     })
 
     const { clientLoader } = await import('@/routes/auth/signin')
-    const result = await clientLoader(
-      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin/signin') }),
-    )
+    const result = await clientLoader(clientLoaderArgs('http://localhost/admin/signin'))
 
     expect(result).toMatchObject({
       data: { action: 'login', redirectTo: '/' },
