@@ -1,41 +1,19 @@
-import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { data, Outlet, redirect } from 'react-router'
+import { Outlet } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
-import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
-
-import type { Route } from './+types/layout'
+import { RouteRoleBoundary } from '@/ui/shell/RouteRoleBoundary'
 import '@/styles/admin.css'
 
-export const handle: RouteHandle = { postFonts: true }
-
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await loadRootBootstrap()
-  const user = boot.currentUser ?? undefined
-  const role = user?.role ?? null
-  if (!hasAtLeast(role, 'author')) {
-    const redirectPath = new URL(request.url).pathname
-    throw redirect(`/admin/signin?redirect_to=${encodeURIComponent(redirectPath)}`)
-  }
-
-  return data({
-    currentUser: {
-      id: user?.id ?? '',
-      name: user?.name ?? '',
-      email: user?.email ?? '',
-      role: user?.role ?? null,
-    },
-  })
-}
+export const handle: RouteHandle = { postFonts: true, minRole: 'author' }
 
 export { AdminErrorFallback as ErrorBoundary }
 
-export default function EditorLayoutRoute({ loaderData }: Route.ComponentProps) {
+export default function EditorLayoutRoute() {
   return (
-    <>
-      <Outlet context={{ currentUser: loaderData.currentUser }} />
-    </>
+    <RouteRoleBoundary fallbackMinRole="author">
+      <Outlet />
+    </RouteRoleBoundary>
   )
 }

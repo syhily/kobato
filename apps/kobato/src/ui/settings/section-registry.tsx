@@ -1,16 +1,10 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { SettingsBundle } from '@kobato/api/floor/settings/types'
+import type { AdminSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 import type { ComponentType, ReactNode } from 'react'
 
-import {
-  projectAssetsForAdmin,
-  projectBackupForAdmin,
-  projectCommentsForAdmin,
-  projectMailForAdmin,
-} from '@kobato/api/floor/settings/projection'
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import {
   Activity,
@@ -62,7 +56,7 @@ export interface SectionScreen {
   descriptionId: UiMessageId
   group: SettingsNavGroup
   icon: SectionIcon
-  render: (bundle: SettingsBundle, timeZones: readonly string[], masks: SecretMasks) => ReactNode
+  render: (bundle: AdminSettingsBundle, timeZones: readonly string[], masks: SecretMasks) => ReactNode
 }
 
 export const SECTION_SCREENS: Record<SettingsSection, SectionScreen> = {
@@ -78,9 +72,7 @@ export const SECTION_SCREENS: Record<SettingsSection, SectionScreen> = {
     descriptionId: 'admin.settings.section.assets.description',
     group: 'site',
     icon: HardDrive,
-    render: (bundle, _timeZones, masks) => (
-      <AssetsForm assets={projectAssetsForAdmin(bundle.assets, masks.assetsSecretAccessKeyMask)} />
-    ),
+    render: (bundle) => <AssetsForm assets={bundle.assets} />,
   },
   fonts: {
     labelId: 'admin.settings.section.fonts.label',
@@ -108,9 +100,7 @@ export const SECTION_SCREENS: Record<SettingsSection, SectionScreen> = {
     descriptionId: 'admin.settings.section.comments.description',
     group: 'content',
     icon: MessageSquare,
-    render: (bundle, _timeZones, masks) => (
-      <CommentsForm comments={projectCommentsForAdmin(bundle.comments, masks.commentsGithubTokenMask)} />
-    ),
+    render: (bundle) => <CommentsForm comments={bundle.comments} />,
   },
   webmentions: {
     labelId: 'admin.settings.section.webmentions.label',
@@ -145,14 +135,7 @@ export const SECTION_SCREENS: Record<SettingsSection, SectionScreen> = {
     descriptionId: 'admin.settings.section.mail.description',
     group: 'service',
     icon: Mail,
-    render: (bundle, _timeZones, masks) => (
-      <MailForm
-        mail={projectMailForAdmin(bundle.mail, {
-          smtpPassMask: masks.mailSmtpPassMask,
-          mailgunApiKeyMask: masks.mailMailgunApiKeyMask,
-        })}
-      />
-    ),
+    render: (bundle) => <MailForm mail={bundle.mail} />,
   },
   newsletter: {
     labelId: 'admin.settings.section.newsletter.label',
@@ -214,12 +197,7 @@ export const SECTION_SCREENS: Record<SettingsSection, SectionScreen> = {
     descriptionId: 'admin.settings.section.backup.description',
     group: 'system',
     icon: Archive,
-    render: (bundle, _timeZones, masks) => (
-      <BackupView
-        backup={projectBackupForAdmin(bundle.backup, masks.backupEncryptionPasswordMask)}
-        timeZone={bundle.siteIdentity.timeZone}
-      />
-    ),
+    render: (bundle) => <BackupView backup={bundle.backup} timeZone={bundle.siteIdentity.timeZone} />,
   },
 }
 

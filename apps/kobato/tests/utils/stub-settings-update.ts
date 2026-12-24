@@ -1,3 +1,4 @@
+import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { StubHandler, StubRoute } from '@kobato/sdk/testing/stub-kobato'
 
@@ -30,6 +31,7 @@ export interface SettingsUpdateStubOptions {
   answer?: SettingsUpdateAnswer
   base?: Record<string, unknown>
   handlers?: Partial<Record<StubRoute, StubHandler>>
+  masks?: SecretMasks
 }
 
 export function settingsUpdateFailure(message = '设置保存失败'): never {
@@ -50,7 +52,18 @@ function defaultSectionBase(section: SettingsSection): Record<string, unknown> |
   return null
 }
 
+const DEFAULT_STUB_MASKS = {
+  mailSmtpPassMask: null,
+  mailMailgunApiKeyMask: null,
+  assetsSecretAccessKeyMask: null,
+  commentsGithubTokenMask: null,
+  backupEncryptionPasswordMask: null,
+  observabilityPasswordMask: null,
+  observabilityRumClientTokenMask: null,
+}
+
 export function installSettingsUpdateStub(options: SettingsUpdateStubOptions = {}): SettingsUpdateStub {
+  const stubMasks = options.masks ?? DEFAULT_STUB_MASKS
   const fallback: SettingsUpdateAnswer = (call) => {
     const base = options.base ?? defaultSectionBase(call.section) ?? {}
     return { warnings: [], section: mergeSectionPatch(base, call.payload) }
@@ -68,7 +81,7 @@ export function installSettingsUpdateStub(options: SettingsUpdateStubOptions = {
       const sectionPatch = isRecord(raw.section) ? raw.section : {}
       const base = options.base ?? defaultSectionBase(call.section) ?? {}
       const value = mergeSectionPatch(base, sectionPatch)
-      return { section: call.section, value, warnings: raw.warnings }
+      return { section: call.section, value, masks: stubMasks, warnings: raw.warnings }
     },
     ...options.handlers,
   })

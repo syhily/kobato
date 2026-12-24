@@ -1,11 +1,12 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 
-import { guardLoader } from '@/lib/guard-loader'
+import type { RouteHandle } from '@/root'
+
 import { ImagesView } from '@/ui/images/ImagesView'
 
-export const clientLoader = guardLoader('author')
-
 export const meta = titleMeta('meta.title.admin.images')
+
+export const handle: RouteHandle = { minRole: 'author' }
 
 export default function WpAdminImagesRoute() {
   return <ImagesView />

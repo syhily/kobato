@@ -1,11 +1,12 @@
 import '@/zod-config'
 import '@/zod-message-ids'
+import type { Role } from '@kobato/api/floor/auth/roles'
+
 import { bundleFromMatches, i18nFromMatches, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { setCsrfToken } from '@kobato/sdk/browser/client'
-import { makeQueryClient } from '@kobato/sdk/browser/query-client'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { BrandLogo } from '@kobato/sdk/document/BrandLogo'
 import { documentFactsFrom } from '@kobato/sdk/document/document-facts-from'
@@ -20,9 +21,10 @@ import { useChunkErrorRecovery, useReloadOnChunkError } from '@kobato/sdk/docume
 import { useIosNoZoomOnFocus } from '@kobato/sdk/document/use-ios-no-zoom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, useRouteLoaderData } from 'react-router'
 
+import { queryClient } from '@/lib/query-client'
 import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import '@/styles/admin.css'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
@@ -111,12 +113,12 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export type RouteHandle = {
   postFonts?: boolean
+  minRole?: Role
 }
 
 export default function App() {
   useIosNoZoomOnFocus()
   useChunkErrorRecovery()
-  const [queryClient] = useState(() => makeQueryClient())
 
   return (
     <QueryClientProvider client={queryClient}>

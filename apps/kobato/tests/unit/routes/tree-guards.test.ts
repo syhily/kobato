@@ -3,7 +3,9 @@ import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/conten
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { RouterContextProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { queryClient } from '@/lib/query-client'
 
 function bootWith(
   currentUser: ContentBootstrapOutput['currentUser'],
@@ -48,6 +50,9 @@ function clientLoaderArgs(url: string) {
 }
 
 describe('route-tree guards', () => {
+  beforeEach(() => {
+    queryClient.clear()
+  })
   it('admin layout lets any signed-in viewer through and reads the shell data over orpc', async () => {
     const stub = installStubKobato({
       'public.content.bootstrap': () =>
@@ -65,7 +70,7 @@ describe('route-tree guards', () => {
     })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader(clientLoaderArgs('http://localhost/admin'))
+    const result = await clientLoader()
 
     expect(result).toMatchObject({
       data: {
@@ -88,7 +93,7 @@ describe('route-tree guards', () => {
     })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader(clientLoaderArgs('http://localhost/admin'))
+    const result = await clientLoader()
 
     expect(stub.callsFor('admin.comments.pendingCount')).toHaveLength(0)
     expect(result).toMatchObject({
@@ -96,25 +101,18 @@ describe('route-tree guards', () => {
     })
   })
 
-  it('admin layout redirects an anonymous viewer to signin', async () => {
+  it('admin layout passes an anonymous bootstrap through to RouteRoleBoundary for the signin redirect', async () => {
     installStubKobato({ 'public.content.bootstrap': () => bootWith(null) })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const thrown = await catchThrown(clientLoader(clientLoaderArgs('http://localhost/admin/posts')))
+    const result = await clientLoader()
 
-    expect(unsafeCast<Response>(thrown).status).toBe(302)
-    expect(unsafeCast<Response>(thrown).headers.get('Location')).toBe(
-      `/admin/signin?redirect_to=${encodeURIComponent('/admin/posts')}`,
-    )
+    expect(result).toMatchObject({ data: { currentUser: { role: null } } })
   })
 
-  it('editor layout exposes the bootstrap user for an author', async () => {
-    installStubKobato({ 'public.content.bootstrap': () => bootWith(user('author')) })
-
-    const { clientLoader } = await import('@/routes/editor/layout')
-    const result = await clientLoader(clientLoaderArgs('http://localhost/editor/post/new'))
-
-    expect(result).toMatchObject({ data: { currentUser: { id: 'u-author', role: 'author' } } })
+  it('editor layout declares the author minimum role handle for unified boundary guarding', async () => {
+    const layout = await import('@/routes/editor/layout')
+    expect(layout.handle).toMatchObject({ minRole: 'author' })
   })
 
   it('auth signin stays reachable for an anonymous viewer and passes install state through', async () => {

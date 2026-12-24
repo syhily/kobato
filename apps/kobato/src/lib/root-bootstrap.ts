@@ -2,29 +2,21 @@ import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/conten
 import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { data, redirect } from 'react-router'
 
 import { formatUiMessage } from '@/lib/format-message'
+import { queryClient } from '@/lib/query-client'
 
 const SIGNIN_PATH = '/admin/signin'
 
-let inFlight: Promise<ContentBootstrapOutput> | null = null
-
-function issueBootstrap(): Promise<ContentBootstrapOutput> {
-  const promise = orpc.public.content.bootstrap({ scope: 'workspace' })
-  inFlight = promise
-  const settled = () => {
-    if (inFlight === promise) {
-      inFlight = null
-    }
-  }
-  void promise.then(settled, settled)
-  return promise
-}
+export const rootBootstrapQueryOptions = orpcQuery.public.content.bootstrap.queryOptions({
+  input: { scope: 'workspace' },
+  staleTime: 30_000,
+})
 
 export function loadRootBootstrap(): Promise<ContentBootstrapOutput> {
-  return inFlight ?? issueBootstrap()
+  return queryClient.query({ ...rootBootstrapQueryOptions, staleTime: 0 })
 }
 
 export function requireRoleFromBootstrap(

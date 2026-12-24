@@ -162,3 +162,25 @@ export const sectionAdminOutputSchemas = {
 
 export const typedSectionAdminSchemas: { [Section in SettingsSection]: z.ZodType<SectionAdminOutput<Section>> } =
   sectionAdminOutputSchemas
+
+export const adminSettingsBundleShape = {
+  siteIdentity: sectionAdminOutputSchemas.general,
+  assets: sectionAdminOutputSchemas.assets,
+  navigation: sectionAdminOutputSchemas.navigation,
+  socials: sectionAdminOutputSchemas.socials,
+  content: sectionAdminOutputSchemas.content,
+  sidebar: sectionAdminOutputSchemas.sidebar,
+  comments: sectionAdminOutputSchemas.comments,
+  webmentions: sectionAdminOutputSchemas.webmentions,
+  seo: sectionAdminOutputSchemas.seo,
+  mail: sectionAdminOutputSchemas.mail,
+  newsletter: sectionAdminOutputSchemas.newsletter,
+  cache: sectionAdminOutputSchemas.cache,
+  rateLimit: sectionAdminOutputSchemas.rateLimit,
+  fonts: sectionAdminOutputSchemas.fonts,
+  backup: sectionAdminOutputSchemas.backup,
+  limits: sectionAdminOutputSchemas.limits,
+  analytics: sectionAdminOutputSchemas.analytics,
+  security: sectionAdminOutputSchemas.security,
+  observability: sectionAdminOutputSchemas.observability,
+} as const

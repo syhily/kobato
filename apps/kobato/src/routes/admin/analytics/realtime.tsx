@@ -1,9 +1,10 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
-import { guardLoader } from '@/lib/guard-loader'
+import type { RouteHandle } from '@/root'
+
 import { RealtimeFeed } from '@/ui/analytics/RealtimeFeed'
 
-export const clientLoader = guardLoader('admin')
+export const handle: RouteHandle = { minRole: 'admin' }
 
 export default function WpAdminAnalyticsRealtime() {
   const { t } = useI18n()

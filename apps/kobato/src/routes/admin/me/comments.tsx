@@ -1,9 +1,10 @@
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { orpc } from '@kobato/sdk/browser/client'
-import { data, useOutletContext } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { data } from 'react-router'
 
-import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap, rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { MyCommentsView } from '@/ui/account/MyCommentsView'
 
 import type { Route } from './+types/comments'
@@ -31,6 +32,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 }
 
 export default function WpAdminMyCommentsRoute({ loaderData }: Route.ComponentProps) {
-  const { currentUser } = useOutletContext<{ currentUser: { id: string; name: string; email: string } }>()
+  const { data: boot } = useQuery(rootBootstrapQueryOptions)
+  const currentUser = boot?.currentUser ?? { id: '', name: '', email: '' }
   return <MyCommentsView {...loaderData} currentUser={currentUser} />
 }

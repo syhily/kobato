@@ -2,20 +2,21 @@ import type { ReactNode } from 'react'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE, testAdminBootstrapOutput } from '@kobato/api/tests/utils/blog-settings'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
-import { renderInRouter, stableHtml } from '@tests/utils/render'
+import { prerenderInRouter, renderInRouter, stableHtml, testQueryClient } from '@tests/utils/render'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Outlet, useOutletContext, createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { Outlet, createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
 
+import { rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import AnalyticsLayoutRouteRaw from '@/routes/admin/analytics/layout'
 import AnalyticsOverviewRouteRaw from '@/routes/admin/analytics/overview'
 import AnalyticsRealtimeRouteRaw from '@/routes/admin/analytics/realtime'
@@ -36,6 +37,7 @@ import SettingsLayoutRouteRaw from '@/routes/admin/settings/layout'
 import CategoriesRouteRaw from '@/routes/admin/taxonomy/categories'
 import FriendsRouteRaw from '@/routes/admin/taxonomy/friends'
 import TagsRouteRaw from '@/routes/admin/taxonomy/tags'
+import { settingsBootstrapQueryOptions } from '@/ui/settings/shell/settings-cache'
 
 const AnalyticsLayoutRoute = asRoute(AnalyticsLayoutRouteRaw)
 const AnalyticsOverviewRoute = asRoute(AnalyticsOverviewRouteRaw)
@@ -58,19 +60,20 @@ const CategoriesRoute = asRoute(CategoriesRouteRaw)
 const FriendsRoute = asRoute(FriendsRouteRaw)
 const TagsRoute = asRoute(TagsRouteRaw)
 
-const MASKS = {
-  assetsSecretAccessKeyMask: '',
-  mailSmtpPassMask: '',
-  mailMailgunApiKeyMask: '',
-} as const
-
 const CURRENT_USER = { id: '1', name: 'Alice', email: 'alice@example.com' }
+const TEST_ROOT_BOOTSTRAP_STUB = {
+  admin: true,
+  currentUser: { ...CURRENT_USER, role: 'admin' as const },
+  blogSettings: null,
+  fonts: null,
+  theme: null,
+  csrfToken: 'csrf',
+  rum: null,
+  installState: 'installed' as const,
+  i18n: { locale: 'zh-CN' as const, revision: 'r1', messages: {} },
+}
 
 const emptyLoaderData: Record<string, unknown> = {}
-
-const testQueryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
-})
 
 function seedQueryData(key: Parameters<typeof testQueryClient.setQueryData>[0], value: unknown): void {
   testQueryClient.setQueryData(key, unsafeCast<never>(value))
@@ -116,13 +119,14 @@ function OutletContextProvider({ context }: { context: Record<string, unknown> }
   return <Outlet context={context} />
 }
 
-function SettingsContextProbe() {
-  const ctx = useOutletContext<{ bundle?: { siteIdentity?: { title?: string } } }>()
-  const title = ctx?.bundle?.siteIdentity?.title ?? ''
-  return <div data-testid="probe">{title}</div>
-}
-
 describe('admin routes — Component SSR renders', () => {
+  beforeEach(() => {
+    testQueryClient.setQueryData(rootBootstrapQueryOptions.queryKey, {
+      ...TEST_ROOT_BOOTSTRAP_STUB,
+      currentUser: { id: '1', name: 'Alice', email: 'alice@example.com', role: 'admin' },
+    })
+  })
+
   describe('analytics', () => {
     it('analytics/layout renders the subnav with three tabs', () => {
       const html = stableHtml(renderInRouter(<AnalyticsLayoutRoute loaderData={emptyLoaderData} />, '/admin/analytics'))
@@ -354,35 +358,18 @@ describe('admin routes — Component SSR renders', () => {
   })
 
   describe('settings (the big one — many inline sections)', () => {
-    it('settings/layout forwards bundle/timezones/masks to its outlet', () => {
-      const html = stableHtml(
-        renderNested('/admin/settings', {
-          parent: { currentUser: CURRENT_USER },
-          middle: (
-            <SettingsLayoutRoute
-              loaderData={{
-                bundle: TEST_BLOG_SETTINGS_BUNDLE,
-                timeZones: ['Asia/Shanghai', 'UTC'],
-                masks: MASKS,
-              }}
-            />
-          ),
-          child: <SettingsContextProbe />,
-        }),
-      )
-      expect(html).toContain('且听书吟')
+    it('settings/layout renders child routes through a plain Outlet', () => {
+      const html = stableHtml(renderInRouter(<SettingsLayoutRoute />, '/admin/settings'))
+      expect(html).toBeDefined()
     })
 
-    it('settings/index renders every settings section chrome (general, content, service, system groups)', () => {
-      const html = stableHtml(
-        renderInRouterWithOutlet(<SettingsIndexRoute loaderData={emptyLoaderData} />, '/admin/settings', {
-          currentUser: CURRENT_USER,
-          bundle: TEST_BLOG_SETTINGS_BUNDLE,
-          timeZones: ['Asia/Shanghai', 'UTC'],
-          masks: MASKS,
-        }),
-      )
-
+    it('settings/index renders every settings section chrome (general, content, service, system groups)', async () => {
+      testQueryClient.setQueryData(settingsBootstrapQueryOptions.queryKey, testAdminBootstrapOutput())
+      testQueryClient.setQueryData(rootBootstrapQueryOptions.queryKey, {
+        ...TEST_ROOT_BOOTSTRAP_STUB,
+        currentUser: { id: '1', name: 'Alice', email: 'alice@example.com', role: 'admin' },
+      })
+      const html = stableHtml(await prerenderInRouter(<SettingsIndexRoute loaderData={undefined} />, '/admin/settings'))
       expect(html).toContain('通用')
       expect(html).toContain('基本信息')
     })

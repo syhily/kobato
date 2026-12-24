@@ -1,13 +1,13 @@
-import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
-import type { SettingsBundle } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 
 import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Children, Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { NAV_GROUP_LABEL_KEYS } from '@/ui/settings/display'
 import { SECTION_SCREENS, sectionNavItems, type SectionIcon } from '@/ui/settings/section-registry'
+import { settingsBootstrapQueryOptions } from '@/ui/settings/shell/settings-cache'
 import { SettingsFlushProvider, useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'
 import { SettingsCloseButton } from '@/ui/settings/shell/SettingsHeader'
 import { SettingsMobileBar } from '@/ui/settings/shell/SettingsMobileBar'
@@ -92,17 +92,12 @@ function SettingsGroup({ title, children }: SettingsGroupProps) {
   )
 }
 
-interface SettingsWorkspaceProps {
-  bundle: SettingsBundle
-  timeZones: readonly string[]
-  masks: SecretMasks
-  onClose: () => void
-}
-
-function SettingsPageInner({ bundle, timeZones, masks, onClose }: SettingsWorkspaceProps) {
+function SettingsPageInner({ onClose }: { onClose: () => void }) {
   const { t } = useI18n()
-  const settings = bundle
-  const tz = timeZones
+  const { data } = useSuspenseQuery(settingsBootstrapQueryOptions)
+  const settings = data.bundle
+  const tz = data.timeZones
+  const masks = data.masks
   const { checkVisible, filter } = useSettingsSearchContext()
   const { flushAll } = useSettingsFlushContext()
   const isMobile = useMediaQuery(MOBILE_QUERY)
@@ -211,12 +206,12 @@ function SettingsPageInner({ bundle, timeZones, masks, onClose }: SettingsWorksp
   )
 }
 
-export function SettingsWorkspace({ bundle, timeZones, masks, onClose }: SettingsWorkspaceProps) {
+export function SettingsWorkspace({ onClose }: { onClose: () => void }) {
   return (
     <SettingsFlushProvider>
       <ScrollSpyProvider>
         <SettingsSearchProvider>
-          <SettingsPageInner bundle={bundle} timeZones={timeZones} masks={masks} onClose={onClose} />
+          <SettingsPageInner onClose={onClose} />
         </SettingsSearchProvider>
       </ScrollSpyProvider>
     </SettingsFlushProvider>

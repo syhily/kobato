@@ -2,12 +2,15 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SectionAdminOutput, SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 
 import { matchSectionUpdateOutput } from '@kobato/api/contracts/admin/settings'
+import { applySectionUpdateToBootstrap } from '@kobato/api/floor/settings/projection'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
+
+import { settingsBootstrapQueryOptions } from '@/ui/settings/shell/settings-cache'
 
 export type SettingsCommitResult<Section extends SettingsSection> =
   | { ok: true; value: SectionAdminOutput<Section> }
@@ -24,6 +27,7 @@ export interface UseSettingsMutationResult {
 
 export function useSettingsMutation(): UseSettingsMutationResult {
   const { t } = useI18n()
+  const queryClient = useQueryClient()
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
   useEffect(() => {
@@ -36,6 +40,11 @@ export function useSettingsMutation(): UseSettingsMutationResult {
   const updateMutation = useMutation({
     mutationFn: ({ section, payload }: { section: SettingsSection; payload: Record<string, unknown> }) =>
       orpc.admin.settings.update({ section, payload }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(settingsBootstrapQueryOptions.queryKey, (prev) =>
+        prev === undefined ? prev : applySectionUpdateToBootstrap(prev, result),
+      )
+    },
   })
 
   const commit = useCallback(

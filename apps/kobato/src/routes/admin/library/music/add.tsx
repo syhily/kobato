@@ -1,11 +1,12 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 
-import { guardLoader } from '@/lib/guard-loader'
+import type { RouteHandle } from '@/root'
+
 import { AddMusicView } from '@/ui/music/AddMusicView'
 
-export const clientLoader = guardLoader('author')
-
 export const meta = titleMeta('meta.title.admin.musicAdd')
+
+export const handle: RouteHandle = { minRole: 'author' }
 
 export default function AdminMusicAddRoute() {
   return <AddMusicView />

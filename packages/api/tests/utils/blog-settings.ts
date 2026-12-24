@@ -1,5 +1,9 @@
-import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { AdminSettingsBootstrapOutput } from '@kobato/api/contracts/admin/settings'
+import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
+import type { BlogSettingsBundle, SettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { fullSettingsBundleSchema } from '@kobato/api/contracts/admin/settings'
+import { projectAdminSettingsBundle } from '@kobato/api/floor/settings/projection'
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { analyticsDefaults } from '@kobato/api/floor/settings/sections/analytics'
 import { backupDefaults } from '@kobato/api/floor/settings/sections/backup'
@@ -10,6 +14,27 @@ import { newsletterDefaults } from '@kobato/api/floor/settings/sections/newslett
 import { observabilityDefaults } from '@kobato/api/floor/settings/sections/observability'
 import { securityDefaults } from '@kobato/api/floor/settings/sections/security'
 import { seoDefaults } from '@kobato/api/floor/settings/sections/seo'
+
+export const TEST_SECRET_MASKS: SecretMasks = {
+  mailSmtpPassMask: null,
+  mailMailgunApiKeyMask: null,
+  assetsSecretAccessKeyMask: null,
+  commentsGithubTokenMask: null,
+  backupEncryptionPasswordMask: null,
+  observabilityPasswordMask: null,
+  observabilityRumClientTokenMask: null,
+}
+
+export function testAdminBootstrapOutput(
+  bundle: SettingsBundle = fullSettingsBundleSchema.parse(TEST_BLOG_SETTINGS_BUNDLE),
+  masks: SecretMasks = TEST_SECRET_MASKS,
+): AdminSettingsBootstrapOutput {
+  return {
+    bundle: projectAdminSettingsBundle(bundle, masks),
+    timeZones: ['Asia/Shanghai', 'UTC'],
+    masks,
+  }
+}
 
 export const TEST_BLOG_SETTINGS_BUNDLE: BlogSettingsBundle = {
   siteIdentity: {
@@ -122,4 +147,23 @@ export const TEST_BLOG_SETTINGS_BUNDLE: BlogSettingsBundle = {
     cors: { ...securityDefaults.cors, origins: [...securityDefaults.cors.origins] },
   },
   observability: observabilityDefaults,
+}
+
+export function seedAdminBootstrapSection(
+  queryClient: {
+    getQueryData: (queryKey: readonly unknown[]) => AdminSettingsBootstrapOutput | undefined
+    setQueryData: (
+      queryKey: readonly unknown[],
+      updater: (old: AdminSettingsBootstrapOutput | undefined) => AdminSettingsBootstrapOutput,
+    ) => unknown
+  },
+  queryKey: readonly unknown[],
+  bundleKey: keyof AdminSettingsBootstrapOutput['bundle'],
+  slice: unknown,
+): void {
+  queryClient.setQueryData(queryKey, (old) => {
+    const base = old ?? testAdminBootstrapOutput()
+    const nextBundle: AdminSettingsBootstrapOutput['bundle'] = Object.assign({}, base.bundle, { [bundleKey]: slice })
+    return { ...base, bundle: nextBundle }
+  })
 }

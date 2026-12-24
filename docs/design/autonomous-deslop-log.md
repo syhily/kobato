@@ -15,7 +15,8 @@
   文件全量全绿后分 5 commit 提交；M0 盘点已写入 roadmap 并提交于 `f7338d13a`）。
 - **Stage 1 状态**：**已完成**（roadmap M0～M7 全部完成并勾选提交，阶段一于 2026-12-25 完成，立即转入 Stage 2 自主去
   SLOP 循环）
-- **Stage 2 已完成的真实源码迭代数**：`1` / `8`（S1 完成）（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
+- **Stage 2 已完成的真实源码迭代数**：`2` / `8`（S1、S2 完成）（下限，达到且全部满足 completionCriterion 才允许
+  `UpdateGoal complete`）
 - **累计回退次数**：`0`
 
 ---
@@ -34,7 +35,7 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-（当前无进行中子批次；下一个做 S2）
+- [S3] 维度 C/D（错误控制流与平行抽象） | 目标：业务错误体系统一为单一 `DomainError`（`code` 扩至 `keyof typeof COMMON_ERROR_STATUSES`，携带 `descriptor`/`issues`/`retryable`/`headers`），删除 `ActionFailure`、`LocalizedHttpException`、`localizedHttpException` 及 `BackupPasswordError`/`StorageObjectNotFound`/`EncryptedBackupPasswordRequired` 平行业务错误链（`EncryptedBackupPasswordRequired` 与 `StorageObjectNotFound` 保留为脱离 `ActionFailure` 的纯 infra 内部信号类或直接映射 DomainError）；清除 controller 中 55+ 处 `localizedOrpcError`/`localizedOrpcErrorDescriptor` 直抛（改抛 `DomainError` 由 `domainErrorGuard` 统一翻译为 wire 错误，wire `{ code, message, data: { descriptor } }` 完全不变）；`toWireError`/`isKnownError`/`domainErrorGuard` 消除 `DomainError || ActionFailure` 双分支。外部兼容边界：HTTP/oRPC 状态码、错误 code、message、descriptor、issues、headers、隐私脱敏（`mailFailedRolledBack` 剥离 params）全部保持原样。防复发护栏：架构测试禁 `ActionFailure`/`LocalizedHttpException`/`localizedHttpException`/`localizedOrpcError`/`localizedOrpcErrorDescriptor` 在 domain 与 controller 中 import/调用、禁新增 `extends Error` 业务错误类白名单外类名，附正例 probe。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -53,16 +54,58 @@
 - Commits：<commit hashes 列表>
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
+### [S2] 管理面板设置数据源统一 TanStack Query、权限 `handle.minRole` 收敛与 bootstrap 缓存统一（维度 B） — 完成于 2026-12-25
+
+- 证据起点：
+  - `routes/admin/settings/layout.tsx` 用 `clientLoader` 拉 `orpc.admin.settings.bootstrap` 经 `<Outlet context>` 传给
+    `SettingsWorkspace`，与组件内 `useQuery` 双轨；`useSettingsCard` 用 `savedSource ?? source` 本地 state 保存响应，同 section
+    其他卡片与页面仍读旧 `bundle`；`useSettingsMutation` 保存响应不含 `masks`，导致 `observability` 密码 mask 跨页不更新。
+  - 20+ 处路由重复 `clientLoader = guardLoader('...')`（`lib/guard-loader.ts`）和 `admin/layout.tsx` 的
+    `<Outlet context={{ currentUser }}>` 透传。
+  - `lib/root-bootstrap.ts` 用模块级 `inFlight` Promise 手写去重缓存，绕开 TanStack Query cache。
+- 改了什么：
+  - **设置单缓存源**：`AdminSettingsBootstrapOutput.bundle` 契约升级为服务端投影好的 `AdminSettingsBundle`（每 key 对应
+    `SectionAdminOutput`，schema 为 `adminSettingsBundleShape`），新增共享纯函数 `projectAdminSettingsBundle`（
+    `packages/api/src/floor/settings/projection.ts`），服务端 `bootstrap` controller 与前端共享同一投影逻辑；
+    `section-registry.tsx` 直接消费投影后的 bundle，不再二次投影。`adminSettingsUpdateOutput` 每个分支补 `masks: secretMasksSchema`（工厂函数曾因
+    `zod/no-dynamic-schema-value` 改回 19 个字面量 `z.object`）。`useSettingsMutation` 成功时 `queryClient.setQueryData` 调
+    `applySectionUpdateToBootstrap` 原子更新对应 section 与 `masks`。
+  - `settings/layout.tsx` 删 `clientLoader` 与 `SettingsOutletContext` 只保留 `<Outlet />` 与 ErrorBoundary；
+    `settings/index.tsx` 的 `clientLoader` 只负责 `queryClient.query` 预热缓存并 `requireRoleFromBootstrap`，组件渲染订阅同一缓存的
+    `SettingsWorkspace`（内部 `useSuspenseQuery(settingsBootstrapQueryOptions)`）。`useSettingsCard` 删除 `savedSource` state，`display` 恒等于 `source`。
+  - **权限收敛**：删除 `lib/guard-loader.ts` 与 21 处纯 guard `clientLoader`，改为路由 `export const handle = { minRole }` +
+    新增 `ui/shell/RouteRoleBoundary.tsx`（读取 `useMatches()` 所有激活 `handle.minRole` 最大值与 fallback 比较；未登录 `<Navigate>` 到
+    `/admin/signin?redirect_to=...`，角色不足渲染 i18n 403 面板）在 `admin/layout.tsx` 与 `editor/layout.tsx` 包裹 `<Outlet />` 统一兜底。
+    带数据 `clientLoader` 的路由保留 loader 内 `requireRoleFromBootstrap`（确保未授权时不发出子 loader RPC），settings/index loader 亦补齐。
+    删掉 `admin/layout.tsx` 的 `<Outlet context={{ currentUser }}>` 及全 `src/` 所有 `useOutletContext` 消费（改读 root bootstrap query cache）。
+  - **root bootstrap 缓存统一**：`root-bootstrap.ts` 导出 `rootBootstrapQueryOptions`（`orpcQuery.public.content.bootstrap.queryOptions`，
+    `staleTime: 30s`），`loadRootBootstrap()` 改用 `queryClient.query({ staleTime: 0 })`（TanStack 原生 in-flight 去重、并发共享、失败不自动重试）；
+    `root.tsx` 使用 `lib/query-client.ts` 的模块级 `queryClient` 实例（不再组件内另建 QueryClient 实例导致 loader 与组件缓存分裂）。
+  - 测试同步：删除 pin 旧 `guardLoader` 的单测，新增 `route-role-boundary.test.tsx` 与 `projection-update-cache.test.ts`；更新
+    `admin-routes.test.tsx`/`editor-routes.test.tsx`/`tree-guards.test.ts`/`root-client-loader.test.ts`/`dashboard.duckdb.test.ts`/`admin-api.duckdb.test.ts` 等。
+- 量化变化：删除 `apps/kobato/src/lib/guard-loader.ts`、`guard-loader.test.ts`；净改约 80 个文件（`SettingsOutletContext`、`guardLoader`、
+  `useOutletContext` 在 `apps/kobato/src` 归零）。
+- 外部兼容确认：admin 设置页 URL 不变；匿名访问 admin/editor 仍重定向 `/admin/signin?redirect_to=<pathname>`；低权限访问受保护路由仍 403；
+  设置保存仍走 `admin.settings.update` 且 wire 错误不变；公开 feed/二进制 URL 无改动。
+- 防复发护栏：`apps/kobato/tests/arch/s2-query-cache-source.test.ts`（含正例 probe）：禁 `guard-loader`/`guardLoader` 存在与引用、
+  禁 `savedSource` 与 `SettingsOutletContext`、禁 settings layout 出现 `clientLoader` 或 `<Outlet context>`、禁 `root-bootstrap.ts` 出现 `inFlight`、
+  要求 admin/editor layout 使用 `RouteRoleBoundary` 且声明 `handle.minRole`、无数据 `clientLoader` 的路由必须声明 `handle.minRole`、有数据 `clientLoader` 的必须含 `requireRoleFromBootstrap`。
+- 全量验证日志路径与结果：第 1、3 次在 lint 阶段拦截未用变量（修复后全仓 `oxlint` 0 警告 0 错误）；第 2 次 `/tmp/s2-r2.log` 全测试仅 2 处
+  i18n 字面量/旧 Outlet context 快照失败；第 4 次 `/tmp/s2-r4.log` 仅 1 处测试文案 pin 失败；第 5 次 `/tmp/s2-r5.log` `EXIT=0`，
+  1548 files / 14859 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
+- Commits：见本次 git log（`refactor(settings)` 主题提交）。
+
+
 
 ### [S1] 公开二进制、Feed 与音乐代理退出 oRPC 序列化，收敛到纯 HTTP 资源路由（维度 A） — 完成于 2026-12-25
 
 - 证据起点：`packages/api/src/client/resource-stream.ts` 定义 `x-kobato-resource-stream` 暗号；
   `create-server-client.ts` 在 custom fetch 里拦截带暗号响应、把字节流塞进 `Map<procedure, queue>` 并伪造
-  `new Response(null, { status: 200, content-type: 'application/json' })` 骗过 oRPC；sayaka
-  `resource-response.ts` 用 `takeStream()` 从队列 `shift()` 配对流（并发/乱序下有 A 字节流错配 B headers
-  的隐患）；`http/leaked-response.ts` 用 `err.cause instanceof Response` 捞暗号。上述机制支撑了 9 组 RPC 资源契约
-  （feeds/sitemap/storage/fonts/branding/images.og/images.calendar/avatar.image/admin.music.proxy*）与
-  sayaka 15 个资源 route loader。
+  `new Response(null, { status: 200, content-type: 'application/json' })` 骗过 oRPC；sayaka `resource-response.ts` 用
+  `takeStream()` 从队列 `shift()` 配对流（并发/乱序下有 A 字节流错配 B headers 的隐患）；`http/leaked-response.ts` 用
+  `err.cause instanceof Response` 捞暗号。上述机制支撑了 9 组 RPC 资源契约
+  （feeds/sitemap/storage/fonts/branding/images.og/images.calendar/avatar.image/admin.music.proxy*）与 sayaka 15 个资源
+  route loader。
 - 改了什么：
   - 新建 `packages/server/src/http/public-resources.ts`：后端 Hono 直接在规范公开 URL 上返回原生 `Response`
     （`/feed`、`/feed/atom`、`/cats/:slug/feed[/atom]`、`/tags/:slug/feed[/atom]`、`/sitemap.xml`、14 个品牌路径、
@@ -75,34 +118,38 @@
     `Response` 分支、`takeResourceStream`（client、sayaka request-context/perimeter、`stub-kobato` 全部移除）、
     `http/leaked-response.ts` 与 `recoverLeakedResponse`（含 `onErrorHandler` 分支）、`http/media-resource.ts`、
     `http/pipelines/resource-read.ts`。
-  - 删除孤儿 RPC 契约与 schema：`public.{feeds,sitemap,storage,fonts,branding}` 五个契约模块与对应
-    `contracts/public/*` 文件、6 个资源 controller、`public.images.og/calendar`、`public.avatar.image`、
+  - 删除孤儿 RPC 契约与 schema：`public.{feeds,sitemap,storage,fonts,branding}` 五个契约模块与对应 `contracts/public/*`
+    文件、6 个资源 controller、`public.images.og/calendar`、`public.avatar.image`、
     `admin.music.proxyCover/proxyAudio`、`primitives.ts` 中 `resourceRepresentationSchema`/`resourceOkSchema`/
     `resourceNotModifiedSchema`/`resourceBinaryOkSchema`/`resourceRedirectSchema`/`rangeNotSatisfiableSchema`/
     `streamOutputSchema`/`mediaResourceOutputSchema`/`resourceOutputSchema`、`notModifiedVerdict`（`s3StorageRedirect`
     改为返回 `{ location, cacheControl }` 而非 RPC envelope）。
   - sayaka 边缘层零重写反向代理：`packages/api/src/floor/assets/resource-routes.ts` 只放共享纯函数
     `isPublicResourcePath` / `isCookieExemptResourcePath` / `isBrandingAssetPath` 与 `musicProxyHttpUrl`；
-    `packages/sdk/src/server/forward.ts` 对 `isPublicResourcePath(c.req.path)` 原路径透传到 `kobatoOrigin`
-    （透传 Range/If-None-Match/Accept 与响应头），删除 sayaka 15 个资源 route loader、`resource-response.ts`、
+    `packages/sdk/src/server/forward.ts` 对 `isPublicResourcePath(c.req.path)` 原路径透传到 `kobatoOrigin` （透传
+    Range/If-None-Match/Accept 与响应头），删除 sayaka 15 个资源 route loader、`resource-response.ts`、
     `png-route.ts`，`routes.ts` 只剩文档类路由；`site-files.ts` 的 `robotsTxt`/`manifest` 直接返回 `Response`。
   - 外部缓存/门禁细节保护：公开资源路径与音乐代理路径加入 `isCookieExemptResourcePath`（接入
     `createRequestContextMiddleware`），避免公开资源响应被种 `__csrf`/`__session` cookie 破坏 CDN 缓存；品牌文件路径加入
-    `honoInstallGateMiddleware` 豁免（保留旧 `branding` 的 `installGateExempt: true` 语义，安装页在装好前能加载 favicon/logo）；
-    `runResource` 统一在边界用 `hydrateBlogSettings` 与 `toWireError` 输出纯文本状态/消息，二进制响应补 `nosniff`。
+    `honoInstallGateMiddleware` 豁免（保留旧 `branding` 的 `installGateExempt: true` 语义，安装页在装好前能加载
+    favicon/logo）； `runResource` 统一在边界用 `hydrateBlogSettings` 与 `toWireError` 输出纯文本状态/消息，二进制响应补
+    `nosniff`。
   - 音乐 `query.ts` 的 `coverUrl`/`previewUrl` 改为 `musicProxyHttpUrl` 标准 query URL，domain 不再 import
     `rpc-serialization`；`tools/pack` 的 split smoke 改为比对 sayaka 与 kobato 直连的纯 HTTP 响应字节与 header。
 - 量化变化：约 110 个文件变更，净删约 4200 行（删除文件 40+ 个，其中 controller/契约/loader 源码文件 31+ 个）。
 - 外部兼容确认：sayaka 所有公开 URL 字符串不变（feed/sitemap/品牌/OG/日历/头像/字体/storage），`Content-Type`、
   `Cache-Control`（含 OG `contentLanguage: null` 不带 `Content-Language`）、ETag、Range/206/416、302 Location、
-  404/400/429/503 状态码均与旧路由一致；公开二进制与 feed 改为强 ETag 直接 HTTP 传输，不再经过 oRPC multipart/Blob 序列化。
+  404/400/429/503 状态码均与旧路由一致；公开二进制与 feed 改为强 ETag 直接 HTTP 传输，不再经过 oRPC multipart/Blob
+  序列化。
 - 防复发护栏：
   - 新增 `apps/kobato/tests/arch/s1-http-resources.test.ts`（内置正例违规 probe）：禁 `RESOURCE_STREAM_HEADER`、
     `x-kobato-resource-stream`、`resource-stream`、`takeResourceStream`、`recoverLeakedResponse`；禁 contracts/domain/
     controller/sayaka 出现 Blob `{ kind: 'ok' }` 或 `{ kind: 'redirect', cacheControl }` RPC 资源信封；禁 domain import
-    `rpc-serialization`；禁 `create-server-client.ts` 伪造 `new Response(null)`；要求 `http/public-resources.ts` 挂规范公开路径。
+    `rpc-serialization`；禁 `create-server-client.ts` 伪造 `new Response(null)`；要求 `http/public-resources.ts`
+    挂规范公开路径。
   - `apps/sayaka/tests/arch/public-surface.test.ts` 更新为断言 sayaka 不再存在资源 route loader，改由 forward 代理。
-  - `request-context.test.ts` 断言公开资源路径匿名 GET 零 `Set-Cookie`；`media-stream-compression.test.ts` 在真实压缩中间件下
+  - `request-context.test.ts` 断言公开资源路径匿名 GET 零 `Set-Cookie`；`media-stream-compression.test.ts`
+    在真实压缩中间件下
     断言纯 HTTP 304/ETag/206 并发多路流各自配对、无串流。
 - 全量验证日志路径与结果：第 1 次 `/tmp/s1-batch.log`（lint 发现 cookie 豁免未接线等 5 处，修复并补测试）；第 2 次
   `/tmp/s1-r2.log` 全测试跑完仅 3 处旧 domain 列表/`/feed` 不转发字面量 pin 失败；修正后第 3 次 `/tmp/s1-r3.log`
@@ -164,17 +211,17 @@
 
 > 每新增一条 oxlint 规则或架构测试断言，在这里登记一行；后续迭代优先**扩展已有护栏**而不是重复写相似测试。
 
-| 护栏名称/位置                                                                      | 禁止/保证的模式                                                                                                                                                                                                                       | 覆盖阶段                          | 正例探测样例已验证             |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------ |
-| （既有）`apps/kobato/tests/arch/structure-conventions.test.ts`                     | 无桶文件 re-export、契约受众方向、无孤儿契约、完整包路径 import                                                                                                                                                                       | 全程                              | 既有                           |
-| （既有）`apps/kobato/tests/arch/server-layers.test.ts`                             | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite                                                                                                                                                     | 全程（M3 更新白名单与公开面规则） | 既有                           |
-| `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
-| `apps/kobato/tests/arch/m2-content-surface.test.ts` + `package-dag.test.ts` 新断言 | 禁止 `public/content` 出现纯 `{ kind: 'ok', etag, payload/listing }` 信封；sayaka `src/server` 无 `unwrap.ts` 与 `unwrapListing`/`unwrapDetail`/`sinkUnhandledRejection`；Hono 与 `KobatoHonoOptions` 只在 `packages/sdk/src/server/` | M2 起（全程）                     | 是（内置违规 probe 样例）      |
-| `apps/kobato/tests/arch/server-layers.test.ts`（M3c 扩展）                         | 15 个域目录精确集合；跨域 import 仅允许 `service.ts`/`query.ts`/`types.ts`/`model.ts`                                                                                                                                                 | M3c 起（全程）                    | 是（内置跨域违规 probe）       |
-| `apps/kobato/tests/arch/db-transaction-boundaries.test.ts`                         | 无 async 事务回调、operations 无 `NodeSQLiteDatabase` 假 tx 类型、`entity-meta` 不引 tag 表、`slug-registry`/`post-tag` 单表写、JSON 列 `$type` 完整                                                                                  | M4.1 起（全程）                   | 是（内置违规 probe）           |
-| `apps/kobato/tests/arch/runtime-boundaries.test.ts`                                | `infra/runtime.ts` 不引上层；session-storage 无 `CallbackSlot`/全局 DB slot；db-lifecycle 不直调业务 wiring                                                                                                                           | M4.2 起                           | 是                             |
-| `apps/kobato/tests/arch/s1-http-resources.test.ts` + `apps/sayaka/tests/arch/public-surface.test.ts` | 禁流暗号/流队列/`recoverLeakedResponse`、禁 RPC Blob/redirect 资源信封、domain 禁引 `rpc-serialization`、公开资源直接挂规范 URL、sayaka 资源走 forward 而非 RR loader | S1 起（全程）                     | 是（内置 5 个违规 probe）      |
-| `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
+| 护栏名称/位置                                                                                        | 禁止/保证的模式                                                                                                                                                                                                                       | 覆盖阶段                          | 正例探测样例已验证             |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------ |
+| （既有）`apps/kobato/tests/arch/structure-conventions.test.ts`                                       | 无桶文件 re-export、契约受众方向、无孤儿契约、完整包路径 import                                                                                                                                                                       | 全程                              | 既有                           |
+| （既有）`apps/kobato/tests/arch/server-layers.test.ts`                                               | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite                                                                                                                                                     | 全程（M3 更新白名单与公开面规则） | 既有                           |
+| `apps/kobato/tests/arch/rpc-access-audience.test.ts`                                                 | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
+| `apps/kobato/tests/arch/m2-content-surface.test.ts` + `package-dag.test.ts` 新断言                   | 禁止 `public/content` 出现纯 `{ kind: 'ok', etag, payload/listing }` 信封；sayaka `src/server` 无 `unwrap.ts` 与 `unwrapListing`/`unwrapDetail`/`sinkUnhandledRejection`；Hono 与 `KobatoHonoOptions` 只在 `packages/sdk/src/server/` | M2 起（全程）                     | 是（内置违规 probe 样例）      |
+| `apps/kobato/tests/arch/server-layers.test.ts`（M3c 扩展）                                           | 15 个域目录精确集合；跨域 import 仅允许 `service.ts`/`query.ts`/`types.ts`/`model.ts`                                                                                                                                                 | M3c 起（全程）                    | 是（内置跨域违规 probe）       |
+| `apps/kobato/tests/arch/db-transaction-boundaries.test.ts`                                           | 无 async 事务回调、operations 无 `NodeSQLiteDatabase` 假 tx 类型、`entity-meta` 不引 tag 表、`slug-registry`/`post-tag` 单表写、JSON 列 `$type` 完整                                                                                  | M4.1 起（全程）                   | 是（内置违规 probe）           |
+| `apps/kobato/tests/arch/runtime-boundaries.test.ts`                                                  | `infra/runtime.ts` 不引上层；session-storage 无 `CallbackSlot`/全局 DB slot；db-lifecycle 不直调业务 wiring                                                                                                                           | M4.2 起                           | 是                             |
+| `apps/kobato/tests/arch/s1-http-resources.test.ts` + `apps/sayaka/tests/arch/public-surface.test.ts` | 禁流暗号/流队列/`recoverLeakedResponse`、禁 RPC Blob/redirect 资源信封、domain 禁引 `rpc-serialization`、公开资源直接挂规范 URL、sayaka 资源走 forward 而非 RR loader                                                                 | S1 起（全程）                     | 是（内置 5 个违规 probe）      |
+| `apps/kobato/tests/arch/rpc-access-audience.test.ts`                                                 | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 
 ---
 
@@ -462,7 +509,7 @@
 | 维度 | 范围摘要                                                                                                                 | 已立项迭代次数 |
 | ---- | ------------------------------------------------------------------------------------------------------------------------ | -------------- |
 | A    | 跨层传输与控制流暗号（特殊 header 劫持响应、异常 cause 藏对象、全局 Map 配对、绕过框架的 monkey-patch）                  | 1（S1）        |
-| B    | 状态所有权与缓存双源（模块级可变变量 vs DB、React state vs Query cache、多层缓存失效不一致、section-changes 隐式副作用） | 0              |
+| B    | 状态所有权与缓存双源（模块级可变变量 vs DB、React state vs Query cache、多层缓存失效不一致、section-changes 隐式副作用） | 1（S2）        |
 | C    | 鉴权/安全边界与隐式信任（信任前端传 role/ownerId、重复实现的 SSRF/路径/限流规则）                                        | 0              |
 | D    | 假抽象、镜像双胞胎与错误放置层（A/B 只差少数字段的两套 CRUD、过度分层、domain 调 client 工具）                           | 0              |
 | E    | 数据模型与序列化冗余（Row→Domain→Wire 三份同构手抄映射、各资源重复分页筛选解析器）                                       | 0              |
@@ -474,8 +521,6 @@
 
 > 每条只写**已读代码确认的现象与出处文件**，不写未经核实的猜测。立项后才移入第 3 节。
 
-- 管理端双缓存源（`admin/settings/layout.tsx` clientLoader + Outlet context vs `useSettingsCard` 的 `savedSource` 本地
-  state）与 20 处重复 `guardLoader`（种子 S2）。
 - `ActionFailure` / `LocalizedHttpException` / `DomainError` / `localizedOrpcError` 四套错误类并存，且
   `leaked-response.ts` 用 `err.message === '' && err.cause instanceof Response` 捞暗号（种子 S3，S1 删资源流旁路后删
   `leaked-response.ts`）。

@@ -4,19 +4,19 @@ import { data, Outlet } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
-import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
 import { AdminShell } from '@/ui/shell/AdminShell'
+import { RouteRoleBoundary } from '@/ui/shell/RouteRoleBoundary'
 
 import type { Route } from './+types/layout'
 
 import '@/styles/admin.css'
 
-export const handle: RouteHandle = { postFonts: true }
+export const handle: RouteHandle = { postFonts: true, minRole: 'visitor' }
 
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader() {
   const boot = await loadRootBootstrap()
-  requireRoleFromBootstrap(boot, 'visitor', { pathname: new URL(request.url).pathname })
   const user = boot.currentUser ?? undefined
   const role = user?.role ?? null
 
@@ -53,7 +53,9 @@ export default function WpAdminLayoutRoute({ loaderData }: Route.ComponentProps)
         pendingWebmentionCount={loaderData.pendingWebmentionCount}
         userCount={loaderData.userCount}
       >
-        <Outlet context={{ currentUser: loaderData.currentUser }} />
+        <RouteRoleBoundary fallbackMinRole="visitor">
+          <Outlet />
+        </RouteRoleBoundary>
       </AdminShell>
     </>
   )

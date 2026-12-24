@@ -84,7 +84,10 @@ const rpcResultSchema16 = z.looseObject({
 const rpcResultSchema17 = z.looseObject({
   bundle: z.looseObject({
     siteIdentity: z.looseObject({ title: verbatimStringSchema }),
-    assets: z.looseObject({ storage: z.looseObject({ secretAccessKey: verbatimStringSchema }) }),
+    assets: z.looseObject({
+      secretAccessKeyMask: z.union([verbatimStringSchema, z.null()]),
+      storage: z.looseObject({ endpoint: verbatimStringSchema }),
+    }),
   }),
   timeZones: z.array(verbatimStringSchema),
   masks: z.looseObject({ assetsSecretAccessKeyMask: z.union([verbatimStringSchema, z.null()]) }),
@@ -565,7 +568,7 @@ describe('admin.settings.bootstrap', () => {
     const json = await parseRpcJson(res, rpcResultSchema17)
 
     expect(json.bundle.siteIdentity.title).toBe('且听书吟')
-    expect(json.bundle.assets.storage.secretAccessKey).toBe('')
+    expect(json.bundle.assets.secretAccessKeyMask).toBe('test')
     expect(json.masks.assetsSecretAccessKeyMask).toBe('test')
     expect(json.timeZones.length).toBeGreaterThan(0)
     expect(json.timeZones).toContain('Asia/Shanghai')

@@ -47,6 +47,10 @@ export type SettingsBundle = {
   [K in keyof BlogSettingsBundle]-?: NonNullable<BlogSettingsBundle[K]>
 }
 
+export type AdminSettingsBundle = {
+  [Section in SettingsSection as (typeof SECTION_REGISTRY)[Section]['key']]: SectionAdminOutput<Section>
+}
+
 type DeepPartial<T> = T extends readonly (infer Item)[]
   ? DeepPartial<Item>[]
   : T extends object

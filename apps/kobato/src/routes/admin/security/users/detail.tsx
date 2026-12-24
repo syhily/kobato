@@ -1,8 +1,9 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { orpc } from '@kobato/sdk/browser/client'
-import { useNavigate, useOutletContext } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 
-import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { loadRootBootstrap, requireRoleFromBootstrap, rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { UserDetailView } from '@/ui/users/UserDetailView'
 
 import type { Route } from './+types/detail'
@@ -17,11 +18,12 @@ export const meta = titleMeta('meta.title.admin.userDetail')
 
 export default function WpAdminUserDetailRoute({ loaderData, params }: Route.ComponentProps) {
   const navigate = useNavigate()
-  const { currentUser } = useOutletContext<{ currentUser: { id: string; name: string; email: string } }>()
+  const { data: boot } = useQuery(rootBootstrapQueryOptions)
+  const currentUserId = boot?.currentUser?.id ?? ''
   return (
     <UserDetailView
       userId={params.id ?? ''}
-      currentUserId={currentUser.id}
+      currentUserId={currentUserId}
       navigate={navigate}
       passkeyEnabled={loaderData.passkeyEnabled}
     />

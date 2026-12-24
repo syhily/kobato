@@ -269,7 +269,6 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
     [fromStateOpt, path],
   )
 
-  const [savedSource, setSavedSource] = useState<SectionAdminOutput<Section> | null>(null)
   const { commit, isPending, status } = useSettingsMutation()
   const { localizeMessage, t } = useI18n()
   const localizeIssues = useCallback(
@@ -327,9 +326,6 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
         reset(next)
         setLastCommittedState(next)
       }
-      if (savedSource !== null) {
-        setSavedSource(null)
-      }
     }
   }
 
@@ -372,17 +368,14 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
                 }
                 const result = await commit(section, patch)
                 if (result.ok) {
-                  setSavedSource(result.value)
                   setLastCommitted(submittedRaw)
                   onSaved?.(result.value)
                   resolve(true)
                 } else {
-                  setSavedSource(null)
                   resolve(false)
                 }
               } catch (error) {
                 log.warn('settings save threw', { section, error })
-                setSavedSource(null)
                 resolve(false)
               }
             },
@@ -443,18 +436,15 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
         try {
           const result = await commit(section, patch)
           if (result.ok) {
-            setSavedSource(result.value)
             setLastCommitted(scoped)
             onSaved?.(result.value)
             return true
           }
           revertField(field, base, submitted)
-          setSavedSource(null)
           return false
         } catch (error) {
           log.warn('settings field save threw', { section, field, error })
           revertField(field, base, submitted)
-          setSavedSource(null)
           return false
         }
       }),
@@ -528,7 +518,7 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
     save,
     flushOnBlur,
     flush,
-    display: savedSource ?? source,
+    display: source,
     settingGroupProps: {
       saveState: status,
     },

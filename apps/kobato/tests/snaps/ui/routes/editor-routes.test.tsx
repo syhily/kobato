@@ -1,16 +1,14 @@
-import type { ReactNode } from 'react'
-
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
-import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Outlet, useOutletContext, createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
+import { rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import EditorLayoutRouteRaw from '@/routes/editor/layout'
 import PageEditRouteRaw from '@/routes/editor/page/edit'
 import PageNewRouteRaw from '@/routes/editor/page/new'
@@ -32,15 +30,35 @@ const testQueryClient = new QueryClient({
 })
 
 describe('editor routes — Component SSR renders', () => {
-  it('editor/layout forwards currentUser to its outlet', () => {
-    const html = stableHtml(
-      renderNested('/editor/post/new', {
-        parent: {},
-        middle: <EditorLayoutRoute loaderData={{ currentUser: CURRENT_USER }} />,
-        child: <CurrentUserProbe />,
-      }),
+  it('editor/layout renders its outlet children through RouteRoleBoundary for an author in query cache', () => {
+    testQueryClient.setQueryData(rootBootstrapQueryOptions.queryKey, {
+      admin: false,
+      currentUser: { ...CURRENT_USER, role: 'author' },
+      blogSettings: null,
+      fonts: null,
+      theme: null,
+      csrfToken: 'csrf',
+      rum: null,
+      installState: 'installed',
+      i18n: { locale: 'zh-CN', revision: 'r1', messages: uiMessagesZhCN },
+    })
+    const routes: RouteObject[] = [
+      {
+        path: '/editor',
+        element: <EditorLayoutRoute />,
+        children: [{ path: 'post/new', element: <div>editor-child</div> }],
+      },
+    ]
+    const router = createMemoryRouter(routes, { initialEntries: ['/editor/post/new'] })
+    void router.initialize()
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={testQueryClient}>
+        <I18nProvider locale="zh-CN" messages={uiMessagesZhCN}>
+          <RouterProvider router={router} />
+        </I18nProvider>
+      </QueryClientProvider>,
     )
-    expect(html).toContain('Alice')
+    expect(html).toContain('editor-child')
   })
 
   it('editor/post/analytics renders the post analytics chrome with title and back link', () => {
@@ -89,40 +107,3 @@ describe('editor routes — Component SSR renders', () => {
     expect(html).toContain('返回列表')
   })
 })
-
-function renderNested(
-  initialPath: string,
-  layers: {
-    parent: Record<string, unknown>
-    middle?: ReactNode
-    child?: ReactNode
-  },
-): string {
-  const childRoute: RouteObject = { path: '*', element: layers.child ?? <></> }
-  const routes: RouteObject[] = [
-    {
-      path: '/',
-      element: <OutletContextProvider context={layers.parent} />,
-      children: layers.middle ? [{ path: '/', element: layers.middle, children: [childRoute] }] : [childRoute],
-    },
-  ]
-  const router = createMemoryRouter(routes, { initialEntries: [initialPath] })
-  return renderToStaticMarkup(
-    <QueryClientProvider client={testQueryClient}>
-      <ThemeProvider>
-        <BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>
-          <RouterProvider router={router} />
-        </BlogSettingsProvider>
-      </ThemeProvider>
-    </QueryClientProvider>,
-  )
-}
-
-function OutletContextProvider({ context }: { context: Record<string, unknown> }) {
-  return <Outlet context={context} />
-}
-
-function CurrentUserProbe() {
-  const ctx = useOutletContext<{ currentUser?: { name: string } }>()
-  return <div data-testid="probe">{ctx?.currentUser?.name ?? ''}</div>
-}

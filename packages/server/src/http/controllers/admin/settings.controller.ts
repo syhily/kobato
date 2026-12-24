@@ -1,10 +1,11 @@
-import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
+import { adminSettingsBundleSchema, fullSettingsBundleSchema } from '@kobato/api/contracts/admin/settings'
+import { projectAdminSettingsBundle } from '@kobato/api/floor/settings/projection'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
 import { isStorageMigrationActive } from '@kobato/server/domains/media/storage/s3-migration'
 import { projectSectionUpdateEnvelope } from '@kobato/server/domains/settings/admin-projection'
-import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
+import { computeSecretMasks } from '@kobato/server/domains/settings/masks'
 import {
   backfillSettingsSections,
   hydrateBlogSettings,
@@ -49,10 +50,10 @@ const bootstrap = impl.bootstrap.handler(async ({ context }) => {
       sections: missing.join(', '),
     })
   }
-  const completeBundle = settingsBundleSchema.parse(mutable)
+  const completeBundle = fullSettingsBundleSchema.parse(mutable)
   const masks = computeSecretMasks(completeBundle)
-  const redacted = settingsBundleSchema.parse(redactSecretsFromBundle(completeBundle))
-  return { bundle: redacted, timeZones: getSupportedTimeZones(), masks }
+  const adminBundle = adminSettingsBundleSchema.parse(projectAdminSettingsBundle(completeBundle, masks))
+  return { bundle: adminBundle, timeZones: getSupportedTimeZones(), masks }
 })
 
 export const adminSettingsRouter = impl.router({ update, bootstrap })

@@ -2,8 +2,9 @@ import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/conten
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installStubKobato } from '@tests/utils/stub-kobato'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { queryClient } from '@/lib/query-client'
 import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { clientLoader } from '@/root'
 
@@ -34,6 +35,10 @@ function loaderArgs(path: string): RootClientLoaderArgs {
 }
 
 describe('root clientLoader', () => {
+  beforeEach(() => {
+    queryClient.clear()
+  })
+
   it('returns the bootstrap shape minus the server-only fields', async () => {
     const stub = installStubKobato({ 'public.content.bootstrap': () => bootstrapStub() })
 

@@ -15,6 +15,7 @@ import { adminSession, authorSession } from '@kobato/server/tests/utils/session'
 import { stubRouteRequestContext } from '@tests/utils/orpc-client-mock'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { queryClient } from '@/lib/query-client'
 import { EMPTY_STATE_LINE_IDS } from '@/ui/dashboard/empty-state-lines'
 
 vi.mock('@kobato/sdk/browser/client', async () => {
@@ -42,6 +43,7 @@ adoptAnalyticsHandle(analyticsHandle)
 const { clientLoader } = await import('@/routes/admin/dashboard')
 
 beforeEach(async () => {
+  queryClient.clear()
   await clearAllTables(db)
   await clearAccessEvents(analyticsHandle)
 })

@@ -1,37 +1,9 @@
-import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
-import type { SettingsBundle } from '@kobato/api/floor/settings/types'
-
-import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { isRouteErrorResponse, Outlet, useOutletContext, useRouteError } from 'react-router'
+import { isRouteErrorResponse, Outlet, useRouteError } from 'react-router'
 
-import { isOrpcErrorWithCode } from '@/lib/orpc-error'
-import { loadRootBootstrap } from '@/lib/root-bootstrap'
+import type { RouteHandle } from '@/root'
 
-import type { Route } from './+types/layout'
-
-interface ParentContext {
-  currentUser: { id: string; name: string; email: string }
-}
-
-export interface SettingsOutletContext extends ParentContext {
-  bundle: SettingsBundle
-  timeZones: readonly string[]
-  masks: SecretMasks
-}
-
-export async function clientLoader() {
-  await loadRootBootstrap()
-  try {
-    return await orpc.admin.settings.bootstrap()
-  } catch (error) {
-    if (isOrpcErrorWithCode(error, 'SERVICE_UNAVAILABLE')) {
-      const message = typeof error.message === 'string' ? error.message : 'Service unavailable'
-      throw new Response(message, { status: 503 })
-    }
-    throw error
-  }
-}
+export const handle: RouteHandle = { minRole: 'admin' }
 
 export function ErrorBoundary() {
   const { t } = useI18n()
@@ -57,13 +29,6 @@ export function ErrorBoundary() {
   )
 }
 
-export default function AdminSettingsLayoutRoute({ loaderData }: Route.ComponentProps) {
-  const parent = useOutletContext<ParentContext>()
-  const context: SettingsOutletContext = {
-    ...parent,
-    bundle: loaderData.bundle,
-    timeZones: loaderData.timeZones,
-    masks: loaderData.masks,
-  }
-  return <Outlet context={context} />
+export default function AdminSettingsLayoutRoute() {
+  return <Outlet />
 }

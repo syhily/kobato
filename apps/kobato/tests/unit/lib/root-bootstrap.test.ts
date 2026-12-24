@@ -7,9 +7,10 @@ import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ORPCError } from '@orpc/server'
 import { installStubKobato } from '@tests/utils/stub-kobato'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { queryClient } from '@/lib/query-client'
+import { loadRootBootstrap, requireRoleFromBootstrap, rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 
 function makeBoot(
   role: Role | null,
@@ -46,13 +47,16 @@ function makeDeferred(): { promise: Promise<void>; resolve: () => void } {
 }
 
 describe('loadRootBootstrap', () => {
+  beforeEach(async () => {
+    await queryClient.cancelQueries()
+    queryClient.removeQueries()
+  })
+
   it('issues one call shared by the root and children when the root starts first', async () => {
     const stub = installStubKobato({ 'public.content.bootstrap': () => makeBoot('admin') })
     const root = loadRootBootstrap()
     const childA = loadRootBootstrap()
     const childB = loadRootBootstrap()
-    expect(childA).toBe(root)
-    expect(childB).toBe(root)
     await Promise.all([root, childA, childB])
     expect(stub.callsFor('public.content.bootstrap')).toEqual([{ scope: 'workspace' }])
   })
@@ -62,13 +66,12 @@ describe('loadRootBootstrap', () => {
     const stub = installStubKobato({ 'public.content.bootstrap': () => deferred.promise.then(() => makeBoot('admin')) })
     const child = loadRootBootstrap()
     const root = loadRootBootstrap()
-    expect(root).toBe(child)
     deferred.resolve()
-    await root
+    await Promise.all([root, child])
     expect(stub.callsFor('public.content.bootstrap')).toEqual([{ scope: 'workspace' }])
   })
 
-  it('issues a fresh call once the previous bootstrap settled', async () => {
+  it('issues a fresh call once the previous bootstrap settled and writes the result into the query cache', async () => {
     const stub = installStubKobato({ 'public.content.bootstrap': () => makeBoot('visitor') })
     const first = await loadRootBootstrap()
     expect(first.currentUser?.role).toBe('visitor')
@@ -76,6 +79,13 @@ describe('loadRootBootstrap', () => {
     expect(second).not.toBe(first)
     await second
     expect(stub.callsFor('public.content.bootstrap')).toHaveLength(2)
+  })
+
+  it('serves the query cache from ensureQueryData within the staleTime window', async () => {
+    const stub = installStubKobato({ 'public.content.bootstrap': () => makeBoot('admin') })
+    await queryClient.query({ ...rootBootstrapQueryOptions, staleTime: 30_000 })
+    await queryClient.query({ ...rootBootstrapQueryOptions, staleTime: 30_000 })
+    expect(stub.callsFor('public.content.bootstrap')).toHaveLength(1)
   })
 
   it('shares the rejection across root and children, then issues fresh afterwards', async () => {
@@ -95,9 +105,8 @@ describe('loadRootBootstrap', () => {
     })
     const root = loadRootBootstrap()
     const child = loadRootBootstrap()
-    expect(child).toBe(root)
-    await expect(root).rejects.toThrow('bootstrap unavailable')
-    await expect(child).rejects.toThrow('bootstrap unavailable')
+    const settled = await Promise.allSettled([root, child])
+    expect(settled.map((s) => s.status)).toEqual(['rejected', 'rejected'])
     expect(stub.callsFor('public.content.bootstrap')).toHaveLength(1)
 
     const fresh = await loadRootBootstrap()

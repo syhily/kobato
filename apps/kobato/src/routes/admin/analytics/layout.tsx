@@ -6,11 +6,11 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ActivityIcon, ChartLineIcon, LinkIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 
-import { guardLoader } from '@/lib/guard-loader'
+import type { RouteHandle } from '@/root'
 
 export const meta = titleMeta('meta.title.admin.analytics')
 
-export const clientLoader = guardLoader('admin')
+export const handle: RouteHandle = { minRole: 'admin' }
 
 const SUBNAV: readonly { to: string; labelId: UiMessageId; icon: typeof ChartLineIcon; end: boolean }[] = [
   { to: '/admin/analytics', labelId: 'admin.analytics.nav.overview', icon: ChartLineIcon, end: true },
