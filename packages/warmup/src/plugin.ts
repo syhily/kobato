@@ -1,7 +1,12 @@
 import type { WarmupManifest, WarmupRouteEntry } from '@kobato/warmup/warmup-manifest'
 import type { Plugin } from 'vite'
 
-import { collectManifestChunks, readClientManifest, type RouteManifestRoute } from '@kobato/warmup/client-manifest'
+import {
+  collectManifestChunks,
+  matchesAny,
+  readClientManifest,
+  type RouteManifestRoute,
+} from '@kobato/warmup/client-manifest'
 import { CHUNKS_SENTINEL, WARMUP_MANIFEST_FILE_NAME } from '@kobato/warmup/protocol'
 import { existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -25,11 +30,6 @@ export interface RouteWarmupPluginOptions extends RouteWarmupTiering {
 export function deriveTier2RouteIds(routeIds: readonly string[], tiering: RouteWarmupTiering): string[] {
   const tier1 = new Set<string>(tiering.tier1Routes)
   return routeIds.filter((id) => !tier1.has(id) && tiering.tier2Prefixes.some((prefix) => id.startsWith(prefix)))
-}
-
-function matchesAny(chunk: string, patterns: readonly RegExp[]): boolean {
-  const name = chunk.split('/').pop() ?? chunk
-  return patterns.some((p) => p.test(name))
 }
 
 function loadChunkSizes(clientAssetsDir: string, hrefs: Iterable<string>): Map<string, number> {

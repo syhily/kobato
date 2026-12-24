@@ -1,4 +1,5 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { isStringArray } from '@kobato/warmup/warmup-manifest'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -23,10 +24,6 @@ export interface RouteManifestRoute {
 export interface RouteManifest {
   entry: RouteManifestEntry
   routes: Record<string, RouteManifestRoute>
-}
-
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 
 function isRouteManifestRoute(value: unknown): value is RouteManifestRoute {
@@ -84,7 +81,7 @@ export function parseClientManifest(content: string): RouteManifest | null {
   }
 }
 
-function matchesAny(chunk: string, patterns: RegExp[]): boolean {
+export function matchesAny(chunk: string, patterns: readonly RegExp[]): boolean {
   const name = chunk.split('/').pop() ?? chunk
   return patterns.some((p) => p.test(name))
 }

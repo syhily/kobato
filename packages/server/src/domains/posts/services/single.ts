@@ -5,11 +5,11 @@ import {
   findLivePostBySlug as findLivePostBySlugOp,
   findLivePostWithRevisionBySlugOrAlias,
 } from '@kobato/db/sqlite/operations/content/post'
-import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
 import { postDescriptor, toCmsPost } from '../descriptor'
 import { hydratePostImages } from '../repos/hydrate'
+import { resolveCategoryName } from '../repos/shared'
 
 export const findPostMetaById = postDescriptor.repos.findMetaById
 
@@ -19,14 +19,6 @@ export const findPublicPostMetaBySlug = postDescriptor.repos.findPublicMetaBySlu
 
 export async function findLivePostBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
   return findLivePostBySlugOp(db, slug)
-}
-
-async function resolveCategoryName(db: Database, categoryId: number | null): Promise<string> {
-  if (categoryId === null) {
-    return ''
-  }
-  const map = await findCategoryNamesByIds(db, [categoryId])
-  return map.get(categoryId) ?? ''
 }
 
 export async function findPostBySlug(db: Database, slug: string): Promise<Post | null> {

@@ -6,6 +6,7 @@ import { Textarea } from '@kobato/sdk/document/ui/textarea'
 import { useMutation } from '@tanstack/react-query'
 import { type SyntheticEvent, useCallback, useRef, useState } from 'react'
 
+import { readFormString } from '@/lib/form-data'
 import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 export function FriendApplyForm() {
   const { t } = useI18n()
@@ -144,11 +145,6 @@ export function FriendApplyForm() {
       )}
     </div>
   )
-}
-
-function readFormString(data: FormData, name: string): string | undefined {
-  const value = data.get(name)
-  return typeof value === 'string' ? value : undefined
 }
 
 function FriendApplyHoneypot() {

@@ -19,6 +19,8 @@ import { useMusicPlayerActions, useMusicPlayerState } from '@/ui/music/player/mu
 import { SearchAlbumCard } from '@/ui/music/SearchAlbumCard'
 import { useMetingMusicSearch } from '@/ui/music/use-meting-music-search'
 
+import { GridSkeleton } from './GridSkeleton'
+
 export function AddMusicView() {
   const navigate = useNavigate()
   const { t } = useI18n()
@@ -253,19 +255,5 @@ export function AddMusicView() {
         )}
       </EagerMotionDiv>
     </EagerMotionDiv>
-  )
-}
-
-function GridSkeleton() {
-  return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-      {Array.from({ length: 12 }, (_, idx) => `skel-${idx + 1}`).map((key) => (
-        <div key={key} className="animate-pulse">
-          <div className="aspect-square rounded-lg bg-surface-dim" />
-          <div className="mt-3 h-4 w-3/4 rounded bg-surface-dim" />
-          <div className="mt-1.5 h-3 w-1/2 rounded bg-surface-dim" />
-        </div>
-      ))}
-    </div>
   )
 }

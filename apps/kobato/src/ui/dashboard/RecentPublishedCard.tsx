@@ -1,18 +1,11 @@
 import type { DraftSummary } from '@kobato/api/contracts/admin/posts'
-import type { ReactNode } from 'react'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-function renderNewPostLink(chunks: ReactNode[]): ReactNode {
-  return (
-    <Link to="/admin/posts/new" className="text-brand hover:underline">
-      {chunks}
-    </Link>
-  )
-}
+import { renderNewPostLink } from '@/ui/dashboard/RecentDraftsCard'
 
 export function RecentPublishedCard({ posts }: { posts: DraftSummary[] }) {
   const { t, tRich } = useI18n()

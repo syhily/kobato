@@ -1,3 +1,4 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { type Context, createContext, useContext, useSyncExternalStore } from 'react'
 
 import { createSnapshotStore, type SnapshotListener } from '../../services/snapshot-store'
@@ -13,14 +14,6 @@ export interface ComposerHandleOptions<T> {
   recordKeys?: readonly (keyof T)[]
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isObjectRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
 function isSameRecord(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
   const aKeys = Object.keys(a)
   const bKeys = Object.keys(b)
@@ -34,13 +27,13 @@ export function createComposerHandle<T extends object>(
   const recordKeys = new Set<PropertyKey>(options?.recordKeys ?? [])
   const store = createSnapshotStore<T>(initialState, {
     changeGuard: (previous, next) => {
-      if (!isObjectRecord(previous) || !isObjectRecord(next)) {
+      if (!isRecord(previous) || !isRecord(next)) {
         return previous !== next
       }
       return Object.keys(next).some((key) => {
         const before = previous[key]
         const after = next[key]
-        if (recordKeys.has(key) && isPlainRecord(before) && isPlainRecord(after)) {
+        if (recordKeys.has(key) && isRecord(before) && isRecord(after)) {
           return !isSameRecord(before, after)
         }
         return before !== after

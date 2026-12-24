@@ -20,7 +20,7 @@ import { Badge } from '@/ui/design/components/badge'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 
-function renderReplyAuthor(chunks: ReactNode[]): ReactNode {
+export function renderReplyAuthor(chunks: ReactNode[]): ReactNode {
   return <span className="underline-offset-2 hover:underline">{chunks}</span>
 }
 const REPLY_SNIPPET_MAX = 60

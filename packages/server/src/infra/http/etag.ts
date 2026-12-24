@@ -1,4 +1,5 @@
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { createHash } from 'node:crypto'
 
 import type { AppLocalization } from '../../floor/settings/app-localization'
@@ -124,9 +125,8 @@ export function listingEtag({ representation, payload, calendarDay }: ListingEta
 }
 
 function listingInstant(payload: unknown): Date {
-  if (typeof payload === 'object' && payload !== null && !Array.isArray(payload)) {
-    const entries: [string, unknown][] = Object.entries(payload)
-    const instant = entries.find(([key]) => key === 'listingNowIso')?.[1]
+  if (isRecord(payload)) {
+    const instant = payload.listingNowIso
     if (typeof instant === 'string') {
       const parsed = new Date(instant)
       if (!Number.isNaN(parsed.getTime())) {

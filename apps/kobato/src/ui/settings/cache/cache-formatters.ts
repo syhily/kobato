@@ -1,6 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { formatDateTime, formatNumber } from '@kobato/api/floor/settings/format'
+import { formatIsoDateTimeSafe, formatNumber } from '@kobato/api/floor/settings/format'
 
 import { MAX_TTL_HOURS, MIN_TTL_HOURS, SECONDS_PER_HOUR } from '@/ui/settings/cache/cache-constants'
 
@@ -20,11 +20,7 @@ export function formatTtl(seconds: number, options: { locale: AppLocale }): stri
 }
 
 export function formatTimestamp(iso: string, options: { locale: AppLocale; timeZone: string }): string {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) {
-    return iso
-  }
-  return formatDateTime(date, { locale: options.locale, timeZone: options.timeZone })
+  return formatIsoDateTimeSafe(iso, options)
 }
 
 export function hoursToSeconds(hours: number): number {

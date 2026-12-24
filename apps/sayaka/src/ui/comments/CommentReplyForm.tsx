@@ -20,6 +20,7 @@ import { useMutation } from '@tanstack/react-query'
 import { PencilIcon } from 'lucide-react'
 import { type FocusEvent, type SyntheticEvent, useRef, useState } from 'react'
 
+import { readFormString } from '@/lib/form-data'
 import { useCommentGuest } from '@/ui/comments/use-comment-guest'
 export interface CommentReplyFormProps {
   commentKey: string
@@ -216,11 +217,6 @@ export function CommentReplyForm({
       </form>
     </div>
   )
-}
-
-function readFormString(data: FormData, name: string): string | undefined {
-  const value = data.get(name)
-  return typeof value === 'string' ? value : undefined
 }
 
 interface ReplyOverlayProps {

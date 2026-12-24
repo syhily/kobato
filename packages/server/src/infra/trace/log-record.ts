@@ -1,3 +1,5 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+
 import { projectError } from './sanitize'
 import { isSelfTelemetryPath } from './self-telemetry-paths'
 
@@ -44,8 +46,6 @@ const METHOD_PATTERN = /^[A-Z]{3,10}$/
 const ISO_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/
 const MESSAGE_MARKERS = ['{E}', '{/E}', '[REDACTED]']
 
-type JsonRecord = Record<string, unknown>
-
 function stripControlCharacters(value: string): string {
   let cleaned = ''
   for (const character of value) {
@@ -57,12 +57,8 @@ function stripControlCharacters(value: string): string {
   return cleaned
 }
 
-function isPlainObject(value: unknown): value is JsonRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function readStatus(value: unknown): number | null {
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const status = value.status
@@ -70,7 +66,7 @@ function readStatus(value: unknown): number | null {
 }
 
 function readMethod(value: unknown): string | null {
-  if (!isPlainObject(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const method = value.method
@@ -132,7 +128,7 @@ function project(line: string, now: number): LogLineProjection {
   } catch {
     return { kind: 'drop', reason: 'malformed' }
   }
-  if (!isPlainObject(parsed)) {
+  if (!isRecord(parsed)) {
     return { kind: 'drop', reason: 'shape' }
   }
 
@@ -141,7 +137,7 @@ function project(line: string, now: number): LogLineProjection {
     return { kind: 'drop', reason: 'severity' }
   }
 
-  const isHttp = isPlainObject(parsed.req)
+  const isHttp = isRecord(parsed.req)
   const scope = readScope(parsed.scope, isHttp)
   if (scope.drop) {
     return { kind: 'drop', reason: 'shape' }
@@ -153,7 +149,7 @@ function project(line: string, now: number): LogLineProjection {
     isHttp &&
     severity.number < ERROR_SEVERITY_NUMBER &&
     (status === null || status < 400) &&
-    isPlainObject(parsed.req) &&
+    isRecord(parsed.req) &&
     typeof parsed.req.url === 'string' &&
     isSelfTelemetryPath(parsed.req.url)
   ) {

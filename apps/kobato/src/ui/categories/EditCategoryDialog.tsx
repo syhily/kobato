@@ -20,6 +20,7 @@ import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import { djb2Short } from '@/lib/hash'
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
@@ -90,7 +91,7 @@ export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryD
       return undefined
     }
     const buster = djb2Short(`${draft.name}\u0001${draft.description}\u0001${draft.cover}`)
-    return `/images/og/cats/${encodeURIComponent(slugForOg)}.png?_= ${buster}`
+    return `/images/og/cats/${encodeURIComponent(slugForOg)}.png?_=${buster}`
   }, [slugSafe, slugForOg, draft.name, draft.description, draft.cover])
 
   return (
@@ -197,12 +198,4 @@ export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryD
       </DialogContent>
     </Dialog>
   )
-}
-
-function djb2Short(input: string): string {
-  let hash = 5381
-  for (let i = 0; i < input.length; i += 1) {
-    hash = (hash * 33) ^ input.charCodeAt(i)
-  }
-  return (hash >>> 0).toString(16).padStart(8, '0').slice(0, 8)
 }

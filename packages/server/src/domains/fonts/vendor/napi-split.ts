@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 import { fontShardBindingSpec } from '../../../infra/distribution/native-bindings'
 import { nativeRequire } from '../../../infra/distribution/native-require'
@@ -47,12 +47,22 @@ interface NativeBinding {
 
 let cached: NativeBinding | null = null
 
+function isNativeBinding(value: unknown): value is NativeBinding {
+  return (
+    isRecord(value) && typeof value.fontSplit === 'function' && typeof value.fontSplitAlgorithmVersion === 'function'
+  )
+}
+
 function loadBinding(): NativeBinding {
   if (cached !== null) {
     return cached
   }
   try {
-    cached = unsafeCast<NativeBinding>(nativeRequire(fontShardBindingSpec()))
+    const loaded = nativeRequire(fontShardBindingSpec())
+    if (!isNativeBinding(loaded)) {
+      throw new TypeError('font-shard addon loaded but fontSplit exports are missing')
+    }
+    cached = loaded
   } catch (error) {
     throw new Error('font-shard native addon is unavailable — run pnpm install, or reinstall the release', {
       cause: error,

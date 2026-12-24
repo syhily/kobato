@@ -15,7 +15,7 @@ export interface WarmupManifest {
   tier2: string[]
 }
 
-function isStringArray(value: unknown): value is string[] {
+export function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 

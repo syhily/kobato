@@ -4,6 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { clampOffset } from '@kobato/api/floor/utils/pagination'
 import {
   type AdminMusicListFilters,
   countAdminMusic,
@@ -94,13 +95,6 @@ export async function getPublicMusicMetasByIds(
     }
   }
   return metas
-}
-
-function clampOffset(value: number | undefined): number {
-  if (value === undefined || !Number.isFinite(value) || value < 0) {
-    return 0
-  }
-  return Math.floor(value)
 }
 
 function clampLimit(value: number | undefined): number {

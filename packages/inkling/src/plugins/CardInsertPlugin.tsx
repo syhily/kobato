@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_HIGH, COMMAND_PRIORITY_LOW, mergeRegister } from 'lexical'
 import { useEffect } from 'react'
@@ -7,10 +8,6 @@ import { useEffect } from 'react'
 import { getCardInsertRegistrations, type CardInsertRegistration } from '../nodes/cards/card-insert-commands'
 import { INSERT_MEDIA_COMMAND } from './behaviour/clipboard-protocol'
 import { INSERT_CARD_COMMAND } from './behaviour/commands'
-function isCardDataset(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function registerCardInsert(
   editor: LexicalEditor,
   { nodeType, node, command, insert, pickerAutoOpen }: CardInsertRegistration,
@@ -32,13 +29,13 @@ function registerCardInsert(
           if (!$isRangeSelection(selection)) {
             return false
           }
-          if (!isCardDataset(dataset)) {
+          if (!isRecord(dataset)) {
             return false
           }
           insertCard(dataset)
           return true
         }
-        if (!isCardDataset(dataset)) {
+        if (!isRecord(dataset)) {
           return false
         }
         insertCard(dataset)

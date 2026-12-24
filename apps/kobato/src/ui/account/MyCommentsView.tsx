@@ -17,6 +17,7 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { buildMyCommentFilterCodec } from '@/ui/account/filter-fields'
 import { MyEditCommentDialog } from '@/ui/account/MyEditCommentDialog'
+import { renderReplyAuthor } from '@/ui/comments/AdminCommentRow'
 import { Badge } from '@/ui/design/components/badge'
 import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
@@ -27,10 +28,6 @@ const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 
 function renderCommentCount(chunks: ReactNode[]): ReactNode {
   return <span className="font-medium text-foreground">{chunks}</span>
-}
-
-function renderReplyAuthor(chunks: ReactNode[]): ReactNode {
-  return <span className="underline-offset-2 hover:underline">{chunks}</span>
 }
 const PAGE_SIZE = 20
 

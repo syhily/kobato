@@ -6,7 +6,7 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-function renderNewPostLink(chunks: ReactNode[]): ReactNode {
+export function renderNewPostLink(chunks: ReactNode[]): ReactNode {
   return (
     <Link to="/admin/posts/new" className="text-brand hover:underline">
       {chunks}

@@ -129,6 +129,14 @@ export function formatDateTime(value: Date | string, options: DateTimeFormatOpti
   return dateTimeFormatter(locale, { ...style, ...rest, timeZone }).format(toDate(value))
 }
 
+export function formatIsoDateTimeSafe(iso: string, options: DateTimeFormatOptions): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) {
+    return iso
+  }
+  return formatDateTime(date, options)
+}
+
 export interface RelativeTimeOptions {
   locale: AppLocale
   timeZone: string

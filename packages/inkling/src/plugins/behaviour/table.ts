@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { $createTableNodeWithDimensions, registerTableSelectionObserver } from '@lexical/table'
 import { $insertNodeToNearestRoot, mergeRegister } from '@lexical/utils'
 import {
@@ -27,17 +28,13 @@ function isPositiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0
 }
 
-function isUnknownRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
 export function $insertTable(dataset: unknown): boolean {
   const selection = $getSelection()
   if (!$isRangeSelection(selection)) {
     return false
   }
 
-  const payload: Record<string, unknown> = isUnknownRecord(dataset) ? dataset : {}
+  const payload: Record<string, unknown> = isRecord(dataset) ? dataset : {}
   const rows = isPositiveInteger(payload.rows) ? payload.rows : DEFAULT_TABLE_ROWS
   const columns = isPositiveInteger(payload.columns) ? payload.columns : DEFAULT_TABLE_COLUMNS
   const includeHeaderRow = typeof payload.includeHeaderRow === 'boolean' ? payload.includeHeaderRow : true

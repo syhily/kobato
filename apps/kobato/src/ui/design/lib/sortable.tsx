@@ -1,6 +1,7 @@
 import {
   type DraggableAttributes,
   type DraggableSyntheticListeners,
+  type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   type UniqueIdentifier,
@@ -10,6 +11,7 @@ import {
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { GripVerticalIcon } from 'lucide-react'
 
@@ -89,7 +91,18 @@ export function SortableDragHandle({ attributes, listeners }: SortableDragHandle
 }
 
 export function sortableIndexOf(value: object): number | undefined {
-  const maybe = value as { sortable?: { index?: unknown } } | Record<string, never>
-  const index = maybe.sortable?.index
+  const sortable = isRecord(value) ? value.sortable : undefined
+  const index = isRecord(sortable) ? sortable.index : undefined
   return typeof index === 'number' ? index : undefined
+}
+
+export function moveFieldArrayOnDragEnd(
+  fields: readonly { clientId: string }[],
+  move: (from: number, to: number) => void,
+  event: DragEndEvent,
+): void {
+  const next = resolveSortableMove(event.active.id, event.over?.id, fields, (item) => item.clientId)
+  if (next !== null) {
+    move(next.from, next.to)
+  }
 }

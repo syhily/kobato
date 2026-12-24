@@ -37,7 +37,7 @@ import { invalidateContent } from '../content/invalidate'
 import { readRevisionProjection, toAdminMetaDto } from '../content/projection'
 import { isLive, isPromoted } from '../content/schemas/live-gate'
 import { runPostPublishHooks } from './publish-hooks'
-import { toClientPostFromMeta } from './repos/shared'
+import { resolveCategoryName, toClientPostFromMeta } from './repos/shared'
 import { indexPostFromRevision } from './services/search-index'
 
 const log = getLogger('posts.service')
@@ -72,14 +72,6 @@ export function assertOwnPostOr404(meta: PostMetaRow | null, viewer?: ViewerIden
   if (viewer && !canEditPost(viewer, meta)) {
     throw new DomainError('NOT_FOUND')
   }
-}
-
-async function resolveCategoryName(db: Database, categoryId: number | null): Promise<string> {
-  if (categoryId === null) {
-    return ''
-  }
-  const map = await findCategoryNamesByIds(db, [categoryId])
-  return map.get(categoryId) ?? ''
 }
 
 export function toCmsPost(

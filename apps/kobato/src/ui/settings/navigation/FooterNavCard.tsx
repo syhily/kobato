@@ -1,13 +1,13 @@
 import type { FooterNavItem, NavigationSettings, SocialItem } from '@kobato/api/floor/settings/types'
 
-import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
+import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { PlusIcon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
-import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
+import { moveFieldArrayOnDragEnd, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
 import { type FooterNavItemRowState } from '@/ui/settings/navigation/row-model'
 import { SortableFooterNavRow } from '@/ui/settings/navigation/SortableFooterNavRow'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
@@ -38,16 +38,8 @@ export function FooterNavCard({ navigation, socials }: { navigation: NavigationS
 
   const rows = useFieldArray({ control: form.control, name: 'footerNavItems' })
 
-  function handleFooterDragEnd(event: DragEndEvent) {
-    const move = resolveSortableMove(event.active.id, event.over?.id, rows.fields, (i) => i.clientId)
-    if (move) {
-      rows.move(move.from, move.to)
-    }
-  }
-
   function updateFooterItem(index: number, patch: Partial<FooterNavItem>) {
-    const current = rows.fields[index]
-    rows.update(index, { ...current, ...patch } as FooterNavItemRowState)
+    rows.update(index, { ...rows.fields[index], ...patch })
     void save('footerNavItems')
   }
 
@@ -66,7 +58,7 @@ export function FooterNavCard({ navigation, socials }: { navigation: NavigationS
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
-            onDragEnd={handleFooterDragEnd}
+            onDragEnd={(event) => moveFieldArrayOnDragEnd(rows.fields, rows.move, event)}
             modifiers={VERTICAL_AXIS_ONLY}
           >
             <SortableContext items={rows.fields.map((i) => i.clientId)} strategy={verticalListSortingStrategy}>
@@ -74,7 +66,7 @@ export function FooterNavCard({ navigation, socials }: { navigation: NavigationS
                 {rows.fields.map((item, index) => (
                   <SortableFooterNavRow
                     key={item.clientId}
-                    item={item as FooterNavItemRowState}
+                    item={item}
                     index={index}
                     onUpdate={updateFooterItem}
                     onRemove={(i) => rows.remove(i)}

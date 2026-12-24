@@ -3,11 +3,11 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
-import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
 import { ExternalLinkIcon, EyeIcon, EyeOffIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { memo } from 'react'
 
 import { Badge } from '@/ui/design/components/badge'
+import { TooltipText } from '@/ui/design/components/tooltip-text'
 
 interface FriendRowProps {
   friend: AdminFriendDto
@@ -59,7 +59,7 @@ export const FriendRow = memo(function FriendRow({ friend, disabled, onEdit, onD
           {friend.description ? (
             <>
               <span>·</span>
-              <FriendDescription description={friend.description} />
+              <TooltipText text={friend.description} />
             </>
           ) : null}
         </p>
@@ -100,21 +100,6 @@ export const FriendRow = memo(function FriendRow({ friend, disabled, onEdit, onD
     </div>
   )
 })
-
-interface FriendDescriptionProps {
-  description: string
-}
-
-function FriendDescription({ description }: FriendDescriptionProps) {
-  return (
-    <Tooltip placement="top">
-      <Tooltip.Trigger as="button" type="button" variant="hint">
-        {description}
-      </Tooltip.Trigger>
-      <Tooltip.Content>{description}</Tooltip.Content>
-    </Tooltip>
-  )
-}
 
 export function FriendsSkeleton() {
   return (

@@ -3,6 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
 import { classifyImageKind } from '@kobato/api/floor/assets/images'
+import { clampOffset } from '@kobato/api/floor/utils/pagination'
 import {
   type AdminImagesListFilters,
   countAdminImages,
@@ -55,13 +56,6 @@ export function toAdminImageDto(row: ImageRow, uploaderName: string | null): Adm
 
 function resolvePublicUrl(row: ImageRow): string {
   return safeResolveAssetUrl(row.storagePath, row.updatedAt.getTime()) ?? row.storagePath
-}
-
-function clampOffset(value: number | undefined): number {
-  if (value === undefined || !Number.isFinite(value) || value < 0) {
-    return 0
-  }
-  return Math.floor(value)
 }
 
 function clampLimit(value: number | undefined): number {

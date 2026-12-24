@@ -1,7 +1,7 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createRequire, Module } from 'node:module'
 import { join } from 'node:path'
 
+import { getGlobalSlot, setGlobalSlot } from '../global-slot'
 import { RELEASE_LAYOUT, releaseDir } from './layout'
 import { releaseNativeBindingRoutes } from './native-bindings'
 
@@ -110,17 +110,22 @@ export function nativeRequire(specifier: string): unknown {
   return nodeRequire(nativeRequirePath(specifier))
 }
 
-const moduleInternals = unsafeCast<{ _load: ModuleLoad }>(Module)
-const originalLoad = moduleInternals._load
+function isModuleLoader(value: unknown): value is ModuleLoad {
+  return typeof value === 'function'
+}
 
 function installNativeBindingLocator(): void {
-  const slots = unsafeCast<Record<symbol, boolean>>(globalThis)
-  if (slots[BINDING_HOOK_SLOT] === true) {
+  if (getGlobalSlot(BINDING_HOOK_SLOT) === true) {
     return
   }
-  slots[BINDING_HOOK_SLOT] = true
-  moduleInternals._load = (request, parent, isMain) =>
-    originalLoad.call(Module, locateNative(request) ?? request, parent, isMain)
+  setGlobalSlot(BINDING_HOOK_SLOT, true)
+  const originalLoad: unknown = Reflect.get(Module, '_load')
+  if (!isModuleLoader(originalLoad)) {
+    return
+  }
+  Reflect.set(Module, '_load', (request: string, parent: Module | undefined, isMain: boolean) =>
+    originalLoad.call(Module, locateNative(request) ?? request, parent, isMain),
+  )
 }
 
 installNativeBindingLocator()

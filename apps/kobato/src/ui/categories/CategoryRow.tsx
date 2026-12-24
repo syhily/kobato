@@ -4,11 +4,11 @@ import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Image } from '@kobato/sdk/document/ui/image'
 import { Skeleton } from '@kobato/sdk/document/ui/skeleton'
-import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
 import { ExternalLinkIcon, GripVerticalIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { Fragment, memo } from 'react'
 import { Link } from 'react-router'
 
+import { TooltipText } from '@/ui/design/components/tooltip-text'
 import { useSortableRow } from '@/ui/design/lib/sortable'
 
 interface CategoryRowProps {
@@ -76,7 +76,7 @@ export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, on
           {category.description ? (
             <>
               <span>·</span>
-              <CategoryDescription description={category.description} />
+              <TooltipText text={category.description} />
             </>
           ) : null}
         </p>
@@ -109,21 +109,6 @@ export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, on
     </div>
   )
 })
-
-interface CategoryDescriptionProps {
-  description: string
-}
-
-function CategoryDescription({ description }: CategoryDescriptionProps) {
-  return (
-    <Tooltip placement="top">
-      <Tooltip.Trigger as="button" type="button" variant="hint">
-        {description}
-      </Tooltip.Trigger>
-      <Tooltip.Content>{description}</Tooltip.Content>
-    </Tooltip>
-  )
-}
 
 export function CategoriesSkeleton() {
   return (

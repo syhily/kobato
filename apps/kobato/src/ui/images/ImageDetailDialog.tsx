@@ -1,7 +1,6 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { formatBytes, formatDateTime } from '@kobato/api/floor/settings/format'
+import { formatBytes, formatIsoDateTimeSafe } from '@kobato/api/floor/settings/format'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -124,10 +123,10 @@ export function ImageDetailDialog({
               <MetaField label={t('admin.images.detail.mime')}>{image.mimeType}</MetaField>
               <MetaField label={t('admin.images.detail.uploader')}>{image.uploaderName ?? '—'}</MetaField>
               <MetaField label={t('admin.images.detail.created')}>
-                {formatImageTimestamp(image.createdAt, { locale, timeZone })}
+                {formatIsoDateTimeSafe(image.createdAt, { locale, timeZone })}
               </MetaField>
               <MetaField label={t('admin.images.detail.updated')}>
-                {formatImageTimestamp(image.updatedAt, { locale, timeZone })}
+                {formatIsoDateTimeSafe(image.updatedAt, { locale, timeZone })}
               </MetaField>
             </dl>
 
@@ -243,12 +242,4 @@ function MetaField({ label, children }: { label: string; children: ReactNode }) 
       <dd className="text-sm">{children}</dd>
     </div>
   )
-}
-
-function formatImageTimestamp(iso: string, options: { locale: AppLocale; timeZone: string }): string {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) {
-    return iso
-  }
-  return formatDateTime(date, { locale: options.locale, timeZone: options.timeZone })
 }

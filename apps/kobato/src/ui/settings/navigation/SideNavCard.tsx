@@ -1,13 +1,13 @@
 import type { NavigationSettings } from '@kobato/api/floor/settings/types'
 
-import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
+import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
 import { PlusIcon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
-import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
+import { moveFieldArrayOnDragEnd, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
 import { type SideNavRow } from '@/ui/settings/navigation/row-model'
 import { SortableSideNavRow } from '@/ui/settings/navigation/SortableSideNavRow'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
@@ -44,13 +44,6 @@ export function SideNavCard({ navigation }: { navigation: NavigationSettings }) 
 
   const rows = useFieldArray({ control: form.control, name: 'sideNavRows' })
 
-  function handleSideNavDragEnd(event: DragEndEvent) {
-    const move = resolveSortableMove(event.active.id, event.over?.id, rows.fields, (i) => i.clientId)
-    if (move) {
-      rows.move(move.from, move.to)
-    }
-  }
-
   return (
     <SettingGroup
       title={t('admin.settings.navigation.side.title')}
@@ -64,7 +57,7 @@ export function SideNavCard({ navigation }: { navigation: NavigationSettings }) 
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
-            onDragEnd={handleSideNavDragEnd}
+            onDragEnd={(event) => moveFieldArrayOnDragEnd(rows.fields, rows.move, event)}
             modifiers={VERTICAL_AXIS_ONLY}
           >
             <SortableContext items={rows.fields.map((i) => i.clientId)} strategy={verticalListSortingStrategy}>
@@ -72,7 +65,7 @@ export function SideNavCard({ navigation }: { navigation: NavigationSettings }) 
                 {rows.fields.map((field, index) => (
                   <SortableSideNavRow
                     key={field.clientId}
-                    field={field as SideNavRow}
+                    field={field}
                     index={index}
                     form={form}
                     flushOnBlur={flushOnBlur}
