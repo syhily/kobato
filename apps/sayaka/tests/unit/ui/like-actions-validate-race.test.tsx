@@ -130,4 +130,58 @@ describe('LikeButton validate sequencing', () => {
     await waitFor(() => expect(readStoredTokens()[PERMALINK]).toBeUndefined())
     expect(screen.getByRole('button', { name: '点赞' }).dataset.liked).toBe('false')
   })
+
+  it('rolls back the optimistic like when the increase request fails', async () => {
+    api.increase.mockRejectedValue(new Error('network down'))
+    renderButton(5)
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '点赞' }))
+    })
+
+    await waitFor(() => expect(screen.getByRole('button', { name: '点赞' }).dataset.liked).toBe('false'))
+    expect(readStoredTokens()[PERMALINK]).toBeUndefined()
+    expect(readStoredTokens()['/posts/a']).toBeUndefined()
+  })
+
+  it('drops an in-flight increase response once the viewer navigates to another permalink', async () => {
+    let resolveIncrease!: (data: { key: string; likes: number; token: string }) => void
+    api.increase.mockImplementation(
+      () =>
+        new Promise<{ key: string; likes: number; token: string }>((resolve) => {
+          resolveIncrease = resolve
+        }),
+    )
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
+    })
+    const { rerender } = render(
+      wrapWithI18n(
+        <QueryClientProvider client={queryClient}>
+          <LikeButton permalink="/posts/a" commentKey="key-a" likes={5} />
+        </QueryClientProvider>,
+      ),
+    )
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '点赞' }))
+    })
+    await waitFor(() => expect(api.increase).toHaveBeenCalledTimes(1))
+
+    rerender(
+      wrapWithI18n(
+        <QueryClientProvider client={queryClient}>
+          <LikeButton permalink="/posts/b" commentKey="key-b" likes={12} />
+        </QueryClientProvider>,
+      ),
+    )
+
+    await act(async () => {
+      resolveIncrease({ key: 'key-a', likes: 99, token: 'stale-token' })
+    })
+
+    expect(screen.getByRole('button').textContent).toContain('12')
+    expect(readStoredTokens()[PERMALINK]).toBeUndefined()
+    expect(readStoredTokens()['/posts/a']).toBeUndefined()
+  })
 })

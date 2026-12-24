@@ -60,22 +60,28 @@ function readLikeToken(permalink: string): string | null {
   return readTokenMap()[permalink] ?? null
 }
 
-function writeLikeToken(permalink: string, token: string): void {
-  const map = readTokenMap()
-  map[permalink] = token
-  localStorage.setItem(LIKE_TOKENS_KEY, JSON.stringify(map))
-}
-
-function removeLikeToken(permalink: string): void {
-  const map = readTokenMap()
-  delete map[permalink]
-  localStorage.setItem(LIKE_TOKENS_KEY, JSON.stringify(map))
+function writeLikeToken(permalink: string, token: string | null): void {
+  try {
+    const map = readTokenMap()
+    if (token === null) {
+      delete map[permalink]
+    } else {
+      map[permalink] = token
+    }
+    localStorage.setItem(LIKE_TOKENS_KEY, JSON.stringify(map))
+  } catch {
+    // Private browsing or full storage: the in-memory token still serves the session.
+  }
 }
 
 export interface LikeButtonState {
   commentKey: string
   likes: number
   liked: boolean
+}
+
+interface LikeButtonInternalState extends LikeButtonState {
+  token: string | null
 }
 
 export function createLikeButtonState(commentKey: string, likes: number): LikeButtonState {
@@ -91,104 +97,128 @@ export function applyLikeOptimistic(state: LikeButtonState, action: 'like' | 'un
 
 export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeButtonProps) {
   const { t } = useI18n()
-  const [baseState, setBaseState] = useState(createLikeButtonState(commentKey, initialLikes))
-  const [state, addOptimistic] = useOptimistic(baseState, applyLikeOptimistic)
+  const [baseState, setBaseState] = useState<LikeButtonInternalState>(() => ({
+    ...createLikeButtonState(commentKey, initialLikes),
+    token: null,
+  }))
+  const [state, addOptimistic] = useOptimistic<LikeButtonState, 'like' | 'unlike'>(baseState, applyLikeOptimistic)
 
   const showNumberFlow = useHydrated()
 
-  const tokenRef = useRef<string | null>(null)
-  const interactionSeqRef = useRef(0)
-  const validateSeqRef = useRef(0)
+  const interactionStateRef = useRef({ permalink, version: 0 })
 
   const validate = useMutation({
     ...orpcQuery.public.likes.validate.mutationOptions(),
-    onSuccess: (data: ValidateLikeTokenOutput) => {
-      if (validateSeqRef.current !== interactionSeqRef.current) {
-        return
-      }
-      setBaseState((prev) => (data.key === prev.commentKey ? { ...prev, liked: data.valid } : prev))
-      if (data.valid) {
-        const stored = readLikeToken(permalink)
-        if (stored) {
-          tokenRef.current = stored
-        }
-      } else {
-        tokenRef.current = null
-        removeLikeToken(permalink)
-      }
-    },
   })
 
   const increase = useMutation({
     ...orpcQuery.public.likes.increase.mutationOptions(),
-    onSuccess: (data: IncreaseLikeOutput) => {
-      setBaseState((prev) => (data.key === prev.commentKey ? { ...prev, liked: true, likes: data.likes } : prev))
-      if (data.token) {
-        tokenRef.current = data.token
-        try {
-          writeLikeToken(permalink, data.token)
-        } catch {}
-      }
-    },
   })
 
   const decrease = useMutation({
     ...orpcQuery.public.likes.decrease.mutationOptions(),
-    onSuccess: (data: DecreaseLikeOutput) => {
-      setBaseState((prev) => (data.key === prev.commentKey ? { ...prev, liked: false, likes: data.likes } : prev))
-      tokenRef.current = null
-      removeLikeToken(permalink)
-    },
   })
 
   const validateMutate = validate.mutate
+  const increaseMutateAsync = increase.mutateAsync
+  const decreaseMutateAsync = decrease.mutateAsync
+
   const [lastPermalink, setLastPermalink] = useState(permalink)
   if (permalink !== lastPermalink) {
     setLastPermalink(permalink)
-    setBaseState(createLikeButtonState(commentKey, initialLikes))
+    setBaseState({ ...createLikeButtonState(commentKey, initialLikes), token: readLikeToken(permalink) })
   }
+
   useEffect(() => {
+    const stateRef = interactionStateRef.current
+    stateRef.permalink = permalink
+    const versionAtStart = stateRef.version
     const token = readLikeToken(permalink)
     if (!token) {
-      tokenRef.current = null
       return
     }
-    tokenRef.current = token
-    validateSeqRef.current = interactionSeqRef.current
-    validateMutate({ key: commentKey, token })
+    validateMutate(
+      { key: commentKey, token },
+      {
+        onSuccess: (data: ValidateLikeTokenOutput) => {
+          if (stateRef.permalink !== permalink || stateRef.version !== versionAtStart) {
+            return
+          }
+          if (data.valid) {
+            setBaseState((prev) => (data.key === prev.commentKey ? { ...prev, liked: true, token } : prev))
+          } else {
+            writeLikeToken(permalink, null)
+            setBaseState((prev) => (data.key === prev.commentKey ? { ...prev, liked: false, token: null } : prev))
+          }
+        },
+      },
+    )
   }, [permalink, commentKey, validateMutate])
 
   const isPending = increase.isPending || decrease.isPending
-  const increaseMutateAsync = increase.mutateAsync
-  const decreaseMutateAsync = decrease.mutateAsync
 
   const onClick = useCallback(() => {
     if (isPending) {
       return
     }
+    interactionStateRef.current.version += 1
+    const versionAtClick = interactionStateRef.current.version
+    const expectedPermalink = permalink
 
     if (state.liked) {
-      const token = tokenRef.current ?? readLikeToken(permalink)
+      const token = baseState.token ?? readLikeToken(permalink)
       if (!token) {
         return
       }
-      interactionSeqRef.current += 1
       startTransition(async () => {
         addOptimistic('unlike')
         try {
-          await decreaseMutateAsync({ key: commentKey, token })
-        } catch {}
+          const result: DecreaseLikeOutput = await decreaseMutateAsync({ key: commentKey, token })
+          if (
+            interactionStateRef.current.permalink !== expectedPermalink ||
+            interactionStateRef.current.version !== versionAtClick
+          ) {
+            return
+          }
+          writeLikeToken(permalink, null)
+          setBaseState((prev) =>
+            prev.commentKey === commentKey ? { ...prev, liked: false, likes: result.likes, token: null } : prev,
+          )
+        } catch {
+          // Optimistic transition reverts automatically.
+        }
       })
     } else {
-      interactionSeqRef.current += 1
       startTransition(async () => {
         addOptimistic('like')
         try {
-          await increaseMutateAsync({ key: commentKey })
-        } catch {}
+          const result: IncreaseLikeOutput = await increaseMutateAsync({ key: commentKey })
+          if (
+            interactionStateRef.current.permalink !== expectedPermalink ||
+            interactionStateRef.current.version !== versionAtClick
+          ) {
+            return
+          }
+          const nextToken = result.token ?? null
+          writeLikeToken(permalink, nextToken)
+          setBaseState((prev) =>
+            prev.commentKey === commentKey ? { ...prev, liked: true, likes: result.likes, token: nextToken } : prev,
+          )
+        } catch {
+          // Optimistic transition reverts automatically.
+        }
       })
     }
-  }, [isPending, state.liked, permalink, addOptimistic, decreaseMutateAsync, increaseMutateAsync, commentKey])
+  }, [
+    isPending,
+    state.liked,
+    baseState.token,
+    permalink,
+    addOptimistic,
+    decreaseMutateAsync,
+    increaseMutateAsync,
+    commentKey,
+  ])
 
   return (
     <div className="mt-12 text-center">
