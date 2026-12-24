@@ -1,9 +1,9 @@
 import { createBackup, cleanupOldBackups } from '@kobato/server/domains/backup/backup'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
 import { computeNextRun } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 
 const log = getLogger('backup.scheduler')
 

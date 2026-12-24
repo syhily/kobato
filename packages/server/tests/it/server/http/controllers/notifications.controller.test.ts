@@ -4,6 +4,7 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -246,10 +247,14 @@ describe('integration / notifications controller', () => {
   it('recalls an admin-kind system alert under its own audit verb', async () => {
     const adminId = await seedUser('admin', 'admin')
     const adminCtx = makeAuthedCtx({ userId: String(adminId), role: 'admin', db })
-    const row = notifyAdmins(db, {
-      titleKey: 'notification.backup.cacheWipeFailed.title',
-      bodyKey: 'notification.backup.cacheWipeFailed.body',
-    })!
+    const row = notifyAdmins(
+      db,
+      {
+        titleKey: 'notification.backup.cacheWipeFailed.title',
+        bodyKey: 'notification.backup.cacheWipeFailed.body',
+      },
+      getBlogSettingsBundleSync(),
+    )!
 
     const recalled = await callJson('/admin/notifications/recall', { id: String(row.id) }, adminCtx)
     expect(recalled.status).toBe(200)

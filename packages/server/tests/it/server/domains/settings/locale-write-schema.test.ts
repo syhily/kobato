@@ -7,6 +7,7 @@ import {
   updateBlogSettingsSection,
 } from '@kobato/server/domains/settings/service'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -44,9 +45,9 @@ describe('general section — locale write/read schema split', () => {
     seedInstalledSite()
     const before = findSettingByScope(db, 'blog.general')
 
-    const error = await updateBlogSettingsSection(db, 'general', { locale: 'zh-Hant-TW' }, null).catch(
-      (e: unknown) => e,
-    )
+    const error = await updateBlogSettingsSection(db, 'general', { locale: 'zh-Hant-TW' }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    }).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
@@ -66,7 +67,9 @@ describe('general section — locale write/read schema split', () => {
     seedInstalledSite()
 
     for (const patch of [{ locale: 'fr-FR' }, { timeFormat: '' }]) {
-      const error = await updateBlogSettingsSection(db, 'general', patch, null).catch((e: unknown) => e)
+      const error = await updateBlogSettingsSection(db, 'general', patch, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }).catch((e: unknown) => e)
 
       expect(error, JSON.stringify(patch)).toBeInstanceOf(DomainError)
       expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
@@ -77,7 +80,9 @@ describe('general section — locale write/read schema split', () => {
     seedInstalledSite()
 
     for (const locale of SUPPORTED_LOCALES) {
-      const { bundle } = await updateBlogSettingsSection(db, 'general', { locale }, null)
+      const { bundle } = await updateBlogSettingsSection(db, 'general', { locale }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      })
 
       expect(bundle?.siteIdentity?.locale).toBe(locale)
       expect(findSettingByScope(db, 'blog.general')?.data).toMatchObject({ locale })
@@ -87,10 +92,14 @@ describe('general section — locale write/read schema split', () => {
   it('accepts both follow-the-locale (null) and a custom pattern', async () => {
     seedInstalledSite()
 
-    const auto = await updateBlogSettingsSection(db, 'general', { timeFormat: null }, null)
+    const auto = await updateBlogSettingsSection(db, 'general', { timeFormat: null }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(auto.bundle?.siteIdentity?.timeFormat).toBeNull()
 
-    const custom = await updateBlogSettingsSection(db, 'general', { timeFormat: 'yyyy-LL-dd HH:mm' }, null)
+    const custom = await updateBlogSettingsSection(db, 'general', { timeFormat: 'yyyy-LL-dd HH:mm' }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(custom.bundle?.siteIdentity?.timeFormat).toBe('yyyy-LL-dd HH:mm')
   })
 

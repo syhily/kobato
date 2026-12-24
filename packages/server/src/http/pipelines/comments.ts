@@ -33,8 +33,9 @@ export async function loadCommentsAndItems(
   db: Database,
   session: BlogSession,
   target: EntityTarget,
+  settings: BlogSettingsBundle | null,
 ): Promise<DetailPageComments> {
-  const commentData = await loadComments(db, session, target, 0, { ensurePage: false })
+  const commentData = await loadComments(db, session, target, 0, { ensurePage: false, settings })
   const commentItems = commentData && commentData.comments.length > 0 ? await parseComments(commentData.comments) : []
   return { commentData, commentItems: asCommentItemsWire(commentItems) }
 }

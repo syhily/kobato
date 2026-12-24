@@ -40,6 +40,7 @@ export async function servePublicRead<T>(
   }
 
   trackPageView(context.requestFacts, loaded.target, {
+    settings: context.settings,
     isAdmin: context.viewer?.role === 'admin',
     clientAddress: context.clientAddress,
   })

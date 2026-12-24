@@ -3,6 +3,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -25,7 +26,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -37,7 +40,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -49,7 +54,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -61,7 +68,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -73,7 +82,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -90,6 +101,7 @@ describe('services/settings — passkey domain validation', () => {
         'security',
         { csrf: { enabled: true, exemptPaths: [] }, passkey: { enabled: true } },
         null,
+        { currentBundle: getBlogSettingsBundleSync() },
       ),
     ).resolves.toBeDefined()
   })
@@ -119,7 +131,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -131,7 +145,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -143,7 +159,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -160,6 +178,7 @@ describe('services/settings — passkey domain validation', () => {
         'security',
         { csrf: { enabled: true, exemptPaths: [] }, passkey: { enabled: true } },
         null,
+        { currentBundle: getBlogSettingsBundleSync() },
       ),
     ).resolves.toBeDefined()
   })
@@ -172,7 +191,9 @@ describe('services/settings — passkey domain validation', () => {
     )
 
     await expect(
-      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null),
+      updateBlogSettingsSection(db, 'security', { passkey: { enabled: true } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
   })
 })

@@ -7,11 +7,11 @@ import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 
 const impl = implementForAccess(brandingContract, 'public')
 
-const asset = impl.asset.handler(async ({ input }) => {
+const asset = impl.asset.handler(async ({ input, context }) => {
   if (!(input.path in ASSET_ROUTES)) {
     contentNotFound()
   }
-  const resolved = await resolveSiteAsset(input.path, { original: input.original === true })
+  const resolved = await resolveSiteAsset(input.path, context.settings, { original: input.original === true })
   if (!resolved) {
     contentNotFound()
   }

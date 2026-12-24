@@ -18,6 +18,7 @@ import {
 import { TusUploadHandlerPlugin } from '@kobato/server/http/plugins/tus-upload-handler-plugin'
 import { resolveMaxBodySize } from '@kobato/server/http/request/max-body-size'
 import { RPC_BODY_LIMITS } from '@kobato/server/http/request/rpc-body-limits'
+import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
 import { RPCHandler } from '@orpc/server/fetch'
 import {
@@ -76,7 +77,11 @@ export function createApiApp(): Hono<Env> {
             413,
             limit.messageKey,
             limit.formatMaxBytes === true
-              ? { max: formatBytes(limit.maxBytes, { locale: resolveAppLocalization().locale }) }
+              ? {
+                  max: formatBytes(limit.maxBytes, {
+                    locale: resolveAppLocalization(getBlogSettingsSnapshotSync()).locale,
+                  }),
+                }
               : undefined,
           ),
       }),

@@ -1,4 +1,5 @@
 import type { LoginMethod } from '@kobato/api/contracts/account/self'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import type { PasskeyCredentialRow } from '@kobato/db/sqlite/types'
@@ -23,7 +24,6 @@ import {
   updatePasskeyCounter,
 } from '@kobato/db/sqlite/operations/identity/passkey'
 import { findSafeUserById, findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
-import { requireBlogSettingsBundle } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
@@ -58,10 +58,9 @@ const authenticationChallengeSchema = z.object({
 const REG_CHALLENGE_PREFIX = 'passkey:reg-challenge:'
 const AUTH_CHALLENGE_PREFIX = 'passkey:auth-challenge:'
 
-function rpConfig() {
-  const bundle = requireBlogSettingsBundle()
-  const website = bundle.siteIdentity?.website ?? ''
-  const title = bundle.siteIdentity?.title ?? 'Kobato'
+function rpConfig(settings: BlogSettingsBundle | null | undefined) {
+  const website = settings?.siteIdentity?.website ?? ''
+  const title = settings?.siteIdentity?.title ?? 'Kobato'
   const url = tryParseUrl(website)
   if (!url || !isValidPasskeyDomain(website)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('auth.passkey.error.httpsRequired'))
@@ -102,9 +101,10 @@ export interface RegistrationBeginResult {
 export async function generateRegistrationOptions(
   db: Database,
   dbUser: SafeUser,
-  deviceName?: string,
+  deviceName: string | undefined,
+  settings: BlogSettingsBundle | null | undefined,
 ): Promise<RegistrationBeginResult> {
-  const { rpID, rpName } = rpConfig()
+  const { rpID, rpName } = rpConfig(settings)
   const existing = await listCredentialIdsForUser(db, dbUser.id)
 
   const options = await swaGenerateRegistrationOptions({
@@ -141,8 +141,9 @@ export async function verifyRegistrationResponse(
   db: Database,
   dbUser: SafeUser,
   input: RegistrationFinishInput,
+  settings: BlogSettingsBundle | null | undefined,
 ): Promise<PasskeyCredentialRow> {
-  const { rpID, origin } = rpConfig()
+  const { rpID, origin } = rpConfig(settings)
 
   const challengeData = await consumeChallenge(db, REG_CHALLENGE_PREFIX, input.challenge, registrationChallengeSchema)
   if (!challengeData) {
@@ -193,8 +194,12 @@ export interface AuthenticationBeginResult {
   options: PublicKeyCredentialRequestOptionsJSON
 }
 
-export async function generateAuthenticationOptions(db: Database, email?: string): Promise<AuthenticationBeginResult> {
-  const { rpID } = rpConfig()
+export async function generateAuthenticationOptions(
+  db: Database,
+  email: string | undefined,
+  settings: BlogSettingsBundle | null | undefined,
+): Promise<AuthenticationBeginResult> {
+  const { rpID } = rpConfig(settings)
 
   let allowCredentials: { id: string; transports?: ('ble' | 'hybrid' | 'internal' | 'nfc' | 'usb')[] }[] | undefined
   if (email) {
@@ -230,8 +235,9 @@ export async function verifyAuthenticationResponse(
   db: Database,
   response: AuthenticationResponseJSON,
   challenge: string,
+  settings: BlogSettingsBundle | null | undefined,
 ): Promise<AuthenticationFinishResult> {
-  const { rpID, origin } = rpConfig()
+  const { rpID, origin } = rpConfig(settings)
 
   const challengeData = await consumeChallenge(db, AUTH_CHALLENGE_PREFIX, challenge, authenticationChallengeSchema)
   if (!challengeData) {

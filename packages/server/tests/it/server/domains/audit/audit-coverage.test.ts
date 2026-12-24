@@ -8,12 +8,13 @@ import {
 } from '@kobato/db/sqlite/operations/system/audit-log'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { rescheduleArchive } from '@kobato/server/bootstrap/schedulers/audit-scheduler'
 import { archiveExpiredAuditLogs, cleanupExpiredArchives, runArchiveJob } from '@kobato/server/domains/audit/archive'
 import { flushAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/batcher'
-import { rescheduleArchive } from '@kobato/server/domains/audit/scheduler'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -200,7 +201,7 @@ describe('audit/services/archive — purge-only mode (no S3)', () => {
     })
     await seedAuditRow({ createdAt: new Date('2020-01-01T00:00:00Z') })
     await seedAuditRow({ createdAt: new Date() })
-    const result = await archiveExpiredAuditLogs(db)
+    const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
     expect(result.archivedDays).toBe(0)
     expect(result.deletedRows).toBeGreaterThanOrEqual(1)
   })
@@ -214,7 +215,7 @@ describe('audit/services/archive — purge-only mode (no S3)', () => {
       },
     })
     await seedAuditRow({ createdAt: new Date() })
-    const result = await archiveExpiredAuditLogs(db)
+    const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
     expect(result).toEqual({ archivedDays: 0, archivedRows: 0, deletedRows: 0 })
   })
 })
@@ -228,7 +229,7 @@ describe('audit/services/archive — cleanupExpiredArchives', () => {
         storage: { ...TEST_BLOG_SETTINGS_BUNDLE.assets!.storage, enabled: false, secretAccessKey: '' },
       },
     })
-    const result = await cleanupExpiredArchives()
+    const result = await cleanupExpiredArchives(getBlogSettingsBundleSync())
     expect(result).toEqual({ deletedFiles: 0 })
   })
 })
@@ -243,7 +244,7 @@ describe('audit/services/archive — runArchiveJob', () => {
         storage: { ...TEST_BLOG_SETTINGS_BUNDLE.assets!.storage, enabled: false, secretAccessKey: '' },
       },
     })
-    await expect(runArchiveJob(db)).resolves.toBeUndefined()
+    await expect(runArchiveJob(db, getBlogSettingsBundleSync())).resolves.toBeUndefined()
   })
 })
 

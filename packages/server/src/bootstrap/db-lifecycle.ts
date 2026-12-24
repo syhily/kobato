@@ -9,12 +9,12 @@ import {
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
 import { assembleRuntime, notifyCacheWipeFailed } from '@kobato/server/bootstrap/runtime-assembly'
-import { rescheduleGeoipUpdate } from '@kobato/server/domains/analytics/geoip/scheduler'
-import { rescheduleArchive } from '@kobato/server/domains/audit/scheduler'
+import { rescheduleArchive } from '@kobato/server/bootstrap/schedulers/audit-scheduler'
+import { rescheduleBackup } from '@kobato/server/bootstrap/schedulers/backup-scheduler'
+import { rescheduleGeoipUpdate } from '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
 import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
 import { wireRestoreMachine } from '@kobato/server/domains/backup/restore-machine'
-import { rescheduleBackup } from '@kobato/server/domains/backup/scheduler'
 import { resetLikeTokenSweep, startLikeTokenSweep } from '@kobato/server/domains/engagement/likes'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/engagement/webmentions/enqueue'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
@@ -33,13 +33,14 @@ import { sweepOrphanedJobRuns } from '@kobato/server/infra/db/job-run-recorder'
 import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
+import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import '@kobato/server/domains/analytics/batcher'
 import '@kobato/server/domains/analytics/service'
 import '@kobato/server/domains/audit/batcher'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { setJobHandleGetter } from '@kobato/server/infra/job-registry'
 import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 
 const MIGRATIONS_RAN = 'migrationsRan'
 
@@ -130,12 +131,15 @@ async function runBoot(): Promise<void> {
     registerSectionChangeHandler('assets', reclaimLocalizedOutputs)
     registerSectionChangeHandler('sidebar', reclaimLocalizedOutputs)
     registerSectionChangeHandler('fonts', reclaimLocalizedOutputs)
-    registerSectionChangeHandler('backup', rescheduleBackup)
-    registerSectionChangeHandler('limits', rescheduleArchive)
+    registerSectionChangeHandler('backup', () => rescheduleBackup())
+    registerSectionChangeHandler('limits', () => rescheduleArchive())
     registerSectionChangeHandler('mail', invalidateMailTransportCache)
-    registerSectionChangeHandler('analytics', rescheduleGeoipUpdate)
+    registerSectionChangeHandler('analytics', () => rescheduleGeoipUpdate())
     registerSectionChangeHandler('observability', () =>
-      Promise.all([syncObservabilityRuntime(), syncObservabilityRetention()]).then(() => undefined),
+      Promise.all([
+        syncObservabilityRuntime(getBlogSettingsBundleSync()),
+        syncObservabilityRetention(getBlogSettingsBundleSync()),
+      ]).then(() => undefined),
     )
 
     if (!readDevHostFlag(MIGRATIONS_RAN)) {

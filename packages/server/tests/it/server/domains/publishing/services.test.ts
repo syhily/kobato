@@ -1,11 +1,13 @@
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 import type { SidebarSelection } from '@kobato/server/domains/publishing/featured'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -291,6 +293,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('hi')]),
         authorId: null,
+        settings: getBlogSettingsBundleSync(),
         resolveMusicEmbeds: stubMusicResolver(),
       },
       'draft',
@@ -306,6 +309,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('pub')]),
         authorId: null,
+        settings: getBlogSettingsBundleSync(),
         resolveMusicEmbeds: stubMusicResolver(),
       },
       'publish',
@@ -331,6 +335,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
           entityId: pid,
           body: lexicalBodyWith([lexicalParagraph('force')]),
           authorId: null,
+          settings: getBlogSettingsBundleSync(),
           expectedClientRevisionToken: 'stale-token',
           force: true,
           resolveMusicEmbeds: stubMusicResolver(),
@@ -471,11 +476,11 @@ describe('posts/services/public-query — getClientPostsWithMetadata', () => {
 describe('posts/services/featured — selectFeaturePosts', () => {
   it('returns [] when featureEnabled=false', async () => {
     const { selectFeaturePosts } = await import('@kobato/server/domains/publishing/featured')
-    const out = await selectFeaturePosts(db, 'seed')
+    const out = await selectFeaturePosts(db, 'seed', requireBlogSettingsSection('content', getBlogSettingsBundleSync()))
     expect(out).toEqual([])
   })
   it('returns pinned posts first when featureEnabled=true', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/infra/settings-holder')
     const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
@@ -490,14 +495,18 @@ describe('posts/services/featured — selectFeaturePosts', () => {
       await seedPost({ slug: 'pin2', publishedRevisionId: 1, pinnedAt: new Date('2026-01-02'), cover: '/c.png' })
       await seedPost({ slug: 'pin3', publishedRevisionId: 1, pinnedAt: new Date('2026-01-03'), cover: '/c.png' })
       const { selectFeaturePosts } = await import('@kobato/server/domains/publishing/featured')
-      const out = await selectFeaturePosts(db, 'seed')
+      const out = await selectFeaturePosts(
+        db,
+        'seed',
+        requireBlogSettingsSection('content', getBlogSettingsBundleSync()),
+      )
       expect(out).toHaveLength(3)
     } finally {
       BLOG_SETTINGS_SNAPSHOT_SLOT.write(TEST_BLOG_SETTINGS_BUNDLE)
     }
   })
   it('falls back to recent posts when fewer than 3 are pinned', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/infra/settings-holder')
     const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
@@ -518,7 +527,11 @@ describe('posts/services/featured — selectFeaturePosts', () => {
         })
       }
       const { selectFeaturePosts } = await import('@kobato/server/domains/publishing/featured')
-      const out = await selectFeaturePosts(db, 'seed')
+      const out = await selectFeaturePosts(
+        db,
+        'seed',
+        requireBlogSettingsSection('content', getBlogSettingsBundleSync()),
+      )
       expect(out).toHaveLength(3)
       expect(out[0]?.slug).toBe('pin1')
     } finally {
@@ -526,7 +539,7 @@ describe('posts/services/featured — selectFeaturePosts', () => {
     }
   })
   it('never queries post_tag and costs the same for 5 and 15 posts', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/infra/settings-holder')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       content: {
@@ -547,12 +560,16 @@ describe('posts/services/featured — selectFeaturePosts', () => {
       await seedFiller('filler-small', 2)
       const small = countingDatabaseOf()
       const { selectFeaturePosts } = await import('@kobato/server/domains/publishing/featured')
-      expect(await selectFeaturePosts(small.db, 'seed')).toHaveLength(3)
+      expect(
+        await selectFeaturePosts(small.db, 'seed', requireBlogSettingsSection('content', getBlogSettingsBundleSync())),
+      ).toHaveLength(3)
       expect(small.queries.some((query) => query.includes('"post_tag"'))).toBe(false)
 
       await seedFiller('filler-large', 10)
       const large = countingDatabaseOf()
-      expect(await selectFeaturePosts(large.db, 'seed')).toHaveLength(3)
+      expect(
+        await selectFeaturePosts(large.db, 'seed', requireBlogSettingsSection('content', getBlogSettingsBundleSync())),
+      ).toHaveLength(3)
       expect(large.queries.some((query) => query.includes('"post_tag"'))).toBe(false)
       expect(large.queries).toHaveLength(small.queries.length)
     } finally {

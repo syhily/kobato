@@ -48,6 +48,7 @@ export async function runRevisionSave(
       expectedClientRevisionToken: input.expectedClientRevisionToken ?? undefined,
       force: input.force,
       authorId: actor.id,
+      settings: context.settings,
       publishedAt: input.publishedAt !== undefined ? new Date(input.publishedAt) : undefined,
     },
     options.mode,

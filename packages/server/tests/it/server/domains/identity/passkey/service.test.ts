@@ -6,6 +6,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import bcrypt from 'bcryptjs'
@@ -87,7 +88,7 @@ describe('passkey — registration round-trip', () => {
       }),
     )
 
-    const result = await passkeyService.generateRegistrationOptions(db, dbUser)
+    const result = await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     expect(result.options.challenge).toBe('reg-challenge-1')
 
@@ -124,7 +125,7 @@ describe('passkey — registration round-trip', () => {
       }),
     )
 
-    await passkeyService.generateRegistrationOptions(db, dbUser)
+    await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     expect(swaMocks.generateRegistrationOptions).toHaveBeenCalledOnce()
     const callArg = swaMocks.generateRegistrationOptions.mock.calls[0]![0]
@@ -147,7 +148,7 @@ describe('passkey — registration round-trip', () => {
       }),
     )
 
-    await passkeyService.generateRegistrationOptions(db, dbUser, 'My Phone')
+    await passkeyService.generateRegistrationOptions(db, dbUser, 'My Phone', getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
@@ -164,17 +165,22 @@ describe('passkey — registration round-trip', () => {
       }),
     )
 
-    const result = await passkeyService.verifyRegistrationResponse(db, dbUser, {
-      response: {
-        id: 'cred-abc',
-        rawId: 'raw',
-        response: { clientDataJSON: '', attestationObject: '' },
-        clientExtensionResults: {},
-        type: 'public-key',
+    const result = await passkeyService.verifyRegistrationResponse(
+      db,
+      dbUser,
+      {
+        response: {
+          id: 'cred-abc',
+          rawId: 'raw',
+          response: { clientDataJSON: '', attestationObject: '' },
+          clientExtensionResults: {},
+          type: 'public-key',
+        },
+        challenge: 'reg-challenge-2',
+        deviceName: 'My Phone',
       },
-      challenge: 'reg-challenge-2',
-      deviceName: 'My Phone',
-    })
+      getBlogSettingsBundleSync(),
+    )
 
     expect(result.credentialId).toBe('cred-abc')
     expect(result.deviceName).toBe('My Phone')
@@ -205,7 +211,7 @@ describe('passkey — registration failure branches', () => {
         rp: { name: 'Test', id: 'example.com' },
       }),
     )
-    await passkeyService.generateRegistrationOptions(db, dbUser)
+    await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
   }
 
   it('rejects an expired challenge', async () => {
@@ -224,10 +230,15 @@ describe('passkey — registration failure branches', () => {
       .where(eq(oneTimeToken.key, 'passkey:reg-challenge:reg-expired'))
 
     await expect(
-      passkeyService.verifyRegistrationResponse(db, dbUser, {
-        ...registrationResponse(),
-        challenge: 'reg-expired',
-      }),
+      passkeyService.verifyRegistrationResponse(
+        db,
+        dbUser,
+        {
+          ...registrationResponse(),
+          challenge: 'reg-expired',
+        },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'auth.passkey.error.registrationChallengeExpired' },
@@ -252,10 +263,15 @@ describe('passkey — registration failure branches', () => {
     await beginRegistration(owner, 'reg-wrong-user')
 
     await expect(
-      passkeyService.verifyRegistrationResponse(db, other, {
-        ...registrationResponse(),
-        challenge: 'reg-wrong-user',
-      }),
+      passkeyService.verifyRegistrationResponse(
+        db,
+        other,
+        {
+          ...registrationResponse(),
+          challenge: 'reg-wrong-user',
+        },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'auth.passkey.error.registrationChallengeMismatch' },
@@ -287,17 +303,27 @@ describe('passkey — registration failure branches', () => {
     )
 
     await beginRegistration(dbUser, 'reg-dup-1')
-    await passkeyService.verifyRegistrationResponse(db, dbUser, {
-      ...registrationResponse('cred-dup'),
-      challenge: 'reg-dup-1',
-    })
+    await passkeyService.verifyRegistrationResponse(
+      db,
+      dbUser,
+      {
+        ...registrationResponse('cred-dup'),
+        challenge: 'reg-dup-1',
+      },
+      getBlogSettingsBundleSync(),
+    )
 
     await beginRegistration(dbUser, 'reg-dup-2')
     await expect(
-      passkeyService.verifyRegistrationResponse(db, dbUser, {
-        ...registrationResponse('cred-dup'),
-        challenge: 'reg-dup-2',
-      }),
+      passkeyService.verifyRegistrationResponse(
+        db,
+        dbUser,
+        {
+          ...registrationResponse('cred-dup'),
+          challenge: 'reg-dup-2',
+        },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'auth.passkey.error.alreadyRegistered' },
@@ -321,10 +347,15 @@ describe('passkey — registration failure branches', () => {
     )
 
     await expect(
-      passkeyService.verifyRegistrationResponse(db, dbUser, {
-        ...registrationResponse(),
-        challenge: 'reg-unverified',
-      }),
+      passkeyService.verifyRegistrationResponse(
+        db,
+        dbUser,
+        {
+          ...registrationResponse(),
+          challenge: 'reg-unverified',
+        },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'auth.passkey.error.registrationFailed' },
@@ -344,7 +375,7 @@ describe('passkey — authentication round-trip', () => {
       }),
     )
 
-    const result = await passkeyService.generateAuthenticationOptions(db)
+    const result = await passkeyService.generateAuthenticationOptions(db, undefined, getBlogSettingsBundleSync())
 
     expect(result.options.challenge).toBe('auth-challenge-1')
 
@@ -375,7 +406,11 @@ describe('passkey — authentication round-trip', () => {
       }),
     )
 
-    const result = await passkeyService.generateAuthenticationOptions(db, 'known@example.com')
+    const result = await passkeyService.generateAuthenticationOptions(
+      db,
+      'known@example.com',
+      getBlogSettingsBundleSync(),
+    )
 
     expect(result.options.challenge).toBe('auth-challenge-known')
     const callArg = swaMocks.generateAuthenticationOptions.mock.calls[0]![0]
@@ -402,7 +437,7 @@ describe('passkey — authentication round-trip', () => {
       .where(eq(user.id, userId))
       .limit(1)
       .then((r) => r[0])
-    await passkeyService.generateRegistrationOptions(db, dbUser)
+    await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
@@ -418,16 +453,21 @@ describe('passkey — authentication round-trip', () => {
         },
       }),
     )
-    await passkeyService.verifyRegistrationResponse(db, dbUser, {
-      response: {
-        id: 'cred-auth',
-        rawId: 'raw',
-        response: { clientDataJSON: '', attestationObject: '' },
-        clientExtensionResults: {},
-        type: 'public-key',
+    await passkeyService.verifyRegistrationResponse(
+      db,
+      dbUser,
+      {
+        response: {
+          id: 'cred-auth',
+          rawId: 'raw',
+          response: { clientDataJSON: '', attestationObject: '' },
+          clientExtensionResults: {},
+          type: 'public-key',
+        },
+        challenge: 'reg-challenge-auth',
       },
-      challenge: 'reg-challenge-auth',
-    })
+      getBlogSettingsBundleSync(),
+    )
 
     swaMocks.generateAuthenticationOptions.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
@@ -435,7 +475,7 @@ describe('passkey — authentication round-trip', () => {
         rpId: 'example.com',
       }),
     )
-    await passkeyService.generateAuthenticationOptions(db, 'auth@example.com')
+    await passkeyService.generateAuthenticationOptions(db, 'auth@example.com', getBlogSettingsBundleSync())
 
     swaMocks.verifyAuthenticationResponse.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
@@ -462,6 +502,7 @@ describe('passkey — authentication round-trip', () => {
         type: 'public-key',
       },
       'auth-challenge-2',
+      getBlogSettingsBundleSync(),
     )
 
     expect(result.user.id).toBe(userId)
@@ -498,14 +539,19 @@ describe('passkey — authentication failure branches', () => {
         rpId: 'example.com',
       }),
     )
-    await passkeyService.generateAuthenticationOptions(db, email)
+    await passkeyService.generateAuthenticationOptions(db, email, getBlogSettingsBundleSync())
   }
 
   it('rejects an unknown credential id', async () => {
     await beginAuthentication('auth-unknown-cred')
 
     await expect(
-      passkeyService.verifyAuthenticationResponse(db, authenticationResponse('nonexistent'), 'auth-unknown-cred'),
+      passkeyService.verifyAuthenticationResponse(
+        db,
+        authenticationResponse('nonexistent'),
+        'auth-unknown-cred',
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'auth.passkey.error.credentialNotFound' },
@@ -527,7 +573,12 @@ describe('passkey — authentication failure branches', () => {
     )
 
     await expect(
-      passkeyService.verifyAuthenticationResponse(db, authenticationResponse('cred-unverified'), 'auth-unverified'),
+      passkeyService.verifyAuthenticationResponse(
+        db,
+        authenticationResponse('cred-unverified'),
+        'auth-unverified',
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'auth.passkey.error.verifyFailedGeneric' },
@@ -652,7 +703,9 @@ describe('passkey — rpConfig validation', () => {
     setBlogSettingsBundleForTests(bundleWithWebsite(website))
     const dbUser = await freshUser()
 
-    await expect(passkeyService.generateRegistrationOptions(db, dbUser)).rejects.toMatchObject({
+    await expect(
+      passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync()),
+    ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'auth.passkey.error.httpsRequired' },
     })
@@ -669,7 +722,7 @@ describe('passkey — rpConfig validation', () => {
       }),
     )
 
-    const result = await passkeyService.generateRegistrationOptions(db, dbUser)
+    const result = await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     expect(result.options.challenge).toBe('rp-ok')
   })
@@ -692,6 +745,7 @@ describe('passkey — passkey login method blocks password login', () => {
         }),
         clientAddress: '127.0.0.1',
         request: new Request('http://localhost'),
+        settings: getBlogSettingsBundleSync(),
       },
       { email: 'forced@example.com', password: 'Password123!' },
       '/admin',
@@ -754,7 +808,7 @@ describe('passkey — deleting last credential reverts to password login', () =>
       .where(eq(user.id, userId))
       .limit(1)
       .then((r) => r[0])
-    await passkeyService.generateRegistrationOptions(db, dbUser)
+    await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
@@ -770,16 +824,21 @@ describe('passkey — deleting last credential reverts to password login', () =>
         },
       }),
     )
-    await passkeyService.verifyRegistrationResponse(db, dbUser, {
-      response: {
-        id: 'cred-force',
-        rawId: 'raw',
-        response: { clientDataJSON: '', attestationObject: '' },
-        clientExtensionResults: {},
-        type: 'public-key',
+    await passkeyService.verifyRegistrationResponse(
+      db,
+      dbUser,
+      {
+        response: {
+          id: 'cred-force',
+          rawId: 'raw',
+          response: { clientDataJSON: '', attestationObject: '' },
+          clientExtensionResults: {},
+          type: 'public-key',
+        },
+        challenge: 'reg-c-force',
       },
-      challenge: 'reg-c-force',
-    })
+      getBlogSettingsBundleSync(),
+    )
 
     let creds = await db.select().from(passkeyCredential).where(eq(passkeyCredential.userId, userId))
     expect(creds).toHaveLength(1)
@@ -821,7 +880,7 @@ describe('passkey — replay attack prevention', () => {
       .where(eq(user.id, userId))
       .limit(1)
       .then((r) => r[0])
-    await passkeyService.generateRegistrationOptions(db, dbUser)
+    await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
@@ -837,16 +896,21 @@ describe('passkey — replay attack prevention', () => {
         },
       }),
     )
-    await passkeyService.verifyRegistrationResponse(db, dbUser, {
-      response: {
-        id: 'cred-replay',
-        rawId: 'raw',
-        response: { clientDataJSON: '', attestationObject: '' },
-        clientExtensionResults: {},
-        type: 'public-key',
+    await passkeyService.verifyRegistrationResponse(
+      db,
+      dbUser,
+      {
+        response: {
+          id: 'cred-replay',
+          rawId: 'raw',
+          response: { clientDataJSON: '', attestationObject: '' },
+          clientExtensionResults: {},
+          type: 'public-key',
+        },
+        challenge: 'replay-reg-c',
       },
-      challenge: 'replay-reg-c',
-    })
+      getBlogSettingsBundleSync(),
+    )
 
     swaMocks.generateAuthenticationOptions.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
@@ -854,7 +918,7 @@ describe('passkey — replay attack prevention', () => {
         rpId: 'example.com',
       }),
     )
-    await passkeyService.generateAuthenticationOptions(db, 'replay@example.com')
+    await passkeyService.generateAuthenticationOptions(db, 'replay@example.com', getBlogSettingsBundleSync())
 
     swaMocks.verifyAuthenticationResponse.mockResolvedValue(
       unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
@@ -881,6 +945,7 @@ describe('passkey — replay attack prevention', () => {
         type: 'public-key',
       },
       'replay-auth-c',
+      getBlogSettingsBundleSync(),
     )
     expect(firstResult.authMethod).toBe('passkey')
 
@@ -895,6 +960,7 @@ describe('passkey — replay attack prevention', () => {
           type: 'public-key',
         },
         'replay-auth-c',
+        getBlogSettingsBundleSync(),
       ),
     ).rejects.toThrow()
   })

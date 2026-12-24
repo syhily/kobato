@@ -6,7 +6,7 @@ import {
   getBlogSettingsSnapshotSync,
   requireBlogSettingsBundle,
   requireSettingsSection,
-} from '@kobato/server/floor/settings/snapshot'
+} from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterEach, describe, expect, it } from 'vitest'
 

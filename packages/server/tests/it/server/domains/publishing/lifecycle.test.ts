@@ -6,6 +6,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   emptyLexicalBody,
@@ -121,6 +122,7 @@ describe('content/lifecycle — saveBody validation', () => {
         db,
         adapter,
         {
+          settings: getBlogSettingsBundleSync(),
           entityId: 1,
           body: lexicalBodyWith([{ type: 'nope', version: 1, children: [], direction: 'ltr', format: '', indent: 0 }]),
           authorId: null,
@@ -139,7 +141,13 @@ describe('content/lifecycle — saveBody validation', () => {
       saveBody(
         db,
         adapter,
-        { entityId: 1, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+        {
+          settings: getBlogSettingsBundleSync(),
+          entityId: 1,
+          body: VALID_BODY,
+          authorId: null,
+          resolveMusicEmbeds: NO_MUSIC,
+        },
         'draft',
         ADMIN_ACTOR,
       ),
@@ -154,7 +162,13 @@ describe('content/lifecycle — saveBody validation', () => {
       saveBody(
         db,
         adapter,
-        { entityId: 424242, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+        {
+          settings: getBlogSettingsBundleSync(),
+          entityId: 424242,
+          body: VALID_BODY,
+          authorId: null,
+          resolveMusicEmbeds: NO_MUSIC,
+        },
         'draft',
         ADMIN_ACTOR,
       ),
@@ -175,7 +189,13 @@ describe('content/lifecycle — saveBody degraded sync', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -203,6 +223,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
       db,
       adapter,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         authorId: 42,
@@ -241,6 +262,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
       db,
       adapter,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         authorId: null,
@@ -268,7 +290,14 @@ describe('content/lifecycle — saveBody force overwrite', () => {
       saveBody(
         db,
         adapter,
-        { entityId: meta.id, body: VALID_BODY, authorId: 42, force: true, resolveMusicEmbeds: NO_MUSIC },
+        {
+          settings: getBlogSettingsBundleSync(),
+          entityId: meta.id,
+          body: VALID_BODY,
+          authorId: 42,
+          force: true,
+          resolveMusicEmbeds: NO_MUSIC,
+        },
         'draft',
         ADMIN_ACTOR,
       ),
@@ -293,6 +322,7 @@ describe('content/lifecycle — saveBody result projection', () => {
       db,
       adapter,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         authorId: null,
@@ -326,7 +356,13 @@ describe('content/lifecycle — saveBody publish side effects', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: 5, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: 5,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'publish',
       ADMIN_ACTOR,
     )
@@ -348,7 +384,13 @@ describe('content/lifecycle — saveBody publish side effects', () => {
     await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -370,7 +412,13 @@ describe('content/lifecycle — body projections', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -390,7 +438,13 @@ describe('content/lifecycle — body projections', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'publish',
       ADMIN_ACTOR,
     )
@@ -410,6 +464,7 @@ describe('content/lifecycle — body projections', () => {
       db,
       adapter,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: lexicalBodyWith([
           lexicalHeading('h2', '你好 世界'),
@@ -445,7 +500,13 @@ describe('content/lifecycle — body projections', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -467,7 +528,13 @@ describe('content/lifecycle — body projections', () => {
     await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -476,6 +543,7 @@ describe('content/lifecycle — body projections', () => {
       db,
       adapter,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: lexicalBodyWith([lexicalParagraph('Rewritten')]),
         authorId: null,
@@ -507,7 +575,13 @@ describe('content/lifecycle — body projections', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -525,7 +599,13 @@ describe('content/lifecycle — body projections', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -566,7 +646,13 @@ describe('content/lifecycle — host card projections', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body, authorId: null, resolveMusicEmbeds: music },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body,
+        authorId: null,
+        resolveMusicEmbeds: music,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -615,7 +701,13 @@ describe('content/lifecycle — KobatoImage closed loop', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body, authorId: null, resolveMusicEmbeds: music },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body,
+        authorId: null,
+        resolveMusicEmbeds: music,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -657,7 +749,13 @@ describe('content/lifecycle — compact storage dialect', () => {
     const result = await saveBody(
       db,
       adapter,
-      { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )

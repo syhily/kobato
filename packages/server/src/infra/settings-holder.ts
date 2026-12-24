@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
+import { buildAppSnapshot, type AppSnapshot } from '@kobato/server/floor/settings/app-localization'
 
 type Storage = Readonly<{
   blogSettingsSnapshot: BlogSettingsBundle | null
@@ -89,4 +90,16 @@ export function requireSettingsSection<K extends keyof BlogSettingsBundle>(
   bundle?: BlogSettingsBundle | null,
 ): NonNullable<BlogSettingsBundle[K]> {
   return requireBlogSettingsSection(section, bundle === undefined ? requireBlogSettingsBundle() : bundle)
+}
+
+export function captureAppSnapshot(): AppSnapshot {
+  return buildAppSnapshot(getBlogSettingsSnapshotSync())
+}
+
+export function createLazyAppSnapshot(): () => AppSnapshot {
+  let captured: AppSnapshot | null = null
+  return () => {
+    captured ??= captureAppSnapshot()
+    return captured
+  }
 }

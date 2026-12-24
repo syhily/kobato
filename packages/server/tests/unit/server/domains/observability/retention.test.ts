@@ -3,6 +3,7 @@ import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observab
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -107,25 +108,25 @@ describe('isKobatoOwnedStream', () => {
 describe('observability retention sync — gates', () => {
   it('never builds a client without a saved section', async () => {
     seed(null)
-    await syncObservabilityRetention()
+    await syncObservabilityRetention(getBlogSettingsBundleSync())
     expect(clientMock.createO2Client).not.toHaveBeenCalled()
   })
 
   it('never builds a client while the connection is unverified', async () => {
     seed({ retentionDays: 7, verifiedFingerprint: '' })
-    await syncObservabilityRetention()
+    await syncObservabilityRetention(getBlogSettingsBundleSync())
     expect(clientMock.createO2Client).not.toHaveBeenCalled()
   })
 
   it('is a no-op while retentionDays is 0 (the operator owns the policy)', async () => {
     seed(verified({ retentionDays: 0 }))
-    await syncObservabilityRetention()
+    await syncObservabilityRetention(getBlogSettingsBundleSync())
     expect(clientMock.createO2Client).not.toHaveBeenCalled()
   })
 
   it('applies even while the master switch is off — retention is a data policy', async () => {
     seed(verified({ enabled: false, retentionDays: 7 }))
-    await syncObservabilityRetention()
+    await syncObservabilityRetention(getBlogSettingsBundleSync())
     expect(clientMock.createO2Client).toHaveBeenCalledTimes(1)
   })
 })
@@ -146,7 +147,7 @@ describe('observability retention sync — application', () => {
       ],
     })
 
-    await syncObservabilityRetention()
+    await syncObservabilityRetention(getBlogSettingsBundleSync())
 
     expect(clientMock.listStreams.mock.calls).toEqual([['logs'], ['traces'], ['metrics']])
     expect(clientMock.setStreamRetention.mock.calls).toEqual([
@@ -160,7 +161,7 @@ describe('observability retention sync — application', () => {
     seed(verified({ retentionDays: 7 }))
     streamList({ logs: [{ name: '_rumdata', retentionDays: 7 }] })
 
-    await syncObservabilityRetention()
+    await syncObservabilityRetention(getBlogSettingsBundleSync())
 
     expect(clientMock.setStreamRetention).not.toHaveBeenCalled()
   })
@@ -170,8 +171,8 @@ describe('observability retention sync — application', () => {
     streamList({ logs: [{ name: '_rumdata', retentionDays: 1 }] })
     clientMock.setStreamRetention.mockRejectedValueOnce(new O2ClientError('network', 'streams'))
 
-    await expect(syncObservabilityRetention()).resolves.toBeUndefined()
-    await expect(syncObservabilityRetention()).resolves.toBeUndefined()
+    await expect(syncObservabilityRetention(getBlogSettingsBundleSync())).resolves.toBeUndefined()
+    await expect(syncObservabilityRetention(getBlogSettingsBundleSync())).resolves.toBeUndefined()
 
     expect(clientMock.setStreamRetention).toHaveBeenCalledTimes(2)
   })
@@ -182,10 +183,10 @@ describe('observability retention sync — application', () => {
       logs: [{ name: '_rumdata', retentionDays: 1 }],
     })
 
-    const first = syncObservabilityRetention()
+    const first = syncObservabilityRetention(getBlogSettingsBundleSync())
     await vi.waitFor(() => expect(clientMock.listStreams).toHaveBeenCalled())
     seed(verified({ retentionDays: 30 }))
-    const second = syncObservabilityRetention()
+    const second = syncObservabilityRetention(getBlogSettingsBundleSync())
     await Promise.all([first, second])
 
     expect(clientMock.setStreamRetention.mock.calls.map((call) => call[2])).toEqual([7, 30])

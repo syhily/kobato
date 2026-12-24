@@ -36,7 +36,7 @@ const reject = impl.reject.handler(async ({ input, context }) => {
 })
 
 const reverify = impl.reverify.handler(async ({ input, context }) => {
-  const row = await reverifyWebmention(context.db, input.id)
+  const row = await reverifyWebmention(context.db, input.id, context.settings?.siteIdentity?.website ?? '')
   recordAuditEventFromContext(context, {
     action: 'webmention_verified',
     resourceType: 'webmention',

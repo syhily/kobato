@@ -1,6 +1,7 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PublishRevisionResult, SaveRevisionResult } from '@kobato/db/sqlite/operations/content/entity-revision'
 import type { EntityType } from '@kobato/db/sqlite/target'
@@ -42,7 +43,13 @@ export interface RevisionLifecycle<TMeta extends { id: number; publishedRevision
   canPreviewDraft(actor: Actor, meta: TMeta): boolean
   projectPreview(meta: TMeta, revision: ContentRow | null): TPreview
   recordForceOverwrite(entry: ForceOverwriteEntry<TMeta>): void
-  afterPublish(db: Database, meta: TMeta, body: LexicalEditorState, warnings: ErrorMessageDescriptor[]): Promise<void>
+  afterPublish(
+    db: Database,
+    meta: TMeta,
+    body: LexicalEditorState,
+    warnings: ErrorMessageDescriptor[],
+    settings: BlogSettingsBundle | null,
+  ): Promise<void>
 }
 
 export interface ForceOverwriteEntry<TMeta> {
@@ -78,6 +85,7 @@ export interface SaveBodyInput {
   force?: boolean
   authorId: number | null
   publishedAt?: Date
+  settings: BlogSettingsBundle | null
 }
 
 export type SaveBodyResult =
@@ -182,7 +190,7 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   }
   if (mode === 'publish' && wroteSuccessfully) {
     const publishedMeta = lifecycle.findMetaById(db, input.entityId) ?? meta
-    await lifecycle.afterPublish(db, publishedMeta, body, warnings)
+    await lifecycle.afterPublish(db, publishedMeta, body, warnings, input.settings)
     rescheduleScheduledPublish()
   }
   return { ...projectSaveResult(result), warningDescriptors: warnings }

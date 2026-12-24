@@ -11,17 +11,17 @@ const subscribeProc = impl.subscribe.handler(async ({ input, context }) => {
   if (byEmail.exceeded) {
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'newsletter.error.rateLimited')
   }
-  await subscribe(context.db, input.email)
+  await subscribe(context.db, input.email, context.settings)
   return { ok: true as const }
 })
 
 const confirmProc = impl.confirm.handler(async ({ input, context }) => {
-  await confirm(context.db, input.token)
+  await confirm(context.db, input.token, context.settings)
   return { ok: true as const }
 })
 
 const unsubscribeProc = impl.unsubscribe.handler(async ({ input, context }) => {
-  await unsubscribe(context.db, idFromString(input.id), input.sig)
+  await unsubscribe(context.db, idFromString(input.id), input.sig, context.settings)
   return { ok: true as const }
 })
 

@@ -14,7 +14,7 @@ export async function signInWithPasskey(
   redirectTo: string,
 ): Promise<AuthFlowResult> {
   const { db, session, clientAddress, request } = ctx
-  if (!isPasskeyEnabled()) {
+  if (!isPasskeyEnabled(ctx.settings)) {
     return authFlowError('auth.passkey.error.disabled')
   }
   const rawChallenge = input.challenge.trim()
@@ -30,9 +30,10 @@ export async function signInWithPasskey(
     return authFlowError('auth.signin.error.tooFrequent')
   }
   try {
-    const result = await verifyAuthenticationResponse(db, response, rawChallenge)
+    const result = await verifyAuthenticationResponse(db, response, rawChallenge, ctx.settings)
     const established = await establishLoginSession(db, session, result.user, request, clientAddress, {
       authMethod: 'passkey',
+      settings: ctx.settings,
     })
     return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
   } catch (err) {

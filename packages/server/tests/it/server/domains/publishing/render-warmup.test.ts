@@ -9,9 +9,10 @@ import {
   postRevisionLifecycle,
   updatePostMeta,
 } from '@kobato/server/domains/publishing/mutations'
-import '@kobato/server/domains/publishing/render-warmup'
 import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categories/mutate'
+import '@kobato/server/domains/publishing/render-warmup'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
@@ -64,7 +65,13 @@ describe('render cache warmup on content publish/update', () => {
     const result = await saveBody(
       db,
       postRevisionLifecycle,
-      { entityId: postId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: postId,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'publish',
       ADMIN_ACTOR,
     )
@@ -91,7 +98,13 @@ describe('render cache warmup on content publish/update', () => {
     await saveBody(
       db,
       postRevisionLifecycle,
-      { entityId: liveId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: liveId,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'publish',
       ADMIN_ACTOR,
     )
@@ -116,13 +129,19 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('warms after a page publish with the site-description summary fallback', async () => {
-    await createPageMeta(db, { title: 'About', cover: coverDataUri }, null)
+    await createPageMeta(db, { title: 'About', cover: coverDataUri }, null, getBlogSettingsBundleSync())
     const pageId = await pageIdBySlug('about')
 
     const result = await saveBody(
       db,
       pageRevisionLifecycle,
-      { entityId: pageId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: pageId,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'publish',
       ADMIN_ACTOR,
     )
@@ -143,7 +162,13 @@ describe('render cache warmup on content publish/update', () => {
     const result = await saveBody(
       db,
       postRevisionLifecycle,
-      { entityId: postId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: postId,
+        body: VALID_BODY,
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'publish',
       ADMIN_ACTOR,
     )
@@ -154,7 +179,11 @@ describe('render cache warmup on content publish/update', () => {
 
 describe('category OG warmup', () => {
   it('warms the category OG card after a category create', async () => {
-    await upsertAdminCategory(db, { name: 'Tech Notes', cover: coverDataUri, description: '' })
+    await upsertAdminCategory(
+      db,
+      { name: 'Tech Notes', cover: coverDataUri, description: '' },
+      getBlogSettingsBundleSync(),
+    )
 
     expect(warmMock.mock.calls.at(-1)?.[0]).toMatchObject({
       slug: 'cat-tech-notes',
@@ -171,15 +200,23 @@ describe('category OG warmup', () => {
   })
 
   it('re-warms under the new content-hash key after a category rename', async () => {
-    const created = await upsertAdminCategory(db, { name: 'Old Cat', cover: coverDataUri, description: 'old summary' })
+    const created = await upsertAdminCategory(
+      db,
+      { name: 'Old Cat', cover: coverDataUri, description: 'old summary' },
+      getBlogSettingsBundleSync(),
+    )
     warmMock.mockClear()
 
-    await upsertAdminCategory(db, {
-      id: Number(created.id),
-      name: 'New Cat',
-      cover: coverDataUri,
-      description: 'new summary',
-    })
+    await upsertAdminCategory(
+      db,
+      {
+        id: Number(created.id),
+        name: 'New Cat',
+        cover: coverDataUri,
+        description: 'new summary',
+      },
+      getBlogSettingsBundleSync(),
+    )
 
     expect(warmMock.mock.calls.at(-1)?.[0]).toMatchObject({
       slug: 'cat-new-cat',

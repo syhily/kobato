@@ -27,8 +27,8 @@ type VerifySuccess = { ok: true; meta: SourceMetadata; type: WebmentionType }
 type VerifyFailure = { ok: false; error: string; descriptor?: ErrorMessageDescriptor }
 type VerifyOutcome = VerifySuccess | VerifyFailure
 
-async function checkRow(db: Database, row: WebmentionRow): Promise<VerifyOutcome> {
-  const target = await resolveWebmentionTarget(db, row.targetUrl)
+async function checkRow(db: Database, row: WebmentionRow, website: string): Promise<VerifyOutcome> {
+  const target = await resolveWebmentionTarget(db, row.targetUrl, website)
   if (target === null) {
     const descriptor = descriptorFor('webmentions.error.targetNotFound')
     return { ok: false, error: descriptor.fallbackMessage, descriptor }
@@ -66,20 +66,20 @@ async function applyDailyOutcome(db: Database, row: WebmentionRow, outcome: Veri
   }
 }
 
-export async function runWebmentionReverifyBatch(db: Database): Promise<number> {
+export async function runWebmentionReverifyBatch(db: Database, website: string): Promise<number> {
   const swept = await hideExhaustedPendingWebmentions(db)
   if (swept > 0) {
     log.info('Exhausted pending webmentions hidden', { count: swept })
   }
   return runDueRows({
     pick: () => pickWebmentionsDueForReverify(db, new Date(), REVERIFY_BATCH_SIZE),
-    handleRow: async (row) => applyDailyOutcome(db, row, await checkRow(db, row)),
+    handleRow: async (row) => applyDailyOutcome(db, row, await checkRow(db, row, website)),
     log,
     rowThrewMessage: 'Webmention reverify row processing threw',
   })
 }
 
-export async function reverifyWebmention(db: Database, id: string): Promise<WebmentionRow> {
+export async function reverifyWebmention(db: Database, id: string, website: string): Promise<WebmentionRow> {
   const row = await findWebmentionById(db, idFromString(id))
   if (row === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('webmentions.error.notFound'))
@@ -87,7 +87,7 @@ export async function reverifyWebmention(db: Database, id: string): Promise<Webm
   if (row.status === 'rejected') {
     throw new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.rejected'))
   }
-  const outcome = await checkRow(db, row)
+  const outcome = await checkRow(db, row, website)
   if (!outcome.ok) {
     await applyWebmentionReverifyFailure(db, row.id, {
       lastError: outcome.error,

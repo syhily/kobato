@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const SESSION_STORAGE = 'packages/server/src/domains/identity/session-storage.ts'
@@ -34,5 +34,55 @@ describe('M4 runtime injection boundaries', () => {
     expect(source).not.toContain('wireJobFailureNotifier')
     expect(source).not.toContain('notifyAdmins')
     expect(source).toContain('assembleRuntime')
+  })
+})
+
+function readDomainTree(dir: string): { path: string; source: string }[] {
+  const out: { path: string; source: string }[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = `${dir}/${entry.name}`
+    if (entry.isDirectory()) {
+      out.push(...readDomainTree(full))
+    } else if (entry.name.endsWith('.ts')) {
+      out.push({ path: full, source: readFileSync(full, 'utf8') })
+    }
+  }
+  return out
+}
+
+const SETTINGS_HYDRATION_WRITER = 'packages/server/src/domains/settings/service.ts'
+
+function findImplicitGlobalSettingsOrEnv(files: readonly { path: string; source: string }[]): string[] {
+  return files
+    .filter((file) => {
+      if (file.source.includes('@kobato/server/floor/settings/snapshot') || /\bprocess\.env\b/.test(file.source)) {
+        return true
+      }
+      return file.path !== SETTINGS_HYDRATION_WRITER && file.source.includes('@kobato/server/infra/settings-holder')
+    })
+    .map((file) => file.path)
+}
+
+describe('M4.3 domain settings and env isolation', () => {
+  it('detects snapshot holder imports and process.env with positive probes', () => {
+    expect(
+      findImplicitGlobalSettingsOrEnv([
+        { path: 'a.ts', source: "import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'" },
+        { path: 'b.ts', source: "import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'" },
+        { path: 'c.ts', source: 'const x = process.env.SECRET' },
+      ]),
+    ).toEqual(['a.ts', 'b.ts', 'c.ts'])
+    expect(
+      findImplicitGlobalSettingsOrEnv([
+        {
+          path: 'ok.ts',
+          source: 'export function pick(settings: BlogSettingsBundle | null) { return settings?.siteIdentity }',
+        },
+      ]),
+    ).toEqual([])
+  })
+
+  it('keeps every domain module free of global settings snapshot imports and process.env', () => {
+    expect(findImplicitGlobalSettingsOrEnv(readDomainTree('packages/server/src/domains'))).toEqual([])
   })
 })

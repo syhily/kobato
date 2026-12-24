@@ -39,7 +39,7 @@ const impl = implementForAccess(adminUsersContract, 'admin')
 
 const count = impl.count.handler(({ context }) => countUsers(context.db))
 
-const passkeyFlag = impl.passkeyFlag.handler(() => isPasskeyEnabled())
+const passkeyFlag = impl.passkeyFlag.handler(({ context }) => isPasskeyEnabled(context.settings))
 
 const list = impl.list.handler(async ({ input, context }) => {
   const result = await listUsersForAdmin(
@@ -132,7 +132,7 @@ const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'users.error.inviteTooFrequent')
   }
 
-  const origin = resolveSiteOrigin(context.request)
+  const origin = resolveSiteOrigin(context.request, context.settings)
   const inviterName =
     context.viewer.name ??
     createServerTranslator(context.localization.locale).format('email.authorInvite.defaultInviter')
@@ -171,7 +171,11 @@ const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
 })
 
 const sendPasswordReset = impl.sendPasswordReset.handler(async ({ input, context }) => {
-  const user = await sendPasswordResetToUser(context.db, input.email, resolveSiteOrigin(context.request))
+  const user = await sendPasswordResetToUser(
+    context.db,
+    input.email,
+    resolveSiteOrigin(context.request, context.settings),
+  )
 
   recordAuditEventFromContext(context, {
     action: 'password_reset_sent',

@@ -1,3 +1,4 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import type { BlogSession, SessionUser } from '@kobato/server/domains/identity/types'
@@ -23,6 +24,7 @@ export interface SessionContext {
 export interface EstablishLoginOptions {
   revokeOtherSessions?: boolean
   authMethod?: string
+  settings?: BlogSettingsBundle | null
 }
 
 export interface EstablishedLoginSession {
@@ -65,12 +67,12 @@ export async function establishLoginSession(
     await deleteSessionsOfUser(db, dbUser.id)
   }
   const previousSid = session.id
-  session.rotateIdentity(userData, Date.now() + resolveSessionMaxAge() * 1000)
+  session.rotateIdentity(userData, Date.now() + resolveSessionMaxAge(options.settings) * 1000)
   if (previousSid) {
     await deleteSessionById(db, previousSid)
   }
   const sid = session.id
-  const setCookie = await commitSessionWithMaxAge(db, session)
+  const setCookie = await commitSessionWithMaxAge(db, session, options.settings)
   const userAgent = request.headers.get('User-Agent')
   const platformHint = request.headers.get('Sec-CH-UA-Platform')
   await updateLastLogin(db, dbUser.id, clientAddress, userAgent)
@@ -106,7 +108,11 @@ export async function logout(session: BlogSession): Promise<void> {
   session.unset('user')
 }
 
-export async function resolveSessionContext(db: Database, request: Request): Promise<SessionContext> {
+export async function resolveSessionContext(
+  db: Database,
+  request: Request,
+  settings?: BlogSettingsBundle | null,
+): Promise<SessionContext> {
   const session = await getRequestSession(db, request)
   const user = session.get('user')
   if (!user) {
@@ -117,16 +123,16 @@ export async function resolveSessionContext(db: Database, request: Request): Pro
     session.unset('user')
     return { session, user: undefined, dirty: true }
   }
-  recordSessionActivitySafe(db, session.id)
+  recordSessionActivitySafe(db, session.id, resolveSessionMaxAge(settings))
   return { session, user, dirty: false }
 }
 
-function recordSessionActivitySafe(db: Database, sid: string): void {
+function recordSessionActivitySafe(db: Database, sid: string, sessionMaxAge: number): void {
   if (!sid) {
     return
   }
   try {
-    recordSessionActivity(db, sid)
+    recordSessionActivity(db, sid, sessionMaxAge)
   } catch (err) {
     getLogger('auth').warn('session activity update failed', { sid, err })
   }

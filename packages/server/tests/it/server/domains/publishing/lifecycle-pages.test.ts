@@ -3,6 +3,7 @@ import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { saveBody } from '@kobato/server/domains/publishing/lifecycle'
 import { pageRevisionLifecycle } from '@kobato/server/domains/publishing/mutations'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   emptyLexicalBody,
@@ -12,8 +13,8 @@ import {
   stubMusicResolver,
 } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
-import { eq } from 'drizzle-orm'
 import '@kobato/server/render/warmup/content-cache'
+import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const ADMIN_ACTOR = adminActor()
@@ -74,6 +75,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
         db,
         pageRevisionLifecycle,
         {
+          settings: getBlogSettingsBundleSync(),
           entityId: meta.id,
           body: lexicalBodyWith([{ type: 'nope', version: 1, children: [], direction: 'ltr', format: '', indent: 0 }]),
           authorId: null,
@@ -91,7 +93,13 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
       saveBody(
         db,
         pageRevisionLifecycle,
-        { entityId: 999, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+        {
+          settings: getBlogSettingsBundleSync(),
+          entityId: 999,
+          body: VALID_BODY,
+          authorId: null,
+          resolveMusicEmbeds: NO_MUSIC,
+        },
         'draft',
         ADMIN_ACTOR,
       ),
@@ -111,7 +119,13 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
     const result = await saveBody(
       db,
       pageRevisionLifecycle,
-      { entityId: meta.id, body, authorId: 42, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body,
+        authorId: 42,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'draft',
       ADMIN_ACTOR,
     )
@@ -136,6 +150,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
       db,
       pageRevisionLifecycle,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         resolveMusicEmbeds: NO_MUSIC,
@@ -162,7 +177,13 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
     const result = await saveBody(
       db,
       pageRevisionLifecycle,
-      { entityId: meta.id, body: VALID_BODY, authorId: 5, resolveMusicEmbeds: NO_MUSIC },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: meta.id,
+        body: VALID_BODY,
+        authorId: 5,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
       'publish',
       ADMIN_ACTOR,
     )
@@ -192,6 +213,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       db,
       pageRevisionLifecycle,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         resolveMusicEmbeds: NO_MUSIC,
@@ -221,6 +243,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       db,
       pageRevisionLifecycle,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         resolveMusicEmbeds: NO_MUSIC,
@@ -263,6 +286,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       db,
       pageRevisionLifecycle,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         resolveMusicEmbeds: NO_MUSIC,
@@ -290,6 +314,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       db,
       pageRevisionLifecycle,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         resolveMusicEmbeds: NO_MUSIC,
@@ -323,6 +348,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       db,
       pageRevisionLifecycle,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: meta.id,
         body: VALID_BODY,
         resolveMusicEmbeds: NO_MUSIC,

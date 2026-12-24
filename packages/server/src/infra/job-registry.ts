@@ -214,6 +214,10 @@ function entryByName(name: string): JobEntry | undefined {
   return entries.find((candidate) => candidate.name === name)
 }
 
+export function rescheduleJobByName(name: string): void {
+  armByName(name)
+}
+
 function armByName(name: string): void {
   const entry = entryByName(name)
   if (entry !== undefined) {

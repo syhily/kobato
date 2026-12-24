@@ -39,8 +39,12 @@ export async function verifyWebmentionSource(sourceUrl: string, targetCanonicalU
   return { meta: extractSourceMetadata(html), type: classifyWebmentionType(html, sourceUrl, targetCanonicalUrl) }
 }
 
-export async function receiveWebmention(db: Database, input: WebmentionReceiveInput): Promise<ReceiveWebmentionResult> {
-  const target = await resolveWebmentionTargetOrThrow(db, input.target)
+export async function receiveWebmention(
+  db: Database,
+  input: WebmentionReceiveInput,
+  website: string,
+): Promise<ReceiveWebmentionResult> {
+  const target = await resolveWebmentionTargetOrThrow(db, input.target, website)
 
   const { meta, type } = await verifyWebmentionSource(input.source, target.canonicalUrl)
   const sourceKey = requireSourceKey(input.source)

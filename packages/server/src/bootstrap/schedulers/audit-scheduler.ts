@@ -1,8 +1,8 @@
 import { runArchiveJob } from '@kobato/server/domains/audit/archive'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
 import { computeNextRun } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 
 const log = getLogger('audit.scheduler')
 
@@ -22,7 +22,7 @@ const auditArchiveJob = registerJob({
     return delayMs
   },
   run: async () => {
-    await runArchiveJob(jobDb())
+    await runArchiveJob(jobDb(), getBlogSettingsBundleSync())
   },
 })
 

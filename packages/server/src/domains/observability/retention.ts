@@ -1,9 +1,9 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 import type { O2StreamType } from '@kobato/server/domains/observability/o2-client'
 
 import { isObservabilityConnectionVerified } from '@kobato/server/domains/observability/connection'
 import { createO2Client, O2ClientError } from '@kobato/server/domains/observability/o2-client'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { isTraceMetricStreamName } from '@kobato/server/floor/settings/telemetry/metrics'
 import { RUM_STREAM_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'
@@ -46,8 +46,8 @@ async function applyRetention(site: ObservabilitySettingsSlice, retentionDays: n
 
 const retentionQueue = createTaskQueue()
 
-async function sync(): Promise<void> {
-  const site = getBlogSettingsBundleSync()?.observability?.observability ?? null
+async function sync(settings: BlogSettingsBundle | null): Promise<void> {
+  const site = settings?.observability?.observability ?? null
   if (site === null || !isObservabilityConnectionVerified(site) || site.retentionDays <= 0) {
     return
   }
@@ -57,9 +57,9 @@ async function sync(): Promise<void> {
   }
 }
 
-export function syncObservabilityRetention(): Promise<void> {
+export function syncObservabilityRetention(settings: BlogSettingsBundle | null): Promise<void> {
   return retentionQueue
-    .enqueue(() => sync())
+    .enqueue(() => sync(settings))
     .catch((error: unknown) => {
       if (error instanceof O2ClientError) {
         log.warn('OpenObserve stream retention sync failed; the configured policy is retried on the next pass', {

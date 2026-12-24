@@ -11,9 +11,9 @@ import {
 } from '@kobato/server/domains/media/images/admin-mutate'
 import { listImagesForAdmin } from '@kobato/server/domains/media/images/admin-read'
 import { checkImageUpload, uploadImage } from '@kobato/server/domains/media/images/upload'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { implementForAccess, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
+import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { readFile } from 'node:fs/promises'
 
 const impl = implementForAccess(adminImagesContract, 'author')
@@ -68,7 +68,11 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
     context,
     { id: input.uploadId, scope: 'admin', kind: 'image', ownerKey: context.viewer.id, signal },
     async (claimed) => {
-      const rejection = checkImageUpload({ type: claimed.contentType, size: claimed.length }, settings.upload.maxBytes)
+      const rejection = checkImageUpload(
+        { type: claimed.contentType, size: claimed.length },
+        settings.upload.maxBytes,
+        context.localization.locale,
+      )
       if (rejection !== null) {
         throw localizedOrpcErrorDescriptor(context, rejection.code, rejection.descriptor)
       }
@@ -82,6 +86,7 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
         uploader,
         maxBytes: settings.upload.maxBytes,
         jpegQuality: settings.upload.jpegQuality,
+        locale: context.localization.locale,
       })
       recordAuditEventFromContext(context, {
         action: 'image_uploaded',

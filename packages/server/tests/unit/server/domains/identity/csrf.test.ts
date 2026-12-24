@@ -83,19 +83,19 @@ describe('validateCsrfToken', () => {
 describe('isPathExempt (P1-6 segment boundary)', () => {
   it('exempts the exact path and its subpaths', () => {
     seedCsrfSettings({ enabled: true, exemptPaths: ['/api/admin'] })
-    expect(isPathExempt('/api/admin')).toBe(true)
-    expect(isPathExempt('/api/admin/users')).toBe(true)
+    expect(isPathExempt('/api/admin', ['/api/admin'])).toBe(true)
+    expect(isPathExempt('/api/admin/users', ['/api/admin'])).toBe(true)
   })
 
   it('does not exempt a look-alike path that merely shares the prefix', () => {
     seedCsrfSettings({ enabled: true, exemptPaths: ['/api/admin'] })
-    expect(isPathExempt('/api/adminx')).toBe(false)
-    expect(isPathExempt('/api/administrators')).toBe(false)
+    expect(isPathExempt('/api/adminx', ['/api/admin'])).toBe(false)
+    expect(isPathExempt('/api/administrators', ['/api/admin'])).toBe(false)
   })
 
   it('does not exempt non-slash continuations such as file extensions', () => {
     seedCsrfSettings({ enabled: true, exemptPaths: ['/feed'] })
-    expect(isPathExempt('/feed.xml')).toBe(false)
+    expect(isPathExempt('/feed.xml', ['/feed'])).toBe(false)
   })
 })
 

@@ -6,10 +6,10 @@ import {
   seedInstallSections,
   updateBlogSettingsSection,
 } from '@kobato/server/domains/settings/service'
-import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'
 import { get, set, through } from '@kobato/server/infra/cache/registry'
+import { captureAppSnapshot, getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { Buffer } from 'node:buffer'
 import { existsSync } from 'node:fs'
@@ -25,7 +25,7 @@ const zodSchema4 = z.array(z.string().trim())
 const db = getTestDb()
 
 function revisions() {
-  return resolveAppLocalization().revisions
+  return captureAppSnapshot().localization.revisions
 }
 
 function feedParams(settingsRevision = revisions().feed) {
@@ -73,16 +73,24 @@ describe('settings sections — section-scoped representation generations', () =
   it('admin-only sections (security/backup/limits/mail) move NO scope', async () => {
     const before = revisions()
 
-    await updateBlogSettingsSection(db, 'security', { csrf: { enabled: false } }, null)
+    await updateBlogSettingsSection(db, 'security', { csrf: { enabled: false } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(revisions()).toEqual(before)
 
-    await updateBlogSettingsSection(db, 'backup', { retention: { days: 31 } }, null)
+    await updateBlogSettingsSection(db, 'backup', { retention: { days: 31 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(revisions()).toEqual(before)
 
-    await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 5 * 1024 * 1024 }, null)
+    await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 5 * 1024 * 1024 }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(revisions()).toEqual(before)
 
-    await updateBlogSettingsSection(db, 'mail', { mail: { enabled: false } }, null)
+    await updateBlogSettingsSection(db, 'mail', { mail: { enabled: false } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(revisions()).toEqual(before)
 
     expect(Object.keys(revisions()).sort()).toEqual([...ALL_SCOPES].sort())
@@ -90,7 +98,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('general moves every public representation and the page shell', async () => {
     const before = revisions()
-    await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null)
+    await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = revisions()
 
     for (const scope of [...PAGE_SCOPES, 'feed', 'calendar', 'og', 'manifest', 'sitemap'] as const) {
@@ -100,7 +110,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('content moves feed + page shell only', async () => {
     const before = revisions()
-    await updateBlogSettingsSection(db, 'content', { feed: { size: 5 } }, null)
+    await updateBlogSettingsSection(db, 'content', { feed: { size: 5 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = revisions()
 
     expect(after.feed).not.toBe(before.feed)
@@ -114,7 +126,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('assets moves feed + manifest + page shell', async () => {
     const before = revisions()
-    await updateBlogSettingsSection(db, 'assets', { asset: { host: 'cdn.example.com' } }, null)
+    await updateBlogSettingsSection(db, 'assets', { asset: { host: 'cdn.example.com' } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = revisions()
 
     for (const scope of [...PAGE_SCOPES, 'feed', 'manifest'] as const) {
@@ -127,7 +141,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('sidebar moves calendar + page shell, not feed/og/manifest', async () => {
     const before = revisions()
-    await updateBlogSettingsSection(db, 'sidebar', { sidebar: { dailyQuote: { source: 'local' } } }, null)
+    await updateBlogSettingsSection(db, 'sidebar', { sidebar: { dailyQuote: { source: 'local' } } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = revisions()
 
     expect(after.calendar).not.toBe(before.calendar)
@@ -141,7 +157,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('seo moves og + page shell only', async () => {
     const before = revisions()
-    await updateBlogSettingsSection(db, 'seo', { og: { width: 1200, height: 800 } }, null)
+    await updateBlogSettingsSection(db, 'seo', { og: { width: 1200, height: 800 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = revisions()
 
     expect(after.og).not.toBe(before.og)
@@ -155,7 +173,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('fonts moves calendar + og + page shell', async () => {
     const before = revisions()
-    await updateBlogSettingsSection(db, 'fonts', { og: { family: 'OPPO Sans' } }, null)
+    await updateBlogSettingsSection(db, 'fonts', { og: { family: 'OPPO Sans' } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = revisions()
 
     for (const scope of [...PAGE_SCOPES, 'calendar', 'og'] as const) {
@@ -168,7 +188,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('comments moves the page shell only', async () => {
     const before = revisions()
-    await updateBlogSettingsSection(db, 'comments', { comments: { size: 20 } }, null)
+    await updateBlogSettingsSection(db, 'comments', { comments: { size: 20 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = revisions()
 
     for (const scope of PAGE_SCOPES) {
@@ -183,7 +205,9 @@ describe('settings sections — section-scoped representation generations', () =
     const before = feedParams()
     await set('feed', before, { rss: '<rss/>', atom: '<feed/>' })
 
-    await updateBlogSettingsSection(db, 'content', { feed: { size: 5 } }, null)
+    await updateBlogSettingsSection(db, 'content', { feed: { size: 5 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     const after = feedParams()
     expect(after.settingsRevision).not.toBe(before.settingsRevision)
     expect(await get('feed', after, zodSchema1)).toBeNull()
@@ -198,8 +222,12 @@ describe('settings sections — section-scoped representation generations', () =
     await set('calendar', calendar, Buffer.from('png'))
     await set('sitemap', sitemap, '<urlset/>')
 
-    await updateBlogSettingsSection(db, 'security', { csrf: { enabled: false } }, null)
-    await updateBlogSettingsSection(db, 'backup', { retention: { days: 31 } }, null)
+    await updateBlogSettingsSection(db, 'security', { csrf: { enabled: false } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
+    await updateBlogSettingsSection(db, 'backup', { retention: { days: 31 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     expect(await get('feed', feed, zodSchema1)).toEqual({
       rss: '<rss/>',
@@ -224,7 +252,9 @@ describe('settings sections — section-scoped representation generations', () =
     await set('sitemap', { settingsRevision: revisions().sitemap }, '<urlset/>')
     await set('searchResult', { generation: 1, parts: ['hit'] }, ['tag:1'])
 
-    const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null)
+    const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(result.warnings).toEqual([])
 
     expect(await get('feed', feed, zodSchema1)).toBeNull()
@@ -251,7 +281,9 @@ describe('settings sections — section-scoped representation generations', () =
       return { rss: '<stale/>', atom: '<stale/>' }
     })
 
-    const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null)
+    const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(result.warnings).toEqual([])
     expect(settled).toBe(false)
 
@@ -281,7 +313,9 @@ describe('settings sections — section-scoped representation generations', () =
         throw failure
       })
 
-    const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null)
+    const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     expect(spy).toHaveBeenCalledOnce()
     expect(result.warnings).toHaveLength(1)
@@ -290,7 +324,9 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('does not fabricate a generation counter for the cleared buckets', async () => {
     await set('feed', feedParams(), { rss: '<rss/>', atom: '<feed/>' })
-    await updateBlogSettingsSection(db, 'general', { locale: 'zh-CN' }, null)
+    await updateBlogSettingsSection(db, 'general', { locale: 'zh-CN' }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     for (const bucket of ['feed', 'calendar', 'og', 'sitemap'] as const) {
       expect(existsSync(path.join(resolveCacheRoot(), bucket, '_generation'))).toBe(false)

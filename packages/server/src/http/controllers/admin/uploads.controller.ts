@@ -1,5 +1,6 @@
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ImageUploadRejection } from '@kobato/server/domains/media/images/upload'
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
@@ -13,8 +14,6 @@ import { formatBytes } from '@kobato/api/floor/settings/format'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import { assertBrandingSlot } from '@kobato/server/domains/media/branding/storage'
 import { checkImageUpload } from '@kobato/server/domains/media/images/upload'
-import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   admitStagedUpload,
   stagedUploadProcedures,
@@ -23,6 +22,7 @@ import {
 import { implementForAccess, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { assertUploadRoleAllowed } from '@kobato/server/http/staged-upload-claim'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 const impl = implementForAccess(
   {
@@ -49,16 +49,17 @@ function overLimit(
   return { code: 'PAYLOAD_TOO_LARGE', descriptor: descriptorFor(messageKey, params) }
 }
 
-function createRejection(input: AdminUploadCreateInput): ImageUploadRejection | null {
+function createRejection(input: AdminUploadCreateInput, locale: AppLocale): ImageUploadRejection | null {
   switch (input.kind) {
     case 'image':
       return checkImageUpload(
         { type: input.file.contentType, size: input.file.byteLength },
         requireSettingsSection('assets').upload.maxBytes,
+        locale,
       )
     case 'font':
       return overLimit(input.file.byteLength, FONT_MAX_BYTES, 'fonts.error.packageTooLarge', {
-        max: formatBytes(FONT_MAX_BYTES, { locale: resolveAppLocalization().locale }),
+        max: formatBytes(FONT_MAX_BYTES, { locale }),
       })
     case 'canvasFont':
       return overLimit(input.file.byteLength, CANVAS_FONT_MAX_BYTES, 'common.error.uploadTooLarge')
@@ -76,7 +77,7 @@ const create = createImpl.create.handler(async ({ input, context }) => {
   if (input.kind === 'branding') {
     assertBrandingSlot(input.slot)
   }
-  const rejection = createRejection(input)
+  const rejection = createRejection(input, context.localization.locale)
   if (rejection !== null) {
     throw localizedOrpcErrorDescriptor(context, rejection.code, rejection.descriptor)
   }

@@ -6,16 +6,16 @@ import {
   countQueuedWebmentionInboxBySourceHost,
   upsertWebmentionInbox,
 } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
-import { rescheduleWebmentionInbox } from '@kobato/server/domains/engagement/webmentions/scheduler'
 import { resolveWebmentionTargetOrThrow } from '@kobato/server/domains/engagement/webmentions/target'
 import { requireSourceKey } from '@kobato/server/domains/engagement/webmentions/verify'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { rescheduleJobByName } from '@kobato/server/infra/job-registry'
 
 const INBOX_MAX_QUEUED = 5000
 export const INBOX_MAX_QUEUED_PER_SOURCE_HOST = 50
 
-export async function enqueueWebmention(db: Database, input: WebmentionReceiveInput): Promise<void> {
-  const target = await resolveWebmentionTargetOrThrow(db, input.target)
+export async function enqueueWebmention(db: Database, input: WebmentionReceiveInput, website: string): Promise<void> {
+  const target = await resolveWebmentionTargetOrThrow(db, input.target, website)
   const sourceKey = requireSourceKey(input.source)
   const [queued, queuedFromHost] = [
     await countQueuedWebmentionInbox(db),
@@ -25,5 +25,5 @@ export async function enqueueWebmention(db: Database, input: WebmentionReceiveIn
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('webmentions.error.queueFull'))
   }
   await upsertWebmentionInbox(db, { sourceUrl: sourceKey, targetUrl: target.canonicalUrl })
-  rescheduleWebmentionInbox()
+  rescheduleJobByName('webmentions.inbox')
 }

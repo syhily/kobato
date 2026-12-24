@@ -1,5 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { seedMetric } from '@kobato/server/tests/utils/db'
 import { regularSession } from '@kobato/server/tests/utils/session'
 import { drizzle } from 'drizzle-orm/node-sqlite'
@@ -57,7 +58,7 @@ describe('services/comments/page-data — comments/critical split', () => {
     commentThreadFingerprint.mockImplementation(() => fingerprintGate.promise)
 
     const loaders = Promise.all([
-      loadCommentsAndItems(mockDb, regularSession(), POST_TIMING),
+      loadCommentsAndItems(mockDb, regularSession(), POST_TIMING, TEST_BLOG_SETTINGS_BUNDLE),
       loadDetailPageCritical(mockDb, regularSession(), POST_TIMING, TEST_BLOG_SETTINGS_BUNDLE),
     ])
 
@@ -95,7 +96,7 @@ describe('services/comments/page-data — comments/critical split', () => {
       comments: [],
     })
 
-    const { commentItems } = await loadCommentsAndItems(mockDb, regularSession(), POST_EMPTY)
+    const { commentItems } = await loadCommentsAndItems(mockDb, regularSession(), POST_EMPTY, TEST_BLOG_SETTINGS_BUNDLE)
 
     expect(commentItems).toEqual([])
     expect(commentPublicQuery.parseComments).not.toHaveBeenCalled()
@@ -120,11 +121,12 @@ describe('services/comments/page-data — comments/critical split', () => {
     const session = regularSession()
 
     await loadDetailPageCritical(mockDb, session, POST_ONE_UPSERT, TEST_BLOG_SETTINGS_BUNDLE)
-    await loadCommentsAndItems(mockDb, session, POST_ONE_UPSERT)
+    await loadCommentsAndItems(mockDb, session, POST_ONE_UPSERT, getBlogSettingsBundleSync())
 
     expect(ensureMetricSpy).toHaveBeenCalledOnce()
     expect(commentPublicQuery.loadComments).toHaveBeenCalledWith(mockDb, session, POST_ONE_UPSERT, 0, {
       ensurePage: false,
+      settings: getBlogSettingsBundleSync(),
     })
   })
 })

@@ -1,3 +1,4 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 import type { TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ExportFailure } from '@kobato/server/infra/trace/export-health'
@@ -8,7 +9,6 @@ import {
   toTraceRuntimeSettings,
 } from '@kobato/server/domains/observability/config'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { onDevHostDispose, readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createTaskQueue } from '@kobato/server/infra/task-queue'
@@ -62,11 +62,11 @@ function cancelPostStartRetentionSync(): void {
   }
 }
 
-function schedulePostStartRetentionSync(): void {
+function schedulePostStartRetentionSync(settings: BlogSettingsBundle | null): void {
   cancelPostStartRetentionSync()
   postStartRetentionTimer = setTimeout(() => {
     postStartRetentionTimer = null
-    void syncObservabilityRetention()
+    void syncObservabilityRetention(settings)
   }, POST_START_RETENTION_SYNC_DELAY_MS)
   postStartRetentionTimer.unref?.()
 }
@@ -98,7 +98,11 @@ function describeResolutionFailure(resolution: TraceConfigResolution): string {
   return diagnostic === undefined ? `trace-${resolution.status}` : `${diagnostic.code}: ${diagnostic.fields.join(', ')}`
 }
 
-async function startRuntime(site: ObservabilitySettingsSlice, fingerprint: string): Promise<void> {
+async function startRuntime(
+  site: ObservabilitySettingsSlice,
+  fingerprint: string,
+  settings: BlogSettingsBundle | null,
+): Promise<void> {
   const resolution = resolveTraceConfig(toTraceRuntimeSettings(site), { environment: traceEnvironment() })
   logTraceDiagnostics(resolution.diagnostics)
 
@@ -122,7 +126,7 @@ async function startRuntime(site: ObservabilitySettingsSlice, fingerprint: strin
     }
     state = { phase: 'running', fingerprint, lastError: null, started: true }
     writeDevHostFlag(STARTED_FLAG, true)
-    schedulePostStartRetentionSync()
+    schedulePostStartRetentionSync(settings)
   } catch (error) {
     state = { phase: 'failed', fingerprint, lastError: `trace-start-failed: ${errorName(error)}`, started: false }
     writeDevHostFlag(STARTED_FLAG, false)
@@ -132,12 +136,12 @@ async function startRuntime(site: ObservabilitySettingsSlice, fingerprint: strin
   }
 }
 
-function readSettings(): ObservabilitySettingsSlice | null {
-  return getBlogSettingsBundleSync()?.observability?.observability ?? null
+function readSettings(settings: BlogSettingsBundle | null): ObservabilitySettingsSlice | null {
+  return settings?.observability?.observability ?? null
 }
 
-async function apply(): Promise<void> {
-  const site = readSettings()
+async function apply(settings: BlogSettingsBundle | null): Promise<void> {
+  const site = readSettings(settings)
   if (site === null) {
     await stopRuntime()
     state = { phase: 'disabled', fingerprint: null, lastError: null, started: false }
@@ -160,14 +164,16 @@ async function apply(): Promise<void> {
     return
   }
 
-  await startRuntime(site, fingerprint)
+  await startRuntime(site, fingerprint, settings)
 }
 
-export function syncObservabilityRuntime(): Promise<void> {
-  return runtimeQueue.enqueue(apply).catch((error: unknown) => {
-    state = { ...state, phase: 'failed', lastError: `sync-failed: ${errorName(error)}` }
-    log.warn('OpenObserve settings synchronization failed', { error: errorName(error) })
-  })
+export function syncObservabilityRuntime(settings: BlogSettingsBundle | null): Promise<void> {
+  return runtimeQueue
+    .enqueue(() => apply(settings))
+    .catch((error: unknown) => {
+      state = { ...state, phase: 'failed', lastError: `sync-failed: ${errorName(error)}` }
+      log.warn('OpenObserve settings synchronization failed', { error: errorName(error) })
+    })
 }
 
 export function __resetObservabilityRuntimeForTests(): void {

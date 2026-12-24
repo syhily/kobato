@@ -2,14 +2,13 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { PRE_INSTALL_TIME_ZONE, resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import {
-  PRE_INSTALL_TIME_ZONE,
   captureAppSnapshot,
   createLazyAppSnapshot,
-  resolveAppLocalization,
-} from '@kobato/server/floor/settings/app-localization'
-import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
-import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
+  getBlogSettingsSnapshotSync,
+} from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
@@ -23,7 +22,7 @@ describe('settings/app-localization', () => {
     const bundle = withIdentity('zh-TW', 'Asia/Taipei', 'yyyy/LL/dd')
     setBlogSettingsBundleForTests(bundle)
 
-    expect(resolveAppLocalization()).toEqual({
+    expect(resolveAppLocalization(getBlogSettingsSnapshotSync())).toEqual({
       locale: 'zh-TW',
       timeZone: 'Asia/Taipei',
       timeFormat: 'yyyy/LL/dd',
@@ -46,7 +45,7 @@ describe('settings/app-localization', () => {
   it('falls back to the default locale + UTC pre-install, with an explicit revision', () => {
     setBlogSettingsBundleForTests(null)
 
-    expect(resolveAppLocalization()).toEqual({
+    expect(resolveAppLocalization(getBlogSettingsSnapshotSync())).toEqual({
       locale: DEFAULT_LOCALE,
       timeZone: PRE_INSTALL_TIME_ZONE,
       timeFormat: null,

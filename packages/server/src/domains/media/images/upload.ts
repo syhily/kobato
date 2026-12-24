@@ -1,5 +1,6 @@
 import type { AdminImageDto, UploadKind } from '@kobato/api/contracts/admin/images'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
@@ -11,7 +12,6 @@ import {
 } from '@kobato/db/sqlite/operations/content/image'
 import { toAdminImageDto } from '@kobato/server/domains/media/images/admin-read'
 import { type ImageKindSpec, buildObjectKey } from '@kobato/server/domains/media/images/key'
-import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -35,6 +35,7 @@ export interface UploadImageInputs {
   uploader: { id: number; name: string } | null
   maxBytes: number
   jpegQuality: number
+  locale: AppLocale
 }
 
 const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'])
@@ -44,7 +45,11 @@ export type ImageUploadRejection = {
   descriptor: ErrorMessageDescriptor
 }
 
-export function checkImageUpload(file: { type: string; size: number }, maxBytes: number): ImageUploadRejection | null {
+export function checkImageUpload(
+  file: { type: string; size: number },
+  maxBytes: number,
+  locale: AppLocale,
+): ImageUploadRejection | null {
   if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
     return { code: 'BAD_REQUEST', descriptor: descriptorFor('images.error.unsupportedFormat') }
   }
@@ -52,7 +57,7 @@ export function checkImageUpload(file: { type: string; size: number }, maxBytes:
     return {
       code: 'PAYLOAD_TOO_LARGE',
       descriptor: descriptorFor('images.error.tooLarge', {
-        max: formatBytes(maxBytes, { locale: resolveAppLocalization().locale }),
+        max: formatBytes(maxBytes, { locale }),
       }),
     }
   }
@@ -113,7 +118,7 @@ export async function uploadImage(db: Database, input: UploadImageInputs): Promi
     throw new DomainError(
       'BAD_REQUEST',
       descriptorFor('images.error.tooLarge', {
-        max: formatBytes(input.maxBytes, { locale: resolveAppLocalization().locale }),
+        max: formatBytes(input.maxBytes, { locale: input.locale }),
       }),
     )
   }
@@ -134,7 +139,7 @@ export async function uploadImage(db: Database, input: UploadImageInputs): Promi
     throw new DomainError(
       'BAD_REQUEST',
       descriptorFor('images.error.reencodedTooLarge', {
-        max: formatBytes(input.maxBytes, { locale: resolveAppLocalization().locale }),
+        max: formatBytes(input.maxBytes, { locale: input.locale }),
       }),
     )
   }

@@ -3,7 +3,6 @@ import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 
 import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import {
   bumpGeneration,
   getItemRawWithExpiry,
@@ -25,6 +24,7 @@ import {
 } from '@kobato/server/infra/cache/memory-store'
 import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { getLogger } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'

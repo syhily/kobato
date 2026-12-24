@@ -1,3 +1,4 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { Actor } from '@kobato/server/domains/identity/service'
@@ -61,14 +62,14 @@ export async function resolveCommentDeleteRequest(
   }
 }
 
-export async function approveComment(db: Database, rid: string) {
+export async function approveComment(db: Database, rid: string, siteIdentity: SiteIdentitySettings) {
   const id = idFromString(rid)
   await approveCommentById(db, id)
   const c = await findCommentWithUserAndTarget(db, id)
   if (c) {
     const target = toEntityTarget(c.comment.type, c.comment.ownerId)
     if (target) {
-      void sendApprovedComment(db, c.comment, c.user, target).catch((error) => {
+      void sendApprovedComment(db, c.comment, c.user, target, siteIdentity).catch((error) => {
         adminLog.error('failed to send approved comment email', { error })
       })
     }
@@ -88,7 +89,7 @@ export async function updateComment(db: Database, rid: string, newBody: string) 
   return withCommentBadgeTextColor(r)
 }
 
-export async function updateOwnComment(db: Database, rid: string, newBody: string) {
+export async function updateOwnComment(db: Database, rid: string, newBody: string, siteIdentity: SiteIdentitySettings) {
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
   if (existing === null) {
@@ -114,7 +115,7 @@ export async function updateOwnComment(db: Database, rid: string, newBody: strin
   if (decision === 're-pend') {
     if (r.type !== null && r.ownerId !== null) {
       const target = { type: r.type, ownerId: r.ownerId }
-      fireAndForgetNotify(sendNewComment(db, r, target), adminLog, 'new comment (own edit)')
+      fireAndForgetNotify(sendNewComment(db, r, target, siteIdentity), adminLog, 'new comment (own edit)')
     } else {
       adminLog.warn('skipping new-comment email after own edit: missing target', { commentId: id })
     }
@@ -123,7 +124,12 @@ export async function updateOwnComment(db: Database, rid: string, newBody: strin
   return withCommentBadgeTextColor(r)
 }
 
-export async function applyOwnCommentEdit(db: Database, rid: string, newBody: string) {
+export async function applyOwnCommentEdit(
+  db: Database,
+  rid: string,
+  newBody: string,
+  siteIdentity: SiteIdentitySettings,
+) {
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
   if (existing === null) {
@@ -136,19 +142,26 @@ export async function applyOwnCommentEdit(db: Database, rid: string, newBody: st
   if (replyCount > 0) {
     throw new DomainError('CONFLICT', descriptorFor('comments.error.hasReplies'))
   }
-  const updated = await updateOwnComment(db, rid, newBody)
+  const updated = await updateOwnComment(db, rid, newBody, siteIdentity)
   if (updated === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.updateFailed'))
   }
   return updated
 }
 
-export async function editOwnComment(db: Database, rid: string, newBody: string, actor: Actor, audit: AuditContext) {
+export async function editOwnComment(
+  db: Database,
+  rid: string,
+  newBody: string,
+  actor: Actor,
+  audit: AuditContext,
+  siteIdentity: SiteIdentitySettings,
+) {
   const existing = await findCommentWithUserById(db, idFromString(rid))
   if (existing === null || !isCommentOwner(actor, existing)) {
     throw new DomainError('NOT_FOUND')
   }
-  const updated = await applyOwnCommentEdit(db, rid, newBody)
+  const updated = await applyOwnCommentEdit(db, rid, newBody, siteIdentity)
   recordAuditEventFromContext(audit, {
     action: 'comment_own_updated',
     resourceType: 'comment',

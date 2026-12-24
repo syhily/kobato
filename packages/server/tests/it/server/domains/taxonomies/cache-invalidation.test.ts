@@ -1,6 +1,6 @@
-import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
+import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
@@ -37,7 +37,11 @@ describe('taxonomy cache invalidation', () => {
   it('clears the whole feed bucket when a category is renamed', async () => {
     const { upsertAdminCategory } = await import('@kobato/server/domains/taxonomies/categories/mutate')
     const { set } = await import('@kobato/server/infra/cache/registry')
-    const created = await upsertAdminCategory(db, { name: 'FeedCat', cover: '', description: '' })
+    const created = await upsertAdminCategory(
+      db,
+      { name: 'FeedCat', cover: '', description: '' },
+      getBlogSettingsBundleSync(),
+    )
 
     const settingsRevision = getBlogSettingsSnapshotSync().revision
     await set('feed', { scope: 'all', locale: 'zh-CN', version: APP_VERSION, settingsRevision }, '<xml>all</xml>')
@@ -48,7 +52,11 @@ describe('taxonomy cache invalidation', () => {
     )
     expect(await feedRowCount()).toBe(2)
 
-    await upsertAdminCategory(db, { id: Number(created.id), name: 'FeedCatRenamed', cover: '', description: '' })
+    await upsertAdminCategory(
+      db,
+      { id: Number(created.id), name: 'FeedCatRenamed', cover: '', description: '' },
+      getBlogSettingsBundleSync(),
+    )
 
     expect(await feedRowCount()).toBe(0)
   })
@@ -66,6 +74,7 @@ describe('taxonomy cache invalidation', () => {
       db,
       postRevisionLifecycle,
       {
+        settings: getBlogSettingsBundleSync(),
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('pub')]),
         authorId: null,

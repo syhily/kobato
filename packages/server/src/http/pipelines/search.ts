@@ -7,11 +7,11 @@ import type { AuditContext } from '@kobato/server/domains/audit/types'
 
 import { SEARCH_KEYWORD_MAX_LENGTH } from '@kobato/api/contracts/public/content'
 import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { searchRootPath } from '@kobato/server/domains/publishing/model'
 import { getClientPostsWithMetadata, listPostCardsBySlugs } from '@kobato/server/domains/publishing/public-query'
 import { searchPostOptions, searchPosts } from '@kobato/server/domains/publishing/search-query'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
@@ -39,7 +39,7 @@ export async function searchPipeline(
     return parsedPage
   }
   const pageNum = parsedPage
-  const pageSize = requireSettingsSection('content', settings).pagination.search
+  const pageSize = requireBlogSettingsSection('content', settings).pagination.search
   const { hits, page, totalPages } = await searchPosts(db, query, pageSize, (pageNum - 1) * pageSize)
   if (auditContext !== undefined && query.length <= SEARCH_KEYWORD_MAX_LENGTH) {
     recordAuditEventFromContext(auditContext, {
@@ -57,7 +57,10 @@ export async function searchPipeline(
       return overflow
     }
   }
-  const posts = await listPostCardsBySlugs(db, hits, searchPostOptions())
+  const posts = await listPostCardsBySlugs(db, hits, {
+    ...searchPostOptions(),
+    openGraph: settings?.assets?.branding?.openGraph,
+  })
   const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
     likes: true,
     views: true,

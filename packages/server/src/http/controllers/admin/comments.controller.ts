@@ -1,3 +1,4 @@
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
 import {
@@ -21,7 +22,7 @@ import { implementForAccess, localizedOrpcError } from '@kobato/server/http/orpc
 const impl = implementForAccess(adminCommentsContract, 'admin')
 
 const approve = impl.approve.handler(async ({ input, context }) => {
-  await approveComment(context.db, input.commentId)
+  await approveComment(context.db, input.commentId, siteIdentityOf(context))
   recordAuditEventFromContext(context, {
     action: 'comment_approved',
     resourceType: 'comment',
@@ -131,3 +132,7 @@ export const adminCommentsRouter = impl.router({
   probeAvatarMirrors: probeAvatarMirrorsProc,
   getRaw,
 })
+
+function siteIdentityOf(context: import('@kobato/server/http/request-context').HandlerContext) {
+  return requireBlogSettingsSection('siteIdentity', context.settings)
+}

@@ -1,9 +1,11 @@
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
 import { receiveWebmention } from '@kobato/server/domains/engagement/webmentions/receive'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
@@ -37,7 +39,11 @@ function enqueueSource(source: string) {
 }
 
 async function receive(source: string) {
-  return receiveWebmention(db, { source, target: TARGET })
+  return receiveWebmention(
+    db,
+    { source, target: TARGET },
+    requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+  )
 }
 
 beforeEach(async () => {

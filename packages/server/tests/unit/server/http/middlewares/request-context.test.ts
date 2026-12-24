@@ -3,6 +3,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/identity/csrf'
+import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
@@ -113,7 +114,7 @@ describe('requestContextMiddleware', () => {
       laterLocale: 'zh-CN',
       sameBundle: true,
     })
-    expect(resolveAppLocalization().locale).toBe('en-US')
+    expect(resolveAppLocalization(getBlogSettingsSnapshotSync()).locale).toBe('en-US')
   })
 
   it('sets Set-Cookie when the handler mutates the session', async () => {

@@ -4,6 +4,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { pickDueWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { enqueuePostWebmentionOutbox } from '@kobato/server/domains/engagement/webmentions/enqueue'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith } from '@kobato/server/tests/utils/lexical'
@@ -52,6 +53,8 @@ describe('integration / webmention outbox enqueue on publish', () => {
       db,
       'webmention-enqueue',
       bodyWithLinks(['https://external.dev/article#part', 'https://external.dev/article/', 'https://other.dev/x']),
+      null,
+      getBlogSettingsBundleSync(),
     )
     expect(enqueued).toBe(2)
 
@@ -72,6 +75,8 @@ describe('integration / webmention outbox enqueue on publish', () => {
       db,
       'self-links',
       bodyWithLinks(['https://example.com/posts/other', 'https://ext.dev/y']),
+      null,
+      getBlogSettingsBundleSync(),
     )
 
     const rows = await db.select().from(webmentionOutbox)
@@ -80,10 +85,22 @@ describe('integration / webmention outbox enqueue on publish', () => {
   })
 
   it('dedups across republishes: sent rows stay, new links enqueue', async () => {
-    await enqueuePostWebmentionOutbox(db, 'republish', bodyWithLinks(['https://ext.dev/kept']))
+    await enqueuePostWebmentionOutbox(
+      db,
+      'republish',
+      bodyWithLinks(['https://ext.dev/kept']),
+      null,
+      getBlogSettingsBundleSync(),
+    )
     await db.update(webmentionOutbox).set({ status: 'sent', endpoint: 'https://ext.dev/wm', sentAt: new Date() })
 
-    await enqueuePostWebmentionOutbox(db, 'republish', bodyWithLinks(['https://ext.dev/kept', 'https://ext.dev/new']))
+    await enqueuePostWebmentionOutbox(
+      db,
+      'republish',
+      bodyWithLinks(['https://ext.dev/kept', 'https://ext.dev/new']),
+      null,
+      getBlogSettingsBundleSync(),
+    )
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(2)
@@ -169,6 +186,7 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
       'scheduled-mention',
       bodyWithLinks(['https://ext.dev/scheduled']),
       publishedAt,
+      getBlogSettingsBundleSync(),
     )
     expect(enqueued).toBe(1)
 
@@ -187,6 +205,7 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
       'backdated-mention',
       bodyWithLinks(['https://ext.dev/backdated']),
       new Date(Date.now() - 60_000),
+      getBlogSettingsBundleSync(),
     )
     expect(enqueued).toBe(1)
 
@@ -197,7 +216,13 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
   })
 
   it('an omitted publishedAt stays send-now (NULL waterline)', async () => {
-    const enqueued = await enqueuePostWebmentionOutbox(db, 'plain-mention', bodyWithLinks(['https://ext.dev/plain']))
+    const enqueued = await enqueuePostWebmentionOutbox(
+      db,
+      'plain-mention',
+      bodyWithLinks(['https://ext.dev/plain']),
+      null,
+      getBlogSettingsBundleSync(),
+    )
     expect(enqueued).toBe(1)
 
     const rows = await db.select().from(webmentionOutbox)
@@ -209,8 +234,8 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
     const sooner = new Date(Date.now() + 3_600_000)
     const later = new Date(Date.now() + 7_200_000)
     const body = bodyWithLinks(['https://ext.dev/rescheduled'])
-    await enqueuePostWebmentionOutbox(db, 'rescheduled-mention', body, sooner)
-    await enqueuePostWebmentionOutbox(db, 'rescheduled-mention', body, later)
+    await enqueuePostWebmentionOutbox(db, 'rescheduled-mention', body, sooner, getBlogSettingsBundleSync())
+    await enqueuePostWebmentionOutbox(db, 'rescheduled-mention', body, later, getBlogSettingsBundleSync())
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)

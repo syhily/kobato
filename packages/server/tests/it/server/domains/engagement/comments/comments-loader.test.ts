@@ -4,6 +4,7 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { latestComments, loadComments } from '@kobato/server/domains/engagement/comments/public-query'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { adminSession, regularSession } from '@kobato/server/tests/utils/session'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -66,7 +67,9 @@ describe('services/comments/loader — loadComments', () => {
     await seedComment({ userId: uid, ownerId: pid, content: 'approved', isPending: false })
     await seedComment({ userId: uid, ownerId: pid, content: 'pending', isPending: true })
 
-    const result = await loadComments(db, regularSession(), { type: 'post', ownerId: pid }, 0)
+    const result = await loadComments(db, regularSession(), { type: 'post', ownerId: pid }, 0, {
+      settings: getBlogSettingsBundleSync(),
+    })
 
     expect(result?.count).toBe(1)
     expect(result?.roots_count).toBe(1)
@@ -81,7 +84,9 @@ describe('services/comments/loader — loadComments', () => {
     await seedComment({ userId: uid, ownerId: pid, content: 'approved', isPending: false })
     await seedComment({ userId: uid, ownerId: pid, content: 'pending', isPending: true })
 
-    const result = await loadComments(db, adminSession(), { type: 'post', ownerId: pid }, 0)
+    const result = await loadComments(db, adminSession(), { type: 'post', ownerId: pid }, 0, {
+      settings: getBlogSettingsBundleSync(),
+    })
 
     expect(result?.count).toBe(2)
     expect(result?.roots_count).toBe(2)
@@ -98,7 +103,9 @@ describe('services/comments/loader — loadComments', () => {
     const child2 = await seedComment({ userId: uid, ownerId: pid, content: 'child-2', rid: root1, rootId: root1 })
     const child3 = await seedComment({ userId: uid, ownerId: pid, content: 'child-3', rid: root2, rootId: root2 })
 
-    const result = await loadComments(db, regularSession(), { type: 'post', ownerId: pid }, 0)
+    const result = await loadComments(db, regularSession(), { type: 'post', ownerId: pid }, 0, {
+      settings: getBlogSettingsBundleSync(),
+    })
 
     expect(result?.count).toBe(5)
     expect(result?.roots_count).toBe(2)
@@ -109,7 +116,7 @@ describe('services/comments/loader — loadComments', () => {
     const pid = await seedPost('fresh')
     const target = { type: 'post' as const, ownerId: pid }
 
-    const result = await loadComments(db, regularSession(), target, 0)
+    const result = await loadComments(db, regularSession(), target, 0, { settings: getBlogSettingsBundleSync() })
 
     expect(result?.count).toBe(0)
     expect(result?.roots_count).toBe(0)
@@ -126,7 +133,9 @@ describe('services/comments/loader — loadComments', () => {
     await seedComment({ userId: uid, ownerId: pidA, content: 'on-a' })
     await seedComment({ userId: uid, ownerId: pidB, content: 'on-b' })
 
-    const result = await loadComments(db, regularSession(), { type: 'post', ownerId: pidA }, 0)
+    const result = await loadComments(db, regularSession(), { type: 'post', ownerId: pidA }, 0, {
+      settings: getBlogSettingsBundleSync(),
+    })
 
     expect(result?.count).toBe(1)
     expect(result?.comments[0]?.content).toBe('on-a')

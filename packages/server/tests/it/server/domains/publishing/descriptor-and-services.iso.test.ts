@@ -11,6 +11,7 @@ import {
   getPageDetailForAdmin,
 } from '@kobato/server/domains/publishing/admin-query'
 import { toAdminPageDto } from '@kobato/server/domains/publishing/projection'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminActor } from '@kobato/server/tests/utils/session'
@@ -100,15 +101,17 @@ describe('pages/services/public-query — listSitemapEntityRows', () => {
 
 describe('pages/descriptor — createPageMeta', () => {
   it('creates a page with derived slug', async () => {
-    const dto = await createPageMeta(db, { title: 'Hello World' }, null)
+    const dto = await createPageMeta(db, { title: 'Hello World' }, null, getBlogSettingsBundleSync())
     expect(dto.title).toBe('Hello World')
     expect(dto.slug).not.toBe('')
     expect(dto.published).toBe(false)
   })
 
   it('rejects duplicate slug with CONFLICT', async () => {
-    await createPageMeta(db, { slug: 'dup', title: 'First' }, null)
-    await expect(createPageMeta(db, { slug: 'dup', title: 'Second' }, null)).rejects.toMatchObject({
+    await createPageMeta(db, { slug: 'dup', title: 'First' }, null, getBlogSettingsBundleSync())
+    await expect(
+      createPageMeta(db, { slug: 'dup', title: 'Second' }, null, getBlogSettingsBundleSync()),
+    ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'dup', entity: 'page' } },
     })
@@ -129,7 +132,7 @@ describe('pages/descriptor — createPageMeta', () => {
 
 describe('pages/descriptor — updatePageMeta', () => {
   it('throws NOT_FOUND when page missing', async () => {
-    await expect(updatePageMeta(db, { id: 9999, title: 'X' })).rejects.toMatchObject({
+    await expect(updatePageMeta(db, { id: 9999, title: 'X' }, getBlogSettingsBundleSync())).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'content.error.entityNotFound', params: { entity: 'page' } },
     })
@@ -137,7 +140,7 @@ describe('pages/descriptor — updatePageMeta', () => {
 
   it('updates title and slug', async () => {
     const p = await seedPage({ slug: 'old-slug', title: 'Old' })
-    const dto = await updatePageMeta(db, { id: p.id, slug: 'new-slug', title: 'New' })
+    const dto = await updatePageMeta(db, { id: p.id, slug: 'new-slug', title: 'New' }, getBlogSettingsBundleSync())
     expect(dto.title).toBe('New')
     expect(dto.slug).toBe('new-slug')
   })
@@ -145,7 +148,9 @@ describe('pages/descriptor — updatePageMeta', () => {
   it('throws CONFLICT when renaming to an existing slug', async () => {
     await seedPage({ slug: 'taken', title: 'Taken' })
     const p = await seedPage({ slug: 'orig', title: 'Orig' })
-    await expect(updatePageMeta(db, { id: p.id, slug: 'taken', title: 'Orig' })).rejects.toMatchObject({
+    await expect(
+      updatePageMeta(db, { id: p.id, slug: 'taken', title: 'Orig' }, getBlogSettingsBundleSync()),
+    ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'taken', entity: 'page' } },
     })
@@ -168,8 +173,8 @@ describe('pages/descriptor — updatePageMeta', () => {
 
 describe('pages/descriptor — deletePageMeta / restorePageMeta', () => {
   it('deletes and restores a page', async () => {
-    const dto = await createPageMeta(db, { title: 'ToDelete' }, null)
-    const r1 = await deletePageMeta(db, Number(dto.id))
+    const dto = await createPageMeta(db, { title: 'ToDelete' }, null, getBlogSettingsBundleSync())
+    const r1 = await deletePageMeta(db, Number(dto.id), getBlogSettingsBundleSync())
     expect(r1.deleted).toBe(true)
 
     const r2 = await restorePageMeta(db, Number(dto.id))
@@ -178,15 +183,15 @@ describe('pages/descriptor — deletePageMeta / restorePageMeta', () => {
 
   it('remove is idempotent', async () => {
     const p = await seedPage()
-    await deletePageMeta(db, p.id)
-    const r = await deletePageMeta(db, p.id)
+    await deletePageMeta(db, p.id, getBlogSettingsBundleSync())
+    const r = await deletePageMeta(db, p.id, getBlogSettingsBundleSync())
     expect(r.deleted).toBe(false)
   })
 })
 
 describe('pages/descriptor — unpublishPageMeta', () => {
   it('throws NOT_FOUND when missing', async () => {
-    await expect(unpublishPageMeta(db, 9999)).rejects.toMatchObject({
+    await expect(unpublishPageMeta(db, 9999, getBlogSettingsBundleSync())).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'content.error.entityNotFound', params: { entity: 'page' } },
     })
@@ -194,7 +199,7 @@ describe('pages/descriptor — unpublishPageMeta', () => {
 
   it('flips published to false and reports unpublished', async () => {
     const p = await seedPage({ published: true })
-    const result = await unpublishPageMeta(db, p.id)
+    const result = await unpublishPageMeta(db, p.id, getBlogSettingsBundleSync())
     expect(result.unpublished).toBe(true)
     expect(result.dto.published).toBe(false)
   })
@@ -204,7 +209,7 @@ describe('pages/descriptor — unpublishPageMeta', () => {
     const p = await seedPage({ published: false, updatedAt: stamp })
     invalidateContentMock.mockClear()
 
-    const result = await unpublishPageMeta(db, p.id)
+    const result = await unpublishPageMeta(db, p.id, getBlogSettingsBundleSync())
 
     expect(result.unpublished).toBe(false)
     const after = findEntityMetaById(db, 'page', p.id)
@@ -295,7 +300,13 @@ describe('content/lifecycle (page adapter) — save result projection', () => {
     const result = await lifecycle.saveBody(
       db,
       pageRevisionLifecycle,
-      { entityId: p.id, body: emptyLexicalBody(), authorId: null, resolveMusicEmbeds: stubMusicResolver() },
+      {
+        settings: getBlogSettingsBundleSync(),
+        entityId: p.id,
+        body: emptyLexicalBody(),
+        authorId: null,
+        resolveMusicEmbeds: stubMusicResolver(),
+      },
       'draft',
       ADMIN_ACTOR,
     )

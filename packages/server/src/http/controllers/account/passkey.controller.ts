@@ -13,7 +13,7 @@ const authBegin = implementForAccess(passkeyContract, 'public')
     if (limit.exceeded) {
       throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.passkey.error.rateLimited'))
     }
-    const { options } = await generateAuthenticationOptions(context.db, input.email)
+    const { options } = await generateAuthenticationOptions(context.db, input.email, context.settings)
     return { options }
   })
 

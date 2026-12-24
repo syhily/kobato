@@ -25,6 +25,7 @@ import { type AvatarEntry, AVATAR_STATUS, get, set } from '@kobato/server/infra/
 import { imageWidth } from '@kobato/server/infra/image/compress'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { Buffer } from 'node:buffer'
@@ -181,13 +182,13 @@ describe('domains/engagement/comments/services/avatar — isQQEmail / getQQAvata
 
 describe('domains/engagement/comments/services/avatar — defaultAvatarUrl', () => {
   it('joins the site website with the default avatar path', () => {
-    const url = defaultAvatarUrl()
+    const url = defaultAvatarUrl(getBlogSettingsBundleSync())
     expect(url).toMatch(/images\/default-avatar\.png$/)
     expect(url.startsWith('http')).toBe(true)
   })
 
   it('derives from the same site-relative path the browser redirect uses', () => {
-    expect(defaultAvatarUrl().endsWith(defaultAvatarPath())).toBe(true)
+    expect(defaultAvatarUrl(getBlogSettingsBundleSync()).endsWith(defaultAvatarPath())).toBe(true)
     expect(defaultAvatarPath()).toMatch(/^\/images\/default-avatar\.png(\?|$)/)
   })
 })
@@ -206,7 +207,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarImage', () 
         },
       },
     })
-    expect(await fetchAvatarImage('abc', 120)).toBeNull()
+    expect(await fetchAvatarImage('abc', 120, getBlogSettingsBundleSync())).toBeNull()
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(__logCaptureForTests()).toContainEqual(
       expect.objectContaining({ level: 'warn', msg: 'avatar mirror url rejected by ssrf guard' }),
@@ -216,21 +217,21 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarImage', () 
   it('returns the compressed bytes on a 2xx response', async () => {
     const body = await pngOfSize(512)
     mockFetch([new Response(new Uint8Array(body), { status: 200, headers: { 'Content-Type': 'image/png' } })])
-    const result = await withAllowedMirror(() => fetchAvatarImage('hash', 120))
+    const result = await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))
     expect(result).not.toBeNull()
     expect(await imageWidth(result!)).toBe(512)
   })
 
   it('returns null when the mirror redirects to the default avatar URL', async () => {
-    const defaultUrl = defaultAvatarUrl()
+    const defaultUrl = defaultAvatarUrl(getBlogSettingsBundleSync())
     mockFetch([new Response(null, { status: 302, headers: { location: defaultUrl } })])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
   })
 
   it('returns null when the upstream image is narrower than the requested size (inline placeholder)', async () => {
     const body = await pngOfSize(24)
     mockFetch([new Response(new Uint8Array(body), { status: 200, headers: { 'Content-Type': 'image/png' } })])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
   })
 
   it('rejects an upstream body above the 2 MiB cap without buffering it', async () => {
@@ -242,20 +243,20 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarImage', () 
       }),
     ])
 
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
   it('accepts an upstream image at exactly the requested size', async () => {
     const body = await pngOfSize(120)
     mockFetch([new Response(new Uint8Array(body), { status: 200, headers: { 'Content-Type': 'image/png' } })])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).not.toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).not.toBeNull()
   })
 
   it('returns null when the upstream body is not a decodable image', async () => {
     const body = Buffer.from('<html>not an image</html>')
     mockFetch([new Response(new Uint8Array(body), { status: 200 })])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
   })
 
   it('follows a non-default redirect', async () => {
@@ -264,25 +265,25 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarImage', () 
       new Response(null, { status: 302, headers: { location: 'https://gravatar.com/avatar/real?d=x' } }),
       new Response(new Uint8Array(body), { status: 200 }),
     ])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).not.toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).not.toBeNull()
   })
 
   it('rejects a redirect to an internal address (SSRF)', async () => {
     const fetchFn = mockFetch([
       new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data/' } }),
     ])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
   it('returns null on a 4xx response', async () => {
     mockFetch([new Response(null, { status: 404 })])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
   })
 
   it('returns null when a 3xx response has no location header', async () => {
     mockFetch([new Response(null, { status: 302 })])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
   })
 
   it('returns null when fetch throws a network error', async () => {
@@ -291,7 +292,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarImage', () 
         throw new TypeError('fetch failed', { cause: new AggregateError([], 'ETIMEDOUT') })
       },
     ])
-    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120))).toBeNull()
+    expect(await withAllowedMirror(() => fetchAvatarImage('hash', 120, getBlogSettingsBundleSync()))).toBeNull()
     expect(__logCaptureForTests()).toContainEqual(
       expect.objectContaining({ level: 'warn', msg: 'avatar fetch failed', ctx: { error: 'fetch failed' } }),
     )
@@ -342,7 +343,7 @@ describe('domains/engagement/comments/services/avatar — fetchGithubAvatarImage
   it('returns null without calling fetch when no GitHub token is configured', async () => {
     const spy = vi.fn()
     vi.stubGlobal('fetch', spy)
-    expect(await fetchGithubAvatarImage('someone@example.com', 120)).toBeNull()
+    expect(await fetchGithubAvatarImage('someone@example.com', 120, getBlogSettingsBundleSync())).toBeNull()
     expect(spy).not.toHaveBeenCalled()
   })
 
@@ -353,7 +354,9 @@ describe('domains/engagement/comments/services/avatar — fetchGithubAvatarImage
       new Response(new Uint8Array(body), { status: 200 }),
     ])
 
-    const result = await withGithubToken('ghp_test', () => fetchGithubAvatarImage('Someone@Example.com', 120))
+    const result = await withGithubToken('ghp_test', () =>
+      fetchGithubAvatarImage('Someone@Example.com', 120, getBlogSettingsBundleSync()),
+    )
 
     expect(result).not.toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(2)
@@ -365,27 +368,47 @@ describe('domains/engagement/comments/services/avatar — fetchGithubAvatarImage
 
   it('returns null on a 403/429 rate-limit response without fetching the image', async () => {
     const fetchFn = mockFetch([new Response(null, { status: 403 })])
-    expect(await withGithubToken('ghp_test', () => fetchGithubAvatarImage('someone@example.com', 120))).toBeNull()
+    expect(
+      await withGithubToken('ghp_test', () =>
+        fetchGithubAvatarImage('someone@example.com', 120, getBlogSettingsBundleSync()),
+      ),
+    ).toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
   it('returns null when the search finds no user', async () => {
     const fetchFn = mockFetch([githubSearchResponse([])])
-    expect(await withGithubToken('ghp_test', () => fetchGithubAvatarImage('someone@example.com', 120))).toBeNull()
+    expect(
+      await withGithubToken('ghp_test', () =>
+        fetchGithubAvatarImage('someone@example.com', 120, getBlogSettingsBundleSync()),
+      ),
+    ).toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
   it('returns null on a malformed search payload and on a non-numeric id', async () => {
     mockFetch([new Response('not json', { status: 200 })])
-    expect(await withGithubToken('ghp_test', () => fetchGithubAvatarImage('someone@example.com', 120))).toBeNull()
+    expect(
+      await withGithubToken('ghp_test', () =>
+        fetchGithubAvatarImage('someone@example.com', 120, getBlogSettingsBundleSync()),
+      ),
+    ).toBeNull()
 
     mockFetch([githubSearchResponse([{ id: 'not-a-number' }])])
-    expect(await withGithubToken('ghp_test', () => fetchGithubAvatarImage('someone@example.com', 120))).toBeNull()
+    expect(
+      await withGithubToken('ghp_test', () =>
+        fetchGithubAvatarImage('someone@example.com', 120, getBlogSettingsBundleSync()),
+      ),
+    ).toBeNull()
   })
 
   it('returns null when the CDN image fetch fails after a successful lookup', async () => {
     const fetchFn = mockFetch([githubSearchResponse([{ id: 1761698 }]), new Response(null, { status: 404 })])
-    expect(await withGithubToken('ghp_test', () => fetchGithubAvatarImage('someone@example.com', 120))).toBeNull()
+    expect(
+      await withGithubToken('ghp_test', () =>
+        fetchGithubAvatarImage('someone@example.com', 120, getBlogSettingsBundleSync()),
+      ),
+    ).toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(2)
   })
 })
@@ -396,7 +419,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarByChain', (
     const fetchFn = mockFetch([new Response(new Uint8Array(body), { status: 200 })])
 
     const result = await withAvatarConfig({ mirror: 'https://gravatar.com/avatar/', sources: ['gravatar', 'qq'] }, () =>
-      fetchAvatarByChain({ email: '12345@qq.com', hash: GRAVATAR_HASH }, 120),
+      fetchAvatarByChain({ email: '12345@qq.com', hash: GRAVATAR_HASH }, 120, getBlogSettingsBundleSync()),
     )
 
     expect(result).not.toBeNull()
@@ -410,7 +433,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarByChain', (
 
     const result = await withAvatarConfig(
       { mirror: 'https://gravatar.com/avatar/', sources: ['qq', 'github', 'gravatar'], githubToken: 'ghp_test' },
-      () => fetchAvatarByChain({ email: null, hash: GRAVATAR_HASH }, 120),
+      () => fetchAvatarByChain({ email: null, hash: GRAVATAR_HASH }, 120, getBlogSettingsBundleSync()),
     )
 
     expect(result).not.toBeNull()
@@ -422,7 +445,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarByChain', (
     const fetchFn = mockFetch([new Response(null, { status: 404 })])
 
     const result = await withAvatarConfig({ mirror: 'https://gravatar.com/avatar/', sources: ['qq', 'gravatar'] }, () =>
-      fetchAvatarByChain({ email: '12345@qq.com', hash: GRAVATAR_HASH }, 120),
+      fetchAvatarByChain({ email: '12345@qq.com', hash: GRAVATAR_HASH }, 120, getBlogSettingsBundleSync()),
     )
 
     expect(result).toBeNull()
@@ -437,7 +460,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarByChain', (
     ])
 
     const result = await withAvatarConfig({ githubToken: 'ghp_test', sources: ['github', 'gravatar'] }, () =>
-      fetchAvatarByChain({ email: '12345@qq.com', hash: GRAVATAR_HASH }, 120),
+      fetchAvatarByChain({ email: '12345@qq.com', hash: GRAVATAR_HASH }, 120, getBlogSettingsBundleSync()),
     )
 
     expect(result).not.toBeNull()
@@ -571,7 +594,7 @@ describe('domains/engagement/comments/services/avatar — resolveAvatarForEmail'
     const spy = vi.fn()
     vi.stubGlobal('fetch', spy)
 
-    const hash = await resolveAvatarForEmail('someone@example.com')
+    const hash = await resolveAvatarForEmail('someone@example.com', getBlogSettingsBundleSync())
 
     expect(hash).toMatch(/^[0-9a-f]{64}$/)
     expect(spy).not.toHaveBeenCalled()
@@ -582,7 +605,7 @@ describe('domains/engagement/comments/services/avatar — resolveAvatarForEmail'
     const body = await pngOfSize(100)
     mockFetch([new Response(new Uint8Array(body), { status: 200 })])
 
-    const hash = await resolveAvatarForEmail('12345@qq.com')
+    const hash = await resolveAvatarForEmail('12345@qq.com', getBlogSettingsBundleSync())
 
     const entry = await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)
     expect(entry?.status).toBe(AVATAR_STATUS.HAVE_AVATAR)
@@ -592,7 +615,7 @@ describe('domains/engagement/comments/services/avatar — resolveAvatarForEmail'
   it('pre-warms the NO_AVATAR sentinel when the QQ upstream has no avatar', async () => {
     mockFetch([new Response(null, { status: 404 })])
 
-    const hash = await resolveAvatarForEmail('12345@qq.com')
+    const hash = await resolveAvatarForEmail('12345@qq.com', getBlogSettingsBundleSync())
 
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
       status: AVATAR_STATUS.NO_AVATAR,
@@ -610,7 +633,7 @@ describe('domains/engagement/comments/services/avatar — resolveAvatarForEmail'
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
-    expect(await resolveAvatarForEmail('12345@qq.com')).toBe(hash)
+    expect(await resolveAvatarForEmail('12345@qq.com', getBlogSettingsBundleSync())).toBe(hash)
 
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
@@ -632,7 +655,7 @@ describe('domains/engagement/comments/services/avatar — resolveAvatarForEmail'
       },
     ])
 
-    await resolveAvatarForEmail('12345@qq.com')
+    await resolveAvatarForEmail('12345@qq.com', getBlogSettingsBundleSync())
 
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
@@ -651,7 +674,7 @@ describe('domains/engagement/comments/services/avatar — resolveAvatarForEmail'
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
-    expect(await resolveAvatarForEmail('12345@qq.com')).toBe(hash)
+    expect(await resolveAvatarForEmail('12345@qq.com', getBlogSettingsBundleSync())).toBe(hash)
 
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(await cachedAvatar(DEFAULT_AVATAR_SIZE_BUCKET, hash)).toEqual({
@@ -668,7 +691,7 @@ describe('domains/engagement/comments/services/avatar — resolveAvatarForEmail'
     ])
 
     const hash = await withAvatarConfig({ githubToken: 'ghp_test', sources: ['github'] }, () =>
-      resolveAvatarForEmail('someone@example.com'),
+      resolveAvatarForEmail('someone@example.com', getBlogSettingsBundleSync()),
     )
 
     expect(fetchFn).toHaveBeenCalledTimes(2)
@@ -683,7 +706,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
-    const result = await serveAvatar(db, '42', 120)
+    const result = await serveAvatar(db, '42', 120, getBlogSettingsBundleSync())
 
     expect(result).toEqual({ kind: 'redirect' })
     expect(await cachedAvatar(120, '42')).toBeNull()
@@ -697,7 +720,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
-    const result = await serveAvatar(db, String(id), 120)
+    const result = await serveAvatar(db, String(id), 120, getBlogSettingsBundleSync())
 
     expect(result).toEqual({ kind: 'png', buffer: Buffer.from('qq-av') })
     expect(fetchSpy).not.toHaveBeenCalled()
@@ -707,8 +730,8 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const id = await seedUser({ email: '12345@qq.com' })
     const fetchFn = mockFetch([new Response(new Uint8Array(await pngOfSize(100)), { status: 200 })])
 
-    const first = await serveAvatar(db, String(id), 120)
-    const second = await serveAvatar(db, String(id), 120)
+    const first = await serveAvatar(db, String(id), 120, getBlogSettingsBundleSync())
+    const second = await serveAvatar(db, String(id), 120, getBlogSettingsBundleSync())
 
     expect(first.kind).toBe('png')
     expect(second).toEqual(first)
@@ -725,7 +748,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
-    const result = await serveAvatar(db, String(id), 120)
+    const result = await serveAvatar(db, String(id), 120, getBlogSettingsBundleSync())
 
     expect(result).toEqual({ kind: 'redirect' })
     expect(fetchSpy).not.toHaveBeenCalled()
@@ -735,8 +758,8 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const id = await seedUser({ email: '12345@qq.com' })
     const fetchFn = mockFetch([new Response(null, { status: 404 })])
 
-    const first = await withAvatarSources(['qq'], () => serveAvatar(db, String(id), 120))
-    const second = await serveAvatar(db, String(id), 120)
+    const first = await withAvatarSources(['qq'], () => serveAvatar(db, String(id), 120, getBlogSettingsBundleSync()))
+    const second = await serveAvatar(db, String(id), 120, getBlogSettingsBundleSync())
 
     expect(first).toEqual({ kind: 'redirect' })
     expect(second).toEqual({ kind: 'redirect' })
@@ -749,7 +772,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const id = await seedUser({ email: '12345@qq.com' })
     mockFetch([new Response(null, { status: 404 })])
 
-    const result = await serveAvatar(db, String(id), 120)
+    const result = await serveAvatar(db, String(id), 120, getBlogSettingsBundleSync())
 
     expect(result).toEqual({ kind: 'redirect' })
     const hash = await encodedEmail('12345@qq.com')
@@ -765,7 +788,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
       { status: AVATAR_STATUS.HAVE_AVATAR, buffer: Buffer.from('av') },
     )
 
-    const result = await serveAvatar(db, GRAVATAR_HASH, 120)
+    const result = await serveAvatar(db, GRAVATAR_HASH, 120, getBlogSettingsBundleSync())
 
     expect(result).toEqual({ kind: 'png', buffer: Buffer.from('av') })
     expect(spy).not.toHaveBeenCalled()
@@ -776,7 +799,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     vi.stubGlobal('fetch', spy)
     await set('avatar', { size: 120, email: GRAVATAR_HASH }, { status: AVATAR_STATUS.NO_AVATAR, buffer: null })
 
-    const result = await serveAvatar(db, GRAVATAR_HASH, 120)
+    const result = await serveAvatar(db, GRAVATAR_HASH, 120, getBlogSettingsBundleSync())
 
     expect(result).toEqual({ kind: 'redirect' })
     expect(spy).not.toHaveBeenCalled()
@@ -785,7 +808,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
   it('writes a negative entry and redirects when the gravatar fetch misses', async () => {
     mockFetch([new Response(null, { status: 404 })])
 
-    const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120))
+    const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120, getBlogSettingsBundleSync()))
 
     expect(result).toEqual({ kind: 'redirect' })
     expect(await cachedAvatar(120, GRAVATAR_HASH)).toEqual({ status: AVATAR_STATUS.NO_AVATAR, buffer: null })
@@ -794,7 +817,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
   it('serves the fetched bytes and caches HAVE_AVATAR on a gravatar fetch hit', async () => {
     mockFetch([new Response(new Uint8Array(await pngOfSize(512)), { status: 200 })])
 
-    const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120))
+    const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120, getBlogSettingsBundleSync()))
 
     expect(result.kind).toBe('png')
     if (result.kind === 'png') {
@@ -809,7 +832,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     vi.stubGlobal('fetch', spy)
     await set('avatar', { size: 120, email: GRAVATAR_HASH }, { status: AVATAR_STATUS.HAVE_AVATAR, buffer: null })
 
-    const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120))
+    const result = await withAllowedMirror(() => serveAvatar(db, GRAVATAR_HASH, 120, getBlogSettingsBundleSync()))
 
     expect(result).toEqual({ kind: 'redirect' })
     expect(spy).not.toHaveBeenCalled()
@@ -819,7 +842,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
 
-    const result = await serveAvatar(db, '../../etc/passwd', 120)
+    const result = await serveAvatar(db, '../../etc/passwd', 120, getBlogSettingsBundleSync())
 
     expect(result).toEqual({ kind: 'redirect' })
     expect(await cachedAvatar(120, '../../etc/passwd')).toBeNull()
@@ -830,7 +853,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const md5 = 'd41d8cd98f00b204e9800998ecf8427e'
     mockFetch([new Response(null, { status: 404 })])
 
-    const result = await withAllowedMirror(() => serveAvatar(db, md5, 120))
+    const result = await withAllowedMirror(() => serveAvatar(db, md5, 120, getBlogSettingsBundleSync()))
 
     expect(result).toEqual({ kind: 'redirect' })
     expect(await cachedAvatar(120, md5)).toEqual({ status: AVATAR_STATUS.NO_AVATAR, buffer: null })
@@ -841,7 +864,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
     const fetchFn = mockFetch([new Response(new Uint8Array(await pngOfSize(512)), { status: 200 })])
 
     const result = await withAvatarConfig({ mirror: 'https://gravatar.com/avatar/', sources: ['gravatar', 'qq'] }, () =>
-      serveAvatar(db, String(id), 120),
+      serveAvatar(db, String(id), 120, getBlogSettingsBundleSync()),
     )
 
     expect(result.kind).toBe('png')

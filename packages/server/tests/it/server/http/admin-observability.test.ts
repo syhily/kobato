@@ -19,8 +19,8 @@ import {
   buildInstallSectionRows,
   seedInstallSections,
 } from '@kobato/server/domains/settings/service'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -150,7 +150,7 @@ beforeEach(async () => {
   runtimeMock.stopTraceRuntime.mockReset()
   runtimeMock.startTraceRuntime.mockResolvedValue({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })
   runtimeMock.stopTraceRuntime.mockResolvedValue(undefined)
-  registerSectionChangeHandler('observability', syncObservabilityRuntime)
+  registerSectionChangeHandler('observability', () => syncObservabilityRuntime(getBlogSettingsBundleSync()))
 
   await db.insert(userTable).values({
     id: 1,

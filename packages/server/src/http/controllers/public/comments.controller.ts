@@ -1,5 +1,6 @@
 import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsContract } from '@kobato/api/rpc/public/comments'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
@@ -21,7 +22,6 @@ import {
   verifyCommentOwnership,
 } from '@kobato/server/domains/engagement/comments/token-store'
 import { resolveEntityTargetByKey } from '@kobato/server/domains/publishing/query'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   commentPostRateLimit,
   commentTokenCookie,
@@ -54,7 +54,14 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
     body: input.body,
     rid: input.rid,
   }
-  const comment = await createComment(context.db, commentPayload, requestFacts, clientAddress, session)
+  const comment = await createComment(
+    context.db,
+    commentPayload,
+    requestFacts,
+    clientAddress,
+    session,
+    context.settings,
+  )
   recordAuditEventFromContext(context, {
     action: 'comment_created',
     resourceType: 'comment',
@@ -63,7 +70,7 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
   })
   if (!isAdmin) {
     try {
-      const ttl = requireSettingsSection('comments').comments.tokenTtlSeconds
+      const ttl = requireBlogSettingsSection('comments', context.settings).comments.tokenTtlSeconds
       const token = await issueCommentToken(context.db, comment.id, comment.userId, input.page_key, ttl)
       const existing = parseCommentTokensCookie(requestFacts.cookie)
       const next = appendCommentToken(existing, input.page_key, token, ttl)
@@ -80,12 +87,13 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
 
 const loadCommentsHandler = impl.loadComments.handler(async ({ input, context }) => {
   const target = await resolveEntityTargetByKey(context.db, input.page_key)
-  const comments = await loadComments(context.db, context.session, target, input.offset)
+  const comments = await loadComments(context.db, context.session, target, input.offset, { settings: context.settings })
   if (comments === null) {
     throw localizedOrpcError(context, 'BAD_GATEWAY', 'comments.error.serverUnavailable')
   }
   const items = await parseComments(comments.comments)
-  const next = requireSettingsSection('comments').comments.size + input.offset < comments.roots_count
+  const next =
+    requireBlogSettingsSection('comments', context.settings).comments.size + input.offset < comments.roots_count
   return { comments: asCommentItemsWire(items), next }
 })
 
@@ -99,7 +107,12 @@ const edit = impl
       throw localizedOrpcError(context, 'FORBIDDEN', 'comments.error.editForbidden')
     }
     context.commentTokens.refreshed = cleaned
-    const updated = await applyOwnCommentEdit(context.db, input.rid, input.body)
+    const updated = await applyOwnCommentEdit(
+      context.db,
+      input.rid,
+      input.body,
+      requireBlogSettingsSection('siteIdentity', context.settings),
+    )
     recordAuditEventFromContext(context, {
       action: 'comment_own_updated',
       resourceType: 'comment',

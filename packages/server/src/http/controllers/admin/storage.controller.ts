@@ -15,7 +15,7 @@ import { isS3Primary } from '@kobato/server/infra/storage/registry'
 const impl = implementForAccess(adminStorageContract, 'admin')
 
 const stats = impl.stats.handler(async ({ context }): Promise<{ s3Primary: boolean } & MigrationStats> => {
-  const counts = await getLocalStorageMigrationStats(context.db)
+  const counts = await getLocalStorageMigrationStats(context.db, context.settings)
   return { s3Primary: isS3Primary(), ...counts }
 })
 
@@ -27,6 +27,7 @@ const startMigration = impl.startMigration.handler(async ({ context, input }): P
   const status = await startStorageMigration(
     context.db,
     input.target === 'local' ? { target: 'local' } : { target: 's3', config: { ...input.config, enabled: true } },
+    context.settings,
   )
   recordAuditEventFromContext(context, {
     action: 'storage_migration_started',
@@ -48,7 +49,7 @@ const cancelMigration = impl.cancelMigration.handler(async ({ context }): Promis
 })
 
 const resumeMigration = impl.resumeMigration.handler(async ({ context }): Promise<StorageMigrationStatus> => {
-  const status = await resumeStorageMigration(context.db)
+  const status = await resumeStorageMigration(context.db, context.settings)
   recordAuditEventFromContext(context, {
     action: 'storage_migration_resumed',
     resourceType: 'storage',

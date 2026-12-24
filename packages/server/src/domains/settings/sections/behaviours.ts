@@ -15,7 +15,6 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { securitySection } from '@kobato/api/floor/settings/sections/security'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import {
   isStructuralAssetsStorageChange,
@@ -25,6 +24,7 @@ import { validateS3Config } from '@kobato/server/infra/storage/backends/s3'
 import z from 'zod'
 
 export interface SectionUpdateOptions {
+  currentBundle?: BlogSettingsBundle | null
   allowStorageConfigOverride?: boolean
   isStorageMigrationActive?: () => Promise<boolean>
 }
@@ -36,7 +36,7 @@ type SectionSlice<Section extends SettingsSection> = NonNullable<
 export interface SectionBehaviour<Section extends SettingsSection> {
   projectForAdmin?: (section: SectionSlice<Section>, masks: SecretMasks) => unknown
   beforeWrite?: (db: Database, payload: unknown, options: SectionUpdateOptions) => Promise<void>
-  afterValidate?: (validated: unknown) => void
+  afterValidate?: (validated: unknown, options: SectionUpdateOptions) => void
   mergeStored?: (row: Record<string, unknown>, storedRow: Setting | null) => Record<string, unknown>
   writeSchema?: z.ZodType
 }
@@ -95,7 +95,7 @@ async function assertAssetsStoragePatchAllowed(
     throw new DomainError('CONFLICT', descriptorFor('admin.settings.assets.error.storageMigrationLocked'))
   }
 
-  const current = getBlogSettingsBundleSync()?.assets?.storage
+  const current = options.currentBundle?.assets?.storage
   const patch = payload.storage
   const merged = mergeAssetsStoragePatch(current, patch)
   if (current?.enabled === true) {
@@ -120,10 +120,10 @@ async function assertAssetsStoragePatchAllowed(
   }
 }
 
-function assertSecurityPasskeyDomain(validated: unknown): void {
+function assertSecurityPasskeyDomain(validated: unknown, options: SectionUpdateOptions): void {
   const securityPayload = securitySection.schema.parse(validated)
   if (securityPayload.passkey.enabled) {
-    const current = getBlogSettingsBundleSync()
+    const current = options.currentBundle
     const website = current?.siteIdentity?.website
     if (!website) {
       throw new DomainError('BAD_REQUEST', descriptorFor('admin.settings.security.error.passkeyDomainRequired'))

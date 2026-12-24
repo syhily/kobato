@@ -1,3 +1,4 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionInboxRow } from '@kobato/db/sqlite/types'
 
@@ -16,7 +17,6 @@ import {
 } from '@kobato/server/domains/engagement/webmentions/queue-run'
 import { receiveWebmention } from '@kobato/server/domains/engagement/webmentions/receive'
 import { resolveWebmentionTarget } from '@kobato/server/domains/engagement/webmentions/target'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -25,9 +25,9 @@ const log = getLogger('webmentions.inbox')
 const INBOX_BATCH_SIZE = 5
 const INBOX_MAX_ATTEMPTS = 3
 
-export async function processWebmentionInboxRow(db: Database, row: WebmentionInboxRow): Promise<void> {
+export async function processWebmentionInboxRow(db: Database, row: WebmentionInboxRow, website: string): Promise<void> {
   try {
-    await receiveWebmention(db, { source: row.sourceUrl, target: row.targetUrl })
+    await receiveWebmention(db, { source: row.sourceUrl, target: row.targetUrl }, website)
     await deleteWebmentionInbox(db, row.id)
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error)
@@ -43,7 +43,7 @@ export async function processWebmentionInboxRow(db: Database, row: WebmentionInb
       )
       return
     }
-    const target = await resolveWebmentionTarget(db, row.targetUrl)
+    const target = await resolveWebmentionTarget(db, row.targetUrl, website)
     if (target !== null) {
       await upsertWebmentionVerificationFailure(db, {
         sourceUrl: row.sourceUrl,
@@ -64,8 +64,8 @@ export async function processWebmentionInboxRow(db: Database, row: WebmentionInb
   }
 }
 
-export async function runWebmentionInboxBatch(db: Database): Promise<number> {
-  if (!isWebmentionReceiveEnabled(getBlogSettingsBundleSync())) {
+export async function runWebmentionInboxBatch(db: Database, settings: BlogSettingsBundle | null): Promise<number> {
+  if (!isWebmentionReceiveEnabled(settings)) {
     const dropped = await clearWebmentionInbox(db)
     if (dropped > 0) {
       log.info('Webmention inbox drained (receive disabled)', { dropped })
@@ -74,7 +74,7 @@ export async function runWebmentionInboxBatch(db: Database): Promise<number> {
   }
   return runDueRows({
     pick: () => pickDueWebmentionInbox(db, new Date(), INBOX_BATCH_SIZE),
-    handleRow: (row) => processWebmentionInboxRow(db, row),
+    handleRow: (row) => processWebmentionInboxRow(db, row, settings?.siteIdentity?.website ?? ''),
     log,
     rowThrewMessage: 'Webmention inbox row processing threw',
   })

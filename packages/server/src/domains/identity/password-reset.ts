@@ -40,9 +40,10 @@ async function issueTokenAndEmail(
   actorRole: string,
   clientAddress: string,
   request: Request,
+  settings: import('@kobato/api/floor/settings/types').BlogSettingsBundle | null,
 ): Promise<void> {
   const { token } = issueResetToken(db, user.id)
-  const origin = resolveSiteOrigin(request)
+  const origin = resolveSiteOrigin(request, settings)
   const link = `${origin}/admin/signin?action=resetpassword&token=${encodeURIComponent(token)}`
   await sendPasswordReset(user, link)
   recordAuditEvent({
@@ -73,11 +74,11 @@ export async function requestPasswordReset(
   if (emailStr) {
     const u = await findUserByEmail(db, emailStr)
     if (u?.role && !u.deletedAt) {
-      await issueTokenAndEmail(db, u, u.role, clientAddress, request)
+      await issueTokenAndEmail(db, u, u.role, clientAddress, request, ctx.settings)
     } else if (u && !u.role && u.password === '' && !u.deletedAt) {
       if (await deps.hasApprovedComments(db, u.id)) {
         await updateUserById(db, u.id, { role: 'visitor' })
-        await issueTokenAndEmail(db, u, 'visitor', clientAddress, request)
+        await issueTokenAndEmail(db, u, 'visitor', clientAddress, request, ctx.settings)
       }
     }
   }
@@ -132,6 +133,7 @@ export async function resetPasswordWithToken(
   }
   const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
     revokeOtherSessions: true,
+    settings: ctx.settings,
   })
   recordAuditEvent({
     action: 'password_reset_complete',

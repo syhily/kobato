@@ -3,11 +3,11 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
-import { REVERIFY_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/reverify'
 import {
   WEBMENTION_MIN_DELAY_MS,
   rescheduleWebmentionReverify,
-} from '@kobato/server/domains/engagement/webmentions/scheduler'
+} from '@kobato/server/bootstrap/schedulers/webmentions-scheduler'
+import { REVERIFY_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/reverify'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'

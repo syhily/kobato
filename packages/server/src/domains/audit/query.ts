@@ -17,7 +17,6 @@ import {
 import { buildAuditLogCsv } from '@kobato/server/domains/audit/export-csv'
 import { highlightAuditLogDetails } from '@kobato/server/domains/audit/highlight'
 import { toAuditLogItemDto } from '@kobato/server/domains/audit/projection'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const EXPORT_MAX_ROWS = 10_000
@@ -33,19 +32,17 @@ function parseDate(dateStr: string | undefined): Date | undefined {
   return d
 }
 
-function clampDateToRetention(date: Date | undefined): Date | undefined {
+function clampDateToRetention(date: Date | undefined, retentionDays: number): Date | undefined {
   if (!date) {
     return undefined
   }
-  const bundle = getBlogSettingsBundleSync()
-  const retentionDays = bundle?.limits?.auditLogDbRetentionDays ?? 30
   const oldest = new Date()
   oldest.setDate(oldest.getDate() - retentionDays)
   oldest.setHours(0, 0, 0, 0)
   return date < oldest ? oldest : date
 }
 
-function toAuditLogFilter(input: Omit<AuditLogListInput, 'offset' | 'limit'>): AuditLogFilter {
+function toAuditLogFilter(input: Omit<AuditLogListInput, 'offset' | 'limit'>, retentionDays: number): AuditLogFilter {
   const filter: AuditLogFilter = {}
   if (input.action) {
     filter.action = input.action
@@ -59,7 +56,7 @@ function toAuditLogFilter(input: Omit<AuditLogListInput, 'offset' | 'limit'>): A
   if (input.ip) {
     filter.ip = input.ip
   }
-  const dateFrom = clampDateToRetention(parseDate(input.dateFrom))
+  const dateFrom = clampDateToRetention(parseDate(input.dateFrom), retentionDays)
   if (dateFrom) {
     filter.createdAfter = dateFrom
   }
@@ -83,10 +80,14 @@ function assertValidActorId(actorId: string | undefined): void {
   }
 }
 
-export async function listAuditLogPage(db: Database, input: AuditLogListInput): Promise<AuditLogListOutput> {
+export async function listAuditLogPage(
+  db: Database,
+  input: AuditLogListInput,
+  settings: import('@kobato/api/floor/settings/types').BlogSettingsBundle | null,
+): Promise<AuditLogListOutput> {
   assertValidActorId(input.actorId)
 
-  const filters = toAuditLogFilter(input)
+  const filters = toAuditLogFilter(input, settings?.limits?.auditLogDbRetentionDays ?? 30)
   const total = await countAuditLogs(db, filters)
   const rows = await listAuditLogs(db, filters, input.offset, input.limit)
   const actorMap = await fetchAuditLogActorMap(db, rows)
@@ -108,10 +109,14 @@ export async function listAuditLogPage(db: Database, input: AuditLogListInput): 
   }
 }
 
-export async function exportAuditLogCsv(db: Database, input: AuditLogExportInput): Promise<string> {
+export async function exportAuditLogCsv(
+  db: Database,
+  input: AuditLogExportInput,
+  settings: import('@kobato/api/floor/settings/types').BlogSettingsBundle | null,
+): Promise<string> {
   assertValidActorId(input.actorId)
 
-  const filters = toAuditLogFilter(input)
+  const filters = toAuditLogFilter(input, settings?.limits?.auditLogDbRetentionDays ?? 30)
   const total = await countAuditLogs(db, filters)
 
   if (total > EXPORT_MAX_ROWS) {

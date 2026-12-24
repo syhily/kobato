@@ -26,10 +26,10 @@ import { assertSectionPatchKeys, INVALID_SETTINGS_DESCRIPTOR } from '@kobato/ser
 import { type SectionUpdateOptions, SECTION_BEHAVIOURS } from '@kobato/server/domains/settings/sections/behaviours'
 import { buildDefaultSectionPayloads, validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT, getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { DomainError, descriptorFor, zodIssuesToWire, zodIssueText } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/infra/settings-holder'
 
 const log = getLogger('settings.snapshot')
 
@@ -214,12 +214,14 @@ export async function updateBlogSettingsSection(
   updatedBy: number | null,
   options?: SectionUpdateOptions,
 ): Promise<SectionUpdateResult> {
+  const currentBundle = options?.currentBundle === undefined ? loadSettingsFromDb(db) : options.currentBundle
+  const updateOptions: SectionUpdateOptions = { ...options, currentBundle }
   const meta: SectionMeta = SECTION_REGISTRY[section]
   const behaviour = SECTION_BEHAVIOURS[section]
   assertSectionPatchKeys(section, payload)
 
   if (behaviour?.beforeWrite !== undefined) {
-    await behaviour.beforeWrite(db, payload, options ?? {})
+    await behaviour.beforeWrite(db, payload, updateOptions)
   }
 
   updateSettingTransactionally(db, meta.scope, (storedRow) => {
@@ -229,7 +231,7 @@ export async function updateBlogSettingsSection(
     if (!parsed.success) {
       throw new DomainError('BAD_REQUEST', INVALID_SETTINGS_DESCRIPTOR, zodIssuesToWire(parsed.error.issues))
     }
-    behaviour?.afterValidate?.(parsed.data)
+    behaviour?.afterValidate?.(parsed.data, updateOptions)
 
     const validated = isRecord(parsed.data) ? { ...parsed.data } : {}
     const nextRow = applySectionPatch(section, validated, storedRow)
@@ -340,6 +342,6 @@ export function seedInstallSections(db: Database, rows: InstallSectionRow[], upd
   }
 }
 
-export function resolveSiteOrigin(request: Request): string {
-  return getBlogSettingsBundleSync()?.siteIdentity?.website ?? new URL(request.url).origin
+export function resolveSiteOrigin(request: Request, settings: BlogSettingsBundle | null): string {
+  return settings?.siteIdentity?.website ?? new URL(request.url).origin
 }

@@ -3,7 +3,6 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import {
   __resetCacheCountersForTests,
@@ -14,6 +13,7 @@ import {
   getCounter,
   through,
 } from '@kobato/server/infra/cache/registry'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { Buffer } from 'node:buffer'

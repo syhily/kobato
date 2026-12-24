@@ -215,7 +215,11 @@ export interface ApplyFriendInputs {
   rssUrl?: string
 }
 
-export async function applyFriend(db: Database, input: ApplyFriendInputs): Promise<void> {
+export async function applyFriend(
+  db: Database,
+  input: ApplyFriendInputs,
+  siteIdentity: { website: string },
+): Promise<void> {
   const dup = await findFriendByHomepage(db, input.homepage)
   if (dup !== null) {
     throw new DomainError('CONFLICT', descriptorFor('friends.error.alreadyApplied'), [
@@ -230,7 +234,7 @@ export async function applyFriend(db: Database, input: ApplyFriendInputs): Promi
     rssUrl: normaliseNullable(input.rssUrl),
     visible: false,
   })
-  fireAndForgetNotify(sendNewFriendApplication(row), log, 'friend application')
+  fireAndForgetNotify(sendNewFriendApplication(row, siteIdentity), log, 'friend application')
 }
 
 function normaliseNullable(value: string | null | undefined): string | null {

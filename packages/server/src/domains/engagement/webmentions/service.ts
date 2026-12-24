@@ -29,7 +29,6 @@ import {
   asAdminWebmentionsWire,
   asPublicWebmentionsWire,
 } from '@kobato/server/domains/engagement/webmentions/projection'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface AdminWebmentionList {
@@ -85,8 +84,9 @@ export async function listAdminWebmentionOutbox(
 export async function loadPublicWebmentionsForTarget(
   db: Database,
   target: EntityTarget,
+  displayOnPosts: boolean,
 ): Promise<PublicWebmentionWire[]> {
-  if (!requireSettingsSection('webmentions').webmention.displayOnPosts) {
+  if (!displayOnPosts) {
     return []
   }
   if (!(await isEntityWebmentionsEnabled(db, target))) {

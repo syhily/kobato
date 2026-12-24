@@ -6,6 +6,7 @@ import type { CommentAndUser, CommentItem, Comments } from '@kobato/server/domai
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import {
@@ -26,7 +27,6 @@ import { ensureMetric } from '@kobato/db/sqlite/operations/system/metric'
 import { toCommentMarkdown } from '@kobato/server/domains/engagement/comments/comment-body'
 import { toLatestComment } from '@kobato/server/domains/engagement/comments/projection'
 import { userSession } from '@kobato/server/domains/identity/service'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createHash } from 'node:crypto'
 
@@ -37,11 +37,12 @@ export async function hasApprovedComments(db: Database, userId: number): Promise
 }
 
 export async function latestComments(db: Database, settings: BlogSettingsBundle | null): Promise<LatestComment[]> {
-  const limit = getSidebarWidgetCount(requireSettingsSection('sidebar', settings), 'recentComments')
+  const limit = getSidebarWidgetCount(requireBlogSettingsSection('sidebar', settings), 'recentComments')
   const ids = await adminUserIds(db)
   const distinctIds = await latestDistinctCommentIds(db, ids, limit)
   const rows = await commentsByIds(db, distinctIds, limit)
-  return rows.map(toLatestComment)
+  const siteIdentity = requireBlogSettingsSection('siteIdentity', settings)
+  return rows.map((row) => toLatestComment(row, siteIdentity))
 }
 
 export async function commentThreadFingerprint(db: Database, target: EntityTarget): Promise<string> {
@@ -59,7 +60,7 @@ export async function loadComments(
   session: BlogSession,
   target: EntityTarget,
   offset: number,
-  options: { ensurePage?: boolean } = {},
+  options: { ensurePage?: boolean; settings: BlogSettingsBundle | null },
 ): Promise<Comments | null> {
   const ensurePage = options.ensurePage ?? true
   const user = userSession(session)
@@ -70,7 +71,14 @@ export async function loadComments(
   const [, counts, rootComments] = await Promise.all([
     ensurePage ? ensureMetric(db, target) : Promise.resolve(null),
     countCommentsAndRoots(db, target, pendingArray, currentUserId),
-    findRootComments(db, target, pendingArray, offset, requireSettingsSection('comments').comments.size, currentUserId),
+    findRootComments(
+      db,
+      target,
+      pendingArray,
+      offset,
+      requireBlogSettingsSection('comments', options.settings).comments.size,
+      currentUserId,
+    ),
   ])
   const childComments = await findChildComments(
     db,

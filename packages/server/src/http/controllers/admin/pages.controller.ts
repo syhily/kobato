@@ -33,8 +33,8 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
   const meta = { ...metaWriteInputFromWire(input), showFriends: input.showFriends }
   const dto =
     input.id === undefined
-      ? await createPageMeta(context.db, meta, idFromString(context.viewer.id))
-      : await updatePageMeta(context.db, { ...meta, id: idFromString(input.id) })
+      ? await createPageMeta(context.db, meta, idFromString(context.viewer.id), context.settings)
+      : await updatePageMeta(context.db, { ...meta, id: idFromString(input.id) }, context.settings)
   recordAuditEventFromContext(context, {
     action: input.id === undefined ? actions.created : actions.metaUpdated,
     resourceType: 'page',
@@ -44,7 +44,7 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
 })
 
 const deletePage = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
-  const result = await deletePageMeta(context.db, idFromString(input.id))
+  const result = await deletePageMeta(context.db, idFromString(input.id), context.settings)
   if (!result.deleted) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'page' })
   }
@@ -67,7 +67,7 @@ const restore = impl.restore.use(contentWrite).handler(async ({ context, input }
 })
 
 const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, input }) => {
-  const { dto, unpublished } = await unpublishPageMeta(context.db, idFromString(input.id))
+  const { dto, unpublished } = await unpublishPageMeta(context.db, idFromString(input.id), context.settings)
   if (unpublished) {
     recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'page', resourceId: input.id })
   }

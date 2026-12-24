@@ -77,6 +77,7 @@ describe('public read runner', () => {
     expect(verdict).toBe('body-html-resolved')
     expect(trackPageView).toHaveBeenCalledTimes(1)
     expect(trackPageView).toHaveBeenCalledWith(context.requestFacts, target, {
+      settings: context.settings,
       isAdmin: false,
       clientAddress: '203.0.113.9',
     })
@@ -88,6 +89,7 @@ describe('public read runner', () => {
     await servePublicRead(context, OTHER_ETAG, () => Promise.resolve({ etag: ETAG, target: null, payload: 'listing' }))
 
     expect(trackPageView).toHaveBeenCalledWith(context.requestFacts, null, {
+      settings: context.settings,
       isAdmin: true,
       clientAddress: '198.51.100.4',
     })
@@ -103,6 +105,7 @@ describe('public read runner', () => {
     expect(verdict).toBe('payload')
     expect(context.responseHeaders.get('ETag')).toBeNull()
     expect(trackPageView).toHaveBeenCalledWith(context.requestFacts, null, {
+      settings: context.settings,
       isAdmin: false,
       clientAddress: context.clientAddress,
     })

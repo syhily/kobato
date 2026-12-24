@@ -1,3 +1,5 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+
 import {
   BINARY_SLOTS,
   type BinarySlot,
@@ -8,7 +10,6 @@ import {
   type SvgSlot,
 } from '@kobato/server/assets/defaults'
 import { fetchBrandingObject, SLOT_CONTENT_TYPE } from '@kobato/server/domains/media/branding/storage'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { NODE_ENV } from '@kobato/server/infra/config'
 
 interface SvgRoute {
@@ -58,20 +59,28 @@ export interface ResolvedAsset {
   etag: string
 }
 
-export async function resolveSiteAsset(path: string, options?: { original?: boolean }): Promise<ResolvedAsset | null> {
+export async function resolveSiteAsset(
+  path: string,
+  settings: BlogSettingsBundle | null,
+  options?: { original?: boolean },
+): Promise<ResolvedAsset | null> {
   const route = ASSET_ROUTES[path]
   if (!route) {
     return null
   }
   if (route.kind === 'svg') {
-    return resolveSvg(route.slot, options?.original)
+    return resolveSvg(route.slot, settings, options?.original)
   }
-  return resolveBinary(route.slot)
+  return resolveBinary(route.slot, settings)
 }
 
-async function resolveSvg(slot: SvgSlot, original?: boolean): Promise<ResolvedAsset> {
+async function resolveSvg(
+  slot: SvgSlot,
+  settings: BlogSettingsBundle | null,
+  original?: boolean,
+): Promise<ResolvedAsset> {
   if (!original) {
-    const ref = getBlogSettingsBundleSync()?.assets?.branding?.[slot]
+    const ref = settings?.assets?.branding?.[slot]
     if (ref) {
       const buffer = await fetchBrandingObject(slot, ref)
       if (buffer !== null) {
@@ -86,8 +95,8 @@ async function resolveSvg(slot: SvgSlot, original?: boolean): Promise<ResolvedAs
   }
 }
 
-async function resolveBinary(slot: BinarySlot): Promise<ResolvedAsset> {
-  const ref = getBlogSettingsBundleSync()?.assets?.branding?.[slot]
+async function resolveBinary(slot: BinarySlot, settings: BlogSettingsBundle | null): Promise<ResolvedAsset> {
+  const ref = settings?.assets?.branding?.[slot]
   if (ref) {
     const buffer = await fetchBrandingObject(slot, ref)
     if (buffer !== null) {

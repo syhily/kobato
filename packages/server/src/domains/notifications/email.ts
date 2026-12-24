@@ -1,15 +1,16 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
 import type { ResolvedNotificationMessage } from '@kobato/server/domains/notifications/message'
 import type { SendResult } from '@kobato/server/infra/email/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import {
   findUserEmailsByIds,
   findUserNamesByIds,
 } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
 import { resolveNotificationMessage } from '@kobato/server/domains/notifications/message'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { render } from '@kobato/server/infra/email/render'
 import { sendEmail } from '@kobato/server/infra/email/sender'
@@ -20,8 +21,8 @@ import { createElement } from 'react'
 
 const log = getLogger('notifications.email')
 
-function notificationEmailsEnabled(): boolean {
-  const mail = getBlogSettingsBundleSync()?.mail?.mail
+function notificationEmailsEnabled(settings: BlogSettingsBundle | null): boolean {
+  const mail = settings?.mail?.mail
   return mail?.enabled === true && mail.notificationEmails !== false
 }
 
@@ -71,8 +72,9 @@ export async function sendNotificationEmail(
   db: Database,
   row: NotificationRow,
   recipientIds: readonly number[],
+  settings: BlogSettingsBundle | null,
 ): Promise<void> {
-  if (row.kind === 'broadcast' || !notificationEmailsEnabled()) {
+  if (row.kind === 'broadcast' || !notificationEmailsEnabled(settings)) {
     return
   }
   const emails = findUserEmailsByIds(db, recipientIds)
@@ -80,7 +82,7 @@ export async function sendNotificationEmail(
     return
   }
   const names = findUserNamesByIds(db, [...emails.keys()])
-  const siteIdentity = requireSettingsSection('siteIdentity')
+  const siteIdentity = requireBlogSettingsSection('siteIdentity', settings)
   const t = emailTranslator()
   const message = resolveNotificationMessage(row, t)
   const subject = notificationEmailSubject(row, siteIdentity.title, t, message.title)
@@ -95,6 +97,11 @@ export async function sendNotificationEmail(
   }
 }
 
-export function queueNotificationEmail(db: Database, row: NotificationRow, recipientIds: readonly number[]): void {
-  fireAndForgetNotify(sendNotificationEmail(db, row, recipientIds), log, 'notification')
+export function queueNotificationEmail(
+  db: Database,
+  row: NotificationRow,
+  recipientIds: readonly number[],
+  settings: BlogSettingsBundle | null,
+): void {
+  fireAndForgetNotify(sendNotificationEmail(db, row, recipientIds, settings), log, 'notification')
 }

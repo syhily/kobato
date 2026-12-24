@@ -3,7 +3,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { findLiveEntityBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { entityPermalink } from '@kobato/server/domains/publishing/model'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 export interface WebmentionTarget {
@@ -25,12 +24,16 @@ function decodeSegment(segment: string | undefined): string | null {
   }
 }
 
-export async function resolveWebmentionTarget(db: Database, rawTarget: string): Promise<WebmentionTarget | null> {
+export async function resolveWebmentionTarget(
+  db: Database,
+  rawTarget: string,
+  website: string,
+): Promise<WebmentionTarget | null> {
   const target = tryParseUrl(rawTarget)
   if (target === null || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
     return null
   }
-  const site = tryParseUrl(requireSettingsSection('siteIdentity').website)
+  const site = tryParseUrl(website)
   if (site === null || target.host !== site.host) {
     return null
   }
@@ -64,8 +67,12 @@ export async function resolveWebmentionTarget(db: Database, rawTarget: string): 
   }
 }
 
-export async function resolveWebmentionTargetOrThrow(db: Database, rawTarget: string): Promise<WebmentionTarget> {
-  const target = await resolveWebmentionTarget(db, rawTarget)
+export async function resolveWebmentionTargetOrThrow(
+  db: Database,
+  rawTarget: string,
+  website: string,
+): Promise<WebmentionTarget> {
+  const target = await resolveWebmentionTarget(db, rawTarget, website)
   if (target === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('webmentions.error.targetNotFound'))
   }

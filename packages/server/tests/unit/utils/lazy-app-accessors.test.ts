@@ -1,6 +1,5 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/floor/settings/snapshot'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT, captureAppSnapshot } from '@kobato/server/infra/settings-holder'
 import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -27,7 +26,7 @@ describe('lazyAppAccessors', () => {
   })
 
   it('delegates to the lazy snapshot only once the getters are read', () => {
-    const expectedLocalization = resolveAppLocalization()
+    const expectedLocalization = captureAppSnapshot().localization
     const readSnapshot = vi.spyOn(BLOG_SETTINGS_SNAPSHOT_SLOT, 'readSnapshot')
     const accessors = lazyAppAccessors()
 
@@ -39,7 +38,7 @@ describe('lazyAppAccessors', () => {
   })
 
   it('nulls timeFormat and falls back to captured revision and revisions under a localization override', () => {
-    const captured = resolveAppLocalization()
+    const captured = captureAppSnapshot().localization
     expect(captured.timeFormat).toBe('yyyy-MM-dd')
 
     const accessors = lazyAppAccessors({
@@ -55,7 +54,7 @@ describe('lazyAppAccessors', () => {
   })
 
   it('lets supplied timeFormat, revision and revisions win over the captured fallbacks', () => {
-    const captured = resolveAppLocalization()
+    const captured = captureAppSnapshot().localization
     const revisions = { ...captured.revisions, listing: 'rev-listing-override' }
     const accessors = lazyAppAccessors({
       localization: {

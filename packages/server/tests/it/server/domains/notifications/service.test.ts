@@ -23,6 +23,7 @@ import {
   sendDirectMessage,
 } from '@kobato/server/domains/notifications/service'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertArray, assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
@@ -64,12 +65,12 @@ beforeEach(async () => {
 
 describe('notifications / producers', () => {
   it('notifyAdmins fans out to admins only and returns null pre-install', async () => {
-    expect(notifyAdmins(db, SYSTEM_NOTICE)).toBeNull()
+    expect(notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())).toBeNull()
 
     const adminId = await seedUser('admin', 'admin')
     const authorId = await seedUser('author', 'author')
 
-    const row = notifyAdmins(db, SYSTEM_NOTICE)
+    const row = notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())
     expect(row).not.toBeNull()
     expect(row!.kind).toBe('admin')
     expect(row!.senderId).toBeNull()
@@ -81,7 +82,9 @@ describe('notifications / producers', () => {
 
   it('sendDirectMessage rejects an unknown recipient', async () => {
     const adminId = await seedUser('admin', 'admin')
-    expect(() => sendDirectMessage(db, adminId, 9999, { title: 't', body: 'b' })).toThrow(DomainError)
+    expect(() => sendDirectMessage(db, adminId, 9999, { title: 't', body: 'b' }, getBlogSettingsBundleSync())).toThrow(
+      DomainError,
+    )
   })
 
   it('sendDirectMessage probes the active-user predicate, not the whole user list', async () => {
@@ -90,7 +93,9 @@ describe('notifications / producers', () => {
 
     db.update(user).set({ deletedAt: new Date() }).where(eq(user.id, visitorId)).run()
     for (const targetId of [9999, visitorId]) {
-      const error = captureError(() => sendDirectMessage(db, adminId, targetId, { title: 't', body: 'b' }))
+      const error = captureError(() =>
+        sendDirectMessage(db, adminId, targetId, { title: 't', body: 'b' }, getBlogSettingsBundleSync()),
+      )
       expect(error).toBeInstanceOf(DomainError)
       expect(assertInstance(error, DomainError).code).toBe('NOT_FOUND')
       expect(assertInstance(error, DomainError).descriptor).toMatchObject({
@@ -146,7 +151,9 @@ describe('notifications / producers', () => {
 
   it('rejects a direct message to oneself', async () => {
     const adminId = await seedUser('admin', 'admin')
-    const error = captureError(() => sendDirectMessage(db, adminId, adminId, { title: 't', body: 'b' }))
+    const error = captureError(() =>
+      sendDirectMessage(db, adminId, adminId, { title: 't', body: 'b' }, getBlogSettingsBundleSync()),
+    )
     expect(assertInstance(error, DomainError).descriptor).toMatchObject({
       messageKey: 'notifications.error.selfDirect',
     })
@@ -160,7 +167,7 @@ describe('notifications / inbox', () => {
     for (let i = 0; i < 3; i += 1) {
       sendBroadcast(db, adminId, { title: `公告${i}`, body: `b${i}`, replyable: false })
     }
-    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: 'hello' })
+    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: 'hello' }, getBlogSettingsBundleSync())
 
     const all = await listInbox(db, visitorId, { tab: 'all', limit: 2 })
     expect(all.items).toHaveLength(2)
@@ -191,7 +198,13 @@ describe('notifications / inbox', () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
     const fullBody = 'a'.repeat(300)
-    const root = sendDirectMessage(db, adminId, visitorId, { title: '长文', body: fullBody })
+    const root = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '长文', body: fullBody },
+      getBlogSettingsBundleSync(),
+    )
 
     const inbox = await listInbox(db, visitorId, { tab: 'direct', limit: 10 })
     expect(inbox.items[0]!.body).toBe(fullBody.slice(0, 200))
@@ -234,7 +247,7 @@ describe('notifications / inbox', () => {
   it('renders a vanished sender as null', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: 'hello' })
+    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: 'hello' }, getBlogSettingsBundleSync())
     await db.delete(user).where(eq(user.id, adminId))
 
     const inbox = await listInbox(db, visitorId, { tab: 'all', limit: 10 })
@@ -270,9 +283,20 @@ describe('notifications / threads & replies', () => {
   it('round-trips a direct thread between admin and user', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const root = sendDirectMessage(db, adminId, visitorId, { title: '合作', body: '有兴趣吗' })
+    const root = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '合作', body: '有兴趣吗' },
+      getBlogSettingsBundleSync(),
+    )
 
-    const reply = await replyToThread(db, viewer(visitorId, 'visitor'), { threadId: root.threadId, body: '有！' })
+    const reply = await replyToThread(
+      db,
+      viewer(visitorId, 'visitor'),
+      { threadId: root.threadId, body: '有！' },
+      getBlogSettingsBundleSync(),
+    )
     expect(reply.message.mine).toBe(true)
     expect(reply.threadId).toBe(root.threadId)
     expect(unreadCount(db, adminId)).toBe(1)
@@ -287,13 +311,24 @@ describe('notifications / threads & replies', () => {
   it('skips soft-deleted participants when routing a reply', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const root = sendDirectMessage(db, adminId, visitorId, { title: '合作', body: '有兴趣吗' })
+    const root = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '合作', body: '有兴趣吗' },
+      getBlogSettingsBundleSync(),
+    )
 
     await db.update(user).set({ deletedAt: new Date() }).where(eq(user.id, visitorId))
 
     expect(listThreadParticipantIds(db, root.threadId)).toEqual([adminId])
     await expect(
-      replyToThread(db, viewer(adminId, 'admin'), { threadId: root.threadId, body: '还在吗' }),
+      replyToThread(
+        db,
+        viewer(adminId, 'admin'),
+        { threadId: root.threadId, body: '还在吗' },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'notifications.error.noThreadRecipients' } })
     expect(unreadCount(db, visitorId)).toBe(1)
   })
@@ -304,7 +339,12 @@ describe('notifications / threads & replies', () => {
     const visitorId = await seedUser('visitor', 'visitor')
     const root = sendBroadcast(db, adminA, { title: '新功能', body: '欢迎反馈', replyable: true })
 
-    const reply = await replyToThread(db, viewer(visitorId, 'visitor'), { threadId: root.threadId, body: '赞' })
+    const reply = await replyToThread(
+      db,
+      viewer(visitorId, 'visitor'),
+      { threadId: root.threadId, body: '赞' },
+      getBlogSettingsBundleSync(),
+    )
     expect(reply.message.mine).toBe(true)
     expect(unreadCount(db, adminA)).toBe(1)
     expect(unreadCount(db, adminB)).toBe(2)
@@ -318,7 +358,12 @@ describe('notifications / threads & replies', () => {
     const rootThread = await getThread(db, viewer(adminA, 'admin'), root.threadId)
     expect(rootThread.messages).toHaveLength(1)
 
-    await replyToThread(db, viewer(adminB, 'admin', 'adminB'), { threadId: forkThreadId, body: '谢谢反馈' })
+    await replyToThread(
+      db,
+      viewer(adminB, 'admin', 'adminB'),
+      { threadId: forkThreadId, body: '谢谢反馈' },
+      getBlogSettingsBundleSync(),
+    )
     expect(unreadCount(db, visitorId)).toBe(2)
 
     const fork = await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)
@@ -332,7 +377,12 @@ describe('notifications / threads & replies', () => {
     const v2 = await seedUser('visitor', 'v2')
     const root = sendBroadcast(db, adminId, { title: '新功能', body: '欢迎反馈', replyable: true })
 
-    await replyToThread(db, viewer(v1, 'visitor', 'v1'), { threadId: root.threadId, body: '赞' })
+    await replyToThread(
+      db,
+      viewer(v1, 'visitor', 'v1'),
+      { threadId: root.threadId, body: '赞' },
+      getBlogSettingsBundleSync(),
+    )
 
     expect(unreadCount(db, v2)).toBe(1)
     const v2Direct = await listInbox(db, v2, { tab: 'direct', limit: 10 })
@@ -344,7 +394,12 @@ describe('notifications / threads & replies', () => {
     const v1 = await seedUser('visitor', 'v1')
     const v2 = await seedUser('visitor', 'v2')
     const root = sendBroadcast(db, adminId, { title: '新功能', body: '欢迎反馈', replyable: true })
-    await replyToThread(db, viewer(v1, 'visitor', 'v1'), { threadId: root.threadId, body: '私密反馈内容' })
+    await replyToThread(
+      db,
+      viewer(v1, 'visitor', 'v1'),
+      { threadId: root.threadId, body: '私密反馈内容' },
+      getBlogSettingsBundleSync(),
+    )
 
     const thread = await getThread(db, viewer(v2, 'visitor', 'v2'), root.threadId)
     expect(thread.messages.map((message) => message.body)).toEqual(['欢迎反馈'])
@@ -355,7 +410,12 @@ describe('notifications / threads & replies', () => {
     const v1 = await seedUser('visitor', 'v1')
     const root = sendBroadcast(db, adminId, { title: '新功能', body: '欢迎反馈', replyable: true })
 
-    await replyToThread(db, viewer(v1, 'visitor', 'v1'), { threadId: root.threadId, body: '赞' })
+    await replyToThread(
+      db,
+      viewer(v1, 'visitor', 'v1'),
+      { threadId: root.threadId, body: '赞' },
+      getBlogSettingsBundleSync(),
+    )
 
     const inbox = await listInbox(db, v1, { tab: 'direct', limit: 10 })
     expect(inbox.items).toHaveLength(1)
@@ -371,9 +431,9 @@ describe('notifications / threads & replies', () => {
     const adminId = await seedUser('admin', 'admin')
     await seedUser('visitor', 'visitor')
     const root = sendBroadcast(db, adminId, { title: '公告', body: 'b', replyable: true })
-    await expect(replyToThread(db, viewer(adminId, 'admin'), { threadId: root.threadId, body: 'x' })).rejects.toThrow(
-      DomainError,
-    )
+    await expect(
+      replyToThread(db, viewer(adminId, 'admin'), { threadId: root.threadId, body: 'x' }, getBlogSettingsBundleSync()),
+    ).rejects.toThrow(DomainError)
   })
 
   it('projects canReply=false for the broadcast creator', async () => {
@@ -391,21 +451,36 @@ describe('notifications / threads & replies', () => {
     const root = sendBroadcast(db, adminId, { title: '公告', body: 'b', replyable: true })
     await db.update(user).set({ role: 'visitor' }).where(eq(user.id, adminId))
     await expect(
-      replyToThread(db, viewer(v1, 'visitor', 'v1'), { threadId: root.threadId, body: 'x' }),
+      replyToThread(
+        db,
+        viewer(v1, 'visitor', 'v1'),
+        { threadId: root.threadId, body: 'x' },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toThrow(DomainError)
   })
 
   it('rejects replies on system messages and non-replyable broadcasts', async () => {
     const adminId = await seedUser('admin', 'admin')
-    const systemRow = notifyAdmins(db, SYSTEM_NOTICE)!
+    const systemRow = notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())!
     await expect(
-      replyToThread(db, viewer(adminId, 'admin'), { threadId: systemRow.threadId, body: 'x' }),
+      replyToThread(
+        db,
+        viewer(adminId, 'admin'),
+        { threadId: systemRow.threadId, body: 'x' },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toThrow(DomainError)
 
     const visitorId = await seedUser('visitor', 'visitor')
     const silent = sendBroadcast(db, adminId, { title: '公告', body: 'b', replyable: false })
     await expect(
-      replyToThread(db, viewer(visitorId, 'visitor'), { threadId: silent.threadId, body: 'x' }),
+      replyToThread(
+        db,
+        viewer(visitorId, 'visitor'),
+        { threadId: silent.threadId, body: 'x' },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toThrow(DomainError)
   })
 
@@ -413,11 +488,16 @@ describe('notifications / threads & replies', () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
     const outsiderId = await seedUser('visitor', 'outsider')
-    const root = sendDirectMessage(db, adminId, visitorId, { title: 't', body: 'b' })
+    const root = sendDirectMessage(db, adminId, visitorId, { title: 't', body: 'b' }, getBlogSettingsBundleSync())
 
     await expect(getThread(db, viewer(outsiderId, 'visitor'), root.threadId)).rejects.toThrow(DomainError)
     await expect(
-      replyToThread(db, viewer(outsiderId, 'visitor'), { threadId: root.threadId, body: 'x' }),
+      replyToThread(
+        db,
+        viewer(outsiderId, 'visitor'),
+        { threadId: root.threadId, body: 'x' },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toThrow(DomainError)
   })
 })
@@ -468,7 +548,12 @@ describe('notifications / recall', () => {
     recallMessage(db, root.id)
 
     await expect(
-      replyToThread(db, viewer(visitorId, 'visitor'), { threadId: root.threadId, body: 'x' }),
+      replyToThread(
+        db,
+        viewer(visitorId, 'visitor'),
+        { threadId: root.threadId, body: 'x' },
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'notifications.error.notReplyable' } })
   })
 
@@ -478,7 +563,12 @@ describe('notifications / recall', () => {
     const visitorId = await seedUser('visitor', 'visitor')
     const root = sendBroadcast(db, adminA, { title: '新功能', body: '欢迎反馈', replyable: true })
 
-    await replyToThread(db, viewer(visitorId, 'visitor'), { threadId: root.threadId, body: '反馈' })
+    await replyToThread(
+      db,
+      viewer(visitorId, 'visitor'),
+      { threadId: root.threadId, body: '反馈' },
+      getBlogSettingsBundleSync(),
+    )
     const directBefore = await listInbox(db, adminA, { tab: 'direct', limit: 10 })
     const forkThreadId = Number(directBefore.items[0]!.threadId)
 
@@ -487,10 +577,15 @@ describe('notifications / recall', () => {
     const fork = await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)
     expect(fork.messages.map((message) => message.body)).toEqual(['反馈'])
     expect(fork.canReply).toBe(true)
-    const followUp = await replyToThread(db, viewer(adminB, 'admin', 'adminB'), {
-      threadId: forkThreadId,
-      body: '谢谢反馈',
-    })
+    const followUp = await replyToThread(
+      db,
+      viewer(adminB, 'admin', 'adminB'),
+      {
+        threadId: forkThreadId,
+        body: '谢谢反馈',
+      },
+      getBlogSettingsBundleSync(),
+    )
     expect(followUp.message.mine).toBe(true)
     expect(followUp.threadId).toBe(forkThreadId)
     const awaited3 = await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)
@@ -528,7 +623,7 @@ describe('notifications / recall', () => {
 
   it('recalls an admin-kind system alert', async () => {
     const adminId = await seedUser('admin', 'admin')
-    const row = notifyAdmins(db, SYSTEM_NOTICE)!
+    const row = notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())!
     expect(unreadCount(db, adminId)).toBe(1)
 
     const recalled = recallMessage(db, row.id)
@@ -540,7 +635,13 @@ describe('notifications / recall', () => {
   it('refuses to recall a direct message and leaves it visible', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const direct = sendDirectMessage(db, adminId, visitorId, { title: '私信', body: 'hello' })
+    const direct = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '私信', body: 'hello' },
+      getBlogSettingsBundleSync(),
+    )
 
     const error = captureError(() => recallMessage(db, direct.id))
     expect(assertInstance(error, DomainError).descriptor).toMatchObject({
@@ -575,14 +676,18 @@ describe('notifications / localized system messages', () => {
   const JOB_BODY = { taskKey: 'backup', hasError: 'no', error: '' }
 
   function postSystemNotice(): number {
-    const row = notifyAdmins(db, {
-      titleKey: 'notification.job.failed.title',
-      titleParams: JOB_TITLE,
-      bodyKey: 'notification.job.failed.body',
-      bodyParams: JOB_BODY,
-      source: 'job-run',
-      actionUrl: '/admin/tasks',
-    })
+    const row = notifyAdmins(
+      db,
+      {
+        titleKey: 'notification.job.failed.title',
+        titleParams: JOB_TITLE,
+        bodyKey: 'notification.job.failed.body',
+        bodyParams: JOB_BODY,
+        source: 'job-run',
+        actionUrl: '/admin/tasks',
+      },
+      getBlogSettingsBundleSync(),
+    )
     return row!.id
   }
 
@@ -676,12 +781,16 @@ describe('notifications / localized system messages', () => {
   it('truncates the SAME translated body for the preview; the thread keeps it whole', async () => {
     const adminId = await seedUser('admin', 'admin')
     const error = 'x'.repeat(300)
-    const row = notifyAdmins(db, {
-      titleKey: 'notification.job.failed.title',
-      titleParams: { taskKey: 'backup' },
-      bodyKey: 'notification.job.failed.body',
-      bodyParams: { taskKey: 'backup', hasError: 'yes', error },
-    })!
+    const row = notifyAdmins(
+      db,
+      {
+        titleKey: 'notification.job.failed.title',
+        titleParams: { taskKey: 'backup' },
+        bodyKey: 'notification.job.failed.body',
+        bodyParams: { taskKey: 'backup', hasError: 'yes', error },
+      },
+      getBlogSettingsBundleSync(),
+    )!
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale: 'zh-CN' })
     const awaited6 = await getThread(db, viewer(adminId, 'admin'), row.threadId, 'zh-CN')
@@ -697,7 +806,13 @@ describe('notifications / localized system messages', () => {
   it('keeps direct and broadcast text raw with null descriptors', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const direct = sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '用户原文' })
+    const direct = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '私信', body: '用户原文' },
+      getBlogSettingsBundleSync(),
+    )
     const broadcast = sendBroadcast(db, adminId, { title: '公告', body: '广播原文', replyable: false })
 
     for (const id of [direct.id, broadcast.id]) {

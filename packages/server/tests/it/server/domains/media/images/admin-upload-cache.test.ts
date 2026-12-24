@@ -197,6 +197,7 @@ describe('images/services/upload — uploadImage', () => {
         buffer: buf,
         maxBytes: 1,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       }),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.tooLarge' } })
@@ -210,6 +211,7 @@ describe('images/services/upload — uploadImage', () => {
         buffer: buf,
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       }),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
@@ -310,6 +312,7 @@ describe('images/services/upload — UploadKind toKeySpec', () => {
         buffer: buf,
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       }),
     ).rejects.toThrow()

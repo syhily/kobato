@@ -1,8 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { GlobalFonts } from '@napi-rs/canvas'
 import { Buffer } from 'node:buffer'
 import { access, readFile } from 'node:fs/promises'

@@ -1,11 +1,13 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { RepresentationRevisions } from '@kobato/server/floor/settings/representation-scopes'
-import type { BlogSettingsSnapshot } from '@kobato/server/floor/settings/snapshot'
+export interface BlogSettingsSnapshot {
+  bundle: BlogSettingsBundle | null
+  revision: string
+}
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
-import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
 
 export interface AppLocalization {
   locale: AppLocale
@@ -22,9 +24,7 @@ export interface AppSnapshot {
 
 export const PRE_INSTALL_TIME_ZONE = 'UTC'
 
-export function resolveAppLocalization(
-  snapshot: BlogSettingsSnapshot = getBlogSettingsSnapshotSync(),
-): AppLocalization {
+export function resolveAppLocalization(snapshot: BlogSettingsSnapshot): AppLocalization {
   const siteIdentity = snapshot.bundle?.siteIdentity
   if (siteIdentity === null || siteIdentity === undefined) {
     return {
@@ -44,15 +44,6 @@ export function resolveAppLocalization(
   }
 }
 
-export function captureAppSnapshot(): AppSnapshot {
-  const snapshot = getBlogSettingsSnapshotSync()
+export function buildAppSnapshot(snapshot: BlogSettingsSnapshot): AppSnapshot {
   return { settings: snapshot.bundle, localization: resolveAppLocalization(snapshot) }
-}
-
-export function createLazyAppSnapshot(): () => AppSnapshot {
-  let captured: AppSnapshot | null = null
-  return () => {
-    captured ??= captureAppSnapshot()
-    return captured
-  }
 }

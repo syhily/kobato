@@ -30,7 +30,7 @@ export async function handleCredentialLogin(
   }
 
   const existingUser = await findUserByEmail(db, input.email)
-  if (isPasskeySigninUser(existingUser)) {
+  if (isPasskeySigninUser(existingUser, ctx.settings)) {
     return authFlowError('auth.signin.error.passkeyRequired')
   }
 
@@ -44,7 +44,7 @@ export async function handleCredentialLogin(
       userAgent: request.headers.get('User-Agent'),
       details: { email: input.email, reason: 'invalid_credentials' },
     })
-    if (isMailLoginReady()) {
+    if (isMailLoginReady(ctx.settings)) {
       return {
         type: 'redirect',
         to: `/admin/signin?error=invalid_credentials&redirect_to=${encodeURIComponent(redirectTo)}`,
@@ -53,10 +53,12 @@ export async function handleCredentialLogin(
     return authFlowError('auth.signin.error.invalidCredentials')
   }
 
-  if (isMailLoginReady()) {
+  if (isMailLoginReady(ctx.settings)) {
     return sendOtpAndStageSession(ctx, dbUser, redirectTo)
   }
 
-  const established = await establishLoginSession(db, session, dbUser, request, clientAddress)
+  const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
+    settings: ctx.settings,
+  })
   return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
 }

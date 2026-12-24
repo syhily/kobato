@@ -1,6 +1,7 @@
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { createPageMeta, updatePageMeta } from '@kobato/server/domains/publishing/mutations'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -25,13 +26,17 @@ beforeEach(async () => {
 
 describe('pages/descriptor — createPageMeta / updatePageMeta validation', () => {
   it('rejects slugs that contain illegal characters', async () => {
-    await expect(createPageMeta(db, { slug: 'About Me', title: 'x' }, null)).rejects.toBeInstanceOf(DomainError)
+    await expect(
+      createPageMeta(db, { slug: 'About Me', title: 'x' }, null, getBlogSettingsBundleSync()),
+    ).rejects.toBeInstanceOf(DomainError)
     expect(await db.select().from(pageMetaTable)).toHaveLength(0)
   })
 
   it('rejects reserved slugs that would shadow public routes', async () => {
     for (const slug of ['posts', 'cats', 'tags', 'admin', 'api']) {
-      await expect(createPageMeta(db, { slug, title: 't' }, null)).rejects.toBeInstanceOf(DomainError)
+      await expect(createPageMeta(db, { slug, title: 't' }, null, getBlogSettingsBundleSync())).rejects.toBeInstanceOf(
+        DomainError,
+      )
     }
     expect(await db.select().from(pageMetaTable)).toHaveLength(0)
   })
@@ -39,7 +44,7 @@ describe('pages/descriptor — createPageMeta / updatePageMeta validation', () =
   it('updatePageMeta tolerates a same-slug edit (no collision check fires)', async () => {
     const meta = await seedPage({ slug: 'about', title: 'old' })
 
-    const dto = await updatePageMeta(db, { id: meta.id, slug: 'about', title: 'new' })
+    const dto = await updatePageMeta(db, { id: meta.id, slug: 'about', title: 'new' }, getBlogSettingsBundleSync())
 
     expect(dto.title).toBe('new')
     const row = await db.select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
@@ -48,7 +53,7 @@ describe('pages/descriptor — createPageMeta / updatePageMeta validation', () =
   })
 
   it('createPageMeta always inserts status=draft even when input says true', async () => {
-    const dto = await createPageMeta(db, { title: 'New Page', published: true }, null)
+    const dto = await createPageMeta(db, { title: 'New Page', published: true }, null, getBlogSettingsBundleSync())
 
     expect(dto.published).toBe(false)
     const rows = await db.select().from(pageMetaTable)
@@ -59,12 +64,16 @@ describe('pages/descriptor — createPageMeta / updatePageMeta validation', () =
   it('updatePageMeta never touches published even when input includes it', async () => {
     const meta = await seedPage({ slug: 'about', published: true })
 
-    const dto = await updatePageMeta(db, {
-      id: meta.id,
-      slug: 'about',
-      title: 'Updated',
-      published: false,
-    })
+    const dto = await updatePageMeta(
+      db,
+      {
+        id: meta.id,
+        slug: 'about',
+        title: 'Updated',
+        published: false,
+      },
+      getBlogSettingsBundleSync(),
+    )
 
     expect(dto.title).toBe('Updated')
     expect(dto.published).toBe(true)

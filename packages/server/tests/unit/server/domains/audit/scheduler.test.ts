@@ -14,7 +14,7 @@ const db: Database = drizzle.mock()
 
 const ADVANCE_TO_NEXT_RUN_MS = 86_400_000 + 1_000
 
-const { rescheduleArchive } = await import('@kobato/server/domains/audit/scheduler')
+const { rescheduleArchive } = await import('@kobato/server/bootstrap/schedulers/audit-scheduler')
 const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
 const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
 
@@ -74,7 +74,9 @@ describe('audit scheduler', () => {
 
     await vi.advanceTimersByTimeAsync(ADVANCE_TO_NEXT_RUN_MS)
     expect(runArchiveJob).toHaveBeenCalledTimes(1)
-    expect(runArchiveJob).toHaveBeenCalledWith(freshDb)
+    const firstArgs = runArchiveJob.mock.calls[0]!
+    expect(firstArgs[0]).toBe(freshDb)
+    expect(firstArgs[1]?.siteIdentity?.timeZone).toBe('UTC')
   })
 
   it('reschedules the next run after the job completes', async () => {

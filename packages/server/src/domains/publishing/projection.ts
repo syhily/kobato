@@ -23,7 +23,6 @@ import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag
 import { hydrateImageRefs } from '@kobato/server/domains/media/query'
 import { contentMetaDtoFields } from '@kobato/server/domains/publishing/meta-fields'
 import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import z from 'zod'
 
 export async function resolveCategoryName(db: Database, categoryId: number | null): Promise<string> {
@@ -34,9 +33,14 @@ export async function resolveCategoryName(db: Database, categoryId: number | nul
   return map.get(categoryId) ?? ''
 }
 
-export function toClientPostFromMeta(meta: PostMetaRow, tags: string[] = [], categoryName = ''): ClientPost {
+export function toClientPostFromMeta(
+  meta: PostMetaRow,
+  tags: string[] = [],
+  categoryName = '',
+  openGraph?: Parameters<typeof brandingVersionSuffix>[0],
+): ClientPost {
   const date = meta.firstPublishedAt ?? meta.publishedAt
-  const ogSuffix = brandingVersionSuffix(getBlogSettingsBundleSync()?.assets?.branding?.openGraph)
+  const ogSuffix = brandingVersionSuffix(openGraph)
   return {
     id: String(meta.id),
     title: meta.title,
@@ -70,12 +74,13 @@ export function toCmsPost(
     coverHeight?: number
     tags?: string[]
     categoryName?: string
+    openGraph?: Parameters<typeof brandingVersionSuffix>[0]
   } = {},
 ): Post {
   const { bodyHtml, bodyHtmlFeed, bodyState, imageSources, headings } = readRevisionProjection(publishedRevision)
 
   return {
-    ...toClientPostFromMeta(meta, options.tags ?? [], options.categoryName ?? ''),
+    ...toClientPostFromMeta(meta, options.tags ?? [], options.categoryName ?? '', options.openGraph),
     coverThumbhash: options.coverThumbhash,
     headings,
     bodyHtml,
@@ -126,13 +131,17 @@ async function categoryNameMapOf(db: Database, metas: readonly PostMetaRow[]): P
   )
 }
 
-export async function listPostCards(db: Database, metas: readonly PostMetaRow[]): Promise<ListingPostCard[]> {
+export async function listPostCards(
+  db: Database,
+  metas: readonly PostMetaRow[],
+  openGraph?: Parameters<typeof brandingVersionSuffix>[0],
+): Promise<ListingPostCard[]> {
   if (metas.length === 0) {
     return []
   }
   const categoryMap = await categoryNameMapOf(db, metas)
   const cards = metas.map((meta) =>
-    toListingPostCard(toClientPostFromMeta(meta, [], categoryMap.get(meta.categoryId ?? -1) ?? '')),
+    toListingPostCard(toClientPostFromMeta(meta, [], categoryMap.get(meta.categoryId ?? -1) ?? '', openGraph)),
   )
   await hydratePostImages(db, cards)
   return cards

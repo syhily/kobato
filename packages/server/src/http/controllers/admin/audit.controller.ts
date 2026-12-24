@@ -4,9 +4,9 @@ import { implementForAccess } from '@kobato/server/http/orpc-base'
 
 const impl = implementForAccess(adminAuditContract, 'admin')
 
-const list = impl.list.handler(({ input, context }) => listAuditLogPage(context.db, input))
+const list = impl.list.handler(({ input, context }) => listAuditLogPage(context.db, input, context.settings))
 
-const exportCsv = impl.exportCsv.handler(({ input, context }) => exportAuditLogCsv(context.db, input))
+const exportCsv = impl.exportCsv.handler(({ input, context }) => exportAuditLogCsv(context.db, input, context.settings))
 
 const actors = impl.actors.handler(({ context }) => listAuditLogActors(context.db))
 

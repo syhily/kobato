@@ -6,6 +6,7 @@ import type {
   ThreadMessageDto,
 } from '@kobato/api/contracts/account/notifications'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
 import type { SessionUser } from '@kobato/server/domains/identity/types'
@@ -74,7 +75,11 @@ function createAndFanOut(
   return createNotificationWithRecipients(db, data, [...new Set(recipientIds)], options)
 }
 
-export function notifyAdmins(db: Database, message: SystemNotificationMessage): NotificationRow | null {
+export function notifyAdmins(
+  db: Database,
+  message: SystemNotificationMessage,
+  settings: BlogSettingsBundle | null,
+): NotificationRow | null {
   const adminIds = listRecipientUserIds(db, { adminsOnly: true })
   if (adminIds.length === 0) {
     return null
@@ -92,7 +97,7 @@ export function notifyAdmins(db: Database, message: SystemNotificationMessage): 
     },
     adminIds,
   )
-  queueNotificationEmail(db, row, adminIds)
+  queueNotificationEmail(db, row, adminIds, settings)
   return row
 }
 
@@ -101,6 +106,7 @@ export function sendDirectMessage(
   senderId: number,
   recipientId: number,
   input: { title: string; body: string },
+  settings: BlogSettingsBundle | null,
 ): NotificationRow {
   if (recipientId === senderId) {
     throw new DomainError('BAD_REQUEST', descriptorFor('notifications.error.selfDirect'))
@@ -111,7 +117,7 @@ export function sendDirectMessage(
   const row = createAndFanOut(db, { kind: 'direct', senderId, replyable: true, title: input.title, body: input.body }, [
     recipientId,
   ])
-  queueNotificationEmail(db, row, [recipientId])
+  queueNotificationEmail(db, row, [recipientId], settings)
   return row
 }
 
@@ -263,6 +269,7 @@ export async function replyToThread(
   db: Database,
   viewer: SessionUser,
   input: { threadId: number; body: string },
+  settings: BlogSettingsBundle | null,
 ): Promise<{ message: ThreadMessageDto; threadId: number }> {
   const userId = Number(viewer.id)
   const messages = await loadThread(db, input.threadId)
@@ -299,7 +306,7 @@ export async function replyToThread(
     fanOutRecipients,
     readRecipientIds !== undefined ? { readRecipientIds } : undefined,
   )
-  queueNotificationEmail(db, row, recipients)
+  queueNotificationEmail(db, row, recipients, settings)
   return {
     message: {
       id: String(row.id),

@@ -18,6 +18,7 @@ import {
 } from '@kobato/server/domains/identity/verification-tokens'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -77,7 +78,7 @@ async function auditRowsFor(action: string) {
 }
 
 function flowCtx(session: BlogSession): AuthFlowContext {
-  return { db, session, clientAddress: CLIENT, request: request() }
+  return { db, session, clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() }
 }
 
 function request(): Request {
@@ -133,13 +134,13 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     await seedUser({ email: 'a@example.com' })
 
     await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'a@example.com',
       resetDeps,
     )
 
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'a@example.com',
       resetDeps,
     )
@@ -155,13 +156,19 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     await seedUser({ email: 'a@example.com' })
 
     await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'a@example.com',
       resetDeps,
     )
 
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: '198.51.100.9', request: request() },
+      {
+        db,
+        session: makeSession(),
+        clientAddress: '198.51.100.9',
+        request: request(),
+        settings: getBlogSettingsBundleSync(),
+      },
       'a@example.com',
       resetDeps,
     )
@@ -173,7 +180,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
 
   it('skips the per-email bucket when the form has no email', async () => {
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       '',
       resetDeps,
     )
@@ -187,7 +194,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     const userId = await seedUser({ email: 'vis@example.com' })
 
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'vis@example.com',
       resetDeps,
     )
@@ -225,7 +232,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     await seedUser({ email: 'vis@example.com' })
 
     await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'vis@example.com',
       resetDeps,
     )
@@ -237,7 +244,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
 
   it('stays silent for an unknown email (enumeration-safe)', async () => {
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'ghost@example.com',
       resetDeps,
     )
@@ -252,7 +259,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     await seedUser({ email: 'gone@example.com', deletedAt: new Date() })
 
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'gone@example.com',
       resetDeps,
     )
@@ -267,7 +274,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     hasApprovedComments.mockResolvedValue(false)
 
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'anon@example.com',
       resetDeps,
     )
@@ -286,7 +293,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     hasApprovedComments.mockResolvedValue(true)
 
     const result = await requestPasswordReset(
-      { db, session: makeSession({}), clientAddress: CLIENT, request: request() },
+      { db, session: makeSession(), clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() },
       'anon@example.com',
       resetDeps,
     )

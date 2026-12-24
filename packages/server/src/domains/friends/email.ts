@@ -2,14 +2,15 @@ import type { FriendRow } from '@kobato/db/sqlite/types'
 import type { AdminNotificationRow } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import type { SendResult } from '@kobato/server/infra/email/types'
 
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { sendAdminNotification } from '@kobato/server/infra/email/admin-notification'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { emailTranslator } from '@kobato/server/infra/email/translator'
 import { createElement } from 'react'
 
-export async function sendNewFriendApplication(friend: FriendRow): Promise<SendResult> {
-  const siteIdentity = requireSettingsSection('siteIdentity')
+export async function sendNewFriendApplication(
+  friend: FriendRow,
+  siteIdentity: { website: string },
+): Promise<SendResult> {
   const t = emailTranslator()
   const rows: AdminNotificationRow[] = [
     { label: t.format('email.friendApplication.rowWebsite'), value: friend.website },

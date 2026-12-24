@@ -17,7 +17,7 @@ const CONSUMING_TREES = [
 
 const KOBATO_ENTRY_SERVER_SEAM: readonly string[] = [
   '@kobato/server/bootstrap/start-kobato',
-  '@kobato/server/floor/settings/snapshot',
+  '@kobato/server/infra/settings-holder',
   '@kobato/server/http/middlewares/cache',
   '@kobato/server/infra/distribution/layout',
 ]

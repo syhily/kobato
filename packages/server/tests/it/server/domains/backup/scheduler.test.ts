@@ -27,7 +27,7 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 const lifecycle = await import('@kobato/server/infra/lifecycle')
 const hooksBeforeScheduler = lifecycle.__getLifecycleContainer().hooks.length
 const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
-const { rescheduleBackup } = await import('@kobato/server/domains/backup/scheduler')
+const { rescheduleBackup } = await import('@kobato/server/bootstrap/schedulers/backup-scheduler')
 const hooksRegisteredByTheScheduler = lifecycle.__getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
 
 const { getTestDb, getTestDatabaseHandle } = await import('@kobato/server/tests/utils/integration-db')

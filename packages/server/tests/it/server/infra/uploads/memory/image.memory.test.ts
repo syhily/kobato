@@ -185,6 +185,7 @@ describe('image upload memory', () => {
         uploader: { id: idFromString(auth.userId), name: 'Admin' },
         maxBytes: IMAGE_MAX_BYTES,
         jpegQuality: JPEG_QUALITY,
+        locale: 'zh-CN',
       })
     })
     const extraLiveDomain = domain.peakLive - domainBaseline.liveBytes

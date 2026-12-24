@@ -14,6 +14,7 @@ import { flushAccessLog } from '@kobato/server/domains/analytics/batcher'
 import { flushPageViews } from '@kobato/server/domains/analytics/service'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAccessEvents, closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -31,7 +32,7 @@ async function track(
   target: EntityTarget | null,
   options?: TrackPageViewOptions,
 ): Promise<string | null> {
-  const id = trackPageView(facts, target, options)
+  const id = trackPageView(facts, target, { ...options, settings: getBlogSettingsBundleSync() })
   await flushTrackedEvents()
   return id
 }

@@ -1,9 +1,9 @@
 import type { BlogSettingsBundle, CustomQuote, DailyQuoteSource } from '@kobato/api/floor/settings/types'
 
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
+import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { LOCAL_QUOTES } from '@kobato/server/render/calendar/local-quotes'
 import { format } from 'date-fns'
 import z from 'zod'

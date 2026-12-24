@@ -27,13 +27,14 @@ export async function setFontSlot(
   slot: FontSlot,
   fontIds: readonly string[],
   updatedBy: number | null,
+  settings: import('@kobato/api/floor/settings/types').BlogSettingsBundle | null,
 ): Promise<void> {
   const current = await readCurrentFonts(db)
   const next: FontsSettings = {
     ...current,
     [slot]: [...fontIds],
   }
-  await updateBlogSettingsSection(db, 'fonts', next, updatedBy)
+  await updateBlogSettingsSection(db, 'fonts', next, updatedBy, { currentBundle: settings })
 }
 
 export async function deleteFont(db: Database, fontId: string): Promise<FontRow> {

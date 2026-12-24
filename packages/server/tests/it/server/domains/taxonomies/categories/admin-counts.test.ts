@@ -1,5 +1,6 @@
 import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -169,7 +170,11 @@ describe('listCategoriesForAdmin', () => {
     const list = await listCategoriesForAdmin(db, {})
     expect(list.categories.find((c) => c.name === 'Tech')?.postCount).toBe(1)
 
-    const updated = await upsertAdminCategory(db, { id: cat.id, name: 'Tech', cover: '', description: '' })
+    const updated = await upsertAdminCategory(
+      db,
+      { id: cat.id, name: 'Tech', cover: '', description: '' },
+      getBlogSettingsBundleSync(),
+    )
     expect(updated.postCount).toBe(1)
   })
 })

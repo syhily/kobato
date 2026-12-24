@@ -18,6 +18,7 @@ import { contentRedirectSignalSchema, isContentRedirectSignal } from '@kobato/ap
 import { listingPageLoaderDataSchema } from '@kobato/api/floor/catalog/schema'
 import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
 import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { parseThemeCookie } from '@kobato/api/floor/settings/presentation'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { contentContract } from '@kobato/api/rpc/public/content'
@@ -38,7 +39,6 @@ import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
 import { listAllCategories } from '@kobato/server/domains/taxonomies/categories/query'
 import { getTagsByNames, listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { loadDetailPageCritical, loadCommentsAndItems } from '@kobato/server/http/pipelines/comments'
@@ -158,7 +158,12 @@ async function scopedPostsListing({
   return listingPipeline(db, {
     rawNum: num,
     totalPosts: await countPublicPosts(db, filters),
-    fetchPage: ({ pageNum, limit, offset }) => listPublicPostCardsPaginated(db, pageNum, limit, { ...filters, offset }),
+    fetchPage: ({ pageNum, limit, offset }) =>
+      listPublicPostCardsPaginated(db, pageNum, limit, {
+        ...filters,
+        offset,
+        openGraph: settings?.assets?.branding?.openGraph,
+      }),
     rootPath,
     metadata: { likes: true, views: true, comments: false },
     title,
@@ -341,7 +346,7 @@ async function loadPostDetailEntry(
   const target: EntityTarget = { type: 'post', ownerId: idFromString(preview.post.id) }
 
   const sidebar = sidebarSelection({
-    settings: requireSettingsSection('sidebar', context.settings),
+    settings: requireBlogSettingsSection('sidebar', context.settings),
     scope: `post:${preview.sourcePost.id}`,
     now: new Date(),
     localization: context.localization,
@@ -455,7 +460,7 @@ const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
 
 const commentsByKey = impl.comments.byKey.handler(async ({ input, context }) => {
   const target = await resolveEntityTargetByKey(context.db, input.pageKey)
-  return loadCommentsAndItems(context.db, context.session, target)
+  return loadCommentsAndItems(context.db, context.session, target, context.settings)
 })
 
 export const publicContentRouter = impl.router({

@@ -6,7 +6,6 @@ import {
   searchRootPath,
   trimSiteSuffix,
 } from '@kobato/server/domains/publishing/model'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 describe('server/domains/publishing/urls — canonicalPostPath', () => {
@@ -71,35 +70,33 @@ describe('server/domains/publishing/urls — entityCommentUrl', () => {
   const website = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.website
 
   it('joins the configured website with the permalink and a trailing slash', () => {
-    expect(entityCommentUrl('post', 'hello-world')).toBe(`${website}/posts/hello-world/`)
+    expect(entityCommentUrl(website, 'post', 'hello-world')).toBe(`${website}/posts/hello-world/`)
   })
 
   it('joins page permalinks the same way', () => {
-    expect(entityCommentUrl('page', 'about')).toBe(`${website}/about/`)
+    expect(entityCommentUrl(website, 'page', 'about')).toBe(`${website}/about/`)
   })
 })
 
 describe('server/domains/publishing/urls — trimSiteSuffix', () => {
-  const siteTitle = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
+  const siteIdentity = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
+  const siteTitle = siteIdentity.title
 
   it('strips the ` - <site title>` suffix', () => {
-    expect(trimSiteSuffix(`Hello - ${siteTitle}`)).toBe('Hello')
+    expect(trimSiteSuffix(`Hello - ${siteTitle}`, siteIdentity)).toBe('Hello')
   })
 
   it('strips the suffix built with a custom title separator', () => {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, titleSeparator: '｜' },
-    })
-    expect(trimSiteSuffix(`Hello ｜ ${siteTitle}`)).toBe('Hello')
-    expect(trimSiteSuffix(`Hello - ${siteTitle}`)).toBe(`Hello - ${siteTitle}`)
+    const custom = { ...siteIdentity, titleSeparator: '｜' }
+    expect(trimSiteSuffix(`Hello ｜ ${siteTitle}`, custom)).toBe('Hello')
+    expect(trimSiteSuffix(`Hello - ${siteTitle}`, custom)).toBe(`Hello - ${siteTitle}`)
   })
 
   it('leaves titles without the suffix untouched', () => {
-    expect(trimSiteSuffix('Hello world')).toBe('Hello world')
+    expect(trimSiteSuffix('Hello world', siteIdentity)).toBe('Hello world')
   })
 
   it('maps null to the empty string', () => {
-    expect(trimSiteSuffix(null)).toBe('')
+    expect(trimSiteSuffix(null, siteIdentity)).toBe('')
   })
 })

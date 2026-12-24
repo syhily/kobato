@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { listSitemapEntityRows } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
+import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 function escapeXml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

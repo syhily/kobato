@@ -9,7 +9,6 @@ import { establishLoginSession } from '@kobato/server/domains/identity/primitive
 import { invalidateSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { type AuthFlowResult, authFlowError } from '@kobato/server/domains/identity/shared'
 import { refreshBlogSettings, buildInstallSectionRows } from '@kobato/server/domains/settings/service'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface SignUpAdminSeed {
@@ -52,7 +51,7 @@ export async function signUpInitialAdminWithSession(
     name,
     email,
     hashedPassword,
-    link: getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
+    link: '',
     sections: seedRows.rows.map((row) => ({ scope: row.scope, data: row.payload })),
   })
   if (!admin) {

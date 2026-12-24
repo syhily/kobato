@@ -19,14 +19,18 @@ const list = impl.list.handler(({ input, context }) => listCategoriesForAdmin(co
 
 const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) => {
   const id = input.id !== undefined ? idFromString(input.id) : undefined
-  const category = await upsertAdminCategory(context.db, {
-    id,
-    name: input.name,
-    slug: input.slug,
-    cover: input.cover,
-    og: input.og,
-    description: input.description ?? '',
-  })
+  const category = await upsertAdminCategory(
+    context.db,
+    {
+      id,
+      name: input.name,
+      slug: input.slug,
+      cover: input.cover,
+      og: input.og,
+      description: input.description ?? '',
+    },
+    context.settings,
+  )
   recordAuditEventFromContext(context, {
     action: id === undefined ? auditActions.created : auditActions.updated,
     resourceType: 'category',

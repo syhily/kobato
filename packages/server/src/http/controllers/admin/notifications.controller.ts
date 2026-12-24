@@ -7,10 +7,16 @@ import { implementForAccess } from '@kobato/server/http/orpc-base'
 const impl = implementForAccess(adminNotificationsContract, 'admin')
 
 const sendDirect = impl.sendDirect.handler(({ input, context }) => {
-  const row = sendDirectMessage(context.db, idFromString(context.viewer.id), idFromString(input.userId), {
-    title: input.title,
-    body: input.body,
-  })
+  const row = sendDirectMessage(
+    context.db,
+    idFromString(context.viewer.id),
+    idFromString(input.userId),
+    {
+      title: input.title,
+      body: input.body,
+    },
+    context.settings,
+  )
   recordAuditEventFromContext(context, {
     action: 'notification_direct_created',
     resourceType: 'notification',

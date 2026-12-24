@@ -13,11 +13,11 @@ import {
 } from '@kobato/server/domains/identity/csrf'
 import { resolveSessionContext } from '@kobato/server/domains/identity/primitives'
 import { commitSessionWithMaxAge, SESSION_COOKIE_NAME } from '@kobato/server/domains/identity/session-storage'
-import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { serverConfig } from '@kobato/server/infra/config'
 import { parseCookieValue } from '@kobato/server/infra/http/cookie'
+import { createLazyAppSnapshot } from '@kobato/server/infra/settings-holder'
 import { defineMiddleware } from 'hono/handler'
 import { randomBytes } from 'node:crypto'
 
@@ -35,10 +35,9 @@ export async function deriveRequestContext(input: {
   const { request } = input
   const db = getDb()
 
-  const sessionCtx = await resolveSessionContext(db, request)
-
   const rawUrl = new URL(request.url)
   const appSnapshot = createLazyAppSnapshot()
+  const sessionCtx = await resolveSessionContext(db, request, appSnapshot().settings)
   const requestContext: HandlerContext = {
     request,
     responseHeaders: new Headers(),
@@ -108,7 +107,11 @@ export function createRequestContextMiddleware(options: RequestContextMiddleware
     if (derived.isSessionDirty()) {
       const routeTookOver = c.res.headers.getSetCookie().some((v) => v.startsWith(`${SESSION_COOKIE_NAME}=`))
       if (!routeTookOver) {
-        const setCookie = await commitSessionWithMaxAge(requestContext.db, requestContext.session)
+        const setCookie = await commitSessionWithMaxAge(
+          requestContext.db,
+          requestContext.session,
+          requestContext.settings,
+        )
         c.header('Set-Cookie', setCookie, { append: true })
       }
     }

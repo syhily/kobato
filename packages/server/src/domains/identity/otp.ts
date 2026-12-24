@@ -191,6 +191,7 @@ export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redire
   }
 
   const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
+    settings: ctx.settings,
     authMethod: 'otp',
   })
   return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }

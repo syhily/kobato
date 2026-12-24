@@ -1,9 +1,11 @@
 import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { CategoryRow } from '@kobato/db/sqlite/types'
 import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
 import type { UpsertCategoryInputs } from '@kobato/server/domains/taxonomies/categories/projection'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { countPostsByTaxonomy } from '@kobato/db/sqlite/operations/content/post-taxonomy'
 import {
@@ -20,20 +22,23 @@ import {
   deleteUnusedTaxonomy,
   taxonomyNotFound,
 } from '@kobato/server/domains/taxonomies/shared'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
-function categoryOgTarget(row: CategoryRow): OgWarmTarget {
+function categoryOgTarget(row: CategoryRow, settings: BlogSettingsBundle | null): OgWarmTarget {
   return {
     slug: `cat-${row.slug}`,
     title: row.name,
-    summary: row.description || requireSettingsSection('siteIdentity').description,
+    summary: row.description || requireBlogSettingsSection('siteIdentity', settings).description,
     cover: row.cover,
   }
 }
 
-export async function upsertAdminCategory(db: Database, input: UpsertCategoryInputs): Promise<AdminCategoryDto> {
+export async function upsertAdminCategory(
+  db: Database,
+  input: UpsertCategoryInputs,
+  settings: BlogSettingsBundle | null,
+): Promise<AdminCategoryDto> {
   const slug = resolveSlug(input.slug, input.name, { entity: 'taxonomy' })
 
   const values = {
@@ -47,7 +52,7 @@ export async function upsertAdminCategory(db: Database, input: UpsertCategoryInp
   if (input.id === undefined) {
     await assertUniqueTaxonomyNameAndSlug(db, 'category', { name: input.name, slug })
     const row = await insertCategory(db, values)
-    invalidateContent({ entity: 'category' }, categoryOgTarget(row))
+    invalidateContent({ entity: 'category' }, categoryOgTarget(row, settings))
     const counts = await countPostsByTaxonomy(db, { kind: 'category', gate: 'admin', name: row.name })
     return toAdminCategoryDto(row, counts.get(row.name) ?? 0)
   }
@@ -61,7 +66,7 @@ export async function upsertAdminCategory(db: Database, input: UpsertCategoryInp
   if (updated === null) {
     throw taxonomyNotFound('category')
   }
-  invalidateContent({ entity: 'category' }, categoryOgTarget(updated))
+  invalidateContent({ entity: 'category' }, categoryOgTarget(updated, settings))
   const counts = await countPostsByTaxonomy(db, { kind: 'category', gate: 'admin', name: updated.name })
   return toAdminCategoryDto(updated, counts.get(updated.name) ?? 0)
 }

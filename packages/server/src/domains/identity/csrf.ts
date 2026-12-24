@@ -1,6 +1,6 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { serverConfig } from '@kobato/server/infra/config'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
@@ -61,8 +61,7 @@ export function validateCsrfToken(session: BlogSession, headerValue: string | nu
   return timingSafeEqual(expectedBuf, headerBuf)
 }
 
-export function isPathExempt(path: string): boolean {
-  const exemptPaths = getBlogSettingsBundleSync()?.security?.csrf.exemptPaths ?? []
+export function isPathExempt(path: string, exemptPaths: readonly string[] = []): boolean {
   return exemptPaths.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
 }
 
@@ -70,8 +69,8 @@ const log = getLogger('auth.csrf')
 
 let csrfDisabledWarned = false
 
-export function isCsrfValidationSkipped(): boolean {
-  const enabled = getBlogSettingsBundleSync()?.security?.csrf.enabled ?? true
+export function isCsrfValidationSkipped(settings: BlogSettingsBundle | null | undefined): boolean {
+  const enabled = settings?.security?.csrf.enabled ?? true
   if (enabled) {
     return false
   }

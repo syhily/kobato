@@ -1,4 +1,4 @@
-import type { AssetsSettings, StorageDriver } from '@kobato/api/floor/settings/types'
+import type { AssetsSettings, BlogSettingsBundle, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
@@ -11,6 +11,7 @@ import {
   type StorageMigrationStatus,
   type StorageMigrationVerification,
 } from '@kobato/api/contracts/admin/storage'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { assetsStorageSchema } from '@kobato/api/floor/settings/sections/assets'
 import {
   cancelStorageMigrationRow,
@@ -24,7 +25,6 @@ import {
   upsertStorageMigrationRow,
 } from '@kobato/db/sqlite/operations/system/storage'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -226,7 +226,11 @@ function serializeStorageConfig(config: S3TargetConfig): string {
   return JSON.stringify({ ...config, secretAccessKey: encryptIfNeeded(config.secretAccessKey ?? '') })
 }
 
-export async function startStorageMigration(db: Database, input: StartMigrationInput): Promise<StorageMigrationStatus> {
+export async function startStorageMigration(
+  db: Database,
+  input: StartMigrationInput,
+  settings: BlogSettingsBundle | null,
+): Promise<StorageMigrationStatus> {
   if (migrationState.running !== null) {
     throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationRunning'))
   }
@@ -242,7 +246,7 @@ export async function startStorageMigration(db: Database, input: StartMigrationI
       throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationUnfinished'))
     }
 
-    const currentStorage = requireSettingsSection('assets').storage
+    const currentStorage = requireBlogSettingsSection('assets', settings).storage
     const s3Active = currentStorage.enabled
     sourceConfig = s3Active ? { ...currentStorage } : null
 
@@ -292,7 +296,7 @@ export async function startStorageMigration(db: Database, input: StartMigrationI
     throw error
   }
 
-  launch(db, direction, sourceConfig, targetConfig, null, handle)
+  launch(db, direction, sourceConfig, targetConfig, null, handle, settings)
   return rowToStatus(await readRow(db))
 }
 
@@ -309,7 +313,10 @@ export async function cancelStorageMigration(db: Database): Promise<StorageMigra
   return rowToStatus(await readRow(db))
 }
 
-export async function resumeStorageMigration(db: Database): Promise<StorageMigrationStatus> {
+export async function resumeStorageMigration(
+  db: Database,
+  settings: BlogSettingsBundle | null,
+): Promise<StorageMigrationStatus> {
   if (migrationState.running !== null) {
     throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationRunning'))
   }
@@ -338,8 +345,9 @@ export async function resumeStorageMigration(db: Database): Promise<StorageMigra
   }
 
   const sourceConfig =
-    readSourceConfig(row) ?? (row.direction === 'local-to-s3' ? null : requireSettingsSection('assets').storage)
-  launch(db, row.direction, sourceConfig, readTargetConfig(row), row.cursor, handle)
+    readSourceConfig(row) ??
+    (row.direction === 'local-to-s3' ? null : requireBlogSettingsSection('assets', settings).storage)
+  launch(db, row.direction, sourceConfig, readTargetConfig(row), row.cursor, handle, settings)
   return rowToStatus(await readRow(db))
 }
 
@@ -350,9 +358,10 @@ function launch(
   targetConfig: S3TargetConfig | null,
   cursor: string | null,
   handle: RunningHandle,
+  settings: BlogSettingsBundle | null,
 ): void {
   handle.runId = startJobRun('storage-migration', 'manual')
-  handle.promise = runMigration(db, direction, sourceConfig, targetConfig, cursor, handle)
+  handle.promise = runMigration(db, direction, sourceConfig, targetConfig, cursor, handle, settings)
     .catch((error) => {
       log.error('Storage migration crashed', { error: String(error) })
     })
@@ -410,6 +419,7 @@ async function runMigration(
   targetConfig: S3TargetConfig | null,
   resumeCursor: string | null,
   handle: RunningHandle,
+  settings: BlogSettingsBundle | null,
 ): Promise<void> {
   const counters = { copiedObjects: 0, copiedBytes: 0, skippedObjects: 0 }
   const progress = { cursor: resumeCursor }
@@ -431,7 +441,7 @@ async function runMigration(
 
     await persistPhase(db, 'switching')
     throwIfCancelled(handle)
-    await switchStorage(db, endpoints)
+    await switchStorage(db, endpoints, settings)
 
     await persistPhase(db, 'catching-up')
     await catchUp(db, endpoints.source, endpoints.target, counters, handle)
@@ -625,9 +635,13 @@ async function catchUp(
   }
 }
 
-async function switchStorage(db: Database, endpoints: ResolvedEndpoints): Promise<void> {
+async function switchStorage(
+  db: Database,
+  endpoints: ResolvedEndpoints,
+  settings: BlogSettingsBundle | null,
+): Promise<void> {
   if (endpoints.direction === 's3-to-local') {
-    const current = requireSettingsSection('assets')
+    const current = requireBlogSettingsSection('assets', settings)
     await requireHooks().persistFlippedStorage(db, { ...current.storage, enabled: false })
     await flipDriverColumns(db, endpoints, 's3', 'local')
     await requireHooks().flipBrandingDrivers(db, 's3', 'local')

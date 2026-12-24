@@ -15,7 +15,7 @@ import {
   buildInstallSectionRows,
   seedInstallSections,
 } from '@kobato/server/domains/settings/service'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -93,7 +93,7 @@ describe('observability runtime re-arm after an HMR settings-snapshot loss', () 
     await hydrateBlogSettings(db)
     expect(getBlogSettingsBundleSync()?.observability?.observability.enabled).toBe(true)
 
-    await syncObservabilityRuntime()
+    await syncObservabilityRuntime(getBlogSettingsBundleSync())
 
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(1)
     expect(getObservabilityRuntimeStatus().phase).toBe('running')
@@ -102,7 +102,7 @@ describe('observability runtime re-arm after an HMR settings-snapshot loss', () 
   it('is inert when the snapshot is empty and nothing hydrates first (the pre-fix hazard)', async () => {
     seedSettings(VERIFIED)
 
-    await syncObservabilityRuntime()
+    await syncObservabilityRuntime(getBlogSettingsBundleSync())
 
     expect(runtimeMock.startTraceRuntime).not.toHaveBeenCalled()
     expect(runtimeMock.stopTraceRuntime).not.toHaveBeenCalled()
@@ -117,14 +117,14 @@ describe('observability runtime re-arm after an HMR settings-snapshot loss', () 
   it('re-hydrates on every call: a second boot cycle still arms', async () => {
     seedSettings(VERIFIED)
     await hydrateBlogSettings(db)
-    await syncObservabilityRuntime()
+    await syncObservabilityRuntime(getBlogSettingsBundleSync())
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(1)
 
     resetBlogSettingsForTests()
     expect(getBlogSettingsBundleSync()).toBeNull()
 
     await hydrateBlogSettings(db)
-    await syncObservabilityRuntime()
+    await syncObservabilityRuntime(getBlogSettingsBundleSync())
     expect(getObservabilityRuntimeStatus().phase).toBe('running')
     expect(runtimeMock.startTraceRuntime).toHaveBeenCalledTimes(1)
   })

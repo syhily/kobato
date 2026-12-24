@@ -28,12 +28,12 @@ export const AVATAR_REPRESENTATION = {
 const AVATAR_IP_RATE_BUCKET = { windowSeconds: 60, maxAttempts: 3000 }
 const AVATAR_RATE_BUCKET = { windowSeconds: 1, maxAttempts: 5 }
 
-function avatarRedirect(): ResourceRedirect {
-  return { kind: 'redirect', location: defaultAvatarPath(), cacheControl: null }
+function avatarRedirect(context: HandlerContext): ResourceRedirect {
+  return { kind: 'redirect', location: defaultAvatarPath(context.settings), cacheControl: null }
 }
 
-const findAvatar = impl.find.use(resourceRateLimit).handler(async ({ input }) => {
-  const hash = await resolveAvatarForEmail(input.email)
+const findAvatar = impl.find.use(resourceRateLimit).handler(async ({ input, context }) => {
+  const hash = await resolveAvatarForEmail(input.email, context.settings)
   return { avatar: avatarImageUrl(hash) }
 })
 
@@ -43,11 +43,11 @@ async function avatarImageAnswer(input: AvatarImageInput, context: HandlerContex
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'error.api.rateLimited')
   }
   if (input.hash === '') {
-    return avatarRedirect()
+    return avatarRedirect(context)
   }
-  const avatar = await serveAvatar(context.db, input.hash, resolveAvatarSize(input.size))
+  const avatar = await serveAvatar(context.db, input.hash, resolveAvatarSize(input.size), context.settings)
   if (avatar.kind === 'redirect') {
-    return avatarRedirect()
+    return avatarRedirect(context)
   }
   return resourceAnswer(
     {

@@ -18,7 +18,6 @@ import {
   truncateFailureMessage,
   webmentionBackoffMs,
 } from '@kobato/server/domains/engagement/webmentions/queue-run'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 
@@ -29,20 +28,24 @@ export const OUTBOX_MAX_ATTEMPTS = 5
 
 const MAX_RESPONSE_BYTES = 16 * 1024
 
-function senderUa(): string {
-  const website = requireSettingsSection('siteIdentity').website
+function senderUa(website: string): string {
   return `Kobato Webmention Sender (+${website})`
 }
 
 export type SendResult = { kind: 'ok' } | { kind: 'rejected'; status: number } | { kind: 'retry'; error: string }
 
-async function sendWebmention(endpoint: string, sourceUrl: string, targetUrl: string): Promise<SendResult> {
+async function sendWebmention(
+  endpoint: string,
+  sourceUrl: string,
+  targetUrl: string,
+  website: string,
+): Promise<SendResult> {
   const result = await safeFetch(endpoint, {
     method: 'POST',
     maxBytes: MAX_RESPONSE_BYTES,
     operation: 'webmentions.send',
     headers: {
-      'User-Agent': senderUa(),
+      'User-Agent': senderUa(website),
       'Content-Type': 'application/x-www-form-urlencoded',
       Accept: '*/*',
     },
@@ -62,9 +65,11 @@ export interface OutboxHooks {
   send: (endpoint: string, sourceUrl: string, targetUrl: string) => Promise<SendResult>
 }
 
-const REAL_HOOKS: OutboxHooks = {
-  discover: (targetUrl) => discoverEndpoint(targetUrl, senderUa()),
-  send: (endpoint, sourceUrl, targetUrl) => sendWebmention(endpoint, sourceUrl, targetUrl),
+function defaultOutboxHooks(website: string): OutboxHooks {
+  return {
+    discover: (targetUrl) => discoverEndpoint(targetUrl, senderUa(website)),
+    send: (endpoint, sourceUrl, targetUrl) => sendWebmention(endpoint, sourceUrl, targetUrl, website),
+  }
 }
 
 async function scheduleRetry(db: Database, row: WebmentionOutboxRow, error: string): Promise<void> {
@@ -80,7 +85,8 @@ async function scheduleRetry(db: Database, row: WebmentionOutboxRow, error: stri
 export async function processWebmentionOutboxRow(
   db: Database,
   row: WebmentionOutboxRow,
-  hooks: OutboxHooks = REAL_HOOKS,
+  website = '',
+  hooks: OutboxHooks = defaultOutboxHooks(website),
 ): Promise<void> {
   let endpoint = row.endpoint
   if (endpoint === null) {
@@ -109,10 +115,14 @@ export async function processWebmentionOutboxRow(
   await scheduleRetry(db, row, result.error)
 }
 
-export async function runWebmentionOutboxBatch(db: Database, hooks: OutboxHooks = REAL_HOOKS): Promise<number> {
+export async function runWebmentionOutboxBatch(
+  db: Database,
+  website: string,
+  hooks: OutboxHooks = defaultOutboxHooks(website),
+): Promise<number> {
   return runDueRows({
     pick: () => pickDueWebmentionOutbox(db, new Date(), OUTBOX_BATCH_SIZE),
-    handleRow: (row) => processWebmentionOutboxRow(db, row, hooks),
+    handleRow: (row) => processWebmentionOutboxRow(db, row, website, hooks),
     log,
     rowThrewMessage: 'Webmention outbox row processing threw',
     onRowError: (row, error) =>

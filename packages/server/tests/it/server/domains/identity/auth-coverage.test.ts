@@ -38,6 +38,7 @@ import {
   verifyOtpToken,
 } from '@kobato/server/domains/identity/verification-tokens'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
@@ -517,7 +518,13 @@ describe('auth/otp-flow — handleOtpCancel', () => {
     session.set('otpFailCount', 2)
 
     const result = await handleOtpCancel(
-      { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
+      {
+        db,
+        session,
+        clientAddress: '127.0.0.1',
+        request: new Request('http://localhost/'),
+        settings: getBlogSettingsBundleSync(),
+      },
       '/admin',
     )
     expect(result.type).toBe('redirect')
@@ -536,7 +543,13 @@ describe('auth/otp-flow — handleCredentialLogin', () => {
   it('rejects an empty body with a Chinese error message', async () => {
     const session = await getRequestSession(db, new Request('http://localhost/'))
     const result = await handleCredentialLogin(
-      { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
+      {
+        db,
+        session,
+        clientAddress: '127.0.0.1',
+        request: new Request('http://localhost/'),
+        settings: getBlogSettingsBundleSync(),
+      },
       { email: '', password: '' },
       '/admin',
     )
@@ -549,7 +562,13 @@ describe('auth/otp-flow — handleCredentialLogin', () => {
   it('returns the invalid-credentials error when the user cannot be verified', async () => {
     const session = await getRequestSession(db, new Request('http://localhost/'))
     const result = await handleCredentialLogin(
-      { db, session, clientAddress: '127.0.0.1', request: new Request('http://localhost/') },
+      {
+        db,
+        session,
+        clientAddress: '127.0.0.1',
+        request: new Request('http://localhost/'),
+        settings: getBlogSettingsBundleSync(),
+      },
       { email: 'missing@example.com', password: 'whatever' },
       '/admin',
     )

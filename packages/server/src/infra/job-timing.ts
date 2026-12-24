@@ -1,6 +1,6 @@
 import { TZDate } from '@date-fns/tz'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { addDays, addMonths, isAfter } from 'date-fns'
 
 export function computeNextRun(

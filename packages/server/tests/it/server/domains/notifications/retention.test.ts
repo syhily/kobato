@@ -10,6 +10,7 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
 import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertArray, assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { count, eq } from 'drizzle-orm'
@@ -72,7 +73,13 @@ describe('notifications / retention prune', () => {
   it('never prunes unread rows, however old the message', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const row = sendDirectMessage(db, adminId, visitorId, { title: '旧消息', body: '没人读过' })
+    const row = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '旧消息', body: '没人读过' },
+      getBlogSettingsBundleSync(),
+    )
     backdateMessage(row.id, 400)
 
     expect(pruneNotifications(db, NOW)).toEqual({ recipientsPruned: 0, notificationsPruned: 0 })
@@ -83,8 +90,20 @@ describe('notifications / retention prune', () => {
   it('prunes read rows past the message window and keeps read rows inside it', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const aged = sendDirectMessage(db, adminId, visitorId, { title: '旧消息', body: '已读' })
-    const fresh = sendDirectMessage(db, adminId, visitorId, { title: '新消息', body: '已读' })
+    const aged = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '旧消息', body: '已读' },
+      getBlogSettingsBundleSync(),
+    )
+    const fresh = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '新消息', body: '已读' },
+      getBlogSettingsBundleSync(),
+    )
     backdateMessage(aged.id, OLD_DAYS)
     backdateMessage(fresh.id, INSIDE_DAYS)
     markRead(db, visitorId)
@@ -101,7 +120,13 @@ describe('notifications / retention prune', () => {
   it('prunes a message read after the window elapsed (age keys on the message)', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const row = sendDirectMessage(db, adminId, visitorId, { title: '旧消息', body: '很久之后才读' })
+    const row = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '旧消息', body: '很久之后才读' },
+      getBlogSettingsBundleSync(),
+    )
     backdateMessage(row.id, OLD_DAYS + 60)
     markRead(db, visitorId, [row.id])
 
@@ -123,7 +148,13 @@ describe('notifications / retention prune', () => {
   it('reclaims an aged message with no recipient rows', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const row = sendDirectMessage(db, adminId, visitorId, { title: '旧消息', body: '收件人没了' })
+    const row = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '旧消息', body: '收件人没了' },
+      getBlogSettingsBundleSync(),
+    )
     backdateMessage(row.id, OLD_DAYS)
     dropRecipients(row.id)
 
@@ -145,8 +176,8 @@ describe('notifications / retention prune', () => {
   it('reports counts that match the actual deletions', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const agedRead = sendDirectMessage(db, adminId, visitorId, { title: 'a', body: 'b' })
-    const agedUnread = sendDirectMessage(db, adminId, visitorId, { title: 'c', body: 'd' })
+    const agedRead = sendDirectMessage(db, adminId, visitorId, { title: 'a', body: 'b' }, getBlogSettingsBundleSync())
+    const agedUnread = sendDirectMessage(db, adminId, visitorId, { title: 'c', body: 'd' }, getBlogSettingsBundleSync())
     const broadcast = sendBroadcast(db, adminId, { title: 'e', body: 'f', replyable: false })
     backdateMessage(agedRead.id, OLD_DAYS)
     backdateMessage(agedUnread.id, OLD_DAYS)
@@ -165,7 +196,7 @@ describe('notifications / retention prune', () => {
   it('is idempotent across two consecutive runs', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const row = sendDirectMessage(db, adminId, visitorId, { title: 'a', body: 'b' })
+    const row = sendDirectMessage(db, adminId, visitorId, { title: 'a', body: 'b' }, getBlogSettingsBundleSync())
     backdateMessage(row.id, OLD_DAYS)
     markRead(db, visitorId, [row.id])
 
@@ -176,7 +207,7 @@ describe('notifications / retention prune', () => {
   it('carries both counts on the existing maintenance info line', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const row = sendDirectMessage(db, adminId, visitorId, { title: 'a', body: 'b' })
+    const row = sendDirectMessage(db, adminId, visitorId, { title: 'a', body: 'b' }, getBlogSettingsBundleSync())
     backdateMessage(row.id, OLD_DAYS)
     markRead(db, visitorId, [row.id])
 

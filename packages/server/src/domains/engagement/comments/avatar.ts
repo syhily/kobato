@@ -1,14 +1,15 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { DEFAULT_AVATAR_SIZE } from '@kobato/api/floor/assets/avatar'
 import { GRAVATAR_MIRROR_URLS, isAllowedMirrorUrl } from '@kobato/api/floor/assets/gravatar'
 import { encodedEmail } from '@kobato/api/floor/auth/security'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { findEmailById } from '@kobato/db/sqlite/operations/identity/user'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { AVATAR_STATUS, get, set, through } from '@kobato/server/infra/cache/registry'
 import { compressImage, imageWidth } from '@kobato/server/infra/image/compress'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -53,13 +54,13 @@ export function resolveAvatarSize(raw: string | undefined): number {
   return bucketAvatarSize(Math.min(MAX_AVATAR_SIZE, Math.max(MIN_AVATAR_SIZE, Math.trunc(parsed))))
 }
 
-export function defaultAvatarPath(): string {
-  const suffix = brandingVersionSuffix(getBlogSettingsBundleSync()?.assets?.branding?.defaultAvatar)
+export function defaultAvatarPath(settings?: BlogSettingsBundle | null): string {
+  const suffix = brandingVersionSuffix(settings?.assets?.branding?.defaultAvatar)
   return `/images/default-avatar.png${suffix}`
 }
 
-export function defaultAvatarUrl(): string {
-  return joinUrl(requireSettingsSection('siteIdentity').website, defaultAvatarPath())
+export function defaultAvatarUrl(settings: BlogSettingsBundle | null | undefined): string {
+  return joinUrl(requireBlogSettingsSection('siteIdentity', settings).website, defaultAvatarPath(settings))
 }
 
 function fetchErrorMessage(err: unknown): string {
@@ -76,16 +77,16 @@ const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 async function safeFetchAvatar(
   label: 'avatar' | 'avatar.qq' | 'avatar.github',
   initialLink: string,
-  options: SafeFetchOptions = {},
+  options: SafeFetchOptions & { settings?: BlogSettingsBundle | null } = {},
 ): Promise<ArrayBuffer | null> {
-  const { headers, allowRedirect = true } = options
+  const { headers, allowRedirect = true, settings } = options
   const result = await safeFetch(initialLink, {
     timeoutMs: FETCH_TIMEOUT_MS,
     maxRedirects: allowRedirect ? MAX_REDIRECT_HOPS : 0,
     maxBytes: MAX_AVATAR_BYTES,
     headers,
     operation: 'comments.avatar',
-    shouldFollowRedirect: (nextUrl) => nextUrl.toString() !== defaultAvatarUrl(),
+    shouldFollowRedirect: (nextUrl) => nextUrl.toString() !== defaultAvatarUrl(settings),
   })
   if (result.ok) {
     return result.body
@@ -98,21 +99,25 @@ async function safeFetchAvatar(
   return null
 }
 
-export async function fetchAvatarImage(hash: string, size: number): Promise<Buffer | null> {
-  const siteIdentity = requireSettingsSection('siteIdentity')
-  const comments = requireSettingsSection('comments')
+export async function fetchAvatarImage(
+  hash: string,
+  size: number,
+  settings: BlogSettingsBundle | null,
+): Promise<Buffer | null> {
+  const siteIdentity = requireBlogSettingsSection('siteIdentity', settings)
+  const comments = requireBlogSettingsSection('comments', settings)
   if (!isAllowedMirrorUrl(comments.comments.avatar.mirror)) {
     getLogger('avatar').warn('avatar mirror url rejected by ssrf guard')
     return null
   }
-  const defaultLink = defaultAvatarUrl()
+  const defaultLink = defaultAvatarUrl(settings)
   const initialLink = joinUrl(comments.comments.avatar.mirror, `${hash}?s=${size}&d=${encodeURIComponent(defaultLink)}`)
   const headers: Record<string, string> = {
     Accept: 'image/png',
     Referer: siteIdentity.website,
   }
 
-  const body = await safeFetchAvatar('avatar', initialLink, { headers, allowRedirect: true })
+  const body = await safeFetchAvatar('avatar', initialLink, { headers, allowRedirect: true, settings })
   if (body === null) {
     return null
   }
@@ -198,8 +203,12 @@ function parseGithubUserId(body: ArrayBuffer): number | null {
   }
 }
 
-export async function fetchGithubAvatarImage(email: string, size: number): Promise<Buffer | null> {
-  const token = requireSettingsSection('comments').comments.githubToken
+export async function fetchGithubAvatarImage(
+  email: string,
+  size: number,
+  settings: BlogSettingsBundle | null,
+): Promise<Buffer | null> {
+  const token = requireBlogSettingsSection('comments', settings).comments.githubToken
   if (!token) {
     return null
   }
@@ -239,16 +248,17 @@ export async function fetchGithubAvatarImage(email: string, size: number): Promi
 export async function fetchAvatarByChain(
   identity: { email: string | null; hash: string },
   size: number,
+  settings: BlogSettingsBundle | null,
 ): Promise<Buffer | null> {
-  const sources = requireSettingsSection('comments').comments.avatar.sources
+  const sources = requireBlogSettingsSection('comments', settings).comments.avatar.sources
   for (const source of sources) {
     let buffer: Buffer | null = null
     if (source === 'qq' && identity.email !== null) {
       buffer = await fetchQQAvatarImage(identity.email, size)
     } else if (source === 'github' && identity.email !== null) {
-      buffer = await fetchGithubAvatarImage(identity.email, size)
+      buffer = await fetchGithubAvatarImage(identity.email, size, settings)
     } else if (source === 'gravatar') {
-      buffer = await fetchAvatarImage(identity.hash, size)
+      buffer = await fetchAvatarImage(identity.hash, size, settings)
     }
     if (buffer !== null) {
       return buffer
@@ -257,16 +267,16 @@ export async function fetchAvatarByChain(
   return null
 }
 
-export async function resolveAvatarForEmail(email: string): Promise<string> {
+export async function resolveAvatarForEmail(email: string, settings: BlogSettingsBundle | null): Promise<string> {
   const hash = await encodedEmail(email)
-  const comments = requireSettingsSection('comments').comments
+  const comments = requireBlogSettingsSection('comments', settings).comments
   const prewarmable = comments.avatar.sources.some(
     (source) => (source === 'qq' && isQQEmail(email)) || (source === 'github' && comments.githubToken),
   )
   if (prewarmable) {
     const cached = await get('avatar', { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash }, avatarEntrySchema)
     if (cached === null) {
-      const buffer = await fetchAvatarByChain({ email, hash }, DEFAULT_AVATAR_SIZE_BUCKET)
+      const buffer = await fetchAvatarByChain({ email, hash }, DEFAULT_AVATAR_SIZE_BUCKET, settings)
       await set(
         'avatar',
         { size: DEFAULT_AVATAR_SIZE_BUCKET, email: hash },
@@ -303,7 +313,12 @@ export type ServedAvatar = { kind: 'png'; buffer: Buffer } | { kind: 'redirect' 
 
 const EMAIL_HASH_RE = /^([a-f0-9]{32}|[a-f0-9]{64})$/i
 
-export async function serveAvatar(db: Database, hash: string, size: number): Promise<ServedAvatar> {
+export async function serveAvatar(
+  db: Database,
+  hash: string,
+  size: number,
+  settings: BlogSettingsBundle | null,
+): Promise<ServedAvatar> {
   if (!isNumericUserId(hash) && !EMAIL_HASH_RE.test(hash)) {
     return { kind: 'redirect' }
   }
@@ -322,7 +337,7 @@ export async function serveAvatar(db: Database, hash: string, size: number): Pro
     }
   }
 
-  const buffer = await fetchAvatarByChain({ email, hash: canonical }, size)
+  const buffer = await fetchAvatarByChain({ email, hash: canonical }, size, settings)
   if (buffer === null) {
     await set('avatar', { size, email: canonical }, { status: AVATAR_STATUS.NO_AVATAR, buffer: null })
     return { kind: 'redirect' }

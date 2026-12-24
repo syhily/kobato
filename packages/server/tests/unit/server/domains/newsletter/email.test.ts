@@ -1,4 +1,6 @@
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture, parseMail } from '@kobato/server/tests/utils/capture-mail'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
@@ -32,7 +34,13 @@ describe('newsletter/email — sendConfirmSubscription', () => {
   it('renders the zh-CN subject and body (site title fallbacks)', async () => {
     setSiteLocale('zh-CN')
     try {
-      await sendConfirmSubscription('reader@example.com', CONFIRM_LINK, 24)
+      await sendConfirmSubscription(
+        'reader@example.com',
+        CONFIRM_LINK,
+        24,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+        requireBlogSettingsSection('newsletter', getBlogSettingsBundleSync()),
+      )
 
       const sent = await parseMail(mail)
       const title = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
@@ -51,7 +59,13 @@ describe('newsletter/email — sendConfirmSubscription', () => {
   it('renders the en-US subject and body when the site locale is English', async () => {
     setSiteLocale('en-US')
     try {
-      await sendConfirmSubscription('reader@example.com', CONFIRM_LINK, 24)
+      await sendConfirmSubscription(
+        'reader@example.com',
+        CONFIRM_LINK,
+        24,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+        requireBlogSettingsSection('newsletter', getBlogSettingsBundleSync()),
+      )
 
       const sent = await parseMail(mail)
       const title = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title

@@ -42,7 +42,9 @@ function requireSavedSite(context: AuthedHandlerContext): ObservabilitySettingsS
 function settingsWriter(context: AuthedHandlerContext) {
   const editorId = idFromString(context.viewer.id)
   return async (patch: { rumClientToken?: string; provisionedFingerprint?: string; verifiedFingerprint?: string }) => {
-    await updateBlogSettingsSection(context.db, 'observability', { observability: patch }, editorId)
+    await updateBlogSettingsSection(context.db, 'observability', { observability: patch }, editorId, {
+      currentBundle: context.settings,
+    })
   }
 }
 
@@ -108,7 +110,7 @@ const testConnection = impl.testConnection.handler(async ({ context }) => {
     })
   }
 
-  await syncObservabilityRuntime()
+  await syncObservabilityRuntime(context.settings)
   return {
     ok: true as const,
     version: result.version,
@@ -146,7 +148,7 @@ const provision = impl.provision.handler(async ({ context }) => {
     },
   })
 
-  await syncObservabilityRuntime()
+  await syncObservabilityRuntime(context.settings)
   return result
 })
 

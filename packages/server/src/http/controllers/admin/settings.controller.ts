@@ -20,6 +20,7 @@ const update = impl.update.handler(async ({ input, context }) => {
   const editorId = idFromString(context.viewer.id)
   const { bundle, warnings } = await updateBlogSettingsSection(context.db, input.section, input.payload, editorId, {
     isStorageMigrationActive: () => isStorageMigrationActive(context.db),
+    currentBundle: context.settings,
   })
   recordAuditEventFromContext(context, {
     action: 'settings_updated',

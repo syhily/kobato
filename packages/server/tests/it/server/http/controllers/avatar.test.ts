@@ -97,10 +97,10 @@ describe('avatarRouter.image', () => {
     serve.mockResolvedValue({ kind: 'redirect' })
     try {
       await callImage({ hash: 'abc', size: '256' })
-      expect(serve).toHaveBeenCalledWith(expect.anything(), 'abc', 256)
+      expect(serve.mock.calls[0]?.slice(1, 3)).toEqual(['abc', 256])
       serve.mockClear()
       await callImage({ hash: 'abc' })
-      expect(serve).toHaveBeenCalledWith(expect.anything(), 'abc', 128)
+      expect(serve.mock.calls[0]?.slice(1, 3)).toEqual(['abc', 128])
     } finally {
       serve.mockRestore()
     }

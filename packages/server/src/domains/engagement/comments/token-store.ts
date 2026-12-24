@@ -10,7 +10,6 @@ import {
   insertOneTimeToken,
   deleteOneTimeToken,
 } from '@kobato/db/sqlite/operations/identity/otp'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { randomUUID } from 'node:crypto'
 import z from 'zod'
@@ -33,7 +32,7 @@ export async function issueCommentToken(
   commentId: number | string,
   userId: number | string,
   pageKey: string,
-  ttlSeconds?: number,
+  ttlSeconds: number,
 ): Promise<string> {
   const token = randomUUID()
   const payload: CommentTokenPayload = {
@@ -42,7 +41,7 @@ export async function issueCommentToken(
     pageKey,
     createdAt: Date.now(),
   }
-  const ttl = ttlSeconds ?? requireSettingsSection('comments').comments.tokenTtlSeconds
+  const ttl = ttlSeconds
   await insertOneTimeToken(db, {
     key: `${TOKEN_KEY_PREFIX}${token}`,
     payload,

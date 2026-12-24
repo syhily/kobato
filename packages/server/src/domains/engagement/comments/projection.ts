@@ -1,4 +1,5 @@
 import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 import type { PendingCommentRow } from '@kobato/db/sqlite/operations/engagement/comment'
 import type { AdminComment, CommentAndUser, CommentItem } from '@kobato/server/domains/engagement/comments/types'
@@ -13,11 +14,14 @@ type _publicWireKeyParity = Assert<
   Equals<keyof z.output<typeof commentBaseDto>, keyof Omit<CommentAndUser, 'ua' | 'ip' | 'email'>>
 >
 
-export function toLatestComment(row: PendingCommentRow): LatestComment {
+export function toLatestComment(
+  row: PendingCommentRow,
+  siteIdentity: Pick<SiteIdentitySettings, 'title' | 'titleSeparator'>,
+): LatestComment {
   const slug = row.slug ?? ''
   const path = slug === '' ? '/' : `${entityPermalink(row.type, slug)}/`
   return {
-    title: trimSiteSuffix(row.title),
+    title: trimSiteSuffix(row.title, siteIdentity),
     author: row.author ?? '',
     authorLink: row.authorLink ?? '',
     permalink: `${path}#user-comment-${row.id}`,

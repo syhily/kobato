@@ -28,7 +28,7 @@ export async function sendMagicLink(
   }
 
   const { token } = issueSignInLinkToken(db, dbUser.id)
-  const origin = resolveSiteOrigin(request)
+  const origin = resolveSiteOrigin(request, ctx.settings)
   const link = `${origin}/admin/signin?action=magiclink&token=${encodeURIComponent(token)}&redirect_to=${encodeURIComponent(redirectTo)}`
 
   try {
@@ -81,6 +81,7 @@ export async function handleMagicLinkConsume(
 
   const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
     authMethod: 'magic-link',
+    settings: ctx.settings,
   })
   return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
 }

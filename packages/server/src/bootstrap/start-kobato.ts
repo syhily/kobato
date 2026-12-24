@@ -21,7 +21,6 @@ import {
   refreshBlogSettings,
   updateBlogSettingsSection,
 } from '@kobato/server/domains/settings/service'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
@@ -33,12 +32,13 @@ import {
   type RestartReplayStep,
 } from '@kobato/server/infra/lifecycle'
 import { getLogger, root } from '@kobato/server/infra/logger'
-import '@kobato/server/domains/analytics/geoip/scheduler'
-import '@kobato/server/domains/audit/scheduler'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
+import '@kobato/server/bootstrap/schedulers/audit-scheduler'
 import '@kobato/server/domains/identity/token-purge-scheduler'
-import '@kobato/server/domains/backup/scheduler'
+import '@kobato/server/bootstrap/schedulers/backup-scheduler'
 import '@kobato/server/domains/publishing/scheduled-publish'
-import '@kobato/server/domains/engagement/webmentions/scheduler'
+import '@kobato/server/bootstrap/schedulers/webmentions-scheduler'
 import '@kobato/server/infra/cache/kv-maintenance'
 import '@kobato/server/infra/db/maintenance'
 import '@kobato/server/infra/uploads/staged-uploads'
@@ -83,7 +83,7 @@ export const BOOT_STEPS: readonly BootStep[] = [
   },
   {
     name: 'observability-runtime',
-    run: () => syncObservabilityRuntime(),
+    run: () => syncObservabilityRuntime(getBlogSettingsBundleSync()),
   },
   {
     name: 'observability-provisioning',
@@ -91,14 +91,16 @@ export const BOOT_STEPS: readonly BootStep[] = [
       void upgradeObservabilityProvisioningAtBoot({
         site: getBlogSettingsBundleSync()?.observability?.observability ?? null,
         writeSettings: (patch) =>
-          updateBlogSettingsSection(ctx.db, 'observability', { observability: patch }, null).then(() => undefined),
+          updateBlogSettingsSection(ctx.db, 'observability', { observability: patch }, null, {
+            currentBundle: getBlogSettingsBundleSync(),
+          }).then(() => undefined),
       })
     },
   },
   {
     name: 'observability-retention',
     run: () => {
-      void syncObservabilityRetention()
+      void syncObservabilityRetention(getBlogSettingsBundleSync())
     },
   },
   {

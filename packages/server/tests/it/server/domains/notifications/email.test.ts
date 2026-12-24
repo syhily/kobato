@@ -13,6 +13,7 @@ import {
 } from '@kobato/server/domains/notifications/service'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertFormData, assertNumber, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -105,7 +106,7 @@ describe('notifications email — gating', () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
 
-    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '正文' })
+    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '正文' }, getBlogSettingsBundleSync())
     await settle()
 
     expect(fetchMock).not.toHaveBeenCalled()
@@ -117,7 +118,7 @@ describe('notifications email — gating', () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
 
-    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '正文' })
+    sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '正文' }, getBlogSettingsBundleSync())
     await settle()
 
     expect(fetchMock).not.toHaveBeenCalled()
@@ -130,7 +131,13 @@ describe('notifications email — direct and admin kinds', () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
 
-    sendDirectMessage(db, adminId, visitorId, { title: '私信标题', body: '你好 <script>alert(1)</script>' })
+    sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '私信标题', body: '你好 <script>alert(1)</script>' },
+      getBlogSettingsBundleSync(),
+    )
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     const body = sentMessage(0)
@@ -151,7 +158,7 @@ describe('notifications email — direct and admin kinds', () => {
     const secondAdminId = await seedUser('admin', 'admin2')
     const authorId = await seedUser('author', 'author')
 
-    const row = notifyAdmins(db, SYSTEM_NOTICE)
+    const row = notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())
     expect(row).not.toBeNull()
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
 
@@ -189,11 +196,22 @@ describe('notifications email — replies', () => {
   it('direct reply: exactly one email per other participant', async () => {
     const adminId = await seedUser('admin', 'admin')
     const visitorId = await seedUser('visitor', 'visitor')
-    const root = sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '第一条' })
+    const root = sendDirectMessage(
+      db,
+      adminId,
+      visitorId,
+      { title: '私信', body: '第一条' },
+      getBlogSettingsBundleSync(),
+    )
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     fetchMock.mockClear()
 
-    await replyToThread(db, viewer(visitorId, 'visitor', 'visitor'), { threadId: root.threadId, body: '回复' })
+    await replyToThread(
+      db,
+      viewer(visitorId, 'visitor', 'visitor'),
+      { threadId: root.threadId, body: '回复' },
+      getBlogSettingsBundleSync(),
+    )
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     expect(sentMessage(0).get('to')).toBe('admin-1@example.com')
@@ -209,7 +227,12 @@ describe('notifications email — replies', () => {
     await settle()
     expect(fetchMock).not.toHaveBeenCalled()
 
-    await replyToThread(db, viewer(visitorId, 'visitor', 'visitor'), { threadId: root.threadId, body: '想问问' })
+    await replyToThread(
+      db,
+      viewer(visitorId, 'visitor', 'visitor'),
+      { threadId: root.threadId, body: '想问问' },
+      getBlogSettingsBundleSync(),
+    )
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     expect(sentMessage(0).get('to')).toBe('admin-1@example.com')
@@ -224,7 +247,7 @@ describe('notifications email — failure isolation', () => {
     const visitorId = await seedUser('visitor', 'visitor')
     fetchMock.mockRejectedValue(new Error('ECONNREFUSED'))
 
-    const row = sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '正文' })
+    const row = sendDirectMessage(db, adminId, visitorId, { title: '私信', body: '正文' }, getBlogSettingsBundleSync())
 
     expect(row.threadId).toBe(row.id)
     expect(unreadCount(db, visitorId)).toBe(1)
@@ -242,7 +265,7 @@ describe('notifications email — failure isolation', () => {
     const secondAdminId = await seedUser('admin', 'admin2')
     fetchMock.mockRejectedValueOnce(new Error('ECONNREFUSED'))
 
-    notifyAdmins(db, SYSTEM_NOTICE)
+    notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
     const attempted = fetchMock.mock.calls.map((_, index) => assertString(sentMessage(index).get('to')))
@@ -266,7 +289,7 @@ describe('notifications email — failure isolation', () => {
     const rejectOnce = vi.spyOn(senderModule, 'sendEmail').mockRejectedValueOnce(new Error('bad address'))
 
     try {
-      notifyAdmins(db, SYSTEM_NOTICE)
+      notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())
 
       await vi.waitFor(() => expect(emailLogs('error')).toHaveLength(1))
       expect(emailLogs('error')[0]!.msg).toBe('failed to send notification email')
@@ -294,7 +317,7 @@ describe('notifications email — site locale at send time', () => {
     const visitorId = await seedUser('visitor', 'visitor')
     const title = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
 
-    sendDirectMessage(db, adminId, visitorId, { title: 'DM title', body: 'hello there' })
+    sendDirectMessage(db, adminId, visitorId, { title: 'DM title', body: 'hello there' }, getBlogSettingsBundleSync())
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     const body = sentMessage(0)
@@ -314,7 +337,7 @@ describe('notifications email — site locale at send time', () => {
     await seedUser('admin', 'admin')
     const title = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
 
-    notifyAdmins(db, SYSTEM_NOTICE)
+    notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     const body = sentMessage(0)
@@ -357,12 +380,16 @@ describe('notifications email — descriptor resolution', () => {
     const siteTitle = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
     const expected = DESCRIPTOR_EMAIL_BY_LOCALE[locale]
 
-    const row = notifyAdmins(db, {
-      titleKey: 'notification.job.failed.title',
-      titleParams: { taskKey: 'backup' },
-      bodyKey: 'notification.job.failed.body',
-      bodyParams: { taskKey: 'backup', hasError: 'yes', error: 'DISK FULL' },
-    })!
+    const row = notifyAdmins(
+      db,
+      {
+        titleKey: 'notification.job.failed.title',
+        titleParams: { taskKey: 'backup' },
+        bodyKey: 'notification.job.failed.body',
+        bodyParams: { taskKey: 'backup', hasError: 'yes', error: 'DISK FULL' },
+      },
+      getBlogSettingsBundleSync(),
+    )!
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     expect(row.title).toBe(STORED_FALLBACK_TITLE)
@@ -408,6 +435,7 @@ describe('notifications email — descriptor resolution', () => {
       db,
       row,
       adminRows.map((entry) => entry.id),
+      getBlogSettingsBundleSync(),
     )
 
     const body = sentMessage(0)
@@ -421,12 +449,16 @@ describe('notifications email — descriptor resolution', () => {
     setSiteLocale('en-US')
     await seedUser('admin', 'admin')
 
-    const row = notifyAdmins(db, {
-      titleKey: 'notification.job.failed.title',
-      titleParams: { taskKey: '<script>alert(1)</script>' },
-      bodyKey: 'notification.job.failed.body',
-      bodyParams: { taskKey: 'backup', hasError: 'yes', error: "Unexpected token '<'" },
-    })!
+    const row = notifyAdmins(
+      db,
+      {
+        titleKey: 'notification.job.failed.title',
+        titleParams: { taskKey: '<script>alert(1)</script>' },
+        bodyKey: 'notification.job.failed.body',
+        bodyParams: { taskKey: 'backup', hasError: 'yes', error: "Unexpected token '<'" },
+      },
+      getBlogSettingsBundleSync(),
+    )!
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     expect(row.title).toBe('Background task failed: <script>alert(1)</script>')

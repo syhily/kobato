@@ -1,4 +1,5 @@
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { countMyComments, listMyCommentEntities } from '@kobato/db/sqlite/operations/engagement/comment-account'
@@ -53,7 +54,15 @@ const updateOwn = impl.updateOwn.handler(async ({ input, context }) => {
   if (commentId === 0) {
     throw localizedOrpcError(context, 'BAD_REQUEST', 'comments.error.commentIdRequired')
   }
-  const updated = await editOwnComment(context.db, input.commentId, input.body, toActor(context.viewer), context)
+  const siteIdentity = requireBlogSettingsSection('siteIdentity', context.settings)
+  const updated = await editOwnComment(
+    context.db,
+    input.commentId,
+    input.body,
+    toActor(context.viewer),
+    context,
+    siteIdentity,
+  )
   return { comment: asCommentItemWire(updated) }
 })
 

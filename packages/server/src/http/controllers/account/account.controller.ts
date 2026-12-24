@@ -31,7 +31,7 @@ const impl = implementForAccess(accountSelfContract, 'authenticated')
 const profile = impl.profile.handler(async ({ context }) => {
   const { db, viewer } = context
   const user = await getAccountProfile(db, idFromString(viewer.id))
-  return { user, passkeyEnabled: isPasskeyEnabled(), mailReady: isMailLoginReady() }
+  return { user, passkeyEnabled: isPasskeyEnabled(context.settings), mailReady: isMailLoginReady(context.settings) }
 })
 
 const sessions = impl.sessions.handler(async ({ context }) => {
@@ -122,7 +122,7 @@ const passkeyRegisterBegin = impl.passkeyRegisterBegin.use(passkeyGuard).handler
   if (!dbUser) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
   }
-  const { options } = await generateRegistrationOptions(db, dbUser, input.deviceName)
+  const { options } = await generateRegistrationOptions(db, dbUser, input.deviceName, context.settings)
   return { options }
 })
 
@@ -136,11 +136,16 @@ const passkeyRegisterFinish = impl.passkeyRegisterFinish.use(passkeyGuard).handl
   if (!dbUser) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
   }
-  await verifyRegistrationResponse(db, dbUser, {
-    response: input.response,
-    deviceName: input.deviceName,
-    challenge: input.challenge,
-  })
+  await verifyRegistrationResponse(
+    db,
+    dbUser,
+    {
+      response: input.response,
+      deviceName: input.deviceName,
+      challenge: input.challenge,
+    },
+    context.settings,
+  )
   recordAuditEventFromContext(context, {
     action: 'passkey_registered',
     resourceType: 'user',
@@ -174,10 +179,10 @@ const setLoginMethodProc = impl.setLoginMethod.handler(async ({ input, context }
   if (limit.exceeded) {
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
   }
-  if (input.method === 'passkey' && !isPasskeyEnabled()) {
+  if (input.method === 'passkey' && !isPasskeyEnabled(context.settings)) {
     throw localizedOrpcError(context, 'BAD_REQUEST', 'auth.passkey.error.disabled')
   }
-  if (input.method === 'magic-link' && !isMailLoginReady()) {
+  if (input.method === 'magic-link' && !isMailLoginReady(context.settings)) {
     throw localizedOrpcError(context, 'BAD_REQUEST', 'account.error.mailNotConfigured')
   }
   await setLoginMethod(db, idFromString(viewer.id), input.method)

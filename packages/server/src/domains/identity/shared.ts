@@ -1,11 +1,11 @@
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 import type z from 'zod'
 
 import { isZodMessageId, zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { checkMailReady } from '@kobato/server/infra/email/sender'
 import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/errors'
 
@@ -19,6 +19,7 @@ export type AuthFlowSuccess = Extract<AuthFlowResult, { type: 'success' }>
 
 export interface AuthFlowContext {
   db: Database
+  settings: BlogSettingsBundle | null
   session: BlogSession
   clientAddress: string
   request: Request
@@ -43,7 +44,7 @@ export function authFlowSuccess(messageKey: UiMessageId, params?: ErrorMessagePa
   return { type: 'success', message: descriptor.fallbackMessage, descriptor }
 }
 
-export function isMailLoginReady(): boolean {
-  const mail = getBlogSettingsBundleSync()?.mail?.mail
+export function isMailLoginReady(settings: BlogSettingsBundle | null | undefined): boolean {
+  const mail = settings?.mail?.mail
   return mail !== undefined && checkMailReady(mail).ready
 }

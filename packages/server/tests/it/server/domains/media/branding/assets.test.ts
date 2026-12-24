@@ -3,6 +3,7 @@ import type { BrandingObjectRef, SiteAssetBranding } from '@kobato/api/floor/set
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { resolveSiteAsset } from '@kobato/server/domains/media/branding/routes'
 import { fetchBrandingObject } from '@kobato/server/domains/media/branding/storage'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -37,7 +38,7 @@ function seedObject(key: string, body: Buffer, contentType: string): void {
 
 describe('resolveSiteAsset', () => {
   it('returns null for unknown paths', async () => {
-    const result = await resolveSiteAsset('/unknown.png')
+    const result = await resolveSiteAsset('/unknown.png', getBlogSettingsBundleSync())
     expect(result).toBeNull()
   })
 
@@ -45,7 +46,7 @@ describe('resolveSiteAsset', () => {
     seedBranding({ faviconSvg: ref('etag-svg', 'image/svg+xml', 42) })
     seedObject('branding/favicon.svg', Buffer.from('<svg>custom</svg>', 'utf8'), 'image/svg+xml')
 
-    const result = await resolveSiteAsset('/favicon.svg')
+    const result = await resolveSiteAsset('/favicon.svg', getBlogSettingsBundleSync())
     expect(result).not.toBeNull()
     expect(result!.contentType).toBe('image/svg+xml')
     expect(result!.etag).toBe('etag-svg')
@@ -57,7 +58,7 @@ describe('resolveSiteAsset', () => {
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
     seedObject('branding/apple-touch-icon.png', png, 'image/png')
 
-    const result = await resolveSiteAsset('/apple-touch-icon.png')
+    const result = await resolveSiteAsset('/apple-touch-icon.png', getBlogSettingsBundleSync())
     expect(result).not.toBeNull()
     expect(result!.contentType).toBe('image/png')
     expect(result!.etag).toBe('etag-png')
@@ -69,7 +70,7 @@ describe('resolveSiteAsset', () => {
     const legacy = Buffer.from('<svg>legacy</svg>', 'utf8')
     seedObject('branding/logo-svg', legacy, 'image/svg+xml')
 
-    const result = await resolveSiteAsset('/logo.svg')
+    const result = await resolveSiteAsset('/logo.svg', getBlogSettingsBundleSync())
     expect(result).not.toBeNull()
     expect(result!.etag).toBe('etag-legacy')
     expect(result!.content.equals(legacy)).toBe(true)
@@ -79,7 +80,7 @@ describe('resolveSiteAsset', () => {
   it('falls back to default SVG when no ObjectRef configured', async () => {
     seedBranding({})
 
-    const result = await resolveSiteAsset('/favicon.svg')
+    const result = await resolveSiteAsset('/favicon.svg', getBlogSettingsBundleSync())
     expect(result).not.toBeNull()
     expect(result!.contentType).toBe('image/svg+xml')
     expect(result!.content.length).toBeGreaterThan(0)
@@ -89,7 +90,7 @@ describe('resolveSiteAsset', () => {
   it('falls back to default binary when no ObjectRef configured', async () => {
     seedBranding({})
 
-    const result = await resolveSiteAsset('/images/icon-192.png')
+    const result = await resolveSiteAsset('/images/icon-192.png', getBlogSettingsBundleSync())
     expect(result).not.toBeNull()
     expect(result!.contentType).toBe('image/png')
     expect(result!.content.length).toBeGreaterThan(0)
@@ -99,7 +100,7 @@ describe('resolveSiteAsset', () => {
   it('falls back to default when the stored object is missing', async () => {
     seedBranding({ logoSvg: ref('etag-broken', 'image/svg+xml', 7) })
 
-    const result = await resolveSiteAsset('/logo.svg')
+    const result = await resolveSiteAsset('/logo.svg', getBlogSettingsBundleSync())
     expect(result).not.toBeNull()
     expect(result!.content.length).toBeGreaterThan(0)
     expect(result!.etag).not.toBe('etag-broken')
@@ -108,7 +109,7 @@ describe('resolveSiteAsset', () => {
   it('falls back to default when assets section is missing', async () => {
     setBlogSettingsBundleForTests({ ...TEST_BLOG_SETTINGS_BUNDLE, assets: null })
 
-    const result = await resolveSiteAsset('/logo.svg')
+    const result = await resolveSiteAsset('/logo.svg', getBlogSettingsBundleSync())
     expect(result).not.toBeNull()
     expect(result!.content.length).toBeGreaterThan(0)
   })
@@ -125,7 +126,7 @@ describe('resolveSiteAsset', () => {
   })
 
   it('returns null for /robots.txt (handled by the route, not resolveSiteAsset)', async () => {
-    const result = await resolveSiteAsset('/robots.txt')
+    const result = await resolveSiteAsset('/robots.txt', getBlogSettingsBundleSync())
     expect(result).toBeNull()
   })
 })

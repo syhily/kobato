@@ -1,7 +1,9 @@
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -89,7 +91,12 @@ describe('updateOwnComment — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: tenMinutesAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await updateOwnComment(db, String(id), NEW_BODY)
+    const result = await updateOwnComment(
+      db,
+      String(id),
+      NEW_BODY,
+      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+    )
 
     const stored = await readRow(id)
     expect(stored?.content).toBe(expected.content)
@@ -107,7 +114,12 @@ describe('updateOwnComment — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: hourAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await updateOwnComment(db, String(id), NEW_BODY)
+    const result = await updateOwnComment(
+      db,
+      String(id),
+      NEW_BODY,
+      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+    )
 
     const stored = await readRow(id)
     expect(stored?.content).toBe(expected.content)
@@ -130,8 +142,18 @@ describe('updateOwnComment — persistence edges', () => {
 
     const OTHER_BODY = makeCommentBody('edited concurrently')
     const results = await Promise.allSettled([
-      updateOwnComment(db, String(id), NEW_BODY),
-      updateOwnComment(db, String(id), OTHER_BODY),
+      updateOwnComment(
+        db,
+        String(id),
+        NEW_BODY,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      ),
+      updateOwnComment(
+        db,
+        String(id),
+        OTHER_BODY,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      ),
     ])
 
     const rejected = results.filter((r) => r.status === 'rejected')
@@ -149,7 +171,12 @@ describe('updateOwnComment — persistence edges', () => {
   })
 
   it('returns null and skips writes when the row vanished mid-edit', async () => {
-    const result = await updateOwnComment(db, '9999', NEW_BODY)
+    const result = await updateOwnComment(
+      db,
+      '9999',
+      NEW_BODY,
+      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+    )
 
     expect(result).toBeNull()
     expect(emails.sendNewComment).not.toHaveBeenCalled()

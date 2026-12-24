@@ -11,9 +11,9 @@ import type {
 import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy/types'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { ASSETS_STORAGE_TARGET_KEYS } from '@kobato/server/infra/storage/assets-storage-config'
 import { MAX_OBJECT_BUFFER_SIZE, StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'

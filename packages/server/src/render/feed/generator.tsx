@@ -12,8 +12,8 @@ import { resolveBodyHtmlFeed } from '@kobato/server/domains/publishing/body-html
 import { selectFeedPosts } from '@kobato/server/domains/publishing/feed'
 import { listAllCategories, resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/query'
 import { getTagsByNames, resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { Feed } from 'feed'
 
 export interface FeedOptions {

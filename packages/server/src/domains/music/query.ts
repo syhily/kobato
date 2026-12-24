@@ -1,5 +1,6 @@
 import type { AdminMusicDto, ListMusicOutput, MetingSource, SearchMusicOutput } from '@kobato/api/contracts/admin/music'
 import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
@@ -17,7 +18,6 @@ import {
 } from '@kobato/db/sqlite/operations/content/music'
 import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
 import { getProvider } from '@kobato/server/domains/music/providers/registry'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
@@ -61,11 +61,11 @@ export async function findMusicDtoById(db: Database, id: number): Promise<AdminM
 
 export const DEFAULT_MUSIC_COVER_URL = '/images/default-music-cover.png'
 
-function defaultMusicCoverUrl(): string {
-  return `${DEFAULT_MUSIC_COVER_URL}${brandingVersionSuffix(getBlogSettingsBundleSync()?.assets?.branding?.defaultMusicCover)}`
+export function defaultMusicCoverUrl(settings?: BlogSettingsBundle | null): string {
+  return `${DEFAULT_MUSIC_COVER_URL}${brandingVersionSuffix(settings?.assets?.branding?.defaultMusicCover)}`
 }
 
-function toPublicMusicMeta(row: MusicRow): PublicMusicMeta | null {
+function toPublicMusicMeta(row: MusicRow, settings?: BlogSettingsBundle | null): PublicMusicMeta | null {
   const audioUrl = safeResolveAssetUrl(row.audioStoragePath)
   if (audioUrl === null) {
     return null
@@ -76,24 +76,29 @@ function toPublicMusicMeta(row: MusicRow): PublicMusicMeta | null {
     artist: row.artist,
     album: row.album,
     url: audioUrl,
-    pic: safeResolveAssetUrl(row.coverStoragePath) ?? defaultMusicCoverUrl(),
+    pic: safeResolveAssetUrl(row.coverStoragePath) ?? defaultMusicCoverUrl(settings),
     lyric: row.lyric ?? '',
   }
 }
 
-export async function getMusicMetaForPlayer(db: Database, playerId: string): Promise<PublicMusicMeta | null> {
+export async function getMusicMetaForPlayer(
+  db: Database,
+  playerId: string,
+  settings?: BlogSettingsBundle | null,
+): Promise<PublicMusicMeta | null> {
   const row = await findMusicByPlayerId(db, playerId)
-  return row === null ? null : toPublicMusicMeta(row)
+  return row === null ? null : toPublicMusicMeta(row, settings)
 }
 
 export async function getPublicMusicMetasByIds(
   db: Database,
   playerIds: readonly string[],
+  settings?: BlogSettingsBundle | null,
 ): Promise<Map<string, PublicMusicMeta>> {
   const rows = await findMusicByPlayerIds(db, playerIds)
   const metas = new Map<string, PublicMusicMeta>()
   for (const row of rows) {
-    const meta = toPublicMusicMeta(row)
+    const meta = toPublicMusicMeta(row, settings)
     if (meta !== null) {
       metas.set(row.playerId, meta)
     }

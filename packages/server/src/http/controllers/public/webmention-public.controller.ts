@@ -14,7 +14,11 @@ const DISABLED_WEBMENTION_MESSAGE = 'This endpoint no longer accepts webmentions
 
 const list = implementForAccess(webmentionsContract, 'public').list.handler(async ({ input, context }) => {
   const target = await resolveEntityTargetByKey(context.db, input.page_key)
-  const webmentions = await loadPublicWebmentionsForTarget(context.db, target)
+  const webmentions = await loadPublicWebmentionsForTarget(
+    context.db,
+    target,
+    context.settings?.webmentions?.webmention.displayOnPosts !== false,
+  )
   return { webmentions }
 })
 
@@ -31,7 +35,7 @@ const receive = implementForAccess(webmentionsContract, 'public')
     if (!parsed.success) {
       return { kind: 'invalid', message: INVALID_WEBMENTION_MESSAGE }
     }
-    await enqueueWebmention(context.db, parsed.data)
+    await enqueueWebmention(context.db, parsed.data, context.settings.siteIdentity?.website ?? '')
     return { kind: 'accepted' }
   })
 

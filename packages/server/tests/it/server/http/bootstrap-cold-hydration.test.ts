@@ -5,7 +5,7 @@ import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { PRE_INSTALL_TIME_ZONE, resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
-import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
+import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
@@ -128,7 +128,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
         .sort(),
     )
     expect(rc.localization).toMatchObject({ locale: 'zh-CN', timeZone: PRE_INSTALL_TIME_ZONE, timeFormat: null })
-    expect(resolveAppLocalization()).toMatchObject({
+    expect(resolveAppLocalization(getBlogSettingsSnapshotSync())).toMatchObject({
       locale: 'zh-CN',
       timeZone: PRE_INSTALL_TIME_ZONE,
       timeFormat: null,

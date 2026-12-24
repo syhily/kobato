@@ -1,5 +1,6 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
@@ -49,6 +50,7 @@ export type PostPublishHook = (
   meta: PostMetaRow,
   body: LexicalEditorState,
   warnings: ErrorMessageDescriptor[],
+  settings: BlogSettingsBundle | null,
 ) => Promise<void>
 
 const postPublishHookKey = defineSharedInstance<CallbackSlot<PostPublishHook>>('domains/posts.publish-hook')
@@ -63,10 +65,11 @@ export async function runPostPublishHooks(
   meta: PostMetaRow,
   body: LexicalEditorState,
   warnings: ErrorMessageDescriptor[],
+  settings: BlogSettingsBundle | null,
 ): Promise<void> {
   const hook = slot.require('post-publish hooks ran before wirePostPublishHook')
   try {
-    await hook(db, meta, body, warnings)
+    await hook(db, meta, body, warnings, settings)
   } catch (err: unknown) {
     log.warn('post publish hook failed', { postId: meta.id, error: err })
     warnings.push(POST_PUBLISH_HOOK_WARNING)

@@ -1,11 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
-import { OUTBOX_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/outbox'
 import {
   WEBMENTION_MIN_DELAY_MS,
   rescheduleWebmentionOutbox,
-} from '@kobato/server/domains/engagement/webmentions/scheduler'
+} from '@kobato/server/bootstrap/schedulers/webmentions-scheduler'
+import { OUTBOX_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/outbox'
 import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

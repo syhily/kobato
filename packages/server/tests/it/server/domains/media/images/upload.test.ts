@@ -89,6 +89,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: buf,
           maxBytes: 1000,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
@@ -102,6 +103,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: buf,
           maxBytes: 1000,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
@@ -115,6 +117,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: buf,
           maxBytes: 1000,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
@@ -129,6 +132,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: buf,
           maxBytes: 1000,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
@@ -142,6 +146,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         buffer: buf,
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
     }
@@ -166,6 +171,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: buf,
           maxBytes: buf.length - 1,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.tooLarge' } })
@@ -187,6 +193,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: original,
           maxBytes: original.length + 10,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.reencodedTooLarge' } })
@@ -202,6 +209,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         buffer: jpeg(),
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       const rows = await allImageRows()
@@ -232,6 +240,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
             buffer: jpeg(),
             maxBytes: 1000,
             jpegQuality: 80,
+            locale: 'zh-CN',
             uploader: null,
           }),
         ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
@@ -253,6 +262,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: jpeg(),
           maxBytes: 1000,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
@@ -270,6 +280,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
           buffer: jpeg(),
           maxBytes: 1000,
           jpegQuality: 80,
+          locale: 'zh-CN',
           uploader: null,
         }),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
@@ -286,6 +297,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         buffer: jpeg(),
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       expect(dto.storagePath).toBe('images/categories/my-slug.jpg')
@@ -301,6 +313,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         note: 'first',
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       await uploadImage(db, {
@@ -309,6 +322,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         note: 'second',
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       const rows = await allImageRows()
@@ -322,6 +336,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         buffer: jpeg(),
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       expect(dto.storagePath).toBe('images/links/example.com.jpg')
@@ -339,6 +354,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         note: '   hello   ',
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       expect(dto.note).toBe('hello')
@@ -353,6 +369,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         note: '   ',
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       expect(dto.note).toBeNull()
@@ -364,6 +381,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         buffer: jpeg(),
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
         uploader: null,
       })
       expect(dto.note).toBeNull()
@@ -378,6 +396,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         uploader: { id: 42, name: 'alice' },
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
       })
       expect(dto.uploaderId).toBe('42')
       expect(dto.uploaderName).toBe('alice')
@@ -392,6 +411,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
         uploader: null,
         maxBytes: 1000,
         jpegQuality: 80,
+        locale: 'zh-CN',
       })
       expect(dto.uploaderId).toBeNull()
       expect(dto.uploaderName).toBeNull()
@@ -401,7 +421,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
 
 describe('checkImageUpload — declared-envelope validation', () => {
   it('rejects a declared MIME type outside the allowlist with BAD_REQUEST', () => {
-    expect(checkImageUpload({ type: 'image/tiff', size: 10 }, 1000)).toMatchObject({
+    expect(checkImageUpload({ type: 'image/tiff', size: 10 }, 1000, 'zh-CN')).toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'images.error.unsupportedFormat' },
     })
@@ -409,23 +429,23 @@ describe('checkImageUpload — declared-envelope validation', () => {
 
   it('accepts every declared MIME type in the allowlist', () => {
     for (const type of ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']) {
-      expect(checkImageUpload({ type, size: 10 }, 1000)).toBeNull()
+      expect(checkImageUpload({ type, size: 10 }, 1000, 'zh-CN')).toBeNull()
     }
   })
 
   it('rejects a declared size over maxBytes with PAYLOAD_TOO_LARGE', () => {
-    expect(checkImageUpload({ type: 'image/png', size: 2 * 1024 * 1024 }, 1024 * 1024)).toMatchObject({
+    expect(checkImageUpload({ type: 'image/png', size: 2 * 1024 * 1024 }, 1024 * 1024, 'zh-CN')).toMatchObject({
       code: 'PAYLOAD_TOO_LARGE',
       descriptor: { messageKey: 'images.error.tooLarge', params: { max: '1.0 MB' } },
     })
   })
 
   it('accepts a declared size exactly at maxBytes', () => {
-    expect(checkImageUpload({ type: 'image/png', size: 1000 }, 1000)).toBeNull()
+    expect(checkImageUpload({ type: 'image/png', size: 1000 }, 1000, 'zh-CN')).toBeNull()
   })
 
   it('checks the MIME type before the size (a bad type reports the format error even when oversize)', () => {
-    expect(checkImageUpload({ type: 'text/plain', size: Number.MAX_SAFE_INTEGER }, 1)).toMatchObject({
+    expect(checkImageUpload({ type: 'text/plain', size: Number.MAX_SAFE_INTEGER }, 1, 'zh-CN')).toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'images.error.unsupportedFormat' },
     })

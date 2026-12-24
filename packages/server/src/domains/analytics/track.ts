@@ -6,7 +6,6 @@ import { isBot } from '@kobato/api/client/is-bot'
 import { pushAccessEvent } from '@kobato/server/domains/analytics/batcher'
 import { buildDeviceEnvServerRow, enrichEvent } from '@kobato/server/domains/analytics/enrich'
 import { bumpPageView } from '@kobato/server/domains/analytics/service'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('analytics.track')
@@ -39,6 +38,7 @@ export async function flushTrackedEvents(): Promise<void> {
 }
 
 export interface TrackPageViewOptions {
+  settings?: import('@kobato/api/floor/settings/types').BlogSettingsBundle | null
   eventId?: string
   now?: Date
   skipBotFilter?: boolean
@@ -52,8 +52,7 @@ export function trackPageView(
   options: TrackPageViewOptions = {},
 ): string | null {
   try {
-    const bundle = getBlogSettingsBundleSync()
-    const analytics = bundle?.analytics?.analytics ?? { trackAdmin: false, keepBotRows: false }
+    const analytics = options.settings?.analytics?.analytics ?? { trackAdmin: false, keepBotRows: false }
 
     if (options.isAdmin && !analytics.trackAdmin) {
       return null

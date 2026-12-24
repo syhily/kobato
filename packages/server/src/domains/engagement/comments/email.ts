@@ -1,3 +1,4 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { Comment, User } from '@kobato/db/sqlite/types'
@@ -9,7 +10,6 @@ import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { findEntitySlugTitle } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { commentPlainText } from '@kobato/server/domains/engagement/comments/comment-body'
 import { entityCommentUrl } from '@kobato/server/domains/publishing/model'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { sendAdminNotification } from '@kobato/server/infra/email/admin-notification'
 import { render } from '@kobato/server/infra/email/render'
 import { sendEmail } from '@kobato/server/infra/email/sender'
@@ -37,20 +37,25 @@ async function commentBodyEmailHtml(comment: { body: string; content: string | n
   }
 }
 
-async function resolveEntity(db: Database, target: EntityTarget): Promise<{ title: string; url: string } | null> {
+async function resolveEntity(
+  db: Database,
+  target: EntityTarget,
+  website: string,
+): Promise<{ title: string; url: string } | null> {
   const entity = await findEntitySlugTitle(db, target)
   if (entity === null) {
     return null
   }
-  return { title: entity.title, url: entityCommentUrl(target.type, entity.slug) }
+  return { title: entity.title, url: entityCommentUrl(website, target.type, entity.slug) }
 }
 
 export async function sendNewComment(
   db: Database,
   commentInfo: CommentAndUser,
   target: EntityTarget,
+  siteIdentity: Pick<SiteIdentitySettings, 'title' | 'website'>,
 ): Promise<SendResult> {
-  const entity = await resolveEntity(db, target)
+  const entity = await resolveEntity(db, target, siteIdentity.website)
   const commentHtml = await commentBodyEmailHtml(commentInfo)
   const t = emailTranslator()
   if (entity === null) {
@@ -77,8 +82,9 @@ export async function sendNewReply(
   source: Comment,
   reply: CommentAndUser,
   target: EntityTarget,
+  siteIdentity: Pick<SiteIdentitySettings, 'title' | 'website'>,
 ): Promise<SendResult> {
-  const entity = await resolveEntity(db, target)
+  const entity = await resolveEntity(db, target, siteIdentity.website)
   const sourceHtml = await commentBodyEmailHtml(source)
   const replyHtml = await commentBodyEmailHtml(reply)
   const t = emailTranslator()
@@ -97,11 +103,7 @@ export async function sendNewReply(
       replyLink: `${entity.url}#user-comment-${reply.id}`,
     }),
   )
-  return sendEmail(
-    sourceUser.email,
-    t.format('email.newReply.subject', { siteTitle: requireSettingsSection('siteIdentity').title }),
-    html,
-  )
+  return sendEmail(sourceUser.email, t.format('email.newReply.subject', { siteTitle: siteIdentity.title }), html)
 }
 
 export async function sendApprovedComment(
@@ -109,8 +111,9 @@ export async function sendApprovedComment(
   comment: Comment,
   user: User,
   target: EntityTarget,
+  siteIdentity: Pick<SiteIdentitySettings, 'title' | 'website'>,
 ): Promise<SendResult> {
-  const entity = await resolveEntity(db, target)
+  const entity = await resolveEntity(db, target, siteIdentity.website)
   const commentHtml = await commentBodyEmailHtml(comment)
   const t = emailTranslator()
   if (entity === null) {
@@ -127,9 +130,5 @@ export async function sendApprovedComment(
       commentLink: `${entity.url}#user-comment-${comment.id}`,
     }),
   )
-  return sendEmail(
-    user.email,
-    t.format('email.commentApproved.subject', { siteTitle: requireSettingsSection('siteIdentity').title }),
-    html,
-  )
+  return sendEmail(user.email, t.format('email.commentApproved.subject', { siteTitle: siteIdentity.title }), html)
 }

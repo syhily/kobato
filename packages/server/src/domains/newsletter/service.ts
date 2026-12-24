@@ -1,6 +1,8 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import {
   findSubscriberByConfirmTokenHash,
   findSubscriberByEmail,
@@ -10,7 +12,6 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/newsletter'
 import { sendConfirmSubscription } from '@kobato/server/domains/newsletter/email'
 import { verifyUnsubscribeSignature } from '@kobato/server/domains/newsletter/signing'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { generateToken, sha256, TOKEN_LEN_RE } from '@kobato/server/infra/crypto/tokens'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -27,23 +28,22 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
-function newsletterEnabled(): boolean {
-  return requireSettingsSection('newsletter').newsletter.enabled
+function newsletterEnabled(settings: BlogSettingsBundle | null): boolean {
+  return requireBlogSettingsSection('newsletter', settings).newsletter.enabled
 }
 
-function requireNewsletterEnabled(): void {
-  if (!newsletterEnabled()) {
+function requireNewsletterEnabled(settings: BlogSettingsBundle | null): void {
+  if (!newsletterEnabled(settings)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('newsletter.error.disabled'))
   }
 }
 
-function buildConfirmUrl(token: string): string {
-  const { website } = requireSettingsSection('siteIdentity')
+function buildConfirmUrl(token: string, website: string): string {
   return `${website}/newsletter/confirm?token=${encodeURIComponent(token)}`
 }
 
-export async function subscribe(db: Database, rawEmail: string): Promise<void> {
-  requireNewsletterEnabled()
+export async function subscribe(db: Database, rawEmail: string, settings: BlogSettingsBundle | null): Promise<void> {
+  requireNewsletterEnabled(settings)
   const email = normalizeEmail(rawEmail)
   const existing = await findSubscriberByEmail(db, email)
   if (existing?.status === 'confirmed') {
@@ -71,15 +71,25 @@ export async function subscribe(db: Database, rawEmail: string): Promise<void> {
     })
   }
 
-  const sent = await sendConfirmSubscription(email, buildConfirmUrl(token), CONFIRM_TTL_HOURS)
+  const sent = await sendConfirmSubscription(
+    email,
+    buildConfirmUrl(token, requireBlogSettingsSection('siteIdentity', settings).website),
+    CONFIRM_TTL_HOURS,
+    requireBlogSettingsSection('siteIdentity', settings),
+    requireBlogSettingsSection('newsletter', settings),
+  )
   if (!sent.ok) {
     log.warn('Confirm email not sent', { email, reason: sent.reason })
     throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('newsletter.error.confirmMailFailed'))
   }
 }
 
-export async function confirm(db: Database, rawToken: string): Promise<NewsletterSubscriberRow> {
-  requireNewsletterEnabled()
+export async function confirm(
+  db: Database,
+  rawToken: string,
+  settings: BlogSettingsBundle | null,
+): Promise<NewsletterSubscriberRow> {
+  requireNewsletterEnabled(settings)
   if (!TOKEN_LEN_RE.test(rawToken)) {
     throw new DomainError('BAD_REQUEST', INVALID_CONFIRM_DESCRIPTOR)
   }
@@ -103,8 +113,13 @@ export async function confirm(db: Database, rawToken: string): Promise<Newslette
   return updated
 }
 
-export async function unsubscribe(db: Database, id: number, signature: string): Promise<void> {
-  requireNewsletterEnabled()
+export async function unsubscribe(
+  db: Database,
+  id: number,
+  signature: string,
+  settings: BlogSettingsBundle | null,
+): Promise<void> {
+  requireNewsletterEnabled(settings)
   const row = await findSubscriberById(db, id)
   if (row === null) {
     return

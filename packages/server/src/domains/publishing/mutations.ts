@@ -3,6 +3,7 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Page, Post } from '@kobato/api/floor/catalog/model'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow, PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
@@ -57,7 +58,6 @@ import {
 import { rescheduleScheduledPublish } from '@kobato/server/domains/publishing/scheduled-publish'
 import { indexPostFromRevision } from '@kobato/server/domains/publishing/search-index'
 import { invalidateContent, runPostPublishHooks } from '@kobato/server/domains/publishing/service'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { computeBodyText } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -264,9 +264,13 @@ export async function deletePostMeta(db: Database, id: number, actor: Actor): Pr
   )
 }
 
-export async function deletePageMeta(db: Database, id: number): Promise<{ deleted: boolean }> {
+export async function deletePageMeta(
+  db: Database,
+  id: number,
+  settings: BlogSettingsBundle | null,
+): Promise<{ deleted: boolean }> {
   return deleteMetaById(db, 'page', id, assertPageOr404, (_db, meta) =>
-    invalidateContent({ entity: 'page' }, isLive(meta) ? pageOgTarget(meta) : null),
+    invalidateContent({ entity: 'page' }, isLive(meta) ? pageOgTarget(meta, settings) : null),
   )
 }
 
@@ -348,13 +352,13 @@ export const postRevisionLifecycle: RevisionLifecycle<PostMetaRow, Post> = {
   recordForceOverwrite(entry) {
     recordForceOverwriteAudit(getLogger(POST_AUDIT_SCOPE), 'postMetaId', entry)
   },
-  async afterPublish(db, meta, body, warnings) {
+  async afterPublish(db, meta, body, warnings, settings) {
     invalidateContent({ entity: 'post' }, postOgTarget(meta))
     const warning = await indexPostRecord(db, meta.id, { kind: 'body', body })
     if (warning !== undefined) {
       warnings.push(warning)
     }
-    await runPostPublishHooks(db, meta, body, warnings)
+    await runPostPublishHooks(db, meta, body, warnings, settings)
   },
 }
 
@@ -379,11 +383,11 @@ export interface PageMetaWriteInput extends ContentMetaWriteFields {
   showFriends?: boolean
 }
 
-function pageOgTarget(meta: PageMetaRow) {
+function pageOgTarget(meta: PageMetaRow, settings: BlogSettingsBundle | null) {
   return {
     slug: meta.slug,
     title: meta.title,
-    summary: meta.summary || requireSettingsSection('siteIdentity').description,
+    summary: meta.summary || settings?.siteIdentity?.description || '',
     cover: meta.cover,
   }
 }
@@ -392,6 +396,7 @@ export async function createPageMeta(
   db: Database,
   input: PageMetaWriteInput,
   authorId: number | null,
+  settings: BlogSettingsBundle | null,
 ): Promise<AdminPageDto> {
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'page' })
@@ -417,14 +422,18 @@ export async function createPageMeta(
         showFriends: input.showFriends ?? false,
       },
     })
-    invalidateContent({ entity: 'page' }, isLive(row) ? pageOgTarget(row) : null)
+    invalidateContent({ entity: 'page' }, isLive(row) ? pageOgTarget(row, settings) : null)
     return toAdminPageDto(row)
   } catch (err) {
     rethrowSlugConflict(err, 'page', slug)
   }
 }
 
-export async function updatePageMeta(db: Database, input: PageMetaWriteInput & { id: number }): Promise<AdminPageDto> {
+export async function updatePageMeta(
+  db: Database,
+  input: PageMetaWriteInput & { id: number },
+  settings: BlogSettingsBundle | null,
+): Promise<AdminPageDto> {
   const id = input.id
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'page' })
@@ -445,7 +454,7 @@ export async function updatePageMeta(db: Database, input: PageMetaWriteInput & {
     if (updated === null) {
       throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'page' }))
     }
-    invalidateContent({ entity: 'page' }, isLive(updated) ? pageOgTarget(updated) : null)
+    invalidateContent({ entity: 'page' }, isLive(updated) ? pageOgTarget(updated, settings) : null)
     rescheduleScheduledPublish()
     return toAdminPageDto(updated)
   } catch (err) {
@@ -475,6 +484,7 @@ export async function restorePageMeta(
 export async function unpublishPageMeta(
   db: Database,
   id: number,
+  settings: BlogSettingsBundle | null,
 ): Promise<{ unpublished: boolean; dto: AdminPageDto }> {
   return unpublishMetaById(
     db,
@@ -482,7 +492,7 @@ export async function unpublishPageMeta(
     id,
     assertPageOr404,
     (_db, meta) => toAdminPageDto(meta),
-    (_db, meta) => invalidateContent({ entity: 'page' }, isLive(meta) ? pageOgTarget(meta) : null),
+    (_db, meta) => invalidateContent({ entity: 'page' }, isLive(meta) ? pageOgTarget(meta, settings) : null),
   )
 }
 
@@ -502,8 +512,8 @@ export const pageRevisionLifecycle: RevisionLifecycle<PageMetaRow, Page> = {
   recordForceOverwrite(entry) {
     recordForceOverwriteAudit(getLogger('audit.cms.pages'), 'pageMetaId', entry)
   },
-  async afterPublish(_db, meta) {
-    invalidateContent({ entity: 'page' }, pageOgTarget(meta))
+  async afterPublish(_db, meta, _body, _warnings, settings) {
+    invalidateContent({ entity: 'page' }, pageOgTarget(meta, settings))
   },
 }
 

@@ -56,11 +56,11 @@ vi.mock('@aws-sdk/client-s3', () => {
   }
 })
 
-let snapshotSlot: (typeof import('@kobato/server/floor/settings/snapshot'))['BLOG_SETTINGS_SNAPSHOT_SLOT'] | null = null
+let snapshotSlot: (typeof import('@kobato/server/infra/settings-holder'))['BLOG_SETTINGS_SNAPSHOT_SLOT'] | null = null
 
 async function importBackend() {
   vi.resetModules()
-  const snapshot = await import('@kobato/server/floor/settings/snapshot')
+  const snapshot = await import('@kobato/server/infra/settings-holder')
   snapshotSlot = snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT
   snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT.write(TEST_BLOG_SETTINGS_BUNDLE)
   snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT.writeHydration(Promise.resolve(TEST_BLOG_SETTINGS_BUNDLE))

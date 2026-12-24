@@ -1,8 +1,8 @@
 import type { ListingPostCard, SidebarPostLink } from '@kobato/api/floor/catalog/model'
-import type { SidebarSettings } from '@kobato/api/floor/settings/types'
+import type { ContentSettings, SidebarSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
+import { brandingVersionSuffix, getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
 import { shuffle } from '@kobato/api/floor/utils/sampling'
 import {
   listLiveVisiblePostIds,
@@ -13,12 +13,15 @@ import {
 } from '@kobato/db/sqlite/operations/content/post-feature'
 import { entityPermalink } from '@kobato/server/domains/publishing/model'
 import { listPostCards } from '@kobato/server/domains/publishing/projection'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 const FEATURE_POST_COUNT = 3
 
-export async function selectFeaturePosts(db: Database, seed: string): Promise<ListingPostCard[]> {
-  const content = requireSettingsSection('content')
+export async function selectFeaturePosts(
+  db: Database,
+  seed: string,
+  content: ContentSettings,
+  openGraph?: Parameters<typeof brandingVersionSuffix>[0],
+): Promise<ListingPostCard[]> {
   if (!content.post.featureEnabled) {
     return []
   }
@@ -28,7 +31,7 @@ export async function selectFeaturePosts(db: Database, seed: string): Promise<Li
   const pinnedMetas = await listPinnedLiveVisiblePostMetas(db, FEATURE_POST_COUNT, now)
 
   if (pinnedMetas.length === FEATURE_POST_COUNT) {
-    return listPostCards(db, pinnedMetas)
+    return listPostCards(db, pinnedMetas, openGraph)
   }
 
   const pageSize = content.pagination.posts
@@ -42,7 +45,7 @@ export async function selectFeaturePosts(db: Database, seed: string): Promise<Li
   const recentIdSet = new Set(recentIds)
   const pinnedSlugs = new Set(pinnedMetas.map((m) => m.slug))
   const candidateMetas = allWithCover.filter((m) => !pinnedSlugs.has(m.slug) && !recentIdSet.has(m.id))
-  const projected = await listPostCards(db, [...pinnedMetas, ...candidateMetas])
+  const projected = await listPostCards(db, [...pinnedMetas, ...candidateMetas], openGraph)
   const pinned = projected.slice(0, pinnedMetas.length)
   const candidates = projected.slice(pinnedMetas.length)
 

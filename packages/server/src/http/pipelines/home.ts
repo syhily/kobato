@@ -6,6 +6,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { isSidebarWidgetEnabled } from '@kobato/api/floor/settings/presentation'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { countPublicPosts } from '@kobato/db/sqlite/operations/content/post'
@@ -13,7 +14,6 @@ import { selectFeaturePosts, selectSidebarPosts } from '@kobato/server/domains/p
 import { listPublicPostCardsPaginated } from '@kobato/server/domains/publishing/public-query'
 import { getCategoryLinks } from '@kobato/server/domains/taxonomies/categories/query'
 import { listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingPipeline } from '@kobato/server/http/pipelines/listing'
 import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
 import { selectSidebarTags, sidebarSelectionSeed } from '@kobato/server/http/pipelines/sidebar-select'
@@ -37,21 +37,21 @@ export async function loadHomeData({
   settings: BlogSettingsBundle | null
   revision: string
 }): Promise<ListingPageLoaderData<HomeExtra> | ContentRedirectSignal> {
-  const homePageSize = requireSettingsSection('content', settings).pagination.posts
+  const homePageSize = requireBlogSettingsSection('content', settings).pagination.posts
 
   const filters = {
     includeHidden: false,
     includeScheduled: import.meta.env.DEV,
   }
 
-  const sidebarSettings = requireSettingsSection('sidebar', settings)
+  const sidebarSettings = requireBlogSettingsSection('sidebar', settings)
   const recentPostsEnabled = isSidebarWidgetEnabled(sidebarSettings, 'recentPosts')
   const randomTagsEnabled = isSidebarWidgetEnabled(sidebarSettings, 'randomTags')
 
   const [totalPosts, sidebar, calendarDay] = await Promise.all([
     countPublicPosts(db, filters),
     loadSidebarData(db, session, settings),
-    Promise.resolve(formatLocalDate(new Date(), 'yyyy-MM-dd', requireSettingsSection('siteIdentity', settings))),
+    Promise.resolve(formatLocalDate(new Date(), 'yyyy-MM-dd', requireBlogSettingsSection('siteIdentity', settings))),
   ])
 
   const sidebarSelection = {
@@ -59,7 +59,12 @@ export async function loadHomeData({
     seed: sidebarSelectionSeed({ scope: 'home', date: calendarDay, revision }),
   }
 
-  const featurePromise = selectFeaturePosts(db, calendarDay)
+  const featurePromise = selectFeaturePosts(
+    db,
+    calendarDay,
+    requireBlogSettingsSection('content', settings),
+    settings?.assets?.branding?.openGraph,
+  )
   const sidebarPostsPromise = recentPostsEnabled ? selectSidebarPosts(db, sidebarSelection) : Promise.resolve([])
   const tagsPromise = randomTagsEnabled ? listAllTags(db) : Promise.resolve([])
 
@@ -70,6 +75,7 @@ export async function loadHomeData({
       listPublicPostCardsPaginated(db, pageNum, limit, {
         ...filters,
         offset,
+        openGraph: settings?.assets?.branding?.openGraph,
       }),
     rootPath: '/',
     locale,

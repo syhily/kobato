@@ -29,10 +29,10 @@ import {
   TWO_COLUMN_CARD_PROPERTIES,
   twoColumnCardTextContent,
 } from '@kobato/document/headless/cards/two-column'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'
 import katex from 'katex'
 

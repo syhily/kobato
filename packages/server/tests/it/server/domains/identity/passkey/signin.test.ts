@@ -13,6 +13,7 @@ import { generateAuthenticationOptions } from '@kobato/server/domains/identity/p
 import { signInWithPasskey } from '@kobato/server/domains/identity/passkey/signin'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
@@ -81,11 +82,11 @@ async function beginAuthentication(challenge: string, email?: string): Promise<v
   swaMocks.generateAuthenticationOptions.mockResolvedValueOnce(
     unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({ challenge, rpId: 'example.com' }),
   )
-  await generateAuthenticationOptions(db, email)
+  await generateAuthenticationOptions(db, email, getBlogSettingsBundleSync())
 }
 
 function ctx(session: BlogSession): AuthFlowContext {
-  return { db, session, clientAddress: CLIENT, request: request() }
+  return { db, session, clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() }
 }
 
 function request(): Request {

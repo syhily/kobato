@@ -1,4 +1,5 @@
 import type { ListingPostCard, Page, Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
+import type { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PublicPostFilters } from '@kobato/db/sqlite/operations/content/post'
 
@@ -54,6 +55,7 @@ export async function listPublicPostCardsPaginated(
     categoryId?: number
     tag?: string
     offset?: number
+    openGraph?: Parameters<typeof brandingVersionSuffix>[0]
   },
 ): Promise<ListingPostCard[]> {
   const filters = buildPublicPostFilters(options)
@@ -66,7 +68,7 @@ export async function listPublicPostCardsPaginated(
     limit: pageSize,
     offset,
   })
-  return listPostCards(db, metas)
+  return listPostCards(db, metas, options?.openGraph)
 }
 
 export async function getClientPostsWithMetadata<PostLike extends { id: string }>(
@@ -92,7 +94,7 @@ export async function getClientPostsWithMetadata<PostLike extends { id: string }
 export async function listPostCardsBySlugs(
   db: Database,
   slugs: readonly string[],
-  options?: PostVisibilityOptions,
+  options?: PostVisibilityOptions & { openGraph?: Parameters<typeof brandingVersionSuffix>[0] },
 ): Promise<ListingPostCard[]> {
   if (slugs.length === 0) {
     return []
@@ -107,7 +109,7 @@ export async function listPostCardsBySlugs(
   })
   const order = new Map(slugs.map((slug, index) => [slug, index]))
   liveRows.sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0))
-  return listPostCards(db, liveRows)
+  return listPostCards(db, liveRows, options?.openGraph)
 }
 
 export async function findPageBySlug(db: Database, slug: string): Promise<Page | null> {

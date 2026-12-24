@@ -42,13 +42,13 @@ export async function handleIdentify(
   }
 
   const existingUser = await findUserByEmail(db, email)
-  if (isPasskeySigninUser(existingUser)) {
+  if (isPasskeySigninUser(existingUser, ctx.settings)) {
     return { kind: 'passkey' }
   }
 
   const isMagicLinkUser =
     existingUser?.loginMethod === 'magic-link' && Boolean(existingUser.role) && !existingUser.deletedAt
-  if (isMagicLinkUser && isMailLoginReady()) {
+  if (isMagicLinkUser && isMailLoginReady(ctx.settings)) {
     const failure = await sendMagicLink(ctx, existingUser, redirectTo)
     if (failure) {
       return { kind: 'error', message: failure.descriptor.fallbackMessage, descriptor: failure.descriptor }

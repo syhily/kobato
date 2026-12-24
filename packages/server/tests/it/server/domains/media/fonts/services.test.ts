@@ -9,6 +9,7 @@ import { uploadFont } from '@kobato/server/domains/media/fonts/upload'
 import { fontSplit, FontSplitRejectedError } from '@kobato/server/domains/media/fonts/vendor/napi-split'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -93,11 +94,11 @@ describe('fonts/services/mutate — setFontSlot', () => {
     const a = await seedFont()
     const b = await seedFont()
 
-    await setFontSlot(db, 'global', [a.id, b.id], null)
+    await setFontSlot(db, 'global', [a.id, b.id], null, getBlogSettingsBundleSync())
     const afterGlobal = await readFontsSettingsData()
     expect(afterGlobal).toMatchObject({ global: [a.id, b.id], post: [], code: [] })
 
-    await setFontSlot(db, 'post', [b.id], null)
+    await setFontSlot(db, 'post', [b.id], null, getBlogSettingsBundleSync())
     const afterPost = await readFontsSettingsData()
     expect(afterPost).toMatchObject({ global: [a.id, b.id], post: [b.id], code: [] })
   })
@@ -121,7 +122,7 @@ describe('fonts/services/mutate — deleteFont', () => {
   it('refuses to delete a slot-referenced font with CONFLICT naming the slot', async () => {
     const target = await seedFont()
     seedFontPackage(target.hash)
-    await setFontSlot(db, 'global', [target.id], null)
+    await setFontSlot(db, 'global', [target.id], null, getBlogSettingsBundleSync())
 
     const error: unknown = await deleteFont(db, target.id).catch((e: unknown) => e)
 
@@ -143,8 +144,8 @@ describe('fonts/services/mutate — deleteFont', () => {
 
   it('lists every referencing slot in the CONFLICT message', async () => {
     const target = await seedFont()
-    await setFontSlot(db, 'global', [target.id], null)
-    await setFontSlot(db, 'post', [target.id], null)
+    await setFontSlot(db, 'global', [target.id], null, getBlogSettingsBundleSync())
+    await setFontSlot(db, 'post', [target.id], null, getBlogSettingsBundleSync())
 
     const error: unknown = await deleteFont(db, target.id).catch((e: unknown) => e)
 

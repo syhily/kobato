@@ -29,7 +29,7 @@ const remove = impl.delete.handler(async ({ input, context }) => {
 })
 
 const setSlot = impl.setSlot.handler(async ({ input, context }) => {
-  await setFontSlot(context.db, input.slot, input.fontIds, idFromString(context.viewer.id))
+  await setFontSlot(context.db, input.slot, input.fontIds, idFromString(context.viewer.id), context.settings)
   recordAuditEventFromContext(context, {
     action: 'font_slot_updated',
     resourceType: 'font',

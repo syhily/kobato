@@ -1,4 +1,5 @@
 import type { CommentReq } from '@kobato/api/contracts/public/comments'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { NewComment } from '@kobato/db/sqlite/types'
@@ -6,6 +7,7 @@ import type { CommentAndUser } from '@kobato/server/domains/engagement/comments/
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   findCommentRootId,
@@ -27,7 +29,6 @@ import {
 } from '@kobato/server/domains/engagement/comments/policy'
 import { userSession } from '@kobato/server/domains/identity/service'
 import { findEntityTargetByKey } from '@kobato/server/domains/publishing/query'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -152,14 +153,19 @@ async function persistComment(
   })
 }
 
-async function notifyCommentCreated(db: Database, info: CommentAndUser, target: EntityTarget): Promise<void> {
-  if (info.email !== requireSettingsSection('siteIdentity').author.email) {
-    fireAndForgetNotify(sendNewComment(db, info, target), log, 'new comment')
+async function notifyCommentCreated(
+  db: Database,
+  info: CommentAndUser,
+  target: EntityTarget,
+  settings: BlogSettingsBundle | null,
+): Promise<void> {
+  if (info.email !== requireBlogSettingsSection('siteIdentity', settings).author.email) {
+    fireAndForgetNotify(sendNewComment(db, info, target, siteIdentityOf(settings)), log, 'new comment')
   }
   if (info.rid !== 0) {
     const source = await findCommentWithSourceUser(db, idFromString(info.rid))
     if (source) {
-      void sendNewReply(db, source.user, source.comment, info, target).catch((error) => {
+      void sendNewReply(db, source.user, source.comment, info, target, siteIdentityOf(settings)).catch((error) => {
         log.error('failed to send new reply email', { error })
       })
     }
@@ -172,9 +178,14 @@ export async function createComment(
   facts: RequestFacts,
   clientAddress: string,
   session: BlogSession,
+  settings: BlogSettingsBundle | null,
 ): Promise<CommentAndUser> {
   const sub = await validateSubmission(db, commentReq, facts, clientAddress, session)
   const info = await persistComment(db, commentReq, sub, facts.userAgent, clientAddress)
-  await notifyCommentCreated(db, info, sub.target)
+  await notifyCommentCreated(db, info, sub.target, settings)
   return info
+}
+
+function siteIdentityOf(settings: BlogSettingsBundle | null) {
+  return requireBlogSettingsSection('siteIdentity', settings)
 }

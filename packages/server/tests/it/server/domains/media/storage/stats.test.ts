@@ -4,6 +4,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { backup as backupTable } from '@kobato/db/sqlite/schema/backup'
 import { image, music } from '@kobato/db/sqlite/schema/media'
 import { getLocalStorageMigrationStats } from '@kobato/server/domains/media/storage/stats'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -102,7 +103,7 @@ describe('storage/stats — getLocalStorageMigrationStats', () => {
     await seedBackup()
     await seedBackup({ storageDriver: 's3' })
 
-    const stats = await getLocalStorageMigrationStats(db)
+    const stats = await getLocalStorageMigrationStats(db, getBlogSettingsBundleSync())
 
     expect(stats).toEqual({ images: 2, music: 1, branding: 0, backups: 2 })
   })
@@ -133,7 +134,7 @@ describe('storage/stats — getLocalStorageMigrationStats', () => {
     }
     setBlogSettingsBundleForTests(bundle)
 
-    const stats = await getLocalStorageMigrationStats(db)
+    const stats = await getLocalStorageMigrationStats(db, getBlogSettingsBundleSync())
 
     expect(stats).toEqual({ images: 0, music: 0, branding: 2, backups: 0 })
   })

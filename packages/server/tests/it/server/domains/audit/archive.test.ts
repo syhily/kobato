@@ -2,6 +2,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -73,7 +74,7 @@ describe('audit/archive', () => {
     it('returns zeroes when no rows are past the retention cutoff', async () => {
       await seedAuditRow({ createdAt: new Date(), action: 'fresh' })
 
-      const result = await archiveExpiredAuditLogs(db)
+      const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
       expect(result).toEqual({ archivedDays: 0, archivedRows: 0, deletedRows: 0 })
       expect(sendMock).not.toHaveBeenCalled()
       expect(await db.select().from(auditLog)).toHaveLength(1)
@@ -85,7 +86,7 @@ describe('audit/archive', () => {
       await seedAuditRow({ createdAt: new Date(), action: 'fresh' })
       sendMock.mockResolvedValue({})
 
-      const result = await archiveExpiredAuditLogs(db)
+      const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
       expect(result).toEqual({ archivedDays: 1, archivedRows: 2, deletedRows: 2 })
       expect(sendMock).toHaveBeenCalledOnce()
       const input = commandInput(0)
@@ -104,7 +105,7 @@ describe('audit/archive', () => {
       await seedAuditRow()
       await seedAuditRow({ createdAt: new Date(), action: 'fresh' })
 
-      const result = await archiveExpiredAuditLogs(db)
+      const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
       expect(result).toEqual({ archivedDays: 0, archivedRows: 0, deletedRows: 2 })
       expect(sendMock).not.toHaveBeenCalled()
       const remaining = await db.select().from(auditLog)
@@ -116,7 +117,7 @@ describe('audit/archive', () => {
       setS3Storage({ secretAccessKey: '' })
       await seedAuditRow()
 
-      const result = await archiveExpiredAuditLogs(db)
+      const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
       expect(result).toEqual({ archivedDays: 0, archivedRows: 0, deletedRows: 1 })
       expect(sendMock).not.toHaveBeenCalled()
       expect(await db.select().from(auditLog)).toHaveLength(0)
@@ -126,7 +127,7 @@ describe('audit/archive', () => {
       setS3Storage({ endpoint: '' })
       await seedAuditRow()
 
-      const result = await archiveExpiredAuditLogs(db)
+      const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
       expect(result).toEqual({ archivedDays: 0, archivedRows: 0, deletedRows: 1 })
       expect(sendMock).not.toHaveBeenCalled()
       expect(await db.select().from(auditLog)).toHaveLength(0)
@@ -179,7 +180,7 @@ describe('audit/archive', () => {
       })
       sendMock.mockResolvedValueOnce({})
 
-      const result = await cleanupExpiredArchives()
+      const result = await cleanupExpiredArchives(getBlogSettingsBundleSync())
       expect(result.deletedFiles).toBe(1)
       expect(sendMock).toHaveBeenCalledTimes(2)
       expect(commandInput(1).Delete?.Objects).toEqual([{ Key: 'audit-log/archive/2025-01-01.jsonl.gz' }])
@@ -190,7 +191,7 @@ describe('audit/archive', () => {
         Contents: [{ Key: 'audit-log/archive/2026-05-01.jsonl.gz', Size: 10, LastModified: new Date() }],
       })
 
-      const result = await cleanupExpiredArchives()
+      const result = await cleanupExpiredArchives(getBlogSettingsBundleSync())
       expect(result.deletedFiles).toBe(0)
       expect(sendMock).toHaveBeenCalledTimes(1)
     })
@@ -198,7 +199,7 @@ describe('audit/archive', () => {
     it('skips cleanup when S3 is disabled', async () => {
       setS3Storage({ enabled: false })
 
-      const result = await cleanupExpiredArchives()
+      const result = await cleanupExpiredArchives(getBlogSettingsBundleSync())
       expect(result.deletedFiles).toBe(0)
       expect(sendMock).not.toHaveBeenCalled()
     })
@@ -206,7 +207,7 @@ describe('audit/archive', () => {
     it('skips cleanup when S3 secret key is empty', async () => {
       setS3Storage({ secretAccessKey: '' })
 
-      const result = await cleanupExpiredArchives()
+      const result = await cleanupExpiredArchives(getBlogSettingsBundleSync())
       expect(result.deletedFiles).toBe(0)
       expect(sendMock).not.toHaveBeenCalled()
     })

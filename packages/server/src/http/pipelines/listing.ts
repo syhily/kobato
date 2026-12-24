@@ -7,8 +7,8 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { getClientPostsWithMetadata } from '@kobato/server/domains/publishing/public-query'
-import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
 
@@ -95,7 +95,7 @@ export async function listingPipeline<TExtra = undefined>(
     return parsedPage
   }
   const pageNum = parsedPage
-  const effectivePageSize = pageSize ?? requireSettingsSection('content', settings).pagination.posts
+  const effectivePageSize = pageSize ?? requireBlogSettingsSection('content', settings).pagination.posts
   const totalPage = calculateTotalPages(totalPosts, effectivePageSize, mergeTailWhenLessThan ?? 0)
 
   const overflow = listingOverflowSignal(rawNum, pageNum, totalPage, rootPath, allowEmpty)

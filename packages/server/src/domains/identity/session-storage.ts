@@ -1,10 +1,10 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession, BlogSessionData, SessionUser } from '@kobato/server/domains/identity/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { deleteSessionById, readLiveSessionData, upsertSession } from '@kobato/db/sqlite/operations/identity/session'
 import { sessionDataSchema } from '@kobato/server/domains/identity/types'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { serverConfig } from '@kobato/server/infra/config'
 import { createSignedCookie } from '@kobato/server/infra/http/signed-cookie'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -64,9 +64,8 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 14
 
 export const SESSION_COOKIE_NAME = '__session'
 
-export function resolveSessionMaxAge(): number {
-  const bundle = getBlogSettingsBundleSync()
-  const configured = bundle?.limits?.sessionMaxAge
+export function resolveSessionMaxAge(settings: BlogSettingsBundle | null | undefined): number {
+  const configured = settings?.limits?.sessionMaxAge
   return typeof configured === 'number' && configured > 0 ? configured : SESSION_MAX_AGE
 }
 
@@ -80,8 +79,7 @@ const sessionCookie = createSignedCookie({
   secrets: serverConfig.security.sessionSecret,
 })
 
-async function writeSession(db: Database, id: string, data: BlogSessionData, expires: Date | undefined): Promise<void> {
-  const expiresAt = expires ?? new Date(Date.now() + resolveSessionMaxAge() * 1000)
+async function writeSession(db: Database, id: string, data: BlogSessionData, expiresAt: Date): Promise<void> {
   const userId = data.user ? idFromString(data.user.id) : null
   await upsertSession(db, { id, userId, data, expiresAt })
 }
@@ -125,8 +123,12 @@ export async function destroySession(db: Database, session: BlogSession): Promis
   return sessionCookie.serializeExpired()
 }
 
-export async function commitSessionWithMaxAge(db: Database, session: BlogSession): Promise<string> {
-  return commitSession(db, session, { maxAge: resolveSessionMaxAge() })
+export async function commitSessionWithMaxAge(
+  db: Database,
+  session: BlogSession,
+  settings?: BlogSettingsBundle | null,
+): Promise<string> {
+  return commitSession(db, session, { maxAge: resolveSessionMaxAge(settings) })
 }
 
 export async function getRequestSession(db: Database, request: Request): Promise<BlogSession> {

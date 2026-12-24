@@ -1,3 +1,4 @@
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
@@ -10,6 +11,7 @@ import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
 import { runWebmentionReverifyBatch, reverifyWebmention } from '@kobato/server/domains/engagement/webmentions/reverify'
 import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -86,7 +88,12 @@ describe('integration / daily re-verification cycle', () => {
     const id = await seedMention({ status: 'approved' })
     mockFetch.enqueue(SOURCE, htmlResponse(linkingHtml(TARGET), { status: 200 }))
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(1)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(1)
 
     const row = await rowOf(id)
     expect(row.status).toBe('approved')
@@ -100,7 +107,12 @@ describe('integration / daily re-verification cycle', () => {
     await seedLivePost()
     await seedMention({ status: 'approved', lastVerifiedAt: freshAt() })
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(0)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(0)
     expect(mockFetch.calls).toHaveLength(0)
   })
 
@@ -109,7 +121,12 @@ describe('integration / daily re-verification cycle', () => {
     const id = await seedMention({ status: 'approved' })
     mockFetch.enqueue(SOURCE, new Response('gone', { status: 404 }))
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(1)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(1)
 
     const row = await rowOf(id)
     expect(row.verificationStatus).toBe('failed')
@@ -125,13 +142,23 @@ describe('integration / daily re-verification cycle', () => {
       throw new Error('simulated timeout')
     })
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(1)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(1)
     const row = await rowOf(id)
     expect(row.status).toBe('hidden')
     expect(row.verificationStatus).toBe('failed')
     expect(row.verifyFailStreak).toBe(7)
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(0)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(0)
     expect(mockFetch.calls).toHaveLength(1)
   })
 
@@ -145,7 +172,12 @@ describe('integration / daily re-verification cycle', () => {
     })
     mockFetch.enqueue(SOURCE, htmlResponse(linkingHtml(TARGET), { status: 200 }))
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(1)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(1)
 
     const row = await rowOf(id)
     expect(row.status).toBe('pending')
@@ -158,7 +190,12 @@ describe('integration / daily re-verification cycle', () => {
     await seedLivePost()
     await seedMention({ status: 'pending', lastVerifiedAt: dueAt() })
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(0)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(0)
     expect(mockFetch.calls).toHaveLength(0)
   })
 
@@ -174,14 +211,24 @@ describe('integration / daily re-verification cycle', () => {
       throw new Error('simulated timeout')
     })
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(1)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(1)
 
     const row = await rowOf(id)
     expect(row.status).toBe('hidden')
     expect(row.verificationStatus).toBe('failed')
     expect(row.verifyFailStreak).toBe(7)
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(0)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(0)
     expect(mockFetch.calls).toHaveLength(1)
   })
 
@@ -194,7 +241,12 @@ describe('integration / daily re-verification cycle', () => {
       verifyFailStreak: 7,
     })
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(0)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(0)
     expect(mockFetch.calls).toHaveLength(0)
 
     const row = await rowOf(id)
@@ -205,7 +257,12 @@ describe('integration / daily re-verification cycle', () => {
   it('counts a vanished target as a permanent failure toward the streak', async () => {
     const id = await seedMention({ status: 'approved' })
 
-    expect(await runWebmentionReverifyBatch(db)).toBe(1)
+    expect(
+      await runWebmentionReverifyBatch(
+        db,
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).toBe(1)
 
     const row = await rowOf(id)
     expect(row.verificationStatus).toBe('failed')
@@ -226,7 +283,11 @@ describe('integration / manual re-verification (admin)', () => {
     })
     mockFetch.enqueue(SOURCE, htmlResponse(linkingHtml(TARGET), { status: 200 }))
 
-    const updated = await reverifyWebmention(db, id.toString())
+    const updated = await reverifyWebmention(
+      db,
+      id.toString(),
+      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+    )
 
     expect(updated.status).toBe('approved')
     expect(updated.verificationStatus).toBe('verified')
@@ -246,7 +307,13 @@ describe('integration / manual re-verification (admin)', () => {
     })
     mockFetch.enqueue(SOURCE, new Response('gone', { status: 404 }))
 
-    await expect(reverifyWebmention(db, id.toString())).rejects.toThrow('source could not be fetched (HTTP 404)')
+    await expect(
+      reverifyWebmention(
+        db,
+        id.toString(),
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).rejects.toThrow('source could not be fetched (HTTP 404)')
 
     const row = await rowOf(id)
     expect(row.status).toBe('hidden')
@@ -257,7 +324,9 @@ describe('integration / manual re-verification (admin)', () => {
   })
 
   it('404s on an unknown id', async () => {
-    await expect(reverifyWebmention(db, '999999')).rejects.toThrow()
+    await expect(
+      reverifyWebmention(db, '999999', requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website),
+    ).rejects.toThrow()
   })
 
   it('answers an unexpected verification error through the typed descriptor and keeps the raw detail on the row', async () => {
@@ -268,7 +337,13 @@ describe('integration / manual re-verification (admin)', () => {
       .spyOn(receive, 'verifyWebmentionSource')
       .mockRejectedValueOnce(new TypeError('unexpected boom'))
     try {
-      await expect(reverifyWebmention(db, id.toString())).rejects.toMatchObject({
+      await expect(
+        reverifyWebmention(
+          db,
+          id.toString(),
+          requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+        ),
+      ).rejects.toMatchObject({
         code: 'BAD_REQUEST',
         descriptor: { messageKey: 'webmentions.error.verifyFailed' },
       })
@@ -284,7 +359,13 @@ describe('integration / manual re-verification (admin)', () => {
     await seedLivePost()
     const id = await seedMention({ status: 'rejected', verificationStatus: 'failed', lastError: 'spam' })
 
-    await expect(reverifyWebmention(db, id.toString())).rejects.toMatchObject({
+    await expect(
+      reverifyWebmention(
+        db,
+        id.toString(),
+        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+      ),
+    ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'webmentions.error.rejected' },
     })

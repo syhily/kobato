@@ -60,9 +60,9 @@ export async function recordSessionLogin(db: Database, input: RecordLoginInput):
   })
 }
 
-export function recordSessionActivity(db: Database, sid: string): void {
+export function recordSessionActivity(db: Database, sid: string, sessionMaxAge = resolveSessionMaxAge(null)): void {
   const now = new Date()
-  const expiresAt = new Date(now.getTime() + resolveSessionMaxAge() * 1000)
+  const expiresAt = new Date(now.getTime() + sessionMaxAge * 1000)
   persistSessionActivity(db, sid, now, expiresAt)
 }
 

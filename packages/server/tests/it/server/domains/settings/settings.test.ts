@@ -6,9 +6,9 @@ import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/section-changes'
 import { hydrateBlogSettings, updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -263,7 +263,9 @@ describe('services/settings — hydrateBlogSettings', () => {
 
 describe('services/settings — updateBlogSettingsSection', () => {
   it('rejects an invalid section payload with DomainError(400) and writes nothing', async () => {
-    await expect(updateBlogSettingsSection(db, 'general', { title: '' }, null)).rejects.toBeInstanceOf(DomainError)
+    await expect(
+      updateBlogSettingsSection(db, 'general', { title: '' }, null, { currentBundle: getBlogSettingsBundleSync() }),
+    ).rejects.toBeInstanceOf(DomainError)
     expect(findSettingByScope(db, 'blog.general')).toBeNull()
   })
 
@@ -384,7 +386,9 @@ describe('services/settings — mail section', () => {
 
   it('rejects a sender that is not a valid email and writes nothing', async () => {
     await expect(
-      updateBlogSettingsSection(db, 'mail', { mail: { enabled: false, sender: 'not-an-email' } }, null),
+      updateBlogSettingsSection(db, 'mail', { mail: { enabled: false, sender: 'not-an-email' } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toBeInstanceOf(DomainError)
     expect(findSettingByScope(db, 'blog.mail')).toBeNull()
   })
@@ -518,7 +522,9 @@ describe('services/settings — comments section', () => {
       },
     })
 
-    await updateBlogSettingsSection(db, 'comments', { comments: { avatar: { sources: ['gravatar'] } } }, null)
+    await updateBlogSettingsSection(db, 'comments', { comments: { avatar: { sources: ['gravatar'] } } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     const comments = readBucket('blog.comments', 'comments')
     expect(comments.githubToken).toMatch(/^enc2:/)
@@ -871,7 +877,9 @@ describe('services/settings — section patch merge', () => {
       },
     })
 
-    await updateBlogSettingsSection(db, 'mail', { mail: { sender: 'new@example.com' } }, null)
+    await updateBlogSettingsSection(db, 'mail', { mail: { sender: 'new@example.com' } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     const mail = readBucket('blog.mail', 'mail')
     expect(mail.sender).toBe('new@example.com')
@@ -884,9 +892,9 @@ describe('services/settings — section patch merge', () => {
   })
 
   it('rejects an unknown key inside a nested bucket with the issue list', async () => {
-    const error = await updateBlogSettingsSection(db, 'mail', { mail: { sender: 'a@b.co', bogus: 1 } }, null).catch(
-      (e: unknown) => e,
-    )
+    const error = await updateBlogSettingsSection(db, 'mail', { mail: { sender: 'a@b.co', bogus: 1 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    }).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
@@ -903,7 +911,9 @@ describe('services/settings — section patch merge', () => {
   })
 
   it('rejects an unknown key at the section root with the issue list', async () => {
-    const error = await updateBlogSettingsSection(db, 'mail', { bogus: {} }, null).catch((e: unknown) => e)
+    const error = await updateBlogSettingsSection(db, 'mail', { bogus: {} }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    }).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
@@ -930,7 +940,9 @@ describe('services/settings — section patch merge', () => {
       },
     })
 
-    await updateBlogSettingsSection(db, 'security', { csrf: { exemptPaths: ['/webhook/github'] } }, null)
+    await updateBlogSettingsSection(db, 'security', { csrf: { exemptPaths: ['/webhook/github'] } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     const csrf = readBucket('blog.security', 'csrf')
     expect(csrf.exemptPaths).toEqual(['/webhook/github'])
@@ -940,7 +952,13 @@ describe('services/settings — section patch merge', () => {
   it('replaces sidebar widgets wholesale (array of objects)', async () => {
     await seedSections()
 
-    await updateBlogSettingsSection(db, 'sidebar', { sidebar: { widgets: [{ type: 'search', enabled: false }] } }, null)
+    await updateBlogSettingsSection(
+      db,
+      'sidebar',
+      { sidebar: { widgets: [{ type: 'search', enabled: false }] } },
+      null,
+      { currentBundle: getBlogSettingsBundleSync() },
+    )
 
     const sidebar = readBucket('blog.sidebar', 'sidebar')
     expect(sidebar.widgets).toEqual([{ type: 'search', enabled: false }])
@@ -957,7 +975,9 @@ describe('services/settings — section patch merge', () => {
       },
     })
 
-    await updateBlogSettingsSection(db, 'security', { cors: { enabled: true } }, null)
+    await updateBlogSettingsSection(db, 'security', { cors: { enabled: true } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     const row = assertRecord(readRow('blog.security').data)
     expect(row.cors).toEqual({ enabled: true, origins: ['https://a.example.com', 'https://b.example.com'] })
@@ -975,7 +995,7 @@ describe('services/settings — section patch merge', () => {
       code: ['1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'],
     }
 
-    await updateBlogSettingsSection(db, 'fonts', fontsPayload, null)
+    await updateBlogSettingsSection(db, 'fonts', fontsPayload, null, { currentBundle: getBlogSettingsBundleSync() })
 
     expect(readRow('blog.fonts').data).toEqual(fontsPayload)
   })

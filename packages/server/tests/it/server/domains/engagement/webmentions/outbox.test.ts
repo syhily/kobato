@@ -13,6 +13,7 @@ import {
 } from '@kobato/server/domains/engagement/webmentions/outbox'
 import { webmentionBackoffMs } from '@kobato/server/domains/engagement/webmentions/queue-run'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { installFetch } from '@kobato/test/fetch'
@@ -57,7 +58,7 @@ function hooks(overrides: Partial<OutboxHooks>): OutboxHooks {
 describe('webmentions/outbox state machine', () => {
   it('discovers, sends, and lands on sent', async () => {
     const row = await seedRow()
-    await processWebmentionOutboxRow(db, row, hooks({}))
+    await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '', hooks({}))
 
     const [after] = await db.select().from(webmentionOutbox)
     expect(after!.status).toBe('sent')
@@ -67,7 +68,12 @@ describe('webmentions/outbox state machine', () => {
 
   it('marks no-endpoint terminal when the target declares nothing', async () => {
     const row = await seedRow()
-    await processWebmentionOutboxRow(db, row, hooks({ discover: () => Promise.resolve({ kind: 'none' }) }))
+    await processWebmentionOutboxRow(
+      db,
+      row,
+      getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
+      hooks({ discover: () => Promise.resolve({ kind: 'none' }) }),
+    )
 
     const [after] = await db.select().from(webmentionOutbox)
     expect(after!.status).toBe('no-endpoint')
@@ -79,6 +85,7 @@ describe('webmentions/outbox state machine', () => {
     await processWebmentionOutboxRow(
       db,
       row,
+      getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
       hooks({ discover: () => Promise.resolve({ kind: 'retry', error: 'timeout' }) }),
     )
 
@@ -91,7 +98,12 @@ describe('webmentions/outbox state machine', () => {
 
   it('treats a 4xx from the endpoint as a terminal refusal', async () => {
     const row = await seedRow({ endpoint: 'https://a.dev/wm' })
-    await processWebmentionOutboxRow(db, row, hooks({ send: () => Promise.resolve({ kind: 'rejected', status: 410 }) }))
+    await processWebmentionOutboxRow(
+      db,
+      row,
+      getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
+      hooks({ send: () => Promise.resolve({ kind: 'rejected', status: 410 }) }),
+    )
 
     const [after] = await db.select().from(webmentionOutbox)
     expect(after!.status).toBe('failed')
@@ -103,7 +115,12 @@ describe('webmentions/outbox state machine', () => {
     const retryHooks = hooks({ send: () => Promise.resolve({ kind: 'retry', error: 'http-error (HTTP 500)' }) })
     for (let i = 0; i < OUTBOX_MAX_ATTEMPTS; i++) {
       const [current] = await db.select().from(webmentionOutbox)
-      await processWebmentionOutboxRow(db, current!, retryHooks)
+      await processWebmentionOutboxRow(
+        db,
+        current!,
+        getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
+        retryHooks,
+      )
     }
 
     const [after] = await db.select().from(webmentionOutbox)
@@ -117,6 +134,7 @@ describe('webmentions/outbox state machine', () => {
     await processWebmentionOutboxRow(
       db,
       row,
+      getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
       hooks({
         discover: () => {
           discovered++
@@ -140,7 +158,7 @@ describe('webmentions/outbox upsert dedup', () => {
 
   it('never resets a sent row (repeat-bombing guard)', async () => {
     const row = await seedRow({ endpoint: 'https://a.dev/wm' })
-    await processWebmentionOutboxRow(db, row, hooks({}))
+    await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '', hooks({}))
     await upsertWebmentionOutbox(db, { sourceUrl: SOURCE, targetUrl: TARGET })
 
     const [after] = await db.select().from(webmentionOutbox)
@@ -209,6 +227,7 @@ describe('webmentions/outbox picking', () => {
     const sent: string[] = []
     const processed = await runWebmentionOutboxBatch(
       db,
+      getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
       hooks({
         send: (_endpoint, _source, target) => {
           sent.push(target)
@@ -230,7 +249,7 @@ describe('webmentions/outbox real send path', () => {
     const row = await seedRow({ endpoint: ENDPOINT })
     mockFetch.enqueue(ENDPOINT, new Response('ok', { status: 202 }))
 
-    await processWebmentionOutboxRow(db, row)
+    await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
     expect(after!.status).toBe('sent')
@@ -250,7 +269,7 @@ describe('webmentions/outbox real send path', () => {
     const row = await seedRow({ endpoint: ENDPOINT })
     mockFetch.enqueue(ENDPOINT, new Response('gone', { status: 410 }))
 
-    await processWebmentionOutboxRow(db, row)
+    await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
     expect(after!.status).toBe('failed')
@@ -262,7 +281,7 @@ describe('webmentions/outbox real send path', () => {
     const row = await seedRow({ endpoint: ENDPOINT })
     mockFetch.enqueue(ENDPOINT, new Response('boom', { status: 500 }))
 
-    await processWebmentionOutboxRow(db, row)
+    await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
     expect(after!.status).toBe('pending')
@@ -275,7 +294,7 @@ describe('webmentions/outbox real send path', () => {
     const row = await seedRow({ endpoint: ENDPOINT })
     mockFetch.enqueue(ENDPOINT, () => Promise.reject(new Error('connection refused')))
 
-    await processWebmentionOutboxRow(db, row)
+    await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
     expect(after!.status).toBe('pending')

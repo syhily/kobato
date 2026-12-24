@@ -1,6 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { defineMiddleware } from 'hono/handler'
 
 const VALID_PROTOCOLS = new Set(['http', 'https'])

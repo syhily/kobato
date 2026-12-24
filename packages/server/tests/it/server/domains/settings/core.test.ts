@@ -10,9 +10,9 @@ import {
 } from '@kobato/server/domains/settings/section-changes'
 import { refreshBlogSettings, updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -67,7 +67,9 @@ describe('server/domains/settings/services/core', () => {
     const original = SECTION_REGISTRY.limits
     mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
     try {
-      const error = await updateBlogSettingsSection(db, 'limits', {}, null).catch((e: unknown) => e)
+      const error = await updateBlogSettingsSection(db, 'limits', {}, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }).catch((e: unknown) => e)
 
       expect(error).toBeInstanceOf(DomainError)
       const failure = assertInstance(error, DomainError)
@@ -92,7 +94,9 @@ describe('server/domains/settings/services/core', () => {
       observed = getBlogSettingsBundleSync()?.limits?.maxRequestBodySize
     })
 
-    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null)
+    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
     expect(observed).toBe(2048)
@@ -103,7 +107,9 @@ describe('server/domains/settings/services/core', () => {
       throw new Error('reschedule blew up')
     })
 
-    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null)
+    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
     expect(result.warnings).toHaveLength(1)
@@ -113,7 +119,9 @@ describe('server/domains/settings/services/core', () => {
   it('reports no warnings when the section change handler succeeds', async () => {
     registerSectionChangeHandler('limits', () => undefined)
 
-    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null)
+    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     expect(result.warnings).toEqual([])
   })
@@ -124,7 +132,9 @@ describe('server/domains/settings/services/core', () => {
       throw error
     })
 
-    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null)
+    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
     expect(result.warnings).toHaveLength(1)
@@ -146,7 +156,9 @@ describe('server/domains/settings/services/core', () => {
       throw error
     })
 
-    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null)
+    const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
 
     expect(result.bundle?.limits?.maxRequestBodySize).toBe(2048)
     expect(result.warnings).toHaveLength(1)
@@ -162,7 +174,9 @@ describe('server/domains/settings/services/core', () => {
 
 describe('server/domains/settings/services/core — assets write-path URL rules', () => {
   async function patchError(payload: unknown): Promise<DomainError> {
-    const error = await updateBlogSettingsSection(db, 'assets', payload, null).catch((e: unknown) => e)
+    const error = await updateBlogSettingsSection(db, 'assets', payload, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    }).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(DomainError)
     return assertInstance(error, DomainError)
   }

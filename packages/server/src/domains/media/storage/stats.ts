@@ -1,8 +1,8 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { BRANDING_SLOTS } from '@kobato/api/floor/settings/sections/assets'
 import { countLocalStorageObjects } from '@kobato/db/sqlite/operations/system/storage'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 
 export interface MigrationStats {
   images: number
@@ -11,11 +11,14 @@ export interface MigrationStats {
   backups: number
 }
 
-export async function getLocalStorageMigrationStats(db: Database): Promise<MigrationStats> {
+export async function getLocalStorageMigrationStats(
+  db: Database,
+  settings: BlogSettingsBundle | null,
+): Promise<MigrationStats> {
   const local = await countLocalStorageObjects(db)
 
   let branding = 0
-  const brandingSettings = getBlogSettingsBundleSync()?.assets?.branding
+  const brandingSettings = settings?.assets?.branding
   if (brandingSettings !== undefined) {
     for (const slot of BRANDING_SLOTS) {
       const ref = brandingSettings[slot]

@@ -11,9 +11,9 @@ import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
 import { backfillStorageAssetUrls } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { DEFAULT_PRIVATE_CACHE_CONTROL, DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
@@ -183,7 +183,7 @@ describe('storage/s3-migration — running state survives module re-evaluation',
     })
 
     try {
-      await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+      await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
       await startedSignal
 
       vi.resetModules()
@@ -192,7 +192,9 @@ describe('storage/s3-migration — running state survives module re-evaluation',
       const status = await reloaded.getStorageMigrationStatus(db)
       expect(status.phase).toBe('copying')
       expect(await reloaded.isStorageMigrationActive(db)).toBe(true)
-      await expect(reloaded.startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })).rejects.toMatchObject({
+      await expect(
+        reloaded.startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync()),
+      ).rejects.toMatchObject({
         code: 'CONFLICT',
       })
     } finally {
@@ -211,7 +213,11 @@ describe('storage/s3-migration — local-to-s3', () => {
     seedObject(localMem, 'backup/backup-1.db')
     await seedImageRow('images/a.jpg', 'local')
 
-    const started = await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    const started = await startStorageMigration(
+      db,
+      { target: 's3', config: TARGET_CONFIG },
+      getBlogSettingsBundleSync(),
+    )
     expect(started.phase).toBe('copying')
     expect(started.direction).toBe('local-to-s3')
 
@@ -236,7 +242,7 @@ describe('storage/s3-migration — local-to-s3', () => {
     seedObject(localMem, 'images/a.jpg')
     seedObject(localMem, 'images/b.jpg')
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const status = await getStorageMigrationStatus(db)
@@ -279,7 +285,7 @@ describe('storage/s3-migration — local-to-s3', () => {
       ]),
     })
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const awaited1 = await getStorageMigrationStatus(db)
@@ -300,7 +306,7 @@ describe('storage/s3-migration — s3-to-local', () => {
     seedObject(s3Mem, 'musics/t.mp3')
     await seedImageRow('images/b.jpg', 's3')
 
-    await startStorageMigration(db, { target: 'local' })
+    await startStorageMigration(db, { target: 'local' }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const status = await getStorageMigrationStatus(db)
@@ -314,7 +320,9 @@ describe('storage/s3-migration — s3-to-local', () => {
 
   it('rejects when S3 is not the current primary', async () => {
     setBlogSettingsBundleForTests(bundleWithStorage({ enabled: false }))
-    await expect(startStorageMigration(db, { target: 'local' })).rejects.toBeInstanceOf(DomainError)
+    await expect(startStorageMigration(db, { target: 'local' }, getBlogSettingsBundleSync())).rejects.toBeInstanceOf(
+      DomainError,
+    )
   })
 })
 
@@ -324,7 +332,7 @@ describe('storage/s3-migration — s3-to-s3', () => {
     seedObject(s3Mem, 'images/c.jpg')
     await seedImageRow('images/c.jpg', 's3')
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const status = await getStorageMigrationStatus(db)
@@ -338,19 +346,23 @@ describe('storage/s3-migration — s3-to-s3', () => {
   it('rejects an identical target config', async () => {
     const current = TEST_BLOG_SETTINGS_BUNDLE.assets!.storage
     await expect(
-      startStorageMigration(db, {
-        target: 's3',
-        config: {
-          enabled: true,
-          endpoint: current.endpoint,
-          region: current.region,
-          bucket: current.bucket,
-          accessKeyId: current.accessKeyId,
-          secretAccessKey: 'whatever',
-          forcePathStyle: current.forcePathStyle,
-          urlTemplate: current.urlTemplate,
+      startStorageMigration(
+        db,
+        {
+          target: 's3',
+          config: {
+            enabled: true,
+            endpoint: current.endpoint,
+            region: current.region,
+            bucket: current.bucket,
+            accessKeyId: current.accessKeyId,
+            secretAccessKey: 'whatever',
+            forcePathStyle: current.forcePathStyle,
+            urlTemplate: current.urlTemplate,
+          },
         },
-      }),
+        getBlogSettingsBundleSync(),
+      ),
     ).rejects.toBeInstanceOf(DomainError)
   })
 
@@ -374,7 +386,7 @@ describe('storage/s3-migration — s3-to-s3', () => {
       }
     })
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     expect(sourceBucket).toBe('kobato-test')
@@ -391,7 +403,7 @@ describe('storage/s3-migration — s3-to-s3', () => {
     seedObject(s3Mem, 'images/dup.jpg')
     targetMem.store.set('images/dup.jpg', { body: Buffer.from('x'), contentType: 'application/octet-stream' })
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const status = await getStorageMigrationStatus(db)
@@ -418,7 +430,7 @@ describe('storage/s3-migration — header propagation', () => {
       cacheControl: 'private, max-age=1',
     })
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const awaited2 = await getStorageMigrationStatus(db)
@@ -440,7 +452,7 @@ describe('storage/s3-migration — header propagation', () => {
     seedObject(localMem, 'backup/x.db.gz')
     seedObject(localMem, 'images/y.jpg')
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const awaited3 = await getStorageMigrationStatus(db)
@@ -468,7 +480,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
       input.key === 'images/bad.jpg' ? Promise.reject(new Error('boom')) : realPutStream(input)
     __setS3MigrationTargetFactoryForTests(() => broken.backend)
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const failed = await getStorageMigrationStatus(db)
@@ -476,7 +488,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     expect(failed.error).toContain('images/bad.jpg')
 
     __setS3MigrationTargetFactoryForTests(() => targetMem.backend)
-    await resumeStorageMigration(db)
+    await resumeStorageMigration(db, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const status = await getStorageMigrationStatus(db)
@@ -498,7 +510,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     }
     __setS3MigrationTargetFactoryForTests(() => slow.backend)
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await cancelStorageMigration(db)
     await __awaitStorageMigrationForTests()
 
@@ -516,8 +528,10 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     seedObject(s3Mem, 'images/hold.jpg')
     __setS3MigrationTargetFactoryForTests(() => slow.backend)
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
-    await expect(startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })).rejects.toMatchObject({
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
+    await expect(
+      startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync()),
+    ).rejects.toMatchObject({
       name: 'DomainError',
       code: 'CONFLICT',
     })
@@ -531,8 +545,8 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     seedObject(s3Mem, 'images/race.jpg')
 
     const results = await Promise.allSettled([
-      startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }),
-      startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }),
+      startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync()),
+      startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync()),
     ])
 
     const fulfilled = results.filter((r) => r.status === 'fulfilled')
@@ -561,7 +575,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
       input.key === 'images/zzz-fail.jpg' ? Promise.reject(new Error('boom')) : realPutStream(input)
     __setS3MigrationTargetFactoryForTests(() => broken.backend)
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const rows = await db.select().from(storageMigration).where(eq(storageMigration.id, 1))
@@ -585,7 +599,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
       input.key === 'images/aaa-fail.jpg' ? Promise.reject(new Error('boom')) : gate.then(() => realPutStream(input))
     __setS3MigrationTargetFactoryForTests(() => broken.backend)
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     setTimeout(() => releaseGate(), 1_500)
     await __awaitStorageMigrationForTests()
 
@@ -615,7 +629,9 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
 describe('settings core — assets storage lock', () => {
   it('rejects structural storage.* changes once S3 is enabled (locked)', async () => {
     await expect(
-      updateBlogSettingsSection(db, 'assets', { storage: { endpoint: 'https://evil.example.com' } }, null),
+      updateBlogSettingsSection(db, 'assets', { storage: { endpoint: 'https://evil.example.com' } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toMatchObject({ name: 'DomainError', code: 'BAD_REQUEST' })
     expect(s3Probe.send).not.toHaveBeenCalled()
   })
@@ -628,7 +644,9 @@ describe('settings core — assets storage lock', () => {
       { storage: { enabled: false } },
       { storage: { forcePathStyle: true } },
     ]) {
-      await expect(updateBlogSettingsSection(db, 'assets', patch, null)).rejects.toMatchObject({
+      await expect(
+        updateBlogSettingsSection(db, 'assets', patch, null, { currentBundle: getBlogSettingsBundleSync() }),
+      ).rejects.toMatchObject({
         name: 'DomainError',
         code: 'BAD_REQUEST',
       })
@@ -683,11 +701,15 @@ describe('settings core — assets storage lock', () => {
   it('rejects a locked-state patch that empties a required field (no probe bypass)', async () => {
     await seedSettingsRows(TEST_BLOG_SETTINGS_BUNDLE)
 
-    await expect(updateBlogSettingsSection(db, 'assets', { storage: { accessKeyId: '' } }, null)).rejects.toMatchObject(
-      { name: 'DomainError', code: 'BAD_REQUEST' },
-    )
     await expect(
-      updateBlogSettingsSection(db, 'assets', { storage: { secretAccessKey: '' } }, null),
+      updateBlogSettingsSection(db, 'assets', { storage: { accessKeyId: '' } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
+    ).rejects.toMatchObject({ name: 'DomainError', code: 'BAD_REQUEST' })
+    await expect(
+      updateBlogSettingsSection(db, 'assets', { storage: { secretAccessKey: '' } }, null, {
+        currentBundle: getBlogSettingsBundleSync(),
+      }),
     ).rejects.toMatchObject({ name: 'DomainError', code: 'BAD_REQUEST' })
     expect(s3Probe.send).not.toHaveBeenCalled()
   })
@@ -718,6 +740,7 @@ describe('settings core — assets storage lock', () => {
     await expect(
       updateBlogSettingsSection(db, 'assets', { storage: { bucket: 'x' } }, null, {
         isStorageMigrationActive: () => isStorageMigrationActive(db),
+        currentBundle: getBlogSettingsBundleSync(),
       }),
     ).rejects.toMatchObject({ name: 'DomainError', code: 'CONFLICT' })
   })
@@ -748,7 +771,9 @@ describe('settings core — assets storage lock', () => {
 
   it('still allows non-storage assets patches while locked', async () => {
     await seedSettingsRows(TEST_BLOG_SETTINGS_BUNDLE)
-    const result = await updateBlogSettingsSection(db, 'assets', { upload: { maxBytes: 4 * 1024 * 1024 } }, null)
+    const result = await updateBlogSettingsSection(db, 'assets', { upload: { maxBytes: 4 * 1024 * 1024 } }, null, {
+      currentBundle: getBlogSettingsBundleSync(),
+    })
     expect(result.bundle?.assets?.upload.maxBytes).toBe(4 * 1024 * 1024)
   })
 })
@@ -791,7 +816,10 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
   })
 
   it('rejects resume with no row and resume of a completed run', async () => {
-    await expect(resumeStorageMigration(db)).rejects.toMatchObject({ name: 'DomainError', code: 'BAD_REQUEST' })
+    await expect(resumeStorageMigration(db, getBlogSettingsBundleSync())).rejects.toMatchObject({
+      name: 'DomainError',
+      code: 'BAD_REQUEST',
+    })
 
     const now = new Date()
     await db.insert(storageMigration).values({
@@ -803,7 +831,7 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
       startedAt: now,
       updatedAt: now,
     })
-    await expect(resumeStorageMigration(db)).rejects.toMatchObject({
+    await expect(resumeStorageMigration(db, getBlogSettingsBundleSync())).rejects.toMatchObject({
       name: 'DomainError',
       code: 'BAD_REQUEST',
     })
@@ -821,7 +849,7 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
       updatedAt: now,
     })
 
-    await expect(startStorageMigration(db, { target: 'local' })).rejects.toMatchObject({
+    await expect(startStorageMigration(db, { target: 'local' }, getBlogSettingsBundleSync())).rejects.toMatchObject({
       name: 'DomainError',
       code: 'CONFLICT',
     })
@@ -836,7 +864,7 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
       throw new Error('backfill blew up')
     })
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const status = await getStorageMigrationStatus(db)
@@ -853,7 +881,7 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
     delete legacySource.getStreamWithMeta
     __setS3MigrationSourceFactoryForTests(() => unsafeCast<typeof s3Mem.backend>(legacySource))
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await __awaitStorageMigrationForTests()
 
     const status = await getStorageMigrationStatus(db)
@@ -875,7 +903,7 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
     }
     __setS3MigrationTargetFactoryForTests(() => slow.backend)
 
-    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
+    await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     expect(await isStorageMigrationActive(db)).toBe(true)
 
     await __awaitStorageMigrationForTests()

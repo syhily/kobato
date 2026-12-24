@@ -51,10 +51,15 @@ const reply = impl
   .use(resourceRateLimit)
   .use(notificationReplyRateLimit)
   .reply.handler(async ({ input, context }) => {
-    const result = await replyToThread(context.db, context.viewer, {
-      threadId: idFromString(input.threadId),
-      body: input.body,
-    })
+    const result = await replyToThread(
+      context.db,
+      context.viewer,
+      {
+        threadId: idFromString(input.threadId),
+        body: input.body,
+      },
+      context.settings,
+    )
     return { message: result.message, threadId: String(result.threadId) }
   })
 

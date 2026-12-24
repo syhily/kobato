@@ -8,6 +8,7 @@ import { runWebmentionOutboxBatch } from '@kobato/server/domains/engagement/webm
 import { runWebmentionReverifyBatch } from '@kobato/server/domains/engagement/webmentions/reverify'
 import { jobDb, registerJob, type JobHandle, type ScheduledJobTask } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 
 export const WEBMENTION_MIN_DELAY_MS = 1_000
 
@@ -49,21 +50,21 @@ const inboxJob = registerQueueJob({
   name: 'webmentions.inbox',
   task: { key: 'webmention-inbox' },
   findNextDueAt: findNextWebmentionInboxDueAt,
-  runBatch: runWebmentionInboxBatch,
+  runBatch: (db) => runWebmentionInboxBatch(db, getBlogSettingsBundleSync()),
 })
 
 const outboxJob = registerQueueJob({
   name: 'webmentions.outbox',
   task: { key: 'webmention-outbox' },
   findNextDueAt: findNextWebmentionOutboxDueAt,
-  runBatch: runWebmentionOutboxBatch,
+  runBatch: (db) => runWebmentionOutboxBatch(db, getBlogSettingsBundleSync()?.siteIdentity?.website ?? ''),
 })
 
 const reverifyJob = registerQueueJob({
   name: 'webmentions.reverify',
   task: { key: 'webmention-reverify' },
   findNextDueAt: findNextWebmentionReverifyDueAt,
-  runBatch: runWebmentionReverifyBatch,
+  runBatch: (db) => runWebmentionReverifyBatch(db, getBlogSettingsBundleSync()?.siteIdentity?.website ?? ''),
 })
 
 export function rescheduleWebmentionInbox(): void {

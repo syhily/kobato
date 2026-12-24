@@ -33,18 +33,7 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-> 格式：`- [子批次 ID] 目标：... | 计划触碰的目录：... | 当前子步骤：... | 已连续全量失败次数：0` 完成后将其移入第 4
-> 节“已完成记录”，并把本节恢复为“- [M1.1] 目标：契约 `access` meta 驱动 implementer guard 链；`notifications` 整体迁入
-> `account`；评论域拆分（`public.comments` 纯公开/评论 token 6 项、`account.comments` 收拢 3
-> 项自助写、`admin.comments.getRaw` 供后台原文读取）；`tags` 单一 implementer + `delete` `access: 'admin'` |
-> 计划触碰的目录：`packages/api`、`packages/server/src/http`、`packages/sdk`、`apps/kobato/src/ui`、`apps/sayaka/src/ui/comments` |
-> 当前子步骤：全量四件套验证（前三次失败根因均为 implementer 子链或旧退役 URL 测试 pin，最后一次聚焦 55
-> 测试已确认全绿） | 已连续全量失败次数：0（未连续 3 次且不收敛）”。
-
-- [M2] 目标：读链路去 `{ kind: 'ok', etag, payload/listing }` 信封 + SDK Hono 服务端模块剥离到 `@kobato/sdk/server/*` |
-  已完成源码改动，正在跑全量四件套验证 | 已连续全量失败次数：0
-
----
+- [M4.4a] 目标：清理剩余 `sharedInstance`/`CallbackSlot` 与生产 `__reset*ForTests`/`registerProductStateReset`（删除 `infra/test-state.ts`、精简 `shared-instance.ts`），将备份恢复 DB 切换收敛为 runtime 生命周期方法，测试改用 `tests/utils/reset-test-state.ts` 统一清理入口 | 计划触碰的目录：`packages/server/src/infra`、`packages/server/src/domains/{analytics,backup,media,publishing}`、`packages/server/tests`、`apps/kobato/tests` | 当前子步骤：源码改造 | 已连续全量失败次数：0
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -129,7 +118,7 @@
 | `apps/kobato/tests/arch/m2-content-surface.test.ts` + `package-dag.test.ts` 新断言 | 禁止 `public/content` 出现纯 `{ kind: 'ok', etag, payload/listing }` 信封；sayaka `src/server` 无 `unwrap.ts` 与 `unwrapListing`/`unwrapDetail`/`sinkUnhandledRejection`；Hono 与 `KobatoHonoOptions` 只在 `packages/sdk/src/server/` | M2 起（全程）                     | 是（内置违规 probe 样例）      |
 | `apps/kobato/tests/arch/server-layers.test.ts`（M3c 扩展）                         | 15 个域目录精确集合；跨域 import 仅允许 `service.ts`/`query.ts`/`types.ts`/`model.ts`                                                                                                                                                 | M3c 起（全程）                    | 是（内置跨域违规 probe）       |
 | `apps/kobato/tests/arch/db-transaction-boundaries.test.ts`                         | 无 async 事务回调、operations 无 `NodeSQLiteDatabase` 假 tx 类型、`entity-meta` 不引 tag 表、`slug-registry`/`post-tag` 单表写、JSON 列 `$type` 完整                                                                                  | M4.1 起（全程）                   | 是（内置违规 probe）           |
-| `apps/kobato/tests/arch/runtime-boundaries.test.ts` | `infra/runtime.ts` 不引上层；session-storage 无 `CallbackSlot`/全局 DB slot；db-lifecycle 不直调业务 wiring | M4.2 起 | 是 |
+| `apps/kobato/tests/arch/runtime-boundaries.test.ts`                                | `infra/runtime.ts` 不引上层；session-storage 无 `CallbackSlot`/全局 DB slot；db-lifecycle 不直调业务 wiring                                                                                                                           | M4.2 起                           | 是                             |
 | `apps/kobato/tests/arch/rpc-access-audience.test.ts`                               | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限                  | M1 起（全程）                     | 是（内置 3 个违规 probe 样例） |
 
 ---
@@ -260,9 +249,34 @@
 - 全量验证：`/tmp/m41-r3.log` `EXIT=0`，1557 files / 15022 tests 通过，lint 0 warnings 0 errors，build 全绿。
 
 ### [M4.2] AppRuntime 与 identity/session 显式注入（阶段一子批次） — 完成于 2026-12-25
-- 改了什么：新建 `infra/runtime.ts`（窄接口 `SettingsReader`、`RuntimeSecrets`、`AppRuntime`）和 `bootstrap/runtime-assembly.ts`（显式装配 `createAppRuntime`/`assembleRuntime` 并承载跨域 wiring）；`session-storage.ts` 删除 `CallbackSlot` 全局 DB 槽与 `wireSessionStorageDb`，`getSession`/`commitSession`/`destroySession`/`commitSessionWithMaxAge`/`getRequestSession` 全部显式第一参接收 `db`；`db-lifecycle.ts` 移除 session/job-notifier/backup/s3 跨域 wiring，改调 `assembleRuntime`；同步更新 `server-wiring-inventory.test.ts` 装配点表。
-- 防复发护栏：新增 `apps/kobato/tests/arch/runtime-boundaries.test.ts`（`infra/runtime.ts` 禁引上层、session-storage 无 slot、db-lifecycle 不直调业务 wiring）。
+
+- 改了什么：新建 `infra/runtime.ts`（窄接口 `SettingsReader`、`RuntimeSecrets`、`AppRuntime`）和
+  `bootstrap/runtime-assembly.ts`（显式装配 `createAppRuntime`/`assembleRuntime` 并承载跨域
+  wiring）；`session-storage.ts` 删除 `CallbackSlot` 全局 DB 槽与
+  `wireSessionStorageDb`，`getSession`/`commitSession`/`destroySession`/`commitSessionWithMaxAge`/`getRequestSession`
+  全部显式第一参接收 `db`；`db-lifecycle.ts` 移除 session/job-notifier/backup/s3 跨域 wiring，改调
+  `assembleRuntime`；同步更新 `server-wiring-inventory.test.ts` 装配点表。
+- 防复发护栏：新增 `apps/kobato/tests/arch/runtime-boundaries.test.ts`（`infra/runtime.ts` 禁引上层、session-storage 无
+  slot、db-lifecycle 不直调业务 wiring）。
 - 全量验证：`/tmp/m42-r4.log` `EXIT=0`，1558 files / 15026 tests 通过，lint 0 warnings 0 errors，build 全绿。
+
+### [M4.3] domains 去全局 settings 快照与 `process.env`、调度器上移 bootstrap（阶段一子批次） — 完成于 2026-12-25
+
+- 改了什么：
+  - `floor/settings/snapshot.ts` 迁为 `infra/settings-holder.ts`（含 `captureAppSnapshot`/`createLazyAppSnapshot`），
+    `floor/settings/app-localization.ts` 纯函数化（`resolveAppLocalization(snapshot)` 必填参数、本地
+    `BlogSettingsSnapshot` 接口）。
+  - 除唯一 hydration 写者 `domains/settings/service.ts` 外，`domains/**` 全部去 `settings-holder`/`process.env`，改为显式
+    `settings`/`siteIdentity`/`website`/`locale` 参数；`updateBlogSettingsSection` 用 `options.currentBundle ?? loadSettingsFromDb(db)`
+    校验跨字段不变量（不读内存快照）；`uploadImage`/`checkImageUpload` 显式接收 `locale`；`SaveBodyInput.settings` 必填。
+  - 4 个 scheduler（audit、backup、geoip-update、webmentions）从 domain 迁入 `bootstrap/schedulers/`，domain 不再 import bootstrap（webmentions
+    重排通过 `infra/job-registry` 的 `rescheduleJobByName`）。
+- 防复发护栏：`apps/kobato/tests/arch/runtime-boundaries.test.ts` 新增 M4.3 断言与正例 probe（除 `settings/service.ts` 外所有
+  domain 禁引 `settings-holder`/`floor/settings/snapshot`、所有 domain 禁 `process.env`）；`server-layers.test.ts` 确认 floor/domains
+  分层干净。
+- 外部兼容确认：公开 URL、缓存 ETag/revision、passkey 域名校验、安装流程行为未变。
+- 全量验证：`/tmp/m43-r2.log` `EXIT=0`，1558 files / 15028 tests 通过，lint 0 warnings 0 errors，build 全绿。
+
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

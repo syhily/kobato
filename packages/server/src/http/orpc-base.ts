@@ -139,7 +139,8 @@ export const kobatoCsrfInterceptor: StandardHandlerInterceptor<HandlerContext> =
   const meta = getKobatoMeta(options.procedure)
   if (meta?.csrfExempt !== true && meta?.publicRead !== true) {
     const pathname = options.request.url.split(/[?#]/, 1)[0]
-    if (!isCsrfValidationSkipped() && !isPathExempt(pathname)) {
+    const settings = options.context.settings
+    if (!isCsrfValidationSkipped(settings) && !isPathExempt(pathname, settings?.security?.csrf.exemptPaths)) {
       const token = csrfHeaderValue(options.request.headers[CSRF_HEADER])
       if (!validateCsrfToken(options.context.session, token)) {
         throw localizedOrpcError(options.context, 'FORBIDDEN', 'error.api.csrfFailed')
@@ -209,8 +210,8 @@ export const notificationReplyRateLimit = rateLimitMiddleware({
   error: rateLimited('error.api.replyRateLimited'),
 })
 
-export const passkeyGuard = root.middleware(({ next }) => {
-  if (!isPasskeyEnabled()) {
+export const passkeyGuard = root.middleware(({ context, next }) => {
+  if (!isPasskeyEnabled(context.settings)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('error.api.passkeyDisabled'))
   }
   return next({})
