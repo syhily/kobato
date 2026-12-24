@@ -1,15 +1,12 @@
 import { canPreviewPageDraft } from '@kobato/server/domains/pages/mutations'
-import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
+import { adminActor, authorUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
 
 describe('pages canPreviewDraft', () => {
   it.each([
-    { label: 'admin', viewer: adminUser(), expected: true },
-    { label: 'author', viewer: authorUser(), expected: false },
-    { label: 'visitor', viewer: regularUser(), expected: false },
-    { label: 'anonymous', viewer: null, expected: false },
-    { label: 'missing viewer', viewer: undefined, expected: false },
-  ])('returns $expected for $label', ({ viewer, expected }) => {
-    expect(canPreviewPageDraft(viewer ?? undefined)).toBe(expected)
+    { label: 'admin', actor: adminActor(), expected: true },
+    { label: 'author', actor: { id: Number(authorUser().id), role: 'author' as const }, expected: false },
+  ])('returns $expected for $label', ({ actor, expected }) => {
+    expect(canPreviewPageDraft(actor)).toBe(expected)
   })
 })

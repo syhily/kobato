@@ -3,8 +3,11 @@ import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { beforeEach, describe, expect, it } from 'vitest'
 import '@kobato/server/render/warmup/content-cache'
+
+const ADMIN_ACTOR = adminActor()
 
 const db = getTestDb()
 
@@ -57,7 +60,7 @@ describe('taxonomy cache invalidation', () => {
     expect(primed.find((t) => t.name === 'CacheTag')).toBeUndefined()
 
     const { createPostMeta, postRevisionLifecycle } = await import('@kobato/server/domains/posts/mutations')
-    const created = await createPostMeta(db, { title: 'Cache Post', tags: ['CacheTag'] }, null)
+    const created = await createPostMeta(db, { title: 'Cache Post', tags: ['CacheTag'] }, null, ADMIN_ACTOR)
     const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
     const r = await saveBody(
       db,
@@ -69,6 +72,7 @@ describe('taxonomy cache invalidation', () => {
         resolveMusicEmbeds: stubMusicResolver(),
       },
       'publish',
+      ADMIN_ACTOR,
     )
     expect(r.status).toBe('saved')
 

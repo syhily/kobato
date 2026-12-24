@@ -1,8 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+const ADMIN_ACTOR = adminActor()
 
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
@@ -152,34 +155,34 @@ describe('images/services/admin-read — toAdminImageDto', () => {
 
 describe('images/services/admin-mutate — updateImageNote', () => {
   it('throws NOT_FOUND for unknown id', async () => {
-    await expect(adminMutate.updateImageNote(db, 9999, 'x')).rejects.toMatchObject({
+    await expect(adminMutate.updateImageNote(db, 9999, 'x', ADMIN_ACTOR)).rejects.toMatchObject({
       descriptor: { messageKey: 'images.error.notFound' },
     })
   })
 
   it('updates the note and returns the dto', async () => {
     const img = await seedImage({ storagePath: 'images/note.jpg', note: 'old' })
-    const dto = await adminMutate.updateImageNote(db, img.id, 'new note')
+    const dto = await adminMutate.updateImageNote(db, img.id, 'new note', ADMIN_ACTOR)
     expect(dto.note).toBe('new note')
   })
 
   it('clears the note when null is provided', async () => {
     const img = await seedImage({ storagePath: 'images/note.jpg', note: 'old' })
-    const dto = await adminMutate.updateImageNote(db, img.id, null)
+    const dto = await adminMutate.updateImageNote(db, img.id, null, ADMIN_ACTOR)
     expect(dto.note).toBeNull()
   })
 })
 
 describe('images/services/admin-mutate — deleteImage', () => {
   it('throws NOT_FOUND for unknown id', async () => {
-    await expect(adminMutate.deleteImage(db, 9999)).rejects.toMatchObject({
+    await expect(adminMutate.deleteImage(db, 9999, ADMIN_ACTOR)).rejects.toMatchObject({
       descriptor: { messageKey: 'images.error.notFound' },
     })
   })
 
   it('soft-deletes the image', async () => {
     const img = await seedImage({ storagePath: 'images/delete.jpg', storageDriver: 'local' })
-    await adminMutate.deleteImage(db, img.id)
+    await adminMutate.deleteImage(db, img.id, ADMIN_ACTOR)
     const rows = await db.select().from(image).where(eq(image.id, img.id))
     expect(rows[0].deletedAt).not.toBeNull()
   })

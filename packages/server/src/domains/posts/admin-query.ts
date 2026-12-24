@@ -1,9 +1,8 @@
 import type { AdminPostDetailDto, AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 
-import { idFromString } from '@kobato/api/floor/utils/id'
 import { countPostMetas, listPostMetas, type PostListFilters } from '@kobato/db/sqlite/operations/content/entity-list'
 import { findEntityMetaById } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { listRevisions } from '@kobato/db/sqlite/operations/content/entity-revision'
@@ -33,11 +32,10 @@ const DEFAULT_ADMIN_LIST_LIMIT = 20
 
 export async function listPostsForAdmin(
   db: Database,
-  filters: PostListFilters = {},
-  viewer?: ViewerIdentity,
+  filters: PostListFilters,
+  actor: Actor,
 ): Promise<AdminPostsListResult> {
-  const scopedFilters: PostListFilters =
-    viewer !== undefined && viewer.role !== 'admin' ? { ...filters, authorId: idFromString(viewer.id) } : filters
+  const scopedFilters: PostListFilters = actor.role !== 'admin' ? { ...filters, authorId: actor.id } : filters
   const limit = scopedFilters.limit ?? DEFAULT_ADMIN_LIST_LIMIT
   const offset = scopedFilters.offset ?? 0
   const [rows, total] = await Promise.all([
@@ -72,13 +70,9 @@ export async function listPostsForAdmin(
   return { posts, total, hasMore: offset + rows.length < total }
 }
 
-export async function getPostDetailForAdmin(
-  db: Database,
-  id: number,
-  viewer?: ViewerIdentity,
-): Promise<AdminPostDetailDto> {
+export async function getPostDetailForAdmin(db: Database, id: number, actor: Actor): Promise<AdminPostDetailDto> {
   const meta = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(meta, viewer)
+  assertOwnPostOr404(meta, actor)
   const [revisions, tagNames, categoryName] = await Promise.all([
     loadRevisionPairDtos(db, 'post', meta),
     findTagNamesByPostId(db, meta.id),
@@ -90,13 +84,9 @@ export async function getPostDetailForAdmin(
   }
 }
 
-export async function listPostRevisionsForAdmin(
-  db: Database,
-  id: number,
-  viewer?: ViewerIdentity,
-): Promise<AdminRevisionDto[]> {
+export async function listPostRevisionsForAdmin(db: Database, id: number, actor: Actor): Promise<AdminRevisionDto[]> {
   const meta = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(meta, viewer)
+  assertOwnPostOr404(meta, actor)
   const rows = await listRevisions(db, 'post', id)
   return rows.map(toAdminRevisionDto)
 }

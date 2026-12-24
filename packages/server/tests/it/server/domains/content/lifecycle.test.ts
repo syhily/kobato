@@ -16,8 +16,11 @@ import {
   lexicalParagraph,
   stubMusicResolver,
 } from '@kobato/server/tests/utils/lexical'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const ADMIN_ACTOR = adminActor()
 
 const syncLibraryImageBlocks = vi.spyOn(
   await import('@kobato/server/domains/content/image-sync'),
@@ -124,6 +127,7 @@ describe('content/lifecycle — saveBody validation', () => {
           resolveMusicEmbeds: NO_MUSIC,
         },
         'draft',
+        ADMIN_ACTOR,
       ),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
     expect(await allRevisions()).toHaveLength(0)
@@ -132,7 +136,13 @@ describe('content/lifecycle — saveBody validation', () => {
   it('propagates the adapter access gate (missing meta → NOT_FOUND)', async () => {
     const { adapter } = makeAdapter(null)
     await expect(
-      saveBody(db, adapter, { entityId: 1, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC }, 'draft'),
+      saveBody(
+        db,
+        adapter,
+        { entityId: 1, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+        'draft',
+        ADMIN_ACTOR,
+      ),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     expect(await allRevisions()).toHaveLength(0)
   })
@@ -146,6 +156,7 @@ describe('content/lifecycle — saveBody validation', () => {
         adapter,
         { entityId: 424242, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
         'draft',
+        ADMIN_ACTOR,
       ),
     ).rejects.toMatchObject({
       code: 'NOT_FOUND',
@@ -166,6 +177,7 @@ describe('content/lifecycle — saveBody degraded sync', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -199,6 +211,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
         resolveMusicEmbeds: NO_MUSIC,
       },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(recordForceOverwrite).toHaveBeenCalledTimes(1)
@@ -236,6 +249,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
         resolveMusicEmbeds: NO_MUSIC,
       },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(recordForceOverwrite).not.toHaveBeenCalled()
@@ -256,6 +270,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
         adapter,
         { entityId: meta.id, body: VALID_BODY, authorId: 42, force: true, resolveMusicEmbeds: NO_MUSIC },
         'draft',
+        ADMIN_ACTOR,
       ),
     ).rejects.toThrow('transient read failure')
 
@@ -285,6 +300,7 @@ describe('content/lifecycle — saveBody result projection', () => {
         resolveMusicEmbeds: NO_MUSIC,
       },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('conflict')
@@ -312,6 +328,7 @@ describe('content/lifecycle — saveBody publish side effects', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: 5, resolveMusicEmbeds: NO_MUSIC },
       'publish',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -333,6 +350,7 @@ describe('content/lifecycle — saveBody publish side effects', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(afterPublish).not.toHaveBeenCalled()
@@ -354,6 +372,7 @@ describe('content/lifecycle — body projections', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -373,6 +392,7 @@ describe('content/lifecycle — body projections', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -400,6 +420,7 @@ describe('content/lifecycle — body projections', () => {
         resolveMusicEmbeds: NO_MUSIC,
       },
       'publish',
+      ADMIN_ACTOR,
     )
 
     const rows = await revisionsOf(meta.id)
@@ -426,6 +447,7 @@ describe('content/lifecycle — body projections', () => {
       adapter,
       { entityId: meta.id, body, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -447,6 +469,7 @@ describe('content/lifecycle — body projections', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     await saveBody(
@@ -459,6 +482,7 @@ describe('content/lifecycle — body projections', () => {
         resolveMusicEmbeds: NO_MUSIC,
       },
       'draft',
+      ADMIN_ACTOR,
     )
 
     const rows = await revisionsOf(meta.id)
@@ -485,6 +509,7 @@ describe('content/lifecycle — body projections', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -502,6 +527,7 @@ describe('content/lifecycle — body projections', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -542,6 +568,7 @@ describe('content/lifecycle — host card projections', () => {
       adapter,
       { entityId: meta.id, body, authorId: null, resolveMusicEmbeds: music },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -590,6 +617,7 @@ describe('content/lifecycle — KobatoImage closed loop', () => {
       adapter,
       { entityId: meta.id, body, authorId: null, resolveMusicEmbeds: music },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -631,6 +659,7 @@ describe('content/lifecycle — compact storage dialect', () => {
       adapter,
       { entityId: meta.id, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -652,7 +681,7 @@ describe('content/lifecycle — compact storage dialect', () => {
 describe('content/lifecycle — loadDraftPreviewBySlug', () => {
   it('returns null when the slug does not resolve to a meta row', async () => {
     const { adapter } = makeAdapter(null)
-    expect(await loadDraftPreviewBySlug(db, adapter, 'nope', undefined)).toBeNull()
+    expect(await loadDraftPreviewBySlug(db, adapter, 'nope', ADMIN_ACTOR)).toBeNull()
   })
 
   it('projects the adapter preview with the draft flag', async () => {
@@ -660,7 +689,7 @@ describe('content/lifecycle — loadDraftPreviewBySlug', () => {
     await seedRevision(meta.id, { status: 'draft' })
     const { adapter } = makeAdapter({ id: meta.id, publishedRevisionId: null })
 
-    const result = await loadDraftPreviewBySlug(db, adapter, 'hello', undefined)
+    const result = await loadDraftPreviewBySlug(db, adapter, 'hello', ADMIN_ACTOR)
 
     expect(result).not.toBeNull()
     expect(result?.preview.id).toBe(meta.id.toString())

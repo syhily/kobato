@@ -1,3 +1,4 @@
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 import type { BlogSession, BlogSessionData, SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { createSession } from '@kobato/server/domains/auth/session-storage'
@@ -55,4 +56,8 @@ export function regularSession(): BlogSession {
 
 export function emptySession(): BlogSession {
   return makeSession({})
+}
+
+export function adminActor(overrides: Partial<Actor> = {}): Actor {
+  return { id: 1, role: 'admin', ...overrides }
 }

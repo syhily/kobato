@@ -1,5 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 
 import { deleteSessionsOfUser, revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
@@ -13,13 +13,13 @@ export interface SessionRevocation {
 export async function revokeOwnSessionWithGuard(
   db: Database,
   sessionId: string,
-  actor: ViewerIdentity,
+  actor: Actor,
 ): Promise<SessionRevocation> {
   const meta = await findSessionMeta(db, sessionId)
   if (meta === null) {
     return { targetUserId: null }
   }
-  if (meta.userId.toString() !== actor.id) {
+  if (meta.userId !== actor.id) {
     throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbidden'))
   }
   await revokeSessionById(db, sessionId, meta.userId)
@@ -29,13 +29,13 @@ export async function revokeOwnSessionWithGuard(
 export async function revokeSessionWithGuard(
   db: Database,
   sessionId: string,
-  actor: ViewerIdentity,
+  actor: Actor,
 ): Promise<SessionRevocation> {
   const meta = await findSessionMeta(db, sessionId)
   if (meta === null) {
     return { targetUserId: null }
   }
-  if (actor.role === 'admin' && meta.userId.toString() !== actor.id) {
+  if (actor.role === 'admin' && meta.userId !== actor.id) {
     const targetUser = await findSafeUserById(db, meta.userId)
     if (targetUser && !targetUser.deletedAt && targetUser.role === 'admin') {
       throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbiddenRevoke'))
@@ -45,13 +45,9 @@ export async function revokeSessionWithGuard(
   return { targetUserId: meta.userId }
 }
 
-export async function revokeAllSessionsWithGuard(
-  db: Database,
-  targetUserId: number,
-  actor: ViewerIdentity,
-): Promise<void> {
+export async function revokeAllSessionsWithGuard(db: Database, targetUserId: number, actor: Actor): Promise<void> {
   const targetUser = await findSafeUserById(db, targetUserId)
-  if (targetUser?.role === 'admin' && targetUserId.toString() !== actor.id) {
+  if (targetUser?.role === 'admin' && targetUserId !== actor.id) {
     throw new DomainError('FORBIDDEN', descriptorFor('auth.sessions.error.forbiddenRevokeAll'))
   }
   await deleteSessionsOfUser(db, targetUserId)

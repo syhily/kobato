@@ -4,7 +4,7 @@ import type { Post } from '@kobato/api/floor/catalog/model'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 import type {
   DraftPreviewResult,
   RevisionLifecycle,
@@ -14,7 +14,6 @@ import type {
 import type { ContentMetaWriteFields } from '@kobato/server/domains/content/meta-fields'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   createEntityWithSlug,
   restoreEntityReclaimingSlug,
@@ -67,17 +66,14 @@ const INDEX_FAILURE_WARNING: ErrorMessageDescriptor = {
 
 const POST_AUDIT_SCOPE = 'audit.cms.posts'
 
-export function assertOwnPostOr404(meta: PostMetaRow | null, viewer?: ViewerIdentity): asserts meta is PostMetaRow {
-  if (!meta) {
-    throw new DomainError('NOT_FOUND')
-  }
-  if (viewer && !canEditPost(viewer, meta)) {
+export function assertOwnPostOr404(meta: PostMetaRow | null, actor: Actor): asserts meta is PostMetaRow {
+  if (!meta || !canEditPost(actor, meta)) {
     throw new DomainError('NOT_FOUND')
   }
 }
 
-export function canPreviewPostDraft(viewer: ViewerIdentity | undefined, meta: { authorId: number | null }): boolean {
-  return viewer !== undefined && hasAtLeast(viewer.role, 'author') && canEditPost(viewer, meta)
+export function canPreviewPostDraft(actor: Actor, meta: { authorId: number | null }): boolean {
+  return hasAtLeast(actor.role, 'author') && canEditPost(actor, meta)
 }
 
 function postOgTarget(meta: PostMetaRow) {
@@ -149,9 +145,9 @@ export async function createPostMeta(
   db: Database,
   input: PostMetaWriteInput,
   authorId: number | null,
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<AdminPostDto> {
-  const resolvedAuthorId = viewer !== undefined && viewer.role !== 'admin' ? idFromString(viewer.id) : authorId
+  const resolvedAuthorId = actor.role !== 'admin' ? actor.id : authorId
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'post' })
   if (input.categoryId != null && (await findCategoryById(db, input.categoryId)) === null) {
@@ -194,13 +190,13 @@ export async function createPostMeta(
 export async function updatePostMeta(
   db: Database,
   input: PostMetaWriteInput & { id: number },
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<AdminPostDto> {
   const id = input.id
   const contentLanguage = resolveContentLanguage(input.contentLanguage)
   const slug = resolveSlug(input.slug, input.title, { entity: 'post' })
   const existing = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(existing, viewer)
+  assertOwnPostOr404(existing, actor)
   if (input.categoryId != null && (await findCategoryById(db, input.categoryId)) === null) {
     throw new DomainError('BAD_REQUEST', descriptorFor('content.error.categoryNotFound'))
   }
@@ -237,9 +233,9 @@ export async function updatePostMeta(
   }
 }
 
-export async function deletePostMeta(db: Database, id: number, viewer?: ViewerIdentity): Promise<{ deleted: boolean }> {
+export async function deletePostMeta(db: Database, id: number, actor: Actor): Promise<{ deleted: boolean }> {
   const meta = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(meta, viewer)
+  assertOwnPostOr404(meta, actor)
   const deleted = softDeleteEntityWithSlug(db, 'post', id)
   if (deleted) {
     await recordPostChange(db, meta, 'delete')
@@ -251,10 +247,10 @@ export async function deletePostMeta(db: Database, id: number, viewer?: ViewerId
 export async function restorePostMeta(
   db: Database,
   id: number,
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<{ restored: boolean; warningDescriptors?: ErrorMessageDescriptor[] }> {
   const meta = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(meta, viewer)
+  assertOwnPostOr404(meta, actor)
   const result = restoreEntityReclaimingSlug(db, 'post', id)
   if (!result.restored || result.meta === null) {
     return { restored: result.restored }
@@ -278,10 +274,10 @@ export async function restorePostMeta(
 export async function unpublishPostMeta(
   db: Database,
   id: number,
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<{ unpublished: boolean; dto: AdminPostDto }> {
   const existing = findEntityMetaById(db, 'post', id)
-  assertOwnPostOr404(existing, viewer)
+  assertOwnPostOr404(existing, actor)
   if (!existing.published) {
     const extras = await loadPostExtras(db, existing)
     return { unpublished: false, dto: toAdminPostDto(existing, extras) }
@@ -324,15 +320,15 @@ export function savePostBody(
   db: Database,
   input: SaveBodyInput,
   mode: 'draft' | 'publish',
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<SaveBodyOutcome> {
-  return saveBody(db, postRevisionLifecycle, input, mode, viewer)
+  return saveBody(db, postRevisionLifecycle, input, mode, actor)
 }
 
 export function loadPostDraftPreview(
   db: Database,
   slug: string,
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<DraftPreviewResult<Post> | null> {
-  return loadDraftPreviewBySlug(db, postRevisionLifecycle, slug, viewer)
+  return loadDraftPreviewBySlug(db, postRevisionLifecycle, slug, actor)
 }

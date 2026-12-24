@@ -6,7 +6,7 @@ import type { RestoreEntityResult } from '@kobato/db/sqlite/operations/content/e
 import type { PublishRevisionResult, SaveRevisionResult } from '@kobato/db/sqlite/operations/content/entity-revision'
 import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/music-snapshot'
 
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
@@ -34,16 +34,12 @@ import { deriveSlug } from '@kobato/server/infra/slug/derive'
 
 const log = getLogger('content.lifecycle')
 
-export interface RevisionLifecycle<
-  TMeta extends { id: number; publishedRevisionId: number | null },
-  TPreview,
-  TViewer = ViewerIdentity,
-> {
+export interface RevisionLifecycle<TMeta extends { id: number; publishedRevisionId: number | null }, TPreview> {
   entityType: EntityType
   findMetaById(db: Database, id: number): TMeta | null
   findPublicMetaBySlug(db: Database, slug: string): TMeta | null
-  assertAccess: (meta: TMeta | null, viewer?: TViewer) => asserts meta is TMeta
-  canPreviewDraft(viewer: TViewer | undefined, meta: TMeta): boolean
+  assertAccess: (meta: TMeta | null, actor: Actor) => asserts meta is TMeta
+  canPreviewDraft(actor: Actor, meta: TMeta): boolean
   projectPreview(meta: TMeta, revision: ContentRow | null): TPreview
   recordForceOverwrite(entry: ForceOverwriteEntry<TMeta>): void
   afterPublish(db: Database, meta: TMeta, body: LexicalEditorState, warnings: ErrorMessageDescriptor[]): Promise<void>
@@ -105,10 +101,10 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   lifecycle: RevisionLifecycle<TMeta, TPreview>,
   input: SaveBodyInput,
   mode: 'draft' | 'publish',
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<SaveBodyOutcome> {
   const meta = lifecycle.findMetaById(db, input.entityId)
-  lifecycle.assertAccess(meta, viewer)
+  lifecycle.assertAccess(meta, actor)
   const body = await canonicalizeLexicalEditorState(input.body)
   await snapshotMusicPlayerMeta(body, input.resolveMusicEmbeds)
   const warnings: ErrorMessageDescriptor[] = []
@@ -195,15 +191,14 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
 export async function loadDraftPreviewBySlug<
   TMeta extends { id: number; publishedRevisionId: number | null },
   TPreview,
-  TViewer = ViewerIdentity,
 >(
   db: Database,
-  lifecycle: RevisionLifecycle<TMeta, TPreview, TViewer>,
+  lifecycle: RevisionLifecycle<TMeta, TPreview>,
   slug: string,
-  viewer: TViewer | undefined,
+  actor: Actor,
 ): Promise<DraftPreviewResult<TPreview> | null> {
   const meta = lifecycle.findPublicMetaBySlug(db, slug)
-  if (meta === null || !lifecycle.canPreviewDraft(viewer, meta)) {
+  if (meta === null || !lifecycle.canPreviewDraft(actor, meta)) {
     return null
   }
   const draft = await findLatestDraft(db, lifecycle.entityType, meta.id)

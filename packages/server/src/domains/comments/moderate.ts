@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { countApprovedRepliesOfComment, findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
@@ -143,15 +143,9 @@ export async function applyOwnCommentEdit(db: Database, rid: string, newBody: st
   return updated
 }
 
-export async function editOwnComment(
-  db: Database,
-  rid: string,
-  newBody: string,
-  viewer: ViewerIdentity,
-  audit: AuditContext,
-) {
+export async function editOwnComment(db: Database, rid: string, newBody: string, actor: Actor, audit: AuditContext) {
   const existing = await findCommentWithUserById(db, idFromString(rid))
-  if (existing === null || !isCommentOwner(viewer, existing)) {
+  if (existing === null || !isCommentOwner(actor, existing)) {
     throw new DomainError('NOT_FOUND')
   }
   const updated = await applyOwnCommentEdit(db, rid, newBody)
@@ -163,21 +157,16 @@ export async function editOwnComment(
   return updated
 }
 
-export async function requestOwnCommentDeletion(
-  db: Database,
-  rid: string,
-  viewer: ViewerIdentity,
-  audit: AuditContext,
-) {
+export async function requestOwnCommentDeletion(db: Database, rid: string, actor: Actor, audit: AuditContext) {
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
-  if (existing === null || !isCommentOwner(viewer, existing)) {
+  if (existing === null || !isCommentOwner(actor, existing)) {
     throw new DomainError('NOT_FOUND')
   }
   if (existing.deleteRequestedAt !== null) {
     return existing
   }
-  await requestDeleteComment(db, id, idFromString(viewer.id))
+  await requestDeleteComment(db, id, actor.id)
   recordAuditEventFromContext(audit, {
     action: 'comment_delete_requested',
     resourceType: 'comment',
@@ -190,13 +179,13 @@ export async function requestOwnCommentDeletion(
   return updated
 }
 
-export async function cancelOwnCommentDeletion(db: Database, rid: string, viewer: ViewerIdentity, audit: AuditContext) {
+export async function cancelOwnCommentDeletion(db: Database, rid: string, actor: Actor, audit: AuditContext) {
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
-  if (existing === null || !isCommentOwner(viewer, existing)) {
+  if (existing === null || !isCommentOwner(actor, existing)) {
     throw new DomainError('NOT_FOUND')
   }
-  const ok = await clearDeleteRequest(db, id, idFromString(viewer.id))
+  const ok = await clearDeleteRequest(db, id, actor.id)
   if (!ok) {
     throw new DomainError('CONFLICT', descriptorFor('comments.error.withdrawFailed'))
   }

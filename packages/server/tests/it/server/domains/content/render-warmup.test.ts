@@ -1,8 +1,8 @@
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { saveBody } from '@kobato/server/domains/content/lifecycle'
-import '@kobato/server/domains/content/render-warmup'
 import { createPageMeta, pageRevisionLifecycle } from '@kobato/server/domains/pages/mutations'
+import '@kobato/server/domains/content/render-warmup'
 import {
   createPostMeta,
   deletePostMeta,
@@ -13,6 +13,7 @@ import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categorie
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,6 +22,8 @@ const warmMock = vi.spyOn(await import('@kobato/server/domains/content/render-wa
 const invalidateMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
 
 import '@kobato/server/render/warmup/content-cache'
+
+const ADMIN_ACTOR = adminActor()
 
 const db = getTestDb()
 
@@ -54,7 +57,7 @@ async function bucketHasEntries(bucket: string): Promise<boolean> {
 
 describe('render cache warmup on content publish/update', () => {
   it('warms the OG + calendar buckets after a post publish', async () => {
-    await createPostMeta(db, { title: 'Hello World', cover: coverDataUri }, null)
+    await createPostMeta(db, { title: 'Hello World', cover: coverDataUri }, null, ADMIN_ACTOR)
     const postId = await postIdBySlug('hello-world')
 
     const result = await saveBody(
@@ -62,6 +65,7 @@ describe('render cache warmup on content publish/update', () => {
       postRevisionLifecycle,
       { entityId: postId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
 
@@ -81,18 +85,19 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a live meta update clears the buckets and requests the warm-up; a non-live one only clears', async () => {
-    await createPostMeta(db, { title: 'Live Post', cover: coverDataUri }, null)
+    await createPostMeta(db, { title: 'Live Post', cover: coverDataUri }, null, ADMIN_ACTOR)
     const liveId = await postIdBySlug('live-post')
     await saveBody(
       db,
       postRevisionLifecycle,
       { entityId: liveId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
+      ADMIN_ACTOR,
     )
     warmMock.mockClear()
     invalidateMock.mockClear()
 
-    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed' })
+    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed' }, ADMIN_ACTOR)
     expect(invalidateMock).toHaveBeenCalledWith(
       { entity: 'post' },
       expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
@@ -101,10 +106,10 @@ describe('render cache warmup on content publish/update', () => {
       expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
     )
 
-    await deletePostMeta(db, liveId)
+    await deletePostMeta(db, liveId, ADMIN_ACTOR)
     warmMock.mockClear()
     invalidateMock.mockClear()
-    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed Again' })
+    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed Again' }, ADMIN_ACTOR)
     expect(invalidateMock).toHaveBeenCalledWith({ entity: 'post' }, null)
     expect(warmMock).not.toHaveBeenCalled()
   })
@@ -118,6 +123,7 @@ describe('render cache warmup on content publish/update', () => {
       pageRevisionLifecycle,
       { entityId: pageId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
 
@@ -130,7 +136,7 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a failed warm never reaches the publish path', async () => {
-    await createPostMeta(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, null)
+    await createPostMeta(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, null, ADMIN_ACTOR)
     const postId = await postIdBySlug('fragile-render')
 
     const result = await saveBody(
@@ -138,6 +144,7 @@ describe('render cache warmup on content publish/update', () => {
       postRevisionLifecycle,
       { entityId: postId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
     expect(warmMock).toHaveBeenCalled()

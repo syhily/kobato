@@ -4,8 +4,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { parseCommentTokensCookie } from '@kobato/server/domains/comments/comment-token'
 import {
   commentTokenCookie,
-  implementAuthed,
-  implementPublic,
+  implementForAccess,
   orpcInputValidationInterceptor,
   passkeyGuard,
   rateLimitByIp,
@@ -35,7 +34,7 @@ function seedSingleAttemptResourceBucket() {
 const pingContract = {
   ping: oc.input(z.object({ msg: z.string().trim().min(1).max(20) })).output(z.object({ echoed: z.string().trim() })),
 }
-const pingImpl = implementPublic(pingContract)
+const pingImpl = implementForAccess(pingContract, 'public')
 const router = pingImpl.router({
   ping: pingImpl.ping.use(resourceRateLimit).handler(({ input }) => ({ echoed: input.msg })),
 })
@@ -137,7 +136,7 @@ describe('rateLimitByIp oRPC middleware', () => {
 const passkeyContract = {
   passkeyPing: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
 }
-const passkeyImpl = implementPublic(passkeyContract)
+const passkeyImpl = implementForAccess(passkeyContract, 'public')
 const passkeyRouter = passkeyImpl.router({
   passkeyPing: passkeyImpl.passkeyPing.use(passkeyGuard).handler(() => ({ ok: true })),
 })
@@ -195,7 +194,7 @@ const failingContract = {
   descriptorDomainError: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
   descriptorIssueDomainError: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
 }
-const failingImpl = implementPublic(failingContract)
+const failingImpl = implementForAccess(failingContract, 'public')
 const failingRouter = failingImpl.router({
   actionFailure: failingImpl.actionFailure.handler(() => {
     throw new ActionFailure(429, rawMessageDescriptor('slow down'), [{ message: 'dup' }], { 'Retry-After': '30' })
@@ -345,7 +344,7 @@ describe('orpcInputValidationInterceptor', () => {
 const gateContract = {
   whoami: oc.input(z.object({})).output(z.object({ id: z.string().trim() })),
 }
-const gateImpl = implementAuthed(gateContract)
+const gateImpl = implementForAccess(gateContract, 'authenticated')
 const gateRouter = gateImpl.router({
   whoami: gateImpl.whoami.handler(({ context }) => ({ id: context.viewer.id })),
 })
@@ -368,7 +367,7 @@ const tokenContract = {
   refresh: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
   refreshThenThrow: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
 }
-const tokenImpl = implementPublic(tokenContract)
+const tokenImpl = implementForAccess(tokenContract, 'public')
 const tokenRouter = tokenImpl.router({
   read: tokenImpl.read.use(commentTokenCookie).handler(({ context }) => ({
     pages: Object.keys(context.commentTokens.cookie),
@@ -425,7 +424,7 @@ const implementerContract = {
     .output(z.object({ ok: z.boolean() })),
 }
 
-const publicImpl = implementPublic(implementerContract)
+const publicImpl = implementForAccess(implementerContract, 'public')
 const publicImplRouter = publicImpl.router({
   ping: publicImpl.ping.handler(({ context }) => ({ ok: context.viewer === null })),
   boom: publicImpl.boom.handler(() => {
@@ -438,7 +437,7 @@ const authedContract = {
     .input(z.object({}))
     .output(z.object({ id: z.string().trim() })),
 }
-const authedImpl = implementAuthed(authedContract)
+const authedImpl = implementForAccess(authedContract, 'authenticated')
 const authedImplRouter = authedImpl.router({
   me: authedImpl.me.handler(({ context }) => ({ id: context.viewer.id })),
 })

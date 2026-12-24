@@ -11,9 +11,12 @@ import {
   lexicalImage,
   stubMusicResolver,
 } from '@kobato/server/tests/utils/lexical'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+const ADMIN_ACTOR = adminActor()
 
 function auditInfos() {
   return __logCaptureForTests().filter((entry) => entry.scope === 'audit.cms.pages' && entry.level === 'info')
@@ -77,6 +80,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
           resolveMusicEmbeds: NO_MUSIC,
         },
         'draft',
+        ADMIN_ACTOR,
       ),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
     expect(await contentRows(meta.id)).toHaveLength(0)
@@ -89,6 +93,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
         pageRevisionLifecycle,
         { entityId: 999, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
         'draft',
+        ADMIN_ACTOR,
       ),
     ).rejects.toMatchObject({
       code: 'NOT_FOUND',
@@ -108,6 +113,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
       pageRevisionLifecycle,
       { entityId: meta.id, body, authorId: 42, resolveMusicEmbeds: NO_MUSIC },
       'draft',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
 
@@ -137,6 +143,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
         expectedClientRevisionToken: 'stale-token',
       },
       'draft',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('conflict')
     if (result.status === 'conflict') {
@@ -157,6 +164,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
       pageRevisionLifecycle,
       { entityId: meta.id, body: VALID_BODY, authorId: 5, resolveMusicEmbeds: NO_MUSIC },
       'publish',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
     if (result.status === 'saved') {
@@ -191,6 +199,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
         expectedClientRevisionToken: 'expected-token-abc',
       },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -220,6 +229,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
         force: true,
       },
       'draft',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
 
@@ -261,6 +271,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
         force: true,
       },
       'draft',
+      ADMIN_ACTOR,
     )
 
     expect(result.status).toBe('saved')
@@ -287,6 +298,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
         force: false,
       },
       'publish',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('conflict')
     if (result.status === 'conflict') {
@@ -319,6 +331,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
         force: true,
       },
       'publish',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
 

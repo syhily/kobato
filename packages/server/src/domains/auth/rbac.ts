@@ -1,26 +1,37 @@
 import type { Role } from '@kobato/api/floor/auth/roles'
 
-export interface ViewerIdentity {
-  id: string
-  role: Role
+import { idFromString } from '@kobato/api/floor/utils/id'
+
+export interface Actor {
+  readonly id: number
+  readonly role: Role
 }
 
-function isOwner(viewer: ViewerIdentity, owner: number | null): boolean {
-  return owner !== null && owner.toString() === viewer.id
+export interface ActorSource {
+  readonly id: string | number
+  readonly role: Role
 }
 
-export function isAdmin(viewer: { role: Role }): boolean {
-  return viewer.role === 'admin'
+export function toActor(user: ActorSource): Actor {
+  return { id: idFromString(user.id), role: user.role }
 }
 
-export function isCommentOwner(viewer: ViewerIdentity, row: { userId: number | null }): boolean {
-  return isOwner(viewer, row.userId)
+export function isAdmin(user: { role: Role }): boolean {
+  return user.role === 'admin'
 }
 
-export function canEditPost(viewer: ViewerIdentity, post: { authorId: number | null }): boolean {
-  return isAdmin(viewer) || isOwner(viewer, post.authorId)
+function isOwner(actor: Actor, ownerId: number | null): boolean {
+  return ownerId !== null && ownerId === actor.id
 }
 
-export function canEditImage(viewer: ViewerIdentity, img: { uploaderId: number | null }): boolean {
-  return isAdmin(viewer) || isOwner(viewer, img.uploaderId)
+export function isCommentOwner(actor: Actor, row: { userId: number | null }): boolean {
+  return isOwner(actor, row.userId)
+}
+
+export function canEditPost(actor: Actor, post: { authorId: number | null }): boolean {
+  return isAdmin(actor) || isOwner(actor, post.authorId)
+}
+
+export function canEditImage(actor: Actor, img: { uploaderId: number | null }): boolean {
+  return isAdmin(actor) || isOwner(actor, img.uploaderId)
 }

@@ -2,7 +2,7 @@ import type { AdminMusicDto, MetingSource } from '@kobato/api/contracts/admin/mu
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow, NewMusic } from '@kobato/db/sqlite/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 import type { ProviderTrack } from '@kobato/server/domains/music/providers/types'
 import type { SafeFetchFailure } from '@kobato/server/infra/safe-fetch'
 
@@ -135,11 +135,11 @@ export interface UpdateMusicMetadataInputs {
   lyric: string | null
 }
 
-function assertMusicEditableByViewer(row: MusicRow | null, viewer?: ViewerIdentity): asserts row is MusicRow {
+function assertMusicEditableByActor(row: MusicRow | null, actor: Actor): asserts row is MusicRow {
   if (row?.deletedAt !== null) {
     throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFound'))
   }
-  if (viewer && viewer.role !== 'admin' && row.uploaderId?.toString() !== viewer.id) {
+  if (actor.role !== 'admin' && row.uploaderId !== actor.id) {
     throw new DomainError('NOT_FOUND')
   }
 }
@@ -243,9 +243,9 @@ export async function addMusic(db: Database, input: AddMusicInputs): Promise<Adm
   return toAdminMusicDto(row, input.uploader?.name ?? null)
 }
 
-export async function deleteMusic(db: Database, id: number, viewer?: ViewerIdentity): Promise<void> {
+export async function deleteMusic(db: Database, id: number, actor: Actor): Promise<void> {
   const existing = await findMusicById(db, id)
-  assertMusicEditableByViewer(existing, viewer)
+  assertMusicEditableByActor(existing, actor)
 
   await Promise.allSettled([
     backendFor(existing.storageDriver).delete(existing.audioStoragePath),
@@ -261,10 +261,10 @@ export async function deleteMusic(db: Database, id: number, viewer?: ViewerIdent
 export async function updateMusicMetadata(
   db: Database,
   input: UpdateMusicMetadataInputs,
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<AdminMusicDto> {
   const existing = await findAdminMusicRowById(db, input.id)
-  assertMusicEditableByViewer(existing, viewer)
+  assertMusicEditableByActor(existing, actor)
 
   const updated = await updateMusic(db, input.id, {
     name: input.name,

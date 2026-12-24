@@ -7,7 +7,7 @@ import {
   updateImageNoteWithUploader,
   updateImageThumbhashWithUploader,
 } from '@kobato/db/sqlite/operations/content/image'
-import { canEditImage, type ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import { canEditImage, type Actor } from '@kobato/server/domains/auth/rbac'
 import { toAdminImageDto } from '@kobato/server/domains/images/admin-read'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
@@ -17,19 +17,19 @@ import { backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('images.service')
 
-async function requireEditableAdminImage(db: Database, id: number, viewer?: ViewerIdentity) {
+async function requireEditableAdminImage(db: Database, id: number, actor: Actor) {
   const existing = await findAdminImageRowById(db, id)
   if (existing === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
   }
-  if (viewer !== undefined && !canEditImage(viewer, existing)) {
+  if (!canEditImage(actor, existing)) {
     throw new DomainError('NOT_FOUND')
   }
   return existing
 }
 
-export async function deleteImage(db: Database, id: number, viewer?: ViewerIdentity): Promise<void> {
-  const existing = await requireEditableAdminImage(db, id, viewer)
+export async function deleteImage(db: Database, id: number, actor: Actor): Promise<void> {
+  const existing = await requireEditableAdminImage(db, id, actor)
 
   try {
     await backendFor(existing.storageDriver).delete(existing.storagePath)
@@ -52,9 +52,9 @@ export async function updateImageNote(
   db: Database,
   id: number,
   note: string | null,
-  viewer?: ViewerIdentity,
+  actor: Actor,
 ): Promise<AdminImageDto> {
-  await requireEditableAdminImage(db, id, viewer)
+  await requireEditableAdminImage(db, id, actor)
   const updated = await updateImageNoteWithUploader(db, id, note)
   if (updated === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
@@ -62,12 +62,8 @@ export async function updateImageNote(
   return toAdminImageDto(updated, updated.uploaderName)
 }
 
-export async function recalculateImageThumbhash(
-  db: Database,
-  id: number,
-  viewer?: ViewerIdentity,
-): Promise<AdminImageDto> {
-  const existing = await requireEditableAdminImage(db, id, viewer)
+export async function recalculateImageThumbhash(db: Database, id: number, actor: Actor): Promise<AdminImageDto> {
+  const existing = await requireEditableAdminImage(db, id, actor)
 
   let buffer: Buffer
   try {

@@ -13,9 +13,11 @@ import {
 import { toAdminPageDto } from '@kobato/server/domains/pages/projection'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
-import { adminUser } from '@kobato/server/tests/utils/session'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const ADMIN_ACTOR = adminActor()
 
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
@@ -267,13 +269,13 @@ describe('pages/services/admin-query — listRevisionsForAdmin', () => {
 
 describe('content/lifecycle (page adapter) — loadDraftPreviewBySlug', () => {
   it('returns null when the page does not exist', async () => {
-    expect(await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'nope', adminUser())).toBeNull()
+    expect(await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'nope', ADMIN_ACTOR)).toBeNull()
   })
 
   it('returns the page with hasNewerDraft=false when only a published revision exists', async () => {
     const rev = await seedRevision(0, 'published')
     await seedPage({ slug: 'pub', published: true, publishedRevisionId: rev.id })
-    const r = await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'pub', adminUser())
+    const r = await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'pub', ADMIN_ACTOR)
     expect(r).not.toBeNull()
     expect(r!.hasNewerDraft).toBe(false)
   })
@@ -281,7 +283,7 @@ describe('content/lifecycle (page adapter) — loadDraftPreviewBySlug', () => {
   it('returns the page with hasNewerDraft=true when a draft revision exists', async () => {
     const p = await seedPage({ slug: 'drafty' })
     await seedRevision(p.id, 'draft')
-    const r = await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'drafty', adminUser())
+    const r = await lifecycle.loadDraftPreviewBySlug(db, pageRevisionLifecycle, 'drafty', ADMIN_ACTOR)
     expect(r).not.toBeNull()
     expect(r!.hasNewerDraft).toBe(true)
   })
@@ -295,6 +297,7 @@ describe('content/lifecycle (page adapter) — save result projection', () => {
       pageRevisionLifecycle,
       { entityId: p.id, body: emptyLexicalBody(), authorId: null, resolveMusicEmbeds: stubMusicResolver() },
       'draft',
+      ADMIN_ACTOR,
     )
     expect(result.status).toBe('saved')
     if (result.status === 'saved') {

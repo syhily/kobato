@@ -3,32 +3,38 @@ import {
   canEditPost,
   isAdmin,
   isCommentOwner,
-  type ViewerIdentity,
+  toActor,
+  type Actor,
 } from '@kobato/server/domains/auth/rbac'
 import { describe, expect, it } from 'vitest'
 
-function viewer(role: 'admin' | 'author' | 'visitor', id = '1'): ViewerIdentity {
+function actor(role: Actor['role'], id = 1): Actor {
   return { id, role }
 }
 
 describe('auth/rbac', () => {
-  it('checks admin role via isAdmin', () => {
-    expect(isAdmin(viewer('admin'))).toBe(true)
-    expect(isAdmin(viewer('author'))).toBe(false)
+  it('builds a numeric actor once at the boundary', () => {
+    expect(toActor({ id: '42', role: 'author' })).toEqual({ id: 42, role: 'author' })
+    expect(toActor({ id: 7, role: 'admin' })).toEqual({ id: 7, role: 'admin' })
   })
 
-  it('checks ownership by string id and rejects null owners', () => {
-    expect(isCommentOwner(viewer('author', '5'), { userId: 5 })).toBe(true)
-    expect(isCommentOwner(viewer('author', '5'), { userId: 6 })).toBe(false)
-    expect(isCommentOwner(viewer('author', '5'), { userId: null })).toBe(false)
+  it('checks admin role via isAdmin', () => {
+    expect(isAdmin(actor('admin'))).toBe(true)
+    expect(isAdmin(actor('author'))).toBe(false)
+  })
+
+  it('checks ownership by numeric id and rejects null owners', () => {
+    expect(isCommentOwner(actor('author', 5), { userId: 5 })).toBe(true)
+    expect(isCommentOwner(actor('author', 5), { userId: 6 })).toBe(false)
+    expect(isCommentOwner(actor('author', 5), { userId: null })).toBe(false)
   })
 
   it('allows admins or owners to edit posts and images', () => {
-    expect(canEditPost(viewer('admin', '9'), { authorId: 1 })).toBe(true)
-    expect(canEditPost(viewer('author', '1'), { authorId: 1 })).toBe(true)
-    expect(canEditPost(viewer('author', '2'), { authorId: 1 })).toBe(false)
-    expect(canEditImage(viewer('admin', '9'), { uploaderId: 1 })).toBe(true)
-    expect(canEditImage(viewer('author', '1'), { uploaderId: 1 })).toBe(true)
-    expect(canEditImage(viewer('author', '2'), { uploaderId: 1 })).toBe(false)
+    expect(canEditPost(actor('admin', 9), { authorId: 1 })).toBe(true)
+    expect(canEditPost(actor('author', 1), { authorId: 1 })).toBe(true)
+    expect(canEditPost(actor('author', 2), { authorId: 1 })).toBe(false)
+    expect(canEditImage(actor('admin', 9), { uploaderId: 1 })).toBe(true)
+    expect(canEditImage(actor('author', 1), { uploaderId: 1 })).toBe(true)
+    expect(canEditImage(actor('author', 2), { uploaderId: 1 })).toBe(false)
   })
 })

@@ -3,6 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PageMetaRow } from '@kobato/db/sqlite/types'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 import type { ContentMetaWriteFields } from '@kobato/server/domains/content/meta-fields'
 
 import {
@@ -47,8 +48,8 @@ function assertPageExists(meta: PageMetaRow | null): asserts meta is PageMetaRow
   }
 }
 
-export function canPreviewPageDraft(viewer: { role: string } | undefined): boolean {
-  return viewer?.role === 'admin'
+export function canPreviewPageDraft(actor: Actor): boolean {
+  return actor.role === 'admin'
 }
 
 function pageOgTarget(meta: PageMetaRow) {
@@ -173,7 +174,7 @@ export async function unpublishPageMeta(
   return { unpublished: true, dto: toAdminPageDto(updated) }
 }
 
-export const pageRevisionLifecycle: RevisionLifecycle<PageMetaRow, Page, { role: string }> = {
+export const pageRevisionLifecycle: RevisionLifecycle<PageMetaRow, Page> = {
   entityType: 'page',
   findMetaById(db, id) {
     return findEntityMetaById(db, 'page', id)
@@ -194,14 +195,19 @@ export const pageRevisionLifecycle: RevisionLifecycle<PageMetaRow, Page, { role:
   },
 }
 
-export function savePageBody(db: Database, input: SaveBodyInput, mode: 'draft' | 'publish'): Promise<SaveBodyOutcome> {
-  return saveBody(db, pageRevisionLifecycle, input, mode)
+export function savePageBody(
+  db: Database,
+  input: SaveBodyInput,
+  mode: 'draft' | 'publish',
+  actor: Actor,
+): Promise<SaveBodyOutcome> {
+  return saveBody(db, pageRevisionLifecycle, input, mode, actor)
 }
 
 export function loadPageDraftPreview(
   db: Database,
   slug: string,
-  viewer?: { role: string },
+  actor: Actor,
 ): Promise<DraftPreviewResult<Page> | null> {
-  return loadDraftPreviewBySlug<PageMetaRow, Page, { role: string }>(db, pageRevisionLifecycle, slug, viewer)
+  return loadDraftPreviewBySlug(db, pageRevisionLifecycle, slug, actor)
 }

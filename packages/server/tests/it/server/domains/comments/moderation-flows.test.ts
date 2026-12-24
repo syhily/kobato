@@ -4,6 +4,7 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
+import { toActor } from '@kobato/server/domains/auth/rbac'
 import {
   cancelOwnCommentDeletion,
   editOwnComment,
@@ -104,7 +105,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    const updated = await editOwnComment(db, String(cid), EDITED_BODY, ctx.viewer!, ctx)
+    const updated = await editOwnComment(db, String(cid), EDITED_BODY, toActor(ctx.viewer!), ctx)
 
     expect(updated.id).toBe(cid)
     expect(JSON.stringify(updated.body)).toContain('edited body')
@@ -123,7 +124,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     const cid = await seedComment({ userId: owner, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(stranger)
-    await expect(editOwnComment(db, String(cid), EDITED_BODY, ctx.viewer!, ctx)).rejects.toMatchObject({
+    await expect(editOwnComment(db, String(cid), EDITED_BODY, toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'error.api.notFound' },
     })
@@ -141,7 +142,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     })
 
     const ctx = ctxFor(u)
-    await expect(editOwnComment(db, String(cid), EDITED_BODY, ctx.viewer!, ctx)).rejects.toMatchObject({
+    await expect(editOwnComment(db, String(cid), EDITED_BODY, toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'comments.error.deleteRequested' },
     })
@@ -154,7 +155,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     await seedComment({ userId: u, ownerId: pid, type: 'post', rid: cid, rootId: cid, isPending: false })
 
     const ctx = ctxFor(u)
-    await expect(editOwnComment(db, String(cid), EDITED_BODY, ctx.viewer!, ctx)).rejects.toMatchObject({
+    await expect(editOwnComment(db, String(cid), EDITED_BODY, toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'comments.error.hasReplies' },
     })
@@ -180,7 +181,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     })
 
     const ctx = ctxFor(u)
-    const updated = await editOwnComment(db, String(cid), EDITED_BODY, ctx.viewer!, ctx)
+    const updated = await editOwnComment(db, String(cid), EDITED_BODY, toActor(ctx.viewer!), ctx)
     expect(JSON.stringify(updated.body)).toContain('edited body')
   })
 })
@@ -267,7 +268,7 @@ describe('requestOwnCommentDeletion — visitor delete-request flow', () => {
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    const updated = await requestOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)
+    const updated = await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
 
     expect(updated.id).toBe(cid)
     expect(updated.deleteRequestedAt).not.toBeNull()
@@ -286,8 +287,8 @@ describe('requestOwnCommentDeletion — visitor delete-request flow', () => {
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    const first = await requestOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)
-    const second = await requestOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)
+    const first = await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
+    const second = await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
 
     expect(second.deleteRequestedAt).toEqual(first.deleteRequestedAt)
     expect(await auditRowsFor('comment_delete_requested')).toHaveLength(1)
@@ -300,7 +301,7 @@ describe('requestOwnCommentDeletion — visitor delete-request flow', () => {
     const cid = await seedComment({ userId: owner, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(stranger)
-    await expect(requestOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)).rejects.toMatchObject({
+    await expect(requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'error.api.notFound' },
     })
@@ -318,8 +319,8 @@ describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () =
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    await requestOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)
-    const updated = await cancelOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)
+    await requestOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
+    const updated = await cancelOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)
 
     expect(updated.id).toBe(cid)
     expect(updated.deleteRequestedAt).toBeNull()
@@ -338,7 +339,7 @@ describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () =
     const cid = await seedComment({ userId: u, ownerId: pid, type: 'post' })
 
     const ctx = ctxFor(u)
-    await expect(cancelOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)).rejects.toMatchObject({
+    await expect(cancelOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'comments.error.withdrawFailed' },
     })
@@ -358,7 +359,7 @@ describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () =
     })
 
     const ctx = ctxFor(stranger)
-    await expect(cancelOwnCommentDeletion(db, String(cid), ctx.viewer!, ctx)).rejects.toMatchObject({
+    await expect(cancelOwnCommentDeletion(db, String(cid), toActor(ctx.viewer!), ctx)).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'error.api.notFound' },
     })

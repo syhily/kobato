@@ -1,8 +1,11 @@
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { createPostMeta, updatePostMeta } from '@kobato/server/domains/posts/mutations'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+const ADMIN_ACTOR = adminActor()
 
 const db = getTestDb()
 
@@ -12,7 +15,7 @@ beforeEach(async () => {
 
 describe('posts/descriptor — createPostMeta published guard', () => {
   it('always creates with status=draft even when input says true', async () => {
-    const dto = await createPostMeta(db, { title: 'Test', published: true }, null)
+    const dto = await createPostMeta(db, { title: 'Test', published: true }, null, ADMIN_ACTOR)
 
     expect(dto.published).toBe(false)
 
@@ -21,7 +24,7 @@ describe('posts/descriptor — createPostMeta published guard', () => {
   })
 
   it('creates with status=draft when input omits the field', async () => {
-    const dto = await createPostMeta(db, { title: 'Test' }, null)
+    const dto = await createPostMeta(db, { title: 'Test' }, null, ADMIN_ACTOR)
 
     expect(dto.published).toBe(false)
 
@@ -32,18 +35,22 @@ describe('posts/descriptor — createPostMeta published guard', () => {
 
 describe('posts/descriptor — updatePostMeta ignores published', () => {
   it('leaves existing status=published untouched even when input says false', async () => {
-    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, null)
+    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, null, ADMIN_ACTOR)
     await db
       .update(postMetaTable)
       .set({ published: true })
       .where(eq(postMetaTable.id, Number(created.id)))
 
-    const dto = await updatePostMeta(db, {
-      id: Number(created.id),
-      slug: 'hello-world',
-      title: 'Updated',
-      published: false,
-    })
+    const dto = await updatePostMeta(
+      db,
+      {
+        id: Number(created.id),
+        slug: 'hello-world',
+        title: 'Updated',
+        published: false,
+      },
+      ADMIN_ACTOR,
+    )
     expect(dto.title).toBe('Updated')
 
     const rows = await db
@@ -54,14 +61,18 @@ describe('posts/descriptor — updatePostMeta ignores published', () => {
   })
 
   it('leaves existing status=draft untouched even when input says true', async () => {
-    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, null)
+    const created = await createPostMeta(db, { title: 'Hello World', slug: 'hello-world' }, null, ADMIN_ACTOR)
 
-    const dto = await updatePostMeta(db, {
-      id: Number(created.id),
-      slug: 'hello-world',
-      title: 'Updated',
-      published: true,
-    })
+    const dto = await updatePostMeta(
+      db,
+      {
+        id: Number(created.id),
+        slug: 'hello-world',
+        title: 'Updated',
+        published: true,
+      },
+      ADMIN_ACTOR,
+    )
     expect(dto.title).toBe('Updated')
 
     const rows = await db

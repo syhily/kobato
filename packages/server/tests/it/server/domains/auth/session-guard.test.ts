@@ -1,4 +1,4 @@
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -36,8 +36,8 @@ async function seedLiveSession(sid: string, userId: number) {
   await recordSessionLogin(db, { sid, userId, userAgent: 'ua', ip: '1.1.1.1' })
 }
 
-function actor(id: number | string, role: ViewerIdentity['role'] = 'admin'): ViewerIdentity {
-  return { id: String(id), role }
+function actor(id: number, role: Actor['role'] = 'admin'): Actor {
+  return { id, role }
 }
 
 async function sessionRowExists(sid: string): Promise<boolean> {

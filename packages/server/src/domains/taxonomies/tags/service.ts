@@ -2,15 +2,12 @@ import type { AdminTagDto, AdminTagsListOutput } from '@kobato/api/contracts/adm
 import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { TagRow } from '@kobato/db/sqlite/types'
-import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { countPostsByTaxonomy } from '@kobato/db/sqlite/operations/content/post-taxonomy'
 import {
   type AdminTagsListFilters,
   countAdminTags,
   findTagNameSlugByNames,
-  findTagById,
   findTagByName,
   insertTag,
   listAdminTagRows,
@@ -24,7 +21,6 @@ import {
   deleteUnusedTaxonomy,
   taxonomyNotFound,
 } from '@kobato/server/domains/taxonomies/shared'
-import { DomainError } from '@kobato/server/infra/http/errors'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 export function toAdminTagDto(row: TagRow, postCount: number): AdminTagDto {
@@ -60,30 +56,20 @@ export interface UpsertTagInputs {
   ogImage?: string
 }
 
-export async function upsertAdminTag(
-  db: Database,
-  input: UpsertTagInputs,
-  viewer?: ViewerIdentity,
-): Promise<AdminTagDto> {
+export async function upsertAdminTag(db: Database, input: UpsertTagInputs): Promise<AdminTagDto> {
   const slug = resolveSlug(input.slug, input.name, { entity: 'taxonomy' })
 
-  let row: TagRow | null
+  let row: TagRow
   if (input.id === undefined) {
     await assertUniqueTaxonomyNameAndSlug(db, 'tag', { name: input.name, slug })
     row = await insertTag(db, { name: input.name, slug, ogImage: input.ogImage ?? '' })
   } else {
-    if (viewer && !hasAtLeast(viewer.role, 'admin')) {
-      throw new DomainError('FORBIDDEN')
-    }
-    const existing = await findTagById(db, input.id)
-    if (existing === null) {
-      throw taxonomyNotFound('tag')
-    }
     await assertUniqueTaxonomyNameAndSlug(db, 'tag', { id: input.id, name: input.name, slug })
-    row = await updateTag(db, input.id, { name: input.name, slug, ogImage: input.ogImage })
-    if (row === null) {
+    const updated = await updateTag(db, input.id, { name: input.name, slug, ogImage: input.ogImage })
+    if (updated === null) {
       throw taxonomyNotFound('tag')
     }
+    row = updated
   }
   invalidateContent({ entity: 'tag' })
   const counts = await countPostsByTaxonomy(db, { kind: 'tag', gate: 'admin', name: row.name })

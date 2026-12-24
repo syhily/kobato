@@ -2,7 +2,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 import {
   DEFAULT_RPC_TIMEOUT_MS,
-  implementPublic,
+  implementForAccess,
   kobatoRpcTimeoutMs,
   kobatoTimeoutInterceptor,
 } from '@kobato/server/http/orpc-base'
@@ -24,7 +24,7 @@ const contract = {
     .output(z.object({ ok: z.boolean() })),
 }
 
-const impl = implementPublic(contract)
+const impl = implementForAccess(contract, 'public')
 const handler = new RPCHandler(
   impl.router({
     slow: impl.slow.handler(({ signal }) => {

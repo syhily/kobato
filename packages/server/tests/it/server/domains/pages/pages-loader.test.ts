@@ -1,5 +1,5 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { Actor } from '@kobato/server/domains/auth/rbac'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
@@ -7,7 +7,7 @@ import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
-import { adminUser } from '@kobato/server/tests/utils/session'
+import { adminActor } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -93,12 +93,12 @@ async function seedPage(opts: {
   return pageId
 }
 
-function makeArgs(slug: string, viewer: SessionUser | null = null) {
+function makeArgs(slug: string, actor: Actor | null = null) {
   return {
     db,
     slug,
     wantsDraftPreview: false,
-    viewer,
+    actor,
   }
 }
 
@@ -161,7 +161,7 @@ describe('loadPagePreview — slug redirect logic', () => {
   it('shows draft to admin when slug has no published page', async () => {
     await seedPage({ slug: 'new-page', title: 'New Page Draft', published: false, draftBody: pageBody })
 
-    const result = await loadPagePreview(makeArgs('new-page', adminUser()))
+    const result = await loadPagePreview(makeArgs('new-page', adminActor()))
     if (isContentRedirectSignal(result)) {
       expect.unreachable('expected a page result, got a redirect signal')
     }

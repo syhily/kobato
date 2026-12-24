@@ -5,6 +5,8 @@ import { adminTagsRouter } from '@kobato/server/http/controllers/admin/tags.cont
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { authorSession, emptySession } from '@kobato/server/tests/utils/session'
+import { createRpcApp, rpcFailure, rpcPost } from '@kobato/server/tests/utils/tus-harness'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -79,5 +81,32 @@ describe('adminTagsRouter.delete', () => {
 
     const remaining = await db.select().from(tag).where(eq(tag.id, id))
     expect(remaining).toHaveLength(0)
+  })
+})
+
+describe('admin.tags wire role matrix', () => {
+  it('allows anonymous reads to be rejected with 401 on protected tag routes', async () => {
+    const { app, csrf } = createRpcApp(db, emptySession())
+    const res = await rpcPost(app, '/rpc/admin/tags/list', csrf, { q: '', offset: 0, limit: 20 })
+    expect(res.status).toBe(401)
+  })
+
+  it('lets an author both create and update tags but forbids deleting them', async () => {
+    const { app, csrf } = createRpcApp(db, authorSession())
+    const createRes = await rpcPost(app, '/rpc/admin/tags/upsert', csrf, { name: 'Author Tag' })
+    expect(createRes.status).toBe(200)
+    const created = await db.select().from(tag).where(eq(tag.name, 'Author Tag'))
+    expect(created).toHaveLength(1)
+
+    const updateRes = await rpcPost(app, '/rpc/admin/tags/upsert', csrf, {
+      id: String(created[0]!.id),
+      name: 'Author Tag Renamed',
+    })
+    expect(updateRes.status).toBe(200)
+
+    const deleteRes = await rpcPost(app, '/rpc/admin/tags/delete', csrf, { id: String(created[0]!.id) })
+    expect(deleteRes.status).toBe(403)
+    const failure = await rpcFailure(deleteRes)
+    expect(failure.code).toBe('FORBIDDEN')
   })
 })

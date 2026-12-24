@@ -1,25 +1,39 @@
 import { canPreviewPostDraft } from '@kobato/server/domains/posts/mutations'
-import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
+import { adminActor, authorUser, regularUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
 
 const AUTHOR_ID = Number(authorUser().id)
+const VISITOR_ID = Number(regularUser().id)
 
 describe('posts canPreviewPostDraft', () => {
   it.each([
-    { label: 'admin on someone else’s draft', viewer: adminUser(), authorId: 99, expected: true },
-    { label: 'admin on an orphaned draft', viewer: adminUser(), authorId: null, expected: true },
-    { label: 'author on their own draft', viewer: authorUser(), authorId: AUTHOR_ID, expected: true },
-    { label: 'author on another author’s draft', viewer: authorUser(), authorId: 99, expected: false },
-    { label: 'author on an orphaned draft', viewer: authorUser(), authorId: null, expected: false },
+    { label: 'admin on someone else’s draft', actor: adminActor(), authorId: 99, expected: true },
+    { label: 'admin on an orphaned draft', actor: adminActor(), authorId: null, expected: true },
     {
-      label: 'visitor on a row that names them',
-      viewer: regularUser(),
-      authorId: Number(regularUser().id),
+      label: 'author on their own draft',
+      actor: { id: AUTHOR_ID, role: 'author' as const },
+      authorId: AUTHOR_ID,
+      expected: true,
+    },
+    {
+      label: 'author on another author’s draft',
+      actor: { id: AUTHOR_ID, role: 'author' as const },
+      authorId: 99,
       expected: false,
     },
-    { label: 'anonymous', viewer: null, authorId: AUTHOR_ID, expected: false },
-    { label: 'missing viewer', viewer: undefined, authorId: AUTHOR_ID, expected: false },
-  ])('returns $expected for $label', ({ viewer, authorId, expected }) => {
-    expect(canPreviewPostDraft(viewer ?? undefined, { authorId })).toBe(expected)
+    {
+      label: 'author on an orphaned draft',
+      actor: { id: AUTHOR_ID, role: 'author' as const },
+      authorId: null,
+      expected: false,
+    },
+    {
+      label: 'visitor on a row that names them',
+      actor: { id: VISITOR_ID, role: 'visitor' as const },
+      authorId: VISITOR_ID,
+      expected: false,
+    },
+  ])('returns $expected for $label', ({ actor, authorId, expected }) => {
+    expect(canPreviewPostDraft(actor, { authorId })).toBe(expected)
   })
 })

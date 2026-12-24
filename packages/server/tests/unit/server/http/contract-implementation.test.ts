@@ -10,7 +10,7 @@ import { getKobatoMeta, defineQuery } from '@kobato/api/rpc/define-procedure'
 import { likesContract } from '@kobato/api/rpc/public/likes'
 import { apiRouter } from '@kobato/server/http/api-router'
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
-import { implementAuthed, implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { ORPCError, os } from '@orpc/server'
@@ -23,16 +23,21 @@ type LikesShape = ContractImplementation<typeof likesContract>
 const driftedValidateInput = z.object({ key: z.number() })
 const driftedValidateOutput = z.object({ key: z.string().trim(), valid: z.boolean() })
 const okOutput = z.object({ ok: z.boolean() })
+const authedDecreaseInput = z.object({ key: z.string().trim(), token: z.string().trim() })
+const authedDecreaseOutput = z.object({ key: z.string().trim(), likes: z.number() })
 
 describe('contract implementer typing', () => {
   it('derives handler input, output, and context types from the contract', () => {
-    const impl = implementPublic(likesContract)
+    const impl = implementForAccess(likesContract, 'public')
     impl.increase.handler(({ input, context }) => {
       expectTypeOf(input).toEqualTypeOf<LikeIncreaseInput>()
       expectTypeOf(context).toEqualTypeOf<MergedContext<HandlerContext, HandlerContext>>()
       return { key: input.key, likes: 0 }
     })
-    implementAuthed(likesContract).decrease.handler(({ input, context }) => {
+    const authedLikesContract = {
+      decrease: defineQuery({ access: 'authenticated' }).input(authedDecreaseInput).output(authedDecreaseOutput),
+    }
+    implementForAccess(authedLikesContract, 'authenticated').decrease.handler(({ input, context }) => {
       expectTypeOf(input).toEqualTypeOf<{ key: string; token: string }>()
       expectTypeOf(context).toEqualTypeOf<MergedContext<HandlerContext, AuthedHandlerContext>>()
       return { key: input.key, likes: 0 }
@@ -41,18 +46,18 @@ describe('contract implementer typing', () => {
   })
 
   it('rejects handler outputs that miss the contract output shape', () => {
-    const impl = implementPublic(likesContract)
+    const impl = implementForAccess(likesContract, 'public')
     // @ts-expect-error — the output must satisfy likeIncreaseOutput (likes is missing)
     impl.increase.handler(({ input }) => ({ key: input.key }))
-    // @ts-expect-error — authed handlers still answer with the contract output (likes must be a number)
-    implementAuthed(likesContract).decrease.handler(({ input }) => ({ key: input.key, likes: 'none' }))
+    // @ts-expect-error — public handlers also answer with the contract output (likes must be a number)
+    implementForAccess(likesContract, 'public').decrease.handler(({ input }) => ({ key: input.key, likes: 'none' }))
     expect(true).toBe(true)
   })
 
   it('keeps contract meta and schemas through procedure-level and router-level use()', () => {
-    const impl = implementPublic(likesContract)
+    const impl = implementForAccess(likesContract, 'public')
     const procedureLevel = impl.increase.use(resourceRateLimit).handler(({ input }) => ({ key: input.key, likes: 0 }))
-    const routerLevel = implementPublic(likesContract)
+    const routerLevel = implementForAccess(likesContract, 'public')
       .use(resourceRateLimit)
       .decrease.handler(({ input }) => ({ key: input.key, likes: 0 }))
     expect(getKobatoMeta(procedureLevel)).toEqual(getKobatoMeta(likesContract.increase))
@@ -75,10 +80,13 @@ describe('router composition against the contract', () => {
   })
 
   it('rejects implementations that drift from the contract', () => {
-    const wrongSchema = implementPublic({
-      ...likesContract,
-      validate: defineQuery().input(driftedValidateInput).output(driftedValidateOutput),
-    })
+    const wrongSchema = implementForAccess(
+      {
+        ...likesContract,
+        validate: defineQuery().input(driftedValidateInput).output(driftedValidateOutput),
+      },
+      'public',
+    )
 
     const _schemaDrift: LikesShape = {
       ...likesRouter,
@@ -91,13 +99,16 @@ describe('router composition against the contract', () => {
     const _extraKey: LikesShape = { ...likesRouter, extra: likesRouter.validate }
     const _atRouter = () =>
       // @ts-expect-error — impl.router enforces the same shape before composition
-      implementPublic(likesContract).router({ increase: likesRouter.increase, decrease: likesRouter.decrease })
+      implementForAccess(likesContract, 'public').router({
+        increase: likesRouter.increase,
+        decrease: likesRouter.decrease,
+      })
     expect(true).toBe(true)
   })
 
   it('carries the declared publicRead meta through implementation and mounting', () => {
     const mountedMeta = getKobatoMeta(apiRouter.public.content.home)
-    expect(mountedMeta).toEqual({ publicRead: true, httpMethod: 'GET' })
+    expect(mountedMeta).toMatchObject({ publicRead: true, httpMethod: 'GET', access: 'public' })
     expect(mountedMeta?.publicRead).toBe(true)
     expect(getKobatoMeta(apiRouter.admin.comments.getRaw)).toEqual({ httpMethod: 'GET', access: 'admin' })
   })
@@ -115,7 +126,7 @@ describe('router composition against the contract', () => {
 })
 
 describe('declared procedure errors over the RPC handler', () => {
-  const impl = implementPublic(likesContract)
+  const impl = implementForAccess(likesContract, 'public')
   const router = impl.router({
     increase: impl.increase.handler(() => {
       throw new ORPCError('TOO_MANY_REQUESTS', {
@@ -163,7 +174,7 @@ describe('declared procedure errors over the RPC handler', () => {
   })
 
   it('runs router-level .use() middleware once per request alongside built-in guards', async () => {
-    const guarded = implementPublic({ ping: defineQuery().output(okOutput) }).use(
+    const guarded = implementForAccess({ ping: defineQuery().output(okOutput) }, 'public').use(
       os.$context<HandlerContext>().middleware(async ({ next }) => next({})),
     )
     const pingProc = guarded.ping.handler(() => ({ ok: true }))
