@@ -5,17 +5,24 @@ import {
   stubWithEtag,
   conditionalStubResponse,
   createStubKobato,
-  loaderData,
+  parseLoaderData,
   loaderHeaders,
   stubCallsFor,
 } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 import { loader as categoryLoader } from '@/routes/category/list'
 import { loader as searchLoader } from '@/routes/search/list'
 import { loader as tagLoader } from '@/routes/tag/list'
+
+const listingResultSchema = z.looseObject({
+  title: z.string().trim().optional(),
+  seo: z.array(z.looseObject({})).default([]),
+  resolvedPosts: z.array(z.looseObject({ slug: z.string().trim().optional() })),
+})
 
 const LIST_ETAG = 'W/"fedcba9876543210"'
 
@@ -86,8 +93,9 @@ describe('routes/category.list loader', () => {
       'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData>(
+    const result = parseLoaderData(
       await categoryLoader(args(stub, new Request('http://localhost/cats/general'), { slug: 'general' })),
+      listingResultSchema,
     )
     expect(result.title).toBe('general')
     expect(result.resolvedPosts).toHaveLength(1)
@@ -119,8 +127,9 @@ describe('routes/category.list loader', () => {
       'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData>(
+    const result = parseLoaderData(
       await categoryLoader(args(stub, new Request('http://localhost/cats/general'), { slug: 'general' })),
+      listingResultSchema,
     )
     expect(result.resolvedPosts[0]?.slug).toBe('hidden-0')
   })
@@ -131,8 +140,9 @@ describe('routes/category.list loader', () => {
       'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData>(
+    const result = parseLoaderData(
       await categoryLoader(args(stub, new Request('http://localhost/cats/general'), { slug: 'general' })),
+      listingResultSchema,
     )
     expect(result.resolvedPosts[0]?.slug).toBe('hidden-1')
   })
@@ -157,8 +167,9 @@ describe('routes/tag.list loader', () => {
       'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData>(
+    const result = parseLoaderData(
       await tagLoader(args(stub, new Request('http://localhost/tags/typescript'), { slug: 'typescript' })),
+      listingResultSchema,
     )
     expect(result.title).toBe('typescript')
   })
@@ -180,8 +191,9 @@ describe('routes/tag.list loader', () => {
       'public.content.posts.list': stubWithEtag(LIST_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData>(
+    const result = parseLoaderData(
       await tagLoader(args(stub, new Request('http://localhost/tags/typescript'), { slug: 'typescript' })),
+      listingResultSchema,
     )
     expect(result.resolvedPosts[0]?.slug).toBe('hidden-tag')
   })
@@ -208,11 +220,12 @@ describe('routes/search.list loader', () => {
       'public.content.search': stubWithEtag(LIST_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData>(
+    const result = parseLoaderData(
       await searchLoader(args(stub, new Request('http://localhost/search/kobato'), { keyword: 'kobato' })),
+      listingResultSchema,
     )
     expect(result.title).toBe('kobato')
-    const robots = result.seo.find((tag) => typeof tag === 'object' && tag !== null && 'name' in tag)
+    const robots = result.seo.find((tag: unknown) => typeof tag === 'object' && tag !== null && 'name' in tag)
     expect(unsafeCast<{ content: string }>(robots).content).toContain('noindex')
   })
 
@@ -235,8 +248,9 @@ describe('routes/search.list loader', () => {
       'public.content.search': stubWithEtag(LIST_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData>(
+    const result = parseLoaderData(
       await searchLoader(args(stub, new Request('http://localhost/search/kobato'), { keyword: 'kobato' })),
+      listingResultSchema,
     )
     expect(result.resolvedPosts[0]?.slug).toBe('hidden-search')
   })

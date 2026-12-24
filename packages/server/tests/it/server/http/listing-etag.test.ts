@@ -1,4 +1,3 @@
-import type { ContentNotModifiedSignal, ContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
@@ -18,6 +17,7 @@ import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
 
 const trackPageView = vi.spyOn(await import('@kobato/server/domains/analytics/track'), 'trackPageView')
 
@@ -82,9 +82,15 @@ async function seedTag(name: string, slug: string): Promise<number> {
   return rows[0]!.id
 }
 
-import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
+import { contentNotModifiedSignalSchema, contentRedirectSignalSchema } from '@kobato/api/floor/catalog/content-signals'
 
-type ListingRead = ContentNotModifiedSignal | ContentRedirectSignal | ListingPageLoaderData
+const listingReadSchema = z.union([
+  contentNotModifiedSignalSchema,
+  contentRedirectSignalSchema,
+  z.looseObject({ pageNum: z.number(), totalPage: z.number(), listingNowIso: z.string().trim() }),
+])
+
+type ListingRead = z.output<typeof listingReadSchema>
 
 async function readListing(
   path: string,
@@ -99,7 +105,7 @@ async function readListing(
     makePublicCtx({ db, localization, ...(settings === undefined ? {} : { settings }) }),
     ifNoneMatch === undefined ? undefined : { 'If-None-Match': ifNoneMatch },
   )
-  const json = await parseRpcJson<ListingRead>(res)
+  const json = await parseRpcJson(res, listingReadSchema)
   if ('kind' in json) {
     return json
   }
@@ -136,9 +142,9 @@ function changedListingRevision(): AppLocalization {
   }
 }
 
-function expectServed(result: ListingRead): ListingPageLoaderData {
+function expectListingPage(result: ListingRead): { pageNum: number; totalPage: number } {
   if ('kind' in result) {
-    throw new Error(`expected served listing DTO, received ${result.kind}`)
+    throw new Error(`expected served listing DTO, received ${String(result.kind)}`)
   }
   return result
 }
@@ -158,7 +164,7 @@ describe('listing representation ETags — same representation', () => {
       await seedPost({ slug: `p-${i}`, firstPublishedAt: new Date(Date.UTC(2026, 0, i + 1)) })
     }
 
-    expect(expectServed(await readListing('/public/content/home', { num: '2' })).pageNum).toBe(2)
+    expect(expectListingPage(await readListing('/public/content/home', { num: '2' })).pageNum).toBe(2)
     const etag = await firstEtag('/public/content/home', { num: '2' })
     expect(await readListing('/public/content/home', { num: '2', ifNoneMatch: etag })).toEqual({
       kind: 'not-modified',
@@ -228,7 +234,7 @@ describe('listing representation ETags — a changed representation is served', 
     const res = await callRpc('/public/content/home', {}, makePublicCtx({ db, localization: LOCALIZATION }), {
       'If-None-Match': baseEtag,
     })
-    const after = await parseRpcJson<ListingRead>(res)
+    const after = await parseRpcJson(res, listingReadSchema)
     expect('kind' in after && after.kind === 'not-modified').toBe(false)
     expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
@@ -243,7 +249,7 @@ describe('listing representation ETags — a changed representation is served', 
       makePublicCtx({ db, localization: { ...LOCALIZATION, locale: 'en-US' } }),
       { 'If-None-Match': baseEtag },
     )
-    expect('kind' in (await parseRpcJson<ListingRead>(res))).toBe(false)
+    expect('kind' in (await parseRpcJson(res, listingReadSchema))).toBe(false)
     expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 
@@ -257,7 +263,7 @@ describe('listing representation ETags — a changed representation is served', 
       makePublicCtx({ db, localization: changedListingRevision() }),
       { 'If-None-Match': baseEtag },
     )
-    expect('kind' in (await parseRpcJson<ListingRead>(res))).toBe(false)
+    expect('kind' in (await parseRpcJson(res, listingReadSchema))).toBe(false)
     expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 
@@ -272,7 +278,7 @@ describe('listing representation ETags — a changed representation is served', 
     const res = await callRpc('/public/content/posts/list', scope, makePublicCtx({ db, localization: LOCALIZATION }), {
       'If-None-Match': baseEtag,
     })
-    expect('kind' in (await parseRpcJson<ListingRead>(res))).toBe(false)
+    expect('kind' in (await parseRpcJson(res, listingReadSchema))).toBe(false)
     expect(res.headers.get('ETag')).not.toBe(baseEtag)
   })
 })
@@ -285,7 +291,7 @@ describe('listing representation ETags — site midnight and pinned settings', (
     const beforeEtag = await firstEtag('/public/content/home', {})
 
     vi.setSystemTime(new Date('2026-11-08T16:00:01.000Z'))
-    const after = expectServed(await readListing('/public/content/home', { ifNoneMatch: beforeEtag }))
+    const after = expectListingPage(await readListing('/public/content/home', { ifNoneMatch: beforeEtag }))
     expect(after.pageNum).toBe(1)
   })
 
@@ -294,7 +300,7 @@ describe('listing representation ETags — site midnight and pinned settings', (
       await seedPost({ slug: `search-${i}`, title: 'react notes' })
     }
 
-    const listing = expectServed(
+    const listing = expectListingPage(
       await readListing('/public/content/search', { keyword: 'react' }, LOCALIZATION, withPageSize('search', 3)),
     )
     expect(listing.totalPage).toBe(3)
@@ -310,7 +316,7 @@ describe('listing representation ETags — site midnight and pinned settings', (
       })
     }
 
-    const listing = expectServed(
+    const listing = expectListingPage(
       await readListing(
         '/public/content/posts/list',
         { scope: { type: 'category', slug: 'general' } },

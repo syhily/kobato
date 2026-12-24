@@ -1,5 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
@@ -20,28 +21,27 @@ import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import z from 'zod'
 
+const rpcResultSchema1 = z.looseObject({
+  kind: z.literal('ok'),
+  body: verbatimStringSchema,
+  etag: verbatimStringSchema,
+  contentType: verbatimStringSchema,
+  cacheControl: verbatimStringSchema,
+  contentLanguage: verbatimStringSchema,
+})
+const rpcResultSchema2 = z.looseObject({
+  kind: z.literal('not-modified'),
+  etag: verbatimStringSchema,
+  contentType: verbatimStringSchema,
+  cacheControl: verbatimStringSchema,
+  contentLanguage: verbatimStringSchema,
+})
+
 const zodSchema1 = z.object({ rss: z.string().trim(), atom: z.string().trim() })
 
 const generateFeeds = vi.spyOn(await import('@kobato/server/render/feed/generator'), 'generateFeeds')
 
 const db = getTestDb()
-
-interface FeedAnswer {
-  kind: 'ok'
-  body: string
-  etag: string
-  contentType: string
-  cacheControl: string
-  contentLanguage: string
-}
-
-interface FeedNotModified {
-  kind: 'not-modified'
-  etag: string
-  contentType: string
-  cacheControl: string
-  contentLanguage: string
-}
 
 function feedParams(scope: string, locale: AppLocale = 'zh-CN') {
   return {
@@ -116,7 +116,7 @@ describe('public.feeds — the six feed URLs as one procedure family', () => {
   it('answers /feed with a real rss feed carrying the captured representation', async () => {
     const res = await callFeed('/public/feeds/rss', {})
     expect(res.status).toBe(200)
-    const answer = await parseRpcJson<FeedAnswer>(res)
+    const answer = await parseRpcJson(res, rpcResultSchema1)
     expect(answer.kind).toBe('ok')
     expect(answer.contentType).toBe('application/xml; charset=utf-8')
     expect(answer.cacheControl).toBe('public, no-cache')
@@ -128,7 +128,7 @@ describe('public.feeds — the six feed URLs as one procedure family', () => {
 
   it('answers /feed/atom with the atom content type', async () => {
     const res = await callFeed('/public/feeds/atom', {})
-    const answer = await parseRpcJson<FeedAnswer>(res)
+    const answer = await parseRpcJson(res, rpcResultSchema1)
     expect(answer.contentType).toBe('application/atom+xml; charset=utf-8')
     expect(answer.body).toContain('<feed')
     expect(answer.body).toContain('hello-feed')
@@ -138,7 +138,7 @@ describe('public.feeds — the six feed URLs as one procedure family', () => {
     const categoryId = await seedCategory('code')
     await seedFeedPost('code-post', categoryId)
     const res = await callFeed('/public/feeds/rss', { category: 'code' })
-    const answer = await parseRpcJson<FeedAnswer>(res)
+    const answer = await parseRpcJson(res, rpcResultSchema1)
     expect(answer.kind).toBe('ok')
     expect(answer.body).toContain('code-post')
     expect(answer.body).not.toContain('hello-feed')
@@ -148,7 +148,7 @@ describe('public.feeds — the six feed URLs as one procedure family', () => {
     const tagId = await seedTag('ai')
     await seedFeedPost('tagged-post', undefined, tagId)
     const res = await callFeed('/public/feeds/atom', { tag: 'ai' })
-    const answer = await parseRpcJson<FeedAnswer>(res)
+    const answer = await parseRpcJson(res, rpcResultSchema1)
     expect(answer.kind).toBe('ok')
     expect(answer.body).toContain('tagged-post')
   })
@@ -166,10 +166,13 @@ describe('public.feeds — the six feed URLs as one procedure family', () => {
 
 describe('public.feeds — conditional requests and caching', () => {
   it('answers not-modified with the same representation on a matching ifNoneMatch', async () => {
-    const first = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', {}))
+    const first = await parseRpcJson(await callFeed('/public/feeds/rss', {}), rpcResultSchema1)
     await waitForCachedFeed('all')
 
-    const second = await parseRpcJson<FeedNotModified>(await callFeed('/public/feeds/rss', { ifNoneMatch: first.etag }))
+    const second = await parseRpcJson(
+      await callFeed('/public/feeds/rss', { ifNoneMatch: first.etag }),
+      rpcResultSchema2,
+    )
 
     expect(second.kind).toBe('not-modified')
     expect(second.etag).toBe(first.etag)
@@ -180,25 +183,25 @@ describe('public.feeds — conditional requests and caching', () => {
   })
 
   it('ignores a stale ifNoneMatch and answers ok', async () => {
-    const answer = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', { ifNoneMatch: '"stale"' }))
+    const answer = await parseRpcJson(await callFeed('/public/feeds/rss', { ifNoneMatch: '"stale"' }), rpcResultSchema1)
     expect(answer.kind).toBe('ok')
   })
 
   it('weak-comparable ifNoneMatch (the compressed 200 header) still matches', async () => {
-    const first = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', {}))
+    const first = await parseRpcJson(await callFeed('/public/feeds/rss', {}), rpcResultSchema1)
     await waitForCachedFeed('all')
     const weak = `W/${first.etag}`
-    const second = await parseRpcJson<FeedNotModified>(await callFeed('/public/feeds/rss', { ifNoneMatch: weak }))
+    const second = await parseRpcJson(await callFeed('/public/feeds/rss', { ifNoneMatch: weak }), rpcResultSchema2)
     expect(second.kind).toBe('not-modified')
     expect(second.etag).toBe(first.etag)
   })
 
   it('serves a cache hit without regenerating the feed and keeps the etag stable', async () => {
-    const first = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', {}))
+    const first = await parseRpcJson(await callFeed('/public/feeds/rss', {}), rpcResultSchema1)
     expect(generateFeeds).toHaveBeenCalledTimes(1)
     await waitForCachedFeed('all')
 
-    const second = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', {}))
+    const second = await parseRpcJson(await callFeed('/public/feeds/rss', {}), rpcResultSchema1)
 
     expect(generateFeeds).toHaveBeenCalledTimes(1)
     expect(second.etag).toBe(first.etag)
@@ -226,7 +229,7 @@ describe('public.feeds — conditional requests and caching', () => {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, locale: 'en-US' },
     })
-    const en = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', {}))
+    const en = await parseRpcJson(await callFeed('/public/feeds/rss', {}), rpcResultSchema1)
     expect(en.contentLanguage).toBe('en-US')
     await waitForCachedFeed('all', 'en-US')
     expect(await get('feed', feedParams('all', 'zh-CN'), zodSchema1)).toBeNull()

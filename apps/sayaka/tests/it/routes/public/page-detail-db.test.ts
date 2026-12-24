@@ -1,9 +1,15 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, loaderData, stubWithEtag } from '@kobato/sdk/testing/stub-kobato'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { createStubKobato, parseLoaderData, stubWithEtag } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 import { loader } from '@/routes/page/detail'
+
+const pageBodyResultSchema = z.looseObject({
+  bodyHtml: verbatimStringSchema,
+  page: z.looseObject({ permalink: verbatimStringSchema, headings: z.array(z.looseObject({})) }),
+})
 
 function args(stub: ReturnType<typeof createStubKobato>, request: Request): Parameters<typeof loader>[0] {
   return makeSayakaLoaderArgs({ stub, request, params: { slug: 'about' } }).args
@@ -38,15 +44,21 @@ describe('routes/page.detail loader (DB-backed page)', () => {
   it('relays the saved body_html projection untouched', async () => {
     const stub = stubWith(makePayload('<h2 id="intro">intro</h2><p>projected</p>'))
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, new Request('http://localhost/about'))))
+    const result = parseLoaderData(
+      await loader(args(stub, new Request('http://localhost/about'))),
+      pageBodyResultSchema,
+    )
     expect(result.bodyHtml).toBe('<h2 id="intro">intro</h2><p>projected</p>')
   })
 
   it('preserves headings + permalink so SEO + URL-stable consumers keep working', async () => {
     const stub = stubWith(makePayload('<p>x</p>'))
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, new Request('http://localhost/about'))))
-    const page = unsafeCast<{ permalink: string; headings: unknown[] }>(result.page)
+    const result = parseLoaderData(
+      await loader(args(stub, new Request('http://localhost/about'))),
+      pageBodyResultSchema,
+    )
+    const page = result.page
     expect(page.permalink).toBe('/about')
     expect(page.headings).toEqual([{ depth: 2, text: 'intro', id: 'intro' }])
   })

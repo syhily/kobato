@@ -2,6 +2,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { SafeFetchOptions, SafeFetchResult } from '@kobato/server/infra/safe-fetch'
 import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
 
+import { rumIntakeOutputSchema } from '@kobato/api/contracts/public/observability'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
 import { clearRateLimits as resetRumLimits } from '@kobato/server/infra/rate-limit'
@@ -111,7 +112,11 @@ describe('public.observability.rumIntake', () => {
 
     const res = await callRumIntake(batchInput())
     expect(res.status).toBe(200)
-    expect(await parseRpcJson(res)).toEqual({ kind: 'error', status: 404, message: 'RUM intake is disabled' })
+    expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({
+      kind: 'error',
+      status: 404,
+      message: 'RUM intake is disabled',
+    })
     expect(upstream.calls).toHaveLength(0)
   })
 
@@ -125,38 +130,50 @@ describe('public.observability.rumIntake', () => {
     '',
   ])('fails closed on the track %s', async (track) => {
     const res = await callRumIntake(batchInput({ track }))
-    expect(await parseRpcJson(res)).toEqual({ kind: 'error', status: 404, message: 'Unknown RUM intake track' })
+    expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({
+      kind: 'error',
+      status: 404,
+      message: 'Unknown RUM intake track',
+    })
     expect(upstream.calls).toHaveLength(0)
   })
 
   it('discards the inbound organization segment and forwards to the configured one', async () => {
     const res = await callRumIntake(batchInput({ track: '/rum/v1/other-org/rum' }))
     expect(res.status).toBe(200)
-    expect(await parseRpcJson(res)).toEqual({ kind: 'accepted' })
+    expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({ kind: 'accepted' })
     expect(upstream.calls).toHaveLength(1)
     expect(new URL(upstream.calls[0]!.url).pathname).toBe('/rum/v1/default/rum')
   })
 
   it('rejects an overlong query with the captured 414 envelope', async () => {
     const res = await callRumIntake(batchInput({ query: `x=${'a'.repeat(5000)}` }))
-    expect(await parseRpcJson(res)).toEqual({ kind: 'error', status: 414, message: 'Query too long' })
+    expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({
+      kind: 'error',
+      status: 414,
+      message: 'Query too long',
+    })
     expect(upstream.calls).toHaveLength(0)
   })
 
   it('cuts an oversized body at the byte cap with the captured 413 envelope', async () => {
     const res = await callRumIntake(batchInput({ body: 'A'.repeat(1024 * 1024 + 1) }))
-    expect(await parseRpcJson(res)).toEqual({ kind: 'error', status: 413, message: 'Batch too large' })
+    expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({
+      kind: 'error',
+      status: 413,
+      message: 'Batch too large',
+    })
     expect(upstream.calls).toHaveLength(0)
     expect(recordRumRelayOutcome).toHaveBeenCalledWith('oversized')
   })
 
   it('answers 429 with the Retry-After hint when the real per-IP relay bucket is exhausted', async () => {
     for (let i = 0; i < 240; i++) {
-      expect(await parseRpcJson(await callRumIntake(batchInput()))).toEqual({ kind: 'accepted' })
+      expect(await parseRpcJson(await callRumIntake(batchInput()), rumIntakeOutputSchema)).toEqual({ kind: 'accepted' })
     }
 
     const res = await callRumIntake(batchInput())
-    expect(await parseRpcJson(res)).toEqual({
+    expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({
       kind: 'error',
       status: 429,
       message: 'Too many requests',
@@ -175,7 +192,7 @@ describe('public.observability.rumIntake', () => {
       }),
     )
     expect(res.status).toBe(200)
-    expect(await parseRpcJson(res)).toEqual({ kind: 'accepted' })
+    expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({ kind: 'accepted' })
     expect(recordRumRelayOutcome).toHaveBeenCalledWith('ok')
 
     expect(upstream.calls).toHaveLength(1)
@@ -267,7 +284,7 @@ describe('public.observability.rumIntake', () => {
     upstream.result = { ok: false, reason: 'http-error', url: 'http://10.0.0.5:5080/rum', status: 500, error: null }
 
     const res = await callRumIntake(batchInput())
-    const answer = await parseRpcJson(res)
+    const answer = await parseRpcJson(res, rumIntakeOutputSchema)
     expect(answer).toEqual({
       kind: 'error',
       status: 502,

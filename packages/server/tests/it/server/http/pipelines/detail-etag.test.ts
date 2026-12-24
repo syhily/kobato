@@ -1,7 +1,10 @@
+import type { ContentPageBySlugOutput, ContentPostBySlugOutput } from '@kobato/api/contracts/public/content'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
+import { contentPageBySlugOutputSchema, contentPostBySlugOutputSchema } from '@kobato/api/contracts/public/content'
+import { contentNotModifiedSignalSchema } from '@kobato/api/floor/catalog/content-signals'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { updateCommentBodyAndContent } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
@@ -22,6 +25,9 @@ import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { and, eq } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const draftMarkerBodySchema = z.looseObject({ draftMarker: z.string().trim() })
 
 const db = getTestDb()
 
@@ -143,17 +149,9 @@ async function seedPage(slug: string, draftBody?: LexicalEditorState): Promise<n
   return pageId
 }
 
-type SidebarPost = { permalink: string }
-interface DetailDto {
-  sidebarPosts: SidebarPost[]
-  tags: { slug: string }[]
-  critical?: { commentsFingerprint?: string }
-  draftMarker?: string | null
-}
-
 interface DetailRead {
   etag: string | null
-  body: DetailDto | { kind: 'not-modified'; etag: string }
+  body: ContentPostBySlugOutput | ContentPageBySlugOutput
 }
 
 interface DetailCallOptions {
@@ -170,13 +168,25 @@ function sidebarTagSlugs(result: DetailRead): string[] {
   return 'tags' in result.body ? result.body.tags.map((tag) => tag.slug) : []
 }
 
-function notModifiedEtag(result: DetailRead): string | undefined {
-  return 'kind' in result.body && result.body.kind === 'not-modified' ? result.body.etag : undefined
+function notModifiedEtag(result: { body: unknown }): string | undefined {
+  const parsed = contentNotModifiedSignalSchema.safeParse(result.body)
+  return parsed.success ? parsed.data.etag : undefined
 }
 
-function expectServedDetail(result: DetailRead): DetailDto {
+function expectServedPost(result: DetailRead): Exclude<ContentPostBySlugOutput, { kind: 'redirect' | 'not-modified' }> {
+  if (!('sidebarPosts' in result.body)) {
+    throw new Error('expected served post detail DTO')
+  }
+  return result.body
+}
+
+type ServedDetailBody =
+  | Exclude<ContentPostBySlugOutput, { kind: 'redirect' | 'not-modified' }>
+  | Exclude<ContentPageBySlugOutput, { kind: 'redirect' | 'not-modified' }>
+
+function expectServedDetail(result: DetailRead): ServedDetailBody {
   if ('kind' in result.body) {
-    throw new Error('expected served detail DTO, got not-modified')
+    throw new Error('expected served detail DTO, got signal')
   }
   return result.body
 }
@@ -192,7 +202,7 @@ async function readPost(slug: string, options: DetailCallOptions = {}): Promise<
     }),
     options.ifNoneMatch === undefined ? undefined : { 'If-None-Match': options.ifNoneMatch },
   )
-  return { etag: res.headers.get('ETag'), body: await parseRpcJson<DetailRead['body']>(res) }
+  return { etag: res.headers.get('ETag'), body: await parseRpcJson(res, contentPostBySlugOutputSchema) }
 }
 
 async function readPage(slug: string, options: DetailCallOptions & { draft?: boolean } = {}): Promise<DetailRead> {
@@ -209,7 +219,7 @@ async function readPage(slug: string, options: DetailCallOptions & { draft?: boo
         }),
     options.ifNoneMatch === undefined ? undefined : { 'If-None-Match': options.ifNoneMatch },
   )
-  return { etag: res.headers.get('ETag'), body: await parseRpcJson<DetailRead['body']>(res) }
+  return { etag: res.headers.get('ETag'), body: await parseRpcJson(res, contentPageBySlugOutputSchema) }
 }
 
 describe('detail representation ETags', () => {
@@ -228,7 +238,7 @@ describe('detail representation ETags', () => {
     }
 
     const first = await readPost('etag-post')
-    expect(expectServedDetail(first).sidebarPosts).toHaveLength(5)
+    expect(expectServedPost(first).sidebarPosts).toHaveLength(5)
 
     const repeated = await readPost('etag-post', { ifNoneMatch: first.etag! })
     expect(notModifiedEtag(repeated)).toBe(first.etag)
@@ -247,7 +257,7 @@ describe('detail representation ETags', () => {
 
     const rotations = new Set<string>()
     for (let day = 9; day <= 15; day++) {
-      vi.setSystemTime(new Date(`2026-11-${day}T04:00:00.000Z`))
+      vi.setSystemTime(new Date(`2026-11-${String(day).padStart(2, '0')}T04:00:00.000Z`))
       rotations.add(sidebarPostSlugs(await readPost('etag-post')).join(','))
     }
     expect(rotations.size).toBeGreaterThan(1)
@@ -287,7 +297,7 @@ describe('detail representation ETags', () => {
 
     const rotations = new Set<string>()
     for (let day = 9; day <= 15; day++) {
-      vi.setSystemTime(new Date(`2026-11-${day}T04:00:00.000Z`))
+      vi.setSystemTime(new Date(`2026-11-${String(day).padStart(2, '0')}T04:00:00.000Z`))
       rotations.add(sidebarTagSlugs(await readPost('etag-post')).join(','))
     }
     expect(rotations.size).toBeGreaterThan(1)
@@ -304,11 +314,11 @@ describe('detail representation ETags', () => {
       { slug: 'etag-post' },
       makePublicCtx({ db, settings: pinned, localization: LOCALIZATION }),
     )
-    const json = { etag: res.headers.get('ETag'), body: await parseRpcJson<DetailRead['body']>(res) }
+    const json = { etag: res.headers.get('ETag'), body: await parseRpcJson(res, contentPostBySlugOutputSchema) }
 
     const dto = expectServedDetail(json)
-    expect(dto.sidebarPosts).toEqual([])
-    expect(dto.tags).toEqual([])
+    expect('sidebarPosts' in dto ? dto.sidebarPosts : null).toEqual([])
+    expect('tags' in dto ? dto.tags : null).toEqual([])
   })
 
   it.each<[string, Partial<AppLocalization>]>([
@@ -439,7 +449,10 @@ describe('detail representation ETags', () => {
         makeAuthedCtx({ role: 'author', userId: '1', db, localization: LOCALIZATION }),
         ifNoneMatch === undefined ? undefined : { 'If-None-Match': ifNoneMatch },
       )
-      return { etag: res.headers.get('ETag'), body: await parseRpcJson<{ draftMarker: string }>(res) }
+      return {
+        etag: res.headers.get('ETag'),
+        body: await parseRpcJson(res, draftMarkerBodySchema),
+      }
     }
 
     const first = await readDraft()

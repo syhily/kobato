@@ -160,3 +160,40 @@ function offendersIfPresent(paths: string[]): string[] {
     }
   })
 }
+
+describe('M4.4b test RPC and loader boundaries are Zod-bridged without unsafeCast generics', () => {
+  it('rpc-call.ts parseRpcJson requires a Zod schema and never uses unsafeCast', () => {
+    const source = readFileSync('packages/server/tests/utils/rpc-call.ts', 'utf8')
+    expect(source).not.toContain('unsafeCast')
+    expect(source).toContain('rpcEnvelopeSchema.parse(await response.json())')
+    expect(source).toContain('schema.parse(serializer.deserialize(envelope))')
+    expect(source).not.toContain('parseRpcJson<T>')
+  })
+
+  it('stub-kobato.ts exports schema-parsed parseLoaderData and no generic loaderData<T>', () => {
+    const source = readFileSync('packages/sdk/src/testing/stub-kobato.ts', 'utf8')
+    expect(source).not.toContain('loaderData<T>')
+    expect(source).toContain('export function parseLoaderData')
+  })
+
+  it('no server or sayaka test calls parseRpcJson<T> or loaderData<T>', () => {
+    const roots = ['packages/server/tests', 'apps/sayaka/tests']
+    const genericRpc = /\bparseRpcJson\s*</
+    const genericLoader = /\bloaderData\s*</
+    expect(genericRpc.test('const x = parseRpcJson<Foo>(res)')).toBe(true)
+    expect(genericLoader.test('const x = loaderData<Foo>(res)')).toBe(true)
+    const offenders: string[] = []
+    for (const root of roots) {
+      for (const file of walkTsFiles(root)) {
+        if (file.endsWith('/rpc-call.ts')) {
+          continue
+        }
+        const source = readFileSync(file, 'utf8')
+        if (genericRpc.test(source) || genericLoader.test(source)) {
+          offenders.push(file)
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+})

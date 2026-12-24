@@ -1,6 +1,11 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import {
+  observabilityStatusOutputSchema,
+  observabilityTestConnectionOutputSchema,
+} from '@kobato/api/contracts/admin/observability'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/batcher'
@@ -27,6 +32,29 @@ import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema2 = z.looseObject({
+  ok: z.boolean(),
+  provision: z.looseObject({
+    status: verbatimStringSchema,
+    descriptor: z.looseObject({ messageKey: verbatimStringSchema }),
+  }),
+})
+const rpcResultSchema3 = z.looseObject({
+  code: verbatimStringSchema,
+  data: z.looseObject({ descriptor: z.looseObject({ messageKey: verbatimStringSchema }) }),
+})
+const rpcResultSchema4 = z.looseObject({
+  data: z.looseObject({ descriptor: z.looseObject({ messageKey: verbatimStringSchema }) }),
+})
+const rpcResultSchema5 = z.looseObject({
+  organization: verbatimStringSchema,
+  rumToken: verbatimStringSchema,
+  pipeline: verbatimStringSchema,
+  dashboards: z.number(),
+  provisionedFingerprint: verbatimStringSchema,
+})
 
 const runtimeMock = {
   startTraceRuntime: vi
@@ -180,7 +208,7 @@ describe('admin.observability.testConnection', () => {
       makeAuthedCtx({ db, userId: '1', role: 'admin' }),
     )
     expect(res.status).toBe(200)
-    const payload = await parseRpcJson<{ provision: { provisionedFingerprint: unknown } }>(res)
+    const payload = await parseRpcJson(res, observabilityTestConnectionOutputSchema)
     expect(payload).toEqual({
       ok: true,
       version: 'v1.1.2',
@@ -217,10 +245,7 @@ describe('admin.observability.testConnection', () => {
       makeAuthedCtx({ db, userId: '1', role: 'admin' }),
     )
     expect(res.status).toBe(200)
-    const output = await parseRpcJson<{
-      ok: boolean
-      provision: { status: string; descriptor: { messageKey: string } }
-    }>(res)
+    const output = await parseRpcJson(res, rpcResultSchema2)
     expect(output.ok).toBe(true)
     expect(output.provision).toMatchObject({
       status: 'failed',
@@ -253,7 +278,7 @@ describe('admin.observability.testConnection', () => {
       makeAuthedCtx({ db, userId: '1', role: 'admin' }),
     )
     expect(res.status).toBe(400)
-    const error = await parseRpcJson<{ code: string; data: { descriptor: { messageKey: string } } }>(res)
+    const error = await parseRpcJson(res, rpcResultSchema3)
     expect(error.code).toBe('BAD_REQUEST')
     expect(error.data.descriptor.messageKey).toBe('admin.settings.observability.error.unauthorized')
     expect(savedSite()?.verifiedFingerprint ?? '').toBe('')
@@ -281,7 +306,7 @@ describe('admin.observability.provision', () => {
     await seedSettings()
     const res = await callRpc('/admin/observability/provision', {}, makeAuthedCtx({ db, userId: '1', role: 'admin' }))
     expect(res.status).toBe(400)
-    const error = await parseRpcJson<{ data: { descriptor: { messageKey: string } } }>(res)
+    const error = await parseRpcJson(res, rpcResultSchema4)
     expect(error.data.descriptor.messageKey).toBe('admin.settings.observability.error.notVerified')
   })
 
@@ -290,13 +315,7 @@ describe('admin.observability.provision', () => {
 
     const res = await callRpc('/admin/observability/provision', {}, makeAuthedCtx({ db, userId: '1', role: 'admin' }))
     expect(res.status).toBe(200)
-    const result = await parseRpcJson<{
-      organization: string
-      rumToken: string
-      pipeline: string
-      dashboards: number
-      provisionedFingerprint: string
-    }>(res)
+    const result = await parseRpcJson(res, rpcResultSchema5)
     expect(result).toMatchObject({
       organization: 'exists',
       rumToken: 'created',
@@ -323,13 +342,7 @@ describe('admin.observability.status', () => {
 
     const res = await callRpc('/admin/observability/status', {}, makeAuthedCtx({ db, userId: '1', role: 'admin' }))
     expect(res.status).toBe(200)
-    const status = await parseRpcJson<{
-      runtime: { phase: string; lastError: string | null; lastExportError: unknown }
-      verified: boolean
-      provisioned: boolean
-      provisionedCurrent: boolean
-      version: string | null
-    }>(res)
+    const status = await parseRpcJson(res, observabilityStatusOutputSchema)
 
     expect(status.runtime.phase).toBe('running')
     expect(status.runtime.lastExportError).toBeNull()

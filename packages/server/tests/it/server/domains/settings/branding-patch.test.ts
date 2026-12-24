@@ -1,3 +1,4 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/service'
@@ -6,6 +7,14 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({
+  value: z.looseObject({
+    asset: z.looseObject({ host: verbatimStringSchema }),
+    secretAccessKeyMask: z.union([verbatimStringSchema, z.null()]),
+  }),
+})
 
 const db = getTestDb()
 
@@ -106,9 +115,7 @@ describe('integration / branding settings', () => {
       ctx,
     )
     expect(updateRes.status).toBe(200)
-    const updateBody = await parseRpcJson<{
-      value: { asset: { host: string }; secretAccessKeyMask: string | null }
-    }>(updateRes)
+    const updateBody = await parseRpcJson(updateRes, rpcResultSchema1)
     expect(updateBody.value.asset.host).toBe('updated.example.com')
     expect(updateBody.value).toHaveProperty('secretAccessKeyMask')
 

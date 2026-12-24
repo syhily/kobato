@@ -5,7 +5,6 @@ import type { AnyProcedureContract } from '@orpc/contract'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { apiContract } from '@kobato/api/contract'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { os, type AnyRouter } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 
@@ -220,12 +219,15 @@ export function installStubKobatoFetch(handlers: Partial<Record<StubRoute, StubH
   }
 }
 
-// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-export function loaderData<T>(result: unknown): T {
+function parseDataEnvelope(result: unknown): unknown {
   if (!isRecord(result) || !('data' in result)) {
-    throw new Error('loaderData expected a data wrapper result')
+    throw new Error('parseLoaderData expected a data wrapper result')
   }
-  return unsafeCast<T>(result.data)
+  return result.data
+}
+
+export function parseLoaderData<T>(result: unknown, schema: { parse(value: unknown): T }): T {
+  return schema.parse(parseDataEnvelope(result))
 }
 
 export function loaderHeaders(result: unknown): Record<string, string> {

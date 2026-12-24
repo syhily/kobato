@@ -1,3 +1,4 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
@@ -12,28 +13,28 @@ import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({
+  kind: z.literal('ok'),
+  body: verbatimStringSchema,
+  etag: verbatimStringSchema,
+  contentType: verbatimStringSchema,
+  cacheControl: verbatimStringSchema,
+  contentLanguage: z.union([verbatimStringSchema, z.null()]),
+})
+const rpcResultSchema2 = z.looseObject({
+  kind: z.literal('not-modified'),
+  etag: verbatimStringSchema,
+  contentType: verbatimStringSchema,
+  cacheControl: verbatimStringSchema,
+  contentLanguage: z.union([verbatimStringSchema, z.null()]),
+})
 
 const throughSpy = vi.spyOn(await import('@kobato/server/infra/cache/registry'), 'through')
 
 const db = getTestDb()
 const REVISIONS = representationRevisionsFor(TEST_BLOG_SETTINGS_BUNDLE)
-
-interface SitemapAnswer {
-  kind: 'ok'
-  body: string
-  etag: string
-  contentType: string
-  cacheControl: string
-  contentLanguage: string | null
-}
-
-interface SitemapNotModified {
-  kind: 'not-modified'
-  etag: string
-  contentType: string
-  cacheControl: string
-  contentLanguage: string | null
-}
 
 async function seedPublishedPost(slug: string): Promise<void> {
   const [meta] = await db
@@ -66,7 +67,7 @@ describe('public.sitemap.xml', () => {
     await seedPublishedPost('hello')
     const res = await callSitemap({})
     expect(res.status).toBe(200)
-    const answer = await parseRpcJson<SitemapAnswer>(res)
+    const answer = await parseRpcJson(res, rpcResultSchema1)
     expect(answer.kind).toBe('ok')
     expect(answer.contentType).toBe('application/xml; charset=utf-8')
     expect(answer.cacheControl).toBe('public, no-cache')
@@ -84,12 +85,12 @@ describe('public.sitemap.xml', () => {
 
   it('serves the second call from the cache entry without rebuilding', async () => {
     await seedPublishedPost('cached-post')
-    const first = await parseRpcJson<SitemapAnswer>(await callSitemap({}))
+    const first = await parseRpcJson(await callSitemap({}), rpcResultSchema1)
     await vi.waitFor(async () => {
       expect(await countEntryFiles('sitemap')).toBe(1)
     })
 
-    const second = await parseRpcJson<SitemapAnswer>(await callSitemap({}))
+    const second = await parseRpcJson(await callSitemap({}), rpcResultSchema1)
 
     expect(second.body).toBe(first.body)
     expect(second.etag).toBe(first.etag)
@@ -97,8 +98,8 @@ describe('public.sitemap.xml', () => {
   })
 
   it('answers not-modified on a matching ifNoneMatch', async () => {
-    const first = await parseRpcJson<SitemapAnswer>(await callSitemap({}))
-    const second = await parseRpcJson<SitemapNotModified>(await callSitemap({ ifNoneMatch: first.etag }))
+    const first = await parseRpcJson(await callSitemap({}), rpcResultSchema1)
+    const second = await parseRpcJson(await callSitemap({ ifNoneMatch: first.etag }), rpcResultSchema2)
 
     expect(second.kind).toBe('not-modified')
     expect(second.etag).toBe(first.etag)

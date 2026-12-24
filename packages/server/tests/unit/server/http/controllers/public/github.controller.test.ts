@@ -1,4 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { githubRouter } from '@kobato/server/http/controllers/public/github.controller'
 import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
 import { flushPendingCacheWrites, clear } from '@kobato/server/infra/cache/registry'
@@ -8,6 +9,15 @@ import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({ avatar: verbatimStringSchema })
+const rpcResultSchema2 = z.looseObject({
+  tagName: verbatimStringSchema,
+  htmlUrl: verbatimStringSchema,
+  name: verbatimStringSchema,
+  publishedAt: verbatimStringSchema,
+})
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 setDnsLookupOverride(dnsSeam)
@@ -54,7 +64,7 @@ describe('github controller', () => {
 
     const response = await call('/avatar', {})
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ avatar: string }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema1)
     expect(body.avatar).toBe('data:image/png;base64,iVBORw==')
   })
 
@@ -63,7 +73,7 @@ describe('github controller', () => {
 
     const response = await call('/avatar', {})
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ avatar: string }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema1)
     expect(body.avatar).toBe('')
   })
 
@@ -80,12 +90,7 @@ describe('github controller', () => {
 
     const response = await call('/release', {})
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{
-      tagName: string
-      htmlUrl: string
-      name: string
-      publishedAt: string
-    }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema2)
     expect(body.tagName).toBe('v1.2.3')
     expect(body.htmlUrl).toBe('https://github.com/syhily/kobato/releases/tag/v1.2.3')
     expect(body.name).toBe('Release 1.2.3')

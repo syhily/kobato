@@ -1,11 +1,17 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
+import {
+  contentBootstrapOutputSchema,
+  contentCommentsByKeyOutputSchema,
+  contentHomeOutputSchema,
+} from '@kobato/api/contracts/public/content'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { observabilityDefaults } from '@kobato/api/floor/settings/sections/observability'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
@@ -24,6 +30,78 @@ import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ct
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema2 = z.looseObject({ installState: verbatimStringSchema })
+const rpcResultSchema5 = z.looseObject({ theme: z.union([verbatimStringSchema, z.null()]) })
+const rpcResultSchema6 = z.looseObject({
+  i18n: z.looseObject({
+    locale: verbatimStringSchema,
+    messages: z.record(z.string(), verbatimStringSchema),
+    revision: verbatimStringSchema,
+  }),
+})
+const rpcResultSchema7 = z.looseObject({
+  i18n: z.looseObject({
+    locale: verbatimStringSchema,
+    messages: z.record(z.string(), verbatimStringSchema),
+    inklingLabels: z.record(z.string(), verbatimStringSchema),
+  }),
+})
+const rpcResultSchema8 = z.looseObject({
+  i18n: z.looseObject({
+    locale: verbatimStringSchema,
+    inklingLabels: z.record(z.string(), verbatimStringSchema),
+  }),
+})
+const rpcResultSchema9 = z.looseObject({
+  i18n: z.looseObject({
+    messages: z.record(z.string(), verbatimStringSchema),
+    inklingLabels: z.optional(z.record(z.string(), verbatimStringSchema)),
+  }),
+})
+const rpcResultSchema11 = z.looseObject({
+  i18n: z.looseObject({ locale: verbatimStringSchema, messages: z.record(z.string(), verbatimStringSchema) }),
+})
+const rpcResultSchema13 = z.looseObject({ kind: verbatimStringSchema, to: verbatimStringSchema, status: z.number() })
+const rpcResultSchema14 = z.looseObject({
+  title: z.optional(verbatimStringSchema),
+  resolvedPosts: z.array(z.looseObject({ slug: verbatimStringSchema })),
+})
+const rpcResultSchema15 = z.looseObject({
+  rootPath: verbatimStringSchema,
+  title: z.optional(verbatimStringSchema),
+  resolvedPosts: z.array(z.looseObject({ slug: verbatimStringSchema })),
+})
+const rpcResultSchema16 = z.looseObject({
+  code: verbatimStringSchema,
+  status: z.optional(z.number()),
+})
+const rpcResultSchema17 = z.looseObject({
+  post: z.looseObject({ title: verbatimStringSchema, permalink: verbatimStringSchema }),
+  draftMarker: z.union([verbatimStringSchema, z.null()]),
+  critical: z.looseObject({ commentKey: verbatimStringSchema }),
+})
+const rpcResultSchema18 = z.looseObject({ kind: verbatimStringSchema, etag: verbatimStringSchema })
+const rpcResultSchema19 = z.looseObject({
+  draftMarker: z.union([verbatimStringSchema, z.null()]),
+  post: z.looseObject({ title: verbatimStringSchema }),
+})
+const rpcResultSchema20 = z.looseObject({ draftMarker: z.union([verbatimStringSchema, z.null()]) })
+const rpcResultSchema21 = z.looseObject({ bodyHtml: verbatimStringSchema })
+const rpcResultSchema22 = z.looseObject({
+  page: z.looseObject({ permalink: verbatimStringSchema }),
+  showFriends: z.boolean(),
+  bodyHtml: verbatimStringSchema,
+})
+const rpcResultSchema23 = z.looseObject({ critical: z.looseObject({ commentKey: verbatimStringSchema }) })
+const rpcResultSchema25 = z.looseObject({
+  categories: z.array(z.looseObject({ name: verbatimStringSchema, slug: verbatimStringSchema })),
+})
+const rpcResultSchema26 = z.looseObject({
+  resolvedPosts: z.array(z.looseObject({ slug: verbatimStringSchema })),
+  listingNowIso: verbatimStringSchema,
+})
 
 const db = getTestDb()
 
@@ -122,8 +200,6 @@ async function seedPage(
   return pageId
 }
 
-type RpcError = { code: string; status: number; message: string }
-
 function seedSingleAttemptResourceBucket() {
   setBlogSettingsBundleForTests({
     ...TEST_BLOG_SETTINGS_BUNDLE,
@@ -139,20 +215,11 @@ describe('content.bootstrap', () => {
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      admin: boolean
-      currentUser: unknown
-      blogSettings: { siteIdentity: { title: string } } | null
-      fonts: { global: unknown[]; post: unknown[]; code: unknown[] } | null
-      theme: string | null
-      csrfToken: string
-      rum: unknown
-      installState: string
-    }>(res)
+    const json = await parseRpcJson(res, contentBootstrapOutputSchema)
 
     expect(json.admin).toBe(false)
     expect(json.currentUser).toBeNull()
-    expect(json.blogSettings?.siteIdentity.title).toBe('且听书吟')
+    expect(json.blogSettings?.siteIdentity?.title).toBe('且听书吟')
     expect(json.fonts).toEqual({ global: [], post: [], code: [] })
     expect(json.csrfToken).toBe('test-csrf-token')
     expect(json.rum).toBeNull()
@@ -171,7 +238,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    const json = await parseRpcJson<{ installState: string }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema2)
 
     expect(json.installState).toBe('installed')
   })
@@ -198,7 +265,7 @@ describe('content.bootstrap', () => {
         undefined,
         makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
       )
-      const json = await parseRpcJson<{ rum: unknown }>(res)
+      const json = await parseRpcJson(res, contentBootstrapOutputSchema)
       expect(json.rum).toEqual(bootstrap)
       expect(JSON.stringify(json.rum)).not.toContain('relay-token')
     } finally {
@@ -227,7 +294,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    const json = await parseRpcJson<{ blogSettings: Record<string, unknown> | null }>(res)
+    const json = await parseRpcJson(res, contentBootstrapOutputSchema)
 
     expect(json.blogSettings).not.toBeNull()
     expect(json.blogSettings?.observability).toBeNull()
@@ -243,7 +310,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token', cookie: 'kobato-blog-theme=dark' }),
     )
-    const awaited1 = await parseRpcJson<{ theme: string | null }>(dark)
+    const awaited1 = await parseRpcJson(dark, rpcResultSchema5)
     expect(awaited1.theme).toBe('dark')
 
     const light = await callRpc(
@@ -251,7 +318,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token', cookie: 'other=1; kobato-blog-theme=light' }),
     )
-    const awaited2 = await parseRpcJson<{ theme: string | null }>(light)
+    const awaited2 = await parseRpcJson(light, rpcResultSchema5)
     expect(awaited2.theme).toBe('light')
   })
 
@@ -261,9 +328,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    const json = await parseRpcJson<{
-      i18n: { locale: string; messages: Record<string, string>; revision: string }
-    }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema6)
 
     expect(json.i18n.locale).toBe('zh-CN')
     expect(json.i18n.messages['common.action.save']).toBe('保存')
@@ -287,9 +352,7 @@ describe('content.bootstrap', () => {
         { scope: 'workspace' },
         makeAuthedCtx({ db, csrfToken: 'test-csrf-token', url: `http://localhost${path}` }),
       )
-      const json = await parseRpcJson<{
-        i18n: { locale: string; messages: Record<string, string>; inklingLabels: Record<string, string> }
-      }>(res)
+      const json = await parseRpcJson(res, rpcResultSchema7)
 
       expect(Object.keys(json.i18n.messages).sort(), path).toEqual(Object.keys(uiMessagesZhCN).sort())
       expect(json.i18n.messages['meta.title.admin.dashboard'], path).toBe('欢迎')
@@ -310,9 +373,7 @@ describe('content.bootstrap', () => {
       { scope: 'workspace' },
       makeAuthedCtx({ db, csrfToken: 'test-csrf-token', url: 'http://localhost/admin/settings' }),
     )
-    const localizedJson = await parseRpcJson<{ i18n: { locale: string; inklingLabels: Record<string, string> } }>(
-      localized,
-    )
+    const localizedJson = await parseRpcJson(localized, rpcResultSchema8)
     expect(localizedJson.i18n.locale).toBe('zh-TW')
     expect(localizedJson.i18n.inklingLabels).toEqual(kobatoInklingLabelsZhTW)
     expect(JSON.stringify(localizedJson.i18n.inklingLabels)).not.toContain('开始撰写内容…')
@@ -325,9 +386,7 @@ describe('content.bootstrap', () => {
         undefined,
         makePublicCtx({ db, csrfToken: 'test-csrf-token', url: `http://localhost${path}` }),
       )
-      const json = await parseRpcJson<{
-        i18n: { messages: Record<string, string>; inklingLabels?: Record<string, string> }
-      }>(res)
+      const json = await parseRpcJson(res, rpcResultSchema9)
 
       expect(Object.keys(json.i18n.messages).sort(), path).toEqual(publicUiKeys(uiMessagesZhCN))
       expect(json.i18n.messages['auth.setup.intro'], path).toBeDefined()
@@ -338,9 +397,7 @@ describe('content.bootstrap', () => {
         { scope: 'workspace' },
         makePublicCtx({ db, csrfToken: 'test-csrf-token', url: `http://localhost${path}` }),
       )
-      const scopedJson = await parseRpcJson<{
-        i18n: { messages: Record<string, string>; inklingLabels?: Record<string, string> }
-      }>(scoped)
+      const scopedJson = await parseRpcJson(scoped, rpcResultSchema9)
 
       expect(Object.keys(scopedJson.i18n.messages).sort(), path).toEqual(Object.keys(uiMessagesZhCN).sort())
       expect(scopedJson.i18n, path).not.toHaveProperty('inklingLabels')
@@ -353,7 +410,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    const json = await parseRpcJson<{ i18n: Record<string, unknown> }>(res)
+    const json = await parseRpcJson(res, contentBootstrapOutputSchema)
 
     expect(json.i18n).not.toHaveProperty('inklingLabels')
     expect(JSON.stringify(json.i18n)).not.toContain('开始撰写内容…')
@@ -369,7 +426,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    const localizedJson = await parseRpcJson<{ i18n: { locale: string; messages: Record<string, string> } }>(localized)
+    const localizedJson = await parseRpcJson(localized, rpcResultSchema11)
     expect(localizedJson.i18n.locale).toBe('en-US')
     expect(Object.keys(localizedJson.i18n.messages).sort()).toEqual(publicUiKeys(uiMessagesEnUS))
     expect(localizedJson.i18n.messages['common.action.save']).toBe('Save')
@@ -380,9 +437,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    const preinstallJson = await parseRpcJson<{ i18n: { locale: string; messages: Record<string, string> } }>(
-      preinstall,
-    )
+    const preinstallJson = await parseRpcJson(preinstall, rpcResultSchema11)
     expect(preinstallJson.i18n.locale).toBe('zh-CN')
     expect(Object.keys(preinstallJson.i18n.messages).sort()).toEqual(publicUiKeys(uiMessagesZhCN))
   })
@@ -393,7 +448,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    const awaited3 = await parseRpcJson<{ theme: string | null }>(absent)
+    const awaited3 = await parseRpcJson(absent, rpcResultSchema5)
     expect(awaited3.theme).toBeNull()
 
     const invalid = await callRpc(
@@ -401,7 +456,7 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token', cookie: 'kobato-blog-theme=neon' }),
     )
-    const awaited4 = await parseRpcJson<{ theme: string | null }>(invalid)
+    const awaited4 = await parseRpcJson(invalid, rpcResultSchema5)
     expect(awaited4.theme).toBeNull()
   })
 })
@@ -414,12 +469,12 @@ describe('content.home', () => {
 
     const res = await callRpc('/public/content/home', {}, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ pageNum: number; totalPage: number; resolvedPosts: unknown[] }>(res)
+    const json = await parseRpcJson(res, contentHomeOutputSchema)
 
     expect(res.headers.get('ETag')).toMatch(/^W\/"[0-9a-f]{16}"$/)
-    expect(json.pageNum).toBe(1)
-    expect(json.totalPage).toBe(2)
-    expect(json.resolvedPosts).toHaveLength(6)
+    expect('pageNum' in json && json.pageNum).toBe(1)
+    expect('totalPage' in json && json.totalPage).toBe(2)
+    expect('resolvedPosts' in json ? json.resolvedPosts : []).toHaveLength(6)
   })
 
   it('answers the overflow redirect as a union member (302 to the last page)', async () => {
@@ -429,14 +484,14 @@ describe('content.home', () => {
 
     const res = await callRpc('/public/content/home', { num: '9999' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/page/2', status: 302 })
   })
 
   it('collapses /page/1 to the canonical root as a redirect union member', async () => {
     const res = await callRpc('/public/content/home', { num: '1' }, makePublicCtx({ db }))
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/', status: 302 })
   })
@@ -454,7 +509,7 @@ describe('content.posts.list', () => {
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ title?: string; resolvedPosts: { slug: string }[] }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema14)
 
     expect(json.title).toBe('typescript')
     expect(json.resolvedPosts.map((p) => p.slug)).toContain('tagged-post')
@@ -470,7 +525,7 @@ describe('content.posts.list', () => {
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ rootPath: string; title?: string; resolvedPosts: { slug: string }[] }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema15)
 
     expect(json.rootPath).toBe('/cats/general')
     expect(json.title).toBe('general')
@@ -488,7 +543,7 @@ describe('content.posts.list', () => {
       { scope: { type: 'category', slug: 'general' }, num: '9999' },
       makePublicCtx({ db }),
     )
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/cats/general/page/2', status: 302 })
   })
@@ -500,7 +555,7 @@ describe('content.posts.list', () => {
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(404)
-    const json = await parseRpcJson<RpcError>(res)
+    const json = await parseRpcJson(res, rpcResultSchema16)
     expect(json.code).toBe('NOT_FOUND')
   })
 })
@@ -511,11 +566,7 @@ describe('content.posts.bySlug', () => {
 
     const res = await callRpc('/public/content/posts/bySlug', { slug: 'hello' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      post: { title: string; permalink: string }
-      draftMarker: string | null
-      critical: { commentKey: string }
-    }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema17)
 
     expect(res.headers.get('ETag')).toMatch(/^W\/"[0-9a-f]{16}"$/)
     expect(json.post.title).toBe('Hello')
@@ -536,7 +587,7 @@ describe('content.posts.bySlug', () => {
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; etag: string }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema18)
 
     expect(json).toEqual({ kind: 'not-modified', etag })
   })
@@ -545,7 +596,7 @@ describe('content.posts.bySlug', () => {
     await seedPost({ slug: 'hello', alias: ['hello-old'] })
 
     const res = await callRpc('/public/content/posts/bySlug', { slug: 'hello-old' }, makePublicCtx({ db }))
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/posts/hello', status: 301 })
   })
@@ -553,7 +604,7 @@ describe('content.posts.bySlug', () => {
   it('answers NOT_FOUND for an unknown slug', async () => {
     const res = await callRpc('/public/content/posts/bySlug', { slug: 'missing' }, makePublicCtx({ db }))
     expect(res.status).toBe(404)
-    const json = await parseRpcJson<RpcError>(res)
+    const json = await parseRpcJson(res, rpcResultSchema16)
     expect(json.code).toBe('NOT_FOUND')
   })
 
@@ -569,7 +620,7 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', db }),
     )
     expect(author.status).toBe(200)
-    const json = await parseRpcJson<{ draftMarker: string | null; post: { title: string } }>(author)
+    const json = await parseRpcJson(author, rpcResultSchema19)
     expect(author.headers.get('ETag')).toBeNull()
     expect(json.draftMarker).toBe('draft')
     expect(json.post.title).toBe('Secret')
@@ -600,7 +651,7 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema20)
     expect(json.draftMarker).toBe('draft')
   })
 
@@ -614,7 +665,7 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema20)
     expect(json.draftMarker).toBe('draft')
   })
 
@@ -624,7 +675,7 @@ describe('content.posts.bySlug', () => {
     await db.update(contentTable).set({ bodyHtml: raw })
 
     const res = await callRpc('/public/content/posts/bySlug', { slug: 'raw-body' }, makePublicCtx({ db }))
-    const json = await parseRpcJson<{ bodyHtml: string }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema21)
 
     expect(json.bodyHtml).toBe(raw)
   })
@@ -638,7 +689,7 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', userId: '2', db }),
     )
     expect(other.status).toBe(404)
-    const awaited5 = await parseRpcJson<RpcError>(other)
+    const awaited5 = await parseRpcJson(other, rpcResultSchema16)
     expect(awaited5.code).toBe('NOT_FOUND')
   })
 
@@ -651,7 +702,7 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'admin', userId: '1', db }),
     )
     expect(admin.status).toBe(200)
-    const json = await parseRpcJson<{ draftMarker: string | null }>(admin)
+    const json = await parseRpcJson(admin, rpcResultSchema20)
     expect(json.draftMarker).toBe('draft')
   })
 })
@@ -662,7 +713,7 @@ describe('content.pages.bySlug', () => {
 
     const res = await callRpc('/public/content/pages/bySlug', { slug: 'about' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ page: { permalink: string }; showFriends: boolean; bodyHtml: string }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema22)
 
     expect(res.headers.get('ETag')).toMatch(/^W\/"[0-9a-f]{16}"$/)
     expect(json.page.permalink).toBe('/about')
@@ -681,7 +732,7 @@ describe('content.pages.bySlug', () => {
       { slug: 'about', ifNoneMatch: etag },
       makePublicCtx({ db }),
     )
-    const json = await parseRpcJson<{ kind: string; etag: string }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema18)
 
     expect(json).toEqual({ kind: 'not-modified', etag })
   })
@@ -690,7 +741,7 @@ describe('content.pages.bySlug', () => {
     await seedPost({ slug: 'hello' })
 
     const res = await callRpc('/public/content/pages/bySlug', { slug: 'hello' }, makePublicCtx({ db }))
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/posts/hello', status: 301 })
   })
@@ -707,7 +758,7 @@ describe('content.pages.bySlug', () => {
       makeAuthedCtx({ role: 'admin', db }),
     )
     expect(admin.status).toBe(200)
-    const json = await parseRpcJson<{ draftMarker: string | null }>(admin)
+    const json = await parseRpcJson(admin, rpcResultSchema20)
     expect(json.draftMarker).toBe('draft')
   })
 
@@ -720,7 +771,7 @@ describe('content.pages.bySlug', () => {
       makeAuthedCtx({ role: 'admin', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema20)
 
     expect(json.draftMarker).toBe('unpublished-draft')
     expect(res.headers.get('ETag')).toBeNull()
@@ -744,7 +795,7 @@ describe('content.pages.bySlug', () => {
       makeAuthedCtx({ role: 'admin', db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ draftMarker: string | null }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema20)
 
     expect(json.draftMarker).toBe('unpublished-draft')
     expect(res.headers.get('ETag')).toBeNull()
@@ -755,7 +806,7 @@ describe('content.comments.byKey', () => {
   it('resolves the metric page_key from the detail critical', async () => {
     await seedPost({ slug: 'hello' })
     const detailRes = await callRpc('/public/content/posts/bySlug', { slug: 'hello' }, makePublicCtx({ db }))
-    const detail = await parseRpcJson<{ critical: { commentKey: string } }>(detailRes)
+    const detail = await parseRpcJson(detailRes, rpcResultSchema23)
 
     const res = await callRpc(
       '/public/content/comments/byKey',
@@ -763,7 +814,7 @@ describe('content.comments.byKey', () => {
       makePublicCtx({ db }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ commentData: { count: number } | null; commentItems: unknown[] }>(res)
+    const json = await parseRpcJson(res, contentCommentsByKeyOutputSchema)
     expect(json.commentData?.count ?? 0).toBe(0)
     expect(json.commentItems).toEqual([])
   })
@@ -771,7 +822,7 @@ describe('content.comments.byKey', () => {
   it('answers NOT_FOUND for an unknown page_key', async () => {
     const res = await callRpc('/public/content/comments/byKey', { pageKey: 'missing-key' }, makePublicCtx({ db }))
     expect(res.status).toBe(404)
-    const json = await parseRpcJson<RpcError>(res)
+    const json = await parseRpcJson(res, rpcResultSchema16)
     expect(json.code).toBe('NOT_FOUND')
   })
 })
@@ -779,7 +830,7 @@ describe('content.comments.byKey', () => {
 describe('content.search', () => {
   it('answers the empty-keyword bounce as a redirect union member (302 to /)', async () => {
     const res = await callRpc('/public/content/search', { keyword: '   ' }, makePublicCtx({ db }))
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/', status: 302 })
   })
@@ -789,7 +840,7 @@ describe('content.search', () => {
 
     const res = await callRpc('/public/content/search', { keyword: 'react' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ title?: string; resolvedPosts: { slug: string }[] }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema14)
 
     expect(json.title).toContain('react')
     expect(json.resolvedPosts.map((p) => p.slug)).toContain('react-post')
@@ -802,7 +853,7 @@ describe('content.search', () => {
 
     const res = await callRpc('/public/content/search', { keyword: 'react', num: '9999' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/search/react/page/2', status: 302 })
   })
@@ -810,7 +861,7 @@ describe('content.search', () => {
   it('answers a numbered page with zero results as a redirect union member (302 to /)', async () => {
     const res = await callRpc('/public/content/search', { keyword: 'react', num: '2' }, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ kind: string; to: string; status: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
 
     expect(json).toEqual({ kind: 'redirect', to: '/', status: 302 })
   })
@@ -838,7 +889,7 @@ describe('content.categories.list', () => {
 
     const res = await callRpc('/public/content/categories/list', {}, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ categories: { name: string; slug: string }[] }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema25)
 
     expect(json.categories.map((c) => c.slug)).toContain('general')
   })
@@ -865,7 +916,7 @@ describe('content.archives', () => {
 
     const res = await callRpc('/public/content/archives', {}, makePublicCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ resolvedPosts: { slug: string }[]; listingNowIso: string }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema26)
 
     expect(json.resolvedPosts.map((p) => p.slug)).toEqual(['visible-post', 'hidden-post'])
     expect(json.listingNowIso).toMatch(/^\d{4}-\d{2}-\d{2}T/)

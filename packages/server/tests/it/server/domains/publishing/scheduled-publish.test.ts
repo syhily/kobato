@@ -15,6 +15,7 @@ import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
 import '@kobato/server/render/warmup/content-cache'
 
 const db = getTestDb()
@@ -172,7 +173,7 @@ describe('scheduled-publish job', () => {
     const ctx = makeAuthedCtx({ role: 'admin', db })
     const createRes = await callRpc('/admin/posts/upsertMeta', { title: 'Scheduled Post', tags: [] }, ctx)
     expect(createRes.status).toBe(200)
-    const { post: created } = await parseRpcJson<{ post: { id: string } }>(createRes)
+    const { post: created } = await parseRpcJson(createRes, rpcResultSchema1)
 
     rescheduleScheduledPublish()
 
@@ -192,3 +193,7 @@ describe('scheduled-publish job', () => {
     expect(await feedRowCount()).toBe(0)
   })
 })
+
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+
+const rpcResultSchema1 = z.looseObject({ post: z.looseObject({ id: verbatimStringSchema }) })

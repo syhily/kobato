@@ -1,7 +1,34 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({
+  post: z.looseObject({ id: verbatimStringSchema, slug: verbatimStringSchema, title: verbatimStringSchema }),
+})
+const rpcResultSchema2 = z.looseObject({
+  posts: z.array(z.looseObject({ id: verbatimStringSchema, title: verbatimStringSchema })),
+  total: z.number(),
+  hasMore: z.boolean(),
+})
+const rpcResultSchema3 = z.looseObject({
+  post: z.looseObject({ id: verbatimStringSchema, contentLanguage: z.union([verbatimStringSchema, z.null()]) }),
+})
+const rpcResultSchema4 = z.looseObject({
+  post: z.looseObject({ contentLanguage: z.union([verbatimStringSchema, z.null()]) }),
+})
+const rpcResultSchema5 = z.looseObject({ post: z.looseObject({ id: verbatimStringSchema }) })
+const rpcResultSchema6 = z.looseObject({
+  code: verbatimStringSchema,
+  data: z.looseObject({
+    descriptor: z.looseObject({ messageKey: verbatimStringSchema }),
+    issues: z.array(
+      z.looseObject({ path: z.optional(z.array(verbatimStringSchema)), code: z.optional(verbatimStringSchema) }),
+    ),
+  }),
+})
 
 const db = getTestDb()
 
@@ -23,17 +50,13 @@ describe('integration / admin posts', () => {
       ctx,
     )
     expect(createRes.status).toBe(200)
-    const created = await parseRpcJson<{ post: { id: string; slug: string; title: string } }>(createRes)
+    const created = await parseRpcJson(createRes, rpcResultSchema1)
     expect(created.post.title).toBe('Hello Integration')
     expect(created.post.slug).toBe('hello-integration')
 
     const listRes = await callRpc('/admin/posts/list', { offset: 0, limit: 10 }, ctx)
     expect(listRes.status).toBe(200)
-    const list = await parseRpcJson<{
-      posts: { id: string; title: string }[]
-      total: number
-      hasMore: boolean
-    }>(listRes)
+    const list = await parseRpcJson(listRes, rpcResultSchema2)
     expect(list.total).toBe(1)
     expect(list.posts[0]?.title).toBe('Hello Integration')
   })
@@ -53,11 +76,11 @@ describe('integration / admin posts', () => {
       ctx,
     )
     expect(createRes.status).toBe(200)
-    const created = await parseRpcJson<{ post: { id: string; contentLanguage: string | null } }>(createRes)
+    const created = await parseRpcJson(createRes, rpcResultSchema3)
     expect(created.post.contentLanguage).toBe('zh-Hant-TW')
 
     const getRes = await callRpc('/admin/posts/get', { id: created.post.id }, ctx)
-    const detail = await parseRpcJson<{ post: { contentLanguage: string | null } }>(getRes)
+    const detail = await parseRpcJson(getRes, rpcResultSchema4)
     expect(detail.post.contentLanguage).toBe('zh-Hant-TW')
   })
 
@@ -68,14 +91,14 @@ describe('integration / admin posts', () => {
       { title: 'Roundtrip', summary: '', tags: [], contentLanguage: 'ja' },
       ctx,
     )
-    const created = await parseRpcJson<{ post: { id: string } }>(createRes)
+    const created = await parseRpcJson(createRes, rpcResultSchema5)
 
     const keepRes = await callRpc(
       '/admin/posts/upsertMeta',
       { id: created.post.id, title: 'Roundtrip renamed', summary: '', tags: [] },
       ctx,
     )
-    const kept = await parseRpcJson<{ post: { contentLanguage: string | null } }>(keepRes)
+    const kept = await parseRpcJson(keepRes, rpcResultSchema4)
     expect(kept.post.contentLanguage).toBe('ja')
 
     const clearRes = await callRpc(
@@ -83,7 +106,7 @@ describe('integration / admin posts', () => {
       { id: created.post.id, title: 'Roundtrip renamed', summary: '', tags: [], contentLanguage: null },
       ctx,
     )
-    const cleared = await parseRpcJson<{ post: { contentLanguage: string | null } }>(clearRes)
+    const cleared = await parseRpcJson(clearRes, rpcResultSchema4)
     expect(cleared.post.contentLanguage).toBeNull()
   })
 
@@ -95,10 +118,7 @@ describe('integration / admin posts', () => {
       ctx,
     )
     expect(res.status).toBe(400)
-    const body = await parseRpcJson<{
-      code: string
-      data: { descriptor: { messageKey: string }; issues: { path?: string[]; code?: string }[] }
-    }>(res)
+    const body = await parseRpcJson(res, rpcResultSchema6)
     expect(body.code).toBe('BAD_REQUEST')
     expect(body.data.descriptor.messageKey).toBe('admin.editor.contentLanguage.error')
     expect(body.data.issues[0]).toMatchObject({ path: ['contentLanguage'], code: 'custom' })
@@ -107,7 +127,7 @@ describe('integration / admin posts', () => {
   it('leaves contentLanguage unset for a post created without it', async () => {
     const ctx = makeAuthedCtx({ role: 'admin', db })
     const res = await callRpc('/admin/posts/upsertMeta', { title: 'No language', summary: '', tags: [] }, ctx)
-    const created = await parseRpcJson<{ post: { contentLanguage: string | null } }>(res)
+    const created = await parseRpcJson(res, rpcResultSchema4)
     expect(created.post.contentLanguage).toBeNull()
   })
 })

@@ -1,3 +1,4 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { canonicalizeCommentBody } from '@kobato/server/domains/engagement/comments/canonicalize'
@@ -6,6 +7,21 @@ import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ct
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({
+  pages: z.array(z.looseObject({ id: verbatimStringSchema, commentPublicId: verbatimStringSchema })),
+  total: z.number(),
+})
+const rpcResultSchema2 = z.looseObject({
+  comment: z.looseObject({ id: verbatimStringSchema, name: verbatimStringSchema }),
+})
+const rpcResultSchema3 = z.looseObject({
+  comments: z.array(z.looseObject({ id: verbatimStringSchema, name: verbatimStringSchema })),
+  next: z.boolean(),
+})
+const rpcResultSchema4 = z.looseObject({ pages: z.array(z.looseObject({ commentPublicId: verbatimStringSchema })) })
+const rpcResultSchema5 = z.looseObject({ comment: z.looseObject({ id: verbatimStringSchema }) })
 
 const db = getTestDb()
 
@@ -27,10 +43,7 @@ describe('integration / comment threading', () => {
 
     const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
     expect(listRes.status).toBe(200)
-    const list = await parseRpcJson<{
-      pages: { id: string; commentPublicId: string }[]
-      total: number
-    }>(listRes)
+    const list = await parseRpcJson(listRes, rpcResultSchema1)
     expect(list.total).toBe(1)
     const page = list.pages[0]!
     expect(page.commentPublicId).toBeTruthy()
@@ -46,7 +59,7 @@ describe('integration / comment threading', () => {
       publicCtx,
     )
     expect(commentRes.status).toBe(200)
-    const comment = await parseRpcJson<{ comment: { id: string; name: string } }>(commentRes)
+    const comment = await parseRpcJson(commentRes, rpcResultSchema2)
     expect(comment.comment.name).toBe('Alice')
 
     const loadRes = await callRpc(
@@ -55,10 +68,7 @@ describe('integration / comment threading', () => {
       adminCtx,
     )
     expect(loadRes.status).toBe(200)
-    const comments = await parseRpcJson<{
-      comments: { id: string; name: string }[]
-      next: boolean
-    }>(loadRes)
+    const comments = await parseRpcJson(loadRes, rpcResultSchema3)
     expect(comments.comments.length).toBeGreaterThanOrEqual(1)
     expect(comments.comments.some((c) => c.name === 'Alice')).toBe(true)
   })
@@ -69,7 +79,7 @@ describe('integration / comment threading', () => {
 
     await callRpc('/admin/pages/upsertMeta', { title: 'Projection Page', summary: '', slug: 'projection' }, adminCtx)
     const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
-    const list = await parseRpcJson<{ pages: { commentPublicId: string }[] }>(listRes)
+    const list = await parseRpcJson(listRes, rpcResultSchema4)
     const page = list.pages[0]!
 
     const input = makeCommentBody('dual column')
@@ -79,7 +89,7 @@ describe('integration / comment threading', () => {
       publicCtx,
     )
     expect(commentRes.status).toBe(200)
-    const created = await parseRpcJson<{ comment: { id: string } }>(commentRes)
+    const created = await parseRpcJson(commentRes, rpcResultSchema5)
 
     const expected = await canonicalizeCommentBody(input)
     const rows = await db

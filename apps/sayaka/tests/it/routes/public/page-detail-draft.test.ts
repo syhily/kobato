@@ -1,6 +1,7 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import {
   createStubKobato,
-  loaderData,
+  parseLoaderData,
   loaderHeaders,
   stubCallsFor,
   type StubKobato,
@@ -8,8 +9,15 @@ import {
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 import { loader } from '@/routes/page/detail'
+
+const draftMarkerResultSchema = z.looseObject({ draftMarker: z.string().trim().nullable() })
+const bodyAndDraftResultSchema = z.looseObject({
+  bodyHtml: verbatimStringSchema,
+  draftMarker: z.string().trim().nullable(),
+})
 
 function makePayload(overrides: Record<string, unknown> = {}) {
   return {
@@ -44,7 +52,7 @@ describe('routes/page.detail draft preview', () => {
   it('serves the published body without a marker for non-admin visitors', async () => {
     const stub = stubWith(makePayload())
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about')))
+    const result = parseLoaderData(await loader(args(stub, 'http://localhost/about')), draftMarkerResultSchema)
     expect(result.draftMarker).toBeNull()
     expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input?.draft).toBe(false)
   })
@@ -52,7 +60,10 @@ describe('routes/page.detail draft preview', () => {
   it('forwards `?draft=true` verbatim — kobato owns the viewer rule', async () => {
     const stub = stubWith(makePayload())
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about?draft=true')))
+    const result = parseLoaderData(
+      await loader(args(stub, 'http://localhost/about?draft=true')),
+      draftMarkerResultSchema,
+    )
     expect(stubCallsFor(stub, 'public.content.pages.bySlug')[0]?.input?.draft).toBe(true)
     expect(result.draftMarker).toBeNull()
   })
@@ -70,28 +81,40 @@ describe('routes/page.detail draft preview', () => {
   it('relays 【草稿】 (draft) when kobato marks an unpublished page', async () => {
     const stub = stubWith(makePayload({ draftMarker: 'draft' }))
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about?draft=true')))
+    const result = parseLoaderData(
+      await loader(args(stub, 'http://localhost/about?draft=true')),
+      draftMarkerResultSchema,
+    )
     expect(result.draftMarker).toBe('draft')
   })
 
   it('relays 【未发布的草稿】 (unpublished-draft) when a newer draft exists', async () => {
     const stub = stubWith(makePayload({ draftMarker: 'unpublished-draft' }))
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about?draft=true')))
+    const result = parseLoaderData(
+      await loader(args(stub, 'http://localhost/about?draft=true')),
+      bodyAndDraftResultSchema,
+    )
     expect(result.draftMarker).toBe('unpublished-draft')
   })
 
   it('relays the on-read projection when the draft revision carries a computed body_html', async () => {
     const stub = stubWith(makePayload({ draftMarker: 'draft', bodyHtml: '<p>computed on read</p>' }))
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about?draft=true')))
+    const result = parseLoaderData(
+      await loader(args(stub, 'http://localhost/about?draft=true')),
+      bodyAndDraftResultSchema,
+    )
     expect(result.bodyHtml).toBe('<p>computed on read</p>')
   })
 
   it('relays 【已发布的草稿】 (published-draft) when no newer draft exists', async () => {
     const stub = stubWith(makePayload({ draftMarker: 'published-draft' }))
 
-    const result = loaderData<Record<string, unknown>>(await loader(args(stub, 'http://localhost/about?draft=true')))
+    const result = parseLoaderData(
+      await loader(args(stub, 'http://localhost/about?draft=true')),
+      draftMarkerResultSchema,
+    )
     expect(result.draftMarker).toBe('published-draft')
   })
 

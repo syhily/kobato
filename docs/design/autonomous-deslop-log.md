@@ -33,7 +33,9 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [M4.4b] 目标：测试 `parseRpcJson` 改为 `(response, schema)` 顶层 Zod 桥接（删 `unsafeCast` 与无 schema 泛型版），`stub-kobato.ts` `loaderData` 改 `parseLoaderData(result, schema)` 并删无 schema `loaderData<T>`；完成后勾选 roadmap M4 | 计划触碰的目录：`packages/server/tests`、`packages/sdk/src/testing`、`apps/sayaka/tests`、`apps/kobato/tests/arch` | 当前子步骤：契约 schema 映射与批量替换 | 已连续全量失败次数：0
+- [M5] 目标：后台任务与批处理生命周期统一（roadmap 6.3） |
+  计划触碰的目录：`packages/server/src/infra`、`packages/server/src/domains/{analytics,audit,identity}`、`packages/server/src/bootstrap`、`packages/server/tests` |
+  当前子步骤：实证勘察 | 已连续全量失败次数：0
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -282,15 +284,46 @@
 ### [M4.4a] 去 `sharedInstance`/`CallbackSlot`/`test-state`、收敛恢复 DB 生命周期与语义化清理函数（阶段一子批次） — 完成于 2026-12-25
 
 - 改了什么：
-  - 删除 `infra/shared-instance.ts`、`infra/test-state.ts`（含 `CallbackSlot`、`sharedInstance`、`registerProductStateReset` 吞错机制）及其两个专属单测；16 处 `sharedInstance` 调用改为普通模块状态，确需跨模块重载存活的外部资源（rate-limit 窗口、S3 迁移单飞锁、GeoIP reader/path 状态）改用 `infra/global-slot` 的显式 `globalSlot`。
-  - `packages/server/src` 内所有 `__*ForTests` 导出函数/常量清零（40+ 个统一改为语义化公开函数如 `wipeMemoryCache`、`clearRateLimits`、`clearCapturedLogs`）；sdk 与 sayaka 对应测试专用导出同步改名；`tests/utils/reset-test-state.ts` 显式动态导入各公开清理函数统一 `resetProductState()`（不吞错，不污染模块预加载）。
-  - `setup-token.ts` 删除 `tokenInvalidated` 模块布尔双源（修重启后失效但安装完又生成 token 的隐患），改由 DB `hasAdmin` 与 token 行存在性判定；补“删除后未装 admin 可重新生成”与“存在 admin 后禁止生成/校验”真实测试。
-  - `AppRuntime` 增加必填 `database: DatabaseLifecycle`（`drain`/`prepareForSwap`/`reopenAfterSwap`/`complete`）；active runtime 改由 `infra/runtime.ts` 统一持有（`setActiveRuntime`/`getActiveRuntime`/`getAppRuntime`），删除 `db-lifecycle.ts` 死代码 `activeRuntime`/`getAppRuntime` 与手搓 `wireRestoreMachine` 四回调；`RestoreMachine` 未显式 `configureRestoreMachine` 时从 `getActiveRuntime()?.database` 读取（单向装配，不被 `vi.mock` 拦截）。
+  - 删除 `infra/shared-instance.ts`、`infra/test-state.ts`（含
+    `CallbackSlot`、`sharedInstance`、`registerProductStateReset` 吞错机制）及其两个专属单测；16 处 `sharedInstance`
+    调用改为普通模块状态，确需跨模块重载存活的外部资源（rate-limit 窗口、S3 迁移单飞锁、GeoIP reader/path 状态）改用
+    `infra/global-slot` 的显式 `globalSlot`。
+  - `packages/server/src` 内所有 `__*ForTests` 导出函数/常量清零（40+ 个统一改为语义化公开函数如
+    `wipeMemoryCache`、`clearRateLimits`、`clearCapturedLogs`）；sdk 与 sayaka
+    对应测试专用导出同步改名；`tests/utils/reset-test-state.ts` 显式动态导入各公开清理函数统一
+    `resetProductState()`（不吞错，不污染模块预加载）。
+  - `setup-token.ts` 删除 `tokenInvalidated` 模块布尔双源（修重启后失效但安装完又生成 token 的隐患），改由 DB `hasAdmin`
+    与 token 行存在性判定；补“删除后未装 admin 可重新生成”与“存在 admin 后禁止生成/校验”真实测试。
+  - `AppRuntime` 增加必填 `database: DatabaseLifecycle`（`drain`/`prepareForSwap`/`reopenAfterSwap`/`complete`）；active
+    runtime 改由 `infra/runtime.ts` 统一持有（`setActiveRuntime`/`getActiveRuntime`/`getAppRuntime`），删除
+    `db-lifecycle.ts` 死代码 `activeRuntime`/`getAppRuntime` 与手搓 `wireRestoreMachine` 四回调；`RestoreMachine` 未显式
+    `configureRestoreMachine` 时从 `getActiveRuntime()?.database` 读取（单向装配，不被 `vi.mock` 拦截）。
 - 量化变化：删除生产文件 2 个、测试文件 2 个；`server/src` 测试专用导出减少约 50 个。
-- 防复发护栏：`apps/kobato/tests/arch/runtime-boundaries.test.ts` 新增 M4.4 断言与正例 probe（禁 `__reset*ForTests`/`__*ForTests` 导出、禁 `sharedInstance(`/`new CallbackSlot`、`infra/test-state`/`shared-instance` 文件与 import 不存在、`db-lifecycle` 不再 `wireRestoreMachine`）；`server-wiring-inventory.test.ts` 移除孤儿 `wireRestoreMachine` 条目。
+- 防复发护栏：`apps/kobato/tests/arch/runtime-boundaries.test.ts` 新增 M4.4 断言与正例 probe（禁
+  `__reset*ForTests`/`__*ForTests` 导出、禁 `sharedInstance(`/`new CallbackSlot`、`infra/test-state`/`shared-instance`
+  文件与 import 不存在、`db-lifecycle` 不再 `wireRestoreMachine`）；`server-wiring-inventory.test.ts` 移除孤儿
+  `wireRestoreMachine` 条目。
 - 外部兼容确认：公开 URL、状态码、限流计数跨 HMR 语义、备份恢复流程未变。
-- 全量验证：第 1 次全量（`/tmp/m44a.log`）暴露 setup `afterAll` 每文件执行导致多加了 `clearJobRegistrations` 清空全局 job 注册表，已修复清单并复测；第 2 次全量 `/tmp/m44a-r2.log` `EXIT=0`，1556 files / 15025 tests 通过，lint 0 warnings 0 errors，build 全绿。
+- 全量验证：第 1 次全量（`/tmp/m44a.log`）暴露 setup `afterAll` 每文件执行导致多加了 `clearJobRegistrations` 清空全局
+  job 注册表，已修复清单并复测；第 2 次全量 `/tmp/m44a-r2.log` `EXIT=0`，1556 files / 15025 tests 通过，lint 0 warnings
+  0 errors，build 全绿。
 
+### [M4.4b] 测试 `parseRpcJson` 与 `parseLoaderData` Zod 契约桥接（阶段一子批次，完成 M4） — 完成于 2026-12-25
+
+- 改了什么：
+  - `packages/server/tests/utils/rpc-call.ts` 的 `parseRpcJson` 改为必填 `(response, schema)`：顶层
+    `rpcEnvelopeSchema = z.looseObject({ json: z.json() })` 校验信封，用官方 `RPCSerializer` 的 `deserialize(envelope)`
+    还原 Date 等原生类型，再过 `schema.parse`，删除 `unsafeCast`/`assertRecord` 和 `<T>` 泛型强转。
+  - `packages/sdk/src/testing/stub-kobato.ts` 删除无 schema 的 `loaderData<T>`，新增
+    `parseLoaderData(result, schema)`（结构化解析器接口，不给 `sdk` 新增 zod 运行时依赖）。
+  - 迁移 24 个 server 测试文件（约 180 处）与 7 个 sayaka loader 测试文件：优先使用契约 `*OutputSchema` 或顶层
+    `z.looseObject` 常量（零函数体内建 schema），顺带消掉多处测试断言里的 `unsafeCast`。
+  - 修正 `detail-etag.test.ts` 中 `2026-11-${day}` 未补零导致 day=9 时拼出 `Invalid Date`（500）并被旧 `as`
+    强转掩盖的真实测试数据 bug。
+- 防复发护栏：`apps/kobato/tests/arch/runtime-boundaries.test.ts` 新增 M4.4b 断言与正例 probe（`rpc-call.ts` 无
+  `unsafeCast`、走 `rpcEnvelopeSchema` + `serializer.deserialize`；`stub-kobato.ts` 无 `loaderData<T>`；全测试目录禁
+  `parseRpcJson<` 与 `loaderData<` 泛型调用）。
+- 外部兼容确认：纯测试与测试工具边界重构，生产代码零行为改动；roadmap 第 0 节 **M4** 已勾选。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 

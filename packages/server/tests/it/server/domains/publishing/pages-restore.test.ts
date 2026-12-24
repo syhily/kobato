@@ -1,9 +1,15 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { slugRegistry } from '@kobato/db/sqlite/schema/config'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({ page: z.looseObject({ id: verbatimStringSchema }) })
+const rpcResultSchema2 = z.looseObject({ success: z.boolean(), warning: z.optional(verbatimStringSchema) })
+const rpcResultSchema3 = z.looseObject({ post: z.looseObject({ id: verbatimStringSchema }) })
 
 const db = getTestDb()
 
@@ -17,7 +23,7 @@ describe('integration / admin pages restore', () => {
 
     const createA = await callRpc('/admin/pages/upsertMeta', { title: 'Page A', slug: 'shared-slug', summary: '' }, ctx)
     expect(createA.status).toBe(200)
-    const a = await parseRpcJson<{ page: { id: string } }>(createA)
+    const a = await parseRpcJson(createA, rpcResultSchema1)
 
     const deleteRes = await callRpc('/admin/pages/delete', { id: a.page.id }, ctx)
     expect(deleteRes.status).toBe(200)
@@ -30,7 +36,7 @@ describe('integration / admin pages restore', () => {
 
     const restoreRes = await callRpc('/admin/pages/restore', { id: a.page.id }, ctx)
     expect(restoreRes.status).toBe(200)
-    const restored = await parseRpcJson<{ success: boolean; warning?: string }>(restoreRes)
+    const restored = await parseRpcJson(restoreRes, rpcResultSchema2)
     expect(restored.success).toBe(true)
     expect(restored.warning).toBeTruthy()
     expect(restored.warning).toContain('shared-slug')
@@ -50,14 +56,14 @@ describe('integration / admin pages restore', () => {
       ctx,
     )
     expect(createRes.status).toBe(200)
-    const created = await parseRpcJson<{ page: { id: string } }>(createRes)
+    const created = await parseRpcJson(createRes, rpcResultSchema1)
 
     const deleteRes = await callRpc('/admin/pages/delete', { id: created.page.id }, ctx)
     expect(deleteRes.status).toBe(200)
 
     const restoreRes = await callRpc('/admin/pages/restore', { id: created.page.id }, ctx)
     expect(restoreRes.status).toBe(200)
-    const restored = await parseRpcJson<{ success: boolean; warning?: string }>(restoreRes)
+    const restored = await parseRpcJson(restoreRes, rpcResultSchema2)
     expect(restored.success).toBe(true)
     expect(restored.warning).toBeUndefined()
 
@@ -76,7 +82,7 @@ describe('integration / admin pages restore', () => {
       ctx,
     )
     expect(createPage.status).toBe(200)
-    const page = await parseRpcJson<{ page: { id: string } }>(createPage)
+    const page = await parseRpcJson(createPage, rpcResultSchema1)
 
     const deleteRes = await callRpc('/admin/pages/delete', { id: page.page.id }, ctx)
     expect(deleteRes.status).toBe(200)
@@ -87,11 +93,11 @@ describe('integration / admin pages restore', () => {
       ctx,
     )
     expect(createPost.status).toBe(200)
-    const post = await parseRpcJson<{ post: { id: string } }>(createPost)
+    const post = await parseRpcJson(createPost, rpcResultSchema3)
 
     const restoreRes = await callRpc('/admin/pages/restore', { id: page.page.id }, ctx)
     expect(restoreRes.status).toBe(200)
-    const restored = await parseRpcJson<{ success: boolean; warning?: string }>(restoreRes)
+    const restored = await parseRpcJson(restoreRes, rpcResultSchema2)
     expect(restored.success).toBe(true)
     expect(restored.warning).toBeTruthy()
     expect(restored.warning).toContain('cross-slug')

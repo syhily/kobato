@@ -21,7 +21,7 @@
 - [x] **M3 战役三：领域聚合重组（22 域 → 15 个正交域）**：合并 `posts`+`pages`+`content` 为
       `publishing`，`comments`+点赞+`webmentions` 为 `engagement`，二进制资产统一进 `media`，`auth`+`users` 合并为
       `identity`；跨域 import 收敛到各域的 `service.ts` / `query.ts` 公开面。
-- [ ] **M4 战役四：跨表事务上移至领域服务与测试护栏转向契约**：`db` 层不再私自跨聚合写表；domain
+- [x] **M4 战役四：跨表事务上移至领域服务与测试护栏转向契约**：`db` 层不再私自跨聚合写表；domain
       服务显式编排同步事务；删除 pin 内部文件路径/私有函数名的脆弱测试；测试 RPC/loader 返回值用契约 Zod schema 桥接。
 
 ---

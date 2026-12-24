@@ -2,17 +2,31 @@ import type { HomeExtra } from '@kobato/api/contracts/public/content'
 import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import {
   stubWithEtag,
   conditionalStubResponse,
   createStubKobato,
-  loaderData,
+  parseLoaderData,
   loaderHeaders,
 } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs, STUB_ANALYTICS_EVENT_ID } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 import { loader } from '@/routes/home'
+
+const homeResultSchema = z.looseObject({
+  eid: z.string().trim().optional(),
+  pageNum: z.number(),
+  totalPage: z.number().optional(),
+  seo: z.array(z.looseObject({})),
+  resolvedPosts: z.array(z.looseObject({ slug: verbatimStringSchema })),
+  extra: z.looseObject({
+    categoryLinks: z.record(verbatimStringSchema, verbatimStringSchema),
+    sidebar: z.looseObject({ recentComments: z.array(z.looseObject({})) }),
+  }),
+})
 
 const HOME_ETAG = 'W/"0123456789abcdef"'
 
@@ -132,12 +146,13 @@ describe('routes/home loader', () => {
       'public.content.home': stubWithEtag(HOME_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData<HomeExtra>>(
+    const result = parseLoaderData(
       await loader(
         unsafeCast<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/'), params: {} }).args,
         ),
       ),
+      homeResultSchema,
     )
 
     expect(result.pageNum).toBe(1)
@@ -159,17 +174,18 @@ describe('routes/home loader', () => {
       'public.content.home': stubWithEtag(HOME_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData<HomeExtra>>(
+    const result = parseLoaderData(
       await loader(
         unsafeCast<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/page/2'), params: { num: '2' } }).args,
         ),
       ),
+      homeResultSchema,
     )
 
     expect(result.pageNum).toBe(2)
     const canonical = result.seo.find(
-      (tag) => typeof tag === 'object' && tag !== null && 'tagName' in tag && tag.tagName === 'link',
+      (tag: unknown) => typeof tag === 'object' && tag !== null && 'tagName' in tag && tag.tagName === 'link',
     )
     expect(unsafeCast<{ href: string }>(canonical).href).toContain('/page/2')
     const robots = result.seo.find((tag) => typeof tag === 'object' && tag !== null && 'name' in tag)
@@ -242,12 +258,13 @@ describe('routes/home loader — tail-merge guard', () => {
       'public.content.home': stubWithEtag(HOME_ETAG, listing),
     })
 
-    const result = loaderData<PublicListingLoaderData<HomeExtra>>(
+    const result = parseLoaderData(
       await loader(
         unsafeCast<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/'), params: {} }).args,
         ),
       ),
+      homeResultSchema,
     )
 
     expect(result.totalPage).toBe(1)

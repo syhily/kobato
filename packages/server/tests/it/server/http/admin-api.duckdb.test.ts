@@ -1,5 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import { accountSessionsOutputSchema } from '@kobato/api/contracts/account/self'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { setting } from '@kobato/db/sqlite/schema/config'
@@ -19,6 +21,74 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({
+  user: z.record(z.string(), z.json()),
+  passkeyEnabled: z.boolean(),
+  mailReady: z.boolean(),
+})
+const rpcResultSchema2 = z.looseObject({
+  code: verbatimStringSchema,
+  status: z.optional(z.number()),
+})
+const rpcResultSchema4 = z.number()
+const rpcResultSchema5 = z.boolean()
+const rpcResultSchema6 = z.looseObject({ all: z.number() })
+const rpcResultSchema7 = z.array(
+  z.looseObject({
+    sid: verbatimStringSchema,
+    userName: verbatimStringSchema,
+    userEmail: verbatimStringSchema,
+    userRole: verbatimStringSchema,
+    label: verbatimStringSchema,
+  }),
+)
+const rpcResultSchema8 = z.looseObject({
+  total: z.number(),
+  pending: z.number(),
+  deleteRequested: z.number(),
+  deleted: z.number(),
+})
+const rpcResultSchema9 = z.looseObject({ value: verbatimStringSchema, label: verbatimStringSchema })
+const rpcResultSchema10 = z.null()
+const rpcResultSchema11 = z.looseObject({
+  draftCount: z.number(),
+  publishedCount: z.number(),
+  recentDrafts: z.array(
+    z.looseObject({ id: verbatimStringSchema, title: verbatimStringSchema, updatedAtIso: verbatimStringSchema }),
+  ),
+  recentPublished: z.array(
+    z.looseObject({ id: verbatimStringSchema, title: verbatimStringSchema, updatedAtIso: verbatimStringSchema }),
+  ),
+})
+const rpcResultSchema12 = z.looseObject({
+  post: z.looseObject({ id: verbatimStringSchema, title: verbatimStringSchema }),
+  counters: z.looseObject({ visits: z.number(), visitors: z.number(), referers: z.number() }),
+})
+const rpcResultSchema13 = z.looseObject({
+  post: z.looseObject({ id: verbatimStringSchema }),
+  counters: z.looseObject({ visits: z.number() }),
+})
+const rpcResultSchema14 = z.looseObject({ post: z.looseObject({ id: verbatimStringSchema }) })
+const rpcResultSchema15 = z.looseObject({
+  counters: z.looseObject({ visits: z.number(), visitors: z.number(), referers: z.number() }),
+  initialMetrics: z.record(
+    z.string(),
+    z.array(z.looseObject({ name: verbatimStringSchema, visits: z.number(), visitors: z.number() })),
+  ),
+})
+const rpcResultSchema16 = z.looseObject({
+  referers: z.array(z.looseObject({ name: verbatimStringSchema, visits: z.number(), visitors: z.number() })),
+})
+const rpcResultSchema17 = z.looseObject({
+  bundle: z.looseObject({
+    siteIdentity: z.looseObject({ title: verbatimStringSchema }),
+    assets: z.looseObject({ storage: z.looseObject({ secretAccessKey: verbatimStringSchema }) }),
+  }),
+  timeZones: z.array(verbatimStringSchema),
+  masks: z.looseObject({ assetsSecretAccessKeyMask: z.union([verbatimStringSchema, z.null()]) }),
+})
 
 const db = getTestDb()
 
@@ -34,8 +104,6 @@ afterAll(async () => {
   resetAnalyticsEngine()
   await closeTestAnalyticsDb(analyticsHandle)
 })
-
-type RpcError = { code: string; status: number; message: string }
 
 async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Promise<number> {
   const rows = await db
@@ -98,11 +166,7 @@ describe('account.profile', () => {
 
     const res = await callRpc('/account/profile', undefined, makeAuthedCtx({ db, userId: String(id) }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      user: Record<string, unknown>
-      passkeyEnabled: boolean
-      mailReady: boolean
-    }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema1)
 
     expect(json.user).toMatchObject({
       id: String(id),
@@ -118,7 +182,7 @@ describe('account.profile', () => {
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/account/profile', undefined, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    const awaited1 = await parseRpcJson<RpcError>(res)
+    const awaited1 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited1.code).toBe('UNAUTHORIZED')
   })
 })
@@ -133,12 +197,12 @@ describe('account.sessions', () => {
 
     const res = await callRpc('/account/sessions', undefined, makeAuthedCtx({ db, userId: String(me) }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<Array<{ sid: string; userId: number; label: string; loginAt: string }>>(res)
+    const json = await parseRpcJson(res, accountSessionsOutputSchema)
 
     expect(json.map((s) => s.sid).sort()).toEqual(['sess-mine', 'sess-mine-2'])
     expect(json[0]!.userId).toBe(me)
     expect(json[0]!.label).toBe('vitest')
-    expect(json[0]!.loginAt).toBe('2024-01-01T00:00:00.000Z')
+    expect(json.find((s) => s.sid === 'sess-mine')?.loginAt.toISOString()).toBe('2024-01-01T00:00:00.000Z')
   })
 })
 
@@ -149,12 +213,12 @@ describe('admin badge endpoints (count / passkeyFlag / pendingCounts)', () => {
 
     const res = await callRpc('/admin/users/count', undefined, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    expect(await parseRpcJson<number>(res)).toBe(2)
+    expect(await parseRpcJson(res, rpcResultSchema4)).toBe(2)
   })
 
   it('admin.users.passkeyFlag mirrors the in-process passkey switch', async () => {
     const off = await callRpc('/admin/users/passkeyFlag', undefined, makeAuthedCtx({ db }))
-    expect(await parseRpcJson<boolean>(off)).toBe(false)
+    expect(await parseRpcJson(off, rpcResultSchema5)).toBe(false)
 
     const security = TEST_BLOG_SETTINGS_BUNDLE.security!
     setBlogSettingsBundleForTests({
@@ -167,7 +231,7 @@ describe('admin badge endpoints (count / passkeyFlag / pendingCounts)', () => {
       },
     })
     const on = await callRpc('/admin/users/passkeyFlag', undefined, makeAuthedCtx({ db }))
-    expect(await parseRpcJson<boolean>(on)).toBe(true)
+    expect(await parseRpcJson(on, rpcResultSchema5)).toBe(true)
   })
 
   it('admin.comments.pendingCount counts approval + deletion pending rows', async () => {
@@ -178,7 +242,7 @@ describe('admin badge endpoints (count / passkeyFlag / pendingCounts)', () => {
 
     const res = await callRpc('/admin/comments/pendingCount', undefined, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    expect(await parseRpcJson<{ all: number }>(res)).toEqual({ all: 2 })
+    expect(await parseRpcJson(res, rpcResultSchema6)).toEqual({ all: 2 })
   })
 
   it('admin.webmentions.pendingCount counts pending mention rows', async () => {
@@ -208,7 +272,7 @@ describe('admin badge endpoints (count / passkeyFlag / pendingCounts)', () => {
 
     const res = await callRpc('/admin/webmentions/pendingCount', undefined, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    expect(await parseRpcJson<number>(res)).toBe(2)
+    expect(await parseRpcJson(res, rpcResultSchema4)).toBe(2)
   })
 
   it('rejects authors with FORBIDDEN on every admin-only badge endpoint', async () => {
@@ -222,7 +286,7 @@ describe('admin badge endpoints (count / passkeyFlag / pendingCounts)', () => {
     for (const path of paths) {
       const res = await callRpc(path, undefined, makeAuthedCtx({ db, role: 'author' }))
       expect(res.status).toBe(403)
-      const json = await parseRpcJson<RpcError>(res)
+      const json = await parseRpcJson(res, rpcResultSchema2)
       expect(json.code).toBe('FORBIDDEN')
     }
   })
@@ -237,10 +301,7 @@ describe('admin.users.listSessions', () => {
 
     const res = await callRpc('/admin/users/listSessions', undefined, makeAuthedCtx({ db, userId: String(admin) }))
     expect(res.status).toBe(200)
-    const json =
-      await parseRpcJson<Array<{ sid: string; userName: string; userEmail: string; userRole: string; label: string }>>(
-        res,
-      )
+    const json = await parseRpcJson(res, rpcResultSchema7)
 
     expect(json.map((s) => s.sid).sort()).toEqual(['sess-admin', 'sess-author'])
     expect(json.find((s) => s.sid === 'sess-admin')).toMatchObject({
@@ -263,7 +324,7 @@ describe('comments.myCounts', () => {
 
     const res = await callRpc('/account/comments/myCounts', undefined, makeAuthedCtx({ db, userId: String(me) }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ total: number; pending: number; deleteRequested: number; deleted: number }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema8)
     expect(json).toEqual({ total: 4, pending: 1, deleteRequested: 1, deleted: 1 })
   })
 })
@@ -274,23 +335,23 @@ describe('comments.resolveEntity', () => {
 
     const res = await callRpc('/account/comments/resolveEntity', { entity: 'post:1' }, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    expect(await parseRpcJson<{ value: string; label: string }>(res)).toEqual({ value: 'post:1', label: 'Hello' })
+    expect(await parseRpcJson(res, rpcResultSchema9)).toEqual({ value: 'post:1', label: 'Hello' })
   })
 
   it('answers null for unknown or malformed keys', async () => {
     await seedPost({ slug: 'hello', title: 'Hello' })
 
     const missing = await callRpc('/account/comments/resolveEntity', { entity: 'post:999' }, makeAuthedCtx({ db }))
-    expect(await parseRpcJson<null>(missing)).toBeNull()
+    expect(await parseRpcJson(missing, rpcResultSchema10)).toBeNull()
 
     const malformed = await callRpc('/account/comments/resolveEntity', { entity: 'not-a-key' }, makeAuthedCtx({ db }))
-    expect(await parseRpcJson<null>(malformed)).toBeNull()
+    expect(await parseRpcJson(malformed, rpcResultSchema10)).toBeNull()
   })
 
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/account/comments/resolveEntity', { entity: 'post:1' }, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    const awaited2 = await parseRpcJson<RpcError>(res)
+    const awaited2 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited2.code).toBe('UNAUTHORIZED')
   })
 })
@@ -331,12 +392,7 @@ describe('admin.posts.mySummary', () => {
 
     const res = await callRpc('/admin/posts/mySummary', undefined, makeAuthedCtx({ db, userId: '3', role: 'author' }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      draftCount: number
-      publishedCount: number
-      recentDrafts: Array<{ id: string; title: string; updatedAtIso: string }>
-      recentPublished: Array<{ id: string; title: string; updatedAtIso: string }>
-    }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema11)
 
     expect(json.draftCount).toBe(2)
     expect(json.publishedCount).toBe(1)
@@ -347,7 +403,7 @@ describe('admin.posts.mySummary', () => {
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/admin/posts/mySummary', undefined, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    const awaited3 = await parseRpcJson<RpcError>(res)
+    const awaited3 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited3.code).toBe('UNAUTHORIZED')
   })
 })
@@ -372,10 +428,7 @@ describe('admin.posts.analytics', () => {
 
     const res = await callRpc('/admin/posts/analytics', { postId, search: '' }, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      post: { id: string; title: string }
-      counters: { visits: number; visitors: number; referers: number }
-    }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema12)
 
     expect(json.post.id).toBe(String(postId))
     expect(json.post.title).toBe('Analytics Post')
@@ -385,7 +438,7 @@ describe('admin.posts.analytics', () => {
   it('answers NOT_FOUND for a missing post', async () => {
     const res = await callRpc('/admin/posts/analytics', { postId: 999, search: '' }, makeAuthedCtx({ db }))
     expect(res.status).toBe(404)
-    const awaited4 = await parseRpcJson<RpcError>(res)
+    const awaited4 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited4.code).toBe('NOT_FOUND')
   })
 
@@ -398,7 +451,7 @@ describe('admin.posts.analytics', () => {
       makeAuthedCtx({ db, userId: '3', role: 'author' }),
     )
     expect(res.status).toBe(404)
-    const awaited5 = await parseRpcJson<RpcError>(res)
+    const awaited5 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited5.code).toBe('NOT_FOUND')
   })
 
@@ -421,7 +474,7 @@ describe('admin.posts.analytics', () => {
       makeAuthedCtx({ db, userId: '3', role: 'author' }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ post: { id: string }; counters: { visits: number } }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema13)
     expect(json.post.id).toBe(String(postId))
     expect(json.counters.visits).toBe(1)
   })
@@ -435,14 +488,14 @@ describe('admin.posts.analytics', () => {
       makeAuthedCtx({ db, userId: '1', role: 'admin' }),
     )
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ post: { id: string } }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema14)
     expect(json.post.id).toBe(String(postId))
   })
 
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/admin/posts/analytics', { postId: 1, search: '' }, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    const awaited6 = await parseRpcJson<RpcError>(res)
+    const awaited6 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited6.code).toBe('UNAUTHORIZED')
   })
 })
@@ -458,10 +511,7 @@ describe('admin.analytics.overview', () => {
 
     const res = await callRpc('/admin/analytics/overview', { search: '' }, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      counters: { visits: number; visitors: number; referers: number }
-      initialMetrics: Record<string, Array<{ name: string; visits: number; visitors: number }>>
-    }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema15)
 
     expect(json.counters).toEqual({ visits: 3, visitors: 2, referers: 1 })
     expect('views' in json).toBe(false)
@@ -471,7 +521,7 @@ describe('admin.analytics.overview', () => {
   it('rejects authors with FORBIDDEN', async () => {
     const res = await callRpc('/admin/analytics/overview', { search: '' }, makeAuthedCtx({ db, role: 'author' }))
     expect(res.status).toBe(403)
-    const awaited7 = await parseRpcJson<RpcError>(res)
+    const awaited7 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited7.code).toBe('FORBIDDEN')
   })
 })
@@ -488,7 +538,7 @@ describe('admin.analytics.mentions', () => {
 
     const res = await callRpc('/admin/analytics/mentions', { search: '' }, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{ referers: Array<{ name: string; visits: number; visitors: number }> }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema16)
 
     expect(json.referers.map((r) => r.name).sort()).toEqual(['(unknown)', 'google.com', 'twitter.com'])
     expect(json.referers.find((r) => r.name === 'google.com')).toMatchObject({ visits: 2, visitors: 2 })
@@ -497,7 +547,7 @@ describe('admin.analytics.mentions', () => {
   it('rejects authors with FORBIDDEN', async () => {
     const res = await callRpc('/admin/analytics/mentions', { search: '' }, makeAuthedCtx({ db, role: 'author' }))
     expect(res.status).toBe(403)
-    const awaited8 = await parseRpcJson<RpcError>(res)
+    const awaited8 = await parseRpcJson(res, rpcResultSchema2)
     expect(awaited8.code).toBe('FORBIDDEN')
   })
 })
@@ -512,14 +562,7 @@ describe('admin.settings.bootstrap', () => {
 
     const res = await callRpc('/admin/settings/bootstrap', undefined, makeAuthedCtx({ db }))
     expect(res.status).toBe(200)
-    const json = await parseRpcJson<{
-      bundle: {
-        siteIdentity: { title: string }
-        assets: { storage: { secretAccessKey: string } }
-      }
-      timeZones: string[]
-      masks: { assetsSecretAccessKeyMask: string | null }
-    }>(res)
+    const json = await parseRpcJson(res, rpcResultSchema17)
 
     expect(json.bundle.siteIdentity.title).toBe('且听书吟')
     expect(json.bundle.assets.storage.secretAccessKey).toBe('')
@@ -533,7 +576,7 @@ describe('admin.settings.bootstrap', () => {
 
     const res = await callRpc('/admin/settings/bootstrap', undefined, makeAuthedCtx({ db }))
     expect(res.status).toBe(503)
-    const json = await parseRpcJson<RpcError>(res)
+    const json = await parseRpcJson(res, rpcResultSchema2)
     expect(json.code).toBe('SERVICE_UNAVAILABLE')
   })
 })

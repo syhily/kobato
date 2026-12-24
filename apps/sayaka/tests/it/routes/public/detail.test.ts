@@ -1,8 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import {
   conditionalStubResponse,
   createStubKobato,
-  loaderData,
+  parseLoaderData,
   loaderHeaders,
   stubCallsFor,
   STUB_BOOTSTRAP,
@@ -11,9 +12,38 @@ import {
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 import { loader as pageLoader } from '@/routes/page/detail'
 import { loader as postLoader } from '@/routes/post/detail'
+
+const postDetailResultSchema = z.looseObject({
+  post: z.looseObject({ slug: verbatimStringSchema }),
+  bodyHtml: verbatimStringSchema,
+  visibleTags: z.array(verbatimStringSchema),
+  draftMarker: z.string().trim().nullable(),
+  eid: verbatimStringSchema,
+  detail: z.looseObject({
+    // oxlint-disable-next-line zod/no-dynamic-schema-value -- native Promise instance from React Router deferred loader
+    comments: z.instanceof(Promise),
+    // oxlint-disable-next-line zod/no-dynamic-schema-value -- native Promise instance from React Router deferred loader
+    webmentions: z.instanceof(Promise),
+  }),
+})
+const draftMarkerResultSchema = z.looseObject({ draftMarker: z.string().trim().nullable() })
+const pageDetailResultSchema = z.looseObject({
+  page: z.looseObject({ slug: verbatimStringSchema }),
+  bodyHtml: verbatimStringSchema,
+  showFriends: z.boolean(),
+  detail: z.looseObject({
+    // oxlint-disable-next-line zod/no-dynamic-schema-value -- native Promise instance from React Router deferred loader
+    comments: z.instanceof(Promise),
+  }),
+})
+const pageFriendsResultSchema = z.looseObject({
+  showFriends: z.boolean(),
+  friends: z.array(z.looseObject({ name: verbatimStringSchema, url: verbatimStringSchema })),
+})
 
 const DETAIL_ETAG = 'W/"1111222233334444"'
 
@@ -134,19 +164,20 @@ describe('routes/post.detail loader', () => {
   it('returns the canonical post payload for a real slug', async () => {
     const stub = createStubKobato(detailHandlers('public.content.posts.bySlug', makePostPayload()))
 
-    const result = loaderData<Record<string, unknown> & { eid: string; detail: Record<string, unknown> }>(
+    const result = parseLoaderData(
       await postLoader(args(stub, new Request('http://localhost/posts/hello-post'), { slug: 'hello-post' })),
+      postDetailResultSchema,
     )
 
-    expect(unsafeCast<{ slug: string }>(result.post).slug).toBe('hello-post')
+    expect(result.post.slug).toBe('hello-post')
     expect(result.bodyHtml).toBe('<p>body</p>')
     expect(result.visibleTags).toEqual(['test'])
     expect(result.draftMarker).toBeNull()
     expect(result.eid).toMatch(/^[0-9a-f-]{36}$/)
 
-    const comments = await unsafeCast<Promise<unknown>>(result.detail.comments)
+    const comments = await result.detail.comments
     expect(comments).toEqual({ comments: [{ id: 1 }], totalCount: 1 })
-    const webmentions = await unsafeCast<Promise<unknown>>(result.detail.webmentions)
+    const webmentions = await result.detail.webmentions
     expect(webmentions).toEqual([{ id: 'wm-1' }])
 
     const commentCalls = stubCallsFor(stub, 'public.content.comments.byKey')
@@ -220,7 +251,7 @@ describe('routes/post.detail loader — representation ETag', () => {
       args(stub, new Request('http://localhost/posts/draft-post'), { slug: 'draft-post' }),
     )
     expect(loaderHeaders(result).ETag).toBeUndefined()
-    expect(loaderData<Record<string, unknown>>(result).draftMarker).toBe('draft')
+    expect(parseLoaderData(result, draftMarkerResultSchema).draftMarker).toBe('draft')
   })
 
   it('does not short-circuit an alias hit — the canonical 301 still fires', async () => {
@@ -244,15 +275,16 @@ describe('routes/page.detail loader', () => {
   it('returns the canonical page payload for a real page slug', async () => {
     const stub = createStubKobato(detailHandlers('public.content.pages.bySlug', makePagePayload()))
 
-    const result = loaderData<Record<string, unknown> & { detail: Record<string, unknown> }>(
+    const result = parseLoaderData(
       await pageLoader(args(stub, new Request('http://localhost/about'), { slug: 'about' })),
+      pageDetailResultSchema,
     )
 
-    expect(unsafeCast<{ slug: string }>(result.page).slug).toBe('about')
+    expect(result.page.slug).toBe('about')
     expect(result.bodyHtml).toBe('<p>page body</p>')
     expect(result.showFriends).toBe(false)
 
-    const comments = await unsafeCast<Promise<unknown>>(result.detail.comments)
+    const comments = await result.detail.comments
     expect(comments).toEqual({ comments: [{ id: 1 }], totalCount: 1 })
   })
 
@@ -306,8 +338,9 @@ describe('routes/page.detail loader — friends gating', () => {
       detailHandlers('public.content.pages.bySlug', makePagePayload({ showFriends: false, friends: [] })),
     )
 
-    const result = loaderData<Record<string, unknown>>(
+    const result = parseLoaderData(
       await pageLoader(args(stub, new Request('http://localhost/about'), { slug: 'about' })),
+      pageFriendsResultSchema,
     )
     expect(result.showFriends).toBe(false)
     expect(result.friends).toEqual([])
@@ -319,8 +352,9 @@ describe('routes/page.detail loader — friends gating', () => {
       detailHandlers('public.content.pages.bySlug', makePagePayload({ showFriends: true, friends })),
     )
 
-    const result = loaderData<Record<string, unknown>>(
+    const result = parseLoaderData(
       await pageLoader(args(stub, new Request('http://localhost/friends'), { slug: 'friends' })),
+      pageFriendsResultSchema,
     )
     expect(result.showFriends).toBe(true)
     expect(result.friends).toEqual(friends)

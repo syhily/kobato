@@ -1,4 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { upsertWebmentionInbox } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { page } from '@kobato/db/sqlite/schema/page'
@@ -14,6 +15,10 @@ import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch } from '@kobato/test/fetch'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({ kind: verbatimStringSchema })
+const rpcResultSchema2 = z.looseObject({ kind: verbatimStringSchema, message: verbatimStringSchema })
 
 const db = getTestDb()
 
@@ -65,7 +70,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
 
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
     expect(res.status).toBe(200)
-    const answer = await parseRpcJson<{ kind: string }>(res)
+    const answer = await parseRpcJson(res, rpcResultSchema1)
     expect(answer).toEqual({ kind: 'accepted' })
 
     expect(mockFetch.calls).toHaveLength(0)
@@ -119,7 +124,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
     ]) {
       const res = await callReceive(input)
       expect(res.status).toBe(200)
-      const answer = await parseRpcJson<{ kind: string; message: string }>(res)
+      const answer = await parseRpcJson(res, rpcResultSchema2)
       expect(answer).toEqual({ kind: 'invalid', message: INVALID_MESSAGE })
     }
     expect(await db.select().from(webmentionInbox)).toHaveLength(0)
@@ -149,7 +154,7 @@ describe('integration / public.webmentions.receive — receive switch (G5)', () 
     await seedLivePost('wm-target')
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
     expect(res.status).toBe(200)
-    const answer = await parseRpcJson<{ kind: string; message: string }>(res)
+    const answer = await parseRpcJson(res, rpcResultSchema2)
     expect(answer).toEqual({ kind: 'disabled', message: DISABLED_MESSAGE })
     expect(mockFetch.calls).toHaveLength(0)
     const awaited4 = await db.select().from(webmentionInbox)

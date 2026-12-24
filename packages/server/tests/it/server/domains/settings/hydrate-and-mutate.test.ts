@@ -6,6 +6,8 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+const rpcResultSchema1 = z.looseObject({ value: z.looseObject({ maxRequestBodySize: z.number() }) })
 
 const db = getTestDb()
 
@@ -77,7 +79,7 @@ describe('integration / admin settings', () => {
       ctx,
     )
     expect(updateRes.status).toBe(200)
-    const updateBody = await parseRpcJson<{ value: { maxRequestBodySize: number } }>(updateRes)
+    const updateBody = await parseRpcJson(updateRes, rpcResultSchema1)
     expect(updateBody.value.maxRequestBodySize).toBe(5 * 1024 * 1024)
 
     const bundle = await hydrateBlogSettings(db)

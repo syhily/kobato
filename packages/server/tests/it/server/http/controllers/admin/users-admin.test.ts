@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -15,6 +16,12 @@ import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({ user: z.looseObject({ id: verbatimStringSchema, isMuted: z.boolean() }) })
+const rpcResultSchema2 = z.looseObject({ user: z.looseObject({ role: z.union([verbatimStringSchema, z.null()]) }) })
+const rpcResultSchema3 = z.looseObject({ success: z.boolean() })
+const rpcResultSchema4 = z.looseObject({ user: z.looseObject({ id: verbatimStringSchema, passkeyCount: z.number() }) })
 
 const { RPCHandler } = await import('@orpc/server/fetch')
 const { adminUsersRouter } = await import('@kobato/server/http/controllers/admin/users.controller')
@@ -111,7 +118,7 @@ describe('admin users-admin controller', () => {
 
     const response = await call('/mute', { id: String(id), muted: true }, viewerId)
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ user: { id: string; isMuted: boolean } }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema1)
     expect(body.user.id).toBe(String(id))
     expect(body.user.isMuted).toBe(true)
 
@@ -140,7 +147,7 @@ describe('admin users-admin controller', () => {
 
     const response = await call('/updateRole', { id: String(id), role: 'visitor' }, viewerId)
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ user: { role: string | null } }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema2)
     expect(body.user.role).toBe('visitor')
 
     const awaited3 = await userRow(id)
@@ -159,7 +166,7 @@ describe('admin users-admin controller', () => {
 
     const response = await call('/inviteAuthor', { email: 'bob@example.com', name: 'Bob' }, viewerId)
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ success: boolean }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema3)
     expect(body.success).toBe(true)
 
     const rows = await db.select().from(userTable).where(eq(userTable.email, 'bob@example.com'))
@@ -247,7 +254,7 @@ describe('admin users-admin controller', () => {
     const viewerId = await seedViewer()
     const response = await call('/sendPasswordReset', { email: 'alice@example.com' }, viewerId)
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ success: boolean }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema3)
     expect(body.success).toBe(true)
 
     const tokens = await db.select().from(verification).where(eq(verification.userId, id))
@@ -281,7 +288,7 @@ describe('admin users-admin controller', () => {
     const viewerId = await seedViewer()
     const response = await call('/clearPasskeys', { id: String(id) }, viewerId)
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ user: { id: string; passkeyCount: number } }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema4)
     expect(body.user.id).toBe(String(id))
     expect(body.user.passkeyCount).toBe(0)
 

@@ -1,24 +1,27 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import {
   conditionalStubResponse,
   createStubKobato,
-  loaderData,
+  parseLoaderData,
   loaderHeaders,
   stubWithEtag,
 } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
 
 import { loader } from '@/routes/archives'
 
+const archivesResultSchema = z.looseObject({
+  resolvedPosts: z.array(z.looseObject({ slug: verbatimStringSchema })),
+  listingNowIso: verbatimStringSchema,
+  eid: verbatimStringSchema,
+})
+
 const ARCHIVES_ETAG = 'W/"aaaabbbbccccdddd"'
 
-interface ArchivesPayload {
-  resolvedPosts: Array<Record<string, unknown>>
-  listingNowIso: string
-}
-
-function makePayload(): ArchivesPayload {
+function makePayload() {
   return {
     resolvedPosts: [
       { slug: 'visible-post', visible: true, scheduled: false },
@@ -64,8 +67,9 @@ describe('routes/archives loader', () => {
       'public.content.archives': stubWithEtag(ARCHIVES_ETAG, makePayload()),
     })
 
-    const result = loaderData<ArchivesPayload & { eid: string }>(
+    const result = parseLoaderData(
       await loader(args(stub, new Request('http://localhost/archives'))),
+      archivesResultSchema,
     )
     expect(result.resolvedPosts.map((post) => post.slug)).toEqual(['visible-post', 'hidden-post'])
     expect(result.listingNowIso).toBe('2026-04-25T12:00:00.000Z')

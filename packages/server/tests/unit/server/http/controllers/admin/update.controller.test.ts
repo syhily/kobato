@@ -1,10 +1,16 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({ updateAvailable: z.boolean(), canSelfUpdate: z.boolean() })
+const rpcResultSchema2 = z.looseObject({ state: verbatimStringSchema, targetVersion: verbatimStringSchema })
+const rpcResultSchema3 = z.looseObject({ fromVersion: verbatimStringSchema, toVersion: verbatimStringSchema })
 
 const serviceMocks = {
   checkForUpdate: vi
@@ -65,7 +71,7 @@ describe('admin update controller', () => {
   it('check returns the update check result for admins', async () => {
     const response = await call('/check', {})
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ updateAvailable: boolean; canSelfUpdate: boolean }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema1)
     expect(body.updateAvailable).toBe(true)
     expect(body.canSelfUpdate).toBe(true)
   })
@@ -73,14 +79,14 @@ describe('admin update controller', () => {
   it('status returns the current job status', async () => {
     const response = await call('/status', {})
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ state: string; targetVersion: string }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema2)
     expect(body).toEqual({ state: 'downloading', targetVersion: 'v6.5.0' })
   })
 
   it('apply returns the versions and records a system_updated audit event', async () => {
     const response = await call('/start', {})
     expect(response.status).toBe(200)
-    const body = await parseRpcJson<{ fromVersion: string; toVersion: string }>(response)
+    const body = await parseRpcJson(response, rpcResultSchema3)
     expect(body).toEqual({ fromVersion: '6.4.0', toVersion: '6.5.0' })
     expect(recordAuditSpy).toHaveBeenCalledWith(
       expect.anything(),

@@ -1,5 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { pickDueWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
@@ -9,9 +10,13 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith } from '@kobato/server/tests/utils/lexical'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import '@kobato/server/render/warmup/content-cache'
+import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({ post: z.looseObject({ id: verbatimStringSchema }) })
+const rpcResultSchema2 = z.looseObject({ status: verbatimStringSchema, warning: z.optional(verbatimStringSchema) })
 
 const db = getTestDb()
 
@@ -114,7 +119,7 @@ describe('integration / webmention outbox enqueue on publish', () => {
     const ctx = makeAuthedCtx({ role: 'admin', db })
     const createRes = await callRpc('/admin/posts/upsertMeta', { title: 'Hook Real', summary: '', tags: [] }, ctx)
     expect(createRes.status).toBe(200)
-    const { post } = await parseRpcJson<{ post: { id: string } }>(createRes)
+    const { post } = await parseRpcJson(createRes, rpcResultSchema1)
 
     const publishRes = await callRpc(
       '/admin/posts/publishLatest',
@@ -122,7 +127,7 @@ describe('integration / webmention outbox enqueue on publish', () => {
       ctx,
     )
     expect(publishRes.status).toBe(200)
-    const payload = await parseRpcJson<{ status: string; warning?: string }>(publishRes)
+    const payload = await parseRpcJson(publishRes, rpcResultSchema2)
     expect(payload.status).toBe('saved')
     expect(payload.warning).toBeUndefined()
 
@@ -135,7 +140,7 @@ describe('integration / webmention outbox enqueue on publish', () => {
     const ctx = makeAuthedCtx({ role: 'admin', db })
     const createRes = await callRpc('/admin/posts/upsertMeta', { title: 'Meta Only', summary: '', tags: [] }, ctx)
     expect(createRes.status).toBe(200)
-    const { post } = await parseRpcJson<{ post: { id: string } }>(createRes)
+    const { post } = await parseRpcJson(createRes, rpcResultSchema1)
 
     const publishRes = await callRpc(
       '/admin/posts/publishLatest',
@@ -158,7 +163,7 @@ describe('integration / webmention outbox enqueue on publish', () => {
     const ctx = makeAuthedCtx({ role: 'admin', db })
     const createRes = await callRpc('/admin/posts/upsertMeta', { title: 'Scheduled', summary: '', tags: [] }, ctx)
     expect(createRes.status).toBe(200)
-    const { post } = await parseRpcJson<{ post: { id: string } }>(createRes)
+    const { post } = await parseRpcJson(createRes, rpcResultSchema1)
 
     const publishedAt = new Date(Date.now() + 3_600_000)
     const publishRes = await callRpc(

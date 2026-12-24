@@ -1,8 +1,15 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { beforeEach, describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const rpcResultSchema1 = z.looseObject({
+  pages: z.array(z.looseObject({ id: verbatimStringSchema, commentPublicId: verbatimStringSchema })),
+  total: z.number(),
+})
 
 const db = getTestDb()
 
@@ -24,7 +31,7 @@ describe('integration / public comments', () => {
 
     const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
     expect(listRes.status).toBe(200)
-    const list = await parseRpcJson<{ pages: { id: string; commentPublicId: string }[]; total: number }>(listRes)
+    const list = await parseRpcJson(listRes, rpcResultSchema1)
     const page = list.pages[0]!
 
     const res = await callRpc(
@@ -53,7 +60,7 @@ describe('integration / public comments', () => {
 
     const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
     expect(listRes.status).toBe(200)
-    const list = await parseRpcJson<{ pages: { id: string; commentPublicId: string }[]; total: number }>(listRes)
+    const list = await parseRpcJson(listRes, rpcResultSchema1)
     const page = list.pages[0]!
 
     const longText = 'a'.repeat(10_001)
