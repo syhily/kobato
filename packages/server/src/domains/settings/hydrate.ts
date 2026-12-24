@@ -1,12 +1,10 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type z from 'zod'
 
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { sectionFromScope, SECTION_REGISTRY, SETTINGS_SCOPE_PREFIX } from '@kobato/api/floor/settings/sections/registry'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingsByScopePrefix, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { migrateLegacySiteIdentityLocale } from '@kobato/server/domains/settings/locale-migration'
 import { buildDefaultSectionPayloads } from '@kobato/server/domains/settings/sections/registry'
@@ -22,77 +20,36 @@ function bundleHas(bundle: BlogSettingsBundle, section: SettingsSection): boolea
 }
 
 function emptyBundle(): BlogSettingsBundle {
-  const entries = Object.values(SECTION_REGISTRY).map((meta) => [meta.key, null] as const)
-  return unsafeCast<BlogSettingsBundle>(Object.fromEntries(entries))
+  return {
+    siteIdentity: null,
+    assets: null,
+    navigation: null,
+    socials: null,
+    content: null,
+    sidebar: null,
+    comments: null,
+    webmentions: null,
+    seo: null,
+    mail: null,
+    newsletter: null,
+    cache: null,
+    rateLimit: null,
+    fonts: null,
+    backup: null,
+    limits: null,
+    analytics: null,
+    security: null,
+    observability: null,
+  }
 }
 
-type SectionOutput<Section extends SettingsSection> = z.output<(typeof SECTION_REGISTRY)[Section]['schema']>
-
-const bundleSectionWriters = {
-  general: (bundle: BlogSettingsBundle, value: SectionOutput<'general'>) => {
-    bundle.siteIdentity = value
-  },
-  assets: (bundle: BlogSettingsBundle, value: SectionOutput<'assets'>) => {
-    bundle.assets = value
-  },
-  navigation: (bundle: BlogSettingsBundle, value: SectionOutput<'navigation'>) => {
-    bundle.navigation = value
-  },
-  socials: (bundle: BlogSettingsBundle, value: SectionOutput<'socials'>) => {
-    bundle.socials = value
-  },
-  content: (bundle: BlogSettingsBundle, value: SectionOutput<'content'>) => {
-    bundle.content = value
-  },
-  sidebar: (bundle: BlogSettingsBundle, value: SectionOutput<'sidebar'>) => {
-    bundle.sidebar = value
-  },
-  comments: (bundle: BlogSettingsBundle, value: SectionOutput<'comments'>) => {
-    bundle.comments = value
-  },
-  webmentions: (bundle: BlogSettingsBundle, value: SectionOutput<'webmentions'>) => {
-    bundle.webmentions = value
-  },
-  seo: (bundle: BlogSettingsBundle, value: SectionOutput<'seo'>) => {
-    bundle.seo = value
-  },
-  mail: (bundle: BlogSettingsBundle, value: SectionOutput<'mail'>) => {
-    bundle.mail = value
-  },
-  newsletter: (bundle: BlogSettingsBundle, value: SectionOutput<'newsletter'>) => {
-    bundle.newsletter = value
-  },
-  cache: (bundle: BlogSettingsBundle, value: SectionOutput<'cache'>) => {
-    bundle.cache = value
-  },
-  rateLimit: (bundle: BlogSettingsBundle, value: SectionOutput<'rateLimit'>) => {
-    bundle.rateLimit = value
-  },
-  fonts: (bundle: BlogSettingsBundle, value: SectionOutput<'fonts'>) => {
-    bundle.fonts = value
-  },
-  backup: (bundle: BlogSettingsBundle, value: SectionOutput<'backup'>) => {
-    bundle.backup = value
-  },
-  limits: (bundle: BlogSettingsBundle, value: SectionOutput<'limits'>) => {
-    bundle.limits = value
-  },
-  analytics: (bundle: BlogSettingsBundle, value: SectionOutput<'analytics'>) => {
-    bundle.analytics = value
-  },
-  security: (bundle: BlogSettingsBundle, value: SectionOutput<'security'>) => {
-    bundle.security = value
-  },
-  observability: (bundle: BlogSettingsBundle, value: SectionOutput<'observability'>) => {
-    bundle.observability = value
-  },
-} satisfies { [Section in SettingsSection]: (bundle: BlogSettingsBundle, value: SectionOutput<Section>) => void }
-
-function writeValidatedSection(bundle: BlogSettingsBundle, section: SettingsSection, value: unknown): void {
+function applyValidatedSection(bundle: BlogSettingsBundle, section: SettingsSection, value: unknown): boolean {
   const parsed = SECTION_REGISTRY[section].schema.safeParse(value)
-  if (parsed.success) {
-    unsafeCast<(b: BlogSettingsBundle, v: unknown) => void>(bundleSectionWriters[section])(bundle, parsed.data)
+  if (!parsed.success) {
+    return false
   }
+  Reflect.set(bundle, SECTION_REGISTRY[section].key, parsed.data)
+  return true
 }
 
 function decryptSecretsInBundle(bundle: BlogSettingsBundle): void {
@@ -134,13 +91,9 @@ function loadSettingsFromDb(db: Database): BlogSettingsBundle | null {
       log.warn('Setting row has non-object data; skipping', { scope: row.scope })
       continue
     }
-    const meta = SECTION_REGISTRY[section]
-    const parsed = meta.schema.safeParse(data)
-    if (!parsed.success) {
+    if (!applyValidatedSection(bundle, section, data)) {
       log.warn('Setting row failed schema validation; skipping', { scope: row.scope })
-      continue
     }
-    writeValidatedSection(bundle, section, parsed.data)
   }
 
   if (bundle.siteIdentity === null || bundle.assets === null) {
@@ -169,7 +122,7 @@ function backfillMissingSectionDefaults(bundle: BlogSettingsBundle, db: Database
 
     try {
       upsertSetting(db, payload, null, meta.scope)
-      writeValidatedSection(bundle, section, payload)
+      applyValidatedSection(bundle, section, payload)
       log.info('Backfilled missing section with registry default', { scope: meta.scope })
     } catch (error) {
       log.warn('Failed to backfill missing section default', { scope: meta.scope, error })
@@ -220,7 +173,7 @@ export async function backfillSettingsSections(db: Database, bundle: BlogSetting
     }
     try {
       upsertSetting(db, meta.defaults, null, meta.scope)
-      writeValidatedSection(mutable, section, meta.defaults)
+      applyValidatedSection(mutable, section, meta.defaults)
     } catch (err) {
       // In-memory defaults still apply below; surface a failed backfill write instead of silently diverging on restart.
       getLogger('settings.hydrate').warn('settings defaults backfill failed', { section, err })

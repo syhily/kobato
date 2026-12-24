@@ -6,7 +6,6 @@ import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 import { secretMasksShape } from '@kobato/api/floor/settings/secret-masks'
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { sectionAdminOutputSchemas, settingsBundleShape } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import z from 'zod'
 
 export const settingsBundleSchema: z.ZodType<SettingsBundle> = z.object(settingsBundleShape)
@@ -109,9 +108,42 @@ export type SectionUpdateEnvelope<Section extends SettingsSection> = {
 
 type _adminSettingsUpdateParity = Assert<Equals<AdminSettingsUpdateOutput, SectionUpdateEnvelope<SettingsSection>>>
 
+const sectionUpdateMatchers: {
+  [Section in SettingsSection]: (
+    output: AdminSettingsUpdateOutput,
+    expected: Section,
+  ) => SectionAdminOutput<Section> | undefined
+} = {
+  general: (output, section) => (output.section === 'general' && section === 'general' ? output.value : undefined),
+  assets: (output, section) => (output.section === 'assets' && section === 'assets' ? output.value : undefined),
+  navigation: (output, section) =>
+    output.section === 'navigation' && section === 'navigation' ? output.value : undefined,
+  socials: (output, section) => (output.section === 'socials' && section === 'socials' ? output.value : undefined),
+  content: (output, section) => (output.section === 'content' && section === 'content' ? output.value : undefined),
+  sidebar: (output, section) => (output.section === 'sidebar' && section === 'sidebar' ? output.value : undefined),
+  comments: (output, section) => (output.section === 'comments' && section === 'comments' ? output.value : undefined),
+  webmentions: (output, section) =>
+    output.section === 'webmentions' && section === 'webmentions' ? output.value : undefined,
+  seo: (output, section) => (output.section === 'seo' && section === 'seo' ? output.value : undefined),
+  mail: (output, section) => (output.section === 'mail' && section === 'mail' ? output.value : undefined),
+  newsletter: (output, section) =>
+    output.section === 'newsletter' && section === 'newsletter' ? output.value : undefined,
+  cache: (output, section) => (output.section === 'cache' && section === 'cache' ? output.value : undefined),
+  rateLimit: (output, section) =>
+    output.section === 'rateLimit' && section === 'rateLimit' ? output.value : undefined,
+  fonts: (output, section) => (output.section === 'fonts' && section === 'fonts' ? output.value : undefined),
+  backup: (output, section) => (output.section === 'backup' && section === 'backup' ? output.value : undefined),
+  limits: (output, section) => (output.section === 'limits' && section === 'limits' ? output.value : undefined),
+  analytics: (output, section) =>
+    output.section === 'analytics' && section === 'analytics' ? output.value : undefined,
+  security: (output, section) => (output.section === 'security' && section === 'security' ? output.value : undefined),
+  observability: (output, section) =>
+    output.section === 'observability' && section === 'observability' ? output.value : undefined,
+}
+
 export function matchSectionUpdateOutput<Section extends SettingsSection>(
   output: AdminSettingsUpdateOutput,
   section: Section,
 ): SectionAdminOutput<Section> | undefined {
-  return output.section === section ? unsafeCast<SectionAdminOutput<Section>>(output.value) : undefined
+  return sectionUpdateMatchers[section](output, section)
 }
