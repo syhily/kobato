@@ -2,7 +2,7 @@ import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { describe, expect, it } from 'vitest'
 
-const { toCmsPost } = await import('../../../../../src/domains/posts/descriptor')
+const { toCmsPost } = await import('../../../../../src/domains/posts/projection')
 const { toClientPostFromMeta } = await import('../../../../../src/domains/posts/repos/shared')
 
 function metaRow(overrides: Partial<PostMetaRow> = {}): PostMetaRow {

@@ -3,7 +3,7 @@ import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { pageMutations } from '../../../../../src/domains/pages/descriptor'
+import { createPageMeta, updatePageMeta } from '../../../../../src/domains/pages/mutations'
 import { DomainError } from '../../../../../src/infra/http/errors'
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 
@@ -25,23 +25,23 @@ beforeEach(async () => {
   await clearAllTables(db)
 })
 
-describe('pages/descriptor — pageMutations.create / pageMutations.update validation', () => {
+describe('pages/descriptor — createPageMeta / updatePageMeta validation', () => {
   it('rejects slugs that contain illegal characters', async () => {
-    await expect(pageMutations.create(db, { slug: 'About Me', title: 'x' }, null)).rejects.toBeInstanceOf(DomainError)
+    await expect(createPageMeta(db, { slug: 'About Me', title: 'x' }, null)).rejects.toBeInstanceOf(DomainError)
     expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
   })
 
   it('rejects reserved slugs that would shadow public routes', async () => {
     for (const slug of ['posts', 'cats', 'tags', 'admin', 'api']) {
-      await expect(pageMutations.create(db, { slug, title: 't' }, null)).rejects.toBeInstanceOf(DomainError)
+      await expect(createPageMeta(db, { slug, title: 't' }, null)).rejects.toBeInstanceOf(DomainError)
     }
     expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
   })
 
-  it('pageMutations.update tolerates a same-slug edit (no collision check fires)', async () => {
+  it('updatePageMeta tolerates a same-slug edit (no collision check fires)', async () => {
     const meta = await seedPage({ slug: 'about', title: 'old' })
 
-    const dto = await pageMutations.update(db, { id: meta.id, slug: 'about', title: 'new' })
+    const dto = await updatePageMeta(db, { id: meta.id, slug: 'about', title: 'new' })
 
     expect(dto.title).toBe('new')
     const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
@@ -49,8 +49,8 @@ describe('pages/descriptor — pageMutations.create / pageMutations.update valid
     expect(row[0]?.slug).toBe('about')
   })
 
-  it('pageMutations.create always inserts status=draft even when input says true', async () => {
-    const dto = await pageMutations.create(db, { title: 'New Page', published: true }, null)
+  it('createPageMeta always inserts status=draft even when input says true', async () => {
+    const dto = await createPageMeta(db, { title: 'New Page', published: true }, null)
 
     expect(dto.published).toBe(false)
     const rows = await sqliteOf(db).select().from(pageMetaTable)
@@ -58,10 +58,10 @@ describe('pages/descriptor — pageMutations.create / pageMutations.update valid
     expect(rows[0]?.published).toBe(false)
   })
 
-  it('pageMutations.update never touches published even when input includes it', async () => {
+  it('updatePageMeta never touches published even when input includes it', async () => {
     const meta = await seedPage({ slug: 'about', published: true })
 
-    const dto = await pageMutations.update(db, {
+    const dto = await updatePageMeta(db, {
       id: meta.id,
       slug: 'about',
       title: 'Updated',

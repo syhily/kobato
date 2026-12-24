@@ -7,7 +7,7 @@ import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/ca
 import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
 import { toListingPostCard } from '../../../floor/catalog/projection'
-import { toCmsPost } from '../descriptor'
+import { toCmsPost } from '../projection'
 import { hydratePostImages } from './hydrate'
 import { toClientPostFromMeta } from './shared'
 

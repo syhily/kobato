@@ -13,8 +13,10 @@ const NOT_FOUND_OFFSETS: readonly number[] = [0, 1, 2, 3]
 const DELETE_MISS_ALLOWLIST: Record<string, string> = {
   'packages/server/src/http/controllers/admin/comments.controller.ts':
     'editOne is an update-miss choreography: updateComment answers a boolean, the miss carries comments.error.updateFailed, and the verb returns { comment } — it is not the simple upsert/delete entity pair',
-  'packages/server/src/http/controllers/admin/content-shared.ts':
-    'audited verb module: makeContentEntityVerbs owns the delete-miss-then-audit choreography for posts and pages',
+  'packages/server/src/http/controllers/admin/pages.controller.ts':
+    'pages controller composes its own delete-miss and audit handlers explicitly',
+  'packages/server/src/http/controllers/admin/posts.controller.ts':
+    'posts controller composes its own delete-miss and audit handlers explicitly',
   'packages/server/src/http/controllers/admin/entity-shared.ts':
     'audited verb module: makeSimpleEntityVerbs owns the delete-miss-then-audit choreography for simple admin entities',
   'packages/server/src/http/controllers/admin/users-admin.controller.ts':

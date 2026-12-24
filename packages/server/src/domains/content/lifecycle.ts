@@ -32,14 +32,16 @@ import { snapshotMusicPlayerMeta } from './services/lexical/music-snapshot'
 
 const log = getLogger('content.lifecycle')
 
-export interface ContentEntityAdapter<TMeta, TPreview> {
+export interface RevisionLifecycle<
+  TMeta extends { id: number; publishedRevisionId: number | null },
+  TPreview,
+  TViewer = ViewerIdentity,
+> {
   entityType: ContentType
   findMetaById(db: Database, id: number): TMeta | null
   findPublicMetaBySlug(db: Database, slug: string): TMeta | null
-  assertAccess(meta: TMeta | null, viewer?: ViewerIdentity): asserts meta is TMeta
-  canPreviewDraft(viewer: ViewerIdentity | undefined, meta: TMeta): boolean
-  getId(meta: TMeta): number
-  getPublishedRevisionId(meta: TMeta): number | null
+  assertAccess: (meta: TMeta | null, viewer?: TViewer) => asserts meta is TMeta
+  canPreviewDraft(viewer: TViewer | undefined, meta: TMeta): boolean
   projectPreview(meta: TMeta, revision: ContentRow | null): TPreview
   recordForceOverwrite(entry: ForceOverwriteEntry<TMeta>): void
   afterPublish(db: Database, meta: TMeta, body: LexicalEditorState, warnings: ErrorMessageDescriptor[]): Promise<void>
@@ -96,25 +98,24 @@ export interface DraftPreviewResult<TPreview> {
 
 export type SaveBodyOutcome = SaveBodyResult & { warningDescriptors: ErrorMessageDescriptor[] }
 
-export async function saveBody<TMeta, TPreview>(
+export async function saveBody<TMeta extends { id: number; publishedRevisionId: number | null }, TPreview>(
   db: Database,
-  adapter: ContentEntityAdapter<TMeta, TPreview>,
+  lifecycle: RevisionLifecycle<TMeta, TPreview>,
   input: SaveBodyInput,
   mode: 'draft' | 'publish',
   viewer?: ViewerIdentity,
 ): Promise<SaveBodyOutcome> {
-  const meta = adapter.findMetaById(db, input.entityId)
-  adapter.assertAccess(meta, viewer)
+  const meta = lifecycle.findMetaById(db, input.entityId)
+  lifecycle.assertAccess(meta, viewer)
   const body = await canonicalizeLexicalEditorState(input.body)
   await snapshotMusicPlayerMeta(body, input.resolveMusicEmbeds)
-
   const warnings: ErrorMessageDescriptor[] = []
 
   try {
     await syncLibraryImageBlocks(db, body)
   } catch (err: unknown) {
     log.warn('sync library image blocks failed', {
-      entityType: adapter.entityType,
+      entityType: lifecycle.entityType,
       entityId: input.entityId,
       error: err,
     })
@@ -124,11 +125,9 @@ export async function saveBody<TMeta, TPreview>(
   const imageSources = collectLexicalImageStoragePaths(body)
   const headings = collectLexicalHeadings(body, { toSlug: deriveSlug })
 
-  const overwriteContext =
-    input.force === true ? await findLatestRevision(db, adapter.entityType, adapter.getId(meta)) : null
-
+  const overwriteContext = input.force === true ? await findLatestRevision(db, lifecycle.entityType, meta.id) : null
   const repoInput = {
-    ownerId: adapter.getId(meta),
+    ownerId: meta.id,
     body: compactLexicalEditorState(body),
     imageSources,
     headings,
@@ -139,14 +138,14 @@ export async function saveBody<TMeta, TPreview>(
 
   const latestForProjectionCheck =
     overwriteContext ??
-    (mode === 'draft' ? ((await findLatestRevision(db, adapter.entityType, adapter.getId(meta))) ?? undefined) : null)
+    (mode === 'draft' ? ((await findLatestRevision(db, lifecycle.entityType, meta.id)) ?? undefined) : null)
   let projections: BodyProjections | null = null
   if (!(mode === 'draft' && isEquivalentToPublishedLatest(latestForProjectionCheck ?? undefined, repoInput))) {
     try {
       projections = await computeBodyProjections(body)
     } catch (err: unknown) {
       log.warn('body projection computation failed; projection columns left untouched', {
-        entityType: adapter.entityType,
+        entityType: lifecycle.entityType,
         entityId: input.entityId,
         error: err,
       })
@@ -157,8 +156,8 @@ export async function saveBody<TMeta, TPreview>(
   const result: SaveDraftResult | PublishLatestResult = (() => {
     try {
       return mode === 'draft'
-        ? saveDraftRevision(db, adapter.entityType, { ...repoInput, projections })
-        : publishLatestRevision(db, adapter.entityType, {
+        ? saveDraftRevision(db, lifecycle.entityType, { ...repoInput, projections })
+        : publishLatestRevision(db, lifecycle.entityType, {
             ...repoInput,
             projections,
             publishedAt: input.publishedAt,
@@ -174,7 +173,7 @@ export async function saveBody<TMeta, TPreview>(
       input.expectedClientRevisionToken === undefined ||
       input.expectedClientRevisionToken !== overwriteContext.clientRevisionToken
     ) {
-      adapter.recordForceOverwrite({
+      lifecycle.recordForceOverwrite({
         mode,
         authorId: input.authorId,
         meta,
@@ -185,30 +184,33 @@ export async function saveBody<TMeta, TPreview>(
     }
   }
   if (mode === 'publish' && wroteSuccessfully) {
-    const publishedMeta = adapter.findMetaById(db, input.entityId) ?? meta
-    await adapter.afterPublish(db, publishedMeta, body, warnings)
+    const publishedMeta = lifecycle.findMetaById(db, input.entityId) ?? meta
+    await lifecycle.afterPublish(db, publishedMeta, body, warnings)
     rescheduleScheduledPublish()
   }
   return { ...projectSaveResult(result), warningDescriptors: warnings }
 }
 
-export async function loadDraftPreviewBySlug<TMeta, TPreview>(
+export async function loadDraftPreviewBySlug<
+  TMeta extends { id: number; publishedRevisionId: number | null },
+  TPreview,
+  TViewer = ViewerIdentity,
+>(
   db: Database,
-  adapter: ContentEntityAdapter<TMeta, TPreview>,
+  lifecycle: RevisionLifecycle<TMeta, TPreview, TViewer>,
   slug: string,
-  viewer: ViewerIdentity | undefined,
+  viewer: TViewer | undefined,
 ): Promise<DraftPreviewResult<TPreview> | null> {
-  const meta = adapter.findPublicMetaBySlug(db, slug)
-  if (meta === null || !adapter.canPreviewDraft(viewer, meta)) {
+  const meta = lifecycle.findPublicMetaBySlug(db, slug)
+  if (meta === null || !lifecycle.canPreviewDraft(viewer, meta)) {
     return null
   }
-  const draft = await findLatestDraft(db, adapter.entityType, adapter.getId(meta))
-  const publishedRevisionId = adapter.getPublishedRevisionId(meta)
+  const draft = await findLatestDraft(db, lifecycle.entityType, meta.id)
   let revision: ContentRow | null = draft
-  if (revision === null && publishedRevisionId !== null) {
-    revision = findContentById(db, publishedRevisionId)
+  if (revision === null && meta.publishedRevisionId !== null) {
+    revision = findContentById(db, meta.publishedRevisionId)
   }
-  return { preview: adapter.projectPreview(meta, revision), hasNewerDraft: draft !== null }
+  return { preview: lifecycle.projectPreview(meta, revision), hasNewerDraft: draft !== null }
 }
 
 function mapMissingOwner(error: unknown): never {

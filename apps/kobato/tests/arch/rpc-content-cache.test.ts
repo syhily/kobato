@@ -9,12 +9,11 @@ function httpSources(dir: string): { rel: string; source: string }[] {
 }
 
 const CONTENT_WRITERS: [string, number][] = [
-  [`${CONTROLLERS}/admin/posts.controller.ts`, 4],
-  [`${CONTROLLERS}/admin/pages.controller.ts`, 4],
+  [`${CONTROLLERS}/admin/posts.controller.ts`, 5],
+  [`${CONTROLLERS}/admin/pages.controller.ts`, 5],
   [`${CONTROLLERS}/admin/categories.controller.ts`, 3],
   [`${CONTROLLERS}/admin/tags.controller.ts`, 2],
   [`${CONTROLLERS}/admin/friends.controller.ts`, 2],
-  [`${CONTROLLERS}/admin/revision-shared.ts`, 1],
 ]
 
 describe('rpc content cache wiring', () => {
@@ -40,8 +39,11 @@ describe('rpc content cache wiring', () => {
   })
 
   it('draft saves never revalidate the public read cache', () => {
-    const source = readRaw(`${CONTROLLERS}/admin/revision-shared.ts`)
-    expect(source).toContain('const saveDraft = impl.saveDraft.handler(')
+    for (const rel of [`${CONTROLLERS}/admin/posts.controller.ts`, `${CONTROLLERS}/admin/pages.controller.ts`]) {
+      const source = readRaw(rel)
+      expect(source).toContain('const saveDraft = impl.saveDraft.handler(')
+      expect(source).not.toContain('const saveDraft = impl.saveDraft.use(')
+    }
   })
 
   it('the public document reads run through rpcReadCache', () => {

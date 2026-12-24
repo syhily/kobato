@@ -1,14 +1,9 @@
-import type { PageMetaRow } from '@kobato/db/sqlite/types'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-import { pageLifecycleAdapter } from '../../../../../src/domains/pages/descriptor'
+import { canPreviewPageDraft } from '../../../../../src/domains/pages/mutations'
 import { adminUser, authorUser, regularUser } from '../../../../utils/session'
 
-const meta = unsafeCast<PageMetaRow>({ authorId: null })
-
-describe('pageLifecycleAdapter.canPreviewDraft', () => {
+describe('pages canPreviewDraft', () => {
   it.each([
     { label: 'admin', viewer: adminUser(), expected: true },
     { label: 'author', viewer: authorUser(), expected: false },
@@ -16,6 +11,6 @@ describe('pageLifecycleAdapter.canPreviewDraft', () => {
     { label: 'anonymous', viewer: null, expected: false },
     { label: 'missing viewer', viewer: undefined, expected: false },
   ])('returns $expected for $label', ({ viewer, expected }) => {
-    expect(pageLifecycleAdapter.canPreviewDraft(viewer ?? undefined, meta)).toBe(expected)
+    expect(canPreviewPageDraft(viewer ?? undefined)).toBe(expected)
   })
 })

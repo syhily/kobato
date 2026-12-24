@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { saveBody } from '../../../../../src/domains/content/lifecycle'
-import { pageLifecycleAdapter } from '../../../../../src/domains/pages/descriptor'
+import { pageRevisionLifecycle } from '../../../../../src/domains/pages/mutations'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '../../../../../src/infra/logger'
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 import '../../../../../src/render/warmup/content-cache'
@@ -71,7 +71,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
     await expect(
       saveBody(
         db,
-        pageLifecycleAdapter,
+        pageRevisionLifecycle,
         {
           entityId: meta.id,
           body: lexicalBodyWith([{ type: 'nope', version: 1, children: [], direction: 'ltr', format: '', indent: 0 }]),
@@ -88,7 +88,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
     await expect(
       saveBody(
         db,
-        pageLifecycleAdapter,
+        pageRevisionLifecycle,
         { entityId: 999, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
         'draft',
       ),
@@ -107,7 +107,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
     ])
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       { entityId: meta.id, body, authorId: 42, resolveMusicEmbeds: NO_MUSIC },
       'draft',
     )
@@ -130,7 +130,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       {
         entityId: meta.id,
         body: VALID_BODY,
@@ -156,7 +156,7 @@ describe('pages lifecycle — saveBody draft / publish body validation', () => {
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       { entityId: meta.id, body: VALID_BODY, authorId: 5, resolveMusicEmbeds: NO_MUSIC },
       'publish',
     )
@@ -184,7 +184,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       {
         entityId: meta.id,
         body: VALID_BODY,
@@ -212,7 +212,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       {
         entityId: meta.id,
         body: VALID_BODY,
@@ -253,7 +253,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       {
         entityId: meta.id,
         body: VALID_BODY,
@@ -279,7 +279,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       {
         entityId: meta.id,
         body: VALID_BODY,
@@ -311,7 +311,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       {
         entityId: meta.id,
         body: VALID_BODY,

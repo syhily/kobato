@@ -1,18 +1,11 @@
-import type { PostMetaRow } from '@kobato/db/sqlite/types'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-import { postLifecycleAdapter } from '../../../../../src/domains/posts/descriptor'
+import { canPreviewPostDraft } from '../../../../../src/domains/posts/mutations'
 import { adminUser, authorUser, regularUser } from '../../../../utils/session'
 
 const AUTHOR_ID = Number(authorUser().id)
 
-function meta(authorId: number | null): PostMetaRow {
-  return unsafeCast<PostMetaRow>({ authorId })
-}
-
-describe('postLifecycleAdapter.canPreviewDraft', () => {
+describe('posts canPreviewPostDraft', () => {
   it.each([
     { label: 'admin on someone else’s draft', viewer: adminUser(), authorId: 99, expected: true },
     { label: 'admin on an orphaned draft', viewer: adminUser(), authorId: null, expected: true },
@@ -28,6 +21,6 @@ describe('postLifecycleAdapter.canPreviewDraft', () => {
     { label: 'anonymous', viewer: null, authorId: AUTHOR_ID, expected: false },
     { label: 'missing viewer', viewer: undefined, authorId: AUTHOR_ID, expected: false },
   ])('returns $expected for $label', ({ viewer, authorId, expected }) => {
-    expect(postLifecycleAdapter.canPreviewDraft(viewer ?? undefined, meta(authorId))).toBe(expected)
+    expect(canPreviewPostDraft(viewer ?? undefined, { authorId })).toBe(expected)
   })
 })

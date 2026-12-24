@@ -3,7 +3,7 @@ import type { ContentRow } from '@kobato/db/sqlite/types'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-import type { MetaRowBase } from '../../../../../src/domains/content/entities/descriptor'
+import type { MetaRowBase } from '../../../../../src/domains/content/schemas/meta-fields'
 
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '../../../../utils/lexical'
 

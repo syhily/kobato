@@ -4,9 +4,8 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import type { ViewerIdentity } from '../../domains/auth/rbac'
 
-import { loadDraftPreviewBySlug } from '../../domains/content/lifecycle'
 import { canonicalPostPath } from '../../domains/content/urls'
-import { postLifecycleAdapter } from '../../domains/posts/descriptor'
+import { loadPostDraftPreview } from '../../domains/posts/mutations'
 import { findPostBySlug } from '../../domains/posts/services/single'
 import { toClientPost, toDetailPostShell } from '../../floor/catalog/projection'
 import { contentNotFound } from '../content-not-found'
@@ -30,7 +29,7 @@ export async function loadPostPreview({
   let draftMarker: DraftMarker = null
 
   if (sourcePost === undefined && viewer) {
-    const preview = await loadDraftPreviewBySlug(db, postLifecycleAdapter, slug, viewer)
+    const preview = await loadPostDraftPreview(db, slug, viewer)
     if (preview !== null) {
       sourcePost = preview.preview
       draftMarker = 'draft'

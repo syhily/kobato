@@ -2,20 +2,31 @@ import type { Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import {
+  findEntityMetaById,
+  findEntityMetaBySlug,
+  findPublicEntityMetaBySlug,
+} from '@kobato/db/sqlite/operations/content/entity-meta'
+import {
   findLivePostBySlug as findLivePostBySlugOp,
   findLivePostWithRevisionBySlugOrAlias,
 } from '@kobato/db/sqlite/operations/content/post'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
-import { postDescriptor, toCmsPost } from '../descriptor'
+import { toCmsPost } from '../projection'
 import { hydratePostImages } from '../repos/hydrate'
 import { resolveCategoryName } from '../repos/shared'
 
-export const findPostMetaById = postDescriptor.repos.findMetaById
+export function findPostMetaById(db: Database, id: number) {
+  return findEntityMetaById(db, 'post', id)
+}
 
-export const findPostMetaBySlug = postDescriptor.repos.findMetaBySlug
+export function findPostMetaBySlug(db: Database, slug: string) {
+  return findEntityMetaBySlug(db, 'post', slug)
+}
 
-export const findPublicPostMetaBySlug = postDescriptor.repos.findPublicMetaBySlug
+export function findPublicPostMetaBySlug(db: Database, slug: string) {
+  return findPublicEntityMetaBySlug(db, 'post', slug)
+}
 
 export async function findLivePostBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
   return findLivePostBySlugOp(db, slug)

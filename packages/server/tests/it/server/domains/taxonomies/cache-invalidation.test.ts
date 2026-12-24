@@ -57,13 +57,12 @@ describe('taxonomy cache invalidation', () => {
     const primed = await listAllTags(db)
     expect(primed.find((t) => t.name === 'CacheTag')).toBeUndefined()
 
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'Cache Post', tags: ['CacheTag'] }, null)
+    const { createPostMeta, postRevisionLifecycle } = await import('../../../../../src/domains/posts/mutations')
+    const created = await createPostMeta(db, { title: 'Cache Post', tags: ['CacheTag'] }, null)
     const { saveBody } = await import('../../../../../src/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
     const r = await saveBody(
       db,
-      postLifecycleAdapter,
+      postRevisionLifecycle,
       {
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('pub')]),

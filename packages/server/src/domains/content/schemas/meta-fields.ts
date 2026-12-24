@@ -63,3 +63,15 @@ export function contentMetaDtoFields(row: ContentMetaRowFields): ContentMetaIden
     contentLanguage: row.contentLanguage,
   }
 }
+
+export interface MetaRowBase extends ContentMetaRowFields {
+  id: number
+  createdAt: Date
+  updatedAt: Date
+  deletedAt: Date | null
+  publishedRevisionId: number | null
+  firstPublishedAt: Date | null
+  authorId: number | null
+}
+
+export type MetaWriteInput = ContentMetaWriteFields

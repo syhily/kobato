@@ -4,7 +4,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm'
 
 import type { Database } from '../../database'
 import type { EntityType } from '../../target'
-import type { ContentRow, NewPageMeta, NewPostMeta } from '../../types'
+import type { ContentRow, NewPageMeta, NewPostMeta, PageMetaRow, PostMetaRow } from '../../types'
 import type { AnyMetaRow, AnyNewMeta } from './entity-meta'
 
 import { sqliteOf } from '../../database'
@@ -73,6 +73,15 @@ export interface CreateEntityWithSlugInput {
   tagSeeds?: { name: string; slug: string }[]
 }
 
+export function createEntityWithSlug(
+  db: Database,
+  input: CreateEntityWithSlugInput & { entityType: 'post'; values: NewPostMeta },
+): PostMetaRow
+export function createEntityWithSlug(
+  db: Database,
+  input: CreateEntityWithSlugInput & { entityType: 'page'; values: NewPageMeta },
+): PageMetaRow
+export function createEntityWithSlug(db: Database, input: CreateEntityWithSlugInput): AnyMetaRow
 export function createEntityWithSlug(db: Database, input: CreateEntityWithSlugInput): AnyMetaRow {
   return sqliteOf(db).transaction((tx) => {
     reserveSlugTx(tx, input.entityType, input.slug, undefined)
@@ -99,6 +108,15 @@ export interface UpdateEntityWithSlugInput {
   tagSeeds?: { name: string; slug: string }[]
 }
 
+export function updateEntityWithSlug(
+  db: Database,
+  input: UpdateEntityWithSlugInput & { entityType: 'post' },
+): PostMetaRow | null
+export function updateEntityWithSlug(
+  db: Database,
+  input: UpdateEntityWithSlugInput & { entityType: 'page' },
+): PageMetaRow | null
+export function updateEntityWithSlug(db: Database, input: UpdateEntityWithSlugInput): AnyMetaRow | null
 export function updateEntityWithSlug(db: Database, input: UpdateEntityWithSlugInput): AnyMetaRow | null {
   return sqliteOf(db).transaction((tx) => {
     if (input.slugChanged) {

@@ -11,6 +11,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { SidebarSelection } from '../../../../../src/domains/posts/services/featured'
 
+const lifecycleModule = await import('../../../../../src/domains/content/lifecycle')
+import {
+  createPostMeta,
+  deletePostMeta,
+  restorePostMeta,
+  savePostBody,
+  unpublishPostMeta,
+  updatePostMeta,
+} from '../../../../../src/domains/posts/mutations'
 import { countingDatabaseOf } from '../../../../utils/counting-database'
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '../../../../utils/lexical'
@@ -134,33 +143,30 @@ describe('posts/services/admin-query — listRevisionsForAdmin', () => {
     const pid = await seedPost({ slug: 'rev' })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft', body: emptyLexicalBody() })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 2, status: 'published', body: emptyLexicalBody() })
-    const { postAdminQuery } = await import('../../../../../src/domains/posts/services/admin-query')
-    const rows = await postAdminQuery.listRevisionsForAdmin(db, pid)
+    const { listPostRevisionsForAdmin } = await import('../../../../../src/domains/posts/services/admin-query')
+    const rows = await listPostRevisionsForAdmin(db, pid)
     expect(rows).toHaveLength(2)
   })
 })
 
 describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
   it('returns null when the slug does not exist', async () => {
-    const { loadDraftPreviewBySlug } = await import('../../../../../src/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
-    expect(await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'nope', adminUser())).toBeNull()
+    const { loadPostDraftPreview } = await import('../../../../../src/domains/posts/mutations')
+    expect(await loadPostDraftPreview(db, 'nope', adminUser())).toBeNull()
   })
   it('returns the published revision when no draft exists', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     await seedPost({ slug: 'prev', publishedRevisionId: revId })
-    const { loadDraftPreviewBySlug } = await import('../../../../../src/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
-    const r = await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'prev', adminUser())
+    const { loadPostDraftPreview } = await import('../../../../../src/domains/posts/mutations')
+    const r = await loadPostDraftPreview(db, 'prev', adminUser())
     expect(r?.preview.slug).toBe('prev')
     expect(r?.hasNewerDraft).toBe(false)
   })
   it('returns the draft when one exists', async () => {
     const pid = await seedPost({ slug: 'dr', publishedRevisionId: null })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft' })
-    const { loadDraftPreviewBySlug } = await import('../../../../../src/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
-    const r = await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'dr', adminUser())
+    const { loadPostDraftPreview } = await import('../../../../../src/domains/posts/mutations')
+    const r = await loadPostDraftPreview(db, 'dr', adminUser())
     expect(r?.hasNewerDraft).toBe(true)
   })
 })
@@ -224,54 +230,48 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
   })
 })
 
-describe('posts/descriptor — postMutations.create', () => {
+describe('posts/descriptor — createPostMeta', () => {
   it('creates a new draft post with slug derived from title', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const dto = await postMutations.create(db, { title: 'Hello World' }, null)
+    const dto = await createPostMeta(db, { title: 'Hello World' }, null)
     expect(dto.slug).toBe('hello-world')
     expect(dto.published).toBe(false)
   })
   it('throws CONFLICT on duplicate slug', async () => {
     await seedPost({ slug: 'taken' })
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    await expect(postMutations.create(db, { title: 'Taken' }, null)).rejects.toMatchObject({
+    await expect(createPostMeta(db, { title: 'Taken' }, null)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
   })
 })
 
-describe('posts/descriptor — postMutations.update', () => {
+describe('posts/descriptor — updatePostMeta', () => {
   it('updates title and slug together', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'Old Title' }, null)
-    const dto = await postMutations.update(db, { id: Number(created.id), title: 'New Title' })
+    const created = await createPostMeta(db, { title: 'Old Title' }, null)
+    const dto = await updatePostMeta(db, { id: Number(created.id), title: 'New Title' })
     expect(dto.title).toBe('New Title')
     expect(dto.slug).toBe('new-title')
   })
 })
 
-describe('posts/descriptor — postMutations.remove / postMutations.restore / postMutations.unpublish', () => {
+describe('posts/descriptor — deletePostMeta / restorePostMeta / unpublishPostMeta', () => {
   it('soft-deletes a post', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'To Delete' }, null)
-    const r = await postMutations.remove(db, Number(created.id))
+    const created = await createPostMeta(db, { title: 'To Delete' }, null)
+    const r = await deletePostMeta(db, Number(created.id))
     expect(r.deleted).toBe(true)
   })
   it('restores a soft-deleted post', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'To Restore' }, null)
-    await postMutations.remove(db, Number(created.id))
-    const r = await postMutations.restore(db, Number(created.id))
+    const created = await createPostMeta(db, { title: 'To Restore' }, null)
+    await deletePostMeta(db, Number(created.id))
+    const r = await restorePostMeta(db, Number(created.id))
     expect(r.restored).toBe(true)
   })
   it('unpublishes a published post', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'To Unpublish' }, null)
+    const created = await createPostMeta(db, { title: 'To Unpublish' }, null)
     await sqliteOf(db)
       .update(postMetaTable)
       .set({ published: true, publishedRevisionId: 1 })
       .where(eq(postMetaTable.id, Number(created.id)))
-    const result = await postMutations.unpublish(db, Number(created.id))
+    const result = await unpublishPostMeta(db, Number(created.id))
     expect(result.unpublished).toBe(true)
     expect(result.dto.published).toBe(false)
   })
@@ -279,13 +279,9 @@ describe('posts/descriptor — postMutations.remove / postMutations.restore / po
 
 describe('content/lifecycle (post adapter) — saveBody draft / publish', () => {
   it('saves a draft revision for an existing post', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'Draft Me' }, null)
-    const { saveBody } = await import('../../../../../src/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
-    const r = await saveBody(
+    const created = await createPostMeta(db, { title: 'Draft Me' }, null)
+    const r = await savePostBody(
       db,
-      postLifecycleAdapter,
       {
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('hi')]),
@@ -297,13 +293,9 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('publishes the latest revision', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'Publish Me' }, null)
-    const { saveBody } = await import('../../../../../src/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
-    const r = await saveBody(
+    const created = await createPostMeta(db, { title: 'Publish Me' }, null)
+    const r = await savePostBody(
       db,
-      postLifecycleAdapter,
       {
         entityId: Number(created.id),
         body: lexicalBodyWith([lexicalParagraph('pub')]),
@@ -315,8 +307,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('audits a force save against the latest revision of any status (not just drafts)', async () => {
-    const { postMutations } = await import('../../../../../src/domains/posts/descriptor')
-    const created = await postMutations.create(db, { title: 'Force Audit' }, null)
+    const created = await createPostMeta(db, { title: 'Force Audit' }, null)
     const pid = Number(created.id)
     await seedContent({
       type: 'post',
@@ -325,13 +316,10 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
       status: 'published',
       clientRevisionToken: '00000000-0000-4000-8000-000000000042',
     })
-    const { saveBody } = await import('../../../../../src/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('../../../../../src/domains/posts/descriptor')
-    const spy = vi.spyOn(postLifecycleAdapter, 'recordForceOverwrite')
+    const spy = vi.spyOn(lifecycleModule, 'recordForceOverwriteAudit')
     try {
-      const r = await saveBody(
+      const r = await savePostBody(
         db,
-        postLifecycleAdapter,
         {
           entityId: pid,
           body: lexicalBodyWith([lexicalParagraph('force')]),
@@ -344,7 +332,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
       )
       expect(r.status).toBe('saved')
       expect(spy).toHaveBeenCalledTimes(1)
-      expect(spy.mock.calls[0]?.[0].overwritten.clientRevisionToken).toBe('00000000-0000-4000-8000-000000000042')
+      expect(spy.mock.calls[0]?.[2]?.overwritten.clientRevisionToken).toBe('00000000-0000-4000-8000-000000000042')
     } finally {
       spy.mockRestore()
     }

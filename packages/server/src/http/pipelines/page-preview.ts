@@ -4,9 +4,8 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import type { ViewerIdentity } from '../../domains/auth/rbac'
 
-import { loadDraftPreviewBySlug } from '../../domains/content/lifecycle'
 import { isLive } from '../../domains/content/schemas/live-gate'
-import { pageLifecycleAdapter } from '../../domains/pages/descriptor'
+import { loadPageDraftPreview } from '../../domains/pages/mutations'
 import { findPageBySlug } from '../../domains/pages/services/public-query'
 import { findPublicPostMetaBySlug } from '../../domains/posts/services/single'
 import { toDetailPageShell } from '../../floor/catalog/projection'
@@ -45,7 +44,7 @@ export async function loadPagePreview({
 
   const needsDraftLookup = sourcePage === undefined || (wantsDraftPreview && publishedPage !== undefined)
   if (needsDraftLookup && viewer) {
-    const draftPreview = await loadDraftPreviewBySlug(db, pageLifecycleAdapter, slug, viewer)
+    const draftPreview = await loadPageDraftPreview(db, slug, viewer ?? undefined)
     if (draftPreview !== null) {
       if (sourcePage === undefined) {
         sourcePage = draftPreview.preview

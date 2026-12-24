@@ -7,7 +7,7 @@ import type { ContentRow } from '@kobato/db/sqlite/types'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
-import type { MetaRowBase } from './entities/descriptor'
+import type { MetaRowBase } from './schemas/meta-fields'
 
 import { readStringArray } from '../../infra/coerce'
 import { contentMetaDtoFields } from './schemas/meta-fields'

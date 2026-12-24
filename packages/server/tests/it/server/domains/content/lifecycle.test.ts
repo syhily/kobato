@@ -8,7 +8,7 @@ import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ContentEntityAdapter, ForceOverwriteEntry } from '../../../../../src/domains/content/lifecycle'
+import type { ForceOverwriteEntry, RevisionLifecycle } from '../../../../../src/domains/content/lifecycle'
 
 import { DomainError, rawMessageDescriptor } from '../../../../../src/infra/http/errors'
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
@@ -53,7 +53,7 @@ interface FakePreview {
 function makeAdapter(meta: FakeMeta | null) {
   const recordForceOverwrite = vi.fn()
   const afterPublish = vi.fn(async () => undefined)
-  const adapter: ContentEntityAdapter<FakeMeta, FakePreview> = {
+  const adapter: RevisionLifecycle<FakeMeta, FakePreview> = {
     entityType: 'post',
     findMetaById: () => meta,
     findPublicMetaBySlug: () => meta,
@@ -63,8 +63,6 @@ function makeAdapter(meta: FakeMeta | null) {
       }
     },
     canPreviewDraft: () => true,
-    getId: (m) => m.id,
-    getPublishedRevisionId: (m) => m.publishedRevisionId,
     projectPreview: (m) => ({ id: m.id.toString() }),
     recordForceOverwrite,
     afterPublish,
@@ -673,7 +671,7 @@ describe('content/lifecycle — loadDraftPreviewBySlug', () => {
     const result = await loadDraftPreviewBySlug(db, adapter, 'hello', undefined)
 
     expect(result).not.toBeNull()
-    expect(result!.preview.id).toBe(meta.id.toString())
+    expect(result?.preview.id).toBe(meta.id.toString())
     expect(result!.hasNewerDraft).toBe(true)
   })
 })

@@ -8,8 +8,13 @@ import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { saveBody } from '../../../../../src/domains/content/lifecycle'
-import { pageLifecycleAdapter, pageMutations } from '../../../../../src/domains/pages/descriptor'
-import { postLifecycleAdapter, postMutations } from '../../../../../src/domains/posts/descriptor'
+import { createPageMeta, pageRevisionLifecycle } from '../../../../../src/domains/pages/mutations'
+import {
+  createPostMeta,
+  deletePostMeta,
+  postRevisionLifecycle,
+  updatePostMeta,
+} from '../../../../../src/domains/posts/mutations'
 import { upsertAdminCategory } from '../../../../../src/domains/taxonomies/categories/services/mutate'
 import { countEntryFiles } from '../../../../../src/infra/cache/file-store'
 import { clearAllTables, getTestDb } from '../../../../utils/integration-db'
@@ -58,12 +63,12 @@ async function bucketHasEntries(bucket: string): Promise<boolean> {
 
 describe('render cache warmup on content publish/update', () => {
   it('warms the OG + calendar buckets after a post publish', async () => {
-    await postMutations.create(db, { title: 'Hello World', cover: coverDataUri }, null)
+    await createPostMeta(db, { title: 'Hello World', cover: coverDataUri }, null)
     const postId = await postIdBySlug('hello-world')
 
     const result = await saveBody(
       db,
-      postLifecycleAdapter,
+      postRevisionLifecycle,
       { entityId: postId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
     )
@@ -85,18 +90,18 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a live meta update clears the buckets and requests the warm-up; a non-live one only clears', async () => {
-    await postMutations.create(db, { title: 'Live Post', cover: coverDataUri }, null)
+    await createPostMeta(db, { title: 'Live Post', cover: coverDataUri }, null)
     const liveId = await postIdBySlug('live-post')
     await saveBody(
       db,
-      postLifecycleAdapter,
+      postRevisionLifecycle,
       { entityId: liveId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
     )
     warmMock.mockClear()
     invalidateMock.mockClear()
 
-    await postMutations.update(db, { id: liveId, title: 'Live Post Renamed' })
+    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed' })
     expect(invalidateMock).toHaveBeenCalledWith(
       { entity: 'post' },
       expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
@@ -105,21 +110,21 @@ describe('render cache warmup on content publish/update', () => {
       expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
     )
 
-    await postMutations.remove(db, liveId)
+    await deletePostMeta(db, liveId)
     warmMock.mockClear()
     invalidateMock.mockClear()
-    await postMutations.update(db, { id: liveId, title: 'Live Post Renamed Again' })
+    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed Again' })
     expect(invalidateMock).toHaveBeenCalledWith({ entity: 'post' }, null)
     expect(warmMock).not.toHaveBeenCalled()
   })
 
   it('warms after a page publish with the site-description summary fallback', async () => {
-    await pageMutations.create(db, { title: 'About', cover: coverDataUri }, null)
+    await createPageMeta(db, { title: 'About', cover: coverDataUri }, null)
     const pageId = await pageIdBySlug('about')
 
     const result = await saveBody(
       db,
-      pageLifecycleAdapter,
+      pageRevisionLifecycle,
       { entityId: pageId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
     )
@@ -134,12 +139,12 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a failed warm never reaches the publish path', async () => {
-    await postMutations.create(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, null)
+    await createPostMeta(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, null)
     const postId = await postIdBySlug('fragile-render')
 
     const result = await saveBody(
       db,
-      postLifecycleAdapter,
+      postRevisionLifecycle,
       { entityId: postId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
     )

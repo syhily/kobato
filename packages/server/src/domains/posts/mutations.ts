@@ -1,0 +1,368 @@
+import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { Post } from '@kobato/api/floor/catalog/model'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
+
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { idFromString } from '@kobato/api/floor/utils/id'
+import {
+  createEntityWithSlug,
+  restoreEntityReclaimingSlug,
+  softDeleteEntityWithSlug,
+  updateEntityWithSlug,
+} from '@kobato/db/sqlite/operations/content/entity-lifecycle'
+import {
+  findEntityMetaById,
+  findPublicEntityMetaBySlug,
+  SlugOccupiedError,
+  updateEntityMetaById,
+} from '@kobato/db/sqlite/operations/content/entity-meta'
+import { findContentById } from '@kobato/db/sqlite/operations/content/entity-revision'
+import { removePostSearchIndex, upsertPostSearchIndex } from '@kobato/db/sqlite/operations/content/post-search'
+import { findCategoryById } from '@kobato/db/sqlite/operations/taxonomy/category'
+import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
+
+import type { ViewerIdentity } from '../auth/rbac'
+import type { DraftPreviewResult, RevisionLifecycle, SaveBodyInput, SaveBodyOutcome } from '../content/lifecycle'
+import type { MetaWriteInput } from '../content/schemas/meta-fields'
+
+import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { computeBodyText } from '../../infra/lexical/lexical-projection'
+import { getLogger } from '../../infra/logger'
+import { resolveSlug } from '../../infra/slug/resolve'
+import { canEditPost } from '../auth/rbac'
+import { invalidateContent } from '../content/invalidate'
+import { loadDraftPreviewBySlug, recordForceOverwriteAudit, saveBody } from '../content/lifecycle'
+import { rescheduleScheduledPublish } from '../content/scheduled-publish'
+import { isLive, isPromoted } from '../content/schemas/live-gate'
+import { resolveContentLanguage } from '../content/schemas/meta-fields'
+import { rethrowSlugConflict } from '../content/slug-conflict'
+import { toAdminPostDto, toCmsPost } from './projection'
+import { runPostPublishHooks } from './publish-hooks'
+import { resolveCategoryName } from './repos/shared'
+import { indexPostFromRevision } from './services/search-index'
+
+const log = getLogger('posts.mutations')
+
+export interface PostMetaWriteInput extends MetaWriteInput {
+  visible?: boolean
+  pinnedAt?: Date | null
+  categoryId?: number | null
+  tags?: string[]
+  alias?: string[]
+}
+
+const INDEX_FAILURE_WARNING: ErrorMessageDescriptor = {
+  messageKey: 'content.warning.searchIndexFailed',
+  fallbackMessage: 'The search index update failed; this post may not appear in search results.',
+}
+
+const POST_AUDIT_SCOPE = 'audit.cms.posts'
+
+export function assertOwnPostOr404(meta: PostMetaRow | null, viewer?: ViewerIdentity): asserts meta is PostMetaRow {
+  if (!meta) {
+    throw new DomainError('NOT_FOUND')
+  }
+  if (viewer && !canEditPost(viewer, meta)) {
+    throw new DomainError('NOT_FOUND')
+  }
+}
+
+export function canPreviewPostDraft(viewer: ViewerIdentity | undefined, meta: { authorId: number | null }): boolean {
+  return viewer !== undefined && hasAtLeast(viewer.role, 'author') && canEditPost(viewer, meta)
+}
+
+function postOgTarget(meta: PostMetaRow) {
+  return { slug: meta.slug, title: meta.title, summary: meta.summary, cover: meta.cover }
+}
+
+function tagSeedsFor(input: PostMetaWriteInput): { name: string; slug: string }[] {
+  return (input.tags ?? []).map((name) => ({ name, slug: resolveSlug(undefined, name, { entity: 'taxonomy' }) }))
+}
+
+async function indexPostRecord(
+  db: Database,
+  postId: number,
+  source: { kind: 'body'; body: LexicalEditorState } | { kind: 'revision'; revision: ContentRow },
+): Promise<ErrorMessageDescriptor | undefined> {
+  try {
+    if (source.kind === 'body') {
+      upsertPostSearchIndex(db, postId, computeBodyText(source.body))
+      return undefined
+    }
+    const indexed = await indexPostFromRevision(db, postId, source.revision)
+    if (!indexed) {
+      log.warn('post search index skipped: the revision body is not a Lexical state', { postId: postId.toString() })
+      return INDEX_FAILURE_WARNING
+    }
+    return undefined
+  } catch (err) {
+    log.warn('index post failed', { postId, error: err })
+    return INDEX_FAILURE_WARNING
+  }
+}
+
+async function loadPostExtras(
+  db: Database,
+  meta: PostMetaRow,
+  tags?: string[],
+): Promise<{ tags: string[]; categoryName: string }> {
+  const resolvedTags = tags ?? (await findTagNamesByPostId(db, meta.id))
+  const categoryName = await resolveCategoryName(db, meta.categoryId)
+  return { tags: resolvedTags, categoryName }
+}
+
+async function recordPostChange(
+  db: Database,
+  meta: PostMetaRow,
+  event: 'create' | 'update' | 'delete' | 'unpublish',
+): Promise<void> {
+  if ((event === 'create' || event === 'update') && !isPromoted(meta)) {
+    return
+  }
+  invalidateContent({ entity: 'post' }, isLive(meta) ? postOgTarget(meta) : null)
+  if (event === 'unpublish') {
+    try {
+      removePostSearchIndex(db, meta.id)
+    } catch (err) {
+      log.warn('remove post index failed', { postId: meta.id, error: err })
+    }
+    return
+  }
+  if (event === 'update' && isPromoted(meta)) {
+    const revision = findContentById(db, meta.publishedRevisionId)
+    if (revision !== null) {
+      await indexPostRecord(db, meta.id, { kind: 'revision', revision })
+    }
+  }
+}
+
+function rethrowPostSlugConflict(err: unknown, slug: string): never {
+  if (err instanceof SlugOccupiedError) {
+    throw new DomainError(
+      'CONFLICT',
+      descriptorFor('content.error.slugTakenByEntity', { slug, entity: err.occupantType }),
+    )
+  }
+  rethrowSlugConflict(err, 'post', slug)
+}
+
+function findPostMetaById(db: Database, id: number): PostMetaRow | null {
+  return findEntityMetaById(db, 'post', id)
+}
+
+export async function createPostMeta(
+  db: Database,
+  input: PostMetaWriteInput,
+  authorId: number | null,
+  viewer?: ViewerIdentity,
+): Promise<AdminPostDto> {
+  const resolvedAuthorId = viewer !== undefined && viewer.role !== 'admin' ? idFromString(viewer.id) : authorId
+  const contentLanguage = resolveContentLanguage(input.contentLanguage)
+  const slug = resolveSlug(input.slug, input.title, { entity: 'post' })
+  if (input.categoryId != null && (await findCategoryById(db, input.categoryId)) === null) {
+    throw new DomainError('BAD_REQUEST', descriptorFor('content.error.categoryNotFound'))
+  }
+  const now = new Date()
+  try {
+    const row = createEntityWithSlug(db, {
+      entityType: 'post',
+      slug,
+      values: {
+        slug,
+        title: input.title,
+        summary: input.summary ?? '',
+        cover: input.cover ?? '',
+        og: input.og ?? null,
+        published: false,
+        commentsEnabled: input.commentsEnabled ?? true,
+        webmentionsEnabled: input.webmentionsEnabled ?? true,
+        showToc: input.showToc ?? false,
+        showUpdated: input.showUpdated ?? false,
+        contentLanguage: contentLanguage ?? null,
+        publishedAt: input.publishedAt ?? now,
+        authorId: resolvedAuthorId,
+        visible: input.visible ?? true,
+        pinnedAt: input.pinnedAt === undefined ? null : input.pinnedAt,
+        categoryId: input.categoryId ?? null,
+        alias: input.alias ?? [],
+      },
+      tagSeeds: tagSeedsFor(input),
+    })
+    await recordPostChange(db, row, 'create')
+    const extras = await loadPostExtras(db, row, input.tags)
+    return toAdminPostDto(row, extras)
+  } catch (err) {
+    rethrowPostSlugConflict(err, slug)
+  }
+}
+
+export async function updatePostMeta(
+  db: Database,
+  input: PostMetaWriteInput & { id: number },
+  viewer?: ViewerIdentity,
+): Promise<AdminPostDto> {
+  const id = input.id
+  const contentLanguage = resolveContentLanguage(input.contentLanguage)
+  const slug = resolveSlug(input.slug, input.title, { entity: 'post' })
+  const existing = findPostMetaById(db, id)
+  assertOwnPostOr404(existing, viewer)
+  if (input.categoryId != null && (await findCategoryById(db, input.categoryId)) === null) {
+    throw new DomainError('BAD_REQUEST', descriptorFor('content.error.categoryNotFound'))
+  }
+  const now = new Date()
+  try {
+    const updated = updateEntityWithSlug(db, {
+      entityType: 'post',
+      id,
+      slug,
+      slugChanged: existing.slug !== slug,
+      patch: {
+        slug,
+        title: input.title,
+        summary: input.summary ?? existing.summary,
+        cover: input.cover ?? existing.cover,
+        og: input.og === undefined ? existing.og : input.og,
+        commentsEnabled: input.commentsEnabled ?? existing.commentsEnabled,
+        webmentionsEnabled: input.webmentionsEnabled ?? existing.webmentionsEnabled,
+        showToc: input.showToc ?? existing.showToc,
+        showUpdated: input.showUpdated ?? existing.showUpdated,
+        contentLanguage: contentLanguage === undefined ? existing.contentLanguage : contentLanguage,
+        publishedAt: input.publishedAt === undefined ? existing.publishedAt : (input.publishedAt ?? now),
+        ...(input.publishedAt === null ? { published: false } : {}),
+        visible: input.visible ?? existing.visible,
+        pinnedAt:
+          input.pinnedAt === undefined
+            ? existing.pinnedAt
+            : input.pinnedAt === null
+              ? null
+              : (existing.pinnedAt ?? input.pinnedAt),
+        categoryId: input.categoryId === undefined ? existing.categoryId : input.categoryId,
+        alias: input.alias ?? existing.alias,
+      },
+      tagSeeds: tagSeedsFor(input),
+    })
+    if (updated === null) {
+      throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'post' }))
+    }
+    await recordPostChange(db, updated, 'update')
+    rescheduleScheduledPublish()
+    const extras = await loadPostExtras(db, updated, input.tags)
+    return toAdminPostDto(updated, extras)
+  } catch (err) {
+    rethrowPostSlugConflict(err, slug)
+  }
+}
+
+export async function deletePostMeta(db: Database, id: number, viewer?: ViewerIdentity): Promise<{ deleted: boolean }> {
+  const meta = findPostMetaById(db, id)
+  assertOwnPostOr404(meta, viewer)
+  const deleted = softDeleteEntityWithSlug(db, 'post', id)
+  if (deleted) {
+    await recordPostChange(db, meta, 'delete')
+    rescheduleScheduledPublish()
+  }
+  return { deleted }
+}
+
+export async function restorePostMeta(
+  db: Database,
+  id: number,
+  viewer?: ViewerIdentity,
+): Promise<{ restored: boolean; warningDescriptors?: ErrorMessageDescriptor[] }> {
+  const meta = findPostMetaById(db, id)
+  assertOwnPostOr404(meta, viewer)
+  const result = restoreEntityReclaimingSlug(db, 'post', id)
+  if (!result.restored || result.meta === null) {
+    return { restored: result.restored }
+  }
+  const restoredMeta = result.meta
+  let slugWarning: ErrorMessageDescriptor | undefined
+  if (result.slugConflict !== undefined) {
+    slugWarning = descriptorFor('content.warning.slugTakenOnRestore', {
+      slug: restoredMeta.slug,
+      occupant: result.slugConflict.occupantType,
+      target: 'post',
+    })
+  } else if (result.slugStolen === true) {
+    slugWarning = descriptorFor('content.warning.slugStolenOnRestore', {
+      slug: restoredMeta.slug,
+      target: 'post',
+    })
+  }
+
+  let restoreWarning: ErrorMessageDescriptor | undefined
+  invalidateContent({ entity: 'post' })
+  if (isPromoted(restoredMeta) && result.publishedRevision !== null) {
+    restoreWarning = await indexPostRecord(db, restoredMeta.id, {
+      kind: 'revision',
+      revision: result.publishedRevision,
+    })
+  }
+  rescheduleScheduledPublish()
+
+  const warnings = [slugWarning, restoreWarning].filter((part): part is ErrorMessageDescriptor => part !== undefined)
+  return { restored: result.restored, ...(warnings.length === 0 ? {} : { warningDescriptors: warnings }) }
+}
+
+export async function unpublishPostMeta(
+  db: Database,
+  id: number,
+  viewer?: ViewerIdentity,
+): Promise<{ unpublished: boolean; dto: AdminPostDto }> {
+  const existing = findPostMetaById(db, id)
+  assertOwnPostOr404(existing, viewer)
+  if (!existing.published) {
+    const extras = await loadPostExtras(db, existing)
+    return { unpublished: false, dto: toAdminPostDto(existing, extras) }
+  }
+  const updated = updateEntityMetaById(db, 'post', id, { published: false })
+  if (updated === null) {
+    throw new DomainError('NOT_FOUND', descriptorFor('content.error.entityNotFound', { entity: 'post' }))
+  }
+  await recordPostChange(db, updated, 'unpublish')
+  rescheduleScheduledPublish()
+  const extras = await loadPostExtras(db, updated)
+  return { unpublished: true, dto: toAdminPostDto(updated, extras) }
+}
+
+export const postRevisionLifecycle: RevisionLifecycle<PostMetaRow, Post> = {
+  entityType: 'post',
+  findMetaById: findPostMetaById,
+  findPublicMetaBySlug(db, slug) {
+    return findPublicEntityMetaBySlug(db, 'post', slug)
+  },
+  assertAccess: assertOwnPostOr404,
+  canPreviewDraft: canPreviewPostDraft,
+  projectPreview: toCmsPost,
+  recordForceOverwrite(entry) {
+    recordForceOverwriteAudit(getLogger(POST_AUDIT_SCOPE), 'postMetaId', entry)
+  },
+  async afterPublish(db, meta, body, warnings) {
+    invalidateContent({ entity: 'post' }, postOgTarget(meta))
+    const warning = await indexPostRecord(db, meta.id, { kind: 'body', body })
+    if (warning !== undefined) {
+      warnings.push(warning)
+    }
+    await runPostPublishHooks(db, meta, body, warnings)
+  },
+}
+
+export function savePostBody(
+  db: Database,
+  input: SaveBodyInput,
+  mode: 'draft' | 'publish',
+  viewer?: ViewerIdentity,
+): Promise<SaveBodyOutcome> {
+  return saveBody(db, postRevisionLifecycle, input, mode, viewer)
+}
+
+export function loadPostDraftPreview(
+  db: Database,
+  slug: string,
+  viewer?: ViewerIdentity,
+): Promise<DraftPreviewResult<Post> | null> {
+  return loadDraftPreviewBySlug(db, postRevisionLifecycle, slug, viewer)
+}

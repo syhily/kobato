@@ -1,58 +1,114 @@
-import type { UpsertPageMetaInput } from '@kobato/api/contracts/admin/pages'
+import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
 
+import { recordAuditEventFromContext } from '../../../domains/audit/services/record'
+import { CONTENT_AUDIT_ACTIONS } from '../../../domains/content/audit'
 import { metaWriteInputFromWire } from '../../../domains/content/schemas/meta-fields'
-import { pageLifecycleAdapter, pageMutations } from '../../../domains/pages/descriptor'
-import { getPageDetailForAdmin, listPagesForAdmin, pageAdminQuery } from '../../../domains/pages/services/admin-query'
-import { implementAdmin } from '../../orpc-base'
+import {
+  createPageMeta,
+  deletePageMeta,
+  restorePageMeta,
+  savePageBody,
+  unpublishPageMeta,
+  updatePageMeta,
+} from '../../../domains/pages/mutations'
+import {
+  getPageDetailForAdmin,
+  listPageRevisionsForAdmin,
+  listPagesForAdmin,
+} from '../../../domains/pages/services/admin-query'
+import { formatWarningDescriptors } from '../../../infra/http/errors'
+import { createServerTranslator } from '../../../infra/i18n'
+import { implementAdmin, localizedOrpcError } from '../../orpc-base'
 import { contentWrite } from '../../rpc-cache'
-import { makeContentEntityVerbs } from './content-shared'
-import { makeRevisionRouter } from './revision-shared'
+import { runRevisionSave } from './revision-save'
 
 const impl = implementAdmin(adminPagesContract)
+const actions = CONTENT_AUDIT_ACTIONS.page
 
 const list = impl.list.handler(({ input, context }) => listPagesForAdmin(context.db, input))
 
 const get = impl.get.handler(({ input, context }) => getPageDetailForAdmin(context.db, idFromString(input.id)))
 
-const verbs = makeContentEntityVerbs({
-  mutations: pageMutations,
-  listRevisionsForAdmin: pageAdminQuery.listRevisionsForAdmin,
-  passViewer: false,
-  project: (page) => ({ page }),
-  metaFromWire: (input: UpsertPageMetaInput) => ({
-    ...metaWriteInputFromWire(input),
-    showFriends: input.showFriends,
-  }),
-})
+function projectPage(page: AdminPageDto): { page: AdminPageDto } {
+  return { page }
+}
 
-const remove = impl.delete.use(contentWrite).handler(verbs.delete)
-
-const restore = impl.restore.use(contentWrite).handler(verbs.restore)
-
-const unpublish = impl.unpublish.use(contentWrite).handler(verbs.unpublish)
-
-const { saveDraft, publishLatest } = makeRevisionRouter({
-  impl,
-  adapter: pageLifecycleAdapter,
-  audit: {
+const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, context }) => {
+  const meta = { ...metaWriteInputFromWire(input), showFriends: input.showFriends }
+  const dto =
+    input.id === undefined
+      ? await createPageMeta(context.db, meta, idFromString(context.viewer.id))
+      : await updatePageMeta(context.db, { ...meta, id: idFromString(input.id) })
+  recordAuditEventFromContext(context, {
+    action: input.id === undefined ? actions.created : actions.metaUpdated,
     resourceType: 'page',
-    draftSavedAction: 'page_draft_saved',
-    publishedAction: 'page_published',
-  },
-  passViewerToSaveBody: false,
+    resourceId: dto.id,
+  })
+  return projectPage(dto)
 })
 
-const upsertMeta = impl.upsertMeta.use(contentWrite).handler(verbs.upsertMeta)
+const deletePage = impl.delete.use(contentWrite).handler(async ({ context, input }) => {
+  const result = await deletePageMeta(context.db, idFromString(input.id))
+  if (!result.deleted) {
+    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'page' })
+  }
+  recordAuditEventFromContext(context, { action: actions.deleted, resourceType: 'page', resourceId: input.id })
+})
 
-const listRevisions = impl.listRevisions.handler(verbs.listRevisions)
+const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
+  const result = await restorePageMeta(context.db, idFromString(input.id))
+  if (!result.restored) {
+    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'page' })
+  }
+  recordAuditEventFromContext(context, { action: actions.restored, resourceType: 'page', resourceId: input.id })
+  return {
+    success: true,
+    warning: formatWarningDescriptors(
+      result.warningDescriptors ?? [],
+      createServerTranslator(context.localization.locale),
+    ),
+  }
+})
+
+const unpublish = impl.unpublish.use(contentWrite).handler(async ({ context, input }) => {
+  const { dto, unpublished } = await unpublishPageMeta(context.db, idFromString(input.id))
+  if (unpublished) {
+    recordAuditEventFromContext(context, { action: actions.unpublished, resourceType: 'page', resourceId: input.id })
+  }
+  return projectPage(dto)
+})
+
+const saveDraft = impl.saveDraft.handler(({ input, context }) =>
+  runRevisionSave(context, {
+    input,
+    mode: 'draft',
+    auditAction: 'page_draft_saved',
+    resourceType: 'page',
+    save: savePageBody,
+  }),
+)
+
+const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, context }) =>
+  runRevisionSave(context, {
+    input,
+    mode: 'publish',
+    auditAction: 'page_published',
+    resourceType: 'page',
+    save: savePageBody,
+  }),
+)
+
+const listRevisions = impl.listRevisions.handler(async ({ context, input }) => ({
+  revisions: await listPageRevisionsForAdmin(context.db, idFromString(input.id)),
+}))
 
 export const adminPagesRouter = impl.router({
   list,
   get,
-  delete: remove,
+  delete: deletePage,
   restore,
   unpublish,
   saveDraft,
