@@ -1,3 +1,4 @@
+import type { RpcProcedureAccess } from '@kobato/api/rpc/define-procedure'
 import type { AnySchema } from '@orpc/contract'
 
 import { contentRestoreResultDto } from '@kobato/api/contracts/admin/content-entity'
@@ -18,11 +19,11 @@ export function contentEntityContract<
   TIdInput extends AnySchema,
   TUnpublishOutput extends AnySchema,
   TListRevisionsOutput extends AnySchema,
->(schemas: ContentEntityVerbSchemas<TIdInput, TUnpublishOutput, TListRevisionsOutput>) {
+>(schemas: ContentEntityVerbSchemas<TIdInput, TUnpublishOutput, TListRevisionsOutput>, access: RpcProcedureAccess) {
   return {
-    delete: defineMutation().input(schemas.idInput).output(voidOutput),
-    restore: defineMutation().input(schemas.idInput).output(contentRestoreResultDto),
-    unpublish: defineMutation().input(schemas.idInput).output(schemas.unpublishOutput),
-    listRevisions: defineQuery().input(schemas.idInput).output(schemas.listRevisionsOutput),
+    delete: defineMutation({ access }).input(schemas.idInput).output(voidOutput),
+    restore: defineMutation({ access }).input(schemas.idInput).output(contentRestoreResultDto),
+    unpublish: defineMutation({ access }).input(schemas.idInput).output(schemas.unpublishOutput),
+    listRevisions: defineQuery({ access }).input(schemas.idInput).output(schemas.listRevisionsOutput),
   }
 }

@@ -9,7 +9,7 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const likesContract = {
-  increase: defineMutation().input(likeIncreaseInput).output(likeIncreaseOutput),
-  decrease: defineMutation().input(likeDecreaseInput).output(likeDecreaseOutput),
-  validate: defineQuery().input(likeValidateInput).output(likeValidateOutput),
+  increase: defineMutation({ access: 'public' }).input(likeIncreaseInput).output(likeIncreaseOutput),
+  decrease: defineMutation({ access: 'public' }).input(likeDecreaseInput).output(likeDecreaseOutput),
+  validate: defineQuery({ access: 'public' }).input(likeValidateInput).output(likeValidateOutput),
 }

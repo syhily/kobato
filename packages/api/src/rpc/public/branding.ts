@@ -2,7 +2,7 @@ import { brandingAssetInputSchema, brandingAssetOutputSchema } from '@kobato/api
 import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const brandingContract = {
-  asset: defineQuery({ publicRead: true, installGateExempt: true })
+  asset: defineQuery({ access: 'public', publicRead: true, installGateExempt: true })
     .input(brandingAssetInputSchema)
     .output(brandingAssetOutputSchema),
 }

@@ -8,7 +8,9 @@ import {
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminRendersContract = {
-  math: defineMutation().input(adminRenderMathInput).output(adminRenderMathOutputDto),
-  reindexSearch: defineMutation().input(adminRenderBatchInput).output(adminRenderReindexOutputDto),
-  reprojectBodies: defineMutation().input(adminRenderBatchInput).output(adminRenderReprojectOutputDto),
+  math: defineMutation({ access: 'admin' }).input(adminRenderMathInput).output(adminRenderMathOutputDto),
+  reindexSearch: defineMutation({ access: 'admin' }).input(adminRenderBatchInput).output(adminRenderReindexOutputDto),
+  reprojectBodies: defineMutation({ access: 'admin' })
+    .input(adminRenderBatchInput)
+    .output(adminRenderReprojectOutputDto),
 }

@@ -11,8 +11,10 @@ import { voidOutput } from '@kobato/api/contracts/primitives'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminCategoriesContract = {
-  list: defineQuery().input(adminCategoriesListInput).output(adminCategoriesListOutputDto),
-  upsert: defineMutation().input(adminCategoryUpsertInput).output(adminCategoryUpsertOutputDto),
-  delete: defineMutation().input(adminCategoryIdInput).output(voidOutput),
-  reorder: defineMutation().input(adminCategoriesReorderInput).output(adminCategoriesReorderOutputDto),
+  list: defineQuery({ access: 'admin' }).input(adminCategoriesListInput).output(adminCategoriesListOutputDto),
+  upsert: defineMutation({ access: 'admin' }).input(adminCategoryUpsertInput).output(adminCategoryUpsertOutputDto),
+  delete: defineMutation({ access: 'admin' }).input(adminCategoryIdInput).output(voidOutput),
+  reorder: defineMutation({ access: 'admin' })
+    .input(adminCategoriesReorderInput)
+    .output(adminCategoriesReorderOutputDto),
 }

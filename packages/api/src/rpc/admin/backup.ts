@@ -22,28 +22,32 @@ import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 export const ADMIN_BACKUP_DOWNLOAD_RPC_PATH = '/rpc/admin/backup/download'
 
 export const adminBackupContract = {
-  status: defineQuery().output(adminBackupStatusOutputDto),
-  list: defineQuery().input(adminBackupListInput).output(adminBackupListOutputDto),
-  create: defineMutation({ requestTimeoutMs: 30 * 60_000 })
+  status: defineQuery({ access: 'admin' }).output(adminBackupStatusOutputDto),
+  list: defineQuery({ access: 'admin' }).input(adminBackupListInput).output(adminBackupListOutputDto),
+  create: defineMutation({ access: 'admin', requestTimeoutMs: 30 * 60_000 })
     .input(adminBackupCreateInput)
     .output(adminBackupCreateOutputDto),
-  restore: defineMutation({ requestTimeoutMs: 30 * 60_000 })
+  restore: defineMutation({ access: 'admin', requestTimeoutMs: 30 * 60_000 })
     .input(adminBackupRestoreInput)
     .output(adminBackupRestoreOutputDto),
-  delete: defineMutation().input(adminBackupDeleteInput).output(successDto),
-  restoreStatus: defineQuery().output(restoreJobStatusDto),
-  restoreProgress: defineQuery().output(restoreProgressDto),
+  delete: defineMutation({ access: 'admin' }).input(adminBackupDeleteInput).output(successDto),
+  restoreStatus: defineQuery({ access: 'admin' }).output(restoreJobStatusDto),
+  restoreProgress: defineQuery({ access: 'admin' }).output(restoreProgressDto),
   uploadRestoreDecrypt: defineMutation({
+    access: 'admin',
     requestTimeoutMs: 30 * 60_000,
     requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
   })
     .input(adminBackupUploadRestoreDecryptInput)
     .output(adminBackupUploadRestoreDecryptOutputDto),
   uploadRestore: defineMutation({
+    access: 'admin',
     requestTimeoutMs: 30 * 60_000,
     requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
   })
     .input(adminBackupUploadRestoreInput)
     .output(adminBackupUploadRestoreOutputDto),
-  download: defineQuery({ csrfExempt: true }).input(adminBackupDownloadInput).output(adminBackupDownloadOutput),
+  download: defineQuery({ access: 'admin', csrfExempt: true })
+    .input(adminBackupDownloadInput)
+    .output(adminBackupDownloadOutput),
 }

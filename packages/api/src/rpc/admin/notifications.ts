@@ -8,7 +8,7 @@ import {
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminNotificationsContract = {
-  sendDirect: defineMutation().input(adminSendDirectInput).output(adminSendOutput),
-  sendBroadcast: defineMutation().input(adminSendBroadcastInput).output(adminSendOutput),
-  recall: defineMutation().input(adminRecallNotificationInput).output(adminRecallNotificationOutput),
+  sendDirect: defineMutation({ access: 'admin' }).input(adminSendDirectInput).output(adminSendOutput),
+  sendBroadcast: defineMutation({ access: 'admin' }).input(adminSendBroadcastInput).output(adminSendOutput),
+  recall: defineMutation({ access: 'admin' }).input(adminRecallNotificationInput).output(adminRecallNotificationOutput),
 }

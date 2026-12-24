@@ -2,6 +2,6 @@ import { feedOutputSchema, feedScopeInputSchema } from '@kobato/api/contracts/pu
 import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const feedsContract = {
-  rss: defineQuery({ publicRead: true }).input(feedScopeInputSchema).output(feedOutputSchema),
-  atom: defineQuery({ publicRead: true }).input(feedScopeInputSchema).output(feedOutputSchema),
+  rss: defineQuery({ access: 'public', publicRead: true }).input(feedScopeInputSchema).output(feedOutputSchema),
+  atom: defineQuery({ access: 'public', publicRead: true }).input(feedScopeInputSchema).output(feedOutputSchema),
 }

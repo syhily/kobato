@@ -7,8 +7,9 @@ import {
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminBrandingContract = {
-  clear: defineMutation().input(adminBrandingClearInput).output(adminBrandingClearOutputDto),
+  clear: defineMutation({ access: 'admin' }).input(adminBrandingClearInput).output(adminBrandingClearOutputDto),
   upload: defineMutation({
+    access: 'admin',
     requestTimeoutMs: 30 * 60_000,
     requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
   })

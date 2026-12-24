@@ -19,16 +19,22 @@ import { successDto } from '@kobato/api/contracts/primitives'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const accountSelfContract = {
-  profile: defineQuery().output(accountProfileOutputSchema),
-  sessions: defineQuery().output(accountSessionsOutputSchema),
-  updateProfile: defineMutation().input(accountUpdateProfileInput).output(accountUpdateProfileOutputSchema),
-  updatePassword: defineMutation().input(accountUpdatePasswordInput).output(successDto),
-  revokeSession: defineMutation().input(accountRevokeSessionInput).output(accountRevokeSessionOutputSchema),
-  passkeyList: defineQuery().output(accountPasskeyListOutputSchema),
-  passkeyRegisterBegin: defineMutation()
+  profile: defineQuery({ access: 'authenticated' }).output(accountProfileOutputSchema),
+  sessions: defineQuery({ access: 'authenticated' }).output(accountSessionsOutputSchema),
+  updateProfile: defineMutation({ access: 'authenticated' })
+    .input(accountUpdateProfileInput)
+    .output(accountUpdateProfileOutputSchema),
+  updatePassword: defineMutation({ access: 'authenticated' }).input(accountUpdatePasswordInput).output(successDto),
+  revokeSession: defineMutation({ access: 'authenticated' })
+    .input(accountRevokeSessionInput)
+    .output(accountRevokeSessionOutputSchema),
+  passkeyList: defineQuery({ access: 'authenticated' }).output(accountPasskeyListOutputSchema),
+  passkeyRegisterBegin: defineMutation({ access: 'authenticated' })
     .input(accountPasskeyRegisterBeginInput)
     .output(accountPasskeyRegisterBeginOutputSchema),
-  passkeyRegisterFinish: defineMutation().input(accountPasskeyRegisterFinishInput).output(successDto),
-  passkeyDelete: defineMutation().input(accountPasskeyDeleteInput).output(successDto),
-  setLoginMethod: defineMutation().input(accountSetLoginMethodInput).output(successDto),
+  passkeyRegisterFinish: defineMutation({ access: 'authenticated' })
+    .input(accountPasskeyRegisterFinishInput)
+    .output(successDto),
+  passkeyDelete: defineMutation({ access: 'authenticated' }).input(accountPasskeyDeleteInput).output(successDto),
+  setLoginMethod: defineMutation({ access: 'authenticated' }).input(accountSetLoginMethodInput).output(successDto),
 }

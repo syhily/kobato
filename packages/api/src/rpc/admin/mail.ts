@@ -2,5 +2,5 @@ import { adminMailSendTestInput, adminMailSendTestOutputDto } from '@kobato/api/
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const adminMailContract = {
-  sendTest: defineMutation().input(adminMailSendTestInput).output(adminMailSendTestOutputDto),
+  sendTest: defineMutation({ access: 'admin' }).input(adminMailSendTestInput).output(adminMailSendTestOutputDto),
 }

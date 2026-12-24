@@ -15,12 +15,16 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const commentsAuthedContract = {
-  loadMine: defineQuery().input(commentLoadMineInputSchema).output(commentLoadMineOutputSchema),
-  searchMineEntities: defineQuery()
+  loadMine: defineQuery({ access: 'authenticated' })
+    .input(commentLoadMineInputSchema)
+    .output(commentLoadMineOutputSchema),
+  searchMineEntities: defineQuery({ access: 'authenticated' })
     .input(commentSearchMineEntitiesInputSchema)
     .output(commentSearchMineEntitiesOutputSchema),
-  myCounts: defineQuery().output(commentsMyCountsOutputSchema),
-  resolveEntity: defineQuery().input(commentsResolveEntityInputSchema).output(commentsResolveEntityOutputSchema),
+  myCounts: defineQuery({ access: 'authenticated' }).output(commentsMyCountsOutputSchema),
+  resolveEntity: defineQuery({ access: 'authenticated' })
+    .input(commentsResolveEntityInputSchema)
+    .output(commentsResolveEntityOutputSchema),
   updateOwn: defineMutation({ access: 'authenticated' })
     .input(commentUpdateOwnInputSchema)
     .output(ownCommentMutationDto),

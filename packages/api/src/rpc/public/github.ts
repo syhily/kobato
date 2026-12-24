@@ -2,6 +2,6 @@ import { githubAvatarOutputSchema, githubReleaseOutputSchema } from '@kobato/api
 import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const githubContract = {
-  avatar: defineQuery({ publicRead: true }).output(githubAvatarOutputSchema),
-  release: defineQuery({ publicRead: true }).output(githubReleaseOutputSchema),
+  avatar: defineQuery({ access: 'public', publicRead: true }).output(githubAvatarOutputSchema),
+  release: defineQuery({ access: 'public', publicRead: true }).output(githubReleaseOutputSchema),
 }

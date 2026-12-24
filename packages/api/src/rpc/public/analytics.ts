@@ -5,6 +5,7 @@ export const PUBLIC_ANALYTICS_RECORD_DEVICE_ENV_RPC_PATH = '/rpc/public/analytic
 
 export const publicAnalyticsContract = {
   recordDeviceEnv: defineMutation({
+    access: 'public',
     csrfExempt: true,
     requestBodyLimit: { maxBytes: 4 * 1024, messageKey: 'error.api.payloadTooLarge' },
     telemetryExcluded: true,

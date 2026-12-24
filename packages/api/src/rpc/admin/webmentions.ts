@@ -11,10 +11,12 @@ import { voidOutput } from '@kobato/api/contracts/primitives'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminWebmentionsContract = {
-  loadAll: defineQuery().input(adminWebmentionListSchema).output(adminWebmentionsLoadAllOutputDto),
-  approve: defineMutation().input(adminWebmentionIdInput).output(voidOutput),
-  reject: defineMutation().input(adminWebmentionIdInput).output(voidOutput),
-  reverify: defineMutation().input(adminWebmentionIdInput).output(adminWebmentionDto),
-  outbox: defineQuery().input(adminWebmentionOutboxListSchema).output(adminWebmentionOutboxOutputDto),
-  pendingCount: defineQuery().output(adminWebmentionsPendingCountOutputSchema),
+  loadAll: defineQuery({ access: 'admin' }).input(adminWebmentionListSchema).output(adminWebmentionsLoadAllOutputDto),
+  approve: defineMutation({ access: 'admin' }).input(adminWebmentionIdInput).output(voidOutput),
+  reject: defineMutation({ access: 'admin' }).input(adminWebmentionIdInput).output(voidOutput),
+  reverify: defineMutation({ access: 'admin' }).input(adminWebmentionIdInput).output(adminWebmentionDto),
+  outbox: defineQuery({ access: 'admin' })
+    .input(adminWebmentionOutboxListSchema)
+    .output(adminWebmentionOutboxOutputDto),
+  pendingCount: defineQuery({ access: 'admin' }).output(adminWebmentionsPendingCountOutputSchema),
 }

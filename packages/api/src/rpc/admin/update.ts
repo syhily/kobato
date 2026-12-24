@@ -9,7 +9,7 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminUpdateContract = {
-  check: defineQuery().input(adminUpdateCheckInput).output(updateCheckResultDto),
-  start: defineMutation().input(adminUpdateApplyInput).output(adminUpdateApplyOutputDto),
-  status: defineQuery().input(adminUpdateStatusInput).output(updateJobStatusDto),
+  check: defineQuery({ access: 'admin' }).input(adminUpdateCheckInput).output(updateCheckResultDto),
+  start: defineMutation({ access: 'admin' }).input(adminUpdateApplyInput).output(adminUpdateApplyOutputDto),
+  status: defineQuery({ access: 'admin' }).input(adminUpdateStatusInput).output(updateJobStatusDto),
 }

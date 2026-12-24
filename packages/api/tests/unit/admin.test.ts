@@ -277,7 +277,7 @@ import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import { adminUsersContract } from '@kobato/api/rpc/admin/users'
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
-import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
+import { getKobatoMeta, httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
 import {
   type AnyProcedureContract,
   type InferContractRouterInputs,
@@ -759,13 +759,15 @@ describe('admin realtime event iterator contract', () => {
 
 describe('revisionContract factory', () => {
   it('mounts the shared save pair with POST mutations and shared schemas', () => {
-    const posts = revisionContract()
-    const pages = revisionContract()
+    const posts = revisionContract('author')
+    const pages = revisionContract('admin')
     for (const proc of [posts.saveDraft, posts.publishLatest, pages.saveDraft, pages.publishLatest]) {
       expect(httpMethodOfProcedure(proc)).toBe('POST')
       expect(proc['~orpc'].inputSchemas![0]).toBe(saveBodyInput)
       expect(proc['~orpc'].outputSchemas![0]).toBe(saveResultOutput)
     }
+    expect(getKobatoMeta(posts.saveDraft)?.access).toBe('author')
+    expect(getKobatoMeta(pages.saveDraft)?.access).toBe('admin')
   })
 
   it('infers shared save input and output types from schemas', () => {
@@ -789,7 +791,7 @@ describe('contentEntityContract factory', () => {
   }
 
   it('declares the shared entity verbs with the right methods and schemas', () => {
-    const verbs = contentEntityContract(schemas)
+    const verbs = contentEntityContract(schemas, 'author')
     expect(httpMethodOfProcedure(verbs.delete)).toBe('POST')
     expect(httpMethodOfProcedure(verbs.restore)).toBe('POST')
     expect(httpMethodOfProcedure(verbs.unpublish)).toBe('POST')

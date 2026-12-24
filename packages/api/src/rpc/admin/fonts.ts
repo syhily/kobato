@@ -13,16 +13,18 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminFontsContract = {
-  list: defineQuery().input(adminFontsListInput).output(listFontsOutputDto),
-  delete: defineMutation().input(adminFontDeleteInput).output(adminFontDeleteOutputDto),
-  setSlot: defineMutation().input(setFontSlotInputDto).output(adminFontSetSlotOutputDto),
+  list: defineQuery({ access: 'admin' }).input(adminFontsListInput).output(listFontsOutputDto),
+  delete: defineMutation({ access: 'admin' }).input(adminFontDeleteInput).output(adminFontDeleteOutputDto),
+  setSlot: defineMutation({ access: 'admin' }).input(setFontSlotInputDto).output(adminFontSetSlotOutputDto),
   upload: defineMutation({
+    access: 'admin',
     requestTimeoutMs: 30 * 60_000,
     requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
   })
     .input(adminFontUploadInput)
     .output(adminFontUploadOutputDto),
   uploadCanvas: defineMutation({
+    access: 'admin',
     requestTimeoutMs: 30 * 60_000,
     requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
   })

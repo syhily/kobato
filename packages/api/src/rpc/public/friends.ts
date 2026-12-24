@@ -2,5 +2,5 @@ import { friendsApplyOutputSchema, applyFriendSchema } from '@kobato/api/contrac
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const friendsContract = {
-  submit: defineMutation().input(applyFriendSchema).output(friendsApplyOutputSchema),
+  submit: defineMutation({ access: 'public' }).input(applyFriendSchema).output(friendsApplyOutputSchema),
 }

@@ -7,6 +7,6 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminCacheContract = {
-  getStats: defineQuery().input(adminCacheGetStatsInput).output(adminCacheStatsDto),
-  clear: defineMutation().input(adminCacheClearInput).output(clearCacheResultDto),
+  getStats: defineQuery({ access: 'admin' }).input(adminCacheGetStatsInput).output(adminCacheStatsDto),
+  clear: defineMutation({ access: 'admin' }).input(adminCacheClearInput).output(clearCacheResultDto),
 }

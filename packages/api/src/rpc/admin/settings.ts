@@ -6,6 +6,6 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminSettingsContract = {
-  update: defineMutation().input(adminSettingsUpdateInput).output(adminSettingsUpdateOutput),
-  bootstrap: defineQuery().output(adminSettingsBootstrapOutputSchema),
+  update: defineMutation({ access: 'admin' }).input(adminSettingsUpdateInput).output(adminSettingsUpdateOutput),
+  bootstrap: defineQuery({ access: 'admin' }).output(adminSettingsBootstrapOutputSchema),
 }

@@ -2,5 +2,7 @@ import { storageObjectInputSchema, storageObjectOutputSchema } from '@kobato/api
 import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const storageContract = {
-  object: defineQuery({ publicRead: true }).input(storageObjectInputSchema).output(storageObjectOutputSchema),
+  object: defineQuery({ access: 'public', publicRead: true })
+    .input(storageObjectInputSchema)
+    .output(storageObjectOutputSchema),
 }

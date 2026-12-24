@@ -7,7 +7,7 @@ import {
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const newsletterContract = {
-  subscribe: defineMutation().input(newsletterSubscribeSchema).output(newsletterOkOutputSchema),
-  confirm: defineMutation().input(newsletterConfirmSchema).output(newsletterOkOutputSchema),
-  unsubscribe: defineMutation().input(newsletterUnsubscribeSchema).output(newsletterOkOutputSchema),
+  subscribe: defineMutation({ access: 'public' }).input(newsletterSubscribeSchema).output(newsletterOkOutputSchema),
+  confirm: defineMutation({ access: 'public' }).input(newsletterConfirmSchema).output(newsletterOkOutputSchema),
+  unsubscribe: defineMutation({ access: 'public' }).input(newsletterUnsubscribeSchema).output(newsletterOkOutputSchema),
 }

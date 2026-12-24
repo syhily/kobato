@@ -9,9 +9,11 @@ import {
 import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const imagesContract = {
-  resolveThumbhash: defineQuery({ publicRead: true })
+  resolveThumbhash: defineQuery({ access: 'public', publicRead: true })
     .input(imageResolveThumbhashInputSchema)
     .output(imageResolveThumbhashOutputSchema),
-  og: defineQuery({ publicRead: true }).input(ogImageInputSchema).output(ogImageOutputSchema),
-  calendar: defineQuery({ publicRead: true }).input(calendarImageInputSchema).output(calendarImageOutputSchema),
+  og: defineQuery({ access: 'public', publicRead: true }).input(ogImageInputSchema).output(ogImageOutputSchema),
+  calendar: defineQuery({ access: 'public', publicRead: true })
+    .input(calendarImageInputSchema)
+    .output(calendarImageOutputSchema),
 }

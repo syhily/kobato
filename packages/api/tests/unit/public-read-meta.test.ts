@@ -85,7 +85,11 @@ describe('publicRead metadata on the contract tree', () => {
   })
 
   it('reads declared meta through getKobatoMeta', () => {
-    expect(getKobatoMeta(publicContract.content.home)).toEqual({ publicRead: true, httpMethod: 'GET' })
-    expect(getKobatoMeta(publicContract.comments.edit)).toEqual({ httpMethod: 'POST' })
+    expect(getKobatoMeta(publicContract.content.home)).toEqual({
+      access: 'public',
+      publicRead: true,
+      httpMethod: 'GET',
+    })
+    expect(getKobatoMeta(publicContract.comments.edit)).toEqual({ access: 'public', httpMethod: 'POST' })
   })
 })

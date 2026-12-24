@@ -3,6 +3,8 @@ import { passkeyAuthBeginInputSchema, passkeyAuthBeginOutputSchema } from '@koba
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 
 export const passkeyContract = {
-  authBegin: defineMutation().input(passkeyAuthBeginInputSchema).output(passkeyAuthBeginOutputSchema),
-  authFinish: defineMutation().input(passkeyAuthFinishInput).output(authFlowOutputSchema),
+  authBegin: defineMutation({ access: 'public' })
+    .input(passkeyAuthBeginInputSchema)
+    .output(passkeyAuthBeginOutputSchema),
+  authFinish: defineMutation({ access: 'public' }).input(passkeyAuthFinishInput).output(authFlowOutputSchema),
 }

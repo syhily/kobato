@@ -22,17 +22,23 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminCommentsContract = {
-  approve: defineMutation().input(adminCommentIdInput).output(voidOutput),
-  delete: defineMutation().input(adminCommentIdInput).output(voidOutput),
-  edit: defineMutation().input(adminCommentEditInput).output(ownCommentMutationDto),
+  approve: defineMutation({ access: 'admin' }).input(adminCommentIdInput).output(voidOutput),
+  delete: defineMutation({ access: 'admin' }).input(adminCommentIdInput).output(voidOutput),
+  edit: defineMutation({ access: 'admin' }).input(adminCommentEditInput).output(ownCommentMutationDto),
   getRaw: defineQuery({ access: 'admin' }).input(commentRidSchema).output(commentGetRawOutputSchema),
-  loadAll: defineQuery().input(adminCommentsLoadAllInput).output(adminCommentsLoadAllOutputDto),
-  searchPages: defineQuery().input(adminCommentFilterAutocompleteInput).output(adminCommentSearchPagesOutputDto),
-  searchAuthors: defineQuery().input(adminCommentFilterAutocompleteInput).output(adminCommentSearchAuthorsOutputDto),
-  approveCommentDeletion: defineMutation()
+  loadAll: defineQuery({ access: 'admin' }).input(adminCommentsLoadAllInput).output(adminCommentsLoadAllOutputDto),
+  searchPages: defineQuery({ access: 'admin' })
+    .input(adminCommentFilterAutocompleteInput)
+    .output(adminCommentSearchPagesOutputDto),
+  searchAuthors: defineQuery({ access: 'admin' })
+    .input(adminCommentFilterAutocompleteInput)
+    .output(adminCommentSearchAuthorsOutputDto),
+  approveCommentDeletion: defineMutation({ access: 'admin' })
     .input(adminCommentApproveDeletionInput)
     .output(adminCommentApproveDeletionOutputDto),
-  listPendingDashboard: defineQuery().input(adminCommentsPendingDashboardInput).output(adminPendingDashboardDto),
-  pendingCount: defineQuery().output(adminCommentsPendingCountOutputSchema),
-  probeAvatarMirrors: defineQuery().output(adminAvatarMirrorProbeOutputDto),
+  listPendingDashboard: defineQuery({ access: 'admin' })
+    .input(adminCommentsPendingDashboardInput)
+    .output(adminPendingDashboardDto),
+  pendingCount: defineQuery({ access: 'admin' }).output(adminCommentsPendingCountOutputSchema),
+  probeAvatarMirrors: defineQuery({ access: 'admin' }).output(adminAvatarMirrorProbeOutputDto),
 }

@@ -7,10 +7,11 @@ import {
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const publicObservabilityContract = {
-  rumStatus: defineQuery({ publicRead: true, installGateExempt: true, telemetryExcluded: true })
+  rumStatus: defineQuery({ access: 'public', publicRead: true, installGateExempt: true, telemetryExcluded: true })
     .input(publicRumStatusInputSchema)
     .output(publicRumStatusOutputSchema),
   rumIntake: defineMutation({
+    access: 'public',
     csrfExempt: true,
     installGateExempt: true,
     telemetryExcluded: true,

@@ -17,14 +17,18 @@ import { asyncIteratorObject } from '@orpc/contract'
 import z from 'zod'
 
 export const analyticsContract = {
-  counters: defineQuery().input(analyticsQuerySchema).output(countersDto),
-  views: defineQuery().input(analyticsQuerySchema).output(viewsDto),
-  heatmap: defineQuery().input(analyticsQuerySchema).output(analyticsHeatmapOutputSchema),
-  metrics: defineQuery().input(analyticsMetricsInputSchema).output(analyticsMetricsOutputSchema),
-  export: defineQuery().input(analyticsQuerySchema).output(analyticsExportOutputSchema),
-  overview: defineQuery().input(adminAnalyticsSearchInputSchema).output(adminAnalyticsOverviewOutputSchema),
-  mentions: defineQuery().input(adminAnalyticsSearchInputSchema).output(adminAnalyticsMentionsOutputSchema),
-  events: defineQuery({ telemetryExcluded: true })
+  counters: defineQuery({ access: 'admin' }).input(analyticsQuerySchema).output(countersDto),
+  views: defineQuery({ access: 'admin' }).input(analyticsQuerySchema).output(viewsDto),
+  heatmap: defineQuery({ access: 'admin' }).input(analyticsQuerySchema).output(analyticsHeatmapOutputSchema),
+  metrics: defineQuery({ access: 'admin' }).input(analyticsMetricsInputSchema).output(analyticsMetricsOutputSchema),
+  export: defineQuery({ access: 'admin' }).input(analyticsQuerySchema).output(analyticsExportOutputSchema),
+  overview: defineQuery({ access: 'admin' })
+    .input(adminAnalyticsSearchInputSchema)
+    .output(adminAnalyticsOverviewOutputSchema),
+  mentions: defineQuery({ access: 'admin' })
+    .input(adminAnalyticsSearchInputSchema)
+    .output(adminAnalyticsMentionsOutputSchema),
+  events: defineQuery({ access: 'admin', telemetryExcluded: true })
     .input(adminAnalyticsEventsInputSchema)
     .output(asyncIteratorObject(z.array(realtimeEventDto))),
 }

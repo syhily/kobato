@@ -53,6 +53,7 @@ describe('install-gate and telemetry metadata', () => {
 
   it('composes independent metadata on RUM status instead of splitting declarations', () => {
     expect(getKobatoMeta(apiContract.public.observability.rumStatus)).toEqual({
+      access: 'public',
       publicRead: true,
       installGateExempt: true,
       telemetryExcluded: true,

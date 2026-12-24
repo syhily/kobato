@@ -2,5 +2,5 @@ import { musicGetInputSchema, musicGetOutputSchema } from '@kobato/api/contracts
 import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const musicContract = {
-  get: defineQuery({ publicRead: true }).input(musicGetInputSchema).output(musicGetOutputSchema),
+  get: defineQuery({ access: 'public', publicRead: true }).input(musicGetInputSchema).output(musicGetOutputSchema),
 }

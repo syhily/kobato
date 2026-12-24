@@ -2,5 +2,7 @@ import { embeddedFontInputSchema, embeddedFontOutputSchema } from '@kobato/api/c
 import { defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const fontsContract = {
-  embedded: defineQuery({ publicRead: true }).input(embeddedFontInputSchema).output(embeddedFontOutputSchema),
+  embedded: defineQuery({ access: 'public', publicRead: true })
+    .input(embeddedFontInputSchema)
+    .output(embeddedFontOutputSchema),
 }
