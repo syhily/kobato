@@ -40,7 +40,7 @@ export async function searchPipeline(
   const pageNum = parsedPage
   const pageSize = requireSettingsSection('content', settings).pagination.search
   const { hits, page, totalPages } = await searchPosts(db, query, pageSize, (pageNum - 1) * pageSize)
-  if (auditContext !== undefined && query.length > 0 && query.length <= SEARCH_KEYWORD_MAX_LENGTH) {
+  if (auditContext !== undefined && query.length <= SEARCH_KEYWORD_MAX_LENGTH) {
     recordAuditEventFromContext(auditContext, {
       action: 'search',
       resourceType: 'search',

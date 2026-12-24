@@ -32,6 +32,29 @@ interface ListingPageRequest {
   offset: number
 }
 
+type ListingExtraSource<TExtra> =
+  | { computeExtra: (args: ListingExtraArgs) => Promise<TExtra> | TExtra; extra?: never }
+  | { computeExtra?: undefined; extra: TExtra }
+
+type ListingPipelineOptions<TExtra> = ListingExtraSource<TExtra> & {
+  rawNum: string | undefined
+  totalPosts: number
+  fetchPage: (request: ListingPageRequest) => Promise<ListingPostCard[]>
+  rootPath: string
+  title?: string
+  description?: string
+  locale: AppLocale
+  settings: BlogSettingsBundle | null
+  pageSize?: number
+  mergeTailWhenLessThan?: number
+  forceNoindex?: boolean
+  metadata?: ListingMetadataFlags
+  seoMode?: ListingSeoMode
+  feedLinks?: FeedLinkOptions
+  ogImageUrl?: string
+  allowEmpty?: boolean
+}
+
 function calculateTotalPages(postCount: number, pageSize: number, mergeTailThreshold: number): number {
   const naturalTotalPage = Math.ceil(postCount / pageSize)
   if (mergeTailThreshold <= 0 || naturalTotalPage < 2) {
@@ -46,7 +69,10 @@ function calculateTotalPages(postCount: number, pageSize: number, mergeTailThres
 
 export async function listingPipeline<TExtra = undefined>(
   db: Database,
-  {
+  options: ListingPipelineOptions<TExtra>,
+): Promise<ListingPageLoaderData<TExtra> | ContentRedirectSignal> {
+  const listingNowIso = new Date().toISOString()
+  const {
     rawNum,
     totalPosts,
     fetchPage,
@@ -62,31 +88,8 @@ export async function listingPipeline<TExtra = undefined>(
     seoMode = 'always',
     feedLinks,
     ogImageUrl,
-    computeExtra,
-    extra,
     allowEmpty,
-  }: {
-    rawNum: string | undefined
-    totalPosts: number
-    fetchPage: (request: ListingPageRequest) => Promise<ListingPostCard[]>
-    rootPath: string
-    title?: string
-    description?: string
-    locale: AppLocale
-    settings: BlogSettingsBundle | null
-    pageSize?: number
-    mergeTailWhenLessThan?: number
-    forceNoindex?: boolean
-    metadata?: ListingMetadataFlags
-    seoMode?: ListingSeoMode
-    feedLinks?: FeedLinkOptions
-    ogImageUrl?: string
-    computeExtra?: (args: ListingExtraArgs) => Promise<TExtra> | TExtra
-    extra?: TExtra
-    allowEmpty?: boolean
-  },
-): Promise<ListingPageLoaderData<TExtra> | ContentRedirectSignal> {
-  const listingNowIso = new Date().toISOString()
+  } = options
   const parsedPage = parseListingPage(rawNum, rootPath)
   if (isContentRedirectSignal(parsedPage)) {
     return parsedPage
@@ -115,7 +118,9 @@ export async function listingPipeline<TExtra = undefined>(
   })
 
   const resolvedExtra: TExtra =
-    computeExtra !== undefined ? await computeExtra({ resolvedPosts, pageNum, totalPage }) : extra!
+    options.computeExtra !== undefined
+      ? await options.computeExtra({ resolvedPosts, pageNum, totalPage })
+      : options.extra
 
   const seo =
     seoMode === 'skip-on-first-page' && pageNum === 1

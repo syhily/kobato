@@ -491,8 +491,8 @@ describe('tus wire — client disconnect', () => {
       body: stream,
       signal: controller.signal,
     })
-    for (let guard = 0; guard < 200 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
-      await vi.advanceTimersByTimeAsync(0)
+    for (let guard = 0; guard < 500 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
+      await vi.advanceTimersByTimeAsync(1)
     }
     controller.abort(new Error('client went away'))
 
@@ -526,8 +526,8 @@ describe('tus wire — append idle timeout', () => {
       }),
       body: stream,
     })
-    for (let guard = 0; guard < 200 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
-      await vi.advanceTimersByTimeAsync(0)
+    for (let guard = 0; guard < 500 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
+      await vi.advanceTimersByTimeAsync(1)
     }
     await vi.advanceTimersByTimeAsync(60_000)
 

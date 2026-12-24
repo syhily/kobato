@@ -47,7 +47,7 @@ import { loadHomeData } from '@kobato/server/http/pipelines/home'
 import { listingPipeline } from '@kobato/server/http/pipelines/listing'
 import { loadPagePreview } from '@kobato/server/http/pipelines/page-preview'
 import { loadPostPreview } from '@kobato/server/http/pipelines/post-detail'
-import { servePublicDetailRead, servePublicRead } from '@kobato/server/http/pipelines/public-read'
+import { servePublicRead } from '@kobato/server/http/pipelines/public-read'
 import { searchPipeline } from '@kobato/server/http/pipelines/search'
 import { selectSidebarTags, sidebarSelection } from '@kobato/server/http/pipelines/sidebar-select'
 import { DETAIL_READ_CACHE, rpcReadCache, LISTING_READ_CACHE } from '@kobato/server/http/rpc-cache'
@@ -174,11 +174,11 @@ async function scopedPostsListing({
 }
 
 const home = impl.home.handler(async ({ input, context }) => {
-  return servePublicDetailRead(
+  return servePublicRead(
     context,
     input.ifNoneMatch,
-    () =>
-      rpcReadCache(
+    async () => {
+      const listing = await rpcReadCache(
         context,
         'listing',
         ['content.home', input.num ?? null],
@@ -193,20 +193,24 @@ const home = impl.home.handler(async ({ input, context }) => {
             revision: context.localization.revisions.listing,
           }),
         cachedHomeListingSchema,
-      ),
-    (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
-    (value, etag) => ({ kind: 'ok', etag, listing: value }),
+      )
+      if (isContentRedirectSignal(listing)) {
+        return listing
+      }
+      return { etag: listingEtagFor(context, listing), target: null, payload: listing }
+    },
+    (listing, etag) => ({ kind: 'ok', etag, listing }),
   )
 })
 
 const postsList = impl.posts.list.handler(async ({ input, context }) => {
   const db = context.db
 
-  return servePublicDetailRead(
+  return servePublicRead(
     context,
     input.ifNoneMatch,
-    () =>
-      rpcReadCache(
+    async () => {
+      const listing = await rpcReadCache(
         context,
         'listing',
         ['content.posts.list', input.scope.type, input.scope.slug, input.num ?? null],
@@ -248,9 +252,13 @@ const postsList = impl.posts.list.handler(async ({ input, context }) => {
           })
         },
         cachedScopedListingSchema,
-      ),
-    (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
-    (value, etag) => ({ kind: 'ok', etag, listing: value }),
+      )
+      if (isContentRedirectSignal(listing)) {
+        return listing
+      }
+      return { etag: listingEtagFor(context, listing), target: null, payload: listing }
+    },
+    (listing, etag) => ({ kind: 'ok', etag, listing }),
   )
 })
 
@@ -260,28 +268,32 @@ const search = impl.use(resourceRateLimit).search.handler(async ({ input, contex
     clientAddress: context.clientAddress,
     requestFacts: context.requestFacts,
   }
-  return servePublicDetailRead(
+  return servePublicRead(
     context,
     input.ifNoneMatch,
-    () =>
-      searchPipeline(context.db, {
+    async () => {
+      const listing = await searchPipeline(context.db, {
         keyword: input.keyword,
         num: input.num,
         locale: context.localization.locale,
         settings: context.settings,
         auditContext,
-      }),
-    (listing) => ({ etag: listingEtagFor(context, listing), target: null, value: listing }),
-    (value, etag) => ({ kind: 'ok', etag, listing: value }),
+      })
+      if (isContentRedirectSignal(listing)) {
+        return listing
+      }
+      return { etag: listingEtagFor(context, listing), target: null, payload: listing }
+    },
+    (listing, etag) => ({ kind: 'ok', etag, listing }),
   )
 })
 
-const categoriesList = impl.categories.list.handler(async ({ input, context }) => {
-  return servePublicRead(
+const categoriesList = impl.categories.list.handler(async ({ input, context }) =>
+  servePublicRead(
     context,
     input.ifNoneMatch,
-    () =>
-      rpcReadCache(
+    async () => {
+      const payload = await rpcReadCache(
         context,
         'listing',
         ['content.categories.list'],
@@ -290,18 +302,19 @@ const categoriesList = impl.categories.list.handler(async ({ input, context }) =
           categories: await listAllCategories(context.db),
         }),
         categoriesListPayloadSchema,
-      ),
-    (payload) => ({ etag: listingEtagFor(context, payload), target: null, value: payload }),
+      )
+      return { etag: listingEtagFor(context, payload), target: null, payload }
+    },
     (value, etag) => ({ kind: 'ok', etag, payload: value }),
-  )
-})
+  ),
+)
 
-const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, context }) => {
-  return servePublicRead(
+const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, context }) =>
+  servePublicRead(
     context,
     input.ifNoneMatch,
-    () =>
-      rpcReadCache(
+    async () => {
+      const payload = await rpcReadCache(
         context,
         'listing',
         ['content.archives'],
@@ -321,11 +334,12 @@ const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, co
           return { resolvedPosts, listingNowIso }
         },
         archivesPayloadSchema,
-      ),
-    (payload) => ({ etag: listingEtagFor(context, payload), target: null, value: payload }),
+      )
+      return { etag: listingEtagFor(context, payload), target: null, payload }
+    },
     (value, etag) => ({ kind: 'ok', etag, payload: value }),
-  )
-})
+  ),
+)
 
 interface CachedDetailEntry<T> {
   etag: string | null
@@ -390,11 +404,11 @@ async function loadPostDetailEntry(
         })
       : null
 
-  return { etag, payload, target }
+  return { etag, target, payload }
 }
 
 const postBySlug = impl.posts.bySlug.handler(async ({ input, context }) => {
-  return servePublicDetailRead(
+  return servePublicRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -406,8 +420,7 @@ const postBySlug = impl.posts.bySlug.handler(async ({ input, context }) => {
         () => loadPostDetailEntry(context, input.slug),
         cachedPostDetailSchema,
       ),
-    (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
-    (value, etag) => ({ kind: 'ok', etag, payload: value }),
+    (payload, etag) => ({ kind: 'ok', etag, payload }),
   )
 })
 
@@ -456,11 +469,11 @@ async function loadPageDetailEntry(
         })
       : null
 
-  return { etag, payload, target }
+  return { etag, target, payload }
 }
 
 const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
-  return servePublicDetailRead(
+  return servePublicRead(
     context,
     input.ifNoneMatch,
     () =>
@@ -472,8 +485,7 @@ const pageBySlug = impl.pages.bySlug.handler(async ({ input, context }) => {
         () => loadPageDetailEntry(context, input.slug, input.draft === true),
         cachedPageDetailSchema,
       ),
-    (entry) => ({ etag: entry.etag, target: entry.target, value: entry.payload }),
-    (value, etag) => ({ kind: 'ok', etag, payload: value }),
+    (payload, etag) => ({ kind: 'ok', etag, payload }),
   )
 })
 
