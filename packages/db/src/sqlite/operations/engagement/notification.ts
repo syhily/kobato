@@ -81,15 +81,7 @@ export interface InboxFilters {
   limit: number
 }
 
-export async function listNotificationsForUser(
-  db: Database,
-  userId: number,
-  filters: InboxFilters,
-): Promise<NotificationInboxRow[]> {
-  return notificationInboxQuery(db, userId, filters)
-}
-
-export function notificationInboxQuery(db: Database, userId: number, filters: InboxFilters) {
+export function buildNotificationInboxQuery(db: Database, userId: number, filters: InboxFilters) {
   const conditions: SQL[] = [eq(notificationRecipient.userId, userId), isNull(notification.recalledAt)]
   if (filters.kinds !== undefined) {
     conditions.push(inArray(notification.kind, [...filters.kinds]))
@@ -107,6 +99,14 @@ export function notificationInboxQuery(db: Database, userId: number, filters: In
     .where(and(...conditions))
     .orderBy(desc(notificationRecipient.notificationId))
     .limit(filters.limit)
+}
+
+export async function notificationInboxQuery(
+  db: Database,
+  userId: number,
+  filters: InboxFilters,
+): Promise<NotificationInboxRow[]> {
+  return buildNotificationInboxQuery(db, userId, filters)
 }
 
 export function countUnreadNotifications(db: Database, userId: number): number {

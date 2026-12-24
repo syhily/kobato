@@ -16,8 +16,8 @@ import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import {
   createNotificationWithRecipients,
   findNotificationById,
-  listNotificationsForUser,
   listThreadNotifications,
+  notificationInboxQuery,
   recallNotification,
   type NewNotificationRow,
 } from '@kobato/db/sqlite/operations/engagement/notification'
@@ -175,7 +175,7 @@ export async function listInbox(
       : input.tab === 'announce'
         ? (['admin', 'broadcast'] as const)
         : undefined
-  const rows = await listNotificationsForUser(db, userId, {
+  const rows = await notificationInboxQuery(db, userId, {
     kinds,
     unreadOnly: input.tab === 'unread',
     cursorId: input.cursor,
@@ -271,33 +271,21 @@ export async function replyToThread(
   if (!canReplyInThread(root, viewer)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('notifications.error.notReplyable'))
   }
+  let recipients: number[]
+  let readRecipientIds: number[] | undefined
   if (root.kind === 'broadcast') {
-    const recipients = listRecipientUserIds(db, { adminsOnly: true })
+    recipients = listRecipientUserIds(db, { adminsOnly: true })
     if (recipients.length === 0) {
       throw new DomainError('BAD_REQUEST', descriptorFor('notifications.error.noAdminRecipients'))
     }
-    const row = createAndFanOut(
-      db,
-      { kind: 'direct', senderId: userId, replyable: true, title: root.title, body: input.body },
-      [...recipients, userId],
-      { readRecipientIds: [userId] },
-    )
-    queueNotificationEmail(db, row, recipients)
-    return {
-      message: {
-        id: String(row.id),
-        body: row.body,
-        sender: { id: viewer.id, name: viewer.name },
-        mine: true,
-        createdAt: row.createdAt.toISOString(),
-      },
-      threadId: row.threadId,
+    readRecipientIds = [userId]
+  } else {
+    recipients = listThreadParticipantIds(db, input.threadId).filter((id) => id !== userId)
+    if (recipients.length === 0) {
+      throw new DomainError('BAD_REQUEST', descriptorFor('notifications.error.noThreadRecipients'))
     }
   }
-  const recipients = listThreadParticipantIds(db, input.threadId).filter((id) => id !== userId)
-  if (recipients.length === 0) {
-    throw new DomainError('BAD_REQUEST', descriptorFor('notifications.error.noThreadRecipients'))
-  }
+  const fanOutRecipients = readRecipientIds !== undefined ? [...recipients, ...readRecipientIds] : recipients
   const row = createAndFanOut(
     db,
     {
@@ -306,9 +294,10 @@ export async function replyToThread(
       replyable: true,
       title: root.title,
       body: input.body,
-      threadId: root.threadId,
+      ...(readRecipientIds === undefined ? { threadId: root.threadId } : {}),
     },
-    recipients,
+    fanOutRecipients,
+    readRecipientIds !== undefined ? { readRecipientIds } : undefined,
   )
   queueNotificationEmail(db, row, recipients)
   return {
@@ -319,6 +308,6 @@ export async function replyToThread(
       mine: true,
       createdAt: row.createdAt.toISOString(),
     },
-    threadId: root.threadId,
+    threadId: readRecipientIds === undefined ? root.threadId : row.threadId,
   }
 }

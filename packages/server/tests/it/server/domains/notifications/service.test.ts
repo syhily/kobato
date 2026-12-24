@@ -5,7 +5,7 @@ import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   createNotificationWithRecipients,
-  notificationInboxQuery,
+  buildNotificationInboxQuery,
   markNotificationsRead as markRead,
   markNotificationsUnread as markUnread,
   countUnreadNotifications as unreadCount,
@@ -250,7 +250,7 @@ describe('notifications / inbox', () => {
       { label: 'kinds', filters: { kinds: ['direct'] as const, limit: 20 } },
     ]
     for (const { label, filters } of cases) {
-      const query = notificationInboxQuery(db, 1, filters).toSQL()
+      const query = buildNotificationInboxQuery(db, 1, filters).toSQL()
       const plan = client
         .prepare(`EXPLAIN QUERY PLAN ${query.sql}`)
         .all(...unsafeCast<Array<string | number | null>>(assertArray(query.params)))
