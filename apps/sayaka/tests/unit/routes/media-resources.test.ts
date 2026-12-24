@@ -21,9 +21,9 @@ describe('fonts/storage media resource routes — envelope answers relay', () =>
     const { args } = makeSayakaLoaderArgs({
       stub,
       request: new Request(`http://localhost/fonts/embedded/${HASH}/result.css?v=1`),
-      params: {},
+      params: { '*': `${HASH}/result.css` },
     })
-    const response = await fontsLoader(unsafeCast<never>(args))
+    const response = await fontsLoader(args)
     expect(stubCallsFor(stub, 'public.fonts.embedded')).toEqual([
       {
         path: 'public.fonts.embedded',
@@ -58,9 +58,9 @@ describe('fonts/storage media resource routes — envelope answers relay', () =>
       request: new Request('http://localhost/storage/images/a.jpg', {
         headers: { 'If-None-Match': '"83-1795684055254"' },
       }),
-      params: {},
+      params: { '*': 'images/a.jpg' },
     })
-    const response = await storageLoader(unsafeCast<never>(args))
+    const response = await storageLoader(args)
     expect(stubCallsFor(stub, 'public.storage.object')).toEqual([
       {
         path: 'public.storage.object',
@@ -95,9 +95,9 @@ describe('fonts/storage media resource routes — envelope answers relay', () =>
     const { args } = makeSayakaLoaderArgs({
       stub,
       request: new Request('http://localhost/storage/images/a.jpg', { headers: { Range: 'bytes=999-' } }),
-      params: {},
+      params: { '*': 'images/a.jpg' },
     })
-    const response = await storageLoader(unsafeCast<never>(args))
+    const response = await storageLoader(args)
     expect(response.status).toBe(416)
     expect(response.headers.get('Content-Range')).toBe('bytes */83')
     expect(response.headers.get('Accept-Ranges')).toBe('bytes')
@@ -118,9 +118,9 @@ describe('fonts/storage media resource routes — envelope answers relay', () =>
     const { args } = makeSayakaLoaderArgs({
       stub,
       request: new Request(`http://localhost/fonts/embedded/${HASH}/chunk.woff2`, { headers: { Range: 'bytes=0-4' } }),
-      params: {},
+      params: { '*': `${HASH}/chunk.woff2` },
     })
-    await fontsLoader(unsafeCast<never>(args))
+    await fontsLoader(args)
     expect(stubCallsFor(stub, 'public.fonts.embedded')[0]?.input).toMatchObject({ range: 'bytes=0-4' })
   })
 })
@@ -135,8 +135,12 @@ describe('fonts/storage media resource routes — error translation', () => {
         throw new ORPCError('BAD_REQUEST', { message: 'Invalid request parameters.' })
       },
     })
-    const { args } = makeSayakaLoaderArgs({ stub, request: new Request(`http://localhost${path}`), params: {} })
-    const response = await loader(unsafeCast<never>(args)).then(
+    const { args } = makeSayakaLoaderArgs({
+      stub,
+      request: new Request(`http://localhost${path}`),
+      params: { '*': path.replace(/^\/(?:storage|fonts\/embedded)\//, '') },
+    })
+    const response = await loader(args).then(
       (value) => value,
       (error: unknown) => unsafeCast<Response>(error),
     )
@@ -154,9 +158,9 @@ describe('fonts/storage media resource routes — error translation', () => {
     const { args } = makeSayakaLoaderArgs({
       stub,
       request: new Request('http://localhost/storage/backup/dump.gz'),
-      params: {},
+      params: { '*': 'backup/dump.gz' },
     })
-    const response = await storageLoader(unsafeCast<never>(args)).then(
+    const response = await storageLoader(args).then(
       (value) => value,
       (error: unknown) => unsafeCast<Response>(error),
     )
@@ -178,7 +182,7 @@ describe('fonts/storage media resource routes — error translation', () => {
     })
     const imagesAvatar = await import('@/routes/images-avatar')
     const loader = imagesAvatar.loader
-    const response = await loader(unsafeCast<never>(args)).then(
+    const response = await loader(args).then(
       (value) => value,
       (error: unknown) => unsafeCast<Response>(error),
     )
@@ -204,9 +208,9 @@ describe('storage media resource route — negotiated image variants', () => {
     const { args } = makeSayakaLoaderArgs({
       stub,
       request: new Request('http://localhost/storage/images/a.jpg?w=320&h=240&q=80', { headers: { Accept: accept } }),
-      params: {},
+      params: { '*': 'images/a.jpg?w=320&h=240&q=80' },
     })
-    const response = await storageLoader(unsafeCast<never>(args))
+    const response = await storageLoader(args)
     expect(stubCallsFor(stub, 'public.storage.object')).toEqual([
       {
         path: 'public.storage.object',
@@ -237,9 +241,9 @@ describe('storage media resource route — negotiated image variants', () => {
     const { args } = makeSayakaLoaderArgs({
       stub,
       request: new Request('http://localhost/storage/images/a.jpg'),
-      params: {},
+      params: { '*': 'images/a.jpg' },
     })
-    await storageLoader(unsafeCast<never>(args))
+    await storageLoader(args)
     expect(stubCallsFor(stub, 'public.storage.object')[0]?.input).not.toHaveProperty('accept')
   })
 })

@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   createStubKobato,
   loaderData,
@@ -13,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import { loader } from '@/routes/page/detail'
 
 function makePayload(overrides: Record<string, unknown> = {}) {
-  return unsafeCast<Record<string, unknown>>({
+  return {
     page: { title: 'About', slug: 'about', permalink: '/about', headings: [], lang: 'zh-CN' },
     bodyHtml: '<p>page body</p>',
     friends: [],
@@ -21,7 +20,7 @@ function makePayload(overrides: Record<string, unknown> = {}) {
     critical: { commentKey: 'page:1', likes: 0, admin: false, currentUser: null, recentComments: [] },
     draftMarker: null,
     ...overrides,
-  })
+  }
 }
 
 function stubWith(payload: Record<string, unknown>, etag: string | null = null): StubKobato {
@@ -33,9 +32,7 @@ function stubWith(payload: Record<string, unknown>, etag: string | null = null):
 }
 
 function args(stub: StubKobato, url: string): Parameters<typeof loader>[0] {
-  return unsafeCast<Parameters<typeof loader>[0]>(
-    makeSayakaLoaderArgs({ stub, request: new Request(url), params: { slug: 'about' } }).args,
-  )
+  return makeSayakaLoaderArgs({ stub, request: new Request(url), params: { slug: 'about' } }).args
 }
 
 describe('routes/page.detail draft preview', () => {

@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
@@ -9,8 +8,6 @@ import { loader as sitemapLoader } from '@/routes/sitemap-xml'
 const SITEMAP_ETAG = '"7dab91e0a3c91f5f2347a999668b9cab"'
 const SITEMAP_BODY =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>'
-
-type SitemapLoader = typeof sitemapLoader
 
 function sitemapStub(handler: (input: Record<string, unknown>) => unknown) {
   return createStubKobato({ 'public.sitemap.xml': handler })
@@ -27,7 +24,7 @@ describe('sitemap.xml resource route', () => {
       contentLanguage: null,
     }))
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/sitemap.xml'), params: {} })
-    const response = await sitemapLoader(unsafeCast<Parameters<SitemapLoader>[0]>(args))
+    const response = await sitemapLoader(args)
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toBe('application/xml; charset=utf-8')
     expect(response.headers.get('Cache-Control')).toBe('public, no-cache')
@@ -53,7 +50,7 @@ describe('sitemap.xml resource route', () => {
       request: new Request('http://localhost/sitemap.xml', { headers: { 'If-None-Match': SITEMAP_ETAG } }),
       params: {},
     })
-    const response = await sitemapLoader(unsafeCast<Parameters<SitemapLoader>[0]>(args))
+    const response = await sitemapLoader(args)
     expect(response.status).toBe(304)
     expect(response.headers.get('ETag')).toBe(SITEMAP_ETAG)
     expect(response.headers.get('Set-Cookie')).toBeNull()
@@ -66,6 +63,6 @@ describe('sitemap.xml resource route', () => {
       throw new ORPCError('NOT_FOUND', { message: 'Not Found' })
     })
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/sitemap.xml'), params: {} })
-    await expect(sitemapLoader(unsafeCast<Parameters<SitemapLoader>[0]>(args))).rejects.toMatchObject({ status: 404 })
+    await expect(sitemapLoader(args)).rejects.toMatchObject({ status: 404 })
   })
 })

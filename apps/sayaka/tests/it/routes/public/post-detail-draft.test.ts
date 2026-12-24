@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { loader } from '@/routes/post/detail'
 
 function makePayload(overrides: Record<string, unknown> = {}) {
-  return unsafeCast<Record<string, unknown>>({
+  return {
     post: { title: 'Hello Post', slug: 'hello-post', permalink: '/posts/hello-post', headings: [], lang: 'zh-CN' },
     bodyHtml: '<p>body</p>',
     visibleTags: [],
@@ -16,7 +16,7 @@ function makePayload(overrides: Record<string, unknown> = {}) {
     critical: { commentKey: 'post:1', likes: 0, admin: false, currentUser: null, recentComments: [] },
     draftMarker: null,
     ...overrides,
-  })
+  }
 }
 
 function stubWith(payload: Record<string, unknown>, etag: string | null = null): StubKobato {
@@ -38,9 +38,7 @@ function notFoundStub(): StubKobato {
 }
 
 function args(stub: StubKobato, slug: string): Parameters<typeof loader>[0] {
-  return unsafeCast<Parameters<typeof loader>[0]>(
-    makeSayakaLoaderArgs({ stub, request: new Request(`http://localhost/posts/${slug}`), params: { slug } }).args,
-  )
+  return makeSayakaLoaderArgs({ stub, request: new Request(`http://localhost/posts/${slug}`), params: { slug } }).args
 }
 
 describe('routes/post.detail draft visibility', () => {

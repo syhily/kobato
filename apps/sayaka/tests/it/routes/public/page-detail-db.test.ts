@@ -6,13 +6,11 @@ import { describe, expect, it } from 'vitest'
 import { loader } from '@/routes/page/detail'
 
 function args(stub: ReturnType<typeof createStubKobato>, request: Request): Parameters<typeof loader>[0] {
-  return unsafeCast<Parameters<typeof loader>[0]>(
-    makeSayakaLoaderArgs({ stub, request, params: { slug: 'about' } }).args,
-  )
+  return makeSayakaLoaderArgs({ stub, request, params: { slug: 'about' } }).args
 }
 
 function makePayload(bodyHtml: string) {
-  return unsafeCast<Record<string, unknown>>({
+  return {
     page: {
       title: 'About',
       slug: 'about',
@@ -25,7 +23,7 @@ function makePayload(bodyHtml: string) {
     showFriends: false,
     critical: { commentKey: 'page:1', likes: 0, admin: false, currentUser: null, recentComments: [] },
     draftMarker: null,
-  })
+  }
 }
 
 function stubWith(payload: Record<string, unknown>) {

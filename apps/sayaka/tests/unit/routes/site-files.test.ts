@@ -1,4 +1,5 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { LoaderFunctionArgs } from 'react-router'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, STUB_BOOTSTRAP, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
@@ -11,7 +12,7 @@ import { loader as robotsLoader } from '@/routes/robots-txt'
 import { loader as searchLoader } from '@/routes/search'
 import { loader as tagsLoader } from '@/routes/tags'
 
-type AnySiteLoader = (args: never) => Promise<Response>
+type AnySiteLoader = (args: LoaderFunctionArgs) => Promise<Response>
 
 function bootstrapWith(bundle: Record<string, unknown>) {
   return createStubKobato({
@@ -27,7 +28,7 @@ async function invokeSiteFile(
 ): Promise<Response> {
   const stub = bootstrapWith(bundle)
   const { args } = makeSayakaLoaderArgs({ stub, request: new Request(`http://localhost${path}`, init), params: {} })
-  return loader(unsafeCast<never>(args))
+  return loader(args)
 }
 
 describe('tags and search redirect routes — no backend call', () => {
@@ -43,7 +44,7 @@ describe('tags and search redirect routes — no backend call', () => {
   it('/search without a query answers 301 to /', async () => {
     const stub = createStubKobato({})
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/search'), params: {} })
-    const response = await searchLoader(unsafeCast<never>(args))
+    const response = await searchLoader(args)
     expect(response.status).toBe(301)
     expect(response.headers.get('Location')).toBe('/')
     expect(stub.calls).toEqual([])
@@ -56,7 +57,7 @@ describe('tags and search redirect routes — no backend call', () => {
       request: new Request('http://localhost/search?q=hello%20world'),
       params: {},
     })
-    const response = await searchLoader(unsafeCast<never>(args))
+    const response = await searchLoader(args)
     expect(response.status).toBe(301)
     expect(response.headers.get('Location')).toBe('/search/hello%20world')
     expect(stub.calls).toEqual([])
@@ -69,7 +70,7 @@ describe('tags and search redirect routes — no backend call', () => {
       request: new Request('http://localhost/search?q=%20%20'),
       params: {},
     })
-    const response = await searchLoader(unsafeCast<never>(args))
+    const response = await searchLoader(args)
     expect(response.headers.get('Location')).toBe('/')
   })
 })
@@ -109,7 +110,7 @@ describe('robots.txt route — the settings bundle is the only input', () => {
   it('waits for the shared bootstrap (one procedure call per document request)', async () => {
     const stub = bootstrapWith({})
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/robots.txt'), params: {} })
-    await robotsLoader(unsafeCast<never>(args))
+    await robotsLoader(args)
     expect(stubCallsFor(stub, 'public.content.bootstrap')).toHaveLength(1)
   })
 })
@@ -189,7 +190,7 @@ describe('manifest.webmanifest — bootstrap facts', () => {
       request: new Request('http://localhost/manifest.webmanifest'),
       params: {},
     })
-    return manifestLoader(unsafeCast<never>(args))
+    return manifestLoader(args)
   }
 
   it.each(['en-US', 'zh-CN', 'zh-TW', 'zh-HK'] as const)(

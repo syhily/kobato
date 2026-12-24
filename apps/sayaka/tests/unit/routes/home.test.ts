@@ -96,11 +96,13 @@ describe('home loader', () => {
     provider.set(sayakaRequestContext, ctx)
     return {
       ctx,
-      args: unsafeCast<Parameters<typeof loader>[0]>({
+      args: {
         request: new Request('http://localhost/page/2'),
+        url: new URL('http://localhost/page/2'),
+        pattern: '/page/:num',
         context: provider,
         params: { num: '2' },
-      }),
+      },
       client,
     }
   }
@@ -119,7 +121,13 @@ describe('home loader', () => {
     const listing = unsafeCast<ListingPageLoaderData>({ pageNum: 2 })
     const { args, client } = makeArgs(async () => ({ kind: 'ok', etag: 'W/"home"', listing }))
     const request = new Request('http://localhost/page/2', { headers: { 'if-none-match': 'W/"home"' } })
-    await loader(unsafeCast<Parameters<typeof loader>[0]>({ request, context: args.context, params: args.params }))
+    await loader({
+      request,
+      url: new URL(request.url),
+      pattern: args.pattern,
+      context: args.context,
+      params: args.params,
+    })
     expect(client.public.content.home).toHaveBeenCalledWith({ num: '2', ifNoneMatch: 'W/"home"' })
   })
 })

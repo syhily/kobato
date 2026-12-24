@@ -40,20 +40,22 @@ function makeContext(client: unknown): { ctx: SayakaRequestContext; provider: Ro
   return { ctx, provider }
 }
 
-function rootArgs(provider: RouterContextProvider): Parameters<typeof rootLoader>[0] {
-  return unsafeCast<Parameters<typeof rootLoader>[0]>({
-    request: new Request('http://localhost/'),
+function loaderArgsFor(url: string, provider: RouterContextProvider) {
+  return {
+    request: new Request(url),
+    url: new URL(url),
+    pattern: '/',
     context: provider,
     params: {},
-  })
+  }
+}
+
+function rootArgs(provider: RouterContextProvider): Parameters<typeof rootLoader>[0] {
+  return loaderArgsFor('http://localhost/', provider)
 }
 
 function homeArgs(provider: RouterContextProvider): Parameters<typeof homeLoader>[0] {
-  return unsafeCast<Parameters<typeof homeLoader>[0]>({
-    request: new Request('http://localhost/'),
-    context: provider,
-    params: {},
-  })
+  return loaderArgsFor('http://localhost/', provider)
 }
 
 describe('the memoized per-request bootstrap promise', () => {

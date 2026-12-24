@@ -5,8 +5,6 @@ import { describe, expect, it } from 'vitest'
 
 import { loader as rootLoader } from '@/root'
 
-type RootLoader = typeof rootLoader
-
 function requestWithDest(path: string, dest: string | null): Request {
   const request = new Request(`http://localhost${path}`)
   if (dest !== null) {
@@ -20,7 +18,7 @@ async function invoke(request: Request, noAdmin: boolean) {
     'public.content.bootstrap': () => (noAdmin ? { ...STUB_BOOTSTRAP, installState: 'noAdmin' } : STUB_BOOTSTRAP),
   })
   const { args } = makeSayakaLoaderArgs({ stub, request, params: {} })
-  const outcome = await rootLoader(unsafeCast<Parameters<RootLoader>[0]>(args)).then(
+  const outcome = await rootLoader(args).then(
     (data: unknown) => ({ thrown: null, data }),
     (error: unknown) => ({ thrown: error, data: null }),
   )

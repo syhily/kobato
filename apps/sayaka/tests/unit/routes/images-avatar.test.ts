@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
@@ -26,7 +25,7 @@ describe('avatar image resource route', () => {
       request: new Request('http://localhost/images/avatar/abcdef0123456789.png?s=256'),
       params: { filename: 'abcdef0123456789.png' },
     })
-    const response = await avatarLoader(unsafeCast<never>(args))
+    const response = await avatarLoader(args)
     expect(stubCallsFor(stub, 'public.avatar.image')).toEqual([
       { path: 'public.avatar.image', input: { hash: 'abcdef0123456789', size: '256', ifNoneMatch: undefined } },
     ])
@@ -52,7 +51,7 @@ describe('avatar image resource route', () => {
       request: new Request('http://localhost/images/avatar/abcdef0123456789.png'),
       params: { filename: 'abcdef0123456789.png' },
     })
-    const response = await avatarLoader(unsafeCast<never>(args))
+    const response = await avatarLoader(args)
     expect(stubCallsFor(stub, 'public.avatar.image')).toEqual([
       { path: 'public.avatar.image', input: { hash: 'abcdef0123456789', size: undefined, ifNoneMatch: undefined } },
     ])
@@ -79,7 +78,7 @@ describe('avatar image resource route', () => {
       }),
       params: { filename: 'abcdef0123456789.png' },
     })
-    const response = await avatarLoader(unsafeCast<never>(args))
+    const response = await avatarLoader(args)
     expect(stubCallsFor(stub, 'public.avatar.image')[0]?.input).toMatchObject({
       hash: 'abcdef0123456789',
       size: '256',
@@ -106,7 +105,7 @@ describe('avatar image resource route', () => {
       request: new Request('http://localhost/images/avatar/42.jpg'),
       params: { filename: '42.jpg' },
     })
-    await expect(avatarLoader(unsafeCast<never>(args))).rejects.toMatchObject({ status: 404 })
+    await expect(avatarLoader(args)).rejects.toMatchObject({ status: 404 })
     expect(stub.calls).toHaveLength(0)
   })
 })

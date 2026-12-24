@@ -1,4 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type { SayakaLoaderArgs } from '@tests/utils/stub-kobato'
+
 import { createStubKobato, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
@@ -10,7 +11,7 @@ import { loader as ogCategoryLoader } from '@/routes/images-og-category'
 const PNG_BODY = 'png-bytes'
 const OG_ETAG = '"ab554873464b79043dc5fa009ad77f8b"'
 
-type AnyImageLoader = (args: never) => Promise<Response>
+type AnyImageLoader = (args: SayakaLoaderArgs<{ filename: string }>) => Promise<Response>
 
 function lowercasedHeaders(response: Response): Record<string, string> {
   return Object.fromEntries([...response.headers].map(([name, value]) => [name.toLowerCase(), value]))
@@ -32,19 +33,19 @@ function okStub() {
 async function invoke(
   loader: AnyImageLoader,
   path: string,
-  params: Record<string, string> = {},
+  params: { filename: string },
 ): Promise<{
   stub: ReturnType<typeof okStub>
   response: Response
 }> {
   const stub = okStub()
   const { args } = makeSayakaLoaderArgs({ stub, request: new Request(`http://localhost${path}`), params })
-  return { stub, response: await loader(unsafeCast<never>(args)) }
+  return { stub, response: await loader(args) }
 }
 
 describe('og image resource routes — the /images/og URLs relay their procedure answer', () => {
   it('relays a 200 PNG with the exact profile and ETag the procedure names', async () => {
-    const { stub, response } = await invoke(ogLoader as AnyImageLoader, '/images/og/hello-world.png', {
+    const { stub, response } = await invoke(ogLoader, '/images/og/hello-world.png', {
       filename: 'hello-world.png',
     })
     expect(stubCallsFor(stub, 'public.images.og')).toEqual([
@@ -61,7 +62,7 @@ describe('og image resource routes — the /images/og URLs relay their procedure
   })
 
   it('addresses the category scope for /images/og/cats/:slug.png', async () => {
-    const { stub, response } = await invoke(ogCategoryLoader as AnyImageLoader, '/images/og/cats/tech.png', {
+    const { stub, response } = await invoke(ogCategoryLoader, '/images/og/cats/tech.png', {
       filename: 'tech.png',
     })
     expect(stubCallsFor(stub, 'public.images.og')).toEqual([
@@ -78,7 +79,7 @@ describe('og image resource routes — the /images/og URLs relay their procedure
       request: new Request('http://localhost/images/og/hello'),
       params: { filename: 'hello' },
     })
-    await expect(ogLoader(unsafeCast<never>(args))).rejects.toMatchObject({ status: 404 })
+    await expect(ogLoader(args)).rejects.toMatchObject({ status: 404 })
     expect(stub.calls).toHaveLength(0)
   })
 
@@ -95,7 +96,7 @@ describe('og image resource routes — the /images/og URLs relay their procedure
       request: new Request('http://localhost/images/og/missing.png'),
       params: { filename: 'missing.png' },
     })
-    const response = await ogLoader(unsafeCast<never>(args))
+    const response = await ogLoader(args)
     expect(response.status).toBe(302)
     expect(response.headers.get('Location')).toBe('https://example.com/images/open-graph.png')
     expect(response.headers.get('Cache-Control')).toBeNull()
@@ -116,7 +117,7 @@ describe('og image resource routes — the /images/og URLs relay their procedure
       request: new Request('http://localhost/images/og/missing.png'),
       params: { filename: 'missing.png' },
     })
-    const response = await ogLoader(unsafeCast<never>(args))
+    const response = await ogLoader(args)
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=300')
   })
 })
@@ -139,7 +140,7 @@ describe('og image resource routes — conditional GET', () => {
       }),
       params: { filename: 'hello-world.png' },
     })
-    const response = await ogLoader(unsafeCast<never>(args))
+    const response = await ogLoader(args)
     expect(stubCallsFor(stub, 'public.images.og')[0]?.input).toMatchObject({ ifNoneMatch: `W/${OG_ETAG}` })
     expect(response.status).toBe(304)
     expect(lowercasedHeaders(response)).toEqual({
@@ -168,7 +169,7 @@ describe('og image resource routes — conditional GET', () => {
       }),
       params: { filename: 'tech.png' },
     })
-    const response = await ogCategoryLoader(unsafeCast<never>(args))
+    const response = await ogCategoryLoader(args)
     expect(stubCallsFor(stub, 'public.images.og')[0]?.input).toMatchObject({
       slug: 'tech',
       category: true,
@@ -197,6 +198,6 @@ describe('og image resource routes — error translation', () => {
       request: new Request('http://localhost/images/og/x.png'),
       params: { filename: 'x.png' },
     })
-    await expect(ogLoader(unsafeCast<never>(args))).rejects.toMatchObject({ status: 404 })
+    await expect(ogLoader(args)).rejects.toMatchObject({ status: 404 })
   })
 })

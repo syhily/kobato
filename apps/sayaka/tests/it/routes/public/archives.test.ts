@@ -23,7 +23,7 @@ function makePayload(): ArchivesPayload {
 }
 
 function args(stub: ReturnType<typeof createStubKobato>, request: Request): Parameters<typeof loader>[0] {
-  return unsafeCast<Parameters<typeof loader>[0]>(makeSayakaLoaderArgs({ stub, request, params: {} }).args)
+  return makeSayakaLoaderArgs({ stub, request, params: {} }).args
 }
 
 describe('routes/archives loader — listing revalidation', () => {

@@ -1,4 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type { LoaderFunctionArgs } from 'react-router'
+
 import { type StubKobato } from '@kobato/sdk/testing/stub-kobato'
 import { RouterContextProvider } from 'react-router'
 
@@ -8,10 +9,19 @@ import { createSayakaRequestContext, sayakaRequestContext } from '@/server/reque
 
 export const STUB_ANALYTICS_EVENT_ID = '11111111-2222-4333-8444-555555555555'
 
-export function makeSayakaLoaderArgs(input: { stub: StubKobato; request: Request; params: Record<string, string> }): {
-  args: unknown
-  ctx: SayakaRequestContext
-} {
+export interface SayakaLoaderArgs<Params extends Record<string, string>> {
+  request: Request
+  url: URL
+  params: Params
+  pattern: string
+  context: LoaderFunctionArgs['context']
+}
+
+export function makeSayakaLoaderArgs<Params extends Record<string, string>>(input: {
+  stub: StubKobato
+  request: Request
+  params: Params
+}): { args: SayakaLoaderArgs<Params>; ctx: SayakaRequestContext } {
   const ctx = createSayakaRequestContext({
     cspNonce: 'nonce-under-test',
     client: input.stub.client,
@@ -23,6 +33,12 @@ export function makeSayakaLoaderArgs(input: { stub: StubKobato; request: Request
   provider.set(sayakaRequestContext, ctx)
   return {
     ctx,
-    args: unsafeCast<unknown>({ request: input.request, context: provider, params: input.params }),
+    args: {
+      request: input.request,
+      url: new URL(input.request.url),
+      params: input.params,
+      pattern: new URL(input.request.url).pathname,
+      context: provider,
+    },
   }
 }

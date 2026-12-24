@@ -24,9 +24,12 @@ function makeListing(overrides: Record<string, unknown> = {}) {
   })
 }
 
-// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-function args<T>(stub: ReturnType<typeof createStubKobato>, request: Request, params: Record<string, string>): T {
-  return unsafeCast<T>(makeSayakaLoaderArgs({ stub, request, params }).args)
+function args<Params extends Record<string, string>>(
+  stub: ReturnType<typeof createStubKobato>,
+  request: Request,
+  params: Params,
+) {
+  return makeSayakaLoaderArgs({ stub, request, params }).args
 }
 
 describe('routes/category.list loader — listing revalidation', () => {

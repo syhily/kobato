@@ -1,6 +1,6 @@
 import type { ResourceOk } from '@kobato/api/contracts/primitives'
+import type { SayakaLoaderArgs } from '@tests/utils/stub-kobato'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
@@ -15,8 +15,6 @@ import { loader as tagAtomLoader } from '@/routes/tag/feed-atom'
 
 const RSS_ETAG = '"f7199d7713764596348fa3f4c5101348"'
 const ATOM_ETAG = '"cf226b1e6bffcf2ffa079bd1c1a33b7e"'
-
-type AnyFeedLoader = (args: never) => Promise<Response>
 
 function makeOk(overrides: Partial<ResourceOk> = {}): ResourceOk {
   return {
@@ -37,20 +35,22 @@ function okStub(handler: (input: Record<string, unknown>) => unknown) {
   })
 }
 
-async function invoke(loader: AnyFeedLoader, path: string, params: Record<string, string> = {}, init?: RequestInit) {
+type FeedLoader = (args: SayakaLoaderArgs<{ slug: string }>) => Promise<Response>
+
+async function invoke(loader: FeedLoader, path: string, params: { slug: string }, init?: RequestInit) {
   const stub = okStub(() => makeOk())
   const { args } = makeSayakaLoaderArgs({
     stub,
     request: new Request(`http://localhost${path}`, init),
     params,
   })
-  return { stub, response: await loader(unsafeCast<never>(args)) }
+  return { stub, response: await loader(args) }
 }
 
 describe('feed resource routes — the six feed URLs relay their procedure answer', () => {
-  it.each([
-    ['/feed', feedLoader, {}],
-    ['/feed/atom', atomLoader, {}],
+  it.each<[string, FeedLoader, { slug: string }]>([
+    ['/feed', feedLoader, { slug: '' }],
+    ['/feed/atom', atomLoader, { slug: '' }],
     ['/cats/tech/feed', categoryFeedLoader, { slug: 'tech' }],
     ['/cats/tech/feed/atom', categoryAtomLoader, { slug: 'tech' }],
     ['/tags/tech/feed', tagFeedLoader, { slug: 'tech' }],
@@ -58,7 +58,7 @@ describe('feed resource routes — the six feed URLs relay their procedure answe
   ])(
     '%s answers a 200 Response with the procedure body, content type, etag, and cache profile',
     async (path, loader, params) => {
-      const { stub, response } = await invoke(loader as AnyFeedLoader, path, params)
+      const { stub, response } = await invoke(loader, path, params)
       expect(stubCallsFor(stub, 'public.feeds.rss').length + stubCallsFor(stub, 'public.feeds.atom').length).toBe(1)
       expect(response.status).toBe(200)
       expect(response.headers.get('Content-Type')).toBe('application/xml; charset=utf-8')
@@ -79,7 +79,7 @@ describe('feed resource routes — the six feed URLs relay their procedure answe
       }),
     )
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/feed/atom'), params: {} })
-    const response = await atomLoader(unsafeCast<never>(args))
+    const response = await atomLoader(args)
     expect(response.headers.get('Content-Type')).toBe('application/atom+xml; charset=utf-8')
     expect(response.headers.get('ETag')).toBe(ATOM_ETAG)
     await expect(response.text()).resolves.toContain('<feed')
@@ -88,7 +88,7 @@ describe('feed resource routes — the six feed URLs relay their procedure answe
   it('omits Content-Language when the procedure names none', async () => {
     const stub = okStub(() => makeOk({ contentLanguage: null }))
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/feed'), params: {} })
-    const response = await feedLoader(unsafeCast<never>(args))
+    const response = await feedLoader(args)
     expect(response.headers.get('Content-Language')).toBeNull()
   })
 })
@@ -97,7 +97,7 @@ describe('feed resource routes — procedure inputs', () => {
   it('/feed sends only ifNoneMatch', async () => {
     const stub = okStub(() => makeOk())
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/feed'), params: {} })
-    await feedLoader(unsafeCast<never>(args))
+    await feedLoader(args)
     expect(stubCallsFor(stub, 'public.feeds.rss')).toEqual([
       { path: 'public.feeds.rss', input: { ifNoneMatch: undefined } },
     ])
@@ -110,7 +110,7 @@ describe('feed resource routes — procedure inputs', () => {
       request: new Request('http://localhost/cats/tech/feed'),
       params: { slug: 'tech' },
     })
-    await categoryFeedLoader(unsafeCast<never>(args))
+    await categoryFeedLoader(args)
     expect(stubCallsFor(stub, 'public.feeds.rss')).toEqual([
       { path: 'public.feeds.rss', input: { category: 'tech', ifNoneMatch: undefined } },
     ])
@@ -123,7 +123,7 @@ describe('feed resource routes — procedure inputs', () => {
       request: new Request('http://localhost/tags/ai/feed/atom'),
       params: { slug: 'ai' },
     })
-    await tagAtomLoader(unsafeCast<never>(args))
+    await tagAtomLoader(args)
     expect(stubCallsFor(stub, 'public.feeds.atom')).toEqual([
       { path: 'public.feeds.atom', input: { tag: 'ai', ifNoneMatch: undefined } },
     ])
@@ -136,7 +136,7 @@ describe('feed resource routes — procedure inputs', () => {
       request: new Request('http://localhost/feed', { headers: { 'If-None-Match': `W/${RSS_ETAG}` } }),
       params: {},
     })
-    await feedLoader(unsafeCast<never>(args))
+    await feedLoader(args)
     expect(stubCallsFor(stub, 'public.feeds.rss')[0]?.input).toEqual({ ifNoneMatch: `W/${RSS_ETAG}` })
   })
 })
@@ -155,7 +155,7 @@ describe('feed resource routes — conditional and missing scope', () => {
       request: new Request('http://localhost/feed', { headers: { 'If-None-Match': `W/${RSS_ETAG}` } }),
       params: {},
     })
-    const response = await feedLoader(unsafeCast<never>(args))
+    const response = await feedLoader(args)
     expect(response.status).toBe(304)
     expect(response.headers.get('ETag')).toBe(RSS_ETAG)
     expect(response.headers.get('Content-Type')).toBe('application/xml; charset=utf-8')
@@ -174,7 +174,7 @@ describe('feed resource routes — conditional and missing scope', () => {
       contentLanguage: null,
     }))
     const { args } = makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/feed'), params: {} })
-    const response = await feedLoader(unsafeCast<never>(args))
+    const response = await feedLoader(args)
     expect(response.status).toBe(304)
     expect(response.headers.get('Content-Language')).toBeNull()
   })
@@ -188,7 +188,7 @@ describe('feed resource routes — conditional and missing scope', () => {
       request: new Request('http://localhost/cats/nope/feed'),
       params: { slug: 'nope' },
     })
-    await expect(categoryFeedLoader(unsafeCast<never>(args))).rejects.toMatchObject({
+    await expect(categoryFeedLoader(args)).rejects.toMatchObject({
       status: 404,
     })
   })

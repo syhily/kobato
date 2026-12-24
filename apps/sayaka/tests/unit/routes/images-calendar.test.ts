@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
@@ -27,7 +26,7 @@ describe('calendar image resource routes — theme from the dark/ path segment',
       request: new Request('http://localhost/images/calendar/2026/0617.png'),
       params: { year: '2026', filename: '0617.png' },
     })
-    const response = await lightLoader(unsafeCast<never>(args))
+    const response = await lightLoader(args)
     expect(stubCallsFor(stub, 'public.images.calendar')).toEqual([
       { path: 'public.images.calendar', input: { year: '2026', time: '0617', theme: 'light', ifNoneMatch: undefined } },
     ])
@@ -55,7 +54,7 @@ describe('calendar image resource routes — theme from the dark/ path segment',
       request: new Request('http://localhost/images/calendar/dark/2026/0617.png'),
       params: { year: '2026', filename: '0617.png' },
     })
-    const response = await darkLoader(unsafeCast<never>(args))
+    const response = await darkLoader(args)
     expect(stubCallsFor(stub, 'public.images.calendar')).toEqual([
       { path: 'public.images.calendar', input: { year: '2026', time: '0617', theme: 'dark', ifNoneMatch: undefined } },
     ])
@@ -79,7 +78,7 @@ describe('calendar image resource routes — theme from the dark/ path segment',
       }),
       params: { year: '2026', filename: '0617.png' },
     })
-    const response = await lightLoader(unsafeCast<never>(args))
+    const response = await lightLoader(args)
     expect(stubCallsFor(stub, 'public.images.calendar')[0]?.input).toMatchObject({ ifNoneMatch: `W/${etag}` })
     expect(response.status).toBe(304)
     expect(response.headers.get('ETag')).toBe(etag)
@@ -100,13 +99,13 @@ describe('calendar image resource routes — theme from the dark/ path segment',
       request: new Request('http://localhost/images/calendar/2026/1332.png'),
       params: { year: '2026', filename: '1332.png' },
     })
-    await expect(lightLoader(unsafeCast<never>(args))).rejects.toMatchObject({ status: 404 })
+    await expect(lightLoader(args)).rejects.toMatchObject({ status: 404 })
 
     const noPng = makeSayakaLoaderArgs({
       stub: stubWith(() => ({})),
       request: new Request('http://localhost/images/calendar/2026/0617'),
       params: { year: '2026', filename: '0617' },
     })
-    await expect(lightLoader(unsafeCast<never>(noPng.args))).rejects.toMatchObject({ status: 404 })
+    await expect(lightLoader(noPng.args)).rejects.toMatchObject({ status: 404 })
   })
 })

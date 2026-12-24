@@ -6,8 +6,6 @@ import { describe, expect, it } from 'vitest'
 
 import { loader as brandingLoader } from '@/routes/branding-asset'
 
-type BrandingLoader = typeof brandingLoader
-
 const SVG = '<svg>favicon</svg>'
 
 function brandingStub(handler: (input: Record<string, unknown>) => unknown) {
@@ -21,7 +19,7 @@ async function invoke(
 ): Promise<{ stub: ReturnType<typeof brandingStub>; response: Response }> {
   const stub = brandingStub(handler)
   const { args } = makeSayakaLoaderArgs({ stub, request: new Request(`http://localhost${path}`, init), params: {} })
-  return { stub, response: await brandingLoader(unsafeCast<Parameters<BrandingLoader>[0]>(args)) }
+  return { stub, response: await brandingLoader(args) }
 }
 
 describe('branding asset resource route', () => {

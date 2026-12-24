@@ -17,7 +17,7 @@ import { loader as postLoader } from '@/routes/post/detail'
 const DETAIL_ETAG = 'W/"1111222233334444"'
 
 function makePostPayload(overrides: Record<string, unknown> = {}) {
-  return unsafeCast<Record<string, unknown>>({
+  return {
     post: {
       title: 'Hello Post',
       slug: 'hello-post',
@@ -38,11 +38,11 @@ function makePostPayload(overrides: Record<string, unknown> = {}) {
     },
     draftMarker: null,
     ...overrides,
-  })
+  }
 }
 
 function makePagePayload(overrides: Record<string, unknown> = {}) {
-  return unsafeCast<Record<string, unknown>>({
+  return {
     page: {
       title: 'About',
       slug: 'about',
@@ -62,7 +62,7 @@ function makePagePayload(overrides: Record<string, unknown> = {}) {
     },
     draftMarker: null,
     ...overrides,
-  })
+  }
 }
 
 function detailHandlers(
@@ -77,9 +77,8 @@ function detailHandlers(
   }
 }
 
-// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-function args<T>(stub: StubKobato, request: Request, params: Record<string, string>): T {
-  return unsafeCast<T>(makeSayakaLoaderArgs({ stub, request, params }).args)
+function args<Params extends Record<string, string>>(stub: StubKobato, request: Request, params: Params) {
+  return makeSayakaLoaderArgs({ stub, request, params }).args
 }
 
 describe('routes/post.detail loader', () => {
