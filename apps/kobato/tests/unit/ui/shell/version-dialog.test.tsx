@@ -11,7 +11,7 @@ import { renderWithI18n, wrapWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/lib/app-identity', () => ({
+vi.mock('@kobato/api/floor/utils/app-metadata', () => ({
   APP_NAME: 'kobato',
   APP_VERSION: '6.4.0',
   APP_DESCRIPTION: 'a test blog',

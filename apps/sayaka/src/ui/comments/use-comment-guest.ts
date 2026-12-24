@@ -1,5 +1,5 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { useCallback, useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 
 export interface CommentGuestProfile {
   name: string
@@ -8,16 +8,13 @@ export interface CommentGuestProfile {
   avatar?: string
 }
 
-const STORAGE_KEY = 'comment-guest-profile'
+export const GUEST_PROFILE_STORAGE_KEY = 'comment-guest-profile'
 
 function isCommentGuestProfile(value: unknown): value is CommentGuestProfile {
   if (!isRecord(value)) {
     return false
   }
-  if (typeof value.name !== 'string') {
-    return false
-  }
-  if (typeof value.email !== 'string') {
+  if (typeof value.name !== 'string' || typeof value.email !== 'string') {
     return false
   }
   if (value.link !== undefined && typeof value.link !== 'string') {
@@ -29,89 +26,112 @@ function isCommentGuestProfile(value: unknown): value is CommentGuestProfile {
   return true
 }
 
-export function readProfile(): CommentGuestProfile | null {
+export function parseGuestProfile(raw: string | null): CommentGuestProfile | null {
+  if (!raw) {
+    return null
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return isCommentGuestProfile(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function safeLocalStorage(): Storage | null {
   if (typeof window === 'undefined') {
     return null
   }
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) {
-      return null
-    }
-    const parsed: unknown = JSON.parse(raw)
-    if (isCommentGuestProfile(parsed)) {
-      return parsed
-    }
-  } catch {}
-  return null
-}
-
-function writeProfile(profile: CommentGuestProfile): void {
-  if (typeof window === 'undefined') {
-    return
+    return window.localStorage
+  } catch {
+    return null
   }
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile))
-  } catch {}
 }
 
-function removeProfile(): void {
-  if (typeof window === 'undefined') {
-    return
-  }
-  try {
-    window.localStorage.removeItem(STORAGE_KEY)
-  } catch {}
-}
+export class GuestProfileStore {
+  private cachedRaw: string | null | undefined
+  private cachedProfile: CommentGuestProfile | null = null
+  private readonly listeners = new Set<() => void>()
 
-let cachedRaw: string | null | undefined
-let cachedProfile: CommentGuestProfile | null = null
+  constructor(private readonly storage: Storage | null) {}
 
-function getSnapshot(): CommentGuestProfile | null {
-  let raw: string | null = null
-  if (typeof window !== 'undefined') {
+  getSnapshot = (): CommentGuestProfile | null => {
+    let raw: string | null = null
     try {
-      raw = window.localStorage.getItem(STORAGE_KEY)
+      raw = this.storage?.getItem(GUEST_PROFILE_STORAGE_KEY) ?? null
+    } catch {
+      raw = null
+    }
+    if (raw !== this.cachedRaw) {
+      this.cachedRaw = raw
+      this.cachedProfile = parseGuestProfile(raw)
+    }
+    return this.cachedProfile
+  }
+
+  getServerSnapshot = (): CommentGuestProfile | null => {
+    return null
+  }
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener)
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === GUEST_PROFILE_STORAGE_KEY) {
+        listener()
+      }
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', onStorage)
+    }
+    return () => {
+      this.listeners.delete(listener)
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('storage', onStorage)
+      }
+    }
+  }
+
+  save = (profile: CommentGuestProfile): void => {
+    try {
+      this.storage?.setItem(GUEST_PROFILE_STORAGE_KEY, JSON.stringify(profile))
     } catch {}
+    this.emitChange()
   }
-  if (raw !== cachedRaw) {
-    cachedRaw = raw
-    cachedProfile = readProfile()
+
+  clear = (): void => {
+    try {
+      this.storage?.removeItem(GUEST_PROFILE_STORAGE_KEY)
+    } catch {}
+    this.emitChange()
   }
-  return cachedProfile
-}
 
-function getServerSnapshot(): CommentGuestProfile | null {
-  return null
-}
-
-const listeners = new Set<() => void>()
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
+  private emitChange(): void {
+    for (const listener of this.listeners) {
+      listener()
+    }
   }
 }
 
-function emitChange(): void {
-  for (const listener of listeners) {
-    listener()
+export function readProfile(): CommentGuestProfile | null {
+  const storage = safeLocalStorage()
+  if (storage === null) {
+    return null
+  }
+  try {
+    return parseGuestProfile(storage.getItem(GUEST_PROFILE_STORAGE_KEY))
+  } catch {
+    return null
   }
 }
 
 export function useCommentGuest() {
-  const profile = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const store = useMemo(() => new GuestProfileStore(safeLocalStorage()), [])
+  const profile = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot)
 
-  const saveProfile = useCallback((next: CommentGuestProfile) => {
-    writeProfile(next)
-    emitChange()
-  }, [])
-
-  const clearProfile = useCallback(() => {
-    removeProfile()
-    emitChange()
-  }, [])
-
-  return { profile, saveProfile, clearProfile }
+  return {
+    profile,
+    saveProfile: store.save,
+    clearProfile: store.clear,
+  }
 }

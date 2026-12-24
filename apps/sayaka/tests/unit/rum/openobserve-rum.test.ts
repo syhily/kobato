@@ -1,6 +1,7 @@
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
 import type { RumBeforeSend, RumEvent } from '@openobserve/browser-rum-slim'
 
+import { APP_VERSION } from '@kobato/api/floor/utils/app-metadata'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { makeResourceEvent, makeViewEvent, RUM_TEST_SESSION_ID, RUM_TEST_TRACE_ID } from '@tests/utils/rum-events'
@@ -9,7 +10,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { APP_VERSION } from '@/rum/app-identity'
 import {
   __pollRumStatusForTests,
   __resetRumForTests,
