@@ -111,9 +111,11 @@ export async function resetPasswordWithToken(
 
   const hashed = await bcrypt.hash(newPasswordStr, PASSWORD_HASH_ROUNDS)
   await updateUserById(db, result.userId, { password: hashed, loginMethod: 'password' })
-  await revokeVerificationsFor(db, result.userId, 'password-reset')
-  await revokeVerificationsFor(db, result.userId, 'signin-link')
-  await revokeVerificationsFor(db, result.userId, 'signin-otp')
+  await Promise.all([
+    revokeVerificationsFor(db, result.userId, 'password-reset'),
+    revokeVerificationsFor(db, result.userId, 'signin-link'),
+    revokeVerificationsFor(db, result.userId, 'signin-otp'),
+  ])
   try {
     await deleteAllCredentials(db, result.userId)
   } catch (err) {

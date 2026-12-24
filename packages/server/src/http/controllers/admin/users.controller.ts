@@ -109,14 +109,12 @@ const mute = impl.mute.handler(async ({ input, context }) => {
 const updateRole = impl.updateRole.handler(async ({ input, context }) => {
   const targetId = idFromString(input.id)
   const updated = await updateUserRoleWithGuard(context.db, targetId, input.role, context.viewer.id)
-  if (updated) {
-    recordAuditEventFromContext(context, {
-      action: 'user_role_changed',
-      resourceType: 'user',
-      resourceId: input.id,
-      details: { from: updated.previousRole, to: input.role },
-    })
-  }
+  recordAuditEventFromContext(context, {
+    action: 'user_role_changed',
+    resourceType: 'user',
+    resourceId: input.id,
+    details: { from: updated.previousRole, to: input.role },
+  })
   const dto = await fetchAdminUserDto(context.db, targetId)
   return { user: dto }
 })

@@ -116,7 +116,7 @@ export async function updateUserRoleWithGuard(
   targetId: number,
   newRole: 'admin' | 'author' | 'visitor' | null,
   actorId: string,
-): Promise<RoleUpdateResult | null> {
+): Promise<RoleUpdateResult> {
   if (actorId === String(targetId)) {
     throw new DomainError('FORBIDDEN', descriptorFor('users.error.cannotChangeOwnRole'))
   }
