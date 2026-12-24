@@ -1,5 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { roleSchema } from '@kobato/api/contracts/primitives'
 import {
   MAX_PASSWORD_BYTES,
   MIN_PASSWORD_LENGTH,
@@ -41,7 +42,7 @@ const accountProfileDto = z.object({
   name: z.string().trim(),
   email: z.string().trim(),
   link: z.string().trim(),
-  role: z.enum(['admin', 'author', 'visitor']).nullable(),
+  role: z.nullable(roleSchema),
   badgeName: z.string().trim(),
   badgeColor: z.string().trim(),
   createdAt: z.string().trim().nullable(),
@@ -91,7 +92,7 @@ const accountUserDto = z.object({
   badgeName: z.string().trim().nullable(),
   badgeColor: z.string().trim().nullable(),
   badgeTextColor: z.string().trim().nullable(),
-  role: z.enum(['admin', 'author', 'visitor']).nullable(),
+  role: z.nullable(roleSchema),
   emailVerified: z.boolean(),
 })
 export type AccountUserDto = z.output<typeof accountUserDto>

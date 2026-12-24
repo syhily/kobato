@@ -14,6 +14,7 @@ import type {
 } from '@kobato/api/floor/catalog/model'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { roleSchema } from '@kobato/api/contracts/primitives'
 import { detailPageCommentsSchema } from '@kobato/api/contracts/public/comments'
 import {
   categorySchema,
@@ -86,7 +87,7 @@ const contentBootstrapUserSchema: z.ZodType<ContentBootstrapUser | null> = z
     id: verbatimStringSchema,
     name: verbatimStringSchema,
     email: verbatimStringSchema,
-    role: z.enum(['admin', 'author', 'visitor']),
+    role: roleSchema,
   })
   .nullable()
 

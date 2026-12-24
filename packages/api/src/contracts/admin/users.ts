@@ -1,5 +1,5 @@
 import { accountSessionDto, loginMethodSchema } from '@kobato/api/contracts/account/self'
-import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import { idString, isoDateTime, nullableIsoDateTime, roleSchema } from '@kobato/api/contracts/primitives'
 import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
 import z from 'zod'
 
@@ -11,7 +11,7 @@ const adminUserDto = z.object({
   badgeName: z.string().trim().nullable(),
   badgeColor: z.string().trim().nullable(),
   badgeTextColor: z.string().trim().nullable(),
-  role: z.enum(['admin', 'author', 'visitor']).nullable(),
+  role: z.nullable(roleSchema),
   isMuted: z.boolean(),
   emailVerified: z.boolean(),
   createdAt: isoDateTime,
@@ -54,7 +54,7 @@ export type AdminUserEnvelopeOutput = z.output<typeof adminUserEnvelopeDto>
 
 export const adminUserUpdateRoleInput = z.object({
   id: z.string().trim().min(1),
-  role: z.enum(['admin', 'author', 'visitor']).nullable(),
+  role: z.nullable(roleSchema),
 })
 export type AdminUserUpdateRoleInput = z.output<typeof adminUserUpdateRoleInput>
 
@@ -89,7 +89,7 @@ const adminSessionDto = z.object({
   ...accountSessionDto.shape,
   userName: z.string().trim(),
   userEmail: z.string().trim(),
-  userRole: z.enum(['admin', 'author', 'visitor']).nullable(),
+  userRole: z.nullable(roleSchema),
 })
 export type AdminSessionDto = z.output<typeof adminSessionDto>
 

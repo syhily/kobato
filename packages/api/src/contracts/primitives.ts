@@ -25,6 +25,8 @@ export function uploadChunkSize(maxRequestBodySize: number): number {
   return Math.min(maxRequestBodySize, UPLOAD_MAX_CHUNK_BYTES)
 }
 
+export const roleSchema = z.enum(['admin', 'author', 'visitor'])
+
 export const idString = z.string().trim().regex(/^\d+$/, 'validation.form.numericId')
 export const nullableIdString = idString.nullable()
 export const optionalIdString = idString.optional()
