@@ -1,18 +1,9 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
-import type { AuthFlowResult, AuthFlowContext } from '@kobato/server/domains/auth/shared'
+import type { AuthFlowResult } from '@kobato/server/domains/auth/shared'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { AUTH_ACTION_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
-
-export function authFlowContext(context: HandlerContext): AuthFlowContext {
-  return {
-    db: context.db,
-    session: context.session,
-    clientAddress: context.clientAddress,
-    request: context.request,
-  }
-}
 
 export function authFlowOutputOf(result: AuthFlowResult, context: HandlerContext): AuthFlowOutput {
   if (result.setCookie !== undefined) {

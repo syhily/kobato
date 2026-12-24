@@ -1,35 +1,32 @@
-import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { AuthIdentifyOutput } from '@kobato/api/contracts/account/auth'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { AuthFlowContext } from '@kobato/server/domains/auth/shared'
 
 import { findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
 import { sendMagicLink } from '@kobato/server/domains/auth/magic-link'
 import { isPasskeySigninUser } from '@kobato/server/domains/auth/passkey/gate'
-import { authFlowError, isMailLoginReady } from '@kobato/server/domains/auth/shared'
+import { isMailLoginReady } from '@kobato/server/domains/auth/shared'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 import z from 'zod'
 
-export type IdentifyResult =
-  | { kind: 'passkey' }
-  | { kind: 'password' }
-  | { kind: 'magic-link-sent' }
-  | { kind: 'error'; message: string; descriptor?: ErrorMessageDescriptor }
-
 const emailSchema = z.email()
 
-function identifyError(messageKey: Parameters<typeof authFlowError>[0]): IdentifyResult {
-  const failure = authFlowError(messageKey)
-  return {
-    kind: 'error',
-    message: failure.message,
-    ...(failure.descriptor === undefined ? {} : { descriptor: failure.descriptor }),
-  }
+function identifyError(messageKey: UiMessageId): Extract<AuthIdentifyOutput, { kind: 'error' }> {
+  const descriptor = descriptorFor(messageKey)
+  return { kind: 'error', message: descriptor.fallbackMessage, descriptor }
+}
+
+function magicLinkSentResult(): Extract<AuthIdentifyOutput, { kind: 'magic-link-sent' }> {
+  const descriptor = descriptorFor('auth.signin.magicLinkSent')
+  return { kind: 'magic-link-sent', message: descriptor.fallbackMessage, descriptor }
 }
 
 export async function handleIdentify(
   ctx: AuthFlowContext,
   rawEmail: string,
   redirectTo: string,
-): Promise<IdentifyResult> {
+): Promise<AuthIdentifyOutput> {
   const { db, clientAddress } = ctx
   const email = rawEmail.trim()
   if (!z.validate(emailSchema, email)) {
@@ -56,11 +53,11 @@ export async function handleIdentify(
     if (failure) {
       return { kind: 'error', message: failure.descriptor.fallbackMessage, descriptor: failure.descriptor }
     }
-    return { kind: 'magic-link-sent' }
+    return magicLinkSentResult()
   }
 
   if (existingUser === null) {
-    return { kind: 'magic-link-sent' }
+    return magicLinkSentResult()
   }
   return { kind: 'password' }
 }

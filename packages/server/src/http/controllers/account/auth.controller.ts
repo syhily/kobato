@@ -14,13 +14,8 @@ import { logout } from '@kobato/server/domains/auth/primitives'
 import { destroySession } from '@kobato/server/domains/auth/session-storage'
 import { peekToken } from '@kobato/server/domains/auth/verification-tokens'
 import { hasApprovedComments } from '@kobato/server/domains/comments/public-query'
-import {
-  authFlowContext,
-  safeActionRedirect,
-  authFlowOutputOf,
-} from '@kobato/server/http/controllers/account/auth-shared'
+import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic } from '@kobato/server/http/orpc-base'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const VIEW_ACTIONS: readonly string[] = AUTH_SIGNIN_VIEW_ACTIONS
@@ -112,30 +107,13 @@ const status = implementPublic(accountAuthContract).status.handler(
   },
 )
 
-const identify = implementPublic(accountAuthContract).identify.handler(async ({ input, context }) => {
-  const redirectTo = safeActionRedirect(input.redirectTo, context)
-  const result = await handleIdentify(authFlowContext(context), input.email, redirectTo)
-  switch (result.kind) {
-    case 'passkey':
-      return { kind: 'passkey' }
-    case 'password':
-      return { kind: 'password' }
-    case 'magic-link-sent': {
-      const descriptor = descriptorFor('auth.signin.magicLinkSent')
-      return { kind: 'magic-link-sent', message: descriptor.fallbackMessage, descriptor }
-    }
-    case 'error':
-      return {
-        kind: 'error',
-        message: result.message,
-        ...(result.descriptor === undefined ? {} : { descriptor: result.descriptor }),
-      }
-  }
-})
+const identify = implementPublic(accountAuthContract).identify.handler(async ({ input, context }) =>
+  handleIdentify(context, input.email, safeActionRedirect(input.redirectTo, context)),
+)
 
 const login = implementPublic(accountAuthContract).login.handler(async ({ input, context }) => {
   const result: AuthFlowResult = await handleCredentialLogin(
-    authFlowContext(context),
+    context,
     { email: input.email, password: input.password },
     safeActionRedirect(input.redirectTo, context),
   )
@@ -158,43 +136,35 @@ const logoutFlow = implementPublic(accountAuthContract).logout.handler(async ({ 
 })
 
 const magicLink = implementPublic(accountAuthContract).magicLink.handler(async ({ input, context }) => {
-  const result = await handleMagicLinkConsume(
-    authFlowContext(context),
-    input.token,
-    safeActionRedirect(input.redirectTo, context),
-  )
+  const result = await handleMagicLinkConsume(context, input.token, safeActionRedirect(input.redirectTo, context))
   return authFlowOutputOf(result, context)
 })
 
 const otpVerify = implementPublic(accountAuthContract).otpVerify.handler(async ({ input, context }) => {
-  const result = await handleOtpVerify(
-    authFlowContext(context),
-    input.code,
-    safeActionRedirect(input.redirectTo, context),
-  )
+  const result = await handleOtpVerify(context, input.code, safeActionRedirect(input.redirectTo, context))
   return authFlowOutputOf(result, context)
 })
 
 const otpResend = implementPublic(accountAuthContract).otpResend.handler(async ({ context }) => {
-  const result = await handleOtpResend(authFlowContext(context))
+  const result = await handleOtpResend(context)
   return authFlowOutputOf(result, context)
 })
 
 const otpCancel = implementPublic(accountAuthContract).otpCancel.handler(async ({ input, context }) => {
-  const result = await handleOtpCancel(authFlowContext(context), safeActionRedirect(input.redirectTo, context))
+  const result = await handleOtpCancel(context, safeActionRedirect(input.redirectTo, context))
   return authFlowOutputOf(result, context)
 })
 
 const passwordResetRequest = implementPublic(accountAuthContract).passwordResetRequest.handler(
   async ({ input, context }) => {
-    const result = await requestPasswordReset(authFlowContext(context), input.email, { hasApprovedComments })
+    const result = await requestPasswordReset(context, input.email, { hasApprovedComments })
     return authFlowOutputOf(result, context)
   },
 )
 
 const passwordReset = implementPublic(accountAuthContract).passwordReset.handler(async ({ input, context }) => {
   const result = await resetPasswordWithToken(
-    authFlowContext(context),
+    context,
     { token: input.token, password: input.password, purpose: input.purpose },
     safeActionRedirect(input.redirectTo, context),
   )

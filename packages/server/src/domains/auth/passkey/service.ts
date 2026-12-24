@@ -11,7 +11,6 @@ import type {
 
 import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
 import { consumeLiveOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import {
@@ -33,6 +32,7 @@ import {
   verifyAuthenticationResponse as swaVerifyAuthenticationResponse,
   verifyRegistrationResponse as swaVerifyRegistrationResponse,
 } from '@simplewebauthn/server'
+import z from 'zod'
 
 const log = getLogger('auth.passkey')
 
@@ -48,6 +48,13 @@ function passkeyTransports(value: unknown): PasskeyTransport[] {
 }
 
 const CHALLENGE_TTL_SECONDS = 300
+const registrationChallengeSchema = z.object({
+  userId: z.string().trim(),
+  deviceName: z.string().trim().nullable(),
+})
+const authenticationChallengeSchema = z.object({
+  email: z.string().trim().nullable(),
+})
 const REG_CHALLENGE_PREFIX = 'passkey:reg-challenge:'
 const AUTH_CHALLENGE_PREFIX = 'passkey:auth-challenge:'
 
@@ -62,26 +69,26 @@ function rpConfig() {
   return { rpID: url.hostname, rpName: title, origin: website }
 }
 
-async function storeChallenge(
+async function storeChallenge<TSchema extends z.ZodType>(
   db: Database,
   prefix: string,
   challenge: string,
-  data: Record<string, unknown>,
+  data: z.output<TSchema>,
 ): Promise<void> {
-  const payload = data
   const expiresAt = new Date(Date.now() + CHALLENGE_TTL_SECONDS * 1000)
-  await upsertOneTimeToken(db, { key: `${prefix}${challenge}`, payload, expiresAt })
+  await upsertOneTimeToken(db, { key: `${prefix}${challenge}`, payload: data, expiresAt })
 }
 
-async function consumeChallenge(
+async function consumeChallenge<TSchema extends z.ZodType>(
   db: Database,
   prefix: string,
   challenge: string,
-): Promise<Record<string, unknown> | null> {
+  schema: TSchema,
+): Promise<z.output<TSchema> | null> {
   const key = `${prefix}${challenge}`
   try {
-    const payload = await consumeLiveOneTimeToken(db, key)
-    return isRecord(payload) ? payload : null
+    const parsed = schema.safeParse(await consumeLiveOneTimeToken(db, key))
+    return parsed.success ? parsed.data : null
   } catch (error) {
     log.error('Failed to consume passkey challenge', { key, error })
     return null
@@ -137,7 +144,7 @@ export async function verifyRegistrationResponse(
 ): Promise<PasskeyCredentialRow> {
   const { rpID, origin } = rpConfig()
 
-  const challengeData = await consumeChallenge(db, REG_CHALLENGE_PREFIX, input.challenge)
+  const challengeData = await consumeChallenge(db, REG_CHALLENGE_PREFIX, input.challenge, registrationChallengeSchema)
   if (!challengeData) {
     throw new DomainError('BAD_REQUEST', descriptorFor('auth.passkey.error.registrationChallengeExpired'))
   }
@@ -226,7 +233,7 @@ export async function verifyAuthenticationResponse(
 ): Promise<AuthenticationFinishResult> {
   const { rpID, origin } = rpConfig()
 
-  const challengeData = await consumeChallenge(db, AUTH_CHALLENGE_PREFIX, challenge)
+  const challengeData = await consumeChallenge(db, AUTH_CHALLENGE_PREFIX, challenge, authenticationChallengeSchema)
   if (!challengeData) {
     throw new DomainError('BAD_REQUEST', descriptorFor('auth.passkey.error.loginChallengeExpired'))
   }

@@ -2,7 +2,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { findLiveOneTimeToken, deleteOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { boxLog } from '@kobato/server/infra/logger/box-console'
-import '@kobato/server/infra/crypto/tokens'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 
@@ -20,13 +19,13 @@ export async function getSetupToken(db: Database): Promise<string> {
   if (tokenInvalidated) {
     throw new Error('Setup token has been invalidated — an admin already exists')
   }
-  let token = await readSetupToken(db)
-  if (!token) {
-    token = randomBytes(32).toString('hex')
-    const payload = token
-    const expiresAt = new Date(Date.now() + TTL_SECONDS * 1000)
-    await upsertOneTimeToken(db, { key: TOKEN_KEY, payload, expiresAt })
+  const existing = await readSetupToken(db)
+  if (existing !== null) {
+    return existing
   }
+  const token = randomBytes(32).toString('hex')
+  const expiresAt = new Date(Date.now() + TTL_SECONDS * 1000)
+  await upsertOneTimeToken(db, { key: TOKEN_KEY, payload: token, expiresAt })
   boxLog(['Setup token generated (valid until first admin is created):', token], { style: 'bold', align: 'center' })
   return token
 }

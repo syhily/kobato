@@ -1,11 +1,7 @@
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { generateAuthenticationOptions } from '@kobato/server/domains/auth/passkey/service'
 import { signInWithPasskey } from '@kobato/server/domains/auth/passkey/signin'
-import {
-  authFlowContext,
-  safeActionRedirect,
-  authFlowOutputOf,
-} from '@kobato/server/http/controllers/account/auth-shared'
+import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryPasskeyAuthBeginRateLimit } from '@kobato/server/infra/rate-limit'
@@ -23,7 +19,7 @@ const authBegin = implementPublic(passkeyContract)
 
 const authFinish = implementPublic(passkeyContract).authFinish.handler(async ({ input, context }) => {
   const result = await signInWithPasskey(
-    authFlowContext(context),
+    context,
     { response: input.response, challenge: input.challenge },
     safeActionRedirect(input.redirectTo, context),
   )
