@@ -1,15 +1,11 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { deleteAdminTag, listTagsForAdmin, upsertAdminTag } from '@kobato/server/domains/taxonomies/tags/service'
-import { simpleEntityAuditActions } from '@kobato/server/http/controllers/admin/entity-shared'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementForAccess(adminTagsContract, 'author')
-const auditActions = simpleEntityAuditActions('tag')
-
 const list = impl.list.handler(({ input, context }) =>
   listTagsForAdmin(context.db, { q: input.q, offset: input.offset, limit: input.limit }),
 )
@@ -22,11 +18,6 @@ const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) 
     slug: input.slug,
     ogImage: input.ogImage,
   })
-  recordAuditEventFromContext(context, {
-    action: id === undefined ? auditActions.created : auditActions.updated,
-    resourceType: 'tag',
-    resourceId: tag.id,
-  })
   return { tag }
 })
 
@@ -34,11 +25,6 @@ const remove = impl.delete.use(contentWrite).handler(async ({ input, context }) 
   if (!(await deleteAdminTag(context.db, idFromString(input.id)))) {
     throw new DomainError('NOT_FOUND', descriptorFor('taxonomy.error.notFound', { entity: 'tag' }))
   }
-  recordAuditEventFromContext(context, {
-    action: auditActions.deleted,
-    resourceType: 'tag',
-    resourceId: input.id,
-  })
 })
 
 export const adminTagsRouter = impl.router({ list, upsert, delete: remove })

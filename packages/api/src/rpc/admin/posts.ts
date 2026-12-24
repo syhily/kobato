@@ -12,6 +12,7 @@ import {
 } from '@kobato/api/contracts/admin/posts'
 import { contentEntityContract } from '@kobato/api/rpc/admin/content-entity'
 import { revisionContract } from '@kobato/api/rpc/admin/revision'
+import { auditMeta } from '@kobato/api/rpc/audit-meta'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 const entityVerbs = contentEntityContract(
@@ -21,6 +22,7 @@ const entityVerbs = contentEntityContract(
     listRevisionsOutput: listPostRevisionsOutputDto,
   },
   'author',
+  'post',
 )
 
 export const adminPostsContract = {
@@ -29,8 +31,17 @@ export const adminPostsContract = {
   delete: entityVerbs.delete,
   restore: entityVerbs.restore,
   unpublish: entityVerbs.unpublish,
-  ...revisionContract('author'),
-  upsertMeta: defineMutation({ access: 'author' }).input(upsertPostMetaSchema).output(adminPostUpsertMetaOutputDto),
+  ...revisionContract('author', 'post'),
+  upsertMeta: defineMutation({ access: 'author' })
+    .input(upsertPostMetaSchema)
+    .output(adminPostUpsertMetaOutputDto)
+    .meta(
+      auditMeta(upsertPostMetaSchema, adminPostUpsertMetaOutputDto, {
+        resourceType: 'post',
+        action: (input) => (input.id === undefined ? 'post_created' : 'post_meta_updated'),
+        resourceId: (_input, output) => output.post.id,
+      }),
+    ),
   listRevisions: entityVerbs.listRevisions,
   mySummary: defineQuery({ access: 'author' }).output(adminPostsMySummaryOutputSchema),
   analytics: defineQuery({ access: 'author' })

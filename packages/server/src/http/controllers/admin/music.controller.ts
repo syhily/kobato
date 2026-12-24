@@ -2,7 +2,6 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminMusicContract } from '@kobato/api/rpc/admin/music'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { toActor } from '@kobato/server/domains/identity/service'
 import { addMusic, deleteMusic, updateMusicMetadata } from '@kobato/server/domains/music/mutate'
 import { findMusicDtoById, listMusicForAdmin, proxyMusicAsset, searchMusic } from '@kobato/server/domains/music/query'
@@ -33,11 +32,6 @@ const add = impl.add.handler(async ({ input, context }) => {
       name: context.viewer.name,
     },
   })
-  recordAuditEventFromContext(context, {
-    action: 'music_added',
-    resourceType: 'music',
-    resourceId: music.id,
-  })
   return { music }
 })
 
@@ -53,11 +47,6 @@ const update = impl.update.handler(async ({ input, context }) => {
     },
     toActor(context.viewer),
   )
-  recordAuditEventFromContext(context, {
-    action: 'music_updated',
-    resourceType: 'music',
-    resourceId: input.id,
-  })
   return { music }
 })
 
@@ -71,11 +60,6 @@ const get = impl.get.handler(async ({ input, context }) => {
 
 const remove = impl.delete.handler(async ({ input, context }) => {
   await deleteMusic(context.db, idFromString(input.id), toActor(context.viewer))
-  recordAuditEventFromContext(context, {
-    action: 'music_deleted',
-    resourceType: 'music',
-    resourceId: input.id,
-  })
 })
 
 async function proxy(

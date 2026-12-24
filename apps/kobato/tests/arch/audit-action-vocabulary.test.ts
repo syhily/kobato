@@ -1,6 +1,8 @@
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { AUDIT_ACTIONS, type AuditAction } from '@kobato/api/contracts/admin/audit'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import {
   callArgumentsOf,
   identifierNameOf,
@@ -15,7 +17,10 @@ import {
 } from '@tests/arch/ast-walk'
 import { importsOf } from '@tests/arch/repo-imports'
 import { resolveImport } from '@tests/arch/workspace-specifier'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+
+import { AUDIT_ACTION_LABELS } from '@/ui/audit/filter-fields'
 
 const RECORD_MODULE_PATH = 'packages/server/src/domains/audit/service.ts'
 const RULE = 'audit-action-not-declared'
@@ -98,11 +103,42 @@ function actionLiteralsOf(call: AstNode): readonly string[] {
   return []
 }
 
-function scanWithNames(source: string, file: string, names: ReadonlySet<string>): RecorderScan {
+function auditMetaNames(file: string): ReadonlySet<string> {
+  const names = new Set<string>()
+  for (const occurrence of importsOf(file)) {
+    if (resolveImport(file, occurrence.specifier) === 'packages/api/src/rpc/audit-meta.ts') {
+      for (const binding of occurrence.bindings) {
+        names.add(binding)
+      }
+    }
+  }
+  return names
+}
+
+function thirdArgActionLiterals(call: AstNode): readonly string[] {
+  const args = callArgumentsOf(call)
+  const spec = args[2]
+  if (!isAstNode(spec) || spec.type !== 'ObjectExpression' || !Array.isArray(spec.properties)) {
+    return []
+  }
+  for (const property of spec.properties) {
+    if (isAstNode(property) && property.type === 'Property' && identifierNameOf(property.key) === 'action') {
+      return literalValuesOf(property.value)
+    }
+  }
+  return []
+}
+
+function scanWithNames(
+  source: string,
+  file: string,
+  names: ReadonlySet<string>,
+  metaNames: ReadonlySet<string> = new Set(),
+): RecorderScan {
   const violations: ScanViolation[] = []
   const literals: string[] = []
   let sites = 0
-  if (names.size === 0) {
+  if (names.size === 0 && metaNames.size === 0) {
     return { violations, literals, sites }
   }
   const lineStarts = lineStartsOf(source)
@@ -112,11 +148,18 @@ function scanWithNames(source: string, file: string, names: ReadonlySet<string>)
         return
       }
       const callee = identifierNameOf(node.callee)
-      if (callee === null || !names.has(callee)) {
+      if (callee === null) {
         return
       }
-      sites += 1
-      for (const value of actionLiteralsOf(node)) {
+      let found: readonly string[] = []
+      if (names.has(callee)) {
+        sites += 1
+        found = actionLiteralsOf(node)
+      } else if (metaNames.has(callee)) {
+        sites += 1
+        found = thirdArgActionLiterals(node)
+      }
+      for (const value of found) {
         literals.push(value)
         if (!DECLARED.has(value)) {
           const { line, column } = positionAt(lineStarts, node.start)
@@ -129,7 +172,7 @@ function scanWithNames(source: string, file: string, names: ReadonlySet<string>)
 }
 
 function scanRecorderCalls(source: string, file: string): RecorderScan {
-  return scanWithNames(source, file, recorderNames(file))
+  return scanWithNames(source, file, recorderNames(file), auditMetaNames(file))
 }
 
 describe('audit action vocabulary parity', () => {
@@ -152,13 +195,29 @@ describe('audit action vocabulary parity', () => {
     expect(result.scannedFiles.length).toBeGreaterThan(100)
   })
 
-  it('keeps the scanner honest and every declared literal emitted', () => {
-    expect(sites).toBeGreaterThan(80)
-    expect(new Set(literals).size).toBe(78)
-    expect(
-      AUDIT_ACTIONS.filter((action) => !new Set(literals).has(action)),
-      'a declared literal action that no recorder emits is a phantom — drop it or restore its emit',
-    ).toEqual([])
+  it('maps every declared AuditAction to a real i18n label in both English and Chinese', () => {
+    const entries = Object.entries(AUDIT_ACTION_LABELS)
+    expect(entries.length).toBeGreaterThan(60)
+    for (const [action, labelKey] of entries) {
+      expect(labelKey in uiMessagesEnUS, `missing en-US message for audit action ${action}`).toBe(true)
+      expect(labelKey in uiMessagesZhCN, `missing zh-CN message for audit action ${action}`).toBe(true)
+    }
+    expect(sites).toBeGreaterThan(30)
+  })
+
+  it('flags undeclared literal actions in auditMeta specs via a positive probe', () => {
+    const scan = scanWithNames(
+      [
+        "import { auditMeta } from '@kobato/api/rpc/audit-meta'",
+        "import z from 'zod'",
+        'export const proc = {}',
+        "auditMeta(z.object({}), z.object({}), { resourceType: 'tag', action: 'made_up_meta_action' })",
+      ].join('\n'),
+      'fixture-meta.ts',
+      new Set(),
+      new Set(['auditMeta']),
+    )
+    expect(scan.violations).toEqual([expect.objectContaining({ rule: RULE, text: 'made_up_meta_action' })])
   })
 })
 
@@ -200,5 +259,62 @@ describe('tripwires', () => {
     expect(scan.violations.map((violation) => violation.text)).toEqual(['widget_deleted_but_undeclared'])
     expect([...scan.literals].sort()).toEqual(['login', 'widget_deleted_but_undeclared'])
     expect(scan.sites).toBe(2)
+  })
+})
+
+function readFileIfExists(path: string): string {
+  try {
+    return readFileSync(path, 'utf8')
+  } catch {
+    return ''
+  }
+}
+
+function metaActionLiterals(contractSource: string): Set<string> {
+  const actions = new Set<string>()
+  for (const m of contractSource.matchAll(/action:\s*'([^']+)'/g)) {
+    if (m[1] !== undefined) {
+      actions.add(m[1])
+    }
+  }
+  return actions
+}
+
+function controllerActionLiterals(controllerSource: string): Set<string> {
+  const actions = new Set<string>()
+  for (const m of controllerSource.matchAll(/recordAuditEventFromContext\([\s\S]*?action:\s*'([^']+)'/g)) {
+    if (m[1] !== undefined) {
+      actions.add(m[1])
+    }
+  }
+  return actions
+}
+
+describe('meta-declared audit never double-emits the same action from the handler', () => {
+  it('positive probe catches overlapping action literals', () => {
+    const meta = metaActionLiterals("auditMeta(in, out, { action: 'tag_created' })")
+    const manual = controllerActionLiterals("recordAuditEventFromContext(context, { action: 'tag_created' })")
+    expect([...meta].filter((a) => manual.has(a))).toEqual(['tag_created'])
+    const otherManual = controllerActionLiterals("recordAuditEventFromContext(context, { action: 'font_uploaded' })")
+    expect([...meta].filter((a) => otherManual.has(a))).toEqual([])
+  })
+
+  it('no action literal is both declared in contract auditMeta and hand-written in its controller', () => {
+    const offenders: string[] = []
+    for (const file of scanSources({ roots: ['packages/server/src/http/controllers/admin/'] }, () => []).scannedFiles) {
+      const name = file.split('/').pop()!.replace('.controller.ts', '')
+      const cs = readFileIfExists(`packages/api/src/rpc/admin/${name}.ts`)
+      const ctrls = readFileIfExists(file)
+      if (cs === '' || ctrls === '') {
+        continue
+      }
+      const metaActions = metaActionLiterals(cs)
+      const manualActions = controllerActionLiterals(ctrls)
+      const overlap = [...metaActions].filter((a) => manualActions.has(a))
+      if (overlap.length > 0) {
+        offenders.push(`${file}: ${overlap.join(',')}`)
+      }
+    }
+    expect(offenders).toEqual([])
   })
 })

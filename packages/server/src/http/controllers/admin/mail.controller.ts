@@ -1,12 +1,11 @@
 import { adminMailContract } from '@kobato/api/rpc/admin/mail'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { sendTestMail } from '@kobato/server/infra/email/sender'
 import { ORPCError } from '@orpc/server'
 
 const impl = implementForAccess(adminMailContract, 'admin')
 
-const sendTest = impl.sendTest.handler(async ({ input, context }) => {
+const sendTest = impl.sendTest.handler(async ({ input }) => {
   const result = await sendTestMail(input.to)
   if (!result.ok) {
     if (result.reason === 'unconfigured') {
@@ -17,11 +16,6 @@ const sendTest = impl.sendTest.handler(async ({ input, context }) => {
     }
     throw new ORPCError('INTERNAL_SERVER_ERROR', { message: result.message })
   }
-  recordAuditEventFromContext(context, {
-    action: 'test_mail_sent',
-    resourceType: 'mail',
-    details: { email: input.to },
-  })
   return { success: true }
 })
 

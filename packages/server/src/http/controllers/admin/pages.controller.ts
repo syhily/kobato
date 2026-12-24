@@ -35,11 +35,6 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
     input.id === undefined
       ? await createPageMeta(context.db, meta, idFromString(context.viewer.id), context.settings)
       : await updatePageMeta(context.db, { ...meta, id: idFromString(input.id) }, context.settings)
-  recordAuditEventFromContext(context, {
-    action: input.id === undefined ? actions.created : actions.metaUpdated,
-    resourceType: 'page',
-    resourceId: dto.id,
-  })
   return { page: dto }
 })
 
@@ -48,7 +43,6 @@ const deletePage = impl.delete.use(contentWrite).handler(async ({ context, input
   if (!result.deleted) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'page' })
   }
-  recordAuditEventFromContext(context, { action: actions.deleted, resourceType: 'page', resourceId: input.id })
 })
 
 const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
@@ -56,7 +50,6 @@ const restore = impl.restore.use(contentWrite).handler(async ({ context, input }
   if (!result.restored) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'page' })
   }
-  recordAuditEventFromContext(context, { action: actions.restored, resourceType: 'page', resourceId: input.id })
   return {
     success: true,
     warning: formatWarningDescriptors(
@@ -78,7 +71,6 @@ const saveDraft = impl.saveDraft.handler(({ input, context }) =>
   runRevisionSave(context, {
     input,
     mode: 'draft',
-    auditAction: 'page_draft_saved',
     resourceType: 'page',
     save: savePageBody,
   }),
@@ -88,7 +80,6 @@ const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, con
   runRevisionSave(context, {
     input,
     mode: 'publish',
-    auditAction: 'page_published',
     resourceType: 'page',
     save: savePageBody,
   }),

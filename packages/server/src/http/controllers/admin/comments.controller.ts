@@ -7,7 +7,6 @@ import {
   searchPages,
 } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import { deleteCommentById } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { loadAdminPendingDashboard, loadAllComments } from '@kobato/server/domains/engagement/comments/admin-query'
 import { probeAvatarMirrors } from '@kobato/server/domains/engagement/comments/avatar'
 import {
@@ -23,20 +22,10 @@ const impl = implementForAccess(adminCommentsContract, 'admin')
 
 const approve = impl.approve.handler(async ({ input, context }) => {
   await approveComment(context.db, input.commentId, siteIdentityOf(context))
-  recordAuditEventFromContext(context, {
-    action: 'comment_approved',
-    resourceType: 'comment',
-    resourceId: input.commentId,
-  })
 })
 
 const deleteOne = impl.delete.handler(async ({ input, context }) => {
   await deleteCommentById(context.db, idFromString(input.commentId))
-  recordAuditEventFromContext(context, {
-    action: 'comment_deleted',
-    resourceType: 'comment',
-    resourceId: input.commentId,
-  })
 })
 
 const editOne = impl.edit.handler(async ({ input, context }) => {
@@ -44,11 +33,6 @@ const editOne = impl.edit.handler(async ({ input, context }) => {
   if (!updated) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'comments.error.updateFailed')
   }
-  recordAuditEventFromContext(context, {
-    action: 'comment_updated',
-    resourceType: 'comment',
-    resourceId: input.commentId,
-  })
   return { comment: asCommentItemWire(updated) }
 })
 

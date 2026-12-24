@@ -14,11 +14,6 @@ const impl = implementForAccess(adminBrandingContract, 'admin')
 const clear = impl.clear.handler(async ({ input, context }) => {
   const slot = assertBrandingSlot(input.slot)
   await clearBrandingAsset(context.db, slot)
-  recordAuditEventFromContext(context, {
-    action: 'branding_cleared',
-    resourceType: 'branding',
-    resourceId: slot,
-  })
   log.info('Branding cleared', { slot })
   return { slot, success: true }
 })

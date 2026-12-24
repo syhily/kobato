@@ -53,11 +53,6 @@ const upsertMeta = impl.upsertMeta.use(contentWrite).handler(async ({ input, con
     input.id === undefined
       ? await createPostMeta(context.db, meta, actor.id, actor)
       : await updatePostMeta(context.db, { ...meta, id: idFromString(input.id) }, actor)
-  recordAuditEventFromContext(context, {
-    action: input.id === undefined ? actions.created : actions.metaUpdated,
-    resourceType: 'post',
-    resourceId: dto.id,
-  })
   return { post: dto }
 })
 
@@ -66,7 +61,6 @@ const deletePost = impl.delete.use(contentWrite).handler(async ({ context, input
   if (!result.deleted) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'post' })
   }
-  recordAuditEventFromContext(context, { action: actions.deleted, resourceType: 'post', resourceId: input.id })
 })
 
 const restore = impl.restore.use(contentWrite).handler(async ({ context, input }) => {
@@ -74,7 +68,6 @@ const restore = impl.restore.use(contentWrite).handler(async ({ context, input }
   if (!result.restored) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'post' })
   }
-  recordAuditEventFromContext(context, { action: actions.restored, resourceType: 'post', resourceId: input.id })
   return {
     success: true,
     warning: formatWarningDescriptors(
@@ -96,7 +89,6 @@ const saveDraft = impl.saveDraft.handler(({ input, context }) =>
   runRevisionSave(context, {
     input,
     mode: 'draft',
-    auditAction: 'post_draft_saved',
     resourceType: 'post',
     save: savePostBody,
   }),
@@ -106,7 +98,6 @@ const publishLatest = impl.publishLatest.use(contentWrite).handler(({ input, con
   runRevisionSave(context, {
     input,
     mode: 'publish',
-    auditAction: 'post_published',
     resourceType: 'post',
     save: savePostBody,
   }),

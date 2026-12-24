@@ -90,11 +90,6 @@ const softDelete = impl.softDelete.handler(async ({ input, context }) => {
 
 const restore = impl.restore.handler(async ({ input, context }) => {
   await restoreUser(context.db, idFromString(input.id))
-  recordAuditEventFromContext(context, {
-    action: 'user_restored',
-    resourceType: 'user',
-    resourceId: input.id,
-  })
   return { success: true }
 })
 
@@ -102,11 +97,6 @@ const restore = impl.restore.handler(async ({ input, context }) => {
 
 const mute = impl.mute.handler(async ({ input, context }) => {
   const dto = await muteUser(context.db, idFromString(input.id), input.muted)
-  recordAuditEventFromContext(context, {
-    action: input.muted ? 'user_muted' : 'user_unmuted',
-    resourceType: 'user',
-    resourceId: input.id,
-  })
   return { user: dto }
 })
 

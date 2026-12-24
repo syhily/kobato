@@ -19,12 +19,40 @@ import {
   commentRidSchema,
   ownCommentMutationDto,
 } from '@kobato/api/contracts/public/comments'
+import { auditMeta } from '@kobato/api/rpc/audit-meta'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminCommentsContract = {
-  approve: defineMutation({ access: 'admin' }).input(adminCommentIdInput).output(voidOutput),
-  delete: defineMutation({ access: 'admin' }).input(adminCommentIdInput).output(voidOutput),
-  edit: defineMutation({ access: 'admin' }).input(adminCommentEditInput).output(ownCommentMutationDto),
+  approve: defineMutation({ access: 'admin' })
+    .input(adminCommentIdInput)
+    .output(voidOutput)
+    .meta(
+      auditMeta(adminCommentIdInput, voidOutput, {
+        resourceType: 'comment',
+        action: 'comment_approved',
+        resourceId: (input) => input.commentId,
+      }),
+    ),
+  delete: defineMutation({ access: 'admin' })
+    .input(adminCommentIdInput)
+    .output(voidOutput)
+    .meta(
+      auditMeta(adminCommentIdInput, voidOutput, {
+        resourceType: 'comment',
+        action: 'comment_deleted',
+        resourceId: (input) => input.commentId,
+      }),
+    ),
+  edit: defineMutation({ access: 'admin' })
+    .input(adminCommentEditInput)
+    .output(ownCommentMutationDto)
+    .meta(
+      auditMeta(adminCommentEditInput, ownCommentMutationDto, {
+        resourceType: 'comment',
+        action: 'comment_updated',
+        resourceId: (input) => input.commentId,
+      }),
+    ),
   getRaw: defineQuery({ access: 'admin' }).input(commentRidSchema).output(commentGetRawOutputSchema),
   loadAll: defineQuery({ access: 'admin' }).input(adminCommentsLoadAllInput).output(adminCommentsLoadAllOutputDto),
   searchPages: defineQuery({ access: 'admin' })

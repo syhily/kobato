@@ -40,20 +40,10 @@ const list = impl.list.handler(({ input, context }) =>
 
 const remove = impl.delete.handler(async ({ input, context }) => {
   await deleteImage(context.db, idFromString(input.id), toActor(context.viewer))
-  recordAuditEventFromContext(context, {
-    action: 'image_deleted',
-    resourceType: 'image',
-    resourceId: input.id,
-  })
 })
 
 const updateNote = impl.updateNote.handler(async ({ input, context }) => {
   const image = await updateImageNote(context.db, idFromString(input.id), input.note ?? null, toActor(context.viewer))
-  recordAuditEventFromContext(context, {
-    action: 'image_note_updated',
-    resourceType: 'image',
-    resourceId: input.id,
-  })
   return { image }
 })
 

@@ -100,22 +100,12 @@ const list = impl.list.handler(async ({ input, context }) => {
 
 const create = impl.create.handler(async ({ input, context }) => {
   const result = await createManualBackup(context.db, { passwordOverride: input?.password })
-  recordAuditEventFromContext(context, {
-    action: 'backup_created',
-    resourceType: 'backup',
-    resourceId: result.fileName,
-  })
   return result
 })
 
 const delete_ = impl.delete.handler(async ({ input, context }) => {
   assertValidBackupKey(input.key)
   await deleteBackup(context.db, input.key)
-  recordAuditEventFromContext(context, {
-    action: 'backup_deleted',
-    resourceType: 'backup',
-    resourceId: input.key,
-  })
   return { success: true }
 })
 

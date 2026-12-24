@@ -1,7 +1,9 @@
 import type { RpcProcedureAccess } from '@kobato/api/rpc/define-procedure'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getProcedureAuditEvaluator } from '@kobato/api/rpc/audit-meta'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { auditEventMiddleware } from '@kobato/server/http/audit-middleware'
 import {
   ProcedureContract,
   type AnyProcedureContract,
@@ -87,7 +89,8 @@ function buildImplementer(
     for (const [key, child] of Object.entries(contract)) {
       const childDefaultAccess = metaAccess(child) ?? defaultAccess
       if (child instanceof ProcedureContract) {
-        const chain = chainForProcedure(child, defaultAccess, chains)
+        const baseChain = chainForProcedure(child, defaultAccess, chains)
+        const chain = getProcedureAuditEvaluator(child) !== undefined ? baseChain.use(auditEventMiddleware) : baseChain
         const leaf: unknown = Reflect.get(chain, key)
         if (!isRecordLike(leaf)) {
           throw new Error(`oRPC implementer missing procedure segment '${key}'`)

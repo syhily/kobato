@@ -1,10 +1,8 @@
-import type { AuditAction } from '@kobato/api/contracts/admin/audit'
 import type { Actor } from '@kobato/server/domains/identity/service'
 import type { SaveBodyInput, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/publishing/lifecycle'
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { toActor } from '@kobato/server/domains/identity/service'
 import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/query'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
@@ -27,7 +25,6 @@ export async function runRevisionSave(
       publishedAt?: string
     }
     mode: 'draft' | 'publish'
-    auditAction: AuditAction
     resourceType: string
     save: (
       db: AuthedHandlerContext['db'],
@@ -54,13 +51,5 @@ export async function runRevisionSave(
     options.mode,
     actor,
   )
-  if (result.status === 'saved') {
-    recordAuditEventFromContext(context, {
-      action: options.auditAction,
-      resourceType: options.resourceType,
-      resourceId: input.id,
-      ...(options.mode === 'publish' ? { details: { publishedAt: input.publishedAt } } : {}),
-    })
-  }
   return localizeSaveResult(result, context)
 }

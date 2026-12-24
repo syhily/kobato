@@ -7,12 +7,31 @@ import {
   listImagesOutputDto,
 } from '@kobato/api/contracts/admin/images'
 import { voidOutput } from '@kobato/api/contracts/primitives'
+import { auditMeta } from '@kobato/api/rpc/audit-meta'
 import { defineMutation, defineQuery } from '@kobato/api/rpc/define-procedure'
 
 export const adminImagesContract = {
   list: defineQuery({ access: 'author' }).input(adminImagesListInput).output(listImagesOutputDto),
-  delete: defineMutation({ access: 'author' }).input(adminImageIdInput).output(voidOutput),
-  updateNote: defineMutation({ access: 'author' }).input(adminImageNoteInput).output(adminImageMutationOutputDto),
+  delete: defineMutation({ access: 'author' })
+    .input(adminImageIdInput)
+    .output(voidOutput)
+    .meta(
+      auditMeta(adminImageIdInput, voidOutput, {
+        resourceType: 'image',
+        action: 'image_deleted',
+        resourceId: (input) => input.id,
+      }),
+    ),
+  updateNote: defineMutation({ access: 'author' })
+    .input(adminImageNoteInput)
+    .output(adminImageMutationOutputDto)
+    .meta(
+      auditMeta(adminImageNoteInput, adminImageMutationOutputDto, {
+        resourceType: 'image',
+        action: 'image_note_updated',
+        resourceId: (input) => input.id,
+      }),
+    ),
   recalculateThumbhash: defineMutation({ access: 'author' })
     .input(adminImageIdInput)
     .output(adminImageMutationOutputDto),

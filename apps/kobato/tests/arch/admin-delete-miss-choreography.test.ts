@@ -11,12 +11,6 @@ const NOT_FOUND_LITERAL = "'NOT_FOUND'"
 const NOT_FOUND_OFFSETS: readonly number[] = [0, 1, 2, 3]
 
 const DELETE_MISS_ALLOWLIST: Record<string, string> = {
-  'packages/server/src/http/controllers/admin/comments.controller.ts':
-    'editOne is an update-miss choreography: updateComment answers a boolean, the miss carries comments.error.updateFailed, and the verb returns { comment } — it is not the simple upsert/delete entity pair',
-  'packages/server/src/http/controllers/admin/pages.controller.ts':
-    'pages controller composes its own delete-miss and audit handlers explicitly',
-  'packages/server/src/http/controllers/admin/posts.controller.ts':
-    'posts controller composes its own delete-miss and audit handlers explicitly',
   'packages/server/src/http/controllers/admin/users.controller.ts':
     'clearPasskeys guards the admin-user refetch that follows credential deletion (passkeys_cleared), not a simple entity delete miss',
 }

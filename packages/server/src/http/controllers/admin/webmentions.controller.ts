@@ -19,20 +19,10 @@ const loadAll = impl.loadAll.handler(async ({ input, context }) => {
 
 const approve = impl.approve.handler(async ({ input, context }) => {
   await approveWebmention(context.db, input.id)
-  recordAuditEventFromContext(context, {
-    action: 'webmention_approved',
-    resourceType: 'webmention',
-    resourceId: input.id,
-  })
 })
 
 const reject = impl.reject.handler(async ({ input, context }) => {
   await rejectWebmention(context.db, input.id)
-  recordAuditEventFromContext(context, {
-    action: 'webmention_rejected',
-    resourceType: 'webmention',
-    resourceId: input.id,
-  })
 })
 
 const reverify = impl.reverify.handler(async ({ input, context }) => {

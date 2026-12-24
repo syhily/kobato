@@ -2,7 +2,6 @@ import { settingsBundleSchema } from '@kobato/api/contracts/admin/settings'
 import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/service'
 import { isStorageMigrationActive } from '@kobato/server/domains/media/storage/s3-migration'
 import { projectSectionUpdateEnvelope } from '@kobato/server/domains/settings/admin-projection'
 import { computeSecretMasks, redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
@@ -21,12 +20,6 @@ const update = impl.update.handler(async ({ input, context }) => {
   const { bundle, warnings } = await updateBlogSettingsSection(context.db, input.section, input.payload, editorId, {
     isStorageMigrationActive: () => isStorageMigrationActive(context.db),
     currentBundle: context.settings,
-  })
-  recordAuditEventFromContext(context, {
-    action: 'settings_updated',
-    resourceType: 'setting',
-    resourceId: input.section,
-    details: { section: input.section },
   })
   if (bundle === null) {
     throw localizedOrpcError(context, 'INTERNAL_SERVER_ERROR', 'admin.settings.errors.saveReadFailed')

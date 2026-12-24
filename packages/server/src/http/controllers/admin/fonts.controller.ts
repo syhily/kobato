@@ -19,23 +19,11 @@ const list = impl.list.handler(async ({ context }) => ({ fonts: await listFonts(
 
 const remove = impl.delete.handler(async ({ input, context }) => {
   const font = await deleteFont(context.db, input.fontId)
-  recordAuditEventFromContext(context, {
-    action: 'font_deleted',
-    resourceType: 'font',
-    resourceId: font.id,
-    details: { familyName: font.familyName, hash: font.hash },
-  })
   return { font: toAdminFontDto(font) }
 })
 
 const setSlot = impl.setSlot.handler(async ({ input, context }) => {
   await setFontSlot(context.db, input.slot, input.fontIds, idFromString(context.viewer.id), context.settings)
-  recordAuditEventFromContext(context, {
-    action: 'font_slot_updated',
-    resourceType: 'font',
-    resourceId: input.slot,
-    details: { fontIds: input.fontIds },
-  })
   return undefined
 })
 
