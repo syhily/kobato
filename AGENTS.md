@@ -14,6 +14,10 @@
   domain over a new shared layer.
 - Preserve deployed public, feed, image, WordPress-compatibility, and pagination URLs unless the user explicitly
   requests a breaking change.
+- Intra-package imports use full package paths (`@kobato/...`) in `packages/*` and `tools/*` (only `./+types/...` is exempt);
+  `apps/kobato` and `apps/sayaka` use `@/`.
+- Intra-package imports use full package paths (`@kobato/...`) in `packages/*` and `tools/*` (only `./+types/...` is exempt);
+  `apps/kobato` and `apps/sayaka` use `@/`.
 
 ## Runtime judgment
 

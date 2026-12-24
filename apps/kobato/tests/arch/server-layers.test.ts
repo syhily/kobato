@@ -76,7 +76,7 @@ const ALLOWED_CROSS_DOMAIN_IMPORTS: Record<string, readonly string[]> = {
   images: ['auth'],
   music: ['auth'],
   notifications: ['auth'],
-  pages: ['content', 'images'],
+  pages: ['auth', 'content', 'images'],
   posts: ['auth', 'content', 'images'],
   storage: ['audit'],
   taxonomies: ['auth', 'content', 'images'],

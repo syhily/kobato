@@ -14,7 +14,7 @@
       原语合并为单一组件层；`SettingsInput/Select/Switch/Checkbox/Combobox` 壳收敛；`useSettingsCard` 取消
       `toState/fromState`。
 - [ ] **M7 审计发射与横切关注点统一**：审计事件改为统一声明点或领域事件发射；审计 `action` 测试改为文案映射完整性断言。
-- [ ] **M1 战役一：oRPC 受众归位与声明式鉴权**：`public` 纯匿名可达、`account` 登录自助、`admin`
+- [x] **M1 战役一：oRPC 受众归位与声明式鉴权**：`public` 纯匿名可达、`account` 登录自助、`admin`
       管理端；权限矩阵收敛到契约元数据与统一 guard；消灭 domain 层可选 `viewer?` 跳过权限检查的隐患。
 - [ ] **M2 战役二：读链路去信封与 SDK 边界净化**：内部 oRPC output 去掉重复的 `{ kind: 'ok', etag, ... }`
       业务信封；ETag/304/Cache 语义收拢到 HTTP 边界且不破坏外部 URL；Hono 服务端中间件迁出 `@kobato/sdk` 的公共模块面。

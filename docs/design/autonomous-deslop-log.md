@@ -41,7 +41,7 @@
 > 当前子步骤：全量四件套验证（前三次失败根因均为 implementer 子链或旧退役 URL 测试 pin，最后一次聚焦 55
 > 测试已确认全绿） | 已连续全量失败次数：0（未连续 3 次且不收敛）”。
 
-（无）
+（无——M1 已完成并勾选提交；下一子批次为 M2 读链路去信封与 SDK 边界净化）
 
 ---
 
@@ -97,7 +97,9 @@
    - `contracts/admin/*` 里的类型不能为了让前端方便而挪进 `contracts/public/*`；反之共享词汇按
      `public → account → admin` 方向下沉。sayaka 公开模块图绝不能 import `apiContract` 或 `contracts/admin/*`（会拉入
      admin i18n key 报错）。
-8. **node-sqlite 事务是同步的**：
+9. **`access` meta 显式声明必须与 controller 原 implementer 对齐，不能按目录名猜**：
+   - `account/auth`、`account/passkey`、`account/setup` 在 `account` 目录下但全部是 `public`；`admin/uploads` 是 `authenticated`（generic image 允许 author 上传，kind 规则在 `assertUploadRoleAllowed` 收口）。
+10. **node-sqlite 事务是同步的**：
    - `db.transaction((tx) => ...)` 回调内禁止 `async` /
      `await`（会导致事务提前结束、异步后续语句在事务外执行）。bcrypt、S3 put/get、图片压缩、HTTP fetch
      必须在事务外先完成。
@@ -121,8 +123,38 @@
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- | ------------------ |
 | （既有）`apps/kobato/tests/arch/structure-conventions.test.ts` | 无桶文件 re-export、契约受众方向、无孤儿契约、完整包路径 import                   | 全程                              | 既有               |
 | （既有）`apps/kobato/tests/arch/server-layers.test.ts`         | server 分层、跨域白名单、无框架 Response 控制流、controller 不直用 drizzle/sqlite | 全程（M3 更新白名单与公开面规则） | 既有               |
+| `apps/kobato/tests/arch/rpc-access-audience.test.ts`          | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限 | M1 起（全程） | 是（内置 3 个违规 probe 样例） |
+| `apps/kobato/tests/arch/rpc-access-audience.test.ts`          | 禁止 `implementPublic/Authed/Author/Admin` 包装工厂复活；public controller 默认 access 必须为 public；admin 契约每个 procedure 显式非 public `access`；所有契约显式 `access`；domain 禁 `viewer?:`/`role?:` 跳过权限 | M1 起（全程） | 是（内置 3 个违规 probe 样例） |
 
 ---
+
+### [M1] oRPC 受众归位与声明式鉴权 — 完成于 2026-12-25（阶段一里程碑，不计入阶段二迭代数）
+- 改了什么：
+  - 通知自助契约迁入 `account.notifications`（`11ca5bb48`）；评论受众归位 `admin.comments.getRaw`、`public.comments` 仅保留公开/评论 token 能力，`tags.delete` 显式 `admin`（`6890422b7`、`32e90d8eb`）。
+  - `implementForAccess` 按契约 procedure `access` meta 分发 guard 链（`b86398947`）。
+  - 全部 `packages/api/src/rpc/**` 叶子 procedure 显式声明 `access`；`contentEntityContract`/`revisionContract` 接收 `access` 参数。
+  - 删除 `implementPublic`/`implementAuthed`/`implementAuthor`/`implementAdmin` 四个包装工厂，所有 controller 统一 `implementForAccess(contract, defaultAccess)`。
+  - domain 操作者统一为必填数值 `Actor`（`toActor` 在边界用 `idFromString` 一次性转换），删除字符串 `ViewerIdentity` 与 `isOwner` 宽松比较；`session-guard`、preview pipelines、`comments`/`images`/`music`/`posts`/`content/lifecycle` 全部改必填 `actor`。
+  - 修正 tag `upsert` 隐式权限不一致：create/update 均为 `author`（与路由 `guardLoader('author')`、契约 `access: 'author'`、UI 编辑入口一致），`delete` 为 `admin`，补 wire 层 401/200/403 矩阵测试。
+- 量化变化：批次 2 修改 139 个文件（995 insertions / 793 deletions，含新增 1 个架构测试文件）。
+- 外部兼容确认：公开 HTTP URL、状态码、权限矩阵（除修正 tag update 对 author 的隐式拦截外）均保持；通知/评论内部 RPC 路径按受众归位同步更新全部前端调用与测试 stub。
+- 防复发护栏：`apps/kobato/tests/arch/rpc-access-audience.test.ts`（11 项断言，含 3 个违规样例正例探测）；`server-layers.test.ts` 白名单同步更新 `pages -> auth`。
+- Commits：见本节完成后的 git log（`feat(api)` / `refactor(server)` / `refactor(domains)` / `test(kobato)` / `docs(architecture)`）。
+- 全量验证日志路径与结果：`/tmp/m1-batch2-r2.log` `EXIT=0`，`Test Files 1555 passed (1555)`、`Tests 15004 passed (15004)`、lint `0 warnings 0 errors`、build 全绿。
+
+### [M1] oRPC 受众归位与声明式鉴权 — 完成于 2026-12-25（阶段一里程碑，不计入阶段二迭代数）
+- 改了什么：
+  - 通知自助契约迁入 `account.notifications`（`11ca5bb48`）；评论受众归位 `admin.comments.getRaw`、`public.comments` 仅保留公开/评论 token 能力，`tags.delete` 显式 `admin`（`6890422b7`、`32e90d8eb`）。
+  - `implementForAccess` 按契约 procedure `access` meta 分发 guard 链（`b86398947`）。
+  - 全部 `packages/api/src/rpc/**` 叶子 procedure 显式声明 `access`；`contentEntityContract`/`revisionContract` 接收 `access` 参数。
+  - 删除 `implementPublic`/`implementAuthed`/`implementAuthor`/`implementAdmin` 四个包装工厂，所有 controller 统一 `implementForAccess(contract, defaultAccess)`。
+  - domain 操作者统一为必填数值 `Actor`（`toActor` 在边界用 `idFromString` 一次性转换），删除字符串 `ViewerIdentity` 与 `isOwner` 宽松比较；`session-guard`、preview pipelines、`comments`/`images`/`music`/`posts`/`content/lifecycle` 全部改必填 `actor`。
+  - 修正 tag `upsert` 隐式权限不一致：create/update 均为 `author`（与路由 `guardLoader('author')`、契约 `access: 'author'`、UI 编辑入口一致），`delete` 为 `admin`，补 wire 层 401/200/403 矩阵测试。
+- 量化变化：批次 2 修改 139 个文件（995 insertions / 793 deletions，含新增 1 个架构测试文件）。
+- 外部兼容确认：公开 HTTP URL、状态码、权限矩阵（除修正 tag update 对 author 的隐式拦截外）均保持；通知/评论内部 RPC 路径按受众归位同步更新全部前端调用与测试 stub。
+- 防复发护栏：`apps/kobato/tests/arch/rpc-access-audience.test.ts`（11 项断言，含 3 个违规样例正例探测）；`server-layers.test.ts` 白名单同步更新 `pages -> auth`。
+- Commits：见本节完成后的 git log（`feat(api)` / `refactor(server)` / `refactor(domains)` / `test(kobato)` / `docs(architecture)`）。
+- 全量验证日志路径与结果：`/tmp/m1-batch2-r2.log` `EXIT=0`，`Test Files 1555 passed (1555)`、`Tests 15004 passed (15004)`、lint `0 warnings 0 errors`、build 全绿。
 
 ## 8. 自主审计维度轮换计数（阶段二防偏科用）
 
