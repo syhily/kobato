@@ -4,6 +4,7 @@ import type z from 'zod'
 
 import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 
@@ -207,8 +208,7 @@ async function readEntry<V = unknown>(id: CacheBucketId, key: string): Promise<V
   const memoryHit = getMemoryItem(id, key)
   if (memoryHit !== undefined) {
     // Cache boundary erases types per bucket; V is the caller's bucket type parameter.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    return memoryHit as V
+    return unsafeCast<V>(memoryHit)
   }
   try {
     if (behavior.kind === 'binary') {
@@ -216,8 +216,7 @@ async function readEntry<V = unknown>(id: CacheBucketId, key: string): Promise<V
       if (stored === null) {
         return null
       }
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- decoded binary matches the bucket's cached value type
-      return decodeAndMirrorBinary(id, key, behavior.decode, stored.value, stored.expiresAtMs) as V | null
+      return unsafeCast<V | null>(decodeAndMirrorBinary(id, key, behavior.decode, stored.value, stored.expiresAtMs))
     }
     const stored = await getItemWithExpiry<JsonValue>(id, key)
     if (stored === null) {
@@ -234,12 +233,10 @@ async function readEntry<V = unknown>(id: CacheBucketId, key: string): Promise<V
         return null
       }
       setMemoryItem(id, key, result.data, { expiresAtMs: stored.expiresAtMs })
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- schema-validated value matches the bucket's cached value type
-      return result.data as V
+      return unsafeCast<V>(result.data)
     }
     setMemoryItem(id, key, parsed, { expiresAtMs: stored.expiresAtMs })
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- JSON-decoded value matches the bucket's cached value type
-    return parsed as V
+    return unsafeCast<V>(parsed)
   } catch (error) {
     log.warn('cache read failed; treating as a miss', { bucket: id, error })
     return null

@@ -1,7 +1,6 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   findContentById,
   findLatestRevision,
@@ -10,7 +9,7 @@ import {
 
 import type { ViewerIdentity } from '../../auth/rbac'
 import type { LimitOffset } from '../pagination'
-import type { AdminListEngagement, AdminListResult } from '../services/admin-list'
+import type { AdminListResult } from '../services/admin-list'
 import type { MetaEntityDescriptor, MetaRowBase, UpsertMetaInputBase } from './descriptor'
 
 import { toAdminRevisionDto } from '../projection'
@@ -60,10 +59,7 @@ export function makeEntityAdminQuery<
       countRows: queries.countMetas,
       loadExtras: descriptor.adminDto.loadListExtras,
       toDto: (row, engagement, extras) =>
-        descriptor.adminDto.project(
-          row,
-          unsafeCast<Partial<AdminListEngagement> & Partial<TExtras>>({ ...engagement, ...extras }),
-        ),
+        descriptor.adminDto.project(row, Object.assign(Object.assign({}, engagement), extras)),
     })
   }
 

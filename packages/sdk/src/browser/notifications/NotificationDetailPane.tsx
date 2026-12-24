@@ -1,5 +1,5 @@
 import type { NotificationDto } from '@kobato/api/contracts/public/notifications'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
@@ -26,10 +26,11 @@ import { ArrowLeftIcon, ExternalLinkIcon, Loader2Icon, SendIcon, Undo2Icon } fro
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-export type RenderNotificationActionLink = (href: string) => ReactElement
+function DefaultActionAnchor({ children, ...rest }: ComponentProps<'a'>) {
+  return <a {...rest}>{children}</a>
+}
 
-// oxlint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label -- rendered as the render target of Button, which supplies the label text
-const defaultRenderActionLink: RenderNotificationActionLink = (href) => <a href={href} />
+type RenderNotificationActionLink = (href: string) => ReactElement
 
 export interface NotificationDetailPaneProps {
   item: NotificationDto
@@ -48,7 +49,7 @@ export function NotificationDetailPane({
   isAdmin,
   onBack,
   onClose,
-  renderActionLink = defaultRenderActionLink,
+  renderActionLink,
 }: NotificationDetailPaneProps) {
   const { locale, t } = useI18n()
   const { timeZone } = useSiteIdentity()
@@ -151,7 +152,14 @@ export function NotificationDetailPane({
         </div>
         {item.actionUrl !== null ? (
           <div className="mt-3">
-            <Button variant="outline" size="sm" onClick={onClose} render={renderActionLink(item.actionUrl)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              render={
+                renderActionLink ? renderActionLink(item.actionUrl) : <DefaultActionAnchor href={item.actionUrl} />
+              }
+            >
               <ExternalLinkIcon className="size-3.5" /> {t('notifications.detail.openAction')}
             </Button>
           </div>

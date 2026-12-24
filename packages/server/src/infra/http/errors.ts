@@ -4,8 +4,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord, typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
 import z from 'zod'
@@ -170,12 +169,15 @@ export function formatWarningDescriptors(
 }
 
 export function codeForStatus(status: number): keyof typeof COMMON_ERROR_STATUSES {
-  for (const [code, codeStatus] of Object.entries(COMMON_ERROR_STATUSES)) {
-    if (codeStatus === status) {
-      return unsafeCast<keyof typeof COMMON_ERROR_STATUSES>(code)
-    }
+  const match = typedEntries(COMMON_ERROR_STATUSES).find(([, codeStatus]) => codeStatus === status)
+  if (match !== undefined) {
+    return match[0]
   }
   return status >= 500 ? 'INTERNAL_SERVER_ERROR' : 'BAD_REQUEST'
+}
+
+function isZodIssueShape(value: unknown): value is z.core.$ZodIssue {
+  return isRecord(value) && typeof value.code === 'string' && Array.isArray(value.path)
 }
 
 export function orpcValidationIssues(
@@ -188,7 +190,7 @@ export function orpcValidationIssues(
       : isRecord(data)
         ? data.issues
         : data
-  return Array.isArray(rawIssues) ? unsafeCast<readonly z.core.$ZodIssue[]>(rawIssues) : undefined
+  return Array.isArray(rawIssues) && rawIssues.every(isZodIssueShape) ? rawIssues : undefined
 }
 
 export function orpcErrorFromWire(wire: WireError): ORPCError<keyof typeof COMMON_ERROR_STATUSES, unknown> {

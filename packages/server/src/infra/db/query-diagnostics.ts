@@ -1,5 +1,4 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import diagnostics_channel from 'node:diagnostics_channel'
 
 import { isVitest } from '../config'
@@ -85,8 +84,13 @@ interface QueryDiagnosticsSubscription {
 
 const SUBSCRIPTION_SLOT = Symbol.for('kobato.server.query-diagnostics-subscription')
 
+function isSubscriptionSlot(value: unknown): value is QueryDiagnosticsSubscription {
+  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'subscribed') === 'boolean'
+}
+
 function subscriptionSlot(): QueryDiagnosticsSubscription {
-  const existing = unsafeCast<QueryDiagnosticsSubscription | undefined>(Reflect.get(globalThis, SUBSCRIPTION_SLOT))
+  const candidate: unknown = Reflect.get(globalThis, SUBSCRIPTION_SLOT)
+  const existing = isSubscriptionSlot(candidate) ? candidate : undefined
   if (existing !== undefined) {
     return existing
   }

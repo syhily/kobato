@@ -1,3 +1,4 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -22,10 +23,6 @@ export interface RouteManifestRoute {
 export interface RouteManifest {
   entry: RouteManifestEntry
   routes: Record<string, RouteManifestRoute>
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function isStringArray(value: unknown): value is string[] {

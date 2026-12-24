@@ -10,27 +10,35 @@ export function isNonEmptyArray<T>(value: readonly T[]): value is [T, ...T[]] {
   return value.length > 0
 }
 
+function isKeyOf<T extends object>(object: T, key: PropertyKey): key is Extract<keyof T, PropertyKey> {
+  return Object.prototype.propertyIsEnumerable.call(object, key)
+}
+
 export function typedKeys<T extends object>(object: T): Array<keyof T> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return Object.keys(object) as Array<keyof T>
+  return Reflect.ownKeys(object).filter((key) => isKeyOf(object, key))
 }
 
 export function typedEntries<T extends object>(object: T): Array<[keyof T, T[keyof T]]> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return Object.entries(object) as Array<[keyof T, T[keyof T]]>
+  const keys = typedKeys(object)
+  const out: Array<[keyof T, T[keyof T]]> = []
+  for (const key of keys) {
+    out.push([key, object[key]])
+  }
+  return out
 }
 
-export type KeyValueMap<E> = {
-  [Item in E & readonly [PropertyKey, unknown] as Item[0]]: Item[1]
+export type KeyValueMap<Entries extends readonly (readonly [string, unknown])[]> = {
+  [Entry in Entries[number] as Entry[0]]: Entry[1]
 }
 
-export function fromKeyValues<const E extends readonly (readonly [string, unknown])[]>(
-  entries: E,
-): KeyValueMap<E[number]> {
+export function fromKeyValues<K extends string, V>(entries: Iterable<readonly [K, V]>): Record<K, V>
+export function fromKeyValues<const Entries extends readonly (readonly [string, unknown])[]>(
+  entries: Entries,
+): KeyValueMap<Entries>
+export function fromKeyValues(entries: Iterable<readonly [string, unknown]>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [key, value] of entries) {
     out[key] = value
   }
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return out as KeyValueMap<E[number]>
+  return out
 }

@@ -4,7 +4,6 @@ import type { Context } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { HTTPException } from 'hono/http-exception'
 
 import type { ServerTranslator } from '../infra/i18n'
@@ -26,7 +25,27 @@ import { isTusPath, withTusResponseHeaders } from './middlewares/tus-response'
 
 const log = getLogger('http.error')
 
-type HttpStatus = 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429 | 500
+function httpStatusOf(status: number): ContentfulStatusCode {
+  switch (status) {
+    case 400:
+    case 401:
+    case 403:
+    case 404:
+    case 405:
+    case 409:
+    case 413:
+    case 415:
+    case 422:
+    case 429:
+    case 500:
+    case 502:
+    case 503:
+    case 504:
+      return status
+    default:
+      return status >= 500 ? 500 : 400
+  }
+}
 
 function requestTranslator(c: Context<Env>): ServerTranslator {
   const rc = c.var.requestContext as Partial<RequestContext> | undefined
@@ -49,7 +68,7 @@ function respond(c: Context<Env>, wire: WireError): Response {
         ...(wire.issues === undefined ? {} : { issues: wire.issues }),
       },
     },
-    unsafeCast<HttpStatus>(wire.status),
+    httpStatusOf(wire.status),
   )
 }
 

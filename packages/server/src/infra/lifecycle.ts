@@ -2,7 +2,6 @@ import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Hono } from 'hono'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Server as NodeHttpServer } from 'node:http'
 
 import { onDevHostDispose } from './dev-host-state'
@@ -55,8 +54,13 @@ interface ProcessListenerOwner {
   detach: () => void
 }
 
+function isProcessListenerOwner(value: unknown): value is ProcessListenerOwner {
+  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'detach') === 'function'
+}
+
 function processListenerOwner(): ProcessListenerOwner | undefined {
-  return unsafeCast<ProcessListenerOwner | undefined>(Reflect.get(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT))
+  const candidate: unknown = Reflect.get(globalThis, LIFECYCLE_LISTENER_OWNER_SLOT)
+  return isProcessListenerOwner(candidate) ? candidate : undefined
 }
 
 function detachProcessListeners(): void {

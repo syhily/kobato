@@ -2,7 +2,6 @@ import type { DeviceEnvBeacon } from '@kobato/api/contracts/public/analytics'
 import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvClientRow } from '@kobato/db/duckdb/device-env'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { appendDeviceEnvClientRows, existingDeviceEnvEventIds } from '@kobato/db/duckdb/device-env'
 
 import { ANALYTICS_ENV_DEAD_LETTER_PATH } from '../../../infra/data-paths'
@@ -53,12 +52,48 @@ export function toDeviceEnvClientRow(beacon: DeviceEnvBeacon, receivedAt: Date =
   }
 }
 
+function nullableNumber(value: unknown): number | null {
+  return typeof value === 'number' ? value : null
+}
+
+function reviveClientRow(raw: Record<string, unknown>): DeviceEnvClientRow | null {
+  if (typeof raw.eventId !== 'string' || (typeof raw.timestamp !== 'number' && typeof raw.timestamp !== 'string')) {
+    return null
+  }
+  const timestamp = new Date(raw.timestamp)
+  if (Number.isNaN(timestamp.getTime())) {
+    return null
+  }
+  return {
+    eventId: raw.eventId,
+    timestamp,
+    screenW: nullableNumber(raw.screenW),
+    screenH: nullableNumber(raw.screenH),
+    availW: nullableNumber(raw.availW),
+    availH: nullableNumber(raw.availH),
+    viewportW: nullableNumber(raw.viewportW),
+    viewportH: nullableNumber(raw.viewportH),
+    dpr: nullableNumber(raw.dpr),
+    colorDepth: nullableNumber(raw.colorDepth),
+    touchPoints: nullableNumber(raw.touchPoints),
+    pointer: typeof raw.pointer === 'string' ? raw.pointer : '',
+    hover: typeof raw.hover === 'string' ? raw.hover : '',
+    colorScheme: typeof raw.colorScheme === 'string' ? raw.colorScheme : '',
+    reducedMotion: typeof raw.reducedMotion === 'boolean' ? raw.reducedMotion : null,
+    netEffectiveType: typeof raw.netEffectiveType === 'string' ? raw.netEffectiveType : '',
+    netDownlink: nullableNumber(raw.netDownlink),
+    netRtt: nullableNumber(raw.netRtt),
+    netSaveData: typeof raw.netSaveData === 'boolean' ? raw.netSaveData : null,
+    locale: typeof raw.locale === 'string' ? raw.locale : '',
+    timezone: typeof raw.timezone === 'string' ? raw.timezone : '',
+    hardwareConcurrency: nullableNumber(raw.hardwareConcurrency),
+    deviceMemory: nullableNumber(raw.deviceMemory),
+    hasStatic: raw.hasStatic === true,
+  }
+}
+
 function deserializeFromDeadLetter(line: string): DeviceEnvClientRow | null {
-  return deserializeDeadLetterJsonLine(line, (raw) => {
-    const row = unsafeCast<DeviceEnvClientRow>(raw)
-    row.timestamp = new Date(unsafeCast<number>(row.timestamp))
-    return row
-  })
+  return deserializeDeadLetterJsonLine(line, reviveClientRow)
 }
 
 const writerSlot = sharedInstance(

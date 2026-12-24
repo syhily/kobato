@@ -6,7 +6,6 @@ import {
   isCommentEditorStateBlank,
 } from '@kobato/api/floor/lexical/comment-schema'
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalStateToPlainText, markdownToCommentState } from '@kobato/document/headless'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
 import z from 'zod'
@@ -78,9 +77,11 @@ function stripServerFilledFields(state: CommentEditorState): void {
     if (keys === undefined) {
       return
     }
-    const record = unsafeCast<Record<string, unknown>>(node)
-    for (const key of keys) {
-      record[key] = ''
+    if (node.type === 'codeblock') {
+      node.highlightedHtml = ''
+    } else if (node.type === 'math' || node.type === 'math-inline') {
+      node.mathml = ''
+      node.svg = ''
     }
   })
 }
@@ -91,7 +92,7 @@ function countLinks(state: CommentEditorState): number {
     if (node.type !== 'link' && node.type !== 'autolink') {
       return
     }
-    const url = unsafeCast<Record<string, unknown>>(node).url
+    const url = node.url
     if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
       total += 1
     }

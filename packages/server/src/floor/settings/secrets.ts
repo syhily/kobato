@@ -4,7 +4,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 export interface SecretFieldConfig {
   section: SettingsSection
@@ -36,23 +36,42 @@ export function declareSecret<
   const bundleKey = SECTION_REGISTRY[decl.section].key
 
   const read = (bundle: BlogSettingsBundle): string | undefined => {
-    const value = unsafeCast<Record<string, Record<string, unknown>> | null>(bundle[bundleKey])?.[decl.path]?.[
-      decl.field
-    ]
+    const sectionData = bundle[bundleKey]
+    if (!isRecord(sectionData) || !(decl.path in sectionData)) {
+      return undefined
+    }
+    const bucket = Object.entries(sectionData).find(([key]) => key === decl.path)?.[1]
+    if (!isRecord(bucket)) {
+      return undefined
+    }
+    const value = bucket[decl.field]
     return typeof value === 'string' ? value : undefined
   }
 
   const redact = (bundle: BlogSettingsBundle): BlogSettingsBundle => {
-    const sectionData = unsafeCast<Record<string, Record<string, unknown>> | null>(bundle[bundleKey])
-    const value = sectionData?.[decl.path]?.[decl.field]
+    const sectionData = bundle[bundleKey]
+    if (!isRecord(sectionData) || !(decl.path in sectionData)) {
+      return bundle
+    }
+    const bucket = Object.entries(sectionData).find(([key]) => key === decl.path)?.[1]
+    if (!isRecord(bucket)) {
+      return bundle
+    }
+    const value = bucket[decl.field]
     if (typeof value !== 'string' || value === '') {
       return bundle
     }
-    const bucket = sectionData?.[decl.path]
-    return {
-      ...bundle,
-      [bundleKey]: { ...sectionData, [decl.path]: { ...bucket, [decl.field]: '' } },
+    const next = structuredClone(bundle)
+    const targetSection = Reflect.get(next, bundleKey)
+    if (!isRecord(targetSection)) {
+      return bundle
     }
+    const targetBucket = Reflect.get(targetSection, decl.path)
+    if (!isRecord(targetBucket)) {
+      return bundle
+    }
+    Reflect.set(targetBucket, decl.field, '')
+    return next
   }
 
   return { ...decl, bundleKey, read, redact }

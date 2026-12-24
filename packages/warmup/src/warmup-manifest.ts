@@ -1,3 +1,4 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 export interface WarmupRouteEntry {
   id: string
   parentId?: string
@@ -12,10 +13,6 @@ export interface WarmupManifest {
   routes: WarmupRouteEntry[]
   tier1: string[]
   tier2: string[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function isStringArray(value: unknown): value is string[] {

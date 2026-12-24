@@ -6,7 +6,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { MergedContext, ORPCErrorConstructorMap, ProcedureHandler } from '@orpc/server'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 
 import type { ViewerIdentity } from '../../../domains/auth/rbac'
 import type { AuthedHandlerContext, HandlerContext } from '../../orpc-base'
@@ -77,7 +77,8 @@ export function makeSimpleEntityVerbs<
         resourceType: entity,
         resourceId: dto.id,
       })
-      return unsafeCast<{ [K in TKey]: TDto }>({ [key]: dto })
+      const entries: Array<[TKey, TDto]> = [[key, dto]]
+      return fromKeyValues(entries)
     },
     delete: async ({ context, input }) => {
       const ok = await remove(context.db, idFromString(input.id), viewerOf(context))

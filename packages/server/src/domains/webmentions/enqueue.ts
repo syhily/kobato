@@ -3,7 +3,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 
 import { requireSettingsSection } from '../../floor/settings/snapshot'
@@ -23,10 +22,10 @@ export function extractExternalLinks(body: LexicalEditorState, siteHost: string)
     if (seen.size >= MAX_OUTBOUND_LINKS_PER_POST) {
       return
     }
-    const url = unsafeCast<{ url?: unknown }>(node).url
-    if (typeof url !== 'string') {
+    if (typeof node.url !== 'string') {
       return
     }
+    const url = node.url
     const normalized = normalizeForMatch(url)
     if (normalized === null) {
       return

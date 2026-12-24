@@ -10,7 +10,7 @@ import {
   KEY_ARROW_UP_COMMAND,
   KEY_ENTER_COMMAND,
 } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderInComposer, type ComposerKit } from '../../utils/composer-kit'
 import { tick, updateEditor } from '../../utils/test-editor'
@@ -61,7 +61,7 @@ async function setupSlashPlugin(): Promise<{ kit: ComposerKit }> {
       removeAllRanges: () => undefined,
       addRange: () => undefined,
       setBaseAndExtent: () => undefined,
-      getRangeAt: () => unsafeCast<Range>({}),
+      getRangeAt: () => unsafeCast<Range>({ getClientRects: () => [], getBoundingClientRect: () => ({}) }),
       toString: () => '',
     }),
   )
@@ -94,6 +94,10 @@ describe('SlashCardMenuPlugin', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     Element.prototype.scrollIntoView = vi.fn()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it('does not render the slash menu initially', async () => {

@@ -3,8 +3,8 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 const SHARED_INSTANCES_SLOT = Symbol.for('kobato.server.shared-instances')
 
 function sharedInstances(): Map<string, unknown> {
-  const existing = unsafeCast<Map<string, unknown> | undefined>(Reflect.get(globalThis, SHARED_INSTANCES_SLOT))
-  if (existing !== undefined) {
+  const existing: unknown = Reflect.get(globalThis, SHARED_INSTANCES_SLOT)
+  if (existing instanceof Map) {
     return existing
   }
   const created = new Map<string, unknown>()

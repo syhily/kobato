@@ -1,13 +1,13 @@
 import { Suspense, lazy, useState } from 'react'
 
-import type { RenderNotificationActionLink } from './NotificationDetailPane'
+import type { NotificationDetailPaneProps } from './NotificationDetailPane'
 
 export interface LazyNotificationsDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   isAdmin: boolean
   unreadCount: number | null
-  renderActionLink?: RenderNotificationActionLink
+  renderActionLink?: NotificationDetailPaneProps['renderActionLink']
 }
 
 const NotificationsDrawer = lazy(() =>

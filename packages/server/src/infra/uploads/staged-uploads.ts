@@ -12,6 +12,7 @@ import {
   UPLOAD_STAGING_MAX_COUNT,
   UPLOAD_TURN_WAIT_MS,
 } from '@kobato/api/contracts/primitives'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { randomUUID } from 'node:crypto'
 import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -109,10 +110,6 @@ function sidecarPath(id: string): string {
 
 function tmpPath(base: string): string {
   return path.join(uploadsDir(), `.${base}.${randomUUID()}.tmp`)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function isUploadScope(value: unknown): value is UploadScope {

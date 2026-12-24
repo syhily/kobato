@@ -4,7 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { CACHE_BUCKET_IDS, RESERVED_CACHE_BUCKETS } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 import { countLiveSessions } from '@kobato/db/sqlite/operations/identity/session'
 
 import { resolveAppLocalization } from '../../floor/settings/app-localization'
@@ -88,7 +88,7 @@ export async function snapshotReservedBuckets(db: Database): Promise<ReservedCac
 export async function clearAllBuckets(): Promise<Record<CacheBucketId, number>> {
   const buckets = getCacheBuckets()
   const entries = await Promise.all(buckets.map(async (bucket) => [bucket.id, await clearBucket(bucket)] as const))
-  const result = unsafeCast<Record<CacheBucketId, number>>(Object.fromEntries(CACHE_BUCKET_IDS.map((id) => [id, 0])))
+  const result: Record<CacheBucketId, number> = fromKeyValues(CACHE_BUCKET_IDS.map((id) => [id, 0] as const))
   for (const [id, removed] of entries) {
     result[id] = removed
   }

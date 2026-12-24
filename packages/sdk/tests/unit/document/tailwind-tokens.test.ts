@@ -57,7 +57,7 @@ describe('shared cn() token registry ↔ front-end @theme sheets', () => {
     describe(sheetRel, () => {
       const css = readFileSync(resolve(REPO_ROOT, sheetRel), 'utf8')
       const byNamespace = parseThemeTokens(css)
-      const registered = __TOKENS_FOR_TESTS.registered as Record<string, readonly string[]>
+      const registered: Record<string, readonly string[]> = __TOKENS_FOR_TESTS.registered
       const omitted = new Set<string>(__TOKENS_FOR_TESTS.omitted)
 
       it('registers or explicitly omits every @theme namespace', () => {

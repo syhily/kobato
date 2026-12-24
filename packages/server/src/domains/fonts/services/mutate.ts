@@ -4,7 +4,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { deleteFontRowById, findFontById, findFontRowsByIds } from '@kobato/db/sqlite/operations/system/font'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 
@@ -21,7 +20,7 @@ async function readCurrentFonts(db: Database): Promise<FontsSettings> {
       return parsed.data
     }
   }
-  return unsafeCast<FontsSettings>(SECTION_REGISTRY.fonts.defaults)
+  return SECTION_REGISTRY.fonts.schema.parse(SECTION_REGISTRY.fonts.defaults)
 }
 
 export async function setFontSlot(

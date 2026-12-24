@@ -182,7 +182,9 @@ export function zodMessageIdErrorMap(issue: z.core.$ZodRawIssue): string {
       if (stringRule !== undefined) {
         const params: ErrorMessageParams = { rule: stringRule.rule }
         if (stringRule.field !== undefined) {
-          params.value = textOf(stringRule.field in issue ? issue[stringRule.field as keyof typeof issue] : undefined)
+          params.value = textOf(
+            isRecord(issue) && stringRule.field !== undefined ? Reflect.get(issue, stringRule.field) : undefined,
+          )
         }
         recordParams(issue, params)
         return ZOD_MESSAGE_KEYS.invalidString

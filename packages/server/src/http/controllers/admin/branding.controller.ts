@@ -1,5 +1,4 @@
 import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { adminBrandingContract } from '@kobato/api/rpc/admin/branding'
 import { readFile } from 'node:fs/promises'
 
@@ -35,7 +34,11 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
     context,
     { id: input.uploadId, scope: 'admin', kind: 'branding', ownerKey: context.viewer.id, signal },
     async (claimed) => {
-      const slot = unsafeCast<BrandingSlot>(claimed.payload.slot)
+      const rawSlot: string = claimed.payload.slot
+      if (!isBrandingSlot(rawSlot)) {
+        throw new Error(`unknown branding slot ${rawSlot}`)
+      }
+      const slot: BrandingSlot = rawSlot
       const buffer = await readFile(claimed.path)
       const ref = await uploadBrandingAsset(context.db, slot, buffer)
       return { slot, ref, size: buffer.length }

@@ -1,3 +1,4 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import z from 'zod'
 
 import type { UiMessageId } from '../i18n/messages/ui/en-US'
@@ -37,10 +38,6 @@ const LEGACY_BUCKET_TWINS: Record<string, readonly string[]> = {
   resource: ['resourceIp'],
   passkeyAuth: ['passkeyAuthBeginIp', 'passkeyAuthFinishIp'],
   passkeyManage: ['passkeyRegisterBeginIp', 'passkeyRegisterFinishIp', 'passkeySetForceIp', 'passkeyDeleteIp'],
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isLegacyBucket(value: unknown): value is { windowSeconds: number; maxAttempts: number } {

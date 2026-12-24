@@ -1,9 +1,14 @@
 import type { ViteDevServer } from 'vite'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 const VITE_DEV_SERVER_SLOT = Symbol.for('kobato.vite-dev-server')
 
 export function getViteDevServer(): ViteDevServer | undefined {
-  return unsafeCast<ViteDevServer | undefined>(Reflect.get(globalThis, VITE_DEV_SERVER_SLOT))
+  const candidate: unknown = Reflect.get(globalThis, VITE_DEV_SERVER_SLOT)
+  return isViteDevServer(candidate) ? candidate : undefined
+}
+
+function isViteDevServer(value: unknown): value is ViteDevServer {
+  return isRecord(value) && 'httpServer' in value
 }

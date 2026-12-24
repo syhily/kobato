@@ -3,8 +3,8 @@ import path from 'node:path'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '../../../infra/data-paths'
 import { sharedInstance } from '../../../infra/shared-instance'
 
-const pathState = sharedInstance('domains/analytics/geoip.path-state', () => ({
-  override: null as string | null,
+const pathState = sharedInstance<{ override: string | null }>('domains/analytics/geoip.path-state', () => ({
+  override: null,
 }))
 
 export function geoipDbPath(): string {

@@ -1,7 +1,6 @@
 import type { MetingSource, SearchMusicOutput } from '@kobato/api/contracts/admin/music'
 
 import { serializeKobatoRpcQueryInput } from '@kobato/api/client/rpc-serialization'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ADMIN_MUSIC_PROXY_AUDIO_RPC_PATH, ADMIN_MUSIC_PROXY_COVER_RPC_PATH } from '@kobato/api/rpc/admin/music'
 
 import { getProvider } from '../providers/registry'
@@ -30,7 +29,7 @@ export async function searchMusic(
   const { hits, hasMore } = await provider.search(keyword, safeLimit, offset ?? 0)
   return {
     results: hits.map((hit) => ({
-      source: unsafeCast<MetingSource>(hit.source),
+      source,
       sourceId: hit.sourceId,
       name: hit.name,
       artist: hit.artist,

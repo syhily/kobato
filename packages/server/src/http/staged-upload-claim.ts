@@ -3,6 +3,7 @@ import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/server'
 import { openAsBlob } from 'node:fs'
 
@@ -47,6 +48,16 @@ function orpcErrorStatus(error: unknown): number {
   }
   const entry = typedEntries(COMMON_ERROR_STATUSES).find(([k]) => k === error.code)
   return entry?.[1] ?? 500
+}
+
+function narrowPayloadForKind<K extends UploadCreateInput['kind']>(
+  payload: UploadCreateInput,
+  kind: K,
+): Extract<UploadCreateInput, { kind: K }> {
+  if (payload.kind !== kind) {
+    throw new Error(`payload kind ${payload.kind} does not match ${kind}`)
+  }
+  return unsafeCast<Extract<UploadCreateInput, { kind: K }>>(payload)
 }
 
 function isDefinitiveDomainRejection(error: unknown): boolean {
@@ -112,9 +123,7 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
           fileName: record.payload.file.fileName,
           contentType: record.payload.file.contentType,
           length: record.payload.file.byteLength,
-          // kind equality is checked above; TS cannot carry generic K narrowing through a non-generic field
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-          payload: record.payload as Extract<UploadCreateInput, { kind: K }>,
+          payload: narrowPayloadForKind<K>(record.payload, access.kind),
         }
         let result: T
         try {

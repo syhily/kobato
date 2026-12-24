@@ -1,11 +1,8 @@
 import type { UpdateJobState } from '@kobato/api/contracts/admin/update'
-import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createWriteStream } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
 import {
@@ -27,6 +24,7 @@ import {
 import { extractTarGz } from '../../infra/distribution/tarball'
 import { releaseAssetsBaseUrl } from '../../infra/distribution/update-feed'
 import { DomainError, descriptorFor } from '../../infra/http/errors'
+import { nodeReadableFromFetchBody } from '../../infra/http/web-stream'
 import { getLogger } from '../../infra/logger'
 
 const log = getLogger('update.pipeline')
@@ -81,7 +79,7 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
   }
   let received = 0
   await pipeline(
-    Readable.fromWeb(unsafeCast<WebReadableStream>(res.body)),
+    nodeReadableFromFetchBody(res.body),
     async function* (source: AsyncIterable<Uint8Array>) {
       for await (const chunk of source) {
         received += chunk.byteLength

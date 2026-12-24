@@ -1,10 +1,10 @@
 import type { BrandingObjectRef, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { BRANDING_SLOTS, type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
+import { BRANDING_SLOTS, brandingObjectRef, type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { createBoundedMap } from '@kobato/api/floor/utils/memo'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { createHash } from 'node:crypto'
 
@@ -279,13 +279,21 @@ export async function flipBrandingDrivers(db: Database, from: StorageDriver, to:
   if (existing === null) {
     return
   }
-  const data = { ...unsafeCast<Record<string, unknown>>(existing.data) }
-  const branding = { ...unsafeCast<Record<string, BrandingObjectRef | undefined>>(data.branding) }
+  if (!isRecord(existing.data)) {
+    return
+  }
+  const data = { ...existing.data }
+  const brandingRaw = isRecord(data.branding) ? data.branding : {}
   let changed = false
+  const branding: Partial<Record<BrandingSlot, BrandingObjectRef>> = {}
   for (const slot of BRANDING_SLOTS) {
-    const ref = branding[slot]
-    if (ref?.driver === from) {
-      branding[slot] = { ...ref, driver: to }
+    const parsed = brandingObjectRef.safeParse(Reflect.get(brandingRaw, slot))
+    if (!parsed.success) {
+      continue
+    }
+    const ref = parsed.data
+    branding[slot] = ref.driver === from ? { ...ref, driver: to } : ref
+    if (ref.driver === from) {
       changed = true
     }
   }

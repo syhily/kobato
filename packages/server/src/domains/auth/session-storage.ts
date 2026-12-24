@@ -80,33 +80,45 @@ function isPendingOtpUser(value: unknown): value is PendingOtpUser {
 }
 
 function sessionDataFromRecord(raw: Record<string, unknown>): BlogSessionData {
-  const data: Record<string, unknown> = { ...raw }
-  if (raw.user !== undefined && isSessionUser(raw.user)) {
+  const data: BlogSessionData = {}
+  const extras = new Map<string, unknown>()
+  for (const [key, value] of Object.entries(raw)) {
+    extras.set(key, value)
+  }
+  if (isSessionUser(raw.user)) {
     data.user = raw.user
+    extras.delete('user')
   } else {
-    delete data.user
+    extras.delete('user')
   }
-  if (raw.pendingOtpUser !== undefined && isPendingOtpUser(raw.pendingOtpUser)) {
+  if (isPendingOtpUser(raw.pendingOtpUser)) {
     data.pendingOtpUser = raw.pendingOtpUser
-  } else {
-    delete data.pendingOtpUser
   }
-  if (typeof raw.otpFailCount !== 'number') {
-    delete data.otpFailCount
+  extras.delete('pendingOtpUser')
+  if (typeof raw.otpFailCount === 'number') {
+    data.otpFailCount = raw.otpFailCount
   }
-  if (typeof raw.csrfToken !== 'string') {
-    delete data.csrfToken
+  extras.delete('otpFailCount')
+  if (typeof raw.csrfToken === 'string') {
+    data.csrfToken = raw.csrfToken
   }
-  if (typeof raw.absoluteExpiry !== 'number') {
-    delete data.absoluteExpiry
+  extras.delete('csrfToken')
+  if (typeof raw.absoluteExpiry === 'number') {
+    data.absoluteExpiry = raw.absoluteExpiry
   }
-  if (typeof raw.setupTokenVerified !== 'boolean') {
-    delete data.setupTokenVerified
+  extras.delete('absoluteExpiry')
+  if (typeof raw.setupTokenVerified === 'boolean') {
+    data.setupTokenVerified = raw.setupTokenVerified
   }
-  if (typeof raw.setupTokenVerifiedFor !== 'string') {
-    delete data.setupTokenVerifiedFor
+  extras.delete('setupTokenVerified')
+  if (typeof raw.setupTokenVerifiedFor === 'string') {
+    data.setupTokenVerifiedFor = raw.setupTokenVerifiedFor
   }
-  return data as BlogSessionData
+  extras.delete('setupTokenVerifiedFor')
+  for (const [key, value] of extras) {
+    Reflect.set(data, key, value)
+  }
+  return data
 }
 
 function createBlogSession(initialData: BlogSessionData = {}, id = ''): BlogSession {

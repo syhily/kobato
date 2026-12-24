@@ -1,6 +1,5 @@
 import type { WarmupManifest } from '@kobato/warmup/warmup-manifest'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { WARMUP_MANIFEST_FILE_NAME } from '@kobato/warmup/protocol'
 import { isWarmupManifest } from '@kobato/warmup/warmup-manifest'
 import { existsSync, readFileSync } from 'node:fs'
@@ -28,12 +27,10 @@ function buildRouteTree(routes: WarmupManifest['routes']): RouteObject[] {
   function build(id: string): RouteObject {
     const route = byId.get(id)
     const children = (childrenByParent.get(id) ?? []).map((child) => build(child))
-    return unsafeCast<RouteObject>({
-      id,
-      path: route?.path,
-      index: route?.index,
-      children: children.length > 0 ? children : undefined,
-    })
+    if (route?.path === undefined && route?.index === true) {
+      return { id, index: true }
+    }
+    return { id, path: route?.path, ...(children.length > 0 ? { children } : {}) }
   }
 
   return [build('root')]

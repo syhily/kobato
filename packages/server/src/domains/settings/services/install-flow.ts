@@ -6,7 +6,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { ASSETS_STORAGE_INSTALL_DEFAULTS } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 
 import { descriptorFor, zodIssueText } from '../../../infra/http/errors'
@@ -73,7 +72,7 @@ export function buildInstallSectionRows(input: InstallSeedInput): InstallSection
         }),
       }
     }
-    rows.push({ scope: meta.scope, payload: unsafeCast<Record<string, unknown>>(check.data) })
+    rows.push({ scope: meta.scope, payload: { ...check.data } })
   }
   return { ok: true, rows }
 }

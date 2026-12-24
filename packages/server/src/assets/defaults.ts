@@ -1,6 +1,6 @@
 import type { BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { fromKeyValues, typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { createHash } from 'node:crypto'
 
 export const SVG_SLOTS = [
@@ -27,21 +27,17 @@ export const BINARY_SLOTS = [
 export type BinarySlot = (typeof BINARY_SLOTS)[number]
 const BINARY_SLOT_SET = new Set<string>(BINARY_SLOTS)
 
-const svgModules = unsafeCast<Record<string, string>>(
-  import.meta.glob('./defaults/**/*.svg', {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  }),
-)
+const svgModules: Record<string, string> = import.meta.glob('./defaults/**/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
 
-const binaryModules = unsafeCast<Record<string, string>>(
-  import.meta.glob(['./defaults/**/*.png', './defaults/**/*.ico'], {
-    query: '?inline',
-    import: 'default',
-    eager: true,
-  }),
-)
+const binaryModules: Record<string, string> = import.meta.glob(['./defaults/**/*.png', './defaults/**/*.ico'], {
+  query: '?inline',
+  import: 'default',
+  eager: true,
+})
 
 function keyForFile(path: string): string {
   const filename = path.slice(path.lastIndexOf('/') + 1)
@@ -54,26 +50,34 @@ function keyForFile(path: string): string {
   return ext === 'png' ? stem : `${stem}${ext === 'svg' ? 'Svg' : 'Ico'}`
 }
 
+function isExpectedSlot<S extends string>(expected: Set<string>, slot: string): slot is S {
+  return expected.has(slot)
+}
+
 function indexBySlot<T, U, S extends string>(
   modules: Record<string, T>,
   expected: Set<string>,
   kind: 'svg' | 'binary',
   transform: (value: T) => U,
 ): Record<S, U> {
-  const out: Partial<Record<S, U>> = {}
+  const byKey = new Map<S, U>()
   for (const [path, value] of Object.entries(modules)) {
     const slot = keyForFile(path)
-    if (!expected.has(slot)) {
+    if (!isExpectedSlot<S>(expected, slot)) {
       throw new Error(`Default ${kind} asset ${path} maps to unknown slot "${slot}"`)
     }
-    out[unsafeCast<S>(slot)] = transform(value)
+    byKey.set(slot, transform(value))
   }
+  const entries: Array<[S, U]> = []
   for (const slot of expected) {
-    if (!(slot in out)) {
+    const narrowed = isExpectedSlot<S>(expected, slot) ? slot : undefined
+    const value = byKey.get(narrowed!)
+    if (narrowed === undefined || value === undefined) {
       throw new Error(`Missing default ${kind} asset for slot "${slot}"`)
     }
+    entries.push([narrowed, value])
   }
-  return unsafeCast<Record<S, U>>(out)
+  return fromKeyValues(entries)
 }
 
 export const DEFAULT_SVG: Readonly<Record<SvgSlot, string>> = indexBySlot(svgModules, SVG_SLOT_SET, 'svg', (raw) => raw)
@@ -94,11 +98,7 @@ export const DEFAULT_BINARY: Readonly<Record<BinarySlot, Buffer>> = indexBySlot(
 )
 
 function hashRecord<K extends string>(record: Record<K, Buffer | string>): Record<K, string> {
-  const out: Partial<Record<K, string>> = {}
-  for (const [k, v] of unsafeCast<[K, Buffer | string][]>(Object.entries(record))) {
-    out[k] = createHash('sha256').update(v).digest('hex')
-  }
-  return unsafeCast<Record<K, string>>(out)
+  return fromKeyValues(typedEntries(record).map(([k, v]) => [k, createHash('sha256').update(v).digest('hex')] as const))
 }
 
 export const DEFAULT_SVG_ETAG: Readonly<Record<SvgSlot, string>> = hashRecord(DEFAULT_SVG)

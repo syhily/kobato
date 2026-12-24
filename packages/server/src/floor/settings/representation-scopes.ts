@@ -2,7 +2,7 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 import { SECRET_FIELDS } from './secrets'
 
@@ -52,8 +52,8 @@ function stableSerialize(value: unknown): string {
   if (Array.isArray(value)) {
     return `[${value.map(stableSerialize).join(',')}]`
   }
-  if (typeof value === 'object') {
-    const record = unsafeCast<Record<string, unknown>>(value)
+  if (isRecord(value)) {
+    const record = value
     const members = Object.keys(record)
       .filter((key) => record[key] !== undefined && !SETTINGS_SECRET_FIELD_NAMES.has(key))
       .sort()

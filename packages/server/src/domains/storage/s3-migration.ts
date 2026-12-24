@@ -11,7 +11,7 @@ import {
   type StorageMigrationStatus,
   type StorageMigrationVerification,
 } from '@kobato/api/contracts/admin/storage'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { assetsStorageSchema } from '@kobato/api/floor/settings/sections/assets'
 import {
   cancelStorageMigrationRow,
   completeStorageMigrationRow,
@@ -180,7 +180,9 @@ function parseStorageConfig(json: string | null): S3TargetConfig | null {
     return null
   }
   try {
-    return unsafeCast<S3TargetConfig>(JSON.parse(json))
+    const parsed: unknown = JSON.parse(json)
+    const validated = assetsStorageSchema.safeParse(parsed)
+    return validated.success ? validated.data : null
   } catch {
     return null
   }

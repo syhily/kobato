@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { Writable } from 'node:stream'
 import pino from 'pino'
 
@@ -54,7 +54,7 @@ function serializeError(err: Error): Record<string, unknown> {
   if (err.stack) {
     out.stack = err.stack
   }
-  const cause = unsafeCast<Error & { cause?: unknown }>(err).cause
+  const cause: unknown = isRecord(err) && 'cause' in err ? err.cause : undefined
   if (cause !== undefined) {
     out.cause = cause instanceof Error ? serializeError(cause) : cause
   }
@@ -69,7 +69,7 @@ function serializeError(err: Error): Record<string, unknown> {
 
 function tagArrayElement(item: unknown, keyIsL3: boolean): unknown {
   if (typeof item === 'object' && item !== null && !(item instanceof Error)) {
-    return applyPrivacyTagsRecursive(unsafeCast<LogContext>(item))
+    return applyPrivacyTagsRecursive(isRecord(item) ? item : {})
   }
   return keyIsL3 ? tagL3(item) : item
 }
@@ -83,7 +83,7 @@ function applyPrivacyTagsRecursive(context: LogContext): LogContext {
       const keyIsL3 = L3_KEYS.has(key)
       tagged[key] = value.map((item) => tagArrayElement(item, keyIsL3))
     } else if (typeof value === 'object' && value !== null) {
-      tagged[key] = applyPrivacyTagsRecursive(unsafeCast<LogContext>(value))
+      tagged[key] = applyPrivacyTagsRecursive(isRecord(value) ? value : {})
     } else {
       tagged[key] = L3_KEYS.has(key) ? tagL3(value) : value
     }

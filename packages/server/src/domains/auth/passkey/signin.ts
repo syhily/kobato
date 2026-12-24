@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 import type { AuthFlowResult, SigninFlowContext } from '../services/shared'
 
@@ -35,11 +35,10 @@ export async function signInWithPasskey(
     return authFlowError('auth.signin.error.tooFrequent')
   }
   try {
-    const result = await verifyAuthenticationResponse(
-      db,
-      unsafeCast<Parameters<typeof verifyAuthenticationResponse>[1]>(response),
-      rawChallenge,
-    )
+    if (!isAuthenticationResponsePayload(response)) {
+      return authFlowError('auth.passkey.error.responseInvalid')
+    }
+    const result = await verifyAuthenticationResponse(db, response, rawChallenge)
     const established = await establishLoginSession(db, session, result.user, request, clientAddress, {
       authMethod: 'passkey',
     })
@@ -53,4 +52,10 @@ export async function signInWithPasskey(
     }
     return authFlowError('auth.passkey.error.verifyFailed')
   }
+}
+
+type AuthenticationPayload = Parameters<typeof verifyAuthenticationResponse>[1]
+
+function isAuthenticationResponsePayload(value: unknown): value is AuthenticationPayload {
+  return isRecord(value)
 }

@@ -1,13 +1,11 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createReadStream, rmSync } from 'node:fs'
-import { Readable } from 'node:stream'
 
 import type { StagedBackup } from './services/restore'
 
 import { ActionFailure, descriptorFor } from '../../infra/http/errors'
+import { nodeReadableFromFetchBody } from '../../infra/http/web-stream'
 import { getLogger } from '../../infra/logger'
 import {
   claimEncryptedUploadForDecrypt,
@@ -47,7 +45,7 @@ export async function stageUploadedBackup(
   const progressOwned = beginStagingProgress()
   let staged: StagedBackup
   try {
-    staged = await stageBackup(Readable.fromWeb(unsafeCast<WebReadableStream>(file.stream())), {
+    staged = await stageBackup(nodeReadableFromFetchBody(file.stream()), {
       password: options.password,
       onProgress: progressOwned
         ? (stage, doneBytes, totalBytes) => reportStagingProgress(stage, doneBytes, totalBytes)

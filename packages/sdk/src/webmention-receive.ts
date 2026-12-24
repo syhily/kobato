@@ -1,6 +1,7 @@
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { commonErrorStatus } from '@kobato/api/client/rpc-serialization'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { ORPCError, ResponseError } from '@orpc/client'
 import { defineMiddleware } from 'hono/handler'
 
@@ -11,10 +12,6 @@ import { createRelayClient, readCappedBody } from './relay-shared'
 type WebmentionOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
 
 const MAX_FORM_BODY_BYTES = 16 * 1024
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 function jsonAnswer(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {

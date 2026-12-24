@@ -3,6 +3,7 @@ import z from 'zod'
 import type { Assert } from '../../utils/type-equals'
 import type { SettingsSection } from '../sections'
 
+import { unsafeCast } from '../../utils/unsafe-cast'
 import { SETTINGS_SECTIONS } from '../sections'
 import { analyticsSection } from './analytics'
 import { assetsSection } from './assets'
@@ -99,10 +100,11 @@ export function adminSchemaOf(section: SettingsSection): z.ZodType {
   return meta.adminSchema ?? meta.schema
 }
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- SETTINGS_SECTIONS is a non-tuple array, so TS widens the mapped entries
-export const settingsBundleShape = Object.fromEntries(
-  SETTINGS_SECTIONS.map((section) => [SECTION_REGISTRY[section].key, SECTION_REGISTRY[section].schema] as const),
-) as SettingsBundleShape
+export const settingsBundleShape = unsafeCast<SettingsBundleShape>(
+  Object.fromEntries(
+    SETTINGS_SECTIONS.map((section) => [SECTION_REGISTRY[section].key, SECTION_REGISTRY[section].schema] as const),
+  ),
+)
 
 const blogBundleEntries: Array<[BundleKey, z.ZodType]> = []
 
@@ -111,7 +113,6 @@ for (const key of BUNDLE_KEYS) {
   blogBundleEntries.push([key, z.union([settingsBundleShape[key], z.null()])])
 }
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- blogBundleEntries covers every BUNDLE_KEYS key
-export const blogSettingsBundleShape = Object.fromEntries(blogBundleEntries) as BlogSettingsBundleShape
+export const blogSettingsBundleShape = unsafeCast<BlogSettingsBundleShape>(Object.fromEntries(blogBundleEntries))
 
 export const sectionAdminOutputSchemas: readonly z.ZodType[] = SETTINGS_SECTIONS.map(adminSchemaOf)

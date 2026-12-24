@@ -1,3 +1,5 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+
 export interface Inflight {
   <T>(key: string, run: () => Promise<T>): Promise<T>
   size(): number
@@ -9,9 +11,7 @@ export function createInflight(): Inflight {
   const inflight = <T>(key: string, run: () => Promise<T>): Promise<T> => {
     const pending = requests.get(key)
     if (pending !== undefined) {
-      // Callers sharing an in-flight key share one loader result type.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      return pending as Promise<T>
+      return unsafeCast(pending)
     }
     const started = run().finally(() => {
       requests.delete(key)

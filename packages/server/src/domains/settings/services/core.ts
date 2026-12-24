@@ -7,7 +7,6 @@ import type { Setting } from '@kobato/db/sqlite/types'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
 
 import type { SectionUpdateOptions } from '../sections/behaviours'
@@ -53,7 +52,7 @@ export async function updateBlogSettingsSection(
     }
     behaviour?.afterValidate?.(parsed.data)
 
-    const validated = unsafeCast<Record<string, unknown>>(parsed.data)
+    const validated = isRecord(parsed.data) ? { ...parsed.data } : {}
     const nextRow = applySectionPatch(section, validated, storedRow)
     const mergedRow = behaviour?.mergeStored !== undefined ? behaviour.mergeStored(nextRow, storedRow) : nextRow
 

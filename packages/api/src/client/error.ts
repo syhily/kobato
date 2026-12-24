@@ -1,3 +1,4 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 export function extractApiErrorMessage(data: unknown): string | undefined {
   if (typeof data !== 'object' || data === null) {
     return undefined
@@ -17,10 +18,6 @@ export function extractApiErrorMessage(data: unknown): string | undefined {
 
 export function isApiAccepted(data: unknown): boolean {
   return typeof data === 'object' && data !== null && 'accepted' in data && data.accepted === true
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export function apiErrorDescriptorKey(error: unknown): string | undefined {

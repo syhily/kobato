@@ -1,3 +1,4 @@
+import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { CARD_DECLARATIONS, type CardMenuLabelKey } from '@kobato/document/nodes/cards/index'
 
@@ -173,7 +174,7 @@ function cardMenuFallbackLabels(): InklingCardMenuLabels {
   }
   labels['menu.table.label'] = TABLE_MENU_COPY.label
   labels['menu.table.desc'] = TABLE_MENU_COPY.desc
-  return unsafeCast<InklingCardMenuLabels>(labels)
+  return unsafeCast(fromKeyValues(Object.entries(labels)))
 }
 
 export const DEFAULT_LABELS: InklingLabels = {

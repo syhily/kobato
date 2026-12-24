@@ -1,6 +1,6 @@
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 
 import type { StorageBackend } from './backend'
 
@@ -27,10 +27,7 @@ export function activeBackend(): { backend: StorageBackend; driver: StorageDrive
 }
 
 export function allBackends(): { driver: StorageDriver; backend: StorageBackend }[] {
-  return Object.entries(backends).map(([driver, backend]) => ({
-    driver: unsafeCast<StorageDriver>(driver),
-    backend,
-  }))
+  return typedEntries(backends).map(([driver, backend]) => ({ driver, backend }))
 }
 
 export function isS3Primary(): boolean {

@@ -4,6 +4,7 @@ import type { AnyProcedureContract } from '@orpc/contract'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { apiContract } from '@kobato/api/contract'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { os } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
@@ -47,9 +48,12 @@ function buildStubRpcHandler(routes: Partial<Record<StubRoute, StubHandler>>, ca
     const segments = path.split('.')
     let node = root
     for (const segment of segments.slice(0, -1)) {
-      const next = node[segment] ?? {}
+      const next: unknown = node[segment] ?? {}
+      if (!isRecord(next)) {
+        throw new Error(`stub route segment ${segment} collides with a non-object node`)
+      }
       node[segment] = next
-      node = unsafeCast<Record<string, unknown>>(next)
+      node = next
     }
     node[segments[segments.length - 1]!] = os.handler(({ input }) => {
       calls.push({ path: unsafeCast<StubRoute>(path), input: unsafeCast<Record<string, unknown>>(input) })
@@ -119,11 +123,23 @@ export function installStubKobatoFetch(handlers: Partial<Record<StubRoute, StubH
 
 // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
 export function loaderData<T>(result: unknown): T {
-  return unsafeCast<{ data: T }>(result).data
+  if (!isRecord(result) || !('data' in result)) {
+    throw new Error('loaderData expected a data wrapper result')
+  }
+  return unsafeCast<T>(result.data)
 }
 
 export function loaderHeaders(result: unknown): Record<string, string> {
-  return unsafeCast<{ init?: { headers?: Record<string, string> } }>(result).init?.headers ?? {}
+  if (!isRecord(result) || !isRecord(result.init) || !isRecord(result.init.headers)) {
+    return {}
+  }
+  const headers: Record<string, string> = {}
+  for (const [key, value] of Object.entries(result.init.headers)) {
+    if (typeof value === 'string') {
+      headers[key] = value
+    }
+  }
+  return headers
 }
 
 export function stubCallsFor(stub: StubKobato, path: StubRoute): StubCall[] {

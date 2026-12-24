@@ -1,16 +1,13 @@
-import type { ReadableStream as WebReadableStream } from 'node:stream/web'
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Reader } from '@maxmind/geoip2-node'
 import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 import z from 'zod'
 
 import { DomainError, descriptorFor } from '../../../infra/http/errors'
+import { nodeReadableFromFetchBody } from '../../../infra/http/web-stream'
 import { getLogger } from '../../../infra/logger'
 import { sharedInstance } from '../../../infra/shared-instance'
 import { resetGeoReader } from './lookup'
@@ -28,10 +25,13 @@ function geoipDownloadUrl(version: string): string {
   return `https://cdn.jsdelivr.net/npm/${GEOIP_PACKAGE}@${version}/GeoLite2-City.mmdb.gz`
 }
 
-const writeGate = sharedInstance('domains/analytics/geoip.write-gate', () => ({
-  writeChain: Promise.resolve() as Promise<void>,
-  inflightUpdate: null as Promise<GeoipUpdateResult> | null,
-}))
+const writeGate = sharedInstance<{ writeChain: Promise<void>; inflightUpdate: Promise<GeoipUpdateResult> | null }>(
+  'domains/analytics/geoip.write-gate',
+  () => ({
+    writeChain: Promise.resolve(),
+    inflightUpdate: null,
+  }),
+)
 
 export function withGeoipWriteLock<T>(fn: () => Promise<T>): Promise<T> {
   const result = writeGate.writeChain.then(fn, fn)
@@ -146,7 +146,7 @@ async function installRemoteDb(version: string): Promise<void> {
   let received = 0
   try {
     await pipeline(
-      Readable.fromWeb(unsafeCast<WebReadableStream>(res.body)),
+      nodeReadableFromFetchBody(res.body),
       createGunzip(),
       async function* (source: AsyncIterable<Uint8Array>) {
         for await (const chunk of source) {

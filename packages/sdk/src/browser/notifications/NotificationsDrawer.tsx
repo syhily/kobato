@@ -13,7 +13,7 @@ import { useState } from 'react'
 
 import { ComposeNotificationDialog } from './ComposeNotificationDialog'
 import { NotificationBadge } from './NotificationBadge'
-import { NotificationDetailPane, type RenderNotificationActionLink } from './NotificationDetailPane'
+import { NotificationDetailPane, type NotificationDetailPaneProps } from './NotificationDetailPane'
 import { NotificationListPane } from './NotificationListPane'
 
 export interface NotificationsDrawerProps {
@@ -21,7 +21,7 @@ export interface NotificationsDrawerProps {
   onOpenChange: (open: boolean) => void
   isAdmin: boolean
   unreadCount: number | null
-  renderActionLink?: RenderNotificationActionLink
+  renderActionLink?: NotificationDetailPaneProps['renderActionLink']
 }
 
 const TAB_VALUES: readonly NotificationTab[] = ['all', 'unread', 'direct', 'announce']

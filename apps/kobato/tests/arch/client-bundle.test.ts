@@ -6,7 +6,6 @@ const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
 const CLIENT_LAYERS = [
   'apps/kobato/src/ui',
-  'apps/kobato/src/document',
   'apps/kobato/src/lib',
   'apps/kobato/src/ui/design',
   'apps/kobato/src/routes',
@@ -237,7 +236,6 @@ function serverOnlyImportViolationsIn(
 
 const I18N_SCANNED_ROOTS = [
   'apps/kobato/src/ui',
-  'apps/kobato/src/document',
   'apps/kobato/src/lib',
   'apps/sayaka/src/document',
   'apps/sayaka/src/routes',

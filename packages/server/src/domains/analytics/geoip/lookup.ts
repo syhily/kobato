@@ -11,9 +11,10 @@ import { geoipDbPath, setGeoipDbPathOverrideForTests } from './paths'
 
 const log = getLogger('analytics.geoip')
 
-const readerCache = sharedInstance('domains/analytics/geoip.reader-cache', () => ({
-  readerPromise: undefined as Promise<ReaderModel | null> | undefined,
-}))
+const readerCache = sharedInstance<{ readerPromise?: Promise<ReaderModel | null> }>(
+  'domains/analytics/geoip.reader-cache',
+  () => ({}),
+)
 
 export function __setMaxmindDbPathForTests(path: string | null): void {
   if (setGeoipDbPathOverrideForTests(path)) {

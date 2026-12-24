@@ -1,5 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-
 const DEV_HOST_MARKER = Symbol.for('kobato.server.dev-host')
 const DEV_HOST_STATE_SLOT = Symbol.for('kobato.server.dev-host-state')
 
@@ -7,6 +5,17 @@ export interface DevHostState {
   readonly flags: Map<string, boolean>
   readonly values: Map<string, unknown>
   readonly disposers: Map<string, () => void>
+}
+
+function isDevHostState(value: unknown): value is DevHostState {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  return (
+    Reflect.get(value, 'flags') instanceof Map &&
+    Reflect.get(value, 'values') instanceof Map &&
+    Reflect.get(value, 'disposers') instanceof Map
+  )
 }
 
 function createDevHostState(): DevHostState {
@@ -17,7 +26,8 @@ export function devHostState(): DevHostState | undefined {
   if (Reflect.get(globalThis, DEV_HOST_MARKER) !== true) {
     return undefined
   }
-  let state = unsafeCast<DevHostState | undefined>(Reflect.get(globalThis, DEV_HOST_STATE_SLOT))
+  const candidate: unknown = Reflect.get(globalThis, DEV_HOST_STATE_SLOT)
+  let state: DevHostState | undefined = isDevHostState(candidate) ? candidate : undefined
   if (state === undefined) {
     state = createDevHostState()
     Reflect.set(globalThis, DEV_HOST_STATE_SLOT, state)
