@@ -8,10 +8,31 @@ import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { MetaRowBase } from '@kobato/server/domains/content/meta-fields'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { findContentById, findLatestRevision } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { contentMetaDtoFields } from '@kobato/server/domains/content/meta-fields'
-import { readStringArray } from '@kobato/server/infra/coerce'
+import z from 'zod'
+
+const storedHeadingSchema = z.object({
+  depth: z.number(),
+  text: verbatimStringSchema,
+  // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- stored slugs are preserved verbatim
+  slug: z.string().catch(''),
+})
+
+function readStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+  const out: string[] = []
+  for (const item of value) {
+    const parsed = verbatimStringSchema.safeParse(item)
+    if (parsed.success) {
+      out.push(parsed.data)
+    }
+  }
+  return out
+}
 
 function readLexicalBody(value: unknown): LexicalEditorState {
   return lexicalEditorStateSchema.parse(value)
@@ -23,17 +44,10 @@ export function readHeadings(value: unknown): MarkdownHeading[] {
   }
   const out: MarkdownHeading[] = []
   for (const entry of value) {
-    if (!isRecord(entry)) {
-      continue
+    const parsed = storedHeadingSchema.safeParse(entry)
+    if (parsed.success) {
+      out.push(parsed.data)
     }
-    if (typeof entry.depth !== 'number' || typeof entry.text !== 'string') {
-      continue
-    }
-    out.push({
-      depth: entry.depth,
-      text: entry.text,
-      slug: typeof entry.slug === 'string' ? entry.slug : '',
-    })
   }
   return out
 }

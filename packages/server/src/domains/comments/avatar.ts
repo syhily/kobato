@@ -10,17 +10,16 @@ import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-sc
 import { findEmailById } from '@kobato/db/sqlite/operations/identity/user'
 import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { AVATAR_STATUS, get, set, through } from '@kobato/server/infra/cache/registry'
+import { compressImage, imageWidth } from '@kobato/server/infra/image/compress'
+import { getLogger } from '@kobato/server/infra/logger'
+import { safeFetch } from '@kobato/server/infra/safe-fetch'
+import { Buffer } from 'node:buffer'
 import z from 'zod'
 
 const avatarEntrySchema = z.object({
   status: z.union([z.literal(0), z.literal(1)]),
   buffer: z.instanceof(Buffer).nullable(),
 })
-import { isNumeric } from '@kobato/server/infra/coerce'
-import { compressImage, imageWidth } from '@kobato/server/infra/image/compress'
-import { getLogger } from '@kobato/server/infra/logger'
-import { safeFetch } from '@kobato/server/infra/safe-fetch'
-import { Buffer } from 'node:buffer'
 
 const githubAvatarDataUrlSchema = verbatimStringSchema.trim()
 
@@ -280,11 +279,17 @@ export async function resolveAvatarForEmail(email: string): Promise<string> {
   return hash
 }
 
+const NUMERIC_USER_ID_RE = /^\d+$/
+
+function isNumericUserId(value: string): boolean {
+  return NUMERIC_USER_ID_RE.test(value)
+}
+
 export async function resolveAvatarInfo(
   db: Database,
   rawHash: string,
 ): Promise<{ email: string | null; hash: string | null }> {
-  if (isNumeric(rawHash)) {
+  if (isNumericUserId(rawHash)) {
     const email = await findEmailById(db, idFromString(rawHash))
     if (email === null) {
       return { email: null, hash: null }
@@ -299,7 +304,7 @@ export type ServedAvatar = { kind: 'png'; buffer: Buffer } | { kind: 'redirect' 
 const EMAIL_HASH_RE = /^([a-f0-9]{32}|[a-f0-9]{64})$/i
 
 export async function serveAvatar(db: Database, hash: string, size: number): Promise<ServedAvatar> {
-  if (!isNumeric(hash) && !EMAIL_HASH_RE.test(hash)) {
+  if (!isNumericUserId(hash) && !EMAIL_HASH_RE.test(hash)) {
     return { kind: 'redirect' }
   }
   const { email, hash: canonical } = await resolveAvatarInfo(db, hash)

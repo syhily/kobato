@@ -264,9 +264,6 @@ export async function updateMusicMetadata(
   viewer?: ViewerIdentity,
 ): Promise<AdminMusicDto> {
   const existing = await findAdminMusicRowById(db, input.id)
-  if (existing?.deletedAt !== null) {
-    throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFound'))
-  }
   assertMusicEditableByViewer(existing, viewer)
 
   const updated = await updateMusic(db, input.id, {

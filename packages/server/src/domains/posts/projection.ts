@@ -11,7 +11,6 @@ import { readRevisionProjection, toAdminMetaDto } from '@kobato/server/domains/c
 import { hydrateImageRefs } from '@kobato/server/domains/images/enhance'
 import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { readStringArray } from '@kobato/server/infra/coerce'
 
 export async function resolveCategoryName(db: Database, categoryId: number | null): Promise<string> {
   if (categoryId === null) {
@@ -30,7 +29,7 @@ export function toClientPostFromMeta(meta: PostMetaRow, tags: string[] = [], cat
     date,
     updated: meta.publishedAt,
     comments: meta.commentsEnabled,
-    alias: readStringArray(meta.alias),
+    alias: meta.alias,
     tags,
     category: categoryName,
     summary: meta.summary,
@@ -83,7 +82,7 @@ export function toAdminPostDto(
     category: options.categoryName ?? '',
     categoryId: row.categoryId === null ? null : String(row.categoryId),
     tags: options.tags ?? [],
-    alias: readStringArray(row.alias),
+    alias: row.alias,
     pinnedAt: row.pinnedAt === null ? null : row.pinnedAt.toISOString(),
     firstPublishedAt: row.firstPublishedAt === null ? null : row.firstPublishedAt.toISOString(),
   }
