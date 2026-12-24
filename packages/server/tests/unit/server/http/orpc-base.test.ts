@@ -8,6 +8,7 @@ import {
   implementPublic,
   orpcInputValidationInterceptor,
   passkeyGuard,
+  rateLimitByIp,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
 import { ActionFailure, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
@@ -100,6 +101,36 @@ describe('resourceRateLimit oRPC middleware', () => {
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(res.status).toBeLessThan(500)
     expect(__rateLimitKeysForTests()).toEqual([])
+  })
+})
+
+describe('rateLimitByIp oRPC middleware', () => {
+  beforeEach(() => {
+    __resetRateLimitsForTests()
+    resetBlogSettingsForTests()
+  })
+
+  it('normalizes IPv6 client addresses into a /64 bucket key', async () => {
+    const limit = rateLimitByIp('custom-v6-test', { windowSeconds: 60, maxAttempts: 10 })
+    const limitedRouter = pingImpl.router({ ping: pingImpl.ping.use(limit).handler(() => ({ echoed: 'ok' })) })
+    const handler = new RPCHandler(limitedRouter, { plugins: [new RateLimitHandlerPlugin()] })
+
+    for (const address of ['2001:db8::1', '2001:db8::2', '2001:db8::3']) {
+      const result = await handler.handle(
+        new Request('http://localhost/rpc/ping', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ json: { msg: 'hi' } }),
+        }),
+        { prefix: '/rpc', context: makePublicCtx({ clientAddress: address }) },
+      )
+      if (!result.matched) {
+        throw new Error('No route matched for /ping')
+      }
+      expect(result.response.status).toBe(200)
+    }
+
+    expect(__rateLimitKeysForTests()).toEqual(['rate-limit:custom-v6-test:2001:db8:0:0::/64'])
   })
 })
 

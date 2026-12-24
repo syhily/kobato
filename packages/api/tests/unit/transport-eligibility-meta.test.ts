@@ -1,6 +1,7 @@
 import { accountContract, apiContract } from '@kobato/api/contract'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
-import { collectRpcMetadata, rpcPathsForMetaFlag, TELEMETRY_EXCLUDED_RPC_PATHS } from '@kobato/api/rpc/metadata'
+import { collectRpcMetadata, rpcPathsForMetaFlag } from '@kobato/api/rpc/metadata'
+import { isSelfTelemetryPath, TELEMETRY_EXCLUDED_RPC_PATHS } from '@kobato/api/rpc/self-telemetry'
 import { describe, expect, it } from 'vitest'
 
 function markedPaths(flag: 'installGateExempt' | 'telemetryExcluded'): string[] {
@@ -32,13 +33,22 @@ describe('install-gate and telemetry metadata', () => {
   })
 
   it('excludes exactly the device beacon, realtime events, RUM status, and the RUM intake from self telemetry', () => {
-    expect(markedPaths('telemetryExcluded')).toEqual([...TELEMETRY_EXCLUDED_RPC_PATHS].sort())
-    expect(markedPaths('telemetryExcluded')).toEqual([
+    expect([...TELEMETRY_EXCLUDED_RPC_PATHS].sort()).toEqual([
       '/rpc/admin/analytics/events',
       '/rpc/public/analytics/recordDeviceEnv',
       '/rpc/public/observability/rumIntake',
       '/rpc/public/observability/rumStatus',
     ])
+    expect([...TELEMETRY_EXCLUDED_RPC_PATHS].sort()).toEqual(markedPaths('telemetryExcluded'))
+  })
+
+  it('derives self telemetry matching from the metadata flag plus health probes', () => {
+    for (const path of TELEMETRY_EXCLUDED_RPC_PATHS) {
+      expect(isSelfTelemetryPath(path)).toBe(true)
+    }
+    expect(isSelfTelemetryPath('/health')).toBe(true)
+    expect(isSelfTelemetryPath('/ready')).toBe(true)
+    expect(isSelfTelemetryPath('/rpc/public/content/bootstrap')).toBe(false)
   })
 
   it('composes independent metadata on RUM status instead of splitting declarations', () => {

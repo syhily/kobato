@@ -4,7 +4,7 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { liveSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { getInstallState } from '@kobato/server/domains/settings/install-gate'
-import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
+import { sha256 } from '@kobato/server/infra/crypto/tokens'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { os } from '@orpc/server'
 
@@ -17,7 +17,7 @@ export interface SetupTokenContext {
 
 export async function verifiedForLiveToken(context: SetupTokenContext): Promise<boolean> {
   const live = await liveSetupToken(context.db)
-  if (live === null || context.session.get('setupTokenVerifiedFor') !== setupTokenFingerprint(live)) {
+  if (live === null || context.session.get('setupTokenVerifiedFor') !== sha256(live)) {
     context.session.unset('setupTokenVerified')
     context.session.unset('setupTokenVerifiedFor')
     return false

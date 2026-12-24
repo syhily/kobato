@@ -14,7 +14,6 @@ import {
 import {
   findEntityMetaById,
   findPublicEntityMetaBySlug,
-  SlugOccupiedError,
   updateEntityMetaById,
 } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
@@ -60,16 +59,6 @@ function pageOgTarget(meta: PageMetaRow) {
   }
 }
 
-function rethrowPageSlugConflict(err: unknown, slug: string): never {
-  if (err instanceof SlugOccupiedError) {
-    throw new DomainError(
-      'CONFLICT',
-      descriptorFor('content.error.slugTakenByEntity', { slug, entity: err.occupantType }),
-    )
-  }
-  rethrowSlugConflict(err, 'page', slug)
-}
-
 export async function createPageMeta(
   db: Database,
   input: PageMetaWriteInput,
@@ -102,7 +91,7 @@ export async function createPageMeta(
     invalidateContent({ entity: 'page' }, isLive(row) ? pageOgTarget(row) : null)
     return toAdminPageDto(row)
   } catch (err) {
-    rethrowPageSlugConflict(err, slug)
+    rethrowSlugConflict(err, 'page', slug)
   }
 }
 
@@ -142,7 +131,7 @@ export async function updatePageMeta(db: Database, input: PageMetaWriteInput & {
     rescheduleScheduledPublish()
     return toAdminPageDto(updated)
   } catch (err) {
-    rethrowPageSlugConflict(err, slug)
+    rethrowSlugConflict(err, 'page', slug)
   }
 }
 

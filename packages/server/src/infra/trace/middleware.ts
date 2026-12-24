@@ -1,9 +1,9 @@
 import type { Span } from '@kobato/server/infra/trace/facade'
 import type { Context, MiddlewareHandler } from 'hono'
 
+import { isSelfTelemetryPath } from '@kobato/api/rpc/self-telemetry'
 import { isTraceActive, runInSpan, startSpan } from '@kobato/server/infra/trace/facade'
 import { addHttpServerActive, recordHttpServer } from '@kobato/server/infra/trace/metrics'
-import { isSelfTelemetryPath } from '@kobato/server/infra/trace/self-telemetry-paths'
 import { matchedRoutes } from 'hono/route'
 
 const REACT_ROUTER_ROUTE = 'react_router'

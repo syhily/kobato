@@ -10,6 +10,7 @@ import type { MusicEmbedResolver } from '@kobato/server/domains/content/music-sn
 
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
+import { SlugOccupiedError } from '@kobato/db/sqlite/operations/content/entity-meta'
 import {
   findContentById,
   findLatestDraft,
@@ -231,6 +232,12 @@ function projectSaveResult(result: SaveRevisionResult | PublishRevisionResult): 
 }
 
 export function rethrowSlugConflict(err: unknown, entityType: EntityType, slug: string): never {
+  if (err instanceof SlugOccupiedError) {
+    throw new DomainError(
+      'CONFLICT',
+      descriptorFor('content.error.slugTakenByEntity', { slug, entity: err.occupantType }),
+    )
+  }
   if (isUniqueConstraintError(err, `${entityType}.slug`) || isUniqueConstraintError(err, 'slug_registry.slug')) {
     throw new DomainError('CONFLICT', descriptorFor('content.error.slugConflict', { slug }))
   }

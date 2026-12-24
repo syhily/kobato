@@ -1,6 +1,6 @@
-import { TELEMETRY_EXCLUDED_RPC_PATHS as SELF_TELEMETRY_PATHS } from '@kobato/api/rpc/metadata'
+import { SELF_TELEMETRY_PATHS } from '@kobato/api/rpc/self-telemetry'
 
-const DROPPED_PATH_PREFIXES = ['/rum/', '/api/rum/intake', '/health', '/ready'] as const
+const DROPPED_PATH_PREFIXES = ['/rum/', '/api/rum/intake'] as const
 
 const STATIC_PATHS: ReadonlySet<string> = new Set([
   '/',

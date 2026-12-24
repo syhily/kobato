@@ -22,7 +22,7 @@ import {
 } from '@kobato/server/http/controllers/uploads-shared'
 import { implementPublic, localizedOrpcErrorDescriptor, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
-import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
+import { sha256 } from '@kobato/server/infra/crypto/tokens'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
@@ -50,7 +50,7 @@ const status = implementPublic(accountSetupContract).status.handler(async ({ con
     setupTokenVerified:
       context.session.get('setupTokenVerified') === true &&
       live !== null &&
-      context.session.get('setupTokenVerifiedFor') === setupTokenFingerprint(live),
+      context.session.get('setupTokenVerifiedFor') === sha256(live),
     csrfToken: typeof csrfToken === 'string' ? csrfToken : null,
   }
 })
@@ -72,7 +72,7 @@ const verifyToken = implementPublic(accountSetupContract).verifyToken.handler(
       return verifyError(authFlowError('auth.setup.error.tokenInvalid'))
     }
     context.session.set('setupTokenVerified', true)
-    context.session.set('setupTokenVerifiedFor', setupTokenFingerprint(input.token))
+    context.session.set('setupTokenVerifiedFor', sha256(input.token))
     return { kind: 'verified' }
   },
 )

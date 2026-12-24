@@ -24,7 +24,6 @@ import {
 import {
   findEntityMetaById,
   findPublicEntityMetaBySlug,
-  SlugOccupiedError,
   updateEntityMetaById,
 } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findContentById } from '@kobato/db/sqlite/operations/content/entity-revision'
@@ -145,16 +144,6 @@ async function recordPostChange(
   }
 }
 
-function rethrowPostSlugConflict(err: unknown, slug: string): never {
-  if (err instanceof SlugOccupiedError) {
-    throw new DomainError(
-      'CONFLICT',
-      descriptorFor('content.error.slugTakenByEntity', { slug, entity: err.occupantType }),
-    )
-  }
-  rethrowSlugConflict(err, 'post', slug)
-}
-
 export async function createPostMeta(
   db: Database,
   input: PostMetaWriteInput,
@@ -197,7 +186,7 @@ export async function createPostMeta(
     const extras = await loadPostExtras(db, row, input.tags)
     return toAdminPostDto(row, extras)
   } catch (err) {
-    rethrowPostSlugConflict(err, slug)
+    rethrowSlugConflict(err, 'post', slug)
   }
 }
 
@@ -254,7 +243,7 @@ export async function updatePostMeta(
     const extras = await loadPostExtras(db, updated, input.tags)
     return toAdminPostDto(updated, extras)
   } catch (err) {
-    rethrowPostSlugConflict(err, slug)
+    rethrowSlugConflict(err, 'post', slug)
   }
 }
 

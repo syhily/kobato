@@ -183,7 +183,7 @@ export function rateLimitByIp(key: string, bucketOrName: RateLimitBucket | keyof
   )
   return rateLimitMiddleware({
     limiter,
-    key: ({ context }) => `${key}:${context.clientAddress}`,
+    key: ({ context }) => `${key}:${rateLimitIpKey(context.clientAddress)}`,
     error: rateLimited('error.api.rateLimited'),
   })
 }
