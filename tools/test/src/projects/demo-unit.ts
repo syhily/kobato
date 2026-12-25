@@ -8,7 +8,7 @@ export function demoUnitProject(plugins: Array<Plugin | Plugin[]>) {
   return testProject({
     name: 'demo-unit',
     plugins: plugins.flat(),
-    pool: 'vmThreads',
+
     environment: 'jsdom',
     setupFiles: ['@kobato/test/setup/dom'],
     include: [...DEMO_UNIT_INCLUDE],

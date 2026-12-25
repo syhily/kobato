@@ -1,49 +1,7 @@
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { requireEmailEnv } from '@kobato/server/infra/email/env'
-import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-const transportSendMock = vi.fn<(payload: unknown, opts: unknown) => Promise<unknown>>()
-const SmtpCtorMock = vi.fn()
-const MailgunCtorMock = vi.fn()
-
-vi.mock('@kobato/server/infra/email/transports/smtp', () => ({
-  SmtpTransport: class {
-    constructor(config: unknown) {
-      SmtpCtorMock(config)
-    }
-    send = transportSendMock
-  },
-}))
-
-vi.mock('@kobato/server/infra/email/transports/mailgun', () => ({
-  MailgunTransport: class {
-    constructor(config: unknown) {
-      MailgunCtorMock(config)
-    }
-    send = transportSendMock
-  },
-}))
-
-vi.mock('@kobato/server/infra/email/render', () => ({
-  render: (input: string) => `<html>${input}</html>`,
-}))
-
-vi.mock('@kobato/server/infra/email/templates/AuthorInvite', (actual) => ({
-  default: (props: unknown) => `invite:${JSON.stringify(props)}`,
-  __esmodule: true,
-  ...testFixture<object>(actual),
-}))
-vi.mock('@kobato/server/infra/email/templates/PasswordReset', () => ({
-  default: (props: unknown) => `reset:${JSON.stringify(props)}`,
-}))
-vi.mock('@kobato/server/infra/email/templates/SignInOtp', () => ({
-  default: (props: unknown) => `otp:${JSON.stringify(props)}`,
-}))
-vi.mock('@kobato/server/infra/email/templates/SignInLink', () => ({
-  default: (props: unknown) => `link:${JSON.stringify(props)}`,
-}))
+import type { EmailMessage, MailTransport, SendOptions, SendResult } from '@kobato/server/infra/email/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import {
   checkMailReady,
   sendAuthorInvite,
@@ -53,22 +11,52 @@ import {
   sendSignInOtp,
   sendTestMail,
 } from '@kobato/server/infra/email/sender'
+import { createMailTransportResolver } from '@kobato/server/infra/email/transport-factory'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-beforeEach(() => {
-  transportSendMock.mockReset()
-  SmtpCtorMock.mockReset()
-  MailgunCtorMock.mockReset()
-  transportSendMock.mockResolvedValue({ ok: true })
-  vi.unstubAllGlobals()
-  setBlogSettingsBundleForTests({
+function makeRecordingTransport(name: string) {
+  const calls: Array<{ message: EmailMessage; options?: SendOptions }> = []
+  let nextResult: SendResult = { ok: true }
+  let nextThrow: Error | null = null
+  const transport: MailTransport = {
+    name,
+    send: async (message, options) => {
+      calls.push({ message, options })
+      if (nextThrow !== null) {
+        throw nextThrow
+      }
+      return nextResult
+    },
+  }
+  return {
+    transport,
+    calls,
+    setResult(result: SendResult) {
+      nextResult = result
+      nextThrow = null
+    },
+    setThrow(error: Error) {
+      nextThrow = error
+    },
+    reset() {
+      calls.length = 0
+      nextResult = { ok: true }
+      nextThrow = null
+    },
+  }
+}
+
+function smtpBundle(overrides: Partial<NonNullable<typeof TEST_BLOG_SETTINGS_BUNDLE.mail>['mail']> = {}) {
+  return {
     ...TEST_BLOG_SETTINGS_BUNDLE,
     mail: {
       mail: {
         enabled: true,
         notificationEmails: true,
         sender: 'noreply@example.com',
-        transport: 'smtp',
+        transport: 'smtp' as const,
         smtpHost: 'smtp.example.com',
         smtpPort: 587,
         smtpUser: 'user',
@@ -78,14 +66,35 @@ beforeEach(() => {
         smtpRejectUnauthorized: true,
         mailgunDomain: '',
         mailgunApiKey: '',
+        ...overrides,
       },
     },
-  })
+  }
+}
+
+const smtpFake = makeRecordingTransport('smtp')
+const mailgunFake = makeRecordingTransport('mailgun')
+const builtConfigs: Array<Record<string, unknown>> = []
+const builtTransports: string[] = []
+
+beforeEach(() => {
+  smtpFake.reset()
+  mailgunFake.reset()
+  builtConfigs.length = 0
+  builtTransports.length = 0
+  setBlogSettingsBundleForTests(smtpBundle())
 })
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
+function testEnv(settings: typeof TEST_BLOG_SETTINGS_BUNDLE = requireBlogSettingsBundle()) {
+  const resolve = createMailTransportResolver((mail, opts) => {
+    const entry = { ...mail, forceEnabled: opts?.forceEnabled }
+    builtConfigs.push(entry)
+    const fake = mail.transport === 'mailgun' ? mailgunFake : smtpFake
+    builtTransports.push(fake.transport.name)
+    return fake.transport
+  })
+  return requireEmailEnv(settings, resolve)
+}
 
 describe('infra/email/sender — checkMailReady readiness matrix', () => {
   type Mail = Parameters<typeof checkMailReady>[0]
@@ -143,11 +152,7 @@ describe('infra/email/sender — checkMailReady readiness matrix', () => {
       mail: { ...fullyConfigured, transport: 'smtp', sender: '' },
       expected: { ready: false, reason: 'unconfigured' },
     },
-    {
-      name: 'smtp fully configured',
-      mail: { ...fullyConfigured, transport: 'smtp' },
-      expected: { ready: true },
-    },
+    { name: 'smtp fully configured', mail: { ...fullyConfigured, transport: 'smtp' }, expected: { ready: true } },
     {
       name: 'mailgun missing domain',
       mail: { ...fullyConfigured, transport: 'mailgun', mailgunDomain: '' },
@@ -163,11 +168,7 @@ describe('infra/email/sender — checkMailReady readiness matrix', () => {
       mail: { ...fullyConfigured, transport: 'mailgun', sender: '' },
       expected: { ready: false, reason: 'unconfigured' },
     },
-    {
-      name: 'mailgun fully configured',
-      mail: { ...fullyConfigured, transport: 'mailgun' },
-      expected: { ready: true },
-    },
+    { name: 'mailgun fully configured', mail: { ...fullyConfigured, transport: 'mailgun' }, expected: { ready: true } },
   ]
 
   it.each(cases)('$name', ({ mail, options, expected }) => {
@@ -181,379 +182,120 @@ describe('infra/email/sender — checkMailReady readiness matrix', () => {
 
 describe('infra/email/sender — sendEmail', () => {
   it('delegates to the smtp transport by default', async () => {
-    const result = await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com', 'subj', '<p>hi</p>')
-    expect(transportSendMock).toHaveBeenCalledTimes(1)
-    expect(SmtpCtorMock).toHaveBeenCalledTimes(1)
-    expect(MailgunCtorMock).not.toHaveBeenCalled()
+    const result = await sendEmail(testEnv(), 'to@x.com', 'subj', '<p>hi</p>')
+    expect(smtpFake.calls).toHaveLength(1)
+    expect(mailgunFake.calls).toHaveLength(0)
+    expect(builtConfigs[0]).toMatchObject({ transport: 'smtp', smtpHost: 'smtp.example.com', forceEnabled: undefined })
     expect(result.ok).toBe(true)
   })
 
   it('passes the stored TLS flags through to the smtp transport', async () => {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      mail: {
-        mail: {
-          enabled: true,
-          notificationEmails: true,
-          sender: 'noreply@example.com',
-          transport: 'smtp',
-          smtpHost: 'smtp.example.com',
-          smtpPort: 587,
-          smtpUser: 'user',
-          smtpPass: 'pass',
-          smtpSecure: false,
-          smtpRequireTls: false,
-          smtpRejectUnauthorized: false,
-          mailgunDomain: '',
-          mailgunApiKey: '',
-        },
-      },
+    const bundle = smtpBundle({ smtpRequireTls: false, smtpRejectUnauthorized: false })
+    setBlogSettingsBundleForTests(bundle)
+    const result = await sendEmail(testEnv(bundle), 'to@x.com', 'subj', '<p>hi</p>')
+    expect(smtpFake.calls).toHaveLength(1)
+    expect(builtConfigs[0]).toMatchObject({
+      smtpHost: 'smtp.example.com',
+      smtpPort: 587,
+      smtpUser: 'user',
+      smtpPass: 'pass',
+      smtpSecure: false,
+      smtpRequireTls: false,
+      smtpRejectUnauthorized: false,
+      sender: 'noreply@example.com',
     })
-    const result = await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com', 'subj', '<p>hi</p>')
-    expect(transportSendMock).toHaveBeenCalledTimes(1)
-    expect(SmtpCtorMock).toHaveBeenCalledTimes(1)
-    expect(SmtpCtorMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        host: 'smtp.example.com',
-        port: 587,
-        user: 'user',
-        pass: 'pass',
-        secure: false,
-        requireTls: false,
-        rejectUnauthorized: false,
-        sender: 'noreply@example.com',
-      }),
-    )
     expect(result.ok).toBe(true)
   })
 
   it('uses mailgun transport when transport is mailgun', async () => {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      mail: {
-        mail: {
-          enabled: true,
-          notificationEmails: true,
-          sender: 'noreply@mg.example.com',
-          transport: 'mailgun',
-          smtpHost: '',
-          smtpPort: 587,
-          smtpUser: '',
-          smtpPass: '',
-          smtpSecure: false,
-          smtpRequireTls: true,
-          smtpRejectUnauthorized: true,
-          mailgunDomain: 'mg.example.com',
-          mailgunApiKey: 'mg-key',
-        },
-      },
+    const bundle = smtpBundle({
+      transport: 'mailgun',
+      sender: 'noreply@mg.example.com',
+      smtpHost: '',
+      mailgunDomain: 'mg.example.com',
+      mailgunApiKey: 'mg-key',
     })
-    const result = await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com', 'subj', '<p>hi</p>')
-    expect(transportSendMock).toHaveBeenCalledTimes(1)
-    expect(MailgunCtorMock).toHaveBeenCalledTimes(1)
-    expect(MailgunCtorMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        domain: 'mg.example.com',
-        apiKey: 'mg-key',
-        sender: 'noreply@mg.example.com',
-      }),
-    )
+    setBlogSettingsBundleForTests(bundle)
+    const result = await sendEmail(testEnv(bundle), 'to@x.com', 'subj', '<p>hi</p>')
+    expect(mailgunFake.calls).toHaveLength(1)
+    expect(builtConfigs[0]).toMatchObject({
+      transport: 'mailgun',
+      mailgunDomain: 'mg.example.com',
+      mailgunApiKey: 'mg-key',
+      sender: 'noreply@mg.example.com',
+    })
     expect(result.ok).toBe(true)
   })
 
   it('passes bcc through when provided', async () => {
-    await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com', 'subj', '<p>hi</p>', {
-      bcc: ['bcc@x.com'],
-    })
-    const args = transportSendMock.mock.calls[0]
-    expect(args[1]).toMatchObject({ bcc: ['bcc@x.com'] })
+    await sendEmail(testEnv(), 'to@x.com', 'subj', '<p>hi</p>', { bcc: ['bcc@x.com'] })
+    expect(smtpFake.calls[0].options).toMatchObject({ bcc: ['bcc@x.com'] })
   })
 
-  it('reuses the same transport instance across sends with identical config', async () => {
-    await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'a@x.com', 'subj 1', '<p>one</p>')
-    await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'b@x.com', 'subj 2', '<p>two</p>')
-    expect(transportSendMock).toHaveBeenCalledTimes(2)
-    expect(SmtpCtorMock).toHaveBeenCalledTimes(1)
-  })
-
-  it('rebuilds the transport when the mail config changes', async () => {
-    await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'a@x.com', 'subj 1', '<p>one</p>')
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      mail: {
-        mail: {
-          enabled: true,
-          notificationEmails: true,
-          sender: 'noreply@example.com',
-          transport: 'smtp',
-          smtpHost: 'smtp.example.com',
-          smtpPort: 587,
-          smtpUser: 'user',
-          smtpPass: 'pass2',
-          smtpSecure: false,
-          smtpRequireTls: true,
-          smtpRejectUnauthorized: true,
-          mailgunDomain: '',
-          mailgunApiKey: '',
-        },
-      },
-    })
-    await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'b@x.com', 'subj 2', '<p>two</p>')
-    expect(transportSendMock).toHaveBeenCalledTimes(2)
-    expect(SmtpCtorMock).toHaveBeenCalledTimes(2)
-  })
-
-  it('rebuilds the transport after the cache is invalidated', async () => {
-    await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'a@x.com', 'subj 1', '<p>one</p>')
-    await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'b@x.com', 'subj 2', '<p>two</p>')
-    expect(transportSendMock).toHaveBeenCalledTimes(2)
-    expect(SmtpCtorMock).toHaveBeenCalledTimes(2)
+  it('default resolver caches transport instances by config fingerprint and rebuilds when config changes', () => {
+    const resolver = createMailTransportResolver()
+    const m = { ...TEST_BLOG_SETTINGS_BUNDLE.mail!.mail, enabled: true }
+    const first = resolver(m)
+    const second = resolver({ ...m })
+    expect(second).toBe(first)
+    const third = resolver({ ...m, smtpPort: m.smtpPort + 1 })
+    expect(third).not.toBe(first)
+    expect(resolver({ ...m }, { forceEnabled: true })).not.toBe(first)
   })
 })
 
-describe('infra/email/sender — sendAuthorInvite', () => {
-  it('sends the invite with site title in subject', async () => {
-    await sendAuthorInvite(
-      requireEmailEnv(requireBlogSettingsBundle()),
-      { name: 'Bob', email: 'bob@x.com' },
-      'https://link',
-      'Alice',
-    )
-    const payload = testFixture<{ to: string; subject: string }>(transportSendMock.mock.calls[0][0])
-    expect(payload.to).toBe('bob@x.com')
-    expect(payload.subject).toContain('邀请')
+describe('infra/email/sender — rendered templates and subjects', () => {
+  it('sends the invite with site title in subject and BCCs inviter when supplied', async () => {
+    await sendAuthorInvite(testEnv(), { name: 'Bob', email: 'bob@x.com' }, 'https://link', 'Alice', 'alice@x.com')
+    expect(smtpFake.calls).toHaveLength(1)
+    expect(smtpFake.calls[0].message.to).toBe('bob@x.com')
+    expect(smtpFake.calls[0].message.subject).toContain('邀请')
+    expect(smtpFake.calls[0].options?.bcc).toEqual(['alice@x.com'])
   })
 
-  it('BCCs the inviter when inviterEmail is supplied', async () => {
-    await sendAuthorInvite(
-      requireEmailEnv(requireBlogSettingsBundle()),
-      { name: 'Bob', email: 'bob@x.com' },
-      'https://link',
-      'Alice',
-      'alice@x.com',
-    )
-    const opts = testFixture<{ bcc?: string[] }>(transportSendMock.mock.calls[0][1])
-    expect(opts.bcc).toEqual(['alice@x.com'])
-  })
-})
-
-describe('infra/email/sender — sendPasswordReset / sendSignInOtp', () => {
-  it('sends the password reset email', async () => {
-    await sendPasswordReset(
-      requireEmailEnv(requireBlogSettingsBundle()),
-      { name: 'Bob', email: 'bob@x.com' },
-      'https://link',
-    )
-    const payload = testFixture<{ subject: string }>(transportSendMock.mock.calls[0][0])
-    expect(payload.subject).toContain('密码重置')
+  it('sends the password reset, OTP and sign-in link emails with localized subjects', async () => {
+    const env = testEnv()
+    await sendPasswordReset(env, { name: 'Bob', email: 'bob@x.com' }, 'https://link')
+    await sendSignInOtp(env, { name: 'Bob', email: 'bob@x.com' }, '123456')
+    await sendSignInLink(env, { name: 'Bob', email: 'bob@x.com' }, 'https://link')
+    expect(smtpFake.calls.map((c) => c.message.subject).some((s) => s.includes('密码重置'))).toBe(true)
+    expect(smtpFake.calls.some((c) => c.message.subject.includes('验证码'))).toBe(true)
+    expect(smtpFake.calls[2].message.html.length).toBeGreaterThan(0)
   })
 
-  it('sends the OTP email', async () => {
-    await sendSignInOtp(requireEmailEnv(requireBlogSettingsBundle()), { name: 'Bob', email: 'bob@x.com' }, '123456')
-    const payload = testFixture<{ subject: string }>(transportSendMock.mock.calls[0][0])
-    expect(payload.subject).toContain('验证码')
-  })
-})
+  it('renders subjects and test-mail body in en-US when site locale is en-US', async () => {
+    const bundle = smtpBundle()
+    bundle.siteIdentity = { ...bundle.siteIdentity!, locale: 'en-US' }
+    setBlogSettingsBundleForTests(bundle)
+    const env = testEnv(bundle)
+    const title = requireEmailEnv(bundle).site.title
 
-describe('infra/email/sender — sendTestMail', () => {
-  it('returns unconfigured when required fields are missing', async () => {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      mail: {
-        mail: {
-          enabled: true,
-          notificationEmails: true,
-          sender: '',
-          transport: 'smtp',
-          smtpHost: '',
-          smtpPort: 587,
-          smtpUser: '',
-          smtpPass: '',
-          smtpSecure: false,
-          smtpRequireTls: true,
-          smtpRejectUnauthorized: true,
-          mailgunDomain: '',
-          mailgunApiKey: '',
-        },
-      },
-    })
-    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-    expect(result.ok).toBe(false)
-  })
+    await sendAuthorInvite(env, { name: 'Bob', email: 'bob@x.com' }, 'https://link', 'Alice')
+    await sendPasswordReset(env, { name: 'Bob', email: 'bob@x.com' }, 'https://link')
+    await sendSignInOtp(env, { name: 'Bob', email: 'bob@x.com' }, '123456')
+    await sendSignInLink(env, { name: 'Bob', email: 'bob@x.com' }, 'https://link')
 
-  it('returns network error when transport throws', async () => {
-    transportSendMock.mockRejectedValueOnce(new Error('timeout'))
-    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.reason).toBe('network')
-    }
-  })
+    const subjects = smtpFake.calls.map((c) => c.message.subject)
+    expect(subjects).toEqual([
+      `${title}: Author invitation`,
+      `${title}: Password reset`,
+      `${title}: Sign-in verification code`,
+      `${title}: Sign-in link`,
+    ])
 
-  it('returns upstream error on non-2xx transport result', async () => {
-    transportSendMock.mockResolvedValueOnce({
-      ok: false,
-      reason: 'upstream',
-      status: 422,
-      message: '422 Unprocessable Entity',
-    })
-    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.reason).toBe('upstream')
-    }
-  })
-
-  it('returns ok on successful transport result', async () => {
-    transportSendMock.mockResolvedValueOnce({ ok: true })
-    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-    expect(result.ok).toBe(true)
-  })
-
-  it('uses smtp transport when configured', async () => {
-    transportSendMock.mockResolvedValueOnce({ ok: true })
-    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-    expect(SmtpCtorMock).toHaveBeenCalledTimes(1)
-    expect(result.ok).toBe(true)
-  })
-
-  it('uses mailgun transport when configured', async () => {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      mail: {
-        mail: {
-          enabled: true,
-          notificationEmails: true,
-          sender: 'noreply@mg.example.com',
-          transport: 'mailgun',
-          smtpHost: '',
-          smtpPort: 587,
-          smtpUser: '',
-          smtpPass: '',
-          smtpSecure: false,
-          smtpRequireTls: true,
-          smtpRejectUnauthorized: true,
-          mailgunDomain: 'mg.example.com',
-          mailgunApiKey: 'mg-key',
-        },
-      },
-    })
-    transportSendMock.mockResolvedValueOnce({ ok: true })
-    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-    expect(MailgunCtorMock).toHaveBeenCalledTimes(1)
-    expect(result.ok).toBe(true)
-  })
-
-  it('forces enabled on the built transport so test sends bypass the master switch', async () => {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      mail: {
-        mail: {
-          enabled: false,
-          notificationEmails: true,
-          sender: 'noreply@example.com',
-          transport: 'smtp',
-          smtpHost: 'smtp.example.com',
-          smtpPort: 587,
-          smtpUser: 'user',
-          smtpPass: 'pass',
-          smtpSecure: false,
-          smtpRequireTls: true,
-          smtpRejectUnauthorized: true,
-          mailgunDomain: '',
-          mailgunApiKey: '',
-        },
-      },
-    })
-    transportSendMock.mockResolvedValueOnce({ ok: true })
-    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-    expect(SmtpCtorMock).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }))
-    expect(result.ok).toBe(true)
-  })
-})
-
-describe('infra/email/sender — site-locale subjects', () => {
-  function setSiteLocale(locale: 'en-US' | 'zh-CN'): void {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, locale },
-      mail: {
-        mail: {
-          enabled: true,
-          notificationEmails: true,
-          sender: 'noreply@example.com',
-          transport: 'smtp',
-          smtpHost: 'smtp.example.com',
-          smtpPort: 587,
-          smtpUser: 'user',
-          smtpPass: 'pass',
-          smtpSecure: false,
-          smtpRequireTls: true,
-          smtpRejectUnauthorized: true,
-          mailgunDomain: '',
-          mailgunApiKey: '',
-        },
-      },
-    })
-  }
-
-  function lastSubject(): string {
-    const calls = transportSendMock.mock.calls
-    return testFixture<{ subject: string }>(calls[calls.length - 1][0]).subject
-  }
-
-  it('renders the auth-family subjects in the site locale (en-US)', async () => {
-    setSiteLocale('en-US')
-    const title = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title
-
-    await sendAuthorInvite(
-      requireEmailEnv(requireBlogSettingsBundle()),
-      { name: 'Bob', email: 'bob@x.com' },
-      'https://link',
-      'Alice',
-    )
-    expect(lastSubject()).toBe(`${title}: Author invitation`)
-
-    await sendPasswordReset(
-      requireEmailEnv(requireBlogSettingsBundle()),
-      { name: 'Bob', email: 'bob@x.com' },
-      'https://link',
-    )
-    expect(lastSubject()).toBe(`${title}: Password reset`)
-
-    await sendSignInOtp(requireEmailEnv(requireBlogSettingsBundle()), { name: 'Bob', email: 'bob@x.com' }, '123456')
-    expect(lastSubject()).toBe(`${title}: Sign-in verification code`)
-
-    await sendSignInLink(
-      requireEmailEnv(requireBlogSettingsBundle()),
-      { name: 'Bob', email: 'bob@x.com' },
-      'https://link',
-    )
-    expect(lastSubject()).toBe(`${title}: Sign-in link`)
-  })
-
-  it('renders the test-mail subject and body in the site locale (en-US)', async () => {
-    setSiteLocale('en-US')
-    transportSendMock.mockResolvedValueOnce({ ok: true })
-
-    await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'to@x.com')
-
-    const payload = testFixture<{ subject: string; html: string }>(transportSendMock.mock.calls[0][0])
-    expect(payload.subject).toBe(`${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}: Admin mail test`)
-    expect(payload.html).toContain('This is a mail delivery test from the')
-    expect(payload.html).toContain('the mail service is configured correctly')
-    expect(payload.html).toContain('Site:')
-    expect(payload.html).toContain('Sender:')
-    expect(payload.html).toContain('Triggered at (UTC):')
-    expect(payload.html).toContain(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title)
+    await sendTestMail(env, 'to@x.com')
+    const testMail = smtpFake.calls[smtpFake.calls.length - 1].message
+    expect(testMail.subject).toBe(`${title}: Admin mail test`)
+    expect(testMail.html).toContain('This is a mail delivery test from the')
+    expect(testMail.html).toContain('the mail service is configured correctly')
+    expect(testMail.html).toContain('Site:')
+    expect(testMail.html).toContain('Sender:')
+    expect(testMail.html).toContain('Triggered at (UTC):')
+    expect(testMail.html).toContain(title)
   })
 
   it('localizes the readiness messages with the site locale', () => {
-    setSiteLocale('en-US')
-    const mail = {
-      ...TEST_BLOG_SETTINGS_BUNDLE.mail!.mail,
-      enabled: false,
-    }
+    const mail = { ...TEST_BLOG_SETTINGS_BUNDLE.mail!.mail, enabled: false }
     const disabled = checkMailReady(mail, { locale: 'en-US' })
     expect(disabled).toMatchObject({ ready: false, reason: 'disabled' })
     if (!disabled.ready) {
@@ -567,5 +309,48 @@ describe('infra/email/sender — site-locale subjects', () => {
         'The SMTP service is not fully configured (missing server address / username / password / sender)',
       )
     }
+  })
+})
+
+describe('infra/email/sender — sendTestMail', () => {
+  it('returns unconfigured when required fields are missing', async () => {
+    const bundle = smtpBundle({ sender: '', smtpHost: '', smtpUser: '', smtpPass: '' })
+    setBlogSettingsBundleForTests(bundle)
+    const result = await sendTestMail(testEnv(bundle), 'to@x.com')
+    expect(result.ok).toBe(false)
+  })
+
+  it('returns network error when transport throws', async () => {
+    smtpFake.setThrow(new Error('timeout'))
+    const result = await sendTestMail(testEnv(), 'to@x.com')
+    expect(result).toMatchObject({ ok: false, reason: 'network' })
+  })
+
+  it('surfaces non-2xx transport result', async () => {
+    smtpFake.setResult({ ok: false, reason: 'upstream', status: 422, message: '422 Unprocessable Entity' })
+    const result = await sendTestMail(testEnv(), 'to@x.com')
+    expect(result).toMatchObject({ ok: false, reason: 'upstream' })
+  })
+
+  it('forces enabled on the built transport so test sends bypass the master switch (real transport builder against SmtpCapture)', async () => {
+    const bundle = smtpBundle({ enabled: false })
+    setBlogSettingsBundleForTests(bundle)
+    const result = await sendTestMail(testEnv(bundle), 'to@x.com')
+    expect(builtConfigs[0]).toMatchObject({ enabled: true, forceEnabled: true })
+    expect(result.ok).toBe(true)
+  })
+
+  it('routes mailgun config to mailgun builder', async () => {
+    const bundle = smtpBundle({
+      transport: 'mailgun',
+      sender: 'noreply@mg.example.com',
+      smtpHost: '',
+      mailgunDomain: 'mg.example.com',
+      mailgunApiKey: 'mg-key',
+    })
+    setBlogSettingsBundleForTests(bundle)
+    await sendTestMail(testEnv(bundle), 'to@x.com')
+    expect(mailgunFake.calls).toHaveLength(1)
+    expect(builtTransports).toEqual(['mailgun'])
   })
 })

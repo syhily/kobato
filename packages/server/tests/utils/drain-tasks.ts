@@ -1,5 +1,5 @@
 import { drainInflightTracks } from '@kobato/server/domains/analytics/track'
-import { drainAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { drainAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 export async function drainRuntimeTasks(): Promise<void> {
   await drainInflightTracks()
   await drainAllTaskQueues()

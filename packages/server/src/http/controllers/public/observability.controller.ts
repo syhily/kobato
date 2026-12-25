@@ -4,7 +4,6 @@ import { publicObservabilityContract } from '@kobato/api/rpc/public/observabilit
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { getLogger } from '@kobato/server/infra/logger'
 import { OBSERVABILITY_ORGANIZATION_PATTERN } from '@kobato/server/infra/observability'
-import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { verifiedFrontendBootstrap, verifiedFrontendRelay } from '@kobato/server/infra/trace/frontend-gate'
 import { recordRumRelayOutcome } from '@kobato/server/infra/trace/metrics'
 
@@ -80,16 +79,19 @@ const rumIntake = implementForAccess(publicObservabilityContract, 'public').rumI
       }
     }
 
-    const result = await safeFetch(`${relay.endpoint}/rum/v1/${relay.organization}/rum?${parameters.toString()}`, {
-      method: 'POST',
-      headers,
-      body: input.body,
-      timeoutMs: UPSTREAM_TIMEOUT_MS,
-      maxBytes: MAX_UPSTREAM_RESPONSE_BYTES,
-      maxRedirects: 0,
-      trustedOrigin: relay.endpoint,
-      operation: 'observability.rum.relay',
-    })
+    const result = await context.runtime.net.safeFetch(
+      `${relay.endpoint}/rum/v1/${relay.organization}/rum?${parameters.toString()}`,
+      {
+        method: 'POST',
+        headers,
+        body: input.body,
+        timeoutMs: UPSTREAM_TIMEOUT_MS,
+        maxBytes: MAX_UPSTREAM_RESPONSE_BYTES,
+        maxRedirects: 0,
+        trustedOrigin: relay.endpoint,
+        operation: 'observability.rum.relay',
+      },
+    )
     if (!result.ok) {
       log.warn('OpenObserve RUM relay failed', { reason: result.reason, status: result.status })
       recordRumRelayOutcome('upstream_error')

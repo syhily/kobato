@@ -3,8 +3,8 @@ import type { EntityTarget } from '@kobato/db/sqlite/target'
 import { incrementMetricPvBatch } from '@kobato/db/sqlite/operations/system/metric'
 import { targetKey } from '@kobato/db/sqlite/target'
 import { CounterBatchQueue } from '@kobato/server/infra/batch-queue'
-import { registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/job-registry'
 import { requireProductionRuntime } from '@kobato/server/infra/runtime'
+import { registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/task-queue-registry'
 
 const pageViewQueueToken = registerTaskQueue(
   'PageViewBatcher',

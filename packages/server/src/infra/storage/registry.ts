@@ -2,7 +2,8 @@ import type { AssetsSettings, StorageDriver } from '@kobato/api/floor/settings/t
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
-import { createLocalBackend } from '@kobato/server/infra/storage/backends/local'
+import { storageDir } from '@kobato/server/infra/data-paths'
+import { createLocalBackend, localBackend } from '@kobato/server/infra/storage/backends/local'
 import { createS3Backend } from '@kobato/server/infra/storage/backends/s3'
 
 export interface StorageRegistryDeps {
@@ -16,9 +17,10 @@ export class StorageRegistry {
   private readonly factories: { s3: () => StorageBackend; local: () => StorageBackend }
 
   constructor(deps: StorageRegistryDeps) {
+    const sharedLocal = deps.getStorageDir() === storageDir()
     this.factories = {
       s3: () => createS3Backend(deps.getS3Config),
-      local: () => createLocalBackend(deps.getStorageDir),
+      local: () => (sharedLocal ? localBackend : createLocalBackend(deps.getStorageDir)),
     }
     this.backends = { s3: this.factories.s3(), local: this.factories.local(), ...deps.backends }
   }
@@ -54,7 +56,7 @@ export class StorageRegistry {
   }
 }
 
-import { storageDir } from '@kobato/server/infra/data-paths'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { getSettingsReader } from '@kobato/server/infra/settings-holder'
 
 export const defaultStorageRegistry = new StorageRegistry({
@@ -62,26 +64,30 @@ export const defaultStorageRegistry = new StorageRegistry({
   getS3Config: () => getSettingsReader().bundle()?.assets?.storage,
 })
 
+function currentRegistry(): StorageRegistry {
+  return getActiveRuntime()?.storage ?? defaultStorageRegistry
+}
+
 export function backendFor(driver: StorageDriver): StorageBackend {
-  return defaultStorageRegistry.backendFor(driver)
+  return currentRegistry().backendFor(driver)
 }
 
 export function activeBackend(): { backend: StorageBackend; driver: StorageDriver } {
-  return defaultStorageRegistry.activeBackend()
+  return currentRegistry().activeBackend()
 }
 
 export function allBackends(): { driver: StorageDriver; backend: StorageBackend }[] {
-  return defaultStorageRegistry.allBackends()
+  return currentRegistry().allBackends()
 }
 
 export function isS3Primary(): boolean {
-  return defaultStorageRegistry.isS3Primary()
+  return currentRegistry().isS3Primary()
 }
 
 export function setStorageBackend(driver: StorageDriver, backend: StorageBackend): void {
-  defaultStorageRegistry.setBackend(driver, backend)
+  currentRegistry().setBackend(driver, backend)
 }
 
 export function resetStorageBackends(): void {
-  defaultStorageRegistry.resetBackends()
+  currentRegistry().resetBackends()
 }

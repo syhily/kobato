@@ -7,7 +7,7 @@ import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/
 import { webmentionInbox, webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { adminJobsRouter } from '@kobato/server/http/controllers/admin/jobs.controller'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { clearSchedulerTaskStates, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { clearSchedulerTaskStates, stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'

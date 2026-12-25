@@ -8,8 +8,7 @@ import { like, metric } from '@kobato/db/sqlite/schema/metric'
 import { bumpPageView } from '@kobato/server/domains/analytics/service'
 import { increaseLikes, purgeStaleLikeTokens } from '@kobato/server/domains/engagement/likes'
 import { queryMetadata } from '@kobato/server/domains/engagement/query'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -193,22 +192,8 @@ describe('domains/engagement/likes — purgeStaleLikeTokens', () => {
 describe('domains/engagement/likes — sweep timer', () => {
   it('runs on an instance JobScheduler and stops when disarmed', async () => {
     const { likeTokenSweepJob } = await import('@kobato/server/domains/engagement/likes')
-    const { JobScheduler } = await import('@kobato/server/infra/job-scheduler')
-    const { createSettingsStore } = await import('@kobato/server/infra/settings-holder')
-    const { RateLimiterRegistry } = await import('@kobato/server/infra/rate-limit')
-    const { StorageRegistry } = await import('@kobato/server/infra/storage/registry')
-
-    await import('node:sqlite')
-    const { getTestDatabaseHandle } = await import('@kobato/server/tests/utils/integration-db')
-    const handle = getTestDatabaseHandle()
-
-    const settings = createSettingsStore(getBlogSettingsBundleSync())
-    const scheduler = new JobScheduler({
-      getHandle: () => handle,
-      settings,
-      storage: new StorageRegistry({ getStorageDir: () => '/tmp/likes-sweep', getS3Config: () => undefined }),
-      rateLimits: new RateLimiterRegistry(() => settings.bundle()),
-    })
+    const { getTestRuntime } = await import('@kobato/server/tests/utils/test-runtime')
+    const scheduler = getTestRuntime().jobs
     scheduler.register(likeTokenSweepJob)
     const seedStaleToken = async (token: string) => {
       const deletedAt = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000)

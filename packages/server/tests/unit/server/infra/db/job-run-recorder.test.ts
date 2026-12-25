@@ -1,9 +1,11 @@
 import { openDatabase } from '@kobato/db/sqlite/database'
+import { migrateDatabase } from '@kobato/db/sqlite/migrate'
 import { JOB_RUN_KEEP_PER_TASK, JobRunRecorder } from '@kobato/server/infra/db/job-run-recorder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('JobRunRecorder (instance-scoped recorder bound to its own db)', () => {
   const handle = openDatabase(':memory:')
+  migrateDatabase(handle.db)
 
   afterEach(() => {
     vi.useRealTimers()

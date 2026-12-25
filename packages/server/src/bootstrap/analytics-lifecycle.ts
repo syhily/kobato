@@ -71,6 +71,7 @@ export async function initAnalyticsDatabase(db: Database): Promise<void> {
   await withAnalyticsMutationLock(() =>
     runAnalyticsBlobMigrationAtBoot(db, engine.get(), getLogger('analytics.blob-migration')),
   )
+  requireProductionRuntime().jobs.reschedule('analytics.maintenance')
 }
 
 function getAnalyticsHandle(): AnalyticsHandle {

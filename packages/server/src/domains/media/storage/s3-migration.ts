@@ -40,7 +40,6 @@ import {
 import { contentTypeForKey, visibilityForKey } from '@kobato/server/infra/storage/key-policy'
 import {
   s3MigrationRuntime,
-  type S3MigrationHooks,
   type S3MigrationRunningHandle,
   type S3TargetConfig,
 } from '@kobato/server/infra/storage/s3-migration-runtime'
@@ -95,23 +94,10 @@ export function resetS3Migration(): void {
   migrationState.targetS3BackendFactory = createS3BackendFromConfig
   migrationState.sourceS3BackendFactory = createS3BackendFromConfig
   migrationState.targetValidator = validateS3Config
-  migrationState.hooks = null
 }
 
 export async function awaitStorageMigration(): Promise<void> {
   await migrationState.running?.promise
-}
-
-export function wireS3Migration(wired: S3MigrationHooks): void {
-  migrationState.hooks = wired
-}
-
-function requireHooks(): S3MigrationHooks {
-  const hooks = migrationState.hooks
-  if (hooks === null) {
-    throw new Error('storage migration ran before wireS3Migration')
-  }
-  return hooks
 }
 
 export async function isStorageMigrationActive(db: Database): Promise<boolean> {
@@ -429,7 +415,7 @@ async function runMigration(
 
     await persistPhase(db, 'switching')
     throwIfCancelled(handle)
-    await switchStorage(db, endpoints, settings)
+    await switchStorage(db, endpoints, settings, runtime.integrations.migration)
 
     await persistPhase(db, 'catching-up')
     await catchUp(db, endpoints.source, endpoints.target, counters, handle)
@@ -445,7 +431,7 @@ async function runMigration(
       details: { ...counters, verified: verification.matches },
     })
     try {
-      const backfill = await requireHooks().postSwitchBackfill(db)
+      const backfill = await runtime.integrations.migration.postSwitchBackfill(db)
       log.info('Post-migration asset URL backfill finished', { result: backfill })
     } catch (error) {
       log.warn('Post-migration asset URL backfill failed', { error: String(error) })
@@ -627,20 +613,21 @@ async function switchStorage(
   db: Database,
   endpoints: ResolvedEndpoints,
   settings: BlogSettingsBundle | null,
+  hooks: AppRuntime['integrations']['migration'],
 ): Promise<void> {
   if (endpoints.direction === 's3-to-local') {
     const current = requireBlogSettingsSection('assets', settings)
-    await requireHooks().persistFlippedStorage(db, { ...current.storage, enabled: false })
+    await hooks.persistFlippedStorage(db, { ...current.storage, enabled: false })
     await flipDriverColumns(db, endpoints, 's3', 'local')
-    await requireHooks().flipBrandingDrivers(db, 's3', 'local')
+    await hooks.flipBrandingDrivers(db, 's3', 'local')
     return
   }
 
   const target = endpoints.targetConfig
-  await requireHooks().persistFlippedStorage(db, target)
+  await hooks.persistFlippedStorage(db, target)
   if (endpoints.direction === 'local-to-s3') {
     await flipDriverColumns(db, endpoints, 'local', 's3')
-    await requireHooks().flipBrandingDrivers(db, 'local', 's3')
+    await hooks.flipBrandingDrivers(db, 'local', 's3')
   }
 }
 

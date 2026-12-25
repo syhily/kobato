@@ -1,10 +1,9 @@
 import type { BlogSettingsBundle, SiteIdentitySettings } from '@kobato/api/floor/settings/types'
-import type { MailTransport } from '@kobato/server/infra/email/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
-import { createMailTransportResolver } from '@kobato/server/infra/email/transport-factory'
+import { createMailTransportResolver, type MailTransportResolverFn } from '@kobato/server/infra/email/transport-factory'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const defaultResolveTransport = createMailTransportResolver()
@@ -13,7 +12,7 @@ export interface EmailEnv {
   bundle: BlogSettingsBundle
   site: SiteIdentitySettings
   t: ServerTranslator
-  transport: (mail: NonNullable<BlogSettingsBundle['mail']>['mail']) => MailTransport
+  transport: MailTransportResolverFn
 }
 
 export function emailEnvFromSettings(

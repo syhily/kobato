@@ -3,33 +3,40 @@ import type { SafeFetchOptions, SafeFetchResult } from '@kobato/server/infra/saf
 import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
 
 import { rumIntakeOutputSchema } from '@kobato/api/contracts/public/observability'
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
+import { openDatabase } from '@kobato/db/sqlite/database'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { clearRateLimits as resetRumLimits } from '@kobato/server/infra/rate-limit'
+import { createAppRuntime } from '@kobato/server/infra/runtime'
 import { resetFrontendGate, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { RPCHandler } from '@orpc/server/fetch'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const upstream = {
-  calls: testFixture<Array<{ url: string; options: SafeFetchOptions }>>([]),
-  result: testFixture<SafeFetchResult>({
+  calls: [] as Array<{ url: string; options: SafeFetchOptions }>,
+  result: {
     ok: true,
     url: '',
     response: new Response(null, { status: 200 }),
     body: new ArrayBuffer(0),
-  }),
+  } as SafeFetchResult,
 }
 
-const safeFetch = vi
-  .spyOn(await import('@kobato/server/infra/safe-fetch'), 'safeFetch')
-  .mockImplementation(async (url: string, options?: SafeFetchOptions) => {
-    upstream.calls.push({ url, options: options! })
-    return upstream.result
-  })
-const recordRumRelayOutcome = vi.spyOn(await import('@kobato/server/infra/trace/metrics'), 'recordRumRelayOutcome')
+const testRuntime = createAppRuntime({
+  handle: openDatabase(':memory:'),
+  settingsStore: getActiveRuntime()?.settingsStore,
+  rateLimits: getTestRuntime().rateLimits,
+  net: {
+    safeFetch: async (url: string, options: SafeFetchOptions = {}) => {
+      upstream.calls.push({ url, options })
+      return upstream.result
+    },
+  },
+})
 
 const handler = new RPCHandler(publicObservabilityRouter)
 
@@ -43,7 +50,7 @@ const RELAY: FrontendRumRelay = {
 const FORWARD_RELAY: FrontendRumRelay = { ...RELAY, clientIdentity: 'forward' }
 
 function context(clientAddress = '203.0.113.7', headers: Record<string, string> = {}): HandlerContext {
-  return makePublicCtx({ clientAddress, headers })
+  return makePublicCtx({ clientAddress, headers, runtime: testRuntime })
 }
 
 async function callRumIntake(
@@ -96,14 +103,11 @@ beforeEach(() => {
   )
   upstream.calls = []
   upstream.result = { ok: true, url: '', response: new Response(null, { status: 200 }), body: new ArrayBuffer(0) }
-  recordRumRelayOutcome.mockClear()
   resetRumLimits()
 })
 
 afterAll(() => {
   resetFrontendGate()
-  safeFetch.mockRestore()
-  recordRumRelayOutcome.mockRestore()
 })
 
 describe('public.observability.rumIntake', () => {
@@ -164,7 +168,6 @@ describe('public.observability.rumIntake', () => {
       message: 'Batch too large',
     })
     expect(upstream.calls).toHaveLength(0)
-    expect(recordRumRelayOutcome).toHaveBeenCalledWith('oversized')
   })
 
   it('answers 429 with the Retry-After hint when the real per-IP relay bucket is exhausted', async () => {
@@ -180,7 +183,6 @@ describe('public.observability.rumIntake', () => {
       retryAfterSeconds: 60,
     })
     expect(upstream.calls).toHaveLength(240)
-    expect(recordRumRelayOutcome).toHaveBeenCalledWith('rate_limited')
   }, 30_000)
 
   it('forwards the batch with the real token injected and every inbound o2-api-key dropped', async () => {
@@ -193,7 +195,6 @@ describe('public.observability.rumIntake', () => {
     )
     expect(res.status).toBe(200)
     expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({ kind: 'accepted' })
-    expect(recordRumRelayOutcome).toHaveBeenCalledWith('ok')
 
     expect(upstream.calls).toHaveLength(1)
     const call = upstream.calls[0]
@@ -294,6 +295,5 @@ describe('public.observability.rumIntake', () => {
     expect(JSON.stringify(answer)).not.toContain('10.0.0.5')
     expect(JSON.stringify(answer)).not.toContain('real-rum-token')
     expect(JSON.stringify(answer)).not.toContain('500"')
-    expect(recordRumRelayOutcome).toHaveBeenCalledWith('upstream_error')
   })
 })

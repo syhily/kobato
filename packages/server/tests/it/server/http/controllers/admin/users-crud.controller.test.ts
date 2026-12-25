@@ -1,7 +1,7 @@
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { adminUsersRouter } from '@kobato/server/http/controllers/admin/users.controller'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'

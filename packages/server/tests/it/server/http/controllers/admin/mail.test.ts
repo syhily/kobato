@@ -1,5 +1,5 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'

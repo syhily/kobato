@@ -1,7 +1,7 @@
 import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 
 import { TASK_CATALOG, TASK_KEYS } from '@kobato/api/contracts/admin/jobs'
-import { BUILTIN_JOBS } from '@kobato/server/infra/jobs-catalog'
+import { BUILTIN_JOBS } from '@kobato/server/bootstrap/jobs-catalog'
 import { describe, expect, it } from 'vitest'
 
 describe('BUILTIN_JOBS production parity (pure declarative catalog)', () => {

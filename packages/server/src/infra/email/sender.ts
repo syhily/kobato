@@ -8,11 +8,7 @@ import AuthorInvite from '@kobato/server/infra/email/templates/AuthorInvite'
 import PasswordReset from '@kobato/server/infra/email/templates/PasswordReset'
 import SignInLink from '@kobato/server/infra/email/templates/SignInLink'
 import SignInOtp from '@kobato/server/infra/email/templates/SignInOtp'
-import {
-  buildMailTransport,
-  checkMailTransportConfig,
-  createMailTransportResolver,
-} from '@kobato/server/infra/email/transport-factory'
+import { checkMailTransportConfig } from '@kobato/server/infra/email/transport-factory'
 type MailConfig = NonNullable<import('@kobato/api/floor/settings/types').BlogSettingsBundle['mail']>['mail']
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -20,8 +16,6 @@ const log = getLogger('email')
 
 const OTP_TTL_MINUTES = 5
 const SIGNIN_LINK_TTL_MINUTES = 15
-
-const processResolveTransport = createMailTransportResolver()
 
 export function checkMailReady(
   mail: MailConfig,
@@ -145,9 +139,7 @@ export async function sendTestMail(env: EmailEnv, to: string): Promise<SendResul
     `</ul>`,
   ].join('\n')
 
-  const mailWithEnabled = { ...mail, enabled: true }
-  const transport =
-    env.transport === processResolveTransport ? buildMailTransport(mailWithEnabled) : env.transport(mailWithEnabled)
+  const transport = env.transport({ ...mail, enabled: true }, { forceEnabled: true })
   try {
     return await transport.send({ to, subject, html })
   } catch (error) {

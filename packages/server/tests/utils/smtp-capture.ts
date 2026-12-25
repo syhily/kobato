@@ -3,6 +3,7 @@ import { createServer, type Server, type Socket } from 'node:net'
 export interface CapturedMail {
   from: string
   to: string
+  recipients: string[]
   raw: string
 }
 
@@ -81,6 +82,7 @@ export class SmtpCapture {
     let dataLines: string[] = []
     let mailFrom = ''
     let mailTo = ''
+    let recipients: string[] = []
 
     const reply = (line: string) => socket.write(`${line}\r\n`)
     reply('220 capture.kobato.local ESMTP e2e capture')
@@ -98,7 +100,7 @@ export class SmtpCapture {
         if (inData) {
           if (line === '.') {
             inData = false
-            this.deliver({ from: mailFrom, to: mailTo, raw: dataLines.join('\r\n') })
+            this.deliver({ from: mailFrom, to: mailTo, recipients: [...recipients], raw: dataLines.join('\r\n') })
             dataLines = []
             mailFrom = ''
             mailTo = ''
@@ -115,9 +117,11 @@ export class SmtpCapture {
           reply('250 SIZE 10485760')
         } else if (verb === 'MAIL') {
           mailFrom = envelopeAddress(line)
+          recipients = []
           reply('250 2.1.0 Ok')
         } else if (verb === 'RCPT') {
           mailTo = envelopeAddress(line)
+          recipients.push(mailTo)
           reply('250 2.1.5 Ok')
         } else if (verb === 'DATA') {
           inData = true

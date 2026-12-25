@@ -20,7 +20,7 @@ function collectTaskKeys(): Map<string, string[]> {
   const files: string[] = []
   walk(SRC_SERVER, files)
   const sites = new Map<string, string[]>()
-  const patterns = [/\btask:\s*\{\s*key:\s*'([^']+)'/g, /\bstartJobRun\(\s*'([^']+)'/g]
+  const patterns = [/\btask:\s*\{\s*key:\s*'([^']+)'/g, /\bstartJobRun(?:Op|Direct)?\(\s*(?:db,\s*)?'([^']+)'/g]
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
     for (const pattern of patterns) {

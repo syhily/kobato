@@ -17,7 +17,7 @@ export const kobatoAppProjects = [
   testProject({
     name: 'app-unit',
     plugins: [svgr()],
-    pool: 'vmThreads',
+
     include: ['apps/kobato/tests/unit/**/*.test.{ts,tsx}'],
     exclude: ['apps/kobato/tests/unit/**/*.duckdb.test.{ts,tsx}'],
     setupFiles: [UNIT_SETUP],
@@ -42,7 +42,7 @@ export const kobatoAppProjects = [
   testProject({
     name: 'app-snaps',
     plugins: [svgr()],
-    pool: 'vmThreads',
+
     include: ['apps/kobato/tests/snaps/**/*.test.{ts,tsx}'],
     setupFiles: [SNAPS_SETUP],
   }),

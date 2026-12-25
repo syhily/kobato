@@ -2,14 +2,14 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession, SessionUser } from '@kobato/server/domains/identity/types'
 import type { HandlerContext } from '@kobato/server/http/request-context'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
-import { createIsolatedRuntime, type AppRuntime } from '@kobato/server/infra/runtime'
 import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
 import { regularSession } from '@kobato/server/tests/utils/session'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { drizzle } from 'drizzle-orm/node-sqlite'
-import { DatabaseSync } from 'node:sqlite'
 
 export interface MakeRequestContextOptions {
   request?: Request
@@ -35,13 +35,8 @@ export function makeRequestContext({
   runtime,
 }: MakeRequestContextOptions = {}): HandlerContext {
   const resolvedUser = user === undefined ? (session.get('user') ?? null) : user
-  const accessors = lazyAppAccessors({ localization, settings })
-  const rt =
-    runtime ??
-    createIsolatedRuntime({
-      handle: { db, client: new DatabaseSync(':memory:'), path: ':memory:', inMemory: true, closed: false },
-      initialSettings: settings ?? accessors.settings,
-    })
+  const rt = runtime ?? getTestRuntime()
+  const accessors = lazyAppAccessors({ localization, settings, store: rt.settingsStore })
   return {
     request,
     responseHeaders: new Headers(),

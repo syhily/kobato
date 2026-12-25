@@ -146,7 +146,7 @@ describe('M4.4 shared singleton slots and production test-reset exports are gone
     expect(dbLifecycle).toContain('assembleRuntime')
     const assembly = readFileSync('packages/server/src/bootstrap/runtime-assembly.ts', 'utf8')
     expect(assembly).toContain('databaseLifecycle: input.databaseLifecycle')
-    expect(assembly).toContain('setActiveRuntime')
+    expect(assembly).toContain('setProductionRuntime')
   })
 })
 
@@ -221,7 +221,7 @@ describe('M5 unified task queue and lifecycle boundaries', () => {
     expect(
       hasDisallowedBatchPattern("import { registerShutdownHook } from '@kobato/server/infra/lifecycle'", true),
     ).toBe(false)
-    expect(hasDisallowedBatchPattern("import { registerJob } from '@kobato/server/infra/job-registry'", false)).toBe(
+    expect(hasDisallowedBatchPattern("import { registerJob } from '@kobato/server/infra/job-compat'", false)).toBe(
       false,
     )
   })

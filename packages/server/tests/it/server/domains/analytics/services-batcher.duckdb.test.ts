@@ -5,7 +5,7 @@ import type { AccessLogItem } from '@kobato/server/domains/analytics/batcher'
 
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { drainAccessLog, pushAccessEvent, replayDeadLetterAccessLog } from '@kobato/server/domains/analytics/batcher'
-import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

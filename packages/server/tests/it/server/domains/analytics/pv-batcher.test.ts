@@ -1,6 +1,6 @@
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { bumpPageView } from '@kobato/server/domains/analytics/service'
-import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

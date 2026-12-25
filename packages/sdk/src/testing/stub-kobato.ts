@@ -192,7 +192,14 @@ export interface InstalledStubKobatoFetch {
   restore(): void
 }
 
-export function installStubKobatoFetch(handlers: Partial<Record<StubRoute, StubHandler>>): InstalledStubKobatoFetch {
+export interface StubFetchOptions {
+  bypass?: (request: Request) => Promise<Response> | Response | undefined
+}
+
+export function installStubKobatoFetch(
+  handlers: Partial<Record<StubRoute, StubHandler>>,
+  options: StubFetchOptions = {},
+): InstalledStubKobatoFetch {
   const calls: StubCall[] = []
   const requests: StubRelayRequest[] = []
   const rpcHandler = buildStubRpcHandler(stubRoutes(handlers), calls)
@@ -203,6 +210,12 @@ export function installStubKobatoFetch(handlers: Partial<Record<StubRoute, StubH
       forwardedFor: request.headers.get('x-forwarded-for'),
       csrfToken: request.headers.get('x-csrf-token'),
     })
+    if (options.bypass !== undefined) {
+      const bypassed = await options.bypass(request)
+      if (bypassed !== undefined) {
+        return bypassed
+      }
+    }
     const result = await rpcHandler.handle(request, { prefix: '/rpc' })
     return result.response ?? new Response('no matching stub procedure', { status: 404 })
   }

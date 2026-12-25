@@ -15,7 +15,7 @@ export const sdkProjects = [
   }),
   testProject({
     name: 'sdk-web-unit',
-    pool: 'vmThreads',
+
     environment: 'jsdom',
     setupFiles: [WEB_SETUP],
     inlineDeps: ['@testing-library/jest-dom'],

@@ -8,14 +8,13 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
-import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
 import { backfillStorageAssetUrls } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { DEFAULT_PRIVATE_CACHE_CONTROL, DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -61,7 +60,6 @@ const {
   isStorageMigrationActive,
   resumeStorageMigration,
   startStorageMigration,
-  wireS3Migration,
 } = await import('@kobato/server/domains/media/storage/s3-migration')
 
 const db = getTestDb()
@@ -90,27 +88,13 @@ function bundleWithStorage(storage: Partial<AssetsSection['storage']>): BlogSett
   }
 }
 
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
+
 function wireTestHooks(
   postSwitchBackfill: (hookDb: Database) => Promise<unknown> = (hookDb) =>
     backfillStorageAssetUrls(hookDb, getBlogSettingsBundleSync()),
 ): void {
-  wireS3Migration({
-    persistFlippedStorage: async (hookDb, storage) => {
-      const current = getBlogSettingsBundleSync()?.assets
-      if (current === undefined || current === null) {
-        throw new Error('assets settings bundle missing in test wiring')
-      }
-      await updateBlogSettingsSection(
-        hookDb,
-        'assets',
-        { asset: current.asset, upload: current.upload, storage },
-        null,
-        { allowStorageConfigOverride: true },
-      )
-    },
-    flipBrandingDrivers,
-    postSwitchBackfill: async (hookDb) => postSwitchBackfill(hookDb),
-  })
+  getTestRuntime().integrations.migration.postSwitchBackfill = postSwitchBackfill
 }
 
 beforeEach(async () => {

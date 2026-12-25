@@ -16,8 +16,8 @@ import {
   issueSignInLinkToken,
   peekToken,
 } from '@kobato/server/domains/identity/verification-tokens'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'

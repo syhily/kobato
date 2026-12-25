@@ -14,7 +14,7 @@ import {
   writeDeadLetter,
 } from '@kobato/server/infra/batch-queue'
 import { ANALYTICS_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
-import { registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/job-registry'
+import { registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/task-queue-registry'
 import { randomUUID } from 'node:crypto'
 import z from 'zod'
 

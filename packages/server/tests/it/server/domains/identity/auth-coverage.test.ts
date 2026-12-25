@@ -35,8 +35,8 @@ import {
   purgeExpired,
   verifyOtpToken,
 } from '@kobato/server/domains/identity/verification-tokens'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

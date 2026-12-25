@@ -1,7 +1,7 @@
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

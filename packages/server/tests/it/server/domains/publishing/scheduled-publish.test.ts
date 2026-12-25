@@ -7,12 +7,13 @@ import { representationRevisionsFor } from '@kobato/server/floor/settings/repres
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { resetCacheCounterMemo, bumpCounter, getCounter, set } from '@kobato/server/infra/cache/registry'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
 import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import z from 'zod'
@@ -69,6 +70,7 @@ function sitemapRowCount(): Promise<number> {
 }
 
 beforeEach(async () => {
+  getTestRuntime()
   vi.useFakeTimers()
   stopAllScheduledJobs()
   await clearAllTables(db)

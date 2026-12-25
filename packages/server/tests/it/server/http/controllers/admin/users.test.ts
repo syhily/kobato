@@ -1,7 +1,7 @@
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { adminUsersRouter } from '@kobato/server/http/controllers/admin/users.controller'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'

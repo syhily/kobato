@@ -3,8 +3,8 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 import { countUnreadNotifications as unreadCount } from '@kobato/db/sqlite/operations/engagement/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { getThread, listInbox } from '@kobato/server/domains/notifications/service'
-import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
@@ -30,9 +30,10 @@ describe('notifications / job-failure wiring', () => {
     const secondAdminId = await seedUser('admin', 'admin2')
     const authorId = await seedUser('author', 'author')
 
-    const runId = startJobRun(db, 'backup', 'scheduled')
+    const recorder = getTestRuntime().jobRecorder
+    const runId = recorder.start('backup', 'scheduled')
     expect(runId).not.toBeNull()
-    finishJobRun(db, runId, 'failed', '磁盘已满')
+    recorder.finish(runId, 'failed', '磁盘已满')
 
     expect(unreadCount(db, adminId)).toBe(1)
     expect(unreadCount(db, secondAdminId)).toBe(1)
@@ -54,7 +55,8 @@ describe('notifications / job-failure wiring', () => {
   it('words a message-less failure without a dangling colon', async () => {
     const adminId = await seedUser('admin', 'admin')
 
-    finishJobRun(db, startJobRun(db, 'geoip', 'scheduled'), 'failed', undefined)
+    const recorder = getTestRuntime().jobRecorder
+    recorder.finish(recorder.start('geoip', 'scheduled'), 'failed', undefined)
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10 })
     expect(inbox.items).toHaveLength(1)
@@ -64,7 +66,8 @@ describe('notifications / job-failure wiring', () => {
   it('keeps an error message containing "Unexpected token \'<\'" instead of dropping the notice', async () => {
     const adminId = await seedUser('admin', 'admin')
 
-    finishJobRun(db, startJobRun(db, 'audit-archive', 'scheduled'), 'failed', "Unexpected token '<'")
+    const recorder = getTestRuntime().jobRecorder
+    recorder.finish(recorder.start('audit-archive', 'scheduled'), 'failed', "Unexpected token '<'")
 
     expect(unreadCount(db, adminId)).toBe(1)
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10 })

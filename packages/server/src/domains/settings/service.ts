@@ -29,7 +29,8 @@ import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { DomainError, descriptorFor, zodIssuesToWire, zodIssueText } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getProcessSettingsStore, type SettingsStore } from '@kobato/server/infra/settings-holder'
+import { getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
+import { type SettingsStore } from '@kobato/server/infra/settings-store'
 
 const log = getLogger('settings.snapshot')
 

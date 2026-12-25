@@ -4,7 +4,7 @@ import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { drainAuditLog, pushAuditEvent, replayDeadLetterAuditLog } from '@kobato/server/domains/audit/batcher'
-import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { clearAllTables, getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

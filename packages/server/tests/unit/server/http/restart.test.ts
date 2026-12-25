@@ -7,7 +7,7 @@ import {
   clearSectionChangeHandlers,
   registerSectionChangeHandler,
 } from '@kobato/server/domains/settings/section-changes'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
 import {
   configureRestart,
   getServerPhase,

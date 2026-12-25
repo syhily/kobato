@@ -32,13 +32,17 @@ export function sweepOrphanedJobRuns(db: Database): void {
   }
 }
 
-export function startJobRun(db: Database, taskKey: string, trigger: JobRunTrigger): number | null {
+function startJobRunDirect(db: Database, taskKey: string, trigger: JobRunTrigger): number | null {
   try {
     return startJobRunOp(db, taskKey, trigger)
   } catch (error) {
     log.warn('startJobRun failed', { taskKey, err: error instanceof Error ? error.message : String(error) })
     return null
   }
+}
+
+export function startJobRun(db: Database, taskKey: string, trigger: JobRunTrigger): number | null {
+  return startJobRunDirect(db, taskKey, trigger)
 }
 
 export class JobRunRecorder {
@@ -51,7 +55,7 @@ export class JobRunRecorder {
   ) {}
 
   start(taskKey: string, trigger: JobRunTrigger): number | null {
-    return startJobRun(this.getDb(), taskKey, trigger)
+    return startJobRunDirect(this.getDb(), taskKey, trigger)
   }
 
   finish(runId: number | null, status: 'success' | 'failed' | 'cancelled', error?: string): void {

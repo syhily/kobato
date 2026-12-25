@@ -50,10 +50,6 @@ function createdControllers(): ImageUploadController[] {
   })
 }
 
-function requestUrl(input: RequestInfo | URL): string {
-  return typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-}
-
 function makeTicket(): UploadTicket {
   return {
     id: TICKET_ID,
@@ -196,23 +192,24 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     const stack = new FakeHttpStack()
     installTusFakes(stack)
     let completeCalls = 0
-    installStubKobato({
-      'admin.uploads.create': () => makeTicket(),
-      'admin.images.upload': () => {
-        completeCalls += 1
-        if (completeCalls === 1) {
-          throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'image rejected' })
-        }
-        return { image: { id: 'img_2', storagePath: 'objects/def.png' } }
+    installStubKobato(
+      {
+        'admin.uploads.create': () => makeTicket(),
+        'admin.images.upload': () => {
+          completeCalls += 1
+          if (completeCalls === 1) {
+            throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'image rejected' })
+          }
+          return { image: { id: 'img_2', storagePath: 'objects/def.png' } }
+        },
       },
-    })
-    const stubFetch = globalThis.fetch
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-      if (requestUrl(input).endsWith(TICKET_ID)) {
-        return new Response(null, { status: 200, headers: headHeaders(10, 10) })
-      }
-      return stubFetch(input, init)
-    })
+      {
+        bypass: (request) =>
+          request.url.endsWith(TICKET_ID)
+            ? new Response(null, { status: 200, headers: headHeaders(10, 10) })
+            : undefined,
+      },
+    )
 
     const { result } = renderHookWithI18n(() => pageEditorFileUploader.useFileUpload('image'))
     const firstFile = makeFile('one.png', 10)
@@ -234,23 +231,24 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     const stack = new FakeHttpStack()
     installTusFakes(stack)
     let completeCalls = 0
-    installStubKobato({
-      'admin.uploads.create': () => makeTicket(),
-      'admin.images.upload': () => {
-        completeCalls += 1
-        if (completeCalls === 2) {
-          throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'second rejected' })
-        }
-        return { image: { id: 'img_2', storagePath: 'objects/def.png' } }
+    installStubKobato(
+      {
+        'admin.uploads.create': () => makeTicket(),
+        'admin.images.upload': () => {
+          completeCalls += 1
+          if (completeCalls === 2) {
+            throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'second rejected' })
+          }
+          return { image: { id: 'img_2', storagePath: 'objects/def.png' } }
+        },
       },
-    })
-    const stubFetch = globalThis.fetch
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-      if (requestUrl(input).endsWith(TICKET_ID)) {
-        return new Response(null, { status: 200, headers: headHeaders(10, 10) })
-      }
-      return stubFetch(input, init)
-    })
+      {
+        bypass: (request) =>
+          request.url.endsWith(TICKET_ID)
+            ? new Response(null, { status: 200, headers: headHeaders(10, 10) })
+            : undefined,
+      },
+    )
 
     const { result } = renderHookWithI18n(() => pageEditorFileUploader.useFileUpload('image'))
     let promise!: Promise<Array<{ url?: string; fileName?: string }> | undefined>
@@ -354,23 +352,24 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     const stack = new FakeHttpStack()
     installTusFakes(stack)
     let completeCalls = 0
-    installStubKobato({
-      'admin.uploads.create': () => makeTicket(),
-      'admin.images.upload': () => {
-        completeCalls += 1
-        if (completeCalls === 1) {
-          throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'first rejected' })
-        }
-        return { image: { id: 'img_3', storagePath: 'objects/ghi.png' } }
+    installStubKobato(
+      {
+        'admin.uploads.create': () => makeTicket(),
+        'admin.images.upload': () => {
+          completeCalls += 1
+          if (completeCalls === 1) {
+            throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'first rejected' })
+          }
+          return { image: { id: 'img_3', storagePath: 'objects/ghi.png' } }
+        },
       },
-    })
-    const stubFetch = globalThis.fetch
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-      if (requestUrl(input).endsWith(TICKET_ID)) {
-        return new Response(null, { status: 200, headers: headHeaders(10, 10) })
-      }
-      return stubFetch(input, init)
-    })
+      {
+        bypass: (request) =>
+          request.url.endsWith(TICKET_ID)
+            ? new Response(null, { status: 200, headers: headHeaders(10, 10) })
+            : undefined,
+      },
+    )
 
     const { result } = renderHookWithI18n(() => pageEditorFileUploader.useFileUpload('image'))
     let firstPromise!: Promise<Array<{ url?: string; fileName?: string }> | undefined>

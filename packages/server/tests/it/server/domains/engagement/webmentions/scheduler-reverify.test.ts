@@ -8,10 +8,11 @@ import {
   rescheduleWebmentionReverify,
 } from '@kobato/server/bootstrap/schedulers/webmentions-scheduler'
 import { REVERIFY_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/reverify'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
 import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -66,6 +67,7 @@ function failedCount(): number {
 }
 
 beforeEach(async () => {
+  getTestRuntime()
   vi.useFakeTimers()
   stopAllScheduledJobs()
   await clearAllTables(db)

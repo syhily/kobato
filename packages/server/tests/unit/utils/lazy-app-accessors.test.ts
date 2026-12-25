@@ -1,5 +1,5 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT, captureAppSnapshot } from '@kobato/server/infra/settings-holder'
+import { captureAppSnapshot, getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
 import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,17 +9,17 @@ describe('lazyAppAccessors', () => {
   })
 
   it('returns the caller-supplied settings without reading the snapshot slot', () => {
-    const readSnapshot = vi.spyOn(BLOG_SETTINGS_SNAPSHOT_SLOT, 'readSnapshot')
+    const readSnapshot = vi.spyOn(getProcessSettingsStore(), 'snapshot')
     const override = { ...TEST_BLOG_SETTINGS_BUNDLE }
-    const accessors = lazyAppAccessors({ settings: override })
+    const accessors = lazyAppAccessors({ settings: override, store: getProcessSettingsStore() })
 
     expect(accessors.settings).toBe(override)
     expect(readSnapshot).not.toHaveBeenCalled()
   })
 
   it('treats an explicit null settings override as a value rather than an absence', () => {
-    const readSnapshot = vi.spyOn(BLOG_SETTINGS_SNAPSHOT_SLOT, 'readSnapshot')
-    const accessors = lazyAppAccessors({ settings: null })
+    const readSnapshot = vi.spyOn(getProcessSettingsStore(), 'snapshot')
+    const accessors = lazyAppAccessors({ settings: null, store: getProcessSettingsStore() })
 
     expect(accessors.settings).toBeNull()
     expect(readSnapshot).not.toHaveBeenCalled()
@@ -27,9 +27,10 @@ describe('lazyAppAccessors', () => {
 
   it('delegates to the lazy snapshot only once the getters are read', () => {
     const expectedLocalization = captureAppSnapshot().localization
-    const readSnapshot = vi.spyOn(BLOG_SETTINGS_SNAPSHOT_SLOT, 'readSnapshot')
-    const accessors = lazyAppAccessors()
+    const readSnapshot = vi.spyOn(getProcessSettingsStore(), 'snapshot')
+    const accessors = lazyAppAccessors({ store: getProcessSettingsStore() })
 
+    readSnapshot.mockClear()
     expect(readSnapshot).not.toHaveBeenCalled()
 
     expect(accessors.settings).toEqual(TEST_BLOG_SETTINGS_BUNDLE)

@@ -1,18 +1,19 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/account/notifications'
+import { BUILTIN_JOBS } from '@kobato/server/bootstrap/jobs-catalog'
 import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { backfillStorageAssetUrls } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
-import { BUILTIN_JOBS } from '@kobato/server/infra/jobs-catalog'
 import {
   createAppRuntime,
   setProductionRuntime,
   type AppRuntime,
   type DatabaseLifecycle,
 } from '@kobato/server/infra/runtime'
-import { getSettingsReader, type SettingsStore, getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
+import { getSettingsReader, getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
+import { type SettingsStore } from '@kobato/server/infra/settings-store'
 
 export interface RuntimeAssemblyInput {
   handle: DatabaseHandle

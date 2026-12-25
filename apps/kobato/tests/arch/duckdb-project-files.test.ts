@@ -97,13 +97,13 @@ describe('duckdb test naming', () => {
         projects: dbProjects,
         name: 'db-duckdb',
         include: 'packages/db/tests/it/**/*.duckdb.test.{ts,tsx}',
-        isolate: false,
+        isolate: true,
       },
       {
         projects: serverProjects,
         name: 'server-duckdb',
         include: 'packages/server/tests/it/**/*.duckdb.test.{ts,tsx}',
-        isolate: false,
+        isolate: true,
       },
       {
         projects: kobatoAppProjects,

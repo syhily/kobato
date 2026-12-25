@@ -1,6 +1,6 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
-import { createSettingsStore } from '@kobato/server/infra/settings-holder'
+import { createSettingsStore } from '@kobato/server/infra/settings-store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const testSettingsStore = createSettingsStore(TEST_BLOG_SETTINGS_BUNDLE)

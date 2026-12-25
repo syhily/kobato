@@ -5,7 +5,7 @@ import { openDatabase } from '@kobato/db/sqlite/database'
 import { JobScheduler, type JobDefinition } from '@kobato/server/infra/job-scheduler'
 import { RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
 import { createAppRuntime, type AppRuntime } from '@kobato/server/infra/runtime'
-import { createSettingsStore } from '@kobato/server/infra/settings-holder'
+import { createSettingsStore } from '@kobato/server/infra/settings-store'
 import { StorageRegistry } from '@kobato/server/infra/storage/registry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,6 +1,6 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/infra/settings-holder'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 const seq = (revision: string): number => Number(revision.slice(revision.lastIndexOf(':') + 1))
 const boot = (revision: string): string => revision.slice(0, revision.lastIndexOf(':'))
@@ -30,17 +30,19 @@ describe('settings/snapshot — revision token', () => {
     expect(second.revision > first.revision).toBe(true)
   })
 
-  it('mints a different boot id per module evaluation (a restart never reuses tokens)', async () => {
-    async function freshBootRevision(): Promise<string> {
-      vi.resetModules()
-      const { BLOG_SETTINGS_SNAPSHOT_SLOT: freshSlot } = await import('@kobato/server/infra/settings-holder')
-      freshSlot.write(TEST_BLOG_SETTINGS_BUNDLE)
-      return freshSlot.readSnapshot().revision
-    }
+  it('mints independent boot ids and monotonic sequences per store instance', async () => {
+    const { createSettingsStore } = await import('@kobato/server/infra/settings-store')
+    const firstStore = createSettingsStore(null)
+    const secondStore = createSettingsStore(null)
 
-    const first = await freshBootRevision()
-    const second = await freshBootRevision()
+    firstStore.write(TEST_BLOG_SETTINGS_BUNDLE)
+    secondStore.write(TEST_BLOG_SETTINGS_BUNDLE)
+    firstStore.write(TEST_BLOG_SETTINGS_BUNDLE)
 
+    const first = firstStore.snapshot().revision
+    const second = secondStore.snapshot().revision
     expect(boot(first)).not.toBe(boot(second))
+    expect(seq(first)).toBe(2)
+    expect(seq(second)).toBe(1)
   })
 })

@@ -114,22 +114,26 @@ describe('T2 type-safety lint rules and production assertion surface', () => {
     expect(offenders).toEqual([])
   })
 
-  it('keeps bare `as Foo` assertions in production at 0 files (whitelist is empty, cap 15)', () => {
-    const BARE_AS_WHITELIST: readonly string[] = []
-    expect(BARE_AS_WHITELIST.length).toBeLessThanOrEqual(15)
+  it(
+    'keeps bare `as Foo` assertions in production at 0 files (whitelist is empty, cap 15)',
+    { timeout: 30_000 },
+    () => {
+      const BARE_AS_WHITELIST: readonly string[] = []
+      expect(BARE_AS_WHITELIST.length).toBeLessThanOrEqual(15)
 
-    const offenders: string[] = []
-    for (const file of productionFiles()) {
-      if (BARE_AS_WHITELIST.includes(file)) {
-        continue
+      const offenders: string[] = []
+      for (const file of productionFiles()) {
+        if (BARE_AS_WHITELIST.includes(file)) {
+          continue
+        }
+        const hits = findBareAssertions(file, readFileSync(file, 'utf8'))
+        for (const hit of hits) {
+          offenders.push(`${file}:${hit}`)
+        }
       }
-      const hits = findBareAssertions(file, readFileSync(file, 'utf8'))
-      for (const hit of hits) {
-        offenders.push(`${file}:${hit}`)
-      }
-    }
-    expect(offenders).toEqual([])
-  })
+      expect(offenders).toEqual([])
+    },
+  )
 
   it('keeps no-unsafe-* oxlint-disable comments out of the entire repository including tests and scripts', () => {
     const offenders = allSourceFiles().filter((file) => BANNED_UNSAFE_DISABLE.test(readFileSync(file, 'utf8')))

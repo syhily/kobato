@@ -12,7 +12,7 @@ export const sayakaAppProjects = [
   testProject({
     name: 'sayaka-unit',
     plugins: [routeWarmupScriptStubPlugin(), svgr()],
-    pool: 'vmThreads',
+
     environment: 'happy-dom',
     include: ['apps/sayaka/tests/unit/**/*.test.{ts,tsx}', 'apps/sayaka/tests/arch/**/*.test.{ts,tsx}'],
     setupFiles: [UNIT_SETUP],
@@ -28,7 +28,7 @@ export const sayakaAppProjects = [
   testProject({
     name: 'sayaka-snaps',
     plugins: [routeWarmupScriptStubPlugin(), svgr()],
-    pool: 'vmThreads',
+
     environment: 'happy-dom',
     include: ['apps/sayaka/tests/snaps/**/*.test.{ts,tsx}'],
     setupFiles: [SNAPS_SETUP],

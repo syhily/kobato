@@ -1,10 +1,9 @@
+import type { SafeFetchOptions } from '@kobato/server/infra/safe-fetch'
 import type { AddressInfo } from 'node:net'
-import type { Mock } from 'vitest'
 
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { createDialLookup, safeFetch } from '@kobato/server/infra/safe-fetch'
+import { createDialLookup, safeFetch as rawSafeFetch } from '@kobato/server/infra/safe-fetch'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { lookup } from 'node:dns/promises'
 import { createServer } from 'node:http'
 import { Agent, fetch as undiciFetch } from 'undici'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -14,13 +13,14 @@ interface DnsAddress {
   family: number
 }
 
-vi.mock('node:dns/promises', () => ({
-  lookup: vi.fn(async (): Promise<DnsAddress[]> => [{ address: '93.184.216.34', family: 4 }]),
-}))
-
-const lookupMock = testFixture<Mock<(hostname: string, options?: unknown) => Promise<DnsAddress[]>>>(lookup)
+const lookupMock = vi.fn<(hostname: string, options?: unknown) => Promise<DnsAddress[]>>()
+lookupMock.mockResolvedValue([{ address: '93.184.216.34', family: 4 }])
 
 const publicDns = [{ address: '93.184.216.34', family: 4 }]
+
+function safeFetch(url: string, options: SafeFetchOptions = {}) {
+  return rawSafeFetch(url, { dnsLookup: async (host) => lookupMock(host), ...options })
+}
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -220,7 +220,11 @@ describe('infra/safe-fetch — dial-time DNS binding', () => {
   it('lets the trusted endpoint hostname dial a private address at connect time', async () => {
     lookupMock.mockResolvedValue([{ address: '10.0.0.12', family: 4 }])
     const callback = vi.fn()
-    createDialLookup(new Set(['obs.internal.example.com']))('obs.internal.example.com', { all: true }, callback)
+    createDialLookup(new Set(['obs.internal.example.com']), async (host) => lookupMock(host))(
+      'obs.internal.example.com',
+      { all: true },
+      callback,
+    )
     await vi.waitFor(() => expect(callback).toHaveBeenCalled())
     expect(callback.mock.calls[0]?.[0]).toBeNull()
     expect(callback.mock.calls[0]?.[1]).toEqual([{ address: '10.0.0.12', family: 4 }])
@@ -237,7 +241,7 @@ describe('infra/safe-fetch — dial-time DNS binding', () => {
     const port = testFixture<AddressInfo>(server.address()).port
     try {
       lookupMock.mockResolvedValue([{ address: '127.0.0.1', family: 4 }])
-      const agent = new Agent({ connect: { lookup: createDialLookup() } })
+      const agent = new Agent({ connect: { lookup: createDialLookup(undefined, async (host) => lookupMock(host)) } })
       let thrown: unknown
       try {
         thrown = await undiciFetch(`http://rebind.example.com:${port}/latest/meta-data`, {

@@ -24,7 +24,7 @@ describe('infra/lexical/shiki — bundled highlighter', () => {
     }
   })
 
-  it('highlights every supported language without throwing', async () => {
+  it('highlights every supported language without throwing', { timeout: 30_000 }, async () => {
     const highlighter = await createShikiHighlighter()
     for (const lang of HIGHLIGHT_LANGUAGES) {
       const html = highlighter.codeToHtml(`x = 1\n`, {

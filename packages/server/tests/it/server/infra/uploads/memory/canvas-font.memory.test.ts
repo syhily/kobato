@@ -1,7 +1,7 @@
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

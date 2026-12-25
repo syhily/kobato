@@ -1,5 +1,4 @@
-import type { AssetsSettings, StorageDriver } from '@kobato/api/floor/settings/types'
-import type { Database } from '@kobato/db/sqlite/database'
+import type { AssetsSettings } from '@kobato/api/floor/settings/types'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
@@ -10,12 +9,6 @@ import {
 } from '@kobato/server/infra/storage/backends/s3'
 
 export type S3TargetConfig = AssetsSettings['storage']
-
-export interface S3MigrationHooks {
-  readonly persistFlippedStorage: (db: Database, storage: AssetsSettings['storage']) => Promise<void>
-  readonly flipBrandingDrivers: (db: Database, from: StorageDriver, to: StorageDriver) => Promise<void>
-  readonly postSwitchBackfill: (db: Database) => Promise<unknown>
-}
 
 export interface S3MigrationRunningHandle {
   cancelRequested: boolean
@@ -28,7 +21,6 @@ interface S3MigrationRuntimeState {
   targetS3BackendFactory: (storage: S3TargetConfig) => StorageBackend
   sourceS3BackendFactory: (storage: S3TargetConfig) => StorageBackend
   targetValidator: (storage: S3TargetConfig) => Promise<S3ValidationResult>
-  hooks: S3MigrationHooks | null
 }
 
 function defaultMigrationState(): S3MigrationRuntimeState {
@@ -37,7 +29,6 @@ function defaultMigrationState(): S3MigrationRuntimeState {
     targetS3BackendFactory: createS3BackendFromConfig,
     sourceS3BackendFactory: createS3BackendFromConfig,
     targetValidator: validateS3Config,
-    hooks: null,
   }
 }
 

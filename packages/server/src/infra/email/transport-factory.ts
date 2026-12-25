@@ -4,6 +4,7 @@ import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/
 import type { MailTransport } from '@kobato/server/infra/email/types'
 type MailConfig = NonNullable<BlogSettingsBundle['mail']>['mail']
 
+import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { MailgunTransport } from '@kobato/server/infra/email/transports/mailgun'
 import { SmtpTransport } from '@kobato/server/infra/email/transports/smtp'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
@@ -75,7 +76,7 @@ export function checkMailTransportConfig(
   mail: MailConfig,
   options: { ignoreEnabled?: boolean; locale?: AppLocale } = {},
 ): { ready: true } | { ready: false; reason: 'disabled' | 'unconfigured'; message: string } {
-  const locale = options.locale ?? 'en-US'
+  const locale = options.locale ?? DEFAULT_LOCALE
   if (!options.ignoreEnabled && !mail.enabled) {
     return { ready: false, reason: 'disabled', message: mailReadinessMessage('email.error.disabled', locale) }
   }
@@ -94,19 +95,20 @@ export function buildMailTransport(mail: MailConfig, opts: BuildTransportOptions
   return resolveTransportEntry(mail).build(mail, opts)
 }
 
-export function createMailTransportResolver(
-  override?: (mail: MailConfig) => MailTransport,
-): (mail: MailConfig) => MailTransport {
+export type MailTransportResolverFn = (mail: MailConfig, options?: { forceEnabled?: boolean }) => MailTransport
+
+export function createMailTransportResolver(override?: MailTransportResolverFn): MailTransportResolverFn {
   let cached: { transport: MailTransport; fingerprint: string } | null = null
-  return (mail) => {
+  return (mail, options) => {
+    const forceEnabled = options?.forceEnabled === true
     if (override !== undefined) {
-      return override(mail)
+      return override(mail, options)
     }
-    const fingerprint = JSON.stringify(mail)
+    const fingerprint = `${forceEnabled ? 'forced' : 'normal'}:${JSON.stringify(mail)}`
     if (cached?.fingerprint === fingerprint) {
       return cached.transport
     }
-    const transport = buildMailTransport(mail)
+    const transport = buildMailTransport(mail, forceEnabled ? { forceEnabled: true } : {})
     cached = { transport, fingerprint }
     return transport
   }

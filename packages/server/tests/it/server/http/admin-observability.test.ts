@@ -24,8 +24,8 @@ import {
   seedInstallSections,
 } from '@kobato/server/domains/settings/service'
 import { englishTextFor } from '@kobato/server/infra/http/errors'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

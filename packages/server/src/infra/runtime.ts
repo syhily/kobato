@@ -1,21 +1,19 @@
 import type { AssetsSettings, BlogSettingsBundle, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 import type { MailTransport } from '@kobato/server/infra/email/types'
+import type { safeFetch } from '@kobato/server/infra/safe-fetch'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 import type { LookupAddress } from 'node:dns'
 
+import { getActiveRuntime, requireActiveRuntime, setActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { getDefaultRuntimePaths } from '@kobato/server/infra/data-paths'
-import { finishJobRun as finishJobRunDb, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
+import { JobRunRecorder } from '@kobato/server/infra/db/job-run-recorder'
 import { createMailTransportResolver } from '@kobato/server/infra/email/transport-factory'
 import { type JobDefinition, type JobHistorySink, JobScheduler } from '@kobato/server/infra/job-scheduler'
-import { defaultRateLimiterRegistry, RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
+import { RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
 import { resolveRuntimePaths, type RuntimePaths } from '@kobato/server/infra/runtime-paths'
-import {
-  createSettingsStore,
-  getProcessSettingsStore,
-  type SettingsReader,
-  type SettingsStore,
-} from '@kobato/server/infra/settings-holder'
+import { getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
+import { createSettingsStore, type SettingsReader, type SettingsStore } from '@kobato/server/infra/settings-store'
 import { defaultStorageRegistry, StorageRegistry } from '@kobato/server/infra/storage/registry'
 
 export type MailTransportResolver = (mail: NonNullable<BlogSettingsBundle['mail']>['mail']) => MailTransport
@@ -30,6 +28,7 @@ export interface DatabaseLifecycle {
 export interface NetPorts {
   fetch: typeof globalThis.fetch
   dnsLookup: (host: string) => Promise<LookupAddress[]>
+  safeFetch: typeof safeFetch
 }
 
 export interface AppRuntime {
@@ -44,6 +43,7 @@ export interface AppRuntime {
   readonly mail: { resolveTransport: MailTransportResolver }
   readonly jobs: JobScheduler
   readonly database: DatabaseLifecycle | null
+  readonly jobRecorder: JobRunRecorder
   readonly integrations: AppRuntimeIntegrations
 }
 
@@ -66,6 +66,7 @@ export interface AppRuntimeOptions {
   initialSettings?: BlogSettingsBundle | null
   paths?: RuntimePaths
   dataDir?: string
+  storage?: StorageRegistry
   storageBackends?: Partial<Record<StorageDriver, StorageBackend>>
   net?: Partial<NetPorts>
   mailTransportResolver?: MailTransportResolver
@@ -82,32 +83,26 @@ export function createAppRuntime(options: AppRuntimeOptions): AppRuntime {
     options.paths ??
     (options.dataDir !== undefined ? resolveRuntimePaths({ dataDir: options.dataDir }) : getDefaultRuntimePaths())
   const storage =
-    options.storageBackends !== undefined
-      ? new StorageRegistry({
+    options.storage ??
+    (options.storageBackends === undefined
+      ? defaultStorageRegistry
+      : new StorageRegistry({
           getStorageDir: () => paths.storage,
           getS3Config: () => settingsStore.bundle()?.assets?.storage,
           backends: options.storageBackends,
-        })
-      : defaultStorageRegistry
-  const rateLimits =
-    options.rateLimits ??
-    (options.initialSettings !== undefined || options.settingsStore !== undefined
-      ? new RateLimiterRegistry(() => settingsStore.bundle())
-      : defaultRateLimiterRegistry)
+        }))
+  const rateLimits = options.rateLimits ?? new RateLimiterRegistry(() => settingsStore.bundle())
   const net: NetPorts = {
     fetch: options.net?.fetch ?? ((input, init) => globalThis.fetch(input, init)),
     dnsLookup: options.net?.dnsLookup ?? defaultDnsLookupPort,
+    safeFetch: options.net?.safeFetch ?? defaultSafeFetchPort,
   }
   const mailResolve = createMailTransportResolver(options.mailTransportResolver)
-  const jobHistory = options.jobHistory ?? {
-    start: (taskKey: string) => startJobRun(options.handle.db, taskKey, 'scheduled'),
-    finish: (runId: number | null, status: 'success' | 'failed', error?: string) => {
-      const taskKey = finishJobRunDb(options.handle.db, runId, status, error)
-      if (status === 'failed' && taskKey !== null) {
-        options.integrations?.jobFailureNotice?.({ taskKey, error: error ?? null })
-      }
-    },
-  }
+  const jobRecorder = new JobRunRecorder(
+    () => options.handle.db,
+    (notice) => options.integrations?.jobFailureNotice?.(notice),
+  )
+  const jobHistory: JobHistorySink = options.jobHistory ?? jobRecorder
   const jobs = new JobScheduler({
     getHandle: () => options.handle,
     settings: settingsStore,
@@ -131,6 +126,7 @@ export function createAppRuntime(options: AppRuntimeOptions): AppRuntime {
     mail: { resolveTransport: mailResolve },
     jobs,
     database: options.databaseLifecycle ?? null,
+    jobRecorder,
     integrations: {
       backup: options.integrations?.backup ?? {
         snapshotAnalyticsTo: () => Promise.resolve(false),
@@ -168,28 +164,28 @@ export function createIsolatedRuntime(options: {
   })
 }
 
-let activeProductionRuntime: AppRuntime | null = null
-
 export function setProductionRuntime(runtime: AppRuntime): void {
-  activeProductionRuntime = runtime
+  setActiveRuntime(runtime)
 }
 
 export function getProductionRuntime(): AppRuntime | null {
-  return activeProductionRuntime
+  return getActiveRuntime()
 }
 
 export function requireProductionRuntime(): AppRuntime {
-  if (activeProductionRuntime === null) {
-    throw new Error('AppRuntime is not initialized')
-  }
-  return activeProductionRuntime
+  return requireActiveRuntime()
 }
 
-const defaultDnsLookupPort: (host: string) => Promise<import('node:dns').LookupAddress[]> = async (host) => {
+const defaultSafeFetchPort: typeof safeFetch = async (url, options) => {
+  const { safeFetch: impl } = await import('@kobato/server/infra/safe-fetch')
+  return impl(url, options)
+}
+
+const defaultDnsLookupPort: (host: string) => Promise<LookupAddress[]> = async (host) => {
   const dns = await import('node:dns/promises')
   return dns.lookup(host, { all: true })
 }
 
 export function runtimeSettings() {
-  return activeProductionRuntime?.settings ?? getProcessSettingsStore()
+  return getActiveRuntime()?.settings ?? getProcessSettingsStore()
 }

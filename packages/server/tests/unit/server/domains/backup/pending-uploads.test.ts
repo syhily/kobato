@@ -7,8 +7,9 @@ import {
   resetPendingEncryptedUploads,
 } from '@kobato/server/domains/backup/pending-uploads'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { startAllRegisteredJobs, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { startAllRegisteredJobs, stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let seq = 0
@@ -114,6 +115,7 @@ describe('pending encrypted uploads', () => {
 
 describe('pending encrypted uploads — registered sweep timer', () => {
   beforeEach(() => {
+    getTestRuntime()
     vi.useFakeTimers()
   })
 

@@ -21,19 +21,19 @@ import { sweepOrphanedJobRuns } from '@kobato/server/infra/db/job-run-recorder'
 import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
+import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
+import { getLogger } from '@kobato/server/infra/logger'
+import '@kobato/server/domains/analytics/batcher'
+import '@kobato/server/domains/analytics/service'
+import '@kobato/server/domains/audit/batcher'
+import { requireProductionRuntime } from '@kobato/server/infra/runtime'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import {
   disposeAllTaskQueues,
   drainAllTaskQueues,
   initTaskQueues,
   replayTaskQueueDeadLetters,
-} from '@kobato/server/infra/job-registry'
-import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
-import '@kobato/server/domains/analytics/batcher'
-import '@kobato/server/domains/analytics/service'
-import '@kobato/server/domains/audit/batcher'
-import { getLogger } from '@kobato/server/infra/logger'
-import { requireProductionRuntime } from '@kobato/server/infra/runtime'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+} from '@kobato/server/infra/task-queue-registry'
 
 const MIGRATIONS_RAN = 'migrationsRan'
 

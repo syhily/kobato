@@ -5,8 +5,8 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { adminImagesRouter } from '@kobato/server/http/controllers/admin/images.controller'
-import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
@@ -238,6 +238,7 @@ describe('adminImagesRouter.upload', () => {
         uploader: { id: admin, name: 'Test User' },
       }),
       expect.anything(),
+      expect.anything(),
     )
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
   })
@@ -291,6 +292,7 @@ describe('adminImagesRouter.upload', () => {
     expect(uploadImage).toHaveBeenCalledWith(
       db,
       expect.objectContaining({ kind: { kind: 'category', slug: 'tech' }, note: 'cover' }),
+      expect.anything(),
       expect.anything(),
     )
   })

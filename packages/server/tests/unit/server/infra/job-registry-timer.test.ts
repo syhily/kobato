@@ -92,10 +92,10 @@ describe('JobScheduler — task live state & history', () => {
     scheduler.register({ name: 'running-job', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: () => gate })
     scheduler.reschedule('running-job')
 
-    const advance = vi.advanceTimersByTimeAsync(60_000)
+    vi.advanceTimersByTime(60_000)
     expect(scheduler.taskState('backup')?.running).toBe(true)
     release()
-    await advance
+    await vi.advanceTimersByTimeAsync(0)
     expect(scheduler.taskState('backup')?.running).toBe(false)
     scheduler.stopAll()
   })

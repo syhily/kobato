@@ -1,4 +1,4 @@
-import type { ManagedTaskQueue, TaskQueueToken } from '@kobato/server/infra/job-registry'
+import type { ManagedTaskQueue, TaskQueueToken } from '@kobato/server/infra/task-queue-registry'
 
 import {
   disposeAllTaskQueues,
@@ -9,7 +9,7 @@ import {
   replayTaskQueueDeadLetters,
   requireTaskQueue,
   resetTaskQueues,
-} from '@kobato/server/infra/job-registry'
+} from '@kobato/server/infra/task-queue-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {

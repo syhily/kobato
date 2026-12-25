@@ -12,14 +12,14 @@ const MEMORY_TEST_GLOB = `${IT_TREE}/**/*.memory.test.{ts,tsx}`
 export const serverProjects = [
   testProject({
     name: 'server-unit',
-    pool: 'vmThreads',
+    pool: 'threads',
     include: [`${UNIT_TREE}/**/*.test.{ts,tsx}`],
     exclude: [`${UNIT_TREE}/**/*.duckdb.test.{ts,tsx}`],
     setupFiles: [UNIT_SETUP],
   }),
   testProject({
     name: 'server-it',
-    pool: 'vmThreads',
+    pool: 'threads',
     include: [`${IT_TREE}/**/*.test.{ts,tsx}`],
     exclude: [`${IT_TREE}/**/*.duckdb.test.{ts,tsx}`, MEMORY_TEST_GLOB],
     setupFiles: [IT_SETUP],

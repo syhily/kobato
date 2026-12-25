@@ -8,7 +8,7 @@ import {
   replayDeadLetterDeviceEnv,
   toDeviceEnvClientRow,
 } from '@kobato/server/domains/analytics/env-beacon'
-import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { disposeAllTaskQueues, resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

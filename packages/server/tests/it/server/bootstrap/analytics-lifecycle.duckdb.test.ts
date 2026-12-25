@@ -12,14 +12,16 @@ import {
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { drainAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/batcher'
-import { resetTaskQueues, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
+import { resetTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
 
 let analyticsHandle: AnalyticsHandle
 let stagingDir: string
@@ -183,6 +185,9 @@ describe('snapshotAnalyticsTo', () => {
 })
 
 describe('the analytics.maintenance restore wiring', () => {
+  beforeAll(() => {
+    getTestRuntime()
+  })
   it('closeAnalyticsForRestore disarms the maintenance job and initAnalyticsDatabase re-arms it', async () => {
     let fresh: AnalyticsHandle | null = null
     vi.useFakeTimers()

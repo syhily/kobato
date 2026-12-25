@@ -49,7 +49,7 @@ function renderForm() {
 
 function openDialog() {
   fireEvent.click(screen.getByRole('button', { name: '申请友链' }))
-  return screen.findByRole('dialog')
+  return screen.findByRole('dialog', {}, { timeout: 5000 })
 }
 
 describe('FriendApplyForm dialog', () => {

@@ -12,7 +12,7 @@ export function inklingUnitProject(plugins: Array<Plugin | Plugin[]>) {
   return testProject({
     name: 'inkling-unit',
     plugins: plugins.flat(),
-    pool: 'vmThreads',
+
     environment: 'jsdom',
     setupFiles: [SETUP_FILE],
     inlineDeps: ['@testing-library/jest-dom'],

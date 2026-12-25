@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { JobDefinition, ScheduledJobTask } from '@kobato/server/infra/job-scheduler'
-import type { SettingsReader } from '@kobato/server/infra/settings-holder'
+import type { SettingsReader } from '@kobato/server/infra/settings-store'
 
 import { findNextWebmentionInboxDueAt } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { findNextWebmentionOutboxDueAt } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
@@ -8,6 +8,7 @@ import { findNextWebmentionReverifyDueAt } from '@kobato/db/sqlite/operations/en
 import { runWebmentionInboxBatch } from '@kobato/server/domains/engagement/webmentions/inbox'
 import { runWebmentionOutboxBatch } from '@kobato/server/domains/engagement/webmentions/outbox'
 import { runWebmentionReverifyBatch } from '@kobato/server/domains/engagement/webmentions/reverify'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { getLogger } from '@kobato/server/infra/logger'
 
 export const WEBMENTION_MIN_DELAY_MS = 1_000
@@ -68,11 +69,11 @@ export const webmentionsReverifyJobDefinition = buildQueueJobDefinition({
 export function rescheduleWebmentionOutbox(
   scheduler?: Pick<import('@kobato/server/infra/job-scheduler').JobScheduler, 'reschedule'>,
 ): void {
-  scheduler?.reschedule('webmentions.outbox')
+  ;(scheduler ?? getActiveRuntime()?.jobs)?.reschedule('webmentions.outbox')
 }
 
 export function rescheduleWebmentionReverify(
   scheduler?: Pick<import('@kobato/server/infra/job-scheduler').JobScheduler, 'reschedule'>,
 ): void {
-  scheduler?.reschedule('webmentions.reverify')
+  ;(scheduler ?? getActiveRuntime()?.jobs)?.reschedule('webmentions.reverify')
 }

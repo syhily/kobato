@@ -2,6 +2,7 @@ import type { JobDefinition, JobScheduler } from '@kobato/server/infra/job-sched
 
 import { findNextScheduledPublishAt } from '@kobato/db/sqlite/operations/content/post-schedule'
 import { invalidateContent } from '@kobato/server/domains/publishing/service'
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('content.scheduled-publish')
@@ -24,5 +25,5 @@ export const scheduledPublishJobDefinition: JobDefinition = {
 }
 
 export function rescheduleScheduledPublish(jobs?: Pick<JobScheduler, 'reschedule'>): void {
-  jobs?.reschedule('content.scheduled-publish')
+  ;(jobs ?? getActiveRuntime()?.jobs)?.reschedule('content.scheduled-publish')
 }

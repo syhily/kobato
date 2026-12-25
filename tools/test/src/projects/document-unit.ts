@@ -9,7 +9,7 @@ const SETUP_FILE = path.resolve(REPO_ROOT, 'packages/document/tests/setup.ts')
 export function documentUnitProject() {
   return testProject({
     name: 'document-unit',
-    pool: 'vmThreads',
+
     environment: 'jsdom',
     setupFiles: [SETUP_FILE],
     include: [...DOCUMENT_UNIT_INCLUDE],

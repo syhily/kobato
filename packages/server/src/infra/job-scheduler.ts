@@ -1,10 +1,12 @@
 import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
-import type { SettingsReader } from '@kobato/server/infra/settings-holder'
+import type { RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
+import type { SettingsReader } from '@kobato/server/infra/settings-store'
+import type { StorageRegistry } from '@kobato/server/infra/storage/registry'
 
+import { requireActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { getLogger } from '@kobato/server/infra/logger'
-import { RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
-import { StorageRegistry } from '@kobato/server/infra/storage/registry'
 import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 
 const log = getLogger('job-scheduler')
@@ -15,7 +17,7 @@ export interface ScheduledJobTask {
 }
 
 export interface JobRunContext {
-  runtime: import('@kobato/server/infra/runtime').AppRuntime
+  runtime: AppRuntime
   db: Database
   handle: DatabaseHandle
   settings: SettingsReader
@@ -69,8 +71,8 @@ export class JobScheduler {
       settings: SettingsReader
       storage: StorageRegistry
       rateLimits: RateLimiterRegistry
-      runtime?: import('@kobato/server/infra/runtime').AppRuntime
-      getRuntime?: () => import('@kobato/server/infra/runtime').AppRuntime
+      runtime?: AppRuntime
+      getRuntime?: () => AppRuntime
       history?: JobHistorySink
     },
   ) {}
@@ -146,12 +148,8 @@ export class JobScheduler {
     this.taskStates.clear()
   }
 
-  private resolveRuntime(): import('@kobato/server/infra/runtime').AppRuntime {
-    const rt = this.deps.getRuntime ? this.deps.getRuntime() : this.deps.runtime
-    if (rt === undefined) {
-      throw new Error('JobRunContext requires an AppRuntime instance')
-    }
-    return rt
+  private resolveRuntime(): AppRuntime {
+    return this.deps.getRuntime?.() ?? this.deps.runtime ?? requireActiveRuntime()
   }
 
   private context(): JobRunContext {

@@ -6,9 +6,10 @@ import {
   rescheduleWebmentionOutbox,
 } from '@kobato/server/bootstrap/schedulers/webmentions-scheduler'
 import { OUTBOX_BATCH_SIZE } from '@kobato/server/domains/engagement/webmentions/outbox'
-import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-compat'
 import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,6 +44,7 @@ function statusCount(status: 'pending' | 'no-endpoint'): number {
 }
 
 beforeEach(async () => {
+  getTestRuntime()
   vi.useFakeTimers()
   stopAllScheduledJobs()
   await clearAllTables(db)

@@ -138,7 +138,7 @@ const RUM_INTAKE_BUCKET: RateLimitBucket = { windowSeconds: 60, maxAttempts: 240
 export class RateLimiterRegistry {
   readonly windows = new RateLimitWindowStore()
 
-  constructor(private readonly getBundle: () => Pick<BlogSettingsBundle, 'rateLimit'> | null) {}
+  constructor(readonly getBundle: () => Pick<BlogSettingsBundle, 'rateLimit'> | null) {}
 
   readBucket(name: keyof RateLimitSettings): RateLimitBucket {
     return this.getBundle()?.rateLimit?.[name] ?? FALLBACK_RATE_LIMITS[name]
@@ -320,31 +320,80 @@ export function rateLimitEntryCount(registry: RateLimiterRegistry): number {
   return registry.entryCount()
 }
 
+import { getActiveRuntime } from '@kobato/server/infra/active-runtime'
 import { getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
 
-export const defaultRateLimiterRegistry = new RateLimiterRegistry(() => getProcessSettingsStore().bundle())
+const fallbackRateLimiterRegistry = new RateLimiterRegistry(() => getProcessSettingsStore().bundle())
 
-export function clearRateLimits(registry: RateLimiterRegistry = defaultRateLimiterRegistry): void {
-  registry.clear()
+export function currentRateLimiterRegistry(): RateLimiterRegistry {
+  return getActiveRuntime()?.rateLimits ?? fallbackRateLimiterRegistry
 }
 
-export function listRateLimitKeys(registry: RateLimiterRegistry = defaultRateLimiterRegistry): string[] {
-  return registry.keys()
+export const defaultRateLimiterRegistry: RateLimiterRegistry = {
+  getBundle: () => currentRateLimiterRegistry().getBundle(),
+  get windows() {
+    return currentRateLimiterRegistry().windows
+  },
+  readBucket: (name) => currentRateLimiterRegistry().readBucket(name),
+  tryKeyed: (key, bucket) => currentRateLimiterRegistry().tryKeyed(key, bucket),
+  bucketLimiter: (scope, resolveBucket) => currentRateLimiterRegistry().bucketLimiter(scope, resolveBucket),
+  entryCount: () => currentRateLimiterRegistry().entryCount(),
+  clear: () => currentRateLimiterRegistry().clear(),
+  keys: () => currentRateLimiterRegistry().keys(),
+  byIp: (bucket, ns) => currentRateLimiterRegistry().byIp(bucket, ns),
+  byEmail: (bucket, ns) => currentRateLimiterRegistry().byEmail(bucket, ns),
+  byUserId: (bucket, ns) => currentRateLimiterRegistry().byUserId(bucket, ns),
+  byAdminEmail: (bucket, ns) => currentRateLimiterRegistry().byAdminEmail(bucket, ns),
+  trySignIn: (ip) => currentRateLimiterRegistry().trySignIn(ip),
+  trySignInByEmail: (email) => currentRateLimiterRegistry().trySignInByEmail(email),
+  tryOtpSend: (ip) => currentRateLimiterRegistry().tryOtpSend(ip),
+  tryOtpSendByEmail: (email) => currentRateLimiterRegistry().tryOtpSendByEmail(email),
+  tryOtpVerify: (ip) => currentRateLimiterRegistry().tryOtpVerify(ip),
+  tryOtpVerifyByEmail: (email) => currentRateLimiterRegistry().tryOtpVerifyByEmail(email),
+  tryPasswordReset: (ip) => currentRateLimiterRegistry().tryPasswordReset(ip),
+  tryPasswordResetByEmail: (email) => currentRateLimiterRegistry().tryPasswordResetByEmail(email),
+  tryPasswordResetByTarget: (userId) => currentRateLimiterRegistry().tryPasswordResetByTarget(userId),
+  tryCommentPost: (ip) => currentRateLimiterRegistry().tryCommentPost(ip),
+  tryCommentPostByEmail: (email) => currentRateLimiterRegistry().tryCommentPostByEmail(email),
+  tryNewsletterSubscribeByEmail: (email) => currentRateLimiterRegistry().tryNewsletterSubscribeByEmail(email),
+  tryBackupRestorePassword: (adminId, backupKey) =>
+    currentRateLimiterRegistry().tryBackupRestorePassword(adminId, backupKey),
+  tryLikeIncrease: (ip) => currentRateLimiterRegistry().tryLikeIncrease(ip),
+  tryInvite: (ip) => currentRateLimiterRegistry().tryInvite(ip),
+  tryInviteByEmail: (adminId, email) => currentRateLimiterRegistry().tryInviteByEmail(adminId, email),
+  tryResource: (ip) => currentRateLimiterRegistry().tryResource(ip),
+  tryDeviceEnvBeacon: (ip) => currentRateLimiterRegistry().tryDeviceEnvBeacon(ip),
+  tryRumIntake: (ip) => currentRateLimiterRegistry().tryRumIntake(ip),
+  tryPasskeyAuthBegin: (ip) => currentRateLimiterRegistry().tryPasskeyAuthBegin(ip),
+  tryPasskeyAuthFinish: (ip) => currentRateLimiterRegistry().tryPasskeyAuthFinish(ip),
+  tryPasskeyRegisterBegin: (ip) => currentRateLimiterRegistry().tryPasskeyRegisterBegin(ip),
+  tryPasskeyRegisterFinish: (ip) => currentRateLimiterRegistry().tryPasskeyRegisterFinish(ip),
+  tryPasskeySetForce: (ip) => currentRateLimiterRegistry().tryPasskeySetForce(ip),
+  tryPasskeyDelete: (ip) => currentRateLimiterRegistry().tryPasskeyDelete(ip),
+  notificationReplyLimiter: () => currentRateLimiterRegistry().notificationReplyLimiter(),
+  resourceLimiter: () => currentRateLimiterRegistry().resourceLimiter(),
+  commentPostLimiter: () => currentRateLimiterRegistry().commentPostLimiter(),
 }
 
-export function readBucket(
-  name: keyof RateLimitSettings,
-  registry: RateLimiterRegistry = defaultRateLimiterRegistry,
-): RateLimitBucket {
-  return registry.readBucket(name)
+export function clearRateLimits(registry?: RateLimiterRegistry): void {
+  ;(registry ?? currentRateLimiterRegistry()).clear()
+}
+
+export function listRateLimitKeys(registry?: RateLimiterRegistry): string[] {
+  return (registry ?? currentRateLimiterRegistry()).keys()
+}
+
+export function readBucket(name: keyof RateLimitSettings, registry?: RateLimiterRegistry): RateLimitBucket {
+  return (registry ?? currentRateLimiterRegistry()).readBucket(name)
 }
 
 export function tryKeyedRateLimit(
   key: string,
   bucket: RateLimitBucket,
-  registry: RateLimiterRegistry = defaultRateLimiterRegistry,
+  registry?: RateLimiterRegistry,
 ): Promise<RateLimitResult> {
-  return Promise.resolve(registry.tryKeyed(key, bucket))
+  return Promise.resolve((registry ?? currentRateLimiterRegistry()).tryKeyed(key, bucket))
 }
 
-export const tryResourceRateLimit = (ip: string): Promise<RateLimitResult> => defaultRateLimiterRegistry.tryResource(ip)
+export const tryResourceRateLimit = (ip: string): Promise<RateLimitResult> =>
+  currentRateLimiterRegistry().tryResource(ip)
