@@ -13,7 +13,7 @@ import {
 } from '@kobato/sdk/tests/utils/resumable-upload-harness'
 import { FakeHttpStack, installTusFakes } from '@kobato/sdk/tests/utils/tus-fakes'
 import { act, renderHook } from '@testing-library/react'
-import { toast } from 'sonner'
+import { clearTestToasts, toastSnapshots } from '@tests/utils/toast-probe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useFileUpload, type UseFileUploadOptions } from '@/ui/design/lib/use-file-upload'
@@ -23,7 +23,6 @@ vi.mock('@kobato/sdk/browser/resumable-upload', async (importOriginal) => {
   return { ...actual, createResumableUpload: vi.fn(actual.createResumableUpload) }
 })
 
-const toastMock = vi.mocked(toast)
 const t = makeTranslator('zh-CN')
 const createResumableUploadMock = vi.mocked(createResumableUpload)
 
@@ -92,6 +91,7 @@ async function finishTransfer(stack: FakeHttpStack, size: number): Promise<void>
 }
 
 beforeEach(() => {
+  clearTestToasts()
   createResumableUploadMock.mockClear()
 })
 
@@ -103,16 +103,24 @@ describe('useFileUpload — guards', () => {
     const { result } = renderHook(() => useFileUpload(hookOptions({ create })))
     expect(await act(() => result.current.upload(makeFile('x.png')))).toBe(false)
     expect(create).not.toHaveBeenCalled()
-    expect(toastMock.error).toHaveBeenCalledWith('文件类型错误', { description: '请选择 .svg 格式的文件' })
+    expect(toastSnapshots('error')).toContainEqual(
+      expect.objectContaining({ title: '文件类型错误', description: '请选择 .svg 格式的文件' }),
+    )
   })
 
   it('runs the type guard before the size guard and rejects oversize files', async () => {
     const create = vi.fn(async () => makeTicket())
     const { result } = renderHook(() => useFileUpload(hookOptions({ create })))
     expect(await act(() => result.current.upload(makeFile('x.svg', 101)))).toBe(false)
-    expect(toastMock.error).toHaveBeenLastCalledWith('文件过大（101 B）', { description: '大小上限为 100 B。' })
+    expect(toastSnapshots('error').at(-1)).toMatchObject({
+      title: '文件过大（101 B）',
+      description: '大小上限为 100 B。',
+    })
     expect(await act(() => result.current.upload(makeFile('x.png', 101)))).toBe(false)
-    expect(toastMock.error).toHaveBeenLastCalledWith('文件类型错误', { description: '请选择 .svg 格式的文件' })
+    expect(toastSnapshots('error').at(-1)).toMatchObject({
+      title: '文件类型错误',
+      description: '请选择 .svg 格式的文件',
+    })
     expect(create).not.toHaveBeenCalled()
   })
 
@@ -242,7 +250,9 @@ describe('useFileUpload — create/complete choreography', () => {
     const promise = beginUpload(result.current.upload, makeFile('x.svg', 10))
     await finishTransfer(stack, 10)
     expect(await promise).toBe(false)
-    expect(toastMock.error).toHaveBeenCalledWith('上传失败', { description: 'refresh failed' })
+    expect(toastSnapshots('error')).toContainEqual(
+      expect.objectContaining({ title: '上传失败', description: 'refresh failed' }),
+    )
   })
 })
 
@@ -311,7 +321,7 @@ describe('useFileUpload — pause, resume, cancel, retry', () => {
       expect(await promise).toBe(false)
     })
     expect(onError).not.toHaveBeenCalled()
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastSnapshots('error')).toHaveLength(0)
   })
 
   it('shows a failed run through state alone and retries the completion via status.actions.retry', async () => {
@@ -347,7 +357,7 @@ describe('useFileUpload — pause, resume, cancel, retry', () => {
     await finishTransfer(stack, 10)
     expect(await promise).toBe(false)
     expect(onError).not.toHaveBeenCalled()
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastSnapshots('error')).toHaveLength(0)
     expect(result.current.state?.phase).toBe('error')
     expect(result.current.state?.error?.message).toBe('restore machine busy')
     expect(result.current.state?.error?.resumable).toBe(true)
@@ -381,7 +391,7 @@ describe('useFileUpload — pause, resume, cancel, retry', () => {
     const promise = beginUpload(result.current.upload, makeFile('x.svg', 10))
     await finishTransfer(stack, 10)
     expect(await promise).toBe(false)
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastSnapshots('error')).toHaveLength(0)
     expect(result.current.state?.phase).toBe('error')
     expect(result.current.state?.error?.message).toBe('server exploded')
   })

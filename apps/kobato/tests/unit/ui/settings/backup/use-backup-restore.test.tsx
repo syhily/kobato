@@ -10,18 +10,19 @@ import { ORPCError } from '@orpc/server'
 import { act, waitFor } from '@testing-library/react'
 import { renderHookWithI18n, renderWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
+import { activeToasts } from '@tests/utils/toast-probe'
 import { StrictMode } from 'react'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { waitForRestartAndReport, useBackupUploadRestore } from '@/ui/settings/backup/use-backup-restore'
 
-vi.mock('sonner', () => {
-  const toast = Object.assign(vi.fn(), { error: vi.fn(), warning: vi.fn(), success: vi.fn() })
-  return { toast, Toaster: () => null }
-})
-
-import { toast } from 'sonner'
-const toastMock = vi.mocked(toast)
+function toastByType(type: 'error' | 'success' | 'default') {
+  return activeToasts().filter((t) => (type === 'default' ? t.type === undefined : t.type === type))
+}
+function toastCalledWithTitle(type: 'error' | 'success' | 'default', title: string): boolean {
+  return toastByType(type).some((t) => t.title === title)
+}
 
 const EXPIRED: ErrorMessageDescriptor = {
   messageKey: 'admin.settings.backup.restore.expired',
@@ -82,6 +83,7 @@ async function parkedHook() {
 }
 
 beforeEach(() => {
+  toast.dismiss()
   vi.clearAllMocks()
   decryptAnswer = () => ({ accepted: true })
   restoreProgressAnswer = () => ({ stage: 'idle', percent: null })
@@ -96,7 +98,7 @@ afterEach(async () => {
 describe('useBackupUploadRestore.uploadRestore over tus', () => {
   it('enters the decrypt step when the completion parks with an encrypted-archive token', async () => {
     await parkedHook()
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastByType('error')).toHaveLength(0)
   })
 
   it('keeps the run retryable when the completion fails while the upload is complete', async () => {
@@ -375,7 +377,7 @@ describe('useBackupUploadRestore.controller lifetime', () => {
     })
     await transferThrough(stack, file.size)
     await waitFor(() => expect(probe?.state.pendingToken).toBe('tok-1'))
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastByType('error')).toHaveLength(0)
   })
 })
 
@@ -393,7 +395,7 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     expect(seam.callsFor('admin.backup.uploadRestoreDecrypt')).toEqual([{ token: 'tok-1', password: 'right-password' }])
     expect(decryptCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
     expect(hook.result.current.state.pendingToken).toBeNull()
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastByType('error')).toHaveLength(0)
     hook.unmount()
   })
 
@@ -414,10 +416,10 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     })
 
     await waitFor(() => expect(hook.result.current.state.active).toBe(false))
-    expect(toastMock.error).toHaveBeenCalledWith('还原失败', {
-      description: '上传会话已过期，请重新上传备份文件。',
-    })
-    expect(toastMock.error).not.toHaveBeenCalledWith('上传还原失败', expect.anything())
+    expect(toastByType('error')).toContainEqual(
+      expect.objectContaining({ title: '还原失败', description: '上传会话已过期，请重新上传备份文件。' }),
+    )
+    expect(toastByType('error').some((t) => t.title === '上传还原失败')).toBe(false)
     hook.unmount()
   })
 
@@ -441,8 +443,10 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     expect(hook.result.current.state.active).toBe(true)
     expect(hook.result.current.state.pendingToken).toBe('tok-1')
     expect(hook.result.current.state.step).toBe('decrypting')
-    expect(toastMock.error).toHaveBeenCalledWith('还原失败', { description: '备份密码错误或文件已损坏' })
-    expect(toastMock.error).not.toHaveBeenCalledWith('上传还原失败', expect.anything())
+    expect(toastByType('error')).toContainEqual(
+      expect.objectContaining({ title: '还原失败', description: '备份密码错误或文件已损坏' }),
+    )
+    expect(toastByType('error').some((t) => t.title === '上传还原失败')).toBe(false)
     hook.unmount()
   })
 
@@ -467,7 +471,7 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     expect(decryptCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
     expect(progressCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
     expect(seam.callsFor('admin.backup.restoreProgress')).toContainEqual(undefined)
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastByType('error')).toHaveLength(0)
     hook.unmount()
   })
 
@@ -520,7 +524,7 @@ describe('waitForRestartAndReport over oRPC', () => {
 
     await expect(waitForRestartAndReport(new AbortController().signal, tZhCN)).resolves.toBe(true)
     const statusCall = fetchSpy.mock.calls.find(([input]) => requestUrl(input).includes('restoreStatus'))
-    expect(toastMock.success).toHaveBeenCalledWith('备份已还原；配置文件已替换，将在下次重启后生效')
+    expect(toastByType('success').some((t) => t.title === '备份已还原；配置文件已替换，将在下次重启后生效')).toBe(true)
     expect(reload).toHaveBeenCalled()
     expect(statusCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
     expect(seam.callsFor('admin.backup.restoreStatus')).toEqual([undefined])
@@ -535,7 +539,9 @@ describe('waitForRestartAndReport over oRPC', () => {
     restartSeamWithReady()
 
     await expect(waitForRestartAndReport(new AbortController().signal, tZhCN)).resolves.toBe(true)
-    expect(toastMock.error).toHaveBeenCalledWith('还原失败', { description: 'disk exploded' })
+    expect(toastByType('error')).toContainEqual(
+      expect.objectContaining({ title: '还原失败', description: 'disk exploded' }),
+    )
     expect(reload).toHaveBeenCalled()
   })
 
@@ -550,7 +556,7 @@ describe('waitForRestartAndReport over oRPC', () => {
         await vi.advanceTimersByTimeAsync(800)
       }
       await expect(pending).resolves.toBe(true)
-      expect(toastMock).toHaveBeenCalledWith('服务已恢复，正在刷新页面')
+      expect(toastCalledWithTitle('default', '服务已恢复，正在刷新页面')).toBe(true)
       expect(seam.callsFor('admin.backup.restoreStatus')).toHaveLength(5)
       expect(reload).toHaveBeenCalled()
     } finally {

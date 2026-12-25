@@ -15,8 +15,8 @@ import type {
 } from '@kobato/api/floor/settings/types'
 
 import { typedQueryMocks } from '@tests/utils/query-mocks'
-import { renderToHtml, stableHtml } from '@tests/utils/render'
-import { describe, expect, it, vi } from 'vitest'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
+import { describe, expect, it } from 'vitest'
 
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'
 import { AssetsForm } from '@/ui/settings/AssetsForm'
@@ -34,14 +34,6 @@ import { SidebarForm } from '@/ui/settings/sidebar/SidebarForm'
 import { SocialsEditor } from '@/ui/settings/SocialsEditor'
 
 typedQueryMocks()
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate: vi.fn() }),
-  }
-})
 
 const baseSiteIdentity: SiteIdentitySettings = {
   title: '且听书吟',
@@ -204,14 +196,14 @@ const baseAnalytics: AnalyticsSettings = {
 
 describe('snapshot: admin settings forms', () => {
   it('AnalyticsForm renders tracking switches and upload button', () => {
-    const html = stableHtml(renderToHtml(<AnalyticsForm analytics={baseAnalytics} />))
+    const html = stableHtml(renderInRouter(<AnalyticsForm analytics={baseAnalytics} />))
     expect(html).toContain('记录管理员访问')
     expect(html).toContain('保留爬虫记录')
     expect(html).toContain('上传 GeoLite2-City.mmdb')
   })
 
   it('AssetsForm renders storage, upload and robots cards', () => {
-    const html = stableHtml(renderToHtml(<AssetsForm assets={baseAssets} />))
+    const html = stableHtml(renderInRouter(<AssetsForm assets={baseAssets} />))
     expect(html).toContain('当前存储')
     expect(html).toContain('资源域名')
     expect(html).toContain('S3 兼容存储')
@@ -221,14 +213,14 @@ describe('snapshot: admin settings forms', () => {
   })
 
   it('CacheView renders clear-all section and reserved buckets heading', () => {
-    const html = stableHtml(renderToHtml(<CacheView cache={baseCache} />))
+    const html = stableHtml(renderInRouter(<CacheView cache={baseCache} />))
     expect(html).toContain('一键清空')
     expect(html).toContain('受保护的缓存（只读）')
     expect(html).toContain('清空全部缓存')
   })
 
   it('CommentsForm renders pagination, avatar and token cards', () => {
-    const html = stableHtml(renderToHtml(<CommentsForm comments={baseComments} />))
+    const html = stableHtml(renderInRouter(<CommentsForm comments={baseComments} />))
     expect(html).toContain('评论分页')
     expect(html).toContain('获取顺序')
     expect(html).toContain('GitHub Token')
@@ -245,7 +237,7 @@ describe('snapshot: admin settings forms', () => {
   })
 
   it('ContentForm renders pagination, feed, sort and footnote cards', () => {
-    const html = stableHtml(renderToHtml(<ContentForm content={baseContent} />))
+    const html = stableHtml(renderInRouter(<ContentForm content={baseContent} />))
     expect(html).toContain('分页')
     expect(html).toContain('RSS / Atom Feed')
     expect(html).toContain('文章排序与置顶')
@@ -254,7 +246,9 @@ describe('snapshot: admin settings forms', () => {
   })
 
   it('GeneralForm renders identity, footer, author and timezone cards', () => {
-    const html = stableHtml(renderToHtml(<GeneralForm siteIdentity={baseSiteIdentity} timeZones={['Asia/Shanghai']} />))
+    const html = stableHtml(
+      renderInRouter(<GeneralForm siteIdentity={baseSiteIdentity} timeZones={['Asia/Shanghai']} />),
+    )
     expect(html).toContain('基本信息')
     expect(html).toContain('页脚信息')
     expect(html).toContain('作者信息')
@@ -263,14 +257,14 @@ describe('snapshot: admin settings forms', () => {
   })
 
   it('LimitsForm renders request, session and audit cards', () => {
-    const html = stableHtml(renderToHtml(<LimitsForm limits={baseLimits} />))
+    const html = stableHtml(renderInRouter(<LimitsForm limits={baseLimits} />))
     expect(html).toContain('请求限制')
     expect(html).toContain('会话限制')
     expect(html).toContain('审计日志限制')
   })
 
   it('MailForm renders toggle, provider, sender and test cards', () => {
-    const html = stableHtml(renderToHtml(<MailForm mail={baseMail} />))
+    const html = stableHtml(renderInRouter(<MailForm mail={baseMail} />))
     expect(html).toContain('邮件发送总开关')
     expect(html).toContain('邮件服务提供商')
     expect(html).toContain('发件人邮箱')
@@ -280,7 +274,7 @@ describe('snapshot: admin settings forms', () => {
 
   it('NavigationEditor renders side nav and footer nav cards', () => {
     const html = stableHtml(
-      renderToHtml(<NavigationEditor navigation={baseNavigation} socials={baseSocials.socials} />),
+      renderInRouter(<NavigationEditor navigation={baseNavigation} socials={baseSocials.socials} />),
     )
     expect(html).toContain('侧边导航菜单')
     expect(html).toContain('底部导航菜单')
@@ -289,7 +283,7 @@ describe('snapshot: admin settings forms', () => {
   })
 
   it('SecurityForm renders CSRF, CORS and passkey cards', () => {
-    const html = stableHtml(renderToHtml(<SecurityForm security={baseSecurity} />))
+    const html = stableHtml(renderInRouter(<SecurityForm security={baseSecurity} />))
     expect(html).toContain('CSRF 防护')
     expect(html).toContain('路径豁免')
     expect(html).toContain('CORS 策略')
@@ -297,13 +291,13 @@ describe('snapshot: admin settings forms', () => {
   })
 
   it('SeoForm renders TOC and OG size cards', () => {
-    const html = stableHtml(renderToHtml(<SeoForm seo={baseSeo} />))
+    const html = stableHtml(renderInRouter(<SeoForm seo={baseSeo} />))
     expect(html).toContain('目录 (TOC)')
     expect(html).toContain('OG 图渲染尺寸')
   })
 
   it('SidebarForm renders widget list with toggles and counts', () => {
-    const html = stableHtml(renderToHtml(<SidebarForm sidebar={baseSidebar} />))
+    const html = stableHtml(renderInRouter(<SidebarForm sidebar={baseSidebar} />))
     expect(html).toContain('侧边栏组件')
     expect(html).toContain('搜索框')
     expect(html).toContain('推荐文章')
@@ -313,14 +307,14 @@ describe('snapshot: admin settings forms', () => {
   })
 
   it('SocialsEditor renders configured networks and link inputs', () => {
-    const html = stableHtml(renderToHtml(<SocialsEditor socials={baseSocials} />))
+    const html = stableHtml(renderInRouter(<SocialsEditor socials={baseSocials} />))
     expect(html).toContain('社交链接')
     expect(html).toContain('GitHub')
     expect(html).toContain('微信')
   })
 
   it('ThresholdForm renders common buckets behind the advanced disclosure', () => {
-    const html = stableHtml(renderToHtml(<ThresholdForm rateLimit={baseRateLimit} />))
+    const html = stableHtml(renderInRouter(<ThresholdForm rateLimit={baseRateLimit} />))
     expect(html).toContain('流控设置')
     expect(html).toContain('登录限流')
     expect(html).toContain('评论限流')

@@ -3,7 +3,7 @@ import { makeAdminCategory, makeAdminFriend, makeAdminTag } from '@kobato/api/te
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { act, render } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { toast } from 'sonner'
+import { clearTestToasts, toastSnapshots } from '@tests/utils/toast-probe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 interface CapturedMutationOptions {
@@ -56,8 +56,6 @@ const { EditTagDialog } = await import('@/ui/tags/EditTagDialog')
 const { EditCategoryDialog } = await import('@/ui/categories/EditCategoryDialog')
 const { EditFriendDialog } = await import('@/ui/friends/EditFriendDialog')
 
-const toastMock = vi.mocked(toast)
-
 function lastOptions(): CapturedMutationOptions {
   const options = harness.captured.at(-1)
   if (!options) {
@@ -69,22 +67,25 @@ function lastOptions(): CapturedMutationOptions {
 beforeEach(() => {
   harness.captured.length = 0
   harness.invalidateQueries.mockClear()
-  toastMock.success.mockClear()
+  clearTestToasts()
 })
 
 describe('forms dialogs — save, toast, then hand off to onSaved', () => {
   it('EditTagDialog toasts 标签已保存, invalidates the tags list, then closes with the saved tag', () => {
     const tag = makeAdminTag({ id: 't1' })
-    const onSaved = vi.fn()
+    let toastCountWhenSaved = 0
+    const onSaved = vi.fn(() => {
+      toastCountWhenSaved = toastSnapshots('success').length
+    })
     render(wrapWithI18n(<EditTagDialog tag={tag} onClose={() => undefined} onSaved={onSaved} />))
 
     act(() => {
       lastOptions().onSuccess?.({ tag }, {}, undefined)
     })
-    expect(toastMock.success).toHaveBeenCalledWith('标签已保存')
+    expect(toastSnapshots('success')).toContainEqual(expect.objectContaining({ title: '标签已保存' }))
     expect(harness.invalidateQueries).toHaveBeenCalledWith({ queryKey: orpcQuery.admin.tags.list.key() })
     expect(onSaved).toHaveBeenCalledWith(tag)
-    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0])
+    expect(toastCountWhenSaved).toBe(1)
 
     act(() => {
       lastOptions().onError?.(new Error('slug 已被占用'), {}, undefined)
@@ -94,29 +95,35 @@ describe('forms dialogs — save, toast, then hand off to onSaved', () => {
 
   it('EditCategoryDialog toasts 分类已保存 and then closes with the saved category', () => {
     const category = makeAdminCategory({ id: 'c1' })
-    const onSaved = vi.fn()
+    let toastCountWhenSaved = 0
+    const onSaved = vi.fn(() => {
+      toastCountWhenSaved = toastSnapshots('success').length
+    })
     render(wrapWithI18n(<EditCategoryDialog category={category} onClose={() => undefined} onSaved={onSaved} />))
 
     act(() => {
       lastOptions().onSuccess?.({ category }, {}, undefined)
     })
-    expect(toastMock.success).toHaveBeenCalledWith('分类已保存')
+    expect(toastSnapshots('success')).toContainEqual(expect.objectContaining({ title: '分类已保存' }))
     expect(onSaved).toHaveBeenCalledWith(category)
-    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0])
+    expect(toastCountWhenSaved).toBe(1)
     expect(harness.invalidateQueries).not.toHaveBeenCalled()
   })
 
   it('EditFriendDialog toasts 友链已保存 and then closes with the saved friend', () => {
     const friend = makeAdminFriend({ id: 'f1' })
-    const onSaved = vi.fn()
+    let toastCountWhenSaved = 0
+    const onSaved = vi.fn(() => {
+      toastCountWhenSaved = toastSnapshots('success').length
+    })
     render(wrapWithI18n(<EditFriendDialog friend={friend} onClose={() => undefined} onSaved={onSaved} />))
 
     act(() => {
       lastOptions().onSuccess?.({ friend }, {}, undefined)
     })
-    expect(toastMock.success).toHaveBeenCalledWith('友链已保存')
+    expect(toastSnapshots('success')).toContainEqual(expect.objectContaining({ title: '友链已保存' }))
     expect(onSaved).toHaveBeenCalledWith(friend)
-    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0])
+    expect(toastCountWhenSaved).toBe(1)
     expect(harness.invalidateQueries).not.toHaveBeenCalled()
   })
 })

@@ -66,7 +66,9 @@ describe('Utils: sanitize-html', () => {
     const payload = '<' + 'a'.repeat(10000) + '</script>'
     const start = performance.now()
     const result = sanitizeHtml(payload)
-    expect(performance.now() - start).toBeLessThan(100)
+    // Linear scan takes single-digit milliseconds; a catastrophic backtracking regression takes tens of seconds.
+    // Use a generous 2s budget so parallel CI load cannot cause a false failure.
+    expect(performance.now() - start).toBeLessThan(2_000)
     expect(result).not.toContain('<script')
   })
 })

@@ -63,16 +63,9 @@ vi.mock('@/ui/design/lib/use-file-upload', () => ({
   },
 }))
 
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate: vi.fn() }),
-  }
-})
-
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
+import { RouterProvider, createMemoryRouter } from 'react-router'
 
 import { FontUploadButton } from '@/ui/fonts/FontUploadButton'
 
@@ -83,7 +76,14 @@ function makeWrapper() {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   return function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={client}>{wrapWithI18n(children)}</QueryClientProvider>
+    const router = createMemoryRouter([{ path: '*', element: <>{wrapWithI18n(children)}</> }], {
+      initialEntries: ['/'],
+    })
+    return (
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    )
   }
 }
 

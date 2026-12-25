@@ -142,32 +142,8 @@ const MODULE_SPY_BASELINE: Record<string, number> = {
   'packages/sdk/tests/unit/browser/use-notifications.test.ts': 1,
   'packages/sdk/tests/web/resumable-upload-store.test.ts': 3,
 }
-const REACT_ROUTER_MOCK_FILES: ReadonlySet<string> = new Set([
-  'apps/kobato/tests/snaps/routes/admin/library/branding.test.tsx',
-  'apps/kobato/tests/snaps/ui/auth/forms.test.tsx',
-  'apps/kobato/tests/snaps/ui/branding/branding.test.tsx',
-  'apps/kobato/tests/snaps/ui/settings/forms.test.tsx',
-  'apps/kobato/tests/snaps/ui/settings/medium-complexity.test.tsx',
-  'apps/kobato/tests/snaps/ui/settings/storage/storage-cards.test.tsx',
-  'apps/kobato/tests/unit/root-layout-fonts.test.tsx',
-  'apps/kobato/tests/unit/root.i18n.test.tsx',
-  'apps/kobato/tests/unit/routes/auth/setup-locale.test.tsx',
-  'apps/kobato/tests/unit/ui/analytics/use-analytics-state.test.ts',
-  'apps/kobato/tests/unit/ui/branding/branding-view-clear.test.tsx',
-  'apps/kobato/tests/unit/ui/branding/branding-view-upload.test.tsx',
-  'apps/kobato/tests/unit/ui/design/components/notifications/notifications-drawer.test.tsx',
-  'apps/kobato/tests/unit/ui/fonts/font-slots.test.tsx',
-  'apps/kobato/tests/unit/ui/fonts/font-upload-button.test.tsx',
-  'apps/kobato/tests/unit/ui/sessions/use-session-sort.test.tsx',
-  'apps/sayaka/tests/unit/document/use-rum.test.tsx',
-])
-const SONNER_MOCK_FILES: ReadonlySet<string> = new Set([
-  'apps/kobato/tests/snaps/ui/design/components/primitives.test.tsx',
-  'apps/kobato/tests/unit/ui/branding/branding-view-clear.test.tsx',
-  'apps/kobato/tests/unit/ui/design/components/primitives-i18n.test.tsx',
-  'apps/kobato/tests/unit/ui/editor/page-editor-upload.test.tsx',
-  'apps/kobato/tests/unit/ui/settings/backup/use-backup-restore.test.tsx',
-])
+const REACT_ROUTER_MOCK_FILES: ReadonlySet<string> = new Set<string>()
+const SONNER_MOCK_FILES: ReadonlySet<string> = new Set<string>()
 
 const TEST_GLOBS_ROOTS = ['apps', 'packages', 'tools']
 const INTERNAL_MOCK_RE = /vi\.mock\(\s*['"]@kobato\//g

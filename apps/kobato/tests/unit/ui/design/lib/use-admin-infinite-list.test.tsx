@@ -8,11 +8,10 @@ import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { toast } from 'sonner'
+import { clearTestToasts, toastSnapshots } from '@tests/utils/toast-probe'
 import { describe, expect, it, vi } from 'vitest'
 
 import { type AdminInfiniteListSource, useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-const toastMock = vi.mocked(toast)
 interface TestRow {
   id: string
 }
@@ -309,27 +308,31 @@ describe('ui/admin/shared/useAdminInfiniteList', () => {
 
 describe('ui/admin/shared/useAdminInfiniteList — list error toast', () => {
   it('interpolates the translated noun into the zh-CN title', async () => {
-    toastMock.error.mockClear()
+    clearTestToasts()
     const fetchPage = vi.fn(() => Promise.reject(new Error('网络中断')))
     renderList({ pageSize: 2, fetchPage, noun: 'admin.list.noun.tags' })
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('加载标签列表失败', { description: '网络中断' }))
+    await waitFor(() =>
+      expect(toastSnapshots('error')).toContainEqual(
+        expect.objectContaining({ title: '加载标签列表失败', description: '网络中断' }),
+      ),
+    )
   })
 
   it('translates both the title and the noun for en-US', async () => {
-    toastMock.error.mockClear()
+    clearTestToasts()
     const fetchPage = vi.fn(() => Promise.reject(new Error('Network down')))
     renderList({ pageSize: 2, fetchPage, locale: 'en-US', noun: 'admin.list.noun.pages' })
 
     await waitFor(() =>
-      expect(toastMock.error).toHaveBeenCalledWith('Failed to load the pages list', {
-        description: 'Network down',
-      }),
+      expect(toastSnapshots('error')).toContainEqual(
+        expect.objectContaining({ title: 'Failed to load the pages list', description: 'Network down' }),
+      ),
     )
   })
 
   it('stays silent when the caller surfaces errors inline (no noun)', async () => {
-    toastMock.error.mockClear()
+    clearTestToasts()
     const fetchPage = vi.fn(() => Promise.reject<TestPage>(new Error('boom')))
     const { result } = renderHook(
       () =>
@@ -343,6 +346,6 @@ describe('ui/admin/shared/useAdminInfiniteList — list error toast', () => {
     )
 
     await waitFor(() => expect(result.current.error).not.toBeNull())
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(toastSnapshots('error')).toHaveLength(0)
   })
 })

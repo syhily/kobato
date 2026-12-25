@@ -1,33 +1,15 @@
 // @vitest-environment happy-dom
 
 import type { NotificationDto } from '@kobato/api/contracts/account/notifications'
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { fireEvent, render as rtlRender, screen, within } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    Link: ({ to, onClick, children, ...props }: ComponentProps<'a'> & { to: string }) => (
-      <a
-        href={to}
-        onClick={(event) => {
-          event.preventDefault()
-          onClick?.(event)
-        }}
-        {...props}
-      >
-        {children}
-      </a>
-    ),
-  }
-})
 
 const control = mockTanstackQuery()
 
@@ -36,9 +18,16 @@ const { isForkReply } = await import('@kobato/sdk/browser/notifications/Notifica
 
 function render(ui: ReactElement) {
   return rtlRender(ui, {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>{wrapWithI18n(children)}</BlogSettingsProvider>
-    ),
+    wrapper: ({ children }: { children: ReactNode }) => {
+      const router = createMemoryRouter([{ path: '*', element: wrapWithI18n(<>{children}</>) }], {
+        initialEntries: ['/'],
+      })
+      return (
+        <BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>
+          <RouterProvider router={router} />
+        </BlogSettingsProvider>
+      )
+    },
   })
 }
 

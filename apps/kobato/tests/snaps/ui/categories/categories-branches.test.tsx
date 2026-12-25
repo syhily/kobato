@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
-import { toast } from 'sonner'
+import { activeToasts } from '@tests/utils/toast-probe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CategoriesView } from '@/ui/categories/CategoriesView'
@@ -215,7 +215,7 @@ describe('snapshot: CategoriesView branches', () => {
     const deleteOptions = mutationCalls.captured[0]
     expect(deleteOptions).toBeDefined()
     deleteOptions.onSuccess?.({})
-    expect(toast.success).toHaveBeenCalledWith('已删除分类')
+    expect(activeToasts().some((t) => t.type === 'success' && t.title === '已删除分类')).toBe(true)
     expect(queryMocks.queryClient.invalidateQueries).toHaveBeenCalledTimes(1)
     expect(queryMocks.queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: orpcQuery.admin.categories.list.key(),

@@ -1,90 +1,78 @@
-import { renderHook } from '@tests/utils/hook'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderHookInDataRouter } from '@tests/utils/data-router'
+import { act } from 'react'
+import { describe, expect, it } from 'vitest'
 
+// @vitest-environment jsdom
 import type { SessionSortState } from '@/ui/sessions/sort'
 
 import { SESSION_SORT_OPTIONS } from '@/ui/sessions/sort'
 import { useSessionSort } from '@/ui/sessions/use-session-sort'
 
-const mock = vi.hoisted(() => ({
-  setSearchParams: vi.fn<(update: URLSearchParams) => void>(),
-  useSearchParams: vi.fn(),
-}))
-
-mock.useSearchParams.mockImplementation(() => [new URLSearchParams(), mock.setSearchParams])
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useSearchParams: mock.useSearchParams,
-  }
-})
+function setup(initialSearch = '', defaultSort?: string) {
+  return renderHookInDataRouter(
+    () => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS, ...(defaultSort === undefined ? {} : { defaultSort }) }),
+    { initialPath: `/admin/security/sessions${initialSearch === '' ? '' : `?${initialSearch}`}` },
+  )
+}
 
 describe('ui/admin/sessions/useSessionSort', () => {
-  beforeEach(() => {
-    mock.setSearchParams.mockClear()
-    mock.useSearchParams.mockClear()
-    mock.useSearchParams.mockImplementation(() => [new URLSearchParams(), mock.setSearchParams])
-  })
-
   it('defaults to the first option', () => {
-    const { sort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
-    expect(sort).toEqual({ field: 'lastActive', direction: 'desc' })
+    const { result } = setup()
+    expect(result.current.sort).toEqual({ field: 'lastActive', direction: 'desc' })
   })
 
   it('uses the provided default sort field', () => {
-    const { sort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS, defaultSort: 'userName' }))
-    expect(sort).toEqual({ field: 'userName', direction: 'asc' })
+    const { result } = setup('', 'userName')
+    expect(result.current.sort).toEqual({ field: 'userName', direction: 'asc' })
   })
 
   it('parses a sort param with default direction', () => {
-    mock.useSearchParams.mockReturnValueOnce([new URLSearchParams({ sort: 'loginTime' }), mock.setSearchParams])
-    const { sort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
-    expect(sort).toEqual({ field: 'loginTime', direction: 'desc' })
+    const { result } = setup('sort=loginTime')
+    expect(result.current.sort).toEqual({ field: 'loginTime', direction: 'desc' })
   })
 
   it('parses a reversed sort param', () => {
-    mock.useSearchParams.mockReturnValueOnce([new URLSearchParams({ sort: '-lastActive' }), mock.setSearchParams])
-    const { sort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
-    expect(sort).toEqual({ field: 'lastActive', direction: 'asc' })
+    const { result } = setup('sort=-lastActive')
+    expect(result.current.sort).toEqual({ field: 'lastActive', direction: 'asc' })
   })
 
   it('falls back to default for an unknown sort param', () => {
-    mock.useSearchParams.mockReturnValueOnce([new URLSearchParams({ sort: 'unknown' }), mock.setSearchParams])
-    const { sort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
-    expect(sort).toEqual({ field: 'lastActive', direction: 'desc' })
+    const { result } = setup('sort=unknown')
+    expect(result.current.sort).toEqual({ field: 'lastActive', direction: 'desc' })
   })
 
-  it('setSort removes the param when matching the default', () => {
-    const { setSort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
+  it('setSort removes the param when matching the default', async () => {
+    const { result, router } = setup('sort=loginTime')
     const next: SessionSortState = { field: 'lastActive', direction: 'desc' }
-    setSort(next)
-    expect(mock.setSearchParams).toHaveBeenCalledTimes(1)
-    const [params] = mock.setSearchParams.mock.calls[0]
-    expect(params).toBeInstanceOf(URLSearchParams)
-    expect(params.get('sort')).toBeNull()
+    await act(async () => {
+      result.current.setSort(next)
+    })
+    expect(new URLSearchParams(router.state.location.search).get('sort')).toBeNull()
   })
 
-  it('setSort writes the serialized reverse direction', () => {
-    const { setSort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
-    const next: SessionSortState = { field: 'lastActive', direction: 'asc' }
-    setSort(next)
-    const [params] = mock.setSearchParams.mock.calls[0]
-    expect(params.get('sort')).toBe('-lastActive')
+  it('setSort writes the serialized reverse direction into the URL', async () => {
+    const { result, router } = setup()
+    await act(async () => {
+      result.current.setSort({ field: 'lastActive', direction: 'asc' })
+    })
+    expect(new URLSearchParams(router.state.location.search).get('sort')).toBe('-lastActive')
   })
 
-  it('setSort writes a non-default field without a prefix', () => {
-    const { setSort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
-    const next: SessionSortState = { field: 'userName', direction: 'asc' }
-    setSort(next)
-    const [params] = mock.setSearchParams.mock.calls[0]
-    expect(params.get('sort')).toBe('userName')
+  it('setSort writes a non-default field without a prefix', async () => {
+    const { result, router } = setup()
+    await act(async () => {
+      result.current.setSort({ field: 'userName', direction: 'asc' })
+    })
+    expect(new URLSearchParams(router.state.location.search).get('sort')).toBe('userName')
   })
 
-  it('passes replace=false so navigation stays in history', () => {
-    const { setSort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
-    setSort({ field: 'userName', direction: 'desc' })
-    expect(mock.setSearchParams).toHaveBeenCalledWith(expect.any(URLSearchParams), { replace: false })
+  it('keeps unrelated search params intact on navigation', async () => {
+    const { result, router } = setup('page=3')
+    await act(async () => {
+      result.current.setSort({ field: 'userName', direction: 'desc' })
+    })
+    const params = new URLSearchParams(router.state.location.search)
+    expect(params.get('sort')).toBe('-userName')
+    expect(params.get('page')).toBe('3')
   })
 })

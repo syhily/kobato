@@ -1,36 +1,20 @@
-import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-// @vitest-environment happy-dom
 import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
+// @vitest-environment happy-dom
 import { ORPCError } from '@orpc/server'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { renderWithI18n } from '@tests/utils/i18n-render'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato } from '@tests/utils/stub-kobato'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { activeToasts } from '@tests/utils/toast-probe'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { toast } from 'sonner'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { BrandingView } from '@/ui/branding/BrandingView'
 
-const revalidate = vi.hoisted(() => vi.fn())
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate, state: 'idle' }),
-  }
-})
-
-vi.mock('sonner', () => {
-  const toast = Object.assign(vi.fn(), { error: vi.fn(), warning: vi.fn(), success: vi.fn() })
-  return { toast, Toaster: () => null }
-})
-
-import { toast } from 'sonner'
-const toastMock = vi.mocked(toast)
-
-const clearDescriptor: ErrorMessageDescriptor = {
+const clearDescriptor = {
   messageKey: 'error.api.badRequest',
-}
+} as const
 
 function clearSeam() {
   return installStubKobato({
@@ -59,21 +43,57 @@ function buildBranding(overrides: Partial<AssetsLoaderShape['branding']>): Asset
   return { ...base, ...overrides }
 }
 
+function renderBranding(initialData: AssetsLoaderShape['branding'], onLoaderRun: () => void) {
+  const routes = [
+    {
+      id: 'branding-route',
+      path: '/admin/library/branding',
+      loader: () => {
+        onLoaderRun()
+        return { branding: initialData }
+      },
+      Component: () => <BrandingView branding={initialData} />,
+    },
+  ]
+  const router = createMemoryRouter(routes, {
+    initialEntries: ['/admin/library/branding'],
+    hydrationData: { loaderData: { 'branding-route': { branding: initialData } } },
+  })
+  render(wrapWithI18n(<RouterProvider router={router} />))
+  return router
+}
+
+function toastTitles(type?: string) {
+  return activeToasts()
+    .filter((item) => type === undefined || item.type === type)
+    .map((item) => ({ title: item.title, description: item.description }))
+}
+
 beforeEach(() => {
-  vi.clearAllMocks()
+  toast.dismiss()
+})
+
+afterEach(() => {
+  toast.dismiss()
 })
 
 describe('BrandingView clear over oRPC', () => {
-  it('clears a configured slot through admin.branding.clear, toasts, and revalidates', async () => {
+  it('clears a configured slot through admin.branding.clear, toasts, and revalidates the route loader', async () => {
     const stub = clearSeam()
-    renderWithI18n(<BrandingView branding={buildBranding({ logoSvg: { etag: 'sha-1' } })} />)
+    let loaderRuns = 0
+    renderBranding(buildBranding({ logoSvg: { etag: 'sha-1' } }), () => {
+      loaderRuns += 1
+    })
+    const before = loaderRuns
 
     fireEvent.click(screen.getByRole('button', { name: '清除' }))
 
     await waitFor(() => expect(stub.callsFor('admin.branding.clear')).toEqual([{ slot: 'logoSvg' }]))
-    await waitFor(() => expect(revalidate).toHaveBeenCalled())
-    expect(toastMock.success).toHaveBeenCalledWith('Logo SVG（浅色主题） 已清除')
-    expect(toastMock.error).not.toHaveBeenCalled()
+    await waitFor(() => expect(loaderRuns).toBeGreaterThan(before))
+    await waitFor(() =>
+      expect(toastTitles('success')).toContainEqual({ title: 'Logo SVG（浅色主题） 已清除', description: undefined }),
+    )
+    expect(toastTitles('error')).toHaveLength(0)
   })
 
   it('toasts the wire error and never revalidates when the clear fails', async () => {
@@ -85,13 +105,20 @@ describe('BrandingView clear over oRPC', () => {
         })
       },
     })
-    renderWithI18n(<BrandingView branding={buildBranding({ logoSvg: { etag: 'sha-1' } })} />)
+    let loaderRuns = 0
+    renderBranding(buildBranding({ logoSvg: { etag: 'sha-1' } }), () => {
+      loaderRuns += 1
+    })
+    const before = loaderRuns
 
     fireEvent.click(screen.getByRole('button', { name: '清除' }))
 
     await waitFor(() =>
-      expect(toastMock.error).toHaveBeenCalledWith('清除失败', { description: 'Unknown brand-asset slot' }),
+      expect(toastTitles('error')).toContainEqual({
+        title: '清除失败',
+        description: 'Unknown brand-asset slot',
+      }),
     )
-    expect(revalidate).not.toHaveBeenCalled()
+    expect(loaderRuns).toBe(before)
   })
 })

@@ -8,6 +8,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 // @vitest-environment jsdom
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { withFrameworkContext } from '@tests/utils/data-router'
 import { prerenderToHtml } from '@tests/utils/render'
 import { act } from 'react'
 import { hydrateRoot } from 'react-dom/client'
@@ -20,17 +21,6 @@ import { ErrorBoundary, Layout } from '@/root'
 const uiMessagesEnUS = uiMessagesFor('en-US')
 const uiMessagesZhCN = uiMessagesFor('zh-CN')
 const uiMessagesZhTW = uiMessagesFor('zh-TW')
-
-vi.mock('react-router', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router')>()
-  return {
-    ...actual,
-    Meta: () => null,
-    Links: () => null,
-    Scripts: () => null,
-    ScrollRestoration: () => null,
-  }
-})
 
 const NOW_ISO = '2024-06-01T00:00:00.000Z'
 const TIME_ZONE = 'Asia/Shanghai'
@@ -114,7 +104,9 @@ afterEach(() => {
 
 describe('root i18n — Layout → provider → <html lang>', () => {
   it('stamps lang and feeds the loader catalog to children', () => {
-    const html = renderToStaticMarkup(<RouterProvider router={makeRouter(rootDataFor('zh-TW', uiMessagesZhTW))} />)
+    const html = renderToStaticMarkup(
+      withFrameworkContext(<RouterProvider router={makeRouter(rootDataFor('zh-TW', uiMessagesZhTW))} />),
+    )
 
     expect(html).toContain('<html lang="zh-TW"')
     expect(html).toContain('儲存')
@@ -122,7 +114,9 @@ describe('root i18n — Layout → provider → <html lang>', () => {
   })
 
   it('falls back to the default locale and the synchronous fallback messages without a payload', () => {
-    const html = renderToStaticMarkup(<RouterProvider router={makeRouter(undefined, <FallbackProbe />)} />)
+    const html = renderToStaticMarkup(
+      withFrameworkContext(<RouterProvider router={makeRouter(undefined, <FallbackProbe />)} />),
+    )
 
     expect(html).toContain(`<html lang="${DEFAULT_LOCALE}"`)
     expect(html).toContain(fallbackMessages['common.action.reload'])
@@ -132,7 +126,7 @@ describe('root i18n — Layout → provider → <html lang>', () => {
 
 describe('root i18n — jsdom hydration', () => {
   function tree(rootLoaderData: unknown) {
-    return <RouterProvider router={makeRouter(rootLoaderData)} />
+    return withFrameworkContext(<RouterProvider router={makeRouter(rootLoaderData)} />)
   }
 
   function hydrateDocument(
@@ -140,7 +134,7 @@ describe('root i18n — jsdom hydration', () => {
     element?: ReactNode,
     clientTree?: () => ReactNode,
   ): ReturnType<typeof vi.fn> {
-    const serverTree = <RouterProvider router={makeRouter(rootLoaderData, element)} />
+    const serverTree = withFrameworkContext(<RouterProvider router={makeRouter(rootLoaderData, element)} />)
     const serverHtml = renderToString(serverTree)
     const openTag = /^<html([^>]*)>/i.exec(serverHtml)?.[1] ?? ''
     document.documentElement.innerHTML = serverHtml.slice(serverHtml.indexOf('>') + 1)
@@ -197,9 +191,11 @@ describe('root ErrorBoundary — loader-failure behavior', () => {
 
   it('renders the workspace fallback without any public chrome when no payload exists', async () => {
     const html = await prerenderToHtml(
-      <RouterProvider
-        router={makeRouter(undefined, <ErrorBoundary error={undefined} loaderData={undefined} params={{}} />)}
-      />,
+      withFrameworkContext(
+        <RouterProvider
+          router={makeRouter(undefined, <ErrorBoundary error={undefined} loaderData={undefined} params={{}} />)}
+        />,
+      ),
     )
 
     expect(html).not.toContain('跳转到主要内容')
@@ -208,19 +204,21 @@ describe('root ErrorBoundary — loader-failure behavior', () => {
 
   it('feeds the workspace fallback copy through the loader locale', async () => {
     const html = await prerenderToHtml(
-      <RouterProvider
-        router={makeRouter(
-          rootDataFor('en-US', uiMessagesEnUS),
-          <ErrorBoundary
-            error={boom()}
-            loaderData={testFixture<Parameters<typeof ErrorBoundary>[0]['loaderData']>({
-              blogSettings: TEST_BLOG_SETTINGS_BUNDLE,
-              i18n: rootDataFor('en-US', uiMessagesEnUS).i18n,
-            })}
-            params={{}}
-          />,
-        )}
-      />,
+      withFrameworkContext(
+        <RouterProvider
+          router={makeRouter(
+            rootDataFor('en-US', uiMessagesEnUS),
+            <ErrorBoundary
+              error={boom()}
+              loaderData={testFixture<Parameters<typeof ErrorBoundary>[0]['loaderData']>({
+                blogSettings: TEST_BLOG_SETTINGS_BUNDLE,
+                i18n: rootDataFor('en-US', uiMessagesEnUS).i18n,
+              })}
+              params={{}}
+            />,
+          )}
+        />,
+      ),
     )
 
     expect(html).toContain('Something went wrong')

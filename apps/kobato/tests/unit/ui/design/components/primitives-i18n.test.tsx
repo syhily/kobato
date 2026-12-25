@@ -1,18 +1,14 @@
 // @vitest-environment happy-dom
 
-import type { ReactElement } from 'react'
-
-import { screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('sonner', async (importOriginal) => importOriginal<typeof import('sonner')>())
-
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { ReactElement } from 'react'
 
 import { Dialog, DialogContent, DialogTitle } from '@kobato/sdk/document/ui/dialog'
 import { Sheet, SheetContent, SheetTitle } from '@kobato/sdk/document/ui/sheet'
 import { Table, TableBody, TableCell, TableRow } from '@kobato/sdk/document/ui/table'
+import { screen } from '@testing-library/react'
 import { renderWithI18n } from '@tests/utils/i18n-render'
+import { describe, expect, it } from 'vitest'
 
 import { SidebarProvider, SidebarTrigger } from '@/ui/design/components/sidebar'
 import { Toaster } from '@/ui/design/components/sonner'

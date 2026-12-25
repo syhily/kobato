@@ -1,19 +1,9 @@
+import { withFrameworkContext } from '@tests/utils/data-router'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, Outlet, RouterProvider, type RouteObject } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { Layout } from '@/root'
-
-vi.mock('react-router', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router')>()
-  return {
-    ...actual,
-    Meta: () => null,
-    Links: () => null,
-    Scripts: () => null,
-    ScrollRestoration: () => null,
-  }
-})
 
 const fonts = {
   global: [{ family: 'Global Sans', href: 'https://site.test/fonts/embedded/aaaa/result.css' }],
@@ -50,7 +40,7 @@ function renderLayout(initialPath: string, loaderData: unknown): string {
     initialEntries: [initialPath],
     hydrationData: { loaderData: { root: loaderData } },
   })
-  return renderToStaticMarkup(<RouterProvider router={router} />)
+  return renderToStaticMarkup(withFrameworkContext(<RouterProvider router={router} />))
 }
 
 describe('root Layout font slots', () => {

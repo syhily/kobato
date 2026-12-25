@@ -1,17 +1,9 @@
 import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
-import { renderToHtml, stableHtml } from '@tests/utils/render'
-import { describe, expect, it, vi } from 'vitest'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
+import { describe, expect, it } from 'vitest'
 
 import { BrandingView } from '@/ui/branding/BrandingView'
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate: vi.fn(), state: 'idle' }),
-  }
-})
 
 function buildBranding(overrides: Partial<AssetsLoaderShape['branding']> = {}): AssetsLoaderShape['branding'] {
   const base: AssetsLoaderShape['branding'] = {
@@ -37,7 +29,7 @@ function buildBranding(overrides: Partial<AssetsLoaderShape['branding']> = {}): 
 describe('snapshot: BrandingView', () => {
   it('renders the page header and all four slot groups with uploads reachable', () => {
     const branding = buildBranding({ faviconSvg: { etag: 'sha-abc123' } })
-    const html = stableHtml(renderToHtml(<BrandingView branding={branding} />))
+    const html = stableHtml(renderInRouter(<BrandingView branding={branding} />))
     expect(html).toContain('品牌素材')
     expect(html).toContain('集中管理 favicon、Logo、社交卡片与海报等站点品牌素材')
     expect(html).toContain('Favicon 套件')
@@ -52,7 +44,7 @@ describe('snapshot: BrandingView', () => {
 
   it('never renders a storage-disabled banner — uploads always succeed via the active backend', () => {
     const branding = buildBranding()
-    const html = stableHtml(renderToHtml(<BrandingView branding={branding} />))
+    const html = stableHtml(renderInRouter(<BrandingView branding={branding} />))
     expect(html).toContain('品牌素材')
     expect(html).not.toContain('当前未启用 S3 上传')
     expect(html).not.toContain('系统设置 → 资源')
@@ -60,7 +52,7 @@ describe('snapshot: BrandingView', () => {
   })
 
   it('renders with no branding configured (all defaults) when branding is null', () => {
-    const html = stableHtml(renderToHtml(<BrandingView branding={null} />))
+    const html = stableHtml(renderInRouter(<BrandingView branding={null} />))
     expect(html).toContain('品牌素材')
     expect(html).toContain('使用默认')
     expect(html).not.toContain('已自定义')

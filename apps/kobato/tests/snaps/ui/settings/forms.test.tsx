@@ -40,14 +40,6 @@ cacheQueryMocks.mutation = {
   error: null,
 }
 
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate: vi.fn() }),
-  }
-})
-
 beforeEach(() => {
   installStubKobato({
     'admin.cache.getStats': () => ({}),

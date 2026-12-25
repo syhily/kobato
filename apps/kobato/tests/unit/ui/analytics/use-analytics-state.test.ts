@@ -1,46 +1,27 @@
-import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
+// @vitest-environment jsdom
+import type { DateRange } from '@kobato/api/floor/utils/date-range'
 
 import { PRESET_KEYS, computeDateRange } from '@kobato/api/floor/utils/date-range'
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { renderHook } from '@tests/utils/hook'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderHookInDataRouter } from '@tests/utils/data-router'
+import { act } from 'react'
+import { describe, expect, it } from 'vitest'
 
 import { buildAnalyticsInput, useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 
-const mock = vi.hoisted(() => ({
-  setSearchParams:
-    vi.fn<(update: (prev: URLSearchParams) => URLSearchParams, options?: { replace?: boolean }) => void>(),
-  useSearchParams: vi.fn(),
-}))
-
-mock.useSearchParams.mockImplementation(() => [new URLSearchParams(), mock.setSearchParams])
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
+function hookInRouter(initialSearch = '') {
+  const path = `/admin/analytics${initialSearch === '' ? '' : `?${initialSearch}`}`
+  const h = renderHookInDataRouter(() => useAnalyticsState(), { initialPath: path })
   return {
-    ...actual,
-    useSearchParams: mock.useSearchParams,
+    get state() {
+      return h.result.current
+    },
+    router: h.router,
   }
-})
-
-function withParams(init: string | Record<string, string>) {
-  mock.useSearchParams.mockReturnValueOnce([new URLSearchParams(init), mock.setSearchParams])
-}
-
-function applyUpdater(call = 0, prev: URLSearchParams = new URLSearchParams()): URLSearchParams {
-  const [updater] = mock.setSearchParams.mock.calls[call]
-  return updater(prev)
 }
 
 describe('ui/admin/analytics/useAnalyticsState', () => {
-  beforeEach(() => {
-    mock.setSearchParams.mockClear()
-    mock.useSearchParams.mockClear()
-    mock.useSearchParams.mockImplementation(() => [new URLSearchParams(), mock.setSearchParams])
-  })
-
   it('defaults to the last-7d preset, no filters, trend view and visits metric', () => {
-    const state = renderHook(() => useAnalyticsState())
+    const { state } = hookInRouter()
     expect(state.preset).toBe('last-7d')
     expect(state.filters).toEqual({})
     expect(state.viewMode).toBe('trend')
@@ -48,154 +29,134 @@ describe('ui/admin/analytics/useAnalyticsState', () => {
   })
 
   it('computes a default range from the last-7d preset when no params are set', () => {
-    const { range } = renderHook(() => useAnalyticsState())
+    const { range } = hookInRouter().state
     const expectedSpan = computeDateRange('last-7d')
     expect(range.endAt - range.startAt).toBe(expectedSpan.endAt - expectedSpan.startAt)
   })
 
   it('parses a recognised preset param and falls back to last-7d for unknown ones', () => {
-    withParams({ preset: 'today' })
-    expect(renderHook(() => useAnalyticsState()).preset).toBe('today')
-    withParams({ preset: 'bogus' })
-    expect(renderHook(() => useAnalyticsState()).preset).toBe('last-7d')
+    expect(hookInRouter('preset=today').state.preset).toBe('today')
+    expect(hookInRouter('preset=bogus').state.preset).toBe('last-7d')
   })
 
   it('parses explicit startAt/endAt over the preset-derived range', () => {
-    withParams({ startAt: '1000', endAt: '2000' })
-    expect(renderHook(() => useAnalyticsState()).range).toEqual({ startAt: 1000, endAt: 2000 })
+    expect(hookInRouter('startAt=1000&endAt=2000').state.range).toEqual({ startAt: 1000, endAt: 2000 })
   })
 
   it('marks an explicit startAt/endAt pair as a custom range (null preset)', () => {
-    withParams({ startAt: '1000', endAt: '2000' })
-    expect(renderHook(() => useAnalyticsState()).preset).toBeNull()
-    withParams({ startAt: '2000', endAt: '1000' })
-    expect(renderHook(() => useAnalyticsState()).preset).toBe('last-7d')
+    expect(hookInRouter('startAt=1000&endAt=2000').state.preset).toBeNull()
+    expect(hookInRouter('startAt=2000&endAt=1000').state.preset).toBe('last-7d')
   })
 
   it('falls back to the preset range when startAt/endAt are invalid', () => {
-    withParams({ startAt: '2000', endAt: '1000' })
-    const { range } = renderHook(() => useAnalyticsState())
+    const { range } = hookInRouter('startAt=2000&endAt=1000').state
     const expectedSpan = computeDateRange('last-7d')
     expect(range.endAt - range.startAt).toBe(expectedSpan.endAt - expectedSpan.startAt)
   })
 
   it('parses per-dimension filter params', () => {
-    withParams({ country: 'CN', browser: 'Chrome' })
-    const { filters } = renderHook(() => useAnalyticsState())
-    expect(filters).toEqual({ country: 'CN', browser: 'Chrome' })
+    expect(hookInRouter('country=CN&browser=Chrome').state.filters).toEqual({ country: 'CN', browser: 'Chrome' })
   })
 
   it('ignores the removed legacy filters JSON blob', () => {
-    withParams({ filters: JSON.stringify({ country: 'CN' }) })
-    const { filters } = renderHook(() => useAnalyticsState())
-    expect(filters).toEqual({})
+    expect(hookInRouter(`filters=${encodeURIComponent(JSON.stringify({ country: 'CN' }))}`).state.filters).toEqual({})
   })
 
   it('parses the view and metric params', () => {
-    withParams({ view: 'heatmap', metric: 'visitors' })
-    const state = renderHook(() => useAnalyticsState())
+    const state = hookInRouter('view=heatmap&metric=visitors').state
     expect(state.viewMode).toBe('heatmap')
     expect(state.heatmapMetric).toBe('visitors')
   })
 
   it('parses includeUnknown only for the literal true', () => {
-    expect(renderHook(() => useAnalyticsState()).includeUnknown).toBe(false)
-    withParams({ includeUnknown: 'true' })
-    expect(renderHook(() => useAnalyticsState()).includeUnknown).toBe(true)
-    withParams({ includeUnknown: 'bogus' })
-    expect(renderHook(() => useAnalyticsState()).includeUnknown).toBe(false)
+    expect(hookInRouter().state.includeUnknown).toBe(false)
+    expect(hookInRouter('includeUnknown=true').state.includeUnknown).toBe(true)
+    expect(hookInRouter('includeUnknown=bogus').state.includeUnknown).toBe(false)
   })
 
-  it('setIncludeUnknown writes the param and deletes it for the default', () => {
-    const { setIncludeUnknown } = renderHook(() => useAnalyticsState())
-    setIncludeUnknown(true)
-    expect(applyUpdater(0).get('includeUnknown')).toBe('true')
-    mock.setSearchParams.mockClear()
-    const { setIncludeUnknown: setAgain } = renderHook(() => useAnalyticsState())
-    setAgain(false)
-    expect(applyUpdater(0, new URLSearchParams({ includeUnknown: 'true' })).get('includeUnknown')).toBeNull()
+  it('setIncludeUnknown writes the param and deletes it for the default', async () => {
+    const on = hookInRouter()
+    await act(async () => on.state.setIncludeUnknown(true))
+    expect(new URLSearchParams(on.router.state.location.search).get('includeUnknown')).toBe('true')
+
+    const off = hookInRouter('includeUnknown=true')
+    await act(async () => off.state.setIncludeUnknown(false))
+    expect(new URLSearchParams(off.router.state.location.search).get('includeUnknown')).toBeNull()
   })
 
   it('ignores unknown view/metric values', () => {
-    withParams({ view: 'bogus', metric: 'bogus' })
-    const state = renderHook(() => useAnalyticsState())
+    const state = hookInRouter('view=bogus&metric=bogus').state
     expect(state.viewMode).toBe('trend')
     expect(state.heatmapMetric).toBe('visits')
   })
 
-  it('setPreset writes the preset and clears the explicit range', () => {
-    const { setPreset } = renderHook(() => useAnalyticsState())
-    setPreset(testFixture<PresetKey>('last-30d'))
-    expect(mock.setSearchParams).toHaveBeenCalledTimes(1)
-    const [, options] = mock.setSearchParams.mock.calls[0]
-    expect(options).toEqual({ replace: true })
-    const next = applyUpdater(0, new URLSearchParams({ startAt: '1000', endAt: '2000' }))
+  it('setPreset writes the preset and clears the explicit range', async () => {
+    const h = hookInRouter('startAt=1000&endAt=2000')
+    await act(async () => h.state.setPreset('last-30d'))
+    const next = new URLSearchParams(h.router.state.location.search)
     expect(next.get('preset')).toBe('last-30d')
     expect(next.get('startAt')).toBeNull()
     expect(next.get('endAt')).toBeNull()
   })
 
-  it('setRange writes startAt/endAt and clears the preset', () => {
-    const { setRange } = renderHook(() => useAnalyticsState())
+  it('setRange writes startAt/endAt and clears the preset', async () => {
+    const h = hookInRouter('preset=today')
     const range: DateRange = { startAt: 5, endAt: 99 }
-    setRange(range)
-    const next = applyUpdater(0, new URLSearchParams({ preset: 'today' }))
+    await act(async () => h.state.setRange(range))
+    const next = new URLSearchParams(h.router.state.location.search)
     expect(next.get('startAt')).toBe('5')
     expect(next.get('endAt')).toBe('99')
     expect(next.get('preset')).toBeNull()
   })
 
-  it('setFilter writes the per-dimension param and drops the legacy blob', () => {
-    withParams({ filters: JSON.stringify({ country: 'CN' }) })
-    const { setFilter } = renderHook(() => useAnalyticsState())
-    setFilter('browser', 'Chrome')
-    const next = applyUpdater()
+  it('setFilter writes the per-dimension param and drops the legacy blob', async () => {
+    const h = hookInRouter(`filters=${encodeURIComponent(JSON.stringify({ country: 'CN' }))}`)
+    await act(async () => h.state.setFilter('browser', 'Chrome'))
+    const next = new URLSearchParams(h.router.state.location.search)
     expect(next.get('filters')).toBeNull()
     expect(next.get('browser')).toBe('Chrome')
   })
 
-  it('clearFilter removes a single dimension param and keeps the rest', () => {
-    withParams({ country: 'CN', browser: 'Chrome' })
-    const { clearFilter } = renderHook(() => useAnalyticsState())
-    clearFilter('country')
-    const next = applyUpdater(0, new URLSearchParams({ country: 'CN', browser: 'Chrome' }))
+  it('clearFilter removes a single dimension param and keeps the rest', async () => {
+    const h = hookInRouter('country=CN&browser=Chrome')
+    await act(async () => h.state.clearFilter('country'))
+    const next = new URLSearchParams(h.router.state.location.search)
     expect(next.get('country')).toBeNull()
     expect(next.get('browser')).toBe('Chrome')
   })
 
-  it('clearAllFilters deletes every dimension param and the legacy blob', () => {
-    const { clearAllFilters } = renderHook(() => useAnalyticsState())
-    clearAllFilters()
-    const next = applyUpdater(0, new URLSearchParams({ country: 'CN', filters: '{"os":"iOS"}', preset: 'today' }))
+  it('clearAllFilters deletes every dimension param and the legacy blob', async () => {
+    const h = hookInRouter('country=CN&filters=%7B%22os%22%3A%22iOS%22%7D&preset=today')
+    await act(async () => h.state.clearAllFilters())
+    const next = new URLSearchParams(h.router.state.location.search)
     expect(next.get('country')).toBeNull()
     expect(next.get('filters')).toBeNull()
     expect(next.get('preset')).toBe('today')
   })
 
-  it('setViewMode writes heatmap and deletes the param for the trend default', () => {
-    const { setViewMode } = renderHook(() => useAnalyticsState())
-    setViewMode('heatmap')
-    expect(applyUpdater(0).get('view')).toBe('heatmap')
-    mock.setSearchParams.mockClear()
-    const { setViewMode: setAgain } = renderHook(() => useAnalyticsState())
-    setAgain('trend')
-    expect(applyUpdater(0, new URLSearchParams({ view: 'heatmap' })).get('view')).toBeNull()
+  it('setViewMode writes heatmap and deletes the param for the trend default', async () => {
+    const on = hookInRouter()
+    await act(async () => on.state.setViewMode('heatmap'))
+    expect(new URLSearchParams(on.router.state.location.search).get('view')).toBe('heatmap')
+
+    const off = hookInRouter('view=heatmap')
+    await act(async () => off.state.setViewMode('trend'))
+    expect(new URLSearchParams(off.router.state.location.search).get('view')).toBeNull()
   })
 
-  it('setHeatmapMetric writes visitors and deletes the param for the visits default', () => {
-    const { setHeatmapMetric } = renderHook(() => useAnalyticsState())
-    setHeatmapMetric('visitors')
-    expect(applyUpdater(0).get('metric')).toBe('visitors')
-    mock.setSearchParams.mockClear()
-    const { setHeatmapMetric: setAgain } = renderHook(() => useAnalyticsState())
-    setAgain('visits')
-    expect(applyUpdater(0, new URLSearchParams({ metric: 'visitors' })).get('metric')).toBeNull()
+  it('setHeatmapMetric writes visitors and deletes the param for the visits default', async () => {
+    const on = hookInRouter()
+    await act(async () => on.state.setHeatmapMetric('visitors'))
+    expect(new URLSearchParams(on.router.state.location.search).get('metric')).toBe('visitors')
+
+    const off = hookInRouter('metric=visitors')
+    await act(async () => off.state.setHeatmapMetric('visits'))
+    expect(new URLSearchParams(off.router.state.location.search).get('metric')).toBeNull()
   })
 
   it('exposes a stable surface across every PRESET_KEYS preset', () => {
     for (const preset of PRESET_KEYS) {
-      withParams({ preset })
-      expect(renderHook(() => useAnalyticsState()).preset).toBe(preset)
+      expect(hookInRouter(`preset=${preset}`).state.preset).toBe(preset)
     }
   })
 })

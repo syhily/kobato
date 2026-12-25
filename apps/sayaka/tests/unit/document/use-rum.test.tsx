@@ -1,9 +1,11 @@
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
+import type { ReactNode } from 'react'
 
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { renderHook, waitFor } from '@testing-library/react'
+import { renderHook as rtlRenderHook, waitFor, type RenderHookOptions } from '@testing-library/react'
 // @vitest-environment jsdom
-import { StrictMode } from 'react'
+import { StrictMode, act } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RumConsent } from '@/rum/rum-consent'
@@ -16,17 +18,40 @@ const rum = vi.hoisted(() => ({
   suspendRum: vi.fn(),
 }))
 
-const matches = vi.hoisted(() => ({ current: [] as Array<Record<string, unknown>> }))
-
-vi.mock('react-router', () => ({
-  useMatches: () => matches.current,
-}))
-
 vi.mock('@/rum/openobserve-rum', () => ({
   startRum: rum.startRum,
   stopRum: rum.stopRum,
   suspendRum: rum.suspendRum,
 }))
+
+function Probe({ bootstrap }: { bootstrap: FrontendRumBootstrap | null }) {
+  useRum(bootstrap)
+  return null
+}
+
+function RouterWrapper({ children }: { children: ReactNode }) {
+  const router = createMemoryRouter(
+    [{ id: 'routes/public/post/detail', path: '/posts/:slug', element: <>{children}</> }],
+    {
+      initialEntries: ['/posts/secret-slug'],
+    },
+  )
+  return <RouterProvider router={router} />
+}
+
+function renderHook<Result, Props>(callback: (props: Props) => Result, options?: RenderHookOptions<Props>) {
+  const ExtraWrapper = options?.wrapper
+  const Wrapper = ExtraWrapper
+    ? function Combined({ children }: { children: React.ReactNode }) {
+        return (
+          <RouterWrapper>
+            <ExtraWrapper>{children}</ExtraWrapper>
+          </RouterWrapper>
+        )
+      }
+    : RouterWrapper
+  return rtlRenderHook(callback, { ...options, wrapper: Wrapper })
+}
 
 const BOOTSTRAP: FrontendRumBootstrap = {
   applicationId: 'kobato-dev',
@@ -52,10 +77,6 @@ beforeEach(() => {
   rum.startRum.mockClear()
   rum.stopRum.mockClear()
   rum.suspendRum.mockClear()
-  matches.current = [
-    { id: 'root', pathname: '/' },
-    { id: 'routes/public/post/detail', pathname: '/posts/secret-slug', params: { slug: 'secret-slug' } },
-  ]
   stubPolicy()
 })
 
@@ -213,14 +234,26 @@ describe('useRum', () => {
   })
 
   it('does not revoke or suspend on a valid route change', async () => {
-    const { rerender } = renderHook<unknown, { bootstrap: FrontendRumBootstrap | null }>(
-      ({ bootstrap }) => useRum(bootstrap),
-      { initialProps: { bootstrap: BOOTSTRAP } },
+    const router = createMemoryRouter(
+      [
+        { id: 'routes/public/post/detail', path: '/posts/:slug', element: <Probe bootstrap={BOOTSTRAP} /> },
+        { id: 'routes/public/home', path: '/', element: <Probe bootstrap={BOOTSTRAP} /> },
+      ],
+      { initialEntries: ['/posts/secret-slug'] },
     )
-    await waitFor(() => expect(rum.startRum).toHaveBeenCalledOnce())
+    function RouterShell() {
+      return <RouterProvider router={router} />
+    }
+    rtlRenderHook(() => null, { wrapper: RouterShell })
+    await waitFor(() => expect(rum.startRum).toHaveBeenCalledTimes(1))
+    expect(rum.startRum).toHaveBeenLastCalledWith(
+      BOOTSTRAP,
+      expect.objectContaining({ id: 'routes/public/post/detail' }),
+    )
 
-    matches.current = [{ id: 'routes/public/home', pathname: '/' }]
-    rerender({ bootstrap: BOOTSTRAP })
+    await act(async () => {
+      await router.navigate('/')
+    })
 
     await waitFor(() => expect(rum.startRum).toHaveBeenCalledTimes(2))
     expect(rum.startRum).toHaveBeenLastCalledWith(BOOTSTRAP, { id: 'routes/public/home', template: '/' })

@@ -1,7 +1,3 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('sonner', async (importOriginal) => importOriginal<typeof import('sonner')>())
-
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/sdk/document/ui/avatar'
 import { Badge } from '@kobato/sdk/document/ui/badge'
 import { Button } from '@kobato/sdk/document/ui/button'
@@ -72,6 +68,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/sdk/document/u
 import { Textarea } from '@kobato/sdk/document/ui/textarea'
 import { Tooltip } from '@kobato/sdk/document/ui/tooltip'
 import { renderToHtml } from '@tests/utils/render'
+import { describe, expect, it } from 'vitest'
 
 import {
   Sidebar,

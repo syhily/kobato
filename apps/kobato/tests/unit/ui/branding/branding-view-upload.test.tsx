@@ -4,7 +4,7 @@ import type { UploadState } from '@kobato/sdk/browser/resumable-upload'
 import type { Mock } from 'vitest'
 
 import { fireEvent, screen } from '@testing-library/react'
-import { renderWithI18n } from '@tests/utils/i18n-render'
+import { renderInDataRouter } from '@tests/utils/data-router'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -33,16 +33,6 @@ const hookMock = vi.hoisted(() => {
     discard: vi.fn(),
   }
   return state
-})
-
-const revalidate = vi.hoisted(() => vi.fn())
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate, state: 'idle' }),
-  }
 })
 
 const useFileUploadMod = await import('@/ui/design/lib/use-file-upload')
@@ -113,7 +103,7 @@ beforeEach(() => {
 
 describe('BrandingView upload wiring', () => {
   it('hands each branding slot the shared tus options', () => {
-    renderWithI18n(<BrandingView branding={null} />)
+    renderInDataRouter(<BrandingView branding={null} />)
     const expectations = [
       { slot: 'faviconSvg', accept: ['.svg'], maxBytes: 50 * 1024 },
       { slot: 'logoSvg', accept: ['.svg'], maxBytes: 100 * 1024 },
@@ -137,7 +127,7 @@ describe('BrandingView upload wiring', () => {
   })
 
   it('passes the file facts and slot through admin.uploads.create', async () => {
-    renderWithI18n(<BrandingView branding={null} />)
+    renderInDataRouter(<BrandingView branding={null} />)
     const file = new File([new Uint8Array(8)], 'logo.svg', { type: 'image/svg+xml' })
     await optionsForSlot('logoSvg').create?.(file, { slot: 'logoSvg' }, new AbortController().signal)
     expect(seam.callsFor('admin.uploads.create')).toEqual([
@@ -150,13 +140,13 @@ describe('BrandingView upload wiring', () => {
   })
 
   it('completes through admin.branding.upload with the upload id', async () => {
-    renderWithI18n(<BrandingView branding={null} />)
+    renderInDataRouter(<BrandingView branding={null} />)
     await optionsForSlot('logoSvg').complete?.(TICKET_ID, { slot: 'logoSvg' })
     expect(seam.callsFor('admin.branding.upload')).toEqual([{ uploadId: TICKET_ID }])
   })
 
   it('sends the selected file through the choreography', () => {
-    renderWithI18n(<BrandingView branding={null} />)
+    renderInDataRouter(<BrandingView branding={null} />)
     const file = new File([new Uint8Array(8)], 'logo.svg', { type: 'image/svg+xml' })
     fireEvent.change(screen.getByLabelText('选择 Logo SVG（浅色主题）'), { target: { files: [file] } })
     expect(hookMock.upload).toHaveBeenCalledWith(file)

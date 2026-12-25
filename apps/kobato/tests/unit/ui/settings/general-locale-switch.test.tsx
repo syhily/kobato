@@ -14,13 +14,12 @@ import {
   type SettingsCommitCall,
   type SettingsUpdateStub,
 } from '@tests/utils/stub-settings-update'
-import { toast } from 'sonner'
+import { clearTestToasts, toastSnapshots } from '@tests/utils/toast-probe'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GeneralForm } from '@/ui/settings/general/GeneralForm'
 import { SettingsFlushProvider } from '@/ui/settings/shell/SettingsFlushProvider'
 import { SettingsPanel } from '@/ui/settings/shell/SettingsPanel'
-const toastMock = vi.mocked(toast)
 
 const SITE_IDENTITY = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
 const reload = vi.fn()
@@ -84,7 +83,7 @@ function localeCommits(): Array<Record<string, unknown>> {
 
 beforeEach(() => {
   stub = installSettingsUpdateStub({ answer: echoCommit })
-  toastMock.error.mockReset()
+  clearTestToasts()
   reload.mockReset()
   Object.defineProperty(window.location, 'reload', { configurable: true, writable: true, value: reload })
 })
@@ -122,7 +121,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
     setInput('general-title', 'Unsaved Title')
     await pickLocale('English (United States)')
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(localeCommits()).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
@@ -137,7 +136,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
 
     await pickLocale('English (United States)')
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
     expect(localeCommits()).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
     expect(testFixture<HTMLInputElement>(document.getElementById('general-title')).value).toBe('')
@@ -178,7 +177,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
 
     fireEvent.change(title, { target: { value: '' } })
     fireEvent.blur(title)
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
     expect(title.value).toBe('')
     expect(document.body.textContent).toContain('请填写站点标题')
 

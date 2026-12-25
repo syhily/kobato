@@ -1,20 +1,12 @@
 import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
 import { typedQueryMocks } from '@tests/utils/query-mocks'
-import { renderToHtml, stableHtml } from '@tests/utils/render'
-import { describe, expect, it, vi } from 'vitest'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
+import { describe, expect, it } from 'vitest'
 
 import { StorageCards } from '@/ui/settings/storage/StorageCards'
 
 typedQueryMocks()
-
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate: vi.fn(), state: 'idle' }),
-  }
-})
 
 function buildAssets(overrides: Partial<AssetsLoaderShape['storage']> = {}): AssetsLoaderShape {
   return {
@@ -53,7 +45,7 @@ function buildAssets(overrides: Partial<AssetsLoaderShape['storage']> = {}): Ass
 
 describe('snapshot: StorageCards', () => {
   it('renders status, domain and editable S3 cards when S3 is not configured', () => {
-    const html = stableHtml(renderToHtml(<StorageCards assets={buildAssets()} />))
+    const html = stableHtml(renderInRouter(<StorageCards assets={buildAssets()} />))
     expect(html).toContain('当前存储')
     expect(html).toContain('本地文件系统')
     expect(html).toContain('迁移存储…')
@@ -65,7 +57,7 @@ describe('snapshot: StorageCards', () => {
 
   it('locks the structural S3 fields once enabled but keeps credentials editable', () => {
     const html = stableHtml(
-      renderToHtml(
+      renderInRouter(
         <StorageCards
           assets={buildAssets({
             enabled: true,

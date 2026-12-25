@@ -16,17 +16,11 @@ import { ORPCError } from '@orpc/server'
 import { act } from '@testing-library/react'
 import { renderHookWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato } from '@tests/utils/stub-kobato'
+import { activeToasts } from '@tests/utils/toast-probe'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { pageEditorFileUploader } from '@/ui/editor/page-editor-upload'
-
-const toastMock = vi.mocked(toast)
-
-vi.mock('sonner', () => {
-  const toast = Object.assign(vi.fn(), { error: vi.fn(), warning: vi.fn(), success: vi.fn() })
-  return { toast, Toaster: () => null }
-})
 
 vi.mock('@kobato/sdk/browser/resumable-upload', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@kobato/sdk/browser/resumable-upload')>()
@@ -61,7 +55,7 @@ function makeTicket(): UploadTicket {
 
 beforeEach(() => {
   createResumableUploadMock.mockClear()
-  toastMock.error.mockClear()
+  toast.dismiss()
   installStubKobato({
     'admin.uploads.create': () => makeTicket(),
     'admin.images.upload': () => ({ image: { id: 'img_1', storagePath: 'objects/abc.png' } }),
@@ -224,7 +218,7 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     expect(result.current.errors).toHaveLength(1)
     expect(result.current.errors?.[0]?.message).toBe('image rejected')
     expect(completeCalls).toBe(1)
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(activeToasts().filter((t) => t.type === 'error')).toHaveLength(0)
   })
 
   it('collects one error for the failed file and none for the succeeded one', async () => {
@@ -264,7 +258,7 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     expect(result.current.errors?.[0]?.message).toBe('second rejected')
     expect(result.current.isLoading).toBe(false)
     expect(completeCalls).toBe(2)
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(activeToasts().filter((t) => t.type === 'error')).toHaveLength(0)
   })
 
   it('reports no error for a cancelled run', async () => {
@@ -287,7 +281,7 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     expect(result.current.isLoading).toBe(false)
     expect(result.current.errors).toEqual([])
     expect(result.current.progress).toBe(0)
-    expect(toastMock.error).not.toHaveBeenCalled()
+    expect(activeToasts().filter((t) => t.type === 'error')).toHaveLength(0)
     expect(await promise).toBeUndefined()
   })
 

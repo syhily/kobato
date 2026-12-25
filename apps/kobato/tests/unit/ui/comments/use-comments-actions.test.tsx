@@ -12,16 +12,15 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { MemoryRouter } from 'react-router'
-import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { buildCommentFilterCodec } = await import('@/ui/comments/filter-fields')
+import { clearTestToasts, toastSnapshots } from '@tests/utils/toast-probe'
+
 import type { AdminCommentsPage, CommentIntents } from '@/ui/comments/use-comments-controller'
 
 const { useCommentsController } = await import('@/ui/comments/use-comments-controller')
 const { useListPage } = await import('@/ui/design/lib/use-list-page')
-
-const toastMock = vi.mocked(toast)
 
 let approveAnswer: () => unknown
 let deleteAnswer: () => unknown
@@ -96,7 +95,7 @@ beforeEach(() => {
   approveAnswer = () => undefined
   deleteAnswer = () => undefined
   resolveDeletionAnswer = () => undefined
-  toastMock.error.mockClear()
+  clearTestToasts()
   Object.defineProperty(window, 'scrollTo', { value: vi.fn(), writable: true, configurable: true })
 })
 
@@ -193,7 +192,11 @@ describe('useCommentsController comment actions — confirm choreography', () =>
     }
     await act(async () => result.current.confirm?.onConfirm())
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('处理删除申请失败', { description: 'boom' }))
+    await waitFor(() =>
+      expect(toastSnapshots('error')).toContainEqual(
+        expect.objectContaining({ title: '处理删除申请失败', description: 'boom' }),
+      ),
+    )
     expect(result.current.comments).toHaveLength(1)
     expect(result.current.comments[0]?.deleteRequestedAt).not.toBeNull()
   })

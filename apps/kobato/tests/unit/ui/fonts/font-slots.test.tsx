@@ -3,7 +3,6 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
-import type { Mock } from 'vitest'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
@@ -11,29 +10,23 @@ import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { installStubKobato } from '@tests/utils/stub-kobato'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const settingsState = vi.hoisted(() => {
-  const state: { fonts: FontsSettings | undefined; revalidate: Mock } = { fonts: undefined, revalidate: vi.fn() }
-  return state
-})
+const settingsState: { fonts: FontsSettings | undefined } = { fonts: undefined }
 
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router')
-  return {
-    ...actual,
-    useRevalidator: () => ({ revalidate: settingsState.revalidate }),
-  }
-})
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
-
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { toast } from 'sonner'
-const toastMock = vi.mocked(toast)
+
+afterEach(() => {
+  toast.dismiss()
+})
+
+function toastErrors() {
+  return activeToasts().filter((t) => t.type === 'error')
+}
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { activeToasts } from '@tests/utils/toast-probe'
 
 import { type SlotState, slotsReducer, useFontSlotsController } from '@/ui/fonts/font-slots'
 
@@ -126,7 +119,11 @@ describe('useFontSlotsController', () => {
         settingsState.fonts === undefined ? undefined : { ...TEST_BLOG_SETTINGS_BUNDLE, fonts: settingsState.fonts }
       return (
         <QueryClientProvider client={client}>
-          <BlogSettingsProvider value={bundle}>{wrapWithI18n(children)}</BlogSettingsProvider>
+          <BlogSettingsProvider value={bundle}>
+            <RouterProvider
+              router={createMemoryRouter([{ path: '*', element: wrapWithI18n(children) }], { initialEntries: ['/'] })}
+            />
+          </BlogSettingsProvider>
         </QueryClientProvider>
       )
     }
@@ -134,6 +131,7 @@ describe('useFontSlotsController', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    toast.dismiss()
     settingsState.fonts = undefined
   })
 
@@ -209,7 +207,7 @@ describe('useFontSlotsController', () => {
     await act(async () => {
       rejectSetSlot(new ORPCError('INTERNAL_SERVER_ERROR', { message: 'boom', data: { descriptor } }))
     })
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('槽位更新失败', expect.anything()))
+    await waitFor(() => expect(toastErrors().some((t) => t.title === '槽位更新失败')).toBe(true))
 
     settingsState.fonts = makeFonts({ global: ['a'] })
     rerender()
@@ -274,7 +272,7 @@ describe('useFontSlotsController', () => {
     await act(async () => {
       rejecters[0](new ORPCError('INTERNAL_SERVER_ERROR', { message: 'boom', data: { descriptor } }))
     })
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('槽位更新失败', expect.anything()))
+    await waitFor(() => expect(toastErrors().some((t) => t.title === '槽位更新失败')).toBe(true))
 
     await act(async () => {
       result.current.remove('global', 'a')
@@ -310,7 +308,7 @@ describe('useFontSlotsController', () => {
     act(() => {
       result.current.moveToSlot('a', 'global', undefined)
     })
-    expect(toastMock.error).toHaveBeenCalledWith('该字体已在目标槽位中')
+    expect(toastErrors().some((t) => t.title === '该字体已在目标槽位中')).toBe(true)
     expect(stub.callsFor('admin.fonts.setSlot')).toHaveLength(0)
     expect(result.current.slots.global).toEqual(['a'])
   })
@@ -322,7 +320,7 @@ describe('useFontSlotsController', () => {
     act(() => {
       result.current.moveToSlot('9', 'global', undefined)
     })
-    expect(toastMock.error).toHaveBeenCalledWith('每个槽位最多 8 个字体')
+    expect(toastErrors().some((t) => t.title === '每个槽位最多 8 个字体')).toBe(true)
     expect(stub.callsFor('admin.fonts.setSlot')).toHaveLength(0)
   })
 

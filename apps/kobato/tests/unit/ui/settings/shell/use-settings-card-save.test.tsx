@@ -16,13 +16,12 @@ import {
 function renderUi(ui: ReactElement) {
   return render(<QueryClientProvider client={testQueryClient}>{wrapWithI18n(ui)}</QueryClientProvider>)
 }
+import { clearTestToasts, toastSnapshots } from '@tests/utils/toast-probe'
 import { useWatch } from 'react-hook-form'
-import { toast } from 'sonner'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import z from 'zod'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-const toastMock = vi.mocked(toast)
 
 type Source = NonNullable<typeof TEST_BLOG_SETTINGS_BUNDLE.siteIdentity>
 const BASE: Source = structuredClone(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!)
@@ -71,7 +70,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   beforeEach(() => {
     stub = installSettingsUpdateStub()
-    toastMock.error.mockReset()
+    clearTestToasts()
   })
 
   it('stays clean after saving a value the schema trims — no repeat PATCH on later flushes', async () => {
@@ -118,8 +117,8 @@ describe('useSettingsCard — schema-aware save baseline', () => {
     fireEvent.change(input, { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'save' }))
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
-    expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '请填写站点标题' }])
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
+    expect(toastSnapshots('error')[0]).toMatchObject({ title: '设置未保存', description: '请填写站点标题' })
     expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('')
     expect(screen.getByTestId('error')).toHaveTextContent('请填写站点标题')
@@ -142,7 +141,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
     fireEvent.change(input, { target: { value: 'A' } })
     fireEvent.blur(input)
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
     expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('A')
     expect(screen.getByTestId('error')).toHaveTextContent('太短')
@@ -172,8 +171,11 @@ describe('useSettingsCard — schema-aware save baseline', () => {
     fireEvent.change(input, { target: { value: 'bad' } })
     fireEvent.click(screen.getByRole('button', { name: 'save' }))
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
-    expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '开启 S3 上传时「Bucket」必填' }])
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
+    expect(toastSnapshots('error')[0]).toMatchObject({
+      title: '设置未保存',
+      description: '开启 S3 上传时「Bucket」必填',
+    })
     expect(input).toHaveValue('bad')
   })
 
@@ -201,8 +203,8 @@ describe('useSettingsCard — schema-aware save baseline', () => {
     fireEvent.change(input, { target: { value: 'abcdef' } })
     fireEvent.click(screen.getByRole('button', { name: 'save' }))
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
-    expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '字符串长度最多 5 个字符' }])
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
+    expect(toastSnapshots('error')[0]).toMatchObject({ title: '设置未保存', description: '字符串长度最多 5 个字符' })
     expect(input).toHaveValue('abcdef')
   })
 })
@@ -242,7 +244,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
 
   beforeEach(() => {
     stub = installSettingsUpdateStub()
-    toastMock.error.mockReset()
+    clearTestToasts()
   })
 
   it('a switch save commits ONLY its own field — a sibling’s half-typed text never rides along', async () => {
@@ -306,8 +308,8 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
     fireEvent.change(input, { target: { value: 'Half typed' } })
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
-    expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '当前不允许开启' }])
+    await waitFor(() => expect(toastSnapshots('error')).toHaveLength(1))
+    expect(toastSnapshots('error')[0]).toMatchObject({ title: '设置未保存', description: '当前不允许开启' })
     expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('Half typed')
   })
@@ -501,7 +503,7 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
 
   beforeEach(() => {
     stub = installSettingsUpdateStub()
-    toastMock.error.mockReset()
+    clearTestToasts()
   })
 
   it('resolves true for a clean card without posting', async () => {
@@ -593,7 +595,7 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
     await waitFor(() => expect(results).toEqual([false]))
     expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('A')
-    expect(toastMock.error).toHaveBeenCalledOnce()
+    expect(toastSnapshots('error')).toHaveLength(1)
   })
 
   it('reports false on a rejected commit and leaves the card dirty for a retry', async () => {
