@@ -54,7 +54,7 @@ export function Button({
         ${color === 'white' ? 'bg-white text-black border border-grey-300 hover:bg-grey-100' : ''}
         ${color === 'grey' ? 'bg-grey-200 text-grey-700 hover:bg-grey-300 dark:bg-grey-800 dark:text-grey-300 dark:hover:bg-grey-700' : ''}
         ${color === 'black' ? 'bg-black text-white' : ''}
-        ${color === 'accent' ? 'bg-accent text-white' : ''}
+        ${color === 'accent' ? 'bg-editor-accent text-white' : ''}
         ${width === 'full' ? 'w-full' : ''}
         ${className ?? ''}
     `

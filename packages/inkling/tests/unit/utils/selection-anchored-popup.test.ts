@@ -34,8 +34,8 @@ describe('popupMaxHeightBudget', () => {
   })
 
   it('single-sources the CSS-side max height', () => {
-    const themeCss = fs.readFileSync(path.resolve(__dirname, '../../../src/styles/theme.css'), 'utf-8')
-    expect(themeCss).toContain(`--max-height-popup-list: ${POPUP_LIST_MAX_HEIGHT_VH}vh`)
+    const themeCss = fs.readFileSync(path.resolve(__dirname, '../../../src/styles/tokens.css'), 'utf-8')
+    expect(themeCss).toContain(`--ik-max-height-popup-list: ${POPUP_LIST_MAX_HEIGHT_VH}vh`)
   })
 })
 

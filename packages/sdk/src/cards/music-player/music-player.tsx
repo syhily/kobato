@@ -29,7 +29,10 @@ export function MusicPlayerCard({ name, artist, url, cover, lrc, className }: Mu
 
   return (
     <div
-      className={cn('not-typeset overflow-hidden rounded-md border border-line-muted bg-canvas select-none', className)}
+      className={cn(
+        'not-typeset overflow-hidden rounded-md border border-border-strong bg-canvas select-none',
+        className,
+      )}
     >
       <div className="flex items-center gap-3 p-3">
         <button
@@ -67,8 +70,8 @@ export function MusicPlayerCard({ name, artist, url, cover, lrc, className }: Mu
         </button>
 
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium text-ink-1">{name}</div>
-          <div className="truncate text-xs text-ink-3">{artist}</div>
+          <div className="truncate text-sm font-medium text-foreground">{name}</div>
+          <div className="truncate text-xs text-subtle-foreground">{artist}</div>
         </div>
 
         {hasLrc ? (
@@ -78,7 +81,7 @@ export function MusicPlayerCard({ name, artist, url, cover, lrc, className }: Mu
             aria-pressed={lyricsOpen}
             className={cn(
               'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors',
-              lyricsOpen ? 'text-brand' : 'text-ink-3 hover:text-ink-1',
+              lyricsOpen ? 'text-primary' : 'text-subtle-foreground hover:text-foreground',
             )}
             onClick={(event) => {
               event.stopPropagation()
@@ -94,7 +97,7 @@ export function MusicPlayerCard({ name, artist, url, cover, lrc, className }: Mu
           <button
             type="button"
             aria-label={playback.muted ? t('public.music.unmute') : t('public.music.mute')}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-md text-ink-3 transition-colors hover:text-ink-1"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-md text-subtle-foreground transition-colors hover:text-foreground"
             onClick={(event) => {
               event.stopPropagation()
               playback.toggleMuted()
@@ -126,7 +129,7 @@ export function MusicPlayerCard({ name, artist, url, cover, lrc, className }: Mu
         </div>
       </div>
 
-      <div className="flex items-center gap-2 px-3 pb-1 text-xs text-ink-4 tabular-nums">
+      <div className="flex items-center gap-2 px-3 pb-1 text-xs text-muted-foreground tabular-nums">
         <span className="w-9 shrink-0 whitespace-nowrap">{formatAudioDuration(playback.currentTime)}</span>
         <ScrubBar
           ariaLabel={t('public.music.progress')}

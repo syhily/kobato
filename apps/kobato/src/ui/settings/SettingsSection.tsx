@@ -32,7 +32,10 @@ export function SettingsRow({ label, htmlFor, labelTooltip, hint, error, childre
   const renderedChildren = typeof children === 'function' ? children(controlProps) : children
 
   return (
-    <Field data-invalid={error ? true : undefined} orientation="settings-row">
+    <Field
+      data-invalid={error ? true : undefined}
+      className="flex-col gap-2 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start sm:gap-4 [&>*]:w-full [&>.sr-only]:w-auto"
+    >
       <div className="flex items-center gap-1.5 sm:pt-2">
         <Label htmlFor={htmlFor}>{label}</Label>
         {labelTooltip ? <SettingsHintTooltip content={labelTooltip} /> : null}

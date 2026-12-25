@@ -48,11 +48,11 @@ function WindowEditCell({
           <button
             type="button"
             className={cn(
-              'flex h-7 items-center justify-between gap-1 rounded-md border border-line-muted bg-transparent px-2 text-xs shadow-xs transition-interactive outline-none',
+              'flex h-7 items-center justify-between gap-1 rounded-md border border-border-strong bg-transparent px-2 text-xs shadow-xs transition-interactive outline-none',
               'focus-visible:border-ring focus-visible:shadow-focus',
             )}
           >
-            <span className="min-w-3ch">
+            <span className="min-w-[3ch]">
               {matchedOption === undefined
                 ? t('admin.settings.rateLimit.seconds', { seconds: currentValue })
                 : t(matchedOption.labelId)}
@@ -61,7 +61,7 @@ function WindowEditCell({
           </button>
         }
       />
-      <PopoverContent width="md" padding="comfortable" align="start">
+      <PopoverContent align="start" className="w-52 p-2">
         <div className="flex flex-col gap-2">
           <SettingsInput
             flushOnBlur={flushOnBlur}
@@ -168,7 +168,7 @@ function BucketRow({
                 </button>
               }
             />
-            <PopoverContent side="top" width="hint" padding="hint" size="sm">
+            <PopoverContent side="top" className="w-max max-w-xs px-3 py-2 text-xs">
               {t(BUCKET_META[bucketKey].descriptionId)}
             </PopoverContent>
           </Popover>
@@ -177,10 +177,10 @@ function BucketRow({
       <TableCell>
         <WindowEditCell bucketKey={bucketKey} form={form} flushOnBlur={flushOnBlur} />
       </TableCell>
-      <TableCell align="right">
+      <TableCell className="text-right">
         <AttemptsEditCell bucketKey={bucketKey} form={form} flushOnBlur={flushOnBlur} />
       </TableCell>
-      <TableCell align="right">
+      <TableCell className="text-right">
         <button
           type="button"
           onClick={resetToDefaults}
@@ -220,7 +220,7 @@ function BucketTable({
             <div className="min-w-31">{t('admin.settings.rateLimit.table.scenario')}</div>
           </TableHead>
           <TableHead>{t('admin.settings.rateLimit.table.window')}</TableHead>
-          <TableHead align="right">{t('admin.settings.rateLimit.table.maxAttempts')}</TableHead>
+          <TableHead className="text-right">{t('admin.settings.rateLimit.table.maxAttempts')}</TableHead>
           <TableHead />
         </TableRow>
       </TableHeader>

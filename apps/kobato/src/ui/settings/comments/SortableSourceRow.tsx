@@ -8,7 +8,7 @@ import { AVATAR_SOURCE_LABEL_IDS } from '@/ui/settings/comments/model'
 
 export function SortableSourceRow({ source }: { source: AvatarSource }) {
   const { t } = useI18n()
-  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({ id: source })
+  const { setNodeRef, motion, isDragging, dragHandleProps } = useSortableRow({ id: source })
   const style: { [key: `--${string}`]: string | undefined } = {
     '--sortable-transform': motion.transform,
     '--sortable-transition': motion.transition,
@@ -16,9 +16,12 @@ export function SortableSourceRow({ source }: { source: AvatarSource }) {
   return (
     <div
       ref={setNodeRef}
-      {...motionProps}
       style={style}
-      className={cn('flex items-center gap-3 rounded-xl border bg-muted/30 p-3', isDragging && 'opacity-50')}
+      className={cn(
+        'sortable-motion',
+        'flex items-center gap-3 rounded-xl border bg-muted/30 p-3',
+        isDragging && 'opacity-50',
+      )}
     >
       <SortableDragHandle {...dragHandleProps} />
       <span className="flex-1 text-sm">{t(AVATAR_SOURCE_LABEL_IDS[source])}</span>

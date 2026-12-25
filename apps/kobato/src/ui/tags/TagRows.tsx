@@ -7,6 +7,7 @@ import { SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { memo } from 'react'
 import { Link } from 'react-router'
 
+import { rowActionButtonClass, rowActionDangerButtonClass } from '@/ui/design/components/list/row-action-class'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 
 interface TagRowProps {
@@ -20,13 +21,13 @@ export const TagRow = memo(function TagRow({ tag, disabled, onEdit, onDelete }: 
   const { t } = useI18n()
   return (
     <TableRow>
-      <TableCell padding="tall">
+      <TableCell className="py-5">
         <span>{tag.name}</span>
       </TableCell>
-      <TableCell padding="tall">
+      <TableCell className="py-5">
         <span className="text-sm text-muted-foreground">{tag.slug}</span>
       </TableCell>
-      <TableCell padding="tall">
+      <TableCell className="py-5">
         <Link
           to={`/admin/posts?tag=${encodeURIComponent(tag.name)}`}
           className="text-sm text-muted-foreground hover:text-foreground"
@@ -34,13 +35,13 @@ export const TagRow = memo(function TagRow({ tag, disabled, onEdit, onDelete }: 
           {t('admin.categories.postCount', { count: tag.postCount })}
         </Link>
       </TableCell>
-      <TableCell padding="tallEnd" align="right">
+      <TableCell className="py-5 pr-4 text-right">
         <div className="flex justify-end gap-1">
           <button
             type="button"
+            className={rowActionButtonClass}
             onClick={onEdit}
             disabled={disabled}
-            className="inline-flex h-sidebar-item w-admin-col-narrow shrink-0 items-center justify-center rounded-xl border border-line-muted text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             title={t('common.action.edit')}
             aria-label={t('admin.tags.row.edit', { name: tag.name })}
           >
@@ -48,9 +49,9 @@ export const TagRow = memo(function TagRow({ tag, disabled, onEdit, onDelete }: 
           </button>
           <button
             type="button"
+            className={rowActionDangerButtonClass}
             onClick={onDelete}
             disabled={disabled}
-            className="inline-flex h-sidebar-item w-admin-col-narrow shrink-0 items-center justify-center rounded-xl border border-line-muted text-muted-foreground transition-colors hover:border-destructive/30 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
             title={t('common.action.delete')}
             aria-label={t('admin.tags.row.delete', { name: tag.name })}
           >
@@ -67,9 +68,9 @@ export function TagsSkeleton() {
     <>
       {skeletonKeys(6).map((key) => (
         <TableRow key={key}>
-          <TableCell padding="tall" colSpan={3}>
+          <TableCell className="py-5" colSpan={3}>
             <div className="h-4 w-1/3">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
           </TableCell>
         </TableRow>

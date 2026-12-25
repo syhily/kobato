@@ -31,11 +31,7 @@ export function MySessionRow({ item, submitting, onRevoke, dateFormat, config }:
         <div className="flex flex-wrap items-center gap-2">
           <MonitorIcon className="size-4 text-muted-foreground" />
           <span className="text-sm font-medium">{label}</span>
-          {item.isCurrent && (
-            <Badge variant="success" soft>
-              {t('admin.sessions.current')}
-            </Badge>
-          )}
+          {item.isCurrent && <Badge variant="success-soft">{t('admin.sessions.current')}</Badge>}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="break-all text-muted-foreground">{maskIp(item.ip) || '—'}</span>

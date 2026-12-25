@@ -49,7 +49,7 @@ describe('snapshot: comment HTML', () => {
         />
       </Leaf>,
     )
-    expect(html).toMatch(/<span class="[^"]*\bleading-badge\b[^"]*\btext-badge\b[^"]*\bfont-bold\b/u)
+    expect(html).toMatch(/<span class="[^"]*\bleading-badge\b[^"]*\btext-nano\b[^"]*\bfont-bold\b/u)
     expect(html).toContain('--badge-fg:#151b2b')
     expect(html).not.toMatch(/<div[^>]*\bleading-badge\b/u)
     expect(html).not.toContain('comment-author-badge')

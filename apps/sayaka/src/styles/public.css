@@ -1,13 +1,79 @@
 @layer theme, base, inkling, components, utilities;
 @import 'tailwindcss' source(none);
-@import '../ui/design/styles/tokens.css';
-@import '../../../../packages/sdk/src/styles/typeset.css';
+@import '@kobato/sdk/styles/theme.css';
+@import '@kobato/sdk/styles/typeset.css';
 @import '@kobato/sdk/styles/cards.css';
 @import '@kobato/sdk/styles/document.css';
-@import '../ui/styles/public.css';
 @import './cursors.css';
 
-@source '../routes';
 @source '../root.tsx';
+@source '../routes';
 @source '../document';
 @source '../rum';
+@source '../ui';
+
+@utility transition-comment-footer {
+  transition-property: color, background-color, border-color;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility text-shadow-brand-glow {
+  text-shadow: var(--primary) 1px 0 4px;
+}
+
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-start) 0%,
+    var(--skeleton-end) 50%,
+    var(--skeleton-start) 100%
+  );
+  background-size: 200% 100%;
+}
+
+@layer base {
+  .medium-zoom-overlay,
+  .medium-zoom-image--opened {
+    z-index: var(--z-index-tooltip);
+  }
+}
+
+@layer components {
+  .footnote-preview::after {
+    position: absolute;
+    left: var(--footnote-arrow-x, 50%);
+    width: 0;
+    height: 0;
+    margin-left: -6px;
+    content: '';
+    border-style: solid;
+  }
+
+  .footnote-preview[data-side='top']::after {
+    bottom: -6px;
+    border-width: 6px 6px 0;
+    border-color: var(--canvas) transparent transparent;
+  }
+
+  .footnote-preview[data-side='bottom']::after {
+    top: -6px;
+    border-width: 0 6px 6px;
+    border-color: transparent transparent var(--canvas);
+  }
+
+  .comment-body.active {
+    animation: comment-flash 1.5s ease-out forwards;
+    border-radius: var(--radius-sm);
+  }
+
+  @keyframes comment-flash {
+    0%,
+    40% {
+      background-color: color-mix(in oklab, var(--primary) 16%, transparent);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+}

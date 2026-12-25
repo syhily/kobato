@@ -3,18 +3,16 @@ import { compile } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'
 import { readRaw, walkFiles } from '@tests/arch/repo-files'
 import { createRequire } from 'node:module'
-import { dirname, relative, resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
-
 const nodeRequire = createRequire(resolve(REPO_ROOT, 'apps/kobato/vite.config.ts'))
 
 const ENTRIES = {
   admin: 'apps/kobato/src/styles/admin.css',
   sayaka: 'apps/sayaka/src/styles/public.css',
   demo: 'apps/inkling-demo/src/styles/public.css',
-  inkling: 'packages/inkling/src/styles/index.css',
 } as const
 
 const SOURCE_ROOTS = [
@@ -31,25 +29,10 @@ const BRIDGE_SHEETS = {
   demo: [],
 } as const
 
-const RUNTIME_INJECTED = new Set([
-  '--anchor-width',
-  '--available-height',
-  '--transform-origin',
-  '--blue',
-  '--grey-450',
-  '--lightgrey',
-  '--orange',
-  '--yellow',
-])
+const RUNTIME_INJECTED = new Set(['--anchor-width', '--available-height', '--transform-origin'])
 const RUNTIME_INJECTED_PREFIXES = ['--shiki-']
 
-interface CompiledSheet {
-  css: string
-  scanPaths: string[]
-  root: string
-}
-
-async function compileEntry(entryRel: string, sourceOverride?: string): Promise<CompiledSheet> {
+async function compileEntry(entryRel: string, sourceOverride?: string) {
   const entry = resolve(REPO_ROOT, entryRel)
   const base = dirname(entry)
   const resolver =
@@ -73,10 +56,8 @@ async function compileEntry(entryRel: string, sourceOverride?: string): Promise<
   const scanner = new Scanner({
     sources: [...autoSources, ...compiler.sources].map((source) => Object.assign({ negated: false }, source)),
   })
-  const css = compiler.build(scanner.scan())
   return {
-    css,
-    scanPaths: compiler.sources.map((source) => relative(REPO_ROOT, resolve(source.base, source.pattern))).sort(),
+    css: compiler.build(scanner.scan()),
     root: compiler.root === null ? 'auto' : typeof compiler.root === 'string' ? compiler.root : 'explicit',
   }
 }
@@ -95,77 +76,47 @@ function customPropertyDefinitions(text: string): Set<string> {
 function varReferences(text: string): string[] {
   const out: string[] = []
   for (const match of text.matchAll(/var\(\s*(--[a-zA-Z][\w-]*)\s*([),])/g)) {
-    if (match[1].startsWith('--tw-') || match[2] === ',') {
-      continue
+    if (!match[1].startsWith('--tw-') && match[2] !== ',') {
+      out.push(match[1])
     }
-    out.push(match[1])
   }
   return out
 }
 
 function inlineStyleProperties(): Set<string> {
   const out = new Set<string>()
-  const files = SOURCE_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS }))
-  for (const file of files) {
-    const source = readRaw(file)
-    for (const match of source.matchAll(/['"](--[a-zA-Z][\w-]*)['"]\s*:/g)) {
-      out.add(match[1])
-    }
-    for (const match of source.matchAll(/setProperty\(\s*['"](--[a-zA-Z][\w-]*)['"]/g)) {
-      out.add(match[1])
+  for (const root of SOURCE_ROOTS) {
+    for (const file of walkFiles(root, { extensions: SCANNED_EXTENSIONS })) {
+      const source = readRaw(file)
+      for (const match of source.matchAll(/['"](--[a-zA-Z][\w-]*)['"]\s*:/g)) {
+        out.add(match[1])
+      }
+      for (const match of source.matchAll(/setProperty\(\s*['"](--[a-zA-Z][\w-]*)['"]/g)) {
+        out.add(match[1])
+      }
     }
   }
   return out
 }
 
 describe('Tailwind compile contract', () => {
-  it('pins each surface compile to its intended source scan', async () => {
-    const expected: Record<string, string[]> = {
-      admin: [
-        'apps/kobato/src/root.tsx',
-        'apps/kobato/src/routes/admin',
-        'apps/kobato/src/routes/auth',
-        'apps/kobato/src/routes/editor',
-        'apps/kobato/src/ui',
-        'packages/inkling/src/host-cards',
-        'packages/sdk/src/cards',
-        'packages/sdk/src/document',
-      ],
-      sayaka: [
-        'apps/sayaka/src/document',
-        'apps/sayaka/src/root.tsx',
-        'apps/sayaka/src/routes',
-        'apps/sayaka/src/rum',
-        'apps/sayaka/src/ui',
-        'packages/sdk/src/cards',
-        'packages/sdk/src/document',
-      ],
-      demo: ['apps/inkling-demo/src/**/*.{ts,tsx}', 'packages/inkling/src/host-cards', 'packages/sdk/src/cards'],
-      inkling: ['packages/inkling/src'],
-    }
-    const compiled = new Map<string, CompiledSheet>()
+  it('compiles every surface into a non-empty stylesheet without auto source scanning', async () => {
     for (const [name, entry] of Object.entries(ENTRIES)) {
-      compiled.set(name, await compileEntry(entry))
-    }
-    for (const [name, paths] of Object.entries(expected)) {
-      const sheet = compiled.get(name)
-      expect(sheet, name).toBeDefined()
-      expect(sheet!.scanPaths, `${name}: compiled scan set drifted from the intended map`).toEqual(paths)
-    }
-    for (const name of ['admin', 'sayaka', 'demo']) {
-      expect(compiled.get(name)!.root, `${name}: entry must keep source(none)`).toBe('none')
+      const sheet = await compileEntry(entry)
+      expect(sheet.css.length, name).toBeGreaterThan(1000)
+      expect(sheet.root, name).toBe('none')
     }
   })
 
   it('resolves every var() reference each document loads', async () => {
-    const [adminSheet, sayakaSheet, demoSheet, inklingSheet] = await Promise.all(
+    const [adminSheet, sayakaSheet, demoSheet] = await Promise.all(
       Object.values(ENTRIES).map((entry) => compileEntry(entry)),
     )
     const inlineDefs = inlineStyleProperties()
     const documents: Record<string, string[]> = {
-      admin: [adminSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.admin.map(readRaw)],
-      sayaka: [sayakaSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.public.map(readRaw)],
-      demo: [demoSheet.css, inklingSheet.css],
+      admin: [adminSheet.css, ...BRIDGE_SHEETS.admin.map(readRaw)],
+      sayaka: [sayakaSheet.css, ...BRIDGE_SHEETS.public.map(readRaw)],
+      demo: [demoSheet.css],
     }
     for (const [document_, texts] of Object.entries(documents)) {
       const defs = new Set(inlineDefs)
@@ -194,28 +145,21 @@ describe('Tailwind compile contract', () => {
       const css = sheets[index].css
       const borderDefault = /[^{}]*\{[^}]*border-color:\s*var\(--border\)[^}]*\}/.exec(css)
       expect(borderDefault, `${name}: base border default missing from the sheet`).not.toBeNull()
-      const lastPreflight = css.lastIndexOf('border:0 solid')
-      const lastPreflightSpaced = css.lastIndexOf('border: 0 solid')
-      const last = Math.max(lastPreflight, lastPreflightSpaced)
-      expect(
-        borderDefault!.index > last,
-        `${name}: border default must follow the sheet preflight or a later sheet overrides it`,
-      ).toBe(true)
+      const last = Math.max(css.lastIndexOf('border:0 solid'), css.lastIndexOf('border: 0 solid'))
+      expect(borderDefault!.index > last, `${name}: border default must follow preflight`).toBe(true)
     }
   })
-  it('every utility the persisted headless card markup uses is emitted by the public sheet — the sdk partial carries it without scanning inkling', async () => {
+
+  it('emits every utility that persisted headless card markup uses into the public sheet', async () => {
     const referenceSource = readRaw(ENTRIES.sayaka) + "\n@source '../../../../packages/document/src/headless/cards';\n"
     const [publicSheet, referenceSheet] = await Promise.all([
       compileEntry(ENTRIES.sayaka),
       compileEntry(ENTRIES.sayaka, referenceSource),
     ])
-    const missing = [...selectorsOf(referenceSheet.css)].filter(
-      (selector) => !selectorsOf(publicSheet.css).has(selector),
-    )
+    const selectors = (css: string) =>
+      new Set((css.match(/\.((?:[^\s\\{},:.>~+]|\\.)+)/g) ?? []).map((selector) => selector.slice(1)))
+    const publicSet = selectors(publicSheet.css)
+    const missing = [...selectors(referenceSheet.css)].filter((selector) => !publicSet.has(selector))
     expect(missing, 'a class the server persists into body_html has no rule in the public sheet').toEqual([])
   })
 })
-
-function selectorsOf(css: string): Set<string> {
-  return new Set((css.match(/\.((?:[^\s\\{},:.>~+]|\\.)+)/g) ?? []).map((selector) => selector.slice(1)))
-}

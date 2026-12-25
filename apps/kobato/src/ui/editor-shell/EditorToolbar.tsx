@@ -145,7 +145,6 @@ export function EditorToolbar({ mode, entityLabelId, listPath, publicPath, analy
           }
           aria-pressed={state.metaOpen}
           aria-label={t('admin.editor.toolbar.metaToggleAria', { entity })}
-          framed={state.metaOpen}
         >
           <SlidersHorizontalIcon />
           <span className="sr-only sm:not-sr-only">{t('admin.editor.toolbar.metadata')}</span>

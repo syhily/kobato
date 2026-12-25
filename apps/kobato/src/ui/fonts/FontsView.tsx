@@ -148,7 +148,7 @@ export function FontsView() {
       </AdminListPage.Header>
       <AdminListPage.Body>
         <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragEnd={handleDragEnd}>
-          <div className="grid gap-6 lg:grid-cols-split-even">
+          <div className="grid gap-6 lg:grid-cols-2">
             <LibrarySection fonts={fonts} onDelete={onDelete} loading={listQuery.isLoading} />
             <SlotAssignmentSection fonts={fonts} slots={slotsController.slots} onRemove={slotsController.remove} />
           </div>
@@ -343,7 +343,7 @@ function SlotFontRow({
   onRemove: (slot: FontSlot, fontId: string) => void
 }) {
   const { t } = useI18n()
-  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({
+  const { setNodeRef, motion, isDragging, dragHandleProps } = useSortableRow({
     id: slotItemId(slot, font.id),
     data: { type: 'slotItem', slot, fontId: font.id } satisfies SlotItemDragData,
   })
@@ -354,9 +354,9 @@ function SlotFontRow({
   return (
     <li
       ref={setNodeRef}
-      {...motionProps}
       style={style}
       className={cn(
+        'sortable-motion',
         'flex items-center gap-2 rounded-md border bg-card p-2 text-sm transition-colors',
         isDragging ? 'opacity-50' : 'hover:bg-muted/50',
       )}

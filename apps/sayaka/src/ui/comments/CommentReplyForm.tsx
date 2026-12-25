@@ -18,6 +18,7 @@ import { type FocusEvent, type SyntheticEvent, useRef, useState } from 'react'
 
 import { readFormString } from '@/lib/form-data'
 import { useCommentGuest } from '@/ui/comments/use-comment-guest'
+import { PublicButton } from '@/ui/design/components/PublicButton'
 interface CommentReplyFormProps {
   commentKey: string
   user?: CommentFormUser
@@ -138,7 +139,7 @@ export function CommentReplyForm({
       <form ref={formRef} id="commentForm" className="flex flex-1" onSubmit={handleSubmit}>
         <div
           className={cn(
-            'relative mr-comment-avatar-gap flex size-10 shrink-0 items-center justify-center rounded-full leading-none font-semibold whitespace-nowrap max-md:mr-2.5 max-md:size-7',
+            'relative mr-3.75 flex size-10 shrink-0 items-center justify-center rounded-full leading-none font-semibold whitespace-nowrap max-md:mr-2.5 max-md:size-7',
             isGuestMode && 'group/guest-avatar cursor-pointer',
           )}
           onClick={isGuestMode ? clearGuestProfile : undefined}
@@ -183,20 +184,20 @@ export function CommentReplyForm({
           />
           {!admin && <CommentFormHoneypot />}
           {!!submitError && (
-            <div className="mb-2 text-xs text-alert" role="alert" aria-live="assertive">
+            <div className="mb-2 text-xs text-destructive" role="alert" aria-live="assertive">
               {submitError}
             </div>
           )}
           <div className="flex justify-end gap-2">
             {replyToId !== 0 && (
-              <Button
-                variant="light"
+              <PublicButton
+                tone="surface"
                 id="cancel-comment-reply-link"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={onCancel}
               >
                 {t('public.comments.cancelReply')}
-              </Button>
+              </PublicButton>
             )}
             <Button
               name="submit"
@@ -221,10 +222,10 @@ interface ReplyOverlayProps {
 }
 
 const replyingToOverlayClass = cn(
-  'pointer-events-none absolute inset-x-3 top-reply-top z-2',
+  'pointer-events-none absolute inset-x-3 top-[0.4rem] z-2',
   'flex items-center gap-1',
-  'rounded-sm bg-brand/5 px-2 py-0.5',
-  'text-sm text-ink-2/95 opacity-60',
+  'rounded-sm bg-primary/5 px-2 py-0.5',
+  'text-sm text-body-foreground/95 opacity-60',
   'truncate',
 )
 
@@ -240,7 +241,7 @@ function ReplyOverlay({ authorName, originalContent }: ReplyOverlayProps) {
 
 function CommentFormHoneypot() {
   return (
-    <div className="absolute left-offscreen size-px overflow-hidden" aria-hidden="true">
+    <div className="absolute -left-2500 size-px overflow-hidden" aria-hidden="true">
       <label htmlFor="comment-subtitle">Subtitle</label>
       <input
         id="comment-subtitle"
@@ -288,8 +289,8 @@ function CommentFormFields({ user, guestProfile, commentKey, replyToId, onEmailB
             {t('public.comments.name')}
           </label>
           <Input
+            className="border-border bg-canvas"
             id="comment-name"
-            variant="canvas-line"
             placeholder={t('public.comments.name')}
             name="name"
             type="text"
@@ -313,8 +314,8 @@ function CommentFormFields({ user, guestProfile, commentKey, replyToId, onEmailB
             {t('public.comments.email')}
           </label>
           <Input
+            className="border-border bg-canvas"
             id="comment-email"
-            variant="canvas-line"
             name="email"
             placeholder={t('public.comments.email')}
             type="email"
@@ -348,8 +349,8 @@ function CommentFormFields({ user, guestProfile, commentKey, replyToId, onEmailB
             {t('public.comments.website')}
           </label>
           <Input
+            className="border-border bg-canvas"
             id="comment-url"
-            variant="canvas-line"
             placeholder={t('public.comments.website')}
             name="link"
             type="url"

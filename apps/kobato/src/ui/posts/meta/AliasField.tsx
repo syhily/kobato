@@ -46,7 +46,7 @@ export function AliasField({ values, onChange, disabled }: AliasFieldProps) {
       <Label>{t('admin.posts.meta.alias')}</Label>
       <div className="flex flex-wrap gap-1.5">
         {values.map((alias) => (
-          <Badge key={alias} variant="outline" removable>
+          <Badge key={alias} variant="outline" className="py-0.5 pr-1 pl-2">
             {alias}
             <button
               type="button"

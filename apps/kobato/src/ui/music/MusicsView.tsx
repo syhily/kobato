@@ -3,6 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import {
   DropdownMenu,
@@ -140,7 +141,7 @@ export function MusicsView() {
             onClick={() => {
               void navigate('/admin/library/music/add')
             }}
-            className="flex shrink-0 items-center gap-2 rounded-full bg-surface-dim px-3 py-2.5 text-sm font-medium text-ink-1 transition-colors hover:bg-surface sm:px-5"
+            className="flex shrink-0 items-center gap-2 rounded-full bg-surface-dim px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface sm:px-5"
             aria-label={t('admin.musics.add')}
           >
             <Plus className="size-4" />
@@ -153,7 +154,7 @@ export function MusicsView() {
                 render={
                   <button
                     type="button"
-                    className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-ink-1 transition-colors hover:bg-surface sm:px-4"
+                    className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface sm:px-4"
                     aria-label={t('admin.musics.sort')}
                   >
                     <SortIcon sortBy={sortBy} sortOrder={sortOrder} />
@@ -161,16 +162,16 @@ export function MusicsView() {
                   </button>
                 }
               />
-              <DropdownMenuContent width="sm">
+              <DropdownMenuContent className="w-40">
                 {sortLabelEntries().map(([key, label]) => (
                   <DropdownMenuItem
+                    className={cn(sortBy === key ? '' : 'text-subtle-foreground')}
                     key={key}
                     onClick={() => handleSortChange(key)}
-                    tone={sortBy === key ? undefined : 'muted'}
                   >
                     <span>{t(label)}</span>
                     {sortBy === key && (
-                      <span className="ml-auto text-ink-4">
+                      <span className="ml-auto text-muted-foreground">
                         {sortOrder === 'asc' ? t('admin.sessions.sortAsc') : t('admin.sessions.sortDesc')}
                       </span>
                     )}
@@ -178,11 +179,11 @@ export function MusicsView() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <div className="h-5 w-px bg-line-muted" />
+            <div className="h-5 w-px bg-border-strong" />
             <button
               type="button"
               onClick={() => setSortOrder((order) => (order === 'asc' ? 'desc' : 'asc'))}
-              className="px-3 py-2.5 text-sm text-ink-4 transition-colors hover:bg-surface hover:text-ink-1 sm:px-4"
+              className="px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground sm:px-4"
             >
               {sortOrder === 'asc' ? t('admin.sessions.sortAsc') : t('admin.sessions.sortDesc')}
             </button>
@@ -195,14 +196,14 @@ export function MusicsView() {
               setQ(qInput)
             }}
           >
-            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-4" />
+            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
               value={qInput}
               onChange={(e) => setQInput(e.target.value)}
               placeholder={t('admin.musics.searchPlaceholder')}
               aria-label={t('admin.musics.searchAria')}
-              className="h-10 w-full rounded-full bg-surface-dim py-2 pr-4 pl-10 text-sm text-ink-1 transition-colors outline-none placeholder:text-ink-4 focus:bg-surface sm:w-64"
+              className="h-10 w-full rounded-full bg-surface-dim py-2 pr-4 pl-10 text-sm text-foreground transition-colors outline-none placeholder:text-muted-foreground focus:bg-surface sm:w-64"
             />
           </form>
         </div>

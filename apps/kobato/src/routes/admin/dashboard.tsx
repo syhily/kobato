@@ -148,7 +148,7 @@ export default function DashboardRoute() {
         <QuickActions />
       </div>
       {isAdmin && visitSummary !== null && (
-        <div className="grid gap-4 lg:grid-cols-split-2-3">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <VisitSummaryCard summary={visitSummary} weeklyTrend={weeklyTrend} />
           {pendingModeration !== null && (
             <PendingModerationPanel initial={pendingModeration} emptyStateLineId={emptyStateLineId} />

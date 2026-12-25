@@ -29,7 +29,7 @@ function SettingsNavItem({ id, label, icon: Icon, keywords }: SectionNavItem) {
         onClick={() => scrollToSection(id)}
         className={cn(
           'mt-px flex h-9 w-full cursor-pointer items-center rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors',
-          'focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 focus-visible:outline-hidden',
+          'focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:outline-hidden',
           isCurrent ? 'bg-foreground/10 text-foreground' : 'text-foreground/70 hover:bg-foreground/5',
         )}
         {...props}

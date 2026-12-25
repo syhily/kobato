@@ -129,7 +129,7 @@ export function EditorScreen<
   }
 
   return (
-    <div className="flex min-h-admin-content-min flex-col gap-0 p-2 md:gap-4 md:p-4">
+    <div className="flex min-h-[calc(100vh-4rem)] flex-col gap-0 p-2 md:gap-4 md:p-4">
       <EditorToolbar
         mode={mode}
         entityLabelId={adapter.entityLabelId}
@@ -161,7 +161,7 @@ export function EditorScreen<
             onBodyChange={state.setBody}
             disabled={state.toolbar.isPending}
             header={
-              <div className="mx-auto w-full max-w-editor-article px-4 pt-8">
+              <div className="mx-auto w-full max-w-185 px-4 pt-8">
                 <TitleSlugStrip
                   entityLabelId={adapter.entityLabelId}
                   title={state.meta.title}

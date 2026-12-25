@@ -63,11 +63,11 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
   const handleCancelDelete = () => cancelDelete.mutate({ commentId: comment.id })
 
   return (
-    <div className="flex flex-1 items-center gap-2 text-xs text-ink-4">
+    <div className="flex flex-1 items-center gap-2 text-xs text-muted-foreground">
       <time>{formatLocalDate(comment.createAt, 'yyyy-MM-dd HH:mm', siteIdentity)}</time>
       <button
         type="button"
-        className={cn(commentFooterButtonClass, 'hover:text-brand')}
+        className={cn(commentFooterButtonClass, 'hover:text-primary')}
         onMouseDown={(event) => event.preventDefault()}
         onClick={handleReply}
       >
@@ -76,7 +76,7 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
       {(identity.admin || flags.isMine) && (
         <button
           type="button"
-          className={cn(commentFooterButtonClass, 'hover:text-alert')}
+          className={cn(commentFooterButtonClass, 'hover:text-destructive')}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onEditAdmin}
         >
@@ -86,7 +86,7 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
       {showOwnAffordances && !flags.hasPendingDelete && (
         <button
           type="button"
-          className={cn(commentFooterButtonClass, 'hover:text-alert')}
+          className={cn(commentFooterButtonClass, 'hover:text-destructive')}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onEditOwn}
           disabled={ownEditDisabled}
@@ -98,7 +98,7 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
         (flags.hasPendingDelete ? (
           <button
             type="button"
-            className={cn(commentFooterButtonClass, 'hover:text-brand')}
+            className={cn(commentFooterButtonClass, 'hover:text-primary')}
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleCancelDelete}
             disabled={deleteToggleDisabled}
@@ -111,7 +111,7 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
               render={
                 <button
                   type="button"
-                  className={cn(commentFooterButtonClass, 'hover:text-alert')}
+                  className={cn(commentFooterButtonClass, 'hover:text-destructive')}
                   onMouseDown={(event) => event.preventDefault()}
                   disabled={deleteToggleDisabled}
                 >
@@ -151,7 +151,7 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
               render={
                 <button
                   type="button"
-                  className={cn(commentFooterButtonClass, 'text-alert')}
+                  className={cn(commentFooterButtonClass, 'text-destructive')}
                   onMouseDown={(event) => event.preventDefault()}
                   disabled={remove.isPending}
                 >

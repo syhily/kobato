@@ -13,7 +13,7 @@ import {
 type TooltipPlacement = 'top' | 'left'
 
 const PUBLIC_BASE_CLASS =
-  'pointer-events-none relative w-max max-w-tooltip rounded-xs bg-canvas px-2.5 py-1.5 text-admin-sm leading-tooltip text-ink-1 shadow-tooltip'
+  'pointer-events-none relative w-max max-w-tooltip rounded-xs bg-canvas px-2.5 py-1.5 text-caption leading-tooltip text-foreground shadow-tooltip'
 
 const ARROW_CLASS =
   'before:absolute before:size-0 before:border-solid' +
@@ -54,10 +54,10 @@ function TooltipRoot({ children, placement = 'top' }: TooltipRootProps) {
 const tooltipTriggerVariants = cva('', {
   variants: {
     variant: {
-      hint: 'cursor-help truncate text-left text-admin-sm text-muted-foreground hover:text-foreground focus-visible:rounded-sm focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      hint: 'cursor-help truncate text-left text-caption text-muted-foreground hover:text-foreground focus-visible:rounded-sm focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       icon: 'inline-flex cursor-help text-muted-foreground transition-colors hover:text-foreground',
       'widget-title':
-        'relative border-t-2 border-widget-border px-0 py-5 text-base text-brand before:absolute before:-top-0.5 before:left-0 before:h-0.5 before:w-8 before:bg-brand before:content-empty',
+        'relative border-t-2 border-input px-0 py-5 text-base text-primary before:absolute before:-top-0.5 before:left-0 before:h-0.5 before:w-8 before:bg-primary before:content-empty',
     },
   },
 })
@@ -105,7 +105,7 @@ function TooltipContent({ children }: TooltipContentProps) {
   }
   return (
     <BaseTooltip.Portal>
-      <BaseTooltip.Positioner className="z-(--z-tooltip)" side={placement} sideOffset={8}>
+      <BaseTooltip.Positioner className="z-tooltip" side={placement} sideOffset={8}>
         <BaseTooltip.Popup className={cn(PUBLIC_BASE_CLASS, ARROW_CLASS)}>{children}</BaseTooltip.Popup>
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>

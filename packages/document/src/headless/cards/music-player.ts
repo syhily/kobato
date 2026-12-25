@@ -20,15 +20,15 @@ export const MUSIC_PLAYER_CARD_PROPERTIES = [
 ] as const satisfies readonly DecoratorNodeProperty[]
 
 export const MUSIC_PLAYER_CARD_CLASSES = {
-  wrapper: 'mt-5 mb-[1.375rem] max-w-[21.875rem] max-xl:mx-auto max-md:mx-0 max-md:mb-5 max-md:max-w-full',
-  fallback: 'not-typeset overflow-hidden rounded-md border border-line-muted bg-canvas',
+  wrapper: 'mt-5 mb-5.5 max-w-87.5 max-xl:mx-auto max-md:mx-0 max-md:mb-5 max-md:max-w-full',
+  fallback: 'not-typeset overflow-hidden rounded-md border border-border-strong bg-canvas',
   fallbackBody: 'flex items-center gap-3 p-3',
   fallbackCover: 'size-12 shrink-0 rounded-md object-cover',
   fallbackGlyph: 'flex size-12 shrink-0 items-center justify-center rounded-md bg-surface-dim text-lg',
   fallbackMeta: 'min-w-0 flex-1',
-  fallbackName: 'truncate text-sm font-medium text-ink-1',
-  fallbackArtist: 'truncate text-xs text-ink-3',
-  fallbackProgress: 'flex items-center gap-2 px-3 pb-1 text-xs text-ink-4 tabular-nums',
+  fallbackName: 'truncate text-sm font-medium text-foreground',
+  fallbackArtist: 'truncate text-xs text-subtle-foreground',
+  fallbackProgress: 'flex items-center gap-2 px-3 pb-1 text-xs text-muted-foreground tabular-nums',
   fallbackTime: 'w-9 shrink-0 whitespace-nowrap',
   fallbackTimeTotal: 'w-9 shrink-0 text-right whitespace-nowrap',
   fallbackBar: 'flex flex-1 items-center py-1.5',

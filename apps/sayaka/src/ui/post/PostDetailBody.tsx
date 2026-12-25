@@ -10,7 +10,7 @@ import { Link } from 'react-router'
 
 import { LikeShare } from '@/ui/LikeActions'
 import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'
-import { postMetaTagsClass } from '@/ui/post/postChrome'
+import { pageContainerClass, postMetaTagsClass } from '@/ui/post/postChrome'
 import { useCodeCopyButtons } from '@/ui/post/use-code-copy-buttons'
 import { useFootnotePreviews } from '@/ui/post/use-footnote-previews'
 import { useMediumZoom } from '@/ui/post/use-medium-zoom'
@@ -64,9 +64,9 @@ function PostDetailBodyContent({
 
   return (
     <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
-      <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+      <div className={pageContainerClass}>
         <div className="-mx-3 flex flex-wrap">
-          <div className="box-border w-full max-w-full min-w-0 shrink-0 px-3 xl:w-content-main">
+          <div className="box-border w-full max-w-full min-w-0 shrink-0 px-3 xl:w-[71%]">
             <div className="relative mb-5 flex min-w-0 flex-col bg-canvas p-4 wrap-break-word shadow-card md:p-8">
               <DetailBodyChrome
                 siteIdentity={config}
@@ -96,7 +96,7 @@ function PostDetailBodyContent({
                       {visibleTags.map((tag) => (
                         <Link
                           key={tag.slug}
-                          className="rounded-full bg-surface-soft px-3 py-1.5 align-middle text-badge leading-badge font-normal whitespace-nowrap text-ink-3"
+                          className="rounded-full bg-surface-soft px-3 py-1.5 align-middle text-nano leading-badge font-normal whitespace-nowrap text-subtle-foreground"
                           to={`/tags/${tag.slug}`}
                           prefetch="intent"
                         >

@@ -110,22 +110,19 @@ export function DateTimePicker({ value, onChange, disabled, id }: DateTimePicker
       <PopoverTrigger
         render={
           <Button
+            className="w-full justify-start font-normal"
             id={triggerId}
             variant="outline"
             type="button"
             disabled={disabled}
             data-empty={parsed === null}
-            width="full"
-            align="start"
-            weight="normal"
-            mutedWhenEmpty
           >
             <CalendarIcon className="mr-2" />
             {display}
           </Button>
         }
       />
-      <PopoverContent align="start" width="auto" padding="none" clip>
+      <PopoverContent className="w-auto overflow-hidden p-0" align="start">
         <div className="flex flex-col sm:flex-row">
           <Calendar
             mode="single"
@@ -199,7 +196,7 @@ function CalendarDropdown({ options, ...selectProps }: DropdownProps) {
       value={String(selectProps.value ?? '')}
       aria-label={t('common.datetime.monthYearSelector')}
       className={cn(
-        'h-8 w-auto appearance-none rounded-md border border-line-muted bg-background px-2 pr-6 text-sm shadow-sm transition-colors focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'h-8 w-auto appearance-none rounded-md border border-border-strong bg-background px-2 pr-6 text-sm shadow-sm transition-colors focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         selectProps.className,
       )}
     >
@@ -227,12 +224,12 @@ interface SlotButtonProps {
 function SlotButton({ active, onClick, disabled, children, 'aria-label': ariaLabel }: SlotButtonProps) {
   return (
     <Button
+      className="w-full"
       type="button"
       variant={active ? 'default' : 'ghost'}
       size="sm"
       onClick={onClick}
       disabled={disabled}
-      width="full"
       aria-label={ariaLabel}
     >
       {children}

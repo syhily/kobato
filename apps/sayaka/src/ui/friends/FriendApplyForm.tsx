@@ -1,12 +1,12 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Button } from '@kobato/sdk/document/ui/button'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { Textarea } from '@kobato/sdk/document/ui/textarea'
 import { useMutation } from '@tanstack/react-query'
 import { type SyntheticEvent, useCallback, useRef, useState } from 'react'
 
 import { readFormString } from '@/lib/form-data'
+import { PublicButton } from '@/ui/design/components/PublicButton'
 import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 export function FriendApplyForm() {
   const { t } = useI18n()
@@ -57,99 +57,97 @@ export function FriendApplyForm() {
 
   return (
     <div className="not-typeset mt-10 flex justify-center px-4 md:mt-8 md:px-0">
-      <Button variant="dark" size="lg" onClick={handleOpen}>
+      <PublicButton tone="dark" size="lg" onClick={handleOpen}>
         {t('public.friends.apply')}
-      </Button>
-      {open && (
-        <Popup open={open} onClose={handleClose} size="md" aria-labelledby="friend-apply-title">
-          <div className="text-center">
-            <div id="friend-apply-title" className="text-xl leading-tight font-semibold">
-              {t('public.friends.apply')}
-            </div>
-            <p className="mt-1 text-sm text-ink-3">{t('public.friends.applyHint')}</p>
+      </PublicButton>
+      <Popup open={open} onClose={handleClose} size="md" aria-labelledby="friend-apply-title">
+        <div className="text-center">
+          <div id="friend-apply-title" className="text-xl leading-tight font-semibold">
+            {t('public.friends.apply')}
           </div>
-          {submitted ? (
-            <p role="status" className="mt-6 text-center text-sm text-ink-3">
-              {t('public.friends.submitted')}
-            </p>
-          ) : (
-            <form ref={formRef} onSubmit={handleSubmit} className="relative mt-5 flex flex-col gap-3">
-              <label htmlFor="friend-apply-website" className="sr-only">
-                {t('public.friends.siteName')}
-              </label>
-              <Input
-                id="friend-apply-website"
-                variant="canvas"
-                placeholder={t('public.friends.siteName')}
-                name="website"
-                type="text"
-                autoComplete="organization"
-                maxLength={80}
-                required
-              />
-              <label htmlFor="friend-apply-homepage" className="sr-only">
-                {t('public.friends.homepage')}
-              </label>
-              <Input
-                id="friend-apply-homepage"
-                variant="canvas"
-                placeholder={t('public.friends.homepage')}
-                name="homepage"
-                type="url"
-                autoComplete="url"
-                required
-              />
-              <label htmlFor="friend-apply-description" className="sr-only">
-                {t('public.friends.description')}
-              </label>
-              <Textarea
-                id="friend-apply-description"
-                variant="canvas"
-                placeholder={t('public.friends.descriptionPlaceholder')}
-                name="description"
-                maxLength={999}
-                rows={2}
-              />
-              <label htmlFor="friend-apply-poster" className="sr-only">
-                {t('public.friends.poster')}
-              </label>
-              <Input
-                id="friend-apply-poster"
-                variant="canvas"
-                placeholder={t('public.friends.poster')}
-                name="poster"
-                type="url"
-              />
-              <label htmlFor="friend-apply-rss" className="sr-only">
-                {t('public.friends.rss')}
-              </label>
-              <Input
-                id="friend-apply-rss"
-                variant="canvas"
-                placeholder={t('public.friends.rss')}
-                name="rssUrl"
-                type="url"
-              />
-              <FriendApplyHoneypot />
-              {!!submitError && (
-                <div className="text-xs text-alert" role="alert" aria-live="assertive">
-                  {submitError}
-                </div>
-              )}
-              <Button name="submit" type="submit" variant="dark" size="lg" block disabled={isPending}>
-                {isPending ? t('public.friends.submitting') : t('public.friends.submit')}
-              </Button>
-            </form>
-          )}
-        </Popup>
-      )}
+          <p className="mt-1 text-sm text-subtle-foreground">{t('public.friends.applyHint')}</p>
+        </div>
+        {submitted ? (
+          <p role="status" className="mt-6 text-center text-sm text-subtle-foreground">
+            {t('public.friends.submitted')}
+          </p>
+        ) : (
+          <form ref={formRef} onSubmit={handleSubmit} className="relative mt-5 flex flex-col gap-3">
+            <label htmlFor="friend-apply-website" className="sr-only">
+              {t('public.friends.siteName')}
+            </label>
+            <Input
+              id="friend-apply-website"
+              className="bg-canvas"
+              placeholder={t('public.friends.siteName')}
+              name="website"
+              type="text"
+              autoComplete="organization"
+              maxLength={80}
+              required
+            />
+            <label htmlFor="friend-apply-homepage" className="sr-only">
+              {t('public.friends.homepage')}
+            </label>
+            <Input
+              id="friend-apply-homepage"
+              className="bg-canvas"
+              placeholder={t('public.friends.homepage')}
+              name="homepage"
+              type="url"
+              autoComplete="url"
+              required
+            />
+            <label htmlFor="friend-apply-description" className="sr-only">
+              {t('public.friends.description')}
+            </label>
+            <Textarea
+              id="friend-apply-description"
+              className="bg-canvas"
+              placeholder={t('public.friends.descriptionPlaceholder')}
+              name="description"
+              maxLength={999}
+              rows={2}
+            />
+            <label htmlFor="friend-apply-poster" className="sr-only">
+              {t('public.friends.poster')}
+            </label>
+            <Input
+              id="friend-apply-poster"
+              className="bg-canvas"
+              placeholder={t('public.friends.poster')}
+              name="poster"
+              type="url"
+            />
+            <label htmlFor="friend-apply-rss" className="sr-only">
+              {t('public.friends.rss')}
+            </label>
+            <Input
+              id="friend-apply-rss"
+              className="bg-canvas"
+              placeholder={t('public.friends.rss')}
+              name="rssUrl"
+              type="url"
+            />
+            <FriendApplyHoneypot />
+            {!!submitError && (
+              <div className="text-xs text-destructive" role="alert" aria-live="assertive">
+                {submitError}
+              </div>
+            )}
+            <PublicButton tone="dark" size="lg" className="w-full" name="submit" type="submit" disabled={isPending}>
+              {isPending ? t('public.friends.submitting') : t('public.friends.submit')}
+            </PublicButton>
+          </form>
+        )}
+      </Popup>
     </div>
   )
 }
 
 function FriendApplyHoneypot() {
   return (
-    <div className="absolute left-offscreen size-px overflow-hidden" aria-hidden="true">
+    <div className="absolute -left-2500 size-px overflow-hidden" aria-hidden="true">
       <label htmlFor="friend-apply-contact">Contact</label>
       <input
         id="friend-apply-contact"

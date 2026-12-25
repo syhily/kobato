@@ -22,7 +22,7 @@ export function SettingsMobileBar() {
           placeholder={t('admin.settings.shell.searchPlaceholder')}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          variant="search-plain"
+          variant="search"
           autoComplete="off"
           autoCorrect="off"
         />
@@ -46,7 +46,7 @@ export function SettingsMobileBar() {
         onClick={() => {
           void navigate(-1)
         }}
-        className="inline-flex items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-hidden"
+        className="inline-flex items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-hidden"
       >
         <XIcon className="size-6" aria-hidden="true" />
         <span className="sr-only">{t('common.action.close')}</span>

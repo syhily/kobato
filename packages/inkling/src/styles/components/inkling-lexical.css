@@ -12,10 +12,10 @@
 
 .inkling-lexical {
   > * {
-    font-size: 1.7rem;
+    font-size: 1.0625rem;
     font-weight: 400;
     letter-spacing: 0.1px;
-    color: var(--grey-900);
+    color: var(--color-grey-900);
     font-family:
       Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, 'Droid Sans', 'Helvetica Neue',
       sans-serif;
@@ -39,7 +39,7 @@
   }
 
   ::selection {
-    background: var(--grey-300);
+    background: var(--color-grey-300);
   }
 }
 
@@ -48,12 +48,12 @@
 .dark .inkling-lexical {
   &:not(.inkling-inherit-styles) {
     > * {
-      color: var(--grey-300);
+      color: var(--color-grey-300);
     }
   }
 
   ::selection {
-    background: var(--grey-900);
+    background: var(--color-grey-900);
   }
 
   .epr-structural-root {
@@ -74,24 +74,24 @@
   font-size: 0;
 
   > * {
-    font-size: 1.4rem;
+    font-size: 0.875rem;
   }
 }
 
 .inkling-lexical-caption p {
-  color: var(--grey-800);
+  color: var(--color-grey-800);
 }
 
 .dark .inkling-lexical-caption p {
-  color: var(--grey-500);
+  color: var(--color-grey-500);
 }
 
 .inkling-lexical .epr-structural-root {
   --epr-font-family:
     Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, 'Droid Sans', 'Helvetica Neue',
     sans-serif;
-  --epr-picker-border-radius: 0.6rem;
-  --epr-search-input-border-radius: 0.4rem;
+  --epr-picker-border-radius: 0.375rem;
+  --epr-search-input-border-radius: 0.25rem;
   --epr-text-color: var(--color-grey-500);
   --epr-highlight-color: var(--color-grey-900);
   --epr-hover-bg-color: var(--color-grey-100);
@@ -101,12 +101,12 @@
 }
 
 .inkling-lexical .js-embed-placeholder {
-  margin: 0.4rem 0 !important;
-  color: var(--grey-700) !important;
+  margin: 0.25rem 0 !important;
+  color: var(--color-grey-700) !important;
 }
 
 .inkling-lexical.dark .js-embed-placeholder {
-  background: var(--grey-900);
+  background: var(--color-grey-900);
   border: none;
 }
 
@@ -119,19 +119,19 @@
 }
 
 .dark .inkling-cardmenu-card-hover svg [data-selector='bg'] {
-  fill: var(--grey-900);
+  fill: var(--color-grey-900);
 }
 
 .dark .inkling-cardmenu-card-hover:hover svg [data-selector='bg'] {
-  fill: var(--grey-800);
+  fill: var(--color-grey-800);
 }
 
 .dark .inkling-cardmenu-card-hover svg [data-selector='fold'] {
-  fill: var(--grey-800);
+  fill: var(--color-grey-800);
 }
 
 .dark .inkling-cardmenu-card-hover:hover svg [data-selector='fold'] {
-  fill: var(--grey-700);
+  fill: var(--color-grey-700);
 }
 
 [data-inkling-floating-toolbar='true'] .fill-white g,
@@ -152,17 +152,17 @@
 }
 
 .inkling-lexical table {
-  font-size: 1.75rem;
+  font-size: 1.09375rem;
   margin: 0;
   font-family: georgia, Times, serif;
-  letter-spacing: 0.02rem;
+  letter-spacing: 0.0125rem;
   line-height: 1.6em;
 }
 
 .inkling-lexical table tr td,
 .inkling-lexical table tr th {
   vertical-align: top;
-  border-bottom: 1px solid var(--grey-200);
+  border-bottom: 1px solid var(--color-grey-200);
 }
 
 .inkling-lexical > .dark,
@@ -170,13 +170,6 @@
 .dark .inkling-lexical {
   table tr td,
   table tr th {
-    border-bottom: 1px solid var(--grey-900);
+    border-bottom: 1px solid var(--color-grey-900);
   }
-}
-
-.placeholder,
-.inkling-footnote-definition,
-.inkling-footnote-definition-index,
-.inkling-footnote-definition-content,
-.inkling-footnote-definition-delete {
 }

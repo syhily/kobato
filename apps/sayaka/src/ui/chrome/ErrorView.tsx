@@ -2,6 +2,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { isRouteErrorResponse } from 'react-router'
 
 import { NotWordPressView } from '@/ui/chrome/NotWordPressView'
+import { emptyStateBoxClass } from '@/ui/post/postChrome'
 
 const NOT_WORDPRESS_STATUS_TEXT = 'Not WordPress'
 
@@ -26,9 +27,9 @@ export function ErrorView({ error, isDev }: ErrorViewProps) {
   }
 
   return (
-    <div className="flex h-empty-state flex-auto flex-col text-center">
+    <div className={emptyStateBoxClass}>
       <div className="my-auto">
-        <h1 className="font-number text-empty-state-hero">
+        <h1 className="text-8xl">
           <span className="sr-only">{title}</span>
           {isNotFound ? '404' : '500'}
         </h1>

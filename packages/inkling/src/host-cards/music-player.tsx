@@ -78,7 +78,7 @@ export function MusicPlayerCardComponent({ meta, nodeKey }: { meta: MusicPlayerC
       <div className={MUSIC_PLAYER_CARD_CLASSES.wrapper}>
         <button
           type="button"
-          className="flex h-20 w-full items-center justify-center rounded-md border border-dashed border-border text-sm text-ink-3 transition hover:border-brand/60 hover:text-ink-1"
+          className="flex h-20 w-full items-center justify-center rounded-md border border-dashed border-border text-sm text-subtle-foreground transition hover:border-primary/60 hover:text-foreground"
           onClick={(event) => {
             event.stopPropagation()
             picker.open(nodeKey)

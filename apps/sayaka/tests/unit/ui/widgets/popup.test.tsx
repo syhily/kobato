@@ -47,8 +47,7 @@ function Harness() {
 }
 
 function getBackdrop(): HTMLElement {
-  const wrapper = screen.getByRole('dialog').parentElement
-  const backdrop = Array.from(wrapper?.children ?? []).find((el) => el.getAttribute('aria-hidden') === 'true')
+  const backdrop = document.querySelector('[data-slot="popup-backdrop"]')
   if (!(backdrop instanceof HTMLElement)) {
     throw new TypeError('popup backdrop not found')
   }

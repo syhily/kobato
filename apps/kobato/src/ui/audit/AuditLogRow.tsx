@@ -23,10 +23,10 @@ function isKnownRole(value: string): value is Role {
   return value in ROLE_LEVELS
 }
 
-const ROLE_BADGE_VARIANTS: Record<Role, 'error' | 'info' | 'success'> = {
-  admin: 'error',
-  author: 'info',
-  visitor: 'success',
+const ROLE_BADGE_VARIANTS: Record<Role, 'error-soft' | 'info-soft' | 'success-soft'> = {
+  admin: 'error-soft',
+  author: 'info-soft',
+  visitor: 'success-soft',
 }
 
 function hasAuditDetails(row: AuditLogItemDto): boolean {
@@ -99,9 +99,7 @@ export function AuditLogRow({ row }: AuditLogRowProps) {
             <span className="text-xs text-muted-foreground">—</span>
           )}
           {row.actorRole && isKnownRole(row.actorRole) && (
-            <Badge variant={ROLE_BADGE_VARIANTS[row.actorRole]} soft>
-              {t(ROLE_LABEL_KEYS[row.actorRole])}
-            </Badge>
+            <Badge variant={ROLE_BADGE_VARIANTS[row.actorRole]}>{t(ROLE_LABEL_KEYS[row.actorRole])}</Badge>
           )}
         </div>
 

@@ -121,17 +121,17 @@ function CommentsSkeleton() {
       {skeletonKeys(3).map((key) => (
         <div key={key} className="flex gap-3 px-4 py-3">
           <div className="size-10 shrink-0">
-            <Skeleton radius="full" fill />
+            <Skeleton className="size-full rounded-full" />
           </div>
           <div className="flex flex-1 flex-col gap-2">
             <div className="h-4 w-1/4">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
             <div className="h-3 w-1/3">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
             <div className="h-12 w-full">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
           </div>
         </div>

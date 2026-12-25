@@ -100,7 +100,7 @@ export function DetailBodyChrome({
       {mode === 'admin' && editHref && (
         <Link
           to={editHref}
-          className="absolute top-4 right-4 inline-flex size-8 translate-y-0.5 items-center justify-center rounded-md text-ink-4 transition-colors hover:bg-surface-soft hover:text-ink-1 md:top-8 md:right-8 md:translate-y-1"
+          className="absolute top-4 right-4 inline-flex size-8 translate-y-0.5 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-soft hover:text-foreground md:top-8 md:right-8 md:translate-y-1"
           aria-label={t('common.action.edit')}
           title={t('common.action.edit')}
           prefetch="intent"
@@ -110,14 +110,14 @@ export function DetailBodyChrome({
       )}
       <h1 className={cn(postTitleClass, 'font-bold text-balance', mode === 'admin' && editHref && 'pr-10')}>
         {markerLabel !== null && (
-          <span className="text-alert">
+          <span className="text-destructive">
             <span className="sr-only">{markerLabel.sr}</span>
             {markerLabel.visible}
           </span>
         )}
         {title}
       </h1>
-      <div className={cn(postMetaClass, 'text-sm text-ink-4', metaClassName)}>
+      <div className={cn(postMetaClass, 'text-sm text-muted-foreground', metaClassName)}>
         <div className={cn(postMetaDateClass, 'flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1')}>
           <time dateTime={publishedIso} className="tabular-nums">
             {formatLocalDate(date, 'yyyy-MM-dd HH:mm', siteIdentity)}

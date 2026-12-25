@@ -18,7 +18,7 @@ export function rootCommentLiClass(): string {
   return cn(
     'relative',
     'mb-6 pb-6 max-md:mb-4 max-md:pb-4',
-    'border-b border-line',
+    'border-b border-border',
     'last:mb-0 last:border-b-0 last:pb-0',
   )
 }
@@ -35,9 +35,7 @@ export function commentAvatarClass(depth: number): string {
   return cn(
     'relative flex shrink-0 items-center justify-center',
     'rounded-full leading-none font-semibold whitespace-nowrap',
-    depth === 1
-      ? 'mr-comment-avatar-gap size-10 max-md:mr-2.5 max-md:size-7'
-      : 'mr-comment-avatar-gap size-7.5 max-md:mr-2.5 max-md:size-7',
+    depth === 1 ? 'mr-3.75 size-10 max-md:mr-2.5 max-md:size-7' : 'mr-3.75 size-7.5 max-md:mr-2.5 max-md:size-7',
   )
 }
 
@@ -72,3 +70,6 @@ export function editableHint(
     ? t('public.comments.editableForPending', { duration })
     : t('public.comments.editableFor', { duration })
 }
+
+export const commentNoticeClass =
+  'my-1.5 flex w-full items-center gap-1.5 rounded-md border border-status-warn-border/30 bg-status-warn-bg px-2.5 py-1 text-xs text-status-warn-fg'

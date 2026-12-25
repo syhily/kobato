@@ -77,7 +77,7 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
   const canSetBadge = user.role === 'admin' || user.role === 'author'
   const initial = (user.name || user.email || '?').slice(0, 1).toUpperCase()
   const roleLabelText = user.role ? t(ROLE_LABEL_KEYS[user.role]) : t('common.role.anonymous')
-  const badgeStyle: { [key: `--${string}`]: string } = { '--badge-bg': user.badgeColor || 'var(--brand)' }
+  const badgeStyle: { [key: `--${string}`]: string } = { '--badge-bg': user.badgeColor || 'var(--primary)' }
 
   return (
     <AdminListPage>
@@ -86,12 +86,10 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-1">
           <Card>
-            <CardContent layout="stack" align="center">
-              <Avatar size="xl">
+            <CardContent className="flex flex-col items-center gap-4 text-center">
+              <Avatar className="size-20">
                 <AvatarImage src={avatarImageUrl(user.id)} alt={user.name} />
-                <AvatarFallback size="lg" weight="semibold">
-                  {initial}
-                </AvatarFallback>
+                <AvatarFallback className="text-lg font-semibold">{initial}</AvatarFallback>
               </Avatar>
               <div>
                 <div className="text-lg font-semibold">{user.name || t('admin.my.profile.unnamed')}</div>
@@ -116,7 +114,7 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
               <CardTitle>{t('admin.my.profile.stats')}</CardTitle>
               <CardDescription>{t('admin.my.profile.statsDescription')}</CardDescription>
             </CardHeader>
-            <CardContent layout="stack-sm" text="sm">
+            <CardContent className="flex flex-col gap-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t('admin.my.profile.commentCount')}</span>
                 <span className="font-medium">{counts.total}</span>
@@ -216,10 +214,10 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
                     </div>
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="profile-badge-color">{t('admin.my.profile.badgeColor')}</Label>
-                      <Input
+                      <input
                         id="profile-badge-color"
                         type="color"
-                        variant="swatch"
+                        className="h-9 w-full rounded-md border border-input bg-transparent p-1"
                         value={badgeColor}
                         onChange={(e) => setBadgeColor(e.target.value)}
                       />

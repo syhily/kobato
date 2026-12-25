@@ -97,7 +97,7 @@ export function TagsField({ values, onChange, disabled }: TagsFieldProps) {
       <Label>{t('admin.posts.meta.tags')}</Label>
       <div className="flex flex-wrap gap-1.5">
         {values.map((tag) => (
-          <Badge key={tag} variant="secondary" removable>
+          <Badge key={tag} variant="secondary" className="py-0.5 pr-1 pl-2">
             {tag}
             <button
               type="button"
@@ -160,7 +160,7 @@ export function TagsField({ values, onChange, disabled }: TagsFieldProps) {
             autoComplete="off"
           />
           {open && filtered.length > 0 && (
-            <ul className="absolute z-(--z-modal) mt-1 max-h-60 w-full overflow-auto rounded-xl border bg-popover py-1 shadow-md">
+            <ul className="absolute z-modal mt-1 max-h-60 w-full overflow-auto rounded-xl border bg-popover py-1 shadow-md">
               {filtered.map((tag, index) => (
                 <button
                   key={tag.id}

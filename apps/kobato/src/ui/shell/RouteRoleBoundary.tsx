@@ -45,7 +45,7 @@ export function RouteRoleBoundary({ fallbackMinRole, children }: { fallbackMinRo
   }
   if (!hasAtLeast(role, required)) {
     return (
-      <div className="flex min-h-admin-content-min items-center justify-center px-4 text-foreground">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 text-foreground">
         <div className="flex max-w-md flex-col gap-2 text-center">
           <h1 className="text-lg font-semibold text-destructive">{t('admin.shell.error.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('error.api.forbidden')}</p>

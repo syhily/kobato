@@ -2,8 +2,6 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Button } from '@kobato/sdk/document/ui/button'
-import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { startAuthentication, WebAuthnAbortService } from '@simplewebauthn/browser'
 import { ArrowRightIcon, FingerprintIcon } from 'lucide-react'
@@ -11,6 +9,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Form, Link } from 'react-router'
 
 import { PasswordToggle } from '@/ui/auth/PasswordToggle'
+import { AuthInput } from '@/ui/design/components/AuthInput'
+import { AuthSubmitButton } from '@/ui/design/components/AuthSubmitButton'
 
 export interface LoginActionData {
   method?: 'passkey' | 'password'
@@ -176,11 +176,12 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
           </button>
         </div>
         <div className="flex w-full flex-col gap-2">
-          <Label htmlFor="loginForm-password" variant="section">
+          <Label className="text-md font-semibold" htmlFor="loginForm-password">
             {t('auth.signin.password')}
           </Label>
           <div className="relative w-full">
-            <Input
+            <AuthInput
+              className="pr-8"
               id="loginForm-password"
               ref={passwordRef}
               name="password"
@@ -190,8 +191,6 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
               required
               minLength={10}
               disabled={isSubmitting}
-              variant="auth"
-              iconEnd="auth"
             />
             <div className="absolute inset-y-3 right-2 flex items-center gap-1">
               <PasswordToggle show={showPassword} onToggle={() => setShowPassword((v) => !v)} />
@@ -205,7 +204,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
           </div>
         </div>
         <div className="mt-7">
-          <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+          <AuthSubmitButton disabled={isSubmitting}>
             {isSubmitting ? (
               t('auth.signin.submitting')
             ) : (
@@ -213,7 +212,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
                 {t('auth.signin.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
               </>
             )}
-          </Button>
+          </AuthSubmitButton>
         </div>
       </Form>
     )
@@ -231,7 +230,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
         {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
         <div className="flex w-full flex-col gap-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="identifyForm-email" variant="section">
+            <Label htmlFor="identifyForm-email" className="text-md font-semibold">
               {t('auth.signin.email')}
             </Label>
             {isPasskeyStep && (
@@ -244,7 +243,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
               </button>
             )}
           </div>
-          <Input
+          <AuthInput
             id="identifyForm-email"
             name="email"
             type="email"
@@ -254,15 +253,12 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={isSubmitting || isPasskeyStep}
-            variant="auth"
           />
         </div>
         {isPasskeyStep ? (
           <div className="mt-7">
-            <Button
+            <AuthSubmitButton
               type="button"
-              variant="brand"
-              width="full"
               disabled={!webAuthnSupported || isSubmitting || passkeyPending}
               onClick={() => {
                 void runPasskey()
@@ -276,11 +272,11 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
                   <FingerprintIcon className="ml-1 inline-block" size={18} />
                 </>
               )}
-            </Button>
+            </AuthSubmitButton>
           </div>
         ) : (
           <div className="mt-7">
-            <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+            <AuthSubmitButton disabled={isSubmitting}>
               {isSubmitting ? (
                 t('auth.signin.submitting')
               ) : (
@@ -288,7 +284,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
                   {t('auth.signin.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
                 </>
               )}
-            </Button>
+            </AuthSubmitButton>
           </div>
         )}
       </Form>

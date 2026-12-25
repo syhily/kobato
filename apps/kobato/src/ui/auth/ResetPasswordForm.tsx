@@ -1,13 +1,13 @@
 import { MIN_PASSWORD_LENGTH } from '@kobato/api/floor/auth/security'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Button } from '@kobato/sdk/document/ui/button'
-import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { ArrowRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Form } from 'react-router'
 
 import { PasswordToggle } from '@/ui/auth/PasswordToggle'
+import { AuthInput } from '@/ui/design/components/AuthInput'
+import { AuthSubmitButton } from '@/ui/design/components/AuthSubmitButton'
 
 interface ResetPasswordFormProps {
   action?: string
@@ -25,11 +25,12 @@ export function ResetPasswordForm({ action, token, isSubmitting, csrfToken }: Re
       <input type="hidden" name="reset_token" value={token} />
       {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
       <div className="flex w-full flex-col gap-2">
-        <Label htmlFor="loginForm-password" variant="section">
+        <Label className="text-md font-semibold" htmlFor="loginForm-password">
           {t('auth.reset.newPassword')}
         </Label>
         <div className="relative w-full">
-          <Input
+          <AuthInput
+            className="pr-12"
             id="loginForm-password"
             name="password"
             type={showPassword ? 'text' : 'password'}
@@ -38,8 +39,6 @@ export function ResetPasswordForm({ action, token, isSubmitting, csrfToken }: Re
             required
             minLength={MIN_PASSWORD_LENGTH}
             disabled={isSubmitting}
-            variant="auth"
-            iconEnd="lg"
           />
           <div className="absolute inset-y-3 right-2 flex items-center">
             <PasswordToggle show={showPassword} onToggle={() => setShowPassword((v) => !v)} />
@@ -47,7 +46,7 @@ export function ResetPasswordForm({ action, token, isSubmitting, csrfToken }: Re
         </div>
       </div>
       <div className="mt-7">
-        <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+        <AuthSubmitButton disabled={isSubmitting}>
           {isSubmitting ? (
             t('auth.reset.saving')
           ) : (
@@ -55,7 +54,7 @@ export function ResetPasswordForm({ action, token, isSubmitting, csrfToken }: Re
               {t('auth.reset.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
             </>
           )}
-        </Button>
+        </AuthSubmitButton>
       </div>
     </Form>
   )

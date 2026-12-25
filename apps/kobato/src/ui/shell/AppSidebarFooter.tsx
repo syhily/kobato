@@ -32,7 +32,7 @@ export function AppSidebarFooter({ id, name, email, unreadCount }: AppSidebarFoo
   const badgeCount = unreadCount ?? 0
 
   return (
-    <SidebarFooter padding="lg" gap="none">
+    <SidebarFooter className="gap-0 p-5">
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
@@ -50,7 +50,7 @@ export function AppSidebarFooter({ id, name, email, unreadCount }: AppSidebarFoo
                   <span className="relative">
                     <Avatar>
                       {id ? <AvatarImage src={avatarImageUrl(id)} alt={name} /> : null}
-                      <AvatarFallback variant="primary" size="xs" weight="semibold">
+                      <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
                         {initial}
                       </AvatarFallback>
                     </Avatar>
@@ -69,11 +69,11 @@ export function AppSidebarFooter({ id, name, email, unreadCount }: AppSidebarFoo
                 </button>
               }
             />
-            <DropdownMenuContent align="start" sideOffset={8} width="anchor" padding="roomy">
-              <DropdownMenuLabel variant="media">
-                <Avatar size="lg">
+            <DropdownMenuContent align="start" sideOffset={8} className="min-w-(--anchor-width) px-3 pt-3">
+              <DropdownMenuLabel className="flex items-center gap-3 rounded-xl p-3">
+                <Avatar className="size-10">
                   {id ? <AvatarImage src={avatarImageUrl(id)} alt={name} /> : null}
-                  <AvatarFallback variant="primary" size="sm" weight="semibold">
+                  <AvatarFallback className="bg-primary text-sm font-semibold text-primary-foreground">
                     {initial}
                   </AvatarFallback>
                 </Avatar>
@@ -82,41 +82,41 @@ export function AppSidebarFooter({ id, name, email, unreadCount }: AppSidebarFoo
                   <span className="truncate text-xs font-normal text-muted-foreground">{email}</span>
                 </div>
               </DropdownMenuLabel>
-              <DropdownMenuSeparator spacing="loose" />
+              <DropdownMenuSeparator className="my-2" />
               <DropdownMenuItem
-                size="lg"
                 render={
                   <Link to="/admin/me/profile" prefetch="intent">
                     <UserIcon className="mr-2 size-4" />
                     {t('public.chrome.profile')}
                   </Link>
                 }
+                className="my-0.5 rounded-xl px-3 py-2"
               />
               <DropdownMenuItem
-                size="lg"
                 render={
                   <Link to="/admin/me/comments" prefetch="intent">
                     <MessageSquareIcon className="mr-2 size-4" />
                     {t('public.chrome.myComments')}
                   </Link>
                 }
+                className="my-0.5 rounded-xl px-3 py-2"
               />
               <DropdownMenuItem
-                size="lg"
                 render={
                   <Link to="/admin/me/sessions" prefetch="intent">
                     <MonitorIcon className="mr-2 size-4" />
                     {t('public.chrome.mySessions')}
                   </Link>
                 }
+                className="my-0.5 rounded-xl px-3 py-2"
               />
-              <DropdownMenuSeparator spacing="loose" />
-              <DropdownMenuItem size="lg" onClick={() => setVersionOpen(true)}>
+              <DropdownMenuSeparator className="my-2" />
+              <DropdownMenuItem onClick={() => setVersionOpen(true)} className="my-0.5 rounded-xl px-3 py-2">
                 <InfoIcon className="mr-2 size-4" />
                 {t('admin.shell.version.title')}
               </DropdownMenuItem>
-              <DropdownMenuSeparator spacing="loose" />
-              <DropdownMenuItem size="lg" onClick={() => void logout('/')}>
+              <DropdownMenuSeparator className="my-2" />
+              <DropdownMenuItem onClick={() => void logout('/')} className="my-0.5 rounded-xl px-3 py-2">
                 <LogOutIcon className="mr-2 size-4" />
                 {t('public.chrome.signOut')}
               </DropdownMenuItem>

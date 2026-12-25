@@ -55,8 +55,8 @@ export function RestoreProgressPanel({ current, percent, hasDecrypt, upload }: R
                 className={cn(
                   'flex size-5 shrink-0 items-center justify-center rounded-full border',
                   status === 'done' && 'border-status-success-border bg-status-success-bg text-status-success-fg',
-                  status === 'active' && 'border-brand text-brand',
-                  status === 'pending' && 'border-line text-muted-foreground',
+                  status === 'active' && 'border-primary text-primary',
+                  status === 'pending' && 'border-border text-muted-foreground',
                 )}
               >
                 {status === 'done' ? (
@@ -76,7 +76,7 @@ export function RestoreProgressPanel({ current, percent, hasDecrypt, upload }: R
                     <span className="ml-auto flex items-center gap-2">
                       <span className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
                         <span
-                          className="block h-full w-(--restore-progress) rounded-full bg-brand transition-all"
+                          className="block h-full w-(--restore-progress) rounded-full bg-primary transition-all"
                           style={progressStyle}
                         />
                       </span>

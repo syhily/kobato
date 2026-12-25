@@ -58,14 +58,14 @@ function DateOperatorTrigger({
         render={
           <button
             type="button"
-            className="flex h-9 w-full cursor-pointer items-center justify-between gap-1 border-r border-line-muted px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
+            className="flex h-9 w-full cursor-pointer items-center justify-between gap-1 border-r border-border-strong px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
           >
             {currentLabel}
             <ChevronDownIcon className="size-3.5 text-muted-foreground" />
           </button>
         }
       />
-      <DropdownMenuContent align="start" width="xs">
+      <DropdownMenuContent align="start" className="w-32">
         {SINGLE_DATE_FILTER_OPERATORS.map((option) => (
           <DropdownMenuItem key={option.value} onClick={() => onChange(option.value)}>
             <span>{t(SINGLE_DATE_FILTER_OPERATOR_LABEL_IDS[option.value])}</span>
@@ -177,7 +177,7 @@ export function DateSingleFilterEditor({ value, onChange }: DateSingleFilterEdit
               </button>
             }
           />
-          <PopoverContent align="end" width="auto" padding="none" clip sideOffset={4}>
+          <PopoverContent align="end" sideOffset={4} className="w-auto overflow-hidden p-0">
             <Calendar
               mode="single"
               month={calendarMonth}

@@ -5,11 +5,11 @@ import { interpolateLabel } from '@kobato/inkling/labels/inkling-labels'
 import { type ComponentType, type SVGProps, type ReactNode, forwardRef } from 'react'
 const CARD_WIDTH_CLASSES: Partial<Record<CardWidth, string>> = {
   wide: [
-    'w-[calc(75vw-var(--inkling-breakout-adjustment-with-fallback)+0.2rem)] mx-[calc(50%-(50vw-var(--inkling-breakout-adjustment-with-fallback))-.8rem)] min-w-[calc(100%+3.6rem)] translate-x-[calc(50vw-50%+.8rem-var(--inkling-breakout-adjustment-with-fallback))]',
-    'md:min-w-[calc(100%+10rem)]',
-    'lg:min-w-[calc(100%+18rem)]',
+    'w-[calc(75vw-var(--inkling-breakout-adjustment-with-fallback)+0.125rem)] mx-[calc(50%-(50vw-var(--inkling-breakout-adjustment-with-fallback))-0.5rem)] min-w-[calc(100%+2.25rem)] translate-x-[calc(50vw-50%+0.5rem-var(--inkling-breakout-adjustment-with-fallback))]',
+    'md:min-w-[calc(100%+6.25rem)]',
+    'lg:min-w-[calc(100%+11.25rem)]',
   ].join(' '),
-  full: 'inset-x-[-0.1rem] mx-[calc(50%-50vw)] w-[calc(100vw+0.2rem)] lg:mx-[calc(50%-50vw+(var(--inkling-breakout-adjustment-with-fallback)/2))] lg:w-[calc(100vw-var(--inkling-breakout-adjustment-with-fallback)+0.2rem)]',
+  full: 'inset-x-[-0.0625rem] mx-[calc(50%-50vw)] w-[calc(100vw+0.125rem)] lg:mx-[calc(50%-50vw+(var(--inkling-breakout-adjustment-with-fallback)/2))] lg:w-[calc(100vw-var(--inkling-breakout-adjustment-with-fallback)+0.125rem)]',
 }
 
 interface CardWrapperProps {
@@ -44,8 +44,8 @@ export const CardWrapper = forwardRef<HTMLDivElement, CardWrapperProps>(
     const className = [
       'relative border-transparent caret-grey-800',
       isSelected ? 'z-20' : 'z-10',
-      isSelected && !isDragging ? 'shadow-[0_0_0_0.2rem] shadow-green' : '',
-      !isSelected && !isDragging ? 'hover:shadow-[0_0_0_0.1rem] hover:shadow-green' : '',
+      isSelected && !isDragging ? 'shadow-[0_0_0_0.125rem] shadow-green' : '',
+      !isSelected && !isDragging ? 'hover:shadow-[0_0_0_0.0625rem] hover:shadow-green' : '',
       CARD_WIDTH_CLASSES[cardWidth] || '',
       wrapperClass(),
     ].join(' ')

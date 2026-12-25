@@ -8,7 +8,7 @@ import { Link } from 'react-router'
 
 export function renderNewPostLink(chunks: ReactNode[]): ReactNode {
   return (
-    <Link to="/admin/posts/new" className="text-brand hover:underline">
+    <Link to="/admin/posts/new" className="text-primary hover:underline">
       {chunks}
     </Link>
   )

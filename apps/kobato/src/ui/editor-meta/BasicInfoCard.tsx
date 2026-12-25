@@ -42,9 +42,9 @@ export function BasicInfoCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle size="base">{t('admin.editor.basicInfo')}</CardTitle>
+        <CardTitle className="text-base">{t('admin.editor.basicInfo')}</CardTitle>
       </CardHeader>
-      <CardContent layout="grid">
+      <CardContent className="grid gap-4">
         <PublishStatusRow
           status={publishStatus ?? 'never-saved'}
           revisionSummary={revisionSummary ?? null}

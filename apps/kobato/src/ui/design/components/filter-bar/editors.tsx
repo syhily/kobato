@@ -11,6 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  menuItemClassName,
 } from '@kobato/sdk/document/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
@@ -58,7 +59,7 @@ export function OptionsValueEditor<K extends string>({
         }
       />
       {field.searchable ? (
-        <PopoverContent align="start" width="lg" padding="none">
+        <PopoverContent align="start" className="w-56 p-0">
           <SearchableOptionList
             options={field.options}
             selectedValue={value}
@@ -69,14 +70,9 @@ export function OptionsValueEditor<K extends string>({
           />
         </PopoverContent>
       ) : (
-        <PopoverContent align="start" width="xs" padding="compact">
+        <PopoverContent align="start" className="w-32 p-1">
           {field.options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition hover:bg-accent hover:text-accent-foreground"
-              onClick={() => select(option)}
-            >
+            <button key={option.value} type="button" className={menuItemClassName} onClick={() => select(option)}>
               {option.label}
             </button>
           ))}
@@ -119,7 +115,7 @@ export function SearchComboboxEditor<K extends string>({
       }}
       filter={null}
     >
-      <ComboboxTrigger variant="embedded">
+      <ComboboxTrigger className="h-full border-0 px-3 shadow-none data-popup-open:ring-0">
         <ComboboxValue placeholder={field.placeholder} />
       </ComboboxTrigger>
       <ComboboxContent<FilterOptionItem>
@@ -152,14 +148,14 @@ function TextOperatorTrigger({
         render={
           <button
             type="button"
-            className="flex h-9 w-full cursor-pointer items-center justify-between gap-1 border-r border-line-muted px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
+            className="flex h-9 w-full cursor-pointer items-center justify-between gap-1 border-r border-border-strong px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
           >
             {currentLabel}
             <ChevronDownIcon className="size-3.5 text-muted-foreground" />
           </button>
         }
       />
-      <DropdownMenuContent align="start" width="xs">
+      <DropdownMenuContent align="start" className="w-32">
         {operators.map((option) => (
           <DropdownMenuItem key={option.value} onClick={() => onChange(option.value)}>
             <span>{option.label}</span>

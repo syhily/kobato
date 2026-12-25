@@ -32,7 +32,7 @@ export function SessionSortSelect<T extends string>({ sort, options, onChange }:
   }
 
   return (
-    <div className="inline-flex items-center overflow-hidden rounded-md border border-line-muted">
+    <div className="inline-flex items-center overflow-hidden rounded-md border border-border-strong">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
@@ -47,7 +47,7 @@ export function SessionSortSelect<T extends string>({ sort, options, onChange }:
             </button>
           }
         />
-        <PopoverContent align="end" width="sm" padding="none">
+        <PopoverContent className="w-44 p-0" align="end">
           <div className="border-b px-3 py-2 text-sm font-medium">{t('admin.sessions.sort')}</div>
           <div className="p-1">
             {options.map((option) => {
@@ -74,7 +74,7 @@ export function SessionSortSelect<T extends string>({ sort, options, onChange }:
         type="button"
         aria-label={sort.direction === 'asc' ? t('admin.sessions.sortAsc') : t('admin.sessions.sortDesc')}
         className={cn(
-          'flex size-9 items-center justify-center border-l border-line-muted text-muted-foreground transition',
+          'flex size-9 items-center justify-center border-l border-border-strong text-muted-foreground transition',
           'hover:bg-accent hover:text-foreground',
           'focus-visible:shadow-focus focus-visible:outline-none',
         )}

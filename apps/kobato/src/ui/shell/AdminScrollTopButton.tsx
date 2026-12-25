@@ -24,11 +24,10 @@ export function AdminScrollTopButton({ scrollRootRef, lifted = false }: AdminScr
       )}
     >
       <Button
-        type="button"
-        variant="secondary-quiet"
-        size="iconLg"
+        variant="secondary"
+        size="icon-lg"
         shape="circle"
-        elevated
+        type="button"
         aria-label={t('public.chrome.scrollTop')}
         onClick={() => {
           const main = scrollRootRef?.current

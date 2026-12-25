@@ -28,7 +28,7 @@ export function SortableFooterNavRow({
   onRemove: (idx: number) => void
 }) {
   const { t } = useI18n()
-  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({ id: item.clientId })
+  const { setNodeRef, motion, isDragging, dragHandleProps } = useSortableRow({ id: item.clientId })
   const style: { [key: `--${string}`]: string | undefined } = {
     '--sortable-transform': motion.transform,
     '--sortable-transition': motion.transition,
@@ -37,9 +37,12 @@ export function SortableFooterNavRow({
   return (
     <div
       ref={setNodeRef}
-      {...motionProps}
       style={style}
-      className={cn('flex items-center gap-3 rounded-xl border bg-muted/30 p-3', isDragging && 'opacity-50')}
+      className={cn(
+        'sortable-motion',
+        'flex items-center gap-3 rounded-xl border bg-muted/30 p-3',
+        isDragging && 'opacity-50',
+      )}
     >
       <SortableDragHandle {...dragHandleProps} />
       <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">

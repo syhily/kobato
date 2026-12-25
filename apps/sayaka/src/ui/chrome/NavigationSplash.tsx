@@ -115,8 +115,8 @@ export function NavigationSplash() {
       aria-label={t('public.chrome.pageLoading')}
       className={cn(
         'fixed inset-0 flex items-center justify-center',
-        'bg-surface-body',
-        'z-(--z-nav-splash)',
+        'bg-background',
+        'z-nav-splash',
         'opacity-(--veil)',
         'transition-opacity ease-out',
         'duration-(--veil-ms)',
@@ -124,12 +124,12 @@ export function NavigationSplash() {
       )}
       style={splashStyle}
     >
-      <div className="relative aspect-1237/300 w-logo-max">
+      <div className="relative aspect-1237/300 w-[min(80vw,560px)]">
         <BrandLogo alt="" fill draggable={false} />
         <div
           aria-hidden
           className={cn(
-            'absolute inset-0 bg-surface-body',
+            'absolute inset-0 bg-background',
             'opacity-(--veil)',
             'transition-opacity ease-out',
             'duration-(--veil-ms)',

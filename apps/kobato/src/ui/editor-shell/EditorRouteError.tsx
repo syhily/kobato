@@ -14,7 +14,7 @@ interface EditorRouteErrorProps {
 export function EditorRouteError({ message, entityLabelId, listPath }: EditorRouteErrorProps) {
   const { t } = useI18n()
   return (
-    <div className="flex min-h-dialog-max-h-sm flex-col items-center justify-center gap-4 p-8 text-center">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
       <AlertTriangleIcon className="size-10 text-destructive" />
       <h1 className="text-lg font-semibold">{t('admin.editor.routeErrorTitle', { entity: t(entityLabelId) })}</h1>
       <p className="max-w-md text-sm text-muted-foreground">{message}</p>

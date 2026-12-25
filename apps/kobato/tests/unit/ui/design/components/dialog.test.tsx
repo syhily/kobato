@@ -73,7 +73,10 @@ describe('design/components/dialog — the real Base UI dialog', () => {
   it('applies its role-named variants to the content element', () => {
     renderWithI18n(
       <Dialog open>
-        <DialogContent size="xl" chrome="viewer" bare>
+        <DialogContent
+          size="xl"
+          className="h-dvh max-h-dvh w-dvw max-w-dvw gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[min(900px,92dvh)] sm:rounded-xl sm:border"
+        >
           Body
         </DialogContent>
       </Dialog>,

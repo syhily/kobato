@@ -38,9 +38,9 @@ export function LocationsMap({ initial, scope }: LocationsMapProps) {
   const ready = useHydrated()
 
   return (
-    <Card gap="sm" height="panel">
+    <Card className="gap-2 lg:h-125">
       <CardHeader>
-        <CardTitle size="sm">{t('admin.analytics.locations.title')}</CardTitle>
+        <CardTitle className="text-sm">{t('admin.analytics.locations.title')}</CardTitle>
         <CardAction>
           <a
             href="https://db-ip.com"
@@ -52,7 +52,7 @@ export function LocationsMap({ initial, scope }: LocationsMapProps) {
           </a>
         </CardAction>
       </CardHeader>
-      <CardContent layout="canvas" aria-busy={isFetching}>
+      <CardContent className="relative min-h-64 flex-1" aria-busy={isFetching}>
         <AnalyticsQueryState
           isError={isError}
           onRetry={retry}
@@ -77,7 +77,7 @@ function LocationsMapSkeleton() {
   return (
     <div className="absolute inset-0 overflow-hidden" role="status" aria-busy="true">
       <span className="sr-only">{t('common.state.loading')}</span>
-      <Skeleton aria-hidden fill radius="none" />
+      <Skeleton className="size-full rounded-none" aria-hidden />
     </div>
   )
 }

@@ -44,7 +44,7 @@ export function AppSidebarHeader({ siteTitle }: AppSidebarHeaderProps) {
   }, [isSettingsPage])
 
   return (
-    <SidebarHeader padding="none">
+    <SidebarHeader className="p-0">
       <div className="flex flex-col items-stretch gap-6 px-8 pt-10">
         <div className="flex items-center justify-between">
           <div className="flex min-w-0 items-center gap-3">
@@ -71,7 +71,7 @@ export function AppSidebarHeader({ siteTitle }: AppSidebarHeaderProps) {
           onClick={() => setSearchOpen(true)}
           aria-expanded={searchOpen}
           aria-haspopup="dialog"
-          className="flex h-search-trigger items-center justify-between rounded-xl border border-sidebar-border bg-background pr-3 pl-4 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground hover:shadow-sm"
+          className="flex h-9.5 items-center justify-between rounded-xl border border-sidebar-border bg-background pr-3 pl-4 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground hover:shadow-sm"
         >
           <div className="flex items-center gap-2">
             <SearchIcon className="size-4" />

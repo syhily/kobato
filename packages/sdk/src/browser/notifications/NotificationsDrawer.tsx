@@ -79,32 +79,34 @@ export function NotificationsDrawer({
 
   return (
     <Sheet open={open} onOpenChange={closeDrawer}>
-      <SheetContent side="right" bare size="md">
+      <SheetContent side="right" className="gap-0 p-0 sm:max-w-md">
         {selected === null ? (
           <>
-            <SheetHeader variant="bar">
+            <SheetHeader className="flex-row items-center gap-2 border-b pr-12">
               <div className="flex-1">
-                <SheetTitle size="base">
+                <SheetTitle className="text-base">
                   {t('public.chrome.notifications')}
                   <NotificationBadge count={unreadCount ?? 0} className="ml-2" />
                 </SheetTitle>
               </div>
               {isAdmin ? (
                 <Button
-                  variant="ghost"
-                  size="iconSm"
                   onClick={() => setComposeOpen(true)}
                   aria-label={t('notifications.compose.title')}
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
                 >
                   <SquarePenIcon className="size-4" />
                 </Button>
               ) : null}
               <Button
-                variant="ghost"
-                size="iconSm"
                 onClick={() => markAllRead.mutate({})}
                 disabled={unreadCount === 0 || markAllRead.isPending}
                 aria-label={t('notifications.markAllRead')}
+                variant="ghost"
+                size="icon"
+                className="size-8"
               >
                 <CheckCheckIcon className="size-4" />
               </Button>
@@ -119,7 +121,7 @@ export function NotificationsDrawer({
                   }
                 }}
               >
-                <TabsList full>
+                <TabsList className="w-full">
                   {TAB_VALUES.map((value) => (
                     <TabsTrigger key={value} value={value}>
                       {t(TAB_LABEL_IDS[value])}

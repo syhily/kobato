@@ -43,18 +43,24 @@ export function PublishStatusRow({
   return (
     <div className="grid gap-3 rounded-xl border bg-muted/30 p-3">
       <div className="grid gap-1">
-        <Label variant="overline">{t('admin.editor.publishStatus.publishLabel')}</Label>
+        <Label className="text-xs tracking-wide text-muted-foreground uppercase">
+          {t('admin.editor.publishStatus.publishLabel')}
+        </Label>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <PublishBadge status={status} />
           <RevisionSummaryInline summary={revisionSummary} />
         </div>
       </div>
       <div className="grid gap-1 border-t border-border/60 pt-3">
-        <Label variant="overline">{t('admin.editor.publishStatus.saveLabel')}</Label>
+        <Label className="text-xs tracking-wide text-muted-foreground uppercase">
+          {t('admin.editor.publishStatus.saveLabel')}
+        </Label>
         <SaveStatusLine status={saveStatus} />
       </div>
       <div className="grid gap-2">
-        <Label variant="overline">{t('admin.editor.publishStatus.publishedAt')}</Label>
+        <Label className="text-xs tracking-wide text-muted-foreground uppercase">
+          {t('admin.editor.publishStatus.publishedAt')}
+        </Label>
         <RadioGroup
           value={isScheduled ? 'scheduled' : 'now'}
           onValueChange={(next) => {
@@ -71,8 +77,7 @@ export function PublishStatusRow({
             onChangePublishedAt(dateToLocalInputValue(d))
           }}
           disabled={disabled}
-          columns={2}
-          gap="sm"
+          className="grid-cols-2 gap-2"
         >
           <LabelledRadioCard
             id={`${fieldId}-now`}

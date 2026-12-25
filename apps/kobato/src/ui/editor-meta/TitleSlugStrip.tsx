@@ -1,7 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Input } from '@kobato/sdk/document/ui/input'
 
 interface TitleSlugStripProps {
   entityLabelId: UiMessageId
@@ -23,8 +22,9 @@ export function TitleSlugStrip({
   const { t } = useI18n()
   return (
     <div className="flex flex-col gap-1">
-      <Input
-        variant="title"
+      <input
+        type="text"
+        className="w-full bg-transparent text-2xl leading-tight font-bold tracking-tight text-foreground outline-none placeholder:text-muted-foreground md:text-3xl"
         aria-label={t('admin.editor.titleField', { entity: t(entityLabelId) })}
         value={title}
         onChange={(e) => onTitleChange(e.target.value)}
@@ -35,9 +35,9 @@ export function TitleSlugStrip({
       <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
         <span>/</span>
         <div className="grow">
-          <Input
-            variant="bare"
-            size="xs"
+          <input
+            type="text"
+            className="w-full bg-transparent outline-none placeholder:text-muted-foreground"
             aria-label={t('admin.editor.slugAria')}
             value={slug}
             onChange={(e) => onSlugChange(e.target.value)}

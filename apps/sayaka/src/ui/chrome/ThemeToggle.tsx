@@ -4,12 +4,14 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
 import { Moon, Sun } from 'lucide-react'
 
+import { PublicButton } from '@/ui/design/components/PublicButton'
+
 interface ThemeToggleProps {
   mode: 'public' | 'admin'
   variant?: 'rail' | 'floating'
 }
 
-const moonClass = 'm-icon-inset transition-all dark:scale-0 dark:opacity-0'
+const moonClass = 'm-[28%] transition-all dark:scale-0 dark:opacity-0'
 const sunClass = 'absolute inset-0 m-auto scale-0 opacity-0 transition-all dark:scale-100 dark:opacity-100'
 
 export function ThemeToggle({ mode, variant = 'rail' }: ThemeToggleProps) {
@@ -31,31 +33,31 @@ export function ThemeToggle({ mode, variant = 'rail' }: ThemeToggleProps) {
 
     if (variant === 'floating') {
       return (
-        <Button variant="fab" size="iconLg" shape="pill" onClick={toggle} title={staticTitle}>
+        <PublicButton tone="floating" onClick={toggle} title={staticTitle}>
           <IconButtonContent>
             <Moon size="1em" aria-hidden className={moonClass} />
             <Sun size="1em" aria-hidden className={sunClass} />
           </IconButtonContent>
           {a11y}
-        </Button>
+        </PublicButton>
       )
     }
     return (
       <span className="mr-2 max-lg:hidden">
-        <Button variant="dark" size="iconSm" shape="circle" onClick={toggle} title={staticTitle}>
+        <PublicButton tone="dark" size="icon-sm" shape="circle" onClick={toggle} title={staticTitle}>
           <IconButtonContent>
             <Sun size="1em" aria-hidden className={sunClass} />
             <Moon size="1em" aria-hidden className={moonClass} />
           </IconButtonContent>
           {a11y}
-        </Button>
+        </PublicButton>
       </span>
     )
   }
 
   const adminLabel = resolvedTheme === 'dark' ? t('public.chrome.themeToLight') : t('public.chrome.themeToDark')
   return (
-    <Button variant="neutral-brand" size="icon" onClick={toggle} title={adminLabel}>
+    <Button variant="ghost" size="icon" onClick={toggle} title={adminLabel}>
       <Sun data-icon className="transition-all dark:scale-0 dark:opacity-0" />
       <Moon data-icon className="absolute scale-0 opacity-0 transition-all dark:scale-100 dark:opacity-100" />
       <span className="sr-only">{adminLabel}</span>

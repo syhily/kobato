@@ -66,7 +66,7 @@ export function UserMenu({
         }
       />
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel variant="stack">
+        <DropdownMenuLabel className="flex flex-col gap-0.5">
           <span className="text-sm font-medium">{currentUser.name}</span>
           <span className="text-xs font-normal text-muted-foreground">{t(ROLE_LABEL_KEYS[currentUser.role])}</span>
         </DropdownMenuLabel>

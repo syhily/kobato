@@ -20,7 +20,7 @@ export const CALLOUT_COLORS: Record<CalloutColorName, string> = {
   red: 'bg-red/10 border-transparent',
   pink: 'bg-pink/10 border-transparent',
   purple: 'bg-purple/10 border-transparent',
-  accent: 'bg-accent border-transparent',
+  accent: 'bg-editor-accent border-transparent',
 }
 
 const TEXT_BLACK = 'text-black dark:text-grey-300 caret-black dark:caret-grey-300'
@@ -82,7 +82,7 @@ const calloutColorPicker = [
   {
     label: 'Accent',
     name: 'accent',
-    color: 'bg-accent border-black/[0.08] dark:border-white/10',
+    color: 'bg-editor-accent border-black/[0.08] dark:border-white/10',
   },
 ]
 

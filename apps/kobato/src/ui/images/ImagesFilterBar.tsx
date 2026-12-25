@@ -3,6 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { cn } from '@kobato/sdk/document/cn'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
+import { menuItemClassName } from '@kobato/sdk/document/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { FunnelIcon, FunnelPlusIcon, SearchIcon, XIcon } from 'lucide-react'
@@ -56,11 +57,11 @@ function SearchFilterPill({
 
   return (
     <div className="flex items-center">
-      <div className="flex h-9 shrink-0 items-center gap-1.5 rounded-l-md border border-r-0 border-line-muted bg-background px-3 text-sm text-foreground">
+      <div className="flex h-9 shrink-0 items-center gap-1.5 rounded-l-md border border-r-0 border-border-strong bg-background px-3 text-sm text-foreground">
         <SearchIcon className="size-3.5 text-muted-foreground" />
         {t('admin.images.filter.search')}
       </div>
-      <div className="flex h-9 min-w-0 items-center border border-r-0 border-line-muted bg-background">
+      <div className="flex h-9 min-w-0 items-center border border-r-0 border-border-strong bg-background">
         <input
           ref={inputRef}
           type="text"
@@ -80,7 +81,7 @@ function SearchFilterPill({
       <button
         type="button"
         className={cn(
-          'flex size-9 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-line-muted text-muted-foreground transition',
+          'flex size-9 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-border-strong text-muted-foreground transition',
           'hover:bg-secondary hover:text-foreground',
           'focus-visible:shadow-focus focus-visible:outline-none',
         )}
@@ -104,10 +105,10 @@ function KindFilterPill({
   const { t } = useI18n()
   return (
     <div className="flex items-center">
-      <div className="flex h-9 shrink-0 items-center gap-1.5 rounded-l-md border border-r-0 border-line-muted bg-background px-3 text-sm text-foreground">
+      <div className="flex h-9 shrink-0 items-center gap-1.5 rounded-l-md border border-r-0 border-border-strong bg-background px-3 text-sm text-foreground">
         {t('admin.images.filter.kind')}
       </div>
-      <div className="flex h-9 items-center border border-r-0 border-line-muted bg-background">
+      <div className="flex h-9 items-center border border-r-0 border-border-strong bg-background">
         <Select<AdminImageKind>
           value={value}
           items={KIND_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) }))}
@@ -117,7 +118,7 @@ function KindFilterPill({
             }
           }}
         >
-          <SelectTrigger variant="embedded">
+          <SelectTrigger className="h-full border-0 px-3 shadow-none data-popup-open:ring-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -132,7 +133,7 @@ function KindFilterPill({
       <button
         type="button"
         className={cn(
-          'flex size-9 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-line-muted text-muted-foreground transition',
+          'flex size-9 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-border-strong text-muted-foreground transition',
           'hover:bg-secondary hover:text-foreground',
           'focus-visible:shadow-focus focus-visible:outline-none',
         )}
@@ -192,19 +193,19 @@ export function ImagesFilterBar({ filters, onAddFilter, onRemoveFilter, onClearF
           render={
             <button
               type="button"
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-line-muted px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border-strong px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
             >
               {hasFilters ? <FunnelPlusIcon className="size-4" /> : <FunnelIcon className="size-4" />}
               {hasFilters ? t('admin.shared.filter.add') : t('admin.shared.filter.trigger')}
             </button>
           }
         />
-        <PopoverContent align="start" width="lg" padding="none">
+        <PopoverContent className="w-56 p-0" align="start">
           <div className="max-h-60 overflow-y-auto p-1">
             {!hasSearch && (
               <button
                 type="button"
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition hover:bg-accent hover:text-accent-foreground"
+                className={menuItemClassName}
                 onClick={() => {
                   onAddFilter('q', '', '')
                   setOpen(false)
@@ -217,7 +218,7 @@ export function ImagesFilterBar({ filters, onAddFilter, onRemoveFilter, onClearF
             {!hasKind && (
               <button
                 type="button"
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition hover:bg-accent hover:text-accent-foreground"
+                className={menuItemClassName}
                 onClick={() => {
                   onAddFilter('kind', 'generic', kindLabel('generic', t))
                   setOpen(false)

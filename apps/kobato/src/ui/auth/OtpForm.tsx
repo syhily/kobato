@@ -1,12 +1,13 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Button } from '@kobato/sdk/document/ui/button'
-import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { ArrowRightIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Form } from 'react-router'
 
 import type { LoginActionData } from '@/ui/auth/AdminCredentialsForm'
+
+import { AuthInput } from '@/ui/design/components/AuthInput'
+import { AuthSubmitButton } from '@/ui/design/components/AuthSubmitButton'
 
 interface OtpFormProps {
   email: string
@@ -55,10 +56,10 @@ export function OtpForm({ email, sentAt, isSubmitting, csrfToken, actionData }: 
       <Form method="post" action="?action=verifyotp" id="otpForm" className="flex w-full flex-col gap-6">
         {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
         <div className="flex w-full flex-col gap-2">
-          <Label htmlFor="otpForm-otp" variant="section">
+          <Label className="text-md font-semibold" htmlFor="otpForm-otp">
             {t('auth.otp.code')}
           </Label>
-          <Input
+          <AuthInput
             id="otpForm-otp"
             name="otp_code"
             type="text"
@@ -70,12 +71,11 @@ export function OtpForm({ email, sentAt, isSubmitting, csrfToken, actionData }: 
             maxLength={6}
             pattern="[0-9]{6}"
             disabled={isSubmitting}
-            variant="auth"
-            otp
+            className="text-center tracking-otp"
           />
         </div>
         <div className="mt-7">
-          <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+          <AuthSubmitButton disabled={isSubmitting}>
             {isSubmitting ? (
               t('auth.otp.verifying')
             ) : (
@@ -83,7 +83,7 @@ export function OtpForm({ email, sentAt, isSubmitting, csrfToken, actionData }: 
                 {t('auth.otp.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
               </>
             )}
-          </Button>
+          </AuthSubmitButton>
         </div>
       </Form>
 

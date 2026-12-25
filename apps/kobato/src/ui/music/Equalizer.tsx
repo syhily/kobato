@@ -4,7 +4,7 @@ import { EagerMotionDiv } from '@kobato/sdk/document/motion-elements'
 const BAR_HEIGHTS = [3, 14, 3] as const
 const BAR_BASES = [3, 2, 4] as const
 
-export function Equalizer({ color = 'var(--brand)' }: { color?: string }) {
+export function Equalizer({ color = 'var(--primary)' }: { color?: string }) {
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const containerStyle: { [key: `--${string}`]: string } = { '--eq-color': color }
   return (

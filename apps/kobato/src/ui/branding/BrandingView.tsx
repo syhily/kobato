@@ -45,7 +45,7 @@ function SlotGroupCard({ group, branding }: { group: SlotGroup; branding: Assets
         <p className="mt-1 text-sm text-muted-foreground">{t(group.descriptionId)}</p>
       </header>
       <Card>
-        <CardContent layout="divided" padding="none">
+        <CardContent className="divide-y divide-border p-0">
           {group.slots.map((meta) => (
             <SlotRow key={meta.slot} meta={meta} status={branding?.[meta.slot] ?? { etag: '' }} />
           ))}
@@ -128,7 +128,7 @@ function SlotRow({ meta, status }: { meta: SlotMeta; status: BrandingSlotStatus 
         <div
           className={cn(
             'flex shrink-0 items-center justify-center rounded border p-2 sm:size-24',
-            meta.darkPreview ? 'border-line-muted bg-surface-secondary' : 'bg-muted/40',
+            meta.darkPreview ? 'border-border-strong bg-surface-secondary' : 'bg-muted/40',
           )}
         >
           <img src={previewUrl} alt={t(meta.labelId)} loading="lazy" className="max-h-20 max-w-full object-contain" />

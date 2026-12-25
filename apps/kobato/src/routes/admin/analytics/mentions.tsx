@@ -38,7 +38,7 @@ export default function MentionsPage() {
         <p className="text-sm text-muted-foreground">{t('admin.analytics.mentions.description')}</p>
       </div>
 
-      <Card padding="compact">
+      <Card className="px-4 py-3">
         <DateRangePicker
           preset={state.preset}
           range={state.range}
@@ -47,8 +47,8 @@ export default function MentionsPage() {
         />
       </Card>
 
-      <Card gap="sm">
-        <CardContent padding="compact">
+      <Card className="gap-2">
+        <CardContent className="px-4 pb-4">
           {referers.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">{t('admin.analytics.empty')}</div>
           ) : (

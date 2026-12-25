@@ -18,7 +18,14 @@ type CalendarProps = ComponentProps<typeof DayPicker> & {
 }
 
 function CalendarRoot({ className: rootClassName, rootRef, ...rootProps }: RootProps) {
-  return <div data-slot="calendar" ref={rootRef} className={cn(rootClassName)} {...rootProps} />
+  return (
+    <div
+      data-slot="calendar"
+      ref={rootRef}
+      className={cn('[--cell-size:--spacing(8)]', rootClassName)}
+      {...rootProps}
+    />
+  )
 }
 
 function CalendarChevron({ className: chevronClassName, orientation, ...chevronProps }: ChevronProps) {
@@ -104,7 +111,7 @@ export function Calendar({
         defaultClassNames.dropdowns,
       ),
       dropdown_root: cn(
-        'relative rounded-md border border-line-muted shadow-xs has-focus:border-ring has-focus:shadow-focus',
+        'relative rounded-md border border-border-strong shadow-xs has-focus:border-ring has-focus:shadow-focus',
         defaultClassNames.dropdown_root,
       ),
       dropdown: cn('absolute inset-0 opacity-0', defaultClassNames.dropdown),
@@ -118,12 +125,12 @@ export function Calendar({
       month_grid: cn('w-full border-collapse', defaultClassNames.month_grid),
       weekdays: cn('flex', defaultClassNames.weekdays),
       weekday: cn(
-        'flex-1 rounded-md text-calendar font-normal text-muted-foreground select-none',
+        'flex-1 rounded-md text-[0.8rem] font-normal text-muted-foreground select-none',
         defaultClassNames.weekday,
       ),
       week: cn('mt-2 flex w-full', defaultClassNames.week),
       week_number_header: cn('w-(--cell-size) select-none', defaultClassNames.week_number_header),
-      week_number: cn('text-calendar text-muted-foreground select-none', defaultClassNames.week_number),
+      week_number: cn('text-[0.8rem] text-muted-foreground select-none', defaultClassNames.week_number),
       day: cn(
         'group/day relative aspect-square size-full p-0 text-center select-none [&:first-child[data-selected=true]_button]:rounded-l-md [&:last-child[data-selected=true]_button]:rounded-r-md',
         defaultClassNames.day,

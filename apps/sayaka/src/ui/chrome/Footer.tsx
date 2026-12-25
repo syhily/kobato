@@ -12,22 +12,22 @@ export function Footer() {
   const hasIcp = icpNo || moeIcpNo
 
   return (
-    <footer className="mt-4 flex flex-1 flex-col items-center justify-center gap-1 border-t border-line py-6 text-center text-xs md:mt-4 md:py-8 lg:mt-5 lg:py-10">
-      <div className="flex flex-row flex-wrap justify-center gap-footer-gap">
+    <footer className="mt-4 flex flex-1 flex-col items-center justify-center gap-1 border-t border-border py-6 text-center text-xs md:mt-4 md:py-8 lg:mt-5 lg:py-10">
+      <div className="flex flex-row flex-wrap justify-center gap-[0.5em]">
         <span>{t('public.chrome.copyright', { start: initialYear, end: thisYear })} </span>
-        <a href={website} title={title} rel="home" className="text-ink-1 hover:text-brand">
+        <a href={website} title={title} rel="home" className="text-foreground hover:text-primary">
           {title}
         </a>
       </div>
       {hasIcp && (
-        <div className="flex flex-row flex-wrap justify-center gap-footer-gap">
+        <div className="flex flex-row flex-wrap justify-center gap-[0.5em]">
           {icpNo && (
             <a
               href="https://beian.miit.gov.cn"
               rel="nofollow noreferrer"
               target="_blank"
               title={t('public.chrome.icpTitle')}
-              className="text-ink-1 hover:text-brand"
+              className="text-foreground hover:text-primary"
             >
               {icpNo}
             </a>
@@ -38,7 +38,7 @@ export function Footer() {
               rel="nofollow noreferrer"
               target="_blank"
               title={t('public.chrome.moeIcpTitle')}
-              className="text-ink-1 hover:text-brand"
+              className="text-foreground hover:text-primary"
             >
               {moeIcpNo}
             </a>

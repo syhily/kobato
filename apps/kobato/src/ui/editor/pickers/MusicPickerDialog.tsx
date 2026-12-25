@@ -53,7 +53,7 @@ export function MusicPickerDialog({ trigger, onPick, open: openProp, onOpenChang
             }
           />
         ) : null}
-        <DialogContent height="viewport" width="2xl">
+        <DialogContent className="max-h-[90vh] max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t('admin.editor.musicPicker.title')}</DialogTitle>
           </DialogHeader>
@@ -71,7 +71,7 @@ export function MusicPickerDialog({ trigger, onPick, open: openProp, onOpenChang
               <PlusIcon /> {t('admin.musics.add')}
             </Button>
           </div>
-          <div className="max-h-dialog-max-h-sm overflow-y-auto">
+          <div className="max-h-[60vh] overflow-y-auto">
             {musics === null ? (
               <div className="p-8 text-center text-sm text-muted-foreground">{t('common.state.loading')}</div>
             ) : musics.length === 0 ? (
@@ -148,7 +148,7 @@ function MusicRow({ music, onClick }: MusicRowProps) {
             {music.artist.join(', ')} · {music.album}
           </div>
         </div>
-        <code className="font-mono text-badge text-muted-foreground">{music.playerId}</code>
+        <code className="font-mono text-nano text-muted-foreground">{music.playerId}</code>
       </button>
     </li>
   )

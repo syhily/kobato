@@ -125,7 +125,7 @@ function AssetsDomainCard({ assets }: { assets: AssetsLoaderShape }) {
             name="assetScheme"
             render={({ field }) => (
               <SettingsSelect name={field.name} value={field.value} onValueChange={field.onChange} save={save}>
-                <SelectTrigger id="assets-asset-scheme" full>
+                <SelectTrigger id="assets-asset-scheme" className="w-full">
                   <SelectValue>
                     {(value: string | null) => SCHEME_OPTIONS.find((o) => o.value === value)?.label ?? value ?? ''}
                   </SelectValue>

@@ -112,8 +112,8 @@ describe('snapshot: UsersToolbar', () => {
       ),
     )
     expect(html).toContain('筛选')
-    expect(html).toContain('border-foreground/30')
     expect(html).toContain('bg-secondary')
+    expect(html).not.toContain('border-foreground/30')
   })
 })
 

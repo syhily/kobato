@@ -27,7 +27,7 @@ function DialogBackdrop({ className, ...props }: ComponentProps<typeof BaseDialo
     <BaseDialog.Backdrop
       data-slot="dialog-backdrop"
       className={cn(
-        'fixed inset-0 z-(--z-modal) bg-scrim/80 backdrop-blur-sm transition-all duration-300 ease-out-expo data-ending-style:opacity-0 data-starting-style:opacity-0',
+        'fixed inset-0 z-modal bg-scrim/80 backdrop-blur-sm transition-all duration-300 ease-out-expo data-ending-style:opacity-0 data-starting-style:opacity-0',
         className,
       )}
       {...props}
@@ -36,7 +36,7 @@ function DialogBackdrop({ className, ...props }: ComponentProps<typeof BaseDialo
 }
 
 const dialogContentVariants = cva(
-  'fixed top-1/2 left-1/2 z-(--z-modal) w-full max-w-dialog-viewport -translate-x-1/2 -translate-y-1/2 overscroll-contain rounded-lg border bg-background p-6 shadow-modal duration-300 ease-out-expo focus:outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
+  'fixed top-1/2 left-1/2 z-modal grid w-full max-w-dialog-viewport -translate-x-1/2 -translate-y-1/2 grid-cols-1 gap-4 overflow-y-auto rounded-lg border bg-background p-6 shadow-modal duration-300 ease-out-expo focus:outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
   {
     variants: {
       size: {
@@ -49,46 +49,8 @@ const dialogContentVariants = cva(
         fit: 'sm:max-w-fit',
         popup: 'sm:max-w-popup-md',
       },
-      width: {
-        '2xl': 'max-w-2xl',
-        '3xl': 'max-w-3xl',
-        '5xl': 'max-w-5xl',
-      },
-      height: {
-        viewport: 'max-h-dialog-max-h',
-        screen: 'max-h-dialog-screen',
-        fixed: 'h-dialog-tall max-h-160',
-        bounded: 'max-h-dialog-tall',
-      },
-      bare: {
-        true: 'gap-0 p-0',
-      },
-      layout: {
-        grid: 'grid gap-4',
-        column: 'flex flex-col',
-      },
-      overflow: {
-        auto: 'overflow-y-auto',
-        hidden: 'overflow-hidden',
-      },
-      position: {
-        center: '',
-        top: 'top-dialog-top translate-y-0',
-      },
-      chrome: {
-        default: '',
-        palette: 'overflow-hidden rounded-xl border-0 p-0 shadow-2xl',
-        viewer:
-          'h-dvh max-h-dvh w-dvw max-w-dvw gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-dialog-viewer sm:rounded-xl sm:border',
-      },
     },
-    defaultVariants: {
-      size: 'default',
-      layout: 'grid',
-      overflow: 'auto',
-      position: 'center',
-      chrome: 'default',
-    },
+    defaultVariants: { size: 'default' },
   },
 )
 
@@ -97,30 +59,14 @@ interface DialogContentProps
   showCloseButton?: boolean
 }
 
-function DialogContent({
-  className,
-  children,
-  showCloseButton = true,
-  size,
-  width,
-  height,
-  bare,
-  layout,
-  overflow,
-  position,
-  chrome,
-  ...props
-}: DialogContentProps) {
+function DialogContent({ className, showCloseButton = true, size, children, ...props }: DialogContentProps) {
   const { t } = useI18n()
   return (
     <DialogPortal>
       <DialogBackdrop />
       <BaseDialog.Popup
         data-slot="dialog-content"
-        className={cn(
-          dialogContentVariants({ size, width, height, bare, layout, overflow, position, chrome }),
-          className,
-        )}
+        className={cn(dialogContentVariants({ size }), className)}
         {...props}
       >
         {children}
@@ -138,129 +84,49 @@ function DialogContent({
   )
 }
 
-const dialogHeaderVariants = cva('flex flex-col gap-2 text-center sm:text-left', {
-  variants: {
-    separated: {
-      true: 'border-b',
-    },
-    padding: {
-      default: '',
-      sm: 'px-6 py-4',
-      responsive: 'px-4 pt-4 sm:px-6 sm:pt-6',
-    },
-    pinned: {
-      true: 'shrink-0',
-    },
-  },
-})
+type DialogHeaderProps = ComponentProps<'div'>
 
-interface DialogHeaderProps extends ComponentProps<'div'>, VariantProps<typeof dialogHeaderVariants> {}
-
-function DialogHeader({ className, separated, padding, pinned, ...props }: DialogHeaderProps) {
+function DialogHeader({ className, ...props }: DialogHeaderProps) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn(dialogHeaderVariants({ separated, padding, pinned }), className)}
+      className={cn('flex flex-col gap-2 text-center sm:text-left', className)}
       {...props}
     />
   )
 }
 
-const dialogFooterVariants = cva('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', {
-  variants: {
-    span: {
-      sm: 'sm:col-span-2',
-      md: 'md:col-span-2',
-    },
-    separated: {
-      true: 'border-t',
-    },
-    padding: {
-      default: '',
-      sm: 'px-6 py-3',
-      responsive: 'px-4 py-3 sm:px-6 sm:py-4',
-    },
-    align: {
-      end: '',
-      between: 'sm:justify-between',
-    },
-    pinned: {
-      true: 'shrink-0',
-    },
-    full: {
-      true: 'w-full',
-    },
-  },
-  defaultVariants: {
-    align: 'end',
-  },
-})
+type DialogFooterProps = ComponentProps<'div'>
 
-interface DialogFooterProps extends ComponentProps<'div'>, VariantProps<typeof dialogFooterVariants> {}
-
-function DialogFooter({ className, span, separated, padding, align, pinned, full, ...props }: DialogFooterProps) {
+function DialogFooter({ className, ...props }: DialogFooterProps) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn(dialogFooterVariants({ span, separated, padding, align, pinned, full }), className)}
+      className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
       {...props}
     />
   )
 }
 
-const dialogTitleVariants = cva('leading-none font-semibold', {
-  variants: {
-    size: {
-      default: 'text-lg',
-      adaptive: 'text-base sm:text-lg',
-    },
-    truncate: {
-      true: 'truncate',
-    },
-    visuallyHidden: {
-      true: 'sr-only',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-})
+type DialogTitleProps = ComponentProps<typeof BaseDialog.Title>
 
-interface DialogTitleProps extends ComponentProps<typeof BaseDialog.Title>, VariantProps<typeof dialogTitleVariants> {}
-
-function DialogTitle({ className, size, truncate, visuallyHidden, ...props }: DialogTitleProps) {
+function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
     <BaseDialog.Title
       data-slot="dialog-title"
-      className={cn(dialogTitleVariants({ size, truncate, visuallyHidden }), className)}
+      className={cn('text-lg leading-none font-semibold', className)}
       {...props}
     />
   )
 }
 
-const dialogDescriptionVariants = cva('text-muted-foreground', {
-  variants: {
-    size: {
-      default: 'text-sm',
-      adaptive: 'text-xs sm:text-sm',
-    },
-    truncate: {
-      true: 'truncate',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-})
+type DialogDescriptionProps = ComponentProps<typeof BaseDialog.Description>
 
-interface DialogDescriptionProps
-  extends ComponentProps<typeof BaseDialog.Description>, VariantProps<typeof dialogDescriptionVariants> {}
-
-function DialogDescription({ className, size, truncate, ...props }: DialogDescriptionProps) {
+function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return (
     <BaseDialog.Description
       data-slot="dialog-description"
-      className={cn(dialogDescriptionVariants({ size, truncate }), className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
     />
   )

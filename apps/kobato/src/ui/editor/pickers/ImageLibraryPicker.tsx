@@ -55,7 +55,7 @@ export function ImageLibraryPicker({ trigger, onPick, open: openProp, onOpenChan
             }
           />
         ) : null}
-        <DialogContent height="viewport" width="3xl">
+        <DialogContent className="max-h-[90vh] max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t('admin.editor.imagePicker.title')}</DialogTitle>
           </DialogHeader>
@@ -82,7 +82,7 @@ export function ImageLibraryPicker({ trigger, onPick, open: openProp, onOpenChan
               </Button>
             </div>
           </div>
-          <div className="max-h-dialog-max-h-sm overflow-y-auto">
+          <div className="max-h-[60vh] overflow-y-auto">
             {listQuery.isPending ? (
               <div className="p-8 text-center text-sm text-muted-foreground">{t('common.state.loading')}</div>
             ) : listQuery.data?.images.length === 0 ? (
@@ -140,7 +140,7 @@ function ImageTile({ image, onClick }: ImageTileProps) {
         decoding="async"
         className="size-full object-cover"
       />
-      <span className="pointer-events-none absolute right-1 bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-badge text-white opacity-0 transition group-hover:opacity-100">
+      <span className="pointer-events-none absolute right-1 bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-nano text-white opacity-0 transition group-hover:opacity-100">
         {image.width}
         {UI_SYMBOLS.dimensionSeparator}
         {image.height}

@@ -169,13 +169,13 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
 
   if (musicQuery.isError) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-ink-4">
+      <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
         <p className="text-lg">{t('admin.list.loadFailed')}</p>
         <p className="mt-1 text-sm">{musicQuery.error?.message ?? t('admin.list.retryHint')}</p>
         <button
           type="button"
           onClick={() => void navigate('/admin/library/music')}
-          className="mt-4 flex size-10 items-center justify-center rounded-full bg-surface-dim text-ink-3 transition-colors hover:bg-surface hover:text-ink-1"
+          className="mt-4 flex size-10 items-center justify-center rounded-full bg-surface-dim text-subtle-foreground transition-colors hover:bg-surface hover:text-foreground"
           aria-label={t('admin.musics.detail.back')}
         >
           <X className="size-5" />
@@ -186,12 +186,12 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
 
   if (!music) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-ink-4">
+      <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
         <p className="text-lg">{t('admin.musics.detail.notFound')}</p>
         <button
           type="button"
           onClick={() => void navigate('/admin/library/music')}
-          className="mt-4 flex size-10 items-center justify-center rounded-full bg-surface-dim text-ink-3 transition-colors hover:bg-surface hover:text-ink-1"
+          className="mt-4 flex size-10 items-center justify-center rounded-full bg-surface-dim text-subtle-foreground transition-colors hover:bg-surface hover:text-foreground"
           aria-label={t('admin.musics.detail.back')}
         >
           <X className="size-5" />
@@ -210,7 +210,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
       <button
         type="button"
         onClick={() => void navigate('/admin/library/music')}
-        className="absolute top-2 right-0 z-40 flex size-10 items-center justify-center rounded-full bg-surface-dim/80 text-ink-3 backdrop-blur-sm transition-all hover:scale-110 hover:bg-surface hover:text-ink-1 active:scale-95 lg:top-4"
+        className="absolute top-2 right-0 z-40 flex size-10 items-center justify-center rounded-full bg-surface-dim/80 text-subtle-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-surface hover:text-foreground active:scale-95 lg:top-4"
         aria-label={t('common.action.close')}
       >
         <X className="size-5" />
@@ -250,7 +250,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <EagerMotionSpan
-              className="text-xs font-medium tracking-wider text-ink-4 uppercase"
+              className="text-xs font-medium tracking-wider text-muted-foreground uppercase"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...transitions.detailFade, delay: 0.1 }}
@@ -271,32 +271,32 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
                   onChange={(e) => setDraftName(e.target.value)}
                   placeholder={t('admin.musics.detail.songName')}
                   aria-label={t('admin.musics.detail.songName')}
-                  className="w-full border-b-2 border-line-muted bg-transparent pb-1 text-4xl font-bold tracking-tight text-ink-1 transition-colors outline-none placeholder:text-ink-4/40 focus:border-primary sm:text-5xl lg:text-6xl"
+                  className="w-full border-b-2 border-border-strong bg-transparent pb-1 text-4xl font-bold tracking-tight text-foreground transition-colors outline-none placeholder:text-muted-foreground/40 focus:border-primary sm:text-5xl lg:text-6xl"
                 />
-                <div className="flex flex-wrap items-center gap-2 text-base text-ink-2">
+                <div className="flex flex-wrap items-center gap-2 text-base text-body-foreground">
                   <input
                     type="text"
                     value={draftArtist}
                     onChange={(e) => setDraftArtist(e.target.value)}
                     placeholder={t('admin.musics.detail.artistPlaceholder')}
                     aria-label={t('admin.musics.detail.artist')}
-                    className="min-w-0 flex-1 border-b-2 border-line-muted bg-transparent pb-1 transition-colors outline-none placeholder:text-ink-4/40 focus:border-primary"
+                    className="min-w-0 flex-1 border-b-2 border-border-strong bg-transparent pb-1 transition-colors outline-none placeholder:text-muted-foreground/40 focus:border-primary"
                   />
-                  <span className="text-ink-4">·</span>
+                  <span className="text-muted-foreground">·</span>
                   <input
                     type="text"
                     value={draftAlbum}
                     onChange={(e) => setDraftAlbum(e.target.value)}
                     placeholder={t('admin.musics.detail.album')}
                     aria-label={t('admin.musics.detail.album')}
-                    className="min-w-0 flex-1 border-b-2 border-line-muted bg-transparent pb-1 transition-colors outline-none placeholder:text-ink-4/40 focus:border-primary"
+                    className="min-w-0 flex-1 border-b-2 border-border-strong bg-transparent pb-1 transition-colors outline-none placeholder:text-muted-foreground/40 focus:border-primary"
                   />
                 </div>
               </EagerMotionDiv>
             ) : (
               <>
                 <EagerMotionH1
-                  className="text-4xl font-bold tracking-tight text-ink-1 sm:text-5xl lg:text-6xl"
+                  className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...transitions.detailFade, delay: 0.15 }}
@@ -304,7 +304,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
                   {music.name}
                 </EagerMotionH1>
                 <EagerMotionP
-                  className="text-base text-ink-2"
+                  className="text-base text-body-foreground"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...transitions.detailFade, delay: 0.2 }}
@@ -314,7 +314,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
               </>
             )}
             <EagerMotionP
-              className="text-sm text-ink-4"
+              className="text-sm text-muted-foreground"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...transitions.detailFade, delay: 0.25 }}
@@ -345,7 +345,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
             <button
               type="button"
               onClick={handleCopyId}
-              className="flex items-center gap-2 rounded-full bg-surface-dim px-4 py-2 text-sm text-ink-1 transition-colors hover:bg-surface"
+              className="flex items-center gap-2 rounded-full bg-surface-dim px-4 py-2 text-sm text-foreground transition-colors hover:bg-surface"
             >
               <Copy className="size-4" />
               {copied ? t('admin.musics.detail.copied') : t('admin.musics.detail.copyId')}
@@ -354,7 +354,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
             <button
               type="button"
               onClick={enterEdit}
-              className="flex items-center gap-2 rounded-full bg-surface-dim px-4 py-2 text-sm text-ink-1 transition-colors hover:bg-surface"
+              className="flex items-center gap-2 rounded-full bg-surface-dim px-4 py-2 text-sm text-foreground transition-colors hover:bg-surface"
             >
               <Pencil className="size-4" />
               {t('common.action.edit')}
@@ -363,7 +363,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
             <button
               type="button"
               onClick={handleDelete}
-              className="flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink-4 transition-colors hover:bg-surface-dim hover:text-destructive"
+              className="flex items-center gap-2 rounded-full px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-dim hover:text-destructive"
             >
               <Trash2 className="size-4" />
               {t('common.action.delete')}
@@ -386,7 +386,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
               type="button"
               onClick={cancelEdit}
               disabled={isMutating}
-              className="flex items-center gap-2 rounded-full bg-surface-dim px-4 py-2.5 text-sm text-ink-1 transition-colors hover:bg-surface"
+              className="flex items-center gap-2 rounded-full bg-surface-dim px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-surface"
             >
               <RotateCcw className="size-4" />
               {t('common.action.cancel')}
@@ -397,44 +397,44 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
 
       {!editing && (
         <EagerMotionDiv
-          className="mb-8 grid grid-cols-2 gap-4 text-sm text-ink-4 sm:grid-cols-4"
+          className="mb-8 grid grid-cols-2 gap-4 text-sm text-muted-foreground sm:grid-cols-4"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...transitions.detailFade, delay: 0.35 }}
         >
           <div>
-            <span className="block text-xs text-ink-4/70">playerId</span>
+            <span className="block text-xs text-muted-foreground/70">playerId</span>
             <span className="font-mono">{music.playerId}</span>
           </div>
           <div>
-            <span className="block text-xs text-ink-4/70">sourceId</span>
+            <span className="block text-xs text-muted-foreground/70">sourceId</span>
             <span className="font-mono">{music.sourceId}</span>
           </div>
           <div>
-            <span className="block text-xs text-ink-4/70">{t('admin.musics.detail.uploader')}</span>
+            <span className="block text-xs text-muted-foreground/70">{t('admin.musics.detail.uploader')}</span>
             <span>{music.uploaderName ?? '—'}</span>
           </div>
           <div>
-            <span className="block text-xs text-ink-4/70">{t('admin.musics.detail.updated')}</span>
+            <span className="block text-xs text-muted-foreground/70">{t('admin.musics.detail.updated')}</span>
             <span>{formatLocalDate(music.updatedAt, DATE_FORMAT, config)}</span>
           </div>
         </EagerMotionDiv>
       )}
 
       <EagerMotionDiv
-        className="border-t border-line pt-8"
+        className="border-t border-border pt-8"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...transitions.detailFade, delay: 0.4 }}
       >
-        <h2 className="mb-6 text-xl font-bold text-ink-1">{t('admin.musics.detail.lyrics')}</h2>
+        <h2 className="mb-6 text-xl font-bold text-foreground">{t('admin.musics.detail.lyrics')}</h2>
         {editing ? (
           <textarea
             value={draftLyric}
             onChange={(e) => setDraftLyric(e.target.value)}
             placeholder={t('admin.musics.detail.lyricsPlaceholder')}
             aria-label={t('admin.musics.detail.lyrics')}
-            className="h-96 w-full resize-y rounded-xl bg-surface-dim p-5 font-mono text-sm leading-relaxed text-ink-1 ring-1 ring-line-muted transition-shadow outline-none placeholder:text-ink-4/40 focus:ring-2 focus:ring-primary/30"
+            className="h-96 w-full resize-y rounded-xl bg-surface-dim p-5 font-mono text-sm leading-relaxed text-foreground ring-1 ring-border-strong transition-shadow outline-none placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-primary/30"
           />
         ) : (
           <LyricsDisplay lrcText={music.lyric} currentTime={isCurrent ? currentTime : 0} />

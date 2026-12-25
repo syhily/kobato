@@ -11,8 +11,8 @@ function InputGroup({ className, ...props }: ComponentProps<'fieldset'>) {
     <fieldset
       data-slot="input-group"
       className={cn(
-        'group/input-group relative flex w-full items-center rounded-md border border-line-muted p-0 shadow-xs transition-interactive outline-none',
-        'h-9 min-w-0 has-[>textarea]:h-auto',
+        'group/input-group relative flex h-10 w-full min-w-0 items-center rounded-md border border-input bg-transparent p-0 shadow-xs transition-interactive outline-none',
+        'has-[>textarea]:h-auto',
         'has-[>[data-align=inline-start]]:[&>input]:pl-2',
         'has-[>[data-align=inline-end]]:[&>input]:pr-2',
         'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3',
@@ -27,12 +27,12 @@ function InputGroup({ className, ...props }: ComponentProps<'fieldset'>) {
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-addon [&>svg:not([class*='size-'])]:size-4",
+  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-xs [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {
-        'inline-start': 'order-first pl-3 has-[>button]:-ml-addon-button-nudge has-[>kbd]:-ml-addon-kbd-nudge',
-        'inline-end': 'order-last pr-3 has-[>button]:-mr-addon-button-nudge has-[>kbd]:-mr-addon-kbd-nudge',
+        'inline-start': 'order-first pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
+        'inline-end': 'order-last pr-3 has-[>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]',
         'block-start':
           'order-first w-full justify-start px-3 pt-3 group-has-[>input]/input-group:pt-2.5 [.border-b]:pb-3',
         'block-end': 'order-last w-full justify-start px-3 pb-3 group-has-[>input]/input-group:pb-2.5 [.border-t]:pt-3',
@@ -74,9 +74,9 @@ function InputGroupAddon({
 const inputGroupButtonVariants = cva('flex items-center gap-2 text-sm shadow-none', {
   variants: {
     size: {
-      xs: "h-6 gap-1 rounded-addon px-2 has-[>svg]:px-2 [&>svg:not([class*='size-'])]:size-3.5",
+      xs: "h-6 gap-1 rounded-xs px-2 has-[>svg]:px-2 [&>svg:not([class*='size-'])]:size-3.5",
       sm: 'h-8 gap-1.5 rounded-md px-2.5 has-[>svg]:px-2.5',
-      'icon-xs': 'size-6 rounded-addon p-0 has-[>svg]:p-0',
+      'icon-xs': 'size-6 rounded-xs p-0 has-[>svg]:p-0',
       'icon-sm': 'size-8 p-0 has-[>svg]:p-0',
     },
   },
@@ -100,8 +100,8 @@ function InputGroupButton({
 }: InputGroupButtonProps) {
   const shared = {
     'data-slot': 'button',
-    'data-size': size ?? undefined,
-    className: cn(buttonVariants({ variant }), inputGroupButtonVariants({ size }), className),
+    'data-size': size,
+    className: cn(buttonVariants({ variant, size: null }), inputGroupButtonVariants({ size }), className),
     ...props,
   }
   if (type === 'submit') {
@@ -126,11 +126,29 @@ function InputGroupText({ className, ...props }: ComponentProps<'span'>) {
 }
 
 function InputGroupInput({ className, ...props }: ComponentProps<typeof Input>) {
-  return <Input data-slot="input-group-control" variant="control" className={className} {...props} />
+  return (
+    <Input
+      data-slot="input-group-control"
+      className={cn(
+        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:border-transparent focus-visible:ring-0',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 function InputGroupTextarea({ className, ...props }: ComponentProps<typeof Textarea>) {
-  return <Textarea data-slot="input-group-control" variant="control" className={className} {...props} />
+  return (
+    <Textarea
+      data-slot="input-group-control"
+      className={cn(
+        'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:border-transparent focus-visible:shadow-none',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupInput, InputGroupTextarea }

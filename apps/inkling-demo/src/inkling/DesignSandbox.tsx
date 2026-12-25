@@ -1,4 +1,3 @@
-import '@kobato/inkling/styles/index.css'
 import AddIcon from '@kobato/inkling/assets/icons/inkling-add.svg?react'
 import BoldIcon from '@kobato/inkling/assets/icons/inkling-bold.svg?react'
 import AudioCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-audio.svg?react'
@@ -153,7 +152,7 @@ function CardSnippetItem({ label, Icon }: { label: string; Icon: ComponentType<S
 
 function CardMenu() {
   return (
-    <div className="z-9999999 m-0 mb-3 max-h-sandbox-menu w-sandbox-menu flex-col overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 text-sm shadow">
+    <div className="z-popup m-0 mb-3 max-h-sandbox-menu w-sandbox-menu flex-col overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 text-sm shadow">
       <CardMenuSection label="Primary" />
       <CardMenuItem desc="Upload, or embed with /image [url]" Icon={ImageCardIcon} label="Image" />
       <CardMenuItem desc="Insert a raw HTML card" Icon={HtmlCardIcon} label="HTML" />

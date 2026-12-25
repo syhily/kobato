@@ -47,7 +47,7 @@ export function ConfirmDialog({ state, onClose }: ConfirmDialogProps) {
             <XIcon data-icon /> {t('common.action.cancel')}
           </AlertDialogCancel>
           <AlertDialogAction
-            variant={renderState?.destructive ? 'destructive-strong' : undefined}
+            variant={renderState?.destructive ? 'destructive' : undefined}
             onClick={() => {
               renderState?.onConfirm()
               onClose()

@@ -147,7 +147,7 @@ export function BackupScheduleForm({ backup }: BackupScheduleFormProps) {
                       save={save}
                     >
                       <div className="w-24">
-                        <SelectTrigger full>
+                        <SelectTrigger className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                       </div>
@@ -174,7 +174,7 @@ export function BackupScheduleForm({ backup }: BackupScheduleFormProps) {
                       items={MINUTES.map((m) => ({ value: String(m), label: String(m).padStart(2, '0') }))}
                     >
                       <div className="w-24">
-                        <SelectTrigger full>
+                        <SelectTrigger className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                       </div>

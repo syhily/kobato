@@ -5,76 +5,42 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const editorCss = readFileSync(resolve(REPO_ROOT, 'apps/kobato/src/ui/styles/inkling-editor.css'), 'utf8')
-const inklingCss = readFileSync(resolve(REPO_ROOT, 'packages/inkling/src/styles/index.css'), 'utf8')
-const tailwindCss = readFileSync(resolve(REPO_ROOT, 'apps/kobato/src/ui/design/styles/tailwind.css'), 'utf8')
+const inklingIndexCss = readFileSync(resolve(REPO_ROOT, 'packages/inkling/src/styles/index.css'), 'utf8')
+const inklingThemeCss = readFileSync(resolve(REPO_ROOT, 'packages/inkling/src/styles/theme.css'), 'utf8')
 
-const restoreRule = /\.kobato-page-editor\s+\[data-inkling-card='[^']+'\][^{]*\{([^}]*)\}/.exec(editorCss)
-
-const TAILWIND_DEFAULT_TEXT_SCALE: Record<string, string> = {
-  xs: '0.75rem',
-  sm: '0.875rem',
-  lg: '1.125rem',
-  xl: '1.25rem',
-  '3xl': '1.875rem',
-  '4xl': '2.25rem',
-  '5xl': '3rem',
-  '6xl': '3.75rem',
-  '7xl': '4.5rem',
-  '8xl': '6rem',
-  '9xl': '8rem',
-}
-
-const INKLING_ONLY_TOKENS = new Set([
-  '--text-2xs',
-  '--text-body',
-  '--text-subhead-lg',
-  '--text-subhead-md',
-  '--text-ui-lg',
-  '--text-ui-md',
-  '--text-ui-sm',
-  '--text-ui-xs',
-])
-
-function kobatoTextValue(token: string): string {
-  const name = token.replace(/^--text-/, '')
-  const override = new RegExp(`${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:\\s*([^;]+);`).exec(tailwindCss)
-  if (override) {
-    return override[1].trim()
-  }
-  const lineHeight = /^(.+)--line-height$/.exec(name)
-  if (lineHeight) {
-    return '1'
-  }
-  const value = TAILWIND_DEFAULT_TEXT_SCALE[name]
-  if (!value) {
-    throw new Error(`No expected kobato value for ${token} — extend the pin table`)
-  }
-  return value
-}
-
-describe('host-card text-scale restore contract', () => {
-  it('the restore rule exists and covers every host card type', () => {
-    expect(restoreRule, 'restore rule missing from src/ui/styles/inkling-editor.css').not.toBeNull()
-    const selector = /(\.kobato-page-editor\s+\[data-inkling-card[^{]+)\{/.exec(editorCss)![1]
-    for (const type of KOBATO_HOST_CARD_NODE_TYPES) {
-      expect(selector).toContain(`[data-inkling-card='${type}']`)
+describe('host-card scale isolation contract', () => {
+  it('keeps Inkling theme tokens free of host spacing, text, radius, and container overrides', () => {
+    for (const forbidden of [
+      '--spacing:',
+      '--text-xs:',
+      '--text-sm:',
+      '--text-md:',
+      '--text-lg:',
+      '--text-xl:',
+      '--text-2xl:',
+      '--radius-sm:',
+      '--radius-md:',
+      '--radius-lg:',
+      '--radius-xl:',
+      '--max-width-sm:',
+      '--max-width-md:',
+      '--font-sans:',
+      '--font-serif:',
+      '--font-mono:',
+    ]) {
+      expect(inklingThemeCss, `Inkling @theme must not shadow host token ${forbidden}`).not.toContain(forbidden)
     }
   })
 
-  it('every text token inkling shadows on .inkling-lexical is restored with the kobato value', () => {
-    const scope = /\.inkling-lexical\s*\{([\s\S]*)\}\s*\}/.exec(inklingCss)
-    expect(scope, 'inkling scoped theme block not found').not.toBeNull()
-    const shadowed = [...scope![1].matchAll(/(--text-[a-z0-9-]+)\s*:/gi)].map((m) => m[1])
-    expect(shadowed.length).toBeGreaterThan(0)
-    for (const token of new Set(shadowed)) {
-      if (INKLING_ONLY_TOKENS.has(token)) {
-        continue
-      }
-      const declaration = new RegExp(`${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:\\s*([^;]+);`).exec(
-        restoreRule![1],
-      )
-      expect(declaration, `${token} is shadowed by inkling but not restored on host cards`).not.toBeNull()
-      expect(declaration![1].trim()).toBe(kobatoTextValue(token))
-    }
+  it('scopes shared token overrides to .inkling-lexical only and never to :root', () => {
+    const scoped = /\.inkling-lexical,\s*\[data-inkling-portal\]\s*\{([\s\S]*?)\}/.exec(inklingIndexCss)?.[1] ?? ''
+    expect(scoped).not.toBe('')
+    expect(scoped).toContain('--font-sans: var(--ik-font-sans)')
+    expect(inklingIndexCss).not.toMatch(/:root\s*\{[^}]*--(?:text|spacing|radius)-/)
+  })
+
+  it('keeps editor canvas geometry scoped to the top-level canvas without zoom hacks', () => {
+    expect(editorCss).not.toMatch(/\bzoom\s*:/)
+    expect(KOBATO_HOST_CARD_NODE_TYPES.length).toBeGreaterThan(0)
   })
 })

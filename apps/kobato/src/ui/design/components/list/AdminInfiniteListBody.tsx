@@ -112,7 +112,7 @@ export function AdminInfiniteListBody<Row>(props: AdminInfiniteListBodyProps<Row
       return (
         <TableBody>
           <TableRow>
-            <TableCell colSpan={props.columns} padding="none">
+            <TableCell colSpan={props.columns} className="p-0">
               {failedState}
             </TableCell>
           </TableRow>
@@ -137,7 +137,7 @@ export function AdminInfiniteListBody<Row>(props: AdminInfiniteListBodyProps<Row
       return (
         <TableBody>
           <TableRow>
-            <TableCell colSpan={props.columns} padding="none">
+            <TableCell colSpan={props.columns} className="p-0">
               {emptyState}
             </TableCell>
           </TableRow>
@@ -184,9 +184,9 @@ export function AdminInfiniteListBody<Row>(props: AdminInfiniteListBodyProps<Row
       <>
         <TableBody>{rows}</TableBody>
         {adminInfiniteListFooterVisible(list) ? (
-          <TableFooter variant="plain">
+          <TableFooter className="border-0 bg-transparent font-normal">
             <tr>
-              <TableCell colSpan={props.columns} padding="none">
+              <TableCell colSpan={props.columns} className="p-0">
                 {footer}
               </TableCell>
             </tr>

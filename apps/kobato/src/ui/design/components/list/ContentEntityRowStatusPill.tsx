@@ -4,15 +4,15 @@ type ContentEntityRowStatusPillTone = 'destructive' | 'draft' | 'warn'
 
 const TONE_CLASSES: Record<ContentEntityRowStatusPillTone, { pill: string; dot: string }> = {
   destructive: {
-    pill: 'inline-flex items-center gap-1.5 text-admin-sm font-medium text-destructive',
+    pill: 'inline-flex items-center gap-1.5 text-caption font-medium text-destructive',
     dot: 'size-1.5 rounded-full bg-destructive',
   },
   draft: {
-    pill: 'inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-draft-fg',
+    pill: 'inline-flex items-center gap-1.5 text-caption font-medium text-status-draft-fg',
     dot: 'size-1.5 rounded-full bg-status-draft-fg',
   },
   warn: {
-    pill: 'inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-warn-fg',
+    pill: 'inline-flex items-center gap-1.5 text-caption font-medium text-status-warn-fg',
     dot: 'size-1.5 rounded-full bg-status-warn-fg',
   },
 }

@@ -44,7 +44,7 @@ export function AdminMusicPlayerBar() {
     }
   }, [currentIndex, playlist.length, playIndex])
 
-  const accent = extractedColor ?? 'var(--brand)'
+  const accent = extractedColor ?? 'var(--primary)'
   const playButtonStyle: { [key: `--${string}`]: string } = { '--player-accent': accent }
 
   if (!visible) {
@@ -52,7 +52,7 @@ export function AdminMusicPlayerBar() {
   }
 
   return (
-    <div className={cn('relative z-1100 h-20 shrink-0 border-t border-line', 'bg-canvas/95 backdrop-blur-xl')}>
+    <div className={cn('relative z-nav-splash h-20 shrink-0 border-t border-border', 'bg-canvas/95 backdrop-blur-xl')}>
       <div className="flex h-full items-center px-4">
         <EagerAnimatePresence mode="wait" initial={false} custom={direction}>
           <EagerMotionDiv
@@ -73,8 +73,8 @@ export function AdminMusicPlayerBar() {
               <div className="size-14 shrink-0 rounded-sm bg-surface-dim" />
             )}
             <div className="hidden min-w-0 md:block">
-              <p className="truncate text-sm font-semibold text-ink-1">{currentTrack.name}</p>
-              <p className="truncate text-xs text-ink-3">{currentTrack.artist.join(' / ')}</p>
+              <p className="truncate text-sm font-semibold text-foreground">{currentTrack.name}</p>
+              <p className="truncate text-xs text-subtle-foreground">{currentTrack.artist.join(' / ')}</p>
             </div>
           </EagerMotionDiv>
         </EagerAnimatePresence>
@@ -85,7 +85,7 @@ export function AdminMusicPlayerBar() {
               type="button"
               onClick={handlePrev}
               disabled={currentIndex <= 0}
-              className="text-ink-3 transition-colors hover:text-ink-1 disabled:opacity-30"
+              className="text-subtle-foreground transition-colors hover:text-foreground disabled:opacity-30"
               aria-label={t('music.previous')}
             >
               <SkipBack className="size-5 fill-current" />
@@ -103,7 +103,7 @@ export function AdminMusicPlayerBar() {
               type="button"
               onClick={handleNext}
               disabled={currentIndex >= playlist.length - 1}
-              className="text-ink-3 transition-colors hover:text-ink-1 disabled:opacity-30"
+              className="text-subtle-foreground transition-colors hover:text-foreground disabled:opacity-30"
               aria-label={t('music.next')}
             >
               <SkipForward className="size-5 fill-current" />
@@ -111,7 +111,7 @@ export function AdminMusicPlayerBar() {
           </div>
 
           <div className="flex w-full items-center gap-2 md:max-w-md">
-            <span className="w-10 text-right text-micro text-ink-4">{formatTime(currentTime)}</span>
+            <span className="w-10 text-right text-micro text-muted-foreground">{formatTime(currentTime)}</span>
             <ProgressSlider
               value={currentTime}
               max={duration || 100}
@@ -120,7 +120,7 @@ export function AdminMusicPlayerBar() {
               className="flex-1"
               ariaLabel={t('music.progressAria')}
             />
-            <span className="w-10 text-micro text-ink-4">{formatTime(duration)}</span>
+            <span className="w-10 text-micro text-muted-foreground">{formatTime(duration)}</span>
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export function AdminMusicPlayerBar() {
             <button
               type="button"
               onClick={toggleMute}
-              className="text-ink-3 transition-colors hover:text-ink-1"
+              className="text-subtle-foreground transition-colors hover:text-foreground"
               aria-label={muted ? t('music.unmute') : t('music.mute')}
             >
               {muted || volume === 0 ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
@@ -150,7 +150,7 @@ export function AdminMusicPlayerBar() {
           <button
             type="button"
             onClick={close}
-            className="text-ink-4 transition-colors hover:text-ink-1"
+            className="text-muted-foreground transition-colors hover:text-foreground"
             aria-label={t('music.closePlayer')}
           >
             <X className="size-5" />

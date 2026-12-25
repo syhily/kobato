@@ -9,7 +9,6 @@ import QQIcon from '@kobato/sdk/document/brand/qq.svg?react'
 import WechatIcon from '@kobato/sdk/document/brand/wechat.svg?react'
 import WeiboIcon from '@kobato/sdk/document/brand/weibo.svg?react'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Button } from '@kobato/sdk/document/ui/button'
 import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
 import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useMutation } from '@tanstack/react-query'
@@ -17,6 +16,7 @@ import { HeartIcon } from 'lucide-react'
 import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic, useRef, useState } from 'react'
 import z from 'zod'
 
+import { PublicButton } from '@/ui/design/components/PublicButton'
 import { QRDialog } from '@/ui/widgets/QRDialog'
 
 interface LikeButtonProps {
@@ -202,19 +202,18 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
 
   return (
     <div className="mt-12 text-center">
-      <Button
-        variant="like"
-        size="lg-wide"
-        shape="pill"
+      <button
+        type="button"
         title={t('public.like.title')}
         aria-pressed={state.liked}
         aria-label={state.liked ? t('public.like.unlike') : t('public.like.like')}
         data-liked={state.liked ? 'true' : 'false'}
         onClick={onClick}
         disabled={isPending}
+        className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-like-bg bg-like-bg px-10 text-sm font-medium whitespace-nowrap text-ink-on-dark transition-all duration-200 ease-pop outline-none hover:scale-104 hover:border-like-bg-hover hover:bg-like-bg-hover hover:text-white hover:shadow-like-hover focus-visible:shadow-focus disabled:pointer-events-none disabled:opacity-50 data-[liked=true]:border-like-active data-[liked=true]:bg-like-active data-[liked=true]:text-white data-[liked=true]:shadow-like-active [&_svg]:pointer-events-none [&_svg]:shrink-0"
       >
         <HeartIcon
-          className="me-1 -mt-0.5 size-heart align-middle"
+          className="me-1 -mt-0.5 size-[1.1em] align-middle"
           fill="currentColor"
           size="1em"
           strokeWidth={0}
@@ -227,7 +226,7 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
         ) : (
           <span>{state.likes}</span>
         )}
-      </Button>
+      </button>
     </div>
   )
 }
@@ -262,10 +261,11 @@ export function LikeShare({ post }: LikeShareProps) {
   return (
     <div className="mt-6 text-center">
       <span className="mx-1">
-        <Button
-          variant="light"
-          size="iconMd"
+        <PublicButton
+          tone="surface"
+          size="icon-lg"
           shape="circle"
+          className="size-10.5"
           render={
             <a href={`https://connect.qq.com/widget/shareqq/index.html?${qq}`} aria-label={t('public.like.shareQq')} />
           }
@@ -274,7 +274,7 @@ export function LikeShare({ post }: LikeShareProps) {
           <IconButtonContent>
             <QQIcon className="size-5" />
           </IconButtonContent>
-        </Button>
+        </PublicButton>
       </span>
       <span className="mx-1">
         <QRDialog
@@ -282,16 +282,16 @@ export function LikeShare({ post }: LikeShareProps) {
           name={t('public.like.wechatQrHint')}
           title={t('public.like.shareWechat')}
           trigger={<WechatIcon className="size-5" />}
-          variant="light"
-          size="iconMd"
-          shape="circle"
+          tone="surface"
+          className="size-10.5"
         />
       </span>
       <span className="mx-1">
-        <Button
-          variant="light"
-          size="iconMd"
+        <PublicButton
+          tone="surface"
+          size="icon-lg"
           shape="circle"
+          className="size-10.5"
           render={
             <a href={`https://service.weibo.com/share/share.php?${weibo}`} aria-label={t('public.like.shareWeibo')} />
           }
@@ -300,7 +300,7 @@ export function LikeShare({ post }: LikeShareProps) {
           <IconButtonContent>
             <WeiboIcon className="size-5" />
           </IconButtonContent>
-        </Button>
+        </PublicButton>
       </span>
     </div>
   )

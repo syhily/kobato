@@ -54,7 +54,7 @@ export function ToggleCard({
             initialEditor={contentEditor}
             initialEditorState={contentEditorInitialState}
             placeholderClassName={
-              'font-serif text-xl font-normal !leading-body text-grey-900 dark:text-grey-100 opacity-40'
+              'font-serif text-xl font-normal !leading-relaxed text-grey-900 dark:text-grey-100 opacity-40'
             }
             placeholderText={contentPlaceholder ?? labels['toggle.content.placeholder']}
             textClassName={

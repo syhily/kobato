@@ -21,9 +21,9 @@ export const SOLUTION_NESTED_EDITOR = {
 } as const
 
 export const SOLUTION_CARD_CLASSES = {
-  root: 'solution relative flow-root overflow-x-auto overflow-y-hidden p-[1.2rem] pr-9 pb-9 [-webkit-overflow-scrolling:touch]',
-  begin: 'solution-begin mb-2 block text-[1.2rem] font-extrabold text-brand',
-  qed: 'solution-qed pointer-events-none absolute right-3 bottom-3 inline-flex h-3.5 w-3.5 items-center justify-center text-ink-3',
+  root: 'solution relative flow-root overflow-x-auto overflow-y-hidden p-1.2 pr-9 pb-9 [-webkit-overflow-scrolling:touch]',
+  begin: 'solution-begin mb-2 block text-[1.2rem] font-extrabold text-primary',
+  qed: 'solution-qed pointer-events-none absolute right-3 bottom-3 inline-flex h-3.5 w-3.5 items-center justify-center text-subtle-foreground',
 } as const
 
 export const SOLUTION_CARD_BEGIN_TEXT = '解：'

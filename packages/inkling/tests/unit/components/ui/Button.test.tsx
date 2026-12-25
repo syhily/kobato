@@ -6,7 +6,7 @@ describe('Button', () => {
   it('defaults to accent styling with rounded corners and shrink-0', () => {
     render(<Button value="Click" />)
     const button = screen.getByRole('button')
-    expect(button.className).toContain('bg-accent')
+    expect(button.className).toContain('bg-editor-accent')
     expect(button.className).toContain('text-white')
     expect(button.className).toContain('rounded-md')
     expect(button.className).toContain('shrink-0')

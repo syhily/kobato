@@ -108,12 +108,12 @@ describe('snapshot: Button primitives', () => {
   })
 
   it('renders the block layout', () => {
-    const html = renderToHtml(<Button block>Block</Button>)
+    const html = renderToHtml(<Button className="block w-full">Block</Button>)
     expect(html).toContain('Block')
   })
 
   it('renders the circle shape', () => {
-    const html = renderToHtml(<Button shape="circle">O</Button>)
+    const html = renderToHtml(<Button className="rounded-full">O</Button>)
     expect(html).toContain('O')
   })
 })
@@ -167,7 +167,7 @@ describe('snapshot: Skeleton primitive', () => {
   it('renders a skeleton placeholder', () => {
     const html = renderToHtml(
       <div className="h-4 w-20">
-        <Skeleton fill />
+        <Skeleton className="size-full" />
       </div>,
     )
     expect(html).toContain('data-slot="skeleton"')

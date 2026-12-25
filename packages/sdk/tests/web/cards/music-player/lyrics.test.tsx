@@ -83,13 +83,13 @@ describe('cards/music-player/lyrics', () => {
         <LyricsPanel currentTime={25} lrc="[00:10.00]A\n[00:20.00]B\n[00:30.00]C" onSeek={() => undefined} />,
       )
       const buttons = html.split('<button')
-      const active = buttons.find((fragment) => fragment.includes('text-brand'))
+      const active = buttons.find((fragment) => fragment.includes('text-primary'))
       expect(active).toContain('B')
     })
 
     it('highlights nothing before the first timestamp', () => {
       const html = renderToStaticMarkup(<LyricsPanel currentTime={5} lrc="[00:10.00]A" onSeek={() => undefined} />)
-      expect(html).not.toContain('text-brand')
+      expect(html).not.toContain('text-primary')
     })
   })
 })

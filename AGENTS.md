@@ -22,3 +22,8 @@
   markup and its hydrated paused card are parity-pinned.
 - `no-unsafe-*`, `no-unnecessary-type-assertion`, and `no-explicit-any` are `error`: production uses `narrowWith`/Zod
   and zero bare `as`; tests use `testFixture` from `@kobato/api/tests/utils/type-fixture`.
+
+## Styling
+
+shadcn: `@theme` tokens, `cva`+`cn` variants, layout-only `className` (`no-restyle`); domain variants go in app
+components.

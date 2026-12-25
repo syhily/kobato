@@ -97,7 +97,7 @@ export function ComposeNotificationDialog({ open, onOpenChange }: ComposeNotific
           <DialogDescription>{t('notifications.compose.description')}</DialogDescription>
         </DialogHeader>
         <Tabs value={mode} onValueChange={(value) => isComposeMode(value) && setMode(value)}>
-          <TabsList full>
+          <TabsList className="w-full">
             <TabsTrigger value="broadcast">{t('notifications.compose.tab.broadcast')}</TabsTrigger>
             <TabsTrigger value="direct">{t('notifications.compose.tab.direct')}</TabsTrigger>
           </TabsList>
@@ -171,7 +171,7 @@ function RecipientPicker({ value, onChange }: { value: AdminUserDto | null; onCh
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           placeholder={t('notifications.compose.searchPlaceholder')}
-          iconStart="sm"
+          className="pl-8"
         />
       </div>
       {value !== null ? (

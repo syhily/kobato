@@ -403,13 +403,13 @@ describe('snapshot: LyricsDisplay', () => {
     expect(html).toContain('夜了呢')
     expect(html).toContain('月光下的苍白')
     expect(html).toContain('手风琴弹奏着那年代的向往')
-    expect(html).toMatch(/text-lg font-medium text-ink-1/u)
+    expect(html).toMatch(/text-lg font-medium text-foreground/u)
   })
 
   it('highlights the first line when currentTime is before the second tag', () => {
     const html = stableHtml(renderToHtml(<LyricsDisplay lrcText={SAMPLE_LRC} currentTime={0} />))
     expect(html).toContain('夜了呢')
-    expect(html).toMatch(/text-lg font-medium text-ink-1/u)
+    expect(html).toMatch(/text-lg font-medium text-foreground/u)
   })
 })
 
@@ -463,7 +463,7 @@ describe('snapshot: AdminMusicPlayerFloat', () => {
 describe('snapshot: Equalizer', () => {
   it('renders three animated bars with the brand color by default', () => {
     const html = stableHtml(renderToHtml(<Equalizer />))
-    expect(html).toContain('var(--brand)')
+    expect(html).toContain('var(--primary)')
     expect(html).toMatch(/flex items-end gap-0\.5/u)
   })
 

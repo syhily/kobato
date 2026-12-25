@@ -8,6 +8,7 @@ import { ImageIcon, MessageSquareIcon, SquarePenIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { ContentEntityRowStatusPill } from '@/ui/design/components/list/ContentEntityRowStatusPill'
+import { rowActionButtonClass } from '@/ui/design/components/list/row-action-class'
 
 export type ContentEntityRowFacts = Pick<
   AdminMetaBaseDto,
@@ -38,7 +39,7 @@ function ContentEntityRowStatus({ row, publishedStatus }: { row: ContentEntityRo
   if (publishedStatus !== undefined) {
     return publishedStatus
   }
-  return <span className="text-admin-sm text-muted-foreground">{t('admin.content.status.published')}</span>
+  return <span className="text-caption text-muted-foreground">{t('admin.content.status.published')}</span>
 }
 
 export function ContentEntityRow({ row, editTo, subtitle, titleAdornment, publishedStatus }: ContentEntityRowProps) {
@@ -53,7 +54,7 @@ export function ContentEntityRow({ row, editTo, subtitle, titleAdornment, publis
       )}
       data-deleted={isDeleted || undefined}
     >
-      <div className="relative aspect-16/10 w-admin-thumb shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-16/10 w-25 shrink-0 overflow-hidden rounded-xl bg-muted">
         {row.cover ? (
           <Image src={row.cover} alt="" width={200} height={125} fill fit="cover" loading="lazy" />
         ) : (
@@ -65,13 +66,13 @@ export function ContentEntityRow({ row, editTo, subtitle, titleAdornment, publis
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <Link to={editTo} className="truncate text-admin-base font-semibold hover:underline">
+          <Link to={editTo} className="truncate text-md font-semibold hover:underline">
             {row.title}
           </Link>
           {titleAdornment}
         </div>
 
-        <p className="mt-0.5 truncate text-admin-sm text-muted-foreground">{subtitle}</p>
+        <p className="mt-0.5 truncate text-caption text-muted-foreground">{subtitle}</p>
 
         <div className="mt-1">
           <ContentEntityRowStatus row={row} publishedStatus={publishedStatus} />
@@ -80,17 +81,13 @@ export function ContentEntityRow({ row, editTo, subtitle, titleAdornment, publis
 
       <Link
         to={`/admin/comments?pageKey=${encodeURIComponent(row.commentPublicId)}`}
-        className="hidden w-admin-col-narrow shrink-0 items-center gap-1 text-admin-sm text-muted-foreground transition-colors hover:text-foreground md:flex"
+        className="hidden w-13 shrink-0 items-center gap-1 text-caption text-muted-foreground transition-colors hover:text-foreground md:flex"
       >
         <MessageSquareIcon className="size-4" />
         <span className="tabular-nums">{row.commentCount}</span>
       </Link>
 
-      <Link
-        to={editTo}
-        className="inline-flex h-sidebar-item w-admin-col-narrow shrink-0 items-center justify-center rounded-xl border border-line-muted text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-        title={t('common.action.edit')}
-      >
+      <Link to={editTo} className={rowActionButtonClass} title={t('common.action.edit')}>
         <SquarePenIcon className="size-4" />
       </Link>
     </div>

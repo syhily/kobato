@@ -36,7 +36,7 @@ const createEditorTheme = ({
       border: 'none',
       fontFamily: 'Consolas,Liberation Mono,Menlo,Courier,monospace;',
       color: gutterColor,
-      lineHeight: '2.25rem',
+      lineHeight: '1.40625rem',
     },
     '&.cm-editor .cm-lineNumbers': {
       padding: '0',
@@ -45,11 +45,11 @@ const createEditorTheme = ({
       width: '0',
     },
     '&.cm-editor .cm-line': {
-      padding: '0 .8rem',
+      padding: '0 0.5rem',
       color: lineColor,
       fontFamily: 'Consolas,Liberation Mono,Menlo,Courier,monospace;',
-      fontSize: '1.6rem',
-      lineHeight: '2.25rem',
+      fontSize: '1rem',
+      lineHeight: '1.40625rem',
     },
     '&.cm-editor .cm-activeLine, &.cm-editor .cm-activeLineGutter': {
       background: 'none',

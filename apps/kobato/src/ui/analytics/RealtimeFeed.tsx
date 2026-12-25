@@ -20,12 +20,12 @@ export function RealtimeFeed({ className }: { className?: string }) {
   }, [events])
 
   return (
-    <Card gap="sm" className={className}>
-      <CardHeader layout="row" padding="compact">
-        <CardTitle size="sm">{t('admin.analytics.realtime.title')}</CardTitle>
+    <Card className={cn(className, 'gap-2')}>
+      <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <CardTitle className="text-sm">{t('admin.analytics.realtime.title')}</CardTitle>
         <StatusPip state={state} />
       </CardHeader>
-      <CardContent padding="sm">
+      <CardContent className="px-2 pb-3">
         {ordered.length === 0 ? (
           <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
             {t('admin.analytics.realtime.empty')}
@@ -36,7 +36,7 @@ export function RealtimeFeed({ className }: { className?: string }) {
               {ordered.map((e) => (
                 <li
                   key={`${e.ts}-${e.path}-${e.browser ?? ''}-${e.os ?? ''}`}
-                  className="grid grid-cols-fill-row items-center gap-2 rounded-xl px-2 py-1 text-xs hover:bg-accent/40"
+                  className="grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-xl px-2 py-1 text-xs hover:bg-accent/40"
                 >
                   <span className="text-muted-foreground tabular-nums">{formatClockTime(e.ts)}</span>
                   <span className="truncate text-foreground" title={e.path}>

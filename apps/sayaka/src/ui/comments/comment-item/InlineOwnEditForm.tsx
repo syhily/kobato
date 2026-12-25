@@ -9,6 +9,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { useCommentsActions } from '@/ui/comments/comments-context'
+import { PublicButton } from '@/ui/design/components/PublicButton'
 
 interface InlineOwnEditFormProps {
   comment: CommentItemWire
@@ -55,14 +56,14 @@ export function InlineOwnEditForm({ comment, onCancel, onSaved }: InlineOwnEditF
         >
           {submitting ? t('common.state.saving') : t('common.action.save')}
         </Button>
-        <Button
-          variant="light"
+        <PublicButton
+          tone="surface"
           onMouseDown={(event) => event.preventDefault()}
           onClick={onCancel}
           disabled={submitting}
         >
           {t('common.action.cancel')}
-        </Button>
+        </PublicButton>
       </div>
     </div>
   )

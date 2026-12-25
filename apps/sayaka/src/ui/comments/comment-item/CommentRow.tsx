@@ -24,6 +24,7 @@ import {
   nestedCommentInnerClass,
   nestedCommentLiClass,
   rootCommentLiClass,
+  commentNoticeClass,
 } from '@/ui/comments/comment-item/presentation'
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
@@ -54,7 +55,7 @@ export function CommentRow({ comment, depth, pending, children }: CommentRowProp
         <div className={depth === 1 ? commentInnerClass : nestedCommentInnerClass()}>
           <CommentAuthorLine comment={comment} />
           {flags.isMine && (
-            <div className="my-1.5 flex w-full items-center gap-1.5 rounded-md border border-status-warn-border/30 bg-status-warn-bg px-2.5 py-1 text-xs text-status-warn-fg">
+            <div className={commentNoticeClass}>
               <span className="flex-1">{editableHint(flags.myExpiresAt, isPending, t, locale)}</span>
               <button
                 type="button"
@@ -68,13 +69,13 @@ export function CommentRow({ comment, depth, pending, children }: CommentRowProp
             </div>
           )}
           {flags.isOwnedByCurrentUser && flags.hasPendingDelete && (
-            <div className="my-1.5 flex w-full items-center gap-1.5 rounded-md border border-status-warn-border/30 bg-status-warn-bg px-2.5 py-1 text-xs text-status-warn-fg">
+            <div className={commentNoticeClass}>
               <span className="flex-1">{t('public.comments.pendingDelete')}</span>
             </div>
           )}
           {isPending && !flags.isMine && (
             <div className={commentContentClass(depth)}>
-              <div className="my-1.5 flex w-full items-center gap-1.5 rounded-md border border-status-warn-border/30 bg-status-warn-bg px-2.5 py-1 text-xs text-status-warn-fg">
+              <div className={commentNoticeClass}>
                 <span>{t('public.comments.awaitingModeration')}</span>
               </div>
               <CommentContentHtml content={comment.content} variant="plain" />

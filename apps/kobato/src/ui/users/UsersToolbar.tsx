@@ -58,12 +58,12 @@ export function UsersToolbar({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button type="button" variant={hasFilters ? 'outline-active' : 'outline'} size="sm">
+            <Button type="button" variant={hasFilters ? 'secondary' : 'outline'} size="sm">
               <FilterIcon /> {t('admin.users.toolbar.filter')}
             </Button>
           }
         />
-        <PopoverContent width="xl" align="end">
+        <PopoverContent align="end" className="w-64">
           <div className="flex flex-col gap-4">
             <div>
               <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -99,7 +99,7 @@ export function UsersToolbar({
                 value={sortBy}
                 onValueChange={(value) => onSortByChange(isSortOrder(value) ? value : 'recent')}
               >
-                <SelectTrigger full>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -125,10 +125,10 @@ export function UsersToolbar({
               <>
                 <Separator />
                 <Button
+                  className="w-full"
                   type="button"
                   variant="quiet"
                   size="sm"
-                  width="full"
                   onClick={() => {
                     onRoleChange('all')
                     onIncludeDeletedChange(false)

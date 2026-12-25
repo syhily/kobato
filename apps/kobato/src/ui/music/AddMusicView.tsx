@@ -134,7 +134,7 @@ export function AddMusicView() {
           }
           void navigate('/admin/library/music')
         }}
-        className="absolute top-2 right-0 z-40 flex size-10 items-center justify-center rounded-full bg-surface-dim/80 text-ink-3 backdrop-blur-sm transition-all hover:scale-110 hover:bg-surface hover:text-ink-1 active:scale-95 lg:top-4"
+        className="absolute top-2 right-0 z-40 flex size-10 items-center justify-center rounded-full bg-surface-dim/80 text-subtle-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-surface hover:text-foreground active:scale-95 lg:top-4"
         aria-label={t('common.action.close')}
       >
         <X className="size-5" />
@@ -155,17 +155,17 @@ export function AddMusicView() {
             }}
           >
             <div className="relative min-w-0 flex-1">
-              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-4" />
+              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder={t('admin.musics.search.placeholder')}
                 aria-label={t('admin.musics.search.aria')}
-                className="h-10 w-full rounded-full bg-surface-dim px-10 py-2 text-sm text-ink-1 transition-colors outline-none placeholder:text-ink-4 focus:bg-surface"
+                className="h-10 w-full rounded-full bg-surface-dim px-10 py-2 text-sm text-foreground transition-colors outline-none placeholder:text-muted-foreground focus:bg-surface"
               />
               {isSearching ? (
-                <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-ink-4" />
+                <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
               ) : keyword.length > 0 ? (
                 <button
                   type="button"
@@ -173,7 +173,7 @@ export function AddMusicView() {
                     setKeyword('')
                     reset()
                   }}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-ink-4 transition-colors hover:text-ink-2"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-body-foreground"
                 >
                   <X className="size-4" />
                 </button>
@@ -193,7 +193,7 @@ export function AddMusicView() {
               onValueChange={(value) => setSource(isMemberOf(METING_SOURCES, value) ? value : 'netease')}
             >
               <div className="w-28">
-                <SelectTrigger id="add-music-source-full" size="sm" variant="dim" full />
+                <SelectTrigger className="w-full bg-surface-dim" id="add-music-source-full" size="sm" />
               </div>
               <SelectContent>
                 {SOURCE_OPTIONS.map((item) => (
@@ -219,7 +219,7 @@ export function AddMusicView() {
         {(isSearching || isLoadingMore) && results.length === 0 ? (
           <GridSkeleton />
         ) : results.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-32 text-ink-4">
+          <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
             <p className="text-lg font-medium">{t('admin.musics.search.emptyTitle')}</p>
             <p className="mt-1 text-sm">{t('admin.musics.search.emptyHint')}</p>
           </div>
@@ -249,7 +249,7 @@ export function AddMusicView() {
             </div>
             {isLoadingMore ? (
               <div className="flex justify-center py-4">
-                <Loader2 className="size-6 animate-spin text-ink-4" />
+                <Loader2 className="size-6 animate-spin text-muted-foreground" />
               </div>
             ) : null}
           </>

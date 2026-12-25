@@ -49,11 +49,7 @@ export function BackupRestoreDialog({ restoreKey, isPending, phase, onConfirm, o
           {phase === 'confirm' ? (
             <>
               <AlertDialogCancel disabled={isPending}>{t('common.action.cancel')}</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive-strong"
-                disabled={isPending}
-                onClick={() => onConfirm(restoreKey)}
-              >
+              <AlertDialogAction variant="destructive" disabled={isPending} onClick={() => onConfirm(restoreKey)}>
                 {isPending ? t('admin.settings.backup.restore.restoring') : t('admin.settings.backup.restore.confirm')}
               </AlertDialogAction>
             </>

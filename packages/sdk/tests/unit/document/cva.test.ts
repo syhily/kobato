@@ -107,11 +107,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -151,11 +151,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -196,11 +196,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -240,11 +240,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -296,7 +296,7 @@ describe('cva', () => {
           }),
           '',
         ],
-        [{ intent: 'secondary' }, 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100'],
+        [{ intent: 'secondary' }, 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent'],
         [{ size: 'small' }, 'px-2 py-1 text-sm'],
         [{ disabled: true }, 'cursor-not-allowed opacity-50'],
         [
@@ -304,23 +304,23 @@ describe('cva', () => {
             intent: 'secondary',
             size: null,
           },
-          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+          'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+          'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 text-base',
+          'border-destructive bg-destructive text-white hover:bg-destructive/90 px-4 py-2 text-base',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg',
+          'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent px-4 py-2.5 text-lg',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50',
+          'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50',
         ],
         [{ intent: 'primary', m: 0 }, 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-0'],
         [{ intent: 'primary', m: 1 }, 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-1'],
@@ -355,11 +355,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -395,7 +395,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            class: 'border-brand!',
+            class: 'border-primary!',
           },
           {
             intent: ['warning', 'danger'],
@@ -414,11 +414,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -454,7 +454,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            className: 'border-brand!',
+            className: 'border-primary!',
           },
           {
             intent: ['warning', 'danger'],
@@ -474,11 +474,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -514,7 +514,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            class: ['border-brand!'],
+            class: ['border-primary!'],
           },
           {
             intent: ['warning', 'danger'],
@@ -533,11 +533,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -573,7 +573,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            className: ['border-brand!'],
+            className: ['border-primary!'],
           },
           {
             intent: ['warning', 'danger'],
@@ -612,7 +612,7 @@ describe('cva', () => {
         ],
         [
           { intent: 'secondary' },
-          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base m-0',
+          'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent cursor-pointer px-4 py-2 text-base m-0',
         ],
 
         [
@@ -628,23 +628,23 @@ describe('cva', () => {
             intent: 'secondary',
             size: null,
           },
-          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer m-0',
+          'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent cursor-pointer m-0',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base m-0',
+          'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent cursor-pointer px-4 py-2 text-base m-0',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer px-4 py-2 text-base m-0 border-brand! shadow-md',
+          'border-destructive bg-destructive text-white hover:bg-destructive/90 cursor-pointer px-4 py-2 text-base m-0 border-primary! shadow-md',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg m-0 ring-2 border-brand!',
+          'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-pointer px-4 py-2.5 text-lg m-0 ring-2 border-primary!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg m-0 line-through opacity-50 border-brand!',
+          'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-not-allowed opacity-50 px-4 py-2.5 text-lg m-0 line-through opacity-50 border-primary!',
         ],
         [
           { intent: 'primary', m: 0 },
@@ -687,11 +687,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -723,7 +723,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            class: 'border-brand!',
+            class: 'border-primary!',
           },
           {
             intent: ['warning', 'danger'],
@@ -736,11 +736,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -772,7 +772,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            className: 'border-brand!',
+            className: 'border-primary!',
           },
           {
             intent: ['warning', 'danger'],
@@ -786,11 +786,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -822,7 +822,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            class: ['border-brand!'],
+            class: ['border-primary!'],
           },
           {
             intent: ['warning', 'danger'],
@@ -835,11 +835,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -871,7 +871,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            className: ['border-brand!'],
+            className: ['border-primary!'],
           },
           {
             intent: ['warning', 'danger'],
@@ -899,7 +899,7 @@ describe('cva', () => {
         ],
         [
           { intent: 'secondary' },
-          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+          'rounded-md border font-semibold border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
         ],
 
         [{ size: 'small' }, 'rounded-md border font-semibold px-2 py-1 text-sm'],
@@ -907,31 +907,31 @@ describe('cva', () => {
         [{ disabled: true }, 'rounded-md border font-semibold cursor-not-allowed opacity-50'],
         [
           { intent: 'secondary', size: null },
-          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+          'rounded-md border font-semibold border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+          'rounded-md border font-semibold border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'rounded-md border font-semibold border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 text-base border-brand! shadow-md',
+          'rounded-md border font-semibold border-destructive bg-destructive text-white hover:bg-destructive/90 px-4 py-2 text-base border-primary! shadow-md',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent px-4 py-2.5 text-lg border-primary!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: null },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent px-4 py-2.5 text-lg border-primary!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50 border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50 border-primary!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: false },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-pointer px-4 py-2.5 text-lg ring-2 border-primary!',
         ],
         [
           testFixture<ButtonWithBaseWithoutDefaultsProps>({
@@ -962,11 +962,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -998,7 +998,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            class: 'border-brand!',
+            class: 'border-primary!',
           },
           {
             intent: ['warning', 'danger'],
@@ -1016,11 +1016,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
-            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
+            secondary: 'border-border-strong bg-secondary text-secondary-foreground hover:bg-accent',
+            warning: 'border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent',
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -1052,7 +1052,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            className: 'border-brand!',
+            className: 'border-primary!',
           },
           {
             intent: ['warning', 'danger'],
@@ -1071,11 +1071,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -1107,7 +1107,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            class: ['border-brand!'],
+            class: ['border-primary!'],
           },
           {
             intent: ['warning', 'danger'],
@@ -1125,11 +1125,11 @@ describe('cva', () => {
         variants: {
           intent: {
             primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
-            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
-            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
+            secondary: ['border-border-strong', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-accent'],
+            warning: ['border-status-warn-border', 'bg-accent', 'text-status-warn-fg', 'hover:bg-accent'],
             danger: [
               'border-destructive',
-              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-white']],
               'hover:bg-destructive/90',
             ],
           },
@@ -1161,7 +1161,7 @@ describe('cva', () => {
           },
           {
             intent: ['warning', 'danger'],
-            className: ['border-brand!'],
+            className: ['border-primary!'],
           },
           {
             intent: ['warning', 'danger'],
@@ -1199,7 +1199,7 @@ describe('cva', () => {
         ],
         [
           { intent: 'secondary' },
-          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base',
+          'rounded-md border font-semibold border-border-strong bg-secondary text-secondary-foreground hover:bg-accent cursor-pointer px-4 py-2 text-base',
         ],
 
         [
@@ -1220,19 +1220,19 @@ describe('cva', () => {
         ],
         [
           { intent: 'secondary', size: null },
-          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer',
+          'rounded-md border font-semibold border-border-strong bg-secondary text-secondary-foreground hover:bg-accent cursor-pointer',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base',
+          'rounded-md border font-semibold border-border-strong bg-secondary text-secondary-foreground hover:bg-accent cursor-pointer px-4 py-2 text-base',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'rounded-md border font-semibold border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer px-4 py-2 text-base border-brand! shadow-md',
+          'rounded-md border font-semibold border-destructive bg-destructive text-white hover:bg-destructive/90 cursor-pointer px-4 py-2 text-base border-primary! shadow-md',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-pointer px-4 py-2.5 text-lg ring-2 border-primary!',
         ],
         [
           {
@@ -1240,15 +1240,15 @@ describe('cva', () => {
             size: 'large',
             disabled: null,
           },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent px-4 py-2.5 text-lg border-primary!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50 border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50 border-primary!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: false },
-          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
+          'rounded-md border font-semibold border-status-warn-border bg-accent text-status-warn-fg hover:bg-accent cursor-pointer px-4 py-2.5 text-lg ring-2 border-primary!',
         ],
         [
           testFixture<ButtonWithBaseWithDefaultsProps>({

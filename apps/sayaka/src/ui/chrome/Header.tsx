@@ -13,7 +13,6 @@ import { BrandLogo } from '@kobato/sdk/document/BrandLogo'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { safeRel } from '@kobato/sdk/document/link'
-import { Button } from '@kobato/sdk/document/ui/button'
 import { IconButtonContent } from '@kobato/sdk/document/ui/icon-button-content'
 import { MenuIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -21,6 +20,8 @@ import { Link } from 'react-router'
 
 import { LazyUserMenu } from '@/ui/chrome/LazyUserMenu'
 import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
+import { PublicButton } from '@/ui/design/components/PublicButton'
+import { pageContainerClass } from '@/ui/post/postChrome'
 import { SearchIconButton } from '@/ui/Search'
 import { QRDialog } from '@/ui/widgets/QRDialog'
 
@@ -77,17 +78,17 @@ const navbarBrandClass = cn(
   'flex items-center justify-between',
   'px-5 py-4',
   'lg:px-5 lg:py-3',
-  'xl:px-header-brand-x xl:pt-5 xl:pb-header-brand-b',
+  'xl:px-6.25 xl:pt-5 xl:pb-3.75',
 )
 
 const navbarBrandImgClass = 'max-h-10 lg:max-h-15'
 
-const mobileBrandClass = cn('block border-b border-line bg-canvas py-4 lg:hidden', 'sticky top-0 z-40')
+const mobileBrandClass = cn('block border-b border-border bg-canvas py-4 lg:hidden', 'sticky top-0 z-40')
 
 const menuTogglerClass = cn(
   'inline-flex items-center justify-center',
   'cursor-pointer border-0 bg-transparent p-0',
-  'text-2xl leading-none text-ink-1',
+  'text-2xl leading-none text-foreground',
   'focus-visible:shadow-focus focus-visible:outline-none',
 )
 
@@ -100,10 +101,10 @@ const siteMenuItemClass = 'relative block py-3 px-3'
 const siteMenuLinkClass = cn(
   'relative block cursor-pointer no-underline',
   'text-ink-on-dark opacity-60',
-  'hover:text-brand hover:opacity-100',
+  'hover:text-primary hover:opacity-100',
 )
 
-const siteSubmenuClass = cn('shrink-0 p-submenu-p', 'max-md:py-5', 'lg:max-xl:px-submenu-px-lg lg:max-xl:py-5')
+const siteSubmenuClass = cn('shrink-0 p-6.25', 'max-md:py-5', 'lg:max-xl:px-3.75 lg:max-xl:py-5')
 
 function isExternalNavTarget(menu: NavigationItem): boolean {
   if (menu.target === '_blank') {
@@ -221,16 +222,16 @@ export function Header({
                       url={social.link}
                       name={social.name}
                       title={social.title ?? social.name}
-                      trigger={<SocialNavIcon network={social.network} className="m-icon-inset" />}
+                      trigger={<SocialNavIcon network={social.network} className="m-[28%]" />}
                     />
                   </span>
                 )
               }
               return (
                 <span key={social.name} className="mr-2">
-                  <Button
-                    variant="dark"
-                    size="iconSm"
+                  <PublicButton
+                    tone="dark"
+                    size="icon-sm"
                     shape="circle"
                     render={
                       <a href={social.link} target="_blank" rel="noreferrer" aria-label={social.title ?? social.name} />
@@ -238,9 +239,9 @@ export function Header({
                     title={social.title ?? social.name}
                   >
                     <IconButtonContent>
-                      <SocialNavIcon network={social.network} className="m-icon-inset" />
+                      <SocialNavIcon network={social.network} className="m-[28%]" />
                     </IconButtonContent>
-                  </Button>
+                  </PublicButton>
                 </span>
               )
             })}
@@ -250,7 +251,7 @@ export function Header({
         </div>
       </header>
       <div className={mobileBrandClass}>
-        <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+        <div className={pageContainerClass}>
           <div className="flex items-center">
             <Link to="/" title={title} className="block" prefetch="intent">
               <BrandLogo fit="nav" alt={title} />

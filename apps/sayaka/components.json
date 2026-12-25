@@ -1,6 +1,6 @@
 {
   "aliases": {
-    "ui": "@/ui/design/components"
+    "ui": "@kobato/sdk/document/ui"
   },
   "tailwind": {
     "css": "src/styles/public.css"

@@ -64,24 +64,24 @@ function MetricListSkeleton({ className }: { className?: string }) {
       <span className="sr-only">{t('common.state.loading')}</span>
       <div className="flex h-10 items-center justify-between px-4">
         <div className="h-4 w-24">
-          <Skeleton fill radius="full" />
+          <Skeleton className="size-full rounded-full" />
         </div>
         <div className="h-4 w-16">
-          <Skeleton fill radius="full" />
+          <Skeleton className="size-full rounded-full" />
         </div>
       </div>
       {skeletonKeys(7).map((key) => (
         <div key={key} className="flex flex-col gap-2 border-b px-4 py-2" aria-hidden>
           <div className="flex items-center justify-between gap-3">
             <div className="h-4 w-2/5">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
             <div className="h-4 w-16 shrink-0">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
           </div>
           <div className="h-2">
-            <Skeleton fill radius="full" />
+            <Skeleton className="size-full rounded-full" />
           </div>
         </div>
       ))}

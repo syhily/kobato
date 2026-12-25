@@ -4,7 +4,7 @@ import { DEFAULT_FONT_STACKS } from '@kobato/sdk/document/font-stacks'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const CSS = readFileSync('apps/kobato/src/ui/design/styles/tailwind.css', 'utf8')
+const CSS = readFileSync('packages/sdk/src/styles/theme.css', 'utf8')
 const SHELL_HEAD = readFileSync('packages/sdk/src/document/document-head.ts', 'utf8')
 const ROOTS = ['apps/kobato/src/root.tsx', 'apps/sayaka/src/root.tsx'].map((file) => readFileSync(file, 'utf8'))
 

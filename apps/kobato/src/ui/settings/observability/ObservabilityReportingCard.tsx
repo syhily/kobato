@@ -270,7 +270,7 @@ export function ObservabilityReportingCard({
                 items={clientIdentityOptions}
               >
                 <div className="w-56">
-                  <SelectTrigger full>
+                  <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                 </div>

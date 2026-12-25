@@ -1,5 +1,6 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
+import { menuItemClassName } from '@kobato/sdk/document/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/sdk/document/ui/popover'
 import { ArrowLeftIcon, FunnelIcon, FunnelPlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -94,7 +95,7 @@ export function FilterAddButton<K extends string>({ fields, filters, search, onA
           </Button>
         }
       />
-      <PopoverContent align="start" width="lg" padding="none">
+      <PopoverContent align="start" className="w-56 p-0">
         {selectedFieldSpec ? (
           <PickerStep
             field={selectedFieldSpec}
@@ -113,7 +114,7 @@ export function FilterAddButton<K extends string>({ fields, filters, search, onA
                   <button
                     key={field.key}
                     type="button"
-                    className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition hover:bg-accent hover:text-accent-foreground"
+                    className={menuItemClassName}
                     onClick={() => handleFieldSelect(field)}
                   >
                     <Icon className="size-4 shrink-0 text-muted-foreground" />
@@ -174,7 +175,7 @@ function PickerStep<K extends string>({
               <button
                 key={option.value}
                 type="button"
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition hover:bg-accent hover:text-accent-foreground"
+                className={menuItemClassName}
                 onClick={() => onSelect(option.value, option.label)}
               >
                 {option.label}

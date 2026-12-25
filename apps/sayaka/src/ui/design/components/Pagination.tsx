@@ -33,7 +33,8 @@ function PaginationItem({ ...props }: ComponentProps<'li'>) {
 export const chipBase =
   'inline-flex size-10 items-center justify-center rounded-full text-sm font-medium select-none transition-colors focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-40'
 
-export const chipResting = 'bg-chip-bg text-chip-fg hover:bg-chip-hover-bg hover:text-chip-hover-fg'
+export const chipResting =
+  'bg-foreground text-background hover:bg-primary hover:text-primary-foreground dark:bg-surface-dim dark:text-foreground dark:hover:bg-primary dark:hover:text-primary-foreground'
 
 export const chipActive = 'bg-primary text-primary-foreground hover:bg-primary'
 

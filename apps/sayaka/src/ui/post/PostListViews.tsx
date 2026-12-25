@@ -11,7 +11,7 @@ import { EyeIcon, HeartIcon, MessageCircleMoreIcon, PenLineIcon } from 'lucide-r
 import { Link } from 'react-router'
 
 import { Pagination } from '@/ui/post/Pagination'
-import { postTitleClass } from '@/ui/post/postChrome'
+import { coverBackdropClass, emptyStateBoxClass, pageContainerClass, postTitleClass } from '@/ui/post/postChrome'
 import { Sidebar, type SidebarData } from '@/ui/Sidebar'
 
 interface HomeLayoutBodyProps {
@@ -43,7 +43,7 @@ export function HomeLayoutBody({
   return (
     <div className="pt-4 pb-0 md:pt-6 lg:px-2 2xl:px-12 2xl:pt-12">
       {pageNum === 1 && <FeaturePosts posts={featurePosts} />}
-      <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+      <div className={pageContainerClass}>
         <div className="-mx-3 flex flex-wrap">
           {resolvedPosts.length === 0 ? (
             <EmptyHomeState currentUser={currentUser} hasSidebar={hasSidebar} />
@@ -69,19 +69,14 @@ function EmptyHomeState({ currentUser, hasSidebar }: { currentUser?: { role: str
   const { t } = useI18n()
   const canWrite = currentUser?.role === 'admin' || currentUser?.role === 'author'
   return (
-    <div
-      className={cn(
-        'box-border w-full max-w-full min-w-0 shrink-0 px-3',
-        hasSidebar ? 'xl:w-content-main' : 'xl:w-full',
-      )}
-    >
-      <div className="flex h-empty-state flex-auto flex-col text-center">
+    <div className={cn('box-border w-full max-w-full min-w-0 shrink-0 px-3', hasSidebar ? 'xl:w-[71%]' : 'xl:w-full')}>
+      <div className={emptyStateBoxClass}>
         <div className="my-auto">
-          <div className="mb-2 inline-flex size-16 items-center justify-center rounded-full bg-brand/10 text-brand">
+          <div className="mb-2 inline-flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
             <PenLineIcon className="size-8" aria-hidden />
           </div>
-          <div className="mb-6 text-ink-4">
-            <div className="mb-1 text-lg font-medium text-ink-1">{t('public.posts.empty')}</div>
+          <div className="mb-6 text-muted-foreground">
+            <div className="mb-1 text-lg font-medium text-foreground">{t('public.posts.empty')}</div>
             <div className="text-sm">{canWrite ? t('public.posts.emptyOwner') : t('public.posts.emptyVisitor')}</div>
           </div>
           {canWrite && (
@@ -117,19 +112,19 @@ export function PostListingBody({
   const { t } = useI18n()
   return (
     <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
-      <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+      <div className={pageContainerClass}>
         <div className="mb-4 lg:mb-6">
           <h1 className={cn(postTitleClass, 'font-bold')}>{title}</h1>
           {description && (
-            <div className="mt-1 text-ink-4">
+            <div className="mt-1 text-muted-foreground">
               <span>{description}</span>
             </div>
           )}
         </div>
         {resolvedPosts.length === 0 ? (
-          <div className="flex h-empty-state flex-auto flex-col text-center">
+          <div className={emptyStateBoxClass}>
             <div className="my-auto">
-              <h1 className="font-number text-empty-state-hero">404</h1>
+              <h1 className="text-8xl">404</h1>
               <div>{t('error.notFound.description')}</div>
             </div>
           </div>
@@ -161,8 +156,8 @@ function FeaturePosts({ posts }: FeaturePostsProps) {
     return null
   }
   return (
-    <div className="list-top-pushes mb-4 2xl:mb-12">
-      <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+    <div className="mb-4 2xl:mb-12">
+      <div className={pageContainerClass}>
         <div className="-mx-1 -mt-2 flex flex-wrap md:-mx-2 lg:mt-0">
           <div className="mt-2 box-border flex w-full max-w-full shrink-0 px-1 md:px-2 lg:mt-0 lg:w-2/3">
             <FeaturePost post={posts[0]} first />
@@ -187,11 +182,7 @@ function FeaturePost({ post, first = false }: { post: ListingPostCard; first?: b
   return (
     <div className="relative mb-0 flex min-w-0 flex-1 flex-col wrap-break-word">
       <div className="relative block aspect-3/2 flex-1 shrink-0 overflow-hidden">
-        <Link
-          to={post.permalink}
-          className="group absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
-          prefetch="intent"
-        >
+        <Link to={post.permalink} className={cn('group absolute inset-0', coverBackdropClass)} prefetch="intent">
           <Image
             src={post.cover}
             alt={post.title}
@@ -244,7 +235,7 @@ function PostCards({
     <div
       className={cn(
         'box-border w-full max-w-full min-w-0 shrink-0 px-3',
-        layout === 'with-sidebar' ? 'xl:w-content-main' : 'xl:w-full',
+        layout === 'with-sidebar' ? 'xl:w-[71%]' : 'xl:w-full',
       )}
     >
       <div>
@@ -254,11 +245,7 @@ function PostCards({
             className="relative m-0 mb-6 flex min-w-0 flex-1 flex-row bg-canvas wrap-break-word shadow-card md:mb-4"
           >
             <div className="relative block aspect-3/2 w-1/2 shrink-0 overflow-hidden md:w-5/12">
-              <Link
-                to={post.permalink}
-                className="absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
-                prefetch="intent"
-              >
+              <Link to={post.permalink} className={cn('absolute inset-0', coverBackdropClass)} prefetch="intent">
                 <Image
                   src={post.cover}
                   alt={post.title}
@@ -273,7 +260,7 @@ function PostCards({
               </Link>
               <div className="absolute inset-x-0 top-0 z-2 flex items-center text-ink-on-dark">
                 <Link
-                  className="hidden rounded-none bg-surface-secondary/60 px-2.5 py-badge-overlay-y align-middle text-badge font-normal md:inline-block"
+                  className="hidden rounded-none bg-surface-secondary/60 px-2.5 py-1.75 align-middle text-nano font-normal md:inline-block"
                   to={categoryLinks[post.category] || '/'}
                   prefetch="intent"
                 >
@@ -285,12 +272,12 @@ function PostCards({
               <div className="flex-1">
                 <Link
                   to={post.permalink}
-                  className="m-0 block text-base leading-body font-semibold text-inherit hover:text-brand md:text-xl"
+                  className="m-0 block text-base leading-body font-semibold text-inherit hover:text-primary md:text-xl"
                   prefetch="intent"
                 >
                   <div className="line-clamp-2">
                     {!post.published && (
-                      <span className="text-alert">
+                      <span className="text-destructive">
                         <span className="sr-only">{t('public.posts.draftPrefix')}</span>
                         {t('public.posts.draftBadge')}
                       </span>
@@ -298,20 +285,20 @@ function PostCards({
                     {post.title}
                   </div>
                 </Link>
-                <div className="mt-4 hidden text-md text-ink-3 md:block">
+                <div className="mt-4 hidden text-md text-subtle-foreground md:block">
                   <div className="line-clamp-3">{post.summary ?? ''}</div>
                 </div>
               </div>
               <div>
-                <div className="flex flex-1 items-center text-sm text-ink-4">
+                <div className="flex flex-1 items-center text-sm text-muted-foreground">
                   <div className="hidden flex-1 md:block">{formatShowDate(post.date, config, listingNowIso)}</div>
-                  <Metric className="text-ink-1" value={post.meta.views}>
+                  <Metric className="text-foreground" value={post.meta.views}>
                     <EyeIcon className="text-md" size="1em" aria-hidden />
                   </Metric>
-                  <Metric className="text-ink-1" value={post.meta.likes}>
+                  <Metric className="text-foreground" value={post.meta.likes}>
                     <HeartIcon className="text-md" fill="currentColor" strokeWidth={0} size="1em" aria-hidden />
                   </Metric>
-                  <Metric className="text-ink-1" value={post.meta.comments}>
+                  <Metric className="text-foreground" value={post.meta.comments}>
                     <MessageCircleMoreIcon className="text-md" size="1em" aria-hidden />
                   </Metric>
                 </div>
@@ -355,11 +342,7 @@ export function PostSquare({ post, first, listingNowIso }: PostSquareProps) {
     >
       <div className="relative mb-0 flex min-w-0 flex-1 flex-col wrap-break-word">
         <div className={cn('relative block flex-1 shrink-0 overflow-hidden', first ? 'aspect-36/17' : 'aspect-square')}>
-          <Link
-            to={post.permalink}
-            className="group absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
-            prefetch="intent"
-          >
+          <Link to={post.permalink} className={cn('group absolute inset-0', coverBackdropClass)} prefetch="intent">
             <Image
               src={post.cover}
               alt={post.title}
@@ -383,7 +366,7 @@ export function PostSquare({ post, first, listingNowIso }: PostSquareProps) {
             <div className="m-0 mb-2 block overflow-hidden leading-body font-semibold text-ink-on-dark hover:text-shadow-brand-glow">
               {post.title}
             </div>
-            <div className="font-number flex flex-1 text-sm text-ink-on-dark">
+            <div className="flex flex-1 text-sm text-ink-on-dark">
               <span className="inline-block">{formatShowDate(post.date, config, listingNowIso)}</span>
               <div className="flex-1" />
               <Metric value={post.meta.views}>

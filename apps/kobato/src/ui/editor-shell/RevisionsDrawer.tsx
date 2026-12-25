@@ -84,13 +84,13 @@ export function RevisionHistoryDrawer({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button variant="ghost" size="sm" width="full" align="start" type="button">
+          <Button className="w-full justify-start text-left" variant="ghost" size="sm" type="button">
             <HistoryIcon /> {t('admin.editor.revisions.title')}
           </Button>
         }
       />
-      <SheetContent side="right" scrollable full size="xl">
-        <SheetHeader pinned>
+      <SheetContent className="min-h-0 w-full sm:max-w-160" side="right">
+        <SheetHeader className="shrink-0">
           <SheetTitle>
             <span className="flex items-center gap-2">
               {selectedRevision !== null ? (
@@ -166,7 +166,7 @@ function RevisionListView({ revisions, currentToken, isFetching, onSelect, onRef
             ? t('admin.editor.revisions.count', { count: revisions.length })
             : t('common.state.loading')}
         </span>
-        <Button variant="outline-strong" size="sm" onClick={onRefresh} disabled={isFetching}>
+        <Button variant="outline" size="sm" onClick={onRefresh} disabled={isFetching}>
           <RefreshCcwIcon /> {t('common.action.reload')}
         </Button>
       </div>

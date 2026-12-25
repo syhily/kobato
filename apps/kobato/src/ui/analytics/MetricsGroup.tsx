@@ -20,19 +20,19 @@ export function MetricsGroup({ group, initial, scope }: MetricsGroupProps) {
   const tabs = METRIC_GROUP_TABS[group]
 
   return (
-    <Card gap="none" padding="none-y" clip height="panel">
-      <Tabs defaultValue={tabs[0]} gap="none" fill>
-        <div className="max-w-full shrink-0 overflow-x-auto border-b p-2">
-          <TabsList size="sm" fitContent>
+    <Card className="gap-0 overflow-hidden py-0 lg:h-125">
+      <Tabs className="min-h-0 flex-1 gap-0" defaultValue={tabs[0]}>
+        <div className="max-w-full shrink-0 overflow-x-auto border-b p-2 text-xs">
+          <TabsList className="h-8 min-w-max">
             {tabs.map((metricType) => (
-              <TabsTrigger key={metricType} value={metricType} size="sm">
+              <TabsTrigger key={metricType} value={metricType}>
                 {t(METRIC_TYPE_LABEL_IDS[metricType])}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
         {tabs.map((metricType) => (
-          <TabsContent key={metricType} value={metricType} layout="column">
+          <TabsContent key={metricType} value={metricType} className="flex min-h-0 flex-col">
             <MetricList
               type={metricType}
               title={t(METRIC_TYPE_LABEL_IDS[metricType])}

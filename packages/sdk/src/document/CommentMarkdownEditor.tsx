@@ -130,21 +130,22 @@ export function CommentMarkdownEditor({
     <div
       className={cn(
         'kobato-comment-editor group/comment-editor',
-        'rounded-md border border-line bg-transparent',
-        'focus-within:border-brand focus-within:ring-1 focus-within:ring-brand/40',
+        'rounded-md border border-border bg-transparent',
+        'focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/40',
         className,
       )}
     >
-      <Tabs value={tab} onValueChange={handleTabChange} gap="none">
+      <Tabs value={tab} onValueChange={handleTabChange} className="gap-0">
         <div className="flex items-center justify-between gap-2 px-2 pt-1.5">
           <div className="flex items-center gap-0.5" data-slot="comment-markdown-toolbar">
             {MARKDOWN_ACTIONS.map((action) => {
               const item = TOOLBAR_ITEMS[action]
               return (
                 <Button
-                  key={action}
                   variant="ghost"
-                  size="iconSm"
+                  size="icon"
+                  className="size-8"
+                  key={action}
                   aria-label={t(item.labelId)}
                   disabled={disabled === true || tab === 'preview'}
                   onMouseDown={(event) => event.preventDefault()}
@@ -155,11 +156,11 @@ export function CommentMarkdownEditor({
               )
             })}
           </div>
-          <TabsList size="xs">
-            <TabsTrigger value="write" size="xs">
+          <TabsList className="h-7 shrink-0 text-xs">
+            <TabsTrigger value="write" className="px-2 py-0.5">
               {t('public.comments.editorTabWrite')}
             </TabsTrigger>
-            <TabsTrigger value="preview" size="xs">
+            <TabsTrigger value="preview" className="px-2 py-0.5">
               {t('public.comments.editorTabPreview')}
             </TabsTrigger>
           </TabsList>
@@ -174,17 +175,17 @@ export function CommentMarkdownEditor({
             onChange={(event) => onChange(event.currentTarget.value)}
             disabled={disabled}
             rows={rows ?? 4}
-            variant="editor"
+            className="min-h-24 rounded-none border-0 focus-visible:border-transparent focus-visible:shadow-none"
           />
         </TabsContent>
         <TabsContent value="preview">
           {preview.isPending ? (
             <div className="flex flex-col gap-2 px-3 py-2">
               <div className="h-4 w-3/4">
-                <Skeleton fill />
+                <Skeleton className="size-full" />
               </div>
               <div className="h-4 w-1/2">
-                <Skeleton fill />
+                <Skeleton className="size-full" />
               </div>
             </div>
           ) : (

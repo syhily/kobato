@@ -72,7 +72,6 @@ const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
   'packages/inkling/tests/unit/nodes/card-layering-imports.test.ts',
   'packages/document/tests/unit/nodes/card-layering-imports.test.ts',
   'packages/inkling/tests/unit/utils/utils-import-guard.test.ts',
-  'apps/kobato/tests/unit/ui/design/contract/dark-variant.test.ts',
 ])
 
 const DRIVER_FILES = model

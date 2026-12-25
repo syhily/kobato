@@ -253,7 +253,7 @@ export const CardMenu = ({
 
   return (
     <ul
-      className="not-inkling-prose z-9999999 m-0 mb-3 max-h-105 w-78 scroll-p-2 flex-col overflow-x-hidden overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 font-sans text-sm shadow-md after:block after:pb-1 md:w-87 dark:bg-grey-950"
+      className="not-inkling-prose z-popup m-0 mb-3 max-h-105 w-78 scroll-p-2 flex-col overflow-x-hidden overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 font-sans text-sm shadow-popover after:block after:pb-1 md:w-87 dark:bg-grey-950"
       data-inkling-card-menu
       role="menu"
     >

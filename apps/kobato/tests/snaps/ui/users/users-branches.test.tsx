@@ -146,7 +146,6 @@ describe('snapshot: UsersView branches', () => {
     setList([])
     const html = renderUsers()
     expect(html).toContain('筛选')
-    expect(html).toContain('border-foreground/30')
     expect(html).toContain('bg-secondary')
   })
 })

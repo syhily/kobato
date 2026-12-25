@@ -220,7 +220,7 @@ export function BackupFileList({
               disabled={isCreating}
               onChange={(event) => setCreatePassword(event.target.value)}
             />
-            <AlertDialogFooter spacing="lg">
+            <AlertDialogFooter className="mt-4">
               <AlertDialogCancel disabled={isCreating}>{t('common.action.cancel')}</AlertDialogCancel>
               <AlertDialogAction type="submit" disabled={isCreating}>
                 {isCreating ? t('admin.settings.backup.files.creating') : t('admin.settings.backup.files.start')}

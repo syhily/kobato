@@ -97,14 +97,14 @@ export function LyricsDisplay({ lrcText, currentTime }: LyricsDisplayProps) {
 
   if (!lrcText || lines.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-ink-4">
+      <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
         <p className="text-sm">{t('admin.musics.lyrics.empty')}</p>
       </div>
     )
   }
 
   return (
-    <div ref={containerRef} className="relative max-h-lyrics-panel scrollbar-thin overflow-y-auto py-8">
+    <div ref={containerRef} className="relative max-h-[60vh] scrollbar-thin overflow-y-auto py-8">
       <div className="flex flex-col items-center gap-4 px-4">
         {lines.map(([time, text], index) => (
           <p
@@ -112,10 +112,10 @@ export function LyricsDisplay({ lrcText, currentTime }: LyricsDisplayProps) {
             className={cn(
               'text-center text-base transition-all duration-300',
               index === currentLineIndex
-                ? 'text-lg font-medium text-ink-1'
+                ? 'text-lg font-medium text-foreground'
                 : index < currentLineIndex
-                  ? 'text-ink-4'
-                  : 'text-ink-3',
+                  ? 'text-muted-foreground'
+                  : 'text-subtle-foreground',
             )}
           >
             {text}

@@ -67,7 +67,7 @@ export function ViewsChartInner({ points, unit, className }: ViewsChartInnerProp
   const yVisitors = (d: ChartDatum) => d.visitors
 
   const tooltipTemplate = (d: ChartDatum) => `
-    <div class="min-w-[150px] rounded-xl border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+    <div class="min-w-37.5 rounded-xl border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
       <div class="font-medium">${escapeHtml(formatTimeLabel(unit, d.label, { locale, timeZone }))}</div>
       <div class="mt-1 flex items-center gap-2">
         <span class="inline-block size-2 rounded-full" style="background: ${COLOR_VISITS}"></span>

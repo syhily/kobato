@@ -33,9 +33,9 @@ export function ToggleOptionsCard<TField extends ToggleField>({
   return (
     <Card>
       <CardHeader>
-        <CardTitle size="base">{t('admin.editor.toggleOptions')}</CardTitle>
+        <CardTitle className="text-base">{t('admin.editor.toggleOptions')}</CardTitle>
       </CardHeader>
-      <CardContent layout="grid-sm">
+      <CardContent className="grid gap-3">
         {visibleFields.map((field) => (
           <ToggleRow
             key={field.key}

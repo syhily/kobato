@@ -120,7 +120,13 @@ export function AdminShell({
               pendingWebmentionCount={pendingWebmentionCount}
               userCount={userCount}
             />
-            <SidebarInset clip clearance={focused ? undefined : 'mobile-nav'}>
+            <SidebarInset
+              className={
+                focused
+                  ? 'overflow-x-hidden'
+                  : 'max-h-[calc(100%-var(--mobile-navbar-height))] overflow-x-hidden md:max-h-full'
+              }
+            >
               <MusicPlayerAwareMain focused={focused} mainScrollRef={mainScrollRef}>
                 {children}
               </MusicPlayerAwareMain>

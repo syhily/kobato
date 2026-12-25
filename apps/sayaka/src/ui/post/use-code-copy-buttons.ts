@@ -103,20 +103,23 @@ export function useCodeCopyButtons(containerRef: RefObject<HTMLElement | null>, 
       const displayLanguage = languageLabel(language)
 
       const wrapper = document.createElement('div')
-      wrapper.className = 'code-block-wrapper'
+      wrapper.className =
+        'code-block-wrapper relative mb-4 w-full overflow-hidden rounded-md [&_pre]:rounded-t-none [&_pre]:mb-0! [&_pre]:mt-0!'
 
       const header = document.createElement('div')
-      header.className = 'code-header'
+      header.className =
+        'code-header flex w-full items-center justify-between bg-surface px-4 py-2 font-mono text-sm select-none'
 
       const label = document.createElement('span')
-      label.className = 'language-label'
+      label.className = 'language-label pointer-events-none font-medium text-foreground select-none'
       label.setAttribute('aria-label', `Code language: ${displayLanguage}`)
       label.setAttribute('role', 'note')
       label.textContent = displayLanguage
 
       const button = document.createElement('button')
       button.type = 'button'
-      button.className = 'copy-code'
+      button.className =
+        'copy-code cursor-pointer border-0 bg-transparent font-mono text-sm font-medium text-foreground select-none transition-transform duration-150 hover:scale-105 hover:text-primary'
       button.title = `Copy ${displayLanguage} code`
       button.setAttribute('aria-label', `Copy ${displayLanguage} code to clipboard`)
       button.textContent = COPY_LABEL

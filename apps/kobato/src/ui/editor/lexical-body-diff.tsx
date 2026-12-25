@@ -196,7 +196,7 @@ export function DiffPanel({ diff, side }: DiffPanelProps) {
           >
             <div className="mb-1 flex items-center gap-2">
               <NodeTypeBadge node={node} />
-              <span className="text-badge tracking-wide text-muted-foreground uppercase">{entry.status}</span>
+              <span className="text-nano tracking-wide text-muted-foreground uppercase">{entry.status}</span>
             </div>
             {entry.status === 'changed' && entry.leftNode && entry.rightNode ? (
               <NodeInlineDiff leftNode={entry.leftNode} rightNode={entry.rightNode} side={side} />

@@ -107,7 +107,7 @@ describe('editor routes — Component SSR renders', () => {
 
   it('editor/post/edit mounts the PostEditorRoute loader (detail query pending → skeleton)', () => {
     const html = stableHtml(renderInRouter(<PostEditRoute loaderData={null} params={{ id: '7' }} />, '/editor/post/7'))
-    expect(html).toContain('min-h-admin-content-min')
+    expect(html).toContain('min-h-[calc(100vh-4rem)]')
     expect(html).not.toContain('无法打开文章编辑器')
   })
 
@@ -121,7 +121,7 @@ describe('editor routes — Component SSR renders', () => {
 
   it('editor/page/edit mounts the PageEditorRoute loader (detail query pending → skeleton)', () => {
     const html = stableHtml(renderInRouter(<PageEditRoute loaderData={null} params={{ id: '3' }} />, '/editor/page/3'))
-    expect(html).toContain('min-h-admin-content-min')
+    expect(html).toContain('min-h-[calc(100vh-4rem)]')
     expect(html).not.toContain('无法打开页面编辑器')
   })
 

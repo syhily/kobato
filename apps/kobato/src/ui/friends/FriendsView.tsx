@@ -122,10 +122,10 @@ export function FriendsView() {
                 onChange={(e) => setQInput(e.target.value)}
                 placeholder={t('admin.friends.searchPlaceholder')}
                 aria-label={t('admin.friends.searchAria')}
-                iconStart="default"
+                className="pl-9"
               />
             </div>
-            <div className="flex h-9 items-center gap-2 rounded-sm border border-line-muted px-3 transition-interactive focus-within:border-ring focus-within:shadow-focus">
+            <div className="flex h-9 items-center gap-2 rounded-sm border border-border-strong px-3 transition-interactive focus-within:border-ring focus-within:shadow-focus">
               <Checkbox
                 id="friends-include-hidden"
                 checked={includeHidden}
@@ -145,7 +145,7 @@ export function FriendsView() {
         <AdminListPage.Body>
           {pendingRows.length > 0 && (
             <section className="mb-6" aria-label={t('admin.friends.pendingSectionAria')}>
-              <h2 className="mb-3 text-admin-base font-semibold">
+              <h2 className="mb-3 text-md font-semibold">
                 {t('admin.friends.pendingTitle')}{' '}
                 <span className="text-sm font-normal text-muted-foreground">{pendingRows.length}</span>
               </h2>

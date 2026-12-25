@@ -27,10 +27,10 @@ function isKnownRole(value: string): value is Role {
   return value in ROLE_LEVELS
 }
 
-const ROLE_BADGE_VARIANTS: Record<Role, 'error' | 'info' | 'success'> = {
-  admin: 'error',
-  author: 'info',
-  visitor: 'success',
+const ROLE_BADGE_VARIANTS: Record<Role, 'error-soft' | 'info-soft' | 'success-soft'> = {
+  admin: 'error-soft',
+  author: 'info-soft',
+  visitor: 'success-soft',
 }
 
 export function AdminSessionRow({ item, submitting, onRevoke, config }: AdminSessionRowProps) {
@@ -44,7 +44,7 @@ export function AdminSessionRow({ item, submitting, onRevoke, config }: AdminSes
       className={cn('group relative flex flex-wrap items-start gap-3 px-4 py-3 transition-colors', 'hover:bg-muted/50')}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <Avatar size="lg">
+        <Avatar className="size-10">
           <AvatarImage src={avatarImageUrl(item.userId)} alt={item.userName} />
           <AvatarFallback>{initial}</AvatarFallback>
         </Avatar>
@@ -55,15 +55,9 @@ export function AdminSessionRow({ item, submitting, onRevoke, config }: AdminSes
             </Link>
             <span className="text-xs text-muted-foreground">{item.userEmail}</span>
             {!!item.userRole && isKnownRole(item.userRole) && (
-              <Badge variant={ROLE_BADGE_VARIANTS[item.userRole]} soft>
-                {t(ROLE_LABEL_KEYS[item.userRole])}
-              </Badge>
+              <Badge variant={ROLE_BADGE_VARIANTS[item.userRole]}>{t(ROLE_LABEL_KEYS[item.userRole])}</Badge>
             )}
-            {item.isCurrent && (
-              <Badge variant="success" soft>
-                {t('admin.sessions.current')}
-              </Badge>
-            )}
+            {item.isCurrent && <Badge variant="success-soft">{t('admin.sessions.current')}</Badge>}
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <MonitorIcon className="size-3.5 text-muted-foreground" />

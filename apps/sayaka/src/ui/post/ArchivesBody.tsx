@@ -6,7 +6,7 @@ import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
-import { postTitleClass } from '@/ui/post/postChrome'
+import { pageContainerClass, postTitleClass } from '@/ui/post/postChrome'
 import { PostSquare } from '@/ui/post/PostListViews'
 
 interface ArchivesBodyProps {
@@ -29,7 +29,7 @@ export function ArchivesBody({ resolvedPosts, listingNowIso }: ArchivesBodyProps
 
   return (
     <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
-      <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+      <div className={pageContainerClass}>
         <div className="mb-4 lg:mb-6">
           <h1 className={cn(postTitleClass, 'font-bold')}>
             {t('public.posts.total', { count: resolvedPosts.length })}
@@ -41,11 +41,13 @@ export function ArchivesBody({ resolvedPosts, listingNowIso }: ArchivesBodyProps
           return null
         }
         return (
-          <div key={key} className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+          <div key={key} className={pageContainerClass}>
             <div className="mb-12">
               <div className="mb-4 lg:mb-6">
                 <h2 className="text-xl font-bold md:text-2xl">{key}</h2>
-                <div className="mt-1 text-ink-4">{t('public.posts.monthTotal', { count: posts.length })}</div>
+                <div className="mt-1 text-muted-foreground">
+                  {t('public.posts.monthTotal', { count: posts.length })}
+                </div>
               </div>
               <div className="-mx-1 -mt-2 flex flex-wrap md:-mx-2 md:-mt-4 2xl:-mx-3 2xl:-mt-6">
                 {posts.map((post, i) => (

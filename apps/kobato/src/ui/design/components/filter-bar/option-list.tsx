@@ -1,5 +1,6 @@
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { menuItemClassName } from '@kobato/sdk/document/ui/dropdown-menu'
 import { Input } from '@kobato/sdk/document/ui/input'
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -44,8 +45,8 @@ export function SearchableOptionList({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder ?? t('common.combobox.placeholder')}
-            size="compact"
-            iconStart="sm"
+            size="xs"
+            className="pl-8"
           />
         </div>
       </div>
@@ -118,7 +119,7 @@ export function InlineSearchList({ items, onSearch, onSelect, placeholder, empty
             <button
               key={item.value}
               type="button"
-              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition hover:bg-accent hover:text-accent-foreground"
+              className={menuItemClassName}
               onClick={() => onSelect(item.value, item.label)}
             >
               {item.label}

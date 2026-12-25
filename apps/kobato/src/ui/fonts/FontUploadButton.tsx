@@ -219,8 +219,8 @@ function UploadSuccessPhase({ familyName, onClose }: { familyName: string; onClo
           {t('admin.fonts.upload.successBody', { name: familyName })}
         </p>
       </div>
-      <DialogFooter full>
-        <Button onClick={onClose} width="full">
+      <DialogFooter className="w-full">
+        <Button className="w-full" onClick={onClose}>
           {t('common.action.close')}
         </Button>
       </DialogFooter>

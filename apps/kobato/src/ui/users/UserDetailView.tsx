@@ -86,7 +86,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
 
   const initial = (user.name || user.email || '?').slice(0, 1).toUpperCase()
   const badgeStyle: { [key: `--${string}`]: string } = {
-    '--badge-bg': user.badgeColor || 'var(--brand)',
+    '--badge-bg': user.badgeColor || 'var(--primary)',
     '--badge-fg': user.badgeTextColor || 'var(--primary-foreground)',
   }
 
@@ -113,12 +113,10 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-1">
           <Card>
-            <CardContent layout="stack" align="center">
-              <Avatar size="xl">
+            <CardContent className="flex flex-col items-center gap-4 text-center">
+              <Avatar className="size-20">
                 <AvatarImage src={avatarImageUrl(user.id)} alt={user.name} />
-                <AvatarFallback size="lg" weight="semibold">
-                  {initial}
-                </AvatarFallback>
+                <AvatarFallback className="text-lg font-semibold">{initial}</AvatarFallback>
               </Avatar>
               <div>
                 <div className="text-lg font-semibold">{user.name}</div>
@@ -150,7 +148,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
               <CardTitle>{t('admin.users.detail.stats')}</CardTitle>
               <CardDescription>{t('admin.users.detail.statsDescription')}</CardDescription>
             </CardHeader>
-            <CardContent layout="stack-sm" text="sm">
+            <CardContent className="flex flex-col gap-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t('admin.users.detail.commentCount')}</span>
                 <span className="font-medium">{user.commentCount}</span>
@@ -212,7 +210,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
             <CardContent>
               {commentsQuery.isPending && comments.length === 0 ? (
                 <div className="h-32 w-full">
-                  <Skeleton fill />
+                  <Skeleton className="size-full" />
                 </div>
               ) : commentsQuery.isError ? (
                 <div className="flex items-center justify-between gap-2">
@@ -260,15 +258,15 @@ function UserDetailSkeleton() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card>
-        <CardContent layout="stack-md" align="center">
+        <CardContent className="flex flex-col items-center gap-3 text-center">
           <div className="size-20">
-            <Skeleton radius="full" fill />
+            <Skeleton className="size-full rounded-full" />
           </div>
           <div className="h-4 w-24">
-            <Skeleton fill />
+            <Skeleton className="size-full" />
           </div>
           <div className="h-3 w-32">
-            <Skeleton fill />
+            <Skeleton className="size-full" />
           </div>
         </CardContent>
       </Card>
@@ -276,7 +274,7 @@ function UserDetailSkeleton() {
         <Card>
           <CardContent>
             <div className="h-64 w-full">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
           </CardContent>
         </Card>

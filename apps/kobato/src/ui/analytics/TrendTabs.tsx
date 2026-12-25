@@ -20,8 +20,8 @@ export function TrendTabs({ scope }: TrendTabsProps) {
   const state = useAnalyticsDashboardState()
 
   return (
-    <Card gap="sm">
-      <CardContent layout="stack-md" padding="compact">
+    <Card className="gap-2">
+      <CardContent className="flex flex-col gap-3 px-4 pb-4">
         <Tabs
           value={state.viewMode}
           onValueChange={(value: string) => {
@@ -31,7 +31,7 @@ export function TrendTabs({ scope }: TrendTabsProps) {
           }}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <TabsList size="sm">
+            <TabsList className="h-8">
               <TabsTrigger value="trend">{t('admin.analytics.tabs.trend')}</TabsTrigger>
               <TabsTrigger value="heatmap">{t('admin.analytics.tabs.heatmap')}</TabsTrigger>
             </TabsList>
@@ -46,7 +46,7 @@ export function TrendTabs({ scope }: TrendTabsProps) {
                 }}
               >
                 <div className="w-30">
-                  <SelectTrigger size="sm" full aria-label={t('admin.analytics.tabs.metricAria')}>
+                  <SelectTrigger className="w-full" size="sm" aria-label={t('admin.analytics.tabs.metricAria')}>
                     <SelectValue />
                   </SelectTrigger>
                 </div>
@@ -60,10 +60,10 @@ export function TrendTabs({ scope }: TrendTabsProps) {
               </Select>
             )}
           </div>
-          <TabsContent value="trend" spacing="sm">
+          <TabsContent value="trend" className="mt-3">
             {state.viewMode === 'trend' && <ViewsChart scope={scope} />}
           </TabsContent>
-          <TabsContent value="heatmap" spacing="sm">
+          <TabsContent value="heatmap" className="mt-3">
             {state.viewMode === 'heatmap' && <Heatmap metric={state.heatmapMetric} scope={scope} />}
           </TabsContent>
         </Tabs>

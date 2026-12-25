@@ -18,7 +18,7 @@ function WebmentionCard({ mention }: { mention: PublicWebmentionWire }) {
     <li className="border-b border-border/60 py-4 last:border-b-0">
       <div className="flex flex-wrap items-baseline gap-x-2">
         <span className="text-sm font-medium">{authorLabel(mention)}</span>
-        <time dateTime={mention.createdAt} className="text-xs text-ink-4 tabular-nums">
+        <time dateTime={mention.createdAt} className="text-xs text-muted-foreground tabular-nums">
           {formatLocalDate(new Date(mention.createdAt), 'yyyy-MM-dd', config)}
         </time>
       </div>
@@ -26,11 +26,13 @@ function WebmentionCard({ mention }: { mention: PublicWebmentionWire }) {
         href={mention.sourceUrl}
         target="_blank"
         rel="noreferrer"
-        className="mt-1 inline-block break-all text-link hover:underline"
+        className="mt-1 inline-block break-all text-inherit hover:underline"
       >
         {mention.title ?? mention.sourceUrl}
       </a>
-      {mention.summary !== null && <p className="mt-1 line-clamp-2 text-sm text-ink-3">{mention.summary}</p>}
+      {mention.summary !== null && (
+        <p className="mt-1 line-clamp-2 text-sm text-subtle-foreground">{mention.summary}</p>
+      )}
     </li>
   )
 }
@@ -42,13 +44,13 @@ function CompactGroup({ label, mentions }: { label: string; mentions: PublicWebm
   return (
     <div className="mt-6">
       <div className="mb-2 text-sm font-semibold">
-        {label} <small className="font-theme text-xs">({mentions.length})</small>
+        {label} <small className="text-xs">({mentions.length})</small>
       </div>
-      <p className="text-sm text-ink-3">
+      <p className="text-sm text-subtle-foreground">
         {mentions.map((mention, index) => (
           <span key={mention.id}>
             {index > 0 && '、'}
-            <a href={mention.sourceUrl} target="_blank" rel="noreferrer" className="text-link hover:underline">
+            <a href={mention.sourceUrl} target="_blank" rel="noreferrer" className="text-inherit hover:underline">
               {authorLabel(mention)}
             </a>
           </span>
@@ -69,7 +71,7 @@ export function WebmentionList({ mentions }: { mentions: PublicWebmentionWire[] 
   return (
     <section id="webmentions" className="pt-12" aria-label={t('public.webmentions.title')}>
       <div className="mb-6 text-xl leading-body font-semibold">
-        {t('public.webmentions.title')} <small className="font-theme text-sm">({mentions.length})</small>
+        {t('public.webmentions.title')} <small className="text-sm">({mentions.length})</small>
       </div>
       {cards.length > 0 && (
         <ul>

@@ -39,9 +39,9 @@ export function CoverOgCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle size="base">{t('admin.editor.coverOg.title')}</CardTitle>
+        <CardTitle className="text-base">{t('admin.editor.coverOg.title')}</CardTitle>
       </CardHeader>
-      <CardContent layout="grid">
+      <CardContent className="grid gap-4">
         <p className="text-xs text-muted-foreground">{t('admin.editor.coverOg.description')}</p>
         <ImageField
           id={coverId}

@@ -44,11 +44,7 @@ function Ellipsis() {
   const { t } = useI18n()
   return (
     <li data-slot="pagination-item">
-      <span
-        aria-hidden
-        data-slot="pagination-ellipsis"
-        className={cn(chipBase, chipResting, 'cursor-default hover:bg-chip-hover-bg hover:text-chip-hover-fg')}
-      >
+      <span aria-hidden data-slot="pagination-ellipsis" className={cn(chipBase, chipResting, 'cursor-default')}>
         <MoreHorizontalIcon className="size-4" aria-hidden />
         <span className="sr-only">{t('public.posts.more')}</span>
       </span>

@@ -109,8 +109,8 @@ export function ScrubBar({ value, onScrub, onSeek, ariaLabel, className }: Scrub
       onKeyDown={handleKeyDown}
     >
       <div className="relative h-1 w-full rounded-full bg-surface-dim" style={scrubStyle}>
-        <div className="absolute inset-y-0 left-0 w-(--scrub-value) rounded-full bg-brand" />
-        <span className="absolute top-1/2 left-(--scrub-value) size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand opacity-0 shadow-sm transition-opacity group-hover/scrub:opacity-100 group-focus-visible/scrub:opacity-100" />
+        <div className="absolute inset-y-0 left-0 w-(--scrub-value) rounded-full bg-primary" />
+        <span className="absolute top-1/2 left-(--scrub-value) size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary opacity-0 shadow-sm transition-opacity group-hover/scrub:opacity-100 group-focus-visible/scrub:opacity-100" />
       </div>
     </div>
   )

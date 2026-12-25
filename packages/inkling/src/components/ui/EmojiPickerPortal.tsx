@@ -68,7 +68,7 @@ const EmojiPickerPortal = ({ onEmojiClick, positionRef }: EmojiPickerPortalProps
   return (
     <Portal>
       <div
-        className="fixed top-(--emoji-picker-top) left-(--emoji-picker-left) z-20 mt-10 mr-9 overflow-hidden rounded-md bg-white shadow-md dark:bg-grey-950"
+        className="fixed top-(--emoji-picker-top) left-(--emoji-picker-left) z-20 mt-10 mr-9 overflow-hidden rounded-md bg-white shadow-popover dark:bg-grey-950"
         data-testid="emoji-picker-container"
         style={pickerPosition}
         onClick={handleClick}

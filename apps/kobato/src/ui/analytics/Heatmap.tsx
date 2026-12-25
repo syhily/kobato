@@ -206,7 +206,7 @@ function HeatmapSkeleton({ className }: { className?: string }) {
         <div className="mb-2 ml-12 grid flex-none grid-cols-12 gap-2">
           {HOURS.slice(0, 12).map((hour) => (
             <div key={hour} className="h-1.5">
-              <Skeleton fill radius="sm" />
+              <Skeleton className="size-full rounded-sm" />
             </div>
           ))}
         </div>
@@ -214,10 +214,10 @@ function HeatmapSkeleton({ className }: { className?: string }) {
           {WEEKDAY_LABEL_IDS.map((weekday) => (
             <div key={weekday} className="flex flex-1 items-center gap-3">
               <div className="h-2 w-9 shrink-0">
-                <Skeleton fill radius="sm" />
+                <Skeleton className="size-full rounded-sm" />
               </div>
               <div className="h-full flex-1">
-                <Skeleton fill radius="sm" />
+                <Skeleton className="size-full rounded-sm" />
               </div>
             </div>
           ))}

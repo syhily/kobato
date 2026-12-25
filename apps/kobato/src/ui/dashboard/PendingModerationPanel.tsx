@@ -219,7 +219,7 @@ function PendingRow({ item, disabled, onApprove, onReject, onApproveDeletion, on
             </>
           )}
         </div>
-        <p className="line-clamp-2 text-admin-base leading-snug wrap-break-word text-foreground">
+        <p className="line-clamp-2 text-md leading-snug wrap-break-word text-foreground">
           {item.excerpt || t('admin.welcome.pending.emptyComment')}
         </p>
       </div>
@@ -237,10 +237,10 @@ function PendingRow({ item, disabled, onApprove, onReject, onApproveDeletion, on
             </Button>
             <Button
               type="button"
-              size="sm"
-              variant="outline-strong"
               disabled={disabled}
               onClick={() => onRejectDeletion(item)}
+              variant="outline"
+              size="sm"
             >
               <XIcon data-icon /> {t('admin.welcome.pending.rejectDeletion')}
             </Button>
@@ -270,7 +270,7 @@ function EmptyState({ line }: { line: string }) {
           className="size-14 text-status-warn-fg drop-shadow-status-warn"
         />
       </div>
-      <p className="max-w-md text-admin-base text-muted-foreground">{line}</p>
+      <p className="max-w-md text-md text-muted-foreground">{line}</p>
     </div>
   )
 }

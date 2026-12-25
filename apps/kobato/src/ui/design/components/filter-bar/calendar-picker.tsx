@@ -49,7 +49,7 @@ export function DateRangeCalendarPicker({ from, to, onChange }: DateRangeCalenda
     <Popover>
       <PopoverTrigger
         render={
-          <Button type="button" variant="field">
+          <Button type="button" variant="outline" size="sm" className="w-full justify-start">
             <CalendarIcon data-icon="inline-start" />
             <span className="truncate">
               {from || to ? formatRangeLabel(from, to, t) : t('admin.shared.range.select')}
@@ -57,7 +57,7 @@ export function DateRangeCalendarPicker({ from, to, onChange }: DateRangeCalenda
           </Button>
         }
       />
-      <PopoverContent align="start" width="auto" padding="none">
+      <PopoverContent align="start" className="w-auto p-0">
         <Calendar
           mode="range"
           resetOnSelect

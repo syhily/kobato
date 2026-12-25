@@ -189,14 +189,14 @@ export function EditFriendDialog({ friend, onClose, onSaved }: EditFriendDialogP
               onCheckedChange={(value) => setDraft((prev) => ({ ...prev, visible: value === true }))}
             />
             <span className="cursor-pointer">
-              <Label htmlFor="friend-visible" weight="normal">
+              <Label className="font-normal" htmlFor="friend-visible">
                 {t('admin.friends.form.visible')}
               </Label>
             </span>
             <span className="text-xs text-muted-foreground">{t('admin.friends.form.visibleHint')}</span>
           </div>
           {edit.errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{edit.errorMessage}</p> : null}
-          <DialogFooter span="sm">
+          <DialogFooter className="sm:col-span-2">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}
             </Button>

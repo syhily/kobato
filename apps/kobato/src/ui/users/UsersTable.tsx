@@ -34,10 +34,18 @@ export function UsersTable({ list, config }: UsersTableProps) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead variant="column">{t('admin.users.table.user')}</TableHead>
-          <TableHead variant="column">{t('admin.users.table.role')}</TableHead>
-          <TableHead variant="column">{t('admin.users.table.status')}</TableHead>
-          <TableHead variant="column">{t('admin.users.table.registered')}</TableHead>
+          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {t('admin.users.table.user')}
+          </TableHead>
+          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {t('admin.users.table.role')}
+          </TableHead>
+          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {t('admin.users.table.status')}
+          </TableHead>
+          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {t('admin.users.table.registered')}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <AdminInfiniteListBody
@@ -78,21 +86,19 @@ const UserRow = memo(function UserRow({ user, config, now }: UserRowProps) {
 
   return (
     <TableRow
-      interactive
       onClick={(e) => {
         if (e.target instanceof Element && e.target.closest('a, button, [role="menuitem"]')) {
           return
         }
         void navigate(detailPath)
       }}
+      className="cursor-pointer"
     >
-      <TableCell padding="md">
+      <TableCell className="p-4">
         <div className="flex items-center gap-3">
-          <Avatar size="lg">
+          <Avatar className="size-10">
             <AvatarImage src={avatarImageUrl(user.id)} alt={user.name} />
-            <AvatarFallback size="xs" weight="semibold">
-              {initial}
-            </AvatarFallback>
+            <AvatarFallback className="text-xs font-semibold">{initial}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
             <Link
@@ -107,15 +113,15 @@ const UserRow = memo(function UserRow({ user, config, now }: UserRowProps) {
           </div>
         </div>
       </TableCell>
-      <TableCell padding="md">
+      <TableCell className="p-4">
         <span className="text-sm">
           {user.role === null ? t('common.role.anonymous') : t(ROLE_LABEL_KEYS[user.role])}
         </span>
       </TableCell>
-      <TableCell padding="md">
+      <TableCell className="p-4">
         <span className={cn('text-sm', statusClass)}>{statusText}</span>
       </TableCell>
-      <TableCell padding="md">
+      <TableCell className="p-4">
         <div>
           <div className="text-sm">{formatLocalDate(createdDate, DATE_FORMAT, config)}</div>
           <div className="text-xs text-muted-foreground">{formatShowDate(createdDate, config, now)}</div>
@@ -130,17 +136,17 @@ function UsersSkeleton() {
     <>
       {skeletonKeys(5).map((key) => (
         <TableRow key={key}>
-          <TableCell colSpan={4} padding="roomy">
+          <TableCell colSpan={4} className="py-4">
             <div className="flex items-center gap-3">
               <div className="size-10 shrink-0">
-                <Skeleton radius="full" fill />
+                <Skeleton className="size-full rounded-full" />
               </div>
               <div className="flex flex-col gap-1.5">
                 <div className="h-4 w-32">
-                  <Skeleton fill />
+                  <Skeleton className="size-full" />
                 </div>
                 <div className="h-3 w-48">
-                  <Skeleton fill />
+                  <Skeleton className="size-full" />
                 </div>
               </div>
             </div>

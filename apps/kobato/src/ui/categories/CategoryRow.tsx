@@ -9,6 +9,7 @@ import { ExternalLinkIcon, GripVerticalIcon, SquarePenIcon, Trash2Icon } from 'l
 import { Fragment, memo } from 'react'
 import { Link } from 'react-router'
 
+import { rowActionButtonClass, rowActionDangerButtonClass } from '@/ui/design/components/list/row-action-class'
 import { useSortableRow } from '@/ui/design/lib/sortable'
 
 interface CategoryRowProps {
@@ -20,7 +21,7 @@ interface CategoryRowProps {
 
 export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, onEdit, onDelete }: CategoryRowProps) {
   const { t } = useI18n()
-  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({
+  const { setNodeRef, motion, isDragging, dragHandleProps } = useSortableRow({
     id: category.id,
     disabled: !sortEnabled,
   })
@@ -32,9 +33,9 @@ export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, on
   return (
     <div
       ref={setNodeRef}
-      {...motionProps}
       style={style}
       className={cn(
+        'sortable-motion',
         'group relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50',
         isDragging && 'opacity-50',
       )}
@@ -53,17 +54,17 @@ export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, on
         <GripVerticalIcon className="size-4" />
       </button>
 
-      <div className="relative aspect-16/10 w-admin-thumb shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-16/10 w-25 shrink-0 overflow-hidden rounded-xl bg-muted">
         {category.cover ? (
           <Image src={category.cover} alt={category.name} width={200} height={125} fill fit="cover" loading="lazy" />
         ) : null}
       </div>
 
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={onEdit} className="truncate text-admin-base font-semibold hover:underline">
+        <button type="button" onClick={onEdit} className="truncate text-md font-semibold hover:underline">
           {category.name}
         </button>
-        <p className="mt-0.5 flex items-center gap-1 truncate text-admin-sm text-muted-foreground">
+        <p className="mt-0.5 flex items-center gap-1 truncate text-caption text-muted-foreground">
           <a
             href={`/cats/${category.slug}`}
             target="_blank"
@@ -84,26 +85,16 @@ export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, on
 
       <Link
         to={`/admin/posts?category=${encodeURIComponent(category.id)}`}
-        className="hidden w-admin-col-narrow shrink-0 justify-end text-admin-sm text-muted-foreground tabular-nums hover:text-foreground md:flex"
+        className="hidden w-13 shrink-0 justify-end text-caption text-muted-foreground tabular-nums hover:text-foreground md:flex"
       >
         {t('admin.categories.postCount', { count: category.postCount })}
       </Link>
 
-      <button
-        type="button"
-        onClick={onEdit}
-        className="inline-flex h-sidebar-item w-admin-col-narrow shrink-0 items-center justify-center rounded-xl border border-line-muted text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-        title={t('common.action.edit')}
-      >
+      <button type="button" onClick={onEdit} className={rowActionButtonClass} title={t('common.action.edit')}>
         <SquarePenIcon className="size-4" />
       </button>
 
-      <button
-        type="button"
-        onClick={onDelete}
-        className="inline-flex h-sidebar-item w-admin-col-narrow shrink-0 items-center justify-center rounded-xl border border-line-muted text-muted-foreground transition-colors hover:border-destructive/30 hover:text-destructive"
-        title={t('common.action.delete')}
-      >
+      <button type="button" onClick={onDelete} className={rowActionDangerButtonClass} title={t('common.action.delete')}>
         <Trash2Icon className="size-4" />
       </button>
     </div>
@@ -117,27 +108,27 @@ export function CategoriesSkeleton() {
         <Fragment key={`skeleton-${i}`}>
           <div className="flex items-center gap-4 px-4 py-3">
             <div className="size-6 shrink-0">
-              <Skeleton radius="sm" fill />
+              <Skeleton className="size-full rounded-sm" />
             </div>
-            <div className="aspect-16/10 w-admin-thumb shrink-0">
-              <Skeleton radius="xl" fill />
+            <div className="aspect-16/10 w-25 shrink-0">
+              <Skeleton className="size-full rounded-xl" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="h-4 w-1/3">
-                <Skeleton fill />
+                <Skeleton className="size-full" />
               </div>
               <div className="h-3 w-1/4">
-                <Skeleton fill />
+                <Skeleton className="size-full" />
               </div>
             </div>
-            <div className="hidden h-4 w-admin-col-narrow md:block">
-              <Skeleton fill />
+            <div className="hidden h-4 w-13 md:block">
+              <Skeleton className="size-full" />
             </div>
-            <div className="h-sidebar-item w-admin-col-narrow">
-              <Skeleton radius="xl" fill />
+            <div className="h-8.5 w-13">
+              <Skeleton className="size-full rounded-xl" />
             </div>
-            <div className="h-sidebar-item w-admin-col-narrow">
-              <Skeleton radius="xl" fill />
+            <div className="h-8.5 w-13">
+              <Skeleton className="size-full rounded-xl" />
             </div>
           </div>
         </Fragment>

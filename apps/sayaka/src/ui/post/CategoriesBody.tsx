@@ -5,7 +5,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Image } from '@kobato/sdk/document/ui/image'
 import { Link } from 'react-router'
 
-import { postTitleClass } from '@/ui/post/postChrome'
+import { coverBackdropClass, pageContainerClass, postTitleClass } from '@/ui/post/postChrome'
 
 interface CategoriesBodyProps {
   title: string
@@ -16,7 +16,7 @@ export function CategoriesBody({ title, categories }: CategoriesBodyProps) {
   const { t } = useI18n()
   return (
     <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
-      <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
+      <div className={pageContainerClass}>
         <div className="mb-4 lg:mb-6">
           <h1 className={cn(postTitleClass, 'font-bold')}>{title}</h1>
         </div>
@@ -30,7 +30,7 @@ export function CategoriesBody({ title, categories }: CategoriesBodyProps) {
                 <div className="relative block aspect-3/1 shrink-0 overflow-hidden">
                   <Link
                     to={category.permalink}
-                    className="absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
+                    className={cn('absolute inset-0', coverBackdropClass)}
                     prefetch="intent"
                   >
                     <Image
@@ -50,19 +50,19 @@ export function CategoriesBody({ title, categories }: CategoriesBodyProps) {
                   <div className="flex-1">
                     <Link
                       to={category.permalink}
-                      className="m-0 block text-base leading-body font-semibold text-inherit hover:text-brand md:text-xl"
+                      className="m-0 block text-base leading-body font-semibold text-inherit hover:text-primary md:text-xl"
                       prefetch="intent"
                     >
                       {category.name}
                     </Link>
-                    <div className="mt-2 hidden text-md text-ink-3 md:block">
+                    <div className="mt-2 hidden text-md text-subtle-foreground md:block">
                       <div className="line-clamp-2">
                         <span>{category.description}</span>
                       </div>
                     </div>
                   </div>
                   <div className="mt-2">
-                    <div className="text-sm text-ink-4">
+                    <div className="text-sm text-muted-foreground">
                       <span className="inline-block">
                         {t('public.posts.categoryCount', { count: category.counts })}
                       </span>

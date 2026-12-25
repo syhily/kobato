@@ -101,18 +101,18 @@ function TrendSkeleton() {
       <div aria-hidden="true">
         <div className="flex items-center gap-2">
           <div className="size-4">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
           <div className="h-4 w-20">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
         </div>
         <div className="mt-3 flex items-end gap-4">
           <div className="h-16 w-full max-w-xs">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
           <div className="mb-1 h-8 w-14">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
         </div>
       </div>

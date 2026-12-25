@@ -68,21 +68,21 @@ function ViewsChartSkeleton({ className }: { className?: string }) {
           <div className="absolute top-1/3 w-full border-t border-border/60" />
           <div className="absolute top-2/3 w-full border-t border-border/60" />
           <div className="absolute inset-x-2 bottom-1 h-3/4 opacity-70 clip-chart-fill">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
         </div>
         <div className="absolute right-2 bottom-0 left-6 flex justify-between">
           <div className="h-1.5 w-8">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
           <div className="h-1.5 w-8">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
           <div className="h-1.5 w-8">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
           <div className="h-1.5 w-8">
-            <Skeleton fill radius="sm" />
+            <Skeleton className="size-full rounded-sm" />
           </div>
         </div>
       </div>

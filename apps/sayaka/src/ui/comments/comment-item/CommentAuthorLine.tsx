@@ -60,7 +60,7 @@ export function CommentAvatar({ comment, depth }: { comment: CommentItemWire; de
 export function CommentAuthorLine({ comment }: { comment: CommentItemWire }) {
   const authorHref = safeHref(comment.link)
   const badgeStyle: { [key: `--${string}`]: string | undefined } = {
-    '--badge-bg': comment.badgeColor || 'var(--brand)',
+    '--badge-bg': comment.badgeColor || 'var(--primary)',
     '--badge-fg': comment.badgeTextColor || 'var(--canvas)',
   }
   return (
@@ -77,7 +77,7 @@ export function CommentAuthorLine({ comment }: { comment: CommentItemWire }) {
           className={cn(
             'inline-flex shrink-0 items-center',
             'px-1.5 py-0.5 leading-badge whitespace-nowrap',
-            'rounded-full text-badge font-bold',
+            'rounded-full text-nano font-bold',
             'bg-(--badge-bg) text-(--badge-fg)',
           )}
           style={badgeStyle}

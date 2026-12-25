@@ -126,7 +126,7 @@ export function AdminMusicPlayerFloat() {
     }
   }, [currentIndex, playlist.length, playIndex])
 
-  const accent = extractedColor ?? 'var(--brand)'
+  const accent = extractedColor ?? 'var(--primary)'
   const accentStyle: { [key: `--${string}`]: string } = { '--player-accent': accent }
   const positionStyle: { [key: `--${string}`]: string | undefined } = {
     '--player-x': position.x ? `${position.x}px` : undefined,
@@ -163,7 +163,7 @@ export function AdminMusicPlayerFloat() {
             transition={{ duration: 0.2 }}
             className={cn(
               'flex h-14 items-center gap-2 rounded-full',
-              'bg-canvas/80 shadow-xl ring-1 ring-line-muted backdrop-blur-2xl',
+              'bg-canvas/80 shadow-xl ring-1 ring-border-strong backdrop-blur-2xl',
               'w-56 pr-4 pl-1',
             )}
           >
@@ -186,8 +186,8 @@ export function AdminMusicPlayerFloat() {
             </div>
 
             <div className="flex min-w-0 flex-1 flex-col justify-center">
-              <p className="truncate text-xs font-medium text-ink-1">{currentTrack.name}</p>
-              <p className="truncate text-nano text-ink-4">{currentTrack.artist.join(' / ')}</p>
+              <p className="truncate text-xs font-medium text-foreground">{currentTrack.name}</p>
+              <p className="truncate text-nano text-muted-foreground">{currentTrack.artist.join(' / ')}</p>
             </div>
 
             <button
@@ -195,7 +195,7 @@ export function AdminMusicPlayerFloat() {
               onClick={toggle}
               onMouseDown={stopPropagation}
               onTouchStart={stopPropagation}
-              className="ml-1 shrink-0 text-ink-3 transition-colors hover:text-ink-1"
+              className="ml-1 shrink-0 text-subtle-foreground transition-colors hover:text-foreground"
               aria-label={isPlaying ? t('music.pause') : t('music.play')}
             >
               {isPlaying ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}
@@ -206,7 +206,7 @@ export function AdminMusicPlayerFloat() {
               onClick={() => setExpanded(true)}
               onMouseDown={stopPropagation}
               onTouchStart={stopPropagation}
-              className="shrink-0 text-ink-4 transition-colors hover:text-ink-1"
+              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
               aria-label={t('music.expandPlayer')}
             >
               <ChevronUp className="size-4" />
@@ -221,18 +221,18 @@ export function AdminMusicPlayerFloat() {
             transition={{ duration: 0.2 }}
             className={cn(
               'flex flex-col gap-3 rounded-2xl p-4',
-              'bg-canvas/80 shadow-xl ring-1 ring-line-muted backdrop-blur-2xl',
+              'bg-canvas/80 shadow-xl ring-1 ring-border-strong backdrop-blur-2xl',
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-ink-4">{t('music.nowPlaying')}</span>
+              <span className="text-xs font-medium text-muted-foreground">{t('music.nowPlaying')}</span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setExpanded(false)}
                   onMouseDown={stopPropagation}
                   onTouchStart={stopPropagation}
-                  className="text-ink-4 transition-colors hover:text-ink-1"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
                   aria-label={t('music.collapsePlayer')}
                 >
                   <ChevronDown className="size-4" />
@@ -242,7 +242,7 @@ export function AdminMusicPlayerFloat() {
                   onClick={close}
                   onMouseDown={stopPropagation}
                   onTouchStart={stopPropagation}
-                  className="text-ink-4 transition-colors hover:text-ink-1"
+                  className="text-muted-foreground transition-colors hover:text-foreground"
                   aria-label={t('music.closePlayer')}
                 >
                   <X className="size-4" />
@@ -268,9 +268,9 @@ export function AdminMusicPlayerFloat() {
                 <div className="size-20 rounded-lg bg-surface-dim" />
               )}
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-ink-1">{currentTrack.name}</p>
-                <p className="truncate text-xs text-ink-3">{currentTrack.artist.join(' / ')}</p>
-                <p className="truncate text-xs text-ink-4">{currentTrack.album}</p>
+                <p className="truncate text-sm font-semibold text-foreground">{currentTrack.name}</p>
+                <p className="truncate text-xs text-subtle-foreground">{currentTrack.artist.join(' / ')}</p>
+                <p className="truncate text-xs text-muted-foreground">{currentTrack.album}</p>
               </div>
             </div>
 
@@ -281,7 +281,7 @@ export function AdminMusicPlayerFloat() {
                 onMouseDown={stopPropagation}
                 onTouchStart={stopPropagation}
                 disabled={currentIndex <= 0}
-                className="text-ink-3 transition-colors hover:text-ink-1 disabled:opacity-30"
+                className="text-subtle-foreground transition-colors hover:text-foreground disabled:opacity-30"
                 aria-label={t('music.previous')}
               >
                 <SkipBack className="size-5 fill-current" />
@@ -303,7 +303,7 @@ export function AdminMusicPlayerFloat() {
                 onMouseDown={stopPropagation}
                 onTouchStart={stopPropagation}
                 disabled={currentIndex >= playlist.length - 1}
-                className="text-ink-3 transition-colors hover:text-ink-1 disabled:opacity-30"
+                className="text-subtle-foreground transition-colors hover:text-foreground disabled:opacity-30"
                 aria-label={t('music.next')}
               >
                 <SkipForward className="size-5 fill-current" />
@@ -311,7 +311,7 @@ export function AdminMusicPlayerFloat() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-9 text-right text-nano text-ink-4">{formatTime(currentTime)}</span>
+              <span className="w-9 text-right text-nano text-muted-foreground">{formatTime(currentTime)}</span>
               <ProgressSlider
                 value={currentTime}
                 max={duration || 100}
@@ -320,7 +320,7 @@ export function AdminMusicPlayerFloat() {
                 className="flex-1"
                 ariaLabel={t('music.progressAria')}
               />
-              <span className="w-9 text-nano text-ink-4">{formatTime(duration)}</span>
+              <span className="w-9 text-nano text-muted-foreground">{formatTime(duration)}</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -329,7 +329,7 @@ export function AdminMusicPlayerFloat() {
                 onClick={toggleMute}
                 onMouseDown={stopPropagation}
                 onTouchStart={stopPropagation}
-                className="text-ink-3 transition-colors hover:text-ink-1"
+                className="text-subtle-foreground transition-colors hover:text-foreground"
                 aria-label={muted ? t('music.unmute') : t('music.mute')}
               >
                 {muted || volume === 0 ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}

@@ -66,7 +66,7 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
   const submitting = mutation.isPending
 
   const badgePreviewStyle: { [key: `--${string}`]: string } = {
-    '--badge-bg': badgeColor || 'var(--brand)',
+    '--badge-bg': badgeColor || 'var(--primary)',
     '--badge-fg': badgeTextColor,
   }
 
@@ -132,12 +132,12 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
           </div>
           <div className="flex flex-col gap-2 sm:col-span-1">
             <Label htmlFor="edit-user-badge-color">{t('admin.users.edit.badgeColor')}</Label>
-            <Input
+            <input
               id="edit-user-badge-color"
               type="color"
               value={badgeColor}
               onChange={(e) => setBadgeColor(e.target.value)}
-              variant="swatch"
+              className="h-9 w-full rounded-md border border-input bg-transparent p-1"
             />
           </div>
           <div className="flex flex-col gap-2 sm:col-span-2">
@@ -148,7 +148,7 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
                 onCheckedChange={(next) => setUseTextOverride(next === true)}
               />
               <span className="cursor-pointer">
-                <Label htmlFor="edit-user-badge-text-toggle" weight="normal">
+                <Label className="font-normal" htmlFor="edit-user-badge-text-toggle">
                   {t('admin.users.edit.customTextColor')}
                 </Label>
               </span>
@@ -157,12 +157,12 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
             {useTextOverride && (
               <div className="flex items-center gap-3">
                 <div className="w-20">
-                  <Input
+                  <input
                     id="edit-user-badge-text-color"
                     type="color"
                     value={badgeTextColor}
                     onChange={(e) => setBadgeTextColor(e.target.value)}
-                    variant="swatch"
+                    className="h-9 w-full rounded-md border border-input bg-transparent p-1"
                   />
                 </div>
                 <span
@@ -174,7 +174,7 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
               </div>
             )}
           </div>
-          <DialogFooter span="sm">
+          <DialogFooter className="sm:col-span-2">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}
             </Button>

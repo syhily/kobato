@@ -102,7 +102,7 @@ export function EditTagDialog({ tag, onClose, onSaved }: EditTagDialogProps) {
             }
             submit(payload)
           }}
-          className="grid grid-cols-1 gap-4 md:grid-cols-auto-pair"
+          className="grid grid-cols-1 gap-4 md:grid-cols-[auto_auto]"
         >
           <div className="flex w-full flex-col gap-4 md:w-64">
             <div className="flex flex-col gap-2">
@@ -144,7 +144,7 @@ export function EditTagDialog({ tag, onClose, onSaved }: EditTagDialogProps) {
             />
           </div>
           {edit.errorMessage ? <p className="text-sm text-destructive md:col-span-2">{edit.errorMessage}</p> : null}
-          <DialogFooter span="md">
+          <DialogFooter className="md:col-span-2">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}
             </Button>

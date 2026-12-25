@@ -240,7 +240,7 @@ function PlayingBackground({ coverUrl, extractedColor }: { coverUrl: string; ext
 }
 
 function EmptyBackground() {
-  return <div className="absolute inset-0 bg-linear-to-br from-surface-secondary to-surface-body" />
+  return <div className="absolute inset-0 bg-linear-to-br from-surface-secondary to-background" />
 }
 
 export function MusicLibraryHero({ musics, total, title, children }: MusicLibraryHeroProps) {

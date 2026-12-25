@@ -4,28 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 const stylesDir = path.resolve(__dirname, '../../src/styles')
 
-const BRIDGE_VARIABLES = [
-  '--white',
-  '--grey-50',
-  '--grey-100',
-  '--grey-200',
-  '--grey-300',
-  '--grey-400',
-  '--grey-500',
-  '--grey-600',
-  '--grey-700',
-  '--grey-800',
-  '--grey-900',
-  '--grey-950',
-  '--black',
-  '--green',
-  '--inkling-breakout-adjustment-with-fallback',
-]
-
-function stripComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?\*\//g, '')
-}
-
 function extractBlock(css: string, anchor: string): string {
   const anchorIndex = css.indexOf(anchor)
   if (anchorIndex === -1) {
@@ -48,52 +26,48 @@ function extractBlock(css: string, anchor: string): string {
 
 function parseCustomProperties(block: string): Map<string, string> {
   const declarations = new Map<string, string>()
-  for (const match of block.matchAll(/(--[\w\\.-]+)\s*:\s*([^;]+?)\s*;/g)) {
-    declarations.set(match[1], match[2].replace(/\s+/g, ' '))
+  const clean = block.replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const match of clean.matchAll(/(--[\w\\.-]+)\s*:\s*([^;]+?)\s*;/g)) {
+    declarations.set(match[1].replaceAll('\\.', '.'), match[2].replace(/\s+/g, ' '))
   }
   return declarations
 }
 
-function themeTokens(): Map<string, string> {
-  const css = stripComments(fs.readFileSync(path.join(stylesDir, 'theme.css'), 'utf-8'))
-  return parseCustomProperties(extractBlock(css, '@theme'))
-}
+describe('Inkling theme token contract', () => {
+  const tokensCss = fs.readFileSync(path.join(stylesDir, 'tokens.css'), 'utf8')
+  const themeCss = fs.readFileSync(path.join(stylesDir, 'theme.css'), 'utf8')
+  const indexCss = fs.readFileSync(path.join(stylesDir, 'index.css'), 'utf8')
 
-function scopedDefaults(): Map<string, string> {
-  const css = stripComments(fs.readFileSync(path.join(stylesDir, 'index.css'), 'utf-8'))
-  const themeLayer = extractBlock(css, '@layer theme')
-  return parseCustomProperties(extractBlock(themeLayer, '.inkling-lexical'))
-}
+  it('defines each token value once under --ik-* and references it from @theme', () => {
+    const ikVars = parseCustomProperties(extractBlock(tokensCss, ':root'))
+    const themeVars = parseCustomProperties(extractBlock(themeCss, '@theme'))
 
-describe('Theme token contract (plan C6)', () => {
-  it('parses a non-trivial token table from both sources', () => {
-    expect(themeTokens().size).toBeGreaterThan(100)
-    expect(scopedDefaults().size).toBeGreaterThan(100)
-  })
-
-  it('declares every @theme token under .inkling-lexical with the same value', () => {
-    const scoped = scopedDefaults()
-    const mismatches: string[] = []
-    for (const [name, value] of themeTokens()) {
-      if (!scoped.has(name)) {
-        mismatches.push(`${name} is missing from the .inkling-lexical defaults`)
-      } else if (scoped.get(name) !== value) {
-        mismatches.push(`${name}: @theme has "${value}", .inkling-lexical has "${scoped.get(name)}"`)
+    expect(themeVars.size).toBeGreaterThan(50)
+    for (const [name, value] of themeVars) {
+      if (name.startsWith('--breakpoint-')) {
+        expect(value).toMatch(/^\d+(?:\.\d+)?(px|rem)$/)
+        continue
       }
+      const ikName = `--ik-${name.slice(2)}`
+      expect(ikVars.get(ikName), `${name} must have a single --ik-* source`).toBeDefined()
+      expect(value, `${name} in @theme`).toBe(`var(${ikName})`)
     }
-    expect(mismatches).toEqual([])
   })
 
-  it('adds only the bridged plain variables on top of the tokens', () => {
-    const theme = themeTokens()
-    const extras = [...scopedDefaults().keys()].filter((name) => !theme.has(name)).sort()
-    expect(extras).toEqual([...BRIDGE_VARIABLES].sort())
+  it('converts Inkling rem tokens to the standard 16px root scale', () => {
+    const ikVars = parseCustomProperties(extractBlock(tokensCss, ':root'))
+    expect(ikVars.get('--ik-text-sm')).toBeUndefined()
+    expect(ikVars.get('--ik-text-ui-sm')).toBe('0.8125rem')
+    expect(ikVars.get('--ik-spacing-chrome-icon')).toBe('0.4375rem')
+    expect(ikVars.get('--ik-text-body')).toBe('1.0625rem')
   })
 
-  it('pins the full token list (name + value) as the public contract', () => {
-    const entries = [...themeTokens()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([name, value]) => `${name}: ${value}`)
-    expect(entries).toMatchSnapshot()
+  it('is a partial sheet that composes into the host compile rather than compiling Tailwind twice', () => {
+    expect(indexCss).not.toContain("@import 'tailwindcss")
+    expect(indexCss).not.toContain('@custom-variant dark')
+    expect(indexCss).toContain("@import './theme.css';")
+    expect(indexCss).toContain("@source '..';")
+    const hostTheme = fs.readFileSync(path.resolve(stylesDir, '../../../sdk/src/styles/theme.css'), 'utf8')
+    expect(hostTheme).not.toContain('--ik-')
   })
 })

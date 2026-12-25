@@ -170,7 +170,7 @@ function InboxRow({ mention, onApprove, onReject, onReverify, isBusy }: InboxRow
           href={mention.sourceUrl}
           target="_blank"
           rel="noreferrer"
-          className="text-sm break-all text-link hover:underline"
+          className="text-sm break-all text-inherit hover:underline"
         >
           {mention.title ?? mention.sourceUrl}
         </a>

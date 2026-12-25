@@ -96,10 +96,11 @@ export function NotificationDetailPane({
       <div className="flex items-center gap-2 border-b px-3 py-2 pr-12">
         <Button
           ref={backRef}
-          variant="ghost"
-          size="iconSm"
           onClick={onBack}
           aria-label={t('notifications.detail.back')}
+          variant="ghost"
+          size="icon"
+          className="size-8"
         >
           <ArrowLeftIcon className="size-4" />
         </Button>
@@ -107,10 +108,10 @@ export function NotificationDetailPane({
         {isAdmin && item.kind !== 'direct' ? (
           <span className="ml-auto">
             <Button
-              variant="destructive-ghost"
-              size="xs-tight"
               onClick={() => setRecallConfirmOpen(true)}
               disabled={recall.isPending}
+              variant="destructive-ghost"
+              size="xs"
             >
               {recall.isPending ? (
                 <Loader2Icon className="size-3.5 animate-spin" />
@@ -176,7 +177,7 @@ export function NotificationDetailPane({
               <div key={message.id} className={cn('flex flex-col gap-1', message.mine ? 'items-end' : 'items-start')}>
                 <div
                   className={cn(
-                    'max-w-message-max rounded-2xl px-3.5 py-2 text-sm wrap-break-word whitespace-pre-wrap',
+                    'max-w-[85%] rounded-2xl px-3.5 py-2 text-sm wrap-break-word whitespace-pre-wrap',
                     message.mine ? 'rounded-br-sm bg-primary text-primary-foreground' : 'rounded-bl-sm bg-muted',
                   )}
                 >
@@ -237,13 +238,13 @@ function ReplyComposer({ threadId }: { threadId: string }) {
             aria-describedby={REPLY_HINT_ID}
             rows={2}
             maxLength={5000}
-            size="compact"
             onKeyDown={(event) => {
               if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
                 event.preventDefault()
                 submit()
               }
             }}
+            className="min-h-10 resize-none"
           />
         </div>
         <Button

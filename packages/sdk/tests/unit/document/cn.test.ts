@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 describe('cn() — Tailwind utility merging', () => {
   it('drops falsy entries without leaving stray spaces', () => {
     const liked: boolean = false
-    expect(cn('image-dim', liked && 'grid-cols-form-row')).toBe('image-dim')
+    expect(cn('image-dim', liked && 'grid-cols-2')).toBe('image-dim')
     expect(cn('flex', null, undefined, '', 'italic')).toBe('flex italic')
   })
 
@@ -33,21 +33,21 @@ describe('cn() — Tailwind utility merging', () => {
 
   describe('cn() — custom theme tokens distinguished by namespace', () => {
     it('keeps custom --text-* font-size and custom --color-* text color side by side', () => {
-      expect(cn('text-toc-toggle', 'text-ink-3')).toBe('text-toc-toggle text-ink-3')
-      expect(cn('text-ink-3', 'text-toc-toggle')).toBe('text-ink-3 text-toc-toggle')
-      expect(cn('text-badge', 'text-ink-3')).toBe('text-badge text-ink-3')
-      expect(cn('text-empty-state-hero', 'text-brand')).toBe('text-empty-state-hero text-brand')
-      expect(cn('text-btn-lg', 'text-ink-1')).toBe('text-btn-lg text-ink-1')
+      expect(cn('text-toc-toggle', 'text-subtle-foreground')).toBe('text-toc-toggle text-subtle-foreground')
+      expect(cn('text-subtle-foreground', 'text-toc-toggle')).toBe('text-subtle-foreground text-toc-toggle')
+      expect(cn('text-nano', 'text-subtle-foreground')).toBe('text-nano text-subtle-foreground')
+      expect(cn('text-post-title', 'text-primary')).toBe('text-post-title text-primary')
+      expect(cn('text-caption', 'text-foreground')).toBe('text-caption text-foreground')
     })
 
     it('still dedupes two custom font-sizes against each other', () => {
-      expect(cn('text-toc-toggle', 'text-toc-title')).toBe('text-toc-title')
+      expect(cn('text-toc-toggle', 'text-post-title')).toBe('text-post-title')
       expect(cn('text-md', 'text-2xl')).toBe('text-2xl')
     })
 
     it('still dedupes two custom text colors against each other', () => {
-      expect(cn('text-ink-1', 'text-ink-3')).toBe('text-ink-3')
-      expect(cn('text-brand', 'text-alert')).toBe('text-alert')
+      expect(cn('text-foreground', 'text-subtle-foreground')).toBe('text-subtle-foreground')
+      expect(cn('text-primary', 'text-destructive')).toBe('text-destructive')
     })
 
     it('dedupes a stock font-size against a custom font-size', () => {
@@ -56,8 +56,8 @@ describe('cn() — Tailwind utility merging', () => {
     })
 
     it('dedupes a stock text color against a custom text color', () => {
-      expect(cn('text-transparent', 'text-ink-3')).toBe('text-ink-3')
-      expect(cn('text-ink-3', 'text-transparent')).toBe('text-transparent')
+      expect(cn('text-transparent', 'text-subtle-foreground')).toBe('text-subtle-foreground')
+      expect(cn('text-subtle-foreground', 'text-transparent')).toBe('text-transparent')
     })
 
     it('handles other namespaces correctly: custom shadow tokens collapse against the stock scale', () => {
@@ -65,9 +65,8 @@ describe('cn() — Tailwind utility merging', () => {
       expect(cn('shadow-tooltip', 'shadow-lg')).toBe('shadow-lg')
     })
 
-    it('handles other namespaces correctly: custom font tokens collapse against the stock scale', () => {
-      expect(cn('font-sans', 'font-code')).toBe('font-code')
-      expect(cn('font-code', 'font-mono')).toBe('font-mono')
+    it('dedupes stock font-family tokens against each other', () => {
+      expect(cn('font-sans', 'font-mono')).toBe('font-mono')
     })
 
     it('handles other namespaces correctly: custom radius tokens collapse against the stock scale', () => {
@@ -78,10 +77,10 @@ describe('cn() — Tailwind utility merging', () => {
       const html = cn(
         'inline-flex shrink-0 items-center',
         'px-1.5 py-0.5 leading-badge whitespace-nowrap',
-        'rounded-full text-badge font-bold',
+        'rounded-full text-nano font-bold',
       )
       expect(html).toContain('leading-badge')
-      expect(html).toContain('text-badge')
+      expect(html).toContain('text-nano')
       expect(html).toContain('font-bold')
     })
   })
@@ -111,11 +110,11 @@ describe('cn() — Tailwind utility merging', () => {
     const liked: boolean = true
     expect(
       cn(
-        'inline-flex shrink-0 items-center rounded-full text-badge font-bold whitespace-nowrap',
+        'inline-flex shrink-0 items-center rounded-full text-nano font-bold whitespace-nowrap',
         liked && 'leading-badge',
         isPending && 'transition-filter',
       ),
-    ).toBe('inline-flex shrink-0 items-center rounded-full text-badge font-bold whitespace-nowrap leading-badge')
+    ).toBe('inline-flex shrink-0 items-center rounded-full text-nano font-bold whitespace-nowrap leading-badge')
   })
 
   it('returns an empty string for empty input', () => {

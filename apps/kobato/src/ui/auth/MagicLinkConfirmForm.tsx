@@ -1,7 +1,8 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowRightIcon } from 'lucide-react'
 import { Form } from 'react-router'
+
+import { AuthSubmitButton } from '@/ui/design/components/AuthSubmitButton'
 
 interface MagicLinkConfirmFormProps {
   action?: string
@@ -23,7 +24,7 @@ export function MagicLinkConfirmForm({ action, token, isSubmitting, csrfToken }:
       {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
       <p className="text-center text-sm text-muted-foreground">{t('auth.magic.hint')}</p>
       <div className="mt-7">
-        <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+        <AuthSubmitButton disabled={isSubmitting}>
           {isSubmitting ? (
             t('auth.magic.signingIn')
           ) : (
@@ -31,7 +32,7 @@ export function MagicLinkConfirmForm({ action, token, isSubmitting, csrfToken }:
               {t('auth.magic.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
             </>
           )}
-        </Button>
+        </AuthSubmitButton>
       </div>
     </Form>
   )

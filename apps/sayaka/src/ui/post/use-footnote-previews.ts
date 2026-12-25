@@ -17,7 +17,8 @@ export function useFootnotePreviews(containerRef: RefObject<HTMLElement | null>,
     }
 
     const popover = document.createElement('div')
-    popover.className = 'footnote-preview'
+    popover.className =
+      'footnote-preview pointer-events-none fixed z-tooltip w-max max-w-tooltip rounded-xs bg-canvas px-2.5 py-1.5 text-caption leading-tooltip text-foreground shadow-tooltip [&_p]:m-0'
     popover.setAttribute('role', 'tooltip')
     popover.hidden = true
     document.body.appendChild(popover)

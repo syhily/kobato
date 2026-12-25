@@ -1,7 +1,6 @@
 import { Separator as BaseSeparator } from '@base-ui/react/separator'
 import { cn } from '@kobato/sdk/document/cn'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
-import { labelVariants } from '@kobato/sdk/document/ui/label'
 import { type ComponentProps, type ReactNode, useMemo } from 'react'
 function FieldSet({ className, ...props }: ComponentProps<'fieldset'>) {
   return (
@@ -54,8 +53,6 @@ const fieldVariants = cva('group/field flex w-full gap-3 data-[invalid=true]:tex
         'flex-row items-center has-[>[data-slot=field-content]]:items-start [&>[data-slot=field-label]]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
       responsive:
         'flex-col @md/field-group:flex-row @md/field-group:items-center @md/field-group:has-[>[data-slot=field-content]]:items-start [&>*]:w-full @md/field-group:[&>*]:w-auto [&>.sr-only]:w-auto @md/field-group:[&>[data-slot=field-label]]:flex-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
-      'settings-row':
-        'flex-col gap-2 sm:grid sm:grid-cols-form-row sm:items-start sm:gap-4 [&>*]:w-full [&>.sr-only]:w-auto',
     },
   },
   defaultVariants: {
@@ -86,18 +83,15 @@ function FieldContent({ className, ...props }: ComponentProps<'div'>) {
   )
 }
 
-interface FieldLabelProps extends ComponentProps<'label'> {
-  weight?: 'normal' | 'medium'
-}
+type FieldLabelProps = ComponentProps<'label'>
 
-function FieldLabel({ className, weight = 'normal', htmlFor, ...props }: FieldLabelProps) {
+function FieldLabel({ className, htmlFor, ...props }: FieldLabelProps) {
   return (
     <label
       htmlFor={htmlFor}
       data-slot="field-label"
       className={cn(
-        labelVariants({ weight }),
-        'group/field-label peer/field-label w-fit leading-snug group-data-[disabled=true]/field:opacity-50',
+        'group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-snug font-normal select-none group-data-[disabled=true]/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
         className,
       )}
       {...props}

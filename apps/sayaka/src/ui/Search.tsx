@@ -7,6 +7,7 @@ import { SearchIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Form, useNavigate, type NavigateFunction } from 'react-router'
 
+import { PublicButton } from '@/ui/design/components/PublicButton'
 import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 
 const sidebarSearchInputClass = cn(
@@ -14,7 +15,7 @@ const sidebarSearchInputClass = cn(
   'rounded-sm border-0 px-4 py-2',
   'bg-surface',
   'transition-colors',
-  'hover:border-line-muted focus:border-line-muted',
+  'hover:border-border-strong focus:border-border-strong',
   'focus:shadow-none focus:outline-0',
 )
 
@@ -66,18 +67,18 @@ export function SearchIconButton() {
 
   return (
     <>
-      <Button
-        variant="dark"
-        size="iconSm"
+      <PublicButton
+        tone="dark"
+        size="icon-sm"
         shape="circle"
         title={t('public.search.title')}
         aria-label={t('public.search.open')}
         onClick={() => setOpen(true)}
       >
         <IconButtonContent>
-          <SearchIcon size="1em" aria-hidden className="m-icon-inset" />
+          <SearchIcon size="1em" aria-hidden className="m-[28%]" />
         </IconButtonContent>
-      </Button>
+      </PublicButton>
       <SearchPopup open={open} onClose={handleClose} />
     </>
   )
@@ -113,13 +114,12 @@ function SearchPopup({ open, onClose }: SearchPopupProps) {
                 required
                 enterKeyHint="search"
                 size="lg"
-                variant="canvas"
-                align="center"
                 placeholder={t('public.search.inputPlaceholder')}
                 aria-label={t('public.search.popupTitle')}
+                className="bg-canvas text-center"
               />
             </div>
-            <Button type="submit" variant="default" size="lg" block>
+            <Button type="submit" variant="default" size="lg" className="block w-full">
               {t('public.search.title')}
             </Button>
           </div>

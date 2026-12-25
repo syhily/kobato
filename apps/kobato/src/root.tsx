@@ -71,13 +71,13 @@ export function HydrateFallback() {
       </div>
       <div className="flex w-56 flex-col gap-2">
         <div className="h-3 w-full">
-          <Skeleton fill />
+          <Skeleton className="size-full" />
         </div>
         <div className="h-3 w-4/5">
-          <Skeleton fill />
+          <Skeleton className="size-full" />
         </div>
         <div className="h-3 w-3/5">
-          <Skeleton fill />
+          <Skeleton className="size-full" />
         </div>
       </div>
     </div>

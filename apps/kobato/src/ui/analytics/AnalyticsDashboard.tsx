@@ -30,7 +30,7 @@ export function AnalyticsDashboard({ data, state, scope }: AnalyticsDashboardPro
   const { t } = useI18n()
   return (
     <AnalyticsStateProvider state={state}>
-      <Card padding="compact">
+      <Card className="px-4 py-3">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <DateRangePicker

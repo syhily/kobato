@@ -56,7 +56,7 @@ export function LocationsMapInner({ rows }: LocationsMapInnerProps) {
     }
     const area: AreaDatum = { id: candidate.id, count: typeof candidate.count === 'number' ? candidate.count : 0 }
     return `
-      <div class="min-w-[120px] rounded-xl border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+      <div class="min-w-30 rounded-xl border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
         <div class="font-medium">${escapeHtml(regionDisplayName(area.id, locale))}</div>
         <div class="mt-1 flex items-center gap-2">
           <span class="inline-block size-2 rounded-full" style="background: ${COLOR_AREA}"></span>

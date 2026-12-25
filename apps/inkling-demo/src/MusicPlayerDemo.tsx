@@ -109,13 +109,13 @@ export default function MusicPlayerDemo() {
   return (
     <InklingHostProvider value={hostValue}>
       <div className={dark ? 'dark' : ''}>
-        <div className="min-h-screen bg-surface-body text-ink-1">
+        <div className="min-h-screen bg-background text-foreground">
           <div className="mx-auto max-w-2xl px-4 py-10">
             <div className="mb-4 flex items-center justify-between">
               <h1 className="text-xl font-semibold">MusicPlayerCard Demo</h1>
               <button
                 type="button"
-                className="rounded-md border border-line px-3 py-1.5 text-sm text-ink-3 transition-colors hover:text-ink-1"
+                className="rounded-md border border-border px-3 py-1.5 text-sm text-subtle-foreground transition-colors hover:text-foreground"
                 onClick={() => setDark((value) => !value)}
               >
                 {dark ? '☀️ 浅色' : '🌙 暗色'}
@@ -125,7 +125,7 @@ export default function MusicPlayerDemo() {
             <article className="bg-canvas p-6 shadow-card md:p-8">
               <header className="mb-6">
                 <h2 className="mb-2 text-2xl font-bold">一篇文章里的音乐播放器</h2>
-                <p className="text-sm text-ink-4">2026-09-12 · 演示</p>
+                <p className="text-sm text-muted-foreground">2026-09-12 · 演示</p>
               </header>
 
               <div className="typeset typeset-post">

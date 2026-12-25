@@ -181,7 +181,7 @@ export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryD
             />
           </div>
           {edit.errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{edit.errorMessage}</p> : null}
-          <DialogFooter span="sm">
+          <DialogFooter className="sm:col-span-2">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}
             </Button>

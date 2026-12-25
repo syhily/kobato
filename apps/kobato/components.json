@@ -13,7 +13,7 @@
   "aliases": {
     "components": "@/ui/design/components",
     "utils": "@kobato/sdk/document/cn",
-    "ui": "@/ui/design/components",
+    "ui": "@kobato/sdk/document/ui",
     "lib": "@/ui/design/lib"
   },
   "iconLibrary": "lucide"

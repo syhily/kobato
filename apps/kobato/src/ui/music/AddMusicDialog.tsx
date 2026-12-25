@@ -137,8 +137,8 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent layout="column" bare height="fixed" size="xl">
-        <DialogHeader separated padding="sm">
+      <DialogContent className="flex h-[80vh] max-h-160 flex-col gap-0 p-0" size="xl">
+        <DialogHeader className="border-b px-6 py-4">
           <DialogTitle>{t('admin.musics.addDialog.title')}</DialogTitle>
           <DialogDescription>{t('admin.musics.addDialog.description')}</DialogDescription>
         </DialogHeader>
@@ -171,7 +171,7 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
           </form>
           <div className="flex shrink-0 items-center gap-4">
             <div className="flex items-center gap-2 whitespace-nowrap">
-              <Label htmlFor="add-music-source" variant="caption">
+              <Label className="text-xs text-muted-foreground" htmlFor="add-music-source">
                 {t('admin.musics.addDialog.source')}
               </Label>
               <Select
@@ -180,7 +180,7 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
                 onValueChange={(value) => setSource(isMemberOf(METING_SOURCES, value) ? value : 'netease')}
               >
                 <div className="w-28">
-                  <SelectTrigger id="add-music-source" size="sm" full />
+                  <SelectTrigger className="w-full" id="add-music-source" size="sm" />
                 </div>
                 <SelectContent>
                   {SOURCE_OPTIONS.map((item) => (
@@ -192,7 +192,7 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
               </Select>
             </div>
             <div className="flex items-center gap-2 whitespace-nowrap">
-              <Label htmlFor="add-music-limit" variant="caption">
+              <Label className="text-xs text-muted-foreground" htmlFor="add-music-limit">
                 {t('admin.musics.addDialog.perPage')}
               </Label>
               <Select
@@ -204,7 +204,7 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
                 onValueChange={() => void 0}
               >
                 <div className="w-20">
-                  <SelectTrigger id="add-music-limit" size="sm" full disabled>
+                  <SelectTrigger className="w-full" id="add-music-limit" size="sm" disabled>
                     <SelectValue />
                   </SelectTrigger>
                 </div>
@@ -229,7 +229,7 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
             {(isSearching || isLoadingMore) && results.length === 0 ? (
               skeletonKeys(3).map((key) => (
                 <div key={key} className="h-16">
-                  <Skeleton radius="xl" fill />
+                  <Skeleton className="size-full rounded-xl" />
                 </div>
               ))
             ) : results.length === 0 ? (
@@ -260,7 +260,7 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
           </div>
         </div>
 
-        <DialogFooter separated padding="sm">
+        <DialogFooter className="border-t px-6 py-3">
           <Button type="button" variant="outline" onClick={onClose}>
             <XIcon /> {t('common.action.close')}
           </Button>

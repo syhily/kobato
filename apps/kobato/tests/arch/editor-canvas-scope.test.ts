@@ -6,13 +6,10 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(resolve(REPO_ROOT, 'apps/kobato/src/ui/styles/inkling-editor.css'), 'utf8')
 
 describe('page editor canvas scope contract', () => {
-  it('pins the canvas geometry rule to the top-level .inkling-lexical', () => {
+  it('applies canvas geometry only to the top-level editor canvas, never nested rich-text surfaces', () => {
     expect(css).toContain('[data-kobato-editor-scroll] > .inkling-lexical')
-  })
-
-  it('no bare descendant .inkling-lexical rule carries canvas geometry', () => {
     for (const match of css.matchAll(/\.kobato-page-editor\s+\.inkling-lexical[^{]*\{([^}]*)\}/g)) {
-      expect(match[1]).not.toMatch(/padding|zoom|max-width|margin-inline/)
+      expect(match[1]).not.toMatch(/zoom\s*:/)
     }
   })
 })

@@ -73,7 +73,7 @@ export function SearchAlbumCard({ hit, adding, added, isCurrent, isPlaying, onAd
               'absolute bottom-3 left-3 flex size-10 items-center justify-center rounded-full shadow-lg',
               'translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100',
               'transition-all duration-200',
-              added ? 'bg-status-success-bg text-status-success-fg' : 'bg-surface text-ink-1 hover:bg-surface-dim',
+              added ? 'bg-status-success-bg text-status-success-fg' : 'bg-surface text-foreground hover:bg-surface-dim',
             )}
             aria-label={added ? t('admin.musics.search.added') : t('admin.musics.search.addAria')}
           >
@@ -91,9 +91,9 @@ export function SearchAlbumCard({ hit, adding, added, isCurrent, isPlaying, onAd
       </div>
 
       <div className="mt-3 min-w-0">
-        <p className="truncate text-sm font-semibold text-ink-1">{hit.name}</p>
-        <p className="truncate text-xs text-ink-3">{hit.artist.join(' / ')}</p>
-        {hit.album && <p className="truncate text-xs text-ink-4">{hit.album}</p>}
+        <p className="truncate text-sm font-semibold text-foreground">{hit.name}</p>
+        <p className="truncate text-xs text-subtle-foreground">{hit.artist.join(' / ')}</p>
+        {hit.album && <p className="truncate text-xs text-muted-foreground">{hit.album}</p>}
       </div>
     </div>
   )

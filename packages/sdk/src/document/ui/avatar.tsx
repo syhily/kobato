@@ -2,28 +2,18 @@ import type { ComponentProps } from 'react'
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar'
 import { cn } from '@kobato/sdk/document/cn'
-import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { useState } from 'react'
 
 type AvatarLoadingStatus = 'idle' | 'loading' | 'loaded' | 'error'
 
-const avatarVariants = cva('relative flex shrink-0 overflow-hidden rounded-full', {
-  variants: {
-    size: {
-      default: 'size-8',
-      lg: 'size-10',
-      xl: 'size-20',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-})
-
-interface AvatarProps extends ComponentProps<typeof BaseAvatar.Root>, VariantProps<typeof avatarVariants> {}
-
-function Avatar({ className, size, ...props }: AvatarProps) {
-  return <BaseAvatar.Root data-slot="avatar" className={cn(avatarVariants({ size }), className)} {...props} />
+function Avatar({ className, ...props }: ComponentProps<typeof BaseAvatar.Root>) {
+  return (
+    <BaseAvatar.Root
+      data-slot="avatar"
+      className={cn('relative flex size-8 shrink-0 overflow-hidden rounded-full', className)}
+      {...props}
+    />
+  )
 }
 
 function AvatarSkeleton({ className, ...props }: ComponentProps<'span'>) {
@@ -55,39 +45,11 @@ function AvatarImage({ className, onLoadingStatusChange, ...props }: ComponentPr
   )
 }
 
-const avatarFallbackVariants = cva('flex size-full items-center justify-center rounded-full bg-muted', {
-  variants: {
-    variant: {
-      default: '',
-      muted: 'text-muted-foreground',
-      primary: 'bg-primary text-primary-foreground',
-    },
-    size: {
-      default: '',
-      xs: 'text-xs',
-      sm: 'text-sm',
-      lg: 'text-lg',
-    },
-    weight: {
-      default: '',
-      semibold: 'font-semibold',
-    },
-  },
-  defaultVariants: {
-    variant: 'default',
-    size: 'default',
-    weight: 'default',
-  },
-})
-
-interface AvatarFallbackProps
-  extends ComponentProps<typeof BaseAvatar.Fallback>, VariantProps<typeof avatarFallbackVariants> {}
-
-function AvatarFallback({ className, variant, size, weight, 'aria-label': ariaLabel, ...props }: AvatarFallbackProps) {
+function AvatarFallback({ className, 'aria-label': ariaLabel, ...props }: ComponentProps<typeof BaseAvatar.Fallback>) {
   return (
     <BaseAvatar.Fallback
       data-slot="avatar-fallback"
-      className={cn(avatarFallbackVariants({ variant, size, weight }), className)}
+      className={cn('flex size-full items-center justify-center rounded-full bg-muted', className)}
       aria-hidden={ariaLabel ? undefined : true}
       aria-label={ariaLabel}
       {...props}

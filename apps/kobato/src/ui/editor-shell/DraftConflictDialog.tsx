@@ -33,7 +33,7 @@ export function DraftConflictDialog({
 
   return (
     <Dialog open={open}>
-      <DialogContent height="viewport" width="5xl">
+      <DialogContent className="max-h-[90vh] max-w-5xl">
         <DialogHeader>
           <DialogTitle>
             <span className="flex items-center gap-2">
@@ -93,7 +93,7 @@ function DraftPanel({ title, icon, timestamp, side, diff }: DraftPanelProps) {
           </span>
         ) : null}
       </div>
-      <div className="max-h-editor-min overflow-y-auto p-3">
+      <div className="max-h-120 overflow-y-auto p-3">
         <DiffPanel diff={diff} side={side} />
       </div>
     </div>

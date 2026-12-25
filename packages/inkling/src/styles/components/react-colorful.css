@@ -1,20 +1,20 @@
 .inkling-lexical .react-colorful {
   width: 100%;
-  height: 14rem;
+  height: 8.75rem;
 
   .react-colorful__saturation {
-    border-radius: 0.4rem 0.4rem 0 0;
-    border-bottom: 0.1rem solid #000;
+    border-radius: 0.25rem 0.25rem 0 0;
+    border-bottom: 0.0625rem solid #000;
   }
 
   .react-colorful__hue {
-    height: 0.8rem;
-    border-radius: 0 0 0.4rem 0.4rem;
+    height: 0.5rem;
+    border-radius: 0 0 0.25rem 0.25rem;
   }
 
   .react-colorful__pointer {
-    width: 1.4rem;
-    height: 1.4rem;
-    border-width: 0.1rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-width: 0.0625rem;
   }
 }

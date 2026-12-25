@@ -70,8 +70,8 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
       <EagerMotionButton
         type="button"
         className={cn(
-          'fixed inset-y-0 right-0 z-(--z-toc-toggle-open) my-auto flex cursor-pointer items-center justify-center',
-          'rounded-full border border-line text-toc-toggle leading-none text-ink-3 shadow-toc-toggle',
+          'fixed inset-y-0 right-0 z-popup my-auto flex cursor-pointer items-center justify-center',
+          'rounded-full border border-border text-toc-toggle leading-none text-subtle-foreground shadow-toc-toggle',
           'transition-colors duration-500',
           'bg-canvas/90 hover:bg-surface',
           visible ? 'bg-surface' : 'bg-canvas/90',
@@ -107,7 +107,7 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
       </EagerMotionButton>
 
       <EagerMotionDiv
-        className="fixed inset-y-0 right-0 z-(--z-toc-drawer-open) h-full w-toc-drawer border-l border-line bg-surface font-normal"
+        className="fixed inset-y-0 right-0 z-toc-drawer h-full w-70 border-l border-border bg-surface font-normal"
         initial={false}
         animate={{ x: visible ? 0 : '100%' }}
         transition={transitions.drawer}
@@ -117,7 +117,7 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
       >
         <div className="absolute inset-y-0 -right-12 left-0 overflow-x-hidden overflow-y-auto overscroll-contain">
           <div className="mr-12 pt-11.5">
-            <h2 className="w-full px-10 text-left text-toc-title leading-toc-title font-bold text-ink-1">
+            <h2 className="w-full px-10 text-left text-2xl leading-14 font-bold text-foreground">
               {t('public.posts.tocLabel')}
             </h2>
             <div className="pt-8">
@@ -135,7 +135,7 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={transitions.fade}
-            className="fixed inset-0 z-(--z-toc-backdrop) bg-scrim"
+            className="fixed inset-0 z-toc-backdrop bg-scrim"
             onClick={() => setVisible(false)}
           />
         )}

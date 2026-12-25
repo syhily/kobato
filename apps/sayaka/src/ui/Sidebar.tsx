@@ -19,21 +19,21 @@ const widgetClass = 'mb-10'
 
 const widgetListClass = 'pl-5'
 
-const widgetListItemClass = 'mb-3 list-circle truncate'
+const widgetListItemClass = 'mb-3 list-[circle] truncate'
 
-const widgetEntryLinkClass = 'block truncate hover:text-brand'
-const widgetCommentLinkClass = 'hover:text-brand'
+const widgetEntryLinkClass = 'block truncate hover:text-primary'
+const widgetCommentLinkClass = 'hover:text-primary'
 
-const commentAuthorLinkClass = 'mr-1.5 font-semibold text-ink-1'
+const commentAuthorLinkClass = 'mr-1.5 font-semibold text-foreground'
 
 const tagcloudClass = 'flex flex-wrap'
 
 const tagcloudLinkClass = cn(
   'relative inline-block text-sm leading-none',
   'mr-1.5 mb-1.5 px-4 py-2',
-  'rounded-xs border border-line',
-  'hover:text-brand',
-  'before:mr-1 before:inline-block before:text-brand before:content-hash',
+  'rounded-xs border border-border',
+  'hover:text-primary',
+  'before:mr-1 before:inline-block before:text-primary before:before:content-["#"]',
 )
 
 export interface SidebarData {
@@ -55,7 +55,7 @@ export function Sidebar({ data }: SidebarProps) {
   }
 
   return (
-    <aside className="box-border hidden w-full max-w-full shrink-0 px-3 xl:ml-auto xl:block xl:w-content-side xl:max-w-92.5">
+    <aside className="box-border hidden w-full max-w-full shrink-0 px-3 xl:ml-auto xl:block xl:w-[29%] xl:max-w-92.5">
       <div className={sidebarInnerClass}>
         {enabledWidgets.map((widget) => {
           switch (widget.type) {

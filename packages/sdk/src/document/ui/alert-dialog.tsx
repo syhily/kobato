@@ -22,7 +22,7 @@ function AlertDialogBackdrop({ className, ...props }: ComponentProps<typeof Base
     <BaseAlertDialog.Backdrop
       data-slot="alert-dialog-backdrop"
       className={cn(
-        'fixed inset-0 z-(--z-modal) bg-scrim/80 backdrop-blur-sm transition-all duration-300 ease-out-expo data-ending-style:opacity-0 data-starting-style:opacity-0',
+        'fixed inset-0 z-modal bg-scrim/80 backdrop-blur-sm transition-all duration-300 ease-out-expo data-ending-style:opacity-0 data-starting-style:opacity-0',
         className,
       )}
       {...props}
@@ -31,7 +31,7 @@ function AlertDialogBackdrop({ className, ...props }: ComponentProps<typeof Base
 }
 
 const alertDialogContentVariants = cva(
-  'fixed top-1/2 left-1/2 z-(--z-modal) grid w-full max-w-dialog-viewport -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-modal duration-300 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
+  'fixed top-1/2 left-1/2 z-modal grid w-full max-w-dialog-viewport -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-modal duration-300 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
   {
     variants: {
       size: {
@@ -73,23 +73,13 @@ function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>) {
   )
 }
 
-const alertDialogFooterVariants = cva('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', {
-  variants: {
-    spacing: {
-      default: '',
-      lg: 'mt-4',
-    },
-  },
-  defaultVariants: {
-    spacing: 'default',
-  },
-})
-
-interface AlertDialogFooterProps extends ComponentProps<'div'>, VariantProps<typeof alertDialogFooterVariants> {}
-
-function AlertDialogFooter({ className, spacing, ...props }: AlertDialogFooterProps) {
+function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div data-slot="alert-dialog-footer" className={cn(alertDialogFooterVariants({ spacing }), className)} {...props} />
+    <div
+      data-slot="alert-dialog-footer"
+      className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
+      {...props}
+    />
   )
 }
 

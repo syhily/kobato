@@ -2,7 +2,6 @@ import type { ComponentProps } from 'react'
 
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { cn } from '@kobato/sdk/document/cn'
-import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
 
 function DropdownMenu({ ...props }: ComponentProps<typeof BaseMenu.Root>) {
@@ -17,30 +16,7 @@ function DropdownMenuTrigger({ ...props }: ComponentProps<typeof BaseMenu.Trigge
   return <BaseMenu.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
-const dropdownMenuContentVariants = cva(
-  'z-(--z-modal) max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-popover transition-all duration-250 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
-  {
-    variants: {
-      width: {
-        default: '',
-        xs: 'w-32',
-        sm: 'w-40',
-        anchor: 'min-w-(--anchor-width)',
-      },
-      padding: {
-        default: '',
-        roomy: 'px-3 pt-3',
-      },
-    },
-    defaultVariants: {
-      width: 'default',
-      padding: 'default',
-    },
-  },
-)
-
-interface DropdownMenuContentProps
-  extends ComponentProps<typeof BaseMenu.Popup>, VariantProps<typeof dropdownMenuContentVariants> {
+interface DropdownMenuContentProps extends ComponentProps<typeof BaseMenu.Popup> {
   sideOffset?: number
   align?: 'start' | 'center' | 'end'
 }
@@ -50,16 +26,17 @@ function DropdownMenuContent({
   children,
   sideOffset = 4,
   align = 'start',
-  width,
-  padding,
   ...props
 }: DropdownMenuContentProps) {
   return (
     <DropdownMenuPortal>
-      <BaseMenu.Positioner sideOffset={sideOffset} align={align} className="z-(--z-modal)">
+      <BaseMenu.Positioner sideOffset={sideOffset} align={align} className="z-modal">
         <BaseMenu.Popup
           data-slot="dropdown-menu-content"
-          className={cn(dropdownMenuContentVariants({ width, padding }), className)}
+          className={cn(
+            'z-modal max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-popover transition-all duration-250 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
+            className,
+          )}
           {...props}
         >
           <DropdownMenuGroup>{children}</DropdownMenuGroup>
@@ -73,39 +50,24 @@ function DropdownMenuGroup({ ...props }: ComponentProps<typeof BaseMenu.Group>) 
   return <BaseMenu.Group data-slot="dropdown-menu-group" {...props} />
 }
 
-const dropdownMenuItemVariants = cva(
-  "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive!",
-  {
-    variants: {
-      size: {
-        default: '',
-        lg: 'my-0.5 rounded-xl px-3 py-2 text-sm',
-      },
-      tone: {
-        default: '',
-        muted: 'text-ink-3',
-      },
-    },
-    defaultVariants: {
-      size: 'default',
-      tone: 'default',
-    },
-  },
-)
+const menuItemClassName =
+  "flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-hidden transition-colors select-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4"
 
-interface DropdownMenuItemProps
-  extends ComponentProps<typeof BaseMenu.Item>, VariantProps<typeof dropdownMenuItemVariants> {
+interface DropdownMenuItemProps extends ComponentProps<typeof BaseMenu.Item> {
   inset?: boolean
   variant?: 'default' | 'destructive'
 }
 
-function DropdownMenuItem({ className, inset, variant = 'default', size, tone, ...props }: DropdownMenuItemProps) {
+function DropdownMenuItem({ className, inset, variant = 'default', ...props }: DropdownMenuItemProps) {
   return (
     <BaseMenu.Item
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
-      className={cn(dropdownMenuItemVariants({ size, tone }), className)}
+      className={cn(
+        "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive!",
+        className,
+      )}
       {...props}
     />
   )
@@ -155,55 +117,26 @@ function DropdownMenuRadioItem({ className, children, ...props }: ComponentProps
   )
 }
 
-const dropdownMenuLabelVariants = cva('px-2 py-1.5 text-sm font-medium data-inset:pl-8', {
-  variants: {
-    variant: {
-      default: '',
-      media: 'flex items-center gap-3 rounded-xl p-3',
-      stack: 'flex flex-col gap-0.5',
-    },
-  },
-  defaultVariants: {
-    variant: 'default',
-  },
-})
-
-interface DropdownMenuLabelProps
-  extends ComponentProps<typeof BaseMenu.GroupLabel>, VariantProps<typeof dropdownMenuLabelVariants> {
+interface DropdownMenuLabelProps extends ComponentProps<typeof BaseMenu.GroupLabel> {
   inset?: boolean
 }
 
-function DropdownMenuLabel({ className, inset, variant, ...props }: DropdownMenuLabelProps) {
+function DropdownMenuLabel({ className, inset, ...props }: DropdownMenuLabelProps) {
   return (
     <BaseMenu.GroupLabel
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn(dropdownMenuLabelVariants({ variant }), className)}
+      className={cn('px-2 py-1.5 text-sm font-medium data-inset:pl-8', className)}
       {...props}
     />
   )
 }
 
-const dropdownMenuSeparatorVariants = cva('-mx-1 my-1 h-px bg-border', {
-  variants: {
-    spacing: {
-      default: '',
-      loose: 'my-2',
-    },
-  },
-  defaultVariants: {
-    spacing: 'default',
-  },
-})
-
-interface DropdownMenuSeparatorProps
-  extends ComponentProps<typeof BaseMenu.Separator>, VariantProps<typeof dropdownMenuSeparatorVariants> {}
-
-function DropdownMenuSeparator({ className, spacing, ...props }: DropdownMenuSeparatorProps) {
+function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof BaseMenu.Separator>) {
   return (
     <BaseMenu.Separator
       data-slot="dropdown-menu-separator"
-      className={cn(dropdownMenuSeparatorVariants({ spacing }), className)}
+      className={cn('-mx-1 my-1 h-px bg-border', className)}
       {...props}
     />
   )
@@ -248,11 +181,11 @@ function DropdownMenuSubTrigger({
 function DropdownMenuSubContent({ className, children, ...props }: ComponentProps<typeof BaseMenu.Popup>) {
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner className="z-(--z-modal)">
+      <BaseMenu.Positioner className="z-modal">
         <BaseMenu.Popup
           data-slot="dropdown-menu-sub-content"
           className={cn(
-            'z-(--z-modal) min-w-32 origin-(--transform-origin) overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-popover transition-all duration-250 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
+            'z-modal min-w-32 origin-(--transform-origin) overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-popover transition-all duration-250 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
             className,
           )}
           {...props}
@@ -280,4 +213,5 @@ export {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
+  menuItemClassName,
 }

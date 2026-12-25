@@ -57,7 +57,7 @@ export function SettingsPanel({ children, darkMode, cardWidth, tabs, defaultTab,
       <div
         ref={ref}
         className={cx(
-          'not-inkling-prose fixed top-0 left-0 z-9999999 m-0 flex w-80 flex-col rounded-lg bg-white bg-clip-padding font-sans shadow-lg will-change-transform dark:bg-grey-950 dark:shadow-xl',
+          'not-inkling-prose fixed top-0 left-0 z-popup m-0 flex w-80 flex-col rounded-lg bg-white bg-clip-padding font-sans shadow-popover will-change-transform dark:bg-grey-950',
           !tabs && 'gap-3 p-6',
         )}
         data-testid="settings-panel"

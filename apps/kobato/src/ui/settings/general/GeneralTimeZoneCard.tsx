@@ -104,9 +104,9 @@ export function GeneralTimeZoneCard({
                   <SelectTrigger
                     ref={localeTriggerRef}
                     id="general-locale"
-                    full
                     aria-busy={isSwitching ? true : undefined}
                     aria-disabled={isSwitching ? true : undefined}
+                    className="w-full"
                   >
                     <SelectValue>{(value: AppLocale | null) => (value ? LOCALE_DISPLAY_NAMES[value] : '')}</SelectValue>
                   </SelectTrigger>
@@ -145,7 +145,7 @@ export function GeneralTimeZoneCard({
                     }
                   }}
                 >
-                  <ComboboxTrigger id="general-timezone" full>
+                  <ComboboxTrigger id="general-timezone" className="w-full">
                     <ComboboxValue placeholder={t('admin.settings.general.timezone.search')} />
                   </ComboboxTrigger>
                   <ComboboxContent<TimeZoneItem>
@@ -181,7 +181,7 @@ export function GeneralTimeZoneCard({
                 })
               }}
             >
-              <SelectTrigger id="general-time-format-mode" full>
+              <SelectTrigger id="general-time-format-mode" className="w-full">
                 <SelectValue>
                   {(value: string | null) =>
                     value === TIME_FORMAT_CUSTOM

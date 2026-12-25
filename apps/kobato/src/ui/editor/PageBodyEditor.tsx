@@ -1,4 +1,3 @@
-import '@kobato/inkling/styles/index.css'
 import '@/ui/styles/inkling-editor.css'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 

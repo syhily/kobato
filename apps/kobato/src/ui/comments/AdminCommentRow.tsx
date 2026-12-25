@@ -39,7 +39,7 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
   const parent = resolveParent(comment, parentLookup)
 
   const badgeStyle: { [key: `--${string}`]: string } = {
-    '--badge-bg': comment.badgeColor || 'var(--brand)',
+    '--badge-bg': comment.badgeColor || 'var(--primary)',
     '--badge-fg': comment.badgeTextColor || 'var(--primary-foreground)',
   }
 
@@ -49,11 +49,9 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
       className="group flex flex-col gap-4 px-4 py-3 transition-colors hover:bg-muted/50 md:flex-row"
     >
       <div className="flex min-w-0 items-start gap-3 md:flex-1">
-        <Avatar size="lg">
+        <Avatar className="size-10">
           <AvatarImage src={avatarImageUrl(comment.userId)} alt={comment.name} />
-          <AvatarFallback variant="muted" size="sm" weight="semibold">
-            {initial}
-          </AvatarFallback>
+          <AvatarFallback className="text-sm font-semibold text-muted-foreground">{initial}</AvatarFallback>
         </Avatar>
 
         <div className="min-w-0 flex-1">
@@ -91,7 +89,7 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
             )}
           </div>
 
-          <p className="mt-0.5 truncate text-admin-sm text-muted-foreground">
+          <p className="mt-0.5 truncate text-caption text-muted-foreground">
             {comment.createAt ? formatLocalDate(comment.createAt, ADMIN_DATE_FORMAT, config) : ''}
             {comment.pageTitle && (
               <>
@@ -110,7 +108,7 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
 
           {parent && (
             <p className="mt-1 truncate text-sm text-muted-foreground">
-              <ReplyIcon className="mr-1 inline size-3 align-icon-nudge" />
+              <ReplyIcon className="mr-1 inline size-3 align-[-2px]" />
               {tRich('admin.comments.row.repliedTo', {
                 name: parent.name,
                 author: renderReplyAuthor,
@@ -187,11 +185,11 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
             )}
             <Button
               type="button"
-              size="xs"
-              variant="quiet-danger"
               disabled={actions.isRemoving(comment)}
               onClick={() => actions.remove(comment)}
               aria-label={t('admin.comments.row.delete')}
+              variant="destructive-ghost"
+              size="xs"
             >
               <Trash2Icon data-icon="sm" />
               <span className="hidden sm:inline">{t('admin.comments.row.delete')}</span>
@@ -227,11 +225,11 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
       </div>
 
       {comment.pageCover ? (
-        <div className="hidden aspect-16/10 w-admin-thumb shrink-0 self-start overflow-hidden rounded-xl bg-muted md:block">
+        <div className="hidden aspect-16/10 w-25 shrink-0 self-start overflow-hidden rounded-xl bg-muted md:block">
           <Image src={comment.pageCover} alt="" width={200} height={125} fill fit="cover" loading="lazy" />
         </div>
       ) : comment.pageTitle ? (
-        <div className="hidden aspect-16/10 w-admin-thumb shrink-0 items-center justify-center self-start rounded-xl bg-muted text-muted-foreground md:flex">
+        <div className="hidden aspect-16/10 w-25 shrink-0 items-center justify-center self-start rounded-xl bg-muted text-muted-foreground md:flex">
           <ImageIcon className="size-5" />
         </div>
       ) : null}

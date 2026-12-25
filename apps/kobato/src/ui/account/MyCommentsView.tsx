@@ -169,11 +169,9 @@ function MyCommentRow({
       className="group grid grid-cols-1 gap-4 px-4 py-3 transition-colors hover:bg-muted/50"
     >
       <div className="flex min-w-0 items-start gap-3">
-        <Avatar size="lg">
+        <Avatar className="size-10">
           <AvatarImage src={avatarImageUrl(currentUser.id)} alt={currentUser.name} />
-          <AvatarFallback variant="muted" size="sm" weight="semibold">
-            {initial}
-          </AvatarFallback>
+          <AvatarFallback className="text-sm font-semibold text-muted-foreground">{initial}</AvatarFallback>
         </Avatar>
 
         <div className="min-w-0 flex-1">
@@ -186,7 +184,7 @@ function MyCommentRow({
             {isDeleted && <Badge variant="secondary">{t('admin.my.comments.deleted')}</Badge>}
           </div>
 
-          <p className="mt-0.5 truncate text-admin-sm text-muted-foreground">
+          <p className="mt-0.5 truncate text-caption text-muted-foreground">
             {createdAt}
             {item.entity && (
               <>
@@ -246,11 +244,11 @@ function MyCommentRow({
               ) : (
                 <Button
                   type="button"
-                  size="xs"
-                  variant="quiet-danger"
                   onClick={() => onRequestDelete(item.id)}
                   disabled={submitting}
                   aria-label={t('admin.my.comments.requestDeleteAria')}
+                  variant="destructive-ghost"
+                  size="xs"
                 >
                   <Trash2Icon data-icon="sm" />
                   <span className="hidden sm:inline">{t('admin.my.comments.requestDelete')}</span>
@@ -270,17 +268,17 @@ function MyCommentsSkeleton() {
       {skeletonKeys(3).map((key) => (
         <div key={key} className="flex gap-3 px-4 py-3">
           <div className="size-10 shrink-0">
-            <Skeleton fill radius="full" />
+            <Skeleton className="size-full rounded-full" />
           </div>
           <div className="flex flex-1 flex-col gap-2">
             <div className="h-4 w-1/4">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
             <div className="h-3 w-1/3">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
             <div className="h-12">
-              <Skeleton fill />
+              <Skeleton className="size-full" />
             </div>
           </div>
         </div>

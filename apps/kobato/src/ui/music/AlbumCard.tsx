@@ -63,8 +63,8 @@ export function AlbumCard({ music }: AlbumCardProps) {
       </div>
 
       <div className="mt-3 min-w-0">
-        <p className="truncate text-sm font-semibold text-ink-1">{music.name}</p>
-        <p className="truncate text-xs text-ink-3">{music.artist.join(' / ')}</p>
+        <p className="truncate text-sm font-semibold text-foreground">{music.name}</p>
+        <p className="truncate text-xs text-subtle-foreground">{music.artist.join(' / ')}</p>
       </div>
     </div>
   )

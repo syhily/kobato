@@ -14,7 +14,7 @@ export function ProgressSlider({
   value,
   max,
   onChange,
-  accent = 'var(--brand)',
+  accent = 'var(--primary)',
   className = '',
   ariaLabel,
   orientation = 'horizontal',
@@ -76,7 +76,7 @@ export function ProgressSlider({
     <div
       ref={trackRef}
       className={cn(
-        'group relative cursor-pointer rounded-full bg-line-muted',
+        'group relative cursor-pointer rounded-full bg-border-strong',
         isVertical ? 'h-full w-1' : 'h-1 w-full',
         className,
       )}
@@ -119,7 +119,7 @@ export function ProgressSlider({
 
       <div
         className={cn(
-          'absolute size-3 rounded-full bg-ink-1 opacity-0 transition-opacity',
+          'absolute size-3 rounded-full bg-foreground opacity-0 transition-opacity',
           isVertical
             ? 'bottom-(--slider-thumb-pos) left-1/2 -translate-x-1/2'
             : 'top-1/2 left-(--slider-thumb-pos) -translate-y-1/2',

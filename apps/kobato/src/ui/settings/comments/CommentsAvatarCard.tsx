@@ -155,7 +155,7 @@ export function CommentsAvatarCard({ comments }: CommentsFormProps) {
                   }
                 }}
               >
-                <SelectTrigger id="comments-avatar-mirror" full>
+                <SelectTrigger id="comments-avatar-mirror" className="w-full">
                   <SelectValue>
                     {(value: string | null) => {
                       const option = options.find((entry) => entry.value === value)

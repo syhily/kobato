@@ -88,9 +88,9 @@ export function TagsView() {
             <div className="relative w-56">
               <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                className="pl-9"
                 type="search"
                 size="sm"
-                iconStart="default"
                 value={qInput}
                 onChange={(e) => setQInput(e.target.value)}
                 placeholder={t('admin.tags.searchPlaceholder')}
@@ -107,7 +107,7 @@ export function TagsView() {
         <AdminListPage.Body>
           <Table>
             <colgroup>
-              <col className="w-tags-name-col" />
+              <col className="w-[28%]" />
               <col />
               <col className="w-24" />
               <col className="w-15" />
@@ -117,7 +117,7 @@ export function TagsView() {
                 <TableHead>{t('admin.tags.table.name')}</TableHead>
                 <TableHead>{t('admin.tags.table.slug')}</TableHead>
                 <TableHead>{t('admin.tags.table.posts')}</TableHead>
-                <TableHead align="right" />
+                <TableHead className="text-right" />
               </TableRow>
             </TableHeader>
             <AdminInfiniteListBody

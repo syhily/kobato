@@ -45,7 +45,7 @@ export function UserEditForm({ user }: UserEditFormProps) {
   const queryClient = useQueryClient()
 
   const badgePreviewStyle: { [key: `--${string}`]: string } = {
-    '--badge-bg': badgeColor || 'var(--brand)',
+    '--badge-bg': badgeColor || 'var(--primary)',
     '--badge-fg': badgeTextColor,
   }
 
@@ -105,12 +105,12 @@ export function UserEditForm({ user }: UserEditFormProps) {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="user-badge-color">{t('admin.users.edit.badgeColor')}</Label>
-            <Input
+            <input
               id="user-badge-color"
               type="color"
               value={badgeColor}
               onChange={(e) => setBadgeColor(e.target.value)}
-              variant="swatch"
+              className="h-9 w-full rounded-md border border-input bg-transparent p-1"
             />
           </div>
           <div className="flex flex-col gap-2 sm:col-span-2">
@@ -121,7 +121,7 @@ export function UserEditForm({ user }: UserEditFormProps) {
                 onCheckedChange={(next) => setUseTextOverride(next === true)}
               />
               <span className="cursor-pointer">
-                <Label htmlFor="user-badge-text-color-toggle" weight="normal">
+                <Label className="font-normal" htmlFor="user-badge-text-color-toggle">
                   {t('admin.users.edit.customTextColor')}
                 </Label>
               </span>
@@ -130,12 +130,12 @@ export function UserEditForm({ user }: UserEditFormProps) {
             {useTextOverride && (
               <div className="flex items-center gap-3">
                 <div className="w-20">
-                  <Input
+                  <input
                     id="user-badge-text-color"
                     type="color"
                     value={badgeTextColor}
                     onChange={(e) => setBadgeTextColor(e.target.value)}
-                    variant="swatch"
+                    className="h-9 w-full rounded-md border border-input bg-transparent p-1"
                   />
                 </div>
                 <span

@@ -34,7 +34,7 @@ export function FiltersBar({ filters, onClear, onClearAll, className }: FiltersB
       {entries.map(([type, value]) => {
         const valueLabelId = metricValueLabelId(type, value)
         return (
-          <Badge key={type} variant="secondary" size="md" removable>
+          <Badge key={type} variant="secondary" className="py-1 pr-1 pl-2.5">
             <span className="text-muted-foreground">{t(METRIC_TYPE_LABEL_IDS[type])}:</span>
             <span className="text-foreground">{valueLabelId === null ? value : t(valueLabelId)}</span>
             <button
@@ -48,7 +48,7 @@ export function FiltersBar({ filters, onClear, onClearAll, className }: FiltersB
           </Badge>
         )
       })}
-      <Button type="button" size="xs-tight" variant="quiet" onClick={onClearAll}>
+      <Button variant="quiet" size="xs" className="px-2" type="button" onClick={onClearAll}>
         {t('admin.analytics.filters.clearAll')}
       </Button>
     </section>

@@ -50,7 +50,7 @@ export function LyricsPanel({ lrc, currentTime, onSeek }: LyricsPanelProps) {
   return (
     <div
       ref={containerRef}
-      className="max-h-44 overflow-y-auto scroll-smooth border-t border-line-muted mask-fade-y px-4 py-3"
+      className="max-h-44 overflow-y-auto scroll-smooth border-t border-border-strong mask-fade-y px-4 py-3"
     >
       {lines.map(([time, text], index) => (
         <button
@@ -58,7 +58,7 @@ export function LyricsPanel({ lrc, currentTime, onSeek }: LyricsPanelProps) {
           type="button"
           className={cn(
             'block w-full cursor-pointer py-0.5 text-center text-sm leading-6 transition-colors duration-300',
-            index === currentIndex ? 'font-medium text-brand' : 'text-ink-4 hover:text-ink-2',
+            index === currentIndex ? 'font-medium text-primary' : 'text-muted-foreground hover:text-body-foreground',
           )}
           onClick={(event) => {
             event.stopPropagation()

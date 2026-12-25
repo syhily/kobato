@@ -65,7 +65,7 @@ export function BaseLayout({ navigation, footer, currentUser, pathname, search, 
         {children}
         {showFooter && <Footer />}
       </main>
-      <ul className="fixed right-5 bottom-5 z-9999 flex transform-gpu flex-col gap-2">
+      <ul className="fixed right-5 bottom-5 z-floating flex transform-gpu flex-col gap-2">
         <ScrollTopButton />
         <li className="lg:hidden">
           <ThemeToggle mode="public" variant="floating" />

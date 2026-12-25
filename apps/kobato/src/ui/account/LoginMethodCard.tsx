@@ -69,7 +69,7 @@ export function LoginMethodCard({ loginMethod, passkeyEnabled, mailReady }: Logi
         <CardTitle>{t('admin.my.login.title')}</CardTitle>
         <CardDescription>{t('admin.my.login.description')}</CardDescription>
       </CardHeader>
-      <CardContent layout="stack">
+      <CardContent className="flex flex-col gap-4">
         <RadioGroup
           value={loginMethod}
           onValueChange={(value) => {

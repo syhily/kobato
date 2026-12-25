@@ -96,7 +96,12 @@ function Sidebar({
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
-        <SheetContent side="left" variant="sidebar" data-mobile="true" data-sidebar="sidebar">
+        <SheetContent
+          side="left"
+          className="w-[90vw] max-w-96 border-r-0 bg-sidebar p-0 text-sidebar-foreground"
+          data-mobile="true"
+          data-sidebar="sidebar"
+        >
           <nav id="app-sidebar" className="flex size-full flex-col">
             {children}
           </nav>
@@ -131,7 +136,7 @@ function Sidebar({
           'relative h-full w-(--sidebar-width) bg-transparent',
           'group-data-[collapsible=offcanvas]:w-0',
           variant === 'floating' || variant === 'inset'
-            ? 'group-data-[collapsible=icon]:w-sidebar-icon-collapsed'
+            ? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1.6rem)]'
             : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
         )}
       />
@@ -142,7 +147,7 @@ function Sidebar({
             ? 'left-0 group-data-[collapsible=offcanvas]:-left-(--sidebar-width)'
             : 'right-0 group-data-[collapsible=offcanvas]:-right-(--sidebar-width)',
           variant === 'floating' || variant === 'inset'
-            ? 'p-2 group-data-[collapsible=icon]:w-sidebar-icon-collapsed-bordered'
+            ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1.6rem+2px)]'
             : 'border-sidebar-border group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l',
           className,
         )}
@@ -181,65 +186,16 @@ function SidebarTrigger({ className, onClick, ref, ...props }: ComponentProps<'b
   )
 }
 
-const sidebarInsetVariants = cva('relative flex h-full flex-1 flex-col bg-background', {
-  variants: {
-    clip: {
-      true: 'overflow-x-hidden',
-    },
-    clearance: {
-      'mobile-nav': 'max-h-sidebar-inset-clearance md:max-h-full',
-    },
-  },
-})
-
-interface SidebarInsetProps extends ComponentProps<'div'>, VariantProps<typeof sidebarInsetVariants> {}
-
-function SidebarInset({ className, clip, clearance, ref, ...props }: SidebarInsetProps) {
-  return <div ref={ref} className={cn(sidebarInsetVariants({ clip, clearance }), className)} {...props} />
+function SidebarInset({ className, ref, ...props }: ComponentProps<'div'>) {
+  return <div ref={ref} className={cn('relative flex h-full flex-1 flex-col bg-background', className)} {...props} />
 }
 
-const sidebarSectionVariants = cva('flex flex-col', {
-  variants: {
-    padding: {
-      default: 'p-2',
-      none: 'p-0',
-      lg: 'p-5',
-    },
-    gap: {
-      default: 'gap-2',
-      none: 'gap-0',
-    },
-  },
-  defaultVariants: {
-    padding: 'default',
-    gap: 'default',
-  },
-})
-
-interface SidebarHeaderProps extends ComponentProps<'div'>, VariantProps<typeof sidebarSectionVariants> {}
-
-function SidebarHeader({ className, padding, gap, ref, ...props }: SidebarHeaderProps) {
-  return (
-    <div
-      ref={ref}
-      data-slot="sidebar-header"
-      className={cn(sidebarSectionVariants({ padding, gap }), className)}
-      {...props}
-    />
-  )
+function SidebarHeader({ className, ref, ...props }: ComponentProps<'div'>) {
+  return <div ref={ref} data-slot="sidebar-header" className={cn('flex flex-col gap-2 p-2', className)} {...props} />
 }
 
-interface SidebarFooterProps extends ComponentProps<'div'>, VariantProps<typeof sidebarSectionVariants> {}
-
-function SidebarFooter({ className, padding, gap, ref, ...props }: SidebarFooterProps) {
-  return (
-    <div
-      ref={ref}
-      data-slot="sidebar-footer"
-      className={cn(sidebarSectionVariants({ padding, gap }), className)}
-      {...props}
-    />
-  )
+function SidebarFooter({ className, ref, ...props }: ComponentProps<'div'>) {
+  return <div ref={ref} data-slot="sidebar-footer" className={cn('flex flex-col gap-2 p-2', className)} {...props} />
 }
 
 function SidebarContent({ className, ref, ...props }: ComponentProps<'div'>) {
@@ -284,7 +240,7 @@ function SidebarMenuItem({ className, ref, ...props }: ComponentProps<'li'>) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button flex w-full items-center gap-3 overflow-hidden rounded-md px-3 py-2 pl-4 text-left text-md font-medium text-sidebar-foreground ring-sidebar-ring outline-hidden transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
+  'peer/menu-button flex w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md px-3 py-2 pl-4 text-left text-md font-medium text-sidebar-foreground ring-sidebar-ring outline-hidden transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -293,7 +249,7 @@ const sidebarMenuButtonVariants = cva(
           'border border-sidebar-border bg-background hover:border-sidebar-accent hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
       },
       size: {
-        default: 'h-sidebar-item text-md',
+        default: 'h-8.5 text-md',
         sm: 'h-7 text-xs',
         lg: 'h-12 text-base',
       },

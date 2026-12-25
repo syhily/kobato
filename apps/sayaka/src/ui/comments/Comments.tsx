@@ -9,7 +9,6 @@ import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { Button } from '@kobato/sdk/document/ui/button'
 import { useMutation } from '@tanstack/react-query'
 import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { flushSync } from 'react-dom'
@@ -27,6 +26,7 @@ import {
   useCommentsReplySlot,
   useCommentsTree,
 } from '@/ui/comments/comments-context'
+import { PublicButton } from '@/ui/design/components/PublicButton'
 
 interface CommentsProps {
   commentKey: string
@@ -340,7 +340,7 @@ function CommentsHeader() {
   const { t } = useI18n()
   return (
     <div className="mb-6 text-xl leading-body font-semibold">
-      {t('public.comments.title')} <small className="font-theme text-sm">({totalCount})</small>
+      {t('public.comments.title')} <small className="text-sm">({totalCount})</small>
     </div>
   )
 }
@@ -356,7 +356,7 @@ function CommentsReplyFormSlot() {
 function CommentsList() {
   const { state } = useCommentsTree('Comments.List')
   return (
-    <ul className="comment-list">
+    <ul>
       {state.items.map((item) => (
         <CommentItem key={asKey(item.id)} comment={item} depth={1} />
       ))}
@@ -402,9 +402,9 @@ function CommentsLoadMore() {
 
   return (
     <div className="mt-4 text-center md:mt-6">
-      <Button variant="light" onClick={onLoadMore} disabled={moreLoading}>
+      <PublicButton tone="surface" onClick={onLoadMore} disabled={moreLoading}>
         {moreLoading ? t('common.state.loading') : t('public.comments.loadMore')}
-      </Button>
+      </PublicButton>
     </div>
   )
 }

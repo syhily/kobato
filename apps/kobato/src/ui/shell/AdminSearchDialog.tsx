@@ -74,10 +74,9 @@ export function AdminSearchDialog({ open, onOpenChange }: AdminSearchDialogProps
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        className="top-[12vh] translate-y-0 overflow-hidden rounded-xl border-0 p-0 shadow-2xl"
         showCloseButton={false}
-        chrome="palette"
         size="popup"
-        position="top"
         onKeyDown={(event) => {
           if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') {
             return
@@ -109,7 +108,7 @@ export function AdminSearchDialog({ open, onOpenChange }: AdminSearchDialogProps
           items[idx]?.focus()
         }}
       >
-        <DialogTitle visuallyHidden>{t('admin.shell.search.title')}</DialogTitle>
+        <DialogTitle className="sr-only">{t('admin.shell.search.title')}</DialogTitle>
 
         <div className="flex items-center gap-3 px-5 py-4">
           <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -125,7 +124,7 @@ export function AdminSearchDialog({ open, onOpenChange }: AdminSearchDialogProps
           {isSearching ? (
             <Loader2Icon className="size-4 shrink-0 animate-spin text-muted-foreground" />
           ) : (
-            <kbd className="shrink-0 rounded-xl border bg-muted px-2 py-0.5 text-badge font-medium text-muted-foreground">
+            <kbd className="shrink-0 rounded-xl border bg-muted px-2 py-0.5 text-nano font-medium text-muted-foreground">
               ESC
             </kbd>
           )}
@@ -133,7 +132,7 @@ export function AdminSearchDialog({ open, onOpenChange }: AdminSearchDialogProps
 
         {hasQuery && <div className="h-px bg-border" />}
 
-        <div className="max-h-empty-state overflow-y-auto overscroll-contain">
+        <div className="max-h-[50vh] overflow-y-auto overscroll-contain">
           {!hasQuery && (
             <div className="px-5 pt-2 pb-5 text-center text-sm text-muted-foreground" role="status">
               {t('admin.shell.search.hint')}
@@ -224,7 +223,7 @@ const SearchResultItem = memo(function SearchResultItem({
     >
       <span className="min-w-0 truncate font-medium">{title}</span>
       {!published && (
-        <span className="shrink-0 rounded-xl bg-status-warn-bg px-2 py-0.5 text-badge font-semibold text-status-warn-fg">
+        <span className="shrink-0 rounded-xl bg-status-warn-bg px-2 py-0.5 text-nano font-semibold text-status-warn-fg">
           {t('admin.shell.search.draft')}
         </span>
       )}

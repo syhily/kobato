@@ -18,7 +18,7 @@ function TocItemsImpl({ items, depth = 0, tabIndex }: TocItemsProps) {
         <li key={item.slug} className="overflow-hidden text-ellipsis">
           <a
             data-scroll
-            className="relative block overflow-hidden px-10 py-1.5 text-toc-link text-ellipsis whitespace-nowrap text-ink-3 hover:bg-surface-dim hover:text-ink-1"
+            className="relative block overflow-hidden px-10 py-1.5 text-toc-link text-ellipsis whitespace-nowrap text-subtle-foreground hover:bg-surface-dim hover:text-foreground"
             href={`#${item.slug}`}
             title={item.text}
             tabIndex={tabIndex}

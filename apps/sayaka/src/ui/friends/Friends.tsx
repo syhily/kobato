@@ -1,9 +1,12 @@
 import type { Friend } from '@kobato/api/floor/catalog/model'
 
 import { shuffle } from '@kobato/api/floor/utils/sampling'
+import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Image } from '@kobato/sdk/document/ui/image'
 import { useMemo } from 'react'
+
+import { coverBackdropClass, emptyStateBoxClass } from '@/ui/post/postChrome'
 
 interface FriendsProps {
   friends: Friend[]
@@ -18,7 +21,7 @@ export function Friends({ friends }: FriendsProps) {
 
   if (list.length === 0) {
     return (
-      <div className="flex h-empty-state flex-auto flex-col text-center">
+      <div className={emptyStateBoxClass}>
         <div className="my-auto">
           <div>{t('public.friends.empty')}</div>
         </div>
@@ -28,9 +31,9 @@ export function Friends({ friends }: FriendsProps) {
 
   return (
     <div className="not-typeset mt-10 px-4 md:mt-8 md:px-0">
-      <h2 className="mb-6 text-xl text-ink-4 md:mb-4 md:text-2xl">
+      <h2 className="mb-6 text-xl text-muted-foreground md:mb-4 md:text-2xl">
         {t('public.friends.title')}{' '}
-        <span className="mb-6 text-sm text-brand md:mb-4">{t('public.friends.subtitle')}</span>
+        <span className="mb-6 text-sm text-primary md:mb-4">{t('public.friends.subtitle')}</span>
       </h2>
       <div className="-mx-2 -mt-4 flex flex-wrap md:-mx-3 md:-mt-6">
         {list.map((friend) => (
@@ -40,7 +43,7 @@ export function Friends({ friends }: FriendsProps) {
           >
             <div className="relative m-0 mb-7 flex min-w-0 flex-1 flex-col bg-canvas wrap-break-word shadow-card">
               <div className="relative block aspect-3/1 shrink-0 overflow-hidden">
-                <div className="absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat">
+                <div className={cn('absolute inset-0', coverBackdropClass)}>
                   <Image
                     src={friend.poster}
                     alt={friend.website}
@@ -59,7 +62,7 @@ export function Friends({ friends }: FriendsProps) {
                   <div className="m-0 block overflow-hidden leading-body font-semibold text-inherit">
                     {friend.website}
                   </div>
-                  <div className="mt-1 line-clamp-2 text-sm text-ink-3">
+                  <div className="mt-1 line-clamp-2 text-sm text-subtle-foreground">
                     {friend.description ? friend.description : ' '}
                   </div>
                 </div>

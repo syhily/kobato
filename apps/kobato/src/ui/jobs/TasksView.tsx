@@ -11,16 +11,16 @@ function TasksSkeleton() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="h-48">
-        <Skeleton fill />
+        <Skeleton className="size-full" />
       </div>
       <div className="h-48">
-        <Skeleton fill />
+        <Skeleton className="size-full" />
       </div>
       <div className="h-48">
-        <Skeleton fill />
+        <Skeleton className="size-full" />
       </div>
       <div className="h-48">
-        <Skeleton fill />
+        <Skeleton className="size-full" />
       </div>
     </div>
   )

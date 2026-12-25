@@ -153,7 +153,7 @@ export function MusicPlayerProvider({ children }: MusicPlayerProviderProps) {
       const loadId = ++lastLoadIdRef.current
       void getDominantColor(track.coverUrl).then((color) => {
         if (loadId === lastLoadIdRef.current) {
-          setExtractedColor(color ?? 'var(--brand)')
+          setExtractedColor(color ?? 'var(--primary)')
         }
       })
 
