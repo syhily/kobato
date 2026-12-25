@@ -2,7 +2,8 @@ import type { CommentTextMatch } from '@kobato/api/contracts/admin/comments'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export interface TextFilterOperatorOption {
   value: string
@@ -28,8 +29,19 @@ export function isTextFilterOperator(value: unknown): value is TextFilterOperato
   return TEXT_FILTER_OPERATORS.some((operator) => operator.value === value)
 }
 
+const textFilterJsonSchema = z.object({ op: verbatimStringSchema, value: verbatimStringSchema })
+
 function isOperator<T extends string>(value: string, operators: readonly { value: T }[]): value is T {
   return operators.some((operator) => operator.value === value)
+}
+
+function parseJsonOrNull(raw: string): unknown {
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return parsed
+  } catch {
+    return null
+  }
 }
 
 export function parseTextFilterValue<T extends string>(
@@ -39,22 +51,12 @@ export function parseTextFilterValue<T extends string>(
   if (!raw) {
     return null
   }
-  try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!isRecord(parsed)) {
-      return null
-    }
-    const { op, value } = parsed
-    if (typeof op !== 'string' || typeof value !== 'string') {
-      return null
-    }
-    if (!isOperator(op, operators)) {
-      return null
-    }
-    return { op, value }
-  } catch {
+  const result = textFilterJsonSchema.safeParse(parseJsonOrNull(raw))
+  if (!result.success) {
     return null
   }
+  const { op, value } = result.data
+  return isOperator(op, operators) ? { op, value } : null
 }
 
 export function parseTextFilter(value: string | undefined): TextFilterValue<TextFilterOperator> | null {

@@ -1,11 +1,19 @@
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { parseStorageJson } from '@kobato/api/floor/utils/storage-json'
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import z from 'zod'
 
 const DB_NAME = 'kobato-drafts'
 const DB_VERSION = 1
 const STORE_NAME = 'drafts'
 
 export const DRAFT_STORAGE_VERSION = 2
+
+const legacyDraftRecordSchema = z.looseObject({
+  version: z.number().optional(),
+  body: z.looseObject({ root: z.looseObject({}) }),
+  meta: z.json().optional(),
+  savedAt: z.number().optional(),
+})
 
 export type DraftType = 'post-edit' | 'page-edit' | 'post-create' | 'page-create'
 
@@ -91,35 +99,26 @@ async function migrateFromLocalStorage(db: IDBPDatabase<DraftsDB>): Promise<void
       continue
     }
 
-    try {
-      const parsed: unknown = JSON.parse(raw)
-      if (!isRecord(parsed)) {
-        continue
-      }
-      const record = parsed
-      if (record.version !== DRAFT_STORAGE_VERSION) {
-        continue
-      }
-      if (!isRecord(record.body) || !isRecord(record.body.root)) {
-        continue
-      }
+    const record = parseStorageJson(raw, legacyDraftRecordSchema)
+    if (record === null || record.version !== DRAFT_STORAGE_VERSION) {
+      continue
+    }
 
-      const type = inferTypeFromKey(key)
-      if (type === null) {
-        continue
-      }
+    const type = inferTypeFromKey(key)
+    if (type === null) {
+      continue
+    }
 
-      void store.put({
-        key,
-        type,
-        body: record.body,
-        meta: record.meta,
-        savedAt: typeof record.savedAt === 'number' ? record.savedAt : Date.now(),
-        version: DRAFT_STORAGE_VERSION,
-      })
+    void store.put({
+      key,
+      type,
+      body: record.body,
+      meta: record.meta,
+      savedAt: record.savedAt ?? Date.now(),
+      version: DRAFT_STORAGE_VERSION,
+    })
 
-      window.localStorage.removeItem(key)
-    } catch {}
+    window.localStorage.removeItem(key)
   }
 
   await tx.done

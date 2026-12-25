@@ -1,32 +1,28 @@
 import type { SnippetItem } from '@kobato/document/types/host-integration-config'
 
+import { jsonArraySchema, readStorageJson } from '@kobato/api/floor/utils/storage-json'
 import { useState } from 'react'
 
 function getSnippetsFromStorage(): SnippetItem[] {
-  const snippetsStr = localStorage.getItem('snippets')
-  if (!snippetsStr) {
+  if (typeof window === 'undefined') {
     return []
   }
-
-  try {
-    const parsedSnippets: unknown = JSON.parse(snippetsStr)
-    if (!Array.isArray(parsedSnippets)) {
-      return []
+  const parsed = readStorageJson(window.localStorage, 'snippets', jsonArraySchema)
+  const items: SnippetItem[] = []
+  for (const snippet of parsed ?? []) {
+    if (
+      typeof snippet === 'object' &&
+      snippet !== null &&
+      !Array.isArray(snippet) &&
+      'name' in snippet &&
+      typeof snippet.name === 'string' &&
+      'value' in snippet &&
+      typeof snippet.value === 'string'
+    ) {
+      items.push({ ...snippet, name: snippet.name, value: snippet.value })
     }
-
-    const items: unknown[] = parsedSnippets
-    return items.filter(
-      (snippet): snippet is SnippetItem =>
-        typeof snippet === 'object' &&
-        snippet !== null &&
-        'name' in snippet &&
-        typeof snippet.name === 'string' &&
-        'value' in snippet &&
-        typeof snippet.value === 'string',
-    )
-  } catch {
-    return []
   }
+  return items
 }
 
 function updateSnippetsInStorage(snippetsArr: SnippetItem[] = []) {

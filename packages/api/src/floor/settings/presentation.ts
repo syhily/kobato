@@ -6,6 +6,8 @@ import type {
   SidebarWidgetType,
 } from '@kobato/api/floor/settings/types'
 
+import z from 'zod'
+
 export function getSidebarWidgetCount(
   settings: SidebarSettings,
   type: 'recentPosts' | 'recentComments' | 'randomTags',
@@ -51,6 +53,8 @@ export function resolveFootnotesSectionTitle(content: ContentSettings): string {
 }
 
 export const THEME_COOKIE = 'kobato-blog-theme'
+export const themePreferenceSchema = z.enum(['dark', 'light', 'system'])
+export type ThemePreference = z.output<typeof themePreferenceSchema>
 
 export type ResolvedTheme = 'dark' | 'light'
 

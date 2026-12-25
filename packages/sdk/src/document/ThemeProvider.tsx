@@ -1,4 +1,4 @@
-import { THEME_COOKIE, THEME_COOKIE as STORAGE_KEY } from '@kobato/api/floor/settings/presentation'
+import { THEME_COOKIE, themePreferenceSchema, type ThemePreference } from '@kobato/api/floor/settings/presentation'
 import { getLogger } from '@kobato/sdk/document/logger'
 import { transitionViewIfSupported } from '@kobato/sdk/document/view-transition'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom'
 
 const logger = getLogger('theme')
 
-type Theme = 'dark' | 'light' | 'system'
+type Theme = ThemePreference
 type Resolved = 'dark' | 'light'
 
 interface ThemeContextType {
@@ -46,9 +46,9 @@ export function ThemeProvider({ children, initialResolved = 'light' }: ThemeProv
       return 'system'
     }
     try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if (stored === 'dark' || stored === 'light' || stored === 'system') {
-        return stored
+      const parsed = themePreferenceSchema.safeParse(localStorage.getItem(THEME_COOKIE))
+      if (parsed.success) {
+        return parsed.data
       }
     } catch (err) {
       logger.warn('Failed to read theme preference', { error: err })
@@ -79,7 +79,7 @@ export function ThemeProvider({ children, initialResolved = 'light' }: ThemeProv
 
   const setTheme = useCallback((next: Theme) => {
     try {
-      localStorage.setItem(STORAGE_KEY, next)
+      localStorage.setItem(THEME_COOKIE, next)
     } catch (err) {
       logger.warn('Failed to persist theme preference', { error: err, theme: next })
     }

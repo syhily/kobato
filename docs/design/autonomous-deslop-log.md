@@ -62,11 +62,22 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- 当前无进行中子批次（T5 已全绿收口并提交）。下一个子批次：**[Aggressive T6]**（F 前端契约与类型现代化：
-  `localStorage`/`sessionStorage` JSON 边界统一顶层 Zod schema + 轻量 `parseStorageJson`/`readStorageJson` 工具桥接，覆盖
-  `AdminMusicPlayerFloat` 坐标、`draft-store` 迁移记录、`ThemeProvider` 主题枚举，以及 `LikeActions`/`use-comment-guest`/
-  `openobserve-rum` 中消费 storage 的手写 JSON 解析，并把 `filter-bar/text-filter.ts`、`date-filter.ts` 的 URL 参数 JSON 解析也
-  收敛到顶层 Zod schema；加架构护栏禁消费 storage 的文件出现裸 `JSON.parse(`）。
+- [Aggressive T6]（F 前端契约与类型现代化）正在跑全量 `/tmp/aggressive-t6-r1.log`。
+  - 已改：新增 `packages/api/src/floor/utils/storage-json.ts`（`parseStorageJson`/`readStorageJson`/`writeStorageJson` +
+    `jsonValueSchema`/`jsonArraySchema`），放在 `api/floor/utils` 因为 `packages/sdk` 和 `apps/inkling-demo` 的
+    `package.json` 有意不直接声明 `zod` 依赖（避免新增依赖），`api` 同时是二者都已依赖的底层包。
+  - 收敛目标（全部不再含裸 `JSON.parse`）：`AdminMusicPlayerFloat`（`playerPositionSchema` 坐标）、`draft-store`
+    （`legacyDraftRecordSchema`）、`ThemeProvider`（`presentation.ts` 新增 `themePreferenceSchema` 枚举校验非 JSON
+    字符串）、 `LikeActions`（`likeTokensSchema` 替代
+    `isRecordOfStrings`）、`use-comment-guest`（`commentGuestProfileSchema` 替代 `isCommentGuestProfile` 手写守卫，用
+    verbatim string 保持原值）、`openobserve-rum`（`rumBudgetSnapshotSchema` 替代
+    `isBudgetSnapshot`）、`resumable-upload-store`（索引数组 + 记录 JSON 桥接后复用
+    `validateStoredRecord`）、`use-snippets` （demo 片段 JSON 桥接）、`filter-bar/text-filter.ts`/`date-filter.ts`（URL
+    JSON 参数解析改模块顶层 schema）。 `tools/pack` 的 `expireOgRecord` 从 Playwright `page.evaluate` 内嵌 `JSON.parse`
+    改为页面只取原始字符串、Node 侧用 `parseStorageJson` 解析再回写，同时解除 Playwright
+    闭包与外部模块的耦合。`use-focus-mode.ts` 纯 `'1'/'0'` 标记按规则不动。
+  - 护栏：新增 `apps/kobato/tests/arch/t6-storage-json-schema.test.ts`（5 tests 含正例 probe，**0 白名单**：全生产源码中
+    含 `localStorage`/`sessionStorage` 的文件禁出现裸 `JSON.parse(`，统一 helper `storage-json.ts` 除外）。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -87,38 +98,44 @@
 -->
 
 ### [Aggressive T5] 5 个 `filter-fields` URL 编解码与原语去重 — 完成于 2026-12-25
-- 证据起点：`ui/{comments,posts,audit,account,pages}/filter-fields.ts(x)` 合计 883 行；`TextFilterValue` 在 `filter-bar/text-filter.ts`
-  与 `comments/filter-fields.ts` 重复声明；`account/filter-fields.ts` 跨域反向 import `@/ui/comments/filter-fields`；`comments`/
-  `posts`/`account` 各写各的 `new URLSearchParams` 编解码；`posts`/`pages` 重复状态选项片段与同名 `deriveStatusFields` 包装。
+
+- 证据起点：`ui/{comments,posts,audit,account,pages}/filter-fields.ts(x)` 合计 883 行；`TextFilterValue` 在
+  `filter-bar/text-filter.ts` 与 `comments/filter-fields.ts` 重复声明；`account/filter-fields.ts` 跨域反向 import
+  `@/ui/comments/filter-fields`；`comments`/ `posts`/`account` 各写各的 `new URLSearchParams` 编解码；`posts`/`pages`
+  重复状态选项片段与同名 `deriveStatusFields` 包装。
 - 改了什么：
-  1. 新增 `filter-bar/url-codec.ts`：`createFilterUrlCodec` 数据驱动构造器，字段描述符判别联合覆盖 `status`（选项 label、`unknownStatus:
-     'drop'|'keep'`、`aliases`、`allValue`）、`value`（可选 `entityRef` 规范化与 `initialItems` label 解析）、`text`（可选
-     `matchParam`、`defaultOp`、`trimRead`/`trimWrite`）、`singleDate`（默认 op 回填），加 `preserveUnrelated`、`writeOrder`、
-     `equality` 三个显式行为选项。
+  1. 新增 `filter-bar/url-codec.ts`：`createFilterUrlCodec` 数据驱动构造器，字段描述符判别联合覆盖 `status`（选项
+     label、`unknownStatus: 'drop'|'keep'`、`aliases`、`allValue`）、`value`（可选 `entityRef` 规范化与 `initialItems`
+     label 解析）、`text`（可选 `matchParam`、`defaultOp`、`trimRead`/`trimWrite`）、`singleDate`（默认 op 回填），加
+     `preserveUnrelated`、`writeOrder`、 `equality` 三个显式行为选项。
   2. 文本筛选共享原语全部收口到 `filter-bar/text-filter.ts`（`TextFilterOperator`、`TEXT_FILTER_OPERATORS`、
-     `DEFAULT_TEXT_OPERATOR`、`isTextFilterOperator`、`parseTextFilter`、`textFilterLabel`），删除 `comments` 本地接口与 7 个包装；
+     `DEFAULT_TEXT_OPERATOR`、`isTextFilterOperator`、`parseTextFilter`、`textFilterLabel`），删除 `comments` 本地接口与
+     7 个包装；
      更新 `comments-filters.test.ts` 与 `use-comments-controller.test.tsx` 从权威 `text-filter.ts` import。
   3. `status-fields.ts` 提供共享基础状态项 `PUBLISHED/DRAFT/UNLISTED/DELETED_STATUS_OPTION` 与
-     `POST_STATUS_OPTIONS`/`PAGE_STATUS_OPTIONS`、`POST_STATUS_QUERY_MAP`/`PAGE_STATUS_QUERY_MAP`；删 `posts`/`pages` 的本地
-     `POST_STATUS_FIELDS`/`PAGE_STATUS_FIELDS`/`deriveStatusFields`。
-- 量化变化：5 个 `filter-fields` 行数 **883 → 692**（净减 191 行）；`filter-fields` 中 `new URLSearchParams` 调用 **0 处**、跨
-  `filter-fields` 互引 **0 处**、本地 `TextFilterValue`/`parseTextFilter`/`deriveStatusFields` **0 处**。
+     `POST_STATUS_OPTIONS`/`PAGE_STATUS_OPTIONS`、`POST_STATUS_QUERY_MAP`/`PAGE_STATUS_QUERY_MAP`；删 `posts`/`pages`
+     的本地 `POST_STATUS_FIELDS`/`PAGE_STATUS_FIELDS`/`deriveStatusFields`。
+- 量化变化：5 个 `filter-fields` 行数 **883 → 692**（净减 191 行）；`filter-fields` 中 `new URLSearchParams` 调用 **0
+  处**、跨 `filter-fields` 互引 **0 处**、本地 `TextFilterValue`/`parseTextFilter`/`deriveStatusFields` **0 处**。
 - 外部兼容确认（全部有 pin 测试）：posts `hidden→unlisted` 兼容、`status=all` 从 URL 读入忽略、`author` 不进 URL、基于
-  `currentSearch` 保留无关参数；comments 未知 status 原值保留、`status=all` 省略、`q`+`match` 与 `date`+`dateOp` 精确参数名、
-  新建 `URLSearchParams` 丢弃无关参数（`preserveUnrelated: false`）、`match`/`dateOp` 非法回退默认 op；account 只写 `q` 不写 `match`、
-  读取 `q` trim、写入 `q` trim、entity 经 `parseCommentEntity`/`serializeCommentEntity` 规范化并从 `initialItems` 取 label、
+  `currentSearch` 保留无关参数；comments 未知 status 原值保留、`status=all` 省略、`q`+`match` 与 `date`+`dateOp`
+  精确参数名、
+  新建 `URLSearchParams` 丢弃无关参数（`preserveUnrelated: false`）、`match`/`dateOp` 非法回退默认 op；account 只写 `q`
+  不写 `match`、
+  读取 `q` trim、写入 `q` trim、entity 经 `parseCommentEntity`/`serializeCommentEntity` 规范化并从 `initialItems` 取
+  label、
   保留无关参数。未新增 re-export（`POST_STATUS_OPTIONS` 直接从 `status-fields` 读取，旧未外部引用项不导出）。
 - 全量验证：
   - 第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts`：`Found 0 warnings and 0 errors.`（3773 files, 426 rules）。
   - 第 1 次全量 `/tmp/aggressive-t5-r1.log`：`Test Files  1557 passed (1557)`、`Tests  14891 passed (14891)`、
     `Found 0 warnings and 0 errors.`、`EXIT=0`（一次通过）。
-- 防复发护栏：新增 `apps/kobato/tests/arch/t5-filter-codec-surface.test.ts`（3 tests 含正例 probe：禁 5 个 `filter-fields` 出现
-  `new URLSearchParams`、本地 `interface TextFilterValue`/`function parseTextFilter`/`function deriveStatusFields`、跨
-  `filter-fields` import，pin 三处引用 `createFilterUrlCodec` 与 `status-fields`）+ `apps/kobato/tests/unit/ui/shared/filter-bar/
-  filter-url-codec.test.ts`（3 tests 逐条 pin 上述兼容边界）。维度轮换计数：F +1（F=1，E=1，B=2，A=1，C=1，D=2）。
-- Commits：提交主题 `refactor(filter-bar): unify filter URL codecs and shared filter primitives`
-
-
+- 防复发护栏：新增 `apps/kobato/tests/arch/t5-filter-codec-surface.test.ts`（3 tests 含正例 probe：禁 5 个
+  `filter-fields` 出现 `new URLSearchParams`、本地
+  `interface TextFilterValue`/`function parseTextFilter`/`function deriveStatusFields`、跨 `filter-fields` import，pin
+  三处引用 `createFilterUrlCodec` 与 `status-fields`）+
+  `apps/kobato/tests/unit/ui/shared/filter-bar/ filter-url-codec.test.ts`（3 tests 逐条 pin
+  上述兼容边界）。维度轮换计数：F +1（F=1，E=1，B=2，A=1，C=1，D=2）。
+- Commits：`e59127c96`
 
 ### [Aggressive T4] 分页/排序/筛选契约原语统一与 domain 静默截断清零 — 完成于 2026-12-25
 

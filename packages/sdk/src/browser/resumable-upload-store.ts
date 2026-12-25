@@ -1,5 +1,6 @@
 import type { StoredUploadRecord, UploadScope } from '@kobato/sdk/browser/resumable-upload-model'
 
+import { jsonArraySchema, jsonValueSchema, parseStorageJson } from '@kobato/api/floor/utils/storage-json'
 import { locationOrigin, validateStoredRecord } from '@kobato/sdk/browser/resumable-upload-model'
 
 export interface ResumableUploadStore {
@@ -27,29 +28,13 @@ function indexStorageKey(scope: UploadScope, key: string): string {
 }
 
 function parseRecord(raw: string | null): StoredUploadRecord | null {
-  if (raw === null) {
-    return null
-  }
-  try {
-    return validateStoredRecord(JSON.parse(raw), locationOrigin())
-  } catch {
-    return null
-  }
+  const parsed = parseStorageJson(raw, jsonValueSchema)
+  return parsed === null ? null : validateStoredRecord(parsed, locationOrigin())
 }
 
 function recordIndexEntries(raw: string | null): string[] {
-  if (raw === null) {
-    return []
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) {
-      return []
-    }
-    return parsed.filter((entry): entry is string => typeof entry === 'string')
-  } catch {
-    return []
-  }
+  const parsed = parseStorageJson(raw, jsonArraySchema)
+  return parsed === null ? [] : parsed.filter((entry): entry is string => typeof entry === 'string')
 }
 
 function sameTicketRecord(candidate: StoredUploadRecord | null, record: StoredUploadRecord): boolean {

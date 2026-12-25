@@ -1,6 +1,8 @@
 import type { LikeDecreaseOutput, LikeIncreaseOutput, LikeValidateOutput } from '@kobato/api/contracts/public/likes'
 
+import { readStorageJson, writeStorageJson } from '@kobato/api/floor/utils/storage-json'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import QQIcon from '@kobato/sdk/document/brand/qq.svg?react'
@@ -13,6 +15,7 @@ import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useMutation } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
 import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic, useRef, useState } from 'react'
+import z from 'zod'
 
 import { QRDialog } from '@/ui/widgets/QRDialog'
 
@@ -26,30 +29,13 @@ const LIKE_TOKENS_KEY = 'like-tokens'
 
 const NumberFlow = lazy(() => import('@number-flow/react'))
 
-function isRecordOfStrings(value: unknown): value is Record<string, string> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false
-  }
-  for (const [, v] of Object.entries(value)) {
-    if (typeof v !== 'string') {
-      return false
-    }
-  }
-  return true
-}
+const likeTokensSchema = z.record(verbatimStringSchema, verbatimStringSchema)
 
 function readTokenMap(): Record<string, string> {
-  try {
-    const raw = localStorage.getItem(LIKE_TOKENS_KEY)
-    if (!raw) {
-      return {}
-    }
-    const parsed: unknown = JSON.parse(raw)
-    if (isRecordOfStrings(parsed)) {
-      return parsed
-    }
-  } catch {}
-  return {}
+  if (typeof window === 'undefined') {
+    return {}
+  }
+  return readStorageJson(window.localStorage, LIKE_TOKENS_KEY, likeTokensSchema) ?? {}
 }
 
 function readLikeToken(permalink: string): string | null {
@@ -57,16 +43,14 @@ function readLikeToken(permalink: string): string | null {
 }
 
 function writeLikeToken(permalink: string, token: string | null): void {
-  try {
-    const map = readTokenMap()
-    if (token === null) {
-      delete map[permalink]
-    } else {
-      map[permalink] = token
-    }
-    localStorage.setItem(LIKE_TOKENS_KEY, JSON.stringify(map))
-  } catch {
-    // Private browsing or full storage: the in-memory token still serves the session.
+  const map = readTokenMap()
+  if (token === null) {
+    delete map[permalink]
+  } else {
+    map[permalink] = token
+  }
+  if (typeof window !== 'undefined') {
+    writeStorageJson(window.localStorage, LIKE_TOKENS_KEY, map)
   }
 }
 

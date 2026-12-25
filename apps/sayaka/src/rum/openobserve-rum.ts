@@ -4,10 +4,13 @@ import type { DatadogRum, RumInitConfiguration } from '@openobserve/browser-rum-
 import { createRumIntakeProxyUrl } from '@kobato/api/client/rum-intake'
 import { RUM_RELAY_CLIENT_TOKEN } from '@kobato/api/floor/settings/telemetry/rum'
 import { APP_VERSION } from '@kobato/api/floor/utils/app-metadata'
+import { readStorageJson, writeStorageJson } from '@kobato/api/floor/utils/storage-json'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { orpc } from '@kobato/sdk/browser/client'
 import { getLogger } from '@kobato/sdk/document/logger'
+import z from 'zod'
 
-import type { RumBudgetSnapshot, RumBudgetStore } from '@/rum/rum-budget'
+import type { RumBudgetStore } from '@/rum/rum-budget'
 import type { RumRouteContext } from '@/rum/rum-route'
 
 import { createRumEventPolicy } from '@/rum/rum-sanitizer'
@@ -33,43 +36,24 @@ const RUM_RUNTIME_KEY = Symbol.for('kobato.rum.runtime')
 const BUDGET_STORAGE_KEY = 'kobato.rum.budget'
 export const RUM_STATUS_POLL_INTERVAL_MS = 10_000
 
-function isBudgetSnapshot(value: unknown): value is RumBudgetSnapshot {
-  if (value === null || typeof value !== 'object') {
-    return false
+const rumBudgetSnapshotSchema = z.object({
+  sessionId: verbatimStringSchema,
+  resources: z.int().nonnegative(),
+  errors: z.int().nonnegative(),
+})
+
+function safeSessionStorage(): Storage | null {
+  try {
+    return globalThis.sessionStorage ?? null
+  } catch {
+    return null
   }
-  const sessionId: unknown = Reflect.get(value, 'sessionId')
-  const resources: unknown = Reflect.get(value, 'resources')
-  const errors: unknown = Reflect.get(value, 'errors')
-  return (
-    typeof sessionId === 'string' &&
-    typeof resources === 'number' &&
-    Number.isInteger(resources) &&
-    resources >= 0 &&
-    typeof errors === 'number' &&
-    Number.isInteger(errors) &&
-    errors >= 0
-  )
 }
 
 function browserBudgetStore(): RumBudgetStore {
   return {
-    load() {
-      try {
-        const raw = globalThis.sessionStorage.getItem(BUDGET_STORAGE_KEY)
-        if (raw === null) {
-          return null
-        }
-        const parsed: unknown = JSON.parse(raw)
-        return isBudgetSnapshot(parsed) ? parsed : null
-      } catch {
-        return null
-      }
-    },
-    save(snapshot) {
-      try {
-        globalThis.sessionStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify(snapshot))
-      } catch {}
-    },
+    load: () => readStorageJson(safeSessionStorage(), BUDGET_STORAGE_KEY, rumBudgetSnapshotSchema),
+    save: (snapshot) => writeStorageJson(safeSessionStorage(), BUDGET_STORAGE_KEY, snapshot),
   }
 }
 

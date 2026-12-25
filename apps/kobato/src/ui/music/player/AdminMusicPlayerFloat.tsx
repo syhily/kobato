@@ -1,3 +1,4 @@
+import { readStorageJson, writeStorageJson } from '@kobato/api/floor/utils/storage-json'
 import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
 import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -13,6 +14,7 @@ import {
   useState,
 } from 'react'
 import { useLocation } from 'react-router'
+import z from 'zod'
 
 import { formatTime } from '@/ui/music/player/format-time'
 import { useMusicPlayerActions, useMusicPlayerState, useMusicPlayerTime } from '@/ui/music/player/music-player-context'
@@ -25,33 +27,19 @@ interface PlayerPosition {
   y: number
 }
 
+const playerPositionSchema = z.object({ x: z.number(), y: z.number() })
+
 function loadPosition(): PlayerPosition {
   if (typeof window === 'undefined') {
     return { x: 0, y: 0 }
   }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw)
-      if (
-        typeof parsed === 'object' &&
-        parsed !== null &&
-        'x' in parsed &&
-        'y' in parsed &&
-        typeof parsed.x === 'number' &&
-        typeof parsed.y === 'number'
-      ) {
-        return { x: parsed.x, y: parsed.y }
-      }
-    }
-  } catch {}
-  return { x: 0, y: 0 }
+  return readStorageJson(window.localStorage, STORAGE_KEY, playerPositionSchema) ?? { x: 0, y: 0 }
 }
 
 function savePosition(pos: PlayerPosition) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(pos))
-  } catch {}
+  if (typeof window !== 'undefined') {
+    writeStorageJson(window.localStorage, STORAGE_KEY, pos)
+  }
 }
 
 export function AdminMusicPlayerFloat() {

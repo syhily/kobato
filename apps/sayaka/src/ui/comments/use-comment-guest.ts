@@ -1,5 +1,7 @@
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { parseStorageJson } from '@kobato/api/floor/utils/storage-json'
+import { optionalVerbatimStringSchema, verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { useMemo, useSyncExternalStore } from 'react'
+import z from 'zod'
 
 export interface CommentGuestProfile {
   name: string
@@ -10,32 +12,15 @@ export interface CommentGuestProfile {
 
 export const GUEST_PROFILE_STORAGE_KEY = 'comment-guest-profile'
 
-function isCommentGuestProfile(value: unknown): value is CommentGuestProfile {
-  if (!isRecord(value)) {
-    return false
-  }
-  if (typeof value.name !== 'string' || typeof value.email !== 'string') {
-    return false
-  }
-  if (value.link !== undefined && typeof value.link !== 'string') {
-    return false
-  }
-  if (value.avatar !== undefined && typeof value.avatar !== 'string') {
-    return false
-  }
-  return true
-}
+const commentGuestProfileSchema = z.looseObject({
+  name: verbatimStringSchema,
+  email: verbatimStringSchema,
+  link: optionalVerbatimStringSchema,
+  avatar: optionalVerbatimStringSchema,
+})
 
 export function parseGuestProfile(raw: string | null): CommentGuestProfile | null {
-  if (!raw) {
-    return null
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw)
-    return isCommentGuestProfile(parsed) ? parsed : null
-  } catch {
-    return null
-  }
+  return parseStorageJson(raw, commentGuestProfileSchema)
 }
 
 function safeLocalStorage(): Storage | null {

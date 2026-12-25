@@ -1,31 +1,37 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { optionalVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export interface DateFilterValue {
   from: string
   to: string
 }
 
+const dateRangeJsonSchema = z.looseObject({ from: optionalVerbatimStringSchema, to: optionalVerbatimStringSchema })
+const singleDateJsonSchema = z.looseObject({ date: optionalVerbatimStringSchema, op: optionalVerbatimStringSchema })
+
+function parseJsonOrNull(raw: string): unknown {
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return parsed
+  } catch {
+    return null
+  }
+}
+
 export function parseDateFilter(value: string | undefined): DateFilterValue | null {
   if (!value) {
     return null
   }
-  try {
-    const parsed: unknown = JSON.parse(value)
-    if (!isRecord(parsed)) {
-      return null
-    }
-    const from = typeof parsed.from === 'string' ? parsed.from : ''
-    const to = typeof parsed.to === 'string' ? parsed.to : ''
-    if (!from && !to) {
-      return null
-    }
-    return { from, to }
-  } catch {
+  const result = dateRangeJsonSchema.safeParse(parseJsonOrNull(value))
+  if (!result.success) {
     return null
   }
+  const from = result.data.from ?? ''
+  const to = result.data.to ?? ''
+  return from || to ? { from, to } : null
 }
 
 export function dateFilterLabel(value: DateFilterValue, t: I18nValue['t']): string {
@@ -72,20 +78,12 @@ export function parseSingleDateFilter(value: string | undefined): SingleDateFilt
   if (!value) {
     return null
   }
-  try {
-    const parsed: unknown = JSON.parse(value)
-    if (!isRecord(parsed)) {
-      return null
-    }
-    const date = typeof parsed.date === 'string' ? parsed.date : ''
-    const op = parsed.op
-    if (!date || !isSingleDateFilterOperator(op)) {
-      return null
-    }
-    return { date, op }
-  } catch {
+  const result = singleDateJsonSchema.safeParse(parseJsonOrNull(value))
+  if (!result.success) {
     return null
   }
+  const { date, op } = result.data
+  return date && isSingleDateFilterOperator(op) ? { date, op } : null
 }
 
 export function singleDateFilterLabel(value: SingleDateFilterValue, t: I18nValue['t']): string {

@@ -1,10 +1,13 @@
 import type { BrowserEnv } from '@kobato/pack/instance/client/browser-env'
 import type { BrowserContext, CDPSession, Locator, Page, TestInfo } from '@playwright/test'
 
+import { parseStorageJson } from '@kobato/api/floor/utils/storage-json'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { waitForHydration } from '@kobato/pack/instance/browser/journey'
 import { expect } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import z from 'zod'
 
 export const OG_ROW_SELECTOR = '[data-slot="field"]:has(label[for="fonts-og-family"])'
 export const TUS_URL_PART = '/rpc/tus/'
@@ -177,46 +180,44 @@ export async function pauseMidTransfer(page: Page, percentFloor: number): Promis
   await expect(ogLiveRegion(page)).toHaveText(UI.paused)
 }
 
+const expiredTicketSchema = z.looseObject({
+  scope: verbatimStringSchema,
+  key: verbatimStringSchema,
+  ticket: z.looseObject({ expiresAt: verbatimStringSchema }),
+})
+
 export async function expireOgRecord(page: Page): Promise<string> {
-  const originalExpiry = await page.evaluate(
-    ([prefix, resumeKey]) => {
-      const isObject = (value: unknown): value is Record<string, unknown> => {
-        return typeof value === 'object' && value !== null
+  const entries = await page.evaluate((prefix: string) => {
+    const found: { key: string; raw: string }[] = []
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const storageKey = localStorage.key(index)
+      if (!storageKey?.startsWith(prefix)) {
+        continue
       }
-      for (let index = 0; index < localStorage.length; index += 1) {
-        const storageKey = localStorage.key(index)
-        if (!storageKey?.startsWith(prefix)) {
-          continue
-        }
-        const raw = localStorage.getItem(storageKey)
-        if (raw === null) {
-          continue
-        }
-        let parsed: unknown
-        try {
-          parsed = JSON.parse(raw)
-        } catch {
-          continue
-        }
-        if (!isObject(parsed) || parsed.scope !== 'admin' || parsed.key !== resumeKey || !isObject(parsed.ticket)) {
-          continue
-        }
-        const ticket = parsed.ticket
-        if (typeof ticket.expiresAt !== 'string') {
-          continue
-        }
-        const expired = { ...parsed, ticket: { ...ticket, expiresAt: new Date(Date.now() - 120_000).toISOString() } }
-        localStorage.setItem(storageKey, JSON.stringify(expired))
-        return ticket.expiresAt
+      const raw = localStorage.getItem(storageKey)
+      if (raw !== null) {
+        found.push({ key: storageKey, raw })
       }
-      return null
-    },
-    [RECORD_KEY_PREFIX, OG_RESUME_KEY],
-  )
-  if (originalExpiry === null) {
-    throw new Error('no canvas-font:og resume record was found in localStorage')
+    }
+    return found
+  }, RECORD_KEY_PREFIX)
+
+  for (const entry of entries) {
+    const parsed = parseStorageJson(entry.raw, expiredTicketSchema)
+    if (parsed?.scope !== 'admin' || parsed.key !== OG_RESUME_KEY) {
+      continue
+    }
+    const originalExpiry = parsed.ticket.expiresAt
+    const nextTicket = { ...parsed.ticket, expiresAt: new Date(Date.now() - 120_000).toISOString() }
+    await page.evaluate(
+      ([storageKey, value]: string[]) => {
+        localStorage.setItem(storageKey ?? '', value ?? '')
+      },
+      [entry.key, JSON.stringify({ ...parsed, ticket: nextTicket })],
+    )
+    return originalExpiry
   }
-  return originalExpiry
+  throw new Error('no canvas-font:og resume record was found in localStorage')
 }
 
 export async function signInThroughForm(page: Page, env: BrowserEnv): Promise<void> {
