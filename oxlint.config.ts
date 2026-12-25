@@ -36,7 +36,7 @@ export default defineConfig({
         { files: 'apps/sayaka/**', use: 'apps/sayaka/src/styles/public.css' },
         { files: 'apps/inkling-demo/**', use: 'apps/inkling-demo/src/styles/public.css' },
         {
-          files: ['packages/inkling/src/headless/cards/**'],
+          files: ['packages/document/src/headless/**'],
           use: 'apps/sayaka/src/styles/public.css',
         },
         { files: ['packages/inkling/**'], use: 'apps/kobato/src/styles/admin.css' },

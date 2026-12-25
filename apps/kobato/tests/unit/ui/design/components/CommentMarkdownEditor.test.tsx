@@ -110,4 +110,13 @@ describe('comment/CommentMarkdownEditor', () => {
       expect(screen.getByRole('button', { name: label })).toBeDisabled()
     }
   })
+
+  it('renders write and preview tabs with the xs size typography rather than the default text-sm', () => {
+    render(<Harness initial="hello" />)
+    for (const name of ['Write', 'Preview']) {
+      const tab = screen.getByRole('tab', { name })
+      expect(tab.className.split(/\s+/)).toContain('text-xs')
+      expect(tab.className.split(/\s+/)).not.toContain('text-sm')
+    }
+  })
 })

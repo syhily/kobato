@@ -155,11 +155,11 @@ export function CommentMarkdownEditor({
               )
             })}
           </div>
-          <TabsList className="h-7 shrink-0 text-xs">
-            <TabsTrigger value="write" className="px-2 py-0.5">
+          <TabsList className="h-7 shrink-0">
+            <TabsTrigger value="write" size="xs">
               {t('public.comments.editorTabWrite')}
             </TabsTrigger>
-            <TabsTrigger value="preview" className="px-2 py-0.5">
+            <TabsTrigger value="preview" size="xs">
               {t('public.comments.editorTabPreview')}
             </TabsTrigger>
           </TabsList>

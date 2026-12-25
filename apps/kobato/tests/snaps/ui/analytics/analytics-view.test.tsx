@@ -189,6 +189,22 @@ describe('snapshot: MetricsGroup', () => {
     expect(html).toContain('中国')
   })
 
+  it('renders metric group tab triggers with the sm text-xs typography', () => {
+    const html = stableHtml(
+      renderInRouter(
+        withAnalyticsState(<MetricsGroup group="location" initial={{ country: METRIC_ROWS }} />),
+        '/admin/analytics',
+      ),
+    )
+    const tabs = [...html.matchAll(/<[^>]*\brole="tab"[^>]*>/g)].map((match) => match[0])
+    expect(tabs.length).toBeGreaterThan(0)
+    for (const tab of tabs) {
+      const classes = (/\bclass="([^"]*)"/.exec(tab)?.[1] ?? '').split(/\s+/)
+      expect(classes).toContain('text-xs')
+      expect(classes).not.toContain('text-sm')
+    }
+  })
+
   it('renders all eight device tabs, environment dimensions included', () => {
     const html = stableHtml(
       renderInRouter(

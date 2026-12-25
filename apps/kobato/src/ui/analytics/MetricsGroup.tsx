@@ -25,7 +25,7 @@ export function MetricsGroup({ group, initial, scope }: MetricsGroupProps) {
         <div className="max-w-full shrink-0 overflow-x-auto border-b p-2 text-xs">
           <TabsList className="h-8 min-w-max">
             {tabs.map((metricType) => (
-              <TabsTrigger key={metricType} value={metricType}>
+              <TabsTrigger key={metricType} value={metricType} size="sm">
                 {t(METRIC_TYPE_LABEL_IDS[metricType])}
               </TabsTrigger>
             ))}

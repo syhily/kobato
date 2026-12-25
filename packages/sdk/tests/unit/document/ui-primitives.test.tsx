@@ -1,5 +1,6 @@
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Input } from '@kobato/sdk/document/ui/input'
+import { Tabs, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -20,6 +21,12 @@ describe('document ui primitives contract', () => {
     expect(solid).not.toContain('border-transparent')
   })
 
+  it('keeps data-icon sm/lg overrides more specific than the default svg size-4 fallback', () => {
+    const html = renderToStaticMarkup(<Button>icon</Button>)
+    expect(html).toContain('[&amp;_[data-icon=sm]:not([class*=size-])]:size-3')
+    expect(html).toContain('[&amp;_[data-icon=lg]:not([class*=size-])]:size-5')
+  })
+
   it('keeps small Input mobile font size at 16px to prevent iOS focus zoom', () => {
     for (const size of ['xs', 'sm', 'default'] as const) {
       const html = renderToStaticMarkup(<Input size={size} />)
@@ -28,5 +35,34 @@ describe('document ui primitives contract', () => {
       expect(classes, `size=${size}`).not.toContain('text-xs')
       expect(classes, `size=${size}`).not.toContain('text-sm')
     }
+  })
+
+  it('merges TabsTrigger size variants over the default text-sm typography', () => {
+    const renderTabClasses = (size?: 'sm' | 'xs'): string[] => {
+      const html = renderToStaticMarkup(
+        <Tabs defaultValue="a">
+          <TabsList>
+            <TabsTrigger value="a" size={size}>
+              tab
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>,
+      )
+      const tabTag = /<[^>]*data-slot="tabs-trigger"[^>]*>/.exec(html)?.[0] ?? ''
+      return (/\bclass="([^"]*)"/.exec(tabTag)?.[1] ?? '').split(/\s+/)
+    }
+
+    const smClasses = renderTabClasses('sm')
+    expect(smClasses).toContain('text-xs')
+    expect(smClasses).not.toContain('text-sm')
+
+    const xsClasses = renderTabClasses('xs')
+    expect(xsClasses).toContain('text-xs')
+    expect(xsClasses).not.toContain('text-sm')
+    expect(xsClasses).toContain('px-2')
+
+    const defaultClasses = renderTabClasses(undefined)
+    expect(defaultClasses).toContain('text-sm')
+    expect(defaultClasses).not.toContain('text-xs')
   })
 })
