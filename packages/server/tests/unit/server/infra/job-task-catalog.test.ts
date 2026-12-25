@@ -25,7 +25,7 @@ function collectTaskKeys(): Map<string, string[]> {
     const source = readFileSync(file, 'utf8')
     for (const pattern of patterns) {
       for (const match of source.matchAll(pattern)) {
-        const key = match[1]!
+        const key = match[1]
         const list = sites.get(key) ?? []
         list.push(file)
         sites.set(key, list)

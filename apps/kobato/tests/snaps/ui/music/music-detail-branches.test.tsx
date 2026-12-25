@@ -1,7 +1,7 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,7 +11,7 @@ import { MusicDetailView } from '@/ui/music/MusicDetailView'
 const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: unsafeCast<{ music: AdminMusicDto } | null>(null),
+  data: testFixture<{ music: AdminMusicDto } | null>(null),
   isLoading: false,
   isPending: false,
   isFetching: false,
@@ -47,13 +47,13 @@ const playerState = vi.hoisted(() => {
 
 const musicPlayerContext = await import('@/ui/music/player/music-player-context')
 vi.spyOn(musicPlayerContext, 'useMusicPlayerActions').mockImplementation(
-  unsafeCast<typeof musicPlayerContext.useMusicPlayerActions>(() => ({
+  testFixture<typeof musicPlayerContext.useMusicPlayerActions>(() => ({
     load: vi.fn(),
     toggle: vi.fn(),
   })),
 )
 vi.spyOn(musicPlayerContext, 'useMusicPlayerState').mockImplementation(
-  unsafeCast<typeof musicPlayerContext.useMusicPlayerState>(() => ({
+  testFixture<typeof musicPlayerContext.useMusicPlayerState>(() => ({
     currentTrack: playerState.currentTrack,
     isPlaying: playerState.isPlaying,
   })),

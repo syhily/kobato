@@ -92,7 +92,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   it('gates the submit button on title and body', () => {
     openDialog()
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
-    const submit = screen.getByRole('button', { name: '发布公告' }) as HTMLButtonElement
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: '发布公告' })
     expect(submit.disabled).toBe(true)
 
     fill('系统维护', '')
@@ -108,7 +108,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
     fill('你好', '在吗')
 
-    const submit = screen.getByRole('button', { name: '发送私信' }) as HTMLButtonElement
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: '发送私信' })
     expect(submit.disabled).toBe(true)
     fireEvent.click(submit)
     expect(stub.callsFor('admin.notifications.sendDirect')).toHaveLength(0)

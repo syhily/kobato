@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 
@@ -12,7 +12,7 @@ import { createSayakaRequestContext } from '@/server/request-context'
 function makeContext(responseHeaders: Headers): SayakaRequestContext {
   return createSayakaRequestContext({
     cspNonce: 'nonce',
-    client: unsafeCast<SayakaRequestContext['client']>({}),
+    client: testFixture<SayakaRequestContext['client']>({}),
     responseHeaders,
     analyticsEventId: 'event-id',
   })

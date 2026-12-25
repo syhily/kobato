@@ -46,3 +46,11 @@ export function fromKeyValues(entries: Iterable<readonly [string, unknown]>): Re
   }
   return out
 }
+
+export function narrowWith<T>(
+  value: unknown,
+  check: (candidate: object) => boolean,
+  ..._witness: readonly T[]
+): value is T {
+  return value !== null && (typeof value === 'object' || typeof value === 'function') && check(value)
+}

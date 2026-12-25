@@ -30,7 +30,7 @@ async function seedImage(overrides: Partial<typeof imageTable.$inferInsert> = {}
       ...overrides,
     })
     .returning({ id: imageTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function imageNote(id: number): Promise<string | null> {

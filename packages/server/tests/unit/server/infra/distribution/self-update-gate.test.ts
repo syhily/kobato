@@ -71,7 +71,7 @@ describe('update/gate evaluateSelfUpdateGate', () => {
     expect(gate.canSelfUpdate).toBe(false)
     expect(gate.reasons.join()).toContain('Linux')
     expect(gate.reasonDescriptors.map((reason) => reason.messageKey)).toEqual(['update.gate.platform'])
-    expect(gate.reasonDescriptors[0]!.fallbackMessage).toBe(
+    expect(gate.reasonDescriptors[0].fallbackMessage).toBe(
       'Self-update is only available for Linux (x64/arm64) release installations.',
     )
   })
@@ -85,7 +85,7 @@ describe('update/gate evaluateSelfUpdateGate', () => {
     const gate = evaluateSelfUpdateGate(env())
     expect(gate.canSelfUpdate).toBe(false)
     expect(gate.reasons).toEqual(['Docker deployments must pull a new image to upgrade.'])
-    expect(gate.reasonDescriptors[0]!.messageKey).toBe('update.gate.containerized')
+    expect(gate.reasonDescriptors[0].messageKey).toBe('update.gate.containerized')
   })
 
   it('refuses containerized deployments detected via the init cgroup', () => {
@@ -109,14 +109,14 @@ describe('update/gate evaluateSelfUpdateGate', () => {
     const gate = evaluateSelfUpdateGate(env())
     expect(gate.canSelfUpdate).toBe(false)
     expect(gate.reasons.join()).toContain('not writable')
-    expect(gate.reasonDescriptors[0]!.messageKey).toBe('update.gate.unwritable')
+    expect(gate.reasonDescriptors[0].messageKey).toBe('update.gate.unwritable')
   })
 
   it('refuses dev builds', () => {
     const gate = evaluateSelfUpdateGate(env({ appVersion: '6.4.4-dev' }))
     expect(gate.canSelfUpdate).toBe(false)
     expect(gate.reasons.join()).toContain('Development builds')
-    expect(gate.reasonDescriptors[0]!.messageKey).toBe('update.gate.devBuild')
+    expect(gate.reasonDescriptors[0].messageKey).toBe('update.gate.devBuild')
   })
 
   it('accumulates every failed check as a reason', () => {

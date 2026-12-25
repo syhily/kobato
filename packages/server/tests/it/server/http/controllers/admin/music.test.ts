@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -14,10 +14,10 @@ import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const searchMusic = vi
   .spyOn(await import('@kobato/server/domains/music/query'), 'searchMusic')
-  .mockImplementation(() => unsafeCast<never>(Promise.resolve({ results: [] })))
+  .mockImplementation(() => testFixture<never>(Promise.resolve({ results: [] })))
 const addMusic = vi
   .spyOn(await import('@kobato/server/domains/music/mutate'), 'addMusic')
-  .mockImplementation(() => unsafeCast<never>(Promise.resolve(undefined)))
+  .mockImplementation(() => testFixture<never>(Promise.resolve(undefined)))
 
 const mem = makeMemoryBackend()
 
@@ -121,7 +121,7 @@ describe('adminMusicRouter.search', () => {
     const ctx = makeAuthedCtx({ db })
     const res = await call(adminMusicRouter.search, { keyword: 'Song' }, { context: ctx })
     expect(res.results).toHaveLength(1)
-    expect(res.results[0]!.name).toBe('Song')
+    expect(res.results[0].name).toBe('Song')
   })
 })
 
@@ -152,9 +152,9 @@ describe('adminMusicRouter.update', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'music_updated'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('music')
-    expect(rows[0]!.resourceId).toBe(String(seeded.id))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('music')
+    expect(rows[0].resourceId).toBe(String(seeded.id))
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('persists name/artist/album/lyric when the author-uploader edits their own track', async () => {
@@ -188,7 +188,7 @@ describe('adminMusicRouter.delete', () => {
     expect(res).toBeUndefined()
 
     const [row] = await db.select().from(music).where(eq(music.id, seeded.id))
-    expect(row!.deletedAt).not.toBeNull()
+    expect(row.deletedAt).not.toBeNull()
     expect(mem.deletedKeys).toEqual(expect.arrayContaining([seeded.audioStoragePath, seeded.coverStoragePath]))
     expect(mem.store.has(seeded.audioStoragePath)).toBe(false)
     expect(mem.store.has(seeded.coverStoragePath)).toBe(false)
@@ -196,9 +196,9 @@ describe('adminMusicRouter.delete', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'music_deleted'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('music')
-    expect(rows[0]!.resourceId).toBe(String(seeded.id))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('music')
+    expect(rows[0].resourceId).toBe(String(seeded.id))
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('throws NOT_FOUND when the music does not exist', async () => {

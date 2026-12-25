@@ -1,8 +1,8 @@
 import type { HomeExtra } from '@kobato/api/contracts/public/content'
 import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   stubWithEtag,
   conditionalStubResponse,
@@ -31,7 +31,7 @@ const homeResultSchema = z.looseObject({
 const HOME_ETAG = 'W/"0123456789abcdef"'
 
 function makeListing(pageNum: number, overrides: Record<string, unknown> = {}) {
-  return unsafeCast<PublicListingLoaderData<HomeExtra>>({
+  return testFixture<PublicListingLoaderData<HomeExtra>>({
     pageNum,
     totalPage: 2,
     seo: [],
@@ -58,14 +58,14 @@ describe('routes/home loader — listing revalidation', () => {
     })
 
     const first = await loader(
-      unsafeCast<Parameters<typeof loader>[0]>(
+      testFixture<Parameters<typeof loader>[0]>(
         makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/'), params: {} }).args,
       ),
     )
     expect(loaderHeaders(first).ETag).toBe(HOME_ETAG)
 
     const second = await loader(
-      unsafeCast<Parameters<typeof loader>[0]>(
+      testFixture<Parameters<typeof loader>[0]>(
         makeSayakaLoaderArgs({
           stub,
           request: new Request('http://localhost/', { headers: { 'If-None-Match': HOME_ETAG } }),
@@ -78,7 +78,7 @@ describe('routes/home loader — listing revalidation', () => {
     )
 
     expect(second).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(second)
+    const response = testFixture<Response>(second)
     expect(response.status).toBe(304)
     expect(response.headers.get('ETag')).toBe(HOME_ETAG)
     expect(response.headers.get('Content-Language')).toBe('zh-CN')
@@ -99,17 +99,17 @@ describe('routes/home loader — listing revalidation', () => {
     })
 
     const first = await loader(
-      unsafeCast<Parameters<typeof loader>[0]>(
+      testFixture<Parameters<typeof loader>[0]>(
         makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/'), params: {} }).args,
       ),
     )
 
     etag = 'W/"bbbbbbbbbbbbbbbb"'
     const second = await loader(
-      unsafeCast<Parameters<typeof loader>[0]>(
+      testFixture<Parameters<typeof loader>[0]>(
         makeSayakaLoaderArgs({
           stub,
-          request: new Request('http://localhost/', { headers: { 'If-None-Match': loaderHeaders(first).ETag! } }),
+          request: new Request('http://localhost/', { headers: { 'If-None-Match': loaderHeaders(first).ETag } }),
           params: {},
         }).args,
       ),
@@ -133,7 +133,7 @@ describe('routes/home loader', () => {
 
     await expect(
       loader(
-        unsafeCast<Parameters<typeof loader>[0]>(
+        testFixture<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/page/1'), params: { num: '1' } }).args,
         ),
       ),
@@ -148,7 +148,7 @@ describe('routes/home loader', () => {
 
     const result = parseLoaderData(
       await loader(
-        unsafeCast<Parameters<typeof loader>[0]>(
+        testFixture<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/'), params: {} }).args,
         ),
       ),
@@ -176,7 +176,7 @@ describe('routes/home loader', () => {
 
     const result = parseLoaderData(
       await loader(
-        unsafeCast<Parameters<typeof loader>[0]>(
+        testFixture<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/page/2'), params: { num: '2' } }).args,
         ),
       ),
@@ -187,9 +187,9 @@ describe('routes/home loader', () => {
     const canonical = result.seo.find(
       (tag: unknown) => typeof tag === 'object' && tag !== null && 'tagName' in tag && tag.tagName === 'link',
     )
-    expect(unsafeCast<{ href: string }>(canonical).href).toContain('/page/2')
+    expect(testFixture<{ href: string }>(canonical).href).toContain('/page/2')
     const robots = result.seo.find((tag) => typeof tag === 'object' && tag !== null && 'name' in tag)
-    expect(unsafeCast<{ content: string }>(robots).content).toContain('noindex')
+    expect(testFixture<{ content: string }>(robots).content).toContain('noindex')
   })
 
   it('redirects /page/N to the last valid page when N overflows', async () => {
@@ -199,7 +199,7 @@ describe('routes/home loader', () => {
 
     await expect(
       loader(
-        unsafeCast<Parameters<typeof loader>[0]>(
+        testFixture<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/page/9999'), params: { num: '9999' } })
             .args,
         ),
@@ -213,7 +213,7 @@ describe('routes/home loader', () => {
     })
 
     await loader(
-      unsafeCast<Parameters<typeof loader>[0]>(
+      testFixture<Parameters<typeof loader>[0]>(
         makeSayakaLoaderArgs({
           stub,
           request: new Request('http://localhost/page/2', { headers: { 'If-None-Match': HOME_ETAG } }),
@@ -242,7 +242,7 @@ describe('routes/home loader — tail-merge guard', () => {
 
     await expect(
       loader(
-        unsafeCast<Parameters<typeof loader>[0]>(
+        testFixture<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/page/2'), params: { num: '2' } }).args,
         ),
       ),
@@ -260,7 +260,7 @@ describe('routes/home loader — tail-merge guard', () => {
 
     const result = parseLoaderData(
       await loader(
-        unsafeCast<Parameters<typeof loader>[0]>(
+        testFixture<Parameters<typeof loader>[0]>(
           makeSayakaLoaderArgs({ stub, request: new Request('http://localhost/'), params: {} }).args,
         ),
       ),

@@ -136,7 +136,7 @@ function maskStringLiterals(source: string): string {
   function scanQuoted(start: number, quote: string): number {
     let index = start + 1
     while (index < source.length) {
-      const char = source[index]!
+      const char = source[index]
       if (char === '\\') {
         index += 2
         continue
@@ -155,7 +155,7 @@ function maskStringLiterals(source: string): string {
     let index = start
     let depth = 0
     while (index < source.length) {
-      const char = source[index]!
+      const char = source[index]
       if (char === '{') {
         depth += 1
       } else if (char === '}') {
@@ -180,7 +180,7 @@ function maskStringLiterals(source: string): string {
     let chunkStart = start
     let index = start + 1
     while (index < source.length) {
-      const char = source[index]!
+      const char = source[index]
       if (char === '\\') {
         index += 2
         continue

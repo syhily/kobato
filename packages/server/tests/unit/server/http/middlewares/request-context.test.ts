@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
@@ -50,7 +50,7 @@ describe('requestContextMiddleware', () => {
       session.cacheCsrfToken('preset-token')
     }
     resolveSessionContext.mockImplementation(async () =>
-      unsafeCast<never>({ session, user, dirty: false, ...sessionCtx }),
+      testFixture<never>({ session, user, dirty: false, ...sessionCtx }),
     )
 
     const { createRequestContextMiddleware } = await import('@kobato/server/http/middlewares/request-context')
@@ -189,7 +189,7 @@ describe('requestContextMiddleware', () => {
     const setCookies = res.headers.getSetCookie()
     expect(setCookies.some((v) => v.startsWith('__session='))).toBe(false)
     expect(setCookies).toHaveLength(1)
-    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0]!)?.[1]
+    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0])?.[1]
     expect(minted).toBeDefined()
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(minted!))
   })
@@ -223,7 +223,7 @@ describe('requestContextMiddleware', () => {
     const setCookies = res.headers.getSetCookie()
     expect(setCookies.some((v) => v.startsWith('__session='))).toBe(false)
     expect(setCookies).toHaveLength(1)
-    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0]!)?.[1]
+    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0])?.[1]
     expect(minted).toBeDefined()
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(minted!))
   })
@@ -274,7 +274,7 @@ describe('requestContextMiddleware', () => {
     const res = await app.request('/', { headers: { Cookie: '__csrf=not-a-real-value' } })
     const setCookies = res.headers.getSetCookie()
     expect(setCookies).toHaveLength(1)
-    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0]!)?.[1]
+    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0])?.[1]
     expect(minted).toBeDefined()
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(minted!))
   })
@@ -286,7 +286,7 @@ describe('requestContextMiddleware', () => {
     expect(res.status).toBe(200)
     const setCookies = res.headers.getSetCookie()
     expect(setCookies).toHaveLength(1)
-    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0]!)?.[1]
+    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0])?.[1]
     expect(minted).toBeDefined()
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(minted!))
   })
@@ -300,7 +300,7 @@ describe('requestContextMiddleware', () => {
     const setCookies = res.headers.getSetCookie()
     expect(setCookies.some((v) => v.startsWith('__session='))).toBe(false)
     expect(setCookies).toHaveLength(1)
-    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0]!)?.[1]
+    const minted = /^__csrf=([a-f0-9]{64}); Path=\/; HttpOnly; SameSite=Lax$/.exec(setCookies[0])?.[1]
     expect(minted).toBeDefined()
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(minted!))
   })

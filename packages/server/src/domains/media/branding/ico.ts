@@ -31,7 +31,7 @@ export function encodeIco(images: Buffer[]): Buffer {
   const directory = Buffer.alloc(ICONDIRENTRY_SIZE * images.length)
   let offset = ICONDIR_HEADER_SIZE + directory.length
   images.forEach((png, index) => {
-    const { width, height } = dimensions[index]!
+    const { width, height } = dimensions[index]
     const base = index * ICONDIRENTRY_SIZE
     directory.writeUInt8(width % 256, base)
     directory.writeUInt8(height % 256, base + 1)

@@ -9,16 +9,26 @@ import type { CardDeclaration } from '@kobato/document/nodes/cards/card-declarat
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { narrowWith } from '@kobato/api/floor/utils/type-guards'
 import { getTransientPropPrivateName } from '@kobato/document/nodes/base/card-specs'
 import { ensureLexicalNodeOwnMethods } from '@kobato/document/nodes/base/ensure-node-own-methods'
 import { defineFieldAccessor } from '@kobato/document/nodes/base/generate-decorator-node'
 import { decorateCardNode } from '@kobato/document/nodes/card-decorate-slot'
 
+function isCardClass(value: object): boolean {
+  return (
+    'prototype' in value &&
+    'getType' in value &&
+    typeof value.getType === 'function' &&
+    'clone' in value &&
+    typeof value.clone === 'function'
+  )
+}
+
 export type CardNodeClass<TNode extends LexicalNode, D = unknown> = {
   [k in keyof typeof LexicalNode]: (typeof LexicalNode)[k]
 } & {
-  new (...args: any[]): TNode & { decorate(): ReactNode } & CardSpecFieldMap<D> &
+  new (...args: unknown[]): TNode & { decorate(): ReactNode } & CardSpecFieldMap<D> &
     CardSpecAccessorMap<D> & {
       getDataset(): Record<string, unknown>
     }
@@ -40,8 +50,8 @@ export type CardAssemblyDeclaration = Pick<
 export function assembleCardNode<
   TNode extends LexicalNode,
   D extends CardAssemblyDeclaration = CardAssemblyDeclaration,
->(declaration: D & { baseNode: new (...args: any[]) => TNode }): CardNodeClass<TNode, D> {
-  const baseNode: new (...args: any[]) => LexicalNode = declaration.baseNode
+>(declaration: D & { baseNode: new (...args: never[]) => TNode }): CardNodeClass<TNode, D> {
+  const baseNode: new (...args: never[]) => LexicalNode = declaration.baseNode
   class AssembledCardNode extends baseNode {
     static nestedEditors = declaration.nestedEditors
     static transientProps = declaration.transientProps
@@ -62,7 +72,11 @@ export function assembleCardNode<
 
   ensureLexicalNodeOwnMethods(AssembledCardNode)
 
-  return unsafeCast<CardNodeClass<TNode, D>>(AssembledCardNode)
+  const candidate: unknown = AssembledCardNode
+  if (!narrowWith<CardNodeClass<TNode, D>>(candidate, isCardClass)) {
+    throw new Error('assembled card node failed class shape validation')
+  }
+  return candidate
 }
 
 // oxlint-disable-next-line no-var
@@ -71,11 +85,15 @@ var assembledCardNodeCache: WeakMap<object, CardNodeClass<LexicalNode>> | undefi
 export function assembleCardNodeOnce<
   TNode extends LexicalNode,
   D extends CardAssemblyDeclaration = CardAssemblyDeclaration,
->(declaration: D & { baseNode: new (...args: any[]) => TNode }): CardNodeClass<TNode, D> {
+>(declaration: D & { baseNode: new (...args: never[]) => TNode }): CardNodeClass<TNode, D> {
   assembledCardNodeCache ??= new WeakMap()
   const cached = assembledCardNodeCache.get(declaration)
   if (cached) {
-    return unsafeCast<CardNodeClass<TNode, D>>(cached)
+    const cachedCandidate: unknown = cached
+    if (!narrowWith<CardNodeClass<TNode, D>>(cachedCandidate, isCardClass)) {
+      throw new Error('cached card node failed class shape validation')
+    }
+    return cachedCandidate
   }
   const assembled = assembleCardNode(declaration)
   assembledCardNodeCache.set(declaration, assembled)

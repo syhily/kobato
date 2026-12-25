@@ -30,7 +30,7 @@ export async function backfillCommentMarkdown(db: Database, log: Logger): Promis
           converted += 1
         }
       }
-      afterId = page[page.length - 1]!.id
+      afterId = page[page.length - 1].id
       if (page.length < BACKFILL_PAGE_SIZE) {
         break
       }

@@ -53,7 +53,7 @@ async function seedPublishedPost(slug: string): Promise<{ postId: number; revisi
     .insert(contentTable)
     .values({ type: 'post', ownerId: 0, revisionNo: 1, status: 'published', body: VALID_BODY, bodyText: 'hi' })
     .returning({ id: contentTable.id })
-  const revisionId = contentRows[0]!.id
+  const revisionId = contentRows[0].id
   const postRows = await db
     .insert(postMetaTable)
     .values({
@@ -65,7 +65,7 @@ async function seedPublishedPost(slug: string): Promise<{ postId: number; revisi
       firstPublishedAt: new Date('2026-01-01'),
     })
     .returning({ id: postMetaTable.id })
-  const postId = postRows[0]!.id
+  const postId = postRows[0].id
   await db.update(contentTable).set({ ownerId: postId }).where(eq(contentTable.id, revisionId))
   await db.insert(slugRegistry).values({ slug, entityType: 'post', entityId: postId })
   return { postId, revisionId }
@@ -91,7 +91,7 @@ describe('posts/descriptor — createPostMeta', () => {
     expect(meta[0]?.authorId).toBe(1)
     const registry = await db.select().from(slugRegistry).where(eq(slugRegistry.slug, 'hello'))
     expect(registry[0]?.entityType).toBe('post')
-    expect(registry[0]?.entityId).toBe(meta[0]!.id)
+    expect(registry[0]?.entityId).toBe(meta[0].id)
   })
 
   it('creates a post on behalf of a non-admin viewer', async () => {
@@ -99,7 +99,7 @@ describe('posts/descriptor — createPostMeta', () => {
 
     const meta = await db.select().from(postMetaTable).where(eq(postMetaTable.slug, 'hello'))
     expect(meta[0]?.authorId).toBe(2)
-    expect(dto.id).toBe(String(meta[0]!.id))
+    expect(dto.id).toBe(String(meta[0].id))
   })
 
   it('throws CONFLICT when another post already owns the slug', async () => {
@@ -115,7 +115,7 @@ describe('posts/descriptor — createPostMeta', () => {
 
   it('throws CONFLICT when a page already holds the slug in the registry', async () => {
     const pageRows = await db.insert(pageTable).values({ slug: 'cross', title: 'Page cross' }).returning()
-    await db.insert(slugRegistry).values({ slug: 'cross', entityType: 'page', entityId: pageRows[0]!.id })
+    await db.insert(slugRegistry).values({ slug: 'cross', entityType: 'page', entityId: pageRows[0].id })
 
     await expect(createPostMeta(db, { slug: 'cross', title: 'Cross' }, 1, ADMIN_ACTOR)).rejects.toMatchObject({
       code: 'CONFLICT',
@@ -234,10 +234,10 @@ describe('posts/descriptor — updatePostMeta', () => {
     expect(meta[0]?.publishedAt.getTime()).toBeLessThanOrEqual(Date.now())
     expect(
       isLive({
-        deletedAt: meta[0]!.deletedAt,
-        published: meta[0]!.published,
-        publishedRevisionId: meta[0]!.publishedRevisionId,
-        publishedAt: meta[0]!.publishedAt,
+        deletedAt: meta[0].deletedAt,
+        published: meta[0].published,
+        publishedRevisionId: meta[0].publishedRevisionId,
+        publishedAt: meta[0].publishedAt,
       }),
     ).toBe(false)
   })
@@ -304,8 +304,8 @@ describe('posts/descriptor — unpublishPostMeta', () => {
     expect(invalidateContentMock).not.toHaveBeenCalled()
     expect(removePostSearchIndexMock).not.toHaveBeenCalled()
     expect(result.dto).toEqual(
-      toAdminPostDto(meta[0]!, {
-        tags: await findTagNamesByPostId(db, meta[0]!.id),
+      toAdminPostDto(meta[0], {
+        tags: await findTagNamesByPostId(db, meta[0].id),
         categoryName: result.dto.category,
       }),
     )
@@ -385,7 +385,7 @@ describe('posts/descriptor — restorePostMeta', () => {
     const { postId } = await seedPublishedPost('hello')
     await deletePostMeta(db, postId, ADMIN_ACTOR)
     const pageRows = await db.insert(pageTable).values({ slug: 'hello', title: 'Page hello' }).returning()
-    await db.insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0]!.id })
+    await db.insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0].id })
 
     const result = await restorePostMeta(db, postId, ADMIN_ACTOR)
 
@@ -402,7 +402,7 @@ describe('posts/descriptor — restorePostMeta', () => {
     const { postId } = await seedPublishedPost('hello')
     await deletePostMeta(db, postId, ADMIN_ACTOR)
     const pageRows = await db.insert(pageTable).values({ slug: 'hello', title: 'Page hello' }).returning()
-    await db.insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0]!.id })
+    await db.insert(slugRegistry).values({ slug: 'hello', entityType: 'page', entityId: pageRows[0].id })
     indexPostFromRevisionMock.mockRejectedValueOnce(new Error('embedding down'))
 
     const result = await restorePostMeta(db, postId, ADMIN_ACTOR)

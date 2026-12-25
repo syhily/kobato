@@ -1,6 +1,6 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,7 +9,7 @@ import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { clientLoader } from '@/root'
 
 function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): ContentBootstrapOutput {
-  return unsafeCast<ContentBootstrapOutput>({
+  return testFixture<ContentBootstrapOutput>({
     admin: false,
     currentUser: null,
     blogSettings: null,
@@ -26,7 +26,7 @@ function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): Content
 type RootClientLoaderArgs = Parameters<typeof clientLoader>[0]
 
 function loaderArgs(path: string): RootClientLoaderArgs {
-  return unsafeCast<RootClientLoaderArgs>({
+  return testFixture<RootClientLoaderArgs>({
     request: new Request(`http://localhost${path}`),
     params: {},
     context: undefined,
@@ -63,13 +63,13 @@ describe('root clientLoader', () => {
 
     await expect(clientLoader(loaderArgs('/admin/signin'))).rejects.toMatchObject({
       status: 303,
-      headers: { get: unsafeCast<() => unknown>(expect.any(Function)) },
+      headers: { get: testFixture<() => unknown>(expect.any(Function)) },
     })
     try {
       await clientLoader(loaderArgs('/admin/signin'))
     } catch (error) {
-      expect(unsafeCast<Response>(error).status).toBe(303)
-      expect(unsafeCast<Response>(error).headers.get('Location')).toBe('/admin/setup')
+      expect(testFixture<Response>(error).status).toBe(303)
+      expect(testFixture<Response>(error).headers.get('Location')).toBe('/admin/setup')
     }
   })
 

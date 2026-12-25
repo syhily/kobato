@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { isSafeMediaUrl, isSafeUrl } from '@kobato/document/nodes/base/utils/is-safe-url'
 import { describe, expect, it } from 'vitest'
 
@@ -56,9 +56,9 @@ describe('isSafeUrl', () => {
   })
 
   it('rejects non-string values', () => {
-    expect(isSafeUrl(unsafeCast<string>(null))).toBe(false)
-    expect(isSafeUrl(unsafeCast<string>(undefined))).toBe(false)
-    expect(isSafeUrl(unsafeCast<string>(123))).toBe(false)
+    expect(isSafeUrl(testFixture<string>(null))).toBe(false)
+    expect(isSafeUrl(testFixture<string>(undefined))).toBe(false)
+    expect(isSafeUrl(testFixture<string>(123))).toBe(false)
   })
 })
 
@@ -110,8 +110,8 @@ describe('isSafeMediaUrl', () => {
   })
 
   it('rejects non-string values', () => {
-    expect(isSafeMediaUrl(unsafeCast<string>(null))).toBe(false)
-    expect(isSafeMediaUrl(unsafeCast<string>(undefined))).toBe(false)
-    expect(isSafeMediaUrl(unsafeCast<string>(123))).toBe(false)
+    expect(isSafeMediaUrl(testFixture<string>(null))).toBe(false)
+    expect(isSafeMediaUrl(testFixture<string>(undefined))).toBe(false)
+    expect(isSafeMediaUrl(testFixture<string>(123))).toBe(false)
   })
 })

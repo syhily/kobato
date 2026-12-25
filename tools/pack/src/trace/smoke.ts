@@ -7,7 +7,6 @@ import {
   type observabilityTestConnectionOutputSchema,
 } from '@kobato/api/contracts/admin/observability'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
 import { SuiteClient, type StagedPost } from '@kobato/pack/instance/client/http'
 import {
@@ -562,9 +561,19 @@ async function uploadLargeImage(page: Page, adminOrigin: string, jpeg: Buffer): 
     { timeout: 90_000 },
   )
   await page.evaluate(async (resumablePath: string) => {
-    const resumable = unsafeCast<typeof import('@kobato/sdk/browser/resumable-upload')>(
-      await import('/@fs' + resumablePath),
-    )
+    type ResumableModule = typeof import('@kobato/sdk/browser/resumable-upload')
+    const mod: unknown = await import('/@fs' + resumablePath)
+    const isResumableModule = (candidate: unknown): candidate is ResumableModule =>
+      typeof candidate === 'object' &&
+      candidate !== null &&
+      'listPendingResumableUploads' in candidate &&
+      typeof candidate.listPendingResumableUploads === 'function' &&
+      'discardResumableUpload' in candidate &&
+      typeof candidate.discardResumableUpload === 'function'
+    if (!isResumableModule(mod)) {
+      throw new Error('resumable-upload module missing expected exports')
+    }
+    const resumable: ResumableModule = mod
     const pending = resumable.listPendingResumableUploads({ scope: 'admin', key: 'trace-smoke:image' })
     for (const record of pending) {
       await resumable.discardResumableUpload(record)
@@ -689,7 +698,7 @@ async function measureServerRequests(origin: string, samples: number): Promise<n
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b)
   const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 0 ? (sorted[middle - 1]! + sorted[middle]!) / 2 : sorted[middle]!
+  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
 }
 
 function assertAllPositive(values: number[], label: string): void {
@@ -1023,7 +1032,7 @@ async function main(): Promise<void> {
         tokenMatch !== null,
         `the document carried no root csrfToken (${new Set(html.match(/[0-9a-f]{64}/g) ?? []).size} 64-hex candidates)`,
       )
-      const csrfToken = tokenMatch[1]!
+      const csrfToken = tokenMatch[1]
       const rpcStatus = await page.evaluate(async (token: string) => {
         const res = await fetch('/rpc/public/content/bootstrap', {
           method: 'POST',
@@ -1557,7 +1566,7 @@ async function main(): Promise<void> {
           (result) => result.length > 0,
         )
         assert(rows.length === 1, `expected one probe row, found ${rows.length}`)
-        const row = rows[0]!
+        const row = rows[0]
         assert(!('unknown_secret_field' in row), 'unknown_secret_field survived')
         assert(!('context_free_form' in row), 'context_free_form survived')
         assert(!('ip' in row), 'ip survived')

@@ -106,7 +106,7 @@ async function seedAdmin(target: Database = db): Promise<number> {
       role: 'admin',
     })
     .returning({ id: userTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function makePasswordRequiredError(dir: string): Promise<Error> {
@@ -302,9 +302,9 @@ describe('account.setup.restore', () => {
     )
     expect(result).toEqual({ accepted: true })
     expect(mockRestoreFromStagedBackup).toHaveBeenCalledOnce()
-    const staged = mockRestoreFromStagedBackup.mock.calls[0]![0]
+    const staged = mockRestoreFromStagedBackup.mock.calls[0][0]
     expect(staged.dir).toEqual(expect.any(String))
-    expect(mockRestoreFromStagedBackup.mock.calls[0]![1]).toBe('test.db.tar.gz')
+    expect(mockRestoreFromStagedBackup.mock.calls[0][1]).toBe('test.db.tar.gz')
     expect(mockRecordAuditEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'setup_restored',

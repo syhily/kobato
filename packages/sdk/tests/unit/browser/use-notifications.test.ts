@@ -1,6 +1,6 @@
 import type { MockInstance } from 'vitest'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { patchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import {
@@ -46,7 +46,7 @@ describe('browser/use-notifications read-state cache patch', () => {
   })
 
   it('never throws when a cached page set has an unexpected shape', () => {
-    client.setQueryData(notificationListKey('all'), unsafeCast<never>('not pages'))
+    client.setQueryData(notificationListKey('all'), testFixture<never>('not pages'))
 
     expect(() => patchNotificationReadState(client, ['1'], true, 1)).not.toThrow()
     expect(invalidate).toHaveBeenCalledWith({ queryKey: orpcQuery.account.notifications.key() })

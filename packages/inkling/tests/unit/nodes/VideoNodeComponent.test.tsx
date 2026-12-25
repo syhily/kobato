@@ -1,6 +1,6 @@
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/document/nodes/VideoNode'
 import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
@@ -15,7 +15,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedF
 const ink_utils_extract_video_metadata = await import('@kobato/inkling/utils/extract-video-metadata')
 const extractVideoMetadata = vi
   .spyOn(ink_utils_extract_video_metadata, 'default')
-  .mockImplementation(unsafeCast<typeof ink_utils_extract_video_metadata.default>(vi.fn()))
+  .mockImplementation(testFixture<typeof ink_utils_extract_video_metadata.default>(vi.fn()))
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -56,12 +56,12 @@ function addVideoNode(editor: LexicalEditor, loop: boolean) {
 }
 
 function readLoop(editor: LexicalEditor, nodeKey: NodeKey) {
-  return editor.getEditorState().read(() => unsafeCast<VideoNodeInstance | null>($getNodeByKey(nodeKey))?.loop)
+  return editor.getEditorState().read(() => testFixture<VideoNodeInstance | null>($getNodeByKey(nodeKey))?.loop)
 }
 
 function readVideoFields(editor: LexicalEditor, nodeKey: NodeKey) {
   return editor.getEditorState().read(() => {
-    const node = unsafeCast<VideoNodeInstance | null>($getNodeByKey(nodeKey))
+    const node = testFixture<VideoNodeInstance | null>($getNodeByKey(nodeKey))
     if (!node) {
       return null
     }

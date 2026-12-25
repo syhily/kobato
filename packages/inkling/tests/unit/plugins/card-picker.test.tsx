@@ -1,7 +1,7 @@
 import type { CardPickerRenderProps } from '@kobato/document/nodes/cards/host-card-registry'
 import type { CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { AudioNode } from '@kobato/document/nodes/AudioNode'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { resolveCardInsertCommand } from '@kobato/document/nodes/cards/card-commands'
@@ -158,7 +158,7 @@ describe('CardPickerHostPlugin', () => {
     expect(renderProps).toMatchObject({ nodeKey, fromInsert: false })
     expect(typeof renderProps?.close).toBe('function')
 
-    const close = unsafeCast<() => void>(pickerRender.mock.calls[0]?.[0].close)
+    const close = testFixture<() => void>(pickerRender.mock.calls[0]?.[0].close)
     act(() => close())
     expect(kit.cardPickerStore.getState().request).toBeNull()
     expect(screen.queryByTestId('picker-dialog')).toBeNull()
@@ -366,7 +366,7 @@ describe('the picker host mount gate', () => {
   it('mounts only on non-nested, editable surfaces', () => {
     const entry = CORE_PLUGINS.find((plugin) => plugin.key === 'card-picker-host')
     expect(entry?.when).toBeDefined()
-    const scope = unsafeCast<CorePluginScope>({ isNested: false, readOnly: false })
+    const scope = testFixture<CorePluginScope>({ isNested: false, readOnly: false })
     expect(entry?.when?.(scope)).toBe(true)
     expect(entry?.when?.({ ...scope, readOnly: true })).toBe(false)
     expect(entry?.when?.({ ...scope, isNested: true })).toBe(false)

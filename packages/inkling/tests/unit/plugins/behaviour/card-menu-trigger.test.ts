@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import {
   isSlashTriggerPress,
@@ -85,7 +85,7 @@ function mockNativeSelection(
   const resolvedFocusNode = focusNode ?? anchorNode
   const resolvedFocusOffset = focusOffset ?? anchorOffset
   return vi.spyOn(window, 'getSelection').mockReturnValue(
-    unsafeCast<Selection>({
+    testFixture<Selection>({
       anchorNode,
       focusNode: resolvedFocusNode,
       anchorOffset,
@@ -111,7 +111,7 @@ const slashPress = (overrides: Partial<SlashPressEvent> = {}): SlashPressEvent =
 
 function stubElementFromPoint(element: Element | null) {
   const mock = vi.fn(() => element)
-  unsafeCast<{ elementFromPoint: (x: number, y: number) => Element | null }>(document).elementFromPoint = mock
+  testFixture<{ elementFromPoint: (x: number, y: number) => Element | null }>(document).elementFromPoint = mock
   return mock
 }
 

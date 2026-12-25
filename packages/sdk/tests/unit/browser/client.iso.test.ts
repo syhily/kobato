@@ -1,9 +1,9 @@
 import type { KobatoClientOptions } from '@kobato/api/client/create-client'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const lastOptions = { current: unsafeCast<KobatoClientOptions | null>(null) }
+const lastOptions = { current: testFixture<KobatoClientOptions | null>(null) }
 
 function createKobatoClientMock(options: KobatoClientOptions) {
   lastOptions.current = options
@@ -15,7 +15,7 @@ vi.mock('@kobato/api/client/create-client', () => ({
 }))
 
 function assembledHeaders(): Record<string, string> {
-  return unsafeCast<() => Record<string, string>>(lastOptions.current!.getHeaders)()
+  return testFixture<() => Record<string, string>>(lastOptions.current!.getHeaders)()
 }
 
 describe('browser/client', () => {
@@ -45,17 +45,17 @@ describe('browser/client', () => {
     vi.stubGlobal('location', undefined)
     try {
       await import('@kobato/sdk/browser/client')
-      expect(unsafeCast<() => string>(lastOptions.current!.url)()).toBe('http://localhost/rpc')
+      expect(testFixture<() => string>(lastOptions.current!.url)()).toBe('http://localhost/rpc')
     } finally {
       vi.unstubAllGlobals()
     }
   })
 
   it('url uses globalThis.location.origin when available', async () => {
-    vi.stubGlobal('location', unsafeCast<Location>({ origin: 'https://example.com' }))
+    vi.stubGlobal('location', testFixture<Location>({ origin: 'https://example.com' }))
     try {
       await import('@kobato/sdk/browser/client')
-      expect(unsafeCast<() => string>(lastOptions.current!.url)()).toBe('https://example.com/rpc')
+      expect(testFixture<() => string>(lastOptions.current!.url)()).toBe('https://example.com/rpc')
     } finally {
       vi.unstubAllGlobals()
     }

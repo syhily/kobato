@@ -1,7 +1,7 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { MetaRowBase } from '@kobato/server/domains/publishing/meta-fields'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ const { readHeadings, readRevisionProjection, toAdminMetaDto, toAdminRevisionDto
 
 function revisionRow(overrides: Partial<ContentRow>): ContentRow {
   const now = overrides.createdAt ?? new Date('2026-05-01T00:00:00.000Z')
-  return unsafeCast<ContentRow>({
+  return testFixture<ContentRow>({
     body: [],
     bodyHtml: null,
     bodyHtmlFeed: null,
@@ -154,13 +154,13 @@ describe('content/projection — toAdminRevisionDto', () => {
 
   it('throws on malformed body so the editor never hydrates with garbage', () => {
     expect(() =>
-      toAdminRevisionDto(revisionRow({ body: unsafeCast<ContentRow['body']>({ root: { type: 'root' } }) })),
+      toAdminRevisionDto(revisionRow({ body: testFixture<ContentRow['body']>({ root: { type: 'root' } }) })),
     ).toThrow()
   })
 
   it('coalesces unknown statuses to draft (defensive)', () => {
     const dto = toAdminRevisionDto(
-      revisionRow({ status: unsafeCast<ContentRow['status']>('somethingElse'), body: emptyLexicalBody() }),
+      revisionRow({ status: testFixture<ContentRow['status']>('somethingElse'), body: emptyLexicalBody() }),
     )
     expect(dto.status).toBe('draft')
   })

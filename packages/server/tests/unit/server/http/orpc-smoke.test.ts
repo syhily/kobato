@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ORPCError, os } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, it } from 'vitest'
@@ -79,7 +79,7 @@ describe('oRPC smoke', () => {
     const { matched, response } = await call(handler, '/public/echo', { msg: 'hi' }, makeCtx())
     expect(matched).toBe(true)
     expect(response?.status).toBe(200)
-    const body = unsafeCast<{ json: { echoed: string } }>(await response?.json())
+    const body = testFixture<{ json: { echoed: string } }>(await response?.json())
     expect(body.json.echoed).toBe('hi')
   })
 
@@ -93,7 +93,7 @@ describe('oRPC smoke', () => {
     const { matched, response } = await call(handler, '/account/me', {}, makeCtx('visitor'))
     expect(matched).toBe(true)
     expect(response?.status).toBe(200)
-    const body = unsafeCast<{ json: { role: string } }>(await response?.json())
+    const body = testFixture<{ json: { role: string } }>(await response?.json())
     expect(body.json.role).toBe('visitor')
   })
 

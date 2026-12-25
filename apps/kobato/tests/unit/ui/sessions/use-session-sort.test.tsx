@@ -61,7 +61,7 @@ describe('ui/admin/sessions/useSessionSort', () => {
     const next: SessionSortState = { field: 'lastActive', direction: 'desc' }
     setSort(next)
     expect(mock.setSearchParams).toHaveBeenCalledTimes(1)
-    const [params] = mock.setSearchParams.mock.calls[0]!
+    const [params] = mock.setSearchParams.mock.calls[0]
     expect(params).toBeInstanceOf(URLSearchParams)
     expect(params.get('sort')).toBeNull()
   })
@@ -70,7 +70,7 @@ describe('ui/admin/sessions/useSessionSort', () => {
     const { setSort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
     const next: SessionSortState = { field: 'lastActive', direction: 'asc' }
     setSort(next)
-    const [params] = mock.setSearchParams.mock.calls[0]!
+    const [params] = mock.setSearchParams.mock.calls[0]
     expect(params.get('sort')).toBe('-lastActive')
   })
 
@@ -78,7 +78,7 @@ describe('ui/admin/sessions/useSessionSort', () => {
     const { setSort } = renderHook(() => useSessionSort({ sortOptions: SESSION_SORT_OPTIONS }))
     const next: SessionSortState = { field: 'userName', direction: 'asc' }
     setSort(next)
-    const [params] = mock.setSearchParams.mock.calls[0]!
+    const [params] = mock.setSearchParams.mock.calls[0]
     expect(params.get('sort')).toBe('userName')
   })
 

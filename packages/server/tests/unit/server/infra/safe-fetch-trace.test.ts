@@ -2,7 +2,7 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 import type { Mock } from 'vitest'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { resetTraceFacade } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
@@ -15,7 +15,7 @@ vi.mock('node:dns/promises', () => ({
   lookup: vi.fn(async () => [{ address: '93.184.216.34', family: 4 }]),
 }))
 
-const lookupMock = unsafeCast<Mock<(hostname: string, options?: unknown) => Promise<unknown>>>(lookup)
+const lookupMock = testFixture<Mock<(hostname: string, options?: unknown) => Promise<unknown>>>(lookup)
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',
@@ -83,16 +83,16 @@ describe('trace outbound — safeFetch boundary', () => {
 
     expect(result.ok).toBe(true)
     const [span] = spans
-    expect(span!.name).toBe('http.client')
-    expect(span!.kind).toBe(SpanKind.CLIENT)
-    expect(span!.attributes).toEqual({
+    expect(span.name).toBe('http.client')
+    expect(span.kind).toBe(SpanKind.CLIENT)
+    expect(span.attributes).toEqual({
       'http.request.method': 'GET',
       'http.client.operation': 'og.cover',
       'http.response.status_code': 200,
     })
-    expect(span!.status.code).toBe(SpanStatusCode.OK)
+    expect(span.status.code).toBe(SpanStatusCode.OK)
 
-    const serialized = JSON.stringify(span!.attributes)
+    const serialized = JSON.stringify(span.attributes)
     expect(serialized).not.toContain('cdn.example.com')
     expect(serialized).not.toContain('secret.png')
     expect(serialized).not.toContain('hunter2')
@@ -108,17 +108,17 @@ describe('trace outbound — safeFetch boundary', () => {
 
     expect(result).toMatchObject({ ok: false, reason: 'http-error', status: 404 })
     const [span] = spans
-    expect(span!.status.code).toBe(SpanStatusCode.ERROR)
-    expect(span!.attributes['http.response.status_code']).toBe(404)
-    expect(span!.attributes['error.category']).toBe('http_client_http_error')
-    expect(Object.keys(span!.attributes).sort()).toEqual([
+    expect(span.status.code).toBe(SpanStatusCode.ERROR)
+    expect(span.attributes['http.response.status_code']).toBe(404)
+    expect(span.attributes['error.category']).toBe('http_client_http_error')
+    expect(Object.keys(span.attributes).sort()).toEqual([
       'error.category',
       'http.client.operation',
       'http.request.method',
       'http.response.status_code',
     ])
-    expect(JSON.stringify(span!.attributes)).not.toContain('cdn.example.com')
-    expect(JSON.stringify(span!.attributes)).not.toContain('hunter2')
+    expect(JSON.stringify(span.attributes)).not.toContain('cdn.example.com')
+    expect(JSON.stringify(span.attributes)).not.toContain('hunter2')
   })
 
   it('falls back to the fixed unspecified operation and keeps GET for a validation failure', async () => {
@@ -127,8 +127,8 @@ describe('trace outbound — safeFetch boundary', () => {
 
     expect(result).toMatchObject({ ok: false, reason: 'bad-protocol' })
     const [span] = spans
-    expect(span!.attributes['http.client.operation']).toBe('unspecified')
-    expect(span!.attributes['error.category']).toBe('http_client_bad_protocol')
-    expect(span!.attributes['http.request.method']).toBe('GET')
+    expect(span.attributes['http.client.operation']).toBe('unspecified')
+    expect(span.attributes['error.category']).toBe('http_client_bad_protocol')
+    expect(span.attributes['http.request.method']).toBe('GET')
   })
 })

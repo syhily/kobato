@@ -39,13 +39,13 @@ async function seedPost(opts: {
       visible: true,
     })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   if (opts.withRevision ?? true) {
     const revisions = await db
       .insert(contentTable)
       .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: [] })
       .returning({ id: contentTable.id })
-    await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+    await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
   }
   return postId
 }
@@ -67,7 +67,7 @@ async function seedPage(opts: {
       firstPublishedAt: new Date('2024-01-01'),
     })
     .returning({ id: pageTable.id })
-  const pageId = rows[0]!.id
+  const pageId = rows[0].id
   if (opts.published ?? true) {
     const revisions = await db
       .insert(contentTable)
@@ -79,7 +79,7 @@ async function seedPage(opts: {
         body: opts.body ?? lexicalBodyWith([]),
       })
       .returning({ id: contentTable.id })
-    await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+    await db.update(pageTable).set({ publishedRevisionId: revisions[0].id }).where(eq(pageTable.id, pageId))
   }
   if (opts.draftBody !== undefined) {
     await db.insert(contentTable).values({

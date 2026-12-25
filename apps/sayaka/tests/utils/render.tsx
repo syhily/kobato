@@ -101,7 +101,7 @@ export async function prerenderToHtml(element: ReactNode): Promise<string> {
   )
   const chunks: Buffer[] = []
   for await (const chunk of prelude) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer))
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk)
   }
   return Buffer.concat(chunks).toString('utf8')
 }
@@ -124,7 +124,7 @@ export async function prerenderInRouter(node: ReactNode, initialPath: string = '
   )
   const chunks: Buffer[] = []
   for await (const chunk of prelude) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : (chunk as Buffer))
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk)
   }
   return Buffer.concat(chunks).toString('utf8')
 }

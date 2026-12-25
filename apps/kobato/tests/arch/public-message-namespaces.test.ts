@@ -44,7 +44,7 @@ function collectPublicGraph(): ReadonlyMap<string, string> {
 function referencedMessageKeys(source: string): string[] {
   const keys: string[] = []
   for (const match of source.matchAll(/'([^'\n]+)'/g)) {
-    const candidate = match[1]!
+    const candidate = match[1]
     if (CATALOG_KEYS.has(candidate)) {
       keys.push(candidate)
     }

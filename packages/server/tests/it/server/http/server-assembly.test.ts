@@ -4,8 +4,8 @@ import type { AddressInfo } from 'node:net'
 
 import { serve } from '@hono/node-server'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/identity/csrf'
@@ -93,7 +93,7 @@ async function seedAdminSession(): Promise<{ cookie: string; userId: number }> {
     db,
     createSession(crypto.randomUUID(), {
       user: {
-        id: String(admin!.id),
+        id: String(admin.id),
         name: 'Admin',
         email: 'admin@example.com',
         website: null,
@@ -101,7 +101,7 @@ async function seedAdminSession(): Promise<{ cookie: string; userId: number }> {
       },
     }),
   )
-  return { cookie: setCookie.split(';')[0]!, userId: admin!.id }
+  return { cookie: setCookie.split(';')[0], userId: admin.id }
 }
 
 describe('createKobatoServerClient over a real loopback perimeter', () => {
@@ -114,7 +114,7 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
     expect(boot.currentUser).toBeNull()
     const csrfCookies = responseHeaders.getSetCookie().filter((cookie) => cookie.startsWith('__csrf='))
     expect(csrfCookies).toHaveLength(1)
-    const cookieValue = csrfCookies[0]!.split(';')[0]!.slice('__csrf='.length)
+    const cookieValue = csrfCookies[0].split(';')[0].slice('__csrf='.length)
     expect(cookieValue).toMatch(/^[a-f0-9]{64}$/)
     expect(boot.csrfToken).toBe(deriveStatelessCsrfToken(cookieValue))
   })
@@ -171,7 +171,7 @@ describe('createKobatoServerClient — the TimeoutLinkPlugin deadline over a rea
       res.write('{"json":')
     })
     const port = await new Promise<number>((resolve) =>
-      stalled.listen(0, '127.0.0.1', () => resolve(unsafeCast<AddressInfo>(stalled.address()).port)),
+      stalled.listen(0, '127.0.0.1', () => resolve(testFixture<AddressInfo>(stalled.address()).port)),
     )
     try {
       const { client } = createKobatoServerClient({

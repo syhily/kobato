@@ -1,8 +1,8 @@
 import type { ServerType } from '@hono/node-server'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { tusResponseMiddleware } from '@kobato/server/http/middlewares/tus-response'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { capturedLogs, clearCapturedLogs } from '@kobato/server/infra/logger'
@@ -67,7 +67,7 @@ interface WireAnswer {
 }
 
 function wireHeaders(res: http.IncomingMessage): Record<string, string | string[] | undefined> {
-  return unsafeCast<Record<string, string | string[] | undefined>>(res.headers)
+  return testFixture<Record<string, string | string[] | undefined>>(res.headers)
 }
 
 function tusAuth(): Promise<Record<string, string>> {
@@ -240,7 +240,7 @@ function connectionsOf(target: ServerType): Promise<number> {
 }
 
 function bundleWithLimit(maxRequestBodySize: number): BlogSettingsBundle {
-  return unsafeCast<BlogSettingsBundle>({
+  return testFixture<BlogSettingsBundle>({
     ...TEST_BLOG_SETTINGS_BUNDLE,
     limits: { ...TEST_BLOG_SETTINGS_BUNDLE.limits, maxRequestBodySize },
   })
@@ -307,7 +307,7 @@ describe('tus wire — chunk and body-limit matrix over a real listener', () => 
         )
         expect(overChunked.status).toBe(413)
         expect(overChunked.headers['tus-resumable']).toBe('1.0.0')
-        const overChunkedBody = unsafeCast<{
+        const overChunkedBody = testFixture<{
           json: { code: string; data: { descriptor: { messageKey: string } } }
         }>(JSON.parse(overChunked.body))
         expect(overChunkedBody.json.code).toBe('PAYLOAD_TOO_LARGE')
@@ -324,7 +324,7 @@ describe('tus wire — chunk and body-limit matrix over a real listener', () => 
         )
         expect(overLength.status).toBe(413)
         expect(overLength.headers['tus-resumable']).toBe('1.0.0')
-        const overLengthBody = unsafeCast<{
+        const overLengthBody = testFixture<{
           json: { code: string; data: { descriptor: { messageKey: string } } }
         }>(JSON.parse(overLength.body))
         expect(overLengthBody.json.code).toBe('PAYLOAD_TOO_LARGE')

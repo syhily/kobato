@@ -1,6 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { runAnalyticsBlobMigrationAtBoot } from '@kobato/db/duckdb/blob-migration'
 import { openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { defaultAnalyticsMigrationsFolder } from '@kobato/db/duckdb/migrate'
@@ -95,7 +95,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     const objects = rows.getRowObjects()
     expect(objects).toHaveLength(2)
 
-    const site = objects[0]!
+    const site = objects[0]
     expect(site.index1).toBe('')
     expect(site.is_bot).toBe(true)
     expect(site.blob1).toBe('/')
@@ -104,7 +104,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     expect(site.double1).toBeNull()
     expect(Number(site.ms)).toBe(1768000060000)
 
-    const post = objects[1]!
+    const post = objects[1]
     expect(post.index1).toBe('post:42')
     expect(post.is_bot).toBe(false)
     expect(post.blob2).toBe('https://google.com/')
@@ -121,7 +121,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
 
     const flag = findSettingByScope(db, 'system.analytics-blob-migration')
     expect(flag).not.toBeNull()
-    expect(unsafeCast<{ migratedRows: number }>(flag!.data).migratedRows).toBe(2)
+    expect(testFixture<{ migratedRows: number }>(flag!.data).migratedRows).toBe(2)
   })
 
   it('keeps live events written between a failed run and its retry', async () => {
@@ -136,7 +136,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
       join(defaultAnalyticsMigrationsFolder(), '20261123020640_initial_analytics_schema', 'migration.sql'),
       'utf8',
     )
-    await handle.writer.run(baseline.split('--> statement-breakpoint')[0]!)
+    await handle.writer.run(baseline.split('--> statement-breakpoint')[0])
     await handle.writer.run(
       `INSERT INTO access_events (event_id, index1, timestamp, is_bot, blob1, blob5)
        VALUES (uuid(), '', to_timestamp(1768000200), FALSE, '/live', 'live-visitor')`,
@@ -165,7 +165,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     const rows = await handle.reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
     expect(Number(rows.getRowObjects()[0]?.c)).toBe(2)
     const flag = findSettingByScope(db, 'system.analytics-blob-migration')
-    expect(unsafeCast<{ migratedRows: number }>(flag!.data).migratedRows).toBe(2)
+    expect(testFixture<{ migratedRows: number }>(flag!.data).migratedRows).toBe(2)
   })
 
   it('is a no-op on the second run (flag-gated)', async () => {

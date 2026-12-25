@@ -72,7 +72,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(slug: string): Promise<number> {
@@ -86,7 +86,7 @@ async function seedPost(slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedMetricRow(type: 'post' | 'page', ownerId: number, publicId: string = randomUUID()): Promise<string> {
@@ -109,7 +109,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 describe('comments/repos/shared — whereTarget', () => {
@@ -299,7 +299,7 @@ describe('comments/repos/mutate — updateOwnCommentBody', () => {
         updatedAt: new Date('2025-01-01'),
       })
       .returning()
-    const id = rows[0]!.id
+    const id = rows[0].id
     const n = await updateOwnCommentBody(db, id, 'y', 'y', new Date('2025-01-01'))
     expect(n).toBe(1)
   })
@@ -319,7 +319,7 @@ describe('comments/repos/mutate — updateOwnCommentBodyAndPending', () => {
         isPending: false,
       })
       .returning()
-    const id = rows[0]!.id
+    const id = rows[0].id
     const n = await updateOwnCommentBodyAndPending(db, id, 'y', 'y', new Date('2025-01-01'))
     expect(n).toBe(1)
     const after = await db.select({ isPending: comment.isPending }).from(comment).where(eq(comment.id, id))
@@ -532,7 +532,7 @@ describe('comments/repos/admin-query — listAdminComments', () => {
     await requestDeleteComment(db, requestedId, u1)
     const rows = await listAdminComments(db, 0, 10, { status: 'deleteRequested' })
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.id).toBe(requestedId)
+    expect(rows[0].id).toBe(requestedId)
     expect(rows.every((r) => r.id !== normalId)).toBe(true)
   })
 })

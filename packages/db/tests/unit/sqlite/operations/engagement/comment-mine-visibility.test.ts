@@ -86,7 +86,7 @@ describe('server/db/query/comment — listMyComments / countMyComments share vis
     const HOURS_DAYS_FORMS = [`${SEVEN_DAYS_MS}`, '7 * 24 * 60 * 60 * 1000', '7 * 24 * 3_600_000', '7 * 86_400_000']
     const constLine = /MY_COMMENTS_SOFT_DELETE_GRACE_MS\s*=\s*([^\n;]+)/.exec(source)
     expect(constLine, 'expected `const MY_COMMENTS_SOFT_DELETE_GRACE_MS = …` in comments/repos').not.toBeNull()
-    const expression = constLine![1]!.trim().replace(/[\s_]/g, '')
+    const expression = constLine![1].trim().replace(/[\s_]/g, '')
     const accepted = HOURS_DAYS_FORMS.map((f) => f.replace(/[\s_]/g, ''))
     expect(
       accepted.includes(expression),

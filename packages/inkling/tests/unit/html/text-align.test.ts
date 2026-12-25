@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { htmlToLexicalState } from '@kobato/document/html/headless-html'
 import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
@@ -40,7 +40,7 @@ async function editAlignedParagraph(
     $setBlocksAlignment(editor, format)
     await tick()
   }
-  return unsafeCast<{ root: { children: BlockJSON[] } }>(editor.getEditorState().toJSON())
+  return testFixture<{ root: { children: BlockJSON[] } }>(editor.getEditorState().toJSON())
 }
 
 const alignedState = (type: string, format: string, children: unknown[], extra: Record<string, unknown> = {}) =>
@@ -125,7 +125,7 @@ describe('text-align: serialization → HTML export → HTML import round trip',
       expect(renderLive(state)).toBe(html)
       await expect(renderHeadless(state)).resolves.toBe(html)
 
-      const imported = unsafeCast<{ root: { children: BlockJSON[] } }>(
+      const imported = testFixture<{ root: { children: BlockJSON[] } }>(
         htmlToLexical(html, {
           alignment: 'keep',
           editorConfig: {
@@ -142,7 +142,7 @@ describe('text-align: serialization → HTML export → HTML import round trip',
   }
 
   it('the default strip-import drops alignment (surfaces without alignment UI)', () => {
-    const imported = unsafeCast<{ root: { children: BlockJSON[] } }>(
+    const imported = testFixture<{ root: { children: BlockJSON[] } }>(
       htmlToLexical('<p style="text-align: center">hello</p>', {
         editorConfig: {
           onError(error) {
@@ -155,7 +155,7 @@ describe('text-align: serialization → HTML export → HTML import round trip',
   })
 
   it('the headless public surface forwards the keep option (quote import reads text-align)', async () => {
-    const imported = unsafeCast<{ root: { children: BlockJSON[] } }>(
+    const imported = testFixture<{ root: { children: BlockJSON[] } }>(
       await htmlToLexicalState('<blockquote style="text-align: left">quoted</blockquote>', {
         alignment: 'keep',
       }),

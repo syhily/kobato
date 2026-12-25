@@ -5,7 +5,7 @@ import {
   thumbHashToDataURL,
   thumbHashToRGBA,
 } from '@kobato/api/floor/assets/thumbhash'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -19,7 +19,7 @@ const SNAPSHOTS: Array<{
   aspectRatio: number
   thumbHashToDataURL: string
   rgbaToDataURL: string
-}> = unsafeCast<
+}> = testFixture<
   Array<{
     name: string
     source: { w: number; h: number }

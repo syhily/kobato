@@ -55,7 +55,7 @@ async function seedFeedPost(slug: string, categoryId?: number, tagId?: number): 
       categoryId: categoryId ?? null,
     })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   if (tagId !== undefined) {
     await db.insert(postTag).values({ postId, tagId })
   }
@@ -63,7 +63,7 @@ async function seedFeedPost(slug: string, categoryId?: number, tagId?: number): 
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
 }
 
 async function seedCategory(slug: string): Promise<number> {
@@ -71,12 +71,12 @@ async function seedCategory(slug: string): Promise<number> {
     .insert(categoryTable)
     .values({ name: slug, slug, cover: '' })
     .returning({ id: categoryTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedTag(slug: string): Promise<number> {
   const rows = await db.insert(tagTable).values({ name: slug, slug }).returning({ id: tagTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function callFeed(url: string, headers?: Record<string, string>, clientAddress?: string): Promise<Response> {

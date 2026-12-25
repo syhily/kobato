@@ -1,5 +1,5 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { areLexicalEditorStatesEquivalent, lexicalEditorStateFingerprint } from '@kobato/document/headless/equivalence'
 import {
   emptyLexicalBody,
@@ -21,7 +21,7 @@ describe('lexical/equivalence', () => {
       JSON.stringify(lexicalBodyWith([lexicalParagraph('hi')])),
       function (this: unknown, _key: string, value: unknown) {
         if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-          const record = unsafeCast<Record<string, unknown>>(value)
+          const record = testFixture<Record<string, unknown>>(value)
           return Object.fromEntries(
             Object.entries(record).reduceRight<Array<[string, unknown]>>((acc, entry) => {
               acc.push(entry)

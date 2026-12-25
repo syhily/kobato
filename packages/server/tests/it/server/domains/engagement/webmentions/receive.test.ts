@@ -1,6 +1,6 @@
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
 import { receiveWebmention } from '@kobato/server/domains/engagement/webmentions/receive'
@@ -31,7 +31,7 @@ async function seedLivePost(slug: string): Promise<number> {
     .insert(post)
     .values({ slug, title: 'Mentioned Post', published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function enqueueSource(source: string) {
@@ -49,7 +49,7 @@ async function receive(source: string) {
 beforeEach(async () => {
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   vi.mocked(sendNewWebmention).mockClear()
 })
@@ -142,12 +142,12 @@ describe('integration / receiveWebmention — notification rules', () => {
 
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('pending')
+    expect(rows[0].status).toBe('pending')
 
     const calls = vi.mocked(sendNewWebmention).mock.calls
     expect(calls).toHaveLength(2)
-    expect(calls[0]![2]).toEqual({ updated: false })
-    expect(calls[1]![2]).toEqual({ updated: true })
+    expect(calls[0][2]).toEqual({ updated: false })
+    expect(calls[1][2]).toEqual({ updated: true })
   })
 
   it('stays silent when a rejected mention is re-sent', async () => {
@@ -163,7 +163,7 @@ describe('integration / receiveWebmention — notification rules', () => {
 
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('rejected')
+    expect(rows[0].status).toBe('rejected')
     expect(vi.mocked(sendNewWebmention)).toHaveBeenCalledTimes(1)
   })
 })

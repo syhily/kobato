@@ -1,6 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import bcrypt from 'bcryptjs'
@@ -65,7 +65,7 @@ describe('honoInstallGateMiddleware', () => {
     app.use('*', async (c, next) => {
       c.set(
         'requestContext',
-        unsafeCast<Env['Variables']['requestContext']>({
+        testFixture<Env['Variables']['requestContext']>({
           url: new URL(c.req.url),
           db,
         }),

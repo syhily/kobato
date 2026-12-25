@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { listPublicFriends } from '@kobato/server/domains/friends/service'
@@ -45,7 +45,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   enableMail()
 })
 
@@ -78,7 +78,7 @@ async function seedAdmin(): Promise<number> {
       role: 'admin',
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function adminCtx(adminId: number) {
@@ -124,8 +124,8 @@ describe('integration / friends apply', () => {
     expect(res.status).toBe(200)
     const rows = await friendRows()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.poster).toBe('')
-    expect(rows[0]!.visible).toBe(false)
+    expect(rows[0].poster).toBe('')
+    expect(rows[0].visible).toBe(false)
     await vi.waitFor(() => {
       expect(mockFetch.calls).toHaveLength(1)
     })
@@ -160,7 +160,7 @@ describe('integration / friends apply', () => {
 
     const rows = await friendRows()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.website).toBe('首次')
+    expect(rows[0].website).toBe('首次')
     expect(mockFetch.calls).toHaveLength(1)
   })
 
@@ -194,7 +194,7 @@ describe('integration / friends apply', () => {
 
     const rows = await friendRows()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.website).toBe('第一')
+    expect(rows[0].website).toBe('第一')
   })
 })
 
@@ -221,18 +221,18 @@ describe('integration / friends apply → admin approve', () => {
 
     const before = await db.select().from(friend).where(eq(friend.homepage, 'https://approve.example.com'))
     expect(before).toHaveLength(1)
-    expect(before[0]!.visible).toBe(false)
+    expect(before[0].visible).toBe(false)
     expect(await listPublicFriends(db)).toEqual([])
 
     const adminId = await seedAdmin()
     const uploadedPoster = '/storage/images/links/approve.example.com.jpg'
-    await db.update(friend).set({ poster: uploadedPoster }).where(eq(friend.id, before[0]!.id))
+    await db.update(friend).set({ poster: uploadedPoster }).where(eq(friend.id, before[0].id))
     const approveRes = await call(
       adminFriendsRouter.upsert,
       {
-        id: String(before[0]!.id),
-        website: before[0]!.website,
-        homepage: before[0]!.homepage,
+        id: String(before[0].id),
+        website: before[0].website,
+        homepage: before[0].homepage,
         poster: uploadedPoster,
         visible: true,
       },
@@ -240,8 +240,8 @@ describe('integration / friends apply → admin approve', () => {
     )
     expect(approveRes.friend.visible).toBe(true)
 
-    const after = await db.select().from(friend).where(eq(friend.id, before[0]!.id))
-    expect(after[0]!.visible).toBe(true)
+    const after = await db.select().from(friend).where(eq(friend.id, before[0].id))
+    expect(after[0].visible).toBe(true)
 
     const publicFriends = await listPublicFriends(db)
     expect(publicFriends).toHaveLength(1)

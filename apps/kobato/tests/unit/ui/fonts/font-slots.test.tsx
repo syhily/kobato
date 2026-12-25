@@ -245,7 +245,7 @@ describe('useFontSlotsController', () => {
     expect(stub.callsFor('admin.fonts.setSlot')).toEqual([{ slot: 'global', fontIds: ['b', 'c', 'a'] }])
 
     await act(async () => {
-      resolvers[0]!()
+      resolvers[0]()
     })
     await waitFor(() =>
       expect(stub.callsFor('admin.fonts.setSlot')).toEqual([
@@ -272,7 +272,7 @@ describe('useFontSlotsController', () => {
     })
     await waitFor(() => expect(stub.callsFor('admin.fonts.setSlot')).toEqual([{ slot: 'global', fontIds: ['b', 'a'] }]))
     await act(async () => {
-      rejecters[0]!(new ORPCError('INTERNAL_SERVER_ERROR', { message: 'boom', data: { descriptor } }))
+      rejecters[0](new ORPCError('INTERNAL_SERVER_ERROR', { message: 'boom', data: { descriptor } }))
     })
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('槽位更新失败', expect.anything()))
 

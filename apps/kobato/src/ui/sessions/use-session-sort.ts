@@ -17,13 +17,13 @@ export function useSessionSort<T extends string>({ defaultSort, sortOptions }: U
   const [searchParams, setSearchParams] = useSearchParams()
 
   const sort = useMemo(
-    () => parseSessionSort(searchParams.get('sort'), sortOptions, defaultSort ?? sortOptions[0]!.value),
+    () => parseSessionSort(searchParams.get('sort'), sortOptions, defaultSort ?? sortOptions[0].value),
     [searchParams, sortOptions, defaultSort],
   )
 
   const defaultSortState = useMemo<SessionSortState<T>>(() => {
-    const field = defaultSort ?? sortOptions[0]!.value
-    const option = sortOptions.find((o) => o.value === field) ?? sortOptions[0]!
+    const field = defaultSort ?? sortOptions[0].value
+    const option = sortOptions.find((o) => o.value === field) ?? sortOptions[0]
     return { field, direction: option.defaultDirection }
   }, [defaultSort, sortOptions])
 

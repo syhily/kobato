@@ -67,7 +67,7 @@ export function scanReleaseJs(text: string, context: ScanContext): string[] {
       ...line.matchAll(/__require\(\s*["']([^"']+)["']\s*\)/g),
       ...line.matchAll(/(?<![.\w])require\(\s*["']([^"']+)["']\s*\)/g),
       ...line.matchAll(/(?<![.\w])import\(\s*["']([^"']+)["']\s*\)/g),
-    ].map((match) => match[1]!)
+    ].map((match) => match[1])
     for (const specifier of specifiers) {
       if (KNOWN_NON_IMPORT_SPECIFIER_LITERALS.has(specifier)) {
         continue
@@ -86,7 +86,7 @@ export function scanReleaseJs(text: string, context: ScanContext): string[] {
 
     if (line.startsWith('import ') || /^export\s+\*\s+from/.test(line)) {
       for (const match of line.matchAll(/\bfrom\s+["']([^"']+)["']/g)) {
-        const specifier = match[1]!
+        const specifier = match[1]
         if (KNOWN_NON_IMPORT_SPECIFIER_LITERALS.has(specifier)) {
           continue
         }

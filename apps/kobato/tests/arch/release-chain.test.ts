@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readRaw } from '@tests/arch/repo-files'
 import { readdirSync } from 'node:fs'
@@ -14,7 +14,7 @@ function jobBlock(name: string): string {
   const jobBlocks = release.slice(release.indexOf('jobs:')).split(/\n  (?=\S)/)
   const block = jobBlocks.find((candidate) => candidate.startsWith(`${name}:`))
   expect(block, `release.yml job block for ${name}`).toBeDefined()
-  return unsafeCast<string>(block)
+  return testFixture<string>(block)
 }
 
 describe('release chain: the draft-release flow stays triggerable', () => {
@@ -31,7 +31,7 @@ describe('release chain: the draft-release flow stays triggerable', () => {
   })
 
   it('release.yml triggers on tag pushes (draft releases fire no release events)', () => {
-    const onBlock = release.split('jobs:')[0]!
+    const onBlock = release.split('jobs:')[0]
     expect(onBlock).toMatch(/push:[\s\S]*tags:/)
   })
 

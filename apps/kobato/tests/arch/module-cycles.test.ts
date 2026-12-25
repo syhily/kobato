@@ -40,7 +40,7 @@ function stronglyConnectedComponents(graph: ModuleGraph): string[][] {
     }
     const work: Array<[string, number]> = [[start, 0]]
     while (work.length > 0) {
-      const frame = work[work.length - 1]!
+      const frame = work[work.length - 1]
       const [node] = frame
       if (frame[1] === 0) {
         index.set(node, counter)
@@ -52,7 +52,7 @@ function stronglyConnectedComponents(graph: ModuleGraph): string[][] {
       const neighbors = graph.get(node) ?? []
       let descended = false
       while (frame[1] < neighbors.length) {
-        const next = neighbors[frame[1]!]!
+        const next = neighbors[frame[1]]
         frame[1] += 1
         if (!index.has(next)) {
           work.push([next, 0])
@@ -80,7 +80,7 @@ function stronglyConnectedComponents(graph: ModuleGraph): string[][] {
       }
       work.pop()
       if (work.length > 0) {
-        const [parent] = work[work.length - 1]!
+        const [parent] = work[work.length - 1]
         low.set(parent, Math.min(low.get(parent)!, low.get(node)!))
       }
     }
@@ -90,7 +90,7 @@ function stronglyConnectedComponents(graph: ModuleGraph): string[][] {
 
 function concreteCycle(graph: ModuleGraph, component: readonly string[]): string[] {
   const members = new Set(component)
-  const start = component[0]!
+  const start = component[0]
   const path = [start]
   const seen = new Set([start])
   const dfs = (node: string): boolean => {
@@ -266,7 +266,7 @@ describe('module cycles', () => {
     ])
     const components = stronglyConnectedComponents(graph)
     expect(components).toEqual([[a, b]])
-    expect(concreteCycle(graph, components[0]!)).toEqual([a, b])
+    expect(concreteCycle(graph, components[0])).toEqual([a, b])
     expect(
       stronglyConnectedComponents(
         new Map([

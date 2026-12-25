@@ -1,7 +1,7 @@
 import type { NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { newsletterSubscriber } from '@kobato/db/sqlite/schema/newsletter'
 import { signUnsubscribeId } from '@kobato/server/domains/newsletter/signing'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
@@ -44,7 +44,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   enableNewsletter()
 })
 

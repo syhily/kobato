@@ -4,13 +4,24 @@ import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmenti
 import type { ContentSignal } from '@kobato/api/floor/catalog/content-signals'
 
 import { isContentNotModifiedSignal, isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { narrowWith } from '@kobato/api/floor/utils/type-guards'
 import { ORPCError } from '@orpc/client'
 import { data, redirect } from 'react-router'
 
 import type { SayakaRequestContext } from '@/server/request-context'
 
 import { CACHE_PROFILES } from '@/server/headers'
+
+function isSignal(candidate: object): boolean {
+  return isContentRedirectSignal(candidate) || isContentNotModifiedSignal(candidate)
+}
+
+function stripContentSignal<T>(value: T): Exclude<T, ContentSignal> {
+  if (narrowWith<Exclude<T, ContentSignal>>(value, (candidate) => !isSignal(candidate))) {
+    return value
+  }
+  throw new TypeError('unexpected content signal after signal handling')
+}
 
 export function isOrpcNotFound(error: unknown): boolean {
   return error instanceof ORPCError && error.code === 'NOT_FOUND'
@@ -57,7 +68,7 @@ export async function fetchContent<T>(
   if (isContentNotModifiedSignal(body)) {
     throw notModifiedResponse(body.etag, boot.i18n.locale)
   }
-  return { dto: unsafeCast<Exclude<T, ContentSignal>>(body), etag: responseHeaders.get('ETag') }
+  return { dto: stripContentSignal(body), etag: responseHeaders.get('ETag') }
 }
 
 export async function respondListing<T>(

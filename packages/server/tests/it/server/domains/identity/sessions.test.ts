@@ -14,7 +14,7 @@ beforeEach(async () => {
 
 async function seedUser(role: 'admin' | 'visitor' = 'admin', email = 'a@example.com') {
   const [u] = await db.insert(user).values({ name: 'T', email, password: 'hashed', role }).returning()
-  return u!
+  return u
 }
 
 function liveSessionRow(sid: string, userId: number, opts: { ip?: string; userAgent?: string } = {}) {
@@ -86,10 +86,10 @@ describe('auth/services/sessions — listAllSessions', () => {
     const list = await listAllSessions(db)
 
     expect(list).toHaveLength(1)
-    expect(list[0]!.userName).toBe('')
-    expect(list[0]!.userEmail).toBe('')
-    expect(list[0]!.userRole).toBeNull()
-    expect(list[0]!.ip).toBe('3.3.3.3')
+    expect(list[0].userName).toBe('')
+    expect(list[0].userEmail).toBe('')
+    expect(list[0].userRole).toBeNull()
+    expect(list[0].ip).toBe('3.3.3.3')
   })
 
   it('soft-caps the listing at 10k rows', async () => {

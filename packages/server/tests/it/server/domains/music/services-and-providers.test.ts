@@ -1,6 +1,6 @@
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
@@ -33,7 +33,7 @@ const processImageBufferMock = vi.fn(async ({ buffer }: { buffer: Buffer }) => (
   thumbhash: 'thumb',
 }))
 vi.spyOn(await import('@kobato/server/infra/image/process'), 'processImageBuffer').mockImplementation(
-  unsafeCast<never>(processImageBufferMock),
+  testFixture<never>(processImageBufferMock),
 )
 
 const read = await import('@kobato/server/domains/music/query')
@@ -423,7 +423,7 @@ describe('music/providers/netease — neteaseProvider', () => {
   })
 
   it('resolveCoverUrl returns a netease photo url', async () => {
-    const url = await neteaseProvider.neteaseProvider.resolveCoverUrl(unsafeCast<never>({ picId: 'abc' }))
+    const url = await neteaseProvider.neteaseProvider.resolveCoverUrl(testFixture<never>({ picId: 'abc' }))
     expect(url).toContain('abc')
   })
 })
@@ -458,7 +458,7 @@ describe('music/providers/tencent — tencentProvider', () => {
   })
 
   it('resolveCoverUrl returns a y.gtimg url', async () => {
-    const url = await tencentProvider.tencentProvider.resolveCoverUrl(unsafeCast<never>({ picId: 'xyz' }))
+    const url = await tencentProvider.tencentProvider.resolveCoverUrl(testFixture<never>({ picId: 'xyz' }))
     expect(url).toContain('xyz')
     expect(url).toContain('y.gtimg.cn')
   })

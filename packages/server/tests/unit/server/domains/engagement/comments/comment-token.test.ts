@@ -21,7 +21,7 @@ describe('domains/engagement/comments/services — comment token cookie utilitie
 
     it('parses a valid comment token cookie', () => {
       const serialized = serializeCommentTokensCookie(sample)
-      const valueOnly = serialized.split(';')[0] as string
+      const valueOnly = serialized.split(';')[0]
       expect(parseCommentTokensCookie(valueOnly)).toEqual(sample)
     })
 
@@ -50,7 +50,7 @@ describe('domains/engagement/comments/services — comment token cookie utilitie
 
     it('round-trips through parse', () => {
       const serialized = serializeCommentTokensCookie(sample)
-      const valueOnly = serialized.split(';')[0] as string
+      const valueOnly = serialized.split(';')[0]
       expect(parseCommentTokensCookie(valueOnly)).toEqual(sample)
     })
   })

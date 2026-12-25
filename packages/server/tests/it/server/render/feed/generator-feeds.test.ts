@@ -22,12 +22,12 @@ beforeEach(async () => {
 
 async function seedCategory(name: string, slug: string): Promise<number> {
   const rows = await db.insert(categoryTable).values({ name, slug, cover: '' }).returning({ id: categoryTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedTag(name: string, slug: string): Promise<number> {
   const rows = await db.insert(tagTable).values({ name, slug }).returning({ id: tagTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(opts: {
@@ -51,7 +51,7 @@ async function seedPost(opts: {
       categoryId: opts.categoryId ?? null,
     })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   const revisions = await db
     .insert(contentTable)
     .values({
@@ -65,7 +65,7 @@ async function seedPost(opts: {
       bodyHtmlFeed: projections.bodyHtmlFeed,
     })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
   return postId
 }
 

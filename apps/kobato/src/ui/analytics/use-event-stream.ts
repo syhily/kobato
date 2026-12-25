@@ -62,7 +62,7 @@ export function useEventStream({ bufferSize = 100, enabled = true }: UseEventStr
             if (stopped || incoming.length === 0) {
               continue
             }
-            lastSeenRef.current = incoming[incoming.length - 1]!.ts
+            lastSeenRef.current = incoming[incoming.length - 1].ts
             setEvents((previous) => {
               const seen = new Set(previous.map(eventKey))
               const fresh = incoming.filter((event) => !seen.has(eventKey(event)))

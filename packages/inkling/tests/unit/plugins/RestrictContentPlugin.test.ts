@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,
@@ -54,7 +54,7 @@ describe('RestrictContentPlugin', () => {
     vi.stubGlobal('ClipboardEvent', class extends Event {})
 
     const preventDefault = vi.fn()
-    const clipboardData = unsafeCast<DataTransfer>({
+    const clipboardData = testFixture<DataTransfer>({
       getData: (mime: string) => (mime === MIME_TEXT_PLAIN ? 'hello world' : mime === MIME_TEXT_HTML ? '' : ''),
     })
 

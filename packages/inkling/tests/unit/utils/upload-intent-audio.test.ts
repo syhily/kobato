@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { AudioNode, $createAudioNode, type AudioNodeInstance as AudioNodeType } from '@kobato/document/nodes/AudioNode'
 import { audioUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -9,7 +9,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedF
 const ink_utils_get_audio_metadata = await import('@kobato/inkling/utils/get-audio-metadata')
 const getAudioMetadataSpy = vi
   .spyOn(ink_utils_get_audio_metadata, 'getAudioMetadata')
-  .mockImplementation(unsafeCast<typeof ink_utils_get_audio_metadata.getAudioMetadata>(vi.fn()))
+  .mockImplementation(testFixture<typeof ink_utils_get_audio_metadata.getAudioMetadata>(vi.fn()))
 const getAudioMetadata = getAudioMetadataSpy
 
 afterAll(() => {
@@ -55,7 +55,7 @@ describe('audioUploadIntent', () => {
     expect(revokeObjectURLSpy).toHaveBeenCalledExactlyOnceWith('blob://audio-preview')
 
     editor.getEditorState().read(() => {
-      const audioNode = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
+      const audioNode = testFixture<AudioNodeType | null>($getNodeByKey(nodeKey))
       expect(audioNode).not.toBeNull()
       expect(audioNode!.src).toBe('https://example.com/audio.mp3')
       expect(audioNode!.duration).toBe(123.456)

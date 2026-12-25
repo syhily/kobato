@@ -67,7 +67,7 @@ async function seedUser(role: Role, name: string): Promise<number> {
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function viewer(id: number, role: Role, name = 'viewer'): SessionUser {
@@ -81,7 +81,7 @@ async function settle(): Promise<void> {
 }
 
 function sentMessage(index: number): FormData {
-  const [, init] = fetchMock.mock.calls[index]!
+  const [, init] = fetchMock.mock.calls[index]
   return assertFormData(init?.body)
 }
 
@@ -253,7 +253,7 @@ describe('notifications email — failure isolation', () => {
     expect(unreadCount(db, visitorId)).toBe(1)
 
     await vi.waitFor(() => expect(emailLogs('warn').length).toBeGreaterThan(0))
-    const context = assertRecord(emailLogs('warn')[0]!.ctx)
+    const context = assertRecord(emailLogs('warn')[0].ctx)
     expect(context).toMatchObject({ reason: 'network', userId: visitorId })
     expect(context).not.toHaveProperty('to')
     expect(JSON.stringify(context)).not.toContain('visitor-2@example.com')
@@ -273,7 +273,7 @@ describe('notifications email — failure isolation', () => {
 
     const warns = emailLogs('warn')
     expect(warns).toHaveLength(1)
-    const warned = assertRecord(warns[0]!.ctx)
+    const warned = assertRecord(warns[0].ctx)
     expect(warned.reason).toBe('network')
     expect(attempted[0]).toBe(assertNumber(warned.userId) === adminId ? 'admin-1@example.com' : 'admin2-2@example.com')
     expect(emailLogs('error')).toHaveLength(0)
@@ -292,7 +292,7 @@ describe('notifications email — failure isolation', () => {
       notifyAdmins(db, SYSTEM_NOTICE, getBlogSettingsBundleSync())
 
       await vi.waitFor(() => expect(emailLogs('error')).toHaveLength(1))
-      expect(emailLogs('error')[0]!.msg).toBe('failed to send notification email')
+      expect(emailLogs('error')[0].msg).toBe('failed to send notification email')
       await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
       expect(rejectOnce).toHaveBeenCalledTimes(2)
       expect(emailLogs('warn')).toHaveLength(0)

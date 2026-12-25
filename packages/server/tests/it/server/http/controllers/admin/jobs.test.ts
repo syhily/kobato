@@ -77,7 +77,7 @@ describe('adminJobsRouter.list', () => {
     await upsertWebmentionInbox(db, { sourceUrl: 'https://c.example/1', targetUrl: 'https://d.example/1' })
     await upsertWebmentionInbox(db, { sourceUrl: 'https://c.example/2', targetUrl: 'https://d.example/2' })
     const inboxRow = await db.select().from(webmentionInbox).limit(1)
-    await markWebmentionInboxRetry(db, inboxRow[0]!.id, 1, new Date(Date.now() + 60_000), 'fetch failed')
+    await markWebmentionInboxRetry(db, inboxRow[0].id, 1, new Date(Date.now() + 60_000), 'fetch failed')
 
     const res = await call(adminJobsRouter.list, undefined, { context: ctx })
     const outbox = res.tasks.find((task) => task.taskKey === 'webmention-outbox')!
@@ -105,8 +105,8 @@ describe('adminJobsRouter.history', () => {
     expect(page1.total).toBe(4)
     expect(page1.items).toHaveLength(2)
     expect(page1.hasMore).toBe(true)
-    expect(page1.items[0]!.trigger).toBe('manual')
-    expect(page1.items[0]!.status).toBe('failed')
+    expect(page1.items[0].trigger).toBe('manual')
+    expect(page1.items[0].status).toBe('failed')
 
     const page2 = await call(adminJobsRouter.history, { taskKey: 'backup', offset: 2, limit: 2 }, { context: ctx })
     expect(page2.items).toHaveLength(2)

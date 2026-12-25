@@ -234,11 +234,11 @@ function disarmByName(name: string): void {
 export function registerJob(registration: JobRegistration): JobHandle {
   const index = entries.findIndex((entry) => entry.name === registration.name)
   if (index !== -1) {
-    const armed = entries[index]!.instance !== undefined
-    entries[index]!.instance?.stop()
+    const armed = entries[index].instance !== undefined
+    entries[index].instance?.stop()
     entries[index] = { ...registration, instance: undefined }
     if (armed) {
-      arm(entries[index]!)
+      arm(entries[index])
     }
   } else {
     entries.push({ ...registration, instance: undefined })

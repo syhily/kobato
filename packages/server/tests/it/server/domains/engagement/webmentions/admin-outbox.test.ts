@@ -21,7 +21,7 @@ describe('integration / admin webmentions outbox', () => {
     await db
       .update(webmentionOutbox)
       .set({ status: 'sent', endpoint: 'https://x.dev/wm', sentAt: new Date() })
-      .where(eq(webmentionOutbox.id, rows[0]!.id))
+      .where(eq(webmentionOutbox.id, rows[0].id))
 
     const result = await call(
       adminWebmentionsRouter.outbox,
@@ -33,7 +33,7 @@ describe('integration / admin webmentions outbox', () => {
     expect(result.hasMore).toBe(false)
     expect(result.statusCounts).toEqual({ all: 2, pending: 1, sent: 1, 'no-endpoint': 0, failed: 0 })
     expect(result.rows).toHaveLength(2)
-    expect(result.rows[0]!.id).toBe(rows[1]!.id.toString())
+    expect(result.rows[0].id).toBe(rows[1].id.toString())
   })
 
   it('filters by status', async () => {

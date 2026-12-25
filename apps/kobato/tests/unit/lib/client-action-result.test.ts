@@ -3,7 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { serverMessagesFor } from '@kobato/server/floor/i18n/server-catalog'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
@@ -45,7 +45,7 @@ const invalidToken: AuthFlowOutput = {
 const plainSuccess: AuthFlowOutput = { type: 'success', message: 'Signed in.' }
 
 function payload(result: ReturnType<typeof toClientActionResult>): Record<string, unknown> {
-  const unwrapped = unsafeCast<{ data: Record<string, unknown> }>(result).data
+  const unwrapped = testFixture<{ data: Record<string, unknown> }>(result).data
   expect(unwrapped).toBeDefined()
   return unwrapped
 }
@@ -62,7 +62,7 @@ describe('toClientActionResult', () => {
   it('maps a redirect outcome without response headers', () => {
     const result = toClientActionResult({ type: 'redirect', to: '/admin' }, catalog)
     expect(result).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(result)
+    const response = testFixture<Response>(result)
     expect(response.headers.get('Location')).toBe('/admin')
     expect(response.headers.get('Set-Cookie')).toBeNull()
   })
@@ -76,7 +76,7 @@ describe('toClientActionResult', () => {
 
   it('formats descriptor copy identically to the server translator for the same input', () => {
     const enCatalog = {
-      locale: unsafeCast<AppLocale>('en-US'),
+      locale: testFixture<AppLocale>('en-US'),
       messages: { ...uiMessagesFor('en-US'), ...serverMessagesFor('en-US') },
     }
     expect(payload(toClientActionResult(tooShort, enCatalog)).error).toBe(

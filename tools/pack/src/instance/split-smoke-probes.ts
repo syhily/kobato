@@ -15,7 +15,7 @@ export function extractCspNonces(csp: string | null, body: string): CspNoncePair
 }
 
 export function extractAssetUrls(body: string, assetPattern: RegExp): string[] {
-  return [...new Set([...body.matchAll(assetPattern)].map((match) => match[1]!))]
+  return [...new Set([...body.matchAll(assetPattern)].map((match) => match[1]))]
 }
 
 export function stripCsrfTokens(value: unknown): unknown {

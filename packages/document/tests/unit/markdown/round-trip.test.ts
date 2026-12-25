@@ -1,6 +1,6 @@
 import type { SerializedCodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/document/markdown/round-trip'
 import { IS_HIGHLIGHT, IS_SUBSCRIPT, IS_SUPERSCRIPT, type SerializedEditorState } from 'lexical'
 import { describe, expect, it } from 'vitest'
@@ -39,7 +39,7 @@ describe('Markdown round-trip', function () {
   it('round-trips a code block', function () {
     const markdown = '```js\nconst x = 1\n```'
     const state = markdownToLexicalState(markdown)
-    expect(unsafeCast<SerializedCodeBlockNode>(state.root.children[0]).type).toBe('codeblock')
+    expect(testFixture<SerializedCodeBlockNode>(state.root.children[0]).type).toBe('codeblock')
     expect(lexicalStateToMarkdown(state)).toBe(markdown)
   })
 
@@ -51,8 +51,8 @@ describe('Markdown round-trip', function () {
   it('round-trips a code block with a non-word language name', function () {
     const markdown = '```c++\nint main() {}\n```'
     const state = markdownToLexicalState(markdown)
-    expect(unsafeCast<SerializedCodeBlockNode>(state.root.children[0]).type).toBe('codeblock')
-    expect(unsafeCast<SerializedCodeBlockNode>(state.root.children[0]).language).toBe('c++')
+    expect(testFixture<SerializedCodeBlockNode>(state.root.children[0]).type).toBe('codeblock')
+    expect(testFixture<SerializedCodeBlockNode>(state.root.children[0]).language).toBe('c++')
     expect(lexicalStateToMarkdown(state)).toBe(markdown)
   })
 
@@ -67,7 +67,7 @@ describe('Markdown round-trip', function () {
   })
 
   function firstTextOf(state: SerializedEditorState) {
-    const paragraph = unsafeCast<{ children: Array<{ text: string; format: number }> }>(state.root.children[0])
+    const paragraph = testFixture<{ children: Array<{ text: string; format: number }> }>(state.root.children[0])
     return paragraph.children[0]
   }
   it('imports ==marked== as highlight-formatted text', function () {

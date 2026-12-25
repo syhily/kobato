@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { getAudioMetadata } from '@kobato/inkling/utils/get-audio-metadata'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ describe('getAudioMetadata', () => {
   })
 
   it('resolves with duration when metadata loads', async () => {
-    globalThis.Audio = unsafeCast<typeof Audio>(
+    globalThis.Audio = testFixture<typeof Audio>(
       class MockAudio extends EventTarget {
         duration = 123.456
 
@@ -30,7 +30,7 @@ describe('getAudioMetadata', () => {
   })
 
   it('rejects when the audio fails to load', async () => {
-    globalThis.Audio = unsafeCast<typeof Audio>(
+    globalThis.Audio = testFixture<typeof Audio>(
       class MockAudio extends EventTarget {
         duration = 0
 

@@ -97,7 +97,7 @@ describe('ui/settings/backup/RestoreProgressPanel live region scope', () => {
     expect(stepLabel.className).toBe('sr-only')
     expect(stepLabel.textContent).toBe('Upload the backup file')
 
-    const uploadLive = screen.getByText('Uploading…')!.closest('[role="status"]')!
+    const uploadLive = screen.getByText('Uploading…').closest('[role="status"]')!
     expect(uploadLive.textContent).toBe('Uploading…')
     expect(stepLabel.contains(uploadLive)).toBe(false)
     expect(hasLiveRegionAncestor(uploadLive)).toBe(false)

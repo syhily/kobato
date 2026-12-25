@@ -1,6 +1,6 @@
 import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   stubWithEtag,
   conditionalStubResponse,
@@ -27,7 +27,7 @@ const listingResultSchema = z.looseObject({
 const LIST_ETAG = 'W/"fedcba9876543210"'
 
 function makeListing(overrides: Record<string, unknown> = {}) {
-  return unsafeCast<PublicListingLoaderData>({
+  return testFixture<PublicListingLoaderData>({
     pageNum: 1,
     totalPage: 1,
     seo: [],
@@ -65,7 +65,7 @@ describe('routes/category.list loader — listing revalidation', () => {
     )
 
     expect(second).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(second)
+    const response = testFixture<Response>(second)
     expect(response.status).toBe(304)
     expect(response.headers.get('ETag')).toBe(LIST_ETAG)
     expect(response.headers.get('Content-Language')).toBe('zh-CN')
@@ -226,7 +226,7 @@ describe('routes/search.list loader', () => {
     )
     expect(result.title).toBe('kobato')
     const robots = result.seo.find((tag: unknown) => typeof tag === 'object' && tag !== null && 'name' in tag)
-    expect(unsafeCast<{ content: string }>(robots).content).toContain('noindex')
+    expect(testFixture<{ content: string }>(robots).content).toContain('noindex')
   })
 
   it('forwards the keyword and page number to kobato', async () => {

@@ -1,7 +1,7 @@
 import type { BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import type { HeaderNodeWriter } from '@kobato/inkling/nodes/header/header-field-writer'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { useHeaderBackgroundImage } from '@kobato/inkling/hooks/useHeaderBackgroundImage'
 import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { act, renderHook } from '@testing-library/react'
@@ -9,7 +9,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_utils_get_accent_color = await import('@kobato/inkling/utils/get-accent-color')
 vi.spyOn(ink_utils_get_accent_color, 'getAccentColor').mockImplementation(
-  unsafeCast<typeof ink_utils_get_accent_color.getAccentColor>(vi.fn()),
+  testFixture<typeof ink_utils_get_accent_color.getAccentColor>(vi.fn()),
 )
 
 afterAll(() => {
@@ -25,7 +25,7 @@ function renderPolicy(initialProps: PolicyProps) {
   const applied: Array<Partial<BaseHeaderNode>> = []
   const write: HeaderNodeWriter = (update) => {
     const node: Partial<BaseHeaderNode> = {}
-    update(unsafeCast<BaseHeaderNode>(node))
+    update(testFixture<BaseHeaderNode>(node))
     applied.push(node)
   }
   const openFileDialog = vi.fn()

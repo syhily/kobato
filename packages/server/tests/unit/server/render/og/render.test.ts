@@ -47,7 +47,7 @@ describe('services/images/og — drawOpenGraph', () => {
     const meta = await sharp(output).metadata()
     expect(meta.width).toBeGreaterThan(0)
     expect(meta.height).toBeGreaterThan(0)
-    expect(meta.width! / meta.height!).toBeCloseTo(1.9, 0)
+    expect(meta.width / meta.height).toBeCloseTo(1.9, 0)
   })
 
   it(

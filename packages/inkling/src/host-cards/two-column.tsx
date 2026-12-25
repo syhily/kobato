@@ -21,8 +21,8 @@ import { useInklingI18n } from '@kobato/sdk/context/InklingHostContext'
 import { Columns2Icon } from 'lucide-react'
 
 const twoColumnNestedEditors = [
-  { ...TWO_COLUMN_NESTED_EDITORS[0]!, nodes: EDITOR_BASE_NODES, nullable: true },
-  { ...TWO_COLUMN_NESTED_EDITORS[1]!, nodes: EDITOR_BASE_NODES, nullable: true },
+  { ...TWO_COLUMN_NESTED_EDITORS[0], nodes: EDITOR_BASE_NODES, nullable: true },
+  { ...TWO_COLUMN_NESTED_EDITORS[1], nodes: EDITOR_BASE_NODES, nullable: true },
 ] as const satisfies readonly NestedEditorSpec[]
 
 export class BaseTwoColumnNode extends generateDecoratorNode({

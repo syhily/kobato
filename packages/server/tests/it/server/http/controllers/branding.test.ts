@@ -2,7 +2,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { ensureCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { createApiApp } from '@kobato/server/http/app'
@@ -94,7 +94,7 @@ async function uploadBranding(
 ): Promise<Response> {
   return app.request('/rpc/admin/branding/upload', {
     method: 'POST',
-    body: unsafeCast<BodyInit>(JSON.stringify(serializeKobatoRpcInput(input))),
+    body: testFixture<BodyInit>(JSON.stringify(serializeKobatoRpcInput(input))),
     headers: { 'content-type': 'application/json', ...csrf, ...headers },
   })
 }
@@ -106,11 +106,11 @@ describe('brandingRouter', () => {
 
     const res = await uploadBranding(app, csrf, { uploadId })
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ json: { slot: string; ref: { etag: string } } }>(await res.json())
+    const body = testFixture<{ json: { slot: string; ref: { etag: string } } }>(await res.json())
     expect(body.json.slot).toBe('logoSvg')
     expect(body.json.ref.etag).toBe(createHash('sha256').update(SVG_BYTES, 'utf8').digest('hex'))
     expect(mem.store.size).toBe(1)
-    expect([...mem.store.values()][0]!.body.toString('utf8')).toBe(SVG_BYTES)
+    expect([...mem.store.values()][0].body.toString('utf8')).toBe(SVG_BYTES)
     expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
   })
 

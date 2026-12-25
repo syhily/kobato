@@ -2,7 +2,7 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { RouterContextProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -13,7 +13,7 @@ import { loader as homeLoader } from '@/routes/home'
 import { createSayakaRequestContext, sayakaRequestContext } from '@/server/request-context'
 
 function makeBootstrap(overrides: Partial<ContentBootstrapOutput> = {}): ContentBootstrapOutput {
-  return unsafeCast<ContentBootstrapOutput>({
+  return testFixture<ContentBootstrapOutput>({
     admin: false,
     currentUser: null,
     blogSettings: null,
@@ -30,7 +30,7 @@ function makeBootstrap(overrides: Partial<ContentBootstrapOutput> = {}): Content
 function makeContext(client: unknown): { ctx: SayakaRequestContext; provider: RouterContextProvider } {
   const ctx = createSayakaRequestContext({
     cspNonce: 'nonce',
-    client: unsafeCast<SayakaRequestContext['client']>(client),
+    client: testFixture<SayakaRequestContext['client']>(client),
     responseHeaders: new Headers(),
     analyticsEventId: 'event-id',
   })
@@ -60,7 +60,7 @@ function homeArgs(provider: RouterContextProvider): Parameters<typeof homeLoader
 describe('the memoized per-request bootstrap promise', () => {
   it('drives exactly one bootstrap call per document request when the root and leaf loaders run together', async () => {
     const bootstrap = vi.fn(async () => makeBootstrap())
-    const home = vi.fn(async () => unsafeCast<ListingPageLoaderData>({ pageNum: 1 }))
+    const home = vi.fn(async () => testFixture<ListingPageLoaderData>({ pageNum: 1 }))
     const { provider } = makeContext({ public: { content: { bootstrap, home } } })
 
     await Promise.all([rootLoader(rootArgs(provider)), homeLoader(homeArgs(provider))])
@@ -76,7 +76,7 @@ describe('the memoized per-request bootstrap promise', () => {
     const thrown = await homeLoader(homeArgs(provider)).catch((error: unknown) => error)
 
     expect(thrown).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(thrown)
+    const response = testFixture<Response>(thrown)
     expect(response.status).toBe(304)
     expect(response.headers.get('content-language')).toBe('zh-CN')
   })

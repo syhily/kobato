@@ -1,6 +1,6 @@
 import type { CardNode } from '@kobato/inkling/tests/utils/card-node'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createMarkdownNode, MarkdownNode } from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { $selectDecoratorNode } from '@kobato/document/utils/index'
@@ -59,7 +59,7 @@ function fakeRect(top: number, bottom: number): DOMRect {
     x: 0,
     y: top,
     toJSON: () => ({}),
-  } as DOMRect
+  }
 }
 
 describe('card-adjacency', () => {
@@ -572,7 +572,7 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()))
+        $removeOrReplaceNodeWithParagraph(editor, testFixture<CardNode>($getRoot().getFirstChild()))
       })
 
       read(() => {
@@ -607,7 +607,7 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()))
+        $removeOrReplaceNodeWithParagraph(editor, testFixture<CardNode>($getRoot().getFirstChild()))
       })
 
       read(() => {
@@ -635,7 +635,7 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()))
+        $removeOrReplaceNodeWithParagraph(editor, testFixture<CardNode>($getRoot().getFirstChild()))
       })
 
       read(() => {
@@ -670,7 +670,7 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()), {
+        $removeOrReplaceNodeWithParagraph(editor, testFixture<CardNode>($getRoot().getFirstChild()), {
           focus: 'root-first',
         })
       })

@@ -1,7 +1,7 @@
 import type { RumEvent } from '@openobserve/browser-rum-slim'
 import type { RumEventRecord } from '@tests/utils/rum-events'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   makeErrorEvent,
   makeLongTaskEvent,
@@ -22,11 +22,11 @@ import { createRumEventPolicy, projectRumEvent } from '@/rum/rum-sanitizer'
 function project(event: RumEventRecord, scope = makeScope()): RumEventRecord {
   const projected = projectRumEvent(event, scope)
   expect(projected).not.toBeNull()
-  return unsafeCast<RumEventRecord>(projected)
+  return testFixture<RumEventRecord>(projected)
 }
 
 function send(policy: RumEventPolicy, event: RumEventRecord): boolean {
-  return policy.beforeSend(unsafeCast<RumEvent>(event), {})
+  return policy.beforeSend(testFixture<RumEvent>(event), {})
 }
 
 describe('RUM view projection', () => {
@@ -219,14 +219,14 @@ describe('RUM error projection', () => {
 
   it('overwrites a stack with no safe frames so the free-form message cannot survive', () => {
     const event = makeErrorEvent({ stack: 'Error: secret-slug leaked\n    at eval @ :370:30' })
-    const projected = unsafeCast<RumEventRecord>(projectRumEvent(event, makeScope()))
+    const projected = testFixture<RumEventRecord>(projectRumEvent(event, makeScope()))
     expect(projected.error!.stack).toBe('')
     expect(JSON.stringify(projected)).not.toContain('secret-slug leaked')
   })
 
   it('prefers a stable application error code from the domain context', () => {
     const event = makeErrorEvent({ resource: undefined })
-    const projected = unsafeCast<RumEventRecord>(projectRumEvent(event, makeScope(), 'NOT_FOUND'))
+    const projected = testFixture<RumEventRecord>(projectRumEvent(event, makeScope(), 'NOT_FOUND'))
     expect(projected.error!.code).toBe('NOT_FOUND')
   })
 

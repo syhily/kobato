@@ -1,6 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
 import { Hono, type Context } from 'hono'
 import { describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ describe('requestTimeout', () => {
 
     const res = await app.request('/fast')
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ ok: boolean }>(await res.json())
+    const body = testFixture<{ ok: boolean }>(await res.json())
     expect(body.ok).toBe(true)
   })
 
@@ -74,7 +74,7 @@ describe('requestTimeout', () => {
 
     const readAborted = async (path: string, init?: RequestInit): Promise<boolean> => {
       const res = await app.request(path, init)
-      return unsafeCast<{ aborted: boolean }>(await res.json()).aborted
+      return testFixture<{ aborted: boolean }>(await res.json()).aborted
     }
 
     expect(await readAborted('/rpc/admin/backup/restore')).toBe(false)

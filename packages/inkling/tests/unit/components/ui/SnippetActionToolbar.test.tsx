@@ -1,6 +1,6 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { SnippetActionToolbar } from '@kobato/inkling/components/ui/SnippetActionToolbar'
 import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -33,10 +33,10 @@ describe('SnippetActionToolbar', () => {
     fireEvent.keyDown(screen.getByTestId('snippet-name'), { key: 'Enter' })
 
     expect(createSnippet).toHaveBeenCalledTimes(1)
-    const { name, value } = unsafeCast<{ name: string; value: string }>(createSnippet.mock.calls[0]![0])
+    const { name, value } = testFixture<{ name: string; value: string }>(createSnippet.mock.calls[0][0])
     expect(name).toBe('My snippet')
 
-    const parsed = unsafeCast<{ nodes: Array<{ type?: string; text?: string }> }>(JSON.parse(value))
+    const parsed = testFixture<{ nodes: Array<{ type?: string; text?: string }> }>(JSON.parse(value))
     expect(parsed.nodes.length).toBeGreaterThan(0)
     expect(parsed.nodes.some((node) => node.text === 'hello snippet')).toBe(true)
 

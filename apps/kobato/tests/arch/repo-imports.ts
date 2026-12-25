@@ -72,7 +72,7 @@ const UNMOCK_METHODS: ReadonlySet<string> = new Set(['unmock', 'doUnmock'])
 
 function skipWhitespaceAt(source: string, at: number): number {
   let j = at
-  while (j < source.length && /\s/.test(source[j]!)) {
+  while (j < source.length && /\s/.test(source[j])) {
     j += 1
   }
   return j
@@ -173,7 +173,7 @@ function readSpecifierAt(source: string, at: number): { specifier: string; end: 
 
 function precededByTypeof(source: string, at: number): boolean {
   let j = at - 1
-  while (j >= 0 && /\s/.test(source[j]!)) {
+  while (j >= 0 && /\s/.test(source[j])) {
     j -= 1
   }
   const wordEnd = j + 1

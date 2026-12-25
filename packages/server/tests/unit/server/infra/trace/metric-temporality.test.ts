@@ -1,7 +1,7 @@
 import type { ServerTraceRuntimeConfig } from '@kobato/server/infra/trace/config'
 import type { Histogram, MetricData, PushMetricExporter, ResourceMetrics } from '@opentelemetry/sdk-metrics'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { buildMetricExporter } from '@kobato/server/infra/trace/runtime'
 import { type ExportResult, ExportResultCode } from '@opentelemetry/core'
 import { AggregationTemporalityPreference, type OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http'
@@ -114,7 +114,7 @@ describe('metric exporter temporality', () => {
       AggregationTemporality.DELTA,
     ])
     const histogramValues = histogramSeries.flatMap((metric) =>
-      metric.dataPoints.map((point) => unsafeCast<Histogram>(point.value)),
+      metric.dataPoints.map((point) => testFixture<Histogram>(point.value)),
     )
     expect(histogramValues.map((value) => value.sum)).toEqual([30, 5])
     expect(histogramValues.map((value) => value.count)).toEqual([2, 1])

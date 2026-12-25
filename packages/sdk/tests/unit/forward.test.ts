@@ -1,7 +1,7 @@
 import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/server/options'
 
 // @vitest-environment node
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   buildForwardedRequestHeaders,
   createForwardKobatoFamilies,
@@ -180,7 +180,7 @@ describe('createForwardKobatoFamilies', () => {
     expect(response.statusText).toBe('Created')
     expect(await response.text()).toBe('upstream')
 
-    const [target, init] = unsafeCast<[string, RequestInit & { duplex?: string }]>(fetchMock.mock.calls[0])
+    const [target, init] = testFixture<[string, RequestInit & { duplex?: string }]>(fetchMock.mock.calls[0])
     expect(target).toBe('http://127.0.0.1:4321/rpc/public/content/bootstrap?x=1')
     expect(init.method).toBe('POST')
     expect(init.body).toBeInstanceOf(ReadableStream)

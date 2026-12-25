@@ -10,7 +10,7 @@ const CAPTURE_HOST = '127.0.0.1'
 
 function envelopeAddress(commandLine: string): string {
   const match = /<(?:[^:@>]+@[^:>]+|postmaster)>/.exec(commandLine)
-  return match ? match[0]!.slice(1, -1) : commandLine
+  return match ? match[0].slice(1, -1) : commandLine
 }
 
 export class SmtpCapture {
@@ -170,11 +170,11 @@ export function extractOtpCode(mail: CapturedMail): string {
   const text = decodeMail(mail.raw)
   const preview = /验证码是\s*(\d{6})/.exec(text)
   if (preview !== null) {
-    return preview[1]!
+    return preview[1]
   }
   const standalone = />\s*(\d{6})\s*</.exec(text)
   if (standalone !== null) {
-    return standalone[1]!
+    return standalone[1]
   }
   throw new Error('no 6-digit OTP code found in the captured mail')
 }
@@ -185,6 +185,6 @@ export function extractMagicLinkPath(mail: CapturedMail): string {
   if (href === null) {
     throw new Error('no magic-link href found in the captured mail')
   }
-  const url = new URL(href[1]!.replaceAll('&amp;', '&'))
+  const url = new URL(href[1].replaceAll('&amp;', '&'))
   return `${url.pathname}${url.search}`
 }

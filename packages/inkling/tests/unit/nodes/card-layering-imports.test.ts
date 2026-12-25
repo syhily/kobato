@@ -111,8 +111,8 @@ describe('card pipeline layering guard', () => {
     )
     expect(shims.length).toBeGreaterThan(10)
     expect(components.length).toBeGreaterThan(10)
-    const fixture = 'packages/inkling/src/nodes/cards/fixture.declaration.ts'
-    const judged = (source: string) => wrapperLayerImportsOfSource(fixture, source)
+    const fixturePath = 'packages/inkling/src/nodes/cards/fixture.declaration.ts'
+    const judged = (source: string) => wrapperLayerImportsOfSource(fixturePath, source)
     for (const [prefix, names] of [['@kobato/inkling/nodes/', [...shims, ...components]]] as const) {
       for (const name of names) {
         const specifier = `${prefix}${name.replace(/\.tsx?$/, '')}`
@@ -126,8 +126,8 @@ describe('card pipeline layering guard', () => {
   })
 
   it('self-check: alias, relative, side-effect, dynamic and mixed-type forms are all judged', () => {
-    const fixture = 'packages/inkling/src/nodes/cards/fixture.declaration.ts'
-    const judged = (source: string) => wrapperLayerImportsOfSource(fixture, source)
+    const fixturePath = 'packages/inkling/src/nodes/cards/fixture.declaration.ts'
+    const judged = (source: string) => wrapperLayerImportsOfSource(fixturePath, source)
 
     expect(judged(`import { AudioNode } from '@kobato/inkling/nodes/AudioNode'`)).toEqual([
       '@kobato/inkling/nodes/AudioNode',

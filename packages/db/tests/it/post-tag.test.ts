@@ -32,7 +32,7 @@ async function seedPost(overrides: Partial<typeof post.$inferInsert> = {}) {
       ...overrides,
     })
     .returning()
-  return row!
+  return row
 }
 
 async function seedTags(names: string[]) {

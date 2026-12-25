@@ -2,7 +2,7 @@ import type { ExportDOMOptions, ExportDOMOutput } from '@kobato/document/nodes/b
 import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 import type { DOMConversionMap, LexicalEditor, SerializedLexicalNode } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { narrowWith } from '@kobato/api/floor/utils/type-guards'
 import { cleanBasicHtml } from '@kobato/document/html/clean-basic-html/index'
 import {
   getNestedEditorSpecs,
@@ -168,6 +168,50 @@ export function defineFieldAccessor(
   })
 }
 
+function isPlainRecord(value: object): boolean {
+  return !Array.isArray(value)
+}
+
+function isSerializedNode(value: object): boolean {
+  return 'type' in value && typeof value.type === 'string' && 'version' in value
+}
+
+function resolveRenderInstance<
+  TDataset extends Record<string, unknown>,
+  TOutput extends ExportDOMOutput,
+  TSerialized extends SerializedLexicalNode,
+>(
+  value: unknown,
+  ..._witness: readonly GeneratedDecoratorNodeInstance<TDataset, TOutput, TSerialized>[]
+): GeneratedDecoratorNodeInstance<TDataset, TOutput, TSerialized> {
+  const candidate: unknown = value
+  if (!narrowWith<GeneratedDecoratorNodeInstance<TDataset, TOutput, TSerialized>>(candidate, isRenderInstance)) {
+    throw new Error('decorator node instance missing dataset accessor')
+  }
+  return candidate
+}
+
+function isRenderInstance(value: object): boolean {
+  return (
+    'getDataset' in value &&
+    typeof value.getDataset === 'function' &&
+    'exportDOM' in value &&
+    typeof value.exportDOM === 'function'
+  )
+}
+
+function isGeneratedNodeClass(value: object): boolean {
+  return (
+    'prototype' in value &&
+    'getType' in value &&
+    typeof value.getType === 'function' &&
+    'getPropertyDefaults' in value &&
+    typeof value.getPropertyDefaults === 'function' &&
+    'clone' in value &&
+    typeof value.clone === 'function'
+  )
+}
+
 export function generateDecoratorNode<
   Props extends readonly DecoratorNodeProperty[] = readonly [],
   TSerialized extends SerializedLexicalNode = SerializedGeneratedDecoratorNode<DecoratorNodeValueMap<Props>>,
@@ -190,8 +234,6 @@ export function generateDecoratorNode<
   importSpec?: CardImportSpec
   hasEditMode?: boolean
 }): GeneratedDecoratorNodeClass<DecoratorNodeValueMap<Props>, TOutput, TSerialized> {
-  type GeneratedDataset = DecoratorNodeValueMap<Props>
-
   const nodeProperties = properties ?? []
 
   validateArguments(nodeType, nodeProperties)
@@ -262,7 +304,11 @@ export function generateDecoratorNode<
         obj[prop.name] = prop.default
         return obj
       }, {})
-      return unsafeCast<DecoratorNodeValueMap<Props>>(defaults)
+      const defaultsCandidate: unknown = defaults
+      if (!narrowWith<DecoratorNodeValueMap<Props>>(defaultsCandidate, isPlainRecord)) {
+        throw new Error('decorator node defaults must be a plain object')
+      }
+      return defaultsCandidate
     }
 
     static get urlTransformMap() {
@@ -339,7 +385,11 @@ export function generateDecoratorNode<
           return obj
         }, {}),
       }
-      return unsafeCast<TSerialized>(this.serializeNestedEditorHtml(dataset))
+      const serializedCandidate: unknown = this.serializeNestedEditorHtml(dataset)
+      if (!narrowWith<TSerialized>(serializedCandidate, isSerializedNode)) {
+        throw new Error('serialized decorator node missing type/version')
+      }
+      return serializedCandidate
     }
 
     serializeNestedEditorHtml<T extends Record<string, unknown>>(json: T): T {
@@ -362,10 +412,7 @@ export function generateDecoratorNode<
       }
 
       const context = createRenderContext(options)
-      return defaultRenderFn(
-        unsafeCast<GeneratedDecoratorNodeInstance<GeneratedDataset, TOutput, TSerialized>>(this),
-        context,
-      )
+      return defaultRenderFn(resolveRenderInstance(this), context)
     }
 
     /* c8 ignore start */
@@ -413,7 +460,14 @@ export function generateDecoratorNode<
     )
   })
 
-  return unsafeCast<GeneratedDecoratorNodeClass<DecoratorNodeValueMap<Props>, TOutput, TSerialized>>(
-    GeneratedDecoratorNode,
-  )
+  const classCandidate: unknown = GeneratedDecoratorNode
+  if (
+    !narrowWith<GeneratedDecoratorNodeClass<DecoratorNodeValueMap<Props>, TOutput, TSerialized>>(
+      classCandidate,
+      isGeneratedNodeClass,
+    )
+  ) {
+    throw new Error('generated decorator node class failed shape validation')
+  }
+  return classCandidate
 }

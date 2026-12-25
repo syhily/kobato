@@ -20,8 +20,8 @@ vi.mock('@kobato/server/infra/job-timing', async (importOriginal) => {
   }
 })
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 
 const lifecycle = await import('@kobato/server/infra/lifecycle')
@@ -37,7 +37,7 @@ setJobHandleGetter({ getDatabaseHandle: getTestDatabaseHandle })
 wireJobRunRecorder({ getDb: () => testDb })
 
 function bundleWith(backup: Record<string, unknown>): typeof TEST_BLOG_SETTINGS_BUNDLE {
-  return unsafeCast<typeof TEST_BLOG_SETTINGS_BUNDLE>({
+  return testFixture<typeof TEST_BLOG_SETTINGS_BUNDLE>({
     ...TEST_BLOG_SETTINGS_BUNDLE,
     backup,
     assets: { ...TEST_BLOG_SETTINGS_BUNDLE.assets, storage: { enabled: true } },
@@ -139,7 +139,7 @@ describe('backup scheduler', () => {
     await rescheduleBackup()
     expect(vi.getTimerCount()).toBeGreaterThan(0)
 
-    await hooksRegisteredByTheScheduler[0]!.fn()
+    await hooksRegisteredByTheScheduler[0].fn()
     await vi.advanceTimersByTimeAsync(10 * 3_600_000)
 
     expect(createBackup).not.toHaveBeenCalled()

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { renderHook } from '@tests/utils/hook'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -59,8 +59,8 @@ function stubCollectorEnv(
 type SendBeaconMock = ReturnType<typeof vi.fn<(url: string, data: BodyInit | null) => boolean>>
 
 async function sentPayload(sendBeacon: SendBeaconMock, callIndex = 0): Promise<Record<string, unknown>> {
-  const body = unsafeCast<Blob>(sendBeacon.mock.calls[callIndex]![1])
-  const envelope = unsafeCast<{ json: Record<string, unknown> }>(JSON.parse(await body.text()))
+  const body = testFixture<Blob>(sendBeacon.mock.calls[callIndex][1])
+  const envelope = testFixture<{ json: Record<string, unknown> }>(JSON.parse(await body.text()))
   return envelope.json
 }
 
@@ -116,7 +116,7 @@ describe('sendDeviceEnvBeacon', () => {
     const { storage } = stubCollectorEnv({ sendBeacon })
 
     expect(sendDeviceEnvBeacon(EVENT_ID)).toBe(true)
-    expect(sendBeacon.mock.calls[0]![0]).toBe('/rpc/public/analytics/recordDeviceEnv')
+    expect(sendBeacon.mock.calls[0][0]).toBe('/rpc/public/analytics/recordDeviceEnv')
     const first = await sentPayload(sendBeacon)
     expect(first).toMatchObject({
       eventId: EVENT_ID,

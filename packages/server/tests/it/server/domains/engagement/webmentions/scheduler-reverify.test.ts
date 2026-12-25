@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
@@ -70,7 +70,7 @@ beforeEach(async () => {
   stopAllScheduledJobs()
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await seedLivePost()
 })

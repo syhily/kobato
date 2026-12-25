@@ -8,7 +8,7 @@ import type { CorePluginEntry } from '@kobato/inkling/plugins/core-plugin-list'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 import type { HostIntegrationValueOptions } from '@kobato/inkling/tests/utils/host-integration-context'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
 import InklingSurface from '@kobato/inkling/components/InklingSurface'
@@ -288,7 +288,7 @@ export async function renderInComposer({
     })
 
   const renderHook = <T,>(callback: () => T): ComposerRenderedHook<T> => {
-    const result: { current: T } = { current: unsafeCast<T>(undefined) }
+    const result: { current: T } = { current: testFixture<T>(undefined) }
     const probe = () => (
       <HookProbe
         callback={callback}

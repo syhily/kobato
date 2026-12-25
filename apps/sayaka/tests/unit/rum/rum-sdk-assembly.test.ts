@@ -3,7 +3,7 @@
 import type { RumBeforeSend } from '@openobserve/browser-rum-slim'
 import type { RumEventRecord } from '@tests/utils/rum-events'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { makeErrorEvent, makeLongTaskEvent, makeResourceEvent, makeViewEvent } from '@tests/utils/rum-events'
 import { createRequire } from 'node:module'
 import { describe, expect, it, vi } from 'vitest'
@@ -13,13 +13,13 @@ import { createRumEventPolicy } from '@/rum/rum-sanitizer'
 const require = createRequire(import.meta.url)
 const slimRequire = createRequire(require.resolve('@openobserve/browser-rum-slim'))
 
-const { LifeCycle } = unsafeCast<{
+const { LifeCycle } = testFixture<{
   LifeCycle: new () => {
     subscribe: (eventType: number, callback: (event: RumEventRecord) => void) => void
     notify: (eventType: number, data: Record<string, unknown>) => void
   }
 }>(slimRequire('@openobserve/browser-rum-core'))
-const { startRumAssembly } = unsafeCast<{
+const { startRumAssembly } = testFixture<{
   startRumAssembly: (
     configuration: Record<string, unknown>,
     lifeCycle: unknown,

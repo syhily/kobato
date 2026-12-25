@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { seedMetric } from '@kobato/server/tests/utils/db'
 import { regularSession } from '@kobato/server/tests/utils/session'
@@ -70,7 +70,7 @@ describe('services/comments/page-data — comments/critical split', () => {
     commentsGate.resolve({ count: 0, roots_count: 0, comments: [] })
     likesGate.resolve(0)
     sidebarGate.resolve(
-      unsafeCast<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
+      testFixture<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
         recentPosts: [],
         recentComments: [],
         pendingComments: [],
@@ -108,7 +108,7 @@ describe('services/comments/page-data — comments/critical split', () => {
     })
     countEntityLikesSpy.mockResolvedValue(0)
     loadSidebarData.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
+      testFixture<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
         recentPosts: [],
         recentComments: [],
         pendingComments: [],

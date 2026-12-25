@@ -26,7 +26,7 @@ function soleMigrationSql(): string {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
   expect(folders).toHaveLength(1)
-  return readFileSync(join(MIGRATIONS_FOLDER, folders[0]!, 'migration.sql'), 'utf8')
+  return readFileSync(join(MIGRATIONS_FOLDER, folders[0], 'migration.sql'), 'utf8')
 }
 
 function readDbShape(db: Database): DbShape {

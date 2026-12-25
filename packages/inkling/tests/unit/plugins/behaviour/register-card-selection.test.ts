@@ -298,7 +298,7 @@ describe('registerCardSelection', () => {
     const editor = createTestEditor()
     const harness = createSelectionHarness(editor)
     const clearOpenInEditMode = vi.fn(function (this: CardNode) {
-      ;(this.getWritable() as CardNode).__openInEditMode = false
+      this.getWritable().__openInEditMode = false
     })
 
     let cardKey = ''

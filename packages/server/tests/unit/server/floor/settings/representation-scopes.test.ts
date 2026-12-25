@@ -3,8 +3,8 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   REPRESENTATION_SCOPES,
   REPRESENTATION_SECTION_DEPS,
@@ -166,16 +166,16 @@ describe('settings/representation-scopes — dependency table', () => {
       }
       const source = readFileSync(file, 'utf8')
       for (const match of source.matchAll(/requireSettingsSection\(\s*'([A-Za-z]+)'/g)) {
-        found.add(match[1]!)
+        found.add(match[1])
       }
       for (const match of source.matchAll(/getBlogSettingsBundleSync\(\)\?\.([A-Za-z]+)/g)) {
-        found.add(match[1]!)
+        found.add(match[1])
       }
     }
 
     expect(found.size).toBeGreaterThan(0)
     for (const key of found) {
-      const section = SECTION_BY_BUNDLE_KEY.get(key) ?? unsafeCast<SettingsSection>(key)
+      const section = SECTION_BY_BUNDLE_KEY.get(key) ?? testFixture<SettingsSection>(key)
       expect(
         ALL_DEP_SECTIONS.has(section),
         `${key} is read by a render surface but absent from REPRESENTATION_SECTION_DEPS`,

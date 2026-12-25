@@ -148,7 +148,7 @@ describe('analytics/track — trackPageView', () => {
     await track(makeFacts({ userAgent: BOT_UA }), POST_TARGET)
     const rows = await accessLogRows()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.is_bot).toBe(true)
+    expect(rows[0].is_bot).toBe(true)
   })
 
   it('records a normal visit on both signals with the request event id', async () => {
@@ -213,8 +213,8 @@ describe('analytics/track — trackPageView', () => {
       bitness: '64',
       formFactors: '"Desktop", "Laptop"',
     })
-    expect(String(row!.acceptLanguage)).toHaveLength(256)
-    expect(String(row!.acceptLanguage).startsWith('zh-CN,zh;q=0.9,')).toBe(true)
+    expect(String(row.acceptLanguage)).toHaveLength(256)
+    expect(String(row.acceptLanguage).startsWith('zh-CN,zh;q=0.9,')).toBe(true)
   })
 
   it('skips only the counter when the target is null (homepage)', async () => {
@@ -222,7 +222,7 @@ describe('analytics/track — trackPageView', () => {
     expect(await db.select().from(metric)).toHaveLength(0)
     const rows = await accessLogRows()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.index1).toBe('')
+    expect(rows[0].index1).toBe('')
   })
 
   it('never throws on internal failure (defensive try/catch)', async () => {

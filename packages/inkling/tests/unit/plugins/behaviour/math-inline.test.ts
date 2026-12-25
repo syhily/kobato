@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import $convertToHtmlString from '@kobato/document/html/renderer/convert-to-html-string'
 import { $createMathInlineNode, $isMathInlineNode, MathInlineNode } from '@kobato/document/nodes/math/MathInlineNode'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
@@ -69,7 +69,7 @@ describe('MathInlineNode', () => {
         svg: '<svg/>',
       })
 
-      const imported = MathInlineNode.importJSON(unsafeCast<Record<string, unknown>>(json))
+      const imported = MathInlineNode.importJSON(testFixture<Record<string, unknown>>(json))
       expect(imported.tex).toBe('x^2')
       expect(imported.mathml).toBe('<math/>')
       expect(imported.svg).toBe('<svg/>')
@@ -117,7 +117,7 @@ describe('MathInlineNode', () => {
           tex: 'x^2',
           svg: '<svg viewBox="0 0 10 10"><path d="M0 0z"/></svg><script>alert(1)</script>',
         })
-        const element = node.createDOM(unsafeCast<EditorConfig>({}))
+        const element = node.createDOM(testFixture<EditorConfig>({}))
 
         expect(element.getAttribute('data-inkling-math-inline')).toBe('true')
         expect(element.innerHTML).toContain('<svg viewBox="0 0 10 10"><path d="M0 0z"></path></svg>')
@@ -129,7 +129,7 @@ describe('MathInlineNode', () => {
       'renders the mathml artifact when no svg is present',
       editorTest(async () => {
         const node = $createMathInlineNode({ tex: 'x^2', mathml: '<math><mi>x</mi></math>' })
-        const element = node.createDOM(unsafeCast<EditorConfig>({}))
+        const element = node.createDOM(testFixture<EditorConfig>({}))
 
         expect(element.innerHTML).toBe('<math><mi>x</mi></math>')
       }),
@@ -139,7 +139,7 @@ describe('MathInlineNode', () => {
       'falls back to the tex source when no artifact is stored',
       editorTest(async () => {
         const node = $createMathInlineNode({ tex: 'a < b' })
-        const element = node.createDOM(unsafeCast<EditorConfig>({}))
+        const element = node.createDOM(testFixture<EditorConfig>({}))
 
         expect(element.querySelector('code')?.textContent).toBe('a < b')
       }),
@@ -319,7 +319,7 @@ describe('math-inline edit gesture', () => {
 
     expect(dispatched).toBe(true)
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(listener.mock.calls[0]![0]).toEqual({ nodeKey })
+    expect(listener.mock.calls[0][0]).toEqual({ nodeKey })
   })
 
   it('ignores double-clicks outside a math inline preview', async () => {
@@ -346,7 +346,7 @@ describe('math-inline edit gesture', () => {
     editor.dispatchCommand(KEY_ENTER_COMMAND, null)
 
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(listener.mock.calls[0]![0]).toEqual({ nodeKey })
+    expect(listener.mock.calls[0][0]).toEqual({ nodeKey })
     removeEnter()
   })
 

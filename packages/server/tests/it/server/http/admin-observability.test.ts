@@ -4,8 +4,8 @@ import {
   observabilityStatusOutputSchema,
   observabilityTestConnectionOutputSchema,
 } from '@kobato/api/contracts/admin/observability'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
@@ -59,7 +59,7 @@ const rpcResultSchema5 = z.looseObject({
 const runtimeMock = {
   startTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
-    .mockImplementation(async () => unsafeCast<never>({ shutdown: async () => undefined })),
+    .mockImplementation(async () => testFixture<never>({ shutdown: async () => undefined })),
   stopTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
     .mockImplementation(async () => undefined),
@@ -156,7 +156,8 @@ async function storedObservability(): Promise<{
   provisionedFingerprint?: string
 }> {
   const rows = await db.select().from(setting).where(eq(setting.scope, 'blog.observability'))
-  const data = rows[0] === undefined ? undefined : unsafeCast<{ observability?: Record<string, unknown> }>(rows[0].data)
+  const data =
+    rows[0] === undefined ? undefined : testFixture<{ observability?: Record<string, unknown> }>(rows[0].data)
   const observability = data?.observability
   return {
     ...(typeof observability?.rumClientToken === 'string' ? { rumClientToken: observability.rumClientToken } : {}),

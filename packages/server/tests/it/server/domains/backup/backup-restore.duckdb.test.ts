@@ -108,12 +108,12 @@ describe('backup and restore integration', () => {
       writeFileSync(restored.path, payload.content!)
       const rows = restored.db.select().from(category).where(eq(category.slug, 'backup-cat')).all()
       expect(rows).toHaveLength(1)
-      expect(rows[0]!.name).toBe('BackupCat')
+      expect(rows[0].name).toBe('BackupCat')
 
       const restoredPosts = restored.db.select().from(post).where(eq(post.slug, 'backup-post')).all()
       expect(restoredPosts).toHaveLength(1)
-      expect(restoredPosts[0]!.contentLanguage).toBe('ja')
-      expect(restoredPosts[0]!.title).toBe('バックアップ')
+      expect(restoredPosts[0].contentLanguage).toBe('ja')
+      expect(restoredPosts[0].title).toBe('バックアップ')
 
       const notices = restored.db.select().from(notification).all()
       expect(notices).toHaveLength(1)
@@ -122,8 +122,8 @@ describe('backup and restore integration', () => {
         titleKey: 'notification.job.failed.title',
         bodyKey: 'notification.job.failed.body',
       })
-      expect(JSON.parse(notices[0]!.titleParams!)).toEqual({ taskKey: 'backup' })
-      expect(JSON.parse(notices[0]!.bodyParams!)).toEqual({ taskKey: 'backup', hasError: 'no', error: '' })
+      expect(JSON.parse(notices[0].titleParams!)).toEqual({ taskKey: 'backup' })
+      expect(JSON.parse(notices[0].bodyParams!)).toEqual({ taskKey: 'backup', hasError: 'no', error: '' })
     } finally {
       closeDatabase(restored)
     }

@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -43,7 +43,7 @@ beforeAll(async () => {
     const probe = createServer()
     probe.once('error', reject)
     probe.listen(0, '127.0.0.1', () => {
-      const { port } = unsafeCast<{ port: number }>(probe.address())
+      const { port } = testFixture<{ port: number }>(probe.address())
       probe.close(() => resolve(port))
     })
   })
@@ -96,10 +96,10 @@ describe('integration / inviteAuthorWithRollback', () => {
 
     const row = await findUserRow('jane@example.com')
     expect(row).not.toBeNull()
-    expect(row!.role).toBe('author')
-    expect(row!.deletedAt).toBeNull()
+    expect(row.role).toBe('author')
+    expect(row.deletedAt).toBeNull()
 
-    const tokenCount = await countSetupTokensFor(row!.id)
+    const tokenCount = await countSetupTokensFor(row.id)
     expect(tokenCount).toBe(1)
 
     const mail = await capture.nextMessage(5_000)
@@ -117,8 +117,8 @@ describe('integration / inviteAuthorWithRollback', () => {
 
     const row = await findUserRow('jane@example.com')
     expect(row).not.toBeNull()
-    expect(row!.role).toBe('author')
-    expect(row!.deletedAt).not.toBeNull()
+    expect(row.role).toBe('author')
+    expect(row.deletedAt).not.toBeNull()
   })
 
   it('rolls back the token if the user insert hits a unique-constraint error', async () => {
@@ -127,7 +127,7 @@ describe('integration / inviteAuthorWithRollback', () => {
 
     const existing = await findUserRow('dup@example.com')
     expect(existing).not.toBeNull()
-    const tokensBefore = await countSetupTokensFor(existing!.id)
+    const tokensBefore = await countSetupTokensFor(existing.id)
 
     await expect(
       inviteAuthorWithRollback(db, 'Second Author', 'dup@example.com', 'https://blog.example.com', 'Admin'),
@@ -135,9 +135,9 @@ describe('integration / inviteAuthorWithRollback', () => {
 
     const row = await findUserRow('dup@example.com')
     expect(row).not.toBeNull()
-    expect(row!.id).toBe(existing!.id)
+    expect(row.id).toBe(existing.id)
 
-    const tokensAfter = await countSetupTokensFor(existing!.id)
+    const tokensAfter = await countSetupTokensFor(existing.id)
     expect(tokensAfter).toBe(tokensBefore)
   })
 

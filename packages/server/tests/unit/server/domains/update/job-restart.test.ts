@@ -1,7 +1,6 @@
 import type { ServerType } from '@hono/node-server'
-import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Server as NodeHttpServer } from 'node:http'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,7 +16,7 @@ const childRef = vi.hoisted(() => ({
 
 const requestShutdown = vi.hoisted(() => vi.fn())
 
-const serve = vi.hoisted(() => vi.fn())
+const serve = vi.hoisted(() => vi.fn<(...args: unknown[]) => import('@hono/node-server').ServerType>())
 
 const realLifecycle = vi.hoisted(() => ({
   module: null as null | typeof import('@kobato/server/infra/lifecycle'),
@@ -89,13 +88,13 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
     requestShutdown.mockReset().mockImplementation(() => {
       calls.order.push('shutdown')
     })
-    serve.mockReset().mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
+    serve.mockReset().mockImplementation(() => testFixture<ServerType>({ close: vi.fn() }))
     container.serverPhase = 'running'
     container.hooks = []
     container.restartPromise = null
     container.httpServer = listeningServer()
     container.restartInputs = {
-      app: unsafeCast<RestartInputs['app']>({ fetch: vi.fn() }),
+      listen: (onListening) => serve({ fetch: () => new Response('ok') }, onListening),
       getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: [],

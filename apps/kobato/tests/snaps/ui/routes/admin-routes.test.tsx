@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, testAdminBootstrapOutput } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
@@ -76,7 +76,7 @@ const TEST_ROOT_BOOTSTRAP_STUB = {
 const emptyLoaderData: Record<string, unknown> = {}
 
 function seedQueryData(key: Parameters<typeof testQueryClient.setQueryData>[0], value: unknown): void {
-  testQueryClient.setQueryData(key, unsafeCast<never>(value))
+  testQueryClient.setQueryData(key, testFixture<never>(value))
 }
 
 function renderInRouterWithOutlet(node: ReactNode, initialPath: string, context: Record<string, unknown>): string {

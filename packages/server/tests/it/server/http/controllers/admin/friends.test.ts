@@ -1,6 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { createApiApp } from '@kobato/server/http/app'
@@ -140,7 +140,7 @@ describe('adminFriendsRouter.upsert', () => {
     })
 
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ json: { friend: { poster: string; website: string } } }>(await res.json())
+    const body = testFixture<{ json: { friend: { poster: string; website: string } } }>(await res.json())
     expect(body.json.friend).toMatchObject({
       website: '羽忆江南',
       poster: '/storage/images/links/example.example.com.jpg',
@@ -175,7 +175,7 @@ describe('adminFriendsRouter.upsert', () => {
     )
 
     expect(res.status).toBe(403)
-    const body = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
+    const body = testFixture<{ json: { code: string; message: string } }>(await res.json())
     expect(body.json.code).toBe('FORBIDDEN')
     expect(body.json.message).toBe('安全校验失败，请刷新页面后重试。')
   })

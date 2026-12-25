@@ -3,7 +3,7 @@ import {
   serializeKobatoRpcInput,
   serializeKobatoRpcQueryInput,
 } from '@kobato/api/client/rpc-serialization'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ORPCError } from '@orpc/client'
 import { describe, expect, it } from 'vitest'
 
@@ -11,19 +11,19 @@ describe('oRPC transport serialization helpers', () => {
   it('serializes File inputs as standard multipart RPC bodies and decodes outputs', () => {
     const body = serializeKobatoRpcInput({ file: new File(['abc'], 'a.txt'), slot: 'icon' })
     expect(body).toBeInstanceOf(FormData)
-    const form = unsafeCast<FormData>(body)
+    const form = testFixture<FormData>(body)
     expect(form.get('0')).toBeInstanceOf(File)
     const raw = form.get('data')
     if (typeof raw !== 'string') {
       throw new TypeError('the multipart data field must be a string')
     }
-    const data = unsafeCast<{ maps: unknown[] }>(JSON.parse(raw))
+    const data = testFixture<{ maps: unknown[] }>(JSON.parse(raw))
     expect(data.maps).toBeDefined()
     expect(decodeKobatoRpcResponse({ json: { accepted: true } }, 200)).toEqual({ accepted: true })
   })
 
   it('uses the standard data query envelope for GET media URLs', () => {
-    const data = unsafeCast<{
+    const data = testFixture<{
       json: unknown
     }>(JSON.parse(serializeKobatoRpcQueryInput({ source: 'netease', sourceId: '1' })))
     expect(data.json).toEqual({ source: 'netease', sourceId: '1' })

@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BLOG_SETTINGS_SNAPSHOT_SLOT,
   getBlogSettingsBundleSync,
@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 
-const SECTION_KEYS = unsafeCast<Array<keyof typeof TEST_BLOG_SETTINGS_BUNDLE>>(Object.keys(TEST_BLOG_SETTINGS_BUNDLE))
+const SECTION_KEYS = testFixture<Array<keyof typeof TEST_BLOG_SETTINGS_BUNDLE>>(Object.keys(TEST_BLOG_SETTINGS_BUNDLE))
 
 describe('settings/getters — getBlogSettingsBundleSync', () => {
   afterEach(() => {

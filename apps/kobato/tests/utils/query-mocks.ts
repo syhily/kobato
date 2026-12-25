@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 
 export interface QueryMockSlot<TData = unknown> {
@@ -53,5 +53,5 @@ export interface TypedQueryMocks<TPage = unknown> {
 }
 
 export function typedQueryMocks<TPage = unknown>(): TypedQueryMocks<TPage> {
-  return unsafeCast<TypedQueryMocks<TPage>>(mockTanstackQuery())
+  return testFixture<TypedQueryMocks<TPage>>(mockTanstackQuery())
 }

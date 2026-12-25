@@ -3,7 +3,7 @@ import type { SafeFetchOptions, SafeFetchResult } from '@kobato/server/infra/saf
 import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
 
 import { rumIntakeOutputSchema } from '@kobato/api/contracts/public/observability'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
 import { clearRateLimits as resetRumLimits } from '@kobato/server/infra/rate-limit'
 import { resetFrontendGate, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
@@ -14,8 +14,8 @@ import { RPCHandler } from '@orpc/server/fetch'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const upstream = {
-  calls: unsafeCast<Array<{ url: string; options: SafeFetchOptions }>>([]),
-  result: unsafeCast<SafeFetchResult>({
+  calls: testFixture<Array<{ url: string; options: SafeFetchOptions }>>([]),
+  result: testFixture<SafeFetchResult>({
     ok: true,
     url: '',
     response: new Response(null, { status: 200 }),
@@ -143,7 +143,7 @@ describe('public.observability.rumIntake', () => {
     expect(res.status).toBe(200)
     expect(await parseRpcJson(res, rumIntakeOutputSchema)).toEqual({ kind: 'accepted' })
     expect(upstream.calls).toHaveLength(1)
-    expect(new URL(upstream.calls[0]!.url).pathname).toBe('/rum/v1/default/rum')
+    expect(new URL(upstream.calls[0].url).pathname).toBe('/rum/v1/default/rum')
   })
 
   it('rejects an overlong query with the captured 414 envelope', async () => {
@@ -196,7 +196,7 @@ describe('public.observability.rumIntake', () => {
     expect(recordRumRelayOutcome).toHaveBeenCalledWith('ok')
 
     expect(upstream.calls).toHaveLength(1)
-    const call = upstream.calls[0]!
+    const call = upstream.calls[0]
     const url = new URL(call.url)
     expect(url.origin).toBe('http://10.0.0.5:5080')
     expect(url.pathname).toBe('/rum/v1/default/rum')
@@ -218,9 +218,9 @@ describe('public.observability.rumIntake', () => {
     await callRumIntake(batchInput({ contentType: 'application/json; charset=utf-8' }))
     await callRumIntake(batchInput({ contentType: 'text/plain;charset=UTF-8' }))
     await callRumIntake(batchInput({ contentType: null }))
-    expect(upstream.calls[0]!.options.headers).toEqual({ 'content-type': 'application/json' })
-    expect(upstream.calls[1]!.options.headers).toEqual({ 'content-type': 'text/plain;charset=UTF-8' })
-    expect(upstream.calls[2]!.options.headers).toEqual({ 'content-type': 'text/plain;charset=UTF-8' })
+    expect(upstream.calls[0].options.headers).toEqual({ 'content-type': 'application/json' })
+    expect(upstream.calls[1].options.headers).toEqual({ 'content-type': 'text/plain;charset=UTF-8' })
+    expect(upstream.calls[2].options.headers).toEqual({ 'content-type': 'text/plain;charset=UTF-8' })
   })
 
   it('attaches the client address and the original User-Agent only in forward mode', async () => {
@@ -242,7 +242,7 @@ describe('public.observability.rumIntake', () => {
     )
     expect(res.status).toBe(200)
     expect(upstream.calls).toHaveLength(1)
-    expect(upstream.calls[0]!.options.headers).toEqual({
+    expect(upstream.calls[0].options.headers).toEqual({
       'content-type': 'text/plain;charset=UTF-8',
       'x-forwarded-for': '203.0.113.7',
       'user-agent': 'Mozilla/5.0 (Kobato Test Browser)',
@@ -264,7 +264,7 @@ describe('public.observability.rumIntake', () => {
 
     const res = await callRumIntake(batchInput(), context('203.0.113.7'))
     expect(res.status).toBe(200)
-    const headers = assertRecord(upstream.calls[0]!.options.headers)
+    const headers = assertRecord(upstream.calls[0].options.headers)
     expect(headers['x-forwarded-for']).toBe('203.0.113.7')
     expect(headers).not.toHaveProperty('user-agent')
   })
@@ -275,7 +275,7 @@ describe('public.observability.rumIntake', () => {
       context('203.0.113.7', { 'user-agent': 'Mozilla/5.0 (Kobato Test Browser)' }),
     )
     expect(res.status).toBe(200)
-    const headers = assertRecord(upstream.calls[0]!.options.headers)
+    const headers = assertRecord(upstream.calls[0].options.headers)
     expect(headers).not.toHaveProperty('x-forwarded-for')
     expect(headers).not.toHaveProperty('user-agent')
   })

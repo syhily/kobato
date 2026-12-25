@@ -1,6 +1,6 @@
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { drainAuditLog, pushAuditEvent, replayDeadLetterAuditLog } from '@kobato/server/domains/audit/batcher'
@@ -53,8 +53,8 @@ describe('audit batcher', () => {
 
     const rows = handle.db.select().from(auditLog).all()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.action).toBe('post_created')
-    expect(rows[0]!.actorId).toBe(1)
+    expect(rows[0].action).toBe('post_created')
+    expect(rows[0].actorId).toBe(1)
   })
 
   it('flushes multiple events as one batch', async () => {
@@ -67,7 +67,7 @@ describe('audit batcher', () => {
 
   it('falls back to per-row inserts when the batch fails (bad row dead-letters, good row commits)', async () => {
     pushAuditEvent(makeEvent({ action: 'search' }))
-    pushAuditEvent(makeEvent({ action: unsafeCast<never>(null) }))
+    pushAuditEvent(makeEvent({ action: testFixture<never>(null) }))
 
     const result = await drainAuditLog()
 
@@ -75,7 +75,7 @@ describe('audit batcher', () => {
     expect(result.deadLettered).toBe(1)
     const rows = handle.db.select().from(auditLog).all()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.action).toBe('search')
+    expect(rows[0].action).toBe('search')
   })
 
   it('throws when pushing before initialization', async () => {

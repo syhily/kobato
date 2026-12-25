@@ -1,6 +1,6 @@
 import type { ElementNode, LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { TKNode, $createTKNode, $isTKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -33,7 +33,7 @@ describe('TKNode', function () {
       () => editor,
       function () {
         const tkNode = $createTKNode('TK')
-        expect((tkNode as TKNode).isTextEntity()).toBe(true)
+        expect(tkNode.isTextEntity()).toBe(true)
       },
     ),
   )
@@ -44,7 +44,7 @@ describe('TKNode', function () {
       () => editor,
       function () {
         const tkNode = $createTKNode('TK')
-        expect((tkNode as TKNode).canInsertTextBefore()).toBe(false)
+        expect(tkNode.canInsertTextBefore()).toBe(false)
       },
     ),
   )
@@ -111,7 +111,7 @@ describe('TKNode', function () {
         editor.getEditorState().read(() => {
           try {
             const [tkNode] = $getRoot().getChildren()
-            expect(unsafeCast<ElementNode>(tkNode).getChildren()[0]).toBeInstanceOf(TKNode)
+            expect(testFixture<ElementNode>(tkNode).getChildren()[0]).toBeInstanceOf(TKNode)
 
             resolve()
           } catch (e) {
@@ -127,7 +127,7 @@ describe('TKNode', function () {
       () => editor,
       function () {
         const tkNode = $createTKNode('TK')
-        const clonedNode = TKNode.clone(tkNode as TKNode)
+        const clonedNode = TKNode.clone(tkNode)
 
         expect(clonedNode).not.toBe(tkNode)
         expect(clonedNode.getTextContent()).toBe(tkNode.getTextContent())

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   MIN_NODE_VERSION,
   RELEASE_LAYOUT,
@@ -100,7 +100,7 @@ describe('contract: release layout', () => {
 
   it('the declared Node floor is the one the repository engines field asks for', () => {
     const pkg: unknown = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf-8'))
-    const engines = unsafeCast<{ engines?: { node?: string } }>(pkg).engines?.node
+    const engines = testFixture<{ engines?: { node?: string } }>(pkg).engines?.node
     expect(engines).toBe(`>=${MIN_NODE_VERSION}`)
   })
 

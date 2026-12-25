@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $isGalleryNode, GalleryNode } from '@kobato/document/nodes/GalleryNode'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import {
@@ -40,7 +40,7 @@ interface DocumentKeys {
 }
 
 async function buildDocument(editor: LexicalEditor): Promise<DocumentKeys> {
-  const keys = unsafeCast<DocumentKeys>({})
+  const keys = testFixture<DocumentKeys>({})
   await updateEditor(editor, () => {
     const root = $getRoot()
     root.clear()
@@ -260,7 +260,7 @@ describe('$mergeImagesIntoGallery', () => {
   const MERGE_NODES = [ImageNode, GalleryNode]
 
   async function buildImagePair(editor: LexicalEditor): Promise<{ targetKey: NodeKey; draggedKey: NodeKey }> {
-    const keys = unsafeCast<{ targetKey: NodeKey; draggedKey: NodeKey }>({})
+    const keys = testFixture<{ targetKey: NodeKey; draggedKey: NodeKey }>({})
     await updateEditor(editor, () => {
       const root = $getRoot()
       root.clear()

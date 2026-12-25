@@ -31,16 +31,16 @@ async function seedMusic(overrides: Partial<typeof music.$inferInsert> = {}) {
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 describe('musicRouter.get', () => {
   it('returns music meta on hit', async () => {
     await seedMusic()
     const ctx = makePublicCtx({ db })
-    const res = (await call(musicRouter.get, { id: 'abc123def4567890' }, { context: ctx })) as {
+    const res: {
       music: { id: string; name: string; artist: string; album: string; url: string; pic: string; lyric: string }
-    }
+    } = await call(musicRouter.get, { id: 'abc123def4567890' }, { context: ctx })
     expect(res.music).toEqual({
       id: 'abc123def4567890',
       name: 'Test Song',

@@ -84,8 +84,8 @@ describe('workspace-specifier', () => {
 
   it('reaches a diamond target exactly once, first discovered first', () => {
     const members = ['a', 'b', 'c', 'd'].map((name) => fixture(`diamond/${name}.ts`))
-    const closure = importClosure([members[0]!], { follow: () => true })
+    const closure = importClosure([members[0]], { follow: () => true })
     expect([...closure.keys()]).toEqual(members)
-    expect([...closure.keys()].filter((file) => file === members[3]!)).toHaveLength(1)
+    expect([...closure.keys()].filter((file) => file === members[3])).toHaveLength(1)
   })
 })

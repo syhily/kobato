@@ -111,12 +111,12 @@ describe('cache registry trace — lookup boundary', () => {
     expect(value).toEqual({ secret: 'cached-payload' })
     const [span] = lookupSpans()
     expect(span).toBeDefined()
-    expect(span!.attributes).toEqual({
+    expect(span.attributes).toEqual({
       'cache.bucket': 'sitemap',
       'cache.result': 'hit',
       'cache.coalesced': false,
     })
-    const serialized = JSON.stringify(span!.attributes)
+    const serialized = JSON.stringify(span.attributes)
     expect(serialized).not.toContain('secret-revision')
     expect(serialized).not.toContain('sitemap:xml')
     expect(serialized).not.toContain('cached-payload')
@@ -172,12 +172,12 @@ describe('cache registry trace — lookup boundary', () => {
     const cacheSpans = spans.filter((span) => span.name.startsWith('cache'))
     expect(cacheSpans.map((span) => span.name)).toEqual(['cache.lookup'])
     const [span] = lookupSpans()
-    expect(span!.attributes).toEqual({
+    expect(span.attributes).toEqual({
       'cache.bucket': 'sitemap',
       'cache.result': 'miss',
       'cache.coalesced': false,
     })
-    const serialized = JSON.stringify(span!.attributes)
+    const serialized = JSON.stringify(span.attributes)
     expect(serialized).not.toContain('secret-revision')
     expect(serialized).not.toContain('sitemap:xml')
     expect(serialized).not.toContain('secret-payload')
@@ -195,7 +195,7 @@ describe('cache registry trace — lookup boundary', () => {
     const metrics = await reader.collectResourceMetrics()
     const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.cacheLookupCount)
     expect(points).toHaveLength(1)
-    expect(points[0]!.attributes).toEqual({
+    expect(points[0].attributes).toEqual({
       'cache.bucket': 'sitemap',
       'cache.result': 'miss',
       'cache.coalesced': false,
@@ -217,11 +217,11 @@ describe('cache registry trace — lookup boundary', () => {
 
     const points = dataPointsOf(await reader.collectResourceMetrics(), TRACE_METRIC_NAMES.cacheLookupCount)
     expect(points).toHaveLength(1)
-    expect(points[0]!.attributes).toEqual({
+    expect(points[0].attributes).toEqual({
       'cache.bucket': 'sitemap',
       'cache.result': 'hit',
       'cache.coalesced': false,
     })
-    expect(pointValue(points[0]!)).toBe(2)
+    expect(pointValue(points[0])).toBe(2)
   })
 })

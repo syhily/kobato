@@ -210,7 +210,7 @@ describe('branding upload memory', () => {
     expect(extraLiveCompletion).toBeLessThanOrEqual(extraLiveDomain + SLACK_BYTES)
 
     expect(mem.store.size).toBe(1)
-    const stored = [...mem.store.values()][0]!
+    const stored = [...mem.store.values()][0]
     expect(stored.body.length).toBe(OPEN_GRAPH_MAX_BYTES)
     expect(await readStagedUpload(ticket.id)).toBeNull()
   })

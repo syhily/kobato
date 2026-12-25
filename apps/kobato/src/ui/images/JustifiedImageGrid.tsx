@@ -88,7 +88,7 @@ export function buildJustifiedRows(
     const items: RowItem[] = []
     let usedWidth = 0
     for (let i = 0; i < count; i++) {
-      const { image, ratio } = pending[i]!
+      const { image, ratio } = pending[i]
       const isLast = i === count - 1
       let width = height * ratio
       if (shouldStretch && isLast) {
@@ -169,7 +169,7 @@ export function JustifiedImageGrid({
       {width <= 0 ? (
         <JustifiedImageGridSkeleton targetRowHeight={targetHeight} gap={gap} />
       ) : (
-        <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.items[0]!.image.id}>
+        <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.items[0].image.id}>
           {(row, rowIndex) => {
             const rowStyle: { [key: `--${string}`]: string } = { '--row-h': `${row.height}px` }
             return (

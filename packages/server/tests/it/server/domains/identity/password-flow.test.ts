@@ -41,7 +41,7 @@ function withResetBucket(maxAttempts: number): BlogSettingsBundle {
       ...TEST_BLOG_SETTINGS_BUNDLE.rateLimit!,
       passwordReset: { windowSeconds: 60, maxAttempts },
     },
-  } as BlogSettingsBundle
+  }
 }
 
 async function seedUser(overrides: Record<string, unknown> = {}): Promise<number> {
@@ -56,7 +56,7 @@ async function seedUser(overrides: Record<string, unknown> = {}): Promise<number
       ...overrides,
     })
     .returning({ id: userTable.id })
-  return inserted!.id
+  return inserted.id
 }
 
 async function userRow(id: number) {
@@ -106,7 +106,7 @@ async function resetLinkFromMail(): Promise<URL> {
   const decoded = body.replace(/&amp;/g, '&')
   const match = /(?:https?:\/\/[^\s"'<]*)?\/admin\/signin[^\s"'<]*token=[^\s"'<]+/.exec(decoded)
   expect(match).not.toBeNull()
-  return new URL(match![0]!, 'http://fallback.local')
+  return new URL(match![0], 'http://fallback.local')
 }
 
 beforeEach(async () => {
@@ -282,7 +282,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     expect(hasApprovedComments).toHaveBeenCalledWith(db, userId)
     const awaited1 = await userRow(userId)
-    expect(awaited1!.role).toBeNull()
+    expect(awaited1.role).toBeNull()
     expect(await db.select().from(verification)).toHaveLength(0)
     expect(await mail.noMessage()).toBe(true)
     expect(await auditRowsFor('password_reset_requested')).toHaveLength(0)
@@ -300,7 +300,7 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     const awaited2 = await userRow(userId)
-    expect(awaited2!.role).toBe('visitor')
+    expect(awaited2.role).toBe('visitor')
     expect(await resetTokenRow(userId)).toBeDefined()
     const awaited3 = await mail.nextMessage()
     expect(awaited3.to).toContain('anon@example.com')
@@ -423,7 +423,7 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     expect(result.to).toBe('/admin')
     expect(result.setCookie).toMatch(/^__session=/)
 
-    const row = (await userRow(userId))!
+    const row = await userRow(userId)
     expect(await bcrypt.compare('LongEnough1', row.password)).toBe(true)
     expect(row.loginMethod).toBe('password')
 
@@ -431,8 +431,8 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
     const sessions = await db.select().from(sessionTable)
     expect(sessions).toHaveLength(1)
-    expect(sessions[0]!.userId).toBe(userId)
-    expect(['old-sid-1', 'old-sid-2']).not.toContain(sessions[0]!.id)
+    expect(sessions[0].userId).toBe(userId)
+    expect(['old-sid-1', 'old-sid-2']).not.toContain(sessions[0].id)
 
     expect(await resetTokenRow(userId)).toBeUndefined()
 
@@ -507,7 +507,7 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
       )
 
       expect(result.type).toBe('redirect')
-      const row = (await userRow(userId))!
+      const row = await userRow(userId)
       expect(await bcrypt.compare('LongEnough1', row.password)).toBe(true)
     } finally {
       for (const ddlRow of ddlRows) {

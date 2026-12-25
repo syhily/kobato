@@ -50,7 +50,7 @@ const rumIntake = implementForAccess(publicObservabilityContract, 'public').rumI
     }
 
     const track = RUM_TRACK_PATTERN.exec(input.track)
-    if (track === null || !OBSERVABILITY_ORGANIZATION_PATTERN.test(track[1]!)) {
+    if (track === null || !OBSERVABILITY_ORGANIZATION_PATTERN.test(track[1])) {
       return intakeError(404, 'Unknown RUM intake track')
     }
 

@@ -246,7 +246,6 @@ import {
   commentRidSchema,
   ownCommentMutationDto,
 } from '@kobato/api/contracts/public/comments'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
 import { adminAuditContract } from '@kobato/api/rpc/admin/audit'
 import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
@@ -276,6 +275,7 @@ import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import { adminUsersContract } from '@kobato/api/rpc/admin/users'
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
 import { getKobatoMeta, httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   type AnyProcedureContract,
   type InferContractRouterInputs,
@@ -696,7 +696,7 @@ const ADMIN_CONTRACTS = {
 
 describe('admin contracts shape', () => {
   it.each(Object.entries(ADMIN_CONTRACTS))('%s exposes exactly its deployed procedures', (domain, contract) => {
-    expect(Object.keys(contract)).toEqual(Object.keys(ADMIN_ROUTES[unsafeCast<keyof typeof ADMIN_ROUTES>(domain)]))
+    expect(Object.keys(contract)).toEqual(Object.keys(ADMIN_ROUTES[testFixture<keyof typeof ADMIN_ROUTES>(domain)]))
     for (const procedure of Object.values(contract)) {
       expect(procedure instanceof ProcedureContract).toBe(true)
     }
@@ -707,8 +707,8 @@ describe('admin contracts shape', () => {
       Object.entries(routes).map(([key, route]) => [`${domain}.${key}`, domain, key, route] as const),
     ),
   )('%s pins the deployed method and path', (_label, domain, key, route) => {
-    const contract = unsafeCast<Record<string, AnyProcedureContract>>(
-      ADMIN_CONTRACTS[unsafeCast<keyof typeof ADMIN_CONTRACTS>(domain)],
+    const contract = testFixture<Record<string, AnyProcedureContract>>(
+      ADMIN_CONTRACTS[testFixture<keyof typeof ADMIN_CONTRACTS>(domain)],
     )
     expect(httpMethodOfProcedure(contract[key])).toBe(route.method)
   })
@@ -718,11 +718,11 @@ describe('admin contracts shape', () => {
       Object.entries(schemas).map(([key, pinned]) => [`${domain}.${key}`, domain, key, pinned] as const),
     ),
   )('%s composes the @kobato/api/contracts schemas by reference', (_label, domain, key, pinned) => {
-    const contract = unsafeCast<Record<string, AnyProcedureContract>>(
-      ADMIN_CONTRACTS[unsafeCast<keyof typeof ADMIN_CONTRACTS>(domain)],
+    const contract = testFixture<Record<string, AnyProcedureContract>>(
+      ADMIN_CONTRACTS[testFixture<keyof typeof ADMIN_CONTRACTS>(domain)],
     )
-    const proc = unsafeCast<{ inputSchemas?: unknown[]; outputSchemas?: unknown[] }>(contract[key]['~orpc'])
-    const schemas = unsafeCast<{ input: unknown; output: unknown }>(pinned)
+    const proc = testFixture<{ inputSchemas?: unknown[]; outputSchemas?: unknown[] }>(contract[key]['~orpc'])
+    const schemas = testFixture<{ input: unknown; output: unknown }>(pinned)
     expect(proc.inputSchemas?.[0]).toBe(schemas.input)
     expect(proc.outputSchemas?.[0]).toBe(schemas.output)
   })
@@ -733,7 +733,7 @@ describe('admin realtime event iterator contract', () => {
     expect(analyticsContract.events['~orpc'].inputSchemas![0]).toBe(adminAnalyticsEventsInputSchema)
     const details = getAsyncIteratorObjectSchemasDetails(analyticsContract.events['~orpc'].outputSchemas)
     expect(details).toBeDefined()
-    const yields = unsafeCast<z.ZodType>(details!.yieldSchemas[0])
+    const yields = testFixture<z.ZodType>(details!.yieldSchemas[0])
     const event = realtimeEventDto.parse({
       ts: '2026-01-01T00:00:00.000Z',
       path: '/',

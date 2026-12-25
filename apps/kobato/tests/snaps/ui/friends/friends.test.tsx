@@ -1,7 +1,7 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminFriend } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { useState } from 'react'
@@ -33,7 +33,7 @@ queryMocks.mutation = {
 }
 
 queryMocks.infinite = {
-  data: { pages: unsafeCast<unknown[]>([]) },
+  data: { pages: testFixture<unknown[]>([]) },
   isLoading: false,
   isFetching: false,
   isFetchingNextPage: false,

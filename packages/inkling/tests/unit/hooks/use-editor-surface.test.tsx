@@ -1,7 +1,7 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
 import { useEditorSurface } from '@kobato/inkling/hooks/use-editor-surface'
 import { act, renderHook } from '@testing-library/react'
@@ -37,7 +37,7 @@ describe('useEditorSurface', () => {
     expect(result.current.editorInstance).toBeNull()
 
     const editorInstance = { fake: true }
-    act(() => result.current.registerAPI(unsafeCast<ExternalControlAPI>({ editorInstance })))
+    act(() => result.current.registerAPI(testFixture<ExternalControlAPI>({ editorInstance })))
     expect(result.current.editorInstance).toBe(editorInstance)
 
     act(() => result.current.registerAPI(null))

@@ -133,7 +133,7 @@ describe('sweepExpiredKvEntries', () => {
   })
 
   it('isolates one failing bucket and still sweeps the rest', async () => {
-    const failing = CACHE_DECLARATIONS[0]!.id
+    const failing = CACHE_DECLARATIONS[0].id
     fileStoreMock.sweepBucket.mockImplementation(async (bucket) => {
       if (bucket === failing) {
         throw new Error('bucket unreadable')

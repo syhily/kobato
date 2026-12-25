@@ -6,7 +6,7 @@ import {
   UPLOAD_STAGING_MAX_BYTES,
   UPLOAD_STAGING_MAX_COUNT,
 } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import {
   StagedUploadAdmissionError,
@@ -71,7 +71,7 @@ async function scanSidecars(): Promise<StagedUploadSidecar[]> {
   const candidates: StagedUploadSidecar[] = []
   for (const id of await sidecarIds()) {
     const raw: unknown = JSON.parse(await readFile(join(uploadsRoot, `${id}.json`), 'utf8'))
-    candidates.push(unsafeCast<StagedUploadSidecar>(raw))
+    candidates.push(testFixture<StagedUploadSidecar>(raw))
   }
   return candidates
 }
@@ -160,7 +160,7 @@ describe('staged upload admission — per-owner cap', () => {
     const before = await rejectionOf('admin', 'owner-1')
     expect(before.reason).toBe('owner_cap')
 
-    const record = await readStagedUpload(ids[0]!)
+    const record = await readStagedUpload(ids[0])
     await removeStagedUpload(record!)
 
     const replacement = await createForOwner('admin', 'owner-1')
@@ -292,8 +292,8 @@ describe('staged upload admission — idle eviction', () => {
 
     const replacement = await createForOwner('admin', 'owner-1')
 
-    expect(await readStagedUpload(ids[0]!)).toBeNull()
-    expect(await readStagedUpload(ids[1]!)).not.toBeNull()
+    expect(await readStagedUpload(ids[0])).toBeNull()
+    expect(await readStagedUpload(ids[1])).not.toBeNull()
     expect(await readStagedUpload(replacement)).not.toBeNull()
     expect(await sidecarIds()).toHaveLength(UPLOAD_MAX_PENDING_PER_OWNER)
   })
@@ -310,7 +310,7 @@ describe('staged upload admission — idle eviction', () => {
     const replacement = await createForOwner('admin', 'owner-1')
 
     expect(await readStagedUpload(zeroByte)).not.toBeNull()
-    expect(await readStagedUpload(ids[0]!)).toBeNull()
+    expect(await readStagedUpload(ids[0])).toBeNull()
     expect(await readStagedUpload(replacement)).not.toBeNull()
     expect(await sidecarIds()).toHaveLength(UPLOAD_MAX_PENDING_PER_OWNER)
   })
@@ -323,12 +323,12 @@ describe('staged upload admission — idle eviction', () => {
     }
     vi.setSystemTime(T0.getTime() + 65 * 60_000)
 
-    const holder = await holdStagedUploadTurn(ids[0]!)
+    const holder = await holdStagedUploadTurn(ids[0])
 
     const replacement = await createForOwner('admin', 'owner-1')
 
-    expect(await readStagedUpload(ids[0]!)).not.toBeNull()
-    expect(await readStagedUpload(ids[1]!)).toBeNull()
+    expect(await readStagedUpload(ids[0])).not.toBeNull()
+    expect(await readStagedUpload(ids[1])).toBeNull()
     expect(await readStagedUpload(replacement)).not.toBeNull()
     expect(await sidecarIds()).toHaveLength(UPLOAD_MAX_PENDING_PER_OWNER)
 

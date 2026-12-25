@@ -1,6 +1,6 @@
 import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-search-index'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import EmojiPickerPortal from '@kobato/inkling/components/ui/EmojiPickerPortal'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
@@ -12,7 +12,7 @@ const pickerPropsSpy = vi.hoisted(() => vi.fn())
 
 const ink_components_ui_EmojiPicker = await import('@kobato/inkling/components/ui/EmojiPicker')
 vi.spyOn(ink_components_ui_EmojiPicker, 'default').mockImplementation(
-  unsafeCast<typeof ink_components_ui_EmojiPicker.default>((props: Record<string, unknown>) => {
+  testFixture<typeof ink_components_ui_EmojiPicker.default>((props: Record<string, unknown>) => {
     pickerPropsSpy(props)
     return <div data-testid="emoji-picker" />
   }),
@@ -103,9 +103,11 @@ describe('EmojiPickerPortal', () => {
     }
 
     renderPortal('zh')
-    expect(typeof unsafeCast<{ emojiData?: unknown }>(pickerPropsSpy.mock.calls.at(-1)?.[0]).emojiData).toBe('function')
+    expect(typeof testFixture<{ emojiData?: unknown }>(pickerPropsSpy.mock.calls.at(-1)?.[0]).emojiData).toBe(
+      'function',
+    )
 
     renderPortal()
-    expect(unsafeCast<{ emojiData?: unknown }>(pickerPropsSpy.mock.calls.at(-1)?.[0]).emojiData).toBeUndefined()
+    expect(testFixture<{ emojiData?: unknown }>(pickerPropsSpy.mock.calls.at(-1)?.[0]).emojiData).toBeUndefined()
   })
 })

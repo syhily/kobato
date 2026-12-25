@@ -1,6 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { makeSession } from '@kobato/server/tests/utils/session'
@@ -17,7 +17,7 @@ function makeApiApp() {
   const rc = makeRequestContext({ db, session: makeSession({ csrfToken: CSRF }) })
   const app = new Hono<Env>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', unsafeCast<Env['Variables']['requestContext']>(rc))
+    c.set('requestContext', testFixture<Env['Variables']['requestContext']>(rc))
     await next()
   })
   app.route('/', createApiApp())

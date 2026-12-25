@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -14,15 +14,15 @@ const rpcResultSchema3 = z.looseObject({ fromVersion: verbatimStringSchema, toVe
 const serviceMocks = {
   checkForUpdate: vi
     .spyOn(await import('@kobato/server/domains/update/service'), 'checkForUpdate')
-    .mockResolvedValue(unsafeCast<never>({ updateAvailable: false })),
+    .mockResolvedValue(testFixture<never>({ updateAvailable: false })),
   applyUpdate: vi
     .spyOn(await import('@kobato/server/domains/update/service'), 'applyUpdate')
-    .mockResolvedValue(unsafeCast<never>({ fromVersion: '6.4.0', toVersion: '6.5.0' })),
+    .mockResolvedValue(testFixture<never>({ fromVersion: '6.4.0', toVersion: '6.5.0' })),
 }
 const jobMocks = {
   getUpdateJobStatus: vi
     .spyOn(await import('@kobato/server/domains/update/job'), 'getUpdateJobStatus')
-    .mockReturnValue(unsafeCast<never>({ state: 'idle', targetVersion: null })),
+    .mockReturnValue(testFixture<never>({ state: 'idle', targetVersion: null })),
 }
 
 const { RPCHandler } = await import('@orpc/server/fetch')

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import extractVideoMetadata from '@kobato/inkling/utils/extract-video-metadata'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -43,9 +43,9 @@ class MockVideo extends EventTarget {
 }
 
 describe('extractVideoMetadata', () => {
-  const originalCreateElement = Reflect.get(document, 'createElement') as (tagName: string) => HTMLElement
-  const originalCreateObjectURL = Reflect.get(URL, 'createObjectURL') as typeof URL.createObjectURL
-  const originalRevokeObjectURL = Reflect.get(URL, 'revokeObjectURL') as typeof URL.revokeObjectURL
+  const originalCreateElement = testFixture<(tagName: string) => HTMLElement>(Reflect.get(document, 'createElement'))
+  const originalCreateObjectURL = testFixture<typeof URL.createObjectURL>(Reflect.get(URL, 'createObjectURL'))
+  const originalRevokeObjectURL = testFixture<typeof URL.revokeObjectURL>(Reflect.get(URL, 'revokeObjectURL'))
 
   let revokeObjectURL: ReturnType<typeof vi.fn<(url: string) => void>>
 
@@ -56,10 +56,10 @@ describe('extractVideoMetadata', () => {
 
     vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
       if (tagName === 'video') {
-        return unsafeCast<HTMLElement>(new MockVideo())
+        return testFixture<HTMLElement>(new MockVideo())
       }
       if (tagName === 'canvas') {
-        return unsafeCast<HTMLElement>(new MockCanvas())
+        return testFixture<HTMLElement>(new MockCanvas())
       }
       return originalCreateElement.call(document, tagName)
     })
@@ -89,7 +89,7 @@ describe('extractVideoMetadata', () => {
       if (tagName === 'video') {
         const video = new MockVideo()
         video.load = () => video.dispatchEvent(new Event('error'))
-        return unsafeCast<HTMLElement>(video)
+        return testFixture<HTMLElement>(video)
       }
       return originalCreateElement.call(document, tagName)
     })
@@ -107,7 +107,7 @@ describe('extractVideoMetadata', () => {
         if (tagName === 'video') {
           const video = new MockVideo()
           video.load = () => undefined
-          return unsafeCast<HTMLElement>(video)
+          return testFixture<HTMLElement>(video)
         }
         return originalCreateElement.call(document, tagName)
       })

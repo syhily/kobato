@@ -2,7 +2,7 @@ import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { ForceOverwriteEntry, RevisionLifecycle } from '@kobato/server/domains/publishing/lifecycle'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
@@ -83,7 +83,7 @@ async function seedPost(): Promise<typeof postMetaTable.$inferSelect> {
     .insert(postMetaTable)
     .values({ slug: `post-${Math.random().toString(36).slice(2)}`, title: 'Test', published: false })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 async function seedRevision(
@@ -103,7 +103,7 @@ async function seedRevision(
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 async function revisionsOf(ownerId: number): Promise<ContentRow[]> {
@@ -204,8 +204,8 @@ describe('content/lifecycle — saveBody degraded sync', () => {
     expect(result.warningDescriptors?.map((d) => d.messageKey)).toEqual(['content.warning.imageSyncFailed'])
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('draft')
-    expect(rows[0]!.revisionNo).toBe(1)
+    expect(rows[0].status).toBe('draft')
+    expect(rows[0].revisionNo).toBe(1)
   })
 })
 
@@ -236,7 +236,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
     )
 
     expect(recordForceOverwrite).toHaveBeenCalledTimes(1)
-    const entry = unsafeCast<ForceOverwriteEntry<FakeMeta>>(recordForceOverwrite.mock.calls[0]![0])
+    const entry = testFixture<ForceOverwriteEntry<FakeMeta>>(recordForceOverwrite.mock.calls[0][0])
     expect(entry.mode).toBe('draft')
     expect(entry.authorId).toBe(42)
     expect(entry.meta.id).toBe(meta.id)
@@ -246,7 +246,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
 
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(2)
-    const latest = rows[1]!
+    const latest = rows[1]
     expect(latest.status).toBe('draft')
     expect(latest.revisionNo).toBe(10)
     expect(latest.authorId).toBe(42)
@@ -277,7 +277,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
     expect(recordForceOverwrite).not.toHaveBeenCalled()
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(2)
-    expect(rows[1]!.status).toBe('draft')
+    expect(rows[1].status).toBe('draft')
   })
 
   it('propagates a revision-read failure on the force path instead of silently dropping audit context', async () => {
@@ -343,8 +343,8 @@ describe('content/lifecycle — saveBody result projection', () => {
     expect(afterPublish).not.toHaveBeenCalled()
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.clientRevisionToken).toBe('11111111-2222-3333-4444-555555555555')
-    expect(rows[0]!.body).toEqual(emptyLexicalBody())
+    expect(rows[0].clientRevisionToken).toBe('11111111-2222-3333-4444-555555555555')
+    expect(rows[0].body).toEqual(emptyLexicalBody())
   })
 })
 
@@ -371,10 +371,10 @@ describe('content/lifecycle — saveBody publish side effects', () => {
     expect(afterPublish).toHaveBeenCalledTimes(1)
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('published')
+    expect(rows[0].status).toBe('published')
     const metaRows = await db.select().from(postMetaTable).where(eq(postMetaTable.id, meta.id))
-    expect(metaRows[0]!.published).toBe(true)
-    expect(metaRows[0]!.publishedRevisionId).toBe(rows[0]!.id)
+    expect(metaRows[0].published).toBe(true)
+    expect(metaRows[0].publishedRevisionId).toBe(rows[0].id)
   })
 
   it('does not run afterPublish for a draft save', async () => {
@@ -398,9 +398,9 @@ describe('content/lifecycle — saveBody publish side effects', () => {
     expect(afterPublish).not.toHaveBeenCalled()
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('draft')
+    expect(rows[0].status).toBe('draft')
     const metaRows = await db.select().from(postMetaTable).where(eq(postMetaTable.id, meta.id))
-    expect(metaRows[0]!.publishedRevisionId).toBeNull()
+    expect(metaRows[0].publishedRevisionId).toBeNull()
   })
 })
 
@@ -426,9 +426,9 @@ describe('content/lifecycle — body projections', () => {
     expect(result.status).toBe('saved')
     expect(computeBodyProjections).toHaveBeenCalledTimes(1)
     const rows = await revisionsOf(meta.id)
-    expect(rows[0]!.bodyHtml).toBe('<p>Hello world</p>')
-    expect(rows[0]!.bodyText).toBe('Hello world')
-    expect(rows[0]!.bodyHtmlFeed).toBe('<p>Hello world</p>')
+    expect(rows[0].bodyHtml).toBe('<p>Hello world</p>')
+    expect(rows[0].bodyText).toBe('Hello world')
+    expect(rows[0].bodyHtmlFeed).toBe('<p>Hello world</p>')
   })
 
   it('fills the projection columns on publish', async () => {
@@ -451,9 +451,9 @@ describe('content/lifecycle — body projections', () => {
 
     expect(result.status).toBe('saved')
     const rows = await revisionsOf(meta.id)
-    expect(rows[0]!.status).toBe('published')
-    expect(rows[0]!.bodyHtml).toBe('<p>Hello world</p>')
-    expect(rows[0]!.bodyHtmlFeed).toBe('<p>Hello world</p>')
+    expect(rows[0].status).toBe('published')
+    expect(rows[0].bodyHtml).toBe('<p>Hello world</p>')
+    expect(rows[0].bodyHtmlFeed).toBe('<p>Hello world</p>')
   })
 
   it('derives heading ids and the TOC slugs from the same content-slug derivation', async () => {
@@ -479,10 +479,10 @@ describe('content/lifecycle — body projections', () => {
     )
 
     const rows = await revisionsOf(meta.id)
-    expect(rows[0]!.bodyHtml).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2>')
-    expect(rows[0]!.bodyHtml).toContain('<h3 id="hello-world">Hello World</h3>')
-    expect(rows[0]!.bodyHtml).toContain('<h2 id="ni-hao-shi-jie-1">你好 世界</h2>')
-    expect(rows[0]!.headings).toEqual([
+    expect(rows[0].bodyHtml).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2>')
+    expect(rows[0].bodyHtml).toContain('<h3 id="hello-world">Hello World</h3>')
+    expect(rows[0].bodyHtml).toContain('<h2 id="ni-hao-shi-jie-1">你好 世界</h2>')
+    expect(rows[0].headings).toEqual([
       { depth: 2, text: '你好 世界', slug: 'ni-hao-shi-jie' },
       { depth: 3, text: 'Hello World', slug: 'hello-world' },
       { depth: 2, text: '你好 世界', slug: 'ni-hao-shi-jie-1' },
@@ -513,13 +513,13 @@ describe('content/lifecycle — body projections', () => {
 
     expect(result.status).toBe('saved')
     const rows = await revisionsOf(meta.id)
-    expect(rows[0]!.bodyHtml).toContain('<math')
-    expect(rows[0]!.bodyHtml).toContain('shiki')
-    expect(rows[0]!.bodyHtmlFeed).toContain('<pre><code>E=mc^2</code></pre>')
-    expect(rows[0]!.bodyHtmlFeed).toContain('<pre><code class="language-typescript">const a = 1</code></pre>')
-    expect(rows[0]!.bodyHtmlFeed).not.toContain('<math')
-    expect(rows[0]!.bodyHtmlFeed).not.toContain('shiki')
-    expect(rows[0]!.bodyText).toContain('E=mc^2')
+    expect(rows[0].bodyHtml).toContain('<math')
+    expect(rows[0].bodyHtml).toContain('shiki')
+    expect(rows[0].bodyHtmlFeed).toContain('<pre><code>E=mc^2</code></pre>')
+    expect(rows[0].bodyHtmlFeed).toContain('<pre><code class="language-typescript">const a = 1</code></pre>')
+    expect(rows[0].bodyHtmlFeed).not.toContain('<math')
+    expect(rows[0].bodyHtmlFeed).not.toContain('shiki')
+    expect(rows[0].bodyText).toContain('E=mc^2')
   })
 
   it('recomputes the projections when a draft is overwritten', async () => {
@@ -555,8 +555,8 @@ describe('content/lifecycle — body projections', () => {
 
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.bodyHtml).toBe('<p>Rewritten</p>')
-    expect(rows[0]!.bodyText).toBe('Rewritten')
+    expect(rows[0].bodyHtml).toBe('<p>Rewritten</p>')
+    expect(rows[0].bodyText).toBe('Rewritten')
   })
 
   it('skips the projection computation entirely on the no-op save path', async () => {
@@ -564,7 +564,7 @@ describe('content/lifecycle — body projections', () => {
     const canonical = await canonicalizeLexicalEditorState(VALID_BODY)
     await seedRevision(meta.id, {
       status: 'published',
-      body: unsafeCast<ContentRow['body']>(canonical),
+      body: testFixture<ContentRow['body']>(canonical),
       bodyHtml: '<p>Hello world</p>',
       bodyText: 'Hello world',
       bodyHtmlFeed: '<p>Hello world</p>',
@@ -614,9 +614,9 @@ describe('content/lifecycle — body projections', () => {
     expect(result.warningDescriptors?.map((d) => d.messageKey)).toEqual(['content.warning.projectionFailed'])
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.bodyHtml).toBeNull()
-    expect(rows[0]!.bodyText).toBeNull()
-    expect(rows[0]!.bodyHtmlFeed).toBeNull()
+    expect(rows[0].bodyHtml).toBeNull()
+    expect(rows[0].bodyText).toBeNull()
+    expect(rows[0].bodyHtmlFeed).toBeNull()
   })
 })
 
@@ -659,20 +659,20 @@ describe('content/lifecycle — host card projections', () => {
 
     expect(result.status).toBe('saved')
     const rows = await revisionsOf(meta.id)
-    expect(rows[0]!.bodyHtml).toContain('solution-begin')
-    expect(rows[0]!.bodyHtml).toContain('<p>答案 42</p>')
-    expect(rows[0]!.bodyHtml).toContain('data-pt-two-column=""')
-    expect(rows[0]!.bodyHtml).toContain('data-side="right"')
-    expect(rows[0]!.bodyHtml).toContain('class="aplayer"')
-    expect(rows[0]!.bodyHtml).toContain('data-name="Song"')
-    expect(rows[0]!.bodyHtml).toContain('data-url="/storage/music/song.mp3"')
-    expect(rows[0]!.bodyHtmlFeed).toContain('<p>答案 42</p>')
-    expect(rows[0]!.bodyHtmlFeed).not.toContain('solution-begin')
-    expect(rows[0]!.bodyHtmlFeed).toContain('<p>左栏</p><p>右栏</p>')
-    expect(rows[0]!.bodyHtmlFeed).toContain('<figcaption>🎵 Song — Artist</figcaption>')
-    expect(rows[0]!.bodyText).toContain('答案 42')
-    expect(rows[0]!.bodyText).toContain('左栏\n右栏')
-    expect(rows[0]!.bodyText).toContain('Song\nArtist')
+    expect(rows[0].bodyHtml).toContain('solution-begin')
+    expect(rows[0].bodyHtml).toContain('<p>答案 42</p>')
+    expect(rows[0].bodyHtml).toContain('data-pt-two-column=""')
+    expect(rows[0].bodyHtml).toContain('data-side="right"')
+    expect(rows[0].bodyHtml).toContain('class="aplayer"')
+    expect(rows[0].bodyHtml).toContain('data-name="Song"')
+    expect(rows[0].bodyHtml).toContain('data-url="/storage/music/song.mp3"')
+    expect(rows[0].bodyHtmlFeed).toContain('<p>答案 42</p>')
+    expect(rows[0].bodyHtmlFeed).not.toContain('solution-begin')
+    expect(rows[0].bodyHtmlFeed).toContain('<p>左栏</p><p>右栏</p>')
+    expect(rows[0].bodyHtmlFeed).toContain('<figcaption>🎵 Song — Artist</figcaption>')
+    expect(rows[0].bodyText).toContain('答案 42')
+    expect(rows[0].bodyText).toContain('左栏\n右栏')
+    expect(rows[0].bodyText).toContain('Song\nArtist')
   })
 })
 
@@ -716,7 +716,7 @@ describe('content/lifecycle — KobatoImage closed loop', () => {
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
 
-    const savedBody = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(rows[0]!.body)
+    const savedBody = testFixture<{ root: { children: Record<string, unknown>[] } }>(rows[0].body)
     const children = savedBody.root.children
     const image = children.find((node) => node.type === 'image')
     expect(image).toMatchObject({
@@ -732,12 +732,12 @@ describe('content/lifecycle — KobatoImage closed loop', () => {
     const centered = children.find((node) => node.type === 'paragraph' && node.format === 'center')
     expect(centered).toBeDefined()
 
-    expect(rows[0]!.imageSources).toEqual(['posts/cover.png'])
-    expect(rows[0]!.bodyHtml).toContain('data-thumbhash="THUMB"')
-    expect(rows[0]!.bodyHtml).toContain('data-layout="right"')
-    expect(rows[0]!.bodyHtml).toContain('solution-begin')
-    expect(rows[0]!.bodyText).toContain('cover')
-    expect(rows[0]!.bodyHtmlFeed).not.toBeNull()
+    expect(rows[0].imageSources).toEqual(['posts/cover.png'])
+    expect(rows[0].bodyHtml).toContain('data-thumbhash="THUMB"')
+    expect(rows[0].bodyHtml).toContain('data-layout="right"')
+    expect(rows[0].bodyHtml).toContain('solution-begin')
+    expect(rows[0].bodyText).toContain('cover')
+    expect(rows[0].bodyHtmlFeed).not.toBeNull()
   })
 })
 
@@ -764,15 +764,15 @@ describe('content/lifecycle — compact storage dialect', () => {
     const rows = await revisionsOf(meta.id)
     expect(rows).toHaveLength(1)
 
-    const stored = unsafeCast<{ root: Record<string, unknown> }>(rows[0]!.body)
+    const stored = testFixture<{ root: Record<string, unknown> }>(rows[0].body)
     expect(stored.root).not.toHaveProperty('version')
     expect(stored.root).not.toHaveProperty('format')
-    const paragraph = unsafeCast<Record<string, unknown>[]>(stored.root.children)[0]!
+    const paragraph = testFixture<Record<string, unknown>[]>(stored.root.children)[0]
     expect(paragraph).not.toHaveProperty('version')
     expect(paragraph).not.toHaveProperty('indent')
-    expect(unsafeCast<Record<string, unknown>[]>(paragraph.children)[0]).not.toHaveProperty('detail')
+    expect(testFixture<Record<string, unknown>[]>(paragraph.children)[0]).not.toHaveProperty('detail')
 
-    expect(lexicalEditorStateSchema.parse(rows[0]!.body)).toEqual(lexicalEditorStateSchema.parse(VALID_BODY))
+    expect(lexicalEditorStateSchema.parse(rows[0].body)).toEqual(lexicalEditorStateSchema.parse(VALID_BODY))
   })
 })
 

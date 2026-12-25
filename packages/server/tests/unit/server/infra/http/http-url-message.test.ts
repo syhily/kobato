@@ -27,9 +27,9 @@ describe('shared http(s)-URL message', () => {
   it('maps the shared schema issue onto the descriptor (no raw prose, no leaked key)', () => {
     const result = optionalHttpUrlSchema.safeParse('ftp://example.com/file')
     expect(result.success).toBe(false)
-    const issue = result.error!.issues[0]!
+    const issue = result.error!.issues[0]
 
-    const wire = zodIssuesToWire([issue])[0]!
+    const wire = zodIssuesToWire([issue])[0]
     expect(wire.messageKey).toBe('common.error.httpUrlRequired')
     expect(wire.fallbackMessage).toBe(EXPECTED['en-US'])
     expect(wire.fallbackMessage).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
@@ -50,7 +50,7 @@ describe('shared http(s)-URL message', () => {
     })
     expect(result.success).toBe(false)
     const issue = result.error!.issues.find((entry) => entry.path[0] === 'homepage')!
-    expect(zodIssuesToWire([issue])[0]!).toMatchObject({
+    expect(zodIssuesToWire([issue])[0]).toMatchObject({
       messageKey: 'common.error.httpUrlRequired',
       fallbackMessage: EXPECTED['en-US'],
       path: ['homepage'],

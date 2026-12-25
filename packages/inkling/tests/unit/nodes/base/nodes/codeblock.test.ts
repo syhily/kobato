@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BaseCodeBlockNode,
   $createBaseCodeBlockNode,
@@ -15,15 +15,15 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const editorNodes = [BaseCodeBlockNode]
 
 function unwrapCodeBlock(nodes: unknown[]): BaseCodeBlockNode {
-  const firstNode = unsafeCast<BaseCodeBlockNode | ElementNode>(nodes[0])
+  const firstNode = testFixture<BaseCodeBlockNode | ElementNode>(nodes[0])
   if ($isCodeBlockNode(firstNode)) {
     return firstNode
   }
-  const elementNode = unsafeCast<ElementNode>(firstNode)
+  const elementNode = testFixture<ElementNode>(firstNode)
   if (elementNode.getType?.() === 'paragraph') {
-    return unsafeCast<BaseCodeBlockNode>(elementNode.getChildren()[0])
+    return testFixture<BaseCodeBlockNode>(elementNode.getChildren()[0])
   }
-  return unsafeCast<BaseCodeBlockNode>(firstNode)
+  return testFixture<BaseCodeBlockNode>(firstNode)
 }
 
 describe('BaseCodeBlockNode', function () {
@@ -90,7 +90,7 @@ describe('BaseCodeBlockNode', function () {
 
         editorState.read(() => {
           try {
-            const codeBlockNode = unsafeCast<BaseCodeBlockNode>($getRoot().getChildren()[0])
+            const codeBlockNode = testFixture<BaseCodeBlockNode>($getRoot().getChildren()[0])
             expect(codeBlockNode.code).toBe(`<?php echo 'Hello World'; ?>`)
             expect(codeBlockNode.language).toBe('php')
             expect(codeBlockNode.caption).toBe('Your first PHP enabled page')
@@ -117,7 +117,7 @@ describe('BaseCodeBlockNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+        const parsedExport = testFixture<{ root: { children: Record<string, unknown>[] } }>(
           JSON.parse(JSON.stringify(editor.getEditorState())),
         )
 
@@ -285,7 +285,7 @@ describe('BaseCodeBlockNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+        const parsedExport = testFixture<{ root: { children: Record<string, unknown>[] } }>(
           JSON.parse(JSON.stringify(editor.getEditorState())),
         )
         expect(parsedExport.root.children[0].highlightedHtml).toBe(artifact)
@@ -294,7 +294,7 @@ describe('BaseCodeBlockNode', function () {
         const roundTrippedState = roundTrippedEditor.parseEditorState(JSON.stringify(parsedExport))
         roundTrippedState.read(() => {
           try {
-            const codeBlockNode = unsafeCast<BaseCodeBlockNode>($getRoot().getChildren()[0])
+            const codeBlockNode = testFixture<BaseCodeBlockNode>($getRoot().getChildren()[0])
             expect(codeBlockNode.code).toBe('const a = 1')
             expect(codeBlockNode.language).toBe('javascript')
             expect(codeBlockNode.highlightedHtml).toBe(artifact)
@@ -574,7 +574,7 @@ describe('BaseCodeBlockNode', function () {
               <figcaption>Test caption</figcaption>
             </figure>
           `)
-          const nodes = unsafeCast<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].code).toBe('Test code')
@@ -595,7 +595,7 @@ describe('BaseCodeBlockNode', function () {
               <figcaption>Test caption</figcaption>
             </figure>
           `)
-          const nodes = unsafeCast<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].code).toBe('Test code')
@@ -616,7 +616,7 @@ describe('BaseCodeBlockNode', function () {
               <figcaption>Test caption</figcaption>
             </figure>
           `)
-          const nodes = unsafeCast<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].code).toBe('Test code')
@@ -640,8 +640,8 @@ describe('BaseCodeBlockNode', function () {
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].getType()).toBe('paragraph')
-          expect(unsafeCast<ElementNode>(nodes[0]).getChildren().length).toBe(1)
-          expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[0].getType()).toBe('linebreak')
+          expect(testFixture<ElementNode>(nodes[0]).getChildren().length).toBe(1)
+          expect(testFixture<ElementNode>(nodes[0]).getChildren()[0].getType()).toBe('linebreak')
         },
       ),
     )

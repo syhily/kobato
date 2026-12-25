@@ -99,13 +99,13 @@ describe('ui/admin/comments/useCommentsController page patches', () => {
     )
 
     const afterPending = removeCommentFromPages(data, pending.id)
-    expect(afterPending.pages[0]!.comments).toEqual([approved])
-    expect(afterPending.pages[0]!.statusCounts).toEqual({ all: 2, pending: 0, approved: 1, deleteRequested: 1 })
-    expect(afterPending.pages[0]!.total).toBe(3)
+    expect(afterPending.pages[0].comments).toEqual([approved])
+    expect(afterPending.pages[0].statusCounts).toEqual({ all: 2, pending: 0, approved: 1, deleteRequested: 1 })
+    expect(afterPending.pages[0].total).toBe(3)
 
     const afterRequested = removeCommentFromPages(data, requested.id)
-    expect(afterRequested.pages[1]!.comments).toEqual([])
-    expect(afterRequested.pages[1]!.statusCounts).toEqual({ all: 2, pending: 1, approved: 1, deleteRequested: 0 })
+    expect(afterRequested.pages[1].comments).toEqual([])
+    expect(afterRequested.pages[1].statusCounts).toEqual({ all: 2, pending: 1, approved: 1, deleteRequested: 0 })
   })
 
   it('approves a pending comment and moves the count to approved', () => {
@@ -117,8 +117,8 @@ describe('ui/admin/comments/useCommentsController page patches', () => {
       }),
     )
     const next = approveCommentInPages(data, comment.id)
-    expect(next.pages[0]!.comments[0]!.isPending).toBe(false)
-    expect(next.pages[0]!.statusCounts).toEqual({ all: 1, pending: 0, approved: 1, deleteRequested: 0 })
+    expect(next.pages[0].comments[0].isPending).toBe(false)
+    expect(next.pages[0].statusCounts).toEqual({ all: 1, pending: 0, approved: 1, deleteRequested: 0 })
   })
 
   it('updates comment content', () => {
@@ -126,8 +126,8 @@ describe('ui/admin/comments/useCommentsController page patches', () => {
     const newBody = makeCommentBody('Updated body')
     const data = makeData(makePage([comment]))
     const next = updateCommentBodyInPages(data, comment.id, newBody, '<p>Updated body</p>')
-    expect(next.pages[0]!.comments[0]!.body).toEqual(newBody)
-    expect(next.pages[0]!.comments[0]!.content).toBe('<p>Updated body</p>')
+    expect(next.pages[0].comments[0].body).toEqual(newBody)
+    expect(next.pages[0].comments[0].content).toBe('<p>Updated body</p>')
   })
 
   it('clears a delete request and moves the count to pending/approved', () => {
@@ -141,12 +141,12 @@ describe('ui/admin/comments/useCommentsController page patches', () => {
     )
 
     const afterPending = clearDeleteRequestInPages(data, pending.id, true)
-    expect(afterPending.pages[0]!.comments[0]!.deleteRequestedAt).toBeNull()
-    expect(afterPending.pages[0]!.statusCounts).toEqual({ all: 2, pending: 2, approved: 0, deleteRequested: 0 })
+    expect(afterPending.pages[0].comments[0].deleteRequestedAt).toBeNull()
+    expect(afterPending.pages[0].statusCounts).toEqual({ all: 2, pending: 2, approved: 0, deleteRequested: 0 })
 
     const afterApproved = clearDeleteRequestInPages(data, approved.id, false)
-    expect(afterApproved.pages[0]!.comments[1]!.deleteRequestedAt).toBeNull()
-    expect(afterApproved.pages[0]!.statusCounts).toEqual({ all: 2, pending: 1, approved: 1, deleteRequested: 0 })
+    expect(afterApproved.pages[0].comments[1].deleteRequestedAt).toBeNull()
+    expect(afterApproved.pages[0].statusCounts).toEqual({ all: 2, pending: 1, approved: 1, deleteRequested: 0 })
   })
 })
 
@@ -178,7 +178,7 @@ describe('comment page patches — idempotency and missing-row guards', () => {
       }),
     )
     const next = approveCommentInPages(data, requested.id)
-    expect(next.pages[0]!.statusCounts).toEqual({ all: 1, pending: 0, approved: 0, deleteRequested: 1 })
+    expect(next.pages[0].statusCounts).toEqual({ all: 1, pending: 0, approved: 0, deleteRequested: 1 })
   })
 
   it('ignores clearing a delete request that is already null', () => {

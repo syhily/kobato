@@ -29,7 +29,7 @@ function makeCodec(secrets: string[], secure = false): SignedCookie {
 }
 
 function cookiePair(setCookie: string): string {
-  return setCookie.split(';')[0]!
+  return setCookie.split(';')[0]
 }
 
 describe('createSignedCookie wire compatibility with react-router createCookie', () => {
@@ -86,7 +86,7 @@ describe('createSignedCookie signing', () => {
     const codec = makeCodec([SECRET_ALPHA])
     const setCookie = await codec.serializeValue('sid-123')
     const pair = cookiePair(setCookie)
-    const last = pair[pair.length - 1]!
+    const last = pair[pair.length - 1]
     const flipped = `${pair.slice(0, -1)}${last === 'A' ? 'B' : 'A'}`
     expect(await codec.parse(flipped)).toBeNull()
   })
@@ -96,7 +96,7 @@ describe('createSignedCookie signing', () => {
     const setCookie = await codec.serializeValue('sid-123')
     const pair = cookiePair(setCookie)
     const eq = pair.indexOf('=')
-    const first = pair[eq + 1]!
+    const first = pair[eq + 1]
     const flipped = `${pair.slice(0, eq + 1)}${first === 'A' ? 'B' : 'A'}${pair.slice(eq + 2)}`
     expect(await codec.parse(flipped)).toBeNull()
   })

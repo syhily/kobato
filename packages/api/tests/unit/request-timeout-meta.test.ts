@@ -1,8 +1,8 @@
 import { REQUEST_TIMEOUT_PATH_PREFIXES_MS } from '@kobato/api/client/request-timeout'
 import { apiContract } from '@kobato/api/contract'
 import { TUS_APPEND_TIMEOUT_MS } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineMutation, getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
@@ -27,7 +27,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
     if (value instanceof ProcedureContract) {
       leaves.set(path, value)
     } else if (typeof value === 'object' && value !== null) {
-      for (const [nestedPath, nestedLeaf] of leavesOf(unsafeCast<Record<string, unknown>>(value), path)) {
+      for (const [nestedPath, nestedLeaf] of leavesOf(testFixture<Record<string, unknown>>(value), path)) {
         leaves.set(nestedPath, nestedLeaf)
       }
     }
@@ -37,13 +37,13 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 
 describe('requestTimeoutMs metadata', () => {
   it('marks exactly the in-request long jobs and the interactive admin uploads with a 30-minute budget', () => {
-    const marked = [...leavesOf(unsafeCast<Record<string, unknown>>(apiContract)).entries()]
+    const marked = [...leavesOf(testFixture<Record<string, unknown>>(apiContract)).entries()]
       .filter(([, leaf]) => {
-        const kobato = unsafeCast<{ '~orpc': { meta: { kobato?: object } } }>(leaf)['~orpc'].meta.kobato
+        const kobato = testFixture<{ '~orpc': { meta: { kobato?: object } } }>(leaf)['~orpc'].meta.kobato
         return kobato !== undefined && 'requestTimeoutMs' in kobato
       })
       .map(([key, leaf]) => {
-        const proc = unsafeCast<{ '~orpc': { meta: { kobato?: { requestTimeoutMs?: number } } } }>(leaf)
+        const proc = testFixture<{ '~orpc': { meta: { kobato?: { requestTimeoutMs?: number } } } }>(leaf)
         return [key, proc['~orpc'].meta.kobato?.requestTimeoutMs] as const
       })
     expect(new Map(marked)).toEqual(EXPECTED)

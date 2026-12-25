@@ -2,7 +2,7 @@ import type { WarmupManifest } from '@kobato/warmup/warmup-manifest'
 import type { Plugin } from 'vite'
 
 // @vitest-environment node
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   DEFAULT_IDLE_SIZE_LIMIT,
   deriveTier2RouteIds,
@@ -127,19 +127,19 @@ interface WarmupHooks {
 }
 
 function hooksOf(plugin: Plugin): WarmupHooks {
-  return unsafeCast<WarmupHooks>(plugin)
+  return testFixture<WarmupHooks>(plugin)
 }
 
 async function writeBundleHandler(plugin: Plugin): Promise<(this: unknown, ...args: unknown[]) => Promise<void>> {
-  const writeBundle: unknown = unsafeCast<{ writeBundle: unknown }>(plugin).writeBundle
+  const writeBundle: unknown = testFixture<{ writeBundle: unknown }>(plugin).writeBundle
   const handler =
     typeof writeBundle === 'object' && writeBundle !== null
-      ? unsafeCast<{ handler: unknown }>(writeBundle).handler
+      ? testFixture<{ handler: unknown }>(writeBundle).handler
       : writeBundle
   if (typeof handler !== 'function') {
     throw new TypeError('routeWarmupPlugin exposes no writeBundle handler')
   }
-  return unsafeCast<(this: unknown, ...args: unknown[]) => Promise<void>>(handler)
+  return testFixture<(this: unknown, ...args: unknown[]) => Promise<void>>(handler)
 }
 
 async function invokeWriteBundle(ctx: PluginContext, options?: Partial<RouteWarmupPluginOptions>): Promise<void> {
@@ -148,7 +148,7 @@ async function invokeWriteBundle(ctx: PluginContext, options?: Partial<RouteWarm
 }
 
 function readWarmupManifest(): WarmupManifest {
-  return unsafeCast<WarmupManifest>(JSON.parse(readFileSync(manifestPath(), 'utf8')))
+  return testFixture<WarmupManifest>(JSON.parse(readFileSync(manifestPath(), 'utf8')))
 }
 
 function makePlugin(options?: Partial<RouteWarmupPluginOptions>): WarmupHooks {

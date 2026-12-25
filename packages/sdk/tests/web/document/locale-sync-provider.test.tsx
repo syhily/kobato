@@ -4,7 +4,7 @@ import type { LocaleSyncFlushHost } from '@kobato/sdk/document/LocaleSyncProvide
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { I18nProvider, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { publishLocaleChange, subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
 import {
@@ -36,7 +36,7 @@ function makeHost(overrides: Partial<LocaleSyncHostSpy> = {}): LocaleSyncHostSpy
 
 function RegisterHost({ host }: { host: LocaleSyncHostSpy }) {
   const register = useLocaleSyncHostRegistration()
-  useEffect(() => register(unsafeCast<LocaleSyncFlushHost>(host)), [register, host])
+  useEffect(() => register(testFixture<LocaleSyncFlushHost>(host)), [register, host])
   return null
 }
 
@@ -157,7 +157,7 @@ describe('LocaleSyncProvider — settings workspace host', () => {
     await waitFor(() => expect(reload).toHaveBeenCalledOnce())
     expect(host.runTransaction).toHaveBeenCalledOnce()
     expect(host.flushAllAndWait).toHaveBeenCalledOnce()
-    expect(host.runTransaction.mock.invocationCallOrder[0]!).toBeLessThan(reload.mock.invocationCallOrder[0]!)
+    expect(host.runTransaction.mock.invocationCallOrder[0]).toBeLessThan(reload.mock.invocationCallOrder[0])
     expect(screen.queryByRole('alert')).toBeNull()
   })
 

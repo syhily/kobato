@@ -3,7 +3,7 @@ import type { BlogSession } from '@kobato/server/domains/identity/types'
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_BASE_PATHS, UPLOAD_INCOMPLETE_TTL_MS, uploadChunkSize } from '@kobato/api/contracts/primitives'
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createSession } from '@kobato/server/domains/identity/session-storage'
 import { getSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { sha256 as setupTokenFingerprint } from '@kobato/server/infra/crypto/tokens'
@@ -98,7 +98,7 @@ describe('setup uploads — procedures', () => {
     const status = await rpcPost(app, `${UPLOADS_BASE}/status`, csrf, { id: ticket.id })
     expect(status.status).toBe(200)
     expect(
-      unsafeCast<{ json: { offset: number; length: number; chunkSize: number } }>(await status.json()).json,
+      testFixture<{ json: { offset: number; length: number; chunkSize: number } }>(await status.json()).json,
     ).toEqual({ offset: 0, length: 1024, chunkSize: uploadChunkSize(limitsDefaults.maxRequestBodySize) })
 
     const append = await rpcPost(app, `${UPLOADS_BASE}/append`, csrf, { id: ticket.id, offset: 0 })

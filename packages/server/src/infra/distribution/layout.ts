@@ -181,13 +181,13 @@ export function parseVersionTriple(version: string): VersionTriple {
     const n = Number.parseInt(parts[i] ?? '', 10)
     nums.push(Number.isNaN(n) ? 0 : n)
   }
-  return [nums[0]!, nums[1]!, nums[2]!]
+  return [nums[0], nums[1], nums[2]]
 }
 
 export function compareVersionTriples(left: VersionTriple, right: VersionTriple): number {
   for (let index = 0; index < 3; index += 1) {
     if (left[index] !== right[index]) {
-      return left[index]! - right[index]!
+      return left[index] - right[index]
     }
   }
   return 0

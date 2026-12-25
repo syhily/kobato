@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { registerClickAndCut } from '@kobato/inkling/plugins/behaviour/register-click-and-cut'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -28,18 +28,18 @@ describe('registerClickAndCut', () => {
     document.body.appendChild(input)
     const cleanup = registerClickAndCut(editor)
 
-    const event = unsafeCast<ClipboardEvent>({ target: input })
+    const event = testFixture<ClipboardEvent>({ target: input })
     expect(editor.dispatchCommand(CUT_COMMAND, event)).toBe(true)
 
     cleanup()
 
-    expect(editor.dispatchCommand(CUT_COMMAND, unsafeCast<ClipboardEvent>({ target: input }))).toBe(false)
+    expect(editor.dispatchCommand(CUT_COMMAND, testFixture<ClipboardEvent>({ target: input }))).toBe(false)
   })
 
   it('lets cut events from ordinary targets fall through to Lexical', () => {
     const cleanup = registerClickAndCut(editor)
 
-    const event = unsafeCast<ClipboardEvent>({ target: document.body })
+    const event = testFixture<ClipboardEvent>({ target: document.body })
     expect(editor.dispatchCommand(CUT_COMMAND, event)).toBe(false)
 
     cleanup()
@@ -48,7 +48,7 @@ describe('registerClickAndCut', () => {
   it('lets clicks on ordinary elements fall through to Lexical', () => {
     const cleanup = registerClickAndCut(editor)
 
-    const event = unsafeCast<MouseEvent>({ target: document.createElement('p') })
+    const event = testFixture<MouseEvent>({ target: document.createElement('p') })
     expect(editor.dispatchCommand(CLICK_COMMAND, event)).toBe(false)
 
     cleanup()
@@ -71,7 +71,7 @@ describe('registerClickAndCut', () => {
       x: 0,
       y: 0,
       toJSON: () => ({}),
-    } as DOMRect)
+    })
 
     let cardKey = ''
     await updateEditor(editor, () => {
@@ -86,7 +86,7 @@ describe('registerClickAndCut', () => {
     expect(decoratorElement).not.toBeNull()
 
     const preventDefault = vi.fn()
-    const event = unsafeCast<MouseEvent>({ target: decoratorElement, preventDefault })
+    const event = testFixture<MouseEvent>({ target: decoratorElement, preventDefault })
     let result = false
     await new Promise<void>((resolve) => {
       editor.update(

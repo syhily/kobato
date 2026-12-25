@@ -32,7 +32,7 @@ interface State {
   title: string
 }
 
-function makeCardProps(source: Source, schema?: z.ZodType<State, any>) {
+function makeCardProps(source: Source, schema?: z.ZodType<State>) {
   return {
     section: 'general' as const,
     source,
@@ -222,7 +222,7 @@ const toggleSource = (title: string, enabled: boolean): ToggleSource => ({
   },
 })
 
-function makeToggleProps(source: ToggleSource, schema?: z.ZodType<ToggleState, any>) {
+function makeToggleProps(source: ToggleSource, schema?: z.ZodType<ToggleState>) {
   return {
     section: 'observability' as const,
     source,
@@ -439,7 +439,7 @@ interface TwoFieldState {
 
 const twoFieldSource = (title: string, other: string): TwoFieldSource => ({ ...BASE, title, description: other })
 
-function makeTwoFieldProps(source: TwoFieldSource, schema?: z.ZodType<TwoFieldState, any>) {
+function makeTwoFieldProps(source: TwoFieldSource, schema?: z.ZodType<TwoFieldState>) {
   return {
     section: 'general' as const,
     source,
@@ -465,7 +465,7 @@ function FlushHarness({
   results,
 }: {
   source: TwoFieldSource
-  schema?: z.ZodType<TwoFieldState, any>
+  schema?: z.ZodType<TwoFieldState>
   results: boolean[]
 }) {
   const { form, save, flush, flushOnBlur } = useSettingsCard(makeTwoFieldProps(source, schema))

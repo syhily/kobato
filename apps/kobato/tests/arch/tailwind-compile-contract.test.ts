@@ -191,7 +191,7 @@ describe('Tailwind compile contract', () => {
     const sheetNames = ['admin', 'sayaka', 'demo'] as const
     const sheets = await Promise.all(sheetNames.map((name) => compileEntry(ENTRIES[name])))
     for (const [index, name] of sheetNames.entries()) {
-      const css = sheets[index]!.css
+      const css = sheets[index].css
       const borderDefault = /[^{}]*\{[^}]*border-color:\s*var\(--border\)[^}]*\}/.exec(css)
       expect(borderDefault, `${name}: base border default missing from the sheet`).not.toBeNull()
       const lastPreflight = css.lastIndexOf('border:0 solid')

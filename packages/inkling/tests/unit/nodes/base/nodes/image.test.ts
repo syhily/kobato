@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { BaseImageNode, $createBaseImageNode, $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
@@ -101,7 +101,7 @@ describe('BaseImageNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const imageNode = $createBaseImageNode(unsafeCast<Record<string, unknown>>({}))
+          const imageNode = $createBaseImageNode(testFixture<Record<string, unknown>>({}))
 
           expect(imageNode.src).toBe('')
           imageNode.src = '/content/images/2022/11/inkling-lexical.jpg'
@@ -295,7 +295,7 @@ describe('BaseImageNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const imageNode = $createBaseImageNode(unsafeCast<Record<string, unknown>>({}))
+          const imageNode = $createBaseImageNode(testFixture<Record<string, unknown>>({}))
           const { element } = imageNode.exportDOM(editor, exportOptions)
 
           expect(htmlElement(element).outerHTML).toBe('<span></span>')
@@ -375,7 +375,7 @@ describe('BaseImageNode', function () {
         async function () {
           dataset.width = 3000
           dataset.height = 6000
-          unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth = 2000
+          testFixture<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth = 2000
           exportOptions.canTransformImage = () => true
 
           const imageNode = $createBaseImageNode(dataset)
@@ -395,7 +395,7 @@ describe('BaseImageNode', function () {
         async function () {
           dataset.width = 3000
           dataset.height = null
-          unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth = 2000
+          testFixture<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth = 2000
           exportOptions.canTransformImage = () => true
 
           const imageNode = $createBaseImageNode(dataset)
@@ -465,7 +465,7 @@ describe('BaseImageNode', function () {
         editorTest(
           () => editor,
           async function () {
-            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
+            testFixture<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
@@ -621,7 +621,7 @@ describe('BaseImageNode', function () {
         editorTest(
           () => editor,
           async function () {
-            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
+            testFixture<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
@@ -831,7 +831,7 @@ describe('BaseImageNode', function () {
           const document = createDocument(`
             <img src="/image.png" alt="Alt text" title="Title text" width="3000" height="2000" />
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('/image.png')
@@ -853,7 +853,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" alt="Alt test" title="Title test" />
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -874,7 +874,7 @@ describe('BaseImageNode', function () {
               <figcaption>&nbsp; <strong>Caption test</strong></figcaption>
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -893,7 +893,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" />
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].cardWidth).toBe('wide')
         },
@@ -910,7 +910,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" />
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].cardWidth).toBe('full')
@@ -928,7 +928,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" width="640" height="480" />
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -948,7 +948,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" data-width="640" data-height="480" />
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -968,7 +968,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" data-image-dimensions="640x480" />
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -990,7 +990,7 @@ describe('BaseImageNode', function () {
               </a>
             </figure>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -1009,7 +1009,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" />
             </a>
           `)
-          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -1072,7 +1072,7 @@ describe('BaseImageNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [imageNode] = unsafeCast<BaseImageNode[]>($getRoot().getChildren())
+            const [imageNode] = testFixture<BaseImageNode[]>($getRoot().getChildren())
 
             expect(imageNode.src).toBe('/content/images/2022/11/inkling-lexical.jpg')
             expect(imageNode.width!).toBe(3840)
@@ -1096,7 +1096,7 @@ describe('BaseImageNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const node = $createBaseImageNode(unsafeCast<Record<string, unknown>>({}))
+          const node = $createBaseImageNode(testFixture<Record<string, unknown>>({}))
           expect(node.getTextContent()).toBe('')
 
           node.caption = 'Test caption'

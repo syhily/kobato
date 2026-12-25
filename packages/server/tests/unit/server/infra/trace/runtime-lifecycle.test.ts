@@ -2,7 +2,7 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { ObservableGauge } from '@opentelemetry/api'
 import type { ELDHistogram } from 'node:perf_hooks'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { getLifecycleContainer, registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { resetTraceFacade, counter, isTraceActive, uninstallTraceDelegate } from '@kobato/server/infra/trace/facade'
@@ -34,11 +34,11 @@ function resolution(): TraceConfigResolution {
 function fakeMonitor(): { monitor: ELDHistogram; enable: ReturnType<typeof vi.fn>; disable: ReturnType<typeof vi.fn> } {
   const enable = vi.fn()
   const disable = vi.fn()
-  return { monitor: unsafeCast<ELDHistogram>({ enable, disable, mean: 1 }), enable, disable }
+  return { monitor: testFixture<ELDHistogram>({ enable, disable, mean: 1 }), enable, disable }
 }
 
 function fakeGauge(addCallback: (callback: unknown) => void = vi.fn()): ObservableGauge {
-  return unsafeCast<ObservableGauge>({ addCallback })
+  return testFixture<ObservableGauge>({ addCallback })
 }
 
 beforeEach(() => {

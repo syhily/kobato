@@ -86,7 +86,7 @@ describe('integration / webmention outbox enqueue on publish', () => {
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.targetUrl).toBe('https://ext.dev/y')
+    expect(rows[0].targetUrl).toBe('https://ext.dev/y')
   })
 
   it('dedups across republishes: sent rows stay, new links enqueue', async () => {
@@ -133,7 +133,7 @@ describe('integration / webmention outbox enqueue on publish', () => {
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.targetUrl).toBe('https://ext.dev/x')
+    expect(rows[0].targetUrl).toBe('https://ext.dev/x')
   })
 
   it('does not enqueue on a meta-only update (no publish)', async () => {
@@ -179,7 +179,7 @@ describe('integration / webmention outbox enqueue on publish', () => {
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.nextRetryAt!.getTime()).toBe(publishedAt.getTime())
+    expect(rows[0].nextRetryAt!.getTime()).toBe(publishedAt.getTime())
   })
 })
 
@@ -197,8 +197,8 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('pending')
-    expect(rows[0]!.nextRetryAt!.getTime()).toBe(publishedAt.getTime())
+    expect(rows[0].status).toBe('pending')
+    expect(rows[0].nextRetryAt!.getTime()).toBe(publishedAt.getTime())
 
     expect(await pickDueWebmentionOutbox(db, new Date(), 10)).toHaveLength(0)
     expect(await pickDueWebmentionOutbox(db, publishedAt, 10)).toHaveLength(1)
@@ -216,7 +216,7 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.nextRetryAt).toBeNull()
+    expect(rows[0].nextRetryAt).toBeNull()
     expect(await pickDueWebmentionOutbox(db, new Date(), 10)).toHaveLength(1)
   })
 
@@ -232,7 +232,7 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.nextRetryAt).toBeNull()
+    expect(rows[0].nextRetryAt).toBeNull()
   })
 
   it('a republish that moves the publish moment later raises the waterline through the real hook', async () => {
@@ -244,7 +244,7 @@ describe('integration / webmention outbox waterline for scheduled posts', () => 
 
     const rows = await db.select().from(webmentionOutbox)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.nextRetryAt!.getTime()).toBe(later.getTime())
+    expect(rows[0].nextRetryAt!.getTime()).toBe(later.getTime())
     expect(await pickDueWebmentionOutbox(db, new Date(Date.now() + 3_600_000), 10)).toHaveLength(0)
   })
 })

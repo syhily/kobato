@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 function packageNameOf(entry: string): string {
   const parts = entry.split('/')
-  return entry.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]!
+  return entry.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -60,7 +60,7 @@ describe('appOptimizeDeps', () => {
       const appDeclared = declared(appDir)
       for (const entry of appOptimizeDeps(appDir).include) {
         const [owner, nested] = entry.includes(' > ') ? entry.split(' > ') : [undefined, entry]
-        expect(appDeclared.has(owner ?? packageNameOf(nested!)), `${appDir}: ${entry}`).toBe(true)
+        expect(appDeclared.has(owner ?? packageNameOf(nested)), `${appDir}: ${entry}`).toBe(true)
       }
     }
   })

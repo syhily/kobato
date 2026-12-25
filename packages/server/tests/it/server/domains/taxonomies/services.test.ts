@@ -25,7 +25,7 @@ async function seedCategory(opts: Partial<typeof categoryTable.$inferInsert> = {
       ...opts,
     })
     .returning({ id: categoryTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedTag(opts: Partial<typeof tagTable.$inferInsert> = {}): Promise<number> {
@@ -37,7 +37,7 @@ async function seedTag(opts: Partial<typeof tagTable.$inferInsert> = {}): Promis
       ...opts,
     })
     .returning({ id: tagTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPublishedPost(
@@ -57,7 +57,7 @@ async function seedPublishedPost(
       visible: opts.visible ?? true,
     })
     .returning({ id: postMetaTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function isDomainErrorWithEllipsizedPreview(err: unknown, itemCount: number): boolean {
@@ -116,7 +116,7 @@ describe('taxonomies — uniqueness and delete guards (real db)', () => {
     })
     await assertUniqueTaxonomyNameAndSlug(db, 'tag', { id: 999, name: 'Fresh', slug: 'fresh' })
     const existingRows = await db.select().from(tagTable).where(eq(tagTable.slug, 'taken'))
-    const existingId = existingRows[0]!.id
+    const existingId = existingRows[0].id
     await assertUniqueTaxonomyNameAndSlug(db, 'tag', { id: existingId, name: 'Taken', slug: 'taken' })
   })
 

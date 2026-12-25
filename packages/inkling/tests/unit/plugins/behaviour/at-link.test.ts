@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   $createAtLinkNode,
   $createAtLinkSearchNode,
@@ -49,7 +49,7 @@ if (!Selection.prototype.modify) {
       }
       current = walker.nextNode()
     }
-    const index = textNodes.indexOf(unsafeCast<Text>(node))
+    const index = textNodes.indexOf(testFixture<Text>(node))
     if (index === -1) {
       return null
     }
@@ -276,7 +276,7 @@ describe('at-link behaviour (headless registrations)', () => {
       headless: false,
       root: true,
     })
-    rootElement = unsafeCast<HTMLDivElement>(editor.getRootElement())
+    rootElement = testFixture<HTMLDivElement>(editor.getRootElement())
     editor.setEditable(false)
 
     registerAtLinkInsertion(editor)

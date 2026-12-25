@@ -1,6 +1,6 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,7 +10,7 @@ import { FriendsView } from '@/ui/friends/FriendsView'
 const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: { pages: [{ friends: unsafeCast<AdminFriendDto[]>([]), total: 0, hasMore: false }] },
+  data: { pages: [{ friends: testFixture<AdminFriendDto[]>([]), total: 0, hasMore: false }] },
   isLoading: false,
   isFetching: false,
   isFetchingNextPage: false,
@@ -24,7 +24,7 @@ queryMocks.infinite = {
 }
 
 queryMocks.query = {
-  data: unsafeCast<{ friends: AdminFriendDto[] } | undefined>(undefined),
+  data: testFixture<{ friends: AdminFriendDto[] } | undefined>(undefined),
   isLoading: false,
   error: null,
   isPending: false,

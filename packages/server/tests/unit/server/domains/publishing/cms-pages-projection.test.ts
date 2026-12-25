@@ -1,6 +1,6 @@
 import type { ContentRow, PageMetaRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 const { toCmsPage } = await import('@kobato/server/domains/publishing/projection')
@@ -98,7 +98,7 @@ describe('pages/descriptor — toCmsPage', () => {
       contentRow({
         id: 200,
         body: [],
-        imageSources: unsafeCast<ContentRow['imageSources']>(['ok.jpg', 42, null]),
+        imageSources: testFixture<ContentRow['imageSources']>(['ok.jpg', 42, null]),
       }),
     )
     expect(dto.imageSources).toEqual(['ok.jpg'])
@@ -110,7 +110,7 @@ describe('pages/descriptor — toCmsPage', () => {
       contentRow({
         id: 200,
         body: [],
-        headings: unsafeCast<ContentRow['headings']>([
+        headings: testFixture<ContentRow['headings']>([
           { depth: 2, text: 'ok', slug: 'ok' },
           { depth: 'two', text: 'x' },
           null,

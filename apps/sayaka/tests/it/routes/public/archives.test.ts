@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   conditionalStubResponse,
   createStubKobato,
@@ -52,7 +52,7 @@ describe('routes/archives loader — listing revalidation', () => {
     )
 
     expect(second).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(second)
+    const response = testFixture<Response>(second)
     expect(response.status).toBe(304)
     expect(response.headers.get('ETag')).toBe(ARCHIVES_ETAG)
     expect(response.headers.get('Content-Language')).toBe('zh-CN')

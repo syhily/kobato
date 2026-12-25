@@ -17,7 +17,7 @@ async function seedPost(slug: string): Promise<number> {
     .insert(post)
     .values({ slug, title: `Post ${slug}`, published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPage(slug: string): Promise<number> {
@@ -25,7 +25,7 @@ async function seedPage(slug: string): Promise<number> {
     .insert(page)
     .values({ slug, title: `Page ${slug}` })
     .returning({ id: page.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedRegistryRow(slug: string, entityType: 'post' | 'page', entityId: number): Promise<void> {

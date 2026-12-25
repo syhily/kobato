@@ -3,7 +3,7 @@ import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexi
 export function visitLexicalNodes(state: LexicalEditorState, visit: (node: LexicalNodeJson) => void): void {
   const stack: LexicalNodeJson[] = []
   for (let i = state.root.children.length - 1; i >= 0; i -= 1) {
-    stack.push(state.root.children[i]!)
+    stack.push(state.root.children[i])
   }
   while (stack.length > 0) {
     const node = stack.pop()
@@ -15,7 +15,7 @@ export function visitLexicalNodes(state: LexicalEditorState, visit: (node: Lexic
       const children = node.children
       if (Array.isArray(children)) {
         for (let i = children.length - 1; i >= 0; i -= 1) {
-          stack.push(children[i]!)
+          stack.push(children[i])
         }
       }
     }

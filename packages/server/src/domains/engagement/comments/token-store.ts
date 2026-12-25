@@ -95,7 +95,7 @@ export async function cleanupExpiredTokens(
     if (!cleaned[pageKey]) {
       cleaned[pageKey] = []
     }
-    cleaned[pageKey]!.push(entry)
+    cleaned[pageKey].push(entry)
     validEntries.push({ token: entry.token, payload, expiresAt: entry.expiresAt })
   }
 
@@ -113,7 +113,7 @@ function evictOldestEntry(cookie: CommentTokenCookie, protectToken: string): boo
   let oldest: { pageKey: string; index: number; expiresAt: number } | null = null
   for (const [pageKey, entries] of Object.entries(cookie)) {
     for (let index = 0; index < entries.length; index++) {
-      const entry = entries[index]!
+      const entry = entries[index]
       if (entry.token === protectToken) {
         continue
       }
@@ -125,7 +125,7 @@ function evictOldestEntry(cookie: CommentTokenCookie, protectToken: string): boo
   if (!oldest) {
     return false
   }
-  const list = cookie[oldest.pageKey]!
+  const list = cookie[oldest.pageKey]
   list.splice(oldest.index, 1)
   if (list.length === 0) {
     delete cookie[oldest.pageKey]

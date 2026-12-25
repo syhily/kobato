@@ -64,9 +64,9 @@ describe('approveCommentInPages', () => {
     const data = makeData(comments, { all: 2, pending: 2, approved: 0, deleteRequested: 0 })
 
     const next = approveCommentInPages(data, '1')
-    expect(next.pages[0]!.comments[0]!.isPending).toBe(false)
-    expect(next.pages[0]!.comments[1]!.isPending).toBe(true)
-    expect(next.pages[0]!.statusCounts).toEqual({ all: 2, pending: 1, approved: 1, deleteRequested: 0 })
+    expect(next.pages[0].comments[0].isPending).toBe(false)
+    expect(next.pages[0].comments[1].isPending).toBe(true)
+    expect(next.pages[0].statusCounts).toEqual({ all: 2, pending: 1, approved: 1, deleteRequested: 0 })
   })
 })
 
@@ -76,8 +76,8 @@ describe('removeCommentFromPages', () => {
     const data = makeData(comments, { all: 2, pending: 2, approved: 0, deleteRequested: 0 })
 
     const next = removeCommentFromPages(data, '1')
-    expect(next.pages[0]!.comments).toHaveLength(1)
-    expect(next.pages[0]!.comments[0]!.id).toBe('2')
+    expect(next.pages[0].comments).toHaveLength(1)
+    expect(next.pages[0].comments[0].id).toBe('2')
   })
 
   it('keeps data and counts unchanged when the id is not found', () => {
@@ -93,7 +93,7 @@ describe('removeCommentFromPages', () => {
     const data = makeData(comments, { all: 1, pending: 0, approved: 0, deleteRequested: 1 })
 
     const next = removeCommentFromPages(data, '1')
-    expect(next.pages[0]!.statusCounts).toEqual({ all: 0, pending: 0, approved: 0, deleteRequested: 0 })
+    expect(next.pages[0].statusCounts).toEqual({ all: 0, pending: 0, approved: 0, deleteRequested: 0 })
   })
 })
 
@@ -104,10 +104,10 @@ describe('updateCommentBodyInPages', () => {
     const data = makeData(comments)
 
     const next = updateCommentBodyInPages(data, '1', newBody, '<p>updated</p>')
-    expect(next.pages[0]!.comments[0]!.body).toBe(newBody)
-    expect(next.pages[0]!.comments[0]!.content).toBe('<p>updated</p>')
-    expect(next.pages[0]!.comments[1]!.body).toBe(comments[1]!.body)
-    expect(next.pages[0]!.comments[1]!.content).toBe(comments[1]!.content)
+    expect(next.pages[0].comments[0].body).toBe(newBody)
+    expect(next.pages[0].comments[0].content).toBe('<p>updated</p>')
+    expect(next.pages[0].comments[1].body).toBe(comments[1].body)
+    expect(next.pages[0].comments[1].content).toBe(comments[1].content)
   })
 
   it('is a no-op when the id is not found', () => {
@@ -115,7 +115,7 @@ describe('updateCommentBodyInPages', () => {
     const data = makeData(comments)
 
     const next = updateCommentBodyInPages(data, '999', mockBody, '<p>updated</p>')
-    expect(next.pages[0]!.comments).toEqual(comments)
+    expect(next.pages[0].comments).toEqual(comments)
   })
 })
 
@@ -127,7 +127,7 @@ describe('immutability', () => {
     const next = removeCommentFromPages(data, '1')
     expect(next).not.toBe(data)
     expect(next.pages[0]).not.toBe(data.pages[0])
-    expect(data.pages[0]!.comments).toHaveLength(1)
-    expect(data.pages[0]!.statusCounts).toEqual({ all: 1, pending: 1, approved: 0, deleteRequested: 0 })
+    expect(data.pages[0].comments).toHaveLength(1)
+    expect(data.pages[0].statusCounts).toEqual({ all: 1, pending: 1, approved: 0, deleteRequested: 0 })
   })
 })

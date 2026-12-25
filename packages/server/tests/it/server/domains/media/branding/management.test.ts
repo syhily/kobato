@@ -1,7 +1,7 @@
 import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
@@ -103,7 +103,7 @@ describe('uploadBrandingAsset', () => {
     const branding = readBranding()
     for (const slot of ['faviconSvg', 'faviconIco', 'appleTouchIcon', 'icon192', 'icon512']) {
       expect(branding[slot]).toBeDefined()
-      expect(unsafeCast<BrandingObjectRef>(branding[slot]).driver).toBe('s3')
+      expect(testFixture<BrandingObjectRef>(branding[slot]).driver).toBe('s3')
     }
   })
 

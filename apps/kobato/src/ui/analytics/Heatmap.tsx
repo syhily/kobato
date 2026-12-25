@@ -82,7 +82,7 @@ export function Heatmap({ metric, className, scope }: HeatmapProps) {
   })
 
   const cellColor = (index: number): string => {
-    const value = values[index]!
+    const value = values[index]
     if (value === 0 || maxValue === 0) {
       return 'color-mix(in srgb, var(--foreground) 5%, transparent)'
     }
@@ -157,7 +157,7 @@ export function Heatmap({ metric, className, scope }: HeatmapProps) {
                 <div className="grid h-full flex-1 grid-cols-24 gap-2">
                   {HOURS.map((hour) => {
                     const index = rowIndex * 24 + hour
-                    const value = values[index]!
+                    const value = values[index]
                     const cellStyle: { [key: `--${string}`]: string } = { '--cell-bg': cellColor(index) }
                     return (
                       <div key={hour} className="size-full" role="gridcell">

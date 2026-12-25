@@ -1,8 +1,7 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SectionAdminOutput, SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord, narrowWith } from '@kobato/api/floor/utils/type-guards'
 
 type PathValue<T, P extends string> = P extends `${infer Head}.${infer Tail}`
   ? Head extends keyof T
@@ -20,7 +19,7 @@ export function readSectionPath<Section extends SettingsSection>(
   source: SectionAdminOutput<Section>,
   path: undefined,
 ): SectionAdminOutput<Section>
-export function readSectionPath(source: unknown, path: string): unknown
+export function readSectionPath(source: unknown, path: string | undefined): unknown
 export function readSectionPath(source: unknown, path: string | undefined): unknown {
   if (path === undefined) {
     return source
@@ -43,17 +42,19 @@ export function buildSectionPatch<Section extends SettingsSection>(
   state: SectionAdminOutput<Section>,
   path: undefined,
 ): SettingsSectionPatch<Section>
-export function buildSectionPatch(source: unknown, path: string): unknown
-export function buildSectionPatch(state: unknown, path: string | undefined): unknown {
-  if (path === undefined) {
-    return state
-  }
-  const keys = path.split('.')
+export function buildSectionPatch(state: unknown, path: string | undefined): SettingsSectionPatch<SettingsSection>
+export function buildSectionPatch(state: unknown, path: string | undefined): SettingsSectionPatch<SettingsSection> {
   let acc: unknown = state
-  for (let i = keys.length - 1; i >= 0; i--) {
-    const level: Record<string, unknown> = {}
-    level[keys[i] ?? ''] = acc
-    acc = level
+  if (path !== undefined) {
+    const keys = path.split('.')
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const level: Record<string, unknown> = {}
+      level[keys[i] ?? ''] = acc
+      acc = level
+    }
   }
-  return unsafeCast(acc)
+  if (!narrowWith<SettingsSectionPatch<SettingsSection>>(acc, isRecord)) {
+    throw new TypeError('section patch must build a plain object')
+  }
+  return acc
 }

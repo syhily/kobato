@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import type { NavigateFunction, NavigateOptions, To } from 'react-router'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -141,7 +141,7 @@ function makeArgs(
       replaceBody: vi.fn(),
       ...overrides.notifications,
     },
-    routing: { editPath: (id: string) => `/edit/${id}`, navigate: unsafeCast<NavigateFunction>(navigate) },
+    routing: { editPath: (id: string) => `/edit/${id}`, navigate: testFixture<NavigateFunction>(navigate) },
     createDraft: { migrateToEditKey },
   }
   return { args, legs, migrateToEditKey, navigate }
@@ -294,7 +294,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — edit-mode save dispatch
     expect(args.mutations.buildUpsertMetaPayload).toHaveBeenCalledWith({
       meta: args.draft.meta,
       id: 'e1',
-      publishedAt: unsafeCast<string>(expect.any(String)),
+      publishedAt: testFixture<string>(expect.any(String)),
     })
   })
 
@@ -304,7 +304,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — edit-mode save dispatch
     await runCommand(() => result.current.persistSave())
     await settleLeg(legs.upsertMeta.shift(), savedEntity())
     expect(result.current.previewBanner).toEqual({ kind: 'draft', slug: 's' })
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
     expect(result.current.displaySaveAtMs).toBe(Date.parse('2026-07-10T00:00:00.000Z'))
     expect(args.notifications.applyServerMeta).toHaveBeenCalledWith({ ...baseMeta, slug: 's' })
 
@@ -337,7 +337,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — edit-mode save dispatch
 
     await settleLeg(legs.saveDraft.shift(), { status: 'saved', revision })
     expect(result.current.previewBanner).toEqual({ kind: 'draft', slug: 's' })
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
     expect(result.current.expectedToken).toBe('tok-2')
     expect(result.current.isBodyDirty).toBe(false)
   })
@@ -370,7 +370,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — edit-mode save dispatch
     editBodyTo(rerender, args, body('other text'))
     await runCommand(() => result.current.persistSave())
     await settleLeg(legs.saveDraft.shift(), savedPayload({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2' }))
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
   })
 
   it('drops the armed banner when the body leg conflicts', async () => {
@@ -629,7 +629,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — owned conflict freeze',
     await settleLeg(legs.upsertMeta.shift(), savedEntity())
     await flushDraftStorage()
 
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
     expect(result.current.conflict).toEqual({ localBody, localSavedAt: 123 })
   })
 
@@ -813,7 +813,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — publish / unpublish', (
     expect(legs.unpublish.caller).toHaveBeenCalledTimes(1)
 
     await settleLeg(legs.unpublish.shift(), savedEntity())
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
     expect(args.notifications.applyServerMeta).toHaveBeenCalledWith({ ...baseMeta, slug: 's' })
   })
 })
@@ -855,7 +855,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — create path', () => {
       migrateToEditKey.mock.invocationCallOrder[0],
     )
     expect(migrateToEditKey.mock.invocationCallOrder[0]).toBeLessThan(navigate.mock.invocationCallOrder[0])
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
     expect(result.current.expectedToken).toBe('tok-9')
     expect(result.current.latestRevision).toEqual(
       makeRevision({ id: 'rev-9', clientRevisionToken: 'tok-9', body: createdBody }),
@@ -927,7 +927,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — autosave and manual sav
       savedPayload({ id: 'rev-3', revisionNo: 3, clientRevisionToken: 'tok-3', body: racedBody }),
     )
     expect(result.current.previewBanner).toEqual({ kind: 'draft', slug: 's' })
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
     expect(result.current.expectedToken).toBe('tok-3')
 
     await advanceAutosaveTick()
@@ -956,7 +956,7 @@ describe('ui/admin/editor-shell/useEditorPersistence — autosave and manual sav
       legs.saveDraft.shift(),
       savedPayload({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2', body: racedBody }),
     )
-    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
     expect(result.current.expectedToken).toBe('tok-2')
 
     await settleLeg(legs.upsertMeta.shift(), savedEntity())

@@ -1,5 +1,5 @@
 import { toSlug } from '@kobato/api/floor/utils/slug'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   collectLexicalHeadings,
   collectLexicalImageStoragePaths,
@@ -71,7 +71,7 @@ describe('lexical/collect — collectLexicalHeadings', () => {
       { type: 'extended-heading', version: 1, tag: 'div', direction: 'ltr', format: '', indent: 0, children: [] },
     ])
 
-    expect(collectLexicalHeadings(unsafeCast<never>(state))).toEqual([])
+    expect(collectLexicalHeadings(testFixture<never>(state))).toEqual([])
   })
 
   it('returns [] for a body without headings', () => {

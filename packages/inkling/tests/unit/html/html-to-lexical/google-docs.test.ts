@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { htmlToLexical } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
 import assert from 'node:assert/strict'
 import { describe, it } from 'vitest'
@@ -23,7 +23,7 @@ export function html(strings: TemplateStringsArray, ...params: unknown[]) {
   for (let i = 0; i < strings.length; i++) {
     output += strings[i]
     if (i < strings.length - 1) {
-      output += unsafeCast<string>(params[i])
+      output += testFixture<string>(params[i])
     }
   }
   return output

@@ -67,11 +67,11 @@ describe('analyticsRouter.counters', () => {
   it('aggregates real counters from the seeded access events', async () => {
     await seedViews()
     const ctx = makeAuthedCtx({ db })
-    const res = (await call(analyticsRouter.counters, rangeInput, { context: ctx })) as {
-      visits: number
-      visitors: number
-      referers: number
-    }
+    const res: { visits: number; visitors: number; referers: number } = await call(
+      analyticsRouter.counters,
+      rangeInput,
+      { context: ctx },
+    )
     expect(res).toEqual({ visits: 3, visitors: 2, referers: 1 })
   })
 
@@ -157,7 +157,7 @@ describe('analyticsRouter.export', () => {
   it('returns per-path CSV text', async () => {
     await seedViews()
     const ctx = makeAuthedCtx({ db })
-    const res = (await call(analyticsRouter.export, rangeInput, { context: ctx })) as string
+    const res: string = await call(analyticsRouter.export, rangeInput, { context: ctx })
     expect(res).toBe(['path,views,visitors,referers', '/post/hello,3,2,1', ''].join('\r\n'))
   })
 })

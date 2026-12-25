@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   $createAtLinkNode,
   $createAtLinkSearchNode,
@@ -272,7 +272,7 @@ describe('$removeLink', () => {
 
 describe('createToolbarSession hovered link', () => {
   function createHoveredLink(href = 'https://example.com'): HoveredLink {
-    return { linkNode: unsafeCast<LinkNode>({}), href, targetElem: document.createElement('a') }
+    return { linkNode: testFixture<LinkNode>({}), href, targetElem: document.createElement('a') }
   }
 
   it('feeds the hovered link while hidden and clears it when the text toolbar opens', () => {

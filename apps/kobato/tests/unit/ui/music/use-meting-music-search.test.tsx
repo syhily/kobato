@@ -3,7 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -19,7 +19,7 @@ type SearchInput = { source?: string; keyword: string; limit?: number; offset?: 
 let searchAnswer: (input: SearchInput) => Promise<SearchMusicOutput>
 
 function searchSeam(): StubbedKobato {
-  return installStubKobato({ 'admin.music.search': (input) => searchAnswer(unsafeCast<SearchInput>(input)) })
+  return installStubKobato({ 'admin.music.search': (input) => searchAnswer(testFixture<SearchInput>(input)) })
 }
 
 function makeWrapper() {

@@ -1,7 +1,7 @@
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
 import type { FontSplitOutputFile } from '@kobato/server/domains/media/fonts/vendor/napi-split'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { deleteFont, setFontSlot } from '@kobato/server/domains/media/fonts/mutate'
@@ -86,7 +86,7 @@ function storedCss(cssKey: string): string {
 
 async function readFontsSettingsData(): Promise<Record<string, unknown> | null> {
   const rows = await db.select().from(setting).where(eq(setting.scope, 'blog.fonts'))
-  return unsafeCast<Record<string, unknown> | undefined>(rows[0]?.data) ?? null
+  return testFixture<Record<string, unknown> | undefined>(rows[0]?.data) ?? null
 }
 
 describe('fonts/services/mutate — setFontSlot', () => {
@@ -217,7 +217,7 @@ describe('fonts/services/upload — uploadFont', () => {
     expect(storedCss(renamed.cssKey)).toContain('font-family:"Serif B"')
     expect(storedCss(renamed.cssKey)).not.toContain('Serif A')
     const expectedEtag = createHash('sha256')
-      .update(Buffer.from(slicedPackage('Serif B')[0]!.data))
+      .update(Buffer.from(slicedPackage('Serif B')[0].data))
       .digest('hex')
     expect(renamed.etag).toBe(expectedEtag)
   })

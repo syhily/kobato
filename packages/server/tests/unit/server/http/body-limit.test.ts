@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { Context } from 'hono'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { errorJsonResponse, onErrorHandler } from '@kobato/server/http/errors'
 import { dynamicBodyLimit } from '@kobato/server/http/middlewares/dynamic-body-limit'
 import { Hono } from 'hono'
@@ -32,7 +32,7 @@ describe('dynamicBodyLimit', () => {
     const app = makeApp(100)
     const res = await app.request('/test', { method: 'GET' })
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ ok: boolean }>(await res.json())
+    const body = testFixture<{ ok: boolean }>(await res.json())
     expect(body.ok).toBe(true)
   })
 
@@ -44,7 +44,7 @@ describe('dynamicBodyLimit', () => {
       headers: { 'content-length': '50' },
     })
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ ok: boolean }>(await res.json())
+    const body = testFixture<{ ok: boolean }>(await res.json())
     expect(body.ok).toBe(true)
   })
 
@@ -75,7 +75,7 @@ describe('dynamicBodyLimit', () => {
       duplex: 'half',
     })
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ ok: boolean }>(await res.json())
+    const body = testFixture<{ ok: boolean }>(await res.json())
     expect(body.ok).toBe(true)
   })
 
@@ -133,7 +133,7 @@ describe('dynamicBodyLimit', () => {
       headers: { 'content-length': '100' },
     })
     expect(res2.status).toBe(200)
-    const body = unsafeCast<{ ok: boolean }>(await res2.json())
+    const body = testFixture<{ ok: boolean }>(await res2.json())
     expect(body.ok).toBe(true)
   })
 

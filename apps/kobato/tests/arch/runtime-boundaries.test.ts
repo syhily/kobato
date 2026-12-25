@@ -161,10 +161,10 @@ function offendersIfPresent(paths: string[]): string[] {
   })
 }
 
-describe('M4.4b test RPC and loader boundaries are Zod-bridged without unsafeCast generics', () => {
-  it('rpc-call.ts parseRpcJson requires a Zod schema and never uses unsafeCast', () => {
+describe('M4.4b test RPC and loader boundaries are Zod-bridged without fixture generics', () => {
+  it('rpc-call.ts parseRpcJson requires a Zod schema and never uses fixture', () => {
     const source = readFileSync('packages/server/tests/utils/rpc-call.ts', 'utf8')
-    expect(source).not.toContain('unsafeCast')
+    expect(source).not.toContain('fixture')
     expect(source).toContain('rpcEnvelopeSchema.parse(await response.json())')
     expect(source).toContain('schema.parse(serializer.deserialize(envelope))')
     expect(source).not.toContain('parseRpcJson<T>')

@@ -1,7 +1,7 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -80,7 +80,7 @@ beforeEach(() => {
   clientMock.listStreams.mockResolvedValue([])
   clientMock.setStreamRetention.mockResolvedValue(undefined)
   clientMock.createO2Client.mockReturnValue(
-    unsafeCast<import('@kobato/server/domains/observability/o2-client').O2Client>({
+    testFixture<import('@kobato/server/domains/observability/o2-client').O2Client>({
       listStreams: clientMock.listStreams,
       setStreamRetention: clientMock.setStreamRetention,
     }),

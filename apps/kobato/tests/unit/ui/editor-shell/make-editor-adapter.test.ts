@@ -1,7 +1,7 @@
 import type { SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import { QueryClient } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
@@ -105,8 +105,8 @@ function makeRuntime() {
 function makeApi() {
   return {
     upsertMeta: vi.fn(async (_input: TestUpsertInput) => ({ entity: ENTITY })),
-    saveDraft: vi.fn(async () => unsafeCast<SaveBodyOutput>({ status: 'saved' })),
-    publishLatest: vi.fn(async () => unsafeCast<SaveBodyOutput>({ status: 'saved' })),
+    saveDraft: vi.fn(async () => testFixture<SaveBodyOutput>({ status: 'saved' })),
+    publishLatest: vi.fn(async () => testFixture<SaveBodyOutput>({ status: 'saved' })),
     unpublish: vi.fn(async (_input: { id: string }) => ({ entity: ENTITY })),
     delete: vi.fn(async (_input: { id: string }) => ({ success: true })),
     restore: vi.fn(async (_input: { id: string }) => ({ success: true })),

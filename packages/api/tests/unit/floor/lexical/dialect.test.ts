@@ -1,6 +1,6 @@
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 function text(value: string, extra: Record<string, unknown> = {}) {
@@ -62,13 +62,13 @@ function fullDocument() {
 
 describe('compactLexicalEditorState', () => {
   it('strips serializer-default keys from every node family', () => {
-    const json = unsafeCast<ReturnType<typeof fullDocument>>(
-      JSON.parse(JSON.stringify(compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument())))),
+    const json = testFixture<ReturnType<typeof fullDocument>>(
+      JSON.parse(JSON.stringify(compactLexicalEditorState(testFixture<LexicalEditorState>(fullDocument())))),
     )
 
     expect(json.root.type).toBe('root')
     expect(Array.isArray(json.root.children)).toBe(true)
-    const [paragraph, heading, quote, bullet, numbered, check, links, table, hr, br] = unsafeCast<
+    const [paragraph, heading, quote, bullet, numbered, check, links, table, hr, br] = testFixture<
       Record<string, unknown>[]
     >(json.root.children)
 
@@ -146,22 +146,22 @@ describe('compactLexicalEditorState', () => {
       element('link', [text('l')], { url: 'https://example.com', target: '_blank', rel: 'noopener', title: 't' }),
       element('table', [], { frozenColumnCount: 1, rowStriping: true }),
     ])
-    const compact = unsafeCast<ReturnType<typeof state>>(
-      JSON.parse(JSON.stringify(compactLexicalEditorState(unsafeCast<LexicalEditorState>(doc)))),
+    const compact = testFixture<ReturnType<typeof state>>(
+      JSON.parse(JSON.stringify(compactLexicalEditorState(testFixture<LexicalEditorState>(doc)))),
     )
-    const [paragraph, list, link, table] = unsafeCast<Record<string, unknown>[]>(compact.root.children)
+    const [paragraph, list, link, table] = testFixture<Record<string, unknown>[]>(compact.root.children)
 
     expect(paragraph).toMatchObject({ format: 'center', indent: 2, textFormat: 1 })
-    expect(unsafeCast<Record<string, unknown>[]>(paragraph.children)[0]).toMatchObject({ format: 1 })
-    expect(unsafeCast<Record<string, unknown>[]>(paragraph.children)[1]).toMatchObject({ style: 'color: red;' })
+    expect(testFixture<Record<string, unknown>[]>(paragraph.children)[0]).toMatchObject({ format: 1 })
+    expect(testFixture<Record<string, unknown>[]>(paragraph.children)[1]).toMatchObject({ style: 'color: red;' })
     expect(list).toMatchObject({ listType: 'check', start: 2 })
-    expect(unsafeCast<Record<string, unknown>[]>(list.children)[0]).toMatchObject({ value: 4, checked: false })
+    expect(testFixture<Record<string, unknown>[]>(list.children)[0]).toMatchObject({ value: 4, checked: false })
     expect(link).toMatchObject({ target: '_blank', rel: 'noopener', title: 't' })
     expect(table).toMatchObject({ frozenColumnCount: 1, rowStriping: true })
   })
 
   it('never mutates its input', () => {
-    const doc = unsafeCast<LexicalEditorState>(fullDocument())
+    const doc = testFixture<LexicalEditorState>(fullDocument())
     const before = JSON.stringify(doc)
     compactLexicalEditorState(doc)
     expect(JSON.stringify(doc)).toBe(before)
@@ -171,16 +171,16 @@ describe('compactLexicalEditorState', () => {
 describe('normalizeLexicalDialect (schema preprocess)', () => {
   it('parses a compact payload to the same output as the full dialect', () => {
     const full = fullDocument()
-    const compact = compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument()))
+    const compact = compactLexicalEditorState(testFixture<LexicalEditorState>(fullDocument()))
     expect(lexicalEditorStateSchema.parse(compact)).toEqual(lexicalEditorStateSchema.parse(full))
   })
 
   it('re-derives the list tag from listType, including the number-list default', () => {
-    const compact = unsafeCast<Record<string, unknown>>(
-      compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument())),
+    const compact = testFixture<Record<string, unknown>>(
+      compactLexicalEditorState(testFixture<LexicalEditorState>(fullDocument())),
     )
     const parsed = lexicalEditorStateSchema.parse(compact)
-    const lists = unsafeCast<Array<{ type: string; listType: string; tag: string }>>(parsed.root.children).filter(
+    const lists = testFixture<Array<{ type: string; listType: string; tag: string }>>(parsed.root.children).filter(
       (node) => node.type === 'list',
     )
     expect(lists.map((node) => [node.listType, node.tag])).toEqual([
@@ -202,7 +202,7 @@ describe('normalizeLexicalDialect (schema preprocess)', () => {
   })
 
   it('does not mutate the candidate', () => {
-    const compact = compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument()))
+    const compact = compactLexicalEditorState(testFixture<LexicalEditorState>(fullDocument()))
     const before = JSON.stringify(compact)
     lexicalEditorStateSchema.parse(compact)
     expect(JSON.stringify(compact)).toBe(before)

@@ -55,11 +55,11 @@ describe('client logger', () => {
   it('re-levels children created before configureLogger and levels children created after at the configured level', () => {
     logger.child({ requestId: 'early' })
     configureLogger('debug')
-    const early = captured[0]!
+    const early = captured[0]
     expect(early.level).toBe('debug')
 
     logger.child({ requestId: 'late' })
-    const late = captured[1]!
+    const late = captured[1]
     expect(late.level).toBe('debug')
 
     configureLogger('info')

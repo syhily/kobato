@@ -9,7 +9,7 @@ import {
 } from '@kobato/api/contracts/admin/content-admin-base'
 import { adminPageDto, upsertPageMetaSchema } from '@kobato/api/contracts/admin/pages'
 import { adminPostDto, upsertPostMetaSchema } from '@kobato/api/contracts/admin/posts'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 const CONTENT_META_FIELD_KEYS = [
@@ -28,7 +28,7 @@ const CONTENT_META_FIELD_KEYS = [
 ] as const satisfies readonly ContentMetaFieldKey[]
 
 function typedKeys<T extends object>(shape: T): readonly (keyof T & string)[] {
-  return unsafeCast<readonly (keyof T & string)[]>(Object.keys(shape))
+  return testFixture<readonly (keyof T & string)[]>(Object.keys(shape))
 }
 
 describe('contracts/admin/content-admin-base — the shared content metadata declaration', () => {

@@ -31,7 +31,7 @@ export function parseRepo(full: string): { owner: string; repo: string } | null 
   if (!m) {
     return null
   }
-  return { owner: m[1]!, repo: m[2]! }
+  return { owner: m[1], repo: m[2] }
 }
 
 function isGitHubRelease(

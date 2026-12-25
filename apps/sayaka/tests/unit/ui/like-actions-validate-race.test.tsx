@@ -2,7 +2,7 @@
 
 import type { LikeValidateOutput as ValidateLikeTokenOutput } from '@kobato/api/contracts/public/likes'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
 
 const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<never>({
+  testFixture<never>({
     public: {
       likes: {
         validate: (input: unknown) => api.validate(input),
@@ -44,7 +44,7 @@ const TOKENS_KEY = 'like-tokens'
 const store = new Map<string, string>()
 vi.stubGlobal(
   'localStorage',
-  unsafeCast<Storage>({
+  testFixture<Storage>({
     getItem(key: string) {
       return store.get(key) ?? null
     },
@@ -61,7 +61,7 @@ vi.stubGlobal(
 )
 
 function readStoredTokens(): Record<string, string> {
-  return unsafeCast<Record<string, string>>(JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}'))
+  return testFixture<Record<string, string>>(JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}'))
 }
 
 function renderButton(likes = 5) {

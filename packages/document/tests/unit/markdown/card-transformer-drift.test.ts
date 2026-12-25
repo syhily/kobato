@@ -1,6 +1,6 @@
 import type { ElementTransformer, MultilineElementTransformer } from '@lexical/markdown'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { CARD_MARKDOWN_DECLARATIONS } from '@kobato/document/nodes/cards/card-markdown-transformers'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot, type Klass, type LexicalEditor, type LexicalNode } from 'lexical'
@@ -12,7 +12,7 @@ type WrapperClass = (new () => LexicalNode) & { getPropertyDefaults(): Record<st
 
 function createEditorWithNode(nodeClass: WrapperClass): { editor: LexicalEditor; node: LexicalNode } {
   const editor = createHeadlessEditor({
-    nodes: [unsafeCast<Klass<LexicalNode>>(nodeClass)],
+    nodes: [testFixture<Klass<LexicalNode>>(nodeClass)],
     onError: (error) => {
       throw error
     },
@@ -32,7 +32,7 @@ function recordExportReads(node: LexicalNode, transformer: ElementTransformer): 
       if (typeof property === 'string') {
         reads.push(property)
       }
-      return unsafeCast<unknown>(Reflect.get(target, property, receiver))
+      return testFixture<unknown>(Reflect.get(target, property, receiver))
     },
   })
   transformer.export(proxy, () => '')
@@ -52,7 +52,7 @@ function collectStrings(value: unknown, into: string[] = []): string[] {
 
 function parseFenceBody(exported: string): Record<string, unknown> {
   const body = exported.split('\n').slice(1, -1).join('\n')
-  return unsafeCast<Record<string, unknown>>(JSON.parse(body))
+  return testFixture<Record<string, unknown>>(JSON.parse(body))
 }
 
 const cardsWithTransformers = CARD_MARKDOWN_DECLARATIONS.filter((card) => card.markdownTransformer)
@@ -72,8 +72,8 @@ describe('card markdown transformer field vocabulary', function () {
   })
 
   cardsWithTransformers.forEach((card) => {
-    const nodeClass = unsafeCast<WrapperClass>(card.node)
-    const transformer = unsafeCast<ElementTransformer>(card.markdownTransformer)
+    const nodeClass = testFixture<WrapperClass>(card.node)
+    const transformer = testFixture<ElementTransformer>(card.markdownTransformer)
     const declaredProperties = new Set(Object.keys(nodeClass.getPropertyDefaults()))
 
     describe(card.nodeType, function () {
@@ -91,7 +91,7 @@ describe('card markdown transformer field vocabulary', function () {
       if (!('regExpStart' in transformer)) {
         return
       }
-      const fenceTransformer = unsafeCast<
+      const fenceTransformer = testFixture<
         MultilineElementTransformer & {
           export: NonNullable<MultilineElementTransformer['export']>
         }
@@ -100,7 +100,7 @@ describe('card markdown transformer field vocabulary', function () {
       it('import lands every fence field in the serialized node', function () {
         const { editor, node } = createEditorWithNode(nodeClass)
         const exported = editor.read(() => fenceTransformer.export(node, () => ''))
-        const defaultData = parseFenceBody(unsafeCast<string>(exported))
+        const defaultData = parseFenceBody(testFixture<string>(exported))
 
         Object.keys(defaultData).forEach((field) => {
           const sentinel = `drift-sentinel-${field}`
@@ -111,8 +111,8 @@ describe('card markdown transformer field vocabulary', function () {
             fenceTransformer.replace(
               $getRoot(),
               [],
-              unsafeCast<RegExpMatchArray>([]),
-              unsafeCast<RegExpMatchArray>([]),
+              testFixture<RegExpMatchArray>([]),
+              testFixture<RegExpMatchArray>([]),
               [JSON.stringify(data)],
               false,
             )
@@ -120,7 +120,7 @@ describe('card markdown transformer field vocabulary', function () {
 
           const created = editor.read(() => $getRoot().getLastChild())
           expect(created, `${card.nodeType} fence import did not append a node`).not.toBeNull()
-          const json = editor.read(() => unsafeCast<LexicalNode>(created).exportJSON())
+          const json = editor.read(() => testFixture<LexicalNode>(created).exportJSON())
           expect(
             collectStrings(json),
             `${card.nodeType} fence field '${field}' did not survive into the node's exportJSON`,
@@ -131,14 +131,14 @@ describe('card markdown transformer field vocabulary', function () {
       it('import leaves no live nested editor on the created node', function () {
         const { editor, node } = createEditorWithNode(nodeClass)
         const exported = editor.read(() => fenceTransformer.export(node, () => ''))
-        const defaultData = parseFenceBody(unsafeCast<string>(exported))
+        const defaultData = parseFenceBody(testFixture<string>(exported))
 
         editor.update(() => {
           fenceTransformer.replace(
             $getRoot(),
             [],
-            unsafeCast<RegExpMatchArray>([]),
-            unsafeCast<RegExpMatchArray>([]),
+            testFixture<RegExpMatchArray>([]),
+            testFixture<RegExpMatchArray>([]),
             [JSON.stringify(defaultData)],
             false,
           )
@@ -148,11 +148,11 @@ describe('card markdown transformer field vocabulary', function () {
         expect(created, `${card.nodeType} fence import did not append a node`).not.toBeNull()
 
         const specs =
-          unsafeCast<{ nestedEditors?: readonly { name: string }[] }>(unsafeCast<LexicalNode>(created).constructor)
+          testFixture<{ nestedEditors?: readonly { name: string }[] }>(testFixture<LexicalNode>(created).constructor)
             .nestedEditors ?? []
         specs.forEach((spec) => {
           expect(
-            unsafeCast<Record<string, unknown>>(created)[`__${spec.name}`],
+            testFixture<Record<string, unknown>>(created)[`__${spec.name}`],
             `${card.nodeType} fence import left a live '__${spec.name}' nested editor on the created node`,
           ).toBeNull()
         })

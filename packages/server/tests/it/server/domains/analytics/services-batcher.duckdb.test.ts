@@ -194,8 +194,8 @@ describe('analytics batcher (DuckDB appender)', () => {
       )
       const eventRows = rows.getRowObjects()
       expect(eventRows).toHaveLength(1)
-      expect(eventRows[0]!.path).toBe('/')
-      expect(eventRows[0]!.eventId).toMatch(/^[0-9a-f-]{36}$/)
+      expect(eventRows[0].path).toBe('/')
+      expect(eventRows[0].eventId).toMatch(/^[0-9a-f-]{36}$/)
 
       const envRows = await analyticsHandle.reader.runAndReadAll('SELECT count(*) AS c FROM device_env_server')
       expect(envRows.getRowObjects()[0]?.c).toBe(0n)

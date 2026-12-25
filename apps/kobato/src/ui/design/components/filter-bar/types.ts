@@ -1,4 +1,3 @@
-import type { UseQueryOptions } from '@tanstack/react-query'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 
 import type { DateFilterValue, SingleDateFilterValue } from '@/ui/design/components/filter-bar/date-filter'
@@ -32,12 +31,18 @@ export interface OptionsFilterField<K extends string> extends FilterFieldBase<K>
   toQuery: (value: string) => FilterQueryPatch
 }
 
+export interface FilterQueryOptions {
+  queryKey: readonly unknown[]
+  enabled?: boolean
+  queryFn?(context: { queryKey: readonly unknown[] }): unknown
+}
+
 export interface SearchFilterField<K extends string> extends FilterFieldBase<K> {
   kind: 'search'
-  queryOptions: (query: string) => UseQueryOptions<any, Error, any, any>
-  select: (data: any) => FilterOptionItem[]
+  queryOptions(query: string): FilterQueryOptions
+  select(data: unknown): FilterOptionItem[]
   initialItems?: readonly FilterOptionItem[]
-  resolveOptions?: (value: string) => UseQueryOptions<any, Error, any, any>
+  resolveOptions?(value: string): FilterQueryOptions
   renderOption?: FilterOptionRenderer
   placeholder: string
   inputPlaceholder: string

@@ -26,7 +26,7 @@ async function seedAdmin(): Promise<number> {
       role: 'admin',
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function adminCtx(adminId: number) {
@@ -62,7 +62,7 @@ describe('integration / admin webmentions moderation', () => {
     expect(all.hasMore).toBe(false)
     expect(all.statusCounts).toEqual({ all: 3, pending: 1, approved: 1, rejected: 1, hidden: 0 })
     expect(all.mentions.map((m) => m.status)).toEqual(['rejected', 'approved', 'pending'])
-    const wire = all.mentions[2]!
+    const wire = all.mentions[2]
     expect(wire.id).toMatch(/^\d+$/)
     expect(wire.targetType).toBe('post')
     expect(wire.authorName).toBe('Jane Doe')
@@ -75,7 +75,7 @@ describe('integration / admin webmentions moderation', () => {
     )
     expect(pendingOnly.total).toBe(1)
     expect(pendingOnly.mentions).toHaveLength(1)
-    expect(pendingOnly.mentions[0]!.status).toBe('pending')
+    expect(pendingOnly.mentions[0].status).toBe('pending')
     expect(pendingOnly.statusCounts.all).toBe(3)
   })
 
@@ -127,13 +127,13 @@ describe('integration / admin webmentions approve + reject', () => {
     await call(adminWebmentionsRouter.approve, { id: id.toString() }, { context: adminCtx(adminId) })
 
     const rows = await db.select().from(webmention).where(eq(webmention.id, id))
-    expect(rows[0]!.status).toBe('approved')
-    expect(rows[0]!.moderatedAt).not.toBeNull()
+    expect(rows[0].status).toBe('approved')
+    expect(rows[0].moderatedAt).not.toBeNull()
 
     const audits = await auditRowsFor('webmention_approved')
     expect(audits).toHaveLength(1)
-    expect(audits[0]!.resourceType).toBe('webmention')
-    expect(audits[0]!.resourceId).toBe(id.toString())
+    expect(audits[0].resourceType).toBe('webmention')
+    expect(audits[0].resourceId).toBe(id.toString())
   })
 
   it('rejects a pending mention and records the audit event', async () => {
@@ -142,11 +142,11 @@ describe('integration / admin webmentions approve + reject', () => {
     await call(adminWebmentionsRouter.reject, { id: id.toString() }, { context: adminCtx(adminId) })
 
     const rows = await db.select().from(webmention).where(eq(webmention.id, id))
-    expect(rows[0]!.status).toBe('rejected')
+    expect(rows[0].status).toBe('rejected')
 
     const audits = await auditRowsFor('webmention_rejected')
     expect(audits).toHaveLength(1)
-    expect(audits[0]!.resourceType).toBe('webmention')
+    expect(audits[0].resourceType).toBe('webmention')
   })
 
   it('is idempotent on repeated moderation and 404s on unknown ids', async () => {
@@ -156,7 +156,7 @@ describe('integration / admin webmentions approve + reject', () => {
     await call(adminWebmentionsRouter.approve, { id: id.toString() }, { context: ctx })
     await call(adminWebmentionsRouter.approve, { id: id.toString() }, { context: ctx })
     const rows = await db.select().from(webmention).where(eq(webmention.id, id))
-    expect(rows[0]!.status).toBe('approved')
+    expect(rows[0].status).toBe('approved')
 
     await expect(call(adminWebmentionsRouter.approve, { id: '999999' }, { context: ctx })).rejects.toThrow()
   })
@@ -170,7 +170,7 @@ describe('integration / admin webmentions approve + reject', () => {
     ).rejects.toThrow('只能通过重新验证恢复')
 
     const rows = await db.select().from(webmention).where(eq(webmention.id, id))
-    expect(rows[0]!.status).toBe('hidden')
+    expect(rows[0].status).toBe('hidden')
   })
 
   it('re-approves a mention demoted by a re-sent (updated) source', async () => {
@@ -189,13 +189,13 @@ describe('integration / admin webmentions approve + reject', () => {
     })
     expect(outcome).toBe('demoted')
     const awaited1 = await db.select().from(webmention).where(eq(webmention.id, id))
-    expect(awaited1[0]!.status).toBe('pending')
+    expect(awaited1[0].status).toBe('pending')
 
     const ctx = adminCtx(adminId)
     await call(adminWebmentionsRouter.approve, { id: id.toString() }, { context: ctx })
     const rows = await db.select().from(webmention).where(eq(webmention.id, id))
-    expect(rows[0]!.status).toBe('approved')
-    expect(rows[0]!.title).toBe('Edited after approval')
+    expect(rows[0].status).toBe('approved')
+    expect(rows[0].title).toBe('Edited after approval')
 
     const audits = await auditRowsFor('webmention_approved')
     expect(audits).toHaveLength(1)

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import {
@@ -47,7 +47,7 @@ beforeEach(async () => {
   stopAllScheduledJobs()
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
 })
 
 afterEach(() => {

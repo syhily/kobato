@@ -49,7 +49,7 @@ const hookMock = vi.hoisted(() => {
 
 const useFileUploadMod = await import('@/ui/design/lib/use-file-upload')
 vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(
-  unsafeCast<typeof useFileUploadMod.useFileUpload>((options: UseFileUploadOptions) => {
+  testFixture<typeof useFileUploadMod.useFileUpload>((options: UseFileUploadOptions) => {
     hookMock.options = options
     return {
       upload: hookMock.upload,
@@ -80,7 +80,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'
 

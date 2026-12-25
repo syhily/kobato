@@ -15,8 +15,8 @@ import {
   uploadChunkSize,
 } from '@kobato/api/contracts/primitives'
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { clearRateLimits, ipRateLimitKey, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { createStagedUpload, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -239,7 +239,7 @@ describe('admin uploads create — admission and rate limit', () => {
   it('returns the chunk size capped at 32 MiB when the configured body limit exceeds it', async () => {
     const { app, csrf } = createApp(adminSession())
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         ...TEST_BLOG_SETTINGS_BUNDLE,
         limits: { ...limitsDefaults, maxRequestBodySize: 100 * MIB },
       }),
@@ -310,11 +310,13 @@ describe('admin uploads append, status and terminate', () => {
     const res = await rpcPost(app, '/rpc/admin/uploads/status', csrf, { id: ticket.id })
 
     expect(res.status).toBe(200)
-    expect(unsafeCast<{ json: { offset: number; length: number; chunkSize: number } }>(await res.json()).json).toEqual({
-      offset: 0,
-      length: 1024,
-      chunkSize: uploadChunkSize(limitsDefaults.maxRequestBodySize),
-    })
+    expect(testFixture<{ json: { offset: number; length: number; chunkSize: number } }>(await res.json()).json).toEqual(
+      {
+        offset: 0,
+        length: 1024,
+        chunkSize: uploadChunkSize(limitsDefaults.maxRequestBodySize),
+      },
+    )
   })
 
   it.each(['status', 'terminate'] as const)('answers notFound for a missing id on %s', async (procedure) => {

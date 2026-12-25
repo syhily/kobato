@@ -1,6 +1,6 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { RouterContextProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -24,7 +24,7 @@ afterEach(() => {
 type LoaderArgs = Parameters<typeof loader>[0]
 
 function makeArgs(overrides: Partial<ContentBootstrapOutput>): { args: LoaderArgs; ctx: SayakaRequestContext } {
-  const bootstrap = unsafeCast<ContentBootstrapOutput>({
+  const bootstrap = testFixture<ContentBootstrapOutput>({
     admin: false,
     currentUser: null,
     blogSettings: null,
@@ -39,13 +39,13 @@ function makeArgs(overrides: Partial<ContentBootstrapOutput>): { args: LoaderArg
   const client = { public: { content: { bootstrap: vi.fn(async () => bootstrap) } } }
   const ctx = createSayakaRequestContext({
     cspNonce: 'nonce-under-test',
-    client: unsafeCast<SayakaRequestContext['client']>(client),
+    client: testFixture<SayakaRequestContext['client']>(client),
     responseHeaders: new Headers(),
     analyticsEventId: 'event-id',
   })
   const provider = new RouterContextProvider()
   provider.set(sayakaRequestContext, ctx)
-  const args = unsafeCast<LoaderArgs>({
+  const args = testFixture<LoaderArgs>({
     request: new Request('http://localhost/'),
     context: provider,
     params: {},
@@ -58,13 +58,13 @@ describe('root loader', () => {
     const { args } = makeArgs({ installState: 'noAdmin' })
     const error = await loader(args).catch((thrown: unknown) => thrown)
     expect(error).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(error)
+    const response = testFixture<Response>(error)
     expect(response.status).toBe(303)
     expect(response.headers.get('location')).toBe('/admin/setup')
   })
 
   it('stores the bootstrap blog settings in the per-request context for the CSP step', async () => {
-    const blogSettings = unsafeCast<ContentBootstrapOutput['blogSettings']>({ siteIdentity: { title: 'x' } })
+    const blogSettings = testFixture<ContentBootstrapOutput['blogSettings']>({ siteIdentity: { title: 'x' } })
     const { args, ctx } = makeArgs({ blogSettings })
     const result = await loader(args)
     expect(ctx.bundle).toBe(blogSettings)

@@ -1,4 +1,3 @@
-import type { Database } from '@kobato/db/sqlite/database'
 import type { PutStreamInput, StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import { findBackupByTimestamp, insertBackup } from '@kobato/db/sqlite/operations/system/backup'
@@ -56,7 +55,7 @@ describe('createBackup — single-flight guard', () => {
     const first = createBackup(db)
     await putStreamEntered
 
-    const conflict = await createBackup(db as Database).then(
+    const conflict = await createBackup(db).then(
       () => {
         throw new Error('second backup unexpectedly succeeded')
       },

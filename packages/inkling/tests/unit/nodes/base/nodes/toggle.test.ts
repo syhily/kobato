@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BaseToggleNode,
   $createBaseToggleNode,
@@ -251,7 +251,7 @@ describe('BaseToggleNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [toggleNode] = unsafeCast<BaseToggleNode[]>($getRoot().getChildren())
+            const [toggleNode] = testFixture<BaseToggleNode[]>($getRoot().getChildren())
 
             expect(toggleNode.heading).toBe(dataset.heading)
             expect(toggleNode.content).toBe(dataset.content)
@@ -390,7 +390,7 @@ describe('BaseToggleNode', function () {
               <div class="inkling-toggle-content">Content</div>
             </div>
           `)
-          const nodes = unsafeCast<BaseToggleNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseToggleNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].heading).toBe('Heading')
           expect(nodes[0].content).toBe('Content')

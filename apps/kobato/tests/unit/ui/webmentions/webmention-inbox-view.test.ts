@@ -54,7 +54,7 @@ describe('ui / moderateMentionInPages (admin inbox cache patch)', () => {
     const data = makeData([makeMention({ id: '1' }), makeMention({ id: '2', status: 'approved' })])
     const next = moderateMentionInPages(data, '1', 'approved', 'all')
 
-    const page = next.pages[0]!
+    const page = next.pages[0]
     expect(page.mentions.find((m) => m.id === '1')?.status).toBe('approved')
     expect(page.mentions).toHaveLength(2)
     expect(page.statusCounts).toEqual({ all: 2, pending: 0, approved: 2, rejected: 0, hidden: 0 })
@@ -64,7 +64,7 @@ describe('ui / moderateMentionInPages (admin inbox cache patch)', () => {
     const data = makeData([makeMention({ id: '1' }), makeMention({ id: '2' })])
     const next = moderateMentionInPages(data, '1', 'rejected', 'pending')
 
-    const page = next.pages[0]!
+    const page = next.pages[0]
     expect(page.mentions.map((m) => m.id)).toEqual(['2'])
     expect(page.statusCounts).toEqual({ all: 2, pending: 1, approved: 0, rejected: 1, hidden: 0 })
   })
@@ -73,7 +73,7 @@ describe('ui / moderateMentionInPages (admin inbox cache patch)', () => {
     const data = makeData([makeMention({ id: '1', status: 'hidden', verificationStatus: 'failed' })])
     const next = moderateMentionInPages(data, '1', 'rejected', 'all')
 
-    const page = next.pages[0]!
+    const page = next.pages[0]
     expect(page.mentions.find((m) => m.id === '1')?.status).toBe('rejected')
     expect(page.statusCounts).toEqual({ all: 1, pending: 0, approved: 0, rejected: 1, hidden: 0 })
   })
@@ -98,7 +98,7 @@ describe('ui / applyReverifyToPages (admin reverify cache patch)', () => {
     const data = makeData([makeMention({ id: '1', status: 'hidden', verificationStatus: 'failed' })])
     const next = applyReverifyToPages(data, verified, 'all')
 
-    const page = next.pages[0]!
+    const page = next.pages[0]
     expect(page.mentions.find((m) => m.id === '1')).toEqual(verified)
     expect(page.statusCounts).toEqual({ all: 1, pending: 0, approved: 1, rejected: 0, hidden: 0 })
   })
@@ -107,7 +107,7 @@ describe('ui / applyReverifyToPages (admin reverify cache patch)', () => {
     const data = makeData([makeMention({ id: '1', status: 'hidden', verificationStatus: 'failed' })])
     const next = applyReverifyToPages(data, verified, 'hidden')
 
-    const page = next.pages[0]!
+    const page = next.pages[0]
     expect(page.mentions).toHaveLength(0)
     expect(page.statusCounts).toEqual({ all: 1, pending: 0, approved: 1, rejected: 0, hidden: 0 })
   })
@@ -117,7 +117,7 @@ describe('ui / applyReverifyToPages (admin reverify cache patch)', () => {
     const data = makeData([makeMention({ id: '1', verificationStatus: 'failed', lastError: 'boom' })])
     const next = applyReverifyToPages(data, recovered, 'pending')
 
-    const page = next.pages[0]!
+    const page = next.pages[0]
     expect(page.mentions.find((m) => m.id === '1')).toEqual(recovered)
     expect(page.statusCounts).toEqual({ all: 1, pending: 1, approved: 0, rejected: 0, hidden: 0 })
   })

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
@@ -102,7 +102,7 @@ describe('getCategoryLinks', () => {
 
   it('filters out null/empty names', async () => {
     const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/query')
-    const links = await getCategoryLinks(db, ['', unsafeCast<string>(null), unsafeCast<string>(undefined)])
+    const links = await getCategoryLinks(db, ['', testFixture<string>(null), testFixture<string>(undefined)])
     expect(Object.keys(links)).toHaveLength(0)
   })
 

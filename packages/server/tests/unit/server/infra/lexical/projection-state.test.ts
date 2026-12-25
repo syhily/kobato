@@ -25,10 +25,10 @@ describe('lexical/projection-state — artifact stripping', () => {
     const state = parse(lexicalBodyWith([MATH, CODE, { ...MATH, type: 'math-inline' }]))
     const result = toProjectionState(state, { feed: false })
     const nodes = result.root.children as Record<string, unknown>[]
-    expect(nodes[0]!.mathml).toBe('<math/>')
-    expect(nodes[0]!.svg).toBe('<svg/>')
-    expect(nodes[1]!.highlightedHtml).toBe('<span/>')
-    expect(nodes[2]!.mathml).toBe('<math/>')
+    expect(nodes[0].mathml).toBe('<math/>')
+    expect(nodes[0].svg).toBe('<svg/>')
+    expect(nodes[1].highlightedHtml).toBe('<span/>')
+    expect(nodes[2].mathml).toBe('<math/>')
   })
 
   it('strips mathml/svg/highlightedHtml on the feed variant so inkling falls back to TeX/plain pre', () => {
@@ -85,7 +85,7 @@ describe('lexical/projection-state — host card substitution', () => {
       feed: false,
       renderableHostCardTypes: new Set(['music-player']),
     })
-    expect(result.root.children[0]!.type).toBe('music-player')
+    expect(result.root.children[0].type).toBe('music-player')
   })
 
   it('substitutes host cards nested inside element containers', () => {
@@ -102,7 +102,7 @@ describe('lexical/projection-state — host card substitution', () => {
       ]),
     )
     const result = toProjectionState(state, { feed: false })
-    const quote = result.root.children[0]!
+    const quote = result.root.children[0]
     expect(quote.type).toBe('extended-quote')
     if (!('children' in quote)) {
       throw new Error('expected element children')

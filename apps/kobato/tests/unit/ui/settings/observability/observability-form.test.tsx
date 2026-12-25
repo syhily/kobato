@@ -3,8 +3,8 @@
 import type { ObservabilityStatusOutput } from '@kobato/api/contracts/admin/observability'
 import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/merge-section-patch'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -59,11 +59,11 @@ function renderForm() {
 function endpointInput(): HTMLInputElement {
   const input = document.getElementById('observability-endpoint')
   expect(input).not.toBeNull()
-  return unsafeCast<HTMLInputElement>(input)
+  return testFixture<HTMLInputElement>(input)
 }
 
 function testButton(): HTMLButtonElement {
-  return unsafeCast<HTMLButtonElement>(screen.getByRole('button', { name: '测试连接' }))
+  return testFixture<HTMLButtonElement>(screen.getByRole('button', { name: '测试连接' }))
 }
 
 const successfulTestConnection = {
@@ -161,7 +161,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
     renderForm()
     await screen.findByText('连接已验证')
 
-    const input = unsafeCast<HTMLInputElement>(document.getElementById('observability-retention-days'))
+    const input = testFixture<HTMLInputElement>(document.getElementById('observability-retention-days'))
     expect(input).not.toBeNull()
     expect(input.disabled).toBe(false)
     fireEvent.change(input, { target: { value: '7' } })

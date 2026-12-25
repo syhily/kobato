@@ -45,7 +45,7 @@ describe('integration / comment threading', () => {
     expect(listRes.status).toBe(200)
     const list = await parseRpcJson(listRes, rpcResultSchema1)
     expect(list.total).toBe(1)
-    const page = list.pages[0]!
+    const page = list.pages[0]
     expect(page.commentPublicId).toBeTruthy()
 
     const commentRes = await callRpc(
@@ -80,7 +80,7 @@ describe('integration / comment threading', () => {
     await callRpc('/admin/pages/upsertMeta', { title: 'Projection Page', summary: '', slug: 'projection' }, adminCtx)
     const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
     const list = await parseRpcJson(listRes, rpcResultSchema4)
-    const page = list.pages[0]!
+    const page = list.pages[0]
 
     const input = makeCommentBody('dual column')
     const commentRes = await callRpc(

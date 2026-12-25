@@ -22,7 +22,7 @@ async function seedScheduledPost(): Promise<void> {
       publishedAt: new Date(Date.now() + 86_400_000),
     })
     .returning({ id: post.id })
-  await db.insert(postSearchIndex).values({ postId: rows[0]!.id, plainText: 'Scheduled Test' })
+  await db.insert(postSearchIndex).values({ postId: rows[0].id, plainText: 'Scheduled Test' })
 }
 
 describe('removePostSearchIndex', () => {

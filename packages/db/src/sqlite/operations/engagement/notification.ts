@@ -45,7 +45,7 @@ export function createNotificationWithRecipients(
         actionUrl: data.actionUrl ?? null,
       })
       .returning()
-      .all()[0]!
+      .all()[0]
     const threadId = data.threadId ?? inserted.id
     if (inserted.threadId !== threadId) {
       tx.update(notification).set({ threadId }).where(eq(notification.id, inserted.id)).run()

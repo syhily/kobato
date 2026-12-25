@@ -1,6 +1,6 @@
 import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createFootnoteRefNode, $isFootnoteRefNode } from '@kobato/document/nodes/footnote/FootnoteRefNode'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
@@ -498,7 +498,7 @@ describe('registration guards', () => {
     const editor = createTestEditor()
     const nested = createTestEditor()
 
-    unsafeCast<{ _parentEditor: LexicalEditor }>(nested)._parentEditor = editor
+    testFixture<{ _parentEditor: LexicalEditor }>(nested)._parentEditor = editor
     const handle = createFootnoteHandle()
     registerFootnotes(nested, handle)
 

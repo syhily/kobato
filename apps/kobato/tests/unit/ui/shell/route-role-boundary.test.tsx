@@ -4,7 +4,7 @@ import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/conten
 import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
@@ -15,7 +15,7 @@ import { rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { RouteRoleBoundary, requiredMinRoleOf } from '@/ui/shell/RouteRoleBoundary'
 
 function bootWith(role: Role | null): ContentBootstrapOutput {
-  return unsafeCast<ContentBootstrapOutput>({
+  return testFixture<ContentBootstrapOutput>({
     admin: role === 'admin',
     currentUser: role === null ? null : { id: 'u1', name: 'User', email: 'u@example.com', role },
     blogSettings: null,

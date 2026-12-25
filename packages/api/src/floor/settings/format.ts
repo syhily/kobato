@@ -357,7 +357,7 @@ const BYTE_UNITS: readonly { threshold: number; unit: ByteUnit; divisor: number 
 
 export function formatBytes(bytes: number, options: { locale: AppLocale }): string {
   const { locale } = options
-  const scaled = BYTE_UNITS.find((entry) => bytes >= entry.threshold) ?? BYTE_UNITS[BYTE_UNITS.length - 1]!
+  const scaled = BYTE_UNITS.find((entry) => bytes >= entry.threshold) ?? BYTE_UNITS[BYTE_UNITS.length - 1]
   const isBytes = scaled.unit === 'byte'
   const value = isBytes ? bytes : bytes / scaled.divisor
   return numberFormatter(locale, {

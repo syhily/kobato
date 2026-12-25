@@ -1,10 +1,10 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { renderInRouter, renderToHtml, stableHtml, testQueryClient } from '@tests/utils/render'
 
 function seedQueryData(key: Parameters<typeof testQueryClient.setQueryData>[0], value: unknown): void {
-  testQueryClient.setQueryData(key, unsafeCast<never>(value))
+  testQueryClient.setQueryData(key, testFixture<never>(value))
 }
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ import { UserOperationsCard } from '@/ui/users/UserOperationsCard'
 function makeAdminUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
   const id = overrides.id ?? `user-${Math.random().toString(36).slice(2, 8)}`
   const pick = <K extends keyof AdminUserDto>(key: K, fallback: AdminUserDto[K]): AdminUserDto[K] =>
-    key in overrides ? unsafeCast<AdminUserDto[K]>(overrides[key]) : fallback
+    key in overrides ? testFixture<AdminUserDto[K]>(overrides[key]) : fallback
   return {
     id,
     name: pick('name', 'User'),

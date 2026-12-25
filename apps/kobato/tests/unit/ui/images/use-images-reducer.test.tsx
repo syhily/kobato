@@ -22,7 +22,7 @@ describe('ui/admin/images/useImagesReducer', () => {
     })
     expect(kind).toBe('category')
     expect(activeFilters).toHaveLength(2)
-    expect(activeFilters[1]!).toEqual({ field: 'q', value: 'cat', label: 'cat' })
+    expect(activeFilters[1]).toEqual({ field: 'q', value: 'cat', label: 'cat' })
   })
 
   it('ignores unknown kind values', () => {

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BACKUP_ENCRYPTION_MAGIC,
   BackupDecryptionError,
@@ -40,7 +40,7 @@ async function decryptError(source: Buffer | Readable, password: string): Promis
     (caught: unknown) => caught,
   )
   expect(error).toBeInstanceOf(BackupDecryptionError)
-  return unsafeCast<BackupDecryptionError>(error)
+  return testFixture<BackupDecryptionError>(error)
 }
 
 describe('backup crypto', () => {
@@ -68,7 +68,7 @@ describe('backup crypto', () => {
 
   it('rejects a tampered auth tag (auth failure)', async () => {
     const ciphertext = await encrypt(Buffer.from('sensitive', 'utf8'), 'secret-password')
-    ciphertext[ciphertext.length - 1] = ciphertext[ciphertext.length - 1]! ^ 0xff
+    ciphertext[ciphertext.length - 1] = ciphertext[ciphertext.length - 1] ^ 0xff
     const error = await decryptError(ciphertext, 'secret-password')
     expect(error.kind).toBe('auth')
   })
@@ -105,7 +105,7 @@ describe('backup crypto', () => {
     const ciphertext = await encrypt(randomBytes(5 * 1024 * 1024), 'secret-password')
     const { header, records } = splitRecords(ciphertext)
     expect(records).toHaveLength(2)
-    const reordered = Buffer.concat([header, records[1]!, records[0]!])
+    const reordered = Buffer.concat([header, records[1], records[0]])
     const error = await decryptError(reordered, 'secret-password')
     expect(error.kind).toBe('auth')
   }, 30_000)
@@ -113,7 +113,7 @@ describe('backup crypto', () => {
   it('rejects records appended after the final one', async () => {
     const ciphertext = await encrypt(Buffer.from('sensitive', 'utf8'), 'secret-password')
     const { records } = splitRecords(ciphertext)
-    const appended = Buffer.concat([ciphertext, records[records.length - 1]!])
+    const appended = Buffer.concat([ciphertext, records[records.length - 1]])
     const error = await decryptError(appended, 'secret-password')
     expect(error.kind).toBe('format')
     expect(error.message).toBe('Backup ciphertext record is corrupted')
@@ -149,8 +149,8 @@ describe('backup crypto', () => {
     const ciphertext = await encrypt(randomBytes(4 * 1024 * 1024), 'secret-password')
     const { header, records } = splitRecords(ciphertext)
     expect(records).toHaveLength(2)
-    expect(records[1]![4]).toBe(1)
-    const stripped = Buffer.concat([header, records[0]!])
+    expect(records[1][4]).toBe(1)
+    const stripped = Buffer.concat([header, records[0]])
     const error = await decryptError(stripped, 'secret-password')
     expect(error.kind).toBe('format')
     expect(error.message).toBe('Backup ciphertext is incomplete or truncated')

@@ -24,7 +24,7 @@ export function installFetch(): MockFetchHandle {
     if (found === -1) {
       return new Response('not mocked', { status: 599 })
     }
-    const { response } = queue.splice(found, 1)[0]!
+    const { response } = queue.splice(found, 1)[0]
     return typeof response === 'function' ? response() : response
   }
 

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $insertSnippet, isSnippetDataset } from '@kobato/inkling/plugins/behaviour/snippet-insertion'
@@ -146,7 +146,7 @@ describe('$insertSnippet', () => {
 
     expect(inserted).toBe(true)
     expect(onInsertCard).toHaveBeenCalledTimes(1)
-    const payload = unsafeCast<{ cardNode: unknown }>(onInsertCard.mock.calls[0][0])
+    const payload = testFixture<{ cardNode: unknown }>(onInsertCard.mock.calls[0][0])
     expect(payload.cardNode).toBeInstanceOf(ImageNode)
 
     editor.getEditorState().read(() => {

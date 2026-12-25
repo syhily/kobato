@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
 import { Hono } from 'hono'
@@ -30,7 +30,7 @@ function postRum(path: string, init: RequestInit = {}) {
   return relayApp().request(
     path,
     { method: 'POST', ...init },
-    unsafeCast<never>({
+    testFixture<never>({
       incoming: { socket: { remoteAddress: '203.0.113.9' } },
     }),
   )
@@ -164,14 +164,14 @@ describe('RUM intake Hono layer handler', () => {
   it('sends a null content type when the batch carries none', async () => {
     const stub = stubIntake(() => OK_ACCEPTED)
     await postRum('/api/rum/intake/rum/v1/default/rum', { body: new Blob(['{"type":"view"}']) })
-    expect(stub.calls[0]!.input).toMatchObject({ contentType: null })
+    expect(stub.calls[0].input).toMatchObject({ contentType: null })
   })
 
   it('keys the relay on the forwarded visitor address', async () => {
     const stub = stubIntake(() => OK_ACCEPTED)
     await postRum('/api/rum/intake/rum/v1/default/rum', { body: '{"type":"view"}' })
     expect(stub.requests).toHaveLength(1)
-    expect(stub.requests[0]!.forwardedFor).toBe('203.0.113.9')
+    expect(stub.requests[0].forwardedFor).toBe('203.0.113.9')
   })
 
   it('answers 502 Bad Gateway when kobato is unreachable', async () => {
@@ -200,7 +200,7 @@ describe('RUM intake Hono layer handler', () => {
     const res = await relayApp().request(
       path,
       { method },
-      unsafeCast<never>({
+      testFixture<never>({
         incoming: { socket: { remoteAddress: '203.0.113.9' } },
       }),
     )

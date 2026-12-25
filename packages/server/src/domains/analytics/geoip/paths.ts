@@ -4,7 +4,7 @@ import path from 'node:path'
 
 const pathState = globalSlot(
   Symbol.for('kobato.server.geoip.path-state'),
-  () => ({ override: null as string | null }),
+  (): { override: string | null } => ({ override: null }),
   (value): value is { override: string | null } => value !== null && typeof value === 'object' && 'override' in value,
 )
 

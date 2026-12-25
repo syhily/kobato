@@ -231,13 +231,13 @@ describe('trace runtime — real OTel spans', () => {
 
     const [span] = harness.spans
     expect(span).toBeDefined()
-    expect(Object.keys(span!.resource.attributes).sort()).toEqual([
+    expect(Object.keys(span.resource.attributes).sort()).toEqual([
       'deployment.environment',
       'service.name',
       'service.version',
     ])
-    expect(span!.resource.attributes['service.name']).toBe('kobato')
-    expect(span!.resource.attributes['deployment.environment']).toBe('development')
+    expect(span.resource.attributes['service.name']).toBe('kobato')
+    expect(span.resource.attributes['deployment.environment']).toBe('development')
   })
 
   it('keeps the AsyncLocalStorage active context across awaits and nests child spans', async () => {
@@ -253,8 +253,8 @@ describe('trace runtime — real OTel spans', () => {
     await handle.forceFlush()
 
     const [parent] = harness.spans
-    expect(parent!.spanContext().traceId).toBe(seen[0]!.traceId)
-    expect(parent!.spanContext().spanId).toBe(seen[0]!.spanId)
+    expect(parent.spanContext().traceId).toBe(seen[0].traceId)
+    expect(parent.spanContext().spanId).toBe(seen[0].spanId)
     expect(activeTraceIds()).toBeNull()
   })
 
@@ -286,9 +286,9 @@ describe('trace runtime — real OTel spans', () => {
     await handle.forceFlush()
 
     const [span] = harness.spans
-    expect(span!.spanContext().traceId).toBe('4bf92f3577b34da6a3ce929d0e0e4736')
-    expect(span!.parentSpanContext?.spanId).toBe('00f067aa0ba902b7')
-    expect(span!.spanContext().traceState?.serialize()).toBe(tracestate)
+    expect(span.spanContext().traceId).toBe('4bf92f3577b34da6a3ce929d0e0e4736')
+    expect(span.parentSpanContext?.spanId).toBe('00f067aa0ba902b7')
+    expect(span.spanContext().traceState?.serialize()).toBe(tracestate)
   })
 
   it('ignores non-W3C carriers and invalid traceparents', async () => {
@@ -307,8 +307,8 @@ describe('trace runtime — real OTel spans', () => {
     await handle.forceFlush()
 
     const [span] = harness.spans
-    expect(span!.spanContext().traceId).not.toBe('00000000000000000000000000000000')
-    expect(span!.parentSpanContext).toBeUndefined()
+    expect(span.spanContext().traceId).not.toBe('00000000000000000000000000000000')
+    expect(span.parentSpanContext).toBeUndefined()
   })
 
   it('drops every span when the root sampler is 0', async () => {
@@ -335,14 +335,14 @@ describe('trace runtime — privacy projection', () => {
     await handle.forceFlush()
     const [span] = harness.spans
 
-    expect(span!.status.code).toBe(SpanStatusCode.ERROR)
-    expect(span!.attributes['error.type']).toBe('Error')
-    expect(span!.attributes['error.category']).toBe('unknown')
+    expect(span.status.code).toBe(SpanStatusCode.ERROR)
+    expect(span.attributes['error.type']).toBe('Error')
+    expect(span.attributes['error.category']).toBe('unknown')
 
     const serialized = JSON.stringify({
-      attributes: span!.attributes,
-      events: span!.events,
-      status: span!.status,
+      attributes: span.attributes,
+      events: span.events,
+      status: span.status,
     })
     expect(serialized).not.toContain('secret message')
     expect(serialized).not.toContain('localhost')
@@ -370,7 +370,7 @@ describe('trace runtime — privacy projection', () => {
     await handle.forceFlush()
 
     const [span] = harness.spans
-    expect(span!.attributes).toEqual({
+    expect(span.attributes).toEqual({
       'http.route': '/posts/:slug',
       'http.request.method': 'GET',
     })

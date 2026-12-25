@@ -1,6 +1,6 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { parseCommentTokensCookie } from '@kobato/server/domains/engagement/comments/comment-token'
 import {
   commentTokenCookie,
@@ -68,7 +68,7 @@ describe('resourceRateLimit oRPC middleware', () => {
     const res = await callPing({ msg: 'hi' })
 
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ json: { echoed: string } }>(await res.json())
+    const body = testFixture<{ json: { echoed: string } }>(await res.json())
     expect(body.json.echoed).toBe('hi')
     expect(listRateLimitKeys()).toEqual(['rate-limit:resource:127.0.0.1'])
     expect(res.headers.get('ratelimit-limit')).toBe(String(TEST_BLOG_SETTINGS_BUNDLE.rateLimit!.resource.maxAttempts))
@@ -172,7 +172,7 @@ describe('passkeyGuard oRPC middleware', () => {
     const res = await callPasskeyPing({})
 
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ json: { ok: boolean } }>(await res.json())
+    const body = testFixture<{ json: { ok: boolean } }>(await res.json())
     expect(body.json.ok).toBe(true)
   })
 
@@ -228,7 +228,7 @@ describe('domainErrorGuard translation', () => {
     const res = await callPing({ msg: '' })
 
     expect(res.status).toBe(400)
-    const body = unsafeCast<{
+    const body = testFixture<{
       json: { message: string; data: { issues: Array<{ path: string[]; message: string }> } }
     }>(await res.json())
     expect(body.json.message).toContain('msg')
@@ -327,7 +327,7 @@ describe('domainErrorBoundaryInterceptor', () => {
 
   it('carries a Zod default issue with its interpolation values through the real input-validation path', async () => {
     const res = await callPing({ msg: '' })
-    const body = unsafeCast<{ json: { code: string; message: string; data: { issues: unknown[] } } }>(await res.json())
+    const body = testFixture<{ json: { code: string; message: string; data: { issues: unknown[] } } }>(await res.json())
 
     expect(res.status).toBe(400)
     expect(body.json.code).toBe('BAD_REQUEST')
@@ -449,7 +449,7 @@ describe('contract implementer bases', () => {
     const ctx = makePublicCtx()
     await expect(call(publicImplRouter.ping, { msg: 'hi' }, { context: ctx })).resolves.toEqual({ ok: true })
     await expect(
-      call(publicImplRouter.ping, unsafeCast<{ msg: string }>({ wrong: 1 }), { context: ctx }),
+      call(publicImplRouter.ping, testFixture<{ msg: string }>({ wrong: 1 }), { context: ctx }),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
     })

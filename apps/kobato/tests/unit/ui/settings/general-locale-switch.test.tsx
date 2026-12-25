@@ -1,8 +1,8 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 // @vitest-environment happy-dom
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -40,7 +40,7 @@ function renderForm(siteIdentity: SiteIdentitySettings = SITE_IDENTITY) {
 }
 
 function setInput(id: string, value: string): void {
-  const input = unsafeCast<HTMLInputElement | null>(document.getElementById(id))
+  const input = testFixture<HTMLInputElement | null>(document.getElementById(id))
   expect(input).not.toBeNull()
   fireEvent.change(input!, { target: { value } })
 }
@@ -99,11 +99,13 @@ describe('General locale switch — flush all, then commit locale, then reload',
 
     await waitFor(() => expect(localeCommits()).toHaveLength(1))
     const payloads = committedPayloads()
-    expect(payloads[payloads.length - 1]!.payload).toEqual({ locale: 'en-US' })
+    expect(payloads[payloads.length - 1].payload).toEqual({ locale: 'en-US' })
     const dirtyPayloads = payloads.slice(0, -1).map((entry) => entry.payload)
     expect(dirtyPayloads.some((payload) => payload.title === 'New Title')).toBe(true)
     expect(
-      dirtyPayloads.some((payload) => unsafeCast<{ name?: string } | undefined>(payload.author)?.name === 'New Author'),
+      dirtyPayloads.some(
+        (payload) => testFixture<{ name?: string } | undefined>(payload.author)?.name === 'New Author',
+      ),
     ).toBe(true)
     await waitFor(() => expect(reload).toHaveBeenCalledOnce())
   })
@@ -124,7 +126,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(localeCommits()).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
-    expect(unsafeCast<HTMLInputElement>(document.getElementById('general-title')).value).toBe('Unsaved Title')
+    expect(testFixture<HTMLInputElement>(document.getElementById('general-title')).value).toBe('Unsaved Title')
     expect(document.body.textContent).toContain('简体中文（中国大陆）')
   })
 
@@ -138,7 +140,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
     expect(localeCommits()).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
-    expect(unsafeCast<HTMLInputElement>(document.getElementById('general-title')).value).toBe('')
+    expect(testFixture<HTMLInputElement>(document.getElementById('general-title')).value).toBe('')
   })
 
   it('does not reload when the locale commit itself fails, and the retry persists the NEW locale', async () => {
@@ -172,7 +174,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
 
   it('keeps invalid text across the blur that precedes a locale pick, vetoing the switch', async () => {
     renderForm()
-    const title = unsafeCast<HTMLInputElement>(document.getElementById('general-title'))
+    const title = testFixture<HTMLInputElement>(document.getElementById('general-title'))
 
     fireEvent.change(title, { target: { value: '' } })
     fireEvent.blur(title)
@@ -225,14 +227,14 @@ describe('General locale switch — flush all, then commit locale, then reload',
     expect(payloads).toHaveLength(2)
     expect(payloads[0]).toMatchObject({ title: 'Delayed Title' })
     expect(payloads[1]).toEqual({ locale: 'en-US' })
-    expect(unsafeCast<HTMLInputElement>(document.getElementById('general-title')).value).toBe('Delayed Title')
+    expect(testFixture<HTMLInputElement>(document.getElementById('general-title')).value).toBe('Delayed Title')
   })
 
   it('restores the workspace after a failed locale commit so other cards stay editable', async () => {
     stub.respond((call) => ('locale' in call.payload ? settingsUpdateFailure() : echoCommit(call)))
 
     renderForm()
-    const title = unsafeCast<HTMLInputElement>(document.getElementById('general-title'))
+    const title = testFixture<HTMLInputElement>(document.getElementById('general-title'))
     fireEvent.change(title, { target: { value: 'Before the failure' } })
 
     await pickLocale('English (United States)')
@@ -254,7 +256,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
     )
 
     renderForm()
-    const trigger = unsafeCast<HTMLButtonElement>(document.getElementById('general-locale'))
+    const trigger = testFixture<HTMLButtonElement>(document.getElementById('general-locale'))
     fireEvent.click(trigger)
     const option = await screen.findByRole('option', { name: 'English (United States)' })
     option.focus()
@@ -283,7 +285,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
     expect(stub.commits).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
 
-    const title = unsafeCast<HTMLInputElement>(document.getElementById('general-title'))
+    const title = testFixture<HTMLInputElement>(document.getElementById('general-title'))
     fireEvent.change(title, { target: { value: 'Only the title' } })
     fireEvent.blur(title)
     await waitFor(() => expect(stub.commits).toHaveLength(1))

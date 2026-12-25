@@ -528,7 +528,7 @@ async function copyAll(
       break
     }
     await copyBatch(source, target, batch, counters, handle, onProgress, true)
-    progress.cursor = batch[batch.length - 1]!.key
+    progress.cursor = batch[batch.length - 1].key
     lastFlush = Date.now()
     await persistCounters(db, counters, progress.cursor)
   }
@@ -548,7 +548,7 @@ async function copyBatch(
   const worker = async (): Promise<void> => {
     while (!aborted && next < batch.length) {
       throwIfCancelled(handle)
-      const object = batch[next]!
+      const object = batch[next]
       next += 1
       try {
         await copyOne(source, target, object, counters, countSkips)
@@ -633,7 +633,7 @@ async function catchUp(
         break
       }
       await copyBatch(source, target, batch, counters, handle, () => Promise.resolve(), false)
-      cursor = batch[batch.length - 1]!.key
+      cursor = batch[batch.length - 1].key
     }
     if (counters.copiedObjects === before) {
       break

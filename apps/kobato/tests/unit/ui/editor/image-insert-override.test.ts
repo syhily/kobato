@@ -1,6 +1,6 @@
 import type { InsertCardPayload } from '@kobato/inkling/plugins/behaviour/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { OPEN_IMAGE_LIBRARY_COMMAND } from '@kobato/document/nodes/cards/card-commands'
 import { INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
@@ -54,26 +54,26 @@ describe('registerKobatoImageInsertCommands', () => {
     })
 
     expect(captured).toHaveLength(1)
-    const cardNode = captured[0]!.cardNode
+    const cardNode = captured[0].cardNode
     expect(cardNode).toBeInstanceOf(KobatoImageNode)
-    const kobato = unsafeCast<KobatoImageNode>(cardNode)
+    const kobato = testFixture<KobatoImageNode>(cardNode)
     expect({
       thumbhash: kobato.__thumbhash,
       storagePath: kobato.__storagePath,
       imageId: kobato.__imageId,
       layout: kobato.__layout,
     }).toEqual({ thumbhash: 'th-abcd', storagePath: 'objects/abcdef.png', imageId: 'img_1', layout: 'center' })
-    expect(captured[0]!.openPicker).toBeUndefined()
+    expect(captured[0].openPicker).toBeUndefined()
   })
 
   it('OPEN_IMAGE_LIBRARY_COMMAND inserts an empty KobatoImageNode flagged openPicker (the pick seam trigger)', () => {
     editor.dispatchCommand(OPEN_IMAGE_LIBRARY_COMMAND, {})
 
     expect(captured).toHaveLength(1)
-    const { cardNode, openPicker } = captured[0]!
+    const { cardNode, openPicker } = captured[0]
     expect(cardNode).toBeInstanceOf(KobatoImageNode)
     expect(openPicker).toBe(true)
-    expect(unsafeCast<KobatoImageNode>(cardNode).__thumbhash).toBe('')
+    expect(testFixture<KobatoImageNode>(cardNode).__thumbhash).toBe('')
   })
 
   it('the paste/drop leg (initialFile dataset) never carries openPicker', () => {
@@ -81,6 +81,6 @@ describe('registerKobatoImageInsertCommands', () => {
     editor.dispatchCommand(INSERT_IMAGE_COMMAND, { initialFile: file })
 
     expect(captured).toHaveLength(1)
-    expect(captured[0]!.openPicker).toBeUndefined()
+    expect(captured[0].openPicker).toBeUndefined()
   })
 })

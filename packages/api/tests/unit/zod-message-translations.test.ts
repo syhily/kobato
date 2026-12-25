@@ -2,8 +2,8 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { zodIssueParams, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 import z from 'zod'
 
@@ -203,8 +203,8 @@ function realIssues(schema: z.ZodType, input: unknown): z.core.$ZodIssue[] {
 
 function craftedIssue(issue: Record<string, unknown>): z.core.$ZodIssue {
   const raw = { path: [], ...issue }
-  const messageKey = zodMessageIdErrorMap(unsafeCast<ZodRawIssue>(raw))
-  return unsafeCast<z.core.$ZodIssue>({ ...raw, message: messageKey })
+  const messageKey = zodMessageIdErrorMap(testFixture<ZodRawIssue>(raw))
+  return testFixture<z.core.$ZodIssue>({ ...raw, message: messageKey })
 }
 
 function render(issue: z.core.$ZodIssue, locale: AppLocale): string {
@@ -247,7 +247,7 @@ describe('validation.zod.* — the translated inventory', () => {
     const raised = FORMAT_PROBES.map(([schema, input]) => {
       const issue = realIssues(schema, input)[0]
       expect(issue?.code).toBe('invalid_format')
-      return unsafeCast<{ format: string }>(issue).format.replace(/^sha256_hex$/, 'hash')
+      return testFixture<{ format: string }>(issue).format.replace(/^sha256_hex$/, 'hash')
     })
 
     expect(sorted(raised)).toEqual(
@@ -262,7 +262,7 @@ describe('validation.zod.* — the translated inventory', () => {
   })
 
   it('names every type the installed Zod can expect, in every locale', () => {
-    const raised = TYPE_PROBES.map(([schema, input]) => unsafeCast<{ expected: string }>(realIssues(schema, input)[0]))
+    const raised = TYPE_PROBES.map(([schema, input]) => testFixture<{ expected: string }>(realIssues(schema, input)[0]))
 
     expect(sorted(raised.map((issue) => issue.expected))).toEqual(
       sorted(TYPE_NAMES.map(([type]) => type).filter((type) => type !== 'promise')),
@@ -281,7 +281,7 @@ describe('validation.zod.* — the translated inventory', () => {
       if (probe === undefined) {
         continue
       }
-      const issue = realIssues(probe[1][0], probe[1][1])[0]!
+      const issue = realIssues(probe[1][0], probe[1][1])[0]
 
       expect(issue.message, `received ${type}`).toBe('validation.zod.invalidType')
       expect(zodIssueParams(issue), `received ${type}`).toMatchObject({ received: type, receivedName: type })

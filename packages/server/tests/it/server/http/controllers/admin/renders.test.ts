@@ -178,6 +178,6 @@ describe('adminRendersRouter.reprojectBodies', () => {
     await drainRuntimeTasks()
     const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'body_projection_rebuilt'))
     expect(auditRows).toHaveLength(3)
-    expect(auditRows[0]!.resourceType).toBe('cache')
+    expect(auditRows[0].resourceType).toBe('cache')
   })
 })

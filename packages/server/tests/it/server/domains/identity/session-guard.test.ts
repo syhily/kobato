@@ -23,7 +23,7 @@ async function seedUser(role: 'admin' | 'visitor' = 'admin', email: string, opts
     .insert(user)
     .values({ name: 'T', email, password: 'hashed', role, deletedAt: opts.deletedAt ?? null })
     .returning()
-  return u!
+  return u
 }
 
 async function seedLiveSession(sid: string, userId: number) {

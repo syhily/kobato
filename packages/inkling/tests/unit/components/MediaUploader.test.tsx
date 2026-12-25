@@ -36,7 +36,7 @@ describe('MediaUploader', function () {
     fireEvent.change(input, { target: { files: [file] } })
 
     expect(onFileChange).toHaveBeenCalledTimes(1)
-    expect(onFileChange.mock.calls[0]![0]).toEqual([file])
+    expect(onFileChange.mock.calls[0][0]).toEqual([file])
   })
 
   it('calls onRemoveMedia when the delete button is clicked', function () {
@@ -74,7 +74,7 @@ describe('MediaUploader', function () {
     expect(openImageEditor).toHaveBeenCalledTimes(1)
     expect(openImageEditor).toHaveBeenCalledWith(expect.objectContaining({ image: 'https://example.com/kitten.png' }))
     expect(onFileChange).toHaveBeenCalledTimes(1)
-    expect(onFileChange.mock.calls[0]![0]).toEqual([file])
+    expect(onFileChange.mock.calls[0][0]).toEqual([file])
   })
 
   it('passes the file input ref to setFileInputRef', function () {
@@ -86,6 +86,6 @@ describe('MediaUploader', function () {
     const input = container.querySelector<HTMLInputElement>('input[name="image-input"]')!
     expect(input).toBeInTheDocument()
     expect(setFileInputRef).toHaveBeenCalled()
-    expect(setFileInputRef.mock.calls[0]![0]).toHaveProperty('current')
+    expect(setFileInputRef.mock.calls[0][0]).toHaveProperty('current')
   })
 })

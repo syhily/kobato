@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { dbProjects } from '@kobato/test/projects/db-projects'
 import { kobatoAppProjects } from '@kobato/test/projects/kobato-app-projects'
 import { serverProjects } from '@kobato/test/projects/server-projects'
@@ -47,9 +47,9 @@ function touchesRealEngine(source: string): boolean {
 }
 
 function projectByName(projects: unknown[], name: string) {
-  const project = unsafeCast<{
+  const project = testFixture<{
     test?: { include?: string[]; setupFiles?: string[]; isolate?: boolean }
-  }>(projects.find((entry) => unsafeCast<{ test?: { name?: string } }>(entry).test?.name === name))
+  }>(projects.find((entry) => testFixture<{ test?: { name?: string } }>(entry).test?.name === name))
   expect(project, `project ${name} must exist`).toBeDefined()
   return project
 }

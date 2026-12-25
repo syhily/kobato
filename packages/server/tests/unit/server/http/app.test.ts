@@ -3,7 +3,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { Context } from 'hono'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { createLazyAppSnapshot } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
@@ -60,7 +60,7 @@ describe('createApiApp', () => {
       c.set(
         'requestContext',
         requestContextOverride ??
-          unsafeCast<Env['Variables']['requestContext']>({
+          testFixture<Env['Variables']['requestContext']>({
             request: c.req.raw,
             responseHeaders: new Headers(),
             session: { id: 'session-1' },
@@ -129,7 +129,7 @@ describe('createApiApp', () => {
     const requestContext: HandlerContext = {
       request: new Request('http://localhost/rpc/test', { method: 'POST' }),
       responseHeaders: new Headers(),
-      session: unsafeCast<BlogSession>({ id: 'session-1' }),
+      session: testFixture<BlogSession>({ id: 'session-1' }),
       viewer: null,
       clientAddress: '127.0.0.1',
       url: new URL('http://localhost/rpc/test'),
@@ -157,7 +157,7 @@ describe('createApiApp', () => {
     })
 
     expect(res.status).toBe(413)
-    const body = unsafeCast<{ error: { message: string } }>(await res.json())
+    const body = testFixture<{ error: { message: string } }>(await res.json())
     expect(body.error.message).toBe('请求体过大')
   })
 })

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { Server as NodeHttpServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -30,11 +30,11 @@ function fakeHttpServer(overrides: {
   closeIdleConnections?: () => void
   closeAllConnections?: () => void
 }): NodeHttpServer {
-  const server = unsafeCast<Record<string, unknown>>(Object.create(NodeHttpServer.prototype))
+  const server = testFixture<Record<string, unknown>>(Object.create(NodeHttpServer.prototype))
   server.close = overrides.close ?? ((cb: (err?: Error) => void) => cb())
   server.closeIdleConnections = overrides.closeIdleConnections ?? vi.fn()
   server.closeAllConnections = overrides.closeAllConnections ?? vi.fn()
-  return unsafeCast<NodeHttpServer>(server)
+  return testFixture<NodeHttpServer>(server)
 }
 
 describe('lifecycle', () => {
@@ -84,7 +84,7 @@ describe('lifecycle', () => {
 
   it('shuts down gracefully on request and exits 0', async () => {
     vi.useFakeTimers()
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(unsafeCast<() => never>(() => undefined))
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(testFixture<() => never>(() => undefined))
     const closeFn = vi.fn((cb: (err?: Error) => void) => cb())
     setLifecycleHttpServer(fakeHttpServer({ close: closeFn }))
     requestShutdown('SIGTERM')
@@ -98,7 +98,7 @@ describe('lifecycle', () => {
 
   it('does not shut down twice', async () => {
     vi.useFakeTimers()
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(unsafeCast<() => never>(() => undefined))
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(testFixture<() => never>(() => undefined))
     requestShutdown('first')
     requestShutdown('second')
     await vi.advanceTimersByTimeAsync(5)
@@ -110,7 +110,7 @@ describe('lifecycle', () => {
 
   it('forces exit after the graceful timeout when the server never closes', async () => {
     vi.useFakeTimers()
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(unsafeCast<() => never>(() => undefined))
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(testFixture<() => never>(() => undefined))
     const closeAllConnections = vi.fn()
     setLifecycleHttpServer(fakeHttpServer({ close: vi.fn(), closeAllConnections }))
     requestShutdown('SIGINT')

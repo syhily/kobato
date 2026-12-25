@@ -37,7 +37,7 @@ describe('buildJustifiedRows', () => {
     const rows = buildJustifiedRows(images, 1200, 200, 12)
 
     expect(rows).toHaveLength(1)
-    const row = rows[0]!
+    const row = rows[0]
     const totalWidth = row.items.reduce((sum, item) => sum + item.width, 0) + 12 * (row.items.length - 1)
     expect(totalWidth).toBe(1200)
     expect(row.items.every((item) => item.height === row.height)).toBe(true)
@@ -48,9 +48,9 @@ describe('buildJustifiedRows', () => {
     const rows = buildJustifiedRows(images, 1200, 200, 12)
 
     expect(rows).toHaveLength(1)
-    const row = rows[0]!
+    const row = rows[0]
     expect(row.height).toBe(200)
-    expect(row.items[0]!.width).toBeCloseTo((200 * 200) / 300, 0)
+    expect(row.items[0].width).toBeCloseTo((200 * 200) / 300, 0)
   })
 
   it('scales the row down when adding the next image would slightly exceed the container', () => {
@@ -58,7 +58,7 @@ describe('buildJustifiedRows', () => {
     const rows = buildJustifiedRows(images, 800, 200, 12)
 
     expect(rows).toHaveLength(1)
-    const row = rows[0]!
+    const row = rows[0]
     const totalWidth = row.items.reduce((sum, item) => sum + item.width, 0) + 12 * (row.items.length - 1)
     expect(totalWidth).toBe(800)
     expect(row.height).toBeLessThan(200)
@@ -70,9 +70,9 @@ describe('buildJustifiedRows', () => {
     const rows = buildJustifiedRows(images, 800, 200, 12)
 
     expect(rows).toHaveLength(1)
-    const row = rows[0]!
+    const row = rows[0]
     expect(row.items).toHaveLength(1)
-    expect(row.items[0]!.width).toBe(800)
+    expect(row.items[0].width).toBe(800)
     expect(row.height).toBeLessThan(200)
   })
 
@@ -92,7 +92,7 @@ describe('buildJustifiedRows', () => {
     const rows = buildJustifiedRows(images, 800, 200, 12)
 
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.items[0]!.width).toBe(200)
-    expect(rows[0]!.items[0]!.height).toBe(200)
+    expect(rows[0].items[0].width).toBe(200)
+    expect(rows[0].items[0].height).toBe(200)
   })
 })

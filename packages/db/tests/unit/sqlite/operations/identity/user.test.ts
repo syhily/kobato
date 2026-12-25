@@ -43,7 +43,7 @@ describe('infra/db/operations/user — SafeUser projections', () => {
     const { findSafeUserById } = await import('@kobato/db/sqlite/operations/identity/user')
     const { db, captured } = createSelectCapture([])
     await findSafeUserById(db, 1)
-    const keys = Object.keys(captured.projections[0]!)
+    const keys = Object.keys(captured.projections[0])
     expect(keys.sort()).toEqual([...SAFE_USER_COLUMNS].sort())
     expect(keys).not.toContain('password')
     expect(keys).not.toContain('lastIp')
@@ -54,7 +54,7 @@ describe('infra/db/operations/user — SafeUser projections', () => {
     const { findSafeUserByEmail } = await import('@kobato/db/sqlite/operations/identity/user')
     const { db, captured } = createSelectCapture([])
     await findSafeUserByEmail(db, 'a@example.com')
-    expect(Object.keys(captured.projections[0]!).sort()).toEqual([...SAFE_USER_COLUMNS].sort())
+    expect(Object.keys(captured.projections[0]).sort()).toEqual([...SAFE_USER_COLUMNS].sort())
   })
 
   it('returns the row when found and null when missing', async () => {

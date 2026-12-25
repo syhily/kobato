@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { demoUnitProject } from '@kobato/test/projects/demo-unit'
 import { documentUnitProject } from '@kobato/test/projects/document-unit'
 import { inklingUnitProject } from '@kobato/test/projects/inkling-unit'
@@ -128,7 +128,7 @@ function registersMocks(source: string): boolean {
 }
 
 function inlineProjects(): InlineProject[] {
-  return unsafeCast<InlineProject[]>(allTestProjects.filter((entry) => typeof entry !== 'string'))
+  return testFixture<InlineProject[]>(allTestProjects.filter((entry) => typeof entry !== 'string'))
 }
 
 function configPathEntries(): string[] {
@@ -157,7 +157,7 @@ function patternMatches(pattern: string, file: string): boolean {
 }
 
 function configPathFactories(): InlineProject[] {
-  return unsafeCast<InlineProject[]>([documentUnitProject(), inklingUnitProject([]), demoUnitProject([])])
+  return testFixture<InlineProject[]>([documentUnitProject(), inklingUnitProject([]), demoUnitProject([])])
 }
 
 function configPathProjects(): ConfigPathProject[] {
@@ -310,18 +310,18 @@ describe('vitest project registry', () => {
   it('isolate stays false everywhere except the pinned isolated projects', () => {
     for (const project of inlineProjects()) {
       const name = project.test?.name ?? '(unnamed)'
-      if (unsafeCast<readonly string[]>(ISOLATED_PROJECTS).includes(name)) {
+      if (testFixture<readonly string[]>(ISOLATED_PROJECTS).includes(name)) {
         expect(project.test?.pool ?? 'threads', `${name} pool`).toBe('threads')
         expect(project.test?.isolate, `${name} isolate`).toBe(true)
         continue
       }
-      if (unsafeCast<readonly string[]>(FORK_ISOLATED_PROJECTS).includes(name)) {
+      if (testFixture<readonly string[]>(FORK_ISOLATED_PROJECTS).includes(name)) {
         expect(project.test?.pool, `${name} pool`).toBe('forks')
         expect(project.test?.isolate, `${name} isolate`).toBe(true)
         continue
       }
       expect(project.test?.isolate, `${name}: ${ISOLATE_CONSTRAINT}`).toBe(false)
-      if (unsafeCast<readonly string[]>(VM_THREAD_PROJECTS).includes(name)) {
+      if (testFixture<readonly string[]>(VM_THREAD_PROJECTS).includes(name)) {
         expect(project.test?.pool, `${name} pool`).toBe('vmThreads')
       } else if (name === 'app-tz-unit') {
         expect(project.test?.pool, `${name} pool`).toBe('forks')

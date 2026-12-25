@@ -1,7 +1,7 @@
 import type { BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import type { FocusEvent } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { headerFieldWriter, type HeaderNodeWriter } from '@kobato/inkling/nodes/header/header-field-writer'
 import { describe, expect, it } from 'vitest'
 
@@ -9,14 +9,14 @@ function createWriteCapture() {
   const applied: Array<Partial<BaseHeaderNode>> = []
   const write: HeaderNodeWriter = (update) => {
     const node: Partial<BaseHeaderNode> = {}
-    update(unsafeCast<BaseHeaderNode>(node))
+    update(testFixture<BaseHeaderNode>(node))
     applied.push(node)
   }
   return { applied, write }
 }
 
 function blurEvent(value: string): FocusEvent<HTMLInputElement> {
-  return unsafeCast<FocusEvent<HTMLInputElement>>({ target: { value } })
+  return testFixture<FocusEvent<HTMLInputElement>>({ target: { value } })
 }
 
 describe('headerFieldWriter', () => {

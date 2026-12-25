@@ -1,6 +1,6 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ import { buildJustifiedRows, JustifiedImageGrid, JustifiedImageGridSkeleton } fr
 const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: { pages: unsafeCast<{ images: AdminImageDto[]; total: number; hasMore: boolean }[]>([]) },
+  data: { pages: testFixture<{ images: AdminImageDto[]; total: number; hasMore: boolean }[]>([]) },
   isLoading: true,
   isPending: true,
   isFetching: false,
@@ -191,18 +191,18 @@ describe('snapshot: buildJustifiedRows', () => {
   it('packs a single image into one row at the target height', () => {
     const rows = buildJustifiedRows([makeImage({ id: 'a', width: 800, height: 600 })], 1200, 200, 12)
     expect(rows).toHaveLength(1)
-    const row = rows[0]!
+    const row = rows[0]
     expect(row.items).toHaveLength(1)
     expect(row.height).toBe(200)
-    expect(row.items[0]!.width).toBe(Math.floor((200 * 800) / 600))
+    expect(row.items[0].width).toBe(Math.floor((200 * 800) / 600))
   })
 
   it('force-fills a single oversized image row so the item spans the container', () => {
     const rows = buildJustifiedRows([makeImage({ id: 'wide', width: 2400, height: 200 })], 1200, 200, 12)
     expect(rows).toHaveLength(1)
-    const row = rows[0]!
+    const row = rows[0]
     expect(row.items).toHaveLength(1)
-    expect(row.items[0]!.width).toBe(1200)
+    expect(row.items[0].width).toBe(1200)
     expect(row.height).toBeLessThan(200)
   })
 

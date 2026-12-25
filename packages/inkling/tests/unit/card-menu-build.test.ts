@@ -1,7 +1,7 @@
 import type { CardConfig, SnippetItem } from '@kobato/document/types/host-integration-config'
 import type { CardMenuSource, ResolveMenuLabel, ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { buildCardMenu } from '@kobato/inkling/nodes/cards/card-menu-build'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { createCommand } from 'lexical'
@@ -858,7 +858,7 @@ describe('buildCardMenu', function () {
         ],
       ]
 
-      const resolveLabel = unsafeCast<ResolveMenuLabel>((): string | undefined => undefined)
+      const resolveLabel = testFixture<ResolveMenuLabel>((): string | undefined => undefined)
 
       const cardMenu = buildCardMenu(nodes, { resolveLabel })
 

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createWarmupManifestReader } from '@kobato/warmup/manifest-reader'
 import { ROUTE_WARMUP_VIRTUAL_ID, routeWarmupPlugin, type RouteWarmupPluginOptions } from '@kobato/warmup/plugin'
 import { WARMUP_MANIFEST_FILE_NAME } from '@kobato/warmup/protocol'
@@ -99,15 +99,15 @@ function appOptions(): RouteWarmupPluginOptions {
 }
 
 async function writeBundleHandler(plugin: unknown): Promise<(this: unknown, ...args: unknown[]) => Promise<void>> {
-  const writeBundle: unknown = unsafeCast<{ writeBundle: unknown }>(plugin).writeBundle
+  const writeBundle: unknown = testFixture<{ writeBundle: unknown }>(plugin).writeBundle
   const handler =
     typeof writeBundle === 'object' && writeBundle !== null
-      ? unsafeCast<{ handler: unknown }>(writeBundle).handler
+      ? testFixture<{ handler: unknown }>(writeBundle).handler
       : writeBundle
   if (typeof handler !== 'function') {
     throw new TypeError('routeWarmupPlugin exposes no writeBundle handler')
   }
-  return unsafeCast<(this: unknown, ...args: unknown[]) => Promise<void>>(handler)
+  return testFixture<(this: unknown, ...args: unknown[]) => Promise<void>>(handler)
 }
 
 async function runPlugin(): Promise<void> {
@@ -119,7 +119,7 @@ async function runPlugin(): Promise<void> {
 function readWarmupManifest(): { version: number; tier1: string[]; tier2: string[] } {
   const parsed: unknown = JSON.parse(readFileSync(join(assetsDir, WARMUP_MANIFEST_FILE_NAME), 'utf8'))
   expect(isWarmupManifest(parsed)).toBe(true)
-  return unsafeCast<{ version: number; tier1: string[]; tier2: string[] }>(parsed)
+  return testFixture<{ version: number; tier1: string[]; tier2: string[] }>(parsed)
 }
 
 describe('the warmup artifact contract between the writer and the reader', () => {

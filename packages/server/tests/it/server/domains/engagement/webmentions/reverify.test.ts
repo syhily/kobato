@@ -1,6 +1,6 @@
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { pickWebmentionsDueForReverify } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -37,12 +37,12 @@ async function seedLivePost(slug = 'wm-target'): Promise<number> {
     .insert(post)
     .values({ slug, title: 'Mentioned Post', published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function rowOf(id: number) {
   const rows = await db.select().from(webmention).where(eq(webmention.id, id))
-  return rows[0]!
+  return rows[0]
 }
 
 async function seedMention(
@@ -77,7 +77,7 @@ async function seedMention(
 beforeEach(async () => {
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 
@@ -397,7 +397,7 @@ describe('integration / admin reverify procedure (audit + wire)', () => {
         role: 'admin',
       })
       .returning({ id: user.id })
-    return rows[0]!.id
+    return rows[0].id
   }
 
   it('reverifies through the router, restores the row, and records the audit event', async () => {
@@ -426,8 +426,8 @@ describe('integration / admin reverify procedure (audit + wire)', () => {
     await drainRuntimeTasks()
     const audits = await db.select().from(auditLog).where(eq(auditLog.action, 'webmention_verified'))
     expect(audits).toHaveLength(1)
-    expect(audits[0]!.resourceType).toBe('webmention')
-    expect(audits[0]!.resourceId).toBe(id.toString())
+    expect(audits[0].resourceType).toBe('webmention')
+    expect(audits[0].resourceId).toBe(id.toString())
   })
 })
 

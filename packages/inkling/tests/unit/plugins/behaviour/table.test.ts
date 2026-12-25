@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { FootnoteRefNode, $createFootnoteRefNode } from '@kobato/document/nodes/footnote/FootnoteRefNode'
 import { MathInlineNode, $createMathInlineNode } from '@kobato/document/nodes/math/MathInlineNode'
 import {
@@ -83,7 +83,7 @@ function readCellChildren(editor: LexicalEditor, rowIndex: number, cellIndex: nu
       .map((node) => ({
         childTypes:
           'getChildren' in node
-            ? unsafeCast<TableCellNode>(node)
+            ? testFixture<TableCellNode>(node)
                 .getChildren()
                 .map((child) => child.getType())
             : [],
@@ -97,9 +97,9 @@ function readTableSummary(editor: LexicalEditor) {
   return editor.getEditorState().read(() => {
     const table = $firstTable()
     return {
-      columnCount: unsafeCast<TableRowNode>(table.getChildren()[0]).getChildren().length,
-      headerStyles: unsafeCast<TableRowNode[]>(table.getChildren()).map((row) =>
-        row.getChildren().map((cell) => unsafeCast<TableCellNode>(cell).getHeaderStyles()),
+      columnCount: testFixture<TableRowNode>(table.getChildren()[0]).getChildren().length,
+      headerStyles: testFixture<TableRowNode[]>(table.getChildren()).map((row) =>
+        row.getChildren().map((cell) => testFixture<TableCellNode>(cell).getHeaderStyles()),
       ),
       rootTypes: $getRoot()
         .getChildren()
@@ -296,9 +296,9 @@ describe('table editor-state serialization', () => {
     const summary = reparsed.read(() => {
       const table = $firstTable()
       return {
-        headerStyles: unsafeCast<TableRowNode>(table.getChildren()[0])
+        headerStyles: testFixture<TableRowNode>(table.getChildren()[0])
           .getChildren()
-          .map((cell) => unsafeCast<TableCellNode>(cell).getHeaderStyles()),
+          .map((cell) => testFixture<TableCellNode>(cell).getHeaderStyles()),
         rowCount: table.getChildren().length,
       }
     })

@@ -1,8 +1,8 @@
 import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { session } from '@kobato/db/sqlite/schema/session'
 import { clearAdminCache, getAdminCacheStats } from '@kobato/server/infra/cache/admin-ops'
 import { countEntryFiles, readGeneration, resolveCacheRoot, setItem } from '@kobato/server/infra/cache/file-store'
@@ -227,7 +227,7 @@ describe('service: cache admin', () => {
   })
 
   it('rejects unknown bucket targets with a typed descriptor', async () => {
-    await expect(clearAdminCache(db, unsafeCast<ClearCacheTarget>('nope'))).rejects.toMatchObject({
+    await expect(clearAdminCache(db, testFixture<ClearCacheTarget>('nope'))).rejects.toMatchObject({
       name: 'DomainError',
       code: 'BAD_REQUEST',
       descriptor: {

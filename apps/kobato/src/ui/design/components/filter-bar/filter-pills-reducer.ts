@@ -32,7 +32,7 @@ export function filterPillsReducer<TField extends string>(
         return filters
       }
       const next = [...filters]
-      next[idx] = { ...next[idx]!, label: action.label }
+      next[idx] = { ...next[idx], label: action.label }
       return next
     }
     case 'clearFilters':

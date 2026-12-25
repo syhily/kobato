@@ -27,7 +27,7 @@ describe('buildAdminListConditions — text filter', () => {
   it('adds a `LIKE` predicate by default (`match` omitted)', () => {
     const conditions = buildAdminListConditions({ q: 'foo' })
     expect(conditions).toHaveLength(2)
-    const { sql, params } = render(conditions[1]!)
+    const { sql, params } = render(conditions[1])
     expect(sql).toMatch(/\bcontent\b.*\blike\b/i)
     expect(sql).toMatch(/escape\s+'\\'/i)
     expect(sql).not.toMatch(/\bNOT\b/i)
@@ -37,7 +37,7 @@ describe('buildAdminListConditions — text filter', () => {
   it('adds an `ILIKE` predicate when `match: "contains"` is explicit', () => {
     const conditions = buildAdminListConditions({ q: 'foo', match: 'contains' })
     expect(conditions).toHaveLength(2)
-    const { sql, params } = render(conditions[1]!)
+    const { sql, params } = render(conditions[1])
     expect(sql).toMatch(/\bcontent\b.*\blike\b/i)
     expect(sql).toMatch(/escape\s+'\\'/i)
     expect(sql).not.toMatch(/\bNOT\b/i)
@@ -47,7 +47,7 @@ describe('buildAdminListConditions — text filter', () => {
   it('adds a `NOT ILIKE` predicate when `match: "does-not-contain"` is set', () => {
     const conditions = buildAdminListConditions({ q: 'spam', match: 'does-not-contain' })
     expect(conditions).toHaveLength(2)
-    const { sql, params } = render(conditions[1]!)
+    const { sql, params } = render(conditions[1])
     expect(sql).toMatch(/\bNOT\b/i)
     expect(sql).toMatch(/\bcontent\b.*\blike\b/i)
     expect(sql).toMatch(/escape\s+'\\'/i)
@@ -57,14 +57,14 @@ describe('buildAdminListConditions — text filter', () => {
   it('escapes LIKE wildcards in `q` so user input cannot match arbitrary substrings', () => {
     const conditions = buildAdminListConditions({ q: '50%' })
     expect(conditions).toHaveLength(2)
-    const { params } = render(conditions[1]!)
+    const { params } = render(conditions[1])
     expect(params).toEqual(['%50\\%%'])
   })
 
   it('escapes the backslash itself so searching for a literal backslash works', () => {
     const conditions = buildAdminListConditions({ q: 'C:\\Users' })
     expect(conditions).toHaveLength(2)
-    const { params } = render(conditions[1]!)
+    const { params } = render(conditions[1])
     expect(params).toEqual(['%C:\\\\Users%'])
   })
 })
@@ -103,7 +103,7 @@ describe('buildAdminListConditions — date filter', () => {
   it('adds a `createdAt >= ?` condition when `createdAfter` is set', () => {
     const conditions = buildAdminListConditions({ createdAfter: after })
     expect(conditions).toHaveLength(2)
-    const { sql, params } = render(conditions[1]!)
+    const { sql, params } = render(conditions[1])
     expect(sql).toMatch(/(created_at.*>=|>=.*created_at)/i)
     expect(params).toEqual([after.getTime()])
   })
@@ -111,7 +111,7 @@ describe('buildAdminListConditions — date filter', () => {
   it('adds a `createdAt <= ?` condition when `createdBefore` is set', () => {
     const conditions = buildAdminListConditions({ createdBefore: before })
     expect(conditions).toHaveLength(2)
-    const { sql, params } = render(conditions[1]!)
+    const { sql, params } = render(conditions[1])
     expect(sql).toMatch(/(created_at.*<=|<=.*created_at)/i)
     expect(params).toEqual([before.getTime()])
   })

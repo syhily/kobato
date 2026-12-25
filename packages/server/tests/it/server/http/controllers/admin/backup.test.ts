@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PutStreamInput, StorageBackend } from '@kobato/server/infra/storage/backend'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { createBackup } from '@kobato/server/domains/backup/backup'
@@ -155,9 +155,9 @@ describe('adminBackupRouter.create', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_created'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('backup')
-    expect(rows[0]!.resourceId).toBe(res.fileName)
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('backup')
+    expect(rows[0].resourceId).toBe(res.fileName)
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('rejects a concurrent create with CONFLICT while another backup is in flight', async () => {
@@ -191,7 +191,7 @@ describe('adminBackupRouter.create', () => {
       (error: unknown) => error,
     )
     expect(conflict).toBeInstanceOf(ORPCError)
-    expect(unsafeCast<ORPCError<'CONFLICT', unknown>>(conflict).code).toBe('CONFLICT')
+    expect(testFixture<ORPCError<'CONFLICT', unknown>>(conflict).code).toBe('CONFLICT')
 
     releaseUpload()
     const res = await first
@@ -228,9 +228,9 @@ describe('adminBackupRouter.delete', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_deleted'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('backup')
-    expect(rows[0]!.resourceId).toBe(created.timestamp)
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('backup')
+    expect(rows[0].resourceId).toBe(created.timestamp)
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('rejects invalid key formats', async () => {
@@ -260,9 +260,9 @@ describe('adminBackupRouter.restore', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'backup_restored'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('backup')
-    expect(rows[0]!.resourceId).toBe(created.timestamp)
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('backup')
+    expect(rows[0].resourceId).toBe(created.timestamp)
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('rejects invalid key formats', async () => {
@@ -668,7 +668,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const ctx = adminCtx(admin)
     for (let i = 0; i < 30; i++) {
       await expect(
-        call(adminBackupRouter.uploadRestoreDecrypt, unsafeCast<never>({ token: `unknown-${i}` }), {
+        call(adminBackupRouter.uploadRestoreDecrypt, testFixture<never>({ token: `unknown-${i}` }), {
           context: ctx,
         }),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })

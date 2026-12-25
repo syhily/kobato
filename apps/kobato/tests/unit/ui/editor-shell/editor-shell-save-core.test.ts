@@ -2,7 +2,7 @@ import type { AdminRevisionDto, SaveBodyOutput } from '@kobato/api/contracts/adm
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -335,7 +335,7 @@ describe('ui/admin/editor-shell/editor-shell-save-core — entity legs', () => {
     expect(notifications.applyServerMeta).toHaveBeenCalledWith({ ...baseMeta, slug: 'renamed' })
     expect(core.state.serverPublishedAtIso).toBeNull()
     expect(core.state.displaySaveAtMs).toBe(Date.parse('2026-07-11T00:00:00.000Z'))
-    expect(core.state.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
+    expect(core.state.status).toEqual({ kind: 'saved', at: testFixture<Date>(expect.any(Date)) })
   })
 
   it('keeps the previous save time when the entity updatedAt is not parseable', () => {

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { BaseFileNode, $createBaseFileNode, $isFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
 import { dom, createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
@@ -220,7 +220,7 @@ describe('BaseFileNode', function () {
                     </a>
                 </div>
             `)
-          const nodes = unsafeCast<BaseFileNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseFileNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('/content/files/2023/03/IMG_0196.jpeg')
           expect(nodes[0].fileTitle).toBe('Cool image to download')
@@ -256,7 +256,7 @@ describe('BaseFileNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [fileNode] = unsafeCast<BaseFileNode[]>($getRoot().getChildren())
+            const [fileNode] = testFixture<BaseFileNode[]>($getRoot().getChildren())
             expect(fileNode.src).toBe('/content/files/2023/03/IMG_0196.jpeg')
             expect(fileNode.fileTitle).toBe('Cool image to download')
             expect(fileNode.fileCaption).toBe('This is a description')

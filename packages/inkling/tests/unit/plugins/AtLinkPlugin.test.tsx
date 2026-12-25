@@ -2,7 +2,7 @@ import type { CardConfig, ListOptionItem } from '@kobato/document/types/host-int
 import type { ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import type { ReactElement } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { AtLinkNode, AtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
 import { AtLinkPlugin, InklingAtLinkPlugin } from '@kobato/inkling/plugins/AtLinkPlugin'
@@ -43,9 +43,9 @@ interface PopupProps {
 }
 
 function popupProps(result: { current: unknown }): PopupProps | null {
-  const portal = unsafeCast<ReactElement | null>(result.current)
-  const popup = unsafeCast<{ children?: ReactElement } | undefined>(portal?.props)?.children
-  return unsafeCast<PopupProps | undefined>(popup?.props) ?? null
+  const portal = testFixture<ReactElement | null>(result.current)
+  const popup = testFixture<{ children?: ReactElement } | undefined>(portal?.props)?.children
+  return testFixture<PopupProps | undefined>(popup?.props) ?? null
 }
 
 describe('AtLinkPlugin', () => {

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
-import type { ResumableUpload, ResumableUploadOptions, UploadTicket } from '@kobato/sdk/browser/resumable-upload'
+import type { ResumableUpload, UploadTicket } from '@kobato/sdk/browser/resumable-upload'
 
 import { createResumableUpload } from '@kobato/sdk/browser/resumable-upload'
 import {
@@ -145,9 +145,7 @@ describe('pageEditorFileUploader.useFileUpload', () => {
       await flush()
     })
 
-    const keys = createResumableUploadMock.mock.calls.map(
-      (call) => (call[0] as ResumableUploadOptions<unknown>).resume.key,
-    )
+    const keys = createResumableUploadMock.mock.calls.map((call) => call[0].resume.key)
     expect(keys[0]).toBe('card-a')
     expect(keys[1]).toBe('card-b')
 
@@ -183,9 +181,7 @@ describe('pageEditorFileUploader.useFileUpload', () => {
       await flush()
     })
 
-    const keys = createResumableUploadMock.mock.calls.map(
-      (call) => (call[0] as ResumableUploadOptions<unknown>).resume.key,
-    )
+    const keys = createResumableUploadMock.mock.calls.map((call) => call[0].resume.key)
     expect(keys[0]).toMatch(/^image:/)
     expect(keys[1]).toMatch(/^image:/)
     expect(keys[0]).not.toBe(keys[1])

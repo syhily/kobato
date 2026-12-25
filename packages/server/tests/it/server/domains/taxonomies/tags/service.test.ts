@@ -12,7 +12,7 @@ beforeEach(async () => {
 
 async function seedTag(name: string, slug: string): Promise<typeof tag.$inferSelect> {
   const rows = await db.insert(tag).values({ name, slug }).returning()
-  return rows[0]!
+  return rows[0]
 }
 
 describe('server/domains/taxonomies/tags/service — findTagBySlug', () => {

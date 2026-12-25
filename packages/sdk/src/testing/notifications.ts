@@ -35,9 +35,7 @@ export function seedNotificationTab(client: QueryClient, tab: NotificationTab, i
 }
 
 export function cachedNotificationItems(client: QueryClient, tab: NotificationTab): NotificationDto[] {
-  const data = client.getQueryData(notificationListKey(tab)) as
-    | { pages: Array<{ items: NotificationDto[] }> }
-    | undefined
+  const data = client.getQueryData<{ pages: Array<{ items: NotificationDto[] }> }>(notificationListKey(tab))
   return data?.pages.flatMap((page) => page.items) ?? []
 }
 

@@ -14,7 +14,7 @@ vi.mock('nodemailer', () => ({
 
 import type { SmtpConfig } from '@kobato/server/infra/email/transports/smtp'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { SmtpTransport } from '@kobato/server/infra/email/transports/smtp'
 
 const baseConfig: SmtpConfig = {
@@ -145,7 +145,7 @@ describe('SmtpTransport', () => {
     it('defaults requireTLS and tls.rejectUnauthorized to true', () => {
       new SmtpTransport(baseConfig)
       expect(createTransportMock).toHaveBeenCalledTimes(1)
-      const options = unsafeCast<{
+      const options = testFixture<{
         requireTLS?: unknown
         tls?: { rejectUnauthorized?: unknown }
       }>(createTransportMock.mock.calls[0][0])
@@ -156,7 +156,7 @@ describe('SmtpTransport', () => {
     it('respects explicit requireTls=false and rejectUnauthorized=false', () => {
       new SmtpTransport({ ...baseConfig, requireTls: false, rejectUnauthorized: false })
       expect(createTransportMock).toHaveBeenCalledTimes(1)
-      const options = unsafeCast<{
+      const options = testFixture<{
         requireTLS?: unknown
         tls?: { rejectUnauthorized?: unknown }
       }>(createTransportMock.mock.calls[0][0])

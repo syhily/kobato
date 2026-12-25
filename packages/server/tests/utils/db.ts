@@ -13,5 +13,5 @@ export function seedMetric(overrides: Partial<MetricRow> = {}): MetricRow {
     createdAt: now,
     updatedAt: overrides.updatedAt ?? now,
     deletedAt: overrides.deletedAt ?? null,
-  } as MetricRow
+  }
 }

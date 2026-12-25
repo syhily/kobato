@@ -16,17 +16,17 @@ describe('backup/services/tar', () => {
 
     const entries = unpackTar(archive)
     expect(entries).toHaveLength(2)
-    expect(entries[0]!.name).toBe('kobato.db')
-    expect(entries[0]!.data.equals(first)).toBe(true)
-    expect(entries[1]!.name).toBe('analytics.duckdb')
-    expect(entries[1]!.data.equals(second)).toBe(true)
+    expect(entries[0].name).toBe('kobato.db')
+    expect(entries[0].data.equals(first)).toBe(true)
+    expect(entries[1].name).toBe('analytics.duckdb')
+    expect(entries[1].data.equals(second)).toBe(true)
   })
 
   it('round-trips an empty entry', () => {
     const archive = packTar([{ name: 'empty', data: Buffer.alloc(0) }])
     const entries = unpackTar(archive)
     expect(entries).toHaveLength(1)
-    expect(entries[0]!.data.length).toBe(0)
+    expect(entries[0].data.length).toBe(0)
   })
 
   it('rejects non-tar payloads', () => {

@@ -57,7 +57,7 @@ export async function insertWebmentionRow(
       .insert(webmention)
       .values({ ...values, createdAt: now, updatedAt: now })
       .returning()
-    return { row: rows[0]!, raced: false }
+    return { row: rows[0], raced: false }
   } catch (err) {
     if (!isUniqueConstraintError(err)) {
       throw err
@@ -73,7 +73,7 @@ export async function insertWebmentionRow(
         },
       })
       .returning()
-    return { row: rows[0]!, raced: true }
+    return { row: rows[0], raced: true }
   }
 }
 

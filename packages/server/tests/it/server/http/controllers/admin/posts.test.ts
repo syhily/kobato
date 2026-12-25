@@ -127,7 +127,7 @@ describe('adminPostsRouter.delete', () => {
     expect(res).toBeUndefined()
     const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
     expect(row).toBeDefined()
-    expect(row!.deletedAt).not.toBeNull()
+    expect(row.deletedAt).not.toBeNull()
 
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'post_deleted'))
@@ -150,7 +150,7 @@ describe('adminPostsRouter.restore', () => {
 
     expect(res).toEqual({ success: true })
     const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
-    expect(row!.deletedAt).toBeNull()
+    expect(row.deletedAt).toBeNull()
 
     const audits = await auditRowsFor('post_restored')
     expect(audits).toHaveLength(1)
@@ -176,7 +176,7 @@ describe('adminPostsRouter.restore', () => {
 
     expect(res).toEqual({ success: true })
     const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
-    expect(row!.deletedAt).toBeNull()
+    expect(row.deletedAt).toBeNull()
 
     const audits = await auditRowsFor('post_restored')
     expect(audits).toHaveLength(1)
@@ -198,7 +198,7 @@ describe('adminPostsRouter.restore', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
 
     const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
-    expect(row!.deletedAt).not.toBeNull()
+    expect(row.deletedAt).not.toBeNull()
     expect(await auditRowsFor('post_restored')).toHaveLength(0)
   })
 })
@@ -213,7 +213,7 @@ describe('adminPostsRouter.unpublish', () => {
     expect(res.post.id).toBe(String(seeded.id))
     expect(res.post.published).toBe(false)
     const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
-    expect(row!.published).toBe(false)
+    expect(row.published).toBe(false)
 
     const audits = await auditRowsFor('post_unpublished')
     expect(audits).toHaveLength(1)
@@ -246,7 +246,7 @@ describe('adminPostsRouter.unpublish', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
 
     const [row] = await db.select().from(postTable).where(eq(postTable.id, seeded.id))
-    expect(row!.published).toBe(true)
+    expect(row.published).toBe(true)
     expect(await auditRowsFor('post_unpublished')).toHaveLength(0)
   })
 })
@@ -370,8 +370,8 @@ describe('adminPostsRouter.upsertMeta — shared content metadata round trip', (
       visible: false,
       alias: ['meta-alias'],
     })
-    expect(row!.publishedAt!.toISOString()).toBe('2030-06-01T08:00:00.000Z')
-    expect(row!.pinnedAt!.toISOString()).toBe('2026-06-01T08:00:00.000Z')
+    expect(row.publishedAt.toISOString()).toBe('2030-06-01T08:00:00.000Z')
+    expect(row.pinnedAt!.toISOString()).toBe('2026-06-01T08:00:00.000Z')
   })
 
   it('applies the per-field update semantics over the created row', async () => {

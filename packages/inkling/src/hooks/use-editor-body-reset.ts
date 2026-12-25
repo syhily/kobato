@@ -1,6 +1,6 @@
 import type { LexicalEditor, SerializedEditorState } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { narrowWith } from '@kobato/api/floor/utils/type-guards'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 function identitySeed<TBody>(body: TBody): TBody {
@@ -32,7 +32,10 @@ export function useEditorBodyReset<TBody extends SerializedEditorState>(
   }, [editor, initialBody, bodyKey, seed])
 
   const handleChange = useCallback((state: SerializedEditorState) => {
-    onBodyChangeRef.current(unsafeCast<TBody>(state))
+    if (!narrowWith<TBody>(state, (candidate) => 'root' in candidate && typeof candidate.root === 'object')) {
+      throw new TypeError('editor body state missing lexical root')
+    }
+    onBodyChangeRef.current(state)
   }, [])
 
   return { mountedInitialState, handleChange }

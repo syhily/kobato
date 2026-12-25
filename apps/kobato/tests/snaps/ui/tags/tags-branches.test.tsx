@@ -1,6 +1,6 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -19,7 +19,7 @@ queryMocks.mutation = {
 }
 
 queryMocks.infinite = {
-  data: unsafeCast<{ pages: { tags: AdminTagDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
+  data: testFixture<{ pages: { tags: AdminTagDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: true,
   error: null,
   hasNextPage: false,

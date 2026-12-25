@@ -2,7 +2,7 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 import type { Worker } from 'node:worker_threads'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { resetTraceFacade, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
@@ -29,11 +29,11 @@ class FakeWorker extends EventEmitter {
 }
 
 function createFakeWorker(): Worker {
-  return unsafeCast<Worker>(new FakeWorker())
+  return testFixture<Worker>(new FakeWorker())
 }
 
 function workersOf(pool: InstanceType<typeof WorkerPool>): Array<{ worker: FakeWorker }> {
-  return unsafeCast<{ workers: Array<{ worker: FakeWorker; busy: boolean; currentJobId: number | null }> }>(pool)
+  return testFixture<{ workers: Array<{ worker: FakeWorker; busy: boolean; currentJobId: number | null }> }>(pool)
     .workers
 }
 
@@ -87,12 +87,12 @@ describe('trace image worker — pool boundary', () => {
   it('distinguishes queue from execution and records only the coarse operation/byte bucket', async () => {
     const pool = new WorkerPool(1, createFakeWorker)
     await pool.start()
-    const worker = workersOf(pool)[0]!.worker
+    const worker = workersOf(pool)[0].worker
 
     const promise = withSpanAsync('request.parent', () =>
       pool.process({ buffer: Buffer.alloc(1000), jpegQuality: 80 }, 'images.upload'),
     )
-    const request = worker.posted[0]!
+    const request = worker.posted[0]
     worker.emit('message', {
       type: 'process:result',
       id: request.id,
@@ -119,11 +119,11 @@ describe('trace image worker — pool boundary', () => {
     const execution = dataPointsOf(metrics, TRACE_METRIC_NAMES.imageExecutionDuration)
     expect(queue).toHaveLength(1)
     expect(execution).toHaveLength(1)
-    expect(queue[0]!.attributes).toEqual({
+    expect(queue[0].attributes).toEqual({
       'image.operation': 'images.upload',
       'image.size_bucket': 'lt_64kb',
     })
-    expect(execution[0]!.attributes).toEqual({
+    expect(execution[0].attributes).toEqual({
       'image.operation': 'images.upload',
       'image.size_bucket': 'lt_64kb',
       'image.outcome': 'success',
@@ -135,10 +135,10 @@ describe('trace image worker — pool boundary', () => {
   it('marks a worker failure as an error without exporting the error message', async () => {
     const pool = new WorkerPool(1, createFakeWorker)
     await pool.start()
-    const worker = workersOf(pool)[0]!.worker
+    const worker = workersOf(pool)[0].worker
 
     const promise = pool.process({ buffer: Buffer.alloc(200_000), jpegQuality: 80 }, 'music.cover')
-    const request = worker.posted[0]!
+    const request = worker.posted[0]
     worker.emit('message', {
       type: 'process:result',
       id: request.id,
@@ -156,7 +156,7 @@ describe('trace image worker — pool boundary', () => {
     expect(JSON.stringify(image!.attributes)).not.toContain('original.webp')
 
     const metrics = await reader.collectResourceMetrics()
-    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.imageExecutionDuration)[0]!.attributes['image.outcome']).toBe(
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.imageExecutionDuration)[0].attributes['image.outcome']).toBe(
       'error',
     )
 

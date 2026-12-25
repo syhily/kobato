@@ -1,6 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { uploadImage } from '@kobato/server/domains/media/images/upload'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
@@ -222,7 +222,7 @@ describe('image upload memory', () => {
     const completion = await peakMemoryWhile(async () => {
       const completed = await completeImage(ticket.id)
       expect(completed.status).toBe(200)
-      return unsafeCast<{ json: { image: { storagePath: string; byteSize: number } } }>(await completed.json()).json
+      return testFixture<{ json: { image: { storagePath: string; byteSize: number } } }>(await completed.json()).json
     })
     const extraLiveCompletion = completion.peakLive - completionBaseline.liveBytes
     writeLine(

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { readRaw, walkFiles } from '@tests/arch/repo-files'
 import { parseSync } from 'vite'
 
@@ -18,7 +18,7 @@ export function parseAst(file: string, source: string): AstNode {
   if (parsed.errors.length > 0) {
     throw new Error(`failed to parse ${file}`)
   }
-  return unsafeCast<AstNode>(parsed.program)
+  return testFixture<AstNode>(parsed.program)
 }
 
 export interface AstWalkRules<Ctx> {

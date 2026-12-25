@@ -31,7 +31,7 @@ async function seedFriend(opts: Partial<typeof friend.$inferInsert> = {}): Promi
       visible: opts.visible ?? true,
     })
     .returning({ id: friend.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function posterFor(homepage: string): string {

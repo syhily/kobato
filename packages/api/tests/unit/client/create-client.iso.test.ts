@@ -1,10 +1,10 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const linkOptions = { current: unsafeCast<Record<string, unknown> | null>(null) }
-const lastLink = { current: unsafeCast<unknown>(null) }
+const linkOptions = { current: testFixture<Record<string, unknown> | null>(null) }
+const lastLink = { current: testFixture<unknown>(null) }
 
-function RPCLinkMock(this: any, options: Record<string, unknown>) {
+function RPCLinkMock(this: object, options: Record<string, unknown>) {
   linkOptions.current = options
   lastLink.current = this
 }
@@ -42,15 +42,15 @@ describe('api/client/create-client', () => {
   it('hands caller-supplied link plugins to the RPCLink untouched', async () => {
     const { createKobatoClient } = await loadFactory()
     const plugin = { name: '~probe', init: (options: Record<string, unknown>) => options }
-    createKobatoClient({ url: 'https://example.com/rpc', plugins: [unsafeCast<never>(plugin)] })
-    const options = unsafeCast<{ plugins?: unknown[] }>(linkOptions.current)
+    createKobatoClient({ url: 'https://example.com/rpc', plugins: [testFixture<never>(plugin)] })
+    const options = testFixture<{ plugins?: unknown[] }>(linkOptions.current)
     expect(options.plugins).toEqual([plugin])
   })
 
   it('splits a static full RPC URL into the link origin and url', async () => {
     const { createKobatoClient } = await loadFactory()
     createKobatoClient({ url: 'https://example.com/rpc' })
-    const options = unsafeCast<{ origin: () => string; url: () => string }>(linkOptions.current)
+    const options = testFixture<{ origin: () => string; url: () => string }>(linkOptions.current)
     expect(options.origin()).toBe('https://example.com')
     expect(options.url()).toBe('/rpc')
   })
@@ -64,7 +64,7 @@ describe('api/client/create-client', () => {
     }
     createKobatoClient({ url })
     expect(evaluations).toBe(0)
-    const options = unsafeCast<{ origin: () => string; url: () => string }>(linkOptions.current)
+    const options = testFixture<{ origin: () => string; url: () => string }>(linkOptions.current)
     expect(options.origin()).toBe(globalThis.location?.origin ?? 'http://localhost')
     expect(options.url()).toBe('/rpc')
     expect(evaluations).toBe(2)
@@ -73,9 +73,9 @@ describe('api/client/create-client', () => {
   it('delegates to globalThis.fetch by default, resolved at call time', async () => {
     const { createKobatoClient } = await loadFactory()
     createKobatoClient({ url: 'https://example.com/rpc' })
-    const fetchImpl = unsafeCast<(requestUrl: string, init: unknown) => Promise<Response>>(linkOptions.current!.fetch)
+    const fetchImpl = testFixture<(requestUrl: string, init: unknown) => Promise<Response>>(linkOptions.current!.fetch)
 
-    const fetchMock = vi.fn(() => Promise.resolve(unsafeCast<Response>({ ok: true })))
+    const fetchMock = vi.fn(() => Promise.resolve(testFixture<Response>({ ok: true })))
     vi.stubGlobal('fetch', fetchMock)
     try {
       const requestUrl = 'https://example.com/rpc/public/content/home'
@@ -90,7 +90,7 @@ describe('api/client/create-client', () => {
 
   it('uses a custom fetch as-is', async () => {
     const { createKobatoClient } = await loadFactory()
-    const customFetch = vi.fn(() => Promise.resolve(unsafeCast<Response>({})))
+    const customFetch = vi.fn(() => Promise.resolve(testFixture<Response>({})))
     createKobatoClient({ url: 'https://example.com/rpc', fetch: customFetch })
     expect(linkOptions.current!.fetch).toBe(customFetch)
   })
@@ -124,7 +124,7 @@ describe('api/client/create-client — transport rejection passthrough', () => {
   }
 
   async function rejectThroughLink(error: unknown): Promise<unknown> {
-    const chain = [...(unsafeCast<LinkInterceptor[] | undefined>(linkOptions.current!.interceptors) ?? [])]
+    const chain = [...(testFixture<LinkInterceptor[] | undefined>(linkOptions.current!.interceptors) ?? [])]
     const run = async (index: number): Promise<unknown> => {
       const interceptor = chain[index]
       if (interceptor === undefined) {

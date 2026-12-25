@@ -146,11 +146,11 @@ export async function listSitemapEntityRows(
 }
 
 export function insertPageMetaRow(db: DbExecutor, values: NewPageMeta): PageMetaRow {
-  return db.insert(pageMetaTable).values(values).returning().all()[0]!
+  return db.insert(pageMetaTable).values(values).returning().all()[0]
 }
 
 export function insertPostMetaRow(db: DbExecutor, values: NewPostMeta): PostMetaRow {
-  return db.insert(postMetaTable).values(values).returning().all()[0]!
+  return db.insert(postMetaTable).values(values).returning().all()[0]
 }
 
 export function updatePageMetaRow(db: DbExecutor, id: number, patch: Partial<NewPageMeta>): PageMetaRow | null {

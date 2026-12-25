@@ -1,6 +1,6 @@
 import type { MessageId } from '@kobato/server/infra/i18n'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { createElement, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -62,7 +62,7 @@ describe('server/infra/i18n', () => {
     expect(() => createServerTranslator('zh-CN').format('common.action.notRegistered')).toThrow(
       'Unknown i18n message id: common.action.notRegistered',
     )
-    const id = unsafeCast<MessageId>('ui.common.missing')
+    const id = testFixture<MessageId>('ui.common.missing')
     expect(() => createServerTranslator('zh-CN').format(id)).toThrow('Unknown i18n message id')
   })
 })

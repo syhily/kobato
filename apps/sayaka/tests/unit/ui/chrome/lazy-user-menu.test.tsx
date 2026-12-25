@@ -85,8 +85,8 @@ describe('ui/public/chrome/LazyUserMenu', () => {
       ),
     )
     const diffs = diffHtmlStructures(
-      within(real.container as HTMLElement).getByLabelText('用户菜单，2 条未读消息').outerHTML,
-      within(placeholder.container as HTMLElement).getByLabelText('用户菜单，2 条未读消息').outerHTML,
+      within(real.container).getByLabelText('用户菜单，2 条未读消息').outerHTML,
+      within(placeholder.container).getByLabelText('用户菜单，2 条未读消息').outerHTML,
       { dataAttributes: [], attributes: ['aria-label'] },
     )
     placeholder.unmount()

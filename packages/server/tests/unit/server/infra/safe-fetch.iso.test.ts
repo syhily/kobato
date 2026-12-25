@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net'
 import type { Mock } from 'vitest'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createDialLookup, safeFetch } from '@kobato/server/infra/safe-fetch'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { lookup } from 'node:dns/promises'
@@ -18,7 +18,7 @@ vi.mock('node:dns/promises', () => ({
   lookup: vi.fn(async (): Promise<DnsAddress[]> => [{ address: '93.184.216.34', family: 4 }]),
 }))
 
-const lookupMock = unsafeCast<Mock<(hostname: string, options?: unknown) => Promise<DnsAddress[]>>>(lookup)
+const lookupMock = testFixture<Mock<(hostname: string, options?: unknown) => Promise<DnsAddress[]>>>(lookup)
 
 const publicDns = [{ address: '93.184.216.34', family: 4 }]
 
@@ -234,7 +234,7 @@ describe('infra/safe-fetch — dial-time DNS binding', () => {
       res.end('internal')
     })
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-    const port = unsafeCast<AddressInfo>(server.address()).port
+    const port = testFixture<AddressInfo>(server.address()).port
     try {
       lookupMock.mockResolvedValue([{ address: '127.0.0.1', family: 4 }])
       const agent = new Agent({ connect: { lookup: createDialLookup() } })

@@ -1,7 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { METRIC_GROUPS, METRIC_GROUP_TABS, type AdminPostAnalyticsData } from '@kobato/api/contracts/admin/analytics'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
@@ -45,7 +45,7 @@ paritySession.set('csrfToken', 'post-analytics-parity-csrf-token')
 
 function parityArgs<TArgs>(route: (args: TArgs) => unknown, params: Record<string, string>): TArgs {
   stubRouteRequestContext({ request, session: paritySession, db })
-  return unsafeCast<TArgs>({ request, params })
+  return testFixture<TArgs>({ request, params })
 }
 
 beforeEach(async () => {
@@ -75,12 +75,12 @@ async function seedPost(overrides: Record<string, unknown> = {}): Promise<number
       ...overrides,
     })
     .returning({ id: postTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPostTag(postId: number, name: string): Promise<void> {
   const [tag] = await db.insert(tagTable).values({ name, slug: name.toLowerCase() }).returning({ id: tagTable.id })
-  await db.insert(postTag).values({ postId, tagId: tag!.id })
+  await db.insert(postTag).values({ postId, tagId: tag.id })
 }
 
 async function seedViews(postId: number): Promise<void> {
@@ -163,7 +163,7 @@ describe('post analytics route parity (real db + real analytics)', () => {
         throw new Error('expected analytics data to be prefetched into query cache')
       }
       expect(Object.keys(data).sort()).toEqual(['counters', 'initialMetrics', 'post'])
-      expect(Object.keys(data.initialMetrics).sort()).toEqual(METRIC_GROUPS.map((g) => METRIC_GROUP_TABS[g][0]!).sort())
+      expect(Object.keys(data.initialMetrics).sort()).toEqual(METRIC_GROUPS.map((g) => METRIC_GROUP_TABS[g][0]).sort())
       expect(data.post.id).toBe(String(postId))
       expect(data.post.tags).toEqual(['typescript'])
 

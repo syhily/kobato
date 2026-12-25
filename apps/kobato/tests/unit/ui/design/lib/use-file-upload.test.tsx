@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 
 import type { UploadTicket } from '@kobato/sdk/browser/resumable-upload'
-import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { createResumableUpload } from '@kobato/sdk/browser/resumable-upload'
@@ -432,7 +431,7 @@ describe('useFileUpload — pending resume records', () => {
       await flush()
     })
     expect(result.current.pendingUploads).toHaveLength(1)
-    const record = result.current.pendingUploads[0] as StoredUploadRecord
+    const record = result.current.pendingUploads[0]
     expect(record.ticket.id).toBe(TICKET_ID)
 
     vi.stubGlobal(

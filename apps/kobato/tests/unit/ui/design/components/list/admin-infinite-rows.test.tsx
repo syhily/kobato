@@ -109,7 +109,7 @@ describe('AdminInfiniteRows', () => {
 
   it('keys each fragment through rowKey so a re-ordered row keeps its DOM node', () => {
     const rowKey = vi.fn((row: TestRow) => row.id)
-    const rowsReversed: TestRow[] = [rows[2]!, rows[1]!, rows[0]!]
+    const rowsReversed: TestRow[] = [rows[2], rows[1], rows[0]]
     const view = render(
       <ul data-testid="list">
         <AdminInfiniteRows rows={rows} sentinelRef={noopSentinelRef} rowKey={rowKey}>
@@ -117,9 +117,9 @@ describe('AdminInfiniteRows', () => {
         </AdminInfiniteRows>
       </ul>,
     )
-    expect(rowKey).toHaveBeenCalledWith(rows[0]!)
-    expect(rowKey).toHaveBeenCalledWith(rows[1]!)
-    expect(rowKey).toHaveBeenCalledWith(rows[2]!)
+    expect(rowKey).toHaveBeenCalledWith(rows[0])
+    expect(rowKey).toHaveBeenCalledWith(rows[1])
+    expect(rowKey).toHaveBeenCalledWith(rows[2])
     const alpha = screen.getByTestId('row-a')
 
     view.rerender(
@@ -149,7 +149,7 @@ describe('AdminInfiniteRows', () => {
     expect(instances[0]).not.toBeNull()
 
     instances[0]!.observeUsing(new IntersectionObserver(() => undefined))
-    const observer = FakeIntersectionObserver.instances[0]!
+    const observer = FakeIntersectionObserver.instances[0]
     expect(observer.observed.has(screen.getByTestId('row-c'))).toBe(true)
     expect(observer.observed.has(screen.getByTestId('row-a'))).toBe(false)
     expect(observer.observed.has(screen.getByTestId('row-b'))).toBe(false)
@@ -158,7 +158,7 @@ describe('AdminInfiniteRows', () => {
   it('lets the scroll sentinel observe exactly the last row through the hook ref', () => {
     render(<SentinelHarness hasNextPage={true} />)
     expect(FakeIntersectionObserver.instances).toHaveLength(1)
-    const observer = FakeIntersectionObserver.instances[0]!
+    const observer = FakeIntersectionObserver.instances[0]
     expect(observer.observed).toHaveLength(1)
     expect(observer.observed.has(screen.getByTestId('row-c'))).toBe(true)
   })
@@ -179,7 +179,7 @@ describe('AdminInfiniteRows', () => {
     const alpha = screen.getByTestId('row-a')
 
     instances[0]!.observeUsing(new IntersectionObserver(() => undefined))
-    const initialObserver = FakeIntersectionObserver.instances[0]!
+    const initialObserver = FakeIntersectionObserver.instances[0]
     expect(initialObserver.observed.has(screen.getByTestId('row-c'))).toBe(true)
 
     view.rerender(
@@ -195,7 +195,7 @@ describe('AdminInfiniteRows', () => {
     expect(finalInstance).not.toBeNull()
 
     finalInstance!.observeUsing(new IntersectionObserver(() => undefined))
-    const appendedObserver = FakeIntersectionObserver.instances[1]!
+    const appendedObserver = FakeIntersectionObserver.instances[1]
     expect(appendedObserver.observed.has(screen.getByTestId('row-e'))).toBe(true)
     expect(appendedObserver.observed.has(screen.getByTestId('row-c'))).toBe(false)
     expect(screen.getByTestId('row-a')).toBe(alpha)

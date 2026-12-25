@@ -1,6 +1,7 @@
 import type { RpcProcedureAccess } from '@kobato/api/rpc/define-procedure'
+import type { HandlerContext } from '@kobato/server/http/request-context'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { narrowWith } from '@kobato/api/floor/utils/type-guards'
 import { getProcedureAuditEvaluator } from '@kobato/api/rpc/audit-meta'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
 import { auditEventMiddleware } from '@kobato/server/http/audit-middleware'
@@ -25,7 +26,7 @@ export type ContractImplementation<T extends RouterContract> =
     infer TOutputSchema extends AnySchema,
     infer TErrorMap extends ErrorMap
   >
-    ? Procedure<any, any, TInputSchema, TOutputSchema, TErrorMap>
+    ? Procedure<HandlerContext, HandlerContext, TInputSchema, TOutputSchema, TErrorMap>
     : { [K in keyof T]: ContractImplementation<T[K] extends RouterContract ? T[K] : never> }
 
 interface RouterChain {
@@ -151,5 +152,10 @@ export function composeGuardedImplementer<
     admin: buildChain(guardsByAccess.admin),
   }
   const node = buildImplementer(contract, defaultAccess, chains, bareChain)
-  return unsafeCast<RouterImplementerWithMiddlewares<TContract, TInitialContext, TInjectedContext>>(node)
+  if (
+    !narrowWith<RouterImplementerWithMiddlewares<TContract, TInitialContext, TInjectedContext>>(node, isRouterChain)
+  ) {
+    throw new Error('failed to compose oRPC router implementer')
+  }
+  return node
 }

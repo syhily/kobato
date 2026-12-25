@@ -1,7 +1,7 @@
 import type { MyCommentItem } from '@kobato/api/contracts/account/comments'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -30,7 +30,7 @@ queryMocks.mutation = {
 }
 
 queryMocks.infinite = {
-  data: { pages: unsafeCast<{ items: MyCommentItem[]; total: number; hasMore: boolean }[]>([]) },
+  data: { pages: testFixture<{ items: MyCommentItem[]; total: number; hasMore: boolean }[]>([]) },
   isLoading: false,
   isPending: false,
   isFetching: false,

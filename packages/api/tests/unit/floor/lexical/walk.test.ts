@@ -1,7 +1,7 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {
@@ -13,11 +13,11 @@ function text(value: string, extra: Record<string, unknown> = {}) {
 }
 
 function emptyLexicalBody(): LexicalEditorState {
-  return unsafeCast<LexicalEditorState>({ root: element('root', []) })
+  return testFixture<LexicalEditorState>({ root: element('root', []) })
 }
 
 function lexicalBodyWith(children: unknown[]): LexicalEditorState {
-  return unsafeCast<LexicalEditorState>({ root: element('root', children) })
+  return testFixture<LexicalEditorState>({ root: element('root', children) })
 }
 
 function lexicalParagraph(value: string) {
@@ -75,7 +75,7 @@ describe('lexical/walk — visitLexicalNodes', () => {
 
 describe('lexical/walk — lexicalNodeTextContent', () => {
   it('returns the text of a text node', () => {
-    const node = unsafeCast<LexicalNodeJson>(lexicalParagraph('hello').children[0])
+    const node = testFixture<LexicalNodeJson>(lexicalParagraph('hello').children[0])
     expect(lexicalNodeTextContent(node)).toBe('hello')
   })
 
@@ -103,12 +103,12 @@ describe('lexical/walk — lexicalNodeTextContent', () => {
       { type: 'codeblock', version: 1, code: 'const a = 1', language: 'ts', caption: '', highlightedHtml: '' },
       { type: 'music-player', version: 1, playerId: 'p1' },
     ]) {
-      expect(lexicalNodeTextContent(unsafeCast<LexicalNodeJson>(decorator)), decorator.type).toBe('')
+      expect(lexicalNodeTextContent(testFixture<LexicalNodeJson>(decorator)), decorator.type).toBe('')
     }
   })
 
   it('concatenates nested element children', () => {
-    const quoteNode = unsafeCast<LexicalNodeJson>(quote([lexicalParagraph('ab'), lexicalParagraph('cd')]))
+    const quoteNode = testFixture<LexicalNodeJson>(quote([lexicalParagraph('ab'), lexicalParagraph('cd')]))
     expect(lexicalNodeTextContent(quoteNode)).toBe('abcd')
   })
 })

@@ -1,6 +1,6 @@
 import { apiContract } from '@kobato/api/contract'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { kobatoCsrfInterceptor } from '@kobato/server/http/orpc-base'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -18,13 +18,13 @@ interface CsrfCallOptions {
 
 async function runCsrf(options: CsrfCallOptions): Promise<{ code: string | null; nextCalled: boolean }> {
   let nextCalled = false
-  const interceptorOptions = unsafeCast<CsrfInterceptorOptions>({
+  const interceptorOptions = testFixture<CsrfInterceptorOptions>({
     context: makePublicCtx({ csrfToken: options.csrfToken }),
     request: { url: options.url, headers: options.headers ?? {} },
     procedure: options.procedure,
     next: () => {
       nextCalled = true
-      return Promise.resolve(unsafeCast<never>({}))
+      return Promise.resolve(testFixture<never>({}))
     },
   })
   try {

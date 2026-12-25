@@ -7,9 +7,9 @@ import {
   likeIncreaseOutput,
   likeValidateInput,
 } from '@kobato/api/contracts/public/likes'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
 import { likesContract } from '@kobato/api/rpc/public/likes'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
@@ -20,7 +20,7 @@ const LIKES_ROUTES = {
 } as const
 
 function contractProcedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
-  return unsafeCast<Record<string, AnyProcedureContract>>(router)
+  return testFixture<Record<string, AnyProcedureContract>>(router)
 }
 
 describe('likesContract shape', () => {
@@ -32,7 +32,7 @@ describe('likesContract shape', () => {
   })
 
   it.each(Object.entries(LIKES_ROUTES))('%s pins the http method', (key, route) => {
-    expect(getKobatoMeta(likesContract[unsafeCast<keyof typeof likesContract>(key)])?.httpMethod).toBe(route.method)
+    expect(getKobatoMeta(likesContract[testFixture<keyof typeof likesContract>(key)])?.httpMethod).toBe(route.method)
   })
 
   it('composes the @kobato/api/contracts schemas by reference, never a copy', () => {
@@ -73,7 +73,7 @@ describe('apiContract composition', () => {
   })
 
   it('composes the very same procedure objects as the domain module', () => {
-    const procedures = contractProcedures(unsafeCast<Record<string, unknown>>(apiContract.public.likes))
+    const procedures = contractProcedures(testFixture<Record<string, unknown>>(apiContract.public.likes))
     expect(procedures.increase).toBe(likesContract.increase)
     expect(procedures.decrease).toBe(likesContract.decrease)
     expect(procedures.validate).toBe(likesContract.validate)

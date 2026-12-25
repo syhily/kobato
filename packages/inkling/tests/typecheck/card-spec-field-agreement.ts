@@ -3,7 +3,7 @@ import type { HostCardSpec } from '@kobato/document/nodes/cards/host-cards'
 import type { Expect, Equal, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { BaseAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
 import { BaseCalloutNode } from '@kobato/document/nodes/base/nodes/callout/CalloutNode'
@@ -52,7 +52,7 @@ const hostSpec = {
   nodeType: 'hostProbe',
   baseNode: generateDecoratorNode({ nodeType: 'hostProbe' }),
   transientProps: [
-    { name: 'initialFile', initial: (dataset): File | undefined => unsafeCast<File | undefined>(dataset.initialFile) },
+    { name: 'initialFile', initial: (dataset): File | undefined => testFixture<File | undefined>(dataset.initialFile) },
   ] as const satisfies readonly TransientPropSpec[],
   toolbarLabel: 'host-probe',
   render: () => null,

@@ -45,7 +45,7 @@ export async function loadAnalyticsOverview(
   reader: AnalyticsReader,
   input: ResolvedAnalyticsQuery,
 ): Promise<AnalyticsOverviewData> {
-  const initialMetricTypes = METRIC_GROUPS.map((g) => METRIC_GROUP_TABS[g][0]!)
+  const initialMetricTypes = METRIC_GROUPS.map((g) => METRIC_GROUP_TABS[g][0])
 
   const [counters, ...metricRows] = await Promise.all([
     queryCounters(reader, input),

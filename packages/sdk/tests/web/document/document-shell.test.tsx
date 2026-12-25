@@ -48,7 +48,7 @@ function renderShell(options: RenderOptions = {}) {
 
 function styleVariables(html: string): string[] {
   const style = / style="([^"]*)"/.exec(html)?.[1] ?? ''
-  return [...style.matchAll(/(--font-[a-z]+):/g)].map((match) => match[1]!)
+  return [...style.matchAll(/(--font-[a-z]+):/g)].map((match) => match[1])
 }
 
 describe('document/DocumentShell', () => {

@@ -1,7 +1,7 @@
 import type { ServerType } from '@hono/node-server'
 import type { AddressInfo } from 'node:net'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { serverConfig } from '@kobato/server/infra/config'
 import { HTTP_SERVER_OPTIONS } from '@kobato/server/infra/http/listener'
 import { root } from '@kobato/server/infra/logger'
@@ -40,8 +40,8 @@ describe('createKobatoApp', () => {
     const app = createKobatoApp({ mount: mounted, installGate, cookieExemptPrefixes })
 
     expect(configureMiddlewareMock).toHaveBeenCalledTimes(1)
-    expect(configureMiddlewareMock.mock.calls[0]![0]).toBe(app)
-    expect(configureMiddlewareMock.mock.calls[0]![1]).toEqual({ installGate, cookieExemptPrefixes })
+    expect(configureMiddlewareMock.mock.calls[0][0]).toBe(app)
+    expect(configureMiddlewareMock.mock.calls[0][1]).toEqual({ installGate, cookieExemptPrefixes })
     expect(mounted).toHaveBeenCalledWith(app)
   })
 
@@ -61,7 +61,7 @@ describe('listenKobato', () => {
   beforeEach(() => {
     configureMiddlewareMock.mockReset()
     serveMock.mockReset()
-    serveMock.mockReturnValue(unsafeCast<ServerType>(fakeServer))
+    serveMock.mockReturnValue(testFixture<ServerType>(fakeServer))
   })
 
   it('binds the configured host and port to the app fetch handler without touching the global objects', async () => {
@@ -70,12 +70,12 @@ describe('listenKobato', () => {
     expect(listenKobato(app)).toBe(fakeServer)
 
     expect(serveMock).toHaveBeenCalledTimes(1)
-    const [options] = serveMock.mock.calls[0]!
+    const [options] = serveMock.mock.calls[0]
     expect(options.port).toBe(serverConfig.server.port)
     expect(options.hostname).toBe(serverConfig.server.host)
     expect(options.overrideGlobalObjects).toBe(false)
     expect(options.serverOptions).toBe(HTTP_SERVER_OPTIONS)
-    const fetchHandler = unsafeCast<(request: Request) => Promise<Response>>(options.fetch)
+    const fetchHandler = testFixture<(request: Request) => Promise<Response>>(options.fetch)
     const res = await fetchHandler(new Request('http://127.0.0.1/nowhere'))
     expect(res.status).toBe(404)
   })
@@ -85,8 +85,8 @@ describe('listenKobato', () => {
     try {
       listenKobato(createKobatoApp())
 
-      const onListening = serveMock.mock.calls[0]![1]!
-      onListening(unsafeCast<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 4321 }))
+      const onListening = serveMock.mock.calls[0][1]!
+      onListening(testFixture<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 4321 }))
 
       expect(infoSpy).toHaveBeenCalledWith({ port: 4321 }, '🚀 Backend server started')
       expect(infoSpy).toHaveBeenCalledWith({ url: 'http://127.0.0.1:4321' }, '🌍 Local server URL')
@@ -99,7 +99,7 @@ describe('listenKobato', () => {
     const app = createKobatoApp()
     listenKobato(app)
     configureRestart({
-      app,
+      listen: () => listenKobato(app),
       getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: [],
@@ -107,8 +107,8 @@ describe('listenKobato', () => {
     await restartServer()
 
     expect(serveMock).toHaveBeenCalledTimes(2)
-    const { fetch: coldBootFetch, ...coldBootOptions } = serveMock.mock.calls[0]![0]
-    const { fetch: restartFetch, ...restartOptions } = serveMock.mock.calls[1]![0]
+    const { fetch: coldBootFetch, ...coldBootOptions } = serveMock.mock.calls[0][0]
+    const { fetch: restartFetch, ...restartOptions } = serveMock.mock.calls[1][0]
     expect(coldBootOptions).toEqual({
       port: serverConfig.server.port,
       hostname: serverConfig.server.host,
@@ -117,7 +117,7 @@ describe('listenKobato', () => {
     })
     expect(restartOptions).toEqual(coldBootOptions)
     for (const fetchHandler of [coldBootFetch, restartFetch]) {
-      const res = await unsafeCast<(request: Request) => Promise<Response>>(fetchHandler)(
+      const res = await testFixture<(request: Request) => Promise<Response>>(fetchHandler)(
         new Request('http://127.0.0.1/nowhere'),
       )
       expect(res.status).toBe(404)

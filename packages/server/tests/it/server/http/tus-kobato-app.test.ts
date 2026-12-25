@@ -2,8 +2,8 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createKobatoApp } from '@kobato/server/http/kobato-app'
 import { createStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -72,7 +72,7 @@ describe('tus on the fully configured kobato app', () => {
 
     expect(res.status).toBe(503)
     expect(res.headers.get('tus-resumable')).toBe(TUS_VERSION)
-    const body = unsafeCast<{ error: { code: string; descriptor: { messageKey: string } } }>(await res.json())
+    const body = testFixture<{ error: { code: string; descriptor: { messageKey: string } } }>(await res.json())
     expect(body.error.descriptor.messageKey).toBe('error.api.serviceUnavailable')
   })
 
@@ -95,7 +95,7 @@ describe('tus on the fully configured kobato app', () => {
 
     const request = new Request(
       `http://localhost/rpc/tus/admin/${record.id}`,
-      unsafeCast<RequestInit>({
+      testFixture<RequestInit>({
         method: 'PATCH',
         headers: new Headers({
           'Tus-Resumable': TUS_VERSION,
@@ -119,7 +119,7 @@ describe('tus on the fully configured kobato app', () => {
 
     expect(res.status).toBe(413)
     expect(res.headers.get('tus-resumable')).toBe(TUS_VERSION)
-    const body = unsafeCast<{ error: { code: string; descriptor: { messageKey: string } } }>(await res.json())
+    const body = testFixture<{ error: { code: string; descriptor: { messageKey: string } } }>(await res.json())
     expect(body.error.code).toBe('PAYLOAD_TOO_LARGE')
     expect(body.error.descriptor.messageKey).toBe('error.api.payloadTooLarge')
   })
@@ -131,7 +131,7 @@ describe('tus on the fully configured kobato app', () => {
 
     const request = new Request(
       `http://localhost/rpc/tus/admin/${record.id}`,
-      unsafeCast<RequestInit>({
+      testFixture<RequestInit>({
         method: 'PATCH',
         headers: {
           'Tus-Resumable': TUS_VERSION,
@@ -154,7 +154,7 @@ describe('tus on the fully configured kobato app', () => {
 
     expect(res.status).toBe(500)
     expect(res.headers.get('tus-resumable')).toBe(TUS_VERSION)
-    const body = unsafeCast<{ json: { code: string } }>(await res.json())
+    const body = testFixture<{ json: { code: string } }>(await res.json())
     expect(body.json.code).toBe('INTERNAL_SERVER_ERROR')
   })
 })

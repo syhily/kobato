@@ -139,8 +139,8 @@ describe('card pipeline layering guard', () => {
     )
     expect(shims.length).toBeGreaterThan(10)
     expect(components.length).toBeGreaterThan(10)
-    const fixture = 'packages/document/src/nodes/cards/fixture.declaration.ts'
-    const judged = (source: string) => wrapperLayerImportsOfSource(fixture, source)
+    const fixturePath = 'packages/document/src/nodes/cards/fixture.declaration.ts'
+    const judged = (source: string) => wrapperLayerImportsOfSource(fixturePath, source)
     for (const [prefix, names] of [
       ['@kobato/document/nodes/', shims],
       [`${INKLING}nodes/`, components],
@@ -157,8 +157,8 @@ describe('card pipeline layering guard', () => {
   })
 
   it('self-check: alias, relative, side-effect, dynamic and mixed-type forms are all judged', () => {
-    const fixture = 'packages/document/src/nodes/cards/fixture.declaration.ts'
-    const judged = (source: string) => wrapperLayerImportsOfSource(fixture, source)
+    const fixturePath = 'packages/document/src/nodes/cards/fixture.declaration.ts'
+    const judged = (source: string) => wrapperLayerImportsOfSource(fixturePath, source)
 
     expect(judged(`import { AudioNode } from '${INKLING}nodes/AudioNode'`)).toEqual([`${INKLING}nodes/AudioNode`])
     expect(judged(`import { renderAudioCard } from '${INKLING}nodes/AudioNodeComponent'`)).toEqual([

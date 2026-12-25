@@ -1,6 +1,6 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { upsertWebmentionInbox } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -60,7 +60,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 
@@ -77,10 +77,10 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
     expect(await db.select().from(webmention)).toHaveLength(0)
     const queued = await db.select().from(webmentionInbox)
     expect(queued).toHaveLength(1)
-    expect(queued[0]!.sourceUrl).toBe(SOURCE)
-    expect(queued[0]!.targetUrl).toBe('https://example.com/posts/wm-target/')
-    expect(queued[0]!.attempts).toBe(0)
-    expect(queued[0]!.nextRetryAt).toBeNull()
+    expect(queued[0].sourceUrl).toBe(SOURCE)
+    expect(queued[0].targetUrl).toBe('https://example.com/posts/wm-target/')
+    expect(queued[0].attempts).toBe(0)
+    expect(queued[0].nextRetryAt).toBeNull()
   })
 
   it('enqueues a mention for a page target', async () => {
@@ -90,7 +90,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
     expect(res.status).toBe(200)
     const queued = await db.select().from(webmentionInbox)
     expect(queued).toHaveLength(1)
-    expect(queued[0]!.targetUrl).toBe('https://example.com/wm-page/')
+    expect(queued[0].targetUrl).toBe('https://example.com/wm-page/')
   })
 
   it('folds a repeat call of the same pair into one queued row', async () => {
@@ -112,7 +112,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
 
     const queued = await db.select().from(webmentionInbox)
     expect(queued).toHaveLength(1)
-    expect(queued[0]!.sourceUrl).toBe(SOURCE)
+    expect(queued[0].sourceUrl).toBe(SOURCE)
   })
 
   it('answers the captured invalid envelope for malformed or missing params', async () => {
@@ -135,7 +135,7 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
 
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/no-such-post' })
     expect(res.status).toBe(404)
-    const envelope = unsafeCast<{ json: { code: string; message: string; data: { descriptor: unknown } } }>(
+    const envelope = testFixture<{ json: { code: string; message: string; data: { descriptor: unknown } } }>(
       await res.json(),
     )
     expect(envelope.json.code).toBe('NOT_FOUND')
@@ -165,7 +165,7 @@ describe('integration / public.webmentions.receive — receive switch (G5)', () 
     setBlogSettingsBundleForTests(null)
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
     expect(res.status).toBe(404)
-    const envelope = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
+    const envelope = testFixture<{ json: { code: string; message: string } }>(await res.json())
     expect(envelope.json.code).toBe('NOT_FOUND')
     expect(envelope.json.message).toBe(TARGET_NOT_FOUND_MESSAGE)
     const awaited5 = await db.select().from(webmentionInbox)
@@ -187,7 +187,7 @@ describe('integration / public.webmentions.receive — rate limits', () => {
     expect(awaited6.status).toBe(200)
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
     expect(res.status).toBe(429)
-    const envelope = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
+    const envelope = testFixture<{ json: { code: string; message: string } }>(await res.json())
     expect(envelope.json.code).toBe('TOO_MANY_REQUESTS')
     expect(envelope.json.message).toBe(RATE_LIMITED_MESSAGE)
   })

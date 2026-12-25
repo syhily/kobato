@@ -1,7 +1,7 @@
 import type { SlashMenuVerdict } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { useCardMenuSession, type CardMenuSessionSelection } from '@kobato/inkling/hooks/useCardMenuSession'
 import { useSlashCardMenuTrigger } from '@kobato/inkling/hooks/useSlashCardMenuTrigger'
 import { registerSlashCardMenuTrigger } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
@@ -11,14 +11,14 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const passthrough_card_menu_trigger = await import('@kobato/inkling/plugins/behaviour/card-menu-trigger')
 vi.spyOn(passthrough_card_menu_trigger, 'registerSlashCardMenuTrigger').mockImplementation(
-  unsafeCast<typeof passthrough_card_menu_trigger.registerSlashCardMenuTrigger>(vi.fn(() => () => undefined)),
+  testFixture<typeof passthrough_card_menu_trigger.registerSlashCardMenuTrigger>(vi.fn(() => () => undefined)),
 )
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const editor = unsafeCast<LexicalEditor>({})
+const editor = testFixture<LexicalEditor>({})
 
 function emitVerdict(verdict: SlashMenuVerdict) {
   const handlers = vi.mocked(registerSlashCardMenuTrigger).mock.calls.at(-1)?.[1]

@@ -222,7 +222,7 @@ describe('images/services/upload — pure validation + mime detection', () => {
 
     it('swallows a duplicate-key insert failure into a friendly DomainError', async () => {
       vi.useFakeTimers()
-      randomBytesMock.mockImplementation(((size: number) => Buffer.alloc(size, 0xde)) as typeof randomBytes)
+      randomBytesMock.mockImplementation((size: number) => Buffer.alloc(size, 0xde))
       try {
         vi.setSystemTime(new Date('2026-07-30T12:34:56.789Z'))
         const key = buildObjectKey({ kind: 'generic', now: new Date() })

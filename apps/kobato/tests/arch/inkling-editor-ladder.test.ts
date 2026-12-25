@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { expectLivePaths, pathExists, walkFiles } from '@tests/arch/repo-files'
 import { importDeclarations, importsOf, specifiersOf, type ImportOccurrence } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
@@ -39,7 +39,7 @@ function rungSpecifiers(occurrences: readonly ImportOccurrence[]): string[] {
 
 function offLadderSpecifiers(occurrences: readonly ImportOccurrence[]): string[] {
   return rungSpecifiers(occurrences).filter(
-    (specifier) => !unsafeCast<readonly string[]>(LADDER_ENTRY_SPECIFIERS).includes(specifier),
+    (specifier) => !testFixture<readonly string[]>(LADDER_ENTRY_SPECIFIERS).includes(specifier),
   )
 }
 
@@ -65,7 +65,7 @@ function ladderRungReexports(occurrences: readonly ImportOccurrence[]): string[]
 
 function barrelReexportSites(entries: readonly ScannedSource[]): string[] {
   return entries
-    .filter((entry) => !unsafeCast<readonly string[]>(LADDER_FILES).includes(entry.file))
+    .filter((entry) => !testFixture<readonly string[]>(LADDER_FILES).includes(entry.file))
     .flatMap((entry) =>
       ladderRungReexports(entry.occurrences).map((specifier) => `${entry.file} re-exports editor rung '${specifier}'`),
     )
@@ -80,7 +80,7 @@ describe('arch: the inkling editor host ladder', () => {
     expect(
       hostFiles.filter((file) =>
         specifiersOf(file).some((specifier) =>
-          unsafeCast<readonly string[]>(LADDER_ENTRY_SPECIFIERS).includes(specifier),
+          testFixture<readonly string[]>(LADDER_ENTRY_SPECIFIERS).includes(specifier),
         ),
       ),
       'the ladder rungs must be mounted somewhere in the host editor tree',

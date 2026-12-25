@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { $getVisuallyAdjacentCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -26,7 +26,7 @@ function mountNativeBlock() {
 }
 
 function fakeNativeSelection(overrides: Record<string, unknown>): Selection {
-  return unsafeCast<Selection>({
+  return testFixture<Selection>({
     rangeCount: 1,
     anchorNode: null,
     anchorOffset: 0,

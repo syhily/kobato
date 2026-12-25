@@ -8,9 +8,9 @@ import {
   SOLUTION_NODE_TYPE,
   TWO_COLUMN_NODE_TYPE,
 } from '@kobato/api/floor/lexical/node-whitelist'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
 import { tZhCN, makeTranslator } from '@kobato/api/tests/utils/i18n'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { MUSIC_PLAYER_META_KEYS } from '@kobato/document/headless/artifacts'
 import { type CardRenderContext, FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
 import {
@@ -110,7 +110,7 @@ function renderClient(ui: ReactElement) {
 }
 
 function outerHtml(output: { element: unknown }): string {
-  return unsafeCast<HTMLElement>(output.element).outerHTML
+  return testFixture<HTMLElement>(output.element).outerHTML
 }
 
 describe('host card parity — solution', () => {
@@ -133,13 +133,13 @@ describe('host card parity — solution', () => {
     expect(html).toContain(SOLUTION_CARD_CLASSES.qed)
     const feed = renderSolutionCard({ content: '<p>a</p>' }, stubContext(true))
     expect(feed.type).toBe('inner')
-    expect(normalized((feed.element as HTMLElement).innerHTML)).toBe('<p>a</p>')
+    expect(normalized(feed.element.innerHTML)).toBe('<p>a</p>')
   })
 
   it('pins the card assembly to the whitelist type and the shared spec', () => {
     expect(solutionCard.nodeType).toBe(SOLUTION_NODE_TYPE)
     expect(solutionCard.node.prototype).toBeInstanceOf(BaseSolutionNode)
-    expect(SOLUTION_NESTED_EDITOR.serializedKey).toBe(SOLUTION_CARD_PROPERTIES[0]!.name)
+    expect(SOLUTION_NESTED_EDITOR.serializedKey).toBe(SOLUTION_CARD_PROPERTIES[0].name)
   })
 })
 
@@ -176,7 +176,7 @@ describe('host card parity — two-column', () => {
     expect(html).toContain('data-side="right"')
     const feed = renderTwoColumnCard({ left: '<p>L</p>', right: '<p>R</p>' }, stubContext(true))
     expect(feed.type).toBe('inner')
-    expect(normalized((feed.element as HTMLElement).innerHTML)).toBe('<p>L</p><p>R</p>')
+    expect(normalized(feed.element.innerHTML)).toBe('<p>L</p><p>R</p>')
   })
 
   it('pins the card assembly to the whitelist type and the shared spec', () => {
@@ -447,7 +447,7 @@ describe('music-player editing chrome', () => {
     })
 
     const stopPropagation = vi.fn()
-    const event = unsafeCast<MouseEvent>({ stopPropagation })
+    const event = testFixture<MouseEvent>({ stopPropagation })
     if (replace?.kind === 'custom') {
       replace.onClick(event)
     }

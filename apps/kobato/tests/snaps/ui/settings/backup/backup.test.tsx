@@ -1,7 +1,7 @@
 import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
 import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ import { idleClearStatus } from '@/ui/settings/cache/cache-status'
 const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: unsafeCast<{ primaryDriver: 's3' | 'local'; pgToolsAvailable: boolean } | undefined>(undefined),
+  data: testFixture<{ primaryDriver: 's3' | 'local'; pgToolsAvailable: boolean } | undefined>(undefined),
   isPending: true,
   error: null,
   isLoading: false,

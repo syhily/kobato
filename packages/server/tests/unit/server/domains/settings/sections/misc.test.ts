@@ -7,7 +7,7 @@ import { mailSchema } from '@kobato/api/floor/settings/sections/mail'
 import { seoSchema } from '@kobato/api/floor/settings/sections/seo'
 import { sidebarSchema } from '@kobato/api/floor/settings/sections/sidebar'
 import { socialsSchema } from '@kobato/api/floor/settings/sections/socials'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 describe('settings/sections/mail', () => {
@@ -165,7 +165,7 @@ describe('settings/sections/content', () => {
       contentSchema.safeParse({
         pagination: { posts: 10, category: 20, tags: 30, search: 40 },
         feed: { full: true, size: 50 },
-        post: { sort: unsafeCast<never>('sideways') },
+        post: { sort: testFixture<never>('sideways') },
       }).success,
     ).toBe(false)
   })
@@ -359,7 +359,7 @@ describe('settings/sections/sidebar', () => {
   it('rejects an unknown widget type', () => {
     expect(
       sidebarSchema.safeParse({
-        sidebar: { widgets: [{ type: unsafeCast<never>('unknown'), enabled: true }] },
+        sidebar: { widgets: [{ type: testFixture<never>('unknown'), enabled: true }] },
       }).success,
     ).toBe(false)
   })
@@ -383,7 +383,7 @@ describe('settings/sections/sidebar', () => {
   it('rejects an unknown dailyQuote source', () => {
     expect(
       sidebarSchema.safeParse({
-        sidebar: { widgets: [], dailyQuote: { source: unsafeCast<never>('nope'), customQuotes: [] } },
+        sidebar: { widgets: [], dailyQuote: { source: testFixture<never>('nope'), customQuotes: [] } },
       }).success,
     ).toBe(false)
   })

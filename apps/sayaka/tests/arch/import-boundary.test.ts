@@ -21,7 +21,7 @@ function importSpecifiers(source: string): string[] {
   const specifiers: string[] = []
   const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)['"]([^'"]+)['"]/g
   for (const match of source.matchAll(specifierRe)) {
-    specifiers.push(match[1]!)
+    specifiers.push(match[1])
   }
   return specifiers
 }

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { buildDeviceEnvBeacon, collectDynamicEnv, collectStaticEnv } from '@/document/device-env'
@@ -9,7 +9,7 @@ type MediaMap = Record<string, boolean>
 
 function matchMediaStub(map: MediaMap) {
   return (query: string) =>
-    unsafeCast<MediaQueryList>({
+    testFixture<MediaQueryList>({
       matches: map[query] === true,
       media: query,
     })

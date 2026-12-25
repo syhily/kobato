@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   collectManifestChunks,
   parseClientManifest,
@@ -73,8 +73,8 @@ describe('client-manifest — parseClientManifest', () => {
 
   it('returns null when a route is missing its id', () => {
     const manifest = makeManifest()
-    const routes = unsafeCast<Record<string, Record<string, unknown>>>(JSON.parse(JSON.stringify(manifest.routes)))
-    delete routes.root!.id
+    const routes = testFixture<Record<string, Record<string, unknown>>>(JSON.parse(JSON.stringify(manifest.routes)))
+    delete routes.root.id
     expect(parseClientManifest(serializeManifest({ ...manifest, routes }))).toBeNull()
   })
 
@@ -127,7 +127,7 @@ describe('client-manifest — collectManifestChunks', () => {
 
   it('applies exclusion patterns against the chunk basename only', () => {
     const manifest = makeManifest()
-    manifest.routes.root!.imports.push('/assets/canvas-hl.js')
+    manifest.routes.root.imports.push('/assets/canvas-hl.js')
     expect(collectManifestChunks(manifest, ['root'], [/^canvas-/])).toEqual([
       '/assets/root.js',
       '/assets/runtime.js',

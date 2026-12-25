@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BaseButtonNode,
   $createBaseButtonNode,
@@ -270,7 +270,7 @@ describe('BaseButtonNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [buttonNode] = unsafeCast<BaseButtonNode[]>($getRoot().getChildren())
+            const [buttonNode] = testFixture<BaseButtonNode[]>($getRoot().getChildren())
 
             expect(buttonNode.buttonUrl).toBe(dataset.buttonUrl)
             expect(buttonNode.buttonText).toBe(dataset.buttonText)
@@ -319,7 +319,7 @@ describe('BaseButtonNode', function () {
               <a href="http://someblog.com/somepost" class="inkling-btn inkling-btn-accent">click me</a>
             </div>
           `)
-          const nodes = unsafeCast<BaseButtonNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseButtonNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].buttonUrl).toBe('http://someblog.com/somepost')
           expect(nodes[0].buttonText).toBe('click me')
@@ -338,7 +338,7 @@ describe('BaseButtonNode', function () {
               <a href="#/portal/signup" class="inkling-btn inkling-btn-accent">Subscribe 1</a>
             </div>
           `)
-          const nodes = unsafeCast<BaseButtonNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseButtonNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].buttonUrl).toBe('#/portal/signup')
           expect(nodes[0].buttonText).toBe('Subscribe 1')

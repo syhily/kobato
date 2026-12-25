@@ -1,7 +1,7 @@
 import type { TempDirs } from '@kobato/pack/instance/temp'
 import type { ChildProcess } from 'node:child_process'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { pickFreePort, raceChildExit, sleep } from '@kobato/pack/instance/process'
 import { bootServerProcess, SHUTDOWN_TIMEOUT_MS } from '@kobato/pack/instance/server-process'
 import { stopSuiteInstance, type SuiteInstance } from '@kobato/pack/instance/suite-instance'
@@ -79,7 +79,7 @@ describe('instance/suite-instance — stopSuiteInstance', () => {
     spawned.push(sayaka.child)
     await waitForFile(join(dirs.root, 'kobato.ready'))
     await waitForFile(join(dirs.root, 'sayaka.ready'))
-    return unsafeCast<SuiteInstance>({
+    return testFixture<SuiteInstance>({
       dirs,
       databases: smokeDatabases(dirs),
       server,

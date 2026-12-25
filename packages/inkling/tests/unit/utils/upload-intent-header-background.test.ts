@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createBaseHeaderNode, BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import { headerBackgroundUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -9,7 +9,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(
-  unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
+  testFixture<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
 )
 
 afterAll(() => {

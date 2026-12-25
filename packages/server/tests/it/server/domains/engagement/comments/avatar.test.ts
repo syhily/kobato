@@ -70,7 +70,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function withAvatarConfig<T>(
@@ -360,10 +360,10 @@ describe('domains/engagement/comments/services/avatar — fetchGithubAvatarImage
 
     expect(result).not.toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(2)
-    const [searchUrl, searchInit] = fetchFn.mock.calls[0]!
+    const [searchUrl, searchInit] = fetchFn.mock.calls[0]
     expect(String(searchUrl)).toBe('https://api.github.com/search/users?q=someone%40example.com+in:email')
     expect(searchInit?.headers).toMatchObject({ Authorization: 'Bearer ghp_test' })
-    expect(String(fetchFn.mock.calls[1]![0])).toBe('https://avatars.githubusercontent.com/u/1761698?s=120')
+    expect(String(fetchFn.mock.calls[1][0])).toBe('https://avatars.githubusercontent.com/u/1761698?s=120')
   })
 
   it('returns null on a 403/429 rate-limit response without fetching the image', async () => {
@@ -424,7 +424,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarByChain', (
 
     expect(result).not.toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(1)
-    expect(String(fetchFn.mock.calls[0]![0])).toContain('https://gravatar.com/avatar/')
+    expect(String(fetchFn.mock.calls[0][0])).toContain('https://gravatar.com/avatar/')
   })
 
   it('skips email-keyed sources when the email is unknown (hash-only requests)', async () => {
@@ -438,7 +438,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarByChain', (
 
     expect(result).not.toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(1)
-    expect(String(fetchFn.mock.calls[0]![0])).toContain('https://gravatar.com/avatar/')
+    expect(String(fetchFn.mock.calls[0][0])).toContain('https://gravatar.com/avatar/')
   })
 
   it('returns null when every source in the chain misses', async () => {
@@ -465,7 +465,7 @@ describe('domains/engagement/comments/services/avatar — fetchAvatarByChain', (
 
     expect(result).not.toBeNull()
     expect(fetchFn).toHaveBeenCalledTimes(2)
-    expect(String(fetchFn.mock.calls[0]![0])).toContain('api.github.com/search/users')
+    expect(String(fetchFn.mock.calls[0][0])).toContain('api.github.com/search/users')
   })
 })
 
@@ -869,7 +869,7 @@ describe('domains/engagement/comments/services/avatar — serveAvatar', () => {
 
     expect(result.kind).toBe('png')
     expect(fetchFn).toHaveBeenCalledTimes(1)
-    expect(String(fetchFn.mock.calls[0]![0])).toContain('https://gravatar.com/avatar/')
+    expect(String(fetchFn.mock.calls[0][0])).toContain('https://gravatar.com/avatar/')
   })
 })
 
@@ -898,6 +898,6 @@ describe('domains/engagement/comments/services/avatar — probeAvatarMirrors', (
       expect(result.latencyMs).toBeGreaterThanOrEqual(1)
     }
     expect(fetchFn).toHaveBeenCalledTimes(GRAVATAR_MIRROR_URLS.length)
-    expect(String(fetchFn.mock.calls[0]![0])).toMatch(/\/d41d8cd98f00b204e9800998ecf8427e\?s=32&d=404$/)
+    expect(String(fetchFn.mock.calls[0][0])).toMatch(/\/d41d8cd98f00b204e9800998ecf8427e\?s=32&d=404$/)
   })
 })

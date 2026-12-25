@@ -61,7 +61,7 @@ describe('adminTagsRouter.upsert', () => {
     expect(res.tag).toMatchObject({ name: 'Tag B', slug: 'tag-b', postCount: 0 })
     const rows = await db.select().from(tag).where(eq(tag.name, 'Tag B'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.slug).toBe('tag-b')
+    expect(rows[0].slug).toBe('tag-b')
   })
 })
 
@@ -98,12 +98,12 @@ describe('admin.tags wire role matrix', () => {
     expect(created).toHaveLength(1)
 
     const updateRes = await rpcPost(app, '/rpc/admin/tags/upsert', csrf, {
-      id: String(created[0]!.id),
+      id: String(created[0].id),
       name: 'Author Tag Renamed',
     })
     expect(updateRes.status).toBe(200)
 
-    const deleteRes = await rpcPost(app, '/rpc/admin/tags/delete', csrf, { id: String(created[0]!.id) })
+    const deleteRes = await rpcPost(app, '/rpc/admin/tags/delete', csrf, { id: String(created[0].id) })
     expect(deleteRes.status).toBe(403)
     const failure = await rpcFailure(deleteRes)
     expect(failure.code).toBe('FORBIDDEN')

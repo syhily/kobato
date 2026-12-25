@@ -115,7 +115,7 @@ beforeEach(async () => {
   resetTraceFacade()
   resetLogSink()
   root.level = 'debug'
-  stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation((() => true) as typeof process.stdout.write)
+  stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 
   const spanHarness = createSpanHarness()
   const logHarness = createLogHarness()

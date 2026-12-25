@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { INSERT_HTML_COMMAND } from '@kobato/document/nodes/HtmlNode'
 import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -42,7 +42,7 @@ async function setupSlashPlugin(): Promise<{ kit: ComposerKit }> {
   }
 
   vi.spyOn(window, 'getSelection').mockImplementation(() =>
-    unsafeCast<Selection>({
+    testFixture<Selection>({
       get anchorNode() {
         return getAnchorNode()
       },
@@ -60,7 +60,7 @@ async function setupSlashPlugin(): Promise<{ kit: ComposerKit }> {
       removeAllRanges: () => undefined,
       addRange: () => undefined,
       setBaseAndExtent: () => undefined,
-      getRangeAt: () => unsafeCast<Range>({ getClientRects: () => [], getBoundingClientRect: () => ({}) }),
+      getRangeAt: () => testFixture<Range>({ getClientRects: () => [], getBoundingClientRect: () => ({}) }),
       toString: () => '',
     }),
   )
@@ -75,7 +75,7 @@ async function setupSlashPlugin(): Promise<{ kit: ComposerKit }> {
     x: 0,
     y: 0,
     toJSON: () => ({}),
-  } as DOMRect)
+  })
 
   Object.defineProperty(HTMLElement.prototype, 'offsetTop', {
     configurable: true,

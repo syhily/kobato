@@ -119,7 +119,7 @@ async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Prom
       ...opts,
     })
     .returning({ id: userTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedSession(sid: string, userId: number): Promise<void> {
@@ -150,7 +150,7 @@ async function seedPost(opts: Partial<typeof postTable.$inferInsert> = {}): Prom
       ...opts,
     })
     .returning({ id: postTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(userId: number, overrides: Partial<typeof commentTable.$inferInsert> = {}): Promise<void> {
@@ -203,8 +203,8 @@ describe('account.sessions', () => {
     const json = await parseRpcJson(res, accountSessionsOutputSchema)
 
     expect(json.map((s) => s.sid).sort()).toEqual(['sess-mine', 'sess-mine-2'])
-    expect(json[0]!.userId).toBe(me)
-    expect(json[0]!.label).toBe('vitest')
+    expect(json[0].userId).toBe(me)
+    expect(json[0].label).toBe('vitest')
     expect(json.find((s) => s.sid === 'sess-mine')?.loginAt.toISOString()).toBe('2024-01-01T00:00:00.000Z')
   })
 })

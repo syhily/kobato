@@ -1,7 +1,7 @@
 import type { FileUploader } from '@kobato/document/types/host-integration-config'
 import type { SerializedEditorState, SerializedParagraphNode, SerializedTextNode } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { normalizeInitialEditorState, type InklingInitialEditorState } from '@kobato/document/utils/initial-document'
 import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
@@ -93,9 +93,9 @@ describe('InklingComposerBase', function () {
 
     expect(container.querySelector('[contenteditable]')).toHaveTextContent('hello')
     expect(serialized).toBeDefined()
-    const paragraph = unsafeCast<SerializedParagraphNode | undefined>(serialized?.root.children[0])
+    const paragraph = testFixture<SerializedParagraphNode | undefined>(serialized?.root.children[0])
     expect(paragraph?.type).toBe('paragraph')
-    const text = unsafeCast<SerializedTextNode | undefined>(paragraph?.children[0])
+    const text = testFixture<SerializedTextNode | undefined>(paragraph?.children[0])
     expect(text).toMatchObject({ text: 'hello', type: 'extended-text' })
   })
 
@@ -237,8 +237,8 @@ describe('InklingComposerBase', function () {
     await waitFor(() => expect(CollaborationPlugin).toHaveBeenCalled())
     const pluginProps = vi.mocked(CollaborationPlugin).mock.calls[0][0]
     expect(typeof pluginProps.initialEditorState).toBe('string')
-    const bootstrapState = unsafeCast<{ root: { children: Array<{ type: string }> } }>(
-      JSON.parse(unsafeCast<string>(pluginProps.initialEditorState)),
+    const bootstrapState = testFixture<{ root: { children: Array<{ type: string }> } }>(
+      JSON.parse(testFixture<string>(pluginProps.initialEditorState)),
     )
     expect(bootstrapState.root.children).toHaveLength(1)
     expect(bootstrapState.root.children[0].type).toBe('paragraph')
@@ -369,31 +369,33 @@ describe('normalizeInitialEditorState', () => {
   })
 
   it('repairs an empty-root JSON string with a fallback paragraph', () => {
-    const result = unsafeCast<string>(normalizeInitialEditorState(emptyRootState))
+    const result = testFixture<string>(normalizeInitialEditorState(emptyRootState))
 
     expect(result).not.toBe(emptyRootState)
-    const parsed = unsafeCast<{ root: { children: Array<{ type: string }> } }>(JSON.parse(result))
+    const parsed = testFixture<{ root: { children: Array<{ type: string }> } }>(JSON.parse(result))
     expect(parsed.root.children).toHaveLength(1)
     expect(parsed.root.children[0].type).toBe('paragraph')
   })
 
   it('converts a serialized object to a JSON string without mutating it', () => {
-    const fixture: unknown = JSON.parse(stateWithText)
-    const serialized = unsafeCast<InklingInitialEditorState>(fixture)
+    const parsedFixture: unknown = JSON.parse(stateWithText)
+    const serialized = testFixture<InklingInitialEditorState>(parsedFixture)
     const result = normalizeInitialEditorState(serialized)
 
     expect(typeof result).toBe('string')
-    expect(JSON.parse(unsafeCast<string>(result))).toEqual(fixture)
-    expect(fixture).toEqual(JSON.parse(stateWithText))
+    expect(JSON.parse(testFixture<string>(result))).toEqual(parsedFixture)
+    expect(parsedFixture).toEqual(JSON.parse(stateWithText))
   })
 
   it('repairs an empty-root serialized object without mutating it', () => {
-    const fixture: unknown = JSON.parse(emptyRootState)
-    const serialized = unsafeCast<{ root: { children: unknown[] } }>(fixture)
-    const result = unsafeCast<string>(normalizeInitialEditorState(unsafeCast<InklingInitialEditorState>(fixture)))
+    const parsedFixture: unknown = JSON.parse(emptyRootState)
+    const serialized = testFixture<{ root: { children: unknown[] } }>(parsedFixture)
+    const result = testFixture<string>(
+      normalizeInitialEditorState(testFixture<InklingInitialEditorState>(parsedFixture)),
+    )
 
     expect(serialized.root.children).toHaveLength(0)
-    expect(unsafeCast<{ root: { children: Array<{ type: string }> } }>(JSON.parse(result)).root.children[0].type).toBe(
+    expect(testFixture<{ root: { children: Array<{ type: string }> } }>(JSON.parse(result)).root.children[0].type).toBe(
       'paragraph',
     )
   })

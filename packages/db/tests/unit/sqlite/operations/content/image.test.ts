@@ -1,6 +1,6 @@
 import type { NewImage } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { describe, expect, it } from 'vitest'
 
@@ -155,7 +155,7 @@ describe('infra/db/operations/image — insertImage / upsertImageByStoragePath',
   it('inserts and returns the row', async () => {
     const { insertImage } = await import('@kobato/db/sqlite/operations/content/image')
     expect(
-      await insertImage(createMockDb([{ id: 1 }]), unsafeCast<NewImage>({ storagePath: 'a', mimeType: 'image/png' })),
+      await insertImage(createMockDb([{ id: 1 }]), testFixture<NewImage>({ storagePath: 'a', mimeType: 'image/png' })),
     ).toEqual({
       id: 1,
     })
@@ -166,7 +166,7 @@ describe('infra/db/operations/image — insertImage / upsertImageByStoragePath',
     expect(
       await upsertImageByStoragePath(
         createMockDb([{ id: 1 }]),
-        unsafeCast<NewImage>({ storagePath: 'a', mimeType: 'image/png' }),
+        testFixture<NewImage>({ storagePath: 'a', mimeType: 'image/png' }),
       ),
     ).toEqual({ id: 1 })
   })

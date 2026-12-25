@@ -147,7 +147,7 @@ describe('importDeclarations', () => {
   })
 
   it('extracts clause bindings in clause order', () => {
-    const bindingsOf = (source: string): readonly string[] => importDeclarations(source)[0]!.bindings
+    const bindingsOf = (source: string): readonly string[] => importDeclarations(source)[0].bindings
     expect(bindingsOf("import single from 'x'")).toEqual(['single'])
     expect(bindingsOf("import * as ns from 'x'")).toEqual(['ns'])
     expect(bindingsOf("import { a, b } from 'x'")).toEqual(['a', 'b'])
@@ -164,17 +164,17 @@ describe('importDeclarations', () => {
     expect(bindingsOf("import { 'a as b' as c } from 'x'")).toEqual(['c'])
     expect(bindingsOf("import { type 'a,b' as T } from 'x'")).toEqual(['T'])
     expect(kinds("import { type 'a,b' as T } from 'x'")).toEqual(['x type'])
-    expect(importDeclarations("import {\n  alpha,\n  beta,\n} from 'multi'")[0]!.bindings).toEqual(['alpha', 'beta'])
+    expect(importDeclarations("import {\n  alpha,\n  beta,\n} from 'multi'")[0].bindings).toEqual(['alpha', 'beta'])
   })
 
   it('leaves bindings empty for side-effect, dynamic, re-export, and mock occurrences', () => {
-    expect(importDeclarations("import 'side'")[0]!.bindings).toEqual([])
-    expect(importDeclarations("const m = () => import('dynamic')")[0]!.bindings).toEqual([])
-    expect(importDeclarations("export { x } from 're-export'")[0]!.bindings).toEqual([])
-    const starNamed = importDeclarations("export * as ns from 'x'")[0]!
+    expect(importDeclarations("import 'side'")[0].bindings).toEqual([])
+    expect(importDeclarations("const m = () => import('dynamic')")[0].bindings).toEqual([])
+    expect(importDeclarations("export { x } from 're-export'")[0].bindings).toEqual([])
+    const starNamed = importDeclarations("export * as ns from 'x'")[0]
     expect(starNamed.kind).toBe('re-export')
     expect(starNamed.bindings).toEqual([])
-    expect(importDeclarations("vi.mock('mocked', () => ({}))")[0]!.bindings).toEqual([])
+    expect(importDeclarations("vi.mock('mocked', () => ({}))")[0].bindings).toEqual([])
   })
 
   it('reads a plain template literal specifier but refuses an interpolated one', () => {
@@ -198,7 +198,7 @@ describe('importDeclarations', () => {
   })
 
   it('gives mock occurrences value facts and a text spanning through the first argument', () => {
-    const direct = importDeclarations("vi.mock('direct', factory)")[0]!
+    const direct = importDeclarations("vi.mock('direct', factory)")[0]
     expect(direct.kind).toBe('mock')
     expect(direct.specifier).toBe('direct')
     expect(direct.value).toBe(true)
@@ -206,11 +206,11 @@ describe('importDeclarations', () => {
     expect(direct.bindings).toEqual([])
     expect(direct.clause).toBeNull()
     expect(direct.text).toBe("vi.mock('direct'")
-    const expression = importDeclarations("vi.doMock(await import('lazy'), factory)")[0]!
+    const expression = importDeclarations("vi.doMock(await import('lazy'), factory)")[0]
     expect(expression.kind).toBe('mock')
     expect(expression.specifier).toBe('lazy')
     expect(expression.text).toBe("vi.doMock(await import('lazy')")
-    const template = importDeclarations('vi.unmock(`template`)')[0]!
+    const template = importDeclarations('vi.unmock(`template`)')[0]
     expect(template.text).toBe('vi.unmock(`template`')
   })
 
@@ -229,7 +229,7 @@ describe('importDeclarations', () => {
 
   it('reports a multi-line mock call', () => {
     const multiline = ['vi.mock(', "  'multi-line',", '  factory,', ')'].join('\n')
-    const occurrence = importDeclarations(multiline)[0]!
+    const occurrence = importDeclarations(multiline)[0]
     expect(occurrence.kind).toBe('mock')
     expect(occurrence.specifier).toBe('multi-line')
     expect(occurrence.text).toBe("vi.mock(\n  'multi-line'")
@@ -240,10 +240,10 @@ describe('importDeclarations', () => {
   })
 
   it('keeps dynamic import text whole across option objects, empty strings, and nested braces', () => {
-    const emptyString = importDeclarations("import('x', { a: '' })")[0]!
+    const emptyString = importDeclarations("import('x', { a: '' })")[0]
     expect(emptyString.kind).toBe('dynamic')
     expect(emptyString.text).toBe("import('x', { a: '' })")
-    const attributes = importDeclarations("import('x', { with: { type: 'json' } })")[0]!
+    const attributes = importDeclarations("import('x', { with: { type: 'json' } })")[0]
     expect(attributes.kind).toBe('dynamic')
     expect(attributes.text).toBe("import('x', { with: { type: 'json' } })")
   })
@@ -261,15 +261,15 @@ describe('importDeclarations', () => {
   })
 
   it('keeps the clause and declaration text so pins can render import sites', () => {
-    const declaration = importDeclarations("import { hasAdmin } from 'db'")[0]!
+    const declaration = importDeclarations("import { hasAdmin } from 'db'")[0]
     expect(declaration.clause).toBe('{ hasAdmin } ')
     expect(declaration.text).toBe("import { hasAdmin } from 'db'")
-    const multiline = importDeclarations("import {\n  alpha,\n  beta,\n} from 'db'")[0]!
+    const multiline = importDeclarations("import {\n  alpha,\n  beta,\n} from 'db'")[0]
     expect(multiline.clause).toBe('{\n  alpha,\n  beta,\n} ')
-    const sideEffect = importDeclarations("import 'db'")[0]!
+    const sideEffect = importDeclarations("import 'db'")[0]
     expect(sideEffect.clause).toBeNull()
     expect(sideEffect.text).toBe("import 'db'")
-    const dynamic = importDeclarations("const m = () => import('db')")[0]!
+    const dynamic = importDeclarations("const m = () => import('db')")[0]
     expect(dynamic.clause).toBeNull()
     expect(dynamic.text).toBe("import('db')")
   })

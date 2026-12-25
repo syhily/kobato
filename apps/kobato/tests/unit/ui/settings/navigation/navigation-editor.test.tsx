@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
@@ -43,10 +43,14 @@ describe('NavigationEditor', () => {
     expect(stub.commits[0]).toEqual({
       section: 'navigation',
       payload: {
-        navigation: unsafeCast<unknown>(
+        navigation: testFixture<unknown>(
           expect.objectContaining({
             sideNav: [
-              unsafeCast<{ text: string; link: string; target: string }>({ text: '文章', link: '/', target: '_blank' }),
+              testFixture<{ text: string; link: string; target: string }>({
+                text: '文章',
+                link: '/',
+                target: '_blank',
+              }),
             ],
           }),
         ),
@@ -63,9 +67,9 @@ describe('NavigationEditor', () => {
     expect(stub.commits[0]).toEqual({
       section: 'navigation',
       payload: {
-        navigation: unsafeCast<unknown>(
+        navigation: testFixture<unknown>(
           expect.objectContaining({
-            sideNav: [unsafeCast<{ text: string; link: string }>({ text: '首页', link: '/' })],
+            sideNav: [testFixture<{ text: string; link: string }>({ text: '首页', link: '/' })],
           }),
         ),
       },

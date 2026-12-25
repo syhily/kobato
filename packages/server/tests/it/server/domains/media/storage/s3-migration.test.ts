@@ -1,8 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { image } from '@kobato/db/sqlite/schema/media'
@@ -156,7 +156,7 @@ async function seedImageRow(storagePath: string, storageDriver: 's3' | 'local') 
 
 async function readDriver(storagePath: string): Promise<string> {
   const rows = await db.select().from(image).where(eq(image.storagePath, storagePath))
-  return rows[0]!.storageDriver
+  return rows[0].storageDriver
 }
 
 describe('storage/s3-migration — running state survives module re-evaluation', () => {
@@ -276,7 +276,7 @@ describe('storage/s3-migration — local-to-s3', () => {
       .returning({ id: postTable.id })
     await db.insert(contentTable).values({
       type: 'post',
-      ownerId: postRow!.id,
+      ownerId: postRow.id,
       revisionNo: 1,
       status: 'published',
       body: lexicalBodyWith([
@@ -290,12 +290,12 @@ describe('storage/s3-migration — local-to-s3', () => {
 
     const awaited1 = await getStorageMigrationStatus(db)
     expect(awaited1.phase).toBe('completed')
-    const [post] = await db.select({ cover: postTable.cover }).from(postTable).where(eq(postTable.id, postRow!.id))
-    expect(post!.cover).toBe('/storage/images/a.jpg')
+    const [post] = await db.select({ cover: postTable.cover }).from(postTable).where(eq(postTable.id, postRow.id))
+    expect(post.cover).toBe('/storage/images/a.jpg')
     const [revision] = await db.select({ body: contentTable.body }).from(contentTable)
-    const blocks = unsafeCast<{ root: { children: { src: string }[] } }>(revision!.body).root.children
-    expect(blocks[0]!.src).toBe('/storage/images/a.jpg')
-    expect(blocks[1]!.src).toBe('https://external.example/hotlink.jpg')
+    const blocks = testFixture<{ root: { children: { src: string }[] } }>(revision.body).root.children
+    expect(blocks[0].src).toBe('/storage/images/a.jpg')
+    expect(blocks[1].src).toBe('https://external.example/hotlink.jpg')
   })
 })
 
@@ -553,7 +553,7 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     const rejected = results.filter((r) => r.status === 'rejected')
     expect(fulfilled).toHaveLength(1)
     expect(rejected).toHaveLength(1)
-    expect(unsafeCast<PromiseRejectedResult>(rejected[0]).reason).toMatchObject({
+    expect(testFixture<PromiseRejectedResult>(rejected[0]).reason).toMatchObject({
       name: 'DomainError',
       code: 'CONFLICT',
     })
@@ -579,9 +579,9 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     await awaitStorageMigration()
 
     const rows = await db.select().from(storageMigration).where(eq(storageMigration.id, 1))
-    expect(rows[0]!.phase).toBe('failed')
-    expect(rows[0]!.cursor).toBe('images/obj-199.jpg')
-    expect(rows[0]!.copiedObjects).toBe(200)
+    expect(rows[0].phase).toBe('failed')
+    expect(rows[0].cursor).toBe('images/obj-199.jpg')
+    expect(rows[0].copiedObjects).toBe(200)
   })
 
   it('stops picking up new keys once a copy failure is observed', async () => {
@@ -879,7 +879,7 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
 
     const legacySource = assertRecord({ ...s3Mem.backend })
     delete legacySource.getStreamWithMeta
-    setS3MigrationSourceFactory(() => unsafeCast<typeof s3Mem.backend>(legacySource))
+    setS3MigrationSourceFactory(() => testFixture<typeof s3Mem.backend>(legacySource))
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG }, getBlogSettingsBundleSync())
     await awaitStorageMigration()

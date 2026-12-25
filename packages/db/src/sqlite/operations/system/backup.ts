@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 export async function insertBackup(db: Database, values: NewBackup): Promise<BackupRow> {
   const rows = await db.insert(backup).values(values).returning()
-  return rows[0]!
+  return rows[0]
 }
 
 export async function insertBackupIfMissing(db: Database, values: NewBackup): Promise<void> {

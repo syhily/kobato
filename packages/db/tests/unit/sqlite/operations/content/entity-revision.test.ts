@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   checkTokenConflict,
   lockMetaAndLoadLatest,
@@ -88,7 +88,7 @@ function makeFakeTx(options: FakeTxOptions): RevisionTx {
   const tx = {
     select: (fields?: unknown) => (fields === undefined ? latestChain : lockChain),
   }
-  return unsafeCast<RevisionTx>(tx)
+  return testFixture<RevisionTx>(tx)
 }
 
 describe('content/repos/mutate — lockMetaAndLoadLatest', () => {

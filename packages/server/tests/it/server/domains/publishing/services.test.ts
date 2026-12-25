@@ -69,7 +69,7 @@ async function seedPost(opts: Partial<typeof postMetaTable.$inferInsert> = {}): 
       ...opts,
     })
     .returning({ id: postMetaTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedContent(opts: Partial<typeof contentTable.$inferInsert> = {}): Promise<number> {
@@ -84,7 +84,7 @@ async function seedContent(opts: Partial<typeof contentTable.$inferInsert> = {})
       ...opts,
     })
     .returning({ id: contentTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedCategory(name: string, slug?: string): Promise<number> {
@@ -92,7 +92,7 @@ async function seedCategory(name: string, slug?: string): Promise<number> {
     .insert(categoryTable)
     .values({ name, slug: slug ?? name.toLowerCase(), cover: '' })
     .returning({ id: categoryTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedTag(name: string, slug?: string): Promise<number> {
@@ -100,7 +100,7 @@ async function seedTag(name: string, slug?: string): Promise<number> {
     .insert(tagTable)
     .values({ name, slug: slug ?? name.toLowerCase() })
     .returning({ id: tagTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function linkTag(postId: number, tagId: number): Promise<void> {

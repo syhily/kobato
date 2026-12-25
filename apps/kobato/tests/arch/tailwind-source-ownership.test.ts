@@ -70,7 +70,7 @@ describe('Tailwind source ownership', () => {
 
       const partialDir = resolve(REPO_ROOT, posixDirname(file))
       for (const entry of required) {
-        expect(existsSync(resolve(partialDir, entry.split('*')[0]!)), `${file}: ${entry}`).toBe(true)
+        expect(existsSync(resolve(partialDir, entry.split('*')[0])), `${file}: ${entry}`).toBe(true)
       }
     }
   })

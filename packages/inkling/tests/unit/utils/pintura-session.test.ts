@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   buildPinturaOptions,
   bustImageCache,
@@ -146,7 +146,7 @@ describe('createPinturaCloseGate', () => {
       handler = h
       return () => undefined
     })
-    return { gate, click: (target: EventTarget) => handler(unsafeCast<MouseEvent>({ target })) }
+    return { gate, click: (target: EventTarget) => handler(testFixture<MouseEvent>({ target })) }
   }
 
   it('disallows closing until the close button is clicked', () => {
@@ -185,7 +185,7 @@ describe('buildPinturaOptions', () => {
 
     expect(options.src).toBe('https://cdn.example.com/a.png?v=1')
     expect(options.willClose).toBe(willClose)
-    const locale = unsafeCast<Record<string, string>>(options.locale)
+    const locale = testFixture<Record<string, string>>(options.locale)
     expect(locale.labelButtonExport).toBe('Host save')
     expect(locale.customHostKey).toBe('host')
   })
@@ -197,8 +197,8 @@ describe('buildPinturaOptions', () => {
       willClose: () => true,
     })
 
-    expect(unsafeCast<Record<string, string>>(options.locale).labelButtonExport).toBe('Save')
-    const presets = unsafeCast<Array<[unknown, unknown]>>(options.cropSelectPresetOptions)
+    expect(testFixture<Record<string, string>>(options.locale).labelButtonExport).toBe('Save')
+    const presets = testFixture<Array<[unknown, unknown]>>(options.cropSelectPresetOptions)
     expect(presets[0]).toEqual([undefined, 'Custom'])
     expect(presets[1]).toEqual([1, 'Square'])
   })

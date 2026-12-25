@@ -163,7 +163,7 @@ describe('update/pipeline', () => {
 
   it('aborts when an extracted file fails its manifest hash', async () => {
     const entries = releaseEntries('kobato', RELEASE_FILES)
-    entries[1] = { ...entries[1]!, data: 'tampered' }
+    entries[1] = { ...entries[1], data: 'tampered' }
     serveUpdate({ archive: buildTarGz(entries) })
 
     await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({

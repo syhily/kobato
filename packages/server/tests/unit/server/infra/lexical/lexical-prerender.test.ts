@@ -20,7 +20,7 @@ vi.mock('@kobato/server/infra/lexical/shiki', () => ({
 }))
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 
@@ -31,7 +31,7 @@ function parse(state: unknown) {
 function at(state: ReturnType<typeof parse>, ...path: number[]): Record<string, unknown> {
   let node: Record<string, unknown> = assertRecord(state.root)
   for (const index of path) {
-    node = unsafeCast<Record<string, unknown>[]>(node.children)[index]!
+    node = testFixture<Record<string, unknown>[]>(node.children)[index]!
   }
   return node
 }

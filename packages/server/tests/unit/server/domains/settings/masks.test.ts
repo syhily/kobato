@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/masks'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { deepFreeze } from '@kobato/test/deep-freeze'
@@ -57,7 +57,7 @@ describe('redactSecretsFromBundle', () => {
     const redacted = redactSecretsFromBundle(bundleWithSecrets())
 
     for (const { bundleKey, path, field } of SECRET_FIELDS) {
-      const section = unsafeCast<Record<string, Record<string, unknown>> | null>(redacted[bundleKey])
+      const section = testFixture<Record<string, Record<string, unknown>> | null>(redacted[bundleKey])
       expect(section?.[path][field]).toBe('')
     }
   })

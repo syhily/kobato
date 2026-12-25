@@ -39,7 +39,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(slug: string): Promise<number> {
@@ -53,7 +53,7 @@ async function seedPost(slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 const OLD_BODY = makeCommentBody('old')
@@ -75,7 +75,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function readRow(id: number) {
@@ -126,7 +126,7 @@ describe('updateOwnComment — decision wiring', () => {
     expect(stored?.body).toEqual(expected.body)
     expect(stored?.isPending).toBe(true)
     expect(emails.sendNewComment).toHaveBeenCalledTimes(1)
-    const [, commentArg, targetArg] = sendNewCommentCalls()[0]!
+    const [, commentArg, targetArg] = sendNewCommentCalls()[0]
     expect(commentArg.isPending).toBe(true)
     expect(targetArg).toEqual({ type: 'post', ownerId: pid })
     expect(result?.isPending).toBe(true)
@@ -159,7 +159,7 @@ describe('updateOwnComment — persistence edges', () => {
     const rejected = results.filter((r) => r.status === 'rejected')
     const fulfilled = results.filter((r) => r.status === 'fulfilled')
     expect(rejected).toHaveLength(1)
-    expect((rejected[0] as PromiseRejectedResult).reason).toBeInstanceOf(Error)
+    expect(rejected[0].reason).toBeInstanceOf(Error)
     expect(rejected[0]).toMatchObject({
       reason: { descriptor: { messageKey: 'comments.error.modified' } },
     })

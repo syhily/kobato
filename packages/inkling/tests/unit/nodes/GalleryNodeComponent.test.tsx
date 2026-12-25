@@ -2,7 +2,7 @@ import type { GalleryImage } from '@kobato/document/types/gallery'
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $isGalleryNode } from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
 import { type GalleryNodeInstance, GalleryNode } from '@kobato/document/nodes/GalleryNode'
 import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
@@ -70,8 +70,8 @@ describe('GalleryNodeComponent', () => {
 
   function readNodeImages(kit: ComposerKit, nodeKey: NodeKey): GalleryImage[] {
     return kit.editor.getEditorState().read(() => {
-      const node = unsafeCast<GalleryNodeInstance | null>($getNodeByKey(nodeKey))
-      return node ? (node.images as GalleryImage[]) : []
+      const node = testFixture<GalleryNodeInstance | null>($getNodeByKey(nodeKey))
+      return node ? node.images : []
     })
   }
 

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { getAllowedImageCardWidths, getDefaultImageCardWidth } from '@kobato/inkling/nodes/base/utils/image-card-widths'
 import { describe, expect, it } from 'vitest'
 
@@ -8,7 +8,7 @@ describe('image-card-widths utils', () => {
   })
 
   it('returns all widths when config is invalid or empty', () => {
-    expect(getAllowedImageCardWidths(unsafeCast<string[]>('regular'))).toEqual(['regular', 'wide', 'full'])
+    expect(getAllowedImageCardWidths(testFixture<string[]>('regular'))).toEqual(['regular', 'wide', 'full'])
     expect(getAllowedImageCardWidths([])).toEqual(['regular', 'wide', 'full'])
     expect(getAllowedImageCardWidths(['invalid'])).toEqual(['regular', 'wide', 'full'])
   })

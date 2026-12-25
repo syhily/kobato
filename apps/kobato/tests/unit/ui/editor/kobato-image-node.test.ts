@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
 import {
   IMAGE_RENDER_ENV_META_KIND,
@@ -75,7 +75,7 @@ function exportHtmlFor(
         return undefined
       },
     })
-    return (output.element as HTMLElement).outerHTML
+    return output.element.outerHTML
   })
 }
 
@@ -127,7 +127,7 @@ describe('KobatoImageNode — dataset persistence', () => {
   it('keeps the four keys across clone (getDataset) and normalizes garbage layout', () => {
     let copy!: KobatoImageNode
     editor.update(() => {
-      copy = unsafeCast<KobatoImageNode>(KobatoImageNode.clone(new KobatoImageNode(FULL_DATASET)))
+      copy = testFixture<KobatoImageNode>(KobatoImageNode.clone(new KobatoImageNode(FULL_DATASET)))
     })
     expect(copy).toBeInstanceOf(KobatoImageNode)
     expect(copy.__thumbhash).toBe('th-abcd')
@@ -221,7 +221,7 @@ describe('KobatoImageNode — exportDOM markup', () => {
       }),
     )
     expect(output.type).toBe('inner')
-    expect((output.element as HTMLElement).outerHTML).toBe('<span></span>')
+    expect(output.element.outerHTML).toBe('<span></span>')
   })
 
   it('pins the exported img dim class to the public widget constant', () => {
@@ -242,7 +242,7 @@ describe('KobatoImageNode — importSpec (paste path)', () => {
     let snapshot: Record<string, unknown> | null = null
     editor.update(() => {
       const result = convert.conversion?.(figure) ?? null
-      const node = unsafeCast<KobatoImageNode | null>(result === null ? null : result.node)
+      const node = testFixture<KobatoImageNode | null>(result === null ? null : result.node)
       if (node) {
         snapshot = {
           isKobato: node instanceof KobatoImageNode,

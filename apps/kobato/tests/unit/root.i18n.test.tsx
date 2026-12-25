@@ -6,9 +6,9 @@ import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
-// @vitest-environment jsdom
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+// @vitest-environment jsdom
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { prerenderToHtml } from '@tests/utils/render'
 import { act } from 'react'
@@ -211,7 +211,7 @@ describe('root ErrorBoundary — loader-failure behavior', () => {
           rootDataFor('en-US', uiMessagesEnUS),
           <ErrorBoundary
             error={boom()}
-            loaderData={unsafeCast<Parameters<typeof ErrorBoundary>[0]['loaderData']>({
+            loaderData={testFixture<Parameters<typeof ErrorBoundary>[0]['loaderData']>({
               blogSettings: TEST_BLOG_SETTINGS_BUNDLE,
               i18n: rootDataFor('en-US', uiMessagesEnUS).i18n,
             })}

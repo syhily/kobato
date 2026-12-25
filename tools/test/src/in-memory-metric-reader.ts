@@ -34,12 +34,13 @@ export function pointValue(point: DataPoint<unknown>): number | null {
     return point.value
   }
   if (point.value !== null && typeof point.value === 'object') {
-    const record = point.value as { sum?: unknown; count?: unknown; min?: unknown; max?: unknown }
-    if (typeof record.sum === 'number') {
-      return record.sum
+    const sum: unknown = Reflect.get(point.value, 'sum')
+    const count: unknown = Reflect.get(point.value, 'count')
+    if (typeof sum === 'number') {
+      return sum
     }
-    if (typeof record.count === 'number') {
-      return record.count
+    if (typeof count === 'number') {
+      return count
     }
   }
   return null

@@ -58,7 +58,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(slug: string): Promise<number> {
@@ -72,7 +72,7 @@ async function seedPost(slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedMetricRow(type: 'post' | 'page', ownerId: number, publicId: string): Promise<string> {
@@ -95,7 +95,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 const validBody = makeCommentBody('hello')

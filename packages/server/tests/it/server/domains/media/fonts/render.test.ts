@@ -33,7 +33,7 @@ async function seedFont(overrides: Partial<typeof font.$inferInsert> = {}) {
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 function settings(global: string[], post: string[] = [], code: string[] = []) {

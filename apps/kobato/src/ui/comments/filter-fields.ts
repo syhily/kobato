@@ -70,14 +70,6 @@ export const commentsFilterQuerySchema = z.object({
 })
 export type CommentsFilterQuery = z.output<typeof commentsFilterQuerySchema>
 
-interface SearchPagesData {
-  pages: { key: string; title: string | null }[]
-}
-
-interface SearchAuthorsData {
-  authors: { id: string; name: string }[]
-}
-
 export function buildCommentFilterFields(t: I18nValue['t']): FilterFieldSpec<CommentFilterFieldKey>[] {
   return [
     {
@@ -97,7 +89,7 @@ export function buildCommentFilterFields(t: I18nValue['t']): FilterFieldSpec<Com
         orpcQuery.admin.comments.searchPages.queryOptions({
           input: query ? { q: query } : {},
         }),
-      select: (data: SearchPagesData) =>
+      select: (data: { pages: { key: string; title: string | null }[] }) =>
         data.pages.map((p) => ({ value: p.key, label: p.title || t('admin.comments.filter.noTitle') })),
       resolveOptions: (value) =>
         orpcQuery.admin.comments.searchPages.queryOptions({
@@ -117,7 +109,8 @@ export function buildCommentFilterFields(t: I18nValue['t']): FilterFieldSpec<Com
         orpcQuery.admin.comments.searchAuthors.queryOptions({
           input: query ? { q: query } : {},
         }),
-      select: (data: SearchAuthorsData) => data.authors.map((a) => ({ value: a.id, label: a.name })),
+      select: (data: { authors: { id: string; name: string }[] }) =>
+        data.authors.map((a) => ({ value: a.id, label: a.name })),
       resolveOptions: (value) =>
         orpcQuery.admin.comments.searchAuthors.queryOptions({
           input: { ids: value },

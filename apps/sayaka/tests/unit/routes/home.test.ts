@@ -1,6 +1,6 @@
 import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ORPCError } from '@orpc/client'
 import { RouterContextProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
@@ -25,7 +25,7 @@ function makeContext(client?: Partial<SayakaRequestContext['client']>): SayakaRe
   const baseClient = { public: { content: { bootstrap: async () => DEFAULT_BOOTSTRAP } } }
   return createSayakaRequestContext({
     cspNonce: 'nonce',
-    client: unsafeCast<SayakaRequestContext['client']>(client ?? baseClient),
+    client: testFixture<SayakaRequestContext['client']>(client ?? baseClient),
     responseHeaders: new Headers(),
     analyticsEventId: 'event-id',
   })
@@ -48,7 +48,7 @@ describe('fetchContent upstream boundary mapping', () => {
         (thrown: unknown) => thrown,
       )
       expect(error).toBeInstanceOf(Response)
-      const response = unsafeCast<Response>(error)
+      const response = testFixture<Response>(error)
       expect(response.status).toBe(status)
       expect(response.headers.get('location')).toBe('/')
     }
@@ -60,7 +60,7 @@ describe('fetchContent upstream boundary mapping', () => {
     }
     const ctx = createSayakaRequestContext({
       cspNonce: 'nonce',
-      client: unsafeCast<SayakaRequestContext['client']>(client),
+      client: testFixture<SayakaRequestContext['client']>(client),
       responseHeaders: new Headers(),
       analyticsEventId: 'event-id',
     })
@@ -68,7 +68,7 @@ describe('fetchContent upstream boundary mapping', () => {
       (thrown: unknown) => thrown,
     )
     expect(error).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(error)
+    const response = testFixture<Response>(error)
     expect(response.status).toBe(304)
     expect(response.headers.get('etag')).toBe('W/"abc"')
     expect(response.headers.get('content-language')).toBe('en-US')
@@ -81,7 +81,7 @@ describe('fetchContent upstream boundary mapping', () => {
       throw new ORPCError('NOT_FOUND', { message: 'missing' })
     }).catch((thrown: unknown) => thrown)
     expect(error).toBeInstanceOf(Response)
-    expect(unsafeCast<Response>(error).status).toBe(404)
+    expect(testFixture<Response>(error).status).toBe(404)
   })
 
   it('rethrows other failures untouched', async () => {
@@ -101,7 +101,7 @@ describe('notFound', () => {
       expect.unreachable()
     } catch (error) {
       expect(error).toBeInstanceOf(Response)
-      expect(unsafeCast<Response>(error).status).toBe(404)
+      expect(testFixture<Response>(error).status).toBe(404)
     }
   })
 })
@@ -124,7 +124,7 @@ describe('home loader', () => {
     }
     const ctx = createSayakaRequestContext({
       cspNonce: 'nonce',
-      client: unsafeCast<SayakaRequestContext['client']>(client),
+      client: testFixture<SayakaRequestContext['client']>(client),
       responseHeaders: new Headers(),
       analyticsEventId: 'event-id',
     })
@@ -144,12 +144,12 @@ describe('home loader', () => {
   }
 
   it('returns the bare listing DTO with its ETag header and the request analytics id', async () => {
-    const listing = unsafeCast<ListingPageLoaderData>({ pageNum: 2, listingNowIso: 'now' })
+    const listing = testFixture<ListingPageLoaderData>({ pageNum: 2, listingNowIso: 'now' })
     const { args } = makeArgs(async (_input, options) => {
       options?.context.responseHeaders.set('ETag', 'W/"home"')
       return listing
     })
-    const result = unsafeCast<{ data: Record<string, unknown>; init: { headers: Record<string, string> } }>(
+    const result = testFixture<{ data: Record<string, unknown>; init: { headers: Record<string, string> } }>(
       await loader(args),
     )
     expect(result.init.headers).toEqual({ ETag: 'W/"home"' })
@@ -157,7 +157,7 @@ describe('home loader', () => {
   })
 
   it('passes the page number and client options to kobato', async () => {
-    const listing = unsafeCast<ListingPageLoaderData>({ pageNum: 2 })
+    const listing = testFixture<ListingPageLoaderData>({ pageNum: 2 })
     const { args, client } = makeArgs(async () => listing)
     const request = new Request('http://localhost/page/2', { headers: { 'if-none-match': 'W/"home"' } })
     await loader({

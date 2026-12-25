@@ -1,6 +1,6 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ButtonNode } from '@kobato/document/nodes/ButtonNode'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
@@ -13,7 +13,7 @@ class ResizeObserverMock {
   disconnect = vi.fn()
 }
 
-global.ResizeObserver = unsafeCast<typeof ResizeObserver>(ResizeObserverMock)
+global.ResizeObserver = testFixture<typeof ResizeObserver>(ResizeObserverMock)
 
 interface SelectionOptions {
   selected?: boolean

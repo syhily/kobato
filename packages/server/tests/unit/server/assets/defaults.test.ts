@@ -55,7 +55,7 @@ describe('DEFAULT_BINARY', () => {
   it('inlines every default binary asset as a non-empty Buffer', () => {
     for (const [key, buffer] of Object.entries(DEFAULT_BINARY)) {
       expect(buffer, `DEFAULT_BINARY.${key}`).toBeInstanceOf(Buffer)
-      expect((buffer as Buffer).length, `DEFAULT_BINARY.${key}`).toBeGreaterThan(0)
+      expect(buffer.length, `DEFAULT_BINARY.${key}`).toBeGreaterThan(0)
     }
   })
 

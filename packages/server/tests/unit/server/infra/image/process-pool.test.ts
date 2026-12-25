@@ -1,6 +1,6 @@
 import type { Worker } from 'node:worker_threads'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -21,13 +21,13 @@ class FakeWorker extends EventEmitter {
 }
 
 function createFakeWorker(): Worker {
-  return unsafeCast<Worker>(new FakeWorker())
+  return testFixture<Worker>(new FakeWorker())
 }
 
 function workersOf(
   pool: InstanceType<typeof WorkerPool>,
 ): Array<{ worker: FakeWorker; busy: boolean; currentJobId: number | null }> {
-  return unsafeCast<{ workers: Array<{ worker: FakeWorker; busy: boolean; currentJobId: number | null }> }>(pool)
+  return testFixture<{ workers: Array<{ worker: FakeWorker; busy: boolean; currentJobId: number | null }> }>(pool)
     .workers
 }
 

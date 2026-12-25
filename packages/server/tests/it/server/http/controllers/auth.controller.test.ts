@@ -66,7 +66,7 @@ async function seedLoginUser(): Promise<number> {
       receiveEmail: true,
     })
     .returning({ id: userTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function auditRowsFor(action: string) {
@@ -214,7 +214,7 @@ describe('account auth controller — login', () => {
     expect(sessions).toHaveLength(1)
     const logins = await auditRowsFor('login')
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.details).toMatchObject({ method: 'password' })
+    expect(logins[0].details).toMatchObject({ method: 'password' })
   })
 
   it('keeps the domain validation error copy instead of a wire BAD_REQUEST', async () => {

@@ -61,7 +61,7 @@ function registeredHandlers(): ContainerDragHandlers {
   if (!call) {
     throw new Error('expected the container to be registered')
   }
-  return call[1] as ContainerDragHandlers
+  return call[1]
 }
 
 const draggableInfo = cardDrag({ cardName: 'image', nodeKey: 'image-key' })

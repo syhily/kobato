@@ -17,8 +17,8 @@ import {
   commentRidSchema,
   commentUpdateOwnInputSchema,
 } from '@kobato/api/contracts/public/comments'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 const HELLO_BODY = makeCommentBody('Thoughtful comment.')
@@ -41,7 +41,7 @@ describe('commentReplySchema anti-spam', () => {
   it('rejects a filled honeypot field', async () => {
     const rejection = await commentReplySchema.parseAsync({ ...base, subtitle: 'https://spam.example/' }).then(
       () => null,
-      (e: unknown) => unsafeCast<{ issues: Array<{ path: unknown[] }> }>(e).issues,
+      (e: unknown) => testFixture<{ issues: Array<{ path: unknown[] }> }>(e).issues,
     )
     expect(rejection!.map((issue) => issue.path)).toContainEqual(['subtitle'])
   })

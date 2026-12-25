@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { ServerType } from '@hono/node-server'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sayakaConfig } from '@/server/config'
@@ -26,7 +26,7 @@ const HTTP_SERVER_OPTIONS = {
 }
 
 const serveMock = vi.mocked(serve)
-const fakeServer = unsafeCast<ServerType>({ id: 'node-server' })
+const fakeServer = testFixture<ServerType>({ id: 'node-server' })
 
 describe('server/hono/node — createHonoServer', () => {
   beforeEach(() => {
@@ -44,7 +44,7 @@ describe('server/hono/node — createHonoServer', () => {
     await createHonoServer({ configure: vi.fn(), onServe })
 
     expect(serveMock).toHaveBeenCalledTimes(1)
-    const [options, listeningListener] = serveMock.mock.calls[0]!
+    const [options, listeningListener] = serveMock.mock.calls[0]
     expect(options.fetch).toBeTypeOf('function')
     expect(options.port).toBe(sayakaConfig.port)
     expect(options.hostname).toBe(sayakaConfig.host)
@@ -60,7 +60,7 @@ describe('server/hono/node — createHonoServer', () => {
 
     await createHonoServer({ configure: vi.fn(), customNodeServer: { createServer, serverOptions } })
 
-    const [options] = serveMock.mock.calls[0]!
+    const [options] = serveMock.mock.calls[0]
     expect(options.createServer).toBe(createServer)
     expect(options.serverOptions).toEqual(serverOptions)
     expect(options.serverOptions).not.toBe(HTTP_SERVER_OPTIONS)

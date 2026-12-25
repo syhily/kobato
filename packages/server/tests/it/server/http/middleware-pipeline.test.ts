@@ -1,8 +1,8 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { siteUsesHttps } from '@kobato/api/floor/settings/csp'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { configureMiddleware } from '@kobato/server/http/middleware-pipeline'
 import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
@@ -64,7 +64,7 @@ describe('static CSP middleware', () => {
 
   it('keeps the conditional HSTS header for an https site', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<never>({
+      testFixture<never>({
         ...TEST_BLOG_SETTINGS_BUNDLE,
         siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: 'https://example.com' },
       }),
@@ -200,12 +200,12 @@ describe('request-timeout scope', () => {
   ])('leaves %s to the oRPC deadline — the Hono middleware never aborts it', async (path, expectAbort) => {
     const res = await probeApp().request(path, { method: 'POST' })
     expect(res.status).toBe(200)
-    expect(unsafeCast<{ aborted: boolean }>(await res.json()).aborted).toBe(expectAbort)
+    expect(testFixture<{ aborted: boolean }>(await res.json()).aborted).toBe(expectAbort)
   })
 
   it('still owns the deadline for every non-RPC path', async () => {
     const res = await probeApp().request('/health', { method: 'GET' })
     expect(res.status).toBe(200)
-    expect(unsafeCast<{ aborted: boolean }>(await res.json()).aborted).toBe(true)
+    expect(testFixture<{ aborted: boolean }>(await res.json()).aborted).toBe(true)
   })
 })

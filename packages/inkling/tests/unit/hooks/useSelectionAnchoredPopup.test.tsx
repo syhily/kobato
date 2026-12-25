@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { useSelectionAnchoredPopup } from '@kobato/inkling/hooks/useSelectionAnchoredPopup'
 import { type PopupRectLike } from '@kobato/inkling/utils/selection-anchored-popup'
 import { act, renderHook } from '@testing-library/react'
@@ -10,7 +10,7 @@ function rect(top: number, left: number, width: number, height: number): PopupRe
 }
 
 function createEditor(root: HTMLElement): LexicalEditor {
-  return unsafeCast<LexicalEditor>({
+  return testFixture<LexicalEditor>({
     update: (fn: () => void) => fn(),
     getRootElement: () => root,
   })
@@ -43,8 +43,8 @@ describe('useSelectionAnchoredPopup', () => {
       useSelectionAnchoredPopup({
         editor,
         popupRef,
-        anchor: () => unsafeCast<DOMRect>(anchorRect.current),
-        containerRect: () => unsafeCast<DOMRect>(container),
+        anchor: () => testFixture<DOMRect>(anchorRect.current),
+        containerRect: () => testFixture<DOMRect>(container),
       }),
     )
 
@@ -69,14 +69,14 @@ describe('useSelectionAnchoredPopup', () => {
     const { popup } = setup()
     popup.style.top = ''
 
-    const root = unsafeCast<HTMLElement>(document.body.firstElementChild)
+    const root = testFixture<HTMLElement>(document.body.firstElementChild)
     const editor = createEditor(root)
     renderHook(() =>
       useSelectionAnchoredPopup({
         editor,
         popupRef: { current: popup },
         anchor: () => null,
-        containerRect: () => unsafeCast<DOMRect>(rect(0, 20, 460, 800)),
+        containerRect: () => testFixture<DOMRect>(rect(0, 20, 460, 800)),
       }),
     )
 

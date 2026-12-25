@@ -1,6 +1,6 @@
 import { apiContract } from '@kobato/api/contract'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
@@ -18,7 +18,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
     if (value instanceof ProcedureContract) {
       leaves.set(path, value)
     } else if (typeof value === 'object' && value !== null) {
-      for (const [nestedPath, nestedLeaf] of leavesOf(unsafeCast<Record<string, unknown>>(value), path)) {
+      for (const [nestedPath, nestedLeaf] of leavesOf(testFixture<Record<string, unknown>>(value), path)) {
         leaves.set(nestedPath, nestedLeaf)
       }
     }
@@ -27,12 +27,13 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 }
 
 function csrfExemptMetaOf(leaf: unknown): unknown {
-  return unsafeCast<{ '~orpc': { meta: { kobato?: { csrfExempt?: unknown } } } }>(leaf)['~orpc'].meta.kobato?.csrfExempt
+  return testFixture<{ '~orpc': { meta: { kobato?: { csrfExempt?: unknown } } } }>(leaf)['~orpc'].meta.kobato
+    ?.csrfExempt
 }
 
 describe('csrfExempt metadata', () => {
   it('marks exactly the legacy no-CSRF procedures', () => {
-    const marked = [...leavesOf(unsafeCast<Record<string, unknown>>(apiContract)).entries()]
+    const marked = [...leavesOf(testFixture<Record<string, unknown>>(apiContract)).entries()]
       .filter(([, leaf]) => csrfExemptMetaOf(leaf) === true)
       .map(([key]) => key)
       .sort()

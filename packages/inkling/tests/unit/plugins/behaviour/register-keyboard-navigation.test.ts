@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import {
@@ -76,27 +76,28 @@ function mountEditor(editor: LexicalEditor) {
     x: 0,
     y: 0,
     toJSON: () => ({}),
-  } as DOMRect)
-  const originalRangeGetBoundingClientRect = Reflect.get(Range.prototype, 'getBoundingClientRect') as () => DOMRect
-  Range.prototype.getBoundingClientRect = () =>
-    ({
-      bottom: 0,
-      height: 0,
-      left: 0,
-      right: 0,
-      top: 0,
-      width: 0,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    }) as DOMRect
+  })
+  const originalRangeGetBoundingClientRect = testFixture<() => DOMRect>(
+    Object.getOwnPropertyDescriptor(Range.prototype, 'getBoundingClientRect')?.value,
+  )
+  Range.prototype.getBoundingClientRect = () => ({
+    bottom: 0,
+    height: 0,
+    left: 0,
+    right: 0,
+    top: 0,
+    width: 0,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  })
 
   return {
     root,
     restore: () => {
       activeElementSpy.mockRestore()
       boundingClientRectSpy.mockRestore()
-      Range.prototype.getBoundingClientRect = originalRangeGetBoundingClientRect
+      Reflect.set(Range.prototype, 'getBoundingClientRect', originalRangeGetBoundingClientRect)
       root.remove()
     },
   }
@@ -120,7 +121,7 @@ function createNativeSelectionMock(opts: { anchorNode: Node; rangeTop: number })
     getClientRects: () => [rect],
     getBoundingClientRect: () => rect,
   }
-  return unsafeCast<Selection>({
+  return testFixture<Selection>({
     anchorNode,
     getRangeAt: () => range,
     setBaseAndExtent: () => undefined,
@@ -143,18 +144,17 @@ async function setSelectionAt(
 
   const paragraphElement = root.querySelector('p')
   if (paragraphElement) {
-    paragraphElement.getBoundingClientRect = () =>
-      ({
-        bottom: 0,
-        height: 0,
-        left: 0,
-        right: 0,
-        top: 0,
-        width: 0,
-        x: 0,
-        y: 0,
-        toJSON: () => ({}),
-      }) as DOMRect
+    paragraphElement.getBoundingClientRect = () => ({
+      bottom: 0,
+      height: 0,
+      left: 0,
+      right: 0,
+      top: 0,
+      width: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
   }
 
   const domElement = editor.getElementByKey(textNodeKey)
@@ -194,16 +194,16 @@ describe('registerKeyboardNavigation', () => {
 
   it('cleans up registered command listeners', () => {
     const command = KEY_ENTER_COMMAND
-    const beforeSize = unsafeCast<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
+    const beforeSize = testFixture<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
 
     const cleanup = registerWithCardKey()
 
-    const duringSize = unsafeCast<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
+    const duringSize = testFixture<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
     expect(duringSize).toBeGreaterThan(beforeSize)
 
     cleanup()
 
-    const afterSize = unsafeCast<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
+    const afterSize = testFixture<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
     expect(afterSize).toBe(beforeSize)
   })
 

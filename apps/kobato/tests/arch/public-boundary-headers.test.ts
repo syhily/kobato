@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { parseSync } from 'vite'
 import { describe, expect, it } from 'vitest'
@@ -17,11 +17,11 @@ interface AstNode {
 }
 
 function isNode(value: unknown): value is AstNode {
-  return value !== null && typeof value === 'object' && typeof unsafeCast<AstNode>(value).type === 'string'
+  return value !== null && typeof value === 'object' && typeof testFixture<AstNode>(value).type === 'string'
 }
 
 function parse(filePath: string, source: string): AstNode {
-  return unsafeCast<AstNode>(parseSync(filePath, source, { lang: 'tsx' }).program)
+  return testFixture<AstNode>(parseSync(filePath, source, { lang: 'tsx' }).program)
 }
 
 function idName(node: unknown): string | null {
@@ -48,10 +48,10 @@ interface ModuleExports {
 
 function topLevelBindings(program: AstNode, source: string): Map<string, string> {
   const bindings = new Map<string, string>()
-  for (const statement of unsafeCast<AstNode[]>(program.body)) {
+  for (const statement of testFixture<AstNode[]>(program.body)) {
     const declaration = isNode(statement.declaration) ? statement.declaration : statement
     if (declaration.type === 'VariableDeclaration' && Array.isArray(declaration.declarations)) {
-      for (const declarator of unsafeCast<AstNode[]>(declaration.declarations)) {
+      for (const declarator of testFixture<AstNode[]>(declaration.declarations)) {
         const name = idName(declarator.id)
         const init = declarator.init
         if (name !== null && isNode(init)) {
@@ -81,14 +81,14 @@ function moduleExports(source: string, filePath: string): ModuleExports {
     }
   }
 
-  for (const statement of unsafeCast<AstNode[]>(program.body)) {
+  for (const statement of testFixture<AstNode[]>(program.body)) {
     if (statement.type !== 'ExportNamedDeclaration') {
       continue
     }
     const declaration = statement.declaration
     if (isNode(declaration)) {
       if (declaration.type === 'VariableDeclaration' && Array.isArray(declaration.declarations)) {
-        for (const declarator of unsafeCast<AstNode[]>(declaration.declarations)) {
+        for (const declarator of testFixture<AstNode[]>(declaration.declarations)) {
           const name = idName(declarator.id)
           if (name === null) {
             continue
@@ -115,7 +115,7 @@ function moduleExports(source: string, filePath: string): ModuleExports {
     if (!Array.isArray(statement.specifiers)) {
       continue
     }
-    for (const specifier of unsafeCast<AstNode[]>(statement.specifiers)) {
+    for (const specifier of testFixture<AstNode[]>(statement.specifiers)) {
       const exported = idName(specifier.exported)
       if (exported === null) {
         continue

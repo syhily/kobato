@@ -49,15 +49,15 @@ export function formatLocalDate(source: string | Date, format: string | undefine
   const canonical = formatZonedDate(zoned, 'yyyy MM dd HH hh mm ss a', { locale: dateFnsLocaleFor(locale) })
   const [year, month, day, hour24, hour12, minute, second, dayPeriod] = canonical.split(' ')
   const values = {
-    yyyy: year!,
-    LL: month!,
-    MM: month!,
-    dd: day!,
-    HH: hour24!,
-    hh: hour12!,
-    mm: minute!,
-    ss: second!,
-    a: dayPeriod!,
+    yyyy: year,
+    LL: month,
+    MM: month,
+    dd: day,
+    HH: hour24,
+    hh: hour12,
+    mm: minute,
+    ss: second,
+    a: dayPeriod,
   } satisfies Record<DateToken, string>
   return pattern.replace(ASCII_LETTER_RUN, (run) => formatLetterRun(run, values))
 }

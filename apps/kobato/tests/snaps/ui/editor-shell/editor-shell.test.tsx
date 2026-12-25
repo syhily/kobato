@@ -15,7 +15,7 @@ queryMocks.query = {
   isPending: false,
   isFetching: false,
   isError: false,
-  error: null as unknown,
+  error: null,
   refetch: vi.fn(),
 }
 

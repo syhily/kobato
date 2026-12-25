@@ -1,6 +1,6 @@
 import { MAXMIND_MAX_BYTES } from '@kobato/api/contracts/admin/geoip'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { resetGeoReader } from '@kobato/server/domains/analytics/geoip/lookup'
 import { readGeoipMeta } from '@kobato/server/domains/analytics/geoip/update'
 import { uploadGeoipDatabase } from '@kobato/server/domains/analytics/geoip/upload'
@@ -170,7 +170,7 @@ describe('maxmind upload memory', () => {
 
     {
       const reader = await Reader.open(join(fixturesDir, 'maxmind.mmdb'))
-      const raw = unsafeCast<{ mmdbReader: { get(ipAddress: string): unknown } }>(reader).mmdbReader
+      const raw = testFixture<{ mmdbReader: { get(ipAddress: string): unknown } }>(reader).mmdbReader
       expect(raw.get('128.0.0.1')).toBeNull()
     }
 

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { renderHook } from '@tests/utils/hook'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -17,7 +17,7 @@ describe('ui/admin/settings/shell/useSettingsScrollSpy — extra', () => {
     vi.stubGlobal('document', fakeDoc)
     vi.stubGlobal(
       'setTimeout',
-      vi.fn(() => unsafeCast<NodeJS.Timeout>(0)),
+      vi.fn(() => testFixture<NodeJS.Timeout>(0)),
     )
     vi.stubGlobal('clearTimeout', vi.fn())
   })
@@ -35,7 +35,7 @@ describe('ui/admin/settings/shell/useSettingsScrollSpy — extra', () => {
     })
 
     it('updateSection stores a section element without throwing', () => {
-      const fakeEl = unsafeCast<HTMLDivElement>({ id: 'general' })
+      const fakeEl = testFixture<HTMLDivElement>({ id: 'general' })
       const ctx = renderHook(useScrollSpyContext, {
         wrapper: ScrollSpyProvider,
         actions: [({ updateSection }) => updateSection('general', fakeEl)],
@@ -44,7 +44,7 @@ describe('ui/admin/settings/shell/useSettingsScrollSpy — extra', () => {
     })
 
     it('updateNav stores a nav element without throwing', () => {
-      const fakeEl = unsafeCast<HTMLElement>({ id: 'nav-general' })
+      const fakeEl = testFixture<HTMLElement>({ id: 'nav-general' })
       const ctx = renderHook(useScrollSpyContext, {
         wrapper: ScrollSpyProvider,
         actions: [({ updateNav }) => updateNav('general', fakeEl)],
@@ -61,7 +61,7 @@ describe('ui/admin/settings/shell/useSettingsScrollSpy — extra', () => {
     })
 
     it('scrollToSection targets a registered section but remains null in SSR', () => {
-      const fakeEl = unsafeCast<HTMLDivElement>({})
+      const fakeEl = testFixture<HTMLDivElement>({})
       const ctx = renderHook(useScrollSpyContext, {
         wrapper: ScrollSpyProvider,
         actions: [
@@ -111,11 +111,11 @@ describe('ui/admin/settings/shell/useSettingsScrollSpy — extra', () => {
         wrapper: ScrollSpyProvider,
         actions: [
           ({ updateSection, updateNav }) => {
-            updateSection('general', unsafeCast<HTMLDivElement>({}))
-            updateSection('appearance', unsafeCast<HTMLDivElement>({}))
-            updateSection('mail', unsafeCast<HTMLDivElement>({}))
-            updateNav('general', unsafeCast<HTMLElement>({}))
-            updateNav('appearance', unsafeCast<HTMLElement>({}))
+            updateSection('general', testFixture<HTMLDivElement>({}))
+            updateSection('appearance', testFixture<HTMLDivElement>({}))
+            updateSection('mail', testFixture<HTMLDivElement>({}))
+            updateNav('general', testFixture<HTMLElement>({}))
+            updateNav('appearance', testFixture<HTMLElement>({}))
           },
         ],
       })
@@ -123,8 +123,8 @@ describe('ui/admin/settings/shell/useSettingsScrollSpy — extra', () => {
     })
 
     it('re-registering the same section id overwrites the stored element', () => {
-      const first = unsafeCast<HTMLDivElement>({ id: 'first' })
-      const second = unsafeCast<HTMLDivElement>({ id: 'second' })
+      const first = testFixture<HTMLDivElement>({ id: 'first' })
+      const second = testFixture<HTMLDivElement>({ id: 'second' })
       const ctx = renderHook(useScrollSpyContext, {
         wrapper: ScrollSpyProvider,
         actions: [
@@ -141,8 +141,8 @@ describe('ui/admin/settings/shell/useSettingsScrollSpy — default (no provider)
   it('useScrollSpyContext returns the documented no-op defaults', () => {
     const ctx = renderHook(useScrollSpyContext)
     expect(ctx.currentSection).toBeNull()
-    expect(() => ctx.updateSection('a', unsafeCast<HTMLDivElement>({}))).not.toThrow()
-    expect(() => ctx.updateNav('a', unsafeCast<HTMLElement>({}))).not.toThrow()
+    expect(() => ctx.updateSection('a', testFixture<HTMLDivElement>({}))).not.toThrow()
+    expect(() => ctx.updateNav('a', testFixture<HTMLElement>({}))).not.toThrow()
     expect(() => ctx.scrollToSection('a')).not.toThrow()
   })
 

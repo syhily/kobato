@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createStubKobato, STUB_BOOTSTRAP, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
@@ -28,7 +28,7 @@ async function invoke(request: Request, noAdmin: boolean) {
 describe('root loader install gate', () => {
   it('keeps answering the 303 to /admin/setup for a plain request without Sec-Fetch-Dest', async () => {
     const { outcome } = await invoke(requestWithDest('/', null), true)
-    const thrown = unsafeCast<Response>(outcome.thrown)
+    const thrown = testFixture<Response>(outcome.thrown)
     expect(thrown).toBeInstanceOf(Response)
     expect(thrown.status).toBe(303)
     expect(thrown.headers.get('Location')).toBe('/admin/setup')
@@ -36,7 +36,7 @@ describe('root loader install gate', () => {
 
   it('keeps answering the 303 for a document navigation', async () => {
     const { outcome } = await invoke(requestWithDest('/', 'document'), true)
-    const thrown = unsafeCast<Response>(outcome.thrown)
+    const thrown = testFixture<Response>(outcome.thrown)
     expect(thrown.status).toBe(303)
     expect(thrown.headers.get('Location')).toBe('/admin/setup')
   })

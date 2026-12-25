@@ -1,6 +1,6 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ import { ImagesView } from '@/ui/images/ImagesView'
 const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: { pages: unsafeCast<{ images: AdminImageDto[]; total: number; hasMore: boolean }[]>([]) },
+  data: { pages: testFixture<{ images: AdminImageDto[]; total: number; hasMore: boolean }[]>([]) },
   isLoading: false,
   isPending: false,
   isFetching: false,
@@ -60,7 +60,7 @@ const controller = vi.hoisted<ControllerShape>(() => ({
 
 const imagesReducerMod = await import('@/ui/images/use-images-reducer')
 vi.spyOn(imagesReducerMod, 'useImagesReducer').mockImplementation(
-  unsafeCast<typeof imagesReducerMod.useImagesReducer>(() => controller),
+  testFixture<typeof imagesReducerMod.useImagesReducer>(() => controller),
 )
 
 afterAll(() => {

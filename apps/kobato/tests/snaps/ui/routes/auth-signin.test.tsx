@@ -5,7 +5,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   startRegistration: vi.fn(),
 }))
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 
@@ -20,10 +20,10 @@ const AdminLayoutRoute = asRoute(AdminLayoutRouteRaw)
 const baseLoader = {
   redirectTo: '/',
   action: 'login' as const,
-  tokenError: unsafeCast<string | null>(null),
-  resetToken: unsafeCast<string | null>(null),
-  magicToken: unsafeCast<string | null>(null),
-  authError: unsafeCast<string | null>(null),
+  tokenError: testFixture<string | null>(null),
+  resetToken: testFixture<string | null>(null),
+  magicToken: testFixture<string | null>(null),
+  authError: testFixture<string | null>(null),
   csrfToken: 'csrf-test',
 }
 
@@ -44,7 +44,7 @@ describe('routes/auth/signin — Component SSR branches', () => {
           <LoginRoute
             loaderData={{
               ...baseLoader,
-              action: unsafeCast<undefined>('login'),
+              action: testFixture<undefined>('login'),
             }}
           />,
           '/signin',

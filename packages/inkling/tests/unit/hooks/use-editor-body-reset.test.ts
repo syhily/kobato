@@ -1,7 +1,7 @@
 import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schema'
 import type { SerializedEditorState } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { EDITOR_BASE_NODES } from '@kobato/document/nodes/base-nodes'
 import { useEditorBodyReset } from '@kobato/inkling/hooks/use-editor-body-reset'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -9,7 +9,7 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 function commentBody(text: string): CommentEditorState {
-  return unsafeCast<CommentEditorState>({
+  return testFixture<CommentEditorState>({
     root: {
       type: 'root',
       version: 1,
@@ -42,7 +42,7 @@ function makeEditor() {
 type EditorJson = { root: { children: Array<{ children?: Array<{ text?: string }> }> } }
 
 function editorText(editor: ReturnType<typeof makeEditor>): string {
-  const json = unsafeCast<EditorJson>(editor.getEditorState().toJSON())
+  const json = testFixture<EditorJson>(editor.getEditorState().toJSON())
   return json.root.children[0]?.children?.[0]?.text ?? ''
 }
 
@@ -115,7 +115,7 @@ describe('useEditorBodyReset', () => {
 
     const update = commentBody('typed')
     act(() => {
-      result.current.handleChange(unsafeCast<SerializedEditorState>(update))
+      result.current.handleChange(testFixture<SerializedEditorState>(update))
     })
     expect(second).toHaveBeenCalledWith(update)
     expect(first).not.toHaveBeenCalled()
@@ -124,7 +124,7 @@ describe('useEditorBodyReset', () => {
   it('applies prepareSeed to the mount snapshot and to every reseed', () => {
     const editor = makeEditor()
     const onBodyChange = vi.fn()
-    const BROKEN = unsafeCast<CommentEditorState>({ root: { type: 'root', version: 1 } })
+    const BROKEN = testFixture<CommentEditorState>({ root: { type: 'root', version: 1 } })
     const SAFE = commentBody('safe')
     const prepareSeed = (body: CommentEditorState) => (body === BROKEN ? SAFE : body)
 

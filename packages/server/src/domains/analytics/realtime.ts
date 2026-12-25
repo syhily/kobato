@@ -41,8 +41,8 @@ export function realtimeEventBatches(
         try {
           const rows = await queryRealtimeTail(reader(), lastSeen)
           if (rows.length > 0) {
-            const ordered = rows.map((_, index) => rows[rows.length - index - 1]!)
-            lastSeen = new Date(ordered[ordered.length - 1]!.ts)
+            const ordered = rows.map((_, index) => rows[rows.length - index - 1])
+            lastSeen = new Date(ordered[ordered.length - 1].ts)
             yield ordered
           }
         } catch (error) {

@@ -65,7 +65,7 @@ describe('snapshot: PendingModerationPanel', () => {
   it('renders pending rows with approve/reject actions', () => {
     const initial = makeDashboard([approvalItem, deletionItem])
     const html = stableHtml(
-      renderInRouter(<PendingModerationPanel initial={initial} emptyStateLineId={EMPTY_STATE_LINE_IDS[0]!} />),
+      renderInRouter(<PendingModerationPanel initial={initial} emptyStateLineId={EMPTY_STATE_LINE_IDS[0]} />),
     )
     expect(html).toContain('待审评论')
     expect(html).toContain('等待审核与作者删除申请合并展示')

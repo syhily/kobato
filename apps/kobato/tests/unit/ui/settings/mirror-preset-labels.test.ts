@@ -3,7 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
 
@@ -121,12 +121,12 @@ describe('Gravatar mirror presets — catalog labels', () => {
     expect(GRAVATAR_MIRROR_PRESETS).toHaveLength(Object.keys(EXPECTED).length)
   })
 
-  it.each(GRAVATAR_MIRROR_PRESETS.map((preset) => unsafeCast<UiMessageId>(preset.labelKey)))(
+  it.each(GRAVATAR_MIRROR_PRESETS.map((preset) => testFixture<UiMessageId>(preset.labelKey)))(
     '%s resolves in every locale without leaking the key',
     (labelKey) => {
       for (const locale of SUPPORTED_LOCALES) {
         const label = createServerTranslator(locale).format(labelKey)
-        expect(label).toBe(EXPECTED[labelKey]![locale])
+        expect(label).toBe(EXPECTED[labelKey][locale])
         expect(label).not.toContain('mirrorPreset.')
       }
     },

@@ -11,10 +11,10 @@ beforeEach(() => {
   resetLogSink()
   root.level = 'debug'
   stdoutLines = []
-  stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(((chunk: unknown) => {
+  stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation((chunk: unknown) => {
     stdoutLines.push(String(chunk))
     return true
-  }) as typeof process.stdout.write)
+  })
 })
 
 afterEach(() => {

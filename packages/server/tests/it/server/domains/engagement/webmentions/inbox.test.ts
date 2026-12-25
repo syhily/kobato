@@ -1,6 +1,6 @@
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   listWebmentionInbox,
   markWebmentionInboxRetry,
@@ -34,7 +34,7 @@ async function seedLivePost(slug: string): Promise<number> {
     .insert(post)
     .values({ slug, title: 'Mentioned Post', published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function enqueue(source = SOURCE, target = TARGET): Promise<void> {
@@ -44,7 +44,7 @@ async function enqueue(source = SOURCE, target = TARGET): Promise<void> {
 beforeEach(async () => {
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   vi.mocked(sendNewWebmention).mockClear()
 })
@@ -54,16 +54,16 @@ describe('integration / upsertWebmentionInbox (queue dedup)', () => {
     await enqueue()
     const [first] = await listWebmentionInbox(db)
     const retryAt = new Date(Date.now() + 60_000)
-    await markWebmentionInboxRetry(db, first!.id, 2, retryAt, 'boom')
+    await markWebmentionInboxRetry(db, first.id, 2, retryAt, 'boom')
 
     await enqueue()
 
     const rows = await listWebmentionInbox(db)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.id).toBe(first!.id)
-    expect(rows[0]!.attempts).toBe(2)
-    expect(rows[0]!.nextRetryAt?.getTime()).toBe(retryAt.getTime())
-    expect(rows[0]!.lastError).toBe('boom')
+    expect(rows[0].id).toBe(first.id)
+    expect(rows[0].attempts).toBe(2)
+    expect(rows[0].nextRetryAt?.getTime()).toBe(retryAt.getTime())
+    expect(rows[0].lastError).toBe('boom')
   })
 })
 
@@ -78,11 +78,11 @@ describe('integration / webmention inbox worker', () => {
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('pending')
-    expect(rows[0]!.type).toBe('mention')
-    expect(rows[0]!.verificationStatus).toBe('verified')
-    expect(rows[0]!.verifyFailStreak).toBe(0)
-    expect(rows[0]!.sourceUrl).toBe(SOURCE)
+    expect(rows[0].status).toBe('pending')
+    expect(rows[0].type).toBe('mention')
+    expect(rows[0].verificationStatus).toBe('verified')
+    expect(rows[0].verifyFailStreak).toBe(0)
+    expect(rows[0].sourceUrl).toBe(SOURCE)
     expect(vi.mocked(sendNewWebmention)).toHaveBeenCalledTimes(1)
   })
 
@@ -96,9 +96,9 @@ describe('integration / webmention inbox worker', () => {
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.status).toBe('pending')
-    expect(rows[0]!.verificationStatus).toBe('failed')
-    expect(rows[0]!.lastError).toBe('source does not link to target')
+    expect(rows[0].status).toBe('pending')
+    expect(rows[0].verificationStatus).toBe('failed')
+    expect(rows[0].lastError).toBe('source does not link to target')
     expect(vi.mocked(sendNewWebmention)).not.toHaveBeenCalled()
   })
 
@@ -115,8 +115,8 @@ describe('integration / webmention inbox worker', () => {
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.verificationStatus).toBe('failed')
-    expect(rows[0]!.lastError).toBe('source document is not HTML')
+    expect(rows[0].verificationStatus).toBe('failed')
+    expect(rows[0].lastError).toBe('source document is not HTML')
     expect(vi.mocked(sendNewWebmention)).not.toHaveBeenCalled()
   })
 
@@ -130,8 +130,8 @@ describe('integration / webmention inbox worker', () => {
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const rows = await db.select().from(webmention)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.verificationStatus).toBe('failed')
-    expect(rows[0]!.lastError).toBe('source URL points at a blocked host')
+    expect(rows[0].verificationStatus).toBe('failed')
+    expect(rows[0].lastError).toBe('source URL points at a blocked host')
   })
 
   it('drops the row when the target vanished between enqueue and processing', async () => {
@@ -155,8 +155,8 @@ describe('integration / webmention inbox worker', () => {
     expect(rows).toHaveLength(0)
     const mentions = await db.select().from(webmention)
     expect(mentions).toHaveLength(1)
-    expect(mentions[0]!.verificationStatus).toBe('failed')
-    expect(mentions[0]!.lastError).toBe('source could not be fetched (HTTP 404)')
+    expect(mentions[0].verificationStatus).toBe('failed')
+    expect(mentions[0].lastError).toBe('source could not be fetched (HTTP 404)')
   })
 
   it('backs off a transient failure and records the failure once the attempt budget is spent', async () => {
@@ -170,35 +170,35 @@ describe('integration / webmention inbox worker', () => {
 
     let [row] = await listWebmentionInbox(db)
     expect(row).toBeDefined()
-    expect(row!.attempts).toBe(1)
-    expect(row!.nextRetryAt!.getTime()).toBeGreaterThan(Date.now())
-    expect(row!.lastError).toContain('source could not be fetched')
+    expect(row.attempts).toBe(1)
+    expect(row.nextRetryAt!.getTime()).toBeGreaterThan(Date.now())
+    expect(row.lastError).toContain('source could not be fetched')
 
     mockFetch.enqueue(SOURCE, () => {
       throw new Error('simulated timeout')
     })
     await processWebmentionInboxRow(
       db,
-      row!,
+      row,
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
     )
     const awaited1 = await listWebmentionInbox(db)
     row = awaited1[0]
-    expect(row!.attempts).toBe(2)
+    expect(row.attempts).toBe(2)
 
     mockFetch.enqueue(SOURCE, () => {
       throw new Error('simulated timeout')
     })
     await processWebmentionInboxRow(
       db,
-      row!,
+      row,
       requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
     )
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const mentions = await db.select().from(webmention)
     expect(mentions).toHaveLength(1)
-    expect(mentions[0]!.verificationStatus).toBe('failed')
-    expect(mentions[0]!.lastError).toContain('source could not be fetched')
+    expect(mentions[0].verificationStatus).toBe('failed')
+    expect(mentions[0].lastError).toContain('source could not be fetched')
   })
 
   it('retries a 5xx and succeeds once the source recovers', async () => {
@@ -208,14 +208,14 @@ describe('integration / webmention inbox worker', () => {
 
     await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())
     const awaited2 = await listWebmentionInbox(db)
-    expect(awaited2[0]!.attempts).toBe(1)
+    expect(awaited2[0].attempts).toBe(1)
 
     await enqueue()
     const [queued] = await listWebmentionInbox(db)
     await db
       .update(webmentionInbox)
       .set({ nextRetryAt: new Date(Date.now() - 1000) })
-      .where(eq(webmentionInbox.id, queued!.id))
+      .where(eq(webmentionInbox.id, queued.id))
     mockFetch.enqueue(SOURCE, htmlResponse(linkingHtml('https://example.com/posts/wm-target'), { status: 200 }))
 
     await runWebmentionInboxBatch(db, getBlogSettingsBundleSync())

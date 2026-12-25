@@ -30,7 +30,7 @@ function mentionValues(overrides: Partial<NewWebmention> = {}): NewWebmention {
 
 async function rowOf(id: number) {
   const rows = await db.select().from(webmention).where(eq(webmention.id, id))
-  return rows[0]!
+  return rows[0]
 }
 
 describe('integration / upsertWebmention (re-mention update semantics)', () => {

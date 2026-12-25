@@ -125,7 +125,7 @@ describe('startRouteWarmup', () => {
 
     doc.visibilityState = 'visible'
     expect(visibilityListeners).toHaveLength(1)
-    visibilityListeners[0]!()
+    visibilityListeners[0]()
     expect(doc.removeEventListener).toHaveBeenCalled()
 
     vi.advanceTimersByTime(1000)

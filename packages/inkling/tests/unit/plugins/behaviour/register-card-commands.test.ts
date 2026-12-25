@@ -93,7 +93,7 @@ describe('registerCardCommands', () => {
       cardKey = imageNode.getKey()
     })
 
-    const dispatched = editor.dispatchCommand(DELETE_CARD_COMMAND, { cardKey: cardKey! })
+    const dispatched = editor.dispatchCommand(DELETE_CARD_COMMAND, { cardKey: cardKey })
     expect(dispatched).toBe(true)
 
     editor.getEditorState().read(() => {
@@ -113,7 +113,7 @@ describe('registerCardCommands', () => {
       cardKey = imageNode.getKey()
     })
 
-    const dispatched = editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey! })
+    const dispatched = editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey })
     expect(dispatched).toBe(true)
     expect(store.getState().selectedCardKey).toBe(cardKey)
   })
@@ -131,13 +131,13 @@ describe('registerCardCommands', () => {
     })
 
     await updateEditor(editor, () => {
-      const dispatched = editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey! })
+      const dispatched = editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey })
       expect(dispatched).toBe(true)
     })
     expect(store.getState().selectedCardKey).toBe(cardKey)
 
     await updateEditor(editor, () => {
-      const dispatched = editor.dispatchCommand(DESELECT_CARD_COMMAND, { cardKey: cardKey! })
+      const dispatched = editor.dispatchCommand(DESELECT_CARD_COMMAND, { cardKey: cardKey })
       expect(dispatched).toBe(true)
     })
 
@@ -145,7 +145,7 @@ describe('registerCardCommands', () => {
 
     editor.getEditorState().read(() => {
       const selection = $getSelection()
-      expect($isNodeSelection(selection) && selection.has(cardKey!)).toBe(false)
+      expect($isNodeSelection(selection) && selection.has(cardKey)).toBe(false)
     })
   })
 
@@ -163,17 +163,17 @@ describe('registerCardCommands', () => {
     })
 
     await updateEditor(editor, () => {
-      editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey! })
+      editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey })
     })
 
     await updateEditor(editor, () => {
-      editor.dispatchCommand(DESELECT_CARD_COMMAND, { cardKey: cardKey! })
+      editor.dispatchCommand(DESELECT_CARD_COMMAND, { cardKey: cardKey })
     })
 
     expect(store.getState().selectedCardKey).toBeNull()
 
     editor.getEditorState().read(() => {
-      expect($getNodeByKey(cardKey!)).toBeNull()
+      expect($getNodeByKey(cardKey)).toBeNull()
       const root = $getRoot()
       expect(root.getChildrenSize()).toBe(1)
       expect($isParagraphNode(root.getFirstChild())).toBe(true)
@@ -194,12 +194,12 @@ describe('registerCardCommands', () => {
     })
 
     await updateEditor(editor, () => {
-      editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey! })
+      editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: cardKey })
     })
     expect(store.getState().selectedCardKey).toBe(cardKey)
 
     await updateEditor(editor, () => {
-      editor.dispatchCommand(DESELECT_CARD_COMMAND, { cardKey: cardKey! })
+      editor.dispatchCommand(DESELECT_CARD_COMMAND, { cardKey: cardKey })
     })
 
     await updateEditor(editor, () => {

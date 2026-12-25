@@ -1,6 +1,6 @@
 import type { NodeKey } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import useFloatingPanel from '@kobato/inkling/hooks/useFloatingPanel'
 import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { act, render, screen } from '@testing-library/react'
@@ -33,7 +33,7 @@ class MockResizeObserver {
   }
 
   emit(width: number) {
-    const entry = unsafeCast<ResizeObserverEntry>({
+    const entry = testFixture<ResizeObserverEntry>({
       target: this.targets[0],
       contentBoxSize: [{ inlineSize: width, blockSize: 0 }],
     })
@@ -94,7 +94,7 @@ describe('useFloatingPanel', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     setWindowSize(1024, 768)
-    globalThis.ResizeObserver = unsafeCast<typeof ResizeObserver>(MockResizeObserver)
+    globalThis.ResizeObserver = testFixture<typeof ResizeObserver>(MockResizeObserver)
     MockResizeObserver.instances.length = 0
 
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {

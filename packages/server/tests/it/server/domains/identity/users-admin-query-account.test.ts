@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
@@ -314,9 +314,9 @@ describe('users/services/admin — updateUserRoleWithGuard', () => {
     const rejected = results.filter((r) => r.status === 'rejected')
     expect(fulfilled).toHaveLength(1)
     expect(rejected).toHaveLength(1)
-    expect(
-      unsafeCast<{ descriptor?: { messageKey?: string } }>((rejected[0] as PromiseRejectedResult).reason).descriptor,
-    ).toMatchObject({ messageKey: 'users.error.cannotDemoteSoleAdmin' })
+    expect(testFixture<{ descriptor?: { messageKey?: string } }>(rejected[0].reason).descriptor).toMatchObject({
+      messageKey: 'users.error.cannotDemoteSoleAdmin',
+    })
     const fetched = await db.select().from(user).where(eq(user.role, 'admin'))
     const adminRows = fetched.filter((u) => u.deletedAt === null)
     expect(adminRows).toHaveLength(1)
@@ -358,9 +358,9 @@ describe('users/services/admin — softDeleteUserWithGuard', () => {
     const rejected = results.filter((r) => r.status === 'rejected')
     expect(fulfilled).toHaveLength(1)
     expect(rejected).toHaveLength(1)
-    expect(
-      unsafeCast<{ descriptor?: { messageKey?: string } }>((rejected[0] as PromiseRejectedResult).reason).descriptor,
-    ).toMatchObject({ messageKey: 'users.error.cannotDeleteSoleAdmin' })
+    expect(testFixture<{ descriptor?: { messageKey?: string } }>(rejected[0].reason).descriptor).toMatchObject({
+      messageKey: 'users.error.cannotDeleteSoleAdmin',
+    })
     const fetched = await db.select().from(user).where(eq(user.role, 'admin'))
     const adminRows = fetched.filter((u) => u.deletedAt === null)
     expect(adminRows).toHaveLength(1)
@@ -393,7 +393,7 @@ describe('users/services/admin — restoreUser', () => {
     const u = await seedUser({ name: 'Del', email: 'restore@example.com', deletedAt: new Date() })
     await admin.restoreUser(db, u.id)
     const rows = await db.select({ deletedAt: user.deletedAt }).from(user).where(eq(user.id, u.id))
-    expect(rows[0]!.deletedAt).toBeNull()
+    expect(rows[0].deletedAt).toBeNull()
   })
 
   it('throws NOT_FOUND for an unknown target', async () => {
@@ -617,10 +617,10 @@ describe('users/services/account — updateAccountPassword', () => {
 
     expect(await db.select().from(passkeyCredential).where(eq(passkeyCredential.userId, u.id))).toHaveLength(0)
     const rows = await db.select({ loginMethod: user.loginMethod }).from(user).where(eq(user.id, u.id))
-    expect(rows[0]!.loginMethod).toBe('password')
+    expect(rows[0].loginMethod).toBe('password')
 
     expect(await db.select().from(passkeyCredential).where(eq(passkeyCredential.userId, other.id))).toHaveLength(1)
     const otherRows = await db.select({ loginMethod: user.loginMethod }).from(user).where(eq(user.id, other.id))
-    expect(otherRows[0]!.loginMethod).toBe('passkey')
+    expect(otherRows[0].loginMethod).toBe('passkey')
   })
 })

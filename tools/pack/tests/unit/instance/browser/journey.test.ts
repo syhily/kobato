@@ -1,7 +1,7 @@
 import type { BrowserEnv } from '@kobato/pack/instance/client/browser-env'
 import type { APIRequestContext, BrowserContext } from '@playwright/test'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { signInAdmin } from '@kobato/pack/instance/browser/journey'
 import { describe, expect, it } from 'vitest'
 
@@ -42,7 +42,7 @@ function stubContextOf(
       return { ok: () => true, status: () => 200, json: async () => body }
     },
   }
-  const context = unsafeCast<BrowserContext>({ request: unsafeCast<APIRequestContext>(request) })
+  const context = testFixture<BrowserContext>({ request: testFixture<APIRequestContext>(request) })
   return { context, posts }
 }
 
@@ -56,11 +56,11 @@ describe('instance/browser/journey — signInAdmin', () => {
     await expect(signInAdmin(context, ENV)).resolves.toBeUndefined()
 
     expect(posts.map((post) => post.url)).toEqual(['/rpc/public/content/bootstrap', '/rpc/account/auth/login'])
-    expect(posts[0]!.data).toEqual({ json: {} })
-    expect(posts[1]!.data).toEqual({
+    expect(posts[0].data).toEqual({ json: {} })
+    expect(posts[1].data).toEqual({
       json: { email: ENV.adminEmail, password: ENV.adminPassword, redirectTo: '/admin' },
     })
-    expect(posts[1]!.headers['x-csrf-token']).toBe('a'.repeat(64))
+    expect(posts[1].headers['x-csrf-token']).toBe('a'.repeat(64))
   })
 
   it('rejects a bare flow outside the oRPC envelope', async () => {

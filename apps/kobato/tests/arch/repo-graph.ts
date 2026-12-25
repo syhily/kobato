@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { MONOREPO_WALK_IGNORE_DIRS, WORKSPACE_WALK_IGNORE_DIRS, walkFiles } from '@tests/arch/repo-files'
 import { existsSync, readFileSync } from 'node:fs'
@@ -55,16 +55,16 @@ function collectWorkspacePackages(root: string): WorkspacePackage[] {
     .flatMap((tree) => walkFiles(join(root, tree), { extensions: null, ignore: WORKSPACE_WALK_IGNORE_DIRS }))
     .filter((file) => file.endsWith('/package.json'))
     .map((file) => {
-      const manifest = unsafeCast<{ name: string }>(JSON.parse(readFileSync(resolve(REPO_ROOT, file), 'utf8')))
+      const manifest = testFixture<{ name: string }>(JSON.parse(readFileSync(resolve(REPO_ROOT, file), 'utf8')))
       return { name: manifest.name, dir: toRootRelative(root, file).slice(0, -'/package.json'.length) }
     })
     .sort((a, b) => a.dir.localeCompare(b.dir))
 }
 
 function canonicalCycle(loop: string[]): string[] {
-  const start = loop.indexOf([...loop].sort()[0]!)
+  const start = loop.indexOf([...loop].sort()[0])
   const rotated = loop.slice(start).concat(loop.slice(0, start))
-  rotated.push(rotated[0]!)
+  rotated.push(rotated[0])
   return rotated
 }
 
@@ -78,7 +78,7 @@ export function createWorkspaceModel(root: string): WorkspaceModel {
     if (cached !== undefined) {
       return cached
     }
-    const manifest = unsafeCast<PackageManifest>(JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')))
+    const manifest = testFixture<PackageManifest>(JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')))
     manifests.set(dir, manifest)
     return manifest
   }
@@ -167,7 +167,7 @@ export function createWorkspaceModel(root: string): WorkspaceModel {
     cssImportSpecifiers: (source) => {
       const specifiers: string[] = []
       for (const match of source.matchAll(/@import\s+['"]([^'"]+)['"]/g)) {
-        specifiers.push(match[1]!)
+        specifiers.push(match[1])
       }
       return specifiers
     },

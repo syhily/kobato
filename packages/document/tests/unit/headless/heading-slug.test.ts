@@ -1,5 +1,3 @@
-import type { SerializedEditorState } from '@kobato/document/headless/index'
-
 import { toSlug } from '@kobato/api/floor/utils/slug'
 import { collectLexicalHeadings } from '@kobato/document/headless/collect'
 import { createHeadingIdTracker as createHeadingSlugTracker, lexicalStateToHtml } from '@kobato/document/headless/index'
@@ -21,13 +19,13 @@ const HEADING_TEXTS = [
 const TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h2', 'h2', 'h2'] as const
 
 function headingState() {
-  return lexicalBodyWith(HEADING_TEXTS.map((text, i) => lexicalHeading(TAGS[i]!, text)))
+  return lexicalBodyWith(HEADING_TEXTS.map((text, i) => lexicalHeading(TAGS[i], text)))
 }
 
 function extractHeadingIds(html: string): { depth: number; id: string }[] {
   const out: { depth: number; id: string }[] = []
   for (const match of html.matchAll(/<h([1-6]) id="([^"]*)">/g)) {
-    out.push({ depth: Number(match[1]), id: match[2]! })
+    out.push({ depth: Number(match[1]), id: match[2] })
   }
   return out
 }
@@ -39,7 +37,7 @@ function expectedIds(toSlugText: (text: string) => string): string[] {
 
 describe('lexical/heading-slug — save-time slugs vs inkling export ids', () => {
   it('the shared slug engine matches the export id for every heading, duplicates included', async () => {
-    const html = await lexicalStateToHtml(headingState() as SerializedEditorState, {
+    const html = await lexicalStateToHtml(headingState(), {
       onError: (error) => {
         throw error
       },
@@ -47,7 +45,7 @@ describe('lexical/heading-slug — save-time slugs vs inkling export ids', () =>
 
     const expected = expectedIds(toSlug)
     expect(extractHeadingIds(html)).toEqual(
-      HEADING_TEXTS.map((text, i) => ({ depth: Number(TAGS[i]![1]), id: expected[i]! })),
+      HEADING_TEXTS.map((text, i) => ({ depth: Number(TAGS[i][1]), id: expected[i] })),
     )
     expect(extractHeadingIds(html).map((heading) => heading.id)).toEqual([
       'hello-world',
@@ -63,7 +61,7 @@ describe('lexical/heading-slug — save-time slugs vs inkling export ids', () =>
   })
 
   it('collectLexicalHeadings carries exactly the exported ids of the non-empty headings', async () => {
-    const html = await lexicalStateToHtml(headingState() as SerializedEditorState, {
+    const html = await lexicalStateToHtml(headingState(), {
       onError: (error) => {
         throw error
       },
@@ -87,7 +85,7 @@ describe('lexical/heading-slug — save-time slugs vs inkling export ids', () =>
     const romanised: Record<string, string> = { '你好 世界': 'ni hao shi jie', Repeat: 'chong fu', repeat: 'chong fu' }
     const derive = (text: string): string => toSlug(romanised[text] ?? text)
 
-    const html = await lexicalStateToHtml(headingState() as SerializedEditorState, {
+    const html = await lexicalStateToHtml(headingState(), {
       onError: (error) => {
         throw error
       },

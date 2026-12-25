@@ -25,7 +25,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(slug: string, title?: string): Promise<number> {
@@ -39,7 +39,7 @@ async function seedPost(slug: string, title?: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
@@ -57,7 +57,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 describe('services/comments/loader — loadComments', () => {

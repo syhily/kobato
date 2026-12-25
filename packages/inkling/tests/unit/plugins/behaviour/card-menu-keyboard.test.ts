@@ -1,7 +1,7 @@
 import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { AnyLexicalCommand } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   registerMenuArrowsClose,
   registerMenuKeyboardNavigation,
@@ -67,7 +67,7 @@ describe('registerMenuKeyboardNavigation', () => {
     const item: ResolvedMenuItem = {
       ...ITEM,
       label: 'Image',
-      insertCommand: unsafeCast<AnyLexicalCommand>({ type: 'insert-image' }),
+      insertCommand: testFixture<AnyLexicalCommand>({ type: 'insert-image' }),
     }
     ports.selectedItem.mockReturnValue(item)
     teardown = registerMenuKeyboardNavigation(editor, ports)

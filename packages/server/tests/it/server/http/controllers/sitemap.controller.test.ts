@@ -24,9 +24,9 @@ async function seedPublishedPost(slug: string): Promise<void> {
     .returning({ id: postTable.id })
   const [revision] = await db
     .insert(contentTable)
-    .values({ type: 'post', ownerId: meta!.id, revisionNo: 1, status: 'published', body: [] })
+    .values({ type: 'post', ownerId: meta.id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revision!.id }).where(eq(postTable.id, meta!.id))
+  await db.update(postTable).set({ publishedRevisionId: revision.id }).where(eq(postTable.id, meta.id))
 }
 
 function callSitemap(ifNoneMatch?: string): Promise<Response> {

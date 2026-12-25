@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 // @vitest-environment happy-dom
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -27,7 +27,7 @@ const EXPECTED = {
 
 async function clearTitleAndReadError(locale: keyof typeof EXPECTED): Promise<string> {
   renderForm(locale)
-  const input = unsafeCast<HTMLInputElement | null>(document.getElementById('general-title'))
+  const input = testFixture<HTMLInputElement | null>(document.getElementById('general-title'))
   expect(input).not.toBeNull()
   fireEvent.change(input!, { target: { value: '' } })
   await screen.findAllByText(EXPECTED[locale])

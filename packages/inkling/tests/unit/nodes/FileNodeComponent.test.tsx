@@ -1,7 +1,7 @@
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { type FileNodeInstance, $createFileNode } from '@kobato/document/nodes/FileNode'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
@@ -47,7 +47,7 @@ async function mountFileCard({ dataset = {}, upload, cardConfig, selected = true
 
 function readTriggerFileDialog(kit: ComposerKit, nodeKey: NodeKey) {
   return kit.editor.getEditorState().read(() => {
-    const node = unsafeCast<FileNodeInstance | null>($getNodeByKey(nodeKey))
+    const node = testFixture<FileNodeInstance | null>($getNodeByKey(nodeKey))
     return node?.__triggerFileDialog
   })
 }

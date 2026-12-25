@@ -63,9 +63,9 @@ async function seedLivePost(slug: string, overrides: { summary?: string } = {}):
     .returning({ id: postTable.id })
   const revisions = await db
     .insert(contentTable)
-    .values({ type: 'post', ownerId: rows[0]!.id, revisionNo: 1, status: 'published', body: [] })
+    .values({ type: 'post', ownerId: rows[0].id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, rows[0]!.id))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, rows[0].id))
 }
 
 async function seedLivePage(slug: string): Promise<void> {
@@ -83,9 +83,9 @@ async function seedLivePage(slug: string): Promise<void> {
     .returning({ id: pageTable.id })
   const revisions = await db
     .insert(contentTable)
-    .values({ type: 'page', ownerId: rows[0]!.id, revisionNo: 1, status: 'published', body: [] })
+    .values({ type: 'page', ownerId: rows[0].id, revisionNo: 1, status: 'published', body: [] })
     .returning({ id: contentTable.id })
-  await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, rows[0]!.id))
+  await db.update(pageTable).set({ publishedRevisionId: revisions[0].id }).where(eq(pageTable.id, rows[0].id))
 }
 
 beforeEach(async () => {
@@ -107,7 +107,7 @@ async function seedImage(overrides: Partial<typeof imageTable.$inferInsert> = {}
       ...overrides,
     })
     .returning({ id: imageTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 describe('imageRouter.resolveThumbhash', () => {
@@ -298,7 +298,7 @@ describe('plain HTTP calendar images', () => {
     ['1969', '0617'],
     ['2101', '0617'],
   ])('answers 404 for the malformed date %s/%s', async (year, time) => {
-    const res = await getOg(calendarPath(year!, time!, 'light'))
+    const res = await getOg(calendarPath(year, time, 'light'))
     expect(res.status).toBe(404)
   })
 

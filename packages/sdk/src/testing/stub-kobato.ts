@@ -124,7 +124,7 @@ function buildStubRpcHandler(routes: Partial<Record<StubRoute, StubHandler>>, ca
       node[segment] = nextNode
       node = nextNode
     }
-    node[segments[segments.length - 1]!] = os.$context<StubRequestContext>().handler(async ({ input, context }) => {
+    node[segments[segments.length - 1]] = os.$context<StubRequestContext>().handler(async ({ input, context }) => {
       const inputRecord = isRecord(input) ? input : {}
       calls.push({ path, input: input === undefined ? undefined : inputRecord })
       return handle(inputRecord, context)

@@ -63,12 +63,12 @@ async function seedComment(body: string, content = '<p>hello</p>'): Promise<numb
     .insert(comment)
     .values({ type: 'post', ownerId: 1, userId: 1, body, content, rid: 0, rootId: 0, isPending: false })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function readBody(id: number): Promise<{ body: string; content: string | null }> {
   const rows = await db.select({ body: comment.body, content: comment.content }).from(comment).where(eq(comment.id, id))
-  return rows[0]!
+  return rows[0]
 }
 
 beforeEach(async () => {

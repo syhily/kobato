@@ -1,6 +1,6 @@
 import type { CommentAndUser, CommentItem } from '@kobato/server/domains/engagement/comments/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   asAdminCommentsWire,
   asCommentItemsWire,
@@ -117,7 +117,7 @@ describe('asCommentItemWire', () => {
   })
 
   it('idempotent against pre-converted string input', () => {
-    const pre = makeRow({ id: unsafeCast<number>('7') })
+    const pre = makeRow({ id: testFixture<number>('7') })
     const wire = asCommentItemWire(pre)
     expect(wire.id).toBe('7')
   })

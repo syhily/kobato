@@ -3,7 +3,7 @@ import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/
 import type { ReactNode } from 'react'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { assertString } from '@kobato/server/tests/utils/assert'
@@ -928,7 +928,7 @@ const CASES: Case[] = [
 describe('server email messages — four locales', () => {
   it('covers every email.* key in the server catalog', () => {
     const tableKeys = new Set(CASES.map((entry) => entry.key))
-    const catalogKeys = unsafeCast<ServerMessageId[]>(Object.keys(serverMessagesEnUS)).filter((key) =>
+    const catalogKeys = testFixture<ServerMessageId[]>(Object.keys(serverMessagesEnUS)).filter((key) =>
       key.startsWith('email.'),
     )
     expect(catalogKeys.filter((key) => !tableKeys.has(key))).toEqual([])

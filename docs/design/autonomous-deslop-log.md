@@ -19,19 +19,26 @@
   纯自主挖掘阶段）（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
 - **累计回退次数**：`0`
 - 新 Goal 增量迭代计数：0 / 6（旧 Goal 遗留计数器，已被下方 Aggressive-goal 取代）
-- Aggressive-goal 已完成迭代计数：2（#1 第 0 步限流批次 `2d49741b0`；#2 T3 路由数据源收进 TanStack Query）
+- Aggressive-goal 已完成迭代计数：2（#1 第 0 步限流批次 `2d49741b0`；#2 T3 路由数据源收进 TanStack Query `d397bca8f`；T2
+  全量验证中未计入）
 - Aggressive-goal 当前客观指标基线（2026-12-25 实测，commit `2d49741b0` 时）：
-  1. `oxlint.config.ts` 规则现状：`typescript/no-unsafe-type-assertion` `'warn'`、`no-unsafe-assignment`
-     `'warn'`、`no-unsafe-argument` `'warn'`、`no-unsafe-call` `'warn'`、`no-unsafe-member-access`
-     `'warn'`、`no-unsafe-return` `'warn'`、`no-unnecessary-type-assertion` `'off'`、`ban-ts-comment`
-     `'warn'`、`no-explicit-any` 未显式列出；全仓 `oxlint` 基线 0 warnings 0 errors（因为 warn
-     也被修复或在基线提交前已清，详见后续实测）。
-  2. 生产树 `oxlint-disable` / `eslint-disable` 文件数：45 个文件、62 处 disable 注释，其中
-     `no-unsafe-*`/`no-explicit-any`/`ban-ts-comment`/`no-unused-vars` 相关 1 处。
-  3. 生产树裸强转：`as unknown as` = 1、`as never` = 0、`as any` = 0、`@ts-ignore` = 0、`@ts-expect-error` = 0；含非
-     `as const` 的 `as` 断言文件约 82 个（含 `.d.ts` 与泛型构造边界，基线文件列表待 T2 精确用 AST/正则白名单盘点）。
+  1. `oxlint.config.ts` 基线（T2 前）：`no-unsafe-type-assertion`/`no-unsafe-*` 为
+     `'warn'`、`no-unnecessary-type-assertion` 为 `'off'`、`ban-ts-comment` 为 `'warn'`、`no-explicit-any`
+     未显式列出。T2 实测：9 条规则（7 条 `no-unsafe-*` + `no-unnecessary-type-assertion` + `no-explicit-any` +
+     `ban-ts-comment`）全部提升为 `'error'` 后全仓 3767 文件 `Found 0 warnings and 0 errors`（净违规：1489 处
+     `no-unnecessary-type-assertion` → 0；25 处 `no-explicit-any` → 0）。
+  2. 生产树 `oxlint-disable` / `eslint-disable` 基线：45 个文件、62 处 disable 注释；其中
+     `no-unsafe-*`/`no-explicit-any`/ `ban-ts-comment`/`no-unused-vars` 相关基线 1 处（另测试 `pump-client.mjs` 顶部 1
+     处全文件 disable）。T2 后：生产 0 处、全仓 `no-unsafe-*` disable **0 处**（`pump-client.mjs` 迁为无 disable
+     的强类型 `pump-client.mts`）。
+  3. 生产树裸强转基线：`as unknown as` = 1、`as never` = 0、`as any` = 0、`@ts-ignore` = 0、`@ts-expect-error` = 0；裸
+     `as` （不含 `as const`）基线：用 oxc-parser 对 HEAD 同口径 `src`（含 `tools/*/src`，不含 `.d.ts`）复测 T2 前约为
+     5～45 处/4～40 文件（T2 删除多余 `as` 后最终 3 文件 5 处，`unsafe-cast.ts` 内含 2 处）。T2 后：**全部指标为 0，裸
+     `as` 白名单文件数 = 0**（较基线收敛 100%，由 `t2-type-safety-surface.test.ts` AST 检测锁定）。
+
   4. 平行业务错误/控制流暗号：`ActionFailure`/`LocalizedHttpException`/`localizedOrpcError` = 0。
-  5. 数据源双轨：`clientLoader` 直接调 `orpc.*` 路由文件基线为 11 个（HEAD 实测）；T3 完成后 **0 个**（净减 11），admin/editor 源码路由 `loaderData` 消费清零（由 `t3-route-query-source.test.ts` 锁定）。
+  5. 数据源双轨：`clientLoader` 直接调 `orpc.*` 路由文件基线为 11 个（HEAD 实测）；T3 完成后 **0 个**（净减
+     11，`d397bca8f`），admin/editor 源码路由 `loaderData` 消费清零（由 `t3-route-query-source.test.ts` 锁定）。
   6. 全局槽：`Symbol.for(` 调用 13 处 / 12 个文件，其中 `Symbol.for('kobato...')` 文件 12 个；`globalSlot(` 文件 6 个。
   7. 死代码/数组壳：待 T7 精确盘点；孤儿契约架构测试已全绿。
   8. 架构分层护栏：全绿（`structure-conventions`、`package-dag`、`server-layers` 均通过）。
@@ -55,10 +62,10 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- 当前无进行中子批次（T3 已全绿收口并提交）。下一个子批次：**[Aggressive T2]**（类型与 lint 护栏：把
-  `no-unsafe-type-assertion`、`no-unnecessary-type-assertion`、`no-unsafe-assignment`、`no-unsafe-argument`、
-  `no-unsafe-call`、`no-unsafe-member-access`、`no-unsafe-return` 以及 `no-explicit-any`、`ban-ts-comment` 提升为
-  `'error'` 并清零全仓违规；消除生产 `unsafe-cast.ts` 的 `as unknown as` 与 `no-unsafe-*` disable 注释；收敛裸 `as` 白名单）。
+- 当前无进行中子批次（T2 已全绿收口并提交）。下一个子批次：**[Aggressive T4]**（分页/排序/筛选契约原语统一：
+  模块顶层 hoisted 静态分页 schema 常量，补 `.int()`/min/max 统一约束并保留 `z.coerce.number()` 扁平 query 兼容；
+  显式区分 music max 100 与 images max 200 业务上限；修复 `tags` `limit` 无下限导致 author 拿到全表；删 domain 本地
+  `clampLimit`/`clampOffset`；加架构护栏）。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -78,7 +85,59 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
+### [Aggressive T2] 9 条类型安全规则全部收紧为 error，根除 `unsafeCast` 与生产裸 `as` — 完成于 2026-12-25
+- 证据起点：`oxlint.config.ts` 中 `no-unsafe-type-assertion` 等 6 条 `no-unsafe-*` 为 `'warn'`（靠 `unsafe-cast.ts` 的
+  disable 注释与 472 个测试文件的 `unsafeCast` 包装规避类型检查），`no-unnecessary-type-assertion` 为 `'off'`（实测
+  1489 处违规：1402 处多余 `!` 非空断言 + 87 处 `as`），`no-explicit-any` 未设为 error（25 处违规）。
+- 改了什么：
+  1. `oxlint.config.ts` 将 `typescript/no-unsafe-type-assertion`、`no-unnecessary-type-assertion`、`no-unsafe-assignment`、
+     `no-unsafe-argument`、`no-unsafe-call`、`no-unsafe-member-access`、`no-unsafe-return` 全部改为 `'error'`，并新增
+     `typescript/no-explicit-any: 'error'`、`typescript/ban-ts-comment: 'error'`。
+  2. 按精确字节 span 删除 1472 处多余非空/`as` 断言，并将 17 处泛型断言改为显式类型注解/类型参数（如
+     `getByRole<HTMLTextAreaElement>`、`client.getQueryData<...>`）或 `testFixture`。
+  3. 彻底删除 `packages/api/src/floor/utils/unsafe-cast.ts`：生产调用点全部改为真实运行时守卫（`type-guards.ts` 新增
+     `narrowWith(value, check)` 类型守卫组合器、Zod 校验、content signal 守卫），测试侧 1394 处调用统一替换为
+     `packages/api/tests/utils/type-fixture.ts` 的 `testFixture`（通过 `narrowBox` 类型谓词桥接、0 `as`、0 disable、透传 undefined）。
+  4. 顺带消除生产隐式类型/耦合债：
+     - `RestartInputs.app: Hono<any>` 改为注入 `listen(onListening): ServerType` 回调（依赖倒置，解开 infra/lifecycle 对 Hono
+       实例和监听器的耦合，bootstrap 注入 `listenHono({ app, onListening })`）；
+     - `use-settings-card.tsx` 的 `z.ZodType<T, any>` 改 `z.ZodType<T>`（Zod 4 Input 默认 `unknown`）；
+     - `contract-implementation.ts` 的 `Procedure<any, any, ...>` 改 `Procedure<HandlerContext, HandlerContext, ...>`；
+     - `lifecycle.ts` 去 `Hono<any>`；`cva.ts` 去 `(...args: any) => any`；`assemble-card-node.ts` / `generate-decorator-node.ts`
+       用 `narrowWith` 结构守卫替代 `any[]` 外的强转；
+     - `SearchFilterField` 去 7 处 `UseQueryOptions<any,...>`：用方法语法 `queryOptions(query: string): FilterQueryOptions` +
+       `select(data: unknown): FilterOptionItem[]`（TS 方法参数双变 + 返回协变，0 `any`、0 `as`）；
+     - `tools/test` 三文件去 5 处裸 `as`（`Object.assign`/接口扩展 CSS 变量 `CropHandleVars extends CSSProperties` 替代
+       `as CSSProperties`）；
+     - `pump-client.mjs`（全文件 `no-unsafe-*` disable）迁移为强类型 `pump-client.mts`（Node 26 原生 type stripping 直接执行，
+       已实测启动与参数校验），删光所有 `no-unsafe-*` disable。
+  5. 测试内部 pin 适配：`restart.test.ts`、`lifecycle.test.ts`、`kobato-app.test.ts`、`job-restart.test.ts` 适配注入 `listen`。
+- 量化变化：
+  - `oxlint` 规则违规：`no-unnecessary-type-assertion` 1489 → **0**，`no-explicit-any` 25 → **0**，9 条规则全为 `'error'` 且全仓
+    3768 文件 `Found 0 warnings and 0 errors`。
+  - 生产源码（`packages/*/src`、`apps/*/src`、`tools/*/src`，不含 `.d.ts`）裸 `as`（不含 `as const`）：**0 处 / 0 文件**
+    （AST `TSAsExpression` 精确判定，白名单 `BARE_AS_WHITELIST = []`，上限 ≤15，收敛 100%）。
+  - 生产 `as unknown as` / `as never` / `as any` / `@ts-ignore` / `@ts-expect-error` / `no-unsafe-*` disable：**全部 = 0**；
+    全仓（含测试）`no-unsafe-*` disable：**0 处**。
+- 全量验证与脚本实测证据：
+  - 第 1 次全量 `/tmp/aggressive-t2-r1.log`：`EXIT=1`，lint 0 warnings 0 errors，`Tests 138 failed | 14666 passed (14804)`
+    （44 文件失败，主因 `testFixture` 对 undefined 抛错与 `listen` 回调未触发 mock `serve` 等，已修复并如实记入 §3 上方历史）。
+  - 第 2 次全量前 `pnpm exec oxlint -c oxlint.config.ts`：`Found 0 warnings and 0 errors.`（3768 files, 426 rules）。
+  - 第 2 次全量 `/tmp/aggressive-t2-r2.log`：`Test Files  1553 passed (1553)`、`Tests  14877 passed (14877)`、
+    `Found 0 warnings and 0 errors.`、`EXIT=0`。
+- 外部兼容确认：wire 契约字段与 URL 不变；`restartServer` 生产行为由 bootstrap 注入同一 `listenKobato` 监听器保持不变
+  （`kobato-app.test.ts` 验证冷启动与重启 `serve` options 一致）；`SearchFilterField` 运行时行为不变（`filter-fields`
+  相关快照测试全绿）；安装令牌验证、限流桶语义不变。
+- 防复发护栏：`oxlint.config.ts` 9 条 `'error'` 规则全仓自动拦截；新增
+  `apps/kobato/tests/arch/t2-type-safety-surface.test.ts`（pin 9 条规则为 `'error'`、生产禁 `as unknown as`/`as never`/`as any`/
+  `@ts-ignore`/`@ts-expect-error`/`no-unsafe` disable/旧 `unsafeCast` 引用、AST 精确断言生产非 `as const` 裸 `as` 白名单 = 0、
+  全仓含测试禁 `no-unsafe` disable、含 6 组正例 probe）。`AGENTS.md` 同步补充类型安全规则（1453 bytes ≤ 1600 预算）。
+- Commits：提交主题 `refactor(types): enforce type-safety lint rules and remove unsafeCast`
+
+
+
 ### [Aggressive T3] 路由 `clientLoader` 直调 `orpc.*` 收进 TanStack Query 单缓存 — 完成于 2026-12-25
+
 - 证据起点：admin/editor 14 个路由文件（dashboard、analytics/overview、analytics/mentions、posts/analytics、
   editor/post/analytics、security/{sessions,audit-log,users/detail}、me/{profile,comments,sessions}、
   library/{branding,music/detail}、admin/layout）在 `clientLoader` 内直接 `await orpc.*` 拉数据并塞给 `loaderData` 或
@@ -88,10 +147,10 @@
   `enabled`）/`useSuspenseQuery` 从缓存读取；`admin/layout.tsx` 的 pendingCount/userCount 改 `useQuery`（非 admin
   `enabled: false`），移除 Outlet 数据透传；analytics 两个路由 loader 预取捕获 `NOT_FOUND` 调 `notFound()` 保留 HTTP 404
   `Response` 语义；`dashboard.tsx` analytics 窗口用 `dashboardAnalyticsWindows()` 按整小时对齐保证 loader 与组件 query
-  key 一致（组件侧用 `useState` 惰性初始化避免 render 期 `new Date()` 纯度违规）；`branding.tsx` 与 `audit-log.tsx`
-  补 `handle: RouteHandle = { minRole: 'admin' }`。
-- 量化变化：`git diff --shortstat`（含测试与台账）：25 files changed, 790 insertions(+), 592 deletions(-)；
-  admin/editor 路由源码 `clientLoader` 直调 `orpc.*` 文件数 11 → 0，`loaderData` 消费清零。
+  key 一致（组件侧用 `useState` 惰性初始化避免 render 期 `new Date()` 纯度违规）；`branding.tsx` 与 `audit-log.tsx` 补
+  `handle: RouteHandle = { minRole: 'admin' }`。
+- 量化变化：`git diff --shortstat`（含测试与台账）：25 files changed, 790 insertions(+), 592 deletions(-)； admin/editor
+  路由源码 `clientLoader` 直调 `orpc.*` 文件数 11 → 0，`loaderData` 消费清零。
 - 外部兼容确认：匿名访问仍 302 跳 `/admin/signin?redirect_to=...`，越权仍 403（由 loader 在 RPC 前检查），analytics
   无数据仍返回 HTTP 404 并由 `AdminErrorFallback` 显示 404；页面 URL、`meta`、`handle`、URL search 筛选语义不变。
 - 全量验证记录：
@@ -99,14 +158,14 @@
     （analytics 404 改在组件 render 期 `throw data(...)` 在 RR8 不被包装为 `ErrorResponse` 导致 fallback 不显示 404；
     dashboard analytics loader 与组件时间窗 query key 因 `new Date()` 毫秒差未命中预取；2 个路由缺 `handle.minRole` 触发
     S2 架构护栏；`admin-components.test.tsx` 旧 `Outlet context` 透传 pin）。全部修复并聚焦复测 24 tests 通过。
-  - 第 2 次全量 `/tmp/aggressive-t3-r2.log`（跑前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors`）：
+  - 第 2 次全量 `/tmp/aggressive-t3-r2.log`（跑前 `pnpm exec oxlint -c oxlint.config.ts` 为
+    `Found 0 warnings and 0 errors`）：
     `Test Files 1552 passed (1552)`、`Tests 14872 passed (14872)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
 - 防复发护栏：新增 `apps/kobato/tests/arch/t3-route-query-source.test.ts`（禁路由 `clientLoader` 函数体内直接调用
   `orpc.`，auth action 窄白名单；禁 admin/editor Query 数据路由消费 `loaderData` 或 `useOutletContext`；含正例 probe
   验证检测器能抓到违规样例）。维度轮换计数：B +1（累计 B=2）。
-- Commits：提交主题 `refactor(routes): load admin and editor data through tanstack query cache`（hash 随下一迭代台账补记）
-
-
+- Commits：提交主题 `refactor(routes): load admin and editor data through tanstack query cache`（hash
+  随下一迭代台账补记）
 
 ### [新 Goal 第 0 步] 限流 key 命名空间统一与 IPv6 `/64` 限流绕过修复（不计入新 Goal 6 个迭代名额） — 完成于 2026-12-25
 

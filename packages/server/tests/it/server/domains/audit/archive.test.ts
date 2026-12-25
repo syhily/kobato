@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
@@ -56,7 +56,7 @@ interface SentCommandInput {
 }
 
 function commandInput(call: number): SentCommandInput {
-  return unsafeCast<{ input: SentCommandInput }>(sendMock.mock.calls[call]![0]).input
+  return testFixture<{ input: SentCommandInput }>(sendMock.mock.calls[call][0]).input
 }
 
 const { archiveExpiredAuditLogs, cleanupExpiredArchives } = await import('@kobato/server/domains/audit/archive')

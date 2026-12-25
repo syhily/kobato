@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import { render, screen } from '@testing-library/react'
 import { Fragment, useRef } from 'react'
@@ -36,7 +36,7 @@ class FakeIntersectionObserver {
   }
 
   fire(isIntersecting: boolean) {
-    this.callback([unsafeCast<IntersectionObserverEntry>({ isIntersecting })], unsafeCast<IntersectionObserver>(this))
+    this.callback([testFixture<IntersectionObserverEntry>({ isIntersecting })], testFixture<IntersectionObserver>(this))
   }
 }
 
@@ -115,7 +115,7 @@ describe('useInfiniteScrollSentinel', () => {
 
     rerender(<ViewportHarness hasNextPage={true} isFetchingNextPage={false} fetchNextPage={fetchNextPage} />)
     expect(FakeIntersectionObserver.instances).toHaveLength(1)
-    const observer = FakeIntersectionObserver.instances[0]!
+    const observer = FakeIntersectionObserver.instances[0]
     expect(observer.observed.has(screen.getByTestId('sentinel'))).toBe(true)
 
     observer.fire(false)
@@ -135,13 +135,13 @@ describe('useInfiniteScrollSentinel', () => {
       <ViewportHarness hasNextPage={true} isFetchingNextPage={false} fetchNextPage={fetchNextPage} tailKey={2} />,
     )
     expect(FakeIntersectionObserver.instances).toHaveLength(2)
-    expect(FakeIntersectionObserver.instances[0]!.disconnected).toBe(true)
-    expect(FakeIntersectionObserver.instances[1]!.observed.has(screen.getByTestId('sentinel'))).toBe(true)
+    expect(FakeIntersectionObserver.instances[0].disconnected).toBe(true)
+    expect(FakeIntersectionObserver.instances[1].observed.has(screen.getByTestId('sentinel'))).toBe(true)
   })
 
   it('observes against the viewport with the default rootMargin when no root is passed', () => {
     render(<ViewportHarness hasNextPage={true} isFetchingNextPage={false} fetchNextPage={vi.fn()} />)
-    const observer = FakeIntersectionObserver.instances[0]!
+    const observer = FakeIntersectionObserver.instances[0]
     expect(observer.options.root).toBeNull()
     expect(observer.options.rootMargin).toBe('200px')
   })
@@ -154,13 +154,13 @@ describe('useInfiniteScrollSentinel', () => {
 
     rerender(<GatedHarness open={true} hasNextPage={true} isFetchingNextPage={false} fetchNextPage={vi.fn()} />)
     expect(FakeIntersectionObserver.instances).toHaveLength(1)
-    const observer = FakeIntersectionObserver.instances[0]!
+    const observer = FakeIntersectionObserver.instances[0]
     expect(observer.observed.has(screen.getByTestId('sentinel'))).toBe(true)
   })
 
   it('passes the root ref element and rootMargin through to the observer init', () => {
     render(<RootedHarness hasNextPage={true} isFetchingNextPage={false} fetchNextPage={vi.fn()} rootMargin="0px" />)
-    const observer = FakeIntersectionObserver.instances[0]!
+    const observer = FakeIntersectionObserver.instances[0]
     expect(observer.options.root).toBe(screen.getByTestId('scroll-root'))
     expect(observer.options.rootMargin).toBe('0px')
   })

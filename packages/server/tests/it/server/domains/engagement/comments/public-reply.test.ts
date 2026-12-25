@@ -32,7 +32,7 @@ describe('integration / public comments', () => {
     const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
     expect(listRes.status).toBe(200)
     const list = await parseRpcJson(listRes, rpcResultSchema1)
-    const page = list.pages[0]!
+    const page = list.pages[0]
 
     const res = await callRpc(
       '/public/comments/replyComment',
@@ -61,7 +61,7 @@ describe('integration / public comments', () => {
     const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
     expect(listRes.status).toBe(200)
     const list = await parseRpcJson(listRes, rpcResultSchema1)
-    const page = list.pages[0]!
+    const page = list.pages[0]
 
     const longText = 'a'.repeat(10_001)
     const res = await callRpc(

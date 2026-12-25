@@ -174,13 +174,13 @@ beforeEach(() => {
 type MetaEntry = SeoMetaDescriptor & Record<string, unknown>
 
 function findByName(meta: MetaEntry[], name: string) {
-  return meta.find((m) => m.name === name) as MetaEntry | undefined
+  return meta.find((m) => m.name === name)
 }
 function findByProperty(meta: MetaEntry[], property: string) {
-  return meta.find((m) => m.property === property) as MetaEntry | undefined
+  return meta.find((m) => m.property === property)
 }
 function findLink(meta: MetaEntry[], rel: string) {
-  return meta.find((m) => m.tagName === 'link' && m.rel === rel) as MetaEntry | undefined
+  return meta.find((m) => m.tagName === 'link' && m.rel === rel)
 }
 
 let bundle: Parameters<typeof pageTitle>[1] = null

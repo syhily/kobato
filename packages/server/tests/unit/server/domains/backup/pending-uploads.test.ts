@@ -76,14 +76,14 @@ describe('pending encrypted uploads', () => {
       tokens.push(parkEncryptedUpload(makeEntry()))
       vi.advanceTimersByTime(1_000)
     }
-    expect(claimEncryptedUploadForDecrypt(tokens[1]!).ok).toBe(true)
+    expect(claimEncryptedUploadForDecrypt(tokens[1]).ok).toBe(true)
 
     const fifth = parkEncryptedUpload(makeEntry())
 
-    expect(peekEncryptedUpload(tokens[0]!)).toBeNull()
-    expect(peekEncryptedUpload(tokens[1]!)).not.toBeNull()
-    expect(peekEncryptedUpload(tokens[2]!)).not.toBeNull()
-    expect(peekEncryptedUpload(tokens[3]!)).not.toBeNull()
+    expect(peekEncryptedUpload(tokens[0])).toBeNull()
+    expect(peekEncryptedUpload(tokens[1])).not.toBeNull()
+    expect(peekEncryptedUpload(tokens[2])).not.toBeNull()
+    expect(peekEncryptedUpload(tokens[3])).not.toBeNull()
     expect(peekEncryptedUpload(fifth)).not.toBeNull()
   })
 

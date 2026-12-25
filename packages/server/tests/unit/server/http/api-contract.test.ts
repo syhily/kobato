@@ -1,6 +1,6 @@
 import { apiContract } from '@kobato/api/contract'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { apiRouter } from '@kobato/server/http/api-router'
 import { ProcedureContract } from '@orpc/contract'
 import { Procedure } from '@orpc/server'
@@ -45,7 +45,7 @@ interface ProcDef {
 }
 
 function def(procedure: object): { '~orpc': ProcDef } {
-  return unsafeCast<{ '~orpc': ProcDef }>(procedure)
+  return testFixture<{ '~orpc': ProcDef }>(procedure)
 }
 
 describe('apiContract ⇄ apiRouter full parity', () => {

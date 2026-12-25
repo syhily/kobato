@@ -45,7 +45,7 @@ describe('blobsMap slot contract', () => {
 describe('blobColumns inverse contract', () => {
   it('maps every semantic name back to its slot', () => {
     for (const [slot, name] of Object.entries(blobsMap)) {
-      expect(blobColumns[name as keyof typeof blobColumns]).toBe(slot)
+      expect(blobColumns[name]).toBe(slot)
     }
     expect(Object.keys(blobColumns)).toHaveLength(16)
   })

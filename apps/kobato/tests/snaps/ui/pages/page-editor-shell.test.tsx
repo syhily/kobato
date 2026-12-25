@@ -1,8 +1,8 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPage } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ import { PagesView } from '@/ui/pages/PagesView'
 const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: unsafeCast<{ pages: { pages: AdminPageDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
+  data: testFixture<{ pages: { pages: AdminPageDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: true,
   error: null,
   hasNextPage: false,
@@ -67,7 +67,7 @@ vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typ
     onRemoveFilter: vi.fn(),
     onClearFilters: vi.fn(),
   }
-  return unsafeCast<ReturnType<typeof listPageMod.useListPage>>({
+  return testFixture<ReturnType<typeof listPageMod.useListPage>>({
     pills: {
       filters,
       hasFilters: filters.length > 0,
@@ -100,7 +100,7 @@ const aboutPage: Partial<AdminPageDto> = {
 }
 
 function makeAdminUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
-  return unsafeCast<AdminUserDto>({
+  return testFixture<AdminUserDto>({
     id: '1',
     name: '雨帆',
     email: 'syhily@gmail.com',

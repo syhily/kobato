@@ -1,8 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
@@ -30,7 +30,7 @@ const mail = await createCaptureMailFixture()
 
 const CSRF_TOKEN = 'signin-route-csrf-token'
 
-const MAIL_READY_BUNDLE = unsafeCast<BlogSettingsBundle>({
+const MAIL_READY_BUNDLE = testFixture<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   mail: {
     mail: {
@@ -49,7 +49,7 @@ const MAIL_READY_BUNDLE = unsafeCast<BlogSettingsBundle>({
   },
 })
 
-const PASSKEY_ON_BUNDLE = unsafeCast<BlogSettingsBundle>({
+const PASSKEY_ON_BUNDLE = testFixture<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   security: { ...TEST_BLOG_SETTINGS_BUNDLE.security!, passkey: { enabled: true } },
 })
@@ -59,7 +59,7 @@ function withBucket(
   bucket: keyof NonNullable<BlogSettingsBundle['rateLimit']>,
   maxAttempts: number,
 ): BlogSettingsBundle {
-  return unsafeCast<BlogSettingsBundle>({
+  return testFixture<BlogSettingsBundle>({
     ...base,
     rateLimit: { ...base.rateLimit!, [bucket]: { windowSeconds: 60, maxAttempts } },
   })
@@ -117,7 +117,7 @@ async function seedUser(overrides: Record<string, unknown> = {}) {
       ...overrides,
     })
     .returning()
-  return inserted!
+  return inserted
 }
 
 function contextUrl(action: string | null, redirectTo: string | null): URL {
@@ -165,7 +165,9 @@ async function callAction(
   makeRouteContext({ session: testSession, clientAddress, db, request: new Request(url) })
   const request = new Request(url, { method: 'POST', body: formData })
   try {
-    return unsafeCast<SigninCallResult>(await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request })))
+    return testFixture<SigninCallResult>(
+      await clientAction(testFixture<Parameters<typeof clientAction>[0]>({ request })),
+    )
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -178,8 +180,8 @@ async function callLoader(search: string): Promise<SigninCallResult> {
   const url = new URL(`http://localhost/admin/signin${search}`)
   setContext(null, search.includes('redirect_to=') || search.includes('action=') ? null : '/admin')
   try {
-    return unsafeCast<SigninCallResult>(
-      await clientLoader(unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request(url) })),
+    return testFixture<SigninCallResult>(
+      await clientLoader(testFixture<Parameters<typeof clientLoader>[0]>({ request: new Request(url) })),
     )
   } catch (error) {
     if (error instanceof Response) {
@@ -218,14 +220,14 @@ function getSetCookie(): string | null {
 }
 
 function extractData(result: unknown): Record<string, unknown> {
-  return unsafeCast<{ data?: Record<string, unknown> }>(result).data ?? {}
+  return testFixture<{ data?: Record<string, unknown> }>(result).data ?? {}
 }
 
 async function extractOtpFromMail(): Promise<string> {
   const sent = await parseMail(mail)
   const match = /\b\d{6}\b/.exec(sent.body.replace(/#[0-9a-fA-F]{3,8}/g, ''))
   expect(match).not.toBeNull()
-  return match![0]!
+  return match![0]
 }
 
 async function doLogin(clientAddress = '127.0.0.1'): Promise<string> {
@@ -376,7 +378,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     const row = await getOtpRow(admin.id)
     expect(row).not.toBeNull()
-    expect(row!.value).not.toContain(otpCode)
+    expect(row.value).not.toContain(otpCode)
   })
 
   it('does NOT trigger OTP when mail is not ready', async () => {
@@ -423,9 +425,9 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     expect(getSetCookie()).toMatch(/^__session=/)
     const logins = await auditRowsFor('login')
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.resourceId).toBe(sessions[0]!.id)
-    expect(logins[0]!.actorId).toBe(admin.id)
-    expect(logins[0]!.details).toMatchObject({ method: 'otp' })
+    expect(logins[0].resourceId).toBe(sessions[0].id)
+    expect(logins[0].actorId).toBe(admin.id)
+    expect(logins[0].details).toMatchObject({ method: 'otp' })
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
 
@@ -458,9 +460,9 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     expect(testSession.isDirty()).toBe(true)
 
     const failures = await auditRowsFor('otp_failed')
-    const lockout = failures.find((row) => unsafeCast<Record<string, unknown> | null>(row.details)?.lockedOut === true)
+    const lockout = failures.find((row) => testFixture<Record<string, unknown> | null>(row.details)?.lockedOut === true)
     expect(lockout).toBeDefined()
-    expect(unsafeCast<Record<string, unknown>>(lockout!.details).failCount).toBe(3)
+    expect(testFixture<Record<string, unknown>>(lockout!.details).failCount).toBe(3)
   })
 
   it('resends OTP and resets fail count', async () => {
@@ -615,7 +617,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     await callAction('resendotp', withCsrf())
 
-    const updated = unsafeCast<{ expiresAt: number; sentAt: number }>(testSession.get('pendingOtpUser'))
+    const updated = testFixture<{ expiresAt: number; sentAt: number }>(testSession.get('pendingOtpUser'))
     expect(updated.expiresAt).toBeGreaterThan(oldExpires)
     expect(updated.sentAt).toBeGreaterThan(oldSent)
     expect(testSession.isDirty()).toBe(true)
@@ -742,7 +744,7 @@ describe('routes/signin — passkey finish dispatch (real db)', () => {
     const result = await callAction('passkey', passkeyFormData('{not-json', 'challenge-value'))
 
     expect(extractData(result).error).toBe('Passkey 响应格式错误。')
-    expect(unsafeCast<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
+    expect(testFixture<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
       'auth.passkey.error.responseInvalid',
     )
     expect(await db.select().from(sessionTable)).toHaveLength(0)
@@ -755,7 +757,7 @@ describe('routes/signin — passkey finish dispatch (real db)', () => {
     const result = await callAction('passkey', passkeyFormData('{"id":"c"}'))
 
     expect(extractData(result).error).toBe('Passkey 响应缺失。')
-    expect(unsafeCast<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
+    expect(testFixture<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
       'auth.passkey.error.responseMissing',
     )
     expect(await db.select().from(sessionTable)).toHaveLength(0)
@@ -768,7 +770,7 @@ describe('routes/signin — passkey finish dispatch (real db)', () => {
     const result = await callAction('passkey', passkeyFormData('{"id":"c"}', 'challenge-value'))
 
     expect(extractData(result).error).toBe('Passkey 登录未启用。')
-    expect(unsafeCast<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
+    expect(testFixture<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
       'auth.passkey.error.disabled',
     )
   })
@@ -798,8 +800,8 @@ describe('routes/signin — magic-link consume (real db + tokens)', () => {
     expect(getSetCookie()).toMatch(/^__session=/)
     const logins = await auditRowsFor('login')
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.resourceId).toBe(sessions[0]!.id)
-    expect(logins[0]!.details).toMatchObject({ method: 'magic-link' })
+    expect(logins[0].resourceId).toBe(sessions[0].id)
+    expect(logins[0].details).toMatchObject({ method: 'magic-link' })
 
     const replay = await callAction('magiclink', withCsrf(fd))
     expect(extractData(replay).error).toBe('链接无效或已过期，请重新获取。')

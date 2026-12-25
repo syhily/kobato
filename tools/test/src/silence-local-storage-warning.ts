@@ -1,14 +1,15 @@
 export function silenceLocalStorageWarning(): void {
-  const state = globalThis as typeof globalThis & { __localStorageWarningSilenced?: boolean }
-  if (state.__localStorageWarningSilenced) {
+  if (Reflect.get(globalThis, '__localStorageWarningSilenced') === true) {
     return
   }
-  state.__localStorageWarningSilenced = true
-  const emit = process.emit.bind(process) as (event: string | symbol, ...args: unknown[]) => boolean
-  process.emit = ((event: string | symbol, ...args: unknown[]) => {
+  Reflect.set(globalThis, '__localStorageWarningSilenced', true)
+  const originalEmit: (...args: unknown[]) => unknown = process.emit.bind(process)
+  const filteredEmit = function (this: NodeJS.Process, event: string | symbol, ...args: unknown[]): boolean {
     if (event === 'warning' && args[0] instanceof Error && args[0].message.includes('--localstorage-file')) {
       return false
     }
-    return emit(event, ...args)
-  }) as typeof process.emit
+    const emitted: unknown = Reflect.apply(originalEmit, process, [event, ...args])
+    return typeof emitted === 'boolean' && emitted
+  }
+  process.emit = filteredEmit
 }

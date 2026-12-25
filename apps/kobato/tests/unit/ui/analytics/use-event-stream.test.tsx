@@ -25,7 +25,7 @@ function iteratorOf(batches: RealtimeEvent[][]): EventStreamIterator {
       if (index >= batches.length) {
         return new Promise(() => undefined)
       }
-      return { done: false, value: batches[index++]! }
+      return { done: false, value: batches[index++] }
     },
     async return(): Promise<IteratorResult<RealtimeEvent[]>> {
       iterator.closed = true

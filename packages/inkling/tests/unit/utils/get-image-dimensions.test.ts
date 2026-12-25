@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -10,7 +10,7 @@ describe('getImageDimensions', () => {
   })
 
   it('resolves with natural dimensions when the image loads', async () => {
-    globalThis.Image = unsafeCast<typeof Image>(
+    globalThis.Image = testFixture<typeof Image>(
       class MockImage extends EventTarget {
         naturalWidth = 120
         naturalHeight = 90
@@ -32,7 +32,7 @@ describe('getImageDimensions', () => {
   })
 
   it('rejects when the image fails to load', async () => {
-    globalThis.Image = unsafeCast<typeof Image>(
+    globalThis.Image = testFixture<typeof Image>(
       class MockImage extends EventTarget {
         get src() {
           return ''

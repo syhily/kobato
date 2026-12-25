@@ -1,4 +1,3 @@
-// oxlint-disable typescript/no-unsafe-argument, typescript/no-unsafe-assignment, typescript/no-unsafe-call, typescript/no-unsafe-member-access, typescript/no-unsafe-return
 import { createReadStream } from 'node:fs'
 import { request } from 'node:http'
 import process from 'node:process'
@@ -6,14 +5,32 @@ import process from 'node:process'
 const TUS_VERSION = '1.0.0'
 const OCTET_STREAM = 'application/offset+octet-stream'
 
+interface PumpOptions {
+  baseUrl: string
+  uploadUrl: string
+  file: string
+  cookie: string
+  csrf: string
+}
+
+interface PatchResult {
+  status: number | undefined
+  offset: string | undefined
+  body: string
+}
+
+function headerValue(raw: string | string[] | undefined): string | undefined {
+  return Array.isArray(raw) ? raw[0] : raw
+}
+
 class PumpFailure extends Error {}
 
-function fail(message) {
+function fail(message: string): never {
   throw new PumpFailure(message)
 }
 
-function parseFlags(argv) {
-  const flags = new Map()
+function parseFlags(argv: readonly string[]): Map<string, string> {
+  const flags = new Map<string, string>()
   for (let index = 0; index + 1 < argv.length; index += 2) {
     const key = argv[index]
     const value = argv[index + 1]
@@ -24,7 +41,7 @@ function parseFlags(argv) {
   return flags
 }
 
-function requiredFlag(flags, name) {
+function requiredFlag(flags: ReadonlyMap<string, string>, name: string): string {
   const value = flags.get(name)
   if (value === undefined || value === '') {
     fail(`pump client is missing argument: ${name}`)
@@ -32,7 +49,7 @@ function requiredFlag(flags, name) {
   return value
 }
 
-function patchOnce(options, offset, byteCount) {
+function patchOnce(options: PumpOptions, offset: number, byteCount: number): Promise<PatchResult> {
   return new Promise((resolve, reject) => {
     const outgoing = request(`${options.baseUrl}${options.uploadUrl}`, {
       method: 'PATCH',
@@ -49,15 +66,15 @@ function patchOnce(options, offset, byteCount) {
     outgoing.on('error', reject)
     body.on('error', reject)
     outgoing.on('response', (response) => {
-      const chunks = []
-      response.on('data', (chunk) => {
+      const chunks: Buffer[] = []
+      response.on('data', (chunk: Buffer) => {
         chunks.push(chunk)
       })
       response.on('error', reject)
       response.on('end', () => {
         resolve({
           status: response.statusCode,
-          offset: response.headers['upload-offset'],
+          offset: headerValue(response.headers['upload-offset']),
           body: Buffer.concat(chunks).toString('utf8'),
         })
       })
@@ -66,7 +83,7 @@ function patchOnce(options, offset, byteCount) {
   })
 }
 
-async function main() {
+async function main(): Promise<void> {
   const flags = parseFlags(process.argv.slice(2))
   const start = Number(requiredFlag(flags, '--start'))
   const length = Number(requiredFlag(flags, '--length'))
@@ -83,14 +100,14 @@ async function main() {
       `pump client got invalid range arguments: start=${flags.get('--start')} length=${flags.get('--length')} chunk=${flags.get('--chunk')}`,
     )
   }
-  const options = {
+  const options: PumpOptions = {
     baseUrl: requiredFlag(flags, '--base-url'),
     uploadUrl: requiredFlag(flags, '--upload-url'),
     file: requiredFlag(flags, '--file'),
     cookie: requiredFlag(flags, '--cookie'),
     csrf: requiredFlag(flags, '--csrf'),
   }
-  const offsets = []
+  const offsets: number[] = []
   let sent = 0
   while (sent < length) {
     const byteCount = Math.min(chunkSize, length - sent)
@@ -108,7 +125,7 @@ async function main() {
   process.stdout.write(`${JSON.stringify({ offsets })}\n`, () => process.exit(0))
 }
 
-main().catch((error) => {
-  const message = error instanceof PumpFailure ? error.message : `pump client crashed: ${error}`
+main().catch((error: unknown) => {
+  const message = error instanceof PumpFailure ? error.message : `pump client crashed: ${String(error)}`
   process.stderr.write(`${message}\n`, () => process.exit(1))
 })

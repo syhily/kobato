@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 // @vitest-environment happy-dom
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
@@ -8,7 +8,7 @@ const logWarn = vi.hoisted(() => vi.fn())
 
 const loggerMod = await import('@kobato/sdk/document/logger')
 vi.spyOn(loggerMod, 'getLogger').mockImplementation(
-  unsafeCast<typeof loggerMod.getLogger>(() => ({
+  testFixture<typeof loggerMod.getLogger>(() => ({
     debug: vi.fn(),
     info: vi.fn(),
     warn: logWarn,

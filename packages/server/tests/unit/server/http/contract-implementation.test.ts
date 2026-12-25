@@ -4,10 +4,10 @@ import type { AuthedHandlerContext, HandlerContext } from '@kobato/server/http/r
 import type { MergedContext } from '@orpc/server'
 
 import { apiContract } from '@kobato/api/contract'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
 import { getKobatoMeta, defineQuery } from '@kobato/api/rpc/define-procedure'
 import { likesContract } from '@kobato/api/rpc/public/likes'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { apiRouter } from '@kobato/server/http/api-router'
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
 import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
@@ -156,7 +156,7 @@ describe('declared procedure errors over the RPC handler', () => {
     if (!result.matched) {
       throw new Error(`no route matched for ${path}`)
     }
-    const body = unsafeCast<{ json: { defined: unknown; code: unknown; data: unknown } }>(await result.response.json())
+    const body = testFixture<{ json: { defined: unknown; code: unknown; data: unknown } }>(await result.response.json())
     return body.json
   }
 

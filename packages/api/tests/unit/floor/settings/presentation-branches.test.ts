@@ -1,7 +1,7 @@
 import type { BrandingObjectRef, SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { brandingVersionSuffix, extractXHandle, isSidebarWidgetEnabled } from '@kobato/api/floor/settings/presentation'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 function sidebarSettings(widgets: SidebarSettings['sidebar']['widgets']): SidebarSettings {
@@ -61,18 +61,18 @@ describe('settings/presentation — brandingVersionSuffix', () => {
   })
 
   it('returns empty string when updatedAt is missing or unparseable', () => {
-    expect(brandingVersionSuffix(unsafeCast<BrandingObjectRef>({ updatedAt: '' }))).toBe('')
-    expect(brandingVersionSuffix(unsafeCast<BrandingObjectRef>({ updatedAt: 'not-a-date' }))).toBe('')
+    expect(brandingVersionSuffix(testFixture<BrandingObjectRef>({ updatedAt: '' }))).toBe('')
+    expect(brandingVersionSuffix(testFixture<BrandingObjectRef>({ updatedAt: 'not-a-date' }))).toBe('')
   })
 
   it('appends the updatedAt ms timestamp as ?v=', () => {
-    const ref = unsafeCast<BrandingObjectRef>({ updatedAt: '2026-07-15T11:14:00.817Z' })
+    const ref = testFixture<BrandingObjectRef>({ updatedAt: '2026-07-15T11:14:00.817Z' })
     expect(brandingVersionSuffix(ref)).toBe(`?v=${Date.parse('2026-07-15T11:14:00.817Z')}`)
   })
 
   it('changes when the ref is re-uploaded (new updatedAt)', () => {
-    const before = unsafeCast<BrandingObjectRef>({ updatedAt: '2026-07-15T11:14:00.817Z' })
-    const after = unsafeCast<BrandingObjectRef>({ updatedAt: '2026-11-07T01:00:00.000Z' })
+    const before = testFixture<BrandingObjectRef>({ updatedAt: '2026-07-15T11:14:00.817Z' })
+    const after = testFixture<BrandingObjectRef>({ updatedAt: '2026-11-07T01:00:00.000Z' })
     expect(brandingVersionSuffix(before)).not.toBe(brandingVersionSuffix(after))
   })
 })

@@ -8,7 +8,7 @@ import type {
   SocialItem,
 } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { installStubKobato } from '@tests/utils/stub-kobato'
@@ -22,7 +22,7 @@ import { SecurityForm } from '@/ui/settings/security/SecurityForm'
 const cacheQueryMocks = typedQueryMocks()
 
 cacheQueryMocks.query = {
-  data: unsafeCast<AdminCacheStatsDto | null>(null),
+  data: testFixture<AdminCacheStatsDto | null>(null),
   isPending: false,
   error: null,
   isLoading: false,
@@ -177,7 +177,7 @@ describe('snapshot: NavigationEditor', () => {
     const nav: NavigationSettings = {
       navigation: {
         sideNav: [],
-        footerNav: [unsafeCast<FooterNavItem>({ type: 'social', network: 'wechat' })],
+        footerNav: [testFixture<FooterNavItem>({ type: 'social', network: 'wechat' })],
       },
     }
     const html = stableHtml(renderToHtml(<NavigationEditor navigation={nav} socials={socials} />))

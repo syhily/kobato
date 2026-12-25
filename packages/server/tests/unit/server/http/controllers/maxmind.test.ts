@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ensureCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
@@ -71,7 +71,7 @@ async function stageMaxmind(bytes: Uint8Array, fileName: string): Promise<string
 async function uploadGeoip(app: Hono<Env>, csrf: Record<string, string>, uploadId: string): Promise<Response> {
   return app.request('/rpc/admin/geoip/upload', {
     method: 'POST',
-    body: unsafeCast<BodyInit>(JSON.stringify(serializeKobatoRpcInput({ uploadId }))),
+    body: testFixture<BodyInit>(JSON.stringify(serializeKobatoRpcInput({ uploadId }))),
     headers: { 'content-type': 'application/json', ...csrf },
   })
 }
@@ -131,7 +131,7 @@ describe('maxmindRouter', () => {
 
     const res = await app.request('/rpc/admin/geoip/upload', {
       method: 'POST',
-      body: unsafeCast<BodyInit>(
+      body: testFixture<BodyInit>(
         JSON.stringify(serializeKobatoRpcInput({ uploadId: '550e8400-e29b-41d4-a716-446655440000' })),
       ),
       headers: {

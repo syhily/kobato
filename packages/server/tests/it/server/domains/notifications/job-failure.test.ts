@@ -16,7 +16,7 @@ async function seedUser(role: Role, name: string): Promise<number> {
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 beforeEach(async () => {
@@ -40,7 +40,7 @@ describe('notifications / job-failure wiring', () => {
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10 })
     expect(inbox.items).toHaveLength(1)
-    const row = inbox.items[0]!
+    const row = inbox.items[0]
     expect(row.kind).toBe('admin')
     expect(row.source).toBe('job-run')
     expect(row.actionUrl).toBe('/admin/tasks')
@@ -58,7 +58,7 @@ describe('notifications / job-failure wiring', () => {
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10 })
     expect(inbox.items).toHaveLength(1)
-    expect(inbox.items[0]!.body).toBe('任务「geoip」最近一次执行失败。请到「任务」页面查看详情。')
+    expect(inbox.items[0].body).toBe('任务「geoip」最近一次执行失败。请到「任务」页面查看详情。')
   })
 
   it('keeps an error message containing "Unexpected token \'<\'" instead of dropping the notice', async () => {
@@ -69,15 +69,15 @@ describe('notifications / job-failure wiring', () => {
     expect(unreadCount(db, adminId)).toBe(1)
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10 })
     expect(inbox.items).toHaveLength(1)
-    expect(inbox.items[0]!.body).toContain("Unexpected token '<'")
+    expect(inbox.items[0].body).toContain("Unexpected token '<'")
 
     const thread = await getThread(
       db,
       { id: String(adminId), name: 'admin', email: 'admin@example.com', website: null, role: 'admin' },
-      Number(inbox.items[0]!.threadId),
+      Number(inbox.items[0].threadId),
       'en-US',
     )
-    expect(thread.messages[0]!.body).toContain("Unexpected token '<'")
-    expect(thread.messages[0]!.body).not.toContain('&lt;')
+    expect(thread.messages[0].body).toContain("Unexpected token '<'")
+    expect(thread.messages[0].body).not.toContain('&lt;')
   })
 })

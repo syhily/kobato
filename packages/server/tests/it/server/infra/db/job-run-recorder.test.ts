@@ -171,7 +171,7 @@ describe('job-run-recorder — queries', () => {
     const page1 = listJobRuns({ taskKey: 'backup', offset: 0, limit: 2 })
     expect(page1.total).toBe(5)
     expect(page1.items).toHaveLength(2)
-    expect(page1.items[0]!.startedAt.getTime()).toBeGreaterThan(page1.items[1]!.startedAt.getTime())
+    expect(page1.items[0].startedAt.getTime()).toBeGreaterThan(page1.items[1].startedAt.getTime())
 
     const page3 = listJobRuns({ taskKey: 'backup', offset: 4, limit: 2 })
     expect(page3.total).toBe(5)

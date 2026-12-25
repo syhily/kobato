@@ -1,8 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
@@ -29,7 +29,7 @@ const mail = await createCaptureMailFixture()
 
 const CSRF_TOKEN = 'signin-magiclink-csrf-token'
 
-const MAGIC_LINK_TEST_BUNDLE = unsafeCast<BlogSettingsBundle>({
+const MAGIC_LINK_TEST_BUNDLE = testFixture<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   security: {
     ...TEST_BLOG_SETTINGS_BUNDLE.security,
@@ -155,7 +155,9 @@ async function callAction(
     body: formData,
   })
   try {
-    return unsafeCast<SigninCallResult>(await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request })))
+    return testFixture<SigninCallResult>(
+      await clientAction(testFixture<Parameters<typeof clientAction>[0]>({ request })),
+    )
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -172,8 +174,8 @@ async function callLoader(search: string): Promise<SigninCallResult> {
   const url = new URL(`http://localhost/admin/signin${search}`)
   makeRouteContext({ session: testSession, db, request: new Request(url) })
   try {
-    return unsafeCast<SigninCallResult>(
-      await clientLoader(unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request(url) })),
+    return testFixture<SigninCallResult>(
+      await clientLoader(testFixture<Parameters<typeof clientLoader>[0]>({ request: new Request(url) })),
     )
   } catch (error) {
     if (error instanceof Response) {
@@ -213,7 +215,7 @@ async function auditRowsFor(actionName: string) {
 function linkFromBody(body: string): string {
   const match = /https?:\/\/[^\s"'<]*token=[^\s"'<]+/.exec(body.replace(/&amp;/g, '&'))
   expect(match).not.toBeNull()
-  return match![0]!
+  return match![0]
 }
 
 async function extractLinkFromMail(): Promise<string> {
@@ -225,7 +227,7 @@ async function identifyAndExtractToken(email = 'admin@example.com'): Promise<str
   await callAction('identify', emailFormData(email))
   const token = new URL(await extractLinkFromMail()).searchParams.get('token')
   expect(token).toBeTruthy()
-  return unsafeCast<string>(token)
+  return testFixture<string>(token)
 }
 
 describe('integration: magic-link signin flow (real DB)', () => {
@@ -244,7 +246,7 @@ describe('integration: magic-link signin flow (real DB)', () => {
 
     const row = await getLinkRow(admin.id)
     expect(row).not.toBeNull()
-    expect(row!.purpose).toBe('signin-link')
+    expect(row.purpose).toBe('signin-link')
 
     expect(testSession.isDirty()).toBe(false)
   })
@@ -300,9 +302,9 @@ describe('integration: magic-link signin flow (real DB)', () => {
 
     const logins = await auditRowsFor('login')
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.resourceId).toBe(sessions[0]!.id)
-    expect(logins[0]!.actorId).toBe(admin.id)
-    expect(logins[0]!.details).toMatchObject({ method: 'magic-link' })
+    expect(logins[0].resourceId).toBe(sessions[0].id)
+    expect(logins[0].actorId).toBe(admin.id)
+    expect(logins[0].details).toMatchObject({ method: 'magic-link' })
 
     expect(await getLinkRow(admin.id)).toBeNull()
     const replay = await callAction('magiclink', magicLinkFormData(token))
@@ -349,7 +351,7 @@ describe('integration: magic-link signin flow (real DB)', () => {
 
     const sent = await auditRowsFor('magic_link_sent')
     expect(sent).toHaveLength(1)
-    expect(sent[0]!.resourceType).toBe('user')
-    expect(sent[0]!.resourceId).toBe(String(admin.id))
+    expect(sent[0].resourceType).toBe('user')
+    expect(sent[0].resourceId).toBe(String(admin.id))
   })
 })

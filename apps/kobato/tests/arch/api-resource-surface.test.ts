@@ -27,7 +27,7 @@ const OUTBOUND_API_PREFIXES = [
 
 function apiLiterals(file: string): string[] {
   const source = readSource(file)
-  return [...source.matchAll(API_LITERAL)].map((match) => match[1]!)
+  return [...source.matchAll(API_LITERAL)].map((match) => match[1])
 }
 
 const PRODUCTION_SCAN_ROOTS: readonly string[] = [

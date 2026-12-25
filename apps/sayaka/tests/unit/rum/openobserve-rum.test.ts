@@ -2,7 +2,7 @@ import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/
 import type { RumBeforeSend, RumEvent } from '@openobserve/browser-rum-slim'
 
 import { APP_VERSION } from '@kobato/api/floor/utils/app-metadata'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { makeResourceEvent, makeViewEvent, RUM_TEST_SESSION_ID, RUM_TEST_TRACE_ID } from '@tests/utils/rum-events'
 // @vitest-environment jsdom
@@ -72,7 +72,7 @@ const BOOTSTRAP: FrontendRumBootstrap = {
 
 function initConfiguration(): StubRumConfiguration {
   expect(sdk.init).toHaveBeenCalledOnce()
-  return unsafeCast<StubRumConfiguration>(sdk.init.mock.calls[0]![0])
+  return testFixture<StubRumConfiguration>(sdk.init.mock.calls[0][0])
 }
 
 beforeEach(() => {
@@ -142,7 +142,7 @@ describe('startRum initialization', () => {
 
   it('never puts the server OTLP credential into the browser configuration', async () => {
     const secret = 'Basic c2VydmVyLXNlY3JldA=='
-    const bootstrap = unsafeCast<FrontendRumBootstrap>({ ...BOOTSTRAP, serverAuthorizationHeader: secret })
+    const bootstrap = testFixture<FrontendRumBootstrap>({ ...BOOTSTRAP, serverAuthorizationHeader: secret })
 
     await startRum(bootstrap, ROUTE)
     const configuration = initConfiguration()
@@ -170,14 +170,14 @@ describe('startRum initialization', () => {
     const { beforeSend } = initConfiguration()
 
     expect(
-      beforeSend(unsafeCast<RumEvent>(makeResourceEvent({ url: 'http://localhost:3000/rpc/content/home' })), {}),
+      beforeSend(testFixture<RumEvent>(makeResourceEvent({ url: 'http://localhost:3000/rpc/content/home' })), {}),
     ).toBe(false)
 
     const nextSession = makeResourceEvent(
       { url: 'http://localhost:3000/rpc/content/home' },
       { session: { id: '018f2b6c-7d4e-7a3b-9c1d-000000000003', type: 'user' } },
     )
-    expect(beforeSend(unsafeCast<RumEvent>(nextSession), {})).toBe(true)
+    expect(beforeSend(testFixture<RumEvent>(nextSession), {})).toBe(true)
   })
 
   it('survives an HMR module re-evaluation without re-initializing', async () => {
@@ -199,7 +199,7 @@ describe('startRum initialization', () => {
     expect(sdk.stopSession).toHaveBeenCalledOnce()
     expect(sdk.startView).not.toHaveBeenCalled()
 
-    const state = unsafeCast<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
+    const state = testFixture<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
     expect(state.status).toBe('started')
     expect(state.api).not.toBeNull()
     expect(state.pollTimer).not.toBeNull()
@@ -228,7 +228,7 @@ describe('startRum initialization', () => {
 
     await startRum(BOOTSTRAP, ROUTE)
     expect(sdk.init).toHaveBeenCalledTimes(2)
-    expect(sdk.init.mock.calls[1]![0]).toMatchObject({ trackingConsent: 'granted' })
+    expect(sdk.init.mock.calls[1][0]).toMatchObject({ trackingConsent: 'granted' })
   })
 
   it('honors a suspend that arrives while initialization is still in flight', async () => {
@@ -240,9 +240,9 @@ describe('startRum initialization', () => {
     suspendRum()
     await starting
 
-    expect(sdk.init.mock.calls[0]![0]).toMatchObject({ trackingConsent: 'not-granted' })
+    expect(sdk.init.mock.calls[0][0]).toMatchObject({ trackingConsent: 'not-granted' })
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('not-granted')
-    const state = unsafeCast<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
+    const state = testFixture<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
     expect(state.status).toBe('started')
     expect(state.consent).toBe('not-granted')
   })
@@ -253,7 +253,7 @@ describe('startRum initialization', () => {
     await starting
 
     expect(sdk.init).not.toHaveBeenCalled()
-    const state = unsafeCast<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
+    const state = testFixture<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
     expect(state.status).toBe('idle')
   })
 
@@ -315,7 +315,7 @@ describe('runtime status polling', () => {
     expect(sdk.stopSession).toHaveBeenCalledOnce()
     expect(sdk.init).toHaveBeenCalledOnce()
     expect(sdk.setViewName).toHaveBeenLastCalledWith(adminRoute.id)
-    const state = unsafeCast<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
+    const state = testFixture<Record<string, unknown>>(Reflect.get(globalThis, Symbol.for('kobato.rum.runtime')))
     expect(state.consent).toBe('not-granted')
     expect(state.route).toEqual(adminRoute)
 
@@ -438,7 +438,7 @@ describe('tracing propagation predicate', () => {
     await startRum(BOOTSTRAP, ROUTE)
     const configuration = initConfiguration()
     expect(configuration.allowedTracingUrls).toHaveLength(1)
-    expect(configuration.allowedTracingUrls[0]!.propagatorTypes).toEqual(['tracecontext'])
+    expect(configuration.allowedTracingUrls[0].propagatorTypes).toEqual(['tracecontext'])
     expect(configuration.excludedActivityUrls).toHaveLength(1)
   })
 
@@ -447,7 +447,7 @@ describe('tracing propagation predicate', () => {
     const { beforeSend } = initConfiguration()
     const event = makeViewEvent()
 
-    expect(beforeSend(unsafeCast<RumEvent>(event), {})).toBe(true)
+    expect(beforeSend(testFixture<RumEvent>(event), {})).toBe(true)
     expect(event).toMatchObject({
       view: {
         name: 'routes/public/post/detail',
@@ -455,7 +455,7 @@ describe('tracing propagation predicate', () => {
       },
     })
     expect(event).not.toHaveProperty('usr')
-    expect(beforeSend(unsafeCast<RumEvent>({ type: 'action' }), {})).toBe(false)
+    expect(beforeSend(testFixture<RumEvent>({ type: 'action' }), {})).toBe(false)
   })
 
   it('never claims correlation for the initial hard navigation', async () => {
@@ -464,7 +464,7 @@ describe('tracing propagation predicate', () => {
     const view = makeViewEvent()
     view._o2.trace_id = RUM_TEST_TRACE_ID
 
-    expect(beforeSend(unsafeCast<RumEvent>(view), { location: globalThis.location })).toBe(true)
+    expect(beforeSend(testFixture<RumEvent>(view), { location: globalThis.location })).toBe(true)
     expect(view._o2).not.toHaveProperty('trace_id')
   })
 })

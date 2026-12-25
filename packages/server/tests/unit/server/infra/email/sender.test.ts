@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const transportSendMock = vi.fn<(payload: unknown, opts: unknown) => Promise<unknown>>()
 const SmtpCtorMock = vi.fn()
@@ -29,7 +29,7 @@ vi.mock('@kobato/server/infra/email/render', () => ({
 vi.mock('@kobato/server/infra/email/templates/AuthorInvite', (actual) => ({
   default: (props: unknown) => `invite:${JSON.stringify(props)}`,
   __esmodule: true,
-  ...unsafeCast<object>(actual),
+  ...testFixture<object>(actual),
 }))
 vi.mock('@kobato/server/infra/email/templates/PasswordReset', () => ({
   default: (props: unknown) => `reset:${JSON.stringify(props)}`,
@@ -263,7 +263,7 @@ describe('infra/email/sender — sendEmail', () => {
 
   it('passes bcc through when provided', async () => {
     await sendEmail('to@x.com', 'subj', '<p>hi</p>', { bcc: ['bcc@x.com'] })
-    const args = transportSendMock.mock.calls[0]!
+    const args = transportSendMock.mock.calls[0]
     expect(args[1]).toMatchObject({ bcc: ['bcc@x.com'] })
   })
 
@@ -313,14 +313,14 @@ describe('infra/email/sender — sendEmail', () => {
 describe('infra/email/sender — sendAuthorInvite', () => {
   it('sends the invite with site title in subject', async () => {
     await sendAuthorInvite({ name: 'Bob', email: 'bob@x.com' }, 'https://link', 'Alice')
-    const payload = unsafeCast<{ to: string; subject: string }>(transportSendMock.mock.calls[0]![0])
+    const payload = testFixture<{ to: string; subject: string }>(transportSendMock.mock.calls[0][0])
     expect(payload.to).toBe('bob@x.com')
     expect(payload.subject).toContain('邀请')
   })
 
   it('BCCs the inviter when inviterEmail is supplied', async () => {
     await sendAuthorInvite({ name: 'Bob', email: 'bob@x.com' }, 'https://link', 'Alice', 'alice@x.com')
-    const opts = unsafeCast<{ bcc?: string[] }>(transportSendMock.mock.calls[0]![1])
+    const opts = testFixture<{ bcc?: string[] }>(transportSendMock.mock.calls[0][1])
     expect(opts.bcc).toEqual(['alice@x.com'])
   })
 })
@@ -328,13 +328,13 @@ describe('infra/email/sender — sendAuthorInvite', () => {
 describe('infra/email/sender — sendPasswordReset / sendSignInOtp', () => {
   it('sends the password reset email', async () => {
     await sendPasswordReset({ name: 'Bob', email: 'bob@x.com' }, 'https://link')
-    const payload = unsafeCast<{ subject: string }>(transportSendMock.mock.calls[0]![0])
+    const payload = testFixture<{ subject: string }>(transportSendMock.mock.calls[0][0])
     expect(payload.subject).toContain('密码重置')
   })
 
   it('sends the OTP email', async () => {
     await sendSignInOtp({ name: 'Bob', email: 'bob@x.com' }, '123456')
-    const payload = unsafeCast<{ subject: string }>(transportSendMock.mock.calls[0]![0])
+    const payload = testFixture<{ subject: string }>(transportSendMock.mock.calls[0][0])
     expect(payload.subject).toContain('验证码')
   })
 })
@@ -483,7 +483,7 @@ describe('infra/email/sender — site-locale subjects', () => {
 
   function lastSubject(): string {
     const calls = transportSendMock.mock.calls
-    return unsafeCast<{ subject: string }>(calls[calls.length - 1]![0]).subject
+    return testFixture<{ subject: string }>(calls[calls.length - 1][0]).subject
   }
 
   it('renders the auth-family subjects in the site locale (en-US)', async () => {
@@ -509,7 +509,7 @@ describe('infra/email/sender — site-locale subjects', () => {
 
     await sendTestMail('to@x.com')
 
-    const payload = unsafeCast<{ subject: string; html: string }>(transportSendMock.mock.calls[0]![0])
+    const payload = testFixture<{ subject: string; html: string }>(transportSendMock.mock.calls[0][0])
     expect(payload.subject).toBe(`${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}: Admin mail test`)
     expect(payload.html).toContain('This is a mail delivery test from the')
     expect(payload.html).toContain('the mail service is configured correctly')

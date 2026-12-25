@@ -92,7 +92,7 @@ describe('domains/media/storage/image-variant — resolveImageVariant', () => {
 
     expect(resolution).toEqual({ kind: 'variant', buffer: TRANSFORMED, contentType: 'image/avif' })
     expect(transformMock.transformImageBuffer).toHaveBeenCalledTimes(1)
-    const [input, operation] = transformMock.transformImageBuffer.mock.calls[0]!
+    const [input, operation] = transformMock.transformImageBuffer.mock.calls[0]
     expect(input).toEqual({
       buffer: SOURCE_BYTES,
       width: 320,
@@ -105,7 +105,7 @@ describe('domains/media/storage/image-variant — resolveImageVariant', () => {
 
   it('honours an explicit quality and falls back to the source container without a modern accept', async () => {
     await resolveImageVariant(source(), 'images/cover.png', { width: 64, height: 64, quality: 55 }, 'image/png')
-    expect(transformMock.transformImageBuffer.mock.calls[0]![0]).toMatchObject({ quality: 55, format: 'png' })
+    expect(transformMock.transformImageBuffer.mock.calls[0][0]).toMatchObject({ quality: 55, format: 'png' })
   })
 
   it('serves a repeated request from the cache instead of the worker', async () => {

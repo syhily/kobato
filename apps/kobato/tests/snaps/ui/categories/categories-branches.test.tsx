@@ -3,7 +3,7 @@ import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 import type { MutationMockSlot, QueryClientMockSlot, QueryMockSlot } from '@tests/utils/query-mocks'
 import type { ReactNode } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { toast } from 'sonner'
@@ -240,7 +240,7 @@ describe('snapshot: CategoriesView branches', () => {
     expect(reorderOptions).toBeDefined()
     reorderOptions.onMutate?.({ orderedIds: ['cat-2', 'cat-1'] })
     expect(queryMocks.queryClient.setQueryData).toHaveBeenCalledTimes(1)
-    const [, next] = unsafeCast<[unknown, { categories: AdminCategoryDto[]; total: number }]>(
+    const [, next] = testFixture<[unknown, { categories: AdminCategoryDto[]; total: number }]>(
       queryMocks.queryClient.setQueryData.mock.calls[0],
     )
     expect(next.total).toBe(2)

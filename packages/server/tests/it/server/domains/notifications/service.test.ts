@@ -2,7 +2,7 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 import type { SessionUser } from '@kobato/server/domains/identity/types'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   createNotificationWithRecipients,
   buildNotificationInboxQuery,
@@ -43,7 +43,7 @@ async function seedUser(role: Role, name: string): Promise<number> {
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function viewer(id: number, role: Role, name = 'user'): SessionUser {
@@ -122,7 +122,7 @@ describe('notifications / producers', () => {
     expect(new Set(rows.map((recipient) => recipient.userId)).size).toBe(1_201)
     expect(rows.find((recipient) => recipient.userId === adminId)?.readAt).not.toBeNull()
     expect(rows.find((recipient) => recipient.userId !== adminId)?.readAt).toBeNull()
-    expect(unreadCount(db, visitorIds[0]!)).toBe(1)
+    expect(unreadCount(db, visitorIds[0])).toBe(1)
     expect(unreadCount(db, adminId)).toBe(0)
   })
 
@@ -179,12 +179,12 @@ describe('notifications / inbox', () => {
 
     const direct = await listInbox(db, visitorId, { tab: 'direct', limit: 10 })
     expect(direct.items).toHaveLength(1)
-    expect(direct.items[0]!.title).toBe('私信')
+    expect(direct.items[0].title).toBe('私信')
 
     const announce = await listInbox(db, visitorId, { tab: 'announce', limit: 10 })
     expect(announce.items).toHaveLength(3)
 
-    markRead(db, visitorId, [Number(direct.items[0]!.id)])
+    markRead(db, visitorId, [Number(direct.items[0].id)])
     expect(unreadCount(db, visitorId)).toBe(3)
     const unread = await listInbox(db, visitorId, { tab: 'unread', limit: 10 })
     expect(unread.items).toHaveLength(3)
@@ -207,12 +207,12 @@ describe('notifications / inbox', () => {
     )
 
     const inbox = await listInbox(db, visitorId, { tab: 'direct', limit: 10 })
-    expect(inbox.items[0]!.body).toBe(fullBody.slice(0, 200))
-    expect(inbox.items[0]!.body).toHaveLength(200)
+    expect(inbox.items[0].body).toBe(fullBody.slice(0, 200))
+    expect(inbox.items[0].body).toHaveLength(200)
 
     const thread = await getThread(db, viewer(visitorId, 'visitor'), root.threadId)
-    expect(thread.messages[0]!.body).toBe(fullBody)
-    expect(thread.messages[0]!.body).toHaveLength(300)
+    expect(thread.messages[0].body).toBe(fullBody)
+    expect(thread.messages[0].body).toHaveLength(300)
   })
 
   it("marks only the caller's rows read when ids are given", async () => {
@@ -251,7 +251,7 @@ describe('notifications / inbox', () => {
     await db.delete(user).where(eq(user.id, adminId))
 
     const inbox = await listInbox(db, visitorId, { tab: 'all', limit: 10 })
-    expect(inbox.items[0]!.sender).toBeNull()
+    expect(inbox.items[0].sender).toBeNull()
   })
 
   it('pins the inbox access path: index-fed ordering, no temp B-tree', () => {
@@ -266,7 +266,7 @@ describe('notifications / inbox', () => {
       const query = buildNotificationInboxQuery(db, 1, filters).toSQL()
       const plan = client
         .prepare(`EXPLAIN QUERY PLAN ${query.sql}`)
-        .all(...unsafeCast<Array<string | number | null>>(assertArray(query.params)))
+        .all(...testFixture<Array<string | number | null>>(assertArray(query.params)))
         .map((row) => String(row.detail))
       expect(plan, label).toContain(
         'SEARCH notification_recipient USING INDEX idx_notification_recipient_user_nid (user_id=?)',
@@ -304,8 +304,8 @@ describe('notifications / threads & replies', () => {
     const thread = await getThread(db, viewer(adminId, 'admin'), root.threadId)
     expect(thread.messages).toHaveLength(2)
     expect(thread.canReply).toBe(true)
-    expect(thread.messages[0]!.sender?.id).toBe(String(adminId))
-    expect(thread.messages[1]!.mine).toBe(false)
+    expect(thread.messages[0].sender?.id).toBe(String(adminId))
+    expect(thread.messages[1].mine).toBe(false)
   })
 
   it('skips soft-deleted participants when routing a reply', async () => {
@@ -351,7 +351,7 @@ describe('notifications / threads & replies', () => {
 
     const adminInbox = await listInbox(db, adminA, { tab: 'direct', limit: 10 })
     expect(adminInbox.items).toHaveLength(1)
-    const forkThreadId = Number(adminInbox.items[0]!.threadId)
+    const forkThreadId = Number(adminInbox.items[0].threadId)
     expect(forkThreadId).not.toBe(root.threadId)
     expect(reply.threadId).toBe(forkThreadId)
 
@@ -419,10 +419,10 @@ describe('notifications / threads & replies', () => {
 
     const inbox = await listInbox(db, v1, { tab: 'direct', limit: 10 })
     expect(inbox.items).toHaveLength(1)
-    expect(inbox.items[0]!.read).toBe(true)
-    expect(inbox.items[0]!.title).toBe('新功能')
-    const fork = await getThread(db, viewer(v1, 'visitor', 'v1'), Number(inbox.items[0]!.threadId))
-    expect(fork.messages[0]!.mine).toBe(true)
+    expect(inbox.items[0].read).toBe(true)
+    expect(inbox.items[0].title).toBe('新功能')
+    const fork = await getThread(db, viewer(v1, 'visitor', 'v1'), Number(inbox.items[0].threadId))
+    expect(fork.messages[0].mine).toBe(true)
     expect(fork.canReply).toBe(true)
     expect(unreadCount(db, v1)).toBe(1)
   })
@@ -570,7 +570,7 @@ describe('notifications / recall', () => {
       getBlogSettingsBundleSync(),
     )
     const directBefore = await listInbox(db, adminA, { tab: 'direct', limit: 10 })
-    const forkThreadId = Number(directBefore.items[0]!.threadId)
+    const forkThreadId = Number(directBefore.items[0].threadId)
 
     recallMessage(db, root.id)
 
@@ -600,10 +600,10 @@ describe('notifications / recall', () => {
     expect(unreadCount(db, adminId)).toBe(0)
     const inbox = await listInbox(db, adminId, { tab: 'announce', limit: 10 })
     expect(inbox.items).toHaveLength(1)
-    expect(inbox.items[0]!.id).toBe(String(root.id))
-    expect(inbox.items[0]!.read).toBe(true)
+    expect(inbox.items[0].id).toBe(String(root.id))
+    expect(inbox.items[0].read).toBe(true)
 
-    const recalled = recallMessage(db, Number(inbox.items[0]!.id))
+    const recalled = recallMessage(db, Number(inbox.items[0].id))
     expect(recalled.newlyRecalled).toBe(true)
     const awaited4 = await listInbox(db, adminId, { tab: 'announce', limit: 10 })
     expect(awaited4.items).toHaveLength(0)
@@ -649,7 +649,7 @@ describe('notifications / recall', () => {
     })
     const inbox = await listInbox(db, visitorId, { tab: 'direct', limit: 10 })
     expect(inbox.items).toHaveLength(1)
-    expect(inbox.items[0]!.title).toBe('私信')
+    expect(inbox.items[0].title).toBe('私信')
   })
 
   it('rejects recalling a missing message', async () => {
@@ -695,7 +695,7 @@ describe('notifications / localized system messages', () => {
     const adminId = await seedUser('admin', 'admin')
     const id = postSystemNotice()
 
-    const stored = db.select().from(notification).where(eq(notification.id, id)).all()[0]!
+    const stored = db.select().from(notification).where(eq(notification.id, id)).all()[0]
     expect(stored.title).toBe('Background task failed: backup')
     expect(stored.body).toBe('Task backup failed on its most recent run. Open the Tasks page for details.')
     expect(stored.titleKey).toBe('notification.job.failed.title')
@@ -732,10 +732,10 @@ describe('notifications / localized system messages', () => {
       const inbox = await listInbox(db, adminId, {
         tab: 'all',
         limit: 10,
-        locale: unsafeCast<keyof typeof expected>(locale),
+        locale: testFixture<keyof typeof expected>(locale),
       })
-      expect(inbox.items[0]!.title).toBe(text.title)
-      expect(inbox.items[0]!.body).toBe(text.body)
+      expect(inbox.items[0].title).toBe(text.title)
+      expect(inbox.items[0].body).toBe(text.body)
     }
   })
 
@@ -761,20 +761,20 @@ describe('notifications / localized system messages', () => {
   it.each(SUPPORTED_LOCALES)('translates inbox title and thread detail in %s', async (locale) => {
     const adminId = await seedUser('admin', 'admin')
     const id = postSystemNotice()
-    const stored = db.select().from(notification).where(eq(notification.id, id)).all()[0]!
+    const stored = db.select().from(notification).where(eq(notification.id, id)).all()[0]
     const expected = DETAIL_BY_LOCALE[locale]
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale })
-    expect(inbox.items[0]!.title).toBe(expected.title)
+    expect(inbox.items[0].title).toBe(expected.title)
 
     const thread = await getThread(db, viewer(adminId, 'admin'), stored.threadId, locale)
-    expect(thread.messages[0]!.body).toBe(expected.body)
+    expect(thread.messages[0].body).toBe(expected.body)
 
     if (locale === 'en-US') {
-      expect(thread.messages[0]!.body).toBe(stored.body)
+      expect(thread.messages[0].body).toBe(stored.body)
     } else {
-      expect(thread.messages[0]!.body).not.toBe(stored.body)
-      expect(thread.messages[0]!.body).not.toBe(DETAIL_BY_LOCALE['en-US'].body)
+      expect(thread.messages[0].body).not.toBe(stored.body)
+      expect(thread.messages[0].body).not.toBe(DETAIL_BY_LOCALE['en-US'].body)
     }
   })
 
@@ -794,13 +794,13 @@ describe('notifications / localized system messages', () => {
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale: 'zh-CN' })
     const awaited6 = await getThread(db, viewer(adminId, 'admin'), row.threadId, 'zh-CN')
-    const full = awaited6.messages[0]!.body
+    const full = awaited6.messages[0].body
 
     expect(full).toContain(error)
     expect(full.length).toBeGreaterThan(200)
-    expect(inbox.items[0]!.body).toBe(full.slice(0, 200))
-    expect(inbox.items[0]!.body).toHaveLength(200)
-    expect(full.startsWith(inbox.items[0]!.body)).toBe(true)
+    expect(inbox.items[0].body).toBe(full.slice(0, 200))
+    expect(inbox.items[0].body).toHaveLength(200)
+    expect(full.startsWith(inbox.items[0].body)).toBe(true)
   })
 
   it('keeps direct and broadcast text raw with null descriptors', async () => {
@@ -816,7 +816,7 @@ describe('notifications / localized system messages', () => {
     const broadcast = sendBroadcast(db, adminId, { title: '公告', body: '广播原文', replyable: false })
 
     for (const id of [direct.id, broadcast.id]) {
-      const stored = db.select().from(notification).where(eq(notification.id, id)).all()[0]!
+      const stored = db.select().from(notification).where(eq(notification.id, id)).all()[0]
       expect(stored.titleKey).toBeNull()
       expect(stored.bodyKey).toBeNull()
       expect(stored.titleParams).toBeNull()
@@ -826,7 +826,7 @@ describe('notifications / localized system messages', () => {
     const inbox = await listInbox(db, visitorId, { tab: 'all', limit: 10, locale: 'en-US' })
     expect(inbox.items.map((item) => item.title)).toEqual(['公告', '私信'])
     const thread = await getThread(db, viewer(visitorId, 'visitor'), direct.threadId, 'en-US')
-    expect(thread.messages[0]!.body).toBe('用户原文')
+    expect(thread.messages[0].body).toBe('用户原文')
   })
 
   it('shows a legacy row (no descriptor) unchanged in every locale', async () => {
@@ -839,8 +839,8 @@ describe('notifications / localized system messages', () => {
 
     for (const locale of ['en-US', 'zh-CN', 'zh-TW', 'zh-HK'] as const) {
       const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale })
-      expect(inbox.items[0]!.title).toBe('旧通知')
-      expect(inbox.items[0]!.body).toBe('旧正文')
+      expect(inbox.items[0].title).toBe('旧通知')
+      expect(inbox.items[0].body).toBe('旧正文')
     }
   })
 
@@ -861,7 +861,7 @@ describe('notifications / localized system messages', () => {
     )
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale: 'zh-TW' })
-    expect(inbox.items[0]!.title).toBe('Removed system notice')
-    expect(inbox.items[0]!.body).toBe('This row outlived its catalog key.')
+    expect(inbox.items[0].title).toBe('Removed system notice')
+    expect(inbox.items[0].body).toBe('This row outlived its catalog key.')
   })
 })

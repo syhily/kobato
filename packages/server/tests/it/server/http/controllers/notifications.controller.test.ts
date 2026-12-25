@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
@@ -21,7 +21,7 @@ async function seedUser(role: 'admin' | 'visitor', name: string): Promise<number
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 beforeEach(async () => {
@@ -44,7 +44,7 @@ type TestCtx = Parameters<typeof callRpc>[2]
 async function openDirectThread(adminCtx: TestCtx, visitorCtx: TestCtx, visitorId: number): Promise<string> {
   await callJson('/admin/notifications/sendDirect', { userId: String(visitorId), title: 'Hi', body: 'hello' }, adminCtx)
   const inbox = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
-  return unsafeCast<{ items: Array<{ threadId: string }> }>(inbox.json.json).items[0]!.threadId
+  return testFixture<{ items: Array<{ threadId: string }> }>(inbox.json.json).items[0].threadId
 }
 
 describe('integration / notifications controller', () => {
@@ -67,23 +67,23 @@ describe('integration / notifications controller', () => {
     expect(sent.status).toBe(200)
 
     const inbox = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
-    const items = unsafeCast<{ items: Array<{ title: string; threadId: string }> }>(inbox.json.json).items
+    const items = testFixture<{ items: Array<{ title: string; threadId: string }> }>(inbox.json.json).items
     expect(items).toHaveLength(1)
-    expect(items[0]!.title).toBe('Hi')
+    expect(items[0].title).toBe('Hi')
 
     const unread = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
-    expect(unsafeCast<{ count: number }>(unread.json.json).count).toBe(1)
+    expect(testFixture<{ count: number }>(unread.json.json).count).toBe(1)
 
     const reply = await callJson(
       '/account/notifications/reply',
-      { threadId: items[0]!.threadId, body: '你好' },
+      { threadId: items[0].threadId, body: '你好' },
       visitorCtx,
     )
     expect(reply.status).toBe(200)
-    expect(unsafeCast<{ threadId: string }>(reply.json.json).threadId).toBe(items[0]!.threadId)
+    expect(testFixture<{ threadId: string }>(reply.json.json).threadId).toBe(items[0].threadId)
 
     const adminInbox = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, adminCtx)
-    expect(unsafeCast<{ items: unknown[] }>(adminInbox.json.json).items).toHaveLength(1)
+    expect(testFixture<{ items: unknown[] }>(adminInbox.json.json).items).toHaveLength(1)
   })
 
   it('throttles the 11th reply from the same user in a minute', async () => {
@@ -156,7 +156,7 @@ describe('integration / notifications controller', () => {
 
     const cleared = await callJson('/account/notifications/markRead', {}, visitorCtx)
     expect(cleared.status).toBe(200)
-    expect(unsafeCast<{ count: number }>(cleared.json.json).count).toBe(0)
+    expect(testFixture<{ count: number }>(cleared.json.json).count).toBe(0)
   })
 
   it('markUnread returns a message to the unread pile', async () => {
@@ -167,15 +167,15 @@ describe('integration / notifications controller', () => {
 
     await callJson('/admin/notifications/sendBroadcast', { title: 'a', body: 'b', replyable: false }, adminCtx)
     const inbox = await callJson('/account/notifications/list', { tab: 'all', limit: 20 }, visitorCtx)
-    const item = unsafeCast<{ items: Array<{ id: string }> }>(inbox.json.json).items[0]!
+    const item = testFixture<{ items: Array<{ id: string }> }>(inbox.json.json).items[0]
 
     await callJson('/account/notifications/markRead', {}, visitorCtx)
     const restored = await callJson('/account/notifications/markUnread', { ids: [item.id] }, visitorCtx)
     expect(restored.status).toBe(200)
-    expect(unsafeCast<{ count: number }>(restored.json.json).count).toBe(1)
+    expect(testFixture<{ count: number }>(restored.json.json).count).toBe(1)
 
     const unread = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
-    expect(unsafeCast<{ count: number }>(unread.json.json).count).toBe(1)
+    expect(testFixture<{ count: number }>(unread.json.json).count).toBe(1)
   })
 
   it('forks a broadcast reply into a private thread visible to both sides', async () => {
@@ -186,7 +186,7 @@ describe('integration / notifications controller', () => {
 
     await callJson('/admin/notifications/sendBroadcast', { title: '公告', body: '欢迎反馈', replyable: true }, adminCtx)
     const broadcastInbox = await callJson('/account/notifications/list', { tab: 'announce', limit: 20 }, visitorCtx)
-    const broadcast = unsafeCast<{ items: Array<{ threadId: string }> }>(broadcastInbox.json.json).items[0]!
+    const broadcast = testFixture<{ items: Array<{ threadId: string }> }>(broadcastInbox.json.json).items[0]
 
     const reply = await callJson(
       '/account/notifications/reply',
@@ -194,17 +194,17 @@ describe('integration / notifications controller', () => {
       visitorCtx,
     )
     expect(reply.status).toBe(200)
-    const replyThreadId = unsafeCast<{ threadId: string }>(reply.json.json).threadId
+    const replyThreadId = testFixture<{ threadId: string }>(reply.json.json).threadId
     expect(replyThreadId).not.toBe(broadcast.threadId)
 
     const visitorDirect = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, visitorCtx)
-    const fork = unsafeCast<{ items: Array<{ threadId: string; read: boolean }> }>(visitorDirect.json.json).items[0]!
+    const fork = testFixture<{ items: Array<{ threadId: string; read: boolean }> }>(visitorDirect.json.json).items[0]
     expect(fork.threadId).not.toBe(broadcast.threadId)
     expect(replyThreadId).toBe(fork.threadId)
     expect(fork.read).toBe(true)
 
     const adminDirect = await callJson('/account/notifications/list', { tab: 'direct', limit: 20 }, adminCtx)
-    expect(unsafeCast<{ items: unknown[] }>(adminDirect.json.json).items).toHaveLength(1)
+    expect(testFixture<{ items: unknown[] }>(adminDirect.json.json).items).toHaveLength(1)
   })
 
   it('recalls a broadcast end to end and audits it exactly once', async () => {
@@ -216,32 +216,32 @@ describe('integration / notifications controller', () => {
     await callJson('/admin/notifications/sendBroadcast', { title: '发早了', body: 'b', replyable: true }, adminCtx)
 
     const inbox = await callJson('/account/notifications/list', { tab: 'announce', limit: 20 }, visitorCtx)
-    const item = unsafeCast<{ items: Array<{ id: string; threadId: string }> }>(inbox.json.json).items[0]!
+    const item = testFixture<{ items: Array<{ id: string; threadId: string }> }>(inbox.json.json).items[0]
     const unreadBefore = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
-    expect(unsafeCast<{ count: number }>(unreadBefore.json.json).count).toBe(1)
+    expect(testFixture<{ count: number }>(unreadBefore.json.json).count).toBe(1)
 
     const recalled = await callJson('/admin/notifications/recall', { id: item.id }, adminCtx)
     expect(recalled.status).toBe(200)
-    expect(unsafeCast<{ id: string }>(recalled.json.json).id).toBe(item.id)
-    expect(unsafeCast<{ recalledAt: string }>(recalled.json.json).recalledAt).toBeTruthy()
+    expect(testFixture<{ id: string }>(recalled.json.json).id).toBe(item.id)
+    expect(testFixture<{ recalledAt: string }>(recalled.json.json).recalledAt).toBeTruthy()
 
     const afterInbox = await callJson('/account/notifications/list', { tab: 'all', limit: 20 }, visitorCtx)
-    expect(unsafeCast<{ items: unknown[] }>(afterInbox.json.json).items).toHaveLength(0)
+    expect(testFixture<{ items: unknown[] }>(afterInbox.json.json).items).toHaveLength(0)
     const unreadAfter = await callJson('/account/notifications/unreadCount', {}, visitorCtx)
-    expect(unsafeCast<{ count: number }>(unreadAfter.json.json).count).toBe(0)
+    expect(testFixture<{ count: number }>(unreadAfter.json.json).count).toBe(0)
     const thread = await callRpc('/account/notifications/thread', { threadId: item.threadId }, visitorCtx)
     expect(thread.status).toBe(404)
 
     const again = await callJson('/admin/notifications/recall', { id: item.id }, adminCtx)
     expect(again.status).toBe(200)
-    expect(unsafeCast<{ recalledAt: string }>(again.json.json).recalledAt).toBe(
-      unsafeCast<{ recalledAt: string }>(recalled.json.json).recalledAt,
+    expect(testFixture<{ recalledAt: string }>(again.json.json).recalledAt).toBe(
+      testFixture<{ recalledAt: string }>(recalled.json.json).recalledAt,
     )
 
     await drainRuntimeTasks()
     const auditRows = db.select().from(auditLog).where(eq(auditLog.action, 'notification_broadcast_recalled')).all()
     expect(auditRows).toHaveLength(1)
-    expect(auditRows[0]!.resourceId).toBe(item.id)
+    expect(auditRows[0].resourceId).toBe(item.id)
   })
 
   it('recalls an admin-kind system alert under its own audit verb', async () => {
@@ -262,7 +262,7 @@ describe('integration / notifications controller', () => {
     await drainRuntimeTasks()
     const rows = db.select().from(auditLog).where(eq(auditLog.action, 'notification_admin_recalled')).all()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceId).toBe(String(row.id))
+    expect(rows[0].resourceId).toBe(String(row.id))
   })
 
   it('refuses recall to non-admins', async () => {
@@ -272,7 +272,7 @@ describe('integration / notifications controller', () => {
     const visitorCtx = makeAuthedCtx({ userId: String(visitorId), role: 'visitor', db })
 
     const sent = await callJson('/admin/notifications/sendBroadcast', { title: 'a', body: 'b' }, adminCtx)
-    const id = unsafeCast<{ id: string }>(sent.json.json).id
+    const id = testFixture<{ id: string }>(sent.json.json).id
 
     const res = await callRpc('/admin/notifications/recall', { id }, visitorCtx)
     expect(res.status).toBe(403)
@@ -288,7 +288,7 @@ describe('integration / notifications controller', () => {
       { userId: String(visitorId), title: 'Hi', body: 'hello' },
       adminCtx,
     )
-    const id = unsafeCast<{ id: string }>(sent.json.json).id
+    const id = testFixture<{ id: string }>(sent.json.json).id
 
     const res = await callRpc('/admin/notifications/recall', { id }, adminCtx)
     expect(res.status).toBe(400)

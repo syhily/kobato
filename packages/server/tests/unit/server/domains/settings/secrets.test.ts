@@ -2,8 +2,8 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { SecretFieldConfig } from '@kobato/server/floor/settings/secrets'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   representationRevisionsFor,
   SETTINGS_SECRET_FIELD_NAMES,
@@ -58,7 +58,7 @@ describe('SECRET_FIELDS declarations', () => {
   })
 
   it('pins every declaration to a bucket/field that exists in the fixture bundle', () => {
-    const bundle = unsafeCast<Record<string, Record<string, Record<string, unknown>>>>(bundleWithSecrets())
+    const bundle = testFixture<Record<string, Record<string, Record<string, unknown>>>>(bundleWithSecrets())
     for (const config of SECRET_FIELDS) {
       expect(bundle[config.bundleKey][config.path]).toHaveProperty(config.field)
     }

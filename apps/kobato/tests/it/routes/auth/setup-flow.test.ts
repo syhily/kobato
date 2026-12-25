@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -30,7 +30,7 @@ async function loader(_args: Record<string, unknown> & { request: Request }): Pr
 }
 
 async function action(args: Record<string, unknown> & { request: Request }): Promise<unknown> {
-  return route.clientAction(unsafeCast<Parameters<typeof route.clientAction>[0]>({ request: args.request }))
+  return route.clientAction(testFixture<Parameters<typeof route.clientAction>[0]>({ request: args.request }))
 }
 
 beforeEach(async () => {
@@ -48,7 +48,7 @@ afterEach(async () => {
 async function readMintedSetupToken(): Promise<string> {
   const rows = await db.select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))
   expect(rows).toHaveLength(1)
-  return unsafeCast<string>(rows[0]!.payload)
+  return testFixture<string>(rows[0].payload)
 }
 
 describe('integration: /admin/setup full install flow', () => {
@@ -62,7 +62,7 @@ describe('integration: /admin/setup full install flow', () => {
       request: new Request('http://localhost/admin/setup'),
     })
 
-    const loaderPayload = unsafeCast<{ data: Record<string, unknown> }>(loaderResult).data
+    const loaderPayload = testFixture<{ data: Record<string, unknown> }>(loaderResult).data
     expect(loaderPayload.setupTokenVerified).toBe(false)
 
     const setupToken = await readMintedSetupToken()
@@ -80,7 +80,7 @@ describe('integration: /admin/setup full install flow', () => {
       }),
     })
 
-    const verifyPayload = unsafeCast<{ data?: Record<string, unknown> }>(verifyResult).data
+    const verifyPayload = testFixture<{ data?: Record<string, unknown> }>(verifyResult).data
     expect(verifyPayload?.setupTokenVerified).toBe(true)
 
     const installFormData = new FormData()
@@ -181,7 +181,7 @@ describe('integration: /admin/setup full install flow', () => {
       }),
     })
 
-    const payload = unsafeCast<{ data?: { error?: string } }>(result).data
+    const payload = testFixture<{ data?: { error?: string } }>(result).data
     expect(payload?.error).toBe('请先验证 Setup Token。')
   })
 })

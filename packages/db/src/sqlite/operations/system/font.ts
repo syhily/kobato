@@ -29,7 +29,7 @@ export async function findFontByHash(db: Database, hash: string): Promise<FontRo
 
 export async function insertFont(db: Database, values: NewFont): Promise<FontRow> {
   const rows = await db.insert(font).values(values).returning()
-  return rows[0]!
+  return rows[0]
 }
 
 export async function deleteFontRowById(db: Database, id: string): Promise<void> {

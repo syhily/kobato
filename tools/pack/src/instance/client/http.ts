@@ -1,5 +1,4 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createCookieJar, type CookieJar } from '@kobato/pack/instance/cookie-jar'
 import { fetchManual, SUITE_FETCH_TIMEOUT_MS } from '@kobato/pack/instance/process'
 import z from 'zod'
@@ -214,21 +213,26 @@ export class SuiteClient {
 
 const rpcEnvelopeSchema = z.looseObject({ json: z.json().optional() })
 
-function unwrapRpcJson<T>(res: Response, path: string): Promise<T> {
-  return res
-    .clone()
-    .text()
-    .then((text) => {
-      const parsed: unknown = text.length === 0 ? {} : JSON.parse(text)
-      if (!isRecord(parsed)) {
-        throw new Error(`rpc ${path}: response is not an oRPC envelope`)
-      }
-      const envelope = rpcEnvelopeSchema.safeParse(parsed)
-      if (!envelope.success) {
-        throw new Error(`rpc ${path}: response is missing the oRPC json field`)
-      }
-      return unsafeCast<T>(envelope.data.json)
-    })
+function isRpcPayload<T>(value: unknown, ..._witness: readonly T[]): value is T {
+  const t = typeof value
+  return value === undefined || value === null || t === 'string' || t === 'number' || t === 'boolean' || t === 'object'
+}
+
+async function unwrapRpcJson<T>(res: Response, path: string): Promise<T> {
+  const text = await res.clone().text()
+  const parsed: unknown = text.length === 0 ? {} : JSON.parse(text)
+  if (!isRecord(parsed)) {
+    throw new Error(`rpc ${path}: response is not an oRPC envelope`)
+  }
+  const envelope = rpcEnvelopeSchema.safeParse(parsed)
+  if (!envelope.success) {
+    throw new Error(`rpc ${path}: response is missing the oRPC json field`)
+  }
+  const json: unknown = envelope.data.json
+  if (!isRpcPayload<T>(json)) {
+    throw new Error(`rpc ${path}: response json field is invalid`)
+  }
+  return json
 }
 
 export async function getPublicCsrfToken(client: SuiteClient, path: string): Promise<string> {

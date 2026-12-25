@@ -20,7 +20,7 @@ import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControl
 import type { Transformer } from '@lexical/markdown'
 import type { LexicalEditor, SerializedEditorState } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { BASIC_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
@@ -83,10 +83,10 @@ const nestedComposerPropsLiteral = {
   skipEditableListener: true,
 }
 const _nestedComposerProps: InklingNestedComposerProps =
-  unsafeCast<InklingNestedComposerProps>(nestedComposerPropsLiteral)
+  testFixture<InklingNestedComposerProps>(nestedComposerPropsLiteral)
 
 const _nestedComposer = (
-  <InklingNestedComposer {...unsafeCast<InklingNestedComposerProps>(nestedComposerPropsLiteral)}>
+  <InklingNestedComposer {...testFixture<InklingNestedComposerProps>(nestedComposerPropsLiteral)}>
     {null}
   </InklingNestedComposer>
 )

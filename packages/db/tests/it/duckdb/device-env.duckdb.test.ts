@@ -1,7 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvClientRow, DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -36,7 +36,7 @@ async function tableNames(handle: AnalyticsHandle): Promise<string[]> {
   const result = await handle.reader.runAndReadAll(
     `SELECT table_name FROM duckdb_tables() WHERE table_name LIKE 'device_env_%' ORDER BY table_name`,
   )
-  return result.getRowObjects().map((row) => unsafeCast<string>(row.table_name))
+  return result.getRowObjects().map((row) => testFixture<string>(row.table_name))
 }
 
 function serverRow(overrides: Partial<DeviceEnvServerRow> = {}): DeviceEnvServerRow {

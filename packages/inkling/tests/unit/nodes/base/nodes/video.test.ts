@@ -1,7 +1,7 @@
 import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { BaseVideoNode, $createBaseVideoNode, $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
@@ -107,7 +107,7 @@ describe('BaseVideoNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const videoNode = $createBaseVideoNode(unsafeCast<Record<string, unknown>>({}))
+          const videoNode = $createBaseVideoNode(testFixture<Record<string, unknown>>({}))
 
           expect(videoNode.src).toBe('')
           videoNode.src = '/content/images/2022/12/inkling-lexical.mp4'
@@ -263,7 +263,7 @@ describe('BaseVideoNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [videoNode] = unsafeCast<BaseVideoNode[]>($getRoot().getChildren())
+            const [videoNode] = testFixture<BaseVideoNode[]>($getRoot().getChildren())
 
             expect(videoNode.src).toBe(dataset.src)
             expect(videoNode.caption).toBe(dataset.caption)
@@ -625,7 +625,7 @@ describe('BaseVideoNode', function () {
               <figcaption>Video caption</figcaption>
             </figure>
           `)
-          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('/content/images/2022/11/inkling-lexical.mp4')
           expect(nodes[0].width!).toBe(200)
@@ -709,7 +709,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].caption).toBe('')
         },
@@ -785,7 +785,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].thumbnailSrc).toBe('')
           expect(nodes[0].customThumbnailSrc).toBe('/content/images/2022/11/inkling-lexical-custom.jpg')
@@ -820,7 +820,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].width).toBe(null)
@@ -850,7 +850,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].cardWidth).toBe('wide')
@@ -879,7 +879,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].duration).toBe(0)
@@ -914,7 +914,7 @@ describe('BaseVideoNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const node = $createBaseVideoNode(unsafeCast<Record<string, unknown>>({}))
+          const node = $createBaseVideoNode(testFixture<Record<string, unknown>>({}))
           expect(node.getTextContent()).toBe('')
 
           node.caption = 'Test caption'

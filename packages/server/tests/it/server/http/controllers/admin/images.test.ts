@@ -141,16 +141,16 @@ describe('adminImagesRouter.delete', () => {
     expect(res).toBeUndefined()
 
     const [row] = await db.select().from(image).where(eq(image.id, seeded.id))
-    expect(row!.deletedAt).not.toBeNull()
+    expect(row.deletedAt).not.toBeNull()
     expect(memory.deletedKeys).toContain(seeded.storagePath)
     expect(memory.store.has(seeded.storagePath)).toBe(false)
 
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'image_deleted'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('image')
-    expect(rows[0]!.resourceId).toBe(String(seeded.id))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('image')
+    expect(rows[0].resourceId).toBe(String(seeded.id))
+    expect(rows[0].actorId).toBe(admin)
   })
 })
 
@@ -167,14 +167,14 @@ describe('adminImagesRouter.updateNote', () => {
 
     expect(res.image.note).toBe('Updated note')
     const [row] = await db.select().from(image).where(eq(image.id, seeded.id))
-    expect(row!.note).toBe('Updated note')
+    expect(row.note).toBe('Updated note')
 
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'image_note_updated'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('image')
-    expect(rows[0]!.resourceId).toBe(String(seeded.id))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('image')
+    expect(rows[0].resourceId).toBe(String(seeded.id))
+    expect(rows[0].actorId).toBe(admin)
   })
 })
 
@@ -261,9 +261,9 @@ describe('adminImagesRouter.upload', () => {
       .insert(user)
       .values({ name: 'Author', email: `author-generic-${++seq}@example.com`, password: 'hashed', role: 'author' })
       .returning({ id: user.id })
-    const ctx = makeAuthedCtx({ userId: String(author[0]!.id), role: 'author', db })
+    const ctx = makeAuthedCtx({ userId: String(author[0].id), role: 'author', db })
     const uploadId = await stageImageUpload(
-      String(author[0]!.id),
+      String(author[0].id),
       new Uint8Array(await TINY_PNG.arrayBuffer()),
       'tiny.png',
       'image/png',
@@ -298,14 +298,14 @@ describe('adminImagesRouter.upload', () => {
       .insert(user)
       .values({ name: 'Author', email: `author-${++seq}@example.com`, password: 'hashed', role: 'author' })
       .returning({ id: user.id })
-    const ctx = makeAuthedCtx({ userId: String(author[0]!.id), role: 'author', db })
+    const ctx = makeAuthedCtx({ userId: String(author[0].id), role: 'author', db })
     const bytes = new Uint8Array([1, 2, 3])
-    const categoryUpload = await stageImageUpload(String(author[0]!.id), bytes, 'cat.png', 'image/png', {
+    const categoryUpload = await stageImageUpload(String(author[0].id), bytes, 'cat.png', 'image/png', {
       kind: 'category',
       slug: 'tech',
       note: undefined,
     })
-    const friendUpload = await stageImageUpload(String(author[0]!.id), bytes, 'friend.png', 'image/png', {
+    const friendUpload = await stageImageUpload(String(author[0].id), bytes, 'friend.png', 'image/png', {
       kind: 'friend',
       host: 'example.com',
       note: undefined,

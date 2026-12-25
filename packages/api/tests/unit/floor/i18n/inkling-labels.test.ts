@@ -9,10 +9,10 @@ import {
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { kobatoInklingLabelsZhHK } from '@kobato/api/floor/i18n/inkling-labels/zh-HK'
 import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
-const EN_KEYS = unsafeCast<KobatoInklingLabelKey[]>(Object.keys(kobatoInklingLabelsEnUS).sort())
+const EN_KEYS = testFixture<KobatoInklingLabelKey[]>(Object.keys(kobatoInklingLabelsEnUS).sort())
 
 const TABLES = {
   'en-US': kobatoInklingLabelsEnUS,
@@ -33,7 +33,7 @@ const HOST_MENU_KEYS = [
 const UNMOUNTED_FEATURE_PREFIXES = ['gif.', 'pintura.', 'snippet.', 'toolbar.saveAsSnippet']
 
 function tokensIn(text: string): string[] {
-  return [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!).sort()
+  return [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
 }
 
 describe('i18n/inkling-labels — used-key parity', () => {
@@ -75,7 +75,7 @@ describe('i18n/inkling-labels — interpolation tokens', () => {
     } as const satisfies Partial<Record<KobatoInklingLabelKey, readonly string[]>>
     for (const [key, tokens] of Object.entries(expectations)) {
       for (const [locale, table] of Object.entries(TABLES)) {
-        expect(tokensIn(table[unsafeCast<KobatoInklingLabelKey>(key)]), `${locale} ${key}`).toEqual(tokens)
+        expect(tokensIn(table[testFixture<KobatoInklingLabelKey>(key)]), `${locale} ${key}`).toEqual(tokens)
       }
     }
   })

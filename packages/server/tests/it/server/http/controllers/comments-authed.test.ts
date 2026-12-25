@@ -25,7 +25,7 @@ async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promis
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(title: string, slug: string): Promise<number> {
@@ -39,12 +39,12 @@ async function seedPost(title: string, slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPage(title: string, slug: string): Promise<number> {
   const rows = await db.insert(page).values({ slug, title }).returning({ id: page.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
@@ -62,7 +62,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function ctxFor(userId: number) {
@@ -89,7 +89,7 @@ describe('commentsAuthedRouter.searchMineEntities', () => {
 
     const res = await call(commentsAuthedRouter.searchMineEntities, { q: 'beta' }, { context: ctxFor(u) })
     expect(res.entities).toHaveLength(1)
-    expect(res.entities[0]!.label).toBe('Beta Article')
+    expect(res.entities[0].label).toBe('Beta Article')
   })
 
   it('includes pages as well as posts', async () => {
@@ -99,7 +99,7 @@ describe('commentsAuthedRouter.searchMineEntities', () => {
 
     const res = await call(commentsAuthedRouter.searchMineEntities, {}, { context: ctxFor(u) })
     expect(res.entities).toHaveLength(1)
-    expect(res.entities[0]!.value).toBe(`page:${pageId}`)
+    expect(res.entities[0].value).toBe(`page:${pageId}`)
   })
 
   it('returns an empty list when the user has not commented on anything', async () => {

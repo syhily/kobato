@@ -35,8 +35,8 @@ describe('api/client/create-client — public headless client', () => {
     await client.content.home({ ifNoneMatch: undefined })
 
     expect(calls).toHaveLength(1)
-    expect(calls[0]!.url).toBe('https://headless.example.com/rpc/public/content/home')
-    expect(calls[0]!.method).toBe('POST')
+    expect(calls[0].url).toBe('https://headless.example.com/rpc/public/content/home')
+    expect(calls[0].method).toBe('POST')
   })
 
   it('exposes only the public group — no account or admin surface (type-level)', () => {
@@ -71,6 +71,6 @@ describe('api/client/create-client — public headless client', () => {
 
     await client.content.home({ ifNoneMatch: undefined })
 
-    expect(calls[0]!.headers.get('x-csrf-token')).toBe('headless-token')
+    expect(calls[0].headers.get('x-csrf-token')).toBe('headless-token')
   })
 })

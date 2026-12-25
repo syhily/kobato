@@ -310,7 +310,7 @@ describe('trace config — log export projection', () => {
       ],
     })
 
-    const line = formatTraceDiagnostic(resolution.diagnostics[0]!)
+    const line = formatTraceDiagnostic(resolution.diagnostics[0])
     expect(line).toContain('observability.logs.enabled')
     expect(line).toContain('observability.enabled')
     expect(line).not.toContain('127.0.0.1')
@@ -367,7 +367,7 @@ describe('trace config — safe projections and diagnostics', () => {
     )
 
     expect(resolution.diagnostics).toHaveLength(1)
-    const line = formatTraceDiagnostic(resolution.diagnostics[0]!)
+    const line = formatTraceDiagnostic(resolution.diagnostics[0])
 
     expect(line).toContain('observability.endpoint')
     expect(line).toContain('observability.organization')

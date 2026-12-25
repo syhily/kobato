@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { INSERT_HTML_COMMAND } from '@kobato/document/nodes/HtmlNode'
 import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -27,7 +27,7 @@ async function setupPlusPlugin(): Promise<{
 
 function mockSelectionWithParagraph(paragraphElement: Element | null) {
   return vi.spyOn(window, 'getSelection').mockReturnValue(
-    unsafeCast<Selection>({
+    testFixture<Selection>({
       anchorNode: paragraphElement,
       anchorOffset: 0,
       focusNode: paragraphElement,
@@ -36,7 +36,7 @@ function mockSelectionWithParagraph(paragraphElement: Element | null) {
       rangeCount: 1,
       removeAllRanges: () => undefined,
       addRange: () => undefined,
-      getRangeAt: () => unsafeCast<Range>({}),
+      getRangeAt: () => testFixture<Range>({}),
       toString: () => '',
     }),
   )

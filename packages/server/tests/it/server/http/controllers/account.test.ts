@@ -67,12 +67,12 @@ async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Prom
       ...opts,
     })
     .returning({ id: userTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function userRow(id: number): Promise<typeof userTable.$inferSelect> {
   const rows = await db.select().from(userTable).where(eq(userTable.id, id))
-  return rows[0]!
+  return rows[0]
 }
 
 async function seedSession(sid: string, userId: number): Promise<void> {

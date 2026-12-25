@@ -46,7 +46,7 @@ interface AdminTouch {
 function adminTouches(file: string, content: string): AdminTouch[] {
   return [...content.matchAll(ADMIN_TOUCH)].map((match) => ({
     file,
-    domain: match[1]!,
+    domain: match[1],
     procedure: `admin.${match[1]}.${match[2]}`,
     tail: match[3],
   }))

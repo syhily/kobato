@@ -75,7 +75,7 @@ describe('audit/services/query — listAuditLogPage', () => {
       getBlogSettingsBundleSync(),
     )
     expect(result.total).toBe(1)
-    expect(result.items[0]!.action).toBe('login')
+    expect(result.items[0].action).toBe('login')
   })
 
   it('treats dateTo as exclusive at the end of the given day', async () => {
@@ -220,7 +220,7 @@ describe('audit/services/query — listAuditLogActors', () => {
     expect(actors).toHaveLength(2)
     expect(actors[0]).toMatchObject({ actorId: String(alice), actorName: 'Alice' })
     expect(actors[1]).toMatchObject({ actorId: String(bob), actorName: 'Bob' })
-    expect(typeof actors[0]!.email).toBe('string')
+    expect(typeof actors[0].email).toBe('string')
   })
 
   it('returns an empty list when no audit rows exist', async () => {

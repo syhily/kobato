@@ -2,7 +2,7 @@ import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { commentsMyCountsOutputSchema } from '@kobato/api/contracts/account/comments'
 import { adminPendingDashboardDto } from '@kobato/api/contracts/admin/comments'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
@@ -42,7 +42,7 @@ function bootstrapSession(session: ReturnType<typeof adminSession>): ReturnType<
 
 function clientLoaderArgs(session: ReturnType<typeof adminSession>): Parameters<typeof clientLoader>[0] {
   stubRouteRequestContext({ session, db })
-  return unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') })
+  return testFixture<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') })
 }
 
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
@@ -85,7 +85,7 @@ async function seedPost(
       visible: true,
     })
     .returning({ id: postTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(userId: number, overrides: Record<string, unknown> = {}): Promise<void> {

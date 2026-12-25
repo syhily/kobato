@@ -22,6 +22,7 @@ import {
   updateBlogSettingsSection,
 } from '@kobato/server/domains/settings/service'
 import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
+import { listenHono } from '@kobato/server/infra/http/listener'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
 import {
@@ -184,7 +185,12 @@ export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env
     root.info('🚧 Dev server started')
   }
 
-  configureRestart({ app, getDb, refreshSettings: refreshBlogSettings, replaySteps: RESTART_REPLAY_STEPS })
+  configureRestart({
+    listen: (onListening) => listenHono({ app, onListening }),
+    getDb,
+    refreshSettings: refreshBlogSettings,
+    replaySteps: RESTART_REPLAY_STEPS,
+  })
 
   await runBootSteps(BOOT_STEPS, { db: getDb() })
 

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
 import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -44,7 +44,7 @@ describe('analytics/geoip-update', () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(versionResponse('1.0.86')))
       const { fetchLatestGeoipVersion } = await import('@kobato/server/domains/analytics/geoip/update')
       await expect(fetchLatestGeoipVersion()).resolves.toBe('1.0.86')
-      expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('https://cdn.jsdelivr.net/npm/geolite2-city/package.json')
+      expect(vi.mocked(fetch).mock.calls[0][0]).toBe('https://cdn.jsdelivr.net/npm/geolite2-city/package.json')
     })
 
     it('throws a DomainError when the registry answers an error status', async () => {
@@ -89,12 +89,12 @@ describe('analytics/geoip-update', () => {
 
       const result = await runRemoteGeoipUpdate()
       expect(result).toEqual({ status: 'updated', version: '1.0.87', previousVersion: '1.0.86' })
-      expect(vi.mocked(fetch).mock.calls[1]![0]).toBe(
+      expect(vi.mocked(fetch).mock.calls[1][0]).toBe(
         'https://cdn.jsdelivr.net/npm/geolite2-city@1.0.87/GeoLite2-City.mmdb.gz',
       )
       expect(readFileSync(MAXMIND_DB_PATH).equals(MMDB)).toBe(true)
       expect(existsSync(`${MAXMIND_DB_PATH}.download`)).toBe(false)
-      const storedMeta = unsafeCast<{ version: string; source: string }>(
+      const storedMeta = testFixture<{ version: string; source: string }>(
         JSON.parse(readFileSync(MAXMIND_META_PATH, 'utf8')),
       )
       expect(storedMeta.source).toBe('remote')

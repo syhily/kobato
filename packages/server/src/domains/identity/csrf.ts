@@ -36,7 +36,7 @@ export function mintCsrfCookieValue(): string {
 }
 
 export function deriveStatelessCsrfToken(cookieValue: string): string {
-  return createHmac('sha256', serverConfig.security.sessionSecret[0]!).update(cookieValue).digest('hex')
+  return createHmac('sha256', serverConfig.security.sessionSecret[0]).update(cookieValue).digest('hex')
 }
 
 export function buildCsrfCookieHeader(cookieValue: string): string {

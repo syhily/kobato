@@ -36,7 +36,7 @@ async function seedPage(overrides: Partial<typeof pageTable.$inferInsert> = {}) 
       ...overrides,
     })
     .returning()
-  return row!
+  return row
 }
 
 async function seedRevision(ownerId: number, revisionNo: number, status: 'draft' | 'published' = 'published') {
@@ -52,7 +52,7 @@ async function seedRevision(ownerId: number, revisionNo: number, status: 'draft'
       headings: [],
     })
     .returning()
-  return row!
+  return row
 }
 
 async function seedAdmin(): Promise<number> {
@@ -60,7 +60,7 @@ async function seedAdmin(): Promise<number> {
     .insert(user)
     .values({ name: 'Admin', email: `admin-${++seq}@example.com`, password: 'hashed', role: 'admin' })
     .returning({ id: user.id })
-  return row!.id
+  return row.id
 }
 
 function adminCtx(userId: number) {
@@ -111,7 +111,7 @@ describe('adminPagesRouter.delete', () => {
 
     expect(res).toBeUndefined()
     const [row] = await db.select().from(pageTable).where(eq(pageTable.id, seeded.id))
-    expect(row!.deletedAt).not.toBeNull()
+    expect(row.deletedAt).not.toBeNull()
 
     const audits = await auditRowsFor('page_deleted')
     expect(audits).toHaveLength(1)
@@ -132,7 +132,7 @@ describe('adminPagesRouter.restore', () => {
 
     expect(res).toEqual({ success: true })
     const [row] = await db.select().from(pageTable).where(eq(pageTable.id, seeded.id))
-    expect(row!.deletedAt).toBeNull()
+    expect(row.deletedAt).toBeNull()
 
     const audits = await auditRowsFor('page_restored')
     expect(audits).toHaveLength(1)
@@ -161,7 +161,7 @@ describe('adminPagesRouter.unpublish', () => {
     expect(res.page.id).toBe(String(seeded.id))
     expect(res.page.published).toBe(false)
     const [row] = await db.select().from(pageTable).where(eq(pageTable.id, seeded.id))
-    expect(row!.published).toBe(false)
+    expect(row.published).toBe(false)
 
     const audits = await auditRowsFor('page_unpublished')
     expect(audits).toHaveLength(1)
@@ -361,6 +361,6 @@ describe('adminPagesRouter.upsertMeta — shared content metadata round trip', (
       contentLanguage: 'ja',
       showFriends: true,
     })
-    expect(row!.publishedAt!.toISOString()).toBe('2031-01-01T00:00:00.000Z')
+    expect(row.publishedAt.toISOString()).toBe('2031-01-01T00:00:00.000Z')
   })
 })

@@ -47,7 +47,7 @@ describe('contracts/notifications — validation message ids', () => {
       if (result.success) {
         throw new Error(`${testCase.name} unexpectedly parsed`)
       }
-      const issue = result.error.issues[0]!
+      const issue = result.error.issues[0]
       expect(issue.message, testCase.name).toBe(testCase.messageKey)
       expect(issue.path).toEqual(testCase.path)
       expect(HAN.test(issue.message)).toBe(false)

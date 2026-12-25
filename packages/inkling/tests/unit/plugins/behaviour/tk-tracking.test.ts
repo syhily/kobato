@@ -1,6 +1,6 @@
 import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { applyTkHoverHighlight, registerTkNodeTracking } from '@kobato/inkling/plugins/behaviour/tk-tracking'
@@ -9,7 +9,7 @@ import { $createParagraphNode, $getRoot, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function createFakeHandle() {
-  return unsafeCast<
+  return testFixture<
     TKHandle & {
       addEditorTkNode: ReturnType<typeof vi.fn>
       removeEditorTkNode: ReturnType<typeof vi.fn>

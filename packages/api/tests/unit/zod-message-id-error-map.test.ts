@@ -1,5 +1,5 @@
 import { installZodMessageIds, isZodMessageId, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it, vi } from 'vitest'
 import z from 'zod'
 
@@ -43,7 +43,7 @@ function firstIssue(schema: z.ZodType, input: unknown): z.core.$ZodIssue {
   if (parsed.success) {
     throw new Error('expected the schema to reject the input')
   }
-  return unsafeCast<z.core.$ZodIssue>(parsed.error.issues[0])
+  return testFixture<z.core.$ZodIssue>(parsed.error.issues[0])
 }
 
 describe('zodMessageIdErrorMap', () => {
@@ -87,7 +87,7 @@ describe('zodMessageIdErrorMap', () => {
       inclusive: true,
       minimum: Date.UTC(2024, 0, 1),
     }
-    expect(zodMessageIdErrorMap(unsafeCast<ZodRawIssue>(dated))).toBe('validation.zod.tooSmall')
+    expect(zodMessageIdErrorMap(testFixture<ZodRawIssue>(dated))).toBe('validation.zod.tooSmall')
     expect(dated.params).toEqual({
       origin: 'date',
       bound: 'inclusive',
@@ -184,7 +184,7 @@ describe('zodMessageIdErrorMap', () => {
   it('keeps the params an author already recorded on the issue', () => {
     const raw: Record<string, unknown> = { code: 'custom', input: 1, path: [], params: { foo: 'bar' } }
 
-    expect(zodMessageIdErrorMap(unsafeCast<ZodRawIssue>(raw))).toBe('validation.form.invalidInput')
+    expect(zodMessageIdErrorMap(testFixture<ZodRawIssue>(raw))).toBe('validation.form.invalidInput')
     expect(raw.params).toEqual({ foo: 'bar' })
   })
 

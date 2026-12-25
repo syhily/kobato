@@ -1,8 +1,8 @@
 import type { CommentAndUser } from '@kobato/server/domains/engagement/comments/types'
 
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { sendNewComment } from '@kobato/server/domains/engagement/comments/email'
 import { sendTestMail } from '@kobato/server/infra/email/sender'
@@ -43,7 +43,7 @@ async function seedTargetPost(): Promise<number> {
     .insert(post)
     .values({ slug: 'hi', title: 'Hi', summary: '', published: true, publishedRevisionId: 1 })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -69,7 +69,7 @@ afterEach(() => {
 })
 
 describe('email/sender — internalSend (via sendNewComment)', () => {
-  const commentInfo = unsafeCast<CommentAndUser>({
+  const commentInfo = testFixture<CommentAndUser>({
     id: 7,
     body: 'hello',
     content: '<p>hello</p>',
@@ -181,7 +181,7 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
 })
 
 describe('comments email — sendNewComment maps onto the admin-notification seam', () => {
-  const commentInfo = unsafeCast<CommentAndUser>({
+  const commentInfo = testFixture<CommentAndUser>({
     id: 7,
     body: 'hello',
     content: '<p>hello</p>',
@@ -240,7 +240,7 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
 
   it('degrades a body with an empty content snapshot to escaped plain text', async () => {
     const ownerId = await seedTargetPost()
-    const noSnapshot = unsafeCast<CommentAndUser>({
+    const noSnapshot = testFixture<CommentAndUser>({
       ...commentInfo,
       body: 'plain <b>raw</b> text',
       content: null,
@@ -315,7 +315,7 @@ describe('email/sender — sendTestMail', () => {
 })
 
 describe('comments email — site locale at send time', () => {
-  const commentInfo = unsafeCast<CommentAndUser>({
+  const commentInfo = testFixture<CommentAndUser>({
     id: 11,
     body: '',
     content: '<p>hello in english</p>',

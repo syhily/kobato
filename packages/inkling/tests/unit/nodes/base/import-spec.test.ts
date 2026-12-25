@@ -1,7 +1,7 @@
 import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 import type { LexicalNodeConfig } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -76,8 +76,8 @@ describe('import spec derivation', function () {
       const map = NodeClass.importDOM()!
       const document = createDocument('<div class="inkling-other-card"></div><div class="inkling-test-card"></div>')
 
-      expect(map.div!(firstElement(document, '.inkling-other-card'))).toBe(null)
-      expect(map.div!(firstElement(document, '.inkling-test-card'))).not.toBe(null)
+      expect(map.div(firstElement(document, '.inkling-other-card'))).toBe(null)
+      expect(map.div(firstElement(document, '.inkling-test-card'))).not.toBe(null)
     })
 
     it('rejects elements missing the guard selector', function () {
@@ -86,8 +86,8 @@ describe('import spec derivation', function () {
       const document = createDocument('<figure><span></span></figure><figure><img src="/x.png" /></figure>')
       const figures = document.querySelectorAll('figure')
 
-      expect(map.figure!(figures[0])).toBe(null)
-      expect(map.figure!(figures[1])).not.toBe(null)
+      expect(map.figure(figures[0])).toBe(null)
+      expect(map.figure(figures[1])).not.toBe(null)
     })
   })
 
@@ -99,7 +99,7 @@ describe('import spec derivation', function () {
         const document = createDocument('<hr />')
         const element = firstElement(document, 'hr')
 
-        const result = map.hr!(element)!.conversion(element)
+        const result = map.hr(element)!.conversion(element)
 
         expect(result?.node).toBeInstanceOf(NodeClass)
       })
@@ -124,8 +124,8 @@ describe('import spec derivation', function () {
         const document = createDocument('<div></div>')
         const element = firstElement(document, 'div')
 
-        const result = map.div!(element)!.conversion(element)
-        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
+        const result = map.div(element)!.conversion(element)
+        const node = testFixture<InstanceType<typeof NodeClass>>(result?.node)
 
         expect(node.text).toBe('')
         expect(node.url).toBe('default-url')
@@ -169,8 +169,8 @@ describe('import spec derivation', function () {
         )
         const element = firstElement(document, 'div')
 
-        const result = map.div!(element)!.conversion(element)
-        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
+        const result = map.div(element)!.conversion(element)
+        const node = testFixture<InstanceType<typeof NodeClass>>(result?.node)
 
         expect(node.text).toBe('default-text')
         expect(node.count).toBe(0)
@@ -199,8 +199,8 @@ describe('import spec derivation', function () {
         const present = firstElement(withVideo, 'figure')
         const missing = firstElement(withoutVideo, 'figure')
 
-        expect(map.figure!(missing)!.conversion(missing)).toBe(null)
-        const result = map.figure!(present)!.conversion(present)
+        expect(map.figure(missing)!.conversion(missing)).toBe(null)
+        const result = map.figure(present)!.conversion(present)
         expect(result?.node).toBeInstanceOf(NodeClass)
       })
     })
@@ -234,8 +234,8 @@ describe('import spec derivation', function () {
         const document = createDocument('<div><span class="duration"> 1:02 </span></div>')
         const element = firstElement(document, 'div')
 
-        const result = map.div!(element)!.conversion(element)
-        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
+        const result = map.div(element)!.conversion(element)
+        const node = testFixture<InstanceType<typeof NodeClass>>(result?.node)
 
         expect(node.count).toBe(62)
       })
@@ -270,9 +270,9 @@ describe('import spec derivation', function () {
         const [graf, inkling, bare] = document.querySelectorAll('figure')
 
         const readWidth = (element: HTMLElement) =>
-          unsafeCast<InstanceType<typeof NodeClass>>(map.figure!(element)!.conversion(element)!.node).text
+          testFixture<InstanceType<typeof NodeClass>>(map.figure(element)!.conversion(element)!.node).text
         const readMode = (element: HTMLElement) =>
-          unsafeCast<InstanceType<typeof NodeClass>>(map.figure!(element)!.conversion(element)!.node).url
+          testFixture<InstanceType<typeof NodeClass>>(map.figure(element)!.conversion(element)!.node).url
 
         expect(readWidth(graf)).toBe('wide')
         expect(readWidth(inkling)).toBe('wide')
@@ -307,13 +307,13 @@ describe('import spec derivation', function () {
         const present = firstElement(withImg, 'figure')
         const missing = firstElement(withoutImg, 'figure')
 
-        const result = map.figure!(present)!.conversion(present)
-        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
+        const result = map.figure(present)!.conversion(present)
+        const node = testFixture<InstanceType<typeof NodeClass>>(result?.node)
         expect(node.url).toBe('/x.png')
         expect(node.count).toBe(42)
-        expect('ignored' in unsafeCast<Record<string, unknown>>(node)).toBe(false)
+        expect('ignored' in testFixture<Record<string, unknown>>(node)).toBe(false)
 
-        expect(map.figure!(missing)!.conversion(missing)).toBe(null)
+        expect(map.figure(missing)!.conversion(missing)).toBe(null)
       })
     })
   })
@@ -329,7 +329,7 @@ describe('import spec derivation', function () {
         const document = createDocument('<hr />')
         const element = firstElement(document, 'hr')
 
-        const result = map.hr!(element)!.conversion(element)
+        const result = map.hr(element)!.conversion(element)
 
         expect(result?.node).toBeInstanceOf(SubClass)
       })

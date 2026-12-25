@@ -175,18 +175,18 @@ describe('log pipeline — projection boundary', () => {
 
     expect(harness.records).toHaveLength(1)
     const [record] = harness.records
-    expect(record!.body).toBe('plain message')
-    expect(record!.severityNumber).toBe(SeverityNumber.INFO)
-    expect(record!.severityText).toBe('INFO')
-    expect(record!.attributes).toEqual({ 'log.scope': 'app' })
-    expect(record!.spanContext).toBeUndefined()
-    expect(Object.keys(record!.resource.attributes).sort()).toEqual([
+    expect(record.body).toBe('plain message')
+    expect(record.severityNumber).toBe(SeverityNumber.INFO)
+    expect(record.severityText).toBe('INFO')
+    expect(record.attributes).toEqual({ 'log.scope': 'app' })
+    expect(record.spanContext).toBeUndefined()
+    expect(Object.keys(record.resource.attributes).sort()).toEqual([
       'deployment.environment',
       'service.name',
       'service.version',
     ])
-    expect(record!.resource.attributes['service.name']).toBe('kobato')
-    expect(record!.resource.attributes['deployment.environment']).toBe('development')
+    expect(record.resource.attributes['service.name']).toBe('kobato')
+    expect(record.resource.attributes['deployment.environment']).toBe('development')
 
     await pipeline.shutdown()
   })
@@ -222,16 +222,16 @@ describe('log pipeline — projection boundary', () => {
 
     expect(harness.records).toHaveLength(1)
     const [record] = harness.records
-    expect(Object.keys(record!.attributes).sort()).toEqual([
+    expect(Object.keys(record.attributes).sort()).toEqual([
       'error.category',
       'error.type',
       'http.response.status_code',
       'log.scope',
     ])
     const serialized = JSON.stringify({
-      body: record!.body,
-      attributes: record!.attributes,
-      resource: record!.resource.attributes,
+      body: record.body,
+      attributes: record.attributes,
+      resource: record.resource.attributes,
     })
     for (const forbidden of [
       AUTHORIZATION,
@@ -253,7 +253,7 @@ describe('log pipeline — projection boundary', () => {
 
   it('isolates an exporter failure, never replays the dropped batch, and tries the next line independently', async () => {
     const flaky = createFlakyLogHarness()
-    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation((() => true) as typeof process.stdout.write)
+    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
     try {
       const pipeline = buildLogPipeline(LOGS_CONFIG, { exporter: flaky.exporter })
 
@@ -362,8 +362,8 @@ describe('trace runtime — log pipeline lifecycle', () => {
     expect(ids).toHaveLength(1)
     expect(harness.records).toHaveLength(2)
     for (const record of harness.records) {
-      expect(record.spanContext?.traceId).toBe(ids[0]!.traceId)
-      expect(record.spanContext?.spanId).toBe(ids[0]!.spanId)
+      expect(record.spanContext?.traceId).toBe(ids[0].traceId)
+      expect(record.spanContext?.spanId).toBe(ids[0].spanId)
     }
   })
 
@@ -379,8 +379,8 @@ describe('trace runtime — log pipeline lifecycle', () => {
 
     expect(active).not.toBeNull()
     expect(harness.records).toHaveLength(1)
-    expect(harness.records[0]!.spanContext?.traceId).toBe(active!.traceId)
-    expect(harness.records[0]!.spanContext?.spanId).toBe(active!.spanId)
+    expect(harness.records[0].spanContext?.traceId).toBe(active!.traceId)
+    expect(harness.records[0].spanContext?.spanId).toBe(active!.spanId)
   })
 
   it('degrades only logs when the log pipeline cannot be constructed', async () => {

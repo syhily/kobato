@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   rewriteAssetReference,
   rewriteLexicalBodyAssetUrls,
@@ -10,7 +10,7 @@ const CDN = 'https://cdn.example.com'
 
 describe('rewriteLexicalBodyAssetUrls', () => {
   function firstSrc(state: ReturnType<typeof lexicalBodyWith>): string {
-    return unsafeCast<{ src: string }>(state.root.children[0]).src
+    return testFixture<{ src: string }>(state.root.children[0]).src
   }
 
   it('re-stamps an image node carrying storagePath regardless of the baked host', () => {
@@ -83,8 +83,8 @@ describe('rewriteLexicalBodyAssetUrls', () => {
     ])
     const { changed } = rewriteLexicalBodyAssetUrls(state, CDN)
     expect(changed).toBe(true)
-    const quote = unsafeCast<{ children: { src: string }[] }>(state.root.children[0])
-    expect(quote.children[0]!.src).toBe('/storage/images/deep.jpg')
+    const quote = testFixture<{ children: { src: string }[] }>(state.root.children[0])
+    expect(quote.children[0].src).toBe('/storage/images/deep.jpg')
   })
 
   it('rewrites img srcs inside solution / two-column / footnotedefinition dataset HTML', () => {
@@ -110,7 +110,7 @@ describe('rewriteLexicalBodyAssetUrls', () => {
     ])
     const { changed } = rewriteLexicalBodyAssetUrls(state, CDN)
     expect(changed).toBe(true)
-    const [solution, twoColumn, footnote] = unsafeCast<
+    const [solution, twoColumn, footnote] = testFixture<
       {
         content?: string
         left?: string
@@ -134,7 +134,7 @@ describe('rewriteLexicalBodyAssetUrls', () => {
     ])
     const { changed } = rewriteLexicalBodyAssetUrls(state, CDN)
     expect(changed).toBe(true)
-    expect(unsafeCast<{ content: string }>(state.root.children[0]).content).toContain(
+    expect(testFixture<{ content: string }>(state.root.children[0]).content).toContain(
       'src="/storage/images/a.jpg?v=1&amp;dit=2"',
     )
   })

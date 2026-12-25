@@ -41,9 +41,9 @@ function parseThemeTokens(css: string): Map<string, Set<string>> {
     declRe.lastIndex = 0
     let decl: RegExpExecArray | null
     while ((decl = declRe.exec(block)) !== null) {
-      const ns = decl[1]!
+      const ns = decl[1]
       const bucket = byNamespace.get(ns) ?? new Set<string>()
-      bucket.add(decl[2]!)
+      bucket.add(decl[2])
       byNamespace.set(ns, bucket)
     }
     startRe.lastIndex = i

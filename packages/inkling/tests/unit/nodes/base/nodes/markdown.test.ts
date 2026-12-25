@@ -1,7 +1,7 @@
 import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   MarkdownNode,
   $createMarkdownNode,
@@ -126,7 +126,7 @@ describe('MarkdownNode', function () {
         async function () {
           const markdownNode = $createMarkdownNode(dataset)
           const markdownNodeDataset = markdownNode.getDataset()
-          const clone = MarkdownNode.clone(markdownNode) as MarkdownNode
+          const clone = MarkdownNode.clone<MarkdownNode>(markdownNode)
           const cloneDataset = clone.getDataset()
 
           expect(cloneDataset).toEqual({ ...markdownNodeDataset })
@@ -208,7 +208,7 @@ describe('MarkdownNode', function () {
         async function () {
           const markdownNode = $createMarkdownNode(dataset)
 
-          expect(() => markdownNode.exportDOM(editor, unsafeCast<ExportDOMOptions>({ createDocument: true }))).toThrow(
+          expect(() => markdownNode.exportDOM(editor, testFixture<ExportDOMOptions>({ createDocument: true }))).toThrow(
             /^renderMarkdownNode requires options\.createDocument to be a function$/,
           )
         },
@@ -274,7 +274,7 @@ describe('MarkdownNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [markdownNode] = unsafeCast<MarkdownNode[]>($getRoot().getChildren())
+            const [markdownNode] = testFixture<MarkdownNode[]>($getRoot().getChildren())
 
             expect(markdownNode.markdown).toBe('#HEADING\r\n- list\r\n- items')
 

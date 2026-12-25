@@ -1,7 +1,7 @@
 import type { NestedEditorSpec, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
 import type { ComponentType, SVGProps } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { $isInklingCard, InklingDecoratorNode } from '@kobato/document/nodes/base/InklingDecoratorNode'
 import { resolveCardInsertCommand } from '@kobato/document/nodes/cards/card-commands'
@@ -155,7 +155,7 @@ describe('defineCard', () => {
     expect(() =>
       defineCard({
         nodeType: 'notACard',
-        baseNode: unsafeCast<CardBaseNodeClass>(NotACardNode),
+        baseNode: testFixture<CardBaseNodeClass>(NotACardNode),
         toolbarLabel: 'not-a-card',
         render: () => null,
       }),

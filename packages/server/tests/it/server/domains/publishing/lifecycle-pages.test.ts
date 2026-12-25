@@ -34,7 +34,7 @@ async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = 
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 async function seedRevision(ownerId: number, overrides: Partial<typeof contentTable.$inferInsert> = {}) {
@@ -51,7 +51,7 @@ async function seedRevision(ownerId: number, overrides: Partial<typeof contentTa
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 async function contentRows(ownerId: number) {
@@ -257,7 +257,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
     expect(result.status).toBe('saved')
 
     expect(auditInfos()).toHaveLength(1)
-    const auditEntry = auditInfos()[0]!
+    const auditEntry = auditInfos()[0]
     expect(auditEntry.msg).toBe('force_overwrite_save')
     const context = auditEntry.ctx
     const rows = await contentRows(meta.id)
@@ -269,7 +269,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
       overwrittenRevisionId: String(overwritten.id),
       overwrittenRevisionToken: 'server-side-newer',
       clientExpectedToken: 'client-thought-this',
-      resultRevisionId: String(rows[0]!.id),
+      resultRevisionId: String(rows[0].id),
     })
     expect(rows[0]?.clientRevisionToken).not.toBe('server-side-newer')
   })
@@ -362,7 +362,7 @@ describe('pages lifecycle — saveBody CAS + force', () => {
     expect(result.status).toBe('saved')
 
     expect(auditInfos()).toHaveLength(1)
-    const auditEntry = auditInfos()[0]!
+    const auditEntry = auditInfos()[0]
     expect(auditEntry.msg).toBe('force_overwrite_save')
     expect(auditEntry.ctx).toMatchObject({
       mode: 'publish',

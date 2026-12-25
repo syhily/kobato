@@ -50,21 +50,21 @@ describe('ui/admin/analytics/Heatmap keyboard navigation', () => {
     const grid = screen.getByRole('grid')
     const buttons = Array.from(grid.querySelectorAll('button'))
 
-    buttons[0]!.focus()
+    buttons[0].focus()
     expect(document.activeElement).toBe(buttons[0])
 
-    fireEvent.keyDown(buttons[0]!, { key: 'ArrowRight' })
+    fireEvent.keyDown(buttons[0], { key: 'ArrowRight' })
     expect(document.activeElement).toBe(buttons[1])
-    expect(buttons[1]!.tabIndex).toBe(0)
-    expect(buttons[0]!.tabIndex).toBe(-1)
+    expect(buttons[1].tabIndex).toBe(0)
+    expect(buttons[0].tabIndex).toBe(-1)
 
-    fireEvent.keyDown(buttons[1]!, { key: 'ArrowDown' })
+    fireEvent.keyDown(buttons[1], { key: 'ArrowDown' })
     expect(document.activeElement).toBe(buttons[1 + 24])
 
-    fireEvent.keyDown(buttons[1 + 24]!, { key: 'ArrowUp' })
+    fireEvent.keyDown(buttons[1 + 24], { key: 'ArrowUp' })
     expect(document.activeElement).toBe(buttons[1])
 
-    fireEvent.keyDown(buttons[0]!, { key: 'ArrowLeft' })
+    fireEvent.keyDown(buttons[0], { key: 'ArrowLeft' })
     expect(document.activeElement).toBe(buttons[0])
   })
 
@@ -73,11 +73,11 @@ describe('ui/admin/analytics/Heatmap keyboard navigation', () => {
     const grid = screen.getByRole('grid')
     const buttons = Array.from(grid.querySelectorAll('button'))
 
-    buttons[0]!.focus()
-    fireEvent.keyDown(buttons[0]!, { key: 'ArrowUp' })
+    buttons[0].focus()
+    fireEvent.keyDown(buttons[0], { key: 'ArrowUp' })
     expect(document.activeElement).toBe(buttons[0])
 
-    const last = buttons[7 * 24 - 1]!
+    const last = buttons[7 * 24 - 1]
     last.focus()
     fireEvent.keyDown(last, { key: 'ArrowDown' })
     expect(document.activeElement).toBe(last)

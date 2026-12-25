@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setStorageDirOverride } from '@kobato/server/infra/data-paths'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
@@ -67,7 +67,7 @@ describe('storage/local — put/get round-trip', () => {
 
   it('leaves no .tmp-* file behind after a successful write (atomic rename)', async () => {
     await localBackend.put({ key: 'images/a.jpg', body: Buffer.from('x'), contentType: 'image/jpeg' })
-    const all = unsafeCast<string[]>(readdirSync(root, { recursive: true }))
+    const all = testFixture<string[]>(readdirSync(root, { recursive: true }))
     expect(all.some((p) => p.includes('.tmp-'))).toBe(false)
   })
 
@@ -174,7 +174,7 @@ describe('storage/local — delete + list', () => {
   })
 
   it('deleteMany stays correct when destructured off the backend (no `this` reliance)', async () => {
-    const deleteMany = unsafeCast<typeof localBackend.deleteMany>(Reflect.get(localBackend, 'deleteMany'))
+    const deleteMany = testFixture<typeof localBackend.deleteMany>(Reflect.get(localBackend, 'deleteMany'))
     await deleteMany(['images/a.jpg', 'musics/c.mp3'])
     expect(await localBackend.exists('images/a.jpg')).toBe(false)
     expect(await localBackend.exists('musics/c.mp3')).toBe(false)

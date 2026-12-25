@@ -153,7 +153,7 @@ function renderCommentMathFences(state: LexicalEditorState): void {
 
 function rewriteMathFences(children: LexicalNodeJson[]): void {
   for (let i = 0; i < children.length; i++) {
-    const child = children[i]!
+    const child = children[i]
     if (child.type === 'codeblock' && child.language === 'math' && child.code.trim() !== '') {
       try {
         const mathml = katex.renderToString(child.code, { ...KATEX_OPTIONS, displayMode: true })

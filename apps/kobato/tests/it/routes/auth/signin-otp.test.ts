@@ -2,8 +2,8 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
@@ -30,7 +30,7 @@ const mail = await createCaptureMailFixture()
 
 const CSRF_TOKEN = 'signin-otp-csrf-token'
 
-const OTP_TEST_BUNDLE = unsafeCast<BlogSettingsBundle>({
+const OTP_TEST_BUNDLE = testFixture<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   mail: {
     mail: {
@@ -160,7 +160,9 @@ async function callAction(
     body: formData,
   })
   try {
-    return unsafeCast<SigninCallResult>(await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request })))
+    return testFixture<SigninCallResult>(
+      await clientAction(testFixture<Parameters<typeof clientAction>[0]>({ request })),
+    )
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -195,7 +197,7 @@ async function extractOtpFromMail(): Promise<string> {
   const sent = await parseMail(mail)
   const match = /\b\d{6}\b/.exec(sent.body.replace(/#[0-9a-fA-F]{3,8}/g, ''))
   expect(match).not.toBeNull()
-  return match![0]!
+  return match![0]
 }
 
 async function doLogin(): Promise<string> {
@@ -232,7 +234,7 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const row = await getOtpRow(admin.id)
     expect(row).not.toBeNull()
-    expect(row!.purpose).toBe('signin-otp')
+    expect(row.purpose).toBe('signin-otp')
 
     expect(testSession.get('pendingOtpUser')).toEqual(
       expect.objectContaining({
@@ -251,14 +253,14 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const sessions = await sessionRowsFor(admin.id)
     expect(sessions).toHaveLength(1)
-    expect(sessions[0]!.loginAt).not.toBeNull()
+    expect(sessions[0].loginAt).not.toBeNull()
 
     const logins = await auditRowsFor('login')
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.resourceType).toBe('session')
-    expect(logins[0]!.resourceId).toBe(sessions[0]!.id)
-    expect(logins[0]!.actorId).toBe(admin.id)
-    expect(logins[0]!.details).toMatchObject({ method: 'otp' })
+    expect(logins[0].resourceType).toBe('session')
+    expect(logins[0].resourceId).toBe(sessions[0].id)
+    expect(logins[0].actorId).toBe(admin.id)
+    expect(logins[0].details).toMatchObject({ method: 'otp' })
 
     const rowAfter = await getOtpRow(admin.id)
     expect(rowAfter).toBeNull()
@@ -274,9 +276,9 @@ describe('integration: OTP login flow (real DB)', () => {
     const row = await getOtpRow(admin.id)
     expect(row).not.toBeNull()
 
-    expect(row!.value).toMatch(/^[0-9a-f]{32}:[0-9a-f]{64}$/)
+    expect(row.value).toMatch(/^[0-9a-f]{32}:[0-9a-f]{64}$/)
 
-    expect(row!.value).not.toContain(otpCode)
+    expect(row.value).not.toContain(otpCode)
   })
 
   it('wrong OTP code is rejected and fail count increments', async () => {
@@ -308,9 +310,9 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(testSession.isDirty()).toBe(true)
 
     const failures = await auditRowsFor('otp_failed')
-    const lockout = failures.find((row) => unsafeCast<Record<string, unknown> | null>(row.details)?.lockedOut === true)
+    const lockout = failures.find((row) => testFixture<Record<string, unknown> | null>(row.details)?.lockedOut === true)
     expect(lockout).toBeDefined()
-    expect(unsafeCast<Record<string, unknown>>(lockout!.details).failCount).toBe(3)
+    expect(testFixture<Record<string, unknown>>(lockout!.details).failCount).toBe(3)
   })
 
   it('wrong password records a credential_login_failed audit event without the password', async () => {
@@ -326,10 +328,10 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const fails = await auditRowsFor('credential_login_failed')
     expect(fails).toHaveLength(1)
-    const row = fails[0]!
+    const row = fails[0]
     expect(row.resourceType).toBe('user')
     expect(row.resourceId).toBeNull()
-    const details = unsafeCast<Record<string, unknown>>(row.details)
+    const details = testFixture<Record<string, unknown>>(row.details)
     expect(details.reason).toBe('invalid_credentials')
 
     expect(JSON.stringify(details)).toContain('admin@example.com')
@@ -358,7 +360,7 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(await sessionRowsFor(admin.id)).toHaveLength(1)
     const logins = await auditRowsFor('login')
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.details).toMatchObject({ method: 'otp' })
+    expect(logins[0].details).toMatchObject({ method: 'otp' })
   })
 
   it('expired OTP is rejected and cleaned up', async () => {

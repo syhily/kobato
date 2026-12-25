@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   conditionalStubResponse,
   createStubKobato,
@@ -128,7 +128,7 @@ describe('routes/post.detail loader', () => {
       (thrown: unknown) => thrown,
     )
     expect(error).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(error)
+    const response = testFixture<Response>(error)
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('/posts/canonical')
   })
@@ -234,7 +234,7 @@ describe('routes/post.detail loader — representation ETag', () => {
     )
 
     expect(second).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(second)
+    const response = testFixture<Response>(second)
     expect(response.status).toBe(304)
     expect(response.headers.get('ETag')).toBe(DETAIL_ETAG)
     expect(response.headers.get('Content-Language')).toBe('zh-CN')
@@ -267,7 +267,7 @@ describe('routes/post.detail loader — representation ETag', () => {
       () => null,
       (thrown: unknown) => thrown,
     )
-    expect(unsafeCast<Response>(error).status).toBe(301)
+    expect(testFixture<Response>(error).status).toBe(301)
   })
 })
 
@@ -297,7 +297,7 @@ describe('routes/page.detail loader', () => {
       () => null,
       (thrown: unknown) => thrown,
     )
-    const response = unsafeCast<Response>(error)
+    const response = testFixture<Response>(error)
     expect(response.status).toBe(301)
     expect(response.headers.get('location')).toBe('/posts/hello-post')
   })
@@ -381,7 +381,7 @@ describe('routes/page.detail loader — representation ETag', () => {
     )
 
     expect(second).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(second)
+    const response = testFixture<Response>(second)
     expect(response.status).toBe(304)
     expect(response.headers.get('Content-Language')).toBe('zh-CN')
     expect(response.headers.get('Cache-Control')).toBe('private, no-cache')

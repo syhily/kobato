@@ -79,7 +79,7 @@ describe('GalleryNode', () => {
     await updateEditor(editor, () => {
       const node = $createGalleryNode({})
       const images = Array.from({ length: MAX_IMAGES + 2 }, (_, i) => ({ src: String(i) }))
-      node.setImages(images as import('@kobato/document/types/gallery').GalleryImage[])
+      node.setImages(images)
 
       expect(node.images).toHaveLength(MAX_IMAGES)
     })

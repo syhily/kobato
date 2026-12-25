@@ -1,8 +1,8 @@
 import type { AccountPasskeyRegisterFinishInput } from '@kobato/api/contracts/account/passkey'
 import type { BlogSettingsBundle, RateLimitSettings } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -115,12 +115,12 @@ async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Prom
       ...opts,
     })
     .returning({ id: userTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function userRow(id: number): Promise<typeof userTable.$inferSelect> {
   const rows = await db.select().from(userTable).where(eq(userTable.id, id))
-  return rows[0]!
+  return rows[0]
 }
 
 async function seedSession(sid: string, userId: number): Promise<void> {
@@ -330,7 +330,7 @@ describe('account controller', () => {
       expect(await sessionRow('session-1')).toBeUndefined()
       const audits = await auditRowsFor('session_revoked')
       expect(audits).toHaveLength(1)
-      expect(audits[0]!.resourceId).toBe('session-1')
+      expect(audits[0].resourceId).toBe('session-1')
     })
 
     it('propagates FORBIDDEN when the target session belongs to a different user', async () => {
@@ -372,7 +372,7 @@ describe('account controller', () => {
         createdAt: ts1.toISOString(),
         backedUp: true,
       })
-      expect(res.credentials[1]!.backedUp).toBe(false)
+      expect(res.credentials[1].backedUp).toBe(false)
     })
   })
 
@@ -431,7 +431,7 @@ describe('account controller', () => {
         .from(oneTimeToken)
         .where(eq(oneTimeToken.key, 'passkey:reg-challenge:reg-challenge-1'))
       expect(tokens).toHaveLength(1)
-      expect(tokens[0]!.payload).toEqual({ userId: String(id), deviceName: 'YubiKey' })
+      expect(tokens[0].payload).toEqual({ userId: String(id), deviceName: 'YubiKey' })
     })
   })
 
@@ -476,7 +476,7 @@ describe('account controller', () => {
       await expect(
         call(
           accountRouter.passkeyRegisterFinish,
-          unsafeCast<AccountPasskeyRegisterFinishInput>({ response: { not: 'a registration' }, challenge: 'c' }),
+          testFixture<AccountPasskeyRegisterFinishInput>({ response: { not: 'a registration' }, challenge: 'c' }),
           { context: ctxFor(id) },
         ),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
@@ -490,7 +490,7 @@ describe('account controller', () => {
       const id = await seedUser()
       await seedRegChallenge('stored-challenge', id)
       swaMocks.verifyRegistrationResponse.mockResolvedValue(
-        unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+        testFixture<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
           verified: true,
           registrationInfo: {
             credential: { id: 'cred-1', publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: ['internal'] },
@@ -504,9 +504,9 @@ describe('account controller', () => {
       expect(res.success).toBe(true)
       const creds = await credentialRows()
       expect(creds).toHaveLength(1)
-      expect(creds[0]!.credentialId).toBe('cred-1')
-      expect(creds[0]!.deviceName).toBe('Phone')
-      expect(creds[0]!.backedUp).toBe(true)
+      expect(creds[0].credentialId).toBe('cred-1')
+      expect(creds[0].deviceName).toBe('Phone')
+      expect(creds[0].backedUp).toBe(true)
       expect(await db.select().from(oneTimeToken)).toHaveLength(0)
       expect(await auditRowsFor('passkey_registered')).toHaveLength(1)
     })
@@ -574,7 +574,7 @@ describe('account controller', () => {
       expect(awaited6.loginMethod).toBe('passkey')
       const audits = await auditRowsFor('login_method_changed')
       expect(audits).toHaveLength(1)
-      expect(audits[0]!.details).toMatchObject({ method: 'passkey' })
+      expect(audits[0].details).toMatchObject({ method: 'passkey' })
     })
 
     it('switches back to password', async () => {
@@ -621,7 +621,7 @@ describe('account controller', () => {
       expect(awaited10.loginMethod).toBe('magic-link')
       const audits = await auditRowsFor('login_method_changed')
       expect(audits).toHaveLength(1)
-      expect(audits[0]!.details).toMatchObject({ method: 'magic-link' })
+      expect(audits[0].details).toMatchObject({ method: 'magic-link' })
     })
 
     it('throws TOO_MANY_REQUESTS when rate-limited', async () => {

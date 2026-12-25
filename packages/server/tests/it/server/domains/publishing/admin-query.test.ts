@@ -17,7 +17,7 @@ async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = 
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 async function seedRevision(ownerId: number, overrides: Partial<typeof contentTable.$inferInsert> = {}) {
@@ -34,7 +34,7 @@ async function seedRevision(ownerId: number, overrides: Partial<typeof contentTa
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 beforeEach(async () => {

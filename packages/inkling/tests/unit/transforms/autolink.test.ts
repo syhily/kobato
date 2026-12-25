@@ -1,6 +1,6 @@
 import type { ElementNode, LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   AUTOLINK_SEPARATOR,
   autolinkUrl,
@@ -118,7 +118,7 @@ describe('registerAutoLink with the inkling matchers', () => {
       if (paragraph === null || !('getChildren' in paragraph)) {
         return []
       }
-      return unsafeCast<ElementNode>(paragraph)
+      return testFixture<ElementNode>(paragraph)
         .getChildren()
         .map((node) => ({
           type: node.getType(),
@@ -175,7 +175,7 @@ describe('registerAutoLink with the inkling matchers', () => {
     expect(paragraphShape().some((child) => child.type === 'autolink')).toBe(true)
 
     await updateEditor(editor, () => {
-      const paragraph = unsafeCast<ElementNode>($getRoot().getFirstChild())
+      const paragraph = testFixture<ElementNode>($getRoot().getFirstChild())
       const link = paragraph.getChildren()[0]
       const linkText = $isAutoLinkNode(link) ? link.getFirstChild() : null
       if ($isTextNode(linkText)) {

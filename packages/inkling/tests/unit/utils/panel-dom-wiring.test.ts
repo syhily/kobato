@@ -1,7 +1,7 @@
 import type { PanelPosition, PanelSpacing, PanelViewport } from '@kobato/inkling/utils/floating-panel'
 import type { RefObject } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   createPanelDomWiring,
   type PanelDomWiring,
@@ -28,7 +28,7 @@ class ResizeObserverStub {
   }
 }
 
-globalThis.ResizeObserver = unsafeCast<typeof ResizeObserver>(ResizeObserverStub)
+globalThis.ResizeObserver = testFixture<typeof ResizeObserver>(ResizeObserverStub)
 
 let composedPathStub: (() => Element[]) | null = null
 Event.prototype.composedPath = function () {
@@ -58,7 +58,7 @@ function makeHarness(): Harness {
   document.body.appendChild(panel)
   const card = document.createElement('div')
   document.body.appendChild(card)
-  card.getBoundingClientRect = () => unsafeCast<DOMRect>({ left: 10, top: 20, width: 100, height: 50 })
+  card.getBoundingClientRect = () => testFixture<DOMRect>({ left: 10, top: 20, width: 100, height: 50 })
 
   const position = { x: 0, y: 0 }
   let committed: { x: number | undefined; y: number | undefined } = { x: undefined, y: undefined }

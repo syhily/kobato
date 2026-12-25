@@ -1,7 +1,7 @@
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -16,7 +16,7 @@ afterAll(() => {
   sendAdminNotification.mockRestore()
 })
 
-const mention = unsafeCast<WebmentionRow>({
+const mention = testFixture<WebmentionRow>({
   sourceUrl: 'https://sender.example/mentioning-post',
   title: '提及了你的文章',
   authorName: 'Jane Doe',

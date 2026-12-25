@@ -1,8 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
@@ -72,12 +72,12 @@ async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Prom
       ...opts,
     })
     .returning({ id: userTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function userRow(id: number) {
   const rows = await db.select().from(userTable).where(eq(userTable.id, id))
-  return rows[0]!
+  return rows[0]
 }
 
 async function auditRowsFor(action: string) {
@@ -105,7 +105,7 @@ function mailgunPayload(init: RequestInit | undefined): { to: string; bcc: strin
   const body = assertFormData(init?.body)
   return {
     to: assertString(body.get('to')),
-    bcc: unsafeCast<string[]>(body.getAll('bcc')),
+    bcc: testFixture<string[]>(body.getAll('bcc')),
     subject: assertString(body.get('subject')),
     html: assertString(body.get('html')),
   }
@@ -126,7 +126,7 @@ describe('admin users-admin controller', () => {
     expect(awaited1.isMuted).toBe(true)
     const rows = await auditRowsFor('user_muted')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceId).toBe(String(id))
+    expect(rows[0].resourceId).toBe(String(id))
   })
 
   it('returns 404 when muting a non-existent user or an admin', async () => {
@@ -154,8 +154,8 @@ describe('admin users-admin controller', () => {
     expect(awaited3.role).toBe('visitor')
     const rows = await auditRowsFor('user_role_changed')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceId).toBe(String(id))
-    expect(rows[0]!.details).toMatchObject({ from: 'author', to: 'visitor' })
+    expect(rows[0].resourceId).toBe(String(id))
+    expect(rows[0].details).toMatchObject({ from: 'author', to: 'visitor' })
   })
 
   it('invites an author', async () => {
@@ -171,21 +171,21 @@ describe('admin users-admin controller', () => {
 
     const rows = await db.select().from(userTable).where(eq(userTable.email, 'bob@example.com'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.role).toBe('author')
-    expect(rows[0]!.deletedAt).toBeNull()
-    const tokens = await db.select().from(verification).where(eq(verification.userId, rows[0]!.id))
+    expect(rows[0].role).toBe('author')
+    expect(rows[0].deletedAt).toBeNull()
+    const tokens = await db.select().from(verification).where(eq(verification.userId, rows[0].id))
     expect(tokens).toHaveLength(1)
 
     expect(fetchMock.calls).toHaveLength(1)
-    expect(fetchMock.calls[0]!.url).toBe(MAILGUN_URL)
-    const payload = mailgunPayload(fetchMock.calls[0]!.init)
+    expect(fetchMock.calls[0].url).toBe(MAILGUN_URL)
+    const payload = mailgunPayload(fetchMock.calls[0].init)
     expect(payload.to).toBe('bob@example.com')
     expect(payload.bcc).toEqual(['test@example.com'])
     expect(payload.html).toContain('https://example.com/admin/signin?action=accept-invite')
 
     const audit = await auditRowsFor('author_invited')
     expect(audit).toHaveLength(1)
-    expect(audit[0]!.resourceId).toBe(String(rows[0]!.id))
+    expect(audit[0].resourceId).toBe(String(rows[0].id))
   })
 
   it('records author_invite_rolled_back when the invite email fails and the account is rolled back', async () => {
@@ -199,15 +199,15 @@ describe('admin users-admin controller', () => {
 
     const rows = await db.select().from(userTable).where(eq(userTable.email, 'bob@example.com'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.deletedAt).not.toBeNull()
+    expect(rows[0].deletedAt).not.toBeNull()
 
     expect(fetchMock.calls).toHaveLength(1)
 
     const rolledBack = await auditRowsFor('author_invite_rolled_back')
     expect(rolledBack).toHaveLength(1)
-    expect(rolledBack[0]!.resourceType).toBe('user')
-    expect(rolledBack[0]!.resourceId).toBe(String(rows[0]!.id))
-    expect(rolledBack[0]!.details).toMatchObject({
+    expect(rolledBack[0].resourceType).toBe('user')
+    expect(rolledBack[0].resourceId).toBe(String(rows[0].id))
+    expect(rolledBack[0].details).toMatchObject({
       email: '{E}bob@example.com{/E}',
       reason: 'upstream',
       message: '500 Boom',
@@ -261,21 +261,21 @@ describe('admin users-admin controller', () => {
     expect(tokens).toHaveLength(1)
 
     expect(fetchMock.calls).toHaveLength(1)
-    const payload = mailgunPayload(fetchMock.calls[0]!.init)
+    const payload = mailgunPayload(fetchMock.calls[0].init)
     expect(payload.to).toBe('alice@example.com')
     expect(payload.html).toContain('https://example.com/admin/signin?action=resetpassword')
 
     const audit = await auditRowsFor('password_reset_sent')
     expect(audit).toHaveLength(1)
-    expect(audit[0]!.resourceId).toBe(String(id))
+    expect(audit[0].resourceId).toBe(String(id))
   })
 
   it('clears passkeys for a user', async () => {
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       security: {
-        csrf: TEST_BLOG_SETTINGS_BUNDLE.security!.csrf!,
-        cors: TEST_BLOG_SETTINGS_BUNDLE.security!.cors!,
+        csrf: TEST_BLOG_SETTINGS_BUNDLE.security!.csrf,
+        cors: TEST_BLOG_SETTINGS_BUNDLE.security!.cors,
         passkey: { enabled: true },
       },
     })
@@ -296,7 +296,7 @@ describe('admin users-admin controller', () => {
 
     const audit = await auditRowsFor('passkeys_cleared')
     expect(audit).toHaveLength(1)
-    expect(audit[0]!.resourceId).toBe(String(id))
+    expect(audit[0].resourceId).toBe(String(id))
   })
 
   it('rejects clearPasskeys when the passkey switch is off', async () => {

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   adjustInsertIndexForRemoval,
   createReorderGeometry,
@@ -16,7 +16,7 @@ function createDroppables(count: number) {
     container.appendChild(document.createElement('div'))
   }
   document.body.appendChild(container)
-  const droppables = unsafeCast<HTMLElement[]>(Array.from(container.children))
+  const droppables = testFixture<HTMLElement[]>(Array.from(container.children))
   return { container, droppables }
 }
 

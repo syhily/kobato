@@ -17,7 +17,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   WebAuthnAbortService: { cancelCeremony: mocks.cancelCeremony },
 }))
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 
@@ -35,7 +35,7 @@ function renderLoginForm(actionData?: { method: 'passkey' | 'password' }) {
 }
 
 function SigninRoute() {
-  const actionData = unsafeCast<{ method: 'passkey' } | undefined>(useActionData())
+  const actionData = testFixture<{ method: 'passkey' } | undefined>(useActionData())
   return <LoginForm isSubmitting={false} csrfToken="csrf" actionData={actionData ?? null} />
 }
 
@@ -98,12 +98,12 @@ describe('LoginForm passkey chain', () => {
     await waitFor(() => expect(mocks.startAuthentication).toHaveBeenCalled())
     await waitFor(() => expect(submitSpy).toHaveBeenCalled())
 
-    const form = unsafeCast<HTMLFormElement | undefined>(submitSpy.mock.instances[0])
+    const form = testFixture<HTMLFormElement | undefined>(submitSpy.mock.instances[0])
     expect(form).toBeDefined()
     expect(form!.querySelector('input[name="passkey_response"]')).not.toBeNull()
     const challengeInput = form!.querySelector('input[name="passkey_challenge"]')
     expect(challengeInput).not.toBeNull()
-    expect(unsafeCast<HTMLInputElement>(challengeInput).value).toBe('Y2hhbGxlbmdl')
+    expect(testFixture<HTMLInputElement>(challengeInput).value).toBe('Y2hhbGxlbmdl')
 
     submitSpy.mockRestore()
   })

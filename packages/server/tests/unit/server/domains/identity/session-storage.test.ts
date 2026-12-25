@@ -1,6 +1,6 @@
 import type { BlogSessionData } from '@kobato/server/domains/identity/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   createSession,
   commitSession,
@@ -39,7 +39,7 @@ beforeEach(() => {
 })
 
 function cookiePair(setCookie: string): string {
-  return setCookie.split(';')[0]!
+  return setCookie.split(';')[0]
 }
 
 function createOracleCookie(): Cookie {
@@ -70,7 +70,7 @@ function createOracleStorage() {
       return id
     },
     async readData(id) {
-      return unsafeCast<BlogSessionData | null>(rows.get(id)?.data ?? null)
+      return testFixture<BlogSessionData | null>(rows.get(id)?.data ?? null)
     },
     async updateData(id, data, expires) {
       rows.set(id, { data, expires })
@@ -180,7 +180,7 @@ describe('commitSession', () => {
     const minted = [...rows.keys()]
     expect(minted).toHaveLength(1)
     expect(minted[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f-]{27}$/)
-    expect(rows.get(minted[0]!)?.data).toEqual({ csrfToken: 'tok' })
+    expect(rows.get(minted[0])?.data).toEqual({ csrfToken: 'tok' })
 
     const reparsed = await getSession(mockDb, cookiePair(setCookie))
     expect(reparsed.id).toBe(minted[0])
@@ -272,7 +272,7 @@ describe('react-router session storage wire compatibility', () => {
     const session = await getSession(mockDb, null)
     session.set('csrfToken', 'mine-tok')
     const setCookie = await commitSession(mockDb, session)
-    const minted = [...rows.keys()][0]!
+    const minted = [...rows.keys()][0]
 
     const oracle = createOracleStorage()
     const restored = await oracle.getSession(cookiePair(setCookie))

@@ -1,6 +1,6 @@
 import type { Logger } from '@kobato/server/infra/logger'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { assertFormData } from '@kobato/server/tests/utils/assert'
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -67,7 +67,7 @@ describe('email/admin-notification — fireAndForgetNotify', () => {
 
   it('swallows rejections and logs them through the given logger', async () => {
     const errorSpy = vi.fn()
-    const log = unsafeCast<Logger>({ error: errorSpy })
+    const log = testFixture<Logger>({ error: errorSpy })
     const failure = new Error('boom')
 
     fireAndForgetNotify(Promise.reject(failure), log, 'new comment')
@@ -82,7 +82,7 @@ describe('email/admin-notification — fireAndForgetNotify', () => {
 
   it('does not log when the send resolves', async () => {
     const errorSpy = vi.fn()
-    const log = unsafeCast<Logger>({ error: errorSpy })
+    const log = testFixture<Logger>({ error: errorSpy })
 
     fireAndForgetNotify(Promise.resolve({ ok: true }), log, 'new webmention')
     await settleNotify()

@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
@@ -190,12 +190,12 @@ async function seedSections(
   bundle: BlogSettingsBundle = fixtureBundle,
   opts: { except?: string[]; override?: Record<string, Record<string, unknown>> } = {},
 ): Promise<void> {
-  for (const key of unsafeCast<(keyof BlogSettingsBundle)[]>(Object.keys(BUNDLE_SCOPES))) {
+  for (const key of testFixture<(keyof BlogSettingsBundle)[]>(Object.keys(BUNDLE_SCOPES))) {
     const scope = BUNDLE_SCOPES[key]
     if (opts.except?.includes(scope)) {
       continue
     }
-    const data = opts.override?.[scope] ?? unsafeCast<Record<string, unknown> | null>(bundle[key])
+    const data = opts.override?.[scope] ?? testFixture<Record<string, unknown> | null>(bundle[key])
     if (data === null) {
       continue
     }

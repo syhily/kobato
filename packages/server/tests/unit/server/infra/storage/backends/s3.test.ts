@@ -1,7 +1,7 @@
 import type { AssetsSettings, BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { Readable } from 'node:stream'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -89,7 +89,7 @@ function bundleWithStorage(overrides: StorageOverrides): BlogSettingsBundle {
 }
 
 function commandInput(call: number) {
-  return unsafeCast<{ input: Record<string, unknown> }>(sendMock.mock.calls[call]![0]).input
+  return testFixture<{ input: Record<string, unknown> }>(sendMock.mock.calls[call][0]).input
 }
 
 beforeEach(() => {
@@ -115,7 +115,7 @@ describe('storage/backends/s3 — isAvailable', () => {
     'is unavailable when half-configured (%s empty)',
     async (field) => {
       const backend = await importBackend()
-      setBundle(bundleWithStorage(unsafeCast<StorageOverrides>({ [field]: '' })))
+      setBundle(bundleWithStorage(testFixture<StorageOverrides>({ [field]: '' })))
       expect(backend.isAvailable()).toBe(false)
     },
   )
@@ -389,7 +389,7 @@ describe('storage/backends/s3 — list', () => {
   function mockPagedListing(keys: string[], serverPageCap = Number.POSITIVE_INFINITY) {
     const all = keys.map((key) => ({ Key: key, Size: 1, LastModified: new Date('2024-01-01') }))
     sendMock.mockImplementation((command) => {
-      const input = unsafeCast<{ input: { MaxKeys: number; ContinuationToken?: string } }>(command).input
+      const input = testFixture<{ input: { MaxKeys: number; ContinuationToken?: string } }>(command).input
       const offset = input.ContinuationToken === undefined ? 0 : Number(input.ContinuationToken)
       const page = all.slice(offset, offset + Math.min(input.MaxKeys, serverPageCap))
       const next = offset + page.length

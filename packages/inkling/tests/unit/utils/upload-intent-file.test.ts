@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { FileNode, $createFileNode, type FileNodeInstance as FileNodeType } from '@kobato/document/nodes/FileNode'
 import { fileUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -30,7 +30,7 @@ describe('fileUploadIntent', () => {
 
   function readFileFields(nodeKey: string): Pick<FileNodeType, 'src' | 'fileName' | 'fileSize' | 'fileTitle'> {
     return editor.getEditorState().read(() => {
-      const node = unsafeCast<FileNodeType | null>($getNodeByKey(nodeKey))
+      const node = testFixture<FileNodeType | null>($getNodeByKey(nodeKey))
       return {
         src: node?.src ?? '',
         fileName: node?.fileName ?? '',

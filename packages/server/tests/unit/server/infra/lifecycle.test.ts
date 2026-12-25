@@ -2,7 +2,7 @@ import type { ServerType } from '@hono/node-server'
 import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 import type { AddressInfo } from 'node:net'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Server as NodeHttpServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -39,9 +39,24 @@ function fakeNodeServer(onClose: () => void): NodeHttpServer {
   return server
 }
 
+function mockRestartListen(onListening: (info: AddressInfo) => void): ServerType {
+  const listeningServer = testFixture<ServerType>({ close: vi.fn() })
+  serveMock(
+    {
+      fetch: () => new Response('ok'),
+      port: 3000,
+      hostname: '127.0.0.1',
+      overrideGlobalObjects: false,
+      serverOptions: { headersTimeout: 20_000, requestTimeout: 0, connectionsCheckingInterval: 10_000 },
+    },
+    () => onListening({ address: '127.0.0.1', family: 'IPv4', port: 3000 }),
+  )
+  return listeningServer
+}
+
 function restartInputs(): RestartInputs {
   return {
-    app: unsafeCast<RestartInputs['app']>({ fetch: { bind: vi.fn(() => vi.fn()) } }),
+    listen: (onListening) => mockRestartListen(onListening),
     getDb: () => drizzle.mock(),
     refreshSettings: vi.fn(() => Promise.resolve(undefined)),
     replaySteps: [],
@@ -123,7 +138,7 @@ describe('lifecycle', () => {
     const closeFn = vi.fn((cb: (err?: Error) => void) => cb())
     const closeIdleConnections = vi.fn()
     const closeAllConnections = vi.fn()
-    const fakeServer = unsafeCast<ServerType>(
+    const fakeServer = testFixture<ServerType>(
       Object.assign(Object.create(NodeHttpServer.prototype), {
         close: closeFn,
         closeIdleConnections,
@@ -142,7 +157,7 @@ describe('lifecycle', () => {
 
   it('detaches the server on close so a second close is a no-op', async () => {
     const closeFn = vi.fn((cb: (err?: Error) => void) => cb())
-    const fakeServer = unsafeCast<ServerType>(
+    const fakeServer = testFixture<ServerType>(
       Object.assign(Object.create(NodeHttpServer.prototype), { close: closeFn }),
     )
     setHttpServer(fakeServer)
@@ -154,7 +169,7 @@ describe('lifecycle', () => {
 
   it('requests shutdown and runs hooks', async () => {
     vi.useFakeTimers()
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => unsafeCast<never>(undefined))
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => testFixture<never>(undefined))
     const hook = vi.fn().mockResolvedValue(undefined)
     registerShutdownHook(hook, 100)
     requestShutdown('test')
@@ -171,25 +186,21 @@ describe('lifecycle', () => {
     const fakeServer = fakeNodeServer(() => {
       order.push('close')
     })
-    const app = unsafeCast<RestartInputs['app']>({
-      fetch: {
-        bind: vi.fn(() => {
-          order.push('listen')
-          return vi.fn()
-        }),
-      },
-    })
+    const listen: RestartInputs['listen'] = (onListening) => {
+      order.push('listen')
+      return mockRestartListen(onListening)
+    }
     const db = drizzle.mock()
     const refresh = vi.fn(() => {
       order.push('refresh')
       return Promise.resolve(undefined)
     })
-    configureRestart({ app, getDb: () => db, refreshSettings: refresh, replaySteps: [] })
-    setHttpServer(unsafeCast<ServerType>(fakeServer))
-    const info = unsafeCast<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 3000 })
+    configureRestart({ listen, getDb: () => db, refreshSettings: refresh, replaySteps: [] })
+    setHttpServer(testFixture<ServerType>(fakeServer))
+    const info = testFixture<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 3000 })
     serveMock.mockImplementation((_options, listeningListener) => {
       listeningListener?.(info)
-      return unsafeCast<ServerType>({ close: vi.fn() })
+      return testFixture<ServerType>({ close: vi.fn() })
     })
     setServerPhase('running')
     await restartServer()
@@ -207,7 +218,7 @@ describe('lifecycle', () => {
   })
 
   it('does not request shutdown twice', async () => {
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => unsafeCast<never>(undefined))
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => testFixture<never>(undefined))
     requestShutdown('first')
     requestShutdown('second')
     expect(getServerPhase()).toBe('shutting-down')
@@ -218,12 +229,12 @@ describe('lifecycle', () => {
   })
 
   it('runs refresh settings during restart and continues on failure', async () => {
-    const fakeServer = unsafeCast<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
+    const fakeServer = testFixture<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
     const refresh = vi.fn().mockRejectedValue(new Error('refresh failed'))
     const db = drizzle.mock()
-    configureRestart({ app: restartInputs().app, getDb: () => db, refreshSettings: refresh, replaySteps: [] })
+    configureRestart({ ...restartInputs(), getDb: () => db, refreshSettings: refresh, replaySteps: [] })
     setHttpServer(fakeServer)
-    serveMock.mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
+    serveMock.mockImplementation(() => testFixture<ServerType>({ close: vi.fn() }))
     setServerPhase('running')
     await restartServer()
     expect(refresh).toHaveBeenCalledWith(db)
@@ -233,7 +244,7 @@ describe('lifecycle', () => {
   it('coalesces concurrent restarts into one close and one listen', async () => {
     let closed = 0
     setHttpServer(
-      unsafeCast<ServerType>(
+      testFixture<ServerType>(
         fakeNodeServer(() => {
           closed += 1
         }),
@@ -241,7 +252,7 @@ describe('lifecycle', () => {
     )
     const inputs = restartInputs()
     configureRestart(inputs)
-    serveMock.mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
+    serveMock.mockImplementation(() => testFixture<ServerType>({ close: vi.fn() }))
     setServerPhase('running')
     await Promise.all([restartServer(), restartServer()])
     expect(closed).toBe(1)
@@ -286,7 +297,7 @@ describe('lifecycle', () => {
 
   it('runs one shutdown flow with the active module’s hooks when a signal fires after module re-evaluation', async () => {
     vi.useFakeTimers()
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => unsafeCast<never>(undefined))
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => testFixture<never>(undefined))
     const { installProcessLifecycleListeners } = await import('@kobato/server/infra/lifecycle')
     installProcessLifecycleListeners()
     const staleHook = vi.fn().mockResolvedValue(undefined)

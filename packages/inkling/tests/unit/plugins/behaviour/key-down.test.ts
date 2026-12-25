@@ -1,6 +1,6 @@
 import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { registerKeyDownPassthrough } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/key-down'
 import { COMMAND_PRIORITY_LOW, createEditor, KEY_DOWN_COMMAND, type LexicalEditor } from 'lexical'
@@ -18,7 +18,7 @@ function createTestEditor() {
 }
 
 function fakeKeyEvent(target: EventTarget | null, key = 'x', metaKey = false): KeyboardEvent {
-  return unsafeCast<KeyboardEvent>({ key, metaKey, target })
+  return testFixture<KeyboardEvent>({ key, metaKey, target })
 }
 
 describe('registerKeyDownPassthrough', () => {

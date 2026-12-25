@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ const queryMocks = typedQueryMocks()
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
-  error: unsafeCast<{ message: string } | null>(null),
+  error: testFixture<{ message: string } | null>(null),
   mutateAsync: vi.fn(),
   isError: false,
   isSuccess: false,

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { EDITOR_BASE_NODES } from '@kobato/document/nodes/base-nodes'
 import { excludeBaseNodes } from '@kobato/document/nodes/exclude-base-nodes'
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ function typesOf(entries: readonly unknown[]): { classes: string[]; pairs: strin
   const classes: string[] = []
   const pairs: string[] = []
   for (const entry of entries) {
-    const klass = unsafeCast<Entry>(entry)
+    const klass = testFixture<Entry>(entry)
     if (typeof klass.getType === 'function') {
       classes.push(klass.getType())
     } else if (typeof klass.replace?.getType === 'function') {

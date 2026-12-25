@@ -1,7 +1,7 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { type InfiniteMockSlot, type QueryMockSlot, typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -66,7 +66,7 @@ vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typ
     onRemoveFilter: vi.fn(),
     onClearFilters: vi.fn(),
   }
-  return unsafeCast<ReturnType<typeof listPageMod.useListPage>>({
+  return testFixture<ReturnType<typeof listPageMod.useListPage>>({
     pills: {
       filters,
       hasFilters: filters.length > 0,

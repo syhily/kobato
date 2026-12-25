@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineMutation } from '@kobato/api/rpc/define-procedure'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   DEFAULT_RPC_TIMEOUT_MS,
   implementForAccess,
@@ -68,7 +68,7 @@ describe('the oRPC deadline', () => {
   it('answers 503 error.api.timeout when a procedure unwinds past its declared budget', async () => {
     const res = await call('slow')
     expect(res.status).toBe(503)
-    const body = unsafeCast<{ json: Record<string, unknown> }>(await res.json())
+    const body = testFixture<{ json: Record<string, unknown> }>(await res.json())
     expect(body).toMatchObject({
       json: {
         defined: true,

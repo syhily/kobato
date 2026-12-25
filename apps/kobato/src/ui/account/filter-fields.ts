@@ -38,10 +38,6 @@ export const MY_TEXT_FILTER_OPERATORS: readonly { value: string; labelId: UiMess
   { value: 'contains', labelId: 'admin.my.filter.contains' },
 ] as const
 
-interface SearchMineEntitiesData {
-  entities: { value: string; label: string }[]
-}
-
 function myStatusQueryPatch(value: string): FilterQueryPatch {
   return MY_STATUS_OPTIONS.some((option) => option.value === value) ? { status: value } : {}
 }
@@ -74,7 +70,8 @@ export function buildMyCommentFilterFields(
           input: query ? { q: query } : {},
           enabled: query !== '',
         }),
-      select: (data: SearchMineEntitiesData) => data.entities.map((e) => ({ value: e.value, label: e.label })),
+      select: (data: { entities: { value: string; label: string }[] }) =>
+        data.entities.map((e) => ({ value: e.value, label: e.label })),
       initialItems: entityOptions,
       placeholder: t('admin.my.filter.allPages'),
       inputPlaceholder: t('admin.my.filter.searchPages'),

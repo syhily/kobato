@@ -1,7 +1,7 @@
 import type { EnrichedAccessEvent } from '@kobato/db/duckdb/access-events'
 import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import {
   adoptAnalyticsHandle,
@@ -98,7 +98,7 @@ describe('snapshotAnalyticsTo', () => {
 
   it('loses no appends across the window: an event pushed during CHECKPOINT lands after resume', async () => {
     const realWriter = analyticsHandle.writer
-    const decorated = unsafeCast<DuckDbEngine['writer']>(Object.create(realWriter))
+    const decorated = testFixture<DuckDbEngine['writer']>(Object.create(realWriter))
     decorated.run = async (sql: string) => {
       if (sql === 'CHECKPOINT') {
         pushAccessEvent({ event: makeEvent({ path: '/during' }), envServer: null })
@@ -106,7 +106,7 @@ describe('snapshotAnalyticsTo', () => {
       return realWriter.run(sql)
     }
     resetAnalyticsEngine()
-    adoptAnalyticsHandle(unsafeCast<AnalyticsHandle>({ ...analyticsHandle, writer: decorated }))
+    adoptAnalyticsHandle(testFixture<AnalyticsHandle>({ ...analyticsHandle, writer: decorated }))
 
     pushAccessEvent({ event: makeEvent({ path: '/before' }), envServer: null })
     expect(await snapshotAnalyticsTo(join(stagingDir, 'analytics.duckdb'))).toBe(true)
@@ -134,7 +134,7 @@ describe('snapshotAnalyticsTo', () => {
     await drainAccessLog()
 
     const realWriter = analyticsHandle.writer
-    const decorated = unsafeCast<DuckDbEngine['writer']>(Object.create(realWriter))
+    const decorated = testFixture<DuckDbEngine['writer']>(Object.create(realWriter))
     let checkpointEntered!: () => void
     const entered = new Promise<void>((resolve) => {
       checkpointEntered = resolve
@@ -152,7 +152,7 @@ describe('snapshotAnalyticsTo', () => {
     }
     decorated.runAndReadAll = (sql: string, params?: never) => realWriter.runAndReadAll(sql, params)
     const realReader = analyticsHandle.reader
-    const decoratedReader = unsafeCast<DuckDbEngine['reader']>(Object.create(realReader))
+    const decoratedReader = testFixture<DuckDbEngine['reader']>(Object.create(realReader))
     const maintenanceStatements: string[] = []
     decoratedReader.runAndReadAll = (sql: string, params?: never) => {
       maintenanceStatements.push(sql)
@@ -160,7 +160,7 @@ describe('snapshotAnalyticsTo', () => {
     }
     resetAnalyticsEngine()
     adoptAnalyticsHandle(
-      unsafeCast<AnalyticsHandle>({ ...analyticsHandle, writer: decorated, reader: decoratedReader }),
+      testFixture<AnalyticsHandle>({ ...analyticsHandle, writer: decorated, reader: decoratedReader }),
     )
 
     const snapshot = snapshotAnalyticsTo(join(stagingDir, 'analytics.duckdb'))

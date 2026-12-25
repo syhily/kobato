@@ -304,7 +304,7 @@ export function rgbaToDataURL(w: number, h: number, rgba: ArrayLike<number>): st
 
   let binary = ''
   for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]!)
+    binary += String.fromCharCode(bytes[i])
   }
   return 'data:image/png;base64,' + btoa(binary)
 }

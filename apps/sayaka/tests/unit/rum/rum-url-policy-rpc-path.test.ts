@@ -33,7 +33,7 @@ describe('rum-url-policy RPC template', () => {
       '/rpc/admin/posts/mySummary',
     ])
 
-    const origin = new URL(captured[0]!).origin
+    const origin = new URL(captured[0]).origin
     expect(sanitizeResourceUrl(captured[0], origin)).toBe('/rpc/public.content.home')
     expect(sanitizeResourceUrl(captured[1], origin)).toBe('/rpc/public.content.posts.bySlug')
     expect(sanitizeResourceUrl(captured[2], origin)).toBe('/rpc/admin.posts.mySummary')

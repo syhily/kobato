@@ -1,6 +1,6 @@
 import type { ExportDOMOptions, ExportPolicyKey } from '@kobato/document/nodes/base/export-dom'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { renderLive } from '@kobato/inkling/tests/utils/render-live'
 import { describe, expect, it } from 'vitest'
 
@@ -90,7 +90,7 @@ describe('footnote HTML export (live path)', () => {
   it('uses the host-configured section title', () => {
     const html = renderLive(
       footnoteDoc([definition('keyA', '<p>Note</p>')]),
-      unsafeCast<ExportDOMOptions>({ footnotesSectionTitle: 'Notes' }),
+      testFixture<ExportDOMOptions>({ footnotesSectionTitle: 'Notes' }),
     )
 
     expect(html).toContain('<h3 id="footnotes-section-heading">Notes</h3>')
@@ -99,7 +99,7 @@ describe('footnote HTML export (live path)', () => {
   it('resolves the section title through the keyed policy seam, winning over the deprecated key', () => {
     const resolved = renderLive(
       footnoteDoc([definition('keyA', '<p>Note</p>')]),
-      unsafeCast<ExportDOMOptions>({
+      testFixture<ExportDOMOptions>({
         footnotesSectionTitle: 'Legacy',
         resolveExportPolicy: (key: ExportPolicyKey) => (key === 'footnotes-section-title' ? 'Notes' : undefined),
       }),
@@ -108,7 +108,7 @@ describe('footnote HTML export (live path)', () => {
 
     const fallback = renderLive(
       footnoteDoc([definition('keyA', '<p>Note</p>')]),
-      unsafeCast<ExportDOMOptions>({
+      testFixture<ExportDOMOptions>({
         footnotesSectionTitle: 'Legacy',
         resolveExportPolicy: () => undefined,
       }),
@@ -119,13 +119,13 @@ describe('footnote HTML export (live path)', () => {
   it('falls back to the default title for blank input and escapes markup in the title', () => {
     const blank = renderLive(
       footnoteDoc([definition('keyA', '<p>Note</p>')]),
-      unsafeCast<ExportDOMOptions>({ footnotesSectionTitle: '   ' }),
+      testFixture<ExportDOMOptions>({ footnotesSectionTitle: '   ' }),
     )
     expect(blank).toContain('<h3 id="footnotes-section-heading">Footnotes</h3>')
 
     const hostile = renderLive(
       footnoteDoc([definition('keyA', '<p>Note</p>')]),
-      unsafeCast<ExportDOMOptions>({
+      testFixture<ExportDOMOptions>({
         footnotesSectionTitle: 'Footnotes & <References>',
       }),
     )

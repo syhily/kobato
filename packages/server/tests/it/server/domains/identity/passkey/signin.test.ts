@@ -2,8 +2,8 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { AuthFlowContext } from '@kobato/server/domains/identity/shared'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
@@ -50,7 +50,7 @@ function passkeyFinishBucket(maxAttempts: number): BlogSettingsBundle {
       ...PASSKEY_ON.rateLimit!,
       passkeyAuth: { windowSeconds: 60, maxAttempts },
     },
-  } as BlogSettingsBundle
+  }
 }
 
 async function seedUser(overrides: Record<string, unknown> = {}): Promise<number> {
@@ -65,7 +65,7 @@ async function seedUser(overrides: Record<string, unknown> = {}): Promise<number
       ...overrides,
     })
     .returning({ id: userTable.id })
-  return inserted!.id
+  return inserted.id
 }
 
 async function seedCredential(userId: number, credentialId: string): Promise<void> {
@@ -80,7 +80,7 @@ async function seedCredential(userId: number, credentialId: string): Promise<voi
 
 async function beginAuthentication(challenge: string, email?: string): Promise<void> {
   swaMocks.generateAuthenticationOptions.mockResolvedValueOnce(
-    unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({ challenge, rpId: 'example.com' }),
+    testFixture<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({ challenge, rpId: 'example.com' }),
   )
   await generateAuthenticationOptions(db, email, getBlogSettingsBundleSync())
 }
@@ -189,7 +189,7 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
     await seedCredential(userId, 'cred-1')
     await beginAuthentication('challenge-1')
     swaMocks.verifyAuthenticationResponse.mockResolvedValueOnce(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
         verified: true,
         authenticationInfo: {
           credentialID: 'cred-1',
@@ -227,22 +227,22 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
 
     const sessions = await db.select().from(sessionTable)
     expect(sessions).toHaveLength(1)
-    expect(sessions[0]!.userId).toBe(userId)
-    expect(sessions[0]!.ip).toBe(CLIENT)
+    expect(sessions[0].userId).toBe(userId)
+    expect(sessions[0].ip).toBe(CLIENT)
 
     const [row] = await db.select().from(userTable).where(eq(userTable.id, userId))
-    expect(row!.lastIp).toBe(CLIENT)
-    expect(row!.lastUa).toBe('vitest')
+    expect(row.lastIp).toBe(CLIENT)
+    expect(row.lastUa).toBe('vitest')
 
     const [cred] = await db.select().from(passkeyCredential).where(eq(passkeyCredential.credentialId, 'cred-1'))
-    expect(cred!.counter).toBe(1)
+    expect(cred.counter).toBe(1)
 
     await drainRuntimeTasks()
     const logins = await db.select().from(auditLog).where(eq(auditLog.action, 'login'))
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.actorId).toBe(userId)
-    expect(logins[0]!.resourceId).toBe(sessions[0]!.id)
-    expect(logins[0]!.details).toMatchObject({ method: 'passkey' })
+    expect(logins[0].actorId).toBe(userId)
+    expect(logins[0].resourceId).toBe(sessions[0].id)
+    expect(logins[0].details).toMatchObject({ method: 'passkey' })
   })
 
   it('surfaces the service error message verbatim', async () => {
@@ -250,7 +250,7 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
     await seedCredential(userId, 'cred-1')
     await beginAuthentication('challenge-1')
     swaMocks.verifyAuthenticationResponse.mockResolvedValueOnce(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({ verified: false }),
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({ verified: false }),
     )
 
     const result = await signInWithPasskey(

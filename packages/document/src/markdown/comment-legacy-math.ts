@@ -20,7 +20,7 @@ export function downgradeLegacyCommentMath(state: CommentEditorState): CommentEd
 
 function rewriteChildren(children: LexicalNodeJson[]): void {
   for (let i = 0; i < children.length; i++) {
-    const downgraded = downgradeNode(children[i]!)
+    const downgraded = downgradeNode(children[i])
     rewriteNodeChildren(downgraded)
     children[i] = downgraded
   }

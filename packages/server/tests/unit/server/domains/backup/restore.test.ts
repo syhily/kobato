@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createBackupCipher, isEncryptedBackup } from '@kobato/server/domains/backup/crypto'
 import {
   EncryptedBackupPasswordRequired,
@@ -218,7 +218,7 @@ describe('services/backup — stageBackup encrypted archives', () => {
     const encrypted = await encryptBytes(await gzipBytes(fakeSqliteFile()), 'right-password')
     const error: unknown = await stageBackup(encrypted).catch((caught: unknown) => caught)
     expect(error).toBeInstanceOf(EncryptedBackupPasswordRequired)
-    const dir = unsafeCast<EncryptedBackupPasswordRequired>(error).dir
+    const dir = testFixture<EncryptedBackupPasswordRequired>(error).dir
     expect(existsSync(dir)).toBe(true)
     rmSync(dir, { recursive: true, force: true })
   })
@@ -245,7 +245,7 @@ describe('services/backup — stageBackup encrypted archives', () => {
       expect(stages.has('decrypting')).toBe(true)
       expect(stages.has('extracting')).toBe(true)
       const decryptReports = reports.filter((report) => report.stage === 'decrypting')
-      const lastDecrypt = decryptReports[decryptReports.length - 1]!
+      const lastDecrypt = decryptReports[decryptReports.length - 1]
       expect(lastDecrypt.totalBytes).toBe(encrypted.length)
       expect(lastDecrypt.doneBytes).toBe(encrypted.length)
       expect(reports.find((report) => report.stage === 'extracting')!.totalBytes).toBeNull()

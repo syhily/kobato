@@ -25,7 +25,7 @@ function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
-    const tmp = a[i]!
+    const tmp = a[i]
     a[i] = a[j]!
     a[j] = tmp
   }
@@ -33,7 +33,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function pickRandom<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)]!
+  return arr[Math.floor(Math.random() * arr.length)]
 }
 
 function urlsEqual(a: string[], b: string[]): boolean {
@@ -117,7 +117,7 @@ function CollageBackground({ allCoverUrls }: { allCoverUrls: string[] }) {
     setCells(
       Array.from({ length: grid.count }, (_, i) => ({
         id: i,
-        url: pool[i % pool.length]!,
+        url: pool[i % pool.length],
       })),
     )
   }, [allCoverUrls, grid.count, cells.length])

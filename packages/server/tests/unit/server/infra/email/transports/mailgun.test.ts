@@ -99,7 +99,7 @@ describe('MailgunTransport', () => {
 
       expect(result.ok).toBe(true)
       expect(fetchMock).toHaveBeenCalledOnce()
-      const [url, init] = fetchMock.mock.calls[0]!
+      const [url, init] = fetchMock.mock.calls[0]
       expect(url).toBe('https://api.mailgun.net/v3/mg.example.com/messages')
       expect(init?.method).toBe('POST')
       expect(assertRecord(init?.headers).Authorization).toBe(`Basic ${Buffer.from('api:SECRET').toString('base64')}`)
@@ -118,7 +118,7 @@ describe('MailgunTransport', () => {
 
       await transport.send({ to: 'to@example.com', subject: 'hi', html: '<p/>' })
 
-      const [, init] = fetchMock.mock.calls[0]!
+      const [, init] = fetchMock.mock.calls[0]
       expect(formDataEntries(init?.body).bcc).toBeUndefined()
     })
 
@@ -128,7 +128,7 @@ describe('MailgunTransport', () => {
 
       await transport.send({ to: 'to@example.com', subject: 'hi', html: '<p/>' }, { bcc: [] })
 
-      const [, init] = fetchMock.mock.calls[0]!
+      const [, init] = fetchMock.mock.calls[0]
       expect(formDataEntries(init?.body).bcc).toBeUndefined()
     })
   })

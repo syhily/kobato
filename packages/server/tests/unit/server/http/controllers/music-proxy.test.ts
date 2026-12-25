@@ -1,6 +1,6 @@
 import type { MusicProvider } from '@kobato/server/domains/music/providers/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setMusicProvider } from '@kobato/server/domains/music/providers/registry'
 import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
 import { requestResource } from '@kobato/server/tests/utils/resource-http'
@@ -51,12 +51,12 @@ describe.each(ROUTES)('plain HTTP music proxy $route', ({ route, path, contentTy
       picId: 'pic123',
       urlId: 'url123',
       lyricId: 'lyric123',
-    } as Awaited<ReturnType<MusicProvider['getTrack']>>)
+    })
   })
 
   it('resolves the URL for a single track on request', async () => {
     const resolveUrl = route === 'cover' ? resolveCoverUrl : resolveAudioUrl
-    resolveUrl.mockResolvedValueOnce(unsafeCast<never>(`https://up.example.com/${route}`))
+    resolveUrl.mockResolvedValueOnce(testFixture<never>(`https://up.example.com/${route}`))
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({
@@ -76,7 +76,7 @@ describe.each(ROUTES)('plain HTTP music proxy $route', ({ route, path, contentTy
 
   it('rejects an upstream URL pointing at an internal address without fetching it', async () => {
     const resolveUrl = route === 'cover' ? resolveCoverUrl : resolveAudioUrl
-    resolveUrl.mockResolvedValueOnce(unsafeCast<never>('http://169.254.169.254/latest/meta-data'))
+    resolveUrl.mockResolvedValueOnce(testFixture<never>('http://169.254.169.254/latest/meta-data'))
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
     const res = await proxy(path)
@@ -86,7 +86,7 @@ describe.each(ROUTES)('plain HTTP music proxy $route', ({ route, path, contentTy
 
   it('serves an unexpected upstream content type as an opaque download', async () => {
     const resolveUrl = route === 'cover' ? resolveCoverUrl : resolveAudioUrl
-    resolveUrl.mockResolvedValueOnce(unsafeCast<never>(`https://up.example.com/${route}`))
+    resolveUrl.mockResolvedValueOnce(testFixture<never>(`https://up.example.com/${route}`))
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({

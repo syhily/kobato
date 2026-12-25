@@ -164,7 +164,7 @@ describe('content/repos/mutate — publishLatestRevision', () => {
       expect(result.row.revisionNo).toBe(1)
     }
     const updated = await db.select().from(postMetaTable).where(eq(postMetaTable.id, meta.id))
-    expect(updated[0]!.published).toBe(true)
+    expect(updated[0].published).toBe(true)
   })
 
   it('promotes an existing draft to published in place', async () => {
@@ -268,7 +268,7 @@ describe('content/repos/query — basic lookups', () => {
     ])
     const list = await listRevisions(db, 'post', 9, 2)
     expect(list).toHaveLength(2)
-    expect(list[0]!.revisionNo).toBe(3)
-    expect(list[1]!.revisionNo).toBe(2)
+    expect(list[0].revisionNo).toBe(3)
+    expect(list[1].revisionNo).toBe(2)
   })
 })

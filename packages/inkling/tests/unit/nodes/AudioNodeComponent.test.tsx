@@ -1,7 +1,7 @@
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { type AudioNodeInstance, $createAudioNode } from '@kobato/document/nodes/AudioNode'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
@@ -50,7 +50,7 @@ async function mountAudioCard({
 
 function readTriggerFileDialog(kit: ComposerKit, nodeKey: NodeKey) {
   return kit.editor.getEditorState().read(() => {
-    const node = unsafeCast<AudioNodeInstance | null>($getNodeByKey(nodeKey))
+    const node = testFixture<AudioNodeInstance | null>($getNodeByKey(nodeKey))
     return node?.__triggerFileDialog
   })
 }
@@ -73,7 +73,7 @@ describe('AudioNodeComponent', () => {
     await mountAudioCard({ dataset: POPULATED_DATASET })
 
     expect(screen.getByTestId('audio-card-populated')).toBeTruthy()
-    expect(unsafeCast<HTMLInputElement>(screen.getByTestId('audio-title')).value).toBe('Episode 1')
+    expect(testFixture<HTMLInputElement>(screen.getByTestId('audio-title')).value).toBe('Episode 1')
   })
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {

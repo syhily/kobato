@@ -85,8 +85,8 @@ export function releaseManifest(
     .sort()
     .map((path) => ({
       path,
-      sha256: createHash('sha256').update(files[path]!).digest('hex'),
-      size: Buffer.byteLength(files[path]!),
+      sha256: createHash('sha256').update(files[path]).digest('hex'),
+      size: Buffer.byteLength(files[path]),
     }))
   return {
     layout: 'kobato-release',
@@ -107,7 +107,7 @@ export function releaseEntries(
   const root = options.topLevelDir ?? `${app}-9.9.9`
   return [
     { path: `${root}/`, type: 'dir', mode: 0o755 },
-    ...Object.keys(files).map((path) => ({ path: `${root}/${path}`, data: files[path]!, mode: 0o644 })),
+    ...Object.keys(files).map((path) => ({ path: `${root}/${path}`, data: files[path], mode: 0o644 })),
     {
       path: `${root}/manifest.json`,
       data: `${JSON.stringify(releaseManifest(app, files, options.manifest), null, 2)}\n`,

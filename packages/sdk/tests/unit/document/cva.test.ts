@@ -2,7 +2,7 @@ import type { VariantProps } from '@kobato/sdk/document/cva'
 /* eslint-disable no-constant-binary-expression */
 import type { ClassValue } from 'cn'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { cva, cx } from '@kobato/sdk/document/cva'
 import { describe, expect, test } from 'vitest'
 
@@ -291,7 +291,7 @@ describe('cva', () => {
         [undefined, ''],
         [{}, ''],
         [
-          unsafeCast<ButtonWithoutDefaultsWithoutBaseProps>({
+          testFixture<ButtonWithoutDefaultsWithoutBaseProps>({
             aCheekyInvalidProp: 'lol',
           }),
           '',
@@ -325,7 +325,7 @@ describe('cva', () => {
         [{ intent: 'primary', m: 0 }, 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-0'],
         [{ intent: 'primary', m: 1 }, 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-1'],
         [
-          unsafeCast<ButtonWithoutDefaultsWithoutBaseProps>({
+          testFixture<ButtonWithoutDefaultsWithoutBaseProps>({
             intent: 'primary',
             m: 1,
             class: 'truncate',
@@ -333,7 +333,7 @@ describe('cva', () => {
           'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-1 truncate',
         ],
         [
-          unsafeCast<ButtonWithoutDefaultsWithoutBaseProps>({
+          testFixture<ButtonWithoutDefaultsWithoutBaseProps>({
             intent: 'primary',
             m: 1,
             className: 'underline',
@@ -605,7 +605,7 @@ describe('cva', () => {
           'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase',
         ],
         [
-          unsafeCast<ButtonWithoutBaseWithDefaultsProps>({
+          testFixture<ButtonWithoutBaseWithDefaultsProps>({
             aCheekyInvalidProp: 'lol',
           }),
           'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase',
@@ -655,7 +655,7 @@ describe('cva', () => {
           'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-1 uppercase',
         ],
         [
-          unsafeCast<ButtonWithoutBaseWithDefaultsProps>({
+          testFixture<ButtonWithoutBaseWithDefaultsProps>({
             intent: 'primary',
             m: 0,
             class: 'truncate',
@@ -663,7 +663,7 @@ describe('cva', () => {
           'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase truncate',
         ],
         [
-          unsafeCast<ButtonWithoutBaseWithDefaultsProps>({
+          testFixture<ButtonWithoutBaseWithDefaultsProps>({
             intent: 'primary',
             m: 1,
             className: 'underline',
@@ -934,14 +934,14 @@ describe('cva', () => {
           'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
         ],
         [
-          unsafeCast<ButtonWithBaseWithoutDefaultsProps>({
+          testFixture<ButtonWithBaseWithoutDefaultsProps>({
             intent: 'primary',
             class: 'truncate',
           }),
           'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 truncate',
         ],
         [
-          unsafeCast<ButtonWithBaseWithoutDefaultsProps>({
+          testFixture<ButtonWithBaseWithoutDefaultsProps>({
             intent: 'primary',
             className: 'underline',
           }),
@@ -1192,7 +1192,7 @@ describe('cva', () => {
           'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase',
         ],
         [
-          unsafeCast<ButtonWithBaseWithDefaultsProps>({
+          testFixture<ButtonWithBaseWithDefaultsProps>({
             aCheekyInvalidProp: 'lol',
           }),
           'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase',
@@ -1251,14 +1251,14 @@ describe('cva', () => {
           'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
         ],
         [
-          unsafeCast<ButtonWithBaseWithDefaultsProps>({
+          testFixture<ButtonWithBaseWithDefaultsProps>({
             intent: 'primary',
             class: 'truncate',
           }),
           'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase truncate',
         ],
         [
-          unsafeCast<ButtonWithBaseWithDefaultsProps>({
+          testFixture<ButtonWithBaseWithDefaultsProps>({
             intent: 'primary',
             className: 'underline',
           }),

@@ -20,7 +20,7 @@ export function markDevHost(): void {
 export function withoutViteConfigFlag(argv: readonly string[]): string[] {
   const kept: string[] = []
   for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i]!
+    const arg = argv[i]
     if (arg === '--config' || arg === '-c') {
       i += 1
       continue

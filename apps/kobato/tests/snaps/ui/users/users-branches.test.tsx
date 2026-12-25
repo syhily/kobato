@@ -1,7 +1,7 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -38,7 +38,7 @@ vi.mock('@/ui/users/use-users-filters', async (importOriginal) => {
 const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: unsafeCast<{ pages: { users: AdminUserDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
+  data: testFixture<{ pages: { users: AdminUserDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: true,
   error: null,
   hasNextPage: false,

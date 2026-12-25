@@ -1,6 +1,6 @@
 import type { Transformer } from '@lexical/markdown'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
 import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/document/markdown/round-trip'
 import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'
@@ -11,12 +11,12 @@ import { describe, expect, it } from 'vitest'
 function nodeSetSnapshot(nodes: readonly unknown[]): string[] {
   return nodes.map((entry) => {
     if (typeof entry === 'function' && 'getType' in entry && typeof entry.getType === 'function') {
-      return unsafeCast<{ getType: () => string }>(entry).getType()
+      return testFixture<{ getType: () => string }>(entry).getType()
     }
     if (entry && typeof entry === 'object' && 'replace' in entry) {
       const { replace } = entry
       if (typeof replace === 'function' && 'getType' in replace && typeof replace.getType === 'function') {
-        return `replace:${unsafeCast<{ getType: () => string }>(replace).getType()}`
+        return `replace:${testFixture<{ getType: () => string }>(replace).getType()}`
       }
     }
     return 'undefined'

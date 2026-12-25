@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { rootMatchesWithI18n, tZhCN } from '@kobato/api/tests/utils/i18n'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 import { meta } from '@/routes/admin/comments'
@@ -10,7 +10,7 @@ const parseCommentFiltersFromSearchParams = (params: URLSearchParams) => parseCo
 describe('route: admin/comments', () => {
   describe('meta', () => {
     it('returns meta tags with the page title', () => {
-      const result = meta(unsafeCast<Parameters<typeof meta>[0]>({ matches: rootMatchesWithI18n() }))
+      const result = meta(testFixture<Parameters<typeof meta>[0]>({ matches: rootMatchesWithI18n() }))
       expect(Array.isArray(result)).toBe(true)
       expect(result).toContainEqual({ title: '评论管理 - 且听书吟' })
     })
@@ -69,14 +69,14 @@ describe('route: admin/comments', () => {
       const params = new URLSearchParams({ date: '2024-01-01' })
       const filters = parseCommentFiltersFromSearchParams(params)
       expect(filters[0]).toMatchObject({ field: 'date' })
-      expect(JSON.parse(filters[0]!.value)).toHaveProperty('op')
+      expect(JSON.parse(filters[0].value)).toHaveProperty('op')
     })
 
     it('falls back to default date operator when dateOp is invalid', () => {
       const params = new URLSearchParams({ date: '2024-01-01', dateOp: 'invalid' })
       const filters = parseCommentFiltersFromSearchParams(params)
       expect(filters[0]).toMatchObject({ field: 'date' })
-      expect(JSON.parse(filters[0]!.value)).toHaveProperty('op')
+      expect(JSON.parse(filters[0].value)).toHaveProperty('op')
     })
   })
 })

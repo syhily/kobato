@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   findNextWebmentionOutboxDueAt,
   pickDueWebmentionOutbox,
@@ -35,7 +35,7 @@ const TARGET = 'https://a.dev/article'
 beforeEach(async () => {
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+  globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
 })
 
 async function seedRow(overrides: { endpoint?: string | null; nextRetryAt?: Date | null } = {}) {
@@ -44,7 +44,7 @@ async function seedRow(overrides: { endpoint?: string | null; nextRetryAt?: Date
     await db.update(webmentionOutbox).set({ endpoint: overrides.endpoint })
   }
   const rows = await db.select().from(webmentionOutbox)
-  return rows[0]!
+  return rows[0]
 }
 
 function hooks(overrides: Partial<OutboxHooks>): OutboxHooks {
@@ -61,9 +61,9 @@ describe('webmentions/outbox state machine', () => {
     await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '', hooks({}))
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('sent')
-    expect(after!.endpoint).toBe('https://a.dev/wm')
-    expect(after!.sentAt).not.toBeNull()
+    expect(after.status).toBe('sent')
+    expect(after.endpoint).toBe('https://a.dev/wm')
+    expect(after.sentAt).not.toBeNull()
   })
 
   it('marks no-endpoint terminal when the target declares nothing', async () => {
@@ -76,7 +76,7 @@ describe('webmentions/outbox state machine', () => {
     )
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('no-endpoint')
+    expect(after.status).toBe('no-endpoint')
   })
 
   it('retries a failed discovery with backoff and keeps the row pending', async () => {
@@ -90,10 +90,10 @@ describe('webmentions/outbox state machine', () => {
     )
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('pending')
-    expect(after!.attempts).toBe(1)
-    expect(after!.lastError).toBe('timeout')
-    expect(after!.nextRetryAt!.getTime()).toBeGreaterThanOrEqual(before + webmentionBackoffMs(1))
+    expect(after.status).toBe('pending')
+    expect(after.attempts).toBe(1)
+    expect(after.lastError).toBe('timeout')
+    expect(after.nextRetryAt!.getTime()).toBeGreaterThanOrEqual(before + webmentionBackoffMs(1))
   })
 
   it('treats a 4xx from the endpoint as a terminal refusal', async () => {
@@ -106,8 +106,8 @@ describe('webmentions/outbox state machine', () => {
     )
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('failed')
-    expect(after!.lastError).toBe('http-410')
+    expect(after.status).toBe('failed')
+    expect(after.lastError).toBe('http-410')
   })
 
   it('exhausts the attempt budget into failed', async () => {
@@ -117,15 +117,15 @@ describe('webmentions/outbox state machine', () => {
       const [current] = await db.select().from(webmentionOutbox)
       await processWebmentionOutboxRow(
         db,
-        current!,
+        current,
         getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
         retryHooks,
       )
     }
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.attempts).toBe(OUTBOX_MAX_ATTEMPTS)
-    expect(after!.status).toBe('failed')
+    expect(after.attempts).toBe(OUTBOX_MAX_ATTEMPTS)
+    expect(after.status).toBe('failed')
   })
 
   it('reuses a stored endpoint without re-discovering', async () => {
@@ -145,7 +145,7 @@ describe('webmentions/outbox state machine', () => {
 
     expect(discovered).toBe(0)
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('sent')
+    expect(after.status).toBe('sent')
   })
 })
 
@@ -162,7 +162,7 @@ describe('webmentions/outbox upsert dedup', () => {
     await upsertWebmentionOutbox(db, { sourceUrl: SOURCE, targetUrl: TARGET })
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('sent')
+    expect(after.status).toBe('sent')
   })
 
   it('raises the waterline of a pending row when a republish moves the publish moment later', async () => {
@@ -172,8 +172,8 @@ describe('webmentions/outbox upsert dedup', () => {
     await upsertWebmentionOutbox(db, { sourceUrl: SOURCE, targetUrl: TARGET, nextRetryAt: later })
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('pending')
-    expect(after!.nextRetryAt!.getTime()).toBe(later.getTime())
+    expect(after.status).toBe('pending')
+    expect(after.nextRetryAt!.getTime()).toBe(later.getTime())
   })
 
   it('raises a NULL (send-now) waterline when the republish schedules the source later', async () => {
@@ -182,7 +182,7 @@ describe('webmentions/outbox upsert dedup', () => {
     await upsertWebmentionOutbox(db, { sourceUrl: SOURCE, targetUrl: TARGET, nextRetryAt: later })
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.nextRetryAt!.getTime()).toBe(later.getTime())
+    expect(after.nextRetryAt!.getTime()).toBe(later.getTime())
   })
 
   it('never lowers the waterline of a pending row (earlier reschedule stays late)', async () => {
@@ -193,7 +193,7 @@ describe('webmentions/outbox upsert dedup', () => {
     await upsertWebmentionOutbox(db, { sourceUrl: SOURCE, targetUrl: TARGET })
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.nextRetryAt!.getTime()).toBe(later.getTime())
+    expect(after.nextRetryAt!.getTime()).toBe(later.getTime())
   })
 })
 
@@ -252,10 +252,10 @@ describe('webmentions/outbox real send path', () => {
     await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('sent')
+    expect(after.status).toBe('sent')
 
     expect(mockFetch.calls).toHaveLength(1)
-    const call = mockFetch.calls[0]!
+    const call = mockFetch.calls[0]
     expect(call.url).toBe(ENDPOINT)
     expect(call.init?.method).toBe('POST')
     const headers = assertRecord(call.init?.headers)
@@ -272,8 +272,8 @@ describe('webmentions/outbox real send path', () => {
     await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('failed')
-    expect(after!.lastError).toBe('http-410')
+    expect(after.status).toBe('failed')
+    expect(after.lastError).toBe('http-410')
   })
 
   it('maps a 5xx from the real stack to a retryable failure', async () => {
@@ -284,10 +284,10 @@ describe('webmentions/outbox real send path', () => {
     await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('pending')
-    expect(after!.attempts).toBe(1)
-    expect(after!.lastError).toBe('http-error (HTTP 500)')
-    expect(after!.nextRetryAt!.getTime()).toBeGreaterThanOrEqual(before + webmentionBackoffMs(1))
+    expect(after.status).toBe('pending')
+    expect(after.attempts).toBe(1)
+    expect(after.lastError).toBe('http-error (HTTP 500)')
+    expect(after.nextRetryAt!.getTime()).toBeGreaterThanOrEqual(before + webmentionBackoffMs(1))
   })
 
   it('maps a network failure from the real stack to a retryable failure', async () => {
@@ -297,8 +297,8 @@ describe('webmentions/outbox real send path', () => {
     await processWebmentionOutboxRow(db, row, getBlogSettingsBundleSync()?.siteIdentity?.website ?? '')
 
     const [after] = await db.select().from(webmentionOutbox)
-    expect(after!.status).toBe('pending')
-    expect(after!.attempts).toBe(1)
-    expect(after!.lastError).toBe('fetch-failed')
+    expect(after.status).toBe('pending')
+    expect(after.attempts).toBe(1)
+    expect(after.lastError).toBe('fetch-failed')
   })
 })

@@ -3,7 +3,7 @@ import type { apiContract } from '@kobato/api/contract'
 import type { RouterContractClient } from '@orpc/contract'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 
 interface CapturedCall {
@@ -78,13 +78,13 @@ async function captureCall(clientAddress?: string): Promise<CapturedCall> {
   })
   await client.public.content.bootstrap()
   expect(calls).toHaveLength(1)
-  return calls[0]!
+  return calls[0]
 }
 
 function makeHangingFetch(): NonNullable<KobatoServerClientOptions['fetch']> {
   return (_request, init) =>
     new Promise<Response>((_resolve, reject) => {
-      const signal = unsafeCast<{ signal?: AbortSignal }>(init).signal
+      const signal = testFixture<{ signal?: AbortSignal }>(init).signal
       signal?.addEventListener(
         'abort',
         () => {
@@ -159,8 +159,8 @@ describe('api/client/create-server-client — transport', () => {
 
     await client.public.content.bootstrap()
 
-    expect(calls[0]!.url).toBe('https://kobato.internal/rpc/public/content/bootstrap')
-    expect(calls[0]!.method).toBe('POST')
+    expect(calls[0].url).toBe('https://kobato.internal/rpc/public/content/bootstrap')
+    expect(calls[0].method).toBe('POST')
   })
 
   it('collects every Set-Cookie across calls, in order, preserving multiplicity', async () => {
@@ -189,7 +189,7 @@ describe('api/client/create-server-client — transport', () => {
     await client.public.content.bootstrap()
     await client.public.content.bootstrap()
 
-    expect(responseHeaders.getSetCookie()).toEqual([...cookiesByCall[0]!, ...cookiesByCall[1]!])
+    expect(responseHeaders.getSetCookie()).toEqual([...cookiesByCall[0], ...cookiesByCall[1]])
     expect(responseHeaders.get('x-unrelated')).toBeNull()
     expect([...responseHeaders.keys()].filter((key) => key !== 'set-cookie')).toEqual([])
   })

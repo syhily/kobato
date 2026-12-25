@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { DragDropHandleContext } from '@kobato/inkling/context/composer-handles'
 import useGalleryReorder, { type GalleryImage } from '@kobato/inkling/hooks/useGalleryReorder'
 import { createDragDropHandle } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
@@ -132,7 +132,7 @@ describe('useGalleryReorder', () => {
     ]
     const { options, container, updateImages } = await getRegisteredOptions(images)
 
-    const draggableElement = unsafeCast<HTMLElement>(container.children[0])
+    const draggableElement = testFixture<HTMLElement>(container.children[0])
 
     const draggableInfo = imageDrag({
       element: draggableElement,
@@ -161,7 +161,7 @@ describe('useGalleryReorder', () => {
     const [, options] = registerContainer.mock.calls[0]
 
     const draggableInfo = imageDrag({
-      element: unsafeCast<HTMLElement>(container.children[1]),
+      element: testFixture<HTMLElement>(container.children[1]),
       dataset: { src: 'https://example.com/two.jpg' },
     })
 
@@ -175,7 +175,7 @@ describe('useGalleryReorder', () => {
     const images: GalleryImage[] = [{ src: 'https://example.com/one.jpg' }, { src: 'https://example.com/two.jpg' }]
     const { options, onDropEnd, container, updateImages } = await getRegisteredOptions(images)
 
-    const draggableElement = unsafeCast<HTMLElement>(container.children[0])
+    const draggableElement = testFixture<HTMLElement>(container.children[0])
 
     const draggableInfo = imageDrag({
       element: draggableElement,
@@ -198,7 +198,7 @@ describe('useGalleryReorder', () => {
     const { onDropEnd, container, updateImages } = await getRegisteredOptions(images)
 
     const draggableInfo = imageDrag({
-      element: unsafeCast<HTMLElement>(container.children[0]),
+      element: testFixture<HTMLElement>(container.children[0]),
       dataset: { src: 'https://example.com/one.jpg' },
     })
 
@@ -222,7 +222,7 @@ describe('useGalleryReorder', () => {
     const { options, container } = await getRegisteredOptions(images)
 
     const imgContainer = container.children[0]
-    const draggableInfo = options.draggable.getDraggableInfo(unsafeCast<HTMLElement>(imgContainer))
+    const draggableInfo = options.draggable.getDraggableInfo(testFixture<HTMLElement>(imgContainer))
 
     expect(draggableInfo).toMatchObject({
       type: 'image',

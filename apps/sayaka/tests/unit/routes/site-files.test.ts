@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { LoaderFunctionArgs } from 'react-router'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createStubKobato, STUB_BOOTSTRAP, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { createHash } from 'node:crypto'
@@ -16,7 +16,7 @@ type AnySiteLoader = (args: LoaderFunctionArgs) => Promise<Response>
 
 function bootstrapWith(bundle: Record<string, unknown>) {
   return createStubKobato({
-    'public.content.bootstrap': () => ({ ...STUB_BOOTSTRAP, blogSettings: unsafeCast<BlogSettingsBundle>(bundle) }),
+    'public.content.bootstrap': () => ({ ...STUB_BOOTSTRAP, blogSettings: testFixture<BlogSettingsBundle>(bundle) }),
   })
 }
 
@@ -136,7 +136,7 @@ describe('manifest.webmanifest route — the settings bundle is the only input',
 
   it('names the fallback site title when none is configured', async () => {
     const response = await invokeSiteFile(manifestLoader, '/manifest.webmanifest', {})
-    const body = (await response.text()) as string
+    const body = await response.text()
     expect(body).toContain('"name":"Site"')
   })
 
@@ -178,7 +178,7 @@ describe('manifest.webmanifest — bootstrap facts', () => {
       'public.content.bootstrap': () => ({
         ...STUB_BOOTSTRAP,
         i18n: { ...STUB_BOOTSTRAP.i18n, locale },
-        blogSettings: unsafeCast<BlogSettingsBundle>(bundle),
+        blogSettings: testFixture<BlogSettingsBundle>(bundle),
       }),
     })
   }
@@ -198,7 +198,7 @@ describe('manifest.webmanifest — bootstrap facts', () => {
     async (locale) => {
       const response = await manifestFor(locale, { siteIdentity: { title: 'Test Blog' }, assets: { branding: {} } })
       expect(response.headers.get('Content-Language')).toBe(locale)
-      const json = unsafeCast<{ lang: string; name: string; icons: unknown[]; display: string }>(
+      const json = testFixture<{ lang: string; name: string; icons: unknown[]; display: string }>(
         JSON.parse(await response.text()),
       )
       expect(json.lang).toBe(locale)
@@ -218,7 +218,7 @@ describe('manifest.webmanifest — bootstrap facts', () => {
 
   it('falls back to the hard-coded name and the bootstrap locale when the bundle is null', async () => {
     const response = await manifestFor('zh-CN', {})
-    const json = unsafeCast<{ name: string; lang: string }>(JSON.parse(await response.text()))
+    const json = testFixture<{ name: string; lang: string }>(JSON.parse(await response.text()))
     expect(json.name).toBe('Site')
     expect(json.lang).toBe('zh-CN')
   })

@@ -1,5 +1,3 @@
-import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
-
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { renderInRouter } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
@@ -31,7 +29,7 @@ function renderBody({
       likes={0}
       permalink={permalink}
       commentKey="comment-key"
-      commentsPromise={neverSettles as Promise<DetailPageComments>}
+      commentsPromise={neverSettles}
       bodyHtml={bodyHtml}
       contentLanguage={contentLanguage}
       postContentRef={{ current: null }}

@@ -1,12 +1,12 @@
 import type { Logger } from '@kobato/server/infra/logger'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { runDueRows, webmentionBackoffMs } from '@kobato/server/domains/engagement/webmentions/queue-run'
 import { describe, expect, it, vi } from 'vitest'
 
 function stubLog(): { logger: Logger; warn: ReturnType<typeof vi.fn> } {
   const warn = vi.fn()
-  return { logger: unsafeCast<Logger>({ warn }), warn }
+  return { logger: testFixture<Logger>({ warn }), warn }
 }
 
 describe('runDueRows', () => {

@@ -1,7 +1,7 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   observabilityConnectionFingerprint,
   observabilityRuntimeFingerprint,
@@ -24,7 +24,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const runtimeMock = {
   startTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
-    .mockImplementation(async () => unsafeCast<never>({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })),
+    .mockImplementation(async () => testFixture<never>({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })),
   stopTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
     .mockImplementation(async () => undefined),

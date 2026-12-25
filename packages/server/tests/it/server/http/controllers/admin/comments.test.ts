@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { metric } from '@kobato/db/sqlite/schema/metric'
@@ -39,7 +39,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedAdmin(): Promise<number> {
@@ -57,7 +57,7 @@ async function seedPost(title: string, slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedMetricRow(ownerId: number, publicId: string): Promise<string> {
@@ -80,7 +80,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function adminCtx(adminId: number) {
@@ -103,13 +103,13 @@ describe('adminCommentsRouter.approve', () => {
 
     expect(res).toBeUndefined()
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.isPending).toBe(false)
+    expect(row.isPending).toBe(false)
 
     const rows = await auditRowsFor('comment_approved')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(admin)
   })
 })
 
@@ -128,9 +128,9 @@ describe('adminCommentsRouter.delete', () => {
 
     const rows = await auditRowsFor('comment_deleted')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(admin)
   })
 })
 
@@ -158,8 +158,8 @@ describe('adminCommentsRouter.edit', () => {
     expect(res.comment.id).toBe(String(cid))
     expect(res.comment.isPending).toBe(false)
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.isPending).toBe(false)
-    expect(row!.content).toContain('moderated')
+    expect(row.isPending).toBe(false)
+    expect(row.content).toContain('moderated')
 
     const publicComments = await call(
       publicContentRouter.comments.byKey,
@@ -171,9 +171,9 @@ describe('adminCommentsRouter.edit', () => {
 
     const rows = await auditRowsFor('comment_updated')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('translates a vanished comment onto the wire as NOT_FOUND', async () => {
@@ -274,7 +274,7 @@ describe('adminCommentsRouter.loadAll', () => {
     await expect(
       call(
         adminCommentsRouter.loadAll,
-        { offset: 0, limit: 20, q: 'foo', match: unsafeCast<'contains'>('equals') },
+        { offset: 0, limit: 20, q: 'foo', match: testFixture<'contains'>('equals') },
         { context: makeAuthedCtx({ db }) },
       ),
     ).rejects.toBeDefined()
@@ -400,13 +400,13 @@ describe('adminCommentsRouter.approveCommentDeletion', () => {
 
     expect(res).toEqual({ success: true })
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deletedAt).not.toBeNull()
+    expect(row.deletedAt).not.toBeNull()
 
     const rows = await auditRowsFor('comment_delete_request_approved')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('rejecting clears the delete request and audits comment_delete_request_rejected', async () => {
@@ -428,15 +428,15 @@ describe('adminCommentsRouter.approveCommentDeletion', () => {
 
     expect(res).toEqual({ success: true })
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deletedAt).toBeNull()
-    expect(row!.deleteRequestedAt).toBeNull()
-    expect(row!.deleteRequestedBy).toBeNull()
+    expect(row.deletedAt).toBeNull()
+    expect(row.deleteRequestedAt).toBeNull()
+    expect(row.deleteRequestedBy).toBeNull()
 
     const rows = await auditRowsFor('comment_delete_request_rejected')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('translates a domain NOT_FOUND onto the wire for a nonexistent comment', async () => {
@@ -465,7 +465,7 @@ describe('adminCommentsRouter.approveCommentDeletion', () => {
     ).rejects.toMatchObject({ code: 'CONFLICT' })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deletedAt).toBeNull()
+    expect(row.deletedAt).toBeNull()
     expect(await auditRowsFor('comment_delete_request_approved')).toHaveLength(0)
   })
 })

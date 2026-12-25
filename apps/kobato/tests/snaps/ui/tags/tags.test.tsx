@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminTag } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { parseFragment, renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { useState } from 'react'
@@ -24,7 +24,7 @@ queryMocks.mutation = {
 }
 
 queryMocks.infinite = {
-  data: unsafeCast<{ pages: { tags: AdminTagDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
+  data: testFixture<{ pages: { tags: AdminTagDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: false,
   error: null,
   hasNextPage: false,

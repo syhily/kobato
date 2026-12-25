@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { clearSectionChangeHandlers } from '@kobato/server/domains/settings/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
@@ -20,7 +20,7 @@ const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/uti
 describe('services/settings — passkey domain validation', () => {
   it('rejects passkey enable when website is not set', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: '' },
       }),
     )
@@ -34,7 +34,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects passkey enable when website is not HTTPS', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'http://example.com' },
       }),
     )
@@ -48,7 +48,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects passkey enable for localhost', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://localhost:3000' },
       }),
     )
@@ -62,7 +62,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects passkey enable for 127.0.0.1', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://127.0.0.1' },
       }),
     )
@@ -76,7 +76,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects passkey enable for private IPv4 ranges', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://192.168.1.1' },
       }),
     )
@@ -90,7 +90,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('allows passkey enable for valid public HTTPS domain', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://example.com' },
       }),
     )
@@ -108,7 +108,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('allows passkey disable regardless of domain', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: '' },
       }),
     )
@@ -125,7 +125,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects passkey enable for ::1 (IPv6 loopback)', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://[::1]' },
       }),
     )
@@ -139,7 +139,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects passkey enable for 10.x private range', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://10.0.0.1' },
       }),
     )
@@ -153,7 +153,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects passkey enable for 172.16.x private range', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://172.16.0.1' },
       }),
     )
@@ -167,7 +167,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('allows domains starting with fc/fd that are not IPv6', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://fcbarcelona.com' },
       }),
     )
@@ -185,7 +185,7 @@ describe('services/settings — passkey domain validation', () => {
 
   it('rejects IPv6 ULA fc00::1', async () => {
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         siteIdentity: { title: 'Test', website: 'https://[fc00::1]' },
       }),
     )

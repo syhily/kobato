@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { PASTE_MARKDOWN_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
@@ -42,7 +42,7 @@ describe('MarkdownPastePlugin', () => {
   let kit: ComposerKit
 
   beforeEach(async () => {
-    globalThis.DataTransfer = unsafeCast<typeof DataTransfer>(MockDataTransfer)
+    globalThis.DataTransfer = testFixture<typeof DataTransfer>(MockDataTransfer)
 
     await loadPasteDialectChunk()
 

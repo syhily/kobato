@@ -5,15 +5,15 @@ import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 type MetaEntry = MetaDescriptor & Record<string, unknown>
 
 function findByName(meta: MetaEntry[], name: string) {
-  return unsafeCast<MetaEntry | undefined>(meta.find((m) => m.name === name))
+  return testFixture<MetaEntry | undefined>(meta.find((m) => m.name === name))
 }
 
 const rootMatchWithI18n = (
@@ -29,14 +29,14 @@ const MESSAGES = {
 describe('seo/title-meta — titleMeta', () => {
   it('resolves through matches on client navigation without any snapshot', () => {
     setBlogSettingsBundleForTests(null)
-    const meta = unsafeCast<MetaEntry[]>(titleMeta('meta.title.auth.signin')({ matches: rootMatchWithI18n('zh-CN') }))
+    const meta = testFixture<MetaEntry[]>(titleMeta('meta.title.auth.signin')({ matches: rootMatchWithI18n('zh-CN') }))
 
     expect(meta[0]?.title).toBe(`用户登陆 - ${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}`)
   })
 
   it('uses the shared fallback module for the pre-install title without matches', () => {
     setBlogSettingsBundleForTests(null)
-    const meta = unsafeCast<MetaEntry[]>(titleMeta('meta.title.auth.setup')({ matches: [] }))
+    const meta = testFixture<MetaEntry[]>(titleMeta('meta.title.auth.setup')({ matches: [] }))
 
     expect(meta[0]).toMatchObject({ title: fallbackMessages['meta.preinstall'] })
     expect(findByName(meta, 'robots')?.content).toBe('noindex,follow')
@@ -44,7 +44,7 @@ describe('seo/title-meta — titleMeta', () => {
 
   it('localizes the pre-install title through matches', () => {
     setBlogSettingsBundleForTests(null)
-    const meta = unsafeCast<MetaEntry[]>(
+    const meta = testFixture<MetaEntry[]>(
       titleMeta('meta.title.auth.setup')({
         matches: rootMatchWithI18n('zh-TW', null),
       }),

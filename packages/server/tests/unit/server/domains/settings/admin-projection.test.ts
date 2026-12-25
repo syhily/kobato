@@ -1,8 +1,8 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { adminSettingsUpdateOutput } from '@kobato/api/contracts/admin/settings'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { projectSectionForAdmin, projectSectionUpdateEnvelope } from '@kobato/server/domains/settings/admin-projection'
 import { computeSecretMasks } from '@kobato/server/domains/settings/masks'
 import { DomainError } from '@kobato/server/infra/http/errors'
@@ -31,7 +31,7 @@ describe('projectSectionForAdmin', () => {
   it('projects the mail section into the loader shape with masks instead of secrets', () => {
     const bundle = bundleWithSecrets()
 
-    const projected = unsafeCast<{
+    const projected = testFixture<{
       mail: Record<string, unknown>
     }>(projectSectionForAdmin('mail', bundle, computeSecretMasks(bundle)))
 
@@ -45,7 +45,7 @@ describe('projectSectionForAdmin', () => {
   it('projects the assets section with the storage mask and the full branding status map', () => {
     const bundle = bundleWithSecrets()
 
-    const projected = unsafeCast<{
+    const projected = testFixture<{
       storage: Record<string, unknown>
       secretAccessKeyMask: string | null
       branding: Record<string, { etag: string }>
@@ -61,7 +61,7 @@ describe('projectSectionForAdmin', () => {
   it('projects the comments section into the loader shape with the githubToken mask', () => {
     const bundle = bundleWithSecrets()
 
-    const projected = unsafeCast<{
+    const projected = testFixture<{
       comments: Record<string, unknown> & { avatar: Record<string, unknown> }
     }>(projectSectionForAdmin('comments', bundle, computeSecretMasks(bundle)))
 
@@ -92,7 +92,7 @@ describe('projectSectionForAdmin', () => {
 
   it('fails loudly with a typed DomainError when the projected slice drifts from the schema', () => {
     const bundle = bundleWithSecrets()
-    bundle.limits = { ...bundle.limits!, maxRequestBodySize: unsafeCast<number>('ten') }
+    bundle.limits = { ...bundle.limits!, maxRequestBodySize: testFixture<number>('ten') }
 
     const error = thrownDomainError(() => projectSectionForAdmin('limits', bundle, computeSecretMasks(bundle)))
 

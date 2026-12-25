@@ -1,6 +1,6 @@
 import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { BaseHtmlNode, $createBaseHtmlNode, $isHtmlNode } from '@kobato/document/nodes/base/nodes/html/HtmlNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
@@ -197,7 +197,7 @@ describe('BaseHtmlNode', function () {
           const htmlNode = $createBaseHtmlNode(dataset)
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = unsafeCast<HTMLTextAreaElement>(result.element)
+          const element = testFixture<HTMLTextAreaElement>(result.element)
           await expectHtml(
             element.value,
             `
@@ -237,7 +237,7 @@ describe('BaseHtmlNode', function () {
           const htmlNode = $createBaseHtmlNode({ html: '<div style="color:red">' })
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = unsafeCast<HTMLTextAreaElement>(result.element)
+          const element = testFixture<HTMLTextAreaElement>(result.element)
 
           expect(element.value).toBe(
             '\n<!--inkling-card-begin: html-->\n<div style="color:red">\n<!--inkling-card-end: html-->\n',
@@ -254,7 +254,7 @@ describe('BaseHtmlNode', function () {
           const htmlNode = $createBaseHtmlNode({ html: '<p>&lt;pre&gt;Test&lt;/pre&gt;</p>' })
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = unsafeCast<HTMLTextAreaElement>(result.element)
+          const element = testFixture<HTMLTextAreaElement>(result.element)
 
           expect(element.value).toBe(
             '\n<!--inkling-card-begin: html-->\n<p>&lt;pre&gt;Test&lt;/pre&gt;</p>\n<!--inkling-card-end: html-->\n',
@@ -273,7 +273,7 @@ describe('BaseHtmlNode', function () {
           })
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = unsafeCast<HTMLTextAreaElement>(result.element)
+          const element = testFixture<HTMLTextAreaElement>(result.element)
 
           expect(element.value).toBe(
             '\n<!--inkling-card-begin: html-->\n<div data-graph-name=\'The "all-in" cost of a grant\'>Test</div>\n<!--inkling-card-end: html-->\n',
@@ -340,7 +340,7 @@ describe('BaseHtmlNode', function () {
             >
           `)
 
-          const nodes = unsafeCast<BaseHtmlNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseHtmlNode[]>($generateNodesFromDOM(editor, document))
           const htmlNodes = nodes.filter((node) => node instanceof BaseHtmlNode)
 
           expect(htmlNodes.length).toBe(1)
@@ -462,7 +462,7 @@ describe('BaseHtmlNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [htmlNode] = unsafeCast<BaseHtmlNode[]>($getRoot().getChildren())
+            const [htmlNode] = testFixture<BaseHtmlNode[]>($getRoot().getChildren())
 
             expect(htmlNode.html).toBe('<p>Paragraph with:</p><ul><li>list</li><li>items</li></ul>')
 

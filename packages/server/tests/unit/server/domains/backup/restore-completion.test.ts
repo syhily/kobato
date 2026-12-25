@@ -78,10 +78,10 @@ describe('backup/restore-completion', () => {
 
     await createRestoreCompletion(deps)(true, undefined)
 
-    const reopenAt = deps.reopenDatabase.mock.invocationCallOrder[0]!
-    const migrateAt = deps.migrateDatabase.mock.invocationCallOrder[0]!
-    const wipeAt = deps.wipeCache.mock.invocationCallOrder[0]!
-    const restartAt = restartServer.mock.invocationCallOrder[0]!
+    const reopenAt = deps.reopenDatabase.mock.invocationCallOrder[0]
+    const migrateAt = deps.migrateDatabase.mock.invocationCallOrder[0]
+    const wipeAt = deps.wipeCache.mock.invocationCallOrder[0]
+    const restartAt = restartServer.mock.invocationCallOrder[0]
     expect(reopenAt).toBeLessThan(migrateAt)
     expect(migrateAt).toBeLessThan(wipeAt)
     expect(wipeAt).toBeLessThan(restartAt)
@@ -116,9 +116,7 @@ describe('backup/restore-completion', () => {
     await createRestoreCompletion(deps)(false, new Error('restore failed'))
 
     expect(rollbackPreRestoreFiles).toHaveBeenCalledTimes(1)
-    expect(rollbackPreRestoreFiles.mock.invocationCallOrder[0]!).toBeLessThan(
-      restartServer.mock.invocationCallOrder[0]!,
-    )
+    expect(rollbackPreRestoreFiles.mock.invocationCallOrder[0]).toBeLessThan(restartServer.mock.invocationCallOrder[0])
     expect(cleanupPreRestoreFiles).not.toHaveBeenCalled()
     expect(deps.wipeCache).not.toHaveBeenCalled()
     expect(deps.notifyCacheWipeFailed).not.toHaveBeenCalled()

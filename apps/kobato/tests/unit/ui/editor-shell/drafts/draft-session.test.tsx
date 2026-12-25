@@ -2,7 +2,7 @@
 
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { act, renderHook } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -15,16 +15,16 @@ const draftStore = vi.hoisted(() => ({
 
 const draftStoreMod = await import('@/ui/editor-shell/drafts/draft-store')
 vi.spyOn(draftStoreMod, 'getDraft').mockImplementation(
-  unsafeCast<typeof draftStoreMod.getDraft>((key: string) => draftStore.get(key)),
+  testFixture<typeof draftStoreMod.getDraft>((key: string) => draftStore.get(key)),
 )
 vi.spyOn(draftStoreMod, 'setDraft').mockImplementation(
-  unsafeCast<typeof draftStoreMod.setDraft>((key: string, record: unknown) => draftStore.set(key, record)),
+  testFixture<typeof draftStoreMod.setDraft>((key: string, record: unknown) => draftStore.set(key, record)),
 )
 vi.spyOn(draftStoreMod, 'removeDraft').mockImplementation(
-  unsafeCast<typeof draftStoreMod.removeDraft>((key: string) => draftStore.remove(key)),
+  testFixture<typeof draftStoreMod.removeDraft>((key: string) => draftStore.remove(key)),
 )
 vi.spyOn(draftStoreMod, 'removeDraftsByPrefix').mockImplementation(
-  unsafeCast<typeof draftStoreMod.removeDraftsByPrefix>((prefix: string) => draftStore.removeByPrefix(prefix)),
+  testFixture<typeof draftStoreMod.removeDraftsByPrefix>((prefix: string) => draftStore.removeByPrefix(prefix)),
 )
 
 afterAll(() => {
@@ -139,7 +139,7 @@ describe('useDraftSession — load and validate-or-purge', () => {
   it('re-reads when the key changes, at most once per key', async () => {
     draftStore.get.mockImplementation((key) => Promise.resolve(storedRecord({ key, savedAt: key === 'a' ? 1 : 2 })))
     const { result, rerender } = renderHook(({ key }) => useDraftSession(makeArgs({ key })), {
-      initialProps: { key: 'a' as string | null },
+      initialProps: { key: 'a' },
     })
     await flushDraftEffects()
     expect(result.current.loadedDraft).toEqual({ body: emptyLexicalBody(), savedAt: 1 })
@@ -158,8 +158,8 @@ describe('useDraftSession — load and validate-or-purge', () => {
 
 describe('useDraftSession — persist gating', () => {
   it('never writes before the initial load completes', async () => {
-    const pendingBody = unsafeCast<LexicalEditorState>({ root: 'pending' })
-    const settledBody = unsafeCast<LexicalEditorState>({ root: 'settled' })
+    const pendingBody = testFixture<LexicalEditorState>({ root: 'pending' })
+    const settledBody = testFixture<LexicalEditorState>({ root: 'settled' })
     let resolveGet: ((value: unknown) => void) | undefined
     draftStore.get.mockImplementation(
       () =>
@@ -190,14 +190,14 @@ describe('useDraftSession — persist gating', () => {
         version: DRAFT_STORAGE_VERSION,
       }),
     )
-    const payload = unsafeCast<Record<string, unknown>>(draftStore.set.mock.calls[0][1])
+    const payload = testFixture<Record<string, unknown>>(draftStore.set.mock.calls[0][1])
     expect(payload).not.toHaveProperty('meta')
     expect(typeof payload.savedAt).toBe('number')
   })
 
   it('persists meta alongside the body when provided', async () => {
     const meta = { title: 'Hello' }
-    const changedBody = unsafeCast<LexicalEditorState>({ root: 'changed' })
+    const changedBody = testFixture<LexicalEditorState>({ root: 'changed' })
     const { rerender } = renderHook(({ body }) => useDraftSession(makeArgs({ body, meta })), {
       initialProps: { body: emptyLexicalBody() },
     })
@@ -286,8 +286,9 @@ describe('useDraftSession — inactive key', () => {
 
   it('clears the hydrated draft synchronously when the key becomes null', async () => {
     draftStore.get.mockResolvedValue(storedRecord())
-    const { result, rerender } = renderHook(({ key }) => useDraftSession(makeArgs({ key })), {
-      initialProps: { key: KEY as string | null },
+    const initialProps: { key: string | null } = { key: KEY }
+    const { result, rerender } = renderHook(({ key }: { key: string | null }) => useDraftSession(makeArgs({ key })), {
+      initialProps,
     })
     await flushDraftEffects()
     expect(result.current.loadedDraft).not.toBeNull()

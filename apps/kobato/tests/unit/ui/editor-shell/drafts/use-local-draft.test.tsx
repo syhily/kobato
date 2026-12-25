@@ -1,6 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const draftStore = vi.hoisted(() => ({
@@ -12,16 +12,16 @@ const draftStore = vi.hoisted(() => ({
 
 const draftStoreMod = await import('@/ui/editor-shell/drafts/draft-store')
 vi.spyOn(draftStoreMod, 'getDraft').mockImplementation(
-  unsafeCast<typeof draftStoreMod.getDraft>((key: string) => draftStore.get(key)),
+  testFixture<typeof draftStoreMod.getDraft>((key: string) => draftStore.get(key)),
 )
 vi.spyOn(draftStoreMod, 'setDraft').mockImplementation(
-  unsafeCast<typeof draftStoreMod.setDraft>((key: string, record: unknown) => draftStore.set(key, record)),
+  testFixture<typeof draftStoreMod.setDraft>((key: string, record: unknown) => draftStore.set(key, record)),
 )
 vi.spyOn(draftStoreMod, 'removeDraft').mockImplementation(
-  unsafeCast<typeof draftStoreMod.removeDraft>((key: string) => draftStore.remove(key)),
+  testFixture<typeof draftStoreMod.removeDraft>((key: string) => draftStore.remove(key)),
 )
 vi.spyOn(draftStoreMod, 'removeDraftsByPrefix').mockImplementation(
-  unsafeCast<typeof draftStoreMod.removeDraftsByPrefix>((prefix: string) => draftStore.removeByPrefix(prefix)),
+  testFixture<typeof draftStoreMod.removeDraftsByPrefix>((prefix: string) => draftStore.removeByPrefix(prefix)),
 )
 
 afterAll(() => {

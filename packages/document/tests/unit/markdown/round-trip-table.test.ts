@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/document/markdown/round-trip'
 import { describe, expect, it } from 'vitest'
 
@@ -25,7 +25,7 @@ describe('Markdown round-trip: GFM tables', function () {
   it('marks the header row as first-row header cells in the tree', function () {
     const state = markdownToLexicalState('| a | b |\n| --- | --- |\n| c | d |')
 
-    const table = unsafeCast<{
+    const table = testFixture<{
       type: string
       children: Array<{ children: Array<{ headerState: number }> }>
     }>(state.root.children[0])
@@ -41,7 +41,7 @@ describe('Markdown round-trip: GFM tables', function () {
 
   it('leaves a pipe line without a divider as a literal paragraph', function () {
     const state = markdownToLexicalState('| a | b |')
-    expect(unsafeCast<{ type: string }>(state.root.children[0]).type).toBe('paragraph')
+    expect(testFixture<{ type: string }>(state.root.children[0]).type).toBe('paragraph')
     expect(roundTrip('| a | b |')).toBe('| a | b |')
   })
 })

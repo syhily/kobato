@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
@@ -40,9 +40,9 @@ describe('SocialsEditor', () => {
     expect(stub.commits[0]).toEqual({
       section: 'socials',
       payload: {
-        socials: unsafeCast<unknown>(
+        socials: testFixture<unknown>(
           expect.arrayContaining([
-            unsafeCast<{ network: string; link: string }>(
+            testFixture<{ network: string; link: string }>(
               expect.objectContaining({ network: 'github', link: 'https://github.com/updated' }),
             ),
           ]),

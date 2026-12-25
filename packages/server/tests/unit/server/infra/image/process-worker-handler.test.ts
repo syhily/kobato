@@ -92,7 +92,7 @@ describe('infra/image/process-worker — worker message handler', () => {
     port.emit('message', { type: 'process', id: 7, input: { buffer: Buffer.from('img'), jpegQuality: 80 } })
     await new Promise((r) => setImmediate(r))
     expect(postMessage).toHaveBeenCalledTimes(1)
-    const response = postMessage.mock.calls[0]![0]
+    const response = postMessage.mock.calls[0][0]
     expect(response).toMatchObject({ type: 'process:result', id: 7, ok: true })
   })
 
@@ -102,7 +102,7 @@ describe('infra/image/process-worker — worker message handler', () => {
     port.emit('message', { type: 'process', id: 9, input: { buffer: Buffer.from('bad'), jpegQuality: 80 } })
     await new Promise((r) => setImmediate(r))
     expect(postMessage).toHaveBeenCalledTimes(1)
-    const response = postMessage.mock.calls[0]![0]
+    const response = postMessage.mock.calls[0][0]
     expect(response.ok).toBe(false)
     expect(response.error?.code).toBe('BAD_REQUEST')
   })
@@ -140,7 +140,7 @@ describe('infra/image/process-worker — transform message handler', () => {
     })
     await new Promise((r) => setImmediate(r))
     expect(postMessage).toHaveBeenCalledTimes(1)
-    expect(postMessage.mock.calls[0]![0]).toMatchObject({
+    expect(postMessage.mock.calls[0][0]).toMatchObject({
       type: 'process:result',
       id: 11,
       ok: true,
@@ -158,6 +158,6 @@ describe('infra/image/process-worker — transform message handler', () => {
     })
     await new Promise((r) => setImmediate(r))
     expect(postMessage).toHaveBeenCalledTimes(1)
-    expect(postMessage.mock.calls[0]![0]).toMatchObject({ id: 12, ok: false, error: { code: 'BAD_REQUEST' } })
+    expect(postMessage.mock.calls[0][0]).toMatchObject({ id: 12, ok: false, error: { code: 'BAD_REQUEST' } })
   })
 })

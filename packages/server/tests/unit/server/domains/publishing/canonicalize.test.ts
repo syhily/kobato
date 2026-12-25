@@ -130,11 +130,11 @@ describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorSta
       )
 
       const [code, math, inline] = state.root.children as Record<string, unknown>[]
-      expect(code!.highlightedHtml).toBe('<pre>server:const x = 1</pre>')
-      expect(math!.mathml).toBe('<math>server:x^2</math>')
-      expect(math!.svg).toBe('')
-      expect(inline!.mathml).toBe('<math>server:y</math>')
-      expect(inline!.svg).toBe('')
+      expect(code.highlightedHtml).toBe('<pre>server:const x = 1</pre>')
+      expect(math.mathml).toBe('<math>server:x^2</math>')
+      expect(math.svg).toBe('')
+      expect(inline.mathml).toBe('<math>server:y</math>')
+      expect(inline.svg).toBe('')
     })
 
     it('deletes the music-player meta snapshot keys (the snapshot pass re-embeds them later)', async () => {

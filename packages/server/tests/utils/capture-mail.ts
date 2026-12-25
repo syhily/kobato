@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -84,7 +84,7 @@ export async function parseMail(fixture: CaptureMailFixture, timeoutMs?: number)
   const unfoldedBlock = unfolded.join('\r\n')
   const header = (name: string): string => {
     const match = new RegExp(`^${name}:\\s*(.*)$`, 'mi').exec(unfoldedBlock)
-    return match ? decodeMimeWords(match[1]!.trim()).replace(/\s{2,}/g, ' ') : ''
+    return match ? decodeMimeWords(match[1].trim()).replace(/\s{2,}/g, ' ') : ''
   }
   const decoded = /Content-Transfer-Encoding: base64/i.test(headerBlock)
     ? Buffer.from(
@@ -106,7 +106,7 @@ export async function createCaptureMailFixture(): Promise<CaptureMailFixture> {
     const probe = createServer()
     probe.once('error', reject)
     probe.listen(0, '127.0.0.1', () => {
-      const { port: chosen } = unsafeCast<{ port: number }>(probe.address())
+      const { port: chosen } = testFixture<{ port: number }>(probe.address())
       probe.close(() => resolve(chosen))
     })
   })

@@ -1,6 +1,6 @@
 import type { ServerTraceRuntimeConfig } from '@kobato/server/infra/trace/config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   RUM_PRIVACY_FUNCTION_NAME,
   RUM_PRIVACY_PIPELINE_DESCRIPTION,
@@ -169,7 +169,7 @@ describe('RUM privacy pipeline verifier', () => {
     expect(pipelineVerification.verifiedPipeline(pipeline({ enabled: 'true' }), 'default')).toBe(false)
 
     const extraNode = [
-      ...unsafeCast<unknown[]>(pipeline().nodes),
+      ...testFixture<unknown[]>(pipeline().nodes),
       {
         id: 'extra',
         io_type: 'default',
@@ -179,7 +179,7 @@ describe('RUM privacy pipeline verifier', () => {
     expect(pipelineVerification.verifiedPipeline(pipeline({ nodes: extraNode }), 'default')).toBe(false)
 
     const extraEdge = [
-      ...unsafeCast<unknown[]>(pipeline().edges),
+      ...testFixture<unknown[]>(pipeline().edges),
       { id: 'einput-output', source: 'input', target: 'output' },
     ]
     expect(pipelineVerification.verifiedPipeline(pipeline({ edges: extraEdge }), 'default')).toBe(false)

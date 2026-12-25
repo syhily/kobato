@@ -1,7 +1,7 @@
 import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-schema'
 import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { COMMENT_EDITOR_NODES } from '@kobato/document/headless'
 import { CARD_WRAPPER_NODES } from '@kobato/document/nodes/cards/card-wrappers'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
@@ -129,7 +129,7 @@ describe('contract: lexical node whitelist', () => {
         shadowed.add(entry.replace.getType())
         continue
       }
-      const klass = unsafeCast<{ getType?: () => string }>(entry)
+      const klass = testFixture<{ getType?: () => string }>(entry)
       if (typeof klass.getType === 'function') {
         classTypes.add(klass.getType())
       }
@@ -163,7 +163,7 @@ describe('contract: lexical node whitelist', () => {
         shadowed.add(entry.replace.getType())
         continue
       }
-      const klass = unsafeCast<{ getType?: () => string }>(entry)
+      const klass = testFixture<{ getType?: () => string }>(entry)
       if (typeof klass.getType === 'function') {
         classTypes.add(klass.getType())
       }

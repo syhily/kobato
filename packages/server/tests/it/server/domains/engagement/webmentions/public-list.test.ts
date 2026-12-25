@@ -26,7 +26,7 @@ async function seedLivePost(overrides: Partial<typeof post.$inferInsert> = {}): 
       ...overrides,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPageKey(type: 'post' | 'page', ownerId: number): Promise<string> {
@@ -89,8 +89,8 @@ describe('integration / public.webmention.list (headless display feed)', () => {
     )
 
     expect(webmentions).toHaveLength(1)
-    expect(webmentions[0]!.sourceUrl).toBe('https://sender.example/two')
-    expect(Object.keys(webmentions[0]!).sort()).toEqual(
+    expect(webmentions[0].sourceUrl).toBe('https://sender.example/two')
+    expect(Object.keys(webmentions[0]).sort()).toEqual(
       ['authorName', 'createdAt', 'id', 'sourceUrl', 'summary', 'title', 'type'].sort(),
     )
   })

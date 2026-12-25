@@ -73,12 +73,12 @@ export function rumRouteContextFromMatches(matches: readonly RumRouteMatch[]): R
     const replaced = new Map<number, string>()
     const entries = [...params.entries()]
     for (let entryIndex = entries.length - 1; entryIndex >= 0; entryIndex -= 1) {
-      const [value, key] = entries[entryIndex]!
+      const [value, key] = entries[entryIndex]
       for (let index = segments.length - 1; index >= 0; index -= 1) {
         if (replaced.has(index)) {
           continue
         }
-        const segment = segments[index]!
+        const segment = segments[index]
         if (segment.length > 0 && (segment === value || safeDecode(segment) === value)) {
           replaced.set(index, `:${key}`)
           break

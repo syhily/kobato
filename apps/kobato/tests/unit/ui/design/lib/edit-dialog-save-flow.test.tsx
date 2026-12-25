@@ -84,7 +84,7 @@ describe('forms dialogs — save, toast, then hand off to onSaved', () => {
     expect(toastMock.success).toHaveBeenCalledWith('标签已保存')
     expect(harness.invalidateQueries).toHaveBeenCalledWith({ queryKey: orpcQuery.admin.tags.list.key() })
     expect(onSaved).toHaveBeenCalledWith(tag)
-    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0]!)
+    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0])
 
     act(() => {
       lastOptions().onError?.(new Error('slug 已被占用'), {}, undefined)
@@ -102,7 +102,7 @@ describe('forms dialogs — save, toast, then hand off to onSaved', () => {
     })
     expect(toastMock.success).toHaveBeenCalledWith('分类已保存')
     expect(onSaved).toHaveBeenCalledWith(category)
-    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0]!)
+    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0])
     expect(harness.invalidateQueries).not.toHaveBeenCalled()
   })
 
@@ -116,7 +116,7 @@ describe('forms dialogs — save, toast, then hand off to onSaved', () => {
     })
     expect(toastMock.success).toHaveBeenCalledWith('友链已保存')
     expect(onSaved).toHaveBeenCalledWith(friend)
-    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0]!)
+    expect(onSaved.mock.invocationCallOrder[0]).toBeGreaterThan(toastMock.success.mock.invocationCallOrder[0])
     expect(harness.invalidateQueries).not.toHaveBeenCalled()
   })
 })

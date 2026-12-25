@@ -1,6 +1,6 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { RouterContextProvider } from 'react-router'
@@ -13,7 +13,7 @@ function bootWith(
   currentUser: ContentBootstrapOutput['currentUser'],
   overrides: Partial<ContentBootstrapOutput> = {},
 ): ContentBootstrapOutput {
-  return unsafeCast<ContentBootstrapOutput>({
+  return testFixture<ContentBootstrapOutput>({
     admin: currentUser?.role === 'admin',
     currentUser,
     blogSettings: null,
@@ -60,7 +60,7 @@ describe('route-tree guards', () => {
       'public.content.bootstrap': () =>
         bootWith(
           user('admin'),
-          unsafeCast<ContentBootstrapOutput>({
+          testFixture<ContentBootstrapOutput>({
             blogSettings: {
               siteIdentity: { title: 'Layout Site' },
             },
@@ -142,7 +142,7 @@ describe('route-tree guards', () => {
     const { clientLoader } = await import('@/routes/auth/setup/index')
     const thrown = await catchThrown(clientLoader())
 
-    expect(unsafeCast<Response>(thrown).status).toBe(303)
-    expect(unsafeCast<Response>(thrown).headers.get('Location')).toBe('/admin/signin')
+    expect(testFixture<Response>(thrown).status).toBe(303)
+    expect(testFixture<Response>(thrown).headers.get('Location')).toBe('/admin/signin')
   })
 })

@@ -35,7 +35,7 @@ async function seedUser(overrides: Record<string, unknown> = {}): Promise<number
       ...overrides,
     })
     .returning({ id: user.id })
-  return inserted!.id
+  return inserted.id
 }
 
 function buildRequest(userAgent = 'Mozilla/5.0 (Test) Chrome/120'): Request {
@@ -65,12 +65,12 @@ describe('establishLoginSession', () => {
 
     const row = await findSessionRow(result.sid)
     expect(row).toBeDefined()
-    expect(row!.userId).toBe(userId)
-    expect(row!.loginAt).not.toBeNull()
-    expect(row!.lastActiveAt).not.toBeNull()
-    expect(row!.userAgent).toBe('Mozilla/5.0 (Test) Chrome/120')
-    expect(row!.ip).toBe('203.0.113.1')
-    expect(row!.expiresAt.getTime()).toBeGreaterThan(Date.now())
+    expect(row.userId).toBe(userId)
+    expect(row.loginAt).not.toBeNull()
+    expect(row.lastActiveAt).not.toBeNull()
+    expect(row.userAgent).toBe('Mozilla/5.0 (Test) Chrome/120')
+    expect(row.ip).toBe('203.0.113.1')
+    expect(row.expiresAt.getTime()).toBeGreaterThan(Date.now())
   })
 
   it('supports revocation via revokeAllSessionsOfUser', async () => {

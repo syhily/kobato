@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
@@ -165,7 +165,7 @@ describe('registerMouseEvents', () => {
     const cleanup = registerMouseEvents(editor, { containerElem })
 
     const removeTargetOnCapture = (event: Event) => {
-      unsafeCast<HTMLElement>(event.target).remove()
+      testFixture<HTMLElement>(event.target).remove()
     }
     document.addEventListener('mousedown', removeTargetOnCapture, true)
     outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))

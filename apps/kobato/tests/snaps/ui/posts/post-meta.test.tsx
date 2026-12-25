@@ -1,7 +1,7 @@
 import type { NavigateFunction } from 'react-router'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
@@ -264,7 +264,7 @@ const deleteRestore = {
   deleteFn: async () => undefined,
   restoreFn: async () => undefined,
   invalidateList: noop,
-  navigate: unsafeCast<NavigateFunction>(() => undefined),
+  navigate: testFixture<NavigateFunction>(() => undefined),
 }
 
 function renderMetaPanel(entity: { id: string; slug: string; title: string; deletedAt: string | null } | undefined) {

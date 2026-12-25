@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   CONFIG_TABLE,
   ConfigFileError,
@@ -31,7 +31,7 @@ function configPathIn(dir: string): string {
 }
 
 function withConfigArg(path: string): void {
-  process.argv = [realArgv[0]!, realArgv[1]!, '--config', path]
+  process.argv = [realArgv[0], realArgv[1], '--config', path]
 }
 
 function writeConfig(path: string, data: unknown): void {
@@ -52,7 +52,7 @@ describe('infra/config — loadConfig', () => {
   beforeEach(() => {
     clearConfigEnv()
     vi.spyOn(process, 'exit').mockImplementation(
-      unsafeCast<never>(() => {
+      testFixture<never>(() => {
         throw new Error('process.exit called')
       }),
     )
@@ -197,10 +197,10 @@ describe('infra/config — loadConfig', () => {
     const path = configPathIn(dir)
     writeConfig(path, { storage: { database: '/flag.db' } })
 
-    process.argv = [realArgv[0]!, realArgv[1]!, '-c', path]
+    process.argv = [realArgv[0], realArgv[1], '-c', path]
     expect(loadConfig()['storage.database']).toBe('/flag.db')
 
-    process.argv = [realArgv[0]!, realArgv[1]!, `--config=${path}`]
+    process.argv = [realArgv[0], realArgv[1], `--config=${path}`]
     expect(loadConfig()['storage.database']).toBe('/flag.db')
   })
 
@@ -208,7 +208,7 @@ describe('infra/config — loadConfig', () => {
     const dir = makeTmpDir()
     const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(dir)
     try {
-      process.argv = [realArgv[0]!, realArgv[1]!]
+      process.argv = [realArgv[0], realArgv[1]]
       vi.stubEnv('storage__database', ':memory:')
 
       const env = loadConfig()
@@ -271,7 +271,7 @@ describe('infra/config — loadServerConfig', () => {
   beforeEach(() => {
     clearConfigEnv()
     vi.spyOn(process, 'exit').mockImplementation(
-      unsafeCast<never>(() => {
+      testFixture<never>(() => {
         throw new Error('process.exit called')
       }),
     )
@@ -284,7 +284,7 @@ describe('infra/config — loadServerConfig', () => {
   })
 
   function stubRequiredEnv(): void {
-    process.argv = [realArgv[0]!, realArgv[1]!]
+    process.argv = [realArgv[0], realArgv[1]]
     vi.stubEnv('storage__database', ':memory:')
     vi.stubEnv('storage__analyticsDatabase', ':memory:')
     vi.stubEnv('security__sessionSecret', 'vitest-session-secret-must-be-at-least-32-chars-long-ok')
@@ -410,7 +410,7 @@ describe('infra/config — loadServerConfig', () => {
   })
 
   it('fails with the Chinese bootstrap hint when a required value is missing', () => {
-    process.argv = [realArgv[0]!, realArgv[1]!]
+    process.argv = [realArgv[0], realArgv[1]]
     const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
 
     expect(() => loadServerConfig()).toThrow('process.exit called')
@@ -692,14 +692,14 @@ describe('infra/config — resolveConfigFilePath', () => {
   })
 
   it('returns null under VITEST without --config (env-only, no filesystem)', () => {
-    process.argv = [realArgv[0]!, realArgv[1]!]
+    process.argv = [realArgv[0], realArgv[1]]
     vi.stubEnv('KOBATO_CONFIG_FILE', undefined)
     expect(resolveConfigFilePath()).toBeNull()
   })
 
   it('honours KOBATO_CONFIG_FILE as an explicit path even when the file is absent', () => {
     const path = configPathIn(makeTmpDir())
-    process.argv = [realArgv[0]!, realArgv[1]!]
+    process.argv = [realArgv[0], realArgv[1]]
     vi.stubEnv('KOBATO_CONFIG_FILE', path)
     expect(resolveConfigFilePath()).toBe(path)
     vi.unstubAllEnvs()

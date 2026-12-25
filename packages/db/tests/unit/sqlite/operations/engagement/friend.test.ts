@@ -1,6 +1,6 @@
 import type { NewFriend } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { describe, expect, it } from 'vitest'
 
@@ -116,7 +116,7 @@ describe('infra/db/operations/friend — insertFriend / updateFriend / deleteFri
   it('inserts and returns the row', async () => {
     const { insertFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
     expect(
-      await insertFriend(createMockDb([{ id: 1 }]), unsafeCast<NewFriend>({ website: 'x', homepage: 'https://x' })),
+      await insertFriend(createMockDb([{ id: 1 }]), testFixture<NewFriend>({ website: 'x', homepage: 'https://x' })),
     ).toEqual({
       id: 1,
     })
@@ -124,14 +124,16 @@ describe('infra/db/operations/friend — insertFriend / updateFriend / deleteFri
 
   it('updateFriend returns the row when present', async () => {
     const { updateFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
-    expect(await updateFriend(createMockDb([{ id: 1 }]), 1, unsafeCast<Partial<NewFriend>>({ website: 'y' }))).toEqual({
-      id: 1,
-    })
+    expect(await updateFriend(createMockDb([{ id: 1 }]), 1, testFixture<Partial<NewFriend>>({ website: 'y' }))).toEqual(
+      {
+        id: 1,
+      },
+    )
   })
 
   it('updateFriend returns null when absent', async () => {
     const { updateFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
-    expect(await updateFriend(createMockDb([]), 1, unsafeCast<Partial<NewFriend>>({ website: 'y' }))).toBeNull()
+    expect(await updateFriend(createMockDb([]), 1, testFixture<Partial<NewFriend>>({ website: 'y' }))).toBeNull()
   })
 
   it('deleteFriend returns true when a row was deleted', async () => {

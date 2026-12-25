@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createVideoNode, VideoNode, type VideoNodeInstance as VideoNodeType } from '@kobato/document/nodes/VideoNode'
 import {
   customThumbnailUploadIntent,
@@ -16,7 +16,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(
-  unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
+  testFixture<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
 )
 
 afterAll(() => {
@@ -49,7 +49,7 @@ describe('video upload intents', () => {
   function readNode(): Record<string, unknown> {
     let snapshot: Record<string, unknown> = {}
     editor.getEditorState().read(() => {
-      const node = unsafeCast<VideoNodeType | null>($getNodeByKey(nodeKey))
+      const node = testFixture<VideoNodeType | null>($getNodeByKey(nodeKey))
       if (!node) {
         throw new Error('video node missing')
       }
@@ -164,7 +164,7 @@ describe('videoFlowUploadIntent', () => {
   function readNode(): Record<string, unknown> {
     let snapshot: Record<string, unknown> = {}
     editor.getEditorState().read(() => {
-      const node = unsafeCast<VideoNodeType | null>($getNodeByKey(nodeKey))
+      const node = testFixture<VideoNodeType | null>($getNodeByKey(nodeKey))
       if (!node) {
         throw new Error('video node missing')
       }

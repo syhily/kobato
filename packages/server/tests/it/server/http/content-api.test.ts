@@ -117,12 +117,12 @@ beforeEach(async () => {
 
 async function seedCategory(name: string, slug: string): Promise<number> {
   const rows = await db.insert(categoryTable).values({ name, slug, cover: '' }).returning({ id: categoryTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedTag(name: string, slug: string): Promise<number> {
   const rows = await db.insert(tagTable).values({ name, slug }).returning({ id: tagTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 const publishedBody: LexicalEditorState = lexicalBodyWith([lexicalParagraph('Published body.')])
@@ -144,12 +144,12 @@ async function seedPost(
       ...meta,
     })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   const revisions = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: body ?? lexicalBodyWith([]) })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
   return postId
 }
 
@@ -158,7 +158,7 @@ async function seedDraftPost(slug: string, title: string, authorId: number | nul
     .insert(postTable)
     .values({ slug, title, published: false, visible: false, publishedRevisionId: null, authorId })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'draft', body: publishedBody })
@@ -180,13 +180,13 @@ async function seedPage(
       ...meta,
     })
     .returning({ id: pageTable.id })
-  const pageId = rows[0]!.id
+  const pageId = rows[0].id
   if (meta.published ?? true) {
     const revisions = await db
       .insert(contentTable)
       .values({ type: 'page', ownerId: pageId, revisionNo: 1, status: 'published', body: body ?? lexicalBodyWith([]) })
       .returning({ id: contentTable.id })
-    await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+    await db.update(pageTable).set({ publishedRevisionId: revisions[0].id }).where(eq(pageTable.id, pageId))
   }
   if (draftBody !== undefined) {
     await db.insert(contentTable).values({
@@ -639,7 +639,7 @@ describe('content.posts.bySlug', () => {
         publishedAt: new Date('2024-01-01'),
       })
       .returning({ id: postTable.id })
-    const postId = rows[0]!.id
+    const postId = rows[0].id
     await db
       .insert(contentTable)
       .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'draft', body: publishedBody })

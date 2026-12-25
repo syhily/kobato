@@ -1,9 +1,9 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ScrollHandler } from '@kobato/inkling/utils/draggable/ScrollHandler'
 import { afterEach, describe, expect, it } from 'vitest'
 
 function getScrollingElement(): HTMLElement {
-  return unsafeCast<HTMLElement>(document.scrollingElement || document.documentElement)
+  return testFixture<HTMLElement>(document.scrollingElement || document.documentElement)
 }
 
 describe('ScrollHandler', function () {

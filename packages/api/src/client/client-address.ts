@@ -49,7 +49,7 @@ export function getClientAddress(request: Request, directIp?: string, trustedPro
   if (forwarded) {
     const hops = forwarded.split(',').map((h) => h.trim())
     for (let i = hops.length - 1; i >= 0; i--) {
-      const sanitized = sanitizeIp(hops[i]!)
+      const sanitized = sanitizeIp(hops[i])
       if (sanitized) {
         return sanitized
       }

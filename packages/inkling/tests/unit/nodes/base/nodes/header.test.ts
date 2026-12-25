@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BaseHeaderNode,
   $createBaseHeaderNode,
@@ -152,7 +152,7 @@ describe('BaseHeaderNode', function () {
                         </div>
                     </div>`
             const document = createDocument(htmlstring)
-            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             const node = nodes[0]
             expect(node.backgroundColor).toBe('accent')
@@ -185,7 +185,7 @@ describe('BaseHeaderNode', function () {
                         </div>
                     </div>`
             const document = createDocument(htmlstring)
-            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             expect(nodes[0].alignment).toBe('left')
           },
@@ -206,7 +206,7 @@ describe('BaseHeaderNode', function () {
                         </div>
                     </div>`
             const document = createDocument(htmlstring)
-            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             expect(nodes[0].alignment).toBe('')
           },
@@ -226,7 +226,7 @@ describe('BaseHeaderNode', function () {
             </div>`
 
             const document = createDocument(htmlstring)
-            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             const headerNodes = nodes.filter((node) => $isHeaderNode(node))
             expect(headerNodes.length).toBe(0)
           },
@@ -445,7 +445,7 @@ describe('BaseHeaderNode', function () {
             const node = $createBaseHeaderNode({ ...dataset, alignment: 'left' })
             const { element } = node.exportDOM(editor, exportOptions)
             const document = createDocument(htmlElement(element).outerHTML)
-            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             expect(nodes[0].alignment).toBe('left')
           },
@@ -458,8 +458,8 @@ describe('BaseHeaderNode', function () {
           () => editor,
           function () {
             const node = $createBaseHeaderNode(dataset)
-            node.header = unsafeCast<string>(null)
-            node.subheader = unsafeCast<string>(null)
+            node.header = testFixture<string>(null)
+            node.subheader = testFixture<string>(null)
             node.buttonEnabled = false
             const { element } = node.exportDOM(editor, exportOptions)
             expect(element).not.toBeNull()

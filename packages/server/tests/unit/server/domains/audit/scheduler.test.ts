@@ -74,7 +74,7 @@ describe('audit scheduler', () => {
 
     await vi.advanceTimersByTimeAsync(ADVANCE_TO_NEXT_RUN_MS)
     expect(runArchiveJob).toHaveBeenCalledTimes(1)
-    const firstArgs = runArchiveJob.mock.calls[0]!
+    const firstArgs = runArchiveJob.mock.calls[0]
     expect(firstArgs[0]).toBe(freshDb)
     expect(firstArgs[1]?.siteIdentity?.timeZone).toBe('UTC')
   })

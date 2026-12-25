@@ -35,7 +35,7 @@ async function seedUser(): Promise<number> {
     .insert(user)
     .values({ name: 'Alice', email: `alice-${Math.random()}@x.com`, password: 'p', role: 'visitor' })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
@@ -50,7 +50,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 describe('comments/services/lookup — findCommentWithUserById', () => {
@@ -204,8 +204,8 @@ describe('comments/services/admin-query — loadAllComments', () => {
       .values({ slug: 'filter-post', title: 'Filtered', published: true, publishedRevisionId: 1 })
       .returning({ id: post.id })
     const pubId = randomUUID()
-    await db.insert(metric).values({ type: 'post', ownerId: pid[0]!.id, publicId: pubId })
-    await seedComment({ userId: u1, ownerId: pid[0]!.id })
+    await db.insert(metric).values({ type: 'post', ownerId: pid[0].id, publicId: pubId })
+    await seedComment({ userId: u1, ownerId: pid[0].id })
     const { loadAllComments } = await import('@kobato/server/domains/engagement/comments/admin-query')
     const r = await loadAllComments(db, { offset: 0, limit: 10, filterPublicId: pubId })
     expect(r.total).toBe(1)

@@ -34,11 +34,11 @@ const sources = new Map(files.map((file) => [file, readSource(file)]))
 
 function exportedSetterNames(source: string): string[] {
   const names = [
-    [...source.matchAll(FUNCTION_DECLARATION)].map((match) => match[1]!),
-    [...source.matchAll(CONST_DECLARATION)].map((match) => match[1]!),
+    [...source.matchAll(FUNCTION_DECLARATION)].map((match) => match[1]),
+    [...source.matchAll(CONST_DECLARATION)].map((match) => match[1]),
   ].flat()
   for (const match of source.matchAll(EXPORT_LIST)) {
-    for (const entry of match[1]!.split(',')) {
+    for (const entry of match[1].split(',')) {
       const trimmed = entry.trim()
       const exported = trimmed.includes(' as ') ? trimmed.slice(trimmed.lastIndexOf(' as ') + 4) : trimmed
       if (SETTER_NAME_EXACTLY.test(exported)) {

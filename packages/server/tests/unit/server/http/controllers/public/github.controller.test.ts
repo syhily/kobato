@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { githubRouter } from '@kobato/server/http/controllers/public/github.controller'
 import { wipeMemoryCache } from '@kobato/server/infra/cache/memory-store'
 import { flushPendingCacheWrites, clear } from '@kobato/server/infra/cache/registry'
@@ -46,7 +46,7 @@ describe('github controller', () => {
   beforeEach(async () => {
     mockFetch.reset()
     clearRateLimits()
-    globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+    globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
     await flushPendingCacheWrites()
     clear('githubAvatar')
     clear('githubRelease')

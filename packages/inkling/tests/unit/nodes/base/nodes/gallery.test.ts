@@ -1,7 +1,7 @@
 import type { GalleryImage } from '@kobato/document/types/gallery'
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BaseGalleryNode,
   $createBaseGalleryNode,
@@ -151,7 +151,7 @@ describe('BaseGalleryNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const galleryNode = $createBaseGalleryNode(unsafeCast<Record<string, unknown>>({}))
+          const galleryNode = $createBaseGalleryNode(testFixture<Record<string, unknown>>({}))
 
           expect(galleryNode.images).toEqual([])
           galleryNode.images = [{ src: 'image1.jpg' }]
@@ -261,7 +261,7 @@ describe('BaseGalleryNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [galleryNode] = unsafeCast<BaseGalleryNode[]>($getRoot().getChildren())
+            const [galleryNode] = testFixture<BaseGalleryNode[]>($getRoot().getChildren())
 
             expect(galleryNode.images).toEqual(dataset.images)
             expect(galleryNode.caption).toBe(dataset.caption)
@@ -328,7 +328,7 @@ describe('BaseGalleryNode', function () {
                 <!--inkling-card-end: gallery-->
             `)
 
-          const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
 
           expect(nodes[0].images).toEqual([
@@ -401,7 +401,7 @@ describe('BaseGalleryNode', function () {
                 </div>
             `)
 
-          const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
 
           expect(nodes[0].images).toEqual([
@@ -474,7 +474,7 @@ describe('BaseGalleryNode', function () {
                 </div>
             `)
 
-          const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
 
           expect(nodes[0].caption).toBe('First Caption / End Caption')
@@ -542,7 +542,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             expect(nodes[0].getType()).toBe('gallery')
@@ -644,7 +644,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             const images = nodes[0].images
@@ -748,7 +748,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             const images = nodes[0].images
@@ -858,7 +858,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             const images = nodes[0].images
@@ -952,7 +952,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
+            const nodes = testFixture<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.some((node) => node.getType() === 'gallery')).toBe(false)
           },
         ),
@@ -966,7 +966,7 @@ describe('BaseGalleryNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const galleryNode = $createBaseGalleryNode({ images: [], caption: unsafeCast<string>(null) })
+          const galleryNode = $createBaseGalleryNode({ images: [], caption: testFixture<string>(null) })
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
           expect(htmlElement(element).outerHTML).toBe('<span></span>')
@@ -981,7 +981,7 @@ describe('BaseGalleryNode', function () {
         async function () {
           const galleryNode = $createBaseGalleryNode({
             images: [{ src: 'undefined' }],
-            caption: unsafeCast<string>(null),
+            caption: testFixture<string>(null),
           })
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
@@ -1330,7 +1330,7 @@ describe('BaseGalleryNode', function () {
         () => editor,
         async function () {
           const galleryNode = $createBaseGalleryNode({
-            images: unsafeCast<GalleryImage[]>([
+            images: testFixture<GalleryImage[]>([
               {
                 row: 0,
                 fileName: 'NatGeo01.jpg',
@@ -1545,7 +1545,7 @@ describe('BaseGalleryNode', function () {
             caption: '',
           })
 
-          delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).contentImageSizes
+          delete testFixture<Record<string, unknown>>(exportOptions.imageOptimization).contentImageSizes
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
           await expectHtml(
@@ -1673,7 +1673,7 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth
+            delete testFixture<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
             await expectHtml(
@@ -1747,7 +1747,7 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth
+            delete testFixture<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth
             exportOptions.siteUrl = 'https://localhost:2368'
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
@@ -1815,7 +1815,7 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).contentImageSizes
+            delete testFixture<Record<string, unknown>>(exportOptions.imageOptimization).contentImageSizes
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
             expect(htmlElement(element).outerHTML).not.toContain('srcset=')
@@ -1840,7 +1840,7 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
+            testFixture<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
             expect(htmlElement(element).outerHTML).not.toContain('srcset=')
@@ -1958,7 +1958,7 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
+            testFixture<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
             const output = htmlElement(element).outerHTML
@@ -2056,7 +2056,7 @@ describe('BaseGalleryNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const node = $createBaseGalleryNode(unsafeCast<Record<string, unknown>>({}))
+          const node = $createBaseGalleryNode(testFixture<Record<string, unknown>>({}))
           expect(node.getTextContent()).toBe('')
 
           node.caption = 'Test caption'

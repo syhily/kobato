@@ -38,8 +38,8 @@ describe('worker domain errors — descriptor survives the clone', () => {
     const wire = wireFromWorkerError(TOO_LARGE)
     const rehydrated = domainErrorFromWire(wire)!
     const message = createServerTranslator(locale).format(
-      rehydrated.descriptor!.messageKey,
-      rehydrated.descriptor!.params,
+      rehydrated.descriptor.messageKey,
+      rehydrated.descriptor.params,
     )
     const expected: Record<AppLocale, string> = {
       'en-US': 'The image is too large (limit 50 megapixels)',

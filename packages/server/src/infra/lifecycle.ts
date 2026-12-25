@@ -1,10 +1,9 @@
 import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { Hono } from 'hono'
+import type { AddressInfo } from 'node:net'
 
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { deleteGlobalSlot, getGlobalSlot, setGlobalSlot } from '@kobato/server/infra/global-slot'
-import { listenHono } from '@kobato/server/infra/http/listener'
 import { getLogger } from '@kobato/server/infra/logger'
 import { Server as NodeHttpServer } from 'node:http'
 
@@ -25,7 +24,7 @@ export interface RestartReplayStep {
 }
 
 export interface RestartInputs {
-  app: Hono<any>
+  listen: (onListening: (info: AddressInfo) => void) => ServerType
   getDb: () => Database
   refreshSettings: (db: Database) => Promise<unknown>
   replaySteps: readonly RestartReplayStep[]
@@ -233,11 +232,8 @@ export async function restartServer(): Promise<void> {
     try {
       await closeHttpServer()
 
-      const newServer = listenHono({
-        app: inputs.app,
-        onListening: (info) => {
-          restartLog.info('Server restarted', { port: info.port })
-        },
+      const newServer = inputs.listen((info) => {
+        restartLog.info('Server restarted', { port: info.port })
       })
       setHttpServer(newServer)
 

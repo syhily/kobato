@@ -1,6 +1,6 @@
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { buildDefaultSectionPayloads, validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
@@ -28,7 +28,7 @@ describe('server/domains/settings/sections/registry', () => {
   })
 
   it('rejects a corrupt section default through the same validator on both paths', () => {
-    const mutableRegistry = unsafeCast<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
+    const mutableRegistry = testFixture<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
     const original = SECTION_REGISTRY.limits
     mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
     try {

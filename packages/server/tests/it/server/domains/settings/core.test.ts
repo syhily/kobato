@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { computeSecretMasks } from '@kobato/server/domains/settings/masks'
 import {
@@ -63,7 +63,7 @@ beforeEach(async () => {
 
 describe('server/domains/settings/services/core', () => {
   it('rejects the write through the shared defaults validator when the section seed is corrupt', async () => {
-    const mutableRegistry = unsafeCast<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
+    const mutableRegistry = testFixture<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
     const original = SECTION_REGISTRY.limits
     mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
     try {
@@ -251,7 +251,7 @@ describe('server/domains/settings/services/core — assets write-path URL rules'
 
 describe('computeSecretMasks', () => {
   it('derives a last-4 mask for every SECRET_FIELDS entry', () => {
-    const bundle = unsafeCast<BlogSettingsBundle>({
+    const bundle = testFixture<BlogSettingsBundle>({
       mail: { mail: { smtpPass: 'pass-bb22', mailgunApiKey: 'mg-cc33' } },
       assets: { storage: { secretAccessKey: 's3-dd44' } },
       comments: { comments: { githubToken: 'ghp-ee55' } },
@@ -276,7 +276,7 @@ describe('computeSecretMasks', () => {
   })
 
   it('returns null masks when secrets are missing or empty', () => {
-    const bundle = unsafeCast<BlogSettingsBundle>({
+    const bundle = testFixture<BlogSettingsBundle>({
       mail: { mail: { smtpPass: 'pass-bb22', mailgunApiKey: null } },
       assets: null,
     })

@@ -30,7 +30,7 @@ async function seedUser(role: Role, name: string): Promise<number> {
     .insert(user)
     .values({ name, email: `${name}-${seq}@example.com`, password: 'hashed', role })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function backdateMessage(id: number, days: number): void {
@@ -57,11 +57,11 @@ function recipientRows(notificationId: number) {
 }
 
 function recipientTableCount(): number {
-  return db.select({ value: count() }).from(notificationRecipient).all()[0]!.value
+  return db.select({ value: count() }).from(notificationRecipient).all()[0].value
 }
 
 function messageTableCount(): number {
-  return db.select({ value: count() }).from(notification).all()[0]!.value
+  return db.select({ value: count() }).from(notification).all()[0].value
 }
 
 beforeEach(async () => {

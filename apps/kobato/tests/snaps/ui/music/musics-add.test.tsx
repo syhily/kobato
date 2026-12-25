@@ -2,8 +2,8 @@ import type { MetingSearchHit } from '@kobato/api/contracts/admin/music'
 import type { ReactNode, ElementType } from 'react'
 import type { Mock } from 'vitest'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -116,7 +116,7 @@ vi.mock('motion/react', async () => {
             as,
             ...rest
           }: { children?: ReactNode; as?: string } & Record<string, unknown>) => {
-            const Tag = unsafeCast<ElementType>(as ?? 'div')
+            const Tag = testFixture<ElementType>(as ?? 'div')
             for (const key of MOTION_ONLY_PROPS) {
               delete rest[key]
             }

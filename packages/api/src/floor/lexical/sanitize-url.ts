@@ -3,7 +3,7 @@ function stripControlChars(str: string): string {
   for (let i = 0; i < str.length; i++) {
     const code = str.charCodeAt(i)
     if (code >= 0x20) {
-      result += str[i]!
+      result += str[i]
     }
   }
   return result

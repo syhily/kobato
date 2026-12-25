@@ -1,7 +1,7 @@
 import type { BookmarkData } from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BaseBookmarkNode,
   $createBaseBookmarkNode,
@@ -62,7 +62,7 @@ describe('BaseBookmarkNode', function () {
         async function () {
           const bookmarkNode = $createBaseBookmarkNode(dataset)
 
-          const metadata = unsafeCast<Record<string, unknown>>(dataset.metadata)
+          const metadata = testFixture<Record<string, unknown>>(dataset.metadata)
           expect(bookmarkNode.url).toBe(dataset.url)
           expect(bookmarkNode.icon).toBe(metadata.icon)
           expect(bookmarkNode.title).toBe(metadata.title)
@@ -216,7 +216,7 @@ describe('BaseBookmarkNode', function () {
           const bookmarkNode = $createBaseBookmarkNode(dataset)
           const result = bookmarkNode.exportDOM(editor, exportOptions)
           const element = htmlElement(result.element)
-          const metadata = unsafeCast<Record<string, unknown>>(dataset.metadata)
+          const metadata = testFixture<Record<string, unknown>>(dataset.metadata)
 
           const expectedHtml = `
                 <figure class="inkling-card inkling-bookmark-card inkling-card-hascaption">
@@ -334,7 +334,7 @@ describe('BaseBookmarkNode', function () {
             async function () {
               const bookmarkNode = $createBaseBookmarkNode({
                 ...dataset,
-                metadata: { ...unsafeCast<Record<string, unknown>>(dataset.metadata), icon: src, thumbnail: src },
+                metadata: { ...testFixture<Record<string, unknown>>(dataset.metadata), icon: src, thumbnail: src },
               })
               const { element } = bookmarkNode.exportDOM(editor, exportOptions)
               const el = htmlElement(element)
@@ -354,7 +354,7 @@ describe('BaseBookmarkNode', function () {
             const bookmarkNode = $createBaseBookmarkNode({
               ...dataset,
               metadata: {
-                ...unsafeCast<Record<string, unknown>>(dataset.metadata),
+                ...testFixture<Record<string, unknown>>(dataset.metadata),
                 icon: 'unsupported-scheme:payload',
                 thumbnail: 'unsupported-scheme:payload',
               },
@@ -413,7 +413,7 @@ describe('BaseBookmarkNode', function () {
         async function () {
           const bookmarkNode = $createBaseBookmarkNode(dataset)
           const json = bookmarkNode.exportJSON()
-          const metadata = unsafeCast<Record<string, unknown>>(dataset.metadata)
+          const metadata = testFixture<Record<string, unknown>>(dataset.metadata)
 
           expect(json).toEqual({
             type: 'bookmark',
@@ -458,15 +458,15 @@ describe('BaseBookmarkNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [bookmarkNode] = unsafeCast<BaseBookmarkNode[]>($getRoot().getChildren())
+            const [bookmarkNode] = testFixture<BaseBookmarkNode[]>($getRoot().getChildren())
 
             expect(bookmarkNode.url).toBe(dataset.url)
-            expect(bookmarkNode.icon).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).icon)
-            expect(bookmarkNode.title).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).title)
-            expect(bookmarkNode.description).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).description)
-            expect(bookmarkNode.author).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).author)
-            expect(bookmarkNode.publisher).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).publisher)
-            expect(bookmarkNode.thumbnail).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).thumbnail)
+            expect(bookmarkNode.icon).toBe(testFixture<Record<string, unknown>>(dataset.metadata).icon)
+            expect(bookmarkNode.title).toBe(testFixture<Record<string, unknown>>(dataset.metadata).title)
+            expect(bookmarkNode.description).toBe(testFixture<Record<string, unknown>>(dataset.metadata).description)
+            expect(bookmarkNode.author).toBe(testFixture<Record<string, unknown>>(dataset.metadata).author)
+            expect(bookmarkNode.publisher).toBe(testFixture<Record<string, unknown>>(dataset.metadata).publisher)
+            expect(bookmarkNode.thumbnail).toBe(testFixture<Record<string, unknown>>(dataset.metadata).thumbnail)
             expect(bookmarkNode.caption).toBe(dataset.caption)
 
             resolve()
@@ -501,7 +501,7 @@ describe('BaseBookmarkNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [bookmarkNode] = unsafeCast<BaseBookmarkNode[]>($getRoot().getChildren())
+            const [bookmarkNode] = testFixture<BaseBookmarkNode[]>($getRoot().getChildren())
 
             expect(bookmarkNode.url).toBe('')
             expect(bookmarkNode.title).toBe('Kept')
@@ -548,7 +548,7 @@ describe('BaseBookmarkNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const metadata = unsafeCast<Record<string, unknown>>(dataset.metadata)
+          const metadata = testFixture<Record<string, unknown>>(dataset.metadata)
           const document = createDocument(`
             <figure class="inkling-card inkling-bookmark-card inkling-card-hascaption">
               <a class="inkling-bookmark-container" href="${dataset.url}">
@@ -571,14 +571,14 @@ describe('BaseBookmarkNode', function () {
           const nodes = $generateNodesFromDOM(editor, document)
 
           expect(nodes.length).toBe(1)
-          const node = unsafeCast<BaseBookmarkNode>(nodes[0])
+          const node = testFixture<BaseBookmarkNode>(nodes[0])
           expect(node.url).toBe(dataset.url)
-          expect(node.icon).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).icon)
-          expect(node.title).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).title)
-          expect(node.description).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).description)
-          expect(node.author).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).author)
-          expect(node.publisher).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).publisher)
-          expect(node.thumbnail).toBe(unsafeCast<Record<string, unknown>>(dataset.metadata).thumbnail)
+          expect(node.icon).toBe(testFixture<Record<string, unknown>>(dataset.metadata).icon)
+          expect(node.title).toBe(testFixture<Record<string, unknown>>(dataset.metadata).title)
+          expect(node.description).toBe(testFixture<Record<string, unknown>>(dataset.metadata).description)
+          expect(node.author).toBe(testFixture<Record<string, unknown>>(dataset.metadata).author)
+          expect(node.publisher).toBe(testFixture<Record<string, unknown>>(dataset.metadata).publisher)
+          expect(node.thumbnail).toBe(testFixture<Record<string, unknown>>(dataset.metadata).thumbnail)
           expect(node.caption).toBe(dataset.caption)
         },
       ),
@@ -613,7 +613,7 @@ describe('BaseBookmarkNode', function () {
             const nodes = $generateNodesFromDOM(editor, document)
 
             expect(nodes.length).toBe(1)
-            const bookmarkNode = unsafeCast<BaseBookmarkNode>(nodes[0])
+            const bookmarkNode = testFixture<BaseBookmarkNode>(nodes[0])
 
             expect(bookmarkNode.url).toBe('https://slack.engineering/typescript-at-slack-a81307fa288d')
             expect(bookmarkNode.title).toBe('TypeScript at Slack')
@@ -653,7 +653,7 @@ describe('BaseBookmarkNode', function () {
             const nodes = $generateNodesFromDOM(editor, document)
 
             expect(nodes.length).toBe(1)
-            const bookmarkNode = unsafeCast<BaseBookmarkNode>(nodes[0])
+            const bookmarkNode = testFixture<BaseBookmarkNode>(nodes[0])
 
             expect(bookmarkNode.url).toBe('https://slack.engineering/typescript-at-slack-a81307fa288d')
             expect(bookmarkNode.title).toBe('')
@@ -696,7 +696,7 @@ describe('BaseBookmarkNode', function () {
             const nodes = $generateNodesFromDOM(editor, document)
 
             expect(nodes.length).toBe(1)
-            const bookmarkNode = unsafeCast<BaseBookmarkNode>(nodes[0])
+            const bookmarkNode = testFixture<BaseBookmarkNode>(nodes[0])
 
             expect(bookmarkNode.url).toBe('https://slack.engineering/typescript-at-slack-a81307fa288d')
             expect(bookmarkNode.title).toBe('TypeScript at Slack')

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ImageNode, type ImageNodeInstance, INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'
 import { VideoNode } from '@kobato/document/nodes/VideoNode'
 import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
@@ -11,7 +11,7 @@ import { $createParagraphNode, $createTextNode, $getRoot, type CreateEditorArgs 
 import { describe, expect, it, vi } from 'vitest'
 
 const NODES_WITHOUT_VIDEO_MEDIA_CLAIM = TEST_COMPOSER_NODES.filter(
-  (node) => node !== unsafeCast<NonNullable<CreateEditorArgs['nodes']>[number]>(VideoNode),
+  (node) => node !== testFixture<NonNullable<CreateEditorArgs['nodes']>[number]>(VideoNode),
 )
 
 async function openComposer(): Promise<{ kit: ComposerKit }> {
@@ -43,7 +43,7 @@ describe('Image insert commands (CardInsertPlugin)', () => {
     const insertPayload: unknown = dispatchCommandSpy.mock.calls.find(
       ([command]) => command === INSERT_CARD_COMMAND,
     )?.[1]
-    expect(unsafeCast<{ cardNode: ImageNodeInstance }>(insertPayload).cardNode).toBeInstanceOf(ImageNode)
+    expect(testFixture<{ cardNode: ImageNodeInstance }>(insertPayload).cardNode).toBeInstanceOf(ImageNode)
   })
 
   it('registers INSERT_MEDIA_COMMAND for image type', async () => {
@@ -60,7 +60,7 @@ describe('Image insert commands (CardInsertPlugin)', () => {
     const mediaPayload: unknown = dispatchCommandSpy.mock.calls.find(
       ([command]) => command === INSERT_IMAGE_COMMAND,
     )?.[1]
-    expect(unsafeCast<{ initialFile: File }>(mediaPayload).initialFile).toBeInstanceOf(File)
+    expect(testFixture<{ initialFile: File }>(mediaPayload).initialFile).toBeInstanceOf(File)
   })
 
   it('does nothing for non-image INSERT_MEDIA_COMMAND', async () => {

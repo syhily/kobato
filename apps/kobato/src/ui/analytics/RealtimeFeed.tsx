@@ -14,7 +14,7 @@ export function RealtimeFeed({ className }: { className?: string }) {
   const ordered = useMemo(() => {
     const copy: RealtimeEvent[] = []
     for (let i = events.length - 1; i >= 0; i -= 1) {
-      copy.push(events[i]!)
+      copy.push(events[i])
     }
     return copy
   }, [events])

@@ -119,7 +119,7 @@ describe('ui/design/UploadStatus interactions', () => {
       sentBytes: 0,
     })
     renderStatus(actions, null, [interrupted, stale])
-    fireEvent.click(screen.getAllByRole('button', { name: 'Discard' })[1]!)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Discard' })[1])
     expect(actions.discard).toHaveBeenCalledTimes(1)
     expect(actions.discard).toHaveBeenCalledWith(stale)
   })

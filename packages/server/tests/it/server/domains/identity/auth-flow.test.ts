@@ -57,7 +57,7 @@ describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1,
 
     const users = await db.select().from(userTable)
     expect(users).toHaveLength(1)
-    const admin = users[0]!
+    const admin = users[0]
     expect(admin).toMatchObject({ name: 'Admin', email: 'admin@example.com', role: 'admin' })
     expect(await bcrypt.compare('CorrectHorse1', admin.password)).toBe(true)
 
@@ -96,12 +96,12 @@ describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1,
 
     const sessions = await db.select().from(sessionTable)
     expect(sessions).toHaveLength(1)
-    expect(sessions[0]!.userId).toBe(admin.id)
+    expect(sessions[0].userId).toBe(admin.id)
 
     await drainRuntimeTasks()
     const logins = await db.select().from(auditLog).where(eq(auditLog.action, 'login'))
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.actorId).toBe(admin.id)
+    expect(logins[0].actorId).toBe(admin.id)
   })
 
   it('refuses a duplicate stage-1 install (no DB writes)', async () => {
@@ -160,7 +160,7 @@ describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1,
 
     const users = await db.select().from(userTable)
     expect(users).toHaveLength(1)
-    expect(users[0]!.role).toBe('visitor')
+    expect(users[0].role).toBe('visitor')
     expect(await settingRows()).toHaveLength(0)
   })
 })

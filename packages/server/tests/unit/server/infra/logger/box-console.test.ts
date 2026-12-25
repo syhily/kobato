@@ -6,7 +6,7 @@ describe('infra/logger/box-console — boxLog', () => {
   it('prints a single-line box in double style by default', () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     boxLog('hello')
-    const out = assertString(spy.mock.calls[0]![0])
+    const out = assertString(spy.mock.calls[0][0])
     expect(out).toContain('╗')
     expect(out).toContain('hello')
     spy.mockRestore()
@@ -15,7 +15,7 @@ describe('infra/logger/box-console — boxLog', () => {
   it('prints a multi-line box with padding', () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     boxLog(['line one', 'line two'])
-    const out = assertString(spy.mock.calls[0]![0])
+    const out = assertString(spy.mock.calls[0][0])
     expect(out).toContain('line one')
     expect(out).toContain('line two')
     expect(out.split('\n').length).toBeGreaterThanOrEqual(4)
@@ -35,7 +35,7 @@ describe('infra/logger/box-console — boxLog', () => {
   it('renders the title in the top border when supplied', () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     boxLog('body', { title: 'INFO' })
-    const out = assertString(spy.mock.calls[0]![0])
+    const out = assertString(spy.mock.calls[0][0])
     expect(out).toContain('INFO')
     spy.mockRestore()
   })
@@ -43,10 +43,10 @@ describe('infra/logger/box-console — boxLog', () => {
   it('right-aligns content when align: right', () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     boxLog(['short', 'a much longer line'], { align: 'right' })
-    const out = assertString(spy.mock.calls[0]![0])
+    const out = assertString(spy.mock.calls[0][0])
     const rows = out.split('\n')
-    const shortRow = rows[1]!
-    const longRow = rows[2]!
+    const shortRow = rows[1]
+    const longRow = rows[2]
     expect(shortRow.indexOf('short')).toBeGreaterThan(longRow.indexOf('a much longer line'))
     spy.mockRestore()
   })
@@ -54,10 +54,10 @@ describe('infra/logger/box-console — boxLog', () => {
   it('center-aligns content when align: center', () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     boxLog(['short', 'a much longer line'], { align: 'center' })
-    const out = assertString(spy.mock.calls[0]![0])
+    const out = assertString(spy.mock.calls[0][0])
     const rows = out.split('\n')
-    const shortRow = rows[1]!
-    const longRow = rows[2]!
+    const shortRow = rows[1]
+    const longRow = rows[2]
     expect(shortRow.indexOf('short')).toBeGreaterThan(longRow.indexOf('a much longer line'))
     spy.mockRestore()
   })

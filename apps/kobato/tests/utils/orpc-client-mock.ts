@@ -1,7 +1,7 @@
 import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { MakeRequestContextOptions } from '@kobato/server/tests/utils/request-context'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { apiRouter } from '@kobato/server/http/api-router'
 import { domainErrorBoundaryInterceptor } from '@kobato/server/http/orpc-base'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
@@ -22,7 +22,7 @@ interface StubCall {
 }
 
 function makeStubNode(path: string[]): StubCall {
-  const call = unsafeCast<StubCall>((args?: unknown) => {
+  const call = testFixture<StubCall>((args?: unknown) => {
     const context = state.context
     if (context === null) {
       throw new Error('orpc stub context is not set — call stubRouteRequestContext() first')
@@ -32,9 +32,9 @@ function makeStubNode(path: string[]): StubCall {
       interceptors: [domainErrorBoundaryInterceptor],
     })
     for (const key of path) {
-      node = unsafeCast<AnyRecord>(node)[key]
+      node = testFixture<AnyRecord>(node)[key]
     }
-    return unsafeCast<(args?: unknown) => unknown>(node)(args)
+    return testFixture<(args?: unknown) => unknown>(node)(args)
   })
   call.path = path
   return new Proxy(call, {

@@ -3,8 +3,7 @@ import type { SectionAdminOutput, SettingsSectionPatch } from '@kobato/api/floor
 import type z from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { isRecord, narrowWith } from '@kobato/api/floor/utils/type-guards'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { getLogger } from '@kobato/sdk/document/logger'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -24,6 +23,13 @@ import { useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvid
 import { useSettingsMutation } from '@/ui/settings/use-settings-mutation'
 
 const log = getLogger('settings.card')
+
+function toDefaultValues<TState extends FieldValues>(values: TState): DefaultValues<TState> {
+  if (!narrowWith<DefaultValues<TState>>(values, isRecord)) {
+    throw new TypeError('settings form default values must be an object')
+  }
+  return values
+}
 
 type DotNestedKey<T, Depth extends readonly unknown[] = [1, 2, 3, 4]> = Depth extends readonly [unknown, ...infer Rest]
   ? {
@@ -47,7 +53,7 @@ interface PathSliceOptions<Section extends SettingsSection, P extends string> {
   path: P
   toState?: never
   fromState?: never
-  schema?: z.ZodType<PathState<SectionAdminOutput<Section>, P>, any>
+  schema?: z.ZodType<PathState<SectionAdminOutput<Section>, P>>
   onSaved?: (section: SectionAdminOutput<Section>) => void
 }
 
@@ -57,7 +63,7 @@ interface WholeSectionOptions<Section extends SettingsSection> {
   path?: never
   toState?: never
   fromState?: never
-  schema?: z.ZodType<SectionAdminOutput<Section>, any>
+  schema?: z.ZodType<SectionAdminOutput<Section>>
   onSaved?: (section: SectionAdminOutput<Section>) => void
 }
 
@@ -67,7 +73,7 @@ interface MappedStateOptions<Section extends SettingsSection, TState extends Fie
   path?: never
   toState: (source: SectionAdminOutput<Section>) => TState
   fromState: (state: TState) => SettingsSectionPatch<Section>
-  schema?: z.ZodType<TState, any>
+  schema?: z.ZodType<TState>
   onSaved?: (section: SectionAdminOutput<Section>) => void
 }
 
@@ -77,7 +83,7 @@ type AnyUseSettingsCardOptions<Section extends SettingsSection, TState extends F
   path?: string
   toState?: (source: SectionAdminOutput<Section>) => TState
   fromState?: (state: TState) => SettingsSectionPatch<Section>
-  schema?: z.ZodType<TState, any>
+  schema?: z.ZodType<TState>
   onSaved?: (section: SectionAdminOutput<Section>) => void
 }
 
@@ -249,10 +255,16 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
       if (toStateOpt !== undefined) {
         return toStateOpt(src)
       }
-      if (path !== undefined) {
-        return unsafeCast<TState>(readSectionPath(src, path))
+      const raw: unknown = path === undefined ? src : readSectionPath(src, path)
+      if (
+        !narrowWith<TState>(
+          raw,
+          (candidate) => isRecord(candidate) || Array.isArray(candidate) || candidate !== undefined,
+        )
+      ) {
+        throw new TypeError('settings section state is undefined')
       }
-      return unsafeCast<TState>(src)
+      return raw
     },
     [toStateOpt, path],
   )
@@ -261,10 +273,11 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
       if (fromStateOpt !== undefined) {
         return fromStateOpt(state)
       }
-      if (path !== undefined) {
-        return unsafeCast<SettingsSectionPatch<Section>>(buildSectionPatch(state, path))
+      const raw: unknown = path === undefined ? state : buildSectionPatch(state, path)
+      if (!narrowWith<SettingsSectionPatch<Section>>(raw, isRecord)) {
+        throw new TypeError('settings section patch must be an object')
       }
-      return unsafeCast<SettingsSectionPatch<Section>>(state)
+      return raw
     },
     [fromStateOpt, path],
   )
@@ -297,7 +310,7 @@ export function useSettingsCard<Section extends SettingsSection, TState extends 
   }, [schema, localizeIssues])
 
   const form = useForm<TState>({
-    defaultValues: unsafeCast<DefaultValues<TState>>(initialValues),
+    defaultValues: toDefaultValues(initialValues),
     resolver,
     mode: 'onChange',
   })

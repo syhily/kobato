@@ -9,11 +9,11 @@ import { describe, expect, it } from 'vitest'
 type MetaEntry = MetaDescriptor & Record<string, unknown>
 
 function findByProperty(meta: MetaEntry[], property: string) {
-  return meta.find((m) => m.property === property) as MetaEntry | undefined
+  return meta.find((m) => m.property === property)
 }
 
 function findLink(meta: MetaEntry[], rel: string) {
-  return meta.find((m) => m.tagName === 'link' && m.rel === rel) as MetaEntry | undefined
+  return meta.find((m) => m.tagName === 'link' && m.rel === rel)
 }
 
 function seoFor(locale: AppLocale, overrides: Partial<Parameters<typeof listingSeo>[0]> = {}) {

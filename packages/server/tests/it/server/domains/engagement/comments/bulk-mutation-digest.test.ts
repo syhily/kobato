@@ -39,7 +39,7 @@ async function seedUser(overrides: Partial<typeof user.$inferInsert> = {}): Prom
       ...overrides,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(slug: string): Promise<number> {
@@ -53,7 +53,7 @@ async function seedPost(slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(userId: number, ownerId: number, isPending: boolean): Promise<number> {
@@ -70,7 +70,7 @@ async function seedComment(userId: number, ownerId: number, isPending: boolean):
       isPending,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 describe('comments/repos/moderation — bulk mutations reach the sidebar digest', () => {
@@ -86,7 +86,7 @@ describe('comments/repos/moderation — bulk mutations reach the sidebar digest'
 
     const fresh = await latestComments(db, TEST_BLOG_SETTINGS_BUNDLE)
     expect(fresh).toHaveLength(1)
-    expect(fresh[0]!.permalink).toBe(`/posts/bulk-approve-target/#user-comment-${commentId}`)
+    expect(fresh[0].permalink).toBe(`/posts/bulk-approve-target/#user-comment-${commentId}`)
   })
 
   it('bulk soft-delete-by-user hides the comment immediately', async () => {

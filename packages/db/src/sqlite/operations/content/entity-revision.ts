@@ -186,7 +186,7 @@ function writeRevisionRow(
       .where(eq(contentTable.id, latest.id))
       .returning()
       .all()
-    return { status: 'saved', row: updated[0]! }
+    return { status: 'saved', row: updated[0] }
   }
 
   const inserted = tx
@@ -205,7 +205,7 @@ function writeRevisionRow(
     })
     .returning()
     .all()
-  return { status: 'saved', row: inserted[0]! }
+  return { status: 'saved', row: inserted[0] }
 }
 
 export function saveDraftRevision(db: Database, type: EntityType, input: SaveRevisionInput): SaveRevisionResult {

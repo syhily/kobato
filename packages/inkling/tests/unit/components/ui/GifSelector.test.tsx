@@ -1,6 +1,6 @@
 import type { GifData } from '@kobato/inkling/services/gif'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import GifSelector from '@kobato/inkling/components/ui/GifSelector'
 import {
   createGifBrowser,
@@ -427,7 +427,7 @@ describe('GifSelector: scroll pagination, click-outside, and resize', () => {
   it('rebalances columns when the container width changes', async () => {
     let callback: ResizeObserverCallback = () => undefined
     const OriginalResizeObserver = globalThis.ResizeObserver
-    globalThis.ResizeObserver = unsafeCast<typeof ResizeObserver>(
+    globalThis.ResizeObserver = testFixture<typeof ResizeObserver>(
       class MockResizeObserver {
         constructor(cb: ResizeObserverCallback) {
           callback = cb
@@ -443,20 +443,20 @@ describe('GifSelector: scroll pagination, click-outside, and resize', () => {
       expect(browser.getSnapshot().columns).toHaveLength(4)
 
       const entry = (inlineSize: number) =>
-        unsafeCast<ResizeObserverEntry>({ contentBoxSize: [{ inlineSize }], target: document.createElement('div') })
+        testFixture<ResizeObserverEntry>({ contentBoxSize: [{ inlineSize }], target: document.createElement('div') })
 
       act(() => {
-        callback([entry(400)], unsafeCast<ResizeObserver>({}))
+        callback([entry(400)], testFixture<ResizeObserver>({}))
       })
       expect(browser.getSnapshot().columns).toHaveLength(2)
 
       act(() => {
-        callback([entry(700)], unsafeCast<ResizeObserver>({}))
+        callback([entry(700)], testFixture<ResizeObserver>({}))
       })
       expect(browser.getSnapshot().columns).toHaveLength(3)
 
       act(() => {
-        callback([entry(1000)], unsafeCast<ResizeObserver>({}))
+        callback([entry(1000)], testFixture<ResizeObserver>({}))
       })
       expect(browser.getSnapshot().columns).toHaveLength(4)
     } finally {

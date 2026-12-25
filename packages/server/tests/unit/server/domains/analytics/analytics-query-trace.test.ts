@@ -2,7 +2,7 @@ import type { AnalyticsQuery, AnalyticsReader } from '@kobato/db/duckdb/connecti
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { runAnalyticsQuery } from '@kobato/server/domains/analytics/analytics-sql'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { resetTraceFacade, withSpanAsync } from '@kobato/server/infra/trace/facade'
@@ -27,12 +27,12 @@ function resolution(): TraceConfigResolution {
   return { status: 'active', server: CONFIG, frontend: null, frontendRelay: null, diagnostics: [] }
 }
 
-const QUERY = unsafeCast<AnalyticsQuery>({
+const QUERY = testFixture<AnalyticsQuery>({
   toSQL: () => ({ sql: 'SELECT secret_column FROM access_events WHERE blob1 = $1', params: ['secret-param'] }),
 })
 
 function readerWith(run: () => Promise<{ getRowObjects: () => Record<string, unknown>[] }>): AnalyticsReader {
-  return unsafeCast<AnalyticsReader>({ runAndReadAll: vi.fn(run) })
+  return testFixture<AnalyticsReader>({ runAndReadAll: vi.fn(run) })
 }
 
 let exporter: InMemorySpanExporter

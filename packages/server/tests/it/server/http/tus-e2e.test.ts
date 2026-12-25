@@ -1,6 +1,6 @@
 import { TUS_VERSION } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { readStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
@@ -98,7 +98,7 @@ function makeUpload(
     resolveDone = resolve
     rejectDone = reject
   })
-  const upload = new Upload(unsafeCast<File>(buffer), {
+  const upload = new Upload(testFixture<File>(buffer), {
     uploadUrl: `${baseUrl}${uploadUrl}`,
     chunkSize: options.chunkSize,
     retryDelays: [],
@@ -112,7 +112,7 @@ function makeUpload(
       }
     },
     onSuccess: () => resolveDone(),
-    onError: (error) => rejectDone(unsafeCast<Error>(error)),
+    onError: (error) => rejectDone(testFixture<Error>(error)),
   })
   return {
     upload,
@@ -133,7 +133,7 @@ async function patchBytes(path: string, offset: number, bytes: Buffer): Promise<
       Cookie: auth.cookie,
       'X-CSRF-Token': auth.csrf,
     },
-    body: unsafeCast<BodyInit>(bytes),
+    body: testFixture<BodyInit>(bytes),
   })
 }
 

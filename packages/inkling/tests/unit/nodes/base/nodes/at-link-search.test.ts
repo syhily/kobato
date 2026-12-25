@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { LexicalEditor, EditorConfig } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   AtLinkSearchNode,
   $createAtLinkSearchNode,
@@ -17,7 +17,7 @@ const editorNodes = [AtLinkSearchNode]
 describe('AtLinkSearchNode', function () {
   let editor: LexicalEditor
 
-  const config = unsafeCast<EditorConfig>({ theme: { atLinkSearch: 'multiple classes' } })
+  const config = testFixture<EditorConfig>({ theme: { atLinkSearch: 'multiple classes' } })
 
   beforeEach(function () {
     editor = createHeadlessEditor({ nodes: editorNodes })
@@ -98,7 +98,7 @@ describe('AtLinkSearchNode', function () {
       () => editor,
       function () {
         const atLinkSearch = AtLinkSearchNode.importJSON(
-          unsafeCast<ReturnType<AtLinkSearchNode['exportJSON']>>({ text: 'test', placeholder: 'placeholder' }),
+          testFixture<ReturnType<AtLinkSearchNode['exportJSON']>>({ text: 'test', placeholder: 'placeholder' }),
         )
         expect(atLinkSearch.getTextContent()).toBe('test')
         expect(atLinkSearch.getPlaceholder()!).toBe('placeholder')

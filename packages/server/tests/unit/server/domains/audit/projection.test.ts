@@ -1,13 +1,13 @@
 import type { AuditLogRow } from '@kobato/db/sqlite/schema/config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 const { toAuditLogItemDto } = await import('@kobato/server/domains/audit/projection')
 
 describe('audit/projection — toAuditLogItemDto', () => {
   it('maps a row to the item DTO', () => {
-    const row = unsafeCast<AuditLogRow>({
+    const row = testFixture<AuditLogRow>({
       id: 1,
       action: 'login',
       actorId: 42,
@@ -33,7 +33,7 @@ describe('audit/projection — toAuditLogItemDto', () => {
   })
 
   it('handles null actorId and missing actorName', () => {
-    const row = unsafeCast<AuditLogRow>({
+    const row = testFixture<AuditLogRow>({
       id: 2,
       action: 'search',
       actorId: null,

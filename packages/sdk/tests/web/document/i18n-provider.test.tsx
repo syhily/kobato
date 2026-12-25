@@ -2,7 +2,7 @@ import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Logger } from '@kobato/sdk/document/logger'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { I18nProvider, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -22,7 +22,7 @@ vi.mock('@kobato/sdk/document/logger', async () => {
   return { ...actual, getLogger: () => mockLogger }
 })
 
-const MESSAGES = unsafeCast<UiMessages>({
+const MESSAGES = testFixture<UiMessages>({
   ...uiMessagesZhCN,
   'test.flag': '状态：{enabled}',
   'test.two': '「{label}」限制为 {max} 字节',
@@ -115,7 +115,7 @@ describe('localizeMessage — missing params and format errors', () => {
     const text = localize(
       'test.two',
       { max: 120 },
-      unsafeCast<UiMessages>({
+      testFixture<UiMessages>({
         'test.two': '「{label}」限制为 {max} 字节',
       }),
     )

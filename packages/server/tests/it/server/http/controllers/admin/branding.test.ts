@@ -137,7 +137,7 @@ describe('adminBrandingRouter.upload', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'branding_uploaded'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceId).toBe('faviconSvg')
+    expect(rows[0].resourceId).toBe('faviconSvg')
   })
 
   it('rejects an unknown slot from the claimed payload and keeps the upload', async () => {

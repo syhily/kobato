@@ -100,7 +100,7 @@ export function CommentsAvatarCard({ comments }: CommentsFormProps) {
                 if (move) {
                   const next = [...field.value]
                   const [moved] = next.splice(move.from, 1)
-                  next.splice(move.to, 0, moved!)
+                  next.splice(move.to, 0, moved)
                   field.onChange(next)
                 }
               }

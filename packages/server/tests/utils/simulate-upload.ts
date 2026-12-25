@@ -1,12 +1,12 @@
 import type { UploadTicket } from '@kobato/server/tests/utils/tus-harness'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { spawn } from 'node:child_process'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { expect } from 'vitest'
 
-const PUMP_CLIENT_PATH = fileURLToPath(new URL('../it/server/infra/uploads/memory/pump-client.mjs', import.meta.url))
+const PUMP_CLIENT_PATH = fileURLToPath(new URL('../it/server/infra/uploads/memory/pump-client.mts', import.meta.url))
 
 interface SpawnOutcome {
   code: number | null
@@ -70,5 +70,5 @@ export async function simulateUpload(
   } catch {
     throw new Error(`pump client did not report acknowledged offsets: stdout=${stdoutText} stderr=${stderrText}`)
   }
-  expect(unsafeCast<{ offsets: number[] }>(reported).offsets.at(-1)).toBe(byteLength)
+  expect(testFixture<{ offsets: number[] }>(reported).offsets.at(-1)).toBe(byteLength)
 }

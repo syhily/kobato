@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { honoDevHost, withoutViteConfigFlag } from '@kobato/pack/vite/hono-dev-host'
 import { parseConfigArg } from '@kobato/server/infra/config-arg'
 import { disableDevHostState, devHostState } from '@kobato/server/infra/dev-host-state'
@@ -133,7 +133,7 @@ describe('honoDevHost', () => {
       server.middlewares(req, res)
     })
     await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve))
-    const port = unsafeCast<AddressInfo>(http.address()).port
+    const port = testFixture<AddressInfo>(http.address()).port
     try {
       const api = await fetch(`http://127.0.0.1:${port}/rpc/ping`)
       expect(api.status).toBe(200)

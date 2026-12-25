@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
 import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
@@ -32,7 +32,7 @@ describe('HorizontalRulePlugin shortcut listener', () => {
     })
     vi.spyOn(window, 'getSelection').mockImplementation(() => {
       const dom = lastAnchorKey ? editor.getElementByKey(lastAnchorKey) : null
-      return unsafeCast<Selection>({
+      return testFixture<Selection>({
         anchorNode: dom?.firstChild ?? null,
         setBaseAndExtent: () => undefined,
       })

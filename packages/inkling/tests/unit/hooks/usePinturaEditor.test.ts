@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import usePinturaEditor from '@kobato/inkling/hooks/usePinturaEditor'
 import { resolveLabels, type InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
@@ -7,7 +7,7 @@ import { type ReactNode, createElement, useMemo } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_utils_analytics = await import('@kobato/inkling/utils/analytics')
-vi.spyOn(ink_utils_analytics, 'default').mockImplementation(unsafeCast<typeof ink_utils_analytics.default>(vi.fn()))
+vi.spyOn(ink_utils_analytics, 'default').mockImplementation(testFixture<typeof ink_utils_analytics.default>(vi.fn()))
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -24,7 +24,7 @@ async function captureOpenOptions({
   labels: labelsInput,
 }: { config?: Record<string, unknown>; labels?: InklingLabelsInput } = {}) {
   const openDefaultEditor = vi.fn((_options: Record<string, unknown>) => new MockPinturaEditor())
-  window.pintura = unsafeCast<typeof window.pintura>({ openDefaultEditor })
+  window.pintura = testFixture<typeof window.pintura>({ openDefaultEditor })
 
   function Wrapper({ children }: { children: ReactNode }) {
     const prefsValue = useMemo(() => ({ darkMode: false, labels: resolveLabels(labelsInput) }), [])
@@ -80,7 +80,7 @@ describe('usePinturaEditor', () => {
       expect(result.current.error).toBeTruthy()
     })
 
-    expect(String(unsafeCast<Error>(result.current.error).cause)).toContain('Invalid URL')
+    expect(String(testFixture<Error>(result.current.error).cause)).toContain('Invalid URL')
   })
 
   it('sets error when the script import fails', async () => {
@@ -155,7 +155,7 @@ describe('usePinturaEditor', () => {
     act(() => {
       loaderrorHandlers.forEach((handler) => {
         if (typeof handler === 'function') {
-          unsafeCast<(error: unknown) => void>(handler)(loadError)
+          testFixture<(error: unknown) => void>(handler)(loadError)
         }
       })
     })
@@ -168,7 +168,7 @@ describe('usePinturaEditor', () => {
   it('feeds the labels table into the Pintura locale (C7)', async () => {
     const options = await captureOpenOptions()
 
-    expect(unsafeCast<Record<string, string>>(options.locale).labelButtonExport).toBe('Save and close')
+    expect(testFixture<Record<string, string>>(options.locale).labelButtonExport).toBe('Save and close')
     expect(options.cropSelectPresetOptions).toContainEqual([undefined, 'Custom'])
     expect(options.cropSelectPresetOptions).toContainEqual([1, 'Square'])
   })
@@ -181,7 +181,7 @@ describe('usePinturaEditor', () => {
       },
     })
 
-    expect(unsafeCast<Record<string, string>>(options.locale).labelButtonExport).toBe('保存并关闭')
+    expect(testFixture<Record<string, string>>(options.locale).labelButtonExport).toBe('保存并关闭')
     expect(options.cropSelectPresetOptions).toContainEqual([undefined, '自定义'])
   })
 
@@ -202,7 +202,7 @@ describe('usePinturaEditor', () => {
     const { unmount } = renderHook(() => usePinturaEditor())
 
     const clickAddCalls = addEventListenerSpy.mock.calls.filter(
-      (call) => call[0] === 'click' && unsafeCast<AddEventListenerOptions>(call[2])?.capture === true,
+      (call) => call[0] === 'click' && testFixture<AddEventListenerOptions>(call[2])?.capture === true,
     )
     expect(clickAddCalls.length).toBe(1)
 
@@ -210,10 +210,10 @@ describe('usePinturaEditor', () => {
 
     const clickRemoveCalls = removeEventListenerSpy.mock.calls.filter(
       (call) =>
-        call[0] === 'click' && unsafeCast<EventListener>(call[1]) === unsafeCast<EventListener>(clickAddCalls[0][1]),
+        call[0] === 'click' && testFixture<EventListener>(call[1]) === testFixture<EventListener>(clickAddCalls[0][1]),
     )
     expect(clickRemoveCalls.length).toBe(1)
-    expect(unsafeCast<AddEventListenerOptions>(clickRemoveCalls[0][2])?.capture).toBe(true)
+    expect(testFixture<AddEventListenerOptions>(clickRemoveCalls[0][2])?.capture).toBe(true)
 
     addEventListenerSpy.mockRestore()
     removeEventListenerSpy.mockRestore()

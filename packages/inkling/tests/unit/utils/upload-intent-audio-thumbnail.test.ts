@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { AudioNode, $createAudioNode, type AudioNodeInstance as AudioNodeType } from '@kobato/document/nodes/AudioNode'
 import { audioThumbnailUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -25,7 +25,7 @@ describe('audioThumbnailUploadIntent', () => {
 
   function readThumbnailSrc(nodeKey: string): string {
     return editor.getEditorState().read(() => {
-      const node = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
+      const node = testFixture<AudioNodeType | null>($getNodeByKey(nodeKey))
       return node?.thumbnailSrc ?? ''
     })
   }

@@ -25,7 +25,7 @@ async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promis
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(title: string, slug: string): Promise<number> {
@@ -39,7 +39,7 @@ async function seedPost(title: string, slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
@@ -57,7 +57,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function ctxFor(userId: number) {

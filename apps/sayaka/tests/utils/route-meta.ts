@@ -1,8 +1,8 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 
 export function routeArgsOf<TFn extends (args: never) => unknown>(
   fn: TFn,
   args: Record<string, unknown>,
 ): Parameters<TFn>[0] {
-  return unsafeCast<Parameters<TFn>[0]>(args)
+  return testFixture<Parameters<TFn>[0]>(args)
 }

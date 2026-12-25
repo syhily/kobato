@@ -1,7 +1,7 @@
 import type { ServerType } from '@hono/node-server'
 import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { RESTART_REPLAY_STEPS } from '@kobato/server/bootstrap/start-kobato'
 import {
   clearSectionChangeHandlers,
@@ -22,11 +22,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@hono/node-server', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@hono/node-server')>()
-  const { unsafeCast } = await import('@kobato/api/floor/utils/unsafe-cast')
+  const { testFixture: fixtureFn } = await import('@kobato/api/tests/utils/type-fixture')
   return {
     ...mod,
     serve: vi.fn().mockReturnValue(
-      unsafeCast<ServerType>({
+      fixtureFn<ServerType>({
         close: vi.fn(),
         closeIdleConnections: vi.fn(),
       }),
@@ -37,13 +37,18 @@ vi.mock('@hono/node-server', async (importOriginal) => {
 const { serve } = await import('@hono/node-server')
 const serveMock = vi.mocked(serve)
 
-function fakeRestartInputs(app: RestartInputs['app']): RestartInputs {
+function fakeRestartInputs(listen: RestartInputs['listen']): RestartInputs {
   return {
-    app,
+    listen,
     getDb: () => drizzle.mock(),
     refreshSettings: () => Promise.resolve(undefined),
     replaySteps: [],
   }
+}
+
+function fakeListen(): RestartInputs['listen'] {
+  const fetch: (req: Request) => Promise<Response> = vi.fn(async () => new Response('ok'))
+  return (onListening) => serve({ fetch, port: 0, hostname: '127.0.0.1' }, onListening)
 }
 
 describe('server/http/restart — restartServer', () => {
@@ -56,8 +61,7 @@ describe('server/http/restart — restartServer', () => {
   })
 
   it('sets phase to running even when httpServer is null (dev mode)', async () => {
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
-    configureRestart(fakeRestartInputs(fakeApp))
+    configureRestart(fakeRestartInputs(fakeListen()))
     setServerPhase('restarting')
     await restartServer()
     expect(getServerPhase()).toBe('running')
@@ -71,10 +75,8 @@ describe('server/http/restart — restartServer', () => {
       closeIdleConnections: vi.fn(),
     })
 
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
-
-    setHttpServer(unsafeCast<ServerType>(fakeServer))
-    configureRestart(fakeRestartInputs(fakeApp))
+    setHttpServer(testFixture<ServerType>(fakeServer))
+    configureRestart(fakeRestartInputs(fakeListen()))
     setServerPhase('restarting')
 
     const p1 = restartServer()
@@ -97,9 +99,8 @@ describe('server/http/restart — restartServer', () => {
       throw new Error('port in use')
     })
 
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
-    setHttpServer(unsafeCast<ServerType>(fakeServer))
-    configureRestart(fakeRestartInputs(fakeApp))
+    setHttpServer(testFixture<ServerType>(fakeServer))
+    configureRestart(fakeRestartInputs(fakeListen()))
     setServerPhase('restarting')
 
     await expect(restartServer()).rejects.toThrow('port in use')
@@ -129,9 +130,8 @@ describe('server/http/restart — the boot-step replay', () => {
 
   it('runs the replay steps after the refresh', async () => {
     const order: string[] = []
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
-      app: fakeApp,
+      ...fakeRestartInputs(fakeListen()),
       getDb: () => drizzle.mock(),
       refreshSettings: () => {
         order.push('refresh')
@@ -160,9 +160,8 @@ describe('server/http/restart — the boot-step replay', () => {
 
   it('skips the replay when the refresh throws', async () => {
     const replay = vi.fn()
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
-      app: fakeApp,
+      ...fakeRestartInputs(fakeListen()),
       getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.reject(new Error('refresh failed')),
       replaySteps: [{ name: 'job-registry', run: replay }],
@@ -176,9 +175,8 @@ describe('server/http/restart — the boot-step replay', () => {
   it('warns a rejecting replay step and still runs the later steps into running phase', async () => {
     clearCapturedLogs()
     const later = vi.fn()
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
-      app: fakeApp,
+      ...fakeRestartInputs(fakeListen()),
       getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: [
@@ -209,9 +207,8 @@ describe('server/http/restart — the boot-step replay', () => {
     registerSectionChangeHandler('sidebar', reclaim)
     registerSectionChangeHandler('fonts', reclaim)
     registerSectionChangeHandler('backup', reschedule)
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
-      app: fakeApp,
+      ...fakeRestartInputs(fakeListen()),
       getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.resolve(undefined),
       replaySteps: RESTART_REPLAY_STEPS,
@@ -227,9 +224,8 @@ describe('server/http/restart — the boot-step replay', () => {
   it('runs no section change handler when the refresh throws', async () => {
     const handler = vi.fn()
     registerSectionChangeHandler('backup', handler)
-    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     configureRestart({
-      app: fakeApp,
+      ...fakeRestartInputs(fakeListen()),
       getDb: () => drizzle.mock(),
       refreshSettings: () => Promise.reject(new Error('refresh failed')),
       replaySteps: RESTART_REPLAY_STEPS,

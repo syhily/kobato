@@ -2,7 +2,7 @@ import type { BaseAudioNode as AudioNodeType } from '@kobato/document/nodes/base
 import type { BaseFileNode as FileNodeType } from '@kobato/document/nodes/base/nodes/file/FileNode'
 import type { BaseImageNode as ImageNodeType } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { AudioNode, $createAudioNode } from '@kobato/document/nodes/AudioNode'
 import { $isAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
 import { $isFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
@@ -127,7 +127,7 @@ describe('runUploadIntent', () => {
 
     function readImage(nodeKey: string) {
       return editor.getEditorState().read(() => {
-        const node = unsafeCast<ImageNodeType | null>($getNodeByKey(nodeKey))
+        const node = testFixture<ImageNodeType | null>($getNodeByKey(nodeKey))
         return node ? { src: node.src, previewSrc: node.previewSrc, width: node.width, height: node.height } : null
       })
     }
@@ -232,7 +232,7 @@ describe('runUploadIntent', () => {
 
     function readAudio(nodeKey: string) {
       return editor.getEditorState().read(() => {
-        const node = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
+        const node = testFixture<AudioNodeType | null>($getNodeByKey(nodeKey))
         return node ? { src: node.src, duration: node.duration } : null
       })
     }
@@ -296,7 +296,7 @@ describe('runUploadIntent', () => {
 
     function readFileSrc(nodeKey: string) {
       return editor.getEditorState().read(() => {
-        const node = unsafeCast<FileNodeType | null>($getNodeByKey(nodeKey))
+        const node = testFixture<FileNodeType | null>($getNodeByKey(nodeKey))
         return node?.src
       })
     }
@@ -382,7 +382,7 @@ describe('runUploadIntent', () => {
 
       expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' }, resumeKey: nodeKey })
       const thumbnailSrc = editor.getEditorState().read(() => {
-        const node = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
+        const node = testFixture<AudioNodeType | null>($getNodeByKey(nodeKey))
         return node?.thumbnailSrc
       })
       expect(thumbnailSrc).toBe('https://example.com/thumb.jpg')

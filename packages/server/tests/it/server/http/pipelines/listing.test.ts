@@ -28,12 +28,12 @@ async function seedLivePosts(count: number): Promise<void> {
         visible: true,
       })
       .returning({ id: postTable.id })
-    const postId = rows[0]!.id
+    const postId = rows[0].id
     const revisions = await db
       .insert(contentTable)
       .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: [] })
       .returning({ id: contentTable.id })
-    await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+    await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
   }
 }
 

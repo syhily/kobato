@@ -41,7 +41,7 @@ async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promis
       ...opts,
     })
     .returning({ id: user.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPost(title: string, slug: string): Promise<number> {
@@ -55,7 +55,7 @@ async function seedPost(title: string, slug: string): Promise<number> {
       publishedRevisionId: 1,
     })
     .returning({ id: post.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Promise<number> {
@@ -73,7 +73,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ...opts,
     })
     .returning({ id: comment.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function ctxFor(userId: number) {
@@ -121,9 +121,9 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
 
     const rows = await auditRowsFor('comment_own_updated')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(u)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(u)
   })
 
   it('rejects with NOT_FOUND when the comment belongs to somebody else', async () => {
@@ -197,7 +197,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
     })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.content).toBe('hello')
+    expect(row.content).toBe('hello')
     expect(await auditRowsFor('comment_own_updated')).toHaveLength(0)
   })
 
@@ -245,13 +245,13 @@ describe('resolveCommentDeleteRequest — admin delete-request state machine', (
     await resolveCommentDeleteRequest(db, String(cid), true, adminCtxFor(admin))
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deletedAt).not.toBeNull()
-    expect(row!.deleteRequestedAt).not.toBeNull()
+    expect(row.deletedAt).not.toBeNull()
+    expect(row.deleteRequestedAt).not.toBeNull()
 
     const rows = await auditRowsFor('comment_delete_request_approved')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
   })
 
   it('reject clears the delete request and audits comment_delete_request_rejected', async () => {
@@ -269,14 +269,14 @@ describe('resolveCommentDeleteRequest — admin delete-request state machine', (
     await resolveCommentDeleteRequest(db, String(cid), false, adminCtxFor(admin))
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deletedAt).toBeNull()
-    expect(row!.deleteRequestedAt).toBeNull()
-    expect(row!.deleteRequestedBy).toBeNull()
+    expect(row.deletedAt).toBeNull()
+    expect(row.deleteRequestedAt).toBeNull()
+    expect(row.deleteRequestedBy).toBeNull()
 
     const rows = await auditRowsFor('comment_delete_request_rejected')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
   })
 
   it('rejects with NOT_FOUND when the comment does not exist', async () => {
@@ -299,7 +299,7 @@ describe('resolveCommentDeleteRequest — admin delete-request state machine', (
     })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deletedAt).toBeNull()
+    expect(row.deletedAt).toBeNull()
     expect(await auditRowsFor('comment_delete_request_approved')).toHaveLength(0)
   })
 })
@@ -319,9 +319,9 @@ describe('requestOwnCommentDeletion — visitor delete-request flow', () => {
 
     const rows = await auditRowsFor('comment_delete_requested')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(u)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(u)
   })
 
   it('is an idempotent no-op when the flag is already set — no rewrite, no duplicate audit', async () => {
@@ -350,7 +350,7 @@ describe('requestOwnCommentDeletion — visitor delete-request flow', () => {
     })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deleteRequestedAt).toBeNull()
+    expect(row.deleteRequestedAt).toBeNull()
     expect(await auditRowsFor('comment_delete_requested')).toHaveLength(0)
   })
 })
@@ -371,9 +371,9 @@ describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () =
 
     const rows = await auditRowsFor('comment_delete_request_cancelled')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('comment')
-    expect(rows[0]!.resourceId).toBe(String(cid))
-    expect(rows[0]!.actorId).toBe(u)
+    expect(rows[0].resourceType).toBe('comment')
+    expect(rows[0].resourceId).toBe(String(cid))
+    expect(rows[0].actorId).toBe(u)
   })
 
   it('rejects with CONFLICT when there is no pending delete request', async () => {
@@ -408,7 +408,7 @@ describe('cancelOwnCommentDeletion — visitor cancel-delete-request flow', () =
     })
 
     const [row] = await db.select().from(comment).where(eq(comment.id, cid))
-    expect(row!.deleteRequestedAt).not.toBeNull()
+    expect(row.deleteRequestedAt).not.toBeNull()
     expect(await auditRowsFor('comment_delete_request_cancelled')).toHaveLength(0)
   })
 })

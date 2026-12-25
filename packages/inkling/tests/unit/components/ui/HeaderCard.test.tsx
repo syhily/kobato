@@ -1,6 +1,6 @@
 import type { ReactNode, ChangeEvent, ComponentProps } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { HeaderCard } from '@kobato/inkling/components/ui/cards/HeaderCard/HeaderCard'
 import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@kobato/inkling/components/ui/MediaUploader', () => ({
   MediaUploader: ({ additionalActions, ...props }: Record<string, unknown>) => (
     <div data-testid="media-uploader" {...props}>
-      {unsafeCast<ReactNode>(additionalActions)}
+      {testFixture<ReactNode>(additionalActions)}
     </div>
   ),
 }))
@@ -158,7 +158,7 @@ const EDITOR_KEYS = [
 function groupProps(flat: FlatHeaderCardProps): ComponentProps<typeof HeaderCard> {
   const pick = (keys: readonly (keyof FlatHeaderCardProps)[]) =>
     Object.fromEntries(keys.filter((key) => key in flat).map((key) => [key, flat[key]]))
-  return unsafeCast<ComponentProps<typeof HeaderCard>>({
+  return testFixture<ComponentProps<typeof HeaderCard>>({
     view: pick(VIEW_KEYS),
     handlers: pick(HANDLER_KEYS),
     upload: pick(UPLOAD_KEYS),

@@ -71,7 +71,6 @@ import {
   commentUpdateOwnInputSchema,
   ownCommentMutationDto,
 } from '@kobato/api/contracts/public/comments'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { accountNotificationsContract } from '@kobato/api/rpc/account/notifications'
@@ -79,6 +78,7 @@ import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
 import { httpMethodOfProcedure } from '@kobato/api/rpc/define-procedure'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
@@ -97,7 +97,7 @@ interface ContractSpec {
 
 const CONTRACT_SPECS: Record<string, ContractSpec> = {
   'account/self': {
-    contract: unsafeCast<Record<string, unknown>>(accountSelfContract),
+    contract: testFixture<Record<string, unknown>>(accountSelfContract),
     routes: {
       profile: { method: 'GET', output: accountProfileOutputSchema },
       sessions: { method: 'GET', output: accountSessionsOutputSchema },
@@ -140,7 +140,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'comments/authed': {
-    contract: unsafeCast<Record<string, unknown>>(commentsAuthedContract),
+    contract: testFixture<Record<string, unknown>>(commentsAuthedContract),
     routes: {
       loadMine: {
         method: 'GET',
@@ -168,7 +168,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   passkey: {
-    contract: unsafeCast<Record<string, unknown>>(passkeyContract),
+    contract: testFixture<Record<string, unknown>>(passkeyContract),
     routes: {
       authBegin: {
         method: 'POST',
@@ -183,7 +183,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   auth: {
-    contract: unsafeCast<Record<string, unknown>>(accountAuthContract),
+    contract: testFixture<Record<string, unknown>>(accountAuthContract),
     routes: {
       status: { method: 'GET', input: authStatusInput, output: authStatusOutputSchema },
       identify: {
@@ -226,7 +226,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   setup: {
-    contract: unsafeCast<Record<string, unknown>>(accountSetupContract),
+    contract: testFixture<Record<string, unknown>>(accountSetupContract),
     routes: {
       status: { method: 'GET', input: setupStatusInput, output: setupStatusOutputSchema },
       verifyToken: {
@@ -265,7 +265,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
 }
 
 function procedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
-  return unsafeCast<Record<string, AnyProcedureContract>>(router)
+  return testFixture<Record<string, AnyProcedureContract>>(router)
 }
 
 function* procedureEntriesOf(
@@ -275,7 +275,7 @@ function* procedureEntriesOf(
 ): Generator<[string, RouteSpec, unknown]> {
   for (const [key, entry] of Object.entries(routes)) {
     if ('routes' in entry) {
-      yield* procedureEntriesOf(unsafeCast<Record<string, unknown>>(contract[key]), entry.routes, `${prefix}${key}.`)
+      yield* procedureEntriesOf(testFixture<Record<string, unknown>>(contract[key]), entry.routes, `${prefix}${key}.`)
     } else {
       yield [`${prefix}${key}`, entry, contract[key]]
     }
@@ -293,7 +293,7 @@ describe('account contract shapes', () => {
   it.each(Object.entries(CONTRACT_SPECS))('%s pins every method and path', (_name, spec) => {
     for (const [name, route, procedure] of procedureEntriesOf(spec.contract, spec.routes)) {
       expect(
-        httpMethodOfProcedure(unsafeCast<{ '~orpc': { meta: import('@orpc/contract').Meta } }>(procedure)),
+        httpMethodOfProcedure(testFixture<{ '~orpc': { meta: import('@orpc/contract').Meta } }>(procedure)),
         `${name} method`,
       ).toBe(route.method)
     }
@@ -301,7 +301,7 @@ describe('account contract shapes', () => {
 
   it.each(Object.entries(CONTRACT_SPECS))('%s composes the contracts schemas by reference', (_name, spec) => {
     for (const [name, route, procedure] of procedureEntriesOf(spec.contract, spec.routes)) {
-      const proc = unsafeCast<{ '~orpc': { inputSchemas?: unknown[]; outputSchemas?: unknown[] } }>(procedure)
+      const proc = testFixture<{ '~orpc': { inputSchemas?: unknown[]; outputSchemas?: unknown[] } }>(procedure)
       if (route.input !== undefined) {
         expect(proc['~orpc'].inputSchemas?.[0], `${name} input`).toBe(route.input)
       } else {
@@ -349,7 +349,7 @@ describe('accountContract composition', () => {
 
 describe('account.setup.uploads routes and payload', () => {
   it('mounts the four tus procedures under /setup/uploads', () => {
-    const uploads = procedures(unsafeCast<Record<string, unknown>>(accountSetupContract.uploads))
+    const uploads = procedures(testFixture<Record<string, unknown>>(accountSetupContract.uploads))
     for (const upload of Object.values(uploads)) {
       expect(httpMethodOfProcedure(upload)).toBe('POST')
     }

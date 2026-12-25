@@ -197,7 +197,7 @@ const githubSearchSchema = z.object({
 function parseGithubUserId(body: ArrayBuffer): number | null {
   try {
     const result = githubSearchSchema.safeParse(JSON.parse(Buffer.from(body).toString('utf8')))
-    return result.success ? result.data.items[0]!.id : null
+    return result.success ? result.data.items[0].id : null
   } catch {
     return null
   }
@@ -354,7 +354,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer)
   let binary = ''
   for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]!)
+    binary += String.fromCharCode(bytes[i])
   }
   return btoa(binary)
 }

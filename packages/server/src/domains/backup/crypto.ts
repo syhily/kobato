@@ -66,7 +66,7 @@ function decryptRecord(key: Buffer, record: Buffer, expectedSeq: number): { plai
   if (length > CHUNK_SIZE || record.length !== RECORD_OVERHEAD + length) {
     throw new BackupDecryptionError('Backup ciphertext record is corrupted')
   }
-  const flags = record[4]!
+  const flags = record[4]
   if (flags !== 0 && flags !== FLAG_FINAL) {
     throw new BackupDecryptionError('Backup ciphertext record is corrupted')
   }
@@ -102,7 +102,7 @@ class ByteAccumulator {
 
   peek(): Buffer {
     if (this.chunks.length === 1) {
-      return this.chunks[0]!
+      return this.chunks[0]
     }
     const whole = Buffer.concat(this.chunks, this.buffered)
     this.chunks = [whole]

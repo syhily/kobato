@@ -1,6 +1,6 @@
 import type { NewMusic } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { describe, expect, it } from 'vitest'
 
@@ -156,19 +156,19 @@ describe('infra/db/operations/music — findMusicByPlayerIds', () => {
 describe('infra/db/operations/music — insertMusic / updateMusic / softDeleteMusic', () => {
   it('inserts and returns the row', async () => {
     const { insertMusic } = await import('@kobato/db/sqlite/operations/content/music')
-    expect(await insertMusic(createMockDb([{ id: 1 }]), unsafeCast<NewMusic>({ playerId: 'p' }))).toEqual({ id: 1 })
+    expect(await insertMusic(createMockDb([{ id: 1 }]), testFixture<NewMusic>({ playerId: 'p' }))).toEqual({ id: 1 })
   })
 
   it('updateMusic returns the row when present', async () => {
     const { updateMusic } = await import('@kobato/db/sqlite/operations/content/music')
-    expect(await updateMusic(createMockDb([{ id: 1 }]), 1, unsafeCast<Partial<NewMusic>>({ name: 'x' }))).toEqual({
+    expect(await updateMusic(createMockDb([{ id: 1 }]), 1, testFixture<Partial<NewMusic>>({ name: 'x' }))).toEqual({
       id: 1,
     })
   })
 
   it('updateMusic returns null when absent', async () => {
     const { updateMusic } = await import('@kobato/db/sqlite/operations/content/music')
-    expect(await updateMusic(createMockDb([]), 1, unsafeCast<Partial<NewMusic>>({ name: 'x' }))).toBeNull()
+    expect(await updateMusic(createMockDb([]), 1, testFixture<Partial<NewMusic>>({ name: 'x' }))).toBeNull()
   })
 
   it('softDeleteMusic returns the row when present', async () => {

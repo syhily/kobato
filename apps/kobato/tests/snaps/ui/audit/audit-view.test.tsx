@@ -1,7 +1,7 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,7 +18,7 @@ import { FilterPill } from '@/ui/design/components/filter-bar/pill'
 const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: unsafeCast<{ pages: { items: AuditLogItemDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
+  data: testFixture<{ pages: { items: AuditLogItemDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: false,
   error: null,
   hasNextPage: false,
@@ -32,7 +32,7 @@ queryMocks.infinite = {
 }
 
 queryMocks.query = {
-  data: unsafeCast<AuditLogActorDto[] | undefined>(undefined),
+  data: testFixture<AuditLogActorDto[] | undefined>(undefined),
   isLoading: false,
   isPending: false,
   isFetching: false,

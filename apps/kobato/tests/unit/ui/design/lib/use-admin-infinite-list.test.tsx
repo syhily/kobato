@@ -4,7 +4,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ReactNode } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
@@ -48,7 +48,7 @@ function makeNamespace<TPage extends { hasMore: boolean; total?: number }>(
       }
     },
   }
-  return unsafeCast<AdminInfiniteListSource<TestInput, TPage>>(namespace)
+  return testFixture<AdminInfiniteListSource<TestInput, TPage>>(namespace)
 }
 
 function makeWrapper(locale: AppLocale = 'zh-CN') {

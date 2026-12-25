@@ -22,7 +22,7 @@ beforeEach(async () => {
 
 function candidateFor(byte: number): string {
   const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789'
-  return alphabet[byte % alphabet.length]!.repeat(16)
+  return alphabet[byte % alphabet.length].repeat(16)
 }
 
 async function seedMusicWithPlayerId(playerId: string): Promise<void> {

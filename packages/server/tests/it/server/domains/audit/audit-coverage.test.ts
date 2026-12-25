@@ -95,8 +95,8 @@ describe('audit/repos/query — listAuditLogs', () => {
     const older = await seedAuditRow({ createdAt: new Date('2026-01-01T00:00:00Z') })
     const newer = await seedAuditRow({ createdAt: new Date('2026-06-01T00:00:00Z') })
     const rows = await listAuditLogs(db, {}, 0, 10)
-    expect(rows[0]!.id).toBe(newer.id)
-    expect(rows[1]!.id).toBe(older.id)
+    expect(rows[0].id).toBe(newer.id)
+    expect(rows[1].id).toBe(older.id)
   })
 
   it('honors the offset', async () => {
@@ -135,7 +135,7 @@ describe('audit/repos/query — fetchAuditLogActors', () => {
     await seedAuditRow({ actorId: alice.id })
     const actors = await fetchAuditLogActors(db)
     expect(actors).toHaveLength(2)
-    expect(actors[0]!.name).toBe('Alice')
+    expect(actors[0].name).toBe('Alice')
   })
 })
 
@@ -181,7 +181,7 @@ describe('audit/services/record — recordAuditEvent', () => {
     expect(result.committed).toBe(1)
     const rows = await db.select().from(auditLog)
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceId).toBe('sid-1')
+    expect(rows[0].resourceId).toBe('sid-1')
   })
 })
 

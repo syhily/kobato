@@ -1,7 +1,7 @@
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { revokeSessionById } from '@kobato/db/sqlite/operations/identity/session'
 import { revokeVerificationsFor } from '@kobato/db/sqlite/operations/identity/verification'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
@@ -360,7 +360,7 @@ describe('auth/service — listSessionsByUser', () => {
 
     const list = await listSessionsByUser(db, u.id)
     expect(list).toHaveLength(1)
-    expect(list[0]!.sid).toBe(liveSid)
+    expect(list[0].sid).toBe(liveSid)
   })
 
   it('does not return sessions that belong to a different user', async () => {
@@ -388,8 +388,8 @@ describe('auth/service — listAllSessions', () => {
 
     const list = await listAllSessions(db)
     expect(list).toHaveLength(1)
-    expect(list[0]!.sid).toBe(sid)
-    expect(list[0]!.userEmail).toBe('all@example.com')
+    expect(list[0].sid).toBe(sid)
+    expect(list[0].userEmail).toBe('all@example.com')
   })
 })
 
@@ -446,7 +446,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
       establishLoginSession(
         db,
         session,
-        unsafeCast<SafeUser>({ ...u, role: null }),
+        testFixture<SafeUser>({ ...u, role: null }),
         new Request('http://localhost/'),
         '1.1.1.1',
       ),
@@ -461,13 +461,13 @@ describe('auth/primitives — establishLoginSession & logout', () => {
     const session = await getRequestSession(db, new Request('http://localhost/'))
     const request = new Request('http://localhost/', { headers: { 'User-Agent': 'vitest' } })
 
-    const result = await establishLoginSession(db, session, unsafeCast<SafeUser>(u), request, '127.0.0.1')
+    const result = await establishLoginSession(db, session, testFixture<SafeUser>(u), request, '127.0.0.1')
     expect(result.sid).toMatch(/^[0-9a-f-]+$/)
     expect(result.setCookie).toContain('__session=')
 
     const rows = await db.select().from(sessionTable).where(eq(sessionTable.id, result.sid))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.userId).toBe(u.id)
+    expect(rows[0].userId).toBe(u.id)
 
     const session2 = await getRequestSession(
       db,
@@ -483,7 +483,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
     const first = await establishLoginSession(
       db,
       session1,
-      unsafeCast<SafeUser>(u),
+      testFixture<SafeUser>(u),
       new Request('http://localhost/'),
       '127.0.0.1',
     )
@@ -492,7 +492,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
     const second = await establishLoginSession(
       db,
       session2,
-      unsafeCast<SafeUser>(u),
+      testFixture<SafeUser>(u),
       new Request('http://localhost/'),
       '127.0.0.1',
       {

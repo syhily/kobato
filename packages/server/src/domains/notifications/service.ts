@@ -202,7 +202,7 @@ export async function listInbox(
         t,
       ),
     ),
-    nextCursor: rows.length > input.limit ? String(page[page.length - 1]!.message.id) : null,
+    nextCursor: rows.length > input.limit ? String(page[page.length - 1].message.id) : null,
   }
 }
 
@@ -243,7 +243,7 @@ export async function getThread(
 ): Promise<ThreadView> {
   const userId = Number(viewer.id)
   const messages = await loadThread(db, threadId)
-  const root = messages[0]!
+  const root = messages[0]
   if (root.recalledAt !== null) {
     throw new DomainError('NOT_FOUND', descriptorFor('notifications.error.messageNotFound'))
   }
@@ -273,7 +273,7 @@ export async function replyToThread(
 ): Promise<{ message: ThreadMessageDto; threadId: number }> {
   const userId = Number(viewer.id)
   const messages = await loadThread(db, input.threadId)
-  const root = messages[0]!
+  const root = messages[0]
   assertParticipant(db, input.threadId, userId)
   if (!canReplyInThread(root, viewer)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('notifications.error.notReplyable'))

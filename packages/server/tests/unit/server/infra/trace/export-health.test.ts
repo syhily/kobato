@@ -86,7 +86,7 @@ describe('observeExporter', () => {
     wrapped.export([{ span: true }], callback)
 
     expect(callback).toHaveBeenCalledOnce()
-    const [result] = callback.mock.calls[0]!
+    const [result] = callback.mock.calls[0]
     expect(result.code).toBe(1)
     expect(result.error).toBeInstanceOf(RangeError)
     expect(lastExportFailure()).toMatchObject({ signal: 'traces', error: 'RangeError' })

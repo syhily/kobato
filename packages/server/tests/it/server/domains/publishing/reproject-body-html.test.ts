@@ -18,11 +18,11 @@ async function seedRevision(overrides: Partial<typeof contentTable.$inferInsert>
     .insert(contentTable)
     .values({ type: 'post', ownerId: 1, revisionNo: 1, status: 'published', body: BODY, ...overrides })
     .returning({ id: contentTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 function contentRow(id: number) {
-  return db.select().from(contentTable).where(eq(contentTable.id, id)).all()[0]!
+  return db.select().from(contentTable).where(eq(contentTable.id, id)).all()[0]
 }
 
 beforeEach(async () => {

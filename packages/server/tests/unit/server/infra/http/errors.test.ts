@@ -6,7 +6,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   DomainError,
   descriptorFor,
@@ -57,19 +57,19 @@ const numericIdSchema = z.string().trim().regex(/^\d+$/, 'numeric id required')
 function windowMinZodIssue(): z.core.$ZodIssue {
   const parsed = signInWindowSchema.safeParse({ signIn: { windowSeconds: 59 } })
   expect(parsed.success).toBe(false)
-  return unsafeCast<z.core.$ZodIssue>(parsed.error!.issues[0]!)
+  return testFixture<z.core.$ZodIssue>(parsed.error!.issues[0])
 }
 
 function zodIssueOf(schema: z.ZodType, input: unknown): z.core.$ZodIssue {
   const parsed = schema.safeParse(input)
   expect(parsed.success).toBe(false)
-  return unsafeCast<z.core.$ZodIssue>(parsed.error!.issues[0]!)
+  return testFixture<z.core.$ZodIssue>(parsed.error!.issues[0])
 }
 
 function zodIssuesOf(schema: z.ZodType, input: unknown): z.core.$ZodIssue[] {
   const parsed = schema.safeParse(input)
   expect(parsed.success).toBe(false)
-  return unsafeCast<z.core.$ZodIssue[]>(parsed.error!.issues)
+  return testFixture<z.core.$ZodIssue[]>(parsed.error!.issues)
 }
 
 describe('server/infra/http/errors — code ⇄ status derivation', () => {
@@ -95,7 +95,7 @@ describe('server/infra/http/errors — code ⇄ status derivation', () => {
 
   function codeForStatusOf(status: number): string {
     return toWireError(
-      new HTTPException(unsafeCast<ContentfulStatusCode>(status), { message: 'x' }),
+      new HTTPException(testFixture<ContentfulStatusCode>(status), { message: 'x' }),
       translator('en-US'),
     ).code
   }
@@ -123,7 +123,7 @@ describe('server/infra/http/errors — isKnownError', () => {
     try {
       nameSchema.parse({})
     } catch (error) {
-      return unsafeCast<z.ZodError>(error)
+      return testFixture<z.ZodError>(error)
     }
     throw new Error('expected a ZodError')
   }
@@ -315,7 +315,7 @@ describe('server/infra/http/errors — Zod issues', () => {
     }
 
     for (const locale of SUPPORTED_LOCALES) {
-      const wire = zodIssuesToWire([windowMinZodIssue()], translator(locale))[0]!
+      const wire = zodIssuesToWire([windowMinZodIssue()], translator(locale))[0]
       expect(wire.message).toBe(expected[locale])
       expect(wire.fallbackMessage).toBe(expected['en-US'])
       expect(wire.messageKey).toBe('admin.settings.rateLimit.error.windowMin')
@@ -343,7 +343,7 @@ describe('server/infra/http/errors — Zod issues', () => {
   })
 
   it('keeps an author-supplied raw Zod message as an English passthrough', () => {
-    const wire = zodIssuesToWire([zodIssueOf(numericIdSchema, 'abc')])[0]!
+    const wire = zodIssuesToWire([zodIssueOf(numericIdSchema, 'abc')])[0]
     expect(wire).toMatchObject({
       messageKey: RAW_MESSAGE_KEY,
       params: { message: 'numeric id required' },
@@ -353,7 +353,7 @@ describe('server/infra/http/errors — Zod issues', () => {
   })
 
   it('merges bounds with a custom params bag, keeping only primitive wire values', () => {
-    const issue = unsafeCast<z.core.$ZodIssue>({
+    const issue = testFixture<z.core.$ZodIssue>({
       code: 'custom',
       message: 'admin.settings.assets.error.s3FieldRequired',
       path: [],
@@ -367,7 +367,7 @@ describe('server/infra/http/errors — Zod issues', () => {
       },
     })
 
-    const wire = zodIssuesToWire([issue])[0]!
+    const wire = zodIssuesToWire([issue])[0]
     expect(wire.params).toEqual({ min: 5, label: 'Bucket', enabled: true, nullable: null })
     expect(wire.fallbackMessage).toContain('Bucket')
   })
@@ -376,7 +376,7 @@ describe('server/infra/http/errors — Zod issues', () => {
     const wires = zodIssuesToWire(zodIssuesOf(nameAndCountSchema, { a: 1, b: 'x' }))
     expect(wires.map((issue) => issue.path)).toEqual([['a'], ['b']])
 
-    expect(zodIssuesToWire([zodIssueOf(trimmedStringSchema, 1)])[0]!.path).toBeUndefined()
+    expect(zodIssuesToWire([zodIssueOf(trimmedStringSchema, 1)])[0].path).toBeUndefined()
   })
 })
 
@@ -420,7 +420,7 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
       'zh-HK': '資源不存在。',
     }
     for (const [locale, message] of Object.entries(expected)) {
-      const wire = toWireError(new DomainError('NOT_FOUND'), translator(unsafeCast<AppLocale>(locale)))
+      const wire = toWireError(new DomainError('NOT_FOUND'), translator(testFixture<AppLocale>(locale)))
       expect(wire.status).toBe(404)
       expect(wire.code).toBe('NOT_FOUND')
       expect(wire.message).toBe(message)
@@ -514,9 +514,9 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
     for (const [locale, message] of Object.entries(expected)) {
       const wire = toWireError(
         new DomainError('BAD_REQUEST', descriptorFor('error.api.invalidInput'), [issue]),
-        translator(unsafeCast<AppLocale>(locale)),
+        translator(testFixture<AppLocale>(locale)),
       )
-      const wireIssue = wire.issues![0]!
+      const wireIssue = wire.issues![0]
       expect(wireIssue.message).toBe(message)
       expect(wireIssue.messageKey).toBe('admin.settings.rateLimit.error.attemptsMax')
       expect(wireIssue.params).toEqual({ max: 1000 })
@@ -525,7 +525,7 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
   })
 
   it('falls back to the issue fallback message for a retired catalog key', () => {
-    const retired = unsafeCast<DomainErrorIssue>({
+    const retired = testFixture<DomainErrorIssue>({
       messageKey: 'retired.catalog.key',
       fallbackMessage: 'Retired English copy.',
       path: ['field'],

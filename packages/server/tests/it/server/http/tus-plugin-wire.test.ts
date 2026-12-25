@@ -12,8 +12,8 @@ import {
   uploadChunkSize,
 } from '@kobato/api/contracts/primitives'
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import {
@@ -77,7 +77,7 @@ async function tusFetch(
   const request = new Request(`http://localhost${path}`, {
     method,
     headers:
-      init.headers === undefined ? undefined : new Headers(unsafeCast<Record<string, string>>({ ...init.headers })),
+      init.headers === undefined ? undefined : new Headers(testFixture<Record<string, string>>({ ...init.headers })),
     ...(init.body === undefined ? {} : { body: init.body, duplex: 'half' }),
     ...(init.signal === undefined ? {} : { signal: init.signal }),
   } satisfies RequestInit & { duplex?: 'half' })
@@ -331,7 +331,7 @@ describe('tus wire — success shapes', () => {
     )
 
     setBlogSettingsBundleForTests(
-      unsafeCast<BlogSettingsBundle>({
+      testFixture<BlogSettingsBundle>({
         ...TEST_BLOG_SETTINGS_BUNDLE,
         limits: { ...limitsDefaults, maxRequestBodySize: MIB },
       }),
@@ -350,7 +350,7 @@ describe('tus wire — request body limit', () => {
     async (limit) => {
       const { app, csrf } = appFor(adminSession())
       setBlogSettingsBundleForTests(
-        unsafeCast<BlogSettingsBundle>({
+        testFixture<BlogSettingsBundle>({
           ...TEST_BLOG_SETTINGS_BUNDLE,
           limits: { ...limitsDefaults, maxRequestBodySize: limit },
         }),
@@ -359,7 +359,7 @@ describe('tus wire — request body limit', () => {
 
       const request = new Request(
         `http://localhost/rpc/tus/admin/${record.id}`,
-        unsafeCast<RequestInit>({
+        testFixture<RequestInit>({
           method: 'PATCH',
           headers: new Headers({
             'Tus-Resumable': TUS_VERSION,
@@ -376,7 +376,7 @@ describe('tus wire — request body limit', () => {
       const res = await app.request(request)
 
       expect(res.status).toBe(413)
-      const body = unsafeCast<{ error: { code: string; descriptor: { messageKey: string } } }>(await res.json())
+      const body = testFixture<{ error: { code: string; descriptor: { messageKey: string } } }>(await res.json())
       expect(body.error.code).toBe('PAYLOAD_TOO_LARGE')
       expect(body.error.descriptor.messageKey).toBe('error.api.payloadTooLarge')
       expect(await stagedDataSize(record.id)).toBe(0)

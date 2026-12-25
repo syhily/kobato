@@ -1,6 +1,6 @@
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/service'
 import { DomainError } from '@kobato/server/infra/http/errors'
@@ -61,7 +61,7 @@ describe('server/domains/settings/services/install-flow', () => {
       const assets = builtRows()[1]?.payload
 
       expect(assets?.asset).toEqual({ host: 'localhost', scheme: 'https' })
-      const storage = unsafeCast<{ enabled: boolean }>(assets?.storage)
+      const storage = testFixture<{ enabled: boolean }>(assets?.storage)
       expect(storage.enabled).toBe(false)
     })
 
@@ -77,7 +77,7 @@ describe('server/domains/settings/services/install-flow', () => {
     })
 
     it('rethrows the shared DomainError when a registry default drifted from its schema', () => {
-      const mutableRegistry = unsafeCast<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
+      const mutableRegistry = testFixture<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
       const original = SECTION_REGISTRY.limits
       mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
       try {

@@ -49,7 +49,7 @@ function createHandlers() {
 
 describe('DragDropHandler', () => {
   let handler: DragDropHandler
-  const originalElementFromPoint = Reflect.get(document, 'elementFromPoint') as typeof document.elementFromPoint
+  const originalElementFromPoint: unknown = Reflect.get(document, 'elementFromPoint')
 
   beforeEach(() => {
     document.body.innerHTML = ''
@@ -58,7 +58,7 @@ describe('DragDropHandler', () => {
   })
 
   afterEach(() => {
-    document.elementFromPoint = originalElementFromPoint
+    Reflect.set(document, 'elementFromPoint', originalElementFromPoint)
     handler.destroy()
     document.body.innerHTML = ''
   })

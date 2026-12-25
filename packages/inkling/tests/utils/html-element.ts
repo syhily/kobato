@@ -1,7 +1,7 @@
 import type { ExportDOMElement } from '@kobato/document/nodes/base/export-dom'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 
 export function htmlElement(element: ExportDOMElement): HTMLElement {
-  return unsafeCast<HTMLElement>(element)
+  return testFixture<HTMLElement>(element)
 }

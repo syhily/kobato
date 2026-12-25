@@ -2,7 +2,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { zodIssueParams, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { isUiMessageId } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
@@ -53,8 +53,8 @@ function realIssues(schema: z.ZodType, input: unknown): z.core.$ZodIssue[] {
 
 function craftedIssue(issue: Record<string, unknown>): z.core.$ZodIssue {
   const raw = { path: ['field'], ...issue }
-  const messageKey = zodMessageIdErrorMap(unsafeCast<ZodRawIssue>(raw))
-  return unsafeCast<z.core.$ZodIssue>({ ...raw, message: messageKey })
+  const messageKey = zodMessageIdErrorMap(testFixture<ZodRawIssue>(raw))
+  return testFixture<z.core.$ZodIssue>({ ...raw, message: messageKey })
 }
 
 function render(issue: z.core.$ZodIssue, locale: AppLocale): string {
@@ -88,7 +88,7 @@ function expectCleanSpacing(text: string, locale: AppLocale, where: string): voi
 const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   [
     'a missing string',
-    () => realIssues(missingNameSchema, {})[0]!,
+    () => realIssues(missingNameSchema, {})[0],
     {
       'en-US': 'This field is required.',
       'zh-CN': '请填写此项。',
@@ -98,7 +98,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a coerced number that is not one',
-    () => realIssues(coercedNumberSchema, 'abc')[0]!,
+    () => realIssues(coercedNumberSchema, 'abc')[0],
     {
       'en-US': 'Invalid input: expected a number, received NaN',
       'zh-CN': '输入无效：应为数字，实际为 NaN',
@@ -108,7 +108,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a non-integer',
-    () => realIssues(integerSchema, 1.5)[0]!,
+    () => realIssues(integerSchema, 1.5)[0],
     {
       'en-US': 'Invalid input: expected an integer, received a number',
       'zh-CN': '输入无效：应为整数，实际为数字',
@@ -118,7 +118,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'an object that received a string',
-    () => realIssues(stringHolderSchema, 'nope')[0]!,
+    () => realIssues(stringHolderSchema, 'nope')[0],
     {
       'en-US': 'Invalid input: expected an object, received a string',
       'zh-CN': '输入无效：应为对象，实际为字符串',
@@ -128,7 +128,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a string field that received a date',
-    () => realIssues(missingNameSchema, { name: new Date(0) })[0]!,
+    () => realIssues(missingNameSchema, { name: new Date(0) })[0],
     {
       'en-US': 'Invalid input: expected a string, received a date',
       'zh-CN': '输入无效：应为字符串，实际为日期',
@@ -138,7 +138,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a symbol field',
-    () => realIssues(symbolSchema, 1)[0]!,
+    () => realIssues(symbolSchema, 1)[0],
     {
       'en-US': 'Invalid input: expected a symbol, received a number',
       'zh-CN': '输入无效：应为符号，实际为数字',
@@ -158,7 +158,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'an integer field that received infinity',
-    () => realIssues(integerSchema, Infinity)[0]!,
+    () => realIssues(integerSchema, Infinity)[0],
     {
       'en-US': 'Invalid input: expected a number, received Infinity',
       'zh-CN': '输入无效：应为数字，实际为 Infinity',
@@ -168,7 +168,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a string over its maximum',
-    () => realIssues(longTitleSchema, 'x'.repeat(121))[0]!,
+    () => realIssues(longTitleSchema, 'x'.repeat(121))[0],
     {
       'en-US': 'A string must have at most 120 characters',
       'zh-CN': '字符串长度最多 120 个字符',
@@ -178,7 +178,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a string under its minimum',
-    () => realIssues(emptyTitleSchema, '')[0]!,
+    () => realIssues(emptyTitleSchema, '')[0],
     {
       'en-US': 'A string must have at least 1 character',
       'zh-CN': '字符串长度至少 1 个字符',
@@ -188,7 +188,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'an array over its maximum',
-    () => realIssues(longListSchema, ['a', 'b', 'c'])[0]!,
+    () => realIssues(longListSchema, ['a', 'b', 'c'])[0],
     {
       'en-US': 'An array must have at most 2 items',
       'zh-CN': '数组最多 2 项',
@@ -198,7 +198,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a set over its size',
-    () => realIssues(sizedSetSchema, new Set(['a', 'b']))[0]!,
+    () => realIssues(sizedSetSchema, new Set(['a', 'b']))[0],
     {
       'en-US': 'A set must have at most 1 item',
       'zh-CN': '集合最多 1 项',
@@ -208,7 +208,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a map under its size',
-    () => realIssues(sizedMapSchema, new Map([['a', 'b']]))[0]!,
+    () => realIssues(sizedMapSchema, new Map([['a', 'b']]))[0],
     {
       'en-US': 'A map must have at least 3 entries',
       'zh-CN': '映射至少 3 个条目',
@@ -228,7 +228,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a number under its minimum',
-    () => realIssues(yearSchema, 1969)[0]!,
+    () => realIssues(yearSchema, 1969)[0],
     {
       'en-US': 'A number must be at least 1970',
       'zh-CN': '数字不能小于 1970',
@@ -238,7 +238,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a number that must be strictly positive',
-    () => realIssues(positiveSchema, 0)[0]!,
+    () => realIssues(positiveSchema, 0)[0],
     {
       'en-US': 'A number must be greater than 0',
       'zh-CN': '数字必须大于 0',
@@ -248,7 +248,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a string of an exact length',
-    () => realIssues(threeCharacterSchema, 'ab')[0]!,
+    () => realIssues(threeCharacterSchema, 'ab')[0],
     {
       'en-US': 'A string must have exactly 3 characters',
       'zh-CN': '字符串长度必须恰好等于 3 个字符',
@@ -278,7 +278,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'an email',
-    () => realIssues(emailSchema, 'nope')[0]!,
+    () => realIssues(emailSchema, 'nope')[0],
     {
       'en-US': 'Invalid email address',
       'zh-CN': '无效的邮箱地址',
@@ -288,7 +288,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a URL',
-    () => realIssues(urlSchema, 'nope')[0]!,
+    () => realIssues(urlSchema, 'nope')[0],
     {
       'en-US': 'Invalid URL',
       'zh-CN': '无效的 URL',
@@ -298,7 +298,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a digest',
-    () => realIssues(digestSchema, 'nope')[0]!,
+    () => realIssues(digestSchema, 'nope')[0],
     {
       'en-US': 'Invalid hash',
       'zh-CN': '无效的哈希值',
@@ -318,7 +318,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a regex',
-    () => realIssues(digitsSchema, 'abc')[0]!,
+    () => realIssues(digitsSchema, 'abc')[0],
     {
       'en-US': 'Invalid string: must match pattern /^\\d+$/',
       'zh-CN': '字符串无效：必须匹配模式 /^\\d+$/',
@@ -328,7 +328,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a required prefix',
-    () => realIssues(prefixedSchema, 'zz')[0]!,
+    () => realIssues(prefixedSchema, 'zz')[0],
     {
       'en-US': 'Invalid string: must start with "ab"',
       'zh-CN': '字符串无效：必须以「ab」开头',
@@ -338,7 +338,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a lowercase check',
-    () => realIssues(lowercaseSchema, 'ABC')[0]!,
+    () => realIssues(lowercaseSchema, 'ABC')[0],
     {
       'en-US': 'Invalid string: must be lowercase',
       'zh-CN': '字符串无效：必须为小写',
@@ -348,7 +348,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'an enum option',
-    () => realIssues(optionSchema, 'c')[0]!,
+    () => realIssues(optionSchema, 'c')[0],
     {
       'en-US': 'Invalid option: expected one of "a"|"b"',
       'zh-CN': '选项无效：应为 "a"|"b" 之一',
@@ -358,7 +358,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a literal',
-    () => realIssues(literalSchema, 'y')[0]!,
+    () => realIssues(literalSchema, 'y')[0],
     {
       'en-US': 'Invalid input: expected "x"',
       'zh-CN': '输入无效：应为 "x"',
@@ -368,7 +368,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'two unrecognized keys',
-    () => realIssues(strictThingSchema, { a: 'x', b: 1, c: 2 })[0]!,
+    () => realIssues(strictThingSchema, { a: 'x', b: 1, c: 2 })[0],
     {
       'en-US': 'Unrecognized keys: "b", "c"',
       'zh-CN': '无法识别的字段："b", "c"',
@@ -378,7 +378,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'one unrecognized key',
-    () => realIssues(strictThingSchema, { a: 'x', b: 1 })[0]!,
+    () => realIssues(strictThingSchema, { a: 'x', b: 1 })[0],
     {
       'en-US': 'Unrecognized key: "b"',
       'zh-CN': '无法识别的字段："b"',
@@ -388,7 +388,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a number off the step',
-    () => realIssues(fifthSchema, 7)[0]!,
+    () => realIssues(fifthSchema, 7)[0],
     {
       'en-US': 'Invalid number: must be a multiple of 5',
       'zh-CN': '数字无效：必须是 5 的倍数',
@@ -398,7 +398,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a bigint off a bigint step',
-    () => realIssues(thirdOfBigSchema, 10n)[0]!,
+    () => realIssues(thirdOfBigSchema, 10n)[0],
     {
       'en-US': 'Invalid number: must be a multiple of 3',
       'zh-CN': '数字无效：必须是 3 的倍数',
@@ -408,7 +408,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'an exclusive union that matched twice',
-    () => realIssues(exclusiveSchema, 'abc')[0]!,
+    () => realIssues(exclusiveSchema, 'abc')[0],
     {
       'en-US': 'Invalid input: more than one option matched',
       'zh-CN': '输入无效：匹配了多个选项',
@@ -418,7 +418,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a union with no match',
-    () => realIssues(numberOrBooleanSchema, 'x')[0]!,
+    () => realIssues(numberOrBooleanSchema, 'x')[0],
     {
       'en-US': 'Invalid input data.',
       'zh-CN': '输入数据无效。',
@@ -428,7 +428,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a discriminated-union tag',
-    () => realIssues(taggedSchema, { t: 'zzz' })[0]!,
+    () => realIssues(taggedSchema, { t: 'zzz' })[0],
     {
       'en-US': "Invalid discriminator value. Expected 'a' | 'b'",
       'zh-CN': "判别字段的值无效，应为 'a' | 'b'",
@@ -438,7 +438,7 @@ const CASES: [string, () => z.core.$ZodIssue, Record<AppLocale, string>][] = [
   ],
   [
     'a record key',
-    () => realIssues(numericRecordSchema, { one: 'x' })[0]!,
+    () => realIssues(numericRecordSchema, { one: 'x' })[0],
     {
       'en-US': 'Invalid key in record',
       'zh-CN': '记录中存在无效的键',
@@ -496,8 +496,8 @@ describe('validation.zod.* — the Zod default copy in every locale', () => {
         expectCleanSpacing(text, locale, `${issue.code} date (${locale})`)
       }
     }
-    expect(render(issues[0]!, 'en-US')).toBe(`A date must be on or after ${stampText('en-US', stamp)}`)
-    expect(render(issues[1]!, 'zh-CN')).toBe(`日期必须早于 ${stampText('zh-CN', stamp)}`)
+    expect(render(issues[0], 'en-US')).toBe(`A date must be on or after ${stampText('en-US', stamp)}`)
+    expect(render(issues[1], 'zh-CN')).toBe(`日期必须早于 ${stampText('zh-CN', stamp)}`)
   })
 
   it('keeps every bound branch grammatical and cleanly spaced', () => {

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   $appendEmptyParagraph,
   MINIMAL_DOCUMENT,
@@ -54,10 +54,10 @@ describe('initial-document', () => {
         root: { children: [], direction: null, format: '', indent: 0, type: 'root', version: 1 },
       })
 
-      const result = unsafeCast<string>(normalizeInitialEditorState(emptyRoot))
+      const result = testFixture<string>(normalizeInitialEditorState(emptyRoot))
 
       expect(result).not.toBe(emptyRoot)
-      const repaired = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(JSON.parse(result)).root
+      const repaired = testFixture<{ root: { children: Record<string, unknown>[] } }>(JSON.parse(result)).root
         .children[0]
       expect(repaired).toEqual(MINIMAL_DOCUMENT_LEGACY_PAYLOAD.root.children[0])
       expect('textFormat' in repaired).toBe(false)
@@ -65,18 +65,18 @@ describe('initial-document', () => {
     })
 
     it('repairs an empty-root serialized object without mutating it', () => {
-      const fixture: unknown = JSON.parse(
+      const parsedFixture: unknown = JSON.parse(
         JSON.stringify({
           root: { children: [], direction: null, format: '', indent: 0, type: 'root', version: 1 },
         }),
       )
-      const serialized = unsafeCast<InklingInitialEditorState>(fixture)
+      const serialized = testFixture<InklingInitialEditorState>(parsedFixture)
 
-      const result = unsafeCast<string>(normalizeInitialEditorState(serialized))
+      const result = testFixture<string>(normalizeInitialEditorState(serialized))
 
-      expect(unsafeCast<{ root: { children: unknown[] } }>(fixture).root.children).toHaveLength(0)
+      expect(testFixture<{ root: { children: unknown[] } }>(parsedFixture).root.children).toHaveLength(0)
       expect(
-        unsafeCast<{ root: { children: Record<string, unknown>[] } }>(JSON.parse(result)).root.children[0],
+        testFixture<{ root: { children: Record<string, unknown>[] } }>(JSON.parse(result)).root.children[0],
       ).toEqual(MINIMAL_DOCUMENT_LEGACY_PAYLOAD.root.children[0])
     })
   })

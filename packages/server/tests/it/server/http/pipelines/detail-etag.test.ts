@@ -90,12 +90,12 @@ async function seedPost(slug: string): Promise<number> {
       firstPublishedAt: new Date('2024-01-01T00:00:00.000Z'),
     })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   const revisions = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
   return postId
 }
 
@@ -109,7 +109,7 @@ async function seedComment(postId: number, content = 'first comment'): Promise<n
     .values({
       type: 'post',
       ownerId: postId,
-      userId: userRows[0]!.id,
+      userId: userRows[0].id,
       content,
       body: 'first comment',
       rid: 0,
@@ -117,7 +117,7 @@ async function seedComment(postId: number, content = 'first comment'): Promise<n
       isPending: false,
     })
     .returning({ id: commentTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function seedPage(slug: string, draftBody?: LexicalEditorState): Promise<number> {
@@ -131,12 +131,12 @@ async function seedPage(slug: string, draftBody?: LexicalEditorState): Promise<n
       firstPublishedAt: new Date('2024-01-01T00:00:00.000Z'),
     })
     .returning({ id: pageTable.id })
-  const pageId = rows[0]!.id
+  const pageId = rows[0].id
   const revisions = await db
     .insert(contentTable)
     .values({ type: 'page', ownerId: pageId, revisionNo: 1, status: 'published', body })
     .returning({ id: contentTable.id })
-  await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+  await db.update(pageTable).set({ publishedRevisionId: revisions[0].id }).where(eq(pageTable.id, pageId))
   if (draftBody !== undefined) {
     await db.insert(contentTable).values({
       type: 'page',
@@ -287,7 +287,7 @@ describe('detail representation ETags', () => {
         .insert(tagTable)
         .values({ name: `tag-${i}`, slug: `tag-${i}` })
         .returning({ id: tagTable.id })
-      await db.insert(postTag).values({ postId, tagId: tagRows[0]!.id })
+      await db.insert(postTag).values({ postId, tagId: tagRows[0].id })
     }
 
     const first = await readPost('etag-post')
@@ -306,7 +306,7 @@ describe('detail representation ETags', () => {
   it('post: sidebar widgets read the request-pinned settings, not the global snapshot', async () => {
     const postId = await seedPost('etag-post')
     const tagRows = await db.insert(tagTable).values({ name: 'pinned', slug: 'pinned' }).returning({ id: tagTable.id })
-    await db.insert(postTag).values({ postId, tagId: tagRows[0]!.id })
+    await db.insert(postTag).values({ postId, tagId: tagRows[0].id })
 
     const pinned = sidebarBundle({ recentPosts: 0, randomTags: 0 })
     const res = await callRpc(
@@ -436,7 +436,7 @@ describe('detail representation ETags', () => {
       .returning({ id: postTable.id })
     await db.insert(contentTable).values({
       type: 'post',
-      ownerId: rows[0]!.id,
+      ownerId: rows[0].id,
       revisionNo: 1,
       status: 'draft',
       body,
@@ -496,7 +496,7 @@ describe('detail representation ETags', () => {
       .insert(contentTable)
       .values({ type: 'page', ownerId: pageId, revisionNo: 2, status: 'published', body: [] })
       .returning({ id: contentTable.id })
-    await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+    await db.update(pageTable).set({ publishedRevisionId: revisions[0].id }).where(eq(pageTable.id, pageId))
     resetRpcCacheStore()
 
     const republished = await readPage('etag-page', { ifNoneMatch: base.etag! })

@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { resBindings, sanitizeReqHeaders } from '@kobato/server/infra/logger/sanitizer'
 import { describe, expect, it } from 'vitest'
 
@@ -90,7 +90,7 @@ describe('resBindings', () => {
     for (const [key, value] of Object.entries(headers)) {
       headersObj.set(key, value)
     }
-    return unsafeCast<Context<{ Variables: { requestId: string } }>>({
+    return testFixture<Context<{ Variables: { requestId: string } }>>({
       res: { status, headers: headersObj },
       var: { requestId: 'req-test-id' },
     })

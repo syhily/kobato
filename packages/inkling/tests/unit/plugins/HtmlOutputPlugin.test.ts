@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $createHorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { HtmlOutputPlugin } from '@kobato/inkling/plugins/HtmlOutputPlugin'
 import { renderInComposer, type ComposerKit, type ComposerRenderedHook } from '@kobato/inkling/tests/utils/composer-kit'
@@ -18,7 +18,7 @@ async function mountHtmlOutput(
 }
 
 function triggerChange(hook: ComposerRenderedHook<ReactElement>): void {
-  unsafeCast<{ props: { onChange: () => void } }>(hook.result.current).props.onChange()
+  testFixture<{ props: { onChange: () => void } }>(hook.result.current).props.onChange()
 }
 
 describe('HtmlOutputPlugin', () => {

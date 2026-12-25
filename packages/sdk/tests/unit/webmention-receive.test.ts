@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createKobatoHono } from '@kobato/sdk/server/create-kobato-hono'
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/client'
@@ -43,7 +43,7 @@ function postWebmention(form: Record<string, string>, init: RequestInit = {}) {
       body: new URLSearchParams(form).toString(),
       ...init,
     },
-    unsafeCast<never>({ incoming: { socket: { remoteAddress: '203.0.113.9' } } }),
+    testFixture<never>({ incoming: { socket: { remoteAddress: '203.0.113.9' } } }),
   )
 }
 
@@ -101,9 +101,9 @@ describe('Webmention receive Hono layer handler', () => {
   it('passes the missing form fields as empty strings for the procedure to judge', async () => {
     const stubbed = stubReceive(() => ({ kind: 'invalid', message: 'x' }))
     await postWebmention({ target: 'https://example.com/posts/wm-target' })
-    expect(stubbed.calls[0]!.input).toEqual({ source: '', target: 'https://example.com/posts/wm-target' })
+    expect(stubbed.calls[0].input).toEqual({ source: '', target: 'https://example.com/posts/wm-target' })
     await postWebmention({})
-    expect(stubbed.calls[1]!.input).toEqual({ source: '', target: '' })
+    expect(stubbed.calls[1].input).toEqual({ source: '', target: '' })
   })
 
   it('answers the captured 410 body when receiving is disabled', async () => {
@@ -198,7 +198,7 @@ describe('Webmention receive Hono layer handler', () => {
         // @ts-expect-error — Node's undici Request requires `duplex` for stream bodies
         duplex: 'half',
       },
-      unsafeCast<never>({ incoming: { socket: { remoteAddress: '203.0.113.9' } } }),
+      testFixture<never>({ incoming: { socket: { remoteAddress: '203.0.113.9' } } }),
     )
     expect(res.status).toBe(413)
     expect(await res.text()).toBe('{"error":{"message":"Payload too large"}}')
@@ -209,7 +209,7 @@ describe('Webmention receive Hono layer handler', () => {
     const stubbed = stubReceive(() => ({ kind: 'accepted' }))
     await postWebmention({ source: 'https://sender.example/a', target: 'https://example.com/posts/x' })
     expect(stubbed.requests).toHaveLength(1)
-    expect(stubbed.requests[0]!.forwardedFor).toBe('203.0.113.9')
+    expect(stubbed.requests[0].forwardedFor).toBe('203.0.113.9')
   })
 
   it('answers 502 Bad Gateway when kobato is unreachable', async () => {
@@ -235,7 +235,7 @@ describe('Webmention receive Hono layer handler', () => {
     const res = await relayApp().request(
       path,
       { method },
-      unsafeCast<never>({
+      testFixture<never>({
         incoming: { socket: { remoteAddress: '203.0.113.9' } },
       }),
     )

@@ -2,8 +2,13 @@ import { cn } from '@kobato/sdk/document/cn'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { MoveDiagonal2Icon } from 'lucide-react'
-import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 const MAX_PREVIEW_DIMENSION = 1600
+
+interface CropHandleVars extends CSSProperties {
+  '--crop-handle-x': string
+  '--crop-handle-y': string
+}
 
 export interface CropRect {
   x: number
@@ -324,6 +329,10 @@ export function ImageEditorCanvas({
     return <p className="text-sm text-muted-foreground">{t('admin.shared.imageEditor.loadingPreview')}</p>
   }
 
+  const cropHandleVars: CropHandleVars = {
+    '--crop-handle-x': `${crop !== null && displayLayout !== null ? ((crop.x + crop.width) / displayLayout.sourceWidth) * 100 : 0}%`,
+    '--crop-handle-y': `${crop !== null && displayLayout !== null ? ((crop.y + crop.height) / displayLayout.sourceHeight) * 100 : 0}%`,
+  }
   return (
     <div className="flex flex-col gap-2">
       <div className="relative max-w-full rounded-xl border bg-black/40">
@@ -343,12 +352,7 @@ export function ImageEditorCanvas({
             className={cn(
               'absolute top-(--crop-handle-y) left-(--crop-handle-x) flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize touch-none items-center justify-center text-white drop-shadow-crop-handle hover:text-white/80',
             )}
-            style={
-              {
-                '--crop-handle-x': `${((crop.x + crop.width) / displayLayout.sourceWidth) * 100}%`,
-                '--crop-handle-y': `${((crop.y + crop.height) / displayLayout.sourceHeight) * 100}%`,
-              } as { [key: `--${string}`]: string }
-            }
+            style={cropHandleVars}
             onPointerDown={(event) => {
               event.stopPropagation()
               beginDrag(event, 'resize')

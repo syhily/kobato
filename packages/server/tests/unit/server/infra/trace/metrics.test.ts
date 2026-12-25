@@ -1,7 +1,7 @@
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { resetTraceFacade, counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
 import {
@@ -97,12 +97,12 @@ describe('trace metrics — closed catalog', () => {
     expect(count).toBeDefined()
     const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.dbOperationCount)
     expect(points).toHaveLength(1)
-    expect(points[0]!.attributes).toEqual({
+    expect(points[0].attributes).toEqual({
       'db.engine': 'sqlite',
       'db.operation': 'select',
       'db.outcome': 'success',
     })
-    expect(points[0]!.attributes).not.toHaveProperty('http.route')
+    expect(points[0].attributes).not.toHaveProperty('http.route')
     expect(metricByName(metrics, 'user.private.metric')).toBeUndefined()
   })
 
@@ -120,14 +120,14 @@ describe('trace metrics — closed catalog', () => {
     const metrics = await reader.collectResourceMetrics()
     const [point] = dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerRequests)
     expect(point).toBeDefined()
-    expect(point!.attributes).toEqual({
+    expect(point.attributes).toEqual({
       'http.request.method': 'GET',
       'http.route': '/posts/:slug',
       'http.response.status_code': 200,
     })
-    expect(point!.attributes).not.toHaveProperty('trace_id')
-    expect(point!.attributes).not.toHaveProperty('span_id')
-    expect(unsafeCast<{ exemplars?: unknown }>(point).exemplars).toBeUndefined()
+    expect(point.attributes).not.toHaveProperty('trace_id')
+    expect(point.attributes).not.toHaveProperty('span_id')
+    expect(testFixture<{ exemplars?: unknown }>(point).exemplars).toBeUndefined()
   })
 
   it('drops non-finite and negative metric values in both the runtime and the facade', async () => {
@@ -145,16 +145,16 @@ describe('trace metrics — closed catalog', () => {
     duration.record(-4, {})
 
     const metrics = await reader.collectResourceMetrics()
-    expect(pointValue(dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerRequests)[0]!)).toBe(1)
-    const durationPoint = dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerDuration)[0]!
+    expect(pointValue(dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerRequests)[0])).toBe(1)
+    const durationPoint = dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerDuration)[0]
     expect(durationPoint.value).toMatchObject({ count: 1, sum: 5 })
   })
 
   it('drops invalid SSR outcomes and cache buckets at the typed helper boundary', async () => {
     await start()
 
-    recordSsrPhase('shell', unsafeCast<never>('bogus'), 5)
-    recordCacheLookup(unsafeCast<never>('not-a-bucket'), 'hit', false)
+    recordSsrPhase('shell', testFixture<never>('bogus'), 5)
+    recordCacheLookup(testFixture<never>('not-a-bucket'), 'hit', false)
 
     const metrics = await reader.collectResourceMetrics()
     expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.ssrShellDuration)).toHaveLength(0)
@@ -171,9 +171,9 @@ describe('trace metrics — closed catalog', () => {
     const ssr = dataPointsOf(metrics, TRACE_METRIC_NAMES.ssrStreamDuration)
     const cache = dataPointsOf(metrics, TRACE_METRIC_NAMES.cacheLookupCount)
     expect(ssr).toHaveLength(1)
-    expect(ssr[0]!.attributes).toEqual({ 'ssr.outcome': 'aborted' })
+    expect(ssr[0].attributes).toEqual({ 'ssr.outcome': 'aborted' })
     expect(cache).toHaveLength(1)
-    expect(cache[0]!.attributes).toEqual({
+    expect(cache[0].attributes).toEqual({
       'cache.bucket': 'feed',
       'cache.result': 'miss',
       'cache.coalesced': true,
@@ -209,7 +209,7 @@ describe('trace metrics — closed catalog', () => {
     recordRumRelayOutcome('upstream_error')
     recordRumRelayOutcome('rate_limited')
     recordRumRelayOutcome('oversized')
-    recordRumRelayOutcome(unsafeCast<never>('gate_closed'))
+    recordRumRelayOutcome(testFixture<never>('gate_closed'))
 
     const metrics = await reader.collectResourceMetrics()
     const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.rumRelayOutcomes)
@@ -242,7 +242,7 @@ describe('trace metrics — closed catalog', () => {
 
     const delay = await waitForEventLoopDelay(reader)
     expect(delay.descriptor.unit).toBe('ms')
-    const point = delay.dataPoints[0]!
+    const point = delay.dataPoints[0]
     expect(typeof point.value).toBe('number')
     expect(Number.isFinite(point.value)).toBe(true)
   })

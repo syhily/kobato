@@ -30,12 +30,12 @@ async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Prom
       ...opts,
     })
     .returning({ id: userTable.id })
-  return rows[0]!.id
+  return rows[0].id
 }
 
 async function userRow(id: number): Promise<typeof userTable.$inferSelect> {
   const rows = await db.select().from(userTable).where(eq(userTable.id, id))
-  return rows[0]!
+  return rows[0]
 }
 
 describe('admin users-crud controller', () => {
@@ -57,7 +57,7 @@ describe('admin users-crud controller', () => {
       await drainRuntimeTasks()
       const auditRows = await db.select().from(auditLog).where(eq(auditLog.action, 'user_updated'))
       expect(auditRows).toHaveLength(1)
-      expect(auditRows[0]!.resourceId).toBe(String(id))
+      expect(auditRows[0].resourceId).toBe(String(id))
     })
 
     it('rejects a javascript: scheme link with a validation error', async () => {

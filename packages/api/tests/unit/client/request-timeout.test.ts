@@ -5,7 +5,7 @@ import {
   requestTimeoutMsForUrl,
 } from '@kobato/api/client/request-timeout'
 import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 const DECLARED_TIMEOUT_PATHS = [
@@ -75,7 +75,7 @@ describe('api/client/request-timeout — boundedUpstreamSignal', () => {
     await flush(50)
     expect(bounded.timedOut).toBe(true)
     expect(bounded.signal.aborted).toBe(true)
-    expect(unsafeCast<Error>(bounded.signal.reason).name).toBe('TimeoutError')
+    expect(testFixture<Error>(bounded.signal.reason).name).toBe('TimeoutError')
   })
 
   it('aborts the composed signal when the outer signal aborts, without flagging a timeout', async () => {

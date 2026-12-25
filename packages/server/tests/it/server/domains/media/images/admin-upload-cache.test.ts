@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { adminActor } from '@kobato/server/tests/utils/session'
@@ -308,7 +308,7 @@ describe('images/services/upload — UploadKind toKeySpec', () => {
     const buf = Buffer.alloc(20)
     await expect(
       upload.uploadImage(db, {
-        kind: unsafeCast<never>({ kind: 'unknown' }),
+        kind: testFixture<never>({ kind: 'unknown' }),
         buffer: buf,
         maxBytes: 1000,
         jpegQuality: 80,

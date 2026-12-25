@@ -1,7 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { Env } from '@kobato/server/http/hono-env'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { createApiApp } from '@kobato/server/http/app'
 import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
@@ -40,7 +40,7 @@ afterAll(async () => {
 })
 
 async function record(input: unknown, clientAddress = '127.0.0.1') {
-  return call(publicAnalyticsRouter.recordDeviceEnv, unsafeCast<never>(input), {
+  return call(publicAnalyticsRouter.recordDeviceEnv, testFixture<never>(input), {
     context: makePublicCtx({ db, clientAddress }),
   })
 }

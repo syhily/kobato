@@ -17,7 +17,7 @@ async function writeSessionWithRawData(
   const sid = crypto.randomUUID()
   const setCookie = await commitSession(db, createSession(sid, {}))
   await db.update(sessionTable).set({ data: rawData }).where(eq(sessionTable.id, sid))
-  return { cookie: setCookie.split(';')[0]!, sid }
+  return { cookie: setCookie.split(';')[0], sid }
 }
 
 function requestWithCookie(cookie: string): Request {
@@ -48,7 +48,7 @@ describe('auth/primitives — resolveSessionContext', () => {
     expect(result.user).toEqual(modernUser)
 
     const [row] = await db.select().from(sessionTable).where(eq(sessionTable.id, sid))
-    expect(row!.lastActiveAt).not.toBeNull()
+    expect(row.lastActiveAt).not.toBeNull()
   })
 
   it('clears an expired session user and marks the context dirty', async () => {

@@ -3,7 +3,7 @@ import type { StandardHandlerHandleResult, StandardHandlerRoutingInterceptorOpti
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   TusUploadHandlerPlugin,
   type TusUploadMount,
@@ -48,7 +48,7 @@ function tusRequest(init: {
   }
   return {
     url: init.path,
-    method: unsafeCast<RoutingRequest['method']>(init.method),
+    method: testFixture<RoutingRequest['method']>(init.method),
     headers,
     resolveBody: async () => init.body,
     signal: new AbortController().signal,
@@ -69,10 +69,10 @@ function harness(
     | ((passed: RoutingOptions | undefined) => Promise<StandardHandlerHandleResult>) = { matched: false },
 ): { run(request: RoutingRequest): Promise<RoutingRun> } {
   const plugin = new TusUploadHandlerPlugin(mounts)
-  const routing = plugin.init({}).routingInterceptors![0]!
+  const routing = plugin.init({}).routingInterceptors![0]
   return {
     async run(request: RoutingRequest): Promise<RoutingRun> {
-      const options = unsafeCast<RoutingOptions>({ prefix: '/rpc', context: unsafeCast<HandlerContext>({}), request })
+      const options = testFixture<RoutingOptions>({ prefix: '/rpc', context: testFixture<HandlerContext>({}), request })
       let nextCalls = 0
       let received: RoutingOptions | undefined
       const next = (passed: RoutingOptions | undefined = options): Promise<StandardHandlerHandleResult> => {
@@ -232,7 +232,7 @@ describe('TusUploadHandlerPlugin — rewrites', () => {
     expect(passed.request.method).toBe('POST')
     expect(passed.request.url).toBe('/rpc/admin/uploads/status')
     expect(await passed.request.resolveBody()).toEqual({ json: { id: ID } })
-    expect(tusRequestBody(unsafeCast<HandlerContext>(passed.context))).toBeUndefined()
+    expect(tusRequestBody(testFixture<HandlerContext>(passed.context))).toBeUndefined()
     expect(result).toMatchObject({
       matched: true,
       response: {
@@ -267,7 +267,7 @@ describe('TusUploadHandlerPlugin — rewrites', () => {
     expect(passed.request.method).toBe('POST')
     expect(passed.request.url).toBe('/rpc/admin/uploads/append')
     expect(await passed.request.resolveBody()).toEqual({ json: { id: ID, offset: 1024 } })
-    expect(tusRequestBody(unsafeCast<HandlerContext>(passed.context))).toBe(stream)
+    expect(tusRequestBody(testFixture<HandlerContext>(passed.context))).toBe(stream)
     expect(result).toMatchObject({
       matched: true,
       response: {

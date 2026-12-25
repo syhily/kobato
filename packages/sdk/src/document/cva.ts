@@ -29,7 +29,7 @@ export type ClassProp =
 export type OmitUndefined<T> = T extends undefined ? never : T
 export type StringToBoolean<T> = T extends 'true' | 'false' ? boolean : T
 
-export type VariantProps<Component extends (...args: any) => any> = Omit<
+export type VariantProps<Component extends (...args: never) => unknown> = Omit<
   OmitUndefined<Parameters<Component>[0]>,
   'class' | 'className'
 >

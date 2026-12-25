@@ -39,9 +39,9 @@ describe('contract: cache-control on derived assets over plain HTTP', () => {
       .returning({ id: postTable.id })
     const [rev] = await db
       .insert(contentTable)
-      .values({ type: 'post', ownerId: row!.id, revisionNo: 1, status: 'published', body: [] })
+      .values({ type: 'post', ownerId: row.id, revisionNo: 1, status: 'published', body: [] })
       .returning({ id: contentTable.id })
-    await db.update(postTable).set({ publishedRevisionId: rev!.id }).where(eq(postTable.id, row!.id))
+    await db.update(postTable).set({ publishedRevisionId: rev.id }).where(eq(postTable.id, row.id))
 
     const hit = await requestResource('/images/og/cache-og.png', { db })
     expect(hit.status).toBe(200)

@@ -37,8 +37,8 @@ describe('lexical/toc', () => {
       maxHeadingLevel: 6,
     })
     expect(toc.map((item) => item.slug)).toEqual(['a', 'c', 'd'])
-    expect(toc[0]!.children.map((item) => item.slug)).toEqual(['b'])
-    expect(toc[1]!.children).toEqual([])
+    expect(toc[0].children.map((item) => item.slug)).toEqual(['b'])
+    expect(toc[1].children).toEqual([])
   })
 
   it('filters by the heading-level bounds before nesting', () => {

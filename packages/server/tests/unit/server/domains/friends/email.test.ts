@@ -1,8 +1,8 @@
 import type { FriendRow } from '@kobato/db/sqlite/types'
 
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
@@ -18,7 +18,7 @@ afterAll(() => {
   sendAdminNotification.mockRestore()
 })
 
-const friend = unsafeCast<FriendRow>({
+const friend = testFixture<FriendRow>({
   website: '小鱼的博客',
   homepage: 'https://blog.example.com',
   description: '记录前端与生活',

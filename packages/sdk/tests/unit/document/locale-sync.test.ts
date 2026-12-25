@@ -32,7 +32,7 @@ describe('lib/locale-sync', () => {
     publishLocaleChange('en-US', createLocaleSyncOrigin())
 
     expect(received).toEqual([{ locale: 'en-US' }])
-    expect(FakeBroadcastChannel.instances[0]!.name).toBe(SETTINGS_LOCALE_CHANNEL)
+    expect(FakeBroadcastChannel.instances[0].name).toBe(SETTINGS_LOCALE_CHANNEL)
     unsubscribe()
   })
 

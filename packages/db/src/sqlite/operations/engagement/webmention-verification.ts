@@ -58,7 +58,7 @@ export async function upsertWebmentionVerificationFailure(
     })
     .where(eq(webmention.id, existing.id))
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 function reverifyCycleWhere() {

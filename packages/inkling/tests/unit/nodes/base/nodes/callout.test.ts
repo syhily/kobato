@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BaseCalloutNode,
   $createBaseCalloutNode,
@@ -494,7 +494,7 @@ describe('BaseCalloutNode', function () {
               <div class="inkling-callout-text">This is a callout</div>
             </div>
           `)
-          const nodes = unsafeCast<BaseCalloutNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseCalloutNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].backgroundColor).toBe('red')
           expect(nodes[0].calloutText).toBe('This is a callout')
@@ -513,7 +513,7 @@ describe('BaseCalloutNode', function () {
               <div class="inkling-callout-text">This is a callout</div>
             </div>
           `)
-          const nodes = unsafeCast<BaseCalloutNode[]>($generateNodesFromDOM(editor, document))
+          const nodes = testFixture<BaseCalloutNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].backgroundColor).toBe('red')
           expect(nodes[0].calloutText).toBe('This is a callout')
@@ -547,7 +547,7 @@ describe('BaseCalloutNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [calloutNode] = unsafeCast<BaseCalloutNode[]>($getRoot().getChildren())
+            const [calloutNode] = testFixture<BaseCalloutNode[]>($getRoot().getChildren())
             expect(calloutNode.calloutText).toBe(dataset.calloutText)
             expect(calloutNode.calloutEmoji).toBe(dataset.calloutEmoji)
             expect(calloutNode.backgroundColor).toBe(dataset.backgroundColor)

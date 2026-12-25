@@ -95,7 +95,7 @@ describe('adminFontsRouter.list', () => {
       hash: seeded.hash,
       storageDriver: 'local',
     })
-    expect(typeof res.fonts[0]!.createdAt).toBe('string')
+    expect(typeof res.fonts[0].createdAt).toBe('string')
   })
 })
 
@@ -127,9 +127,9 @@ describe('adminFontsRouter.delete', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'font_deleted'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('font')
-    expect(rows[0]!.resourceId).toBe(seeded.id)
-    expect(rows[0]!.actorId).toBe(admin)
+    expect(rows[0].resourceType).toBe('font')
+    expect(rows[0].resourceId).toBe(seeded.id)
+    expect(rows[0].actorId).toBe(admin)
   })
 
   it('surfaces CONFLICT to the caller when a slot still references the font', async () => {
@@ -156,8 +156,8 @@ describe('adminFontsRouter.setSlot', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'font_slot_updated'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.resourceType).toBe('font')
-    expect(rows[0]!.resourceId).toBe('post')
+    expect(rows[0].resourceType).toBe('font')
+    expect(rows[0].resourceId).toBe('post')
   })
 })
 
@@ -200,7 +200,7 @@ describe('adminFontsRouter.upload', () => {
     await drainRuntimeTasks()
     const rows = await db.select().from(auditLog).where(eq(auditLog.action, 'font_uploaded'))
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.details).toMatchObject({ familyName: 'Fira Code' })
+    expect(rows[0].details).toMatchObject({ familyName: 'Fira Code' })
   })
 
   it('refuses an author at the role gate before the claim and keeps the upload', async () => {

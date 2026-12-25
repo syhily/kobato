@@ -3,7 +3,7 @@ import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schem
 import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-schema'
 import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { commentStateToMarkdown, markdownToCommentState } from '@kobato/document/headless/comment-markdown'
 import { describe, expect, it } from 'vitest'
 import z from 'zod'
@@ -36,7 +36,7 @@ function collectTypes(state: CommentEditorState): string[] {
 function collectTexts(state: CommentEditorState): string[] {
   const texts: string[] = []
   visitLexicalNodes(state, (node) => {
-    const text = unsafeCast<{ text?: unknown }>(node).text
+    const text = testFixture<{ text?: unknown }>(node).text
     if (typeof text === 'string') {
       texts.push(text)
     }
@@ -55,7 +55,7 @@ function collectLinks(state: CommentEditorState): LinkShape[] {
     if (node.type !== 'link') {
       return
     }
-    links.push({ url: unsafeCast<{ url: string }>(node).url, text: lexicalNodeTextContent(node) })
+    links.push({ url: testFixture<{ url: string }>(node).url, text: lexicalNodeTextContent(node) })
   })
   return links
 }
@@ -125,14 +125,14 @@ describe('comment dialect round-trip', () => {
   it('a fenced code block imports with its language', async () => {
     const state = await markdownToCommentState('```ts\nconst a = 1\n```')
     expect(state.root.children).toHaveLength(1)
-    const block = unsafeCast<{ code: string; language: string }>(state.root.children[0])
+    const block = testFixture<{ code: string; language: string }>(state.root.children[0])
     expect(block.code).toBe('const a = 1')
     expect(block.language).toBe('ts')
   })
 })
 
 describe('commentStateToMarkdown legacy shapes', () => {
-  const LEGACY_COMMENT = unsafeCast<CommentEditorState>({
+  const LEGACY_COMMENT = testFixture<CommentEditorState>({
     root: {
       type: 'root',
       version: 1,

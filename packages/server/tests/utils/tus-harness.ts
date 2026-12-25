@@ -92,11 +92,11 @@ export async function seedAdminSession(
   const setCookie = await commitSession(
     db,
     createSession(crypto.randomUUID(), {
-      user: { id: String(admin!.id), name: 'Admin', email: 'admin@example.com', website: null, role: 'admin' },
+      user: { id: String(admin.id), name: 'Admin', email: 'admin@example.com', website: null, role: 'admin' },
       csrfToken: csrf,
     }),
   )
-  return { cookie: setCookie.split(';')[0]!, csrf, userId: String(admin!.id) }
+  return { cookie: setCookie.split(';')[0], csrf, userId: String(admin.id) }
 }
 
 export interface TusListener {

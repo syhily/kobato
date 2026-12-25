@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { ServerPhase } from '@kobato/server/infra/lifecycle'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   peekRestoreJobPhase,
   resetRestoreMachine,
@@ -50,7 +50,7 @@ describe('/ready endpoint', () => {
   it('returns 200 when phase is running', async () => {
     const res = await app().request('/ready')
     expect(res.status).toBe(200)
-    const body = unsafeCast<{ status: string }>(await res.json())
+    const body = testFixture<{ status: string }>(await res.json())
     expect(body.status).toBe('ok')
   })
 
@@ -61,7 +61,7 @@ describe('/ready endpoint', () => {
 
     const res = await app().request('/ready')
     expect(res.status).toBe(503)
-    const body = unsafeCast<{ status: string; restore: { phase: string } }>(await res.json())
+    const body = testFixture<{ status: string; restore: { phase: string } }>(await res.json())
     expect(body.status).toBe('restarting')
     expect(body.restore.phase).toBe('draining')
   })
@@ -79,7 +79,7 @@ describe('/ready endpoint', () => {
 
     const res = await app().request('/ready')
     expect(res.status).toBe(503)
-    const body = unsafeCast<{ status: string; restore: { phase: string; error?: string } }>(await res.json())
+    const body = testFixture<{ status: string; restore: { phase: string; error?: string } }>(await res.json())
     expect(body.restore.phase).toBe('failed')
     expect(body.restore.error).toBe('restore exited with code 1')
   })
@@ -92,7 +92,7 @@ describe('/ready endpoint', () => {
     gated.use('*', async (c, next) => {
       c.set(
         'requestContext',
-        unsafeCast<Env['Variables']['requestContext']>({
+        testFixture<Env['Variables']['requestContext']>({
           url: new URL(c.req.url),
           db,
         }),

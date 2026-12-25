@@ -42,7 +42,7 @@ describe('update/release fetchLatestRelease', () => {
     const release = await fetchLatestRelease()
 
     expect(fetchMock).toHaveBeenCalledOnce()
-    expect(assertString(fetchMock.mock.calls[0]![0])).toBe('https://api.github.com/repos/syhily/kobato/releases/latest')
+    expect(assertString(fetchMock.mock.calls[0][0])).toBe('https://api.github.com/repos/syhily/kobato/releases/latest')
     expect(release).toEqual({
       tagName: 'v9.0.0',
       htmlUrl: 'https://github.com/syhily/kobato/releases/tag/v9.0.0',
@@ -81,7 +81,7 @@ describe('update/release fetchLatestRelease', () => {
 
     const release = await fetchLatestRelease()
 
-    expect(assertString(fetchMock.mock.calls[0]![0])).toBe('https://mirror.example/feed.json')
+    expect(assertString(fetchMock.mock.calls[0][0])).toBe('https://mirror.example/feed.json')
     expect(release).toMatchObject({
       tagName: 'v9.0.1',
       assetsBaseUrl: 'https://mirror.example/releases/download/v9.0.1',

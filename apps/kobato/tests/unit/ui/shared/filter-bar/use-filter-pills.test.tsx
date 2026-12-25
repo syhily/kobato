@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
@@ -24,7 +24,7 @@ let searchPagesAnswer: (input: SearchInput) => unknown
 beforeEach(() => {
   searchPagesAnswer = () => ({ pages: [] })
   seam = installStubKobato({
-    'admin.comments.searchPages': (input) => searchPagesAnswer(unsafeCast<SearchInput>(input)),
+    'admin.comments.searchPages': (input) => searchPagesAnswer(testFixture<SearchInput>(input)),
     'admin.comments.searchAuthors': () => ({ authors: [] }),
   })
 })

@@ -17,7 +17,7 @@ async function seedPage(overrides: Partial<typeof pageMetaTable.$inferInsert> = 
       ...overrides,
     })
     .returning()
-  return rows[0]!
+  return rows[0]
 }
 
 beforeEach(async () => {

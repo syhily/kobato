@@ -1,7 +1,7 @@
 import type { ExportTarget } from '@tests/arch/repo-graph'
 import type { ImportOccurrence } from '@tests/arch/repo-imports'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readRaw } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
@@ -114,7 +114,7 @@ function conditionTargets(target: ExportTarget, conditions: readonly string[]): 
   if (isExportRecord(target)) {
     for (const condition of conditions) {
       if (condition in target) {
-        return conditionTargets(target[condition]!, conditions)
+        return conditionTargets(target[condition], conditions)
       }
     }
     return []
@@ -157,7 +157,7 @@ function pathRows(directory: string): readonly PathRow[] | null {
   const config = join(directory, 'tsconfig.json')
   let rows: readonly PathRow[] | null = null
   if (isFile(config)) {
-    const parsed = unsafeCast<{
+    const parsed = testFixture<{
       compilerOptions?: { paths?: Record<string, string[]> }
     }>(JSON.parse(readFileSync(config, 'utf8')))
     rows = Object.entries(parsed.compilerOptions?.paths ?? {}).map(([alias, targets]) => {
@@ -283,7 +283,7 @@ export function importClosure(entries: readonly string[], options: ImportClosure
   const reached = new Map<string, string>()
   const queue = [...entries]
   for (let i = 0; i < queue.length; i += 1) {
-    const file = queue[i]!
+    const file = queue[i]
     if (reached.has(file)) {
       continue
     }

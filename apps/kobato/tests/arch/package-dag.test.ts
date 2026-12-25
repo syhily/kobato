@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { MONOREPO_WALK_IGNORE_DIRS, expectLivePaths, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel, DEPENDENCY_KINDS } from '@tests/arch/repo-graph'
@@ -104,7 +104,7 @@ describe('package DAG', () => {
   it('every package declares only DAG-allowed @kobato/* dependencies', () => {
     const offenders: string[] = []
     for (const pkg of model.packages) {
-      const allowed = ALLOWED_DECLARED_INTERNAL_DEPS[pkg.name]!
+      const allowed = ALLOWED_DECLARED_INTERNAL_DEPS[pkg.name]
       for (const dep of model.internalDependencies(pkg.name)) {
         if (dep === pkg.name) {
           offenders.push(`${pkg.dir}/package.json declares itself`)
@@ -162,7 +162,7 @@ describe('package DAG', () => {
     const srcTrees = model.packages.filter((pkg) => model.hasSourceTree(pkg))
 
     for (const pkg of srcTrees) {
-      const allowedTargets = SRC_TARGETS[pkg.name]!
+      const allowedTargets = SRC_TARGETS[pkg.name]
       const declared = new Set([...model.internalDependencies(pkg.name), pkg.name])
       for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
         for (const specifier of specifiersOf(file)) {
@@ -528,7 +528,7 @@ describe('package DAG', () => {
     const exceptionFiles = new Set(SRC_IMPORT_EXCEPTIONS.map((entry) => entry.file))
     const strays: string[] = []
     for (const pkg of model.packages.filter((p) => model.hasSourceTree(p))) {
-      const allowedTargets = SRC_TARGETS[pkg.name]!
+      const allowedTargets = SRC_TARGETS[pkg.name]
       for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
         if (exceptionFiles.has(file)) {
           continue
@@ -579,7 +579,7 @@ describe('package DAG', () => {
       .sort()
     expect(pathOwners).toEqual(Object.keys(expected).sort())
     for (const [file, paths] of Object.entries(expected)) {
-      const parsed = unsafeCast<{ compilerOptions: { paths: Record<string, readonly string[]> } }>(
+      const parsed = testFixture<{ compilerOptions: { paths: Record<string, readonly string[]> } }>(
         JSON.parse(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')),
       )
       expect(parsed.compilerOptions.paths, file).toEqual(paths)
@@ -671,7 +671,7 @@ describe('package DAG', () => {
             typeof target,
             `${pkg.name} ${key}: plain Node loads this package, so the target carries its extension`,
           ).toBe('string')
-          expect(unsafeCast<string>(target), `${pkg.name} ${key}`).toMatch(/\.[a-z]+$/)
+          expect(testFixture<string>(target), `${pkg.name} ${key}`).toMatch(/\.[a-z]+$/)
           continue
         }
         const rest =

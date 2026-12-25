@@ -58,7 +58,7 @@ export function streamOf(chunks: Uint8Array[]): ReadableStream<Uint8Array> {
   return new ReadableStream<Uint8Array>({
     pull(controller) {
       if (index < chunks.length) {
-        controller.enqueue(chunks[index]!)
+        controller.enqueue(chunks[index])
         index += 1
         return
       }

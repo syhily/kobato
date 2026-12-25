@@ -12,7 +12,7 @@ beforeEach(async () => {
 
 async function seedCategory(name: string, slug: string): Promise<typeof category.$inferSelect> {
   const rows = await db.insert(category).values({ name, slug, cover: '', description: '', sortOrder: 0 }).returning()
-  return rows[0]!
+  return rows[0]
 }
 
 describe('server/domains/taxonomies/categories/query — findCategoryBySlug', () => {

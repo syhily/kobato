@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
@@ -42,7 +42,7 @@ function telemetryViolationsIn(occurrences: readonly ImportOccurrence[], rel: st
 
 function collectTelemetryViolations(filePaths: readonly string[]): string[] {
   return filePaths
-    .filter((rel) => !unsafeCast<readonly string[]>(APPROVED_SDK_ENTRIES).includes(rel))
+    .filter((rel) => !testFixture<readonly string[]>(APPROVED_SDK_ENTRIES).includes(rel))
     .flatMap((rel) => telemetryViolationsIn(importsOf(rel), rel))
     .sort()
 }

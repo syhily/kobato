@@ -1,5 +1,5 @@
 import { kobatoInklingLabelsEnUS } from '@kobato/api/floor/i18n/inkling-labels/en-US'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { DEFAULT_LABELS, type InklingLabels } from '@kobato/inkling/labels/inkling-labels'
 import { describe, expect, it } from 'vitest'
 
@@ -20,7 +20,7 @@ describe('i18n/inkling-labels — built-in parity', () => {
       if ((HOST_MENU_KEYS as readonly string[]).includes(key)) {
         continue
       }
-      expect(EN_LABELS[key]).toBe(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(key)])
+      expect(EN_LABELS[key]).toBe(DEFAULT_LABELS[testFixture<keyof InklingLabels>(key)])
     }
   })
 })

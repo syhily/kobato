@@ -107,10 +107,10 @@ describe('analytics/realtime — queryRealtimeTail', () => {
     const since = ts('2026-01-15T10:55:00Z')
     const result = await queryRealtimeTail(handle.reader, since, 10)
     expect(result.length).toBeGreaterThanOrEqual(2)
-    expect(result[0]!.path).toBe('/p2')
-    expect(result[0]!.ts).toMatch(/^\d{4}-/)
-    expect(result[1]!.country).toBe('US')
-    expect(result[0]!.country).toBeNull()
+    expect(result[0].path).toBe('/p2')
+    expect(result[0].ts).toMatch(/^\d{4}-/)
+    expect(result[1].country).toBe('US')
+    expect(result[0].country).toBeNull()
   })
 
   it('returns an empty array when no rows match', async () => {

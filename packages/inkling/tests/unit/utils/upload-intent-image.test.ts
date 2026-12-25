@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ImageNode, $createImageNode, type ImageNodeInstance as ImageNodeType } from '@kobato/document/nodes/ImageNode'
 import { imageUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -9,7 +9,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedF
 const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 const getImageDimensionsSpy = vi
   .spyOn(ink_utils_get_image_dimensions, 'getImageDimensions')
-  .mockImplementation(unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()))
+  .mockImplementation(testFixture<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()))
 const getImageDimensions = getImageDimensionsSpy
 
 afterAll(() => {
@@ -55,7 +55,7 @@ describe('imageUploadIntent', () => {
     expect(revokeObjectURLSpy).toHaveBeenCalledExactlyOnceWith('blob://image-preview')
 
     editor.getEditorState().read(() => {
-      const imageNode = unsafeCast<ImageNodeType | null>($getNodeByKey(nodeKey))
+      const imageNode = testFixture<ImageNodeType | null>($getNodeByKey(nodeKey))
       expect(imageNode).not.toBeNull()
       expect(imageNode!.src).toBe('https://example.com/image.png')
       expect(imageNode!.previewSrc).toBeNull()

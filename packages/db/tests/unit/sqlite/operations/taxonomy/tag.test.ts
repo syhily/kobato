@@ -1,6 +1,6 @@
 import type { NewTag } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { describe, expect, it } from 'vitest'
 
@@ -111,19 +111,21 @@ describe('infra/db/operations/tag — single-row lookups', () => {
 describe('infra/db/operations/tag — insertTag / updateTag / deleteTag', () => {
   it('inserts and returns the row', async () => {
     const { insertTag } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await insertTag(createMockDb([{ id: 1 }]), unsafeCast<NewTag>({ name: 'react', slug: 'react' }))).toEqual({
+    expect(await insertTag(createMockDb([{ id: 1 }]), testFixture<NewTag>({ name: 'react', slug: 'react' }))).toEqual({
       id: 1,
     })
   })
 
   it('updateTag returns the row when present', async () => {
     const { updateTag } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await updateTag(createMockDb([{ id: 1 }]), 1, unsafeCast<Partial<NewTag>>({ name: 'x' }))).toEqual({ id: 1 })
+    expect(await updateTag(createMockDb([{ id: 1 }]), 1, testFixture<Partial<NewTag>>({ name: 'x' }))).toEqual({
+      id: 1,
+    })
   })
 
   it('updateTag returns null when absent', async () => {
     const { updateTag } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await updateTag(createMockDb([]), 1, unsafeCast<Partial<NewTag>>({ name: 'x' }))).toBeNull()
+    expect(await updateTag(createMockDb([]), 1, testFixture<Partial<NewTag>>({ name: 'x' }))).toBeNull()
   })
 
   it('deleteTag returns true when a row was deleted', async () => {

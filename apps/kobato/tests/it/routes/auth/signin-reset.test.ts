@@ -1,6 +1,6 @@
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
@@ -62,7 +62,7 @@ async function seedUser(overrides: Record<string, unknown> = {}) {
       ...overrides,
     })
     .returning()
-  return inserted!
+  return inserted
 }
 
 async function callResetAction(body: Record<string, string>): Promise<unknown> {
@@ -74,7 +74,7 @@ async function callResetAction(body: Record<string, string>): Promise<unknown> {
     body: new URLSearchParams({ ...body, csrf_token: CSRF_TOKEN }).toString(),
   })
   try {
-    return await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request }))
+    return await clientAction(testFixture<Parameters<typeof clientAction>[0]>({ request }))
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -84,11 +84,11 @@ async function callResetAction(body: Record<string, string>): Promise<unknown> {
 }
 
 async function readActionData<T>(promise: Promise<unknown>): Promise<T> {
-  const result = unsafeCast<{ data: T } | T>(await promise)
-  if (result !== null && typeof result === 'object' && 'data' in unsafeCast<object>(result)) {
-    return unsafeCast<{ data: T }>(result).data
+  const result = testFixture<{ data: T } | T>(await promise)
+  if (result !== null && typeof result === 'object' && 'data' in testFixture<object>(result)) {
+    return testFixture<{ data: T }>(result).data
   }
-  return unsafeCast<T>(result)
+  return testFixture<T>(result)
 }
 
 describe('routes/signin — password-reset session-revocation (real db + tokens)', () => {
@@ -124,12 +124,12 @@ describe('routes/signin — password-reset session-revocation (real db + tokens)
 
     const sessions = await db.select().from(sessionTable)
     expect(sessions).toHaveLength(1)
-    expect(sessions[0]!.userId).toBe(admin.id)
-    expect(['old-sid-1', 'old-sid-2']).not.toContain(sessions[0]!.id)
+    expect(sessions[0].userId).toBe(admin.id)
+    expect(['old-sid-1', 'old-sid-2']).not.toContain(sessions[0].id)
 
     const [row] = await db.select().from(user).where(eq(user.id, admin.id))
-    expect(await bcrypt.compare('LongEnough1', row!.password)).toBe(true)
-    expect(row!.loginMethod).toBe('password')
+    expect(await bcrypt.compare('LongEnough1', row.password)).toBe(true)
+    expect(row.loginMethod).toBe('password')
     expect(await db.select().from(passkeyCredential).where(eq(passkeyCredential.userId, admin.id))).toHaveLength(0)
     const tokens = await db
       .select()
@@ -140,10 +140,10 @@ describe('routes/signin — password-reset session-revocation (real db + tokens)
     await drainRuntimeTasks()
     const completes = await db.select().from(auditLog).where(eq(auditLog.action, 'password_reset_complete'))
     expect(completes).toHaveLength(1)
-    expect(completes[0]!.resourceId).toBe(String(admin.id))
+    expect(completes[0].resourceId).toBe(String(admin.id))
     const logins = await db.select().from(auditLog).where(eq(auditLog.action, 'login'))
     expect(logins).toHaveLength(1)
-    expect(logins[0]!.resourceId).toBe(sessions[0]!.id)
-    expect(logins[0]!.details).toMatchObject({ method: 'credential_rotation' })
+    expect(logins[0].resourceId).toBe(sessions[0].id)
+    expect(logins[0].details).toMatchObject({ method: 'credential_rotation' })
   })
 })

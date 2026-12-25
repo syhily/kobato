@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   resetTraceFacade,
   activeTraceIds,
@@ -80,7 +80,7 @@ function scriptedDelegate(runInSpan: (span: Span, fn: () => unknown) => unknown)
     state,
     delegate: {
       startSpan: () => span,
-      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(runInSpan),
+      runInSpan: testFixture<TraceDelegate['runInSpan']>(runInSpan),
       activeTraceIds: () => null,
     },
   }
@@ -639,7 +639,7 @@ describe('trace facade — manual span lifecycle', () => {
 describe('trace facade — manual runInSpan async isolation', () => {
   it('returns the application result when the delegate rejects after the async callback settles', async () => {
     const { delegate, state } = recordingDelegate({
-      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(async <T>(_span: Span, fn: () => T): Promise<T> => {
+      runInSpan: testFixture<TraceDelegate['runInSpan']>(async <T>(_span: Span, fn: () => T): Promise<T> => {
         await fn()
         throw new Error('telemetry cleanup failure')
       }),
@@ -660,7 +660,7 @@ describe('trace facade — manual runInSpan async isolation', () => {
   it('preserves the application error when the delegate rejects with a different error', async () => {
     const applicationError = new Error('application failure')
     const { delegate, state } = recordingDelegate({
-      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(async <T>(_span: Span, fn: () => T): Promise<T> => {
+      runInSpan: testFixture<TraceDelegate['runInSpan']>(async <T>(_span: Span, fn: () => T): Promise<T> => {
         try {
           return await fn()
         } catch {
@@ -681,7 +681,7 @@ describe('trace facade — manual runInSpan async isolation', () => {
 
   it('runs the callback exactly once when the delegate async rejects before invoking it', async () => {
     const { delegate, state } = recordingDelegate({
-      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(async <T>(_span: Span, _fn: () => T): Promise<T> => {
+      runInSpan: testFixture<TraceDelegate['runInSpan']>(async <T>(_span: Span, _fn: () => T): Promise<T> => {
         throw new Error('context failure')
       }),
     })
@@ -696,7 +696,7 @@ describe('trace facade — manual runInSpan async isolation', () => {
 
   it('runs the callback exactly once when the delegate returns a thenable without invoking it', async () => {
     const { delegate, state } = recordingDelegate({
-      runInSpan: <T>(_span: Span, _fn: () => T): T => unsafeCast<T>(Promise.resolve('delegate value')),
+      runInSpan: <T>(_span: Span, _fn: () => T): T => testFixture<T>(Promise.resolve('delegate value')),
     })
     installTraceDelegate(delegate)
     const span = startSpan('manual.async.skipped')
@@ -727,7 +727,7 @@ describe('trace facade — manual runInSpan async isolation', () => {
     const { delegate, state } = recordingDelegate({
       runInSpan: <T>(_span: Span, fn: () => T): T => {
         fn()
-        return unsafeCast<T>(undefined)
+        return testFixture<T>(undefined)
       },
     })
     installTraceDelegate(delegate)

@@ -3,7 +3,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { PRE_INSTALL_TIME_ZONE, resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -49,7 +49,7 @@ function makeApiApp() {
   const rc = makeRequestContext({ db, session: makeSession({ csrfToken: CSRF }) })
   const app = new Hono<Env>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', unsafeCast<Env['Variables']['requestContext']>(rc))
+    c.set('requestContext', testFixture<Env['Variables']['requestContext']>(rc))
     await next()
   })
   app.route('/', createApiApp())
@@ -70,7 +70,7 @@ async function coldBootstrap(): Promise<BootstrapPayload> {
     body: '{}',
   })
   expect(response.status).toBe(200)
-  const body = unsafeCast<{ json: BootstrapPayload }>(await response.json())
+  const body = testFixture<{ json: BootstrapPayload }>(await response.json())
   return body.json
 }
 
@@ -93,7 +93,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
     })
 
     expect(response.status).toBe(200)
-    const json = unsafeCast<{
+    const json = testFixture<{
       json: { i18n: { locale: string; messages: Record<string, string> }; blogSettings: unknown }
     }>(await response.json())
     expect(json.json.i18n.locale).toBe('zh-TW')
@@ -118,7 +118,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
       body: '{}',
     })
 
-    const json = unsafeCast<{ json: { i18n: { locale: string; messages: Record<string, string> } } }>(
+    const json = testFixture<{ json: { i18n: { locale: string; messages: Record<string, string> } } }>(
       await response.json(),
     )
     expect(json.json.i18n.locale).toBe('zh-CN')
@@ -153,7 +153,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
     })
 
     expect(response.status).toBe(413)
-    const json = unsafeCast<{ error: { message: string } }>(await response.json())
+    const json = testFixture<{ error: { message: string } }>(await response.json())
     expect(json.error.message).toBe('請求內容過大')
   })
 
@@ -170,7 +170,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
     })
 
     expect(response.status).toBe(403)
-    const json = unsafeCast<{ json: { code: string; message: string } }>(await response.json())
+    const json = testFixture<{ json: { code: string; message: string } }>(await response.json())
     expect(json.json.code).toBe('FORBIDDEN')
     expect(json.json.message).toBe('安全驗證失敗，請重新整理頁面後再試。')
     expect(getBlogSettingsBundleSync()).not.toBeNull()

@@ -9,5 +9,5 @@ export const EMPTY_STATE_LINE_IDS: ReadonlyArray<UiMessageId> = [
 ]
 
 export function pickEmptyStateLineId(): UiMessageId {
-  return EMPTY_STATE_LINE_IDS[Math.floor(Math.random() * EMPTY_STATE_LINE_IDS.length)] ?? EMPTY_STATE_LINE_IDS[0]!
+  return EMPTY_STATE_LINE_IDS[Math.floor(Math.random() * EMPTY_STATE_LINE_IDS.length)] ?? EMPTY_STATE_LINE_IDS[0]
 }

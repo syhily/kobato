@@ -45,7 +45,7 @@ async function seedPost(opts: {
       categoryId: opts.categoryId ?? null,
     })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   const bodyText = `body of ${opts.slug}`
   const revisions = await db
     .insert(contentTable)
@@ -60,7 +60,7 @@ async function seedPost(opts: {
       bodyHtmlFeed: `<p>${bodyText}</p>`,
     })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
   return postId
 }
 
@@ -94,7 +94,7 @@ describe('selectFeedPosts — feed-channel visibility policy', () => {
 describe('selectFeedPosts — category/tag scoping', () => {
   it('filters by the resolved category', async () => {
     const awaited1 = await db.insert(categoryTable).values({ name: 'Tech', slug: 'tech', cover: '' }).returning()
-    const tech = awaited1[0]!
+    const tech = awaited1[0]
     await seedPost({ slug: 'in-tech', categoryId: tech.id })
     await seedPost({ slug: 'elsewhere' })
 
@@ -113,7 +113,7 @@ describe('selectFeedPosts — category/tag scoping', () => {
 
   it('filters by the resolved tag', async () => {
     const awaited2 = await db.insert(tagTable).values({ name: 'React', slug: 'react' }).returning()
-    const react = awaited2[0]!
+    const react = awaited2[0]
     const tagged = await seedPost({ slug: 'tagged' })
     await db.insert(postTag).values({ postId: tagged, tagId: react.id })
     await seedPost({ slug: 'untagged' })
@@ -133,7 +133,7 @@ describe('selectFeedPosts — category/tag scoping', () => {
 
   it('lets the category scope win when both are given', async () => {
     const awaited3 = await db.insert(categoryTable).values({ name: 'Tech', slug: 'tech', cover: '' }).returning()
-    const tech = awaited3[0]!
+    const tech = awaited3[0]
     await db.insert(tagTable).values({ name: 'React', slug: 'react' })
     await seedPost({ slug: 'in-tech', categoryId: tech.id })
     await seedPost({ slug: 'elsewhere' })

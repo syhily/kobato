@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { get } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
@@ -40,7 +40,7 @@ describe('update/release — fetchLatestRelease cache', () => {
 
   beforeEach(async () => {
     mockFetch.reset()
-    globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+    globalThis.fetch = testFixture<typeof globalThis.fetch>(mockFetch.fetch)
     await clearAllTables(db)
   })
 

@@ -1,7 +1,7 @@
 import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
 
 import { PRESET_KEYS, computeDateRange } from '@kobato/api/floor/utils/date-range'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { renderHook } from '@tests/utils/hook'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -28,7 +28,7 @@ function withParams(init: string | Record<string, string>) {
 }
 
 function applyUpdater(call = 0, prev: URLSearchParams = new URLSearchParams()): URLSearchParams {
-  const [updater] = mock.setSearchParams.mock.calls[call]!
+  const [updater] = mock.setSearchParams.mock.calls[call]
   return updater(prev)
 }
 
@@ -125,9 +125,9 @@ describe('ui/admin/analytics/useAnalyticsState', () => {
 
   it('setPreset writes the preset and clears the explicit range', () => {
     const { setPreset } = renderHook(() => useAnalyticsState())
-    setPreset(unsafeCast<PresetKey>('last-30d'))
+    setPreset(testFixture<PresetKey>('last-30d'))
     expect(mock.setSearchParams).toHaveBeenCalledTimes(1)
-    const [, options] = mock.setSearchParams.mock.calls[0]!
+    const [, options] = mock.setSearchParams.mock.calls[0]
     expect(options).toEqual({ replace: true })
     const next = applyUpdater(0, new URLSearchParams({ startAt: '1000', endAt: '2000' }))
     expect(next.get('preset')).toBe('last-30d')

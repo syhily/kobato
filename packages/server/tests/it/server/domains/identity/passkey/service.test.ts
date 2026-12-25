@@ -1,8 +1,8 @@
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -62,7 +62,7 @@ async function seedUser(overrides: Record<string, unknown> = {}): Promise<number
       ...overrides,
     })
     .returning({ id: user.id })
-  return inserted!.id
+  return inserted.id
 }
 
 beforeEach(async () => {
@@ -82,7 +82,7 @@ describe('passkey — registration round-trip', () => {
       .then((r) => r[0])
 
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge: 'reg-challenge-1',
         rp: { name: 'Test', id: 'example.com' },
       }),
@@ -97,9 +97,9 @@ describe('passkey — registration round-trip', () => {
       .from(oneTimeToken)
       .where(eq(oneTimeToken.key, 'passkey:reg-challenge:reg-challenge-1'))
     expect(tokens).toHaveLength(1)
-    expect(tokens[0]!.payload).toEqual({ userId: String(userId), deviceName: null })
-    expect(tokens[0]!.expiresAt.getTime()).toBeGreaterThan(Date.now() + 290_000)
-    expect(tokens[0]!.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 300_000)
+    expect(tokens[0].payload).toEqual({ userId: String(userId), deviceName: null })
+    expect(tokens[0].expiresAt.getTime()).toBeGreaterThan(Date.now() + 290_000)
+    expect(tokens[0].expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 300_000)
   })
 
   it('passes excludeCredentials with the stored transports', async () => {
@@ -119,7 +119,7 @@ describe('passkey — registration round-trip', () => {
     })
 
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge: 'reg-challenge-exclude',
         rp: { name: 'Test', id: 'example.com' },
       }),
@@ -128,7 +128,7 @@ describe('passkey — registration round-trip', () => {
     await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     expect(swaMocks.generateRegistrationOptions).toHaveBeenCalledOnce()
-    const callArg = swaMocks.generateRegistrationOptions.mock.calls[0]![0]
+    const callArg = swaMocks.generateRegistrationOptions.mock.calls[0][0]
     expect(callArg.excludeCredentials).toEqual([{ id: 'cred-existing', transports: ['internal'] }])
   })
 
@@ -142,7 +142,7 @@ describe('passkey — registration round-trip', () => {
       .then((r) => r[0])
 
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge: 'reg-challenge-2',
         rp: { name: 'Test', id: 'example.com' },
       }),
@@ -151,7 +151,7 @@ describe('passkey — registration round-trip', () => {
     await passkeyService.generateRegistrationOptions(db, dbUser, 'My Phone', getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
         verified: true,
         registrationInfo: {
           credential: {
@@ -206,7 +206,7 @@ describe('passkey — registration failure branches', () => {
 
   async function beginRegistration(dbUser: SafeUser, challenge: string) {
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge,
         rp: { name: 'Test', id: 'example.com' },
       }),
@@ -288,7 +288,7 @@ describe('passkey — registration failure branches', () => {
       .then((r) => r[0])
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
         verified: true,
         registrationInfo: {
           credential: {
@@ -343,7 +343,7 @@ describe('passkey — registration failure branches', () => {
       .then((r) => r[0])
     await beginRegistration(dbUser, 'reg-unverified')
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({ verified: false }),
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({ verified: false }),
     )
 
     await expect(
@@ -369,7 +369,7 @@ describe('passkey — registration failure branches', () => {
 describe('passkey — authentication round-trip', () => {
   it('begins authentication and returns options', async () => {
     swaMocks.generateAuthenticationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
         challenge: 'auth-challenge-1',
         rpId: 'example.com',
       }),
@@ -379,14 +379,14 @@ describe('passkey — authentication round-trip', () => {
 
     expect(result.options.challenge).toBe('auth-challenge-1')
 
-    const callArg = swaMocks.generateAuthenticationOptions.mock.calls[0]![0]
+    const callArg = swaMocks.generateAuthenticationOptions.mock.calls[0][0]
     expect(callArg.allowCredentials).toBeUndefined()
     const tokens = await db
       .select()
       .from(oneTimeToken)
       .where(eq(oneTimeToken.key, 'passkey:auth-challenge:auth-challenge-1'))
     expect(tokens).toHaveLength(1)
-    expect(tokens[0]!.payload).toEqual({ email: null })
+    expect(tokens[0].payload).toEqual({ email: null })
   })
 
   it('passes allowCredentials for a known email', async () => {
@@ -400,7 +400,7 @@ describe('passkey — authentication round-trip', () => {
     })
 
     swaMocks.generateAuthenticationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
         challenge: 'auth-challenge-known',
         rpId: 'example.com',
       }),
@@ -413,20 +413,20 @@ describe('passkey — authentication round-trip', () => {
     )
 
     expect(result.options.challenge).toBe('auth-challenge-known')
-    const callArg = swaMocks.generateAuthenticationOptions.mock.calls[0]![0]
+    const callArg = swaMocks.generateAuthenticationOptions.mock.calls[0][0]
     expect(callArg.allowCredentials).toEqual([{ id: 'cred-known', transports: ['internal'] }])
     const tokens = await db
       .select()
       .from(oneTimeToken)
       .where(eq(oneTimeToken.key, 'passkey:auth-challenge:auth-challenge-known'))
-    expect(tokens[0]!.payload).toEqual({ email: 'known@example.com' })
+    expect(tokens[0].payload).toEqual({ email: 'known@example.com' })
   })
 
   it('authenticates with a registered credential', async () => {
     const userId = await seedUser({ email: 'auth@example.com' })
 
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge: 'reg-challenge-auth',
         rp: { name: 'Test', id: 'example.com' },
       }),
@@ -440,7 +440,7 @@ describe('passkey — authentication round-trip', () => {
     await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
         verified: true,
         registrationInfo: {
           credential: {
@@ -470,7 +470,7 @@ describe('passkey — authentication round-trip', () => {
     )
 
     swaMocks.generateAuthenticationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
         challenge: 'auth-challenge-2',
         rpId: 'example.com',
       }),
@@ -478,7 +478,7 @@ describe('passkey — authentication round-trip', () => {
     await passkeyService.generateAuthenticationOptions(db, 'auth@example.com', getBlogSettingsBundleSync())
 
     swaMocks.verifyAuthenticationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
         verified: true,
         authenticationInfo: {
           credentialID: 'cred-auth',
@@ -534,7 +534,7 @@ describe('passkey — authentication failure branches', () => {
 
   async function beginAuthentication(challenge: string, email?: string) {
     swaMocks.generateAuthenticationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
         challenge,
         rpId: 'example.com',
       }),
@@ -569,7 +569,7 @@ describe('passkey — authentication failure branches', () => {
     })
     await beginAuthentication('auth-unverified')
     swaMocks.verifyAuthenticationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({ verified: false }),
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({ verified: false }),
     )
 
     await expect(
@@ -590,7 +590,7 @@ describe('passkey — authentication failure branches', () => {
       .where(eq(passkeyCredential.credentialId, 'cred-unverified'))
       .limit(1)
       .then((r) => r[0])
-    expect(cred!.counter).toBe(3)
+    expect(cred.counter).toBe(3)
   })
 })
 
@@ -692,7 +692,7 @@ describe('passkey — rpConfig validation', () => {
       .from(user)
       .where(eq(user.id, userId))
       .limit(1)
-      .then((r) => r[0]!)
+      .then((r) => r[0])
   }
 
   it.each([
@@ -716,7 +716,7 @@ describe('passkey — rpConfig validation', () => {
     setBlogSettingsBundleForTests(bundleWithWebsite('https://blog.example.com'))
     const dbUser = await freshUser()
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge: 'rp-ok',
         rp: { name: 'Test', id: 'blog.example.com' },
       }),
@@ -736,7 +736,7 @@ describe('passkey — passkey login method blocks password login', () => {
     const result = await handleCredentialLogin(
       {
         db,
-        session: unsafeCast<BlogSession>({
+        session: testFixture<BlogSession>({
           id: 'sess-1',
           data: {},
           get: () => undefined,
@@ -797,7 +797,7 @@ describe('passkey — deleting last credential reverts to password login', () =>
     const userId = await seedUser({ loginMethod: 'passkey' })
 
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge: 'reg-c-force',
         rp: { name: 'Test', id: 'example.com' },
       }),
@@ -811,7 +811,7 @@ describe('passkey — deleting last credential reverts to password login', () =>
     await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
         verified: true,
         registrationInfo: {
           credential: {
@@ -869,7 +869,7 @@ describe('passkey — replay attack prevention', () => {
     const userId = await seedUser({ email: 'replay@example.com' })
 
     swaMocks.generateRegistrationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
         challenge: 'replay-reg-c',
         rp: { name: 'Test', id: 'example.com' },
       }),
@@ -883,7 +883,7 @@ describe('passkey — replay attack prevention', () => {
     await passkeyService.generateRegistrationOptions(db, dbUser, undefined, getBlogSettingsBundleSync())
 
     swaMocks.verifyRegistrationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
         verified: true,
         registrationInfo: {
           credential: {
@@ -913,7 +913,7 @@ describe('passkey — replay attack prevention', () => {
     )
 
     swaMocks.generateAuthenticationOptions.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
         challenge: 'replay-auth-c',
         rpId: 'example.com',
       }),
@@ -921,7 +921,7 @@ describe('passkey — replay attack prevention', () => {
     await passkeyService.generateAuthenticationOptions(db, 'replay@example.com', getBlogSettingsBundleSync())
 
     swaMocks.verifyAuthenticationResponse.mockResolvedValue(
-      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
+      testFixture<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
         verified: true,
         authenticationInfo: {
           credentialID: 'cred-replay',

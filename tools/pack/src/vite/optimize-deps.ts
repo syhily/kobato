@@ -129,7 +129,7 @@ const OPTIMIZE_EXCLUDE = ['@duckdb/node-api', 'sharp', '@napi-rs/canvas']
 
 function packageNameOf(entry: string): string {
   const parts = entry.split('/')
-  return entry.startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0]!
+  return entry.startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0]
 }
 
 function depOwnerMap(appDeclared: ReadonlySet<string>): Map<string, string> {

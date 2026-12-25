@@ -37,7 +37,7 @@ const oneQuoteListSchema = z
   .min(1)
 const oneQuoteSchema = z
   .object({ data: z.object({ content_list: oneQuoteListSchema }) })
-  .transform(({ data }) => ({ content: data.content_list[0]!.forward, author: data.content_list[0]!.words_info ?? '' }))
+  .transform(({ data }) => ({ content: data.content_list[0].forward, author: data.content_list[0].words_info ?? '' }))
 
 const hitokotoQuoteSchema = z
   .object({ hitokoto: verbatimStringSchema, from: optionalAuthorNameSchema })

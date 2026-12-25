@@ -1,6 +1,6 @@
 import type { WebsocketProvider } from 'y-websocket'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { adaptWebsocketProvider, createWebsocketProviderFactory } from '@kobato/inkling/services/collaboration'
 import { describe, expect, it, vi } from 'vitest'
 import { Doc } from 'yjs'
@@ -39,7 +39,7 @@ function createFakeWebsocketProvider(): FakeProvider {
 }
 
 function adaptFake(fake: FakeProvider) {
-  return adaptWebsocketProvider(unsafeCast<WebsocketProvider>(fake))
+  return adaptWebsocketProvider(testFixture<WebsocketProvider>(fake))
 }
 
 describe('adaptWebsocketProvider', function () {

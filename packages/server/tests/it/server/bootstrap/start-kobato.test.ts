@@ -1,6 +1,6 @@
 import type { ServerType } from '@hono/node-server'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { deleteOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { runBootSteps } from '@kobato/server/bootstrap/boot-steps'
@@ -81,7 +81,7 @@ describe('bootstrap/start-kobato over the real engine', () => {
     const warmup = await import('@kobato/server/domains/publishing/render-warmup')
     const kobatoApp = await import('@kobato/server/http/kobato-app')
     const wireWarmupSpy = vi.spyOn(warmup, 'wireContentRenderWarmup')
-    const listenKobatoSpy = vi.spyOn(kobatoApp, 'listenKobato').mockImplementation(() => unsafeCast<ServerType>({}))
+    const listenKobatoSpy = vi.spyOn(kobatoApp, 'listenKobato').mockImplementation(() => testFixture<ServerType>({}))
     try {
       await startKobato({ listener: { mode: 'bind' } })
 
@@ -127,7 +127,7 @@ describe('bootstrap/start-kobato over the real engine', () => {
       .returning({ id: userTable.id })
     const session = createSession(crypto.randomUUID(), {
       user: {
-        id: String(seeded!.id),
+        id: String(seeded.id),
         name: 'Boot Order',
         email: 'boot@example.com',
         website: null,
@@ -135,7 +135,7 @@ describe('bootstrap/start-kobato over the real engine', () => {
       },
     })
     const setCookie = await commitSession(getTestDb(), session)
-    const restored = await getSession(getTestDb(), setCookie.split(';')[0]!)
+    const restored = await getSession(getTestDb(), setCookie.split(';')[0])
     expect(restored.data.user?.email).toBe('boot@example.com')
 
     expect(tryBeginRestore()).toBe(true)

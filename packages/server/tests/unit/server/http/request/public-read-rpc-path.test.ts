@@ -1,5 +1,5 @@
 import { accountContract, adminContract, publicContract } from '@kobato/api/contract'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { ProcedureContract } from '@orpc/contract'
@@ -60,7 +60,8 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 }
 
 function publicReadMetaOf(leaf: unknown): unknown {
-  return unsafeCast<{ '~orpc': { meta: { kobato?: { publicRead?: unknown } } } }>(leaf)['~orpc'].meta.kobato?.publicRead
+  return testFixture<{ '~orpc': { meta: { kobato?: { publicRead?: unknown } } } }>(leaf)['~orpc'].meta.kobato
+    ?.publicRead
 }
 
 describe('isPublicReadRpcPath', () => {

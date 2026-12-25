@@ -42,7 +42,7 @@ async function seedPage(opts: {
       deletedAt: opts.deletedAt ?? null,
     })
     .returning({ id: pageTable.id })
-  const pageId = rows[0]!.id
+  const pageId = rows[0].id
   if (opts.withRevision ?? true) {
     const revisions = await db
       .insert(contentTable)
@@ -56,7 +56,7 @@ async function seedPage(opts: {
         bodyHtmlFeed: opts.bodyHtmlFeed ?? null,
       })
       .returning({ id: contentTable.id })
-    await db.update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+    await db.update(pageTable).set({ publishedRevisionId: revisions[0].id }).where(eq(pageTable.id, pageId))
   }
   return pageId
 }

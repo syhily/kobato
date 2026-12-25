@@ -35,7 +35,7 @@ describe('onMutationSuccess', () => {
     const variables = { id: 't1' }
     onMutationSuccess<{ tag: { id: string } }, { id: string }>('admin.tags.form.saved', tZhCN, then)(data, variables)
     expect(then).toHaveBeenCalledWith(data, variables)
-    expect(toastMock.success.mock.invocationCallOrder[0]).toBeLessThan(then.mock.invocationCallOrder[0]!)
+    expect(toastMock.success.mock.invocationCallOrder[0]).toBeLessThan(then.mock.invocationCallOrder[0])
   })
 
   it('returns void from the handler when no then is given', () => {
@@ -120,7 +120,7 @@ describe('toastApiError', () => {
 
   it('never promotes err.message into the title', () => {
     toastApiError(new Error('boom'), 'admin.toast.deleteFailed', tZhCN)
-    const [title] = toastMock.error.mock.calls[0]!
+    const [title] = toastMock.error.mock.calls[0]
     expect(title).toBe('删除失败')
   })
 

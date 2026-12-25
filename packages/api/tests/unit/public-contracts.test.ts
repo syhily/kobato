@@ -70,7 +70,6 @@ import {
 } from '@kobato/api/contracts/public/webmentions'
 import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signals'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
 import { publicAnalyticsContract } from '@kobato/api/rpc/public/analytics'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
@@ -84,12 +83,13 @@ import { musicContract } from '@kobato/api/rpc/public/music'
 import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
 import { publicObservabilityContract } from '@kobato/api/rpc/public/observability'
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
 const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes: Record<string, SpecNode> }> = {
   analytics: {
-    contract: unsafeCast<Record<string, unknown>>(publicAnalyticsContract),
+    contract: testFixture<Record<string, unknown>>(publicAnalyticsContract),
     routes: {
       recordDeviceEnv: {
         method: 'POST',
@@ -99,7 +99,7 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
     },
   },
   observability: {
-    contract: unsafeCast<Record<string, unknown>>(publicObservabilityContract),
+    contract: testFixture<Record<string, unknown>>(publicObservabilityContract),
     routes: {
       rumStatus: {
         method: 'GET',
@@ -114,13 +114,13 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
     },
   },
   avatar: {
-    contract: unsafeCast<Record<string, unknown>>(avatarContract),
+    contract: testFixture<Record<string, unknown>>(avatarContract),
     routes: {
       find: { method: 'GET', input: avatarFindInputSchema, output: avatarFindOutputSchema },
     },
   },
   likes: {
-    contract: unsafeCast<Record<string, unknown>>(likesContract),
+    contract: testFixture<Record<string, unknown>>(likesContract),
     routes: {
       increase: { method: 'POST', input: likeIncreaseInput, output: likeIncreaseOutput },
       decrease: { method: 'POST', input: likeDecreaseInput, output: likeDecreaseOutput },
@@ -128,13 +128,13 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
     },
   },
   friends: {
-    contract: unsafeCast<Record<string, unknown>>(friendsContract),
+    contract: testFixture<Record<string, unknown>>(friendsContract),
     routes: {
       submit: { method: 'POST', input: applyFriendSchema, output: friendsApplyOutputSchema },
     },
   },
   newsletter: {
-    contract: unsafeCast<Record<string, unknown>>(newsletterContract),
+    contract: testFixture<Record<string, unknown>>(newsletterContract),
     routes: {
       subscribe: {
         method: 'POST',
@@ -154,14 +154,14 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
     },
   },
   github: {
-    contract: unsafeCast<Record<string, unknown>>(githubContract),
+    contract: testFixture<Record<string, unknown>>(githubContract),
     routes: {
       avatar: { method: 'GET', output: githubAvatarOutputSchema },
       release: { method: 'GET', output: githubReleaseOutputSchema },
     },
   },
   images: {
-    contract: unsafeCast<Record<string, unknown>>(imagesContract),
+    contract: testFixture<Record<string, unknown>>(imagesContract),
     routes: {
       resolveThumbhash: {
         method: 'GET',
@@ -171,13 +171,13 @@ const CONTRACT_SPECS: Record<string, { contract: Record<string, unknown>; routes
     },
   },
   music: {
-    contract: unsafeCast<Record<string, unknown>>(musicContract),
+    contract: testFixture<Record<string, unknown>>(musicContract),
     routes: {
       get: { method: 'GET', input: musicGetInputSchema, output: musicGetOutputSchema },
     },
   },
   webmentions: {
-    contract: unsafeCast<Record<string, unknown>>(webmentionsContract),
+    contract: testFixture<Record<string, unknown>>(webmentionsContract),
     routes: {
       list: {
         method: 'GET',
@@ -351,7 +351,7 @@ describe('public contract shapes', () => {
 
   it.each(Object.entries(CONTRACT_SPECS))('%s pins every http method and schema reference', (_name, spec) => {
     for (const [key, route] of flatSpecEntries(spec.routes)) {
-      const proc = unsafeCast<
+      const proc = testFixture<
         Parameters<typeof getKobatoMeta>[0] & {
           '~orpc': { meta: import('@orpc/contract').Meta; inputSchemas?: unknown[]; outputSchemas?: unknown[] }
         }

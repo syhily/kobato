@@ -1,6 +1,6 @@
 import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,7 +10,7 @@ import { BackupView } from '@/ui/settings/backup/BackupView'
 const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: unsafeCast<{ primaryDriver: 's3' | 'local' } | undefined>(undefined),
+  data: testFixture<{ primaryDriver: 's3' | 'local' } | undefined>(undefined),
   isPending: true,
   error: null,
   isLoading: false,

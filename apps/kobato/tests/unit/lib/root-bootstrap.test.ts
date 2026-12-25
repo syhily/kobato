@@ -4,7 +4,7 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ORPCError } from '@orpc/server'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -121,13 +121,13 @@ describe('requireRoleFromBootstrap', () => {
   it('redirects an anonymous viewer to signin with the encoded pathname', () => {
     const thrown = catchThrown(() => requireRoleFromBootstrap(makeBoot(null), 'visitor', { pathname }))
     expect(thrown).toBeInstanceOf(Response)
-    const response = unsafeCast<Response>(thrown)
+    const response = testFixture<Response>(thrown)
     expect(response.headers.get('Location')).toBe(`/admin/signin?redirect_to=${encodeURIComponent(pathname)}`)
   })
 
   it('renders the 403 outcome for a viewer below the minimum role, from the bootstrap catalog', () => {
     const thrown = catchThrown(() => requireRoleFromBootstrap(makeBoot('visitor'), 'author', { pathname }))
-    const error = unsafeCast<{ type?: string; data?: unknown; init?: ResponseInit }>(thrown)
+    const error = testFixture<{ type?: string; data?: unknown; init?: ResponseInit }>(thrown)
     expect(error.type).toBe('DataWithResponseInit')
     expect(error.data).toBe(uiMessagesEnUS['error.api.forbidden'])
     expect(error.init).toMatchObject({ status: 403 })
@@ -141,15 +141,15 @@ describe('requireRoleFromBootstrap', () => {
         { pathname },
       ),
     )
-    expect(unsafeCast<{ data?: unknown }>(zh).data).toBe(uiMessagesZhCN['error.api.forbidden'])
+    expect(testFixture<{ data?: unknown }>(zh).data).toBe(uiMessagesZhCN['error.api.forbidden'])
     const en = catchThrown(() => requireRoleFromBootstrap(makeBoot('visitor'), 'author', { pathname }))
-    expect(unsafeCast<{ data?: unknown }>(en).data).toBe(uiMessagesEnUS['error.api.forbidden'])
+    expect(testFixture<{ data?: unknown }>(en).data).toBe(uiMessagesEnUS['error.api.forbidden'])
     expect(uiMessagesEnUS['error.api.forbidden']).not.toBe(uiMessagesZhCN['error.api.forbidden'])
   })
 
   it('renders the 403 outcome for an author below admin', () => {
     const thrown = catchThrown(() => requireRoleFromBootstrap(makeBoot('author'), 'admin', { pathname }))
-    const error = unsafeCast<{ init?: ResponseInit }>(thrown)
+    const error = testFixture<{ init?: ResponseInit }>(thrown)
     expect(error.init).toMatchObject({ status: 403 })
   })
 

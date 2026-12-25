@@ -2,7 +2,7 @@ import type { NestedEditorSpec, TransientPropSpec } from '@kobato/document/nodes
 import type { ExportDOMOutput } from '@kobato/document/nodes/base/export-dom'
 import type { GeneratedDecoratorNodeClass } from '@kobato/document/nodes/base/generate-decorator-node'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ensureLexicalNodeOwnMethods } from '@kobato/document/nodes/base/ensure-node-own-methods'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
@@ -136,8 +136,8 @@ describe('Utils: generateDecoratorNode', function () {
 
           expect(node.getDataset().count!).toBe(0)
           expect(node.getDataset().label!).toBe('')
-          expect(node.exportJSON().count!).toBe(0)
-          expect(node.exportJSON().label!).toBe('')
+          expect(node.exportJSON().count).toBe(0)
+          expect(node.exportJSON().label).toBe('')
         },
       ),
     )
@@ -188,7 +188,7 @@ describe('Utils: generateDecoratorNode', function () {
         () => [SpeclessNode] as const,
         function (_testEditor, [RegisteredSpeclessNode]) {
           const node = new RegisteredSpeclessNode({ caption: '<p>hi</p>', flag: true, seed: 'abc' })
-          const fields = unsafeCast<Record<string, unknown>>(node)
+          const fields = testFixture<Record<string, unknown>>(node)
 
           expect(fields.__captionEditor).toBeUndefined()
           expect(fields.__flag).toBeUndefined()
@@ -244,7 +244,7 @@ describe('Utils: generateDecoratorNode', function () {
       editorTest(
         () => editor,
         function () {
-          const node = unsafeCast<SpecAdoptingNode>(
+          const node = testFixture<SpecAdoptingNode>(
             SpecAdoptingNode.importJSON({
               type: 'spec-contract-test',
               version: 1,

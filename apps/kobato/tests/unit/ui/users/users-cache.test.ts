@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { QueryClient } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
@@ -15,7 +15,7 @@ function seedUsersCaches(qc: QueryClient) {
   const listKey = orpcQuery.admin.users.list.queryOptions({ input: { offset: 0, limit: 20 } }).queryKey
   const detailKey = orpcQuery.admin.users.get.queryOptions({ input: { id: 'user-1' } }).queryKey
   qc.setQueryData(listKey, { users: [], total: 0, hasMore: false })
-  qc.setQueryData(detailKey, unsafeCast<never>({ user: null }))
+  qc.setQueryData(detailKey, testFixture<never>({ user: null }))
   return { listKey, detailKey }
 }
 

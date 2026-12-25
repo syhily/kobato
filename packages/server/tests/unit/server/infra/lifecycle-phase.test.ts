@@ -45,10 +45,10 @@ describe('server/infra/lifecycle — setServerPhase transition table', () => {
       expect(getServerPhase()).toBe(target)
     }
     resetTo('running')
-    setServerPhase('booting' as ServerPhase)
+    setServerPhase('booting')
     expect(getServerPhase()).toBe('running')
     resetTo('running')
-    setServerPhase('failed' as ServerPhase)
+    setServerPhase('failed')
     expect(getServerPhase()).toBe('running')
   })
 
@@ -59,7 +59,7 @@ describe('server/infra/lifecycle — setServerPhase transition table', () => {
       expect(getServerPhase()).toBe(target)
     }
     resetTo('restarting')
-    setServerPhase('booting' as ServerPhase)
+    setServerPhase('booting')
     expect(getServerPhase()).toBe('restarting')
   })
 
@@ -70,10 +70,10 @@ describe('server/infra/lifecycle — setServerPhase transition table', () => {
       expect(getServerPhase()).toBe(target)
     }
     resetTo('failed')
-    setServerPhase('running' as ServerPhase)
+    setServerPhase('running')
     expect(getServerPhase()).toBe('failed')
     resetTo('failed')
-    setServerPhase('booting' as ServerPhase)
+    setServerPhase('booting')
     expect(getServerPhase()).toBe('failed')
   })
 

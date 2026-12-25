@@ -1,6 +1,6 @@
-import type { CardConfig, ListOptionItem } from '@kobato/document/types/host-integration-config'
+import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { SettingLabel } from '@kobato/inkling/components/ui/SettingLabel'
 import {
   ButtonGroupSetting,
@@ -18,7 +18,7 @@ import React from 'react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  contextValue: { cardConfig: {} as CardConfig },
+  contextValue: { cardConfig: {} },
 }))
 
 function EmptyIcon() {
@@ -37,7 +37,7 @@ function createListOptionItem(): ListOptionItem {
 
 const passthrough_InklingHostIntegrationContext = await import('@kobato/inkling/context/InklingHostIntegrationContext')
 vi.spyOn(passthrough_InklingHostIntegrationContext, 'useInklingLinkingSettings').mockImplementation(
-  unsafeCast<typeof passthrough_InklingHostIntegrationContext.useInklingLinkingSettings>(
+  testFixture<typeof passthrough_InklingHostIntegrationContext.useInklingLinkingSettings>(
     () => mocks.contextValue.cardConfig,
   ),
 )

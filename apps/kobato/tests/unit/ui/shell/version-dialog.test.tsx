@@ -3,7 +3,7 @@
 import type { UpdateCheckResult, UpdateJobStatus } from '@kobato/api/contracts/admin/update'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
@@ -70,7 +70,7 @@ describe('ui/admin/shell/VersionDialog', () => {
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
     queryClient.setQueryData(
       orpcQuery.public.github.avatar.queryOptions().queryKey,
-      unsafeCast<never>({ avatar: null }),
+      testFixture<never>({ avatar: null }),
     )
   })
 

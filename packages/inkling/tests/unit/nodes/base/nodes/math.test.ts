@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/document/nodes/base/nodes/math/MathNode'
 import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
@@ -56,7 +56,7 @@ describe('BaseMathNode', function () {
 
         editorState.read(() => {
           try {
-            const mathNode = unsafeCast<BaseMathNode>($getRoot().getChildren()[0])
+            const mathNode = testFixture<BaseMathNode>($getRoot().getChildren()[0])
             expect(mathNode.tex).toBe('x^2 + y^2 = z^2')
             expect(mathNode.mathml).toBe('<math><mi>x</mi></math>')
             expect(mathNode.svg).toBe("<svg><path d='M0 0'/></svg>")
@@ -83,7 +83,7 @@ describe('BaseMathNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+        const parsedExport = testFixture<{ root: { children: Record<string, unknown>[] } }>(
           JSON.parse(JSON.stringify(editor.getEditorState())),
         )
 
@@ -160,7 +160,7 @@ describe('BaseMathNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+        const parsedExport = testFixture<{ root: { children: Record<string, unknown>[] } }>(
           JSON.parse(JSON.stringify(editor.getEditorState())),
         )
         expect(parsedExport.root.children[0].svg).toBe(artifact)
@@ -169,7 +169,7 @@ describe('BaseMathNode', function () {
         const roundTrippedState = roundTrippedEditor.parseEditorState(JSON.stringify(parsedExport))
         roundTrippedState.read(() => {
           try {
-            const mathNode = unsafeCast<BaseMathNode>($getRoot().getChildren()[0])
+            const mathNode = testFixture<BaseMathNode>($getRoot().getChildren()[0])
             expect(mathNode.tex).toBe('x^2')
             expect(mathNode.mathml).toBe('<math/>')
             expect(mathNode.svg).toBe(artifact)

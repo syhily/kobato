@@ -318,7 +318,7 @@ function sanitizeStack(raw: unknown): string | undefined {
     if (location === null) {
       continue
     }
-    const path = location[1]!.replace(/^https?:\/\/[^/]+/, '')
+    const path = location[1].replace(/^https?:\/\/[^/]+/, '')
     if (!FRAME_PATH_PATTERN.test(path) || path.includes('..')) {
       continue
     }

@@ -1,10 +1,10 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { $isAtTopOfNode } from '@kobato/document/utils/$isAtTopOfNode'
 import { describe, expect, it } from 'vitest'
 
 describe('$isAtTopOfNode', () => {
   it('returns undefined when there are no client rects', () => {
-    const selection = unsafeCast<Selection>({
+    const selection = testFixture<Selection>({
       anchorNode: document.createTextNode('x'),
       getRangeAt: () => ({
         cloneRange: () => ({
@@ -26,7 +26,7 @@ describe('$isAtTopOfNode', () => {
 
     paragraph.getBoundingClientRect = () => new DOMRect(0, 100, 100, 20)
 
-    const selection = unsafeCast<Selection>({
+    const selection = testFixture<Selection>({
       anchorNode: text,
       getRangeAt: () => ({
         cloneRange: () => ({
@@ -48,7 +48,7 @@ describe('$isAtTopOfNode', () => {
 
     paragraph.getBoundingClientRect = () => new DOMRect(0, 100, 100, 20)
 
-    const selection = unsafeCast<Selection>({
+    const selection = testFixture<Selection>({
       anchorNode: text,
       getRangeAt: () => ({
         cloneRange: () => ({

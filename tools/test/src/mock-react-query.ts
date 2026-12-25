@@ -1,3 +1,5 @@
+const emptyPages: unknown[] = []
+
 import { vi, type Mock } from 'vitest'
 
 export interface TanstackQueryControl {
@@ -42,12 +44,12 @@ export interface TanstackQueryControl {
 
 const control: TanstackQueryControl = {
   query: {
-    data: null as unknown,
+    data: null,
     isLoading: false,
     isPending: false,
     isFetching: false,
     isError: false,
-    error: null as unknown,
+    error: null,
     refetch: vi.fn(),
   },
   mutation: {
@@ -58,7 +60,7 @@ const control: TanstackQueryControl = {
     isSuccess: false,
   },
   infinite: {
-    data: { pages: [] as unknown[] },
+    data: { pages: emptyPages },
     isLoading: false,
     isPending: false,
     isFetching: false,
@@ -66,7 +68,7 @@ const control: TanstackQueryControl = {
     isFetchingNextPage: false,
     isFetchNextPageError: false,
     hasNextPage: false,
-    error: null as unknown,
+    error: null,
     fetchNextPage: vi.fn(),
     refetch: vi.fn(),
   },

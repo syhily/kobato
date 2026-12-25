@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { describe, expect, it } from 'vitest'
 
 import routes from '@/routes'
@@ -17,10 +17,10 @@ function flatten(entries: unknown[]): RouteEntry[] {
       continue
     }
     if ('file' in entry) {
-      out.push(unsafeCast<RouteEntry>(entry))
+      out.push(testFixture<RouteEntry>(entry))
     }
-    if ('children' in entry && Array.isArray(unsafeCast<{ children?: unknown }>(entry).children)) {
-      out.push(...flatten(unsafeCast<{ children: unknown[] }>(entry).children))
+    if ('children' in entry && Array.isArray(testFixture<{ children?: unknown }>(entry).children)) {
+      out.push(...flatten(testFixture<{ children: unknown[] }>(entry).children))
     }
   }
   return out
@@ -93,7 +93,7 @@ describe('contract: the root splat', () => {
       expect.unreachable('the splat loader must always throw')
     } catch (error) {
       expect(error).toBeInstanceOf(Response)
-      expect(unsafeCast<Response>(error).status).toBe(404)
+      expect(testFixture<Response>(error).status).toBe(404)
     }
   })
 })

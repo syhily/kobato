@@ -1,8 +1,8 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ensureCsrfToken } from '@kobato/server/domains/identity/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
@@ -44,7 +44,7 @@ beforeEach(async () => {
   mkdirSync(FONT_DIR, { recursive: true })
   rmSync(OG_FONT_PATH, { force: true })
   setBlogSettingsBundleForTests(
-    unsafeCast<typeof TEST_BLOG_SETTINGS_BUNDLE>({
+    testFixture<typeof TEST_BLOG_SETTINGS_BUNDLE>({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       fonts: { ...TEST_BLOG_SETTINGS_BUNDLE.fonts, og: { family: 'OPPO Sans' } },
     }),
@@ -78,7 +78,7 @@ async function stageCanvasFont(bytes: Uint8Array, fileName: string): Promise<str
 async function uploadCanvas(app: Hono<Env>, csrf: Record<string, string>, uploadId: string): Promise<Response> {
   return app.request('/rpc/admin/fonts/uploadCanvas', {
     method: 'POST',
-    body: unsafeCast<BodyInit>(JSON.stringify(serializeKobatoRpcInput({ uploadId }))),
+    body: testFixture<BodyInit>(JSON.stringify(serializeKobatoRpcInput({ uploadId }))),
     headers: { 'content-type': 'application/json', ...csrf },
   })
 }

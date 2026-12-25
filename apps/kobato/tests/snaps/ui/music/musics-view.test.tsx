@@ -1,8 +1,8 @@
 import type { AdminMusicDto, MetingSearchHit } from '@kobato/api/contracts/admin/music'
 import type { Mock } from 'vitest'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -40,7 +40,7 @@ queryMocks.mutation = {
 }
 
 queryMocks.infinite = {
-  data: unsafeCast<{
+  data: testFixture<{
     pages: { musics: AdminMusicDto[]; total: number; hasMore: boolean }[]
   }>({ pages: [] as { musics: AdminMusicDto[]; total: number; hasMore: boolean }[] }),
   isLoading: false,

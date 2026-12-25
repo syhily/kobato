@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { startQueryDiagnostics, stopQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -15,7 +15,7 @@ interface CapturedQueryMessage {
 
 const messages: CapturedQueryMessage[] = []
 const collector = (message: unknown) => {
-  messages.push(unsafeCast<CapturedQueryMessage>(message))
+  messages.push(testFixture<CapturedQueryMessage>(message))
 }
 
 diagnostics_channel.subscribe('sqlite.db.query', collector)

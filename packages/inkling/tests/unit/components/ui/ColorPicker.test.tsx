@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ColorIndicator, ColorPicker } from '@kobato/inkling/components/ui/ColorPicker'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
@@ -6,7 +6,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_hooks_useClickOutside = await import('@kobato/inkling/hooks/useClickOutside')
 vi.spyOn(ink_hooks_useClickOutside, 'useClickOutside').mockImplementation(
-  unsafeCast<typeof ink_hooks_useClickOutside.useClickOutside>(vi.fn()),
+  testFixture<typeof ink_hooks_useClickOutside.useClickOutside>(vi.fn()),
 )
 
 afterAll(() => {
@@ -30,7 +30,7 @@ describe('ColorPicker', () => {
   it('calls onChange when hex input changes', () => {
     render(<ColorPicker value="#ff0000" onChange={onChange} />)
 
-    const input = screen.getByLabelText('Color value') as HTMLInputElement
+    const input = screen.getByLabelText<HTMLInputElement>('Color value')
     fireEvent.change(input, { target: { value: '00ff00' } })
 
     expect(onChange).toHaveBeenCalledWith('#00ff00')
@@ -38,7 +38,7 @@ describe('ColorPicker', () => {
 
   it('renders eyedropper button when enabled and EyeDropper is available', async () => {
     const eyeDropperMock = vi.fn().mockResolvedValue({ sRGBHex: '#123456' })
-    unsafeCast<{ EyeDropper: new () => { open: typeof eyeDropperMock } }>(window).EyeDropper = class {
+    testFixture<{ EyeDropper: new () => { open: typeof eyeDropperMock } }>(window).EyeDropper = class {
       open = eyeDropperMock
     }
 
@@ -53,7 +53,7 @@ describe('ColorPicker', () => {
 
   it('handles EyeDropper cancellation gracefully', async () => {
     const eyeDropperMock = vi.fn().mockRejectedValue(new Error('canceled'))
-    unsafeCast<{ EyeDropper: new () => { open: typeof eyeDropperMock } }>(window).EyeDropper = class {
+    testFixture<{ EyeDropper: new () => { open: typeof eyeDropperMock } }>(window).EyeDropper = class {
       open = eyeDropperMock
     }
 
@@ -83,7 +83,7 @@ describe('ColorPicker', () => {
   })
 
   it('does not render eyedropper button when EyeDropper is unavailable', () => {
-    unsafeCast<{ EyeDropper?: unknown }>(window).EyeDropper = undefined
+    testFixture<{ EyeDropper?: unknown }>(window).EyeDropper = undefined
 
     render(<ColorPicker value="#ff0000" eyedropper={true} onChange={onChange} />)
 
@@ -104,7 +104,7 @@ describe('ColorPicker', () => {
   it('focuses the hex input on mouse down and removes the document gesture listener on mouse up', () => {
     render(<ColorPicker value="#ff0000" onChange={onChange} />)
 
-    const input = screen.getByLabelText('Color value') as HTMLInputElement
+    const input = screen.getByLabelText<HTMLInputElement>('Color value')
     input.blur()
 
     const addListenerSpy = vi.spyOn(document, 'addEventListener')
@@ -130,7 +130,7 @@ describe('ColorPicker', () => {
   it('focuses the hex input on touch start and removes the document gesture listener on touch end', () => {
     render(<ColorPicker value="#ff0000" onChange={onChange} />)
 
-    const input = screen.getByLabelText('Color value') as HTMLInputElement
+    const input = screen.getByLabelText<HTMLInputElement>('Color value')
     input.blur()
 
     const addListenerSpy = vi.spyOn(document, 'addEventListener')

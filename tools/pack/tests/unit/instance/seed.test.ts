@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { seedSetting } from '@kobato/pack/instance/seed'
 import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it } from 'vitest'
@@ -23,7 +23,7 @@ interface SettingRow {
 }
 
 function readRows(db: DatabaseSync): SettingRow[] {
-  return unsafeCast<SettingRow[]>(
+  return testFixture<SettingRow[]>(
     db.prepare(`SELECT "scope", "data", "updated_at", "updated_by" FROM "setting" ORDER BY "scope"`).all(),
   )
 }
@@ -36,10 +36,10 @@ describe('instance/seed — seedSetting', () => {
 
     const rows = readRows(db)
     expect(rows).toHaveLength(1)
-    expect(Object.keys(rows[0]!).sort()).toEqual(['data', 'scope', 'updated_at', 'updated_by'])
-    expect(rows[0]!.scope).toBe('blog.webmentions')
-    expect(rows[0]!.data).toBe(JSON.stringify({ webmention: { receiveEnabled: false, displayOnPosts: true } }))
-    expect(rows[0]!.updated_by).toBeNull()
+    expect(Object.keys(rows[0]).sort()).toEqual(['data', 'scope', 'updated_at', 'updated_by'])
+    expect(rows[0].scope).toBe('blog.webmentions')
+    expect(rows[0].data).toBe(JSON.stringify({ webmention: { receiveEnabled: false, displayOnPosts: true } }))
+    expect(rows[0].updated_by).toBeNull()
   })
 
   it('overwrites an existing scope by default and keeps it with keepExisting', () => {
@@ -50,20 +50,20 @@ describe('instance/seed — seedSetting', () => {
     seedSetting(db, 'webmentions', first)
     const seeded = readRows(db)
     expect(seeded).toHaveLength(1)
-    expect(JSON.parse(seeded[0]!.data)).toEqual(first)
+    expect(JSON.parse(seeded[0].data)).toEqual(first)
 
     seedSetting(db, 'webmentions', second)
     const overwritten = readRows(db)
     expect(overwritten).toHaveLength(1)
-    expect(JSON.parse(overwritten[0]!.data)).toEqual(second)
-    expect(overwritten[0]!.updated_at).toBeGreaterThanOrEqual(seeded[0]!.updated_at)
+    expect(JSON.parse(overwritten[0].data)).toEqual(second)
+    expect(overwritten[0].updated_at).toBeGreaterThanOrEqual(seeded[0].updated_at)
 
     const fresh = settingDatabase()
     seedSetting(fresh, 'webmentions', first)
     seedSetting(fresh, 'webmentions', second, { keepExisting: true })
     const kept = readRows(fresh)
     expect(kept).toHaveLength(1)
-    expect(JSON.parse(kept[0]!.data)).toEqual(first)
+    expect(JSON.parse(kept[0].data)).toEqual(first)
   })
 
   it('throws when the payload does not match the section schema', () => {
@@ -87,7 +87,7 @@ describe('instance/seed — seedSetting', () => {
       initialYear: 2026,
     })
 
-    const stored: unknown = JSON.parse(readRows(db)[0]!.data)
+    const stored: unknown = JSON.parse(readRows(db)[0].data)
     expect(stored).toMatchObject({ titleSeparator: '-', locale: 'zh-CN', title: 'Kobato Smoke' })
   })
 })

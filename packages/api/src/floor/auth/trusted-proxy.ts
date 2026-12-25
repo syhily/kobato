@@ -12,7 +12,7 @@ function parseIpv4(ip: string): number | null {
     return null
   }
   const [a, b, c, d] = ip.split('.').map(Number)
-  return ((a! << 24) | (b! << 16) | (c! << 8) | d!) >>> 0
+  return ((a << 24) | (b << 16) | (c << 8) | d) >>> 0
 }
 
 export function isValidTrustedProxyEntry(entry: string): boolean {

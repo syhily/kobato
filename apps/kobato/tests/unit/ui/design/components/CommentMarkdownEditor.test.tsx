@@ -37,7 +37,7 @@ describe('comment/CommentMarkdownEditor', () => {
 
   it('wraps the textarea selection when a toolbar button is clicked', () => {
     render(<Harness initial="hello world" />)
-    const textarea = screen.getByRole('textbox', { name: 'Comment' }) as HTMLTextAreaElement
+    const textarea = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Comment' })
     textarea.setSelectionRange(0, 5)
     fireEvent.click(screen.getByRole('button', { name: 'Bold' }))
     expect(textarea).toHaveValue('**hello** world')
@@ -48,7 +48,7 @@ describe('comment/CommentMarkdownEditor', () => {
 
   it('restores the selection around the wrapped text after a toolbar action', () => {
     render(<Harness initial="some quoted words" />)
-    const textarea = screen.getByRole('textbox', { name: 'Comment' }) as HTMLTextAreaElement
+    const textarea = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Comment' })
     textarea.setSelectionRange(5, 11)
     fireEvent.click(screen.getByRole('button', { name: 'Italic' }))
     expect(textarea).toHaveValue('some *quoted* words')

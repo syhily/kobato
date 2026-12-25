@@ -1,6 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { friend as friendTable } from '@kobato/db/sqlite/schema/friend'
@@ -36,22 +36,22 @@ async function seedPostWithBody(opts: { slug: string; cover?: string; body: unkn
       firstPublishedAt: new Date('2024-01-01'),
     })
     .returning({ id: postTable.id })
-  const postId = rows[0]!.id
+  const postId = rows[0].id
   const revisions = await db
     .insert(contentTable)
     .values({ type: 'post', ownerId: postId, revisionNo: 1, status: 'published', body: opts.body })
     .returning({ id: contentTable.id })
-  await db.update(postTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(postTable.id, postId))
+  await db.update(postTable).set({ publishedRevisionId: revisions[0].id }).where(eq(postTable.id, postId))
   return postId
 }
 
 async function postCover(id: number): Promise<string> {
   const rows = await db.select({ cover: postTable.cover }).from(postTable).where(eq(postTable.id, id))
-  return rows[0]!.cover
+  return rows[0].cover
 }
 
 function contentRowOf(postId: number) {
-  return db.select().from(contentTable).where(eq(contentTable.ownerId, postId)).all()[0]!
+  return db.select().from(contentTable).where(eq(contentTable.ownerId, postId)).all()[0]
 }
 
 async function contentBodyOf(postId: number): Promise<unknown> {
@@ -88,19 +88,19 @@ describe('content/services/asset-url-backfill — backfillStorageAssetUrls', () 
 
     expect(result).toEqual({ contentRows: 1, posts: 1, pages: 1, friends: 0, categories: 1, skippedContentRows: 0 })
     expect(await postCover(postId)).toBe('/storage/images/cover.jpg')
-    const body = unsafeCast<LexicalEditorState>(await contentBodyOf(postId))
-    const srcs = body.root.children.map((node) => unsafeCast<{ src: string }>(node).src)
+    const body = testFixture<LexicalEditorState>(await contentBodyOf(postId))
+    const srcs = body.root.children.map((node) => testFixture<{ src: string }>(node).src)
     expect(srcs[0]).toBe('/storage/images/baked.jpg')
     expect(srcs[1]).toBe('/storage/images/resolved.jpg')
     expect(srcs[2]).toBe('https://external.example/hotlink.jpg')
 
     const pages = await db.select({ cover: pageTable.cover }).from(pageTable)
-    expect(pages[0]!.cover).toBe('/storage/images/page-cover.jpg')
+    expect(pages[0].cover).toBe('/storage/images/page-cover.jpg')
     const friends = await db.select({ poster: friendTable.poster }).from(friendTable)
-    expect(friends[0]!.poster).toBe('https://friend.example/poster.jpg')
+    expect(friends[0].poster).toBe('https://friend.example/poster.jpg')
     const categories = await db.select({ cover: categoryTable.cover }).from(categoryTable).orderBy(categoryTable.id)
-    expect(categories[0]!.cover).toBe('/storage/images/cat.jpg')
-    expect(categories[1]!.cover).toBe('/images/og/cats/og.png')
+    expect(categories[0].cover).toBe('/storage/images/cat.jpg')
+    expect(categories[1].cover).toBe('/images/og/cats/og.png')
   })
 
   it('is idempotent — a second run rewrites nothing', async () => {
@@ -138,9 +138,11 @@ describe('content/services/asset-url-backfill — Lexical bodies', () => {
     expect(result.contentRows).toBe(1)
     expect(result.skippedContentRows).toBe(0)
     const row = contentRowOf(postId)
-    const body = unsafeCast<LexicalEditorState>(row.body)
-    expect(unsafeCast<{ src: string }>(body.root.children[0]).src).toBe('/storage/images/baked.jpg')
-    expect(unsafeCast<{ content: string }>(body.root.children[1]).content).toContain('src="/storage/images/nested.jpg"')
+    const body = testFixture<LexicalEditorState>(row.body)
+    expect(testFixture<{ src: string }>(body.root.children[0]).src).toBe('/storage/images/baked.jpg')
+    expect(testFixture<{ content: string }>(body.root.children[1]).content).toContain(
+      'src="/storage/images/nested.jpg"',
+    )
     expect(row.bodyHtmlFeed).toContain('/storage/images/baked.jpg')
     expect(row.bodyHtmlFeed).toContain('/storage/images/nested.jpg')
     expect(row.bodyHtmlFeed).not.toContain(CDN)
@@ -178,8 +180,8 @@ describe('content/services/asset-url-backfill — Lexical bodies', () => {
     expect(result.skippedContentRows).toBe(1)
     expect(result.contentRows).toBe(1)
     expect(await contentBodyOf(garbageId)).toEqual({ not: 'a-body' })
-    const body = unsafeCast<LexicalEditorState>(await contentBodyOf(okId))
-    expect(unsafeCast<{ src: string }>(body.root.children[1]).src).toBe('/storage/images/x.jpg')
+    const body = testFixture<LexicalEditorState>(await contentBodyOf(okId))
+    expect(testFixture<{ src: string }>(body.root.children[1]).src).toBe('/storage/images/x.jpg')
   })
 })
 

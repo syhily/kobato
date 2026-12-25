@@ -1,5 +1,5 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
@@ -96,7 +96,7 @@ describe('snapshot: FilterPillBar', () => {
       renderToHtml(
         <FilterPill
           field={undefined}
-          filter={unsafeCast<ActiveFilter<AuditLogFilterFieldKey>>({ field: 'bogus', value: 'x', label: 'x' })}
+          filter={testFixture<ActiveFilter<AuditLogFilterFieldKey>>({ field: 'bogus', value: 'x', label: 'x' })}
           search={{}}
           onRemove={() => undefined}
           onValueChange={() => undefined}

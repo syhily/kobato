@@ -2,7 +2,7 @@ import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observab
 import type { O2Client } from '@kobato/server/domains/observability/o2-client'
 import type { ObservabilitySettingsPatch } from '@kobato/server/domains/observability/provision'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { getObservabilityAssets, observabilityAssetFingerprint } from '@kobato/server/domains/observability/assets'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import { testObservabilityConnection } from '@kobato/server/domains/observability/connection'
@@ -59,7 +59,7 @@ function fakeClient(overrides: Partial<O2Client> = {}): FakeClient {
     upsertPipeline: vi.fn(async () => 'pid'),
     upsertDashboard: vi.fn(async () => 'dash'),
   }
-  return unsafeCast<FakeClient>({
+  return testFixture<FakeClient>({
     calls,
     health: vi.fn(async () => undefined),
     listOrganizations: vi.fn(async () => []),
@@ -106,7 +106,7 @@ describe('observability provisioning', () => {
   })
 
   it('reuses a matching token and is idempotent', async () => {
-    const client = fakeClient({ getRumToken: vi.fn(async () => 'rum-existing') } as Partial<O2Client>)
+    const client = fakeClient({ getRumToken: vi.fn(async () => 'rum-existing') })
     const persist = vi.fn<(patch: ObservabilitySettingsPatch) => Promise<void>>(async () => undefined)
 
     const result = await runObservabilityProvisioning({
@@ -123,7 +123,7 @@ describe('observability provisioning', () => {
   })
 
   it('rotates a token that no longer matches the OpenObserve side', async () => {
-    const client = fakeClient({ getRumToken: vi.fn(async () => 'rum-old') } as Partial<O2Client>)
+    const client = fakeClient({ getRumToken: vi.fn(async () => 'rum-old') })
     const persist = vi.fn<(patch: ObservabilitySettingsPatch) => Promise<void>>(async () => undefined)
 
     const result = await runObservabilityProvisioning({
@@ -143,7 +143,7 @@ describe('observability provisioning', () => {
       upsertPipeline: vi.fn(async () => {
         throw new O2ClientError('forbidden', 'pipelines', 403)
       }),
-    } as Partial<O2Client>)
+    })
     const persist = vi.fn<(patch: ObservabilitySettingsPatch) => Promise<void>>(async () => undefined)
 
     const error = await runObservabilityProvisioning({

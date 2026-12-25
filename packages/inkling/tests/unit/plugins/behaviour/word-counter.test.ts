@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { countWords } from '@kobato/document/utils/index'
 import { getTopLevelEditor } from '@kobato/document/utils/lexical-internals'
 import { createWordCounter, type WordCounterThrottle } from '@kobato/inkling/plugins/behaviour/word-counter'
@@ -28,7 +28,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const passthrough_utils = await import('@kobato/document/utils/index')
 const { countWords: realCountWords } = await import('@kobato/document/utils/index')
 vi.spyOn(passthrough_utils, 'countWords').mockImplementation(
-  unsafeCast<typeof passthrough_utils.countWords>(realCountWords),
+  testFixture<typeof passthrough_utils.countWords>(realCountWords),
 )
 
 afterAll(() => {
