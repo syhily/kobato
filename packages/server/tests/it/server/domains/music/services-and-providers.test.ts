@@ -8,6 +8,7 @@ import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/st
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { adminActor } from '@kobato/server/tests/utils/session'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
@@ -193,14 +194,24 @@ describe('music/services/read — getPublicMusicMetasByIds', () => {
 describe('music/services/write/metadata — updateMusicMetadata', () => {
   it('throws NOT_FOUND when music does not exist', async () => {
     await expect(
-      metadataMod.updateMusicMetadata(db, { id: 9999, name: 'X', artist: [], album: 'A', lyric: null }, ADMIN_ACTOR),
+      metadataMod.updateMusicMetadata(
+        db,
+        { id: 9999, name: 'X', artist: [], album: 'A', lyric: null },
+        ADMIN_ACTOR,
+        undefined,
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'music.error.notFound' } })
   })
 
   it('throws NOT_FOUND when the row is soft-deleted', async () => {
     const m = await seedMusic({ deletedAt: new Date() })
     await expect(
-      metadataMod.updateMusicMetadata(db, { id: m.id, name: 'X', artist: [], album: 'A', lyric: null }, ADMIN_ACTOR),
+      metadataMod.updateMusicMetadata(
+        db,
+        { id: m.id, name: 'X', artist: [], album: 'A', lyric: null },
+        ADMIN_ACTOR,
+        undefined,
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'music.error.notFound' } })
   })
 
@@ -211,6 +222,7 @@ describe('music/services/write/metadata — updateMusicMetadata', () => {
         db,
         { id: m.id, name: 'X', artist: [], album: 'A', lyric: null },
         { id: 1, role: 'author' },
+        undefined,
       ),
     ).rejects.toThrow()
   })
@@ -222,6 +234,7 @@ describe('music/services/write/metadata — updateMusicMetadata', () => {
       db,
       { id: m.id, name: 'New', artist: ['A', 'B'], album: 'Alb', lyric: '[00:00] Hello' },
       { id: uploader.id, role: 'author' },
+      undefined,
     )
     expect(dto.name).toBe('New')
     expect(dto.artist).toEqual(['A', 'B'])
@@ -235,6 +248,7 @@ describe('music/services/write/metadata — updateMusicMetadata', () => {
       db,
       { id: m.id, name: 'Admin Edit', artist: ['Admin'], album: 'Admin', lyric: null },
       { id: 999, role: 'admin' },
+      undefined,
     )
     expect(dto.name).toBe('Admin Edit')
   })
@@ -242,28 +256,28 @@ describe('music/services/write/metadata — updateMusicMetadata', () => {
 
 describe('music/services/write/delete — deleteMusic', () => {
   it('throws NOT_FOUND when music does not exist', async () => {
-    await expect(deleteMod.deleteMusic(db, 9999, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(deleteMod.deleteMusic(db, 9999, ADMIN_ACTOR, getTestRuntime())).rejects.toMatchObject({
       descriptor: { messageKey: 'music.error.notFound' },
     })
   })
 
   it('soft-deletes the row', async () => {
     const m = await seedMusic()
-    await deleteMod.deleteMusic(db, m.id, { id: 1, role: 'admin' })
+    await deleteMod.deleteMusic(db, m.id, { id: 1, role: 'admin' }, getTestRuntime())
     const rows = await db.select().from(music).where(eq(music.id, m.id))
     expect(rows[0].deletedAt).not.toBeNull()
   })
 
   it('throws FORBIDDEN when non-admin viewer is not uploader', async () => {
     const m = await seedMusic({ uploaderId: 9 })
-    await expect(deleteMod.deleteMusic(db, m.id, { id: 1, role: 'author' })).rejects.toThrow()
+    await expect(deleteMod.deleteMusic(db, m.id, { id: 1, role: 'author' }, getTestRuntime())).rejects.toThrow()
   })
 })
 
 describe('music/services/write/add — addMusic', () => {
   it('returns the existing row when the song is already imported', async () => {
     const existing = await seedMusic({ source: 'netease', sourceId: 'dup' })
-    const r = await addMod.addMusic(db, { source: 'netease', sourceId: 'dup', uploader: null })
+    const r = await addMod.addMusic(db, { source: 'netease', sourceId: 'dup', uploader: null }, undefined)
     expect(Number(r.id)).toBe(existing.id)
   })
 
@@ -276,9 +290,9 @@ describe('music/services/write/add — addMusic', () => {
       resolveCoverUrl: vi.fn(),
       getLyric: vi.fn(),
     })
-    await expect(addMod.addMusic(db, { source: 'netease', sourceId: 'unknown', uploader: null })).rejects.toMatchObject(
-      { descriptor: { messageKey: 'music.error.upstreamTrackNotFound' } },
-    )
+    await expect(
+      addMod.addMusic(db, { source: 'netease', sourceId: 'unknown', uploader: null }, undefined),
+    ).rejects.toMatchObject({ descriptor: { messageKey: 'music.error.upstreamTrackNotFound' } })
   })
 
   it('inserts a new row on the happy path', async () => {
@@ -308,7 +322,7 @@ describe('music/services/write/add — addMusic', () => {
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    const r = await addMod.addMusic(db, { source: 'netease', sourceId: 'new-song', uploader: null })
+    const r = await addMod.addMusic(db, { source: 'netease', sourceId: 'new-song', uploader: null }, undefined)
     expect(r.name).toBe('New Song')
     expect(r.sourceId).toBe('new-song')
     expect(r.lyric).toBe('[00:00] Hi')
@@ -352,12 +366,12 @@ describe('music/services/write/add — addMusic', () => {
     )
 
     mockProviderOnce('Song')
-    const first = await addMod.addMusic(db, { source: 'netease', sourceId: 're-add', uploader: null })
-    await deleteMod.deleteMusic(db, Number(first.id), ADMIN_ACTOR)
+    const first = await addMod.addMusic(db, { source: 'netease', sourceId: 're-add', uploader: null }, undefined)
+    await deleteMod.deleteMusic(db, Number(first.id), ADMIN_ACTOR, getTestRuntime())
     expect(s3Memory.store.has(first.audioStoragePath)).toBe(false)
 
     mockProviderOnce('Song Remastered')
-    const second = await addMod.addMusic(db, { source: 'netease', sourceId: 're-add', uploader: null })
+    const second = await addMod.addMusic(db, { source: 'netease', sourceId: 're-add', uploader: null }, undefined)
 
     expect(second.id).toBe(first.id)
     expect(second.playerId).toBe(first.playerId)
@@ -407,7 +421,7 @@ describe('music/services/write/add — addMusic', () => {
     })
 
     await expect(
-      addMod.addMusic(db, { source: 'netease', sourceId: 'restore-race', uploader: null }),
+      addMod.addMusic(db, { source: 'netease', sourceId: 'restore-race', uploader: null }, undefined),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'music.error.metadataWriteFailed' } })
 
     expect(s3Memory.store.has('musics/restore-race.mp3')).toBe(true)

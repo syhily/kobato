@@ -4,12 +4,11 @@ import { signInWithPasskey } from '@kobato/server/domains/identity/passkey/signi
 import { safeActionRedirect } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { tryPasskeyAuthBeginRateLimit } from '@kobato/server/infra/rate-limit'
 
 const authBegin = implementForAccess(passkeyContract, 'public')
   .authBegin.use(passkeyGuard)
   .handler(async ({ input, context }) => {
-    const limit = await tryPasskeyAuthBeginRateLimit(context.clientAddress)
+    const limit = await context.rateLimits.tryPasskeyAuthBegin(context.clientAddress)
     if (limit.exceeded) {
       throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.passkey.error.rateLimited'))
     }

@@ -7,15 +7,16 @@ import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/
 import { webmentionInbox, webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { adminJobsRouter } from '@kobato/server/http/controllers/admin/jobs.controller'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { clearSchedulerTaskStates, registerJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { clearSchedulerTaskStates, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
-const ctx = makeAuthedCtx({ role: 'admin', db })
+const ctx = makeAuthedCtx({ role: 'admin', db, runtime: getTestRuntime() })
 
 beforeEach(async () => {
   await clearAllTables(db)
@@ -40,8 +41,8 @@ describe('adminJobsRouter.list', () => {
   })
 
   it('merges the latest job_run row into the task summary', async () => {
-    const runId = startJobRun('backup', 'manual')
-    finishJobRun(runId, 'failed', 'disk full')
+    const runId = startJobRun(db, 'backup', 'manual')
+    finishJobRun(db, runId, 'failed', 'disk full')
 
     const res = await call(adminJobsRouter.list, undefined, { context: ctx })
     const backup = res.tasks.find((task) => task.taskKey === 'backup')!
@@ -54,12 +55,9 @@ describe('adminJobsRouter.list', () => {
   })
 
   it('merges the live scheduler state for armed tasks', async () => {
-    registerJob({
-      name: 'test.backup',
-      task: { key: 'backup' },
-      nextDelayMs: () => 60_000,
-      run: () => undefined,
-    }).reschedule()
+    const rt = getTestRuntime()
+    rt.jobs.register({ name: 'test.backup', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: () => undefined })
+    rt.jobs.reschedule('test.backup')
 
     const res = await call(adminJobsRouter.list, undefined, { context: ctx })
     const backup = res.tasks.find((task) => task.taskKey === 'backup')!
@@ -95,11 +93,11 @@ describe('adminJobsRouter.list', () => {
 describe('adminJobsRouter.history', () => {
   it('paginates newest-first with total and hasMore', async () => {
     for (let i = 0; i < 3; i++) {
-      const id = startJobRun('backup', 'scheduled')!
-      finishJobRun(id, 'success')
+      const id = startJobRun(db, 'backup', 'scheduled')!
+      finishJobRun(db, id, 'success', undefined)
     }
-    const manualId = startJobRun('backup', 'manual')!
-    finishJobRun(manualId, 'failed', 'conflict')
+    const manualId = startJobRun(db, 'backup', 'manual')!
+    finishJobRun(db, manualId, 'failed', 'conflict')
 
     const page1 = await call(adminJobsRouter.history, { taskKey: 'backup', offset: 0, limit: 2 }, { context: ctx })
     expect(page1.total).toBe(4)

@@ -5,9 +5,11 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
+import { createIsolatedRuntime, type AppRuntime } from '@kobato/server/infra/runtime'
 import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
 import { regularSession } from '@kobato/server/tests/utils/session'
 import { drizzle } from 'drizzle-orm/node-sqlite'
+import { DatabaseSync } from 'node:sqlite'
 
 export interface MakeRequestContextOptions {
   request?: Request
@@ -18,6 +20,7 @@ export interface MakeRequestContextOptions {
   cspNonce?: string
   localization?: LocalizationOverride
   settings?: BlogSettingsBundle | null
+  runtime?: AppRuntime
 }
 
 export function makeRequestContext({
@@ -29,9 +32,16 @@ export function makeRequestContext({
   cspNonce = 'test-csp-nonce',
   localization,
   settings,
+  runtime,
 }: MakeRequestContextOptions = {}): HandlerContext {
   const resolvedUser = user === undefined ? (session.get('user') ?? null) : user
   const accessors = lazyAppAccessors({ localization, settings })
+  const rt =
+    runtime ??
+    createIsolatedRuntime({
+      handle: { db, client: new DatabaseSync(':memory:'), path: ':memory:', inMemory: true, closed: false },
+      initialSettings: settings ?? accessors.settings,
+    })
   return {
     request,
     responseHeaders: new Headers(),
@@ -40,7 +50,11 @@ export function makeRequestContext({
     clientAddress,
     url: new URL(request.url),
     requestFacts: extractRequestFacts(request),
+    runtime: rt,
     db,
+    rateLimits: rt.rateLimits,
+    mail: rt.mail,
+    storage: rt.storage,
     cspNonce,
     get settings() {
       return accessors.settings

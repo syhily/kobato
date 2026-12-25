@@ -1,4 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import { adminFontDto, type AdminFontDto, FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { insertFont, updateFontPackage, findFontByHash } from '@kobato/db/sqlite/operations/system/font'
@@ -70,7 +71,7 @@ interface UploadFontInput {
   familyName: string
 }
 
-export async function uploadFont(db: Database, input: UploadFontInput): Promise<AdminFontDto> {
+export async function uploadFont(db: Database, input: UploadFontInput, runtime: AppRuntime): Promise<AdminFontDto> {
   const { buffer, familyName } = input
 
   const trimmedFamily = familyName.trim()
@@ -89,7 +90,7 @@ export async function uploadFont(db: Database, input: UploadFontInput): Promise<
   validateFontTableBounds(buffer)
 
   const hash = sha256Hex(buffer)
-  return uploadInflight.run(hash, () => uploadFontExclusive(db, input, trimmedFamily, hash), adminFontDto)
+  return uploadInflight.run(hash, () => uploadFontExclusive(db, input, trimmedFamily, hash, runtime), adminFontDto)
 }
 
 async function uploadFontExclusive(
@@ -97,6 +98,7 @@ async function uploadFontExclusive(
   input: UploadFontInput,
   trimmedFamily: string,
   hash: string,
+  runtime: AppRuntime,
 ): Promise<AdminFontDto> {
   const algorithmVersion = fontSplitAlgorithmVersion()
 
@@ -115,7 +117,7 @@ async function uploadFontExclusive(
       contentType: 'font/woff2',
     })),
   ]
-  const { driver } = await putFont(hash, algorithmVersion, files)
+  const { driver } = await putFont(hash, algorithmVersion, files, runtime)
 
   const etag = sha256Hex(sliced.css)
   const cssKey = fontCssKey(hash, algorithmVersion)
@@ -129,7 +131,7 @@ async function uploadFontExclusive(
       totalBytes: sliced.totalBytes,
       storageDriver: driver,
     })
-    await deleteStaleFontPackage(hash, driver, algorithmVersion).catch(() => undefined)
+    await deleteStaleFontPackage(hash, driver, algorithmVersion, runtime).catch(() => undefined)
     const refreshed = await findFontByHash(db, hash)
     return toAdminFontDto(refreshed ?? existing)
   }

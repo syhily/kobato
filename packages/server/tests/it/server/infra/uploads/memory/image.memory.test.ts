@@ -20,6 +20,7 @@ import {
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import {
   createUploadTicket,
   seedAdminSession,
@@ -178,15 +179,20 @@ describe('image upload memory', () => {
     const domainBaseline = await settledBaseline()
     const domain = await peakMemoryWhile(async () => {
       const buffer = await readFile(file)
-      await uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer,
-        note: null,
-        uploader: { id: idFromString(auth.userId), name: 'Admin' },
-        maxBytes: IMAGE_MAX_BYTES,
-        jpegQuality: JPEG_QUALITY,
-        locale: 'zh-CN',
-      })
+      await uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer,
+          note: null,
+          uploader: { id: idFromString(auth.userId), name: 'Admin' },
+          maxBytes: IMAGE_MAX_BYTES,
+          jpegQuality: JPEG_QUALITY,
+          locale: 'zh-CN',
+        },
+        undefined,
+        getTestRuntime(),
+      )
     })
     const extraLiveDomain = domain.peakLive - domainBaseline.liveBytes
     writeLine(

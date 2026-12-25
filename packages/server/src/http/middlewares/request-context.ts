@@ -3,7 +3,6 @@ import type { HandlerContext } from '@kobato/server/http/request-context'
 
 import { getClientAddress, getDirectRemoteAddress } from '@kobato/api/client/client-address'
 import { isCookieExemptResourcePath } from '@kobato/api/floor/assets/resource-routes'
-import { getDb } from '@kobato/server/bootstrap/db-lifecycle'
 import {
   buildCsrfCookieHeader,
   CSRF_COOKIE_NAME,
@@ -19,6 +18,7 @@ import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { serverConfig } from '@kobato/server/infra/config'
 import { parseCookieValue } from '@kobato/server/infra/http/cookie'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireProductionRuntime, type AppRuntime } from '@kobato/server/infra/runtime'
 import { createLazyAppSnapshot } from '@kobato/server/infra/settings-holder'
 import { defineMiddleware } from 'hono/handler'
 import { randomBytes } from 'node:crypto'
@@ -32,12 +32,14 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 async function deriveRequestContext(input: {
   request: Request
   directRemoteAddress: string | undefined
+  runtime?: AppRuntime
 }): Promise<DerivedRequest> {
   const { request } = input
-  const db = getDb()
+  const runtime = input.runtime ?? requireProductionRuntime()
+  const db = runtime.db
 
   const rawUrl = new URL(request.url)
-  const appSnapshot = createLazyAppSnapshot()
+  const appSnapshot = createLazyAppSnapshot(runtime.settingsStore)
   const sessionCtx = await resolveSessionContext(db, request, appSnapshot().settings)
   if (sessionCtx.dirty) {
     sessionCtx.session.touch()
@@ -50,7 +52,11 @@ async function deriveRequestContext(input: {
     clientAddress: getClientAddress(request, input.directRemoteAddress, serverConfig.security.trustedProxies),
     url: rawUrl,
     requestFacts: extractRequestFacts(request),
+    runtime,
     db,
+    rateLimits: runtime.rateLimits,
+    mail: runtime.mail,
+    storage: runtime.storage,
     cspNonce: randomBytes(16).toString('base64'),
     get settings() {
       return appSnapshot().settings
@@ -64,16 +70,19 @@ async function deriveRequestContext(input: {
 
 interface RequestContextMiddlewareOptions {
   cookieExemptPrefixes?: readonly string[]
+  runtime?: AppRuntime
 }
 
 export function createRequestContextMiddleware(options: RequestContextMiddlewareOptions = {}) {
   const cookieExemptPrefixes = options.cookieExemptPrefixes ?? []
   const isCookieExemptPath = (pathname: string): boolean =>
     isCookieExemptResourcePath(pathname) || cookieExemptPrefixes.some((prefix) => pathname.startsWith(prefix))
+  const explicitRuntime = options.runtime
   return defineMiddleware<Env>(async (c, next) => {
     const derived = await deriveRequestContext({
       request: c.req.raw,
       directRemoteAddress: getDirectRemoteAddress(c),
+      runtime: explicitRuntime,
     })
     const { requestContext } = derived
 

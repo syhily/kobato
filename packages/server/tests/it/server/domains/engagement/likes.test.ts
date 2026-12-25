@@ -9,6 +9,7 @@ import { bumpPageView } from '@kobato/server/domains/analytics/service'
 import { increaseLikes, purgeStaleLikeTokens } from '@kobato/server/domains/engagement/likes'
 import { queryMetadata } from '@kobato/server/domains/engagement/query'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -190,8 +191,25 @@ describe('domains/engagement/likes — purgeStaleLikeTokens', () => {
 })
 
 describe('domains/engagement/likes — sweep timer', () => {
-  it('runs on the unified job registry schedule and stops when disarmed', async () => {
-    const { rescheduleJobByName, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
+  it('runs on an instance JobScheduler and stops when disarmed', async () => {
+    const { likeTokenSweepJob } = await import('@kobato/server/domains/engagement/likes')
+    const { JobScheduler } = await import('@kobato/server/infra/job-scheduler')
+    const { createSettingsStore } = await import('@kobato/server/infra/settings-holder')
+    const { RateLimiterRegistry } = await import('@kobato/server/infra/rate-limit')
+    const { StorageRegistry } = await import('@kobato/server/infra/storage/registry')
+
+    await import('node:sqlite')
+    const { getTestDatabaseHandle } = await import('@kobato/server/tests/utils/integration-db')
+    const handle = getTestDatabaseHandle()
+
+    const settings = createSettingsStore(getBlogSettingsBundleSync())
+    const scheduler = new JobScheduler({
+      getHandle: () => handle,
+      settings,
+      storage: new StorageRegistry({ getStorageDir: () => '/tmp/likes-sweep', getS3Config: () => undefined }),
+      rateLimits: new RateLimiterRegistry(() => settings.bundle()),
+    })
+    scheduler.register(likeTokenSweepJob)
     const seedStaleToken = async (token: string) => {
       const deletedAt = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000)
       await db.insert(like).values({ token, type: 'post', ownerId: 1, deletedAt, updatedAt: deletedAt })
@@ -200,20 +218,20 @@ describe('domains/engagement/likes — sweep timer', () => {
     vi.useFakeTimers()
     try {
       await seedStaleToken('sweep-me')
-      rescheduleJobByName('engagement.like-token-sweep')
-      rescheduleJobByName('engagement.like-token-sweep')
+      scheduler.reschedule('engagement.like-token-sweep')
+      scheduler.reschedule('engagement.like-token-sweep')
 
       await vi.advanceTimersByTimeAsync(60 * 60 * 1000 + 50)
       const rows = await likeRows()
       expect(rows.map((r) => r.token)).not.toContain('sweep-me')
 
-      stopAllScheduledJobs()
+      scheduler.stopAll()
       await seedStaleToken('after-reset')
       await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
       const remaining = await likeRows()
       expect(remaining.map((r) => r.token)).toContain('after-reset')
     } finally {
-      stopAllScheduledJobs()
+      scheduler.stopAll()
       vi.useRealTimers()
     }
   })

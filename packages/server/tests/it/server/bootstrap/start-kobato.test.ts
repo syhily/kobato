@@ -13,8 +13,8 @@ import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/dom
 import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { enableDevHostState, disableDevHostState } from '@kobato/server/infra/dev-host-state'
 import { englishTextFor } from '@kobato/server/infra/http/errors'
-import { getSchedulerTaskState } from '@kobato/server/infra/job-registry'
 import { getLifecycleContainer, getServerPhase } from '@kobato/server/infra/lifecycle'
+import { getProductionRuntime } from '@kobato/server/infra/runtime'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, ensureTestDatabase, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -105,16 +105,16 @@ describe('bootstrap/start-kobato over the real engine', () => {
     expect(ready.status).toBe(200)
 
     expect(getBlogSettingsBundleSync()?.siteIdentity?.title).toBe(SEEDED_TITLE)
-    expect(getSchedulerTaskState('kv-sweep')?.nextRunAt).not.toBeNull()
+    expect(getProductionRuntime()?.jobs.taskState('kv-sweep')?.nextRunAt).not.toBeNull()
     expect(await liveSetupToken(getTestDb())).not.toBeNull()
   })
 
   it('proves the booted wire seams by behaviour', async () => {
     await runBootSteps(BOOT_STEPS, { db: getTestDb() })
-    const runId = startJobRun('boot-order.probe', 'manual')
+    const runId = startJobRun(getTestDb(), 'boot-order.probe', 'manual')
     expect(runId).not.toBeNull()
-    finishJobRun(runId, 'success')
-    const page = listJobRuns({ taskKey: 'boot-order.probe', offset: 0, limit: 10 })
+    finishJobRun(getTestDb(), runId, 'success', undefined)
+    const page = listJobRuns(getTestDb(), { taskKey: 'boot-order.probe', offset: 0, limit: 10 })
     expect(page.total).toBe(1)
     expect(page.items[0]?.status).toBe('success')
 

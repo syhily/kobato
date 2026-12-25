@@ -9,9 +9,6 @@ import {
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { ManagedEngine } from '@kobato/server/bootstrap/managed-engine'
 import { assembleRuntime, notifyCacheWipeFailed } from '@kobato/server/bootstrap/runtime-assembly'
-import { rescheduleArchive } from '@kobato/server/bootstrap/schedulers/audit-scheduler'
-import { rescheduleBackup } from '@kobato/server/bootstrap/schedulers/backup-scheduler'
-import { rescheduleGeoipUpdate } from '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
 import { recoverPreRestoreFiles, sweepStaleRestoreDirs } from '@kobato/server/domains/backup/restore'
 import { createRestoreCompletion } from '@kobato/server/domains/backup/restore-completion'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
@@ -24,19 +21,18 @@ import { sweepOrphanedJobRuns } from '@kobato/server/infra/db/job-run-recorder'
 import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import {
   disposeAllTaskQueues,
   drainAllTaskQueues,
   initTaskQueues,
   replayTaskQueueDeadLetters,
-  setJobHandleGetter,
 } from '@kobato/server/infra/job-registry'
+import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import '@kobato/server/domains/analytics/batcher'
 import '@kobato/server/domains/analytics/service'
 import '@kobato/server/domains/audit/batcher'
-import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireProductionRuntime } from '@kobato/server/infra/runtime'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 
 const MIGRATIONS_RAN = 'migrationsRan'
@@ -61,7 +57,6 @@ async function migrateContentDatabase(db: Database): Promise<void> {
 }
 
 function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
-  setJobHandleGetter({ getDatabaseHandle: () => engine.get() })
   initTaskQueues()
   return handle
 }
@@ -85,7 +80,7 @@ const databaseLifecycle: DatabaseLifecycle = {
 async function initDatabase(): Promise<void> {
   const handle = wireDatabase(await engine.init())
   assembleRuntime({
-    db: handle.db,
+    handle,
     getDb,
     snapshotAnalyticsTo,
     databaseLifecycle,
@@ -122,10 +117,12 @@ async function runBoot(): Promise<void> {
     registerSectionChangeHandler('assets', reclaimLocalizedOutputs)
     registerSectionChangeHandler('sidebar', reclaimLocalizedOutputs)
     registerSectionChangeHandler('fonts', reclaimLocalizedOutputs)
-    registerSectionChangeHandler('backup', () => rescheduleBackup())
-    registerSectionChangeHandler('limits', () => rescheduleArchive())
-    registerSectionChangeHandler('mail', invalidateMailTransportCache)
-    registerSectionChangeHandler('analytics', () => rescheduleGeoipUpdate())
+    registerSectionChangeHandler('backup', () => requireProductionRuntime().jobs.reschedule('backup.scheduler'))
+    registerSectionChangeHandler('limits', () => requireProductionRuntime().jobs.reschedule('audit.scheduler'))
+    registerSectionChangeHandler('mail', () => requireProductionRuntime().jobs.reschedule('kv.maintenance'))
+    registerSectionChangeHandler('analytics', () =>
+      requireProductionRuntime().jobs.reschedule('analytics.geoip-scheduler'),
+    )
     registerSectionChangeHandler('observability', () =>
       Promise.all([
         syncObservabilityRuntime(getBlogSettingsBundleSync()),
@@ -161,7 +158,7 @@ export async function reopenDatabase(): Promise<DatabaseHandle> {
   }
   const handle = wireDatabase(await engine.init())
   assembleRuntime({
-    db: handle.db,
+    handle,
     getDb,
     snapshotAnalyticsTo,
     databaseLifecycle,

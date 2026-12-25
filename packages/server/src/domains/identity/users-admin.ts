@@ -31,7 +31,7 @@ import { issueResetToken, mintSetupTokenValues } from '@kobato/server/domains/id
 import { sendAuthorInvite, sendPasswordReset } from '@kobato/server/infra/email/sender'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { tryPasswordResetByTargetRateLimit } from '@kobato/server/infra/rate-limit'
+import { RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('users.admin')
 
@@ -197,12 +197,13 @@ export async function sendPasswordResetToUser(
   email: string,
   origin: string,
   env: EmailEnv,
+  rateLimits: RateLimiterRegistry,
 ): Promise<{ userId: number }> {
   const user = await findUserByEmail(db, email)
   if (!user || user.deletedAt) {
     throw new DomainError('NOT_FOUND', descriptorFor('users.error.notFound'))
   }
-  const limit = await tryPasswordResetByTargetRateLimit(user.id)
+  const limit = await rateLimits.tryPasswordResetByTarget(user.id)
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('users.error.resetMailTooFrequent'))
   }

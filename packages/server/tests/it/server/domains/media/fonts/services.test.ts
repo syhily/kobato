@@ -14,6 +14,7 @@ import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/st
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -109,7 +110,7 @@ describe('fonts/services/mutate — deleteFont', () => {
     const target = await seedFont()
     seedFontPackage(target.hash)
 
-    const deleted = await deleteFont(db, target.id)
+    const deleted = await deleteFont(db, target.id, getTestRuntime())
 
     expect(deleted.id).toBe(target.id)
     const remaining = await db.select().from(font).where(eq(font.id, target.id))
@@ -124,7 +125,7 @@ describe('fonts/services/mutate — deleteFont', () => {
     seedFontPackage(target.hash)
     await setFontSlot(db, 'global', [target.id], null, getBlogSettingsBundleSync())
 
-    const error: unknown = await deleteFont(db, target.id).catch((e: unknown) => e)
+    const error: unknown = await deleteFont(db, target.id, getTestRuntime()).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('CONFLICT')
@@ -136,7 +137,9 @@ describe('fonts/services/mutate — deleteFont', () => {
   })
 
   it('rejects a missing font id with NOT_FOUND', async () => {
-    const error: unknown = await deleteFont(db, '00000000-0000-0000-0000-000000000000').catch((e: unknown) => e)
+    const error: unknown = await deleteFont(db, '00000000-0000-0000-0000-000000000000', getTestRuntime()).catch(
+      (e: unknown) => e,
+    )
 
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('NOT_FOUND')
@@ -147,7 +150,7 @@ describe('fonts/services/mutate — deleteFont', () => {
     await setFontSlot(db, 'global', [target.id], null, getBlogSettingsBundleSync())
     await setFontSlot(db, 'post', [target.id], null, getBlogSettingsBundleSync())
 
-    const error: unknown = await deleteFont(db, target.id).catch((e: unknown) => e)
+    const error: unknown = await deleteFont(db, target.id, getTestRuntime()).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('CONFLICT')
@@ -167,7 +170,11 @@ describe('fonts/services/upload — uploadFont', () => {
   })
 
   it('slices a new font under its sha256 and the requested family name', async () => {
-    const uploaded = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' })
+    const uploaded = await uploadFont(
+      db,
+      { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
+      getTestRuntime(),
+    )
 
     expect(uploaded.familyName).toBe('Serif A')
     expect(uploaded.hash).toBe(FONT_HASH)
@@ -178,10 +185,18 @@ describe('fonts/services/upload — uploadFont', () => {
   })
 
   it('returns the stored font untouched when the same bytes arrive under the same family', async () => {
-    const first = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' })
+    const first = await uploadFont(
+      db,
+      { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
+      getTestRuntime(),
+    )
     mem.putKeys.length = 0
 
-    const again = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif A' })
+    const again = await uploadFont(
+      db,
+      { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif A' },
+      getTestRuntime(),
+    )
 
     expect(again.id).toBe(first.id)
     expect(fontSplit).toHaveBeenCalledTimes(1)
@@ -190,8 +205,8 @@ describe('fonts/services/upload — uploadFont', () => {
 
   it('coalesces concurrent uploads of identical bytes onto the sha256, whoever wins sets the family', async () => {
     const [a, b] = await Promise.all([
-      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' }),
-      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif B' }),
+      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' }, getTestRuntime()),
+      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif B' }, getTestRuntime()),
     ])
 
     expect(fontSplit).toHaveBeenCalledTimes(1)
@@ -203,9 +218,17 @@ describe('fonts/services/upload — uploadFont', () => {
   })
 
   it('re-slices under the new family name when the same bytes arrive renamed, keeping the font id', async () => {
-    const first = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' })
+    const first = await uploadFont(
+      db,
+      { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
+      getTestRuntime(),
+    )
 
-    const renamed = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif B' })
+    const renamed = await uploadFont(
+      db,
+      { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif B' },
+      getTestRuntime(),
+    )
 
     expect(renamed.id).toBe(first.id)
     expect(renamed.familyName).toBe('Serif B')
@@ -225,15 +248,23 @@ describe('fonts/services/upload — uploadFont', () => {
   it('re-runs the exclusive upload after a rejected attempt releases the in-flight entry', async () => {
     vi.mocked(fontSplit).mockRejectedValueOnce(new FontSplitRejectedError({ cause: new Error('rejected') }))
 
-    const failed: unknown = await uploadFont(db, {
-      buffer: FONT_BYTES,
-      sourceName: 'serif.ttf',
-      familyName: 'Serif A',
-    }).catch((e: unknown) => e)
+    const failed: unknown = await uploadFont(
+      db,
+      {
+        buffer: FONT_BYTES,
+        sourceName: 'serif.ttf',
+        familyName: 'Serif A',
+      },
+      getTestRuntime(),
+    ).catch((e: unknown) => e)
     expect(failed).toBeInstanceOf(DomainError)
     expect(assertInstance(failed, DomainError).code).toBe('BAD_REQUEST')
 
-    const retried = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' })
+    const retried = await uploadFont(
+      db,
+      { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' },
+      getTestRuntime(),
+    )
 
     expect(fontSplit).toHaveBeenCalledTimes(2)
     expect(retried.hash).toBe(FONT_HASH)

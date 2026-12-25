@@ -2,37 +2,16 @@ import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-default
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { clearCapturedLogs, capturedLogs } from '@kobato/server/infra/logger'
 import {
-  tryRateLimit,
-  tryInviteRateLimit,
-  tryInviteByEmailRateLimit,
-  tryPasswordResetRateLimit,
-  tryPasswordResetByEmailRateLimit,
-  tryPasswordResetByTargetRateLimit,
-  tryCommentPostRateLimit,
-  tryCommentPostRateLimitByEmail,
-  tryLikeIncreaseRateLimit,
-  tryResourceRateLimit,
-  tryOtpSendRateLimit,
-  tryOtpSendByEmailRateLimit,
-  tryOtpVerifyRateLimit,
-  tryOtpVerifyByEmailRateLimit,
-  trySignInByEmailRateLimit,
-  tryPasskeyAuthBeginRateLimit,
-  tryPasskeyAuthFinishRateLimit,
-  tryPasskeyRegisterBeginRateLimit,
-  tryPasskeyRegisterFinishRateLimit,
-  tryPasskeySetForceRateLimit,
-  tryPasskeyDeleteRateLimit,
-  readBucket,
+  RateLimiterRegistry,
   rateLimitKey,
-  tryKeyedRateLimit,
-  rateLimitEntryCount,
   rateLimitIpKey,
-  clearRateLimits,
   type RateLimitResult,
 } from '@kobato/server/infra/rate-limit'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { createSettingsStore } from '@kobato/server/infra/settings-holder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const testSettingsStore = createSettingsStore(TEST_BLOG_SETTINGS_BUNDLE)
+const registry = new RateLimiterRegistry(() => testSettingsStore.bundle())
 
 const sampleBucket = { windowSeconds: 60, maxAttempts: 3 }
 const T0 = new Date('2026-01-01T00:00:00.000Z').getTime()
@@ -43,7 +22,7 @@ describe('rate-limit', () => {
     vi.useFakeTimers()
     vi.setSystemTime(T0)
     vi.clearAllMocks()
-    clearRateLimits()
+    registry.clear()
   })
 
   afterEach(() => {
@@ -51,98 +30,98 @@ describe('rate-limit', () => {
   })
 
   it('readBucket prefers live settings and falls back to defaults', () => {
-    setBlogSettingsBundleForTests({
+    testSettingsStore.write({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       rateLimit: { ...TEST_BLOG_SETTINGS_BUNDLE.rateLimit!, signIn: sampleBucket },
     })
-    expect(readBucket('signIn')).toEqual(sampleBucket)
+    expect(registry.readBucket('signIn')).toEqual(sampleBucket)
 
-    setBlogSettingsBundleForTests(null)
-    expect(readBucket('signIn')).toEqual(rateLimitDefaults.signIn)
+    testSettingsStore.write(null)
+    expect(registry.readBucket('signIn')).toEqual(rateLimitDefaults.signIn)
   })
 
   it('counts post-increment within a window and trips strictly above maxAttempts', async () => {
-    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 1, exceeded: false })
-    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 2, exceeded: false })
-    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 3, exceeded: false })
-    expect(await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 4, exceeded: true })
+    expect(registry.tryKeyed(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 1, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 2, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 3, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('key', '1'), sampleBucket)).toEqual({ count: 4, exceeded: true })
   })
 
   it('anchors the window at the first hit and starts a new window after windowSeconds', async () => {
-    await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)
+    registry.tryKeyed(rateLimitKey('key', '2'), sampleBucket)
     vi.setSystemTime(T0 + 30_000)
-    expect(await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 2, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 2, exceeded: false })
     vi.setSystemTime(T0 + 59_999)
-    expect(await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 3, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 3, exceeded: false })
     vi.setSystemTime(T0 + 60_000)
-    expect(await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 1, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('key', '2'), sampleBucket)).toEqual({ count: 1, exceeded: false })
   })
 
   it('tracks keys independently', async () => {
-    await tryKeyedRateLimit(rateLimitKey('key', 'a'), sampleBucket)
-    await tryKeyedRateLimit(rateLimitKey('key', 'a'), sampleBucket)
-    expect(await tryKeyedRateLimit(rateLimitKey('key', 'b'), sampleBucket)).toEqual({ count: 1, exceeded: false })
+    registry.tryKeyed(rateLimitKey('key', 'a'), sampleBucket)
+    registry.tryKeyed(rateLimitKey('key', 'a'), sampleBucket)
+    expect(registry.tryKeyed(rateLimitKey('key', 'b'), sampleBucket)).toEqual({ count: 1, exceeded: false })
   })
 
   it('rateLimitEntryCount reports live entries and sweeps expired ones', async () => {
-    expect(rateLimitEntryCount()).toBe(0)
-    await tryKeyedRateLimit(rateLimitKey('key', '1'), sampleBucket)
-    await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)
-    await tryKeyedRateLimit(rateLimitKey('key', '2'), sampleBucket)
-    expect(rateLimitEntryCount()).toBe(2)
+    expect(registry.entryCount()).toBe(0)
+    registry.tryKeyed(rateLimitKey('key', '1'), sampleBucket)
+    registry.tryKeyed(rateLimitKey('key', '2'), sampleBucket)
+    registry.tryKeyed(rateLimitKey('key', '2'), sampleBucket)
+    expect(registry.entryCount()).toBe(2)
 
     vi.setSystemTime(T0 + 61_000)
-    expect(rateLimitEntryCount()).toBe(0)
+    expect(registry.entryCount()).toBe(0)
   })
 
   it('sweeps expired entries when the map is full instead of evicting live ones', async () => {
     const bucket = { windowSeconds: 60, maxAttempts: 1 }
     for (let i = 0; i < 10_000; i += 1) {
-      await tryKeyedRateLimit(rateLimitKey('spray', `${i}`), bucket)
+      registry.tryKeyed(rateLimitKey('spray', `${i}`), bucket)
     }
-    expect(rateLimitEntryCount()).toBe(10_000)
+    expect(registry.entryCount()).toBe(10_000)
 
     vi.setSystemTime(T0 + 61_000)
-    await tryKeyedRateLimit(rateLimitKey('spray', 'new'), bucket)
-    expect(rateLimitEntryCount()).toBe(1)
+    registry.tryKeyed(rateLimitKey('spray', 'new'), bucket)
+    expect(registry.entryCount()).toBe(1)
     expect(capturedLogs().some((e) => e.level === 'warn')).toBe(false)
   })
 
   it('evicts the oldest windows and warns when the map is full of live entries', async () => {
     const bucket = { windowSeconds: 60, maxAttempts: 100 }
     for (let i = 0; i < 10_000; i += 1) {
-      await tryKeyedRateLimit(rateLimitKey('spray', `${i}`), bucket)
+      registry.tryKeyed(rateLimitKey('spray', `${i}`), bucket)
     }
-    await tryKeyedRateLimit(rateLimitKey('spray', 'overflow'), bucket)
-    expect(rateLimitEntryCount()).toBe(10_000)
+    registry.tryKeyed(rateLimitKey('spray', 'overflow'), bucket)
+    expect(registry.entryCount()).toBe(10_000)
     expect(capturedLogs().filter((e) => e.level === 'warn')).toHaveLength(1)
-    expect(await tryKeyedRateLimit(rateLimitKey('spray', 'overflow'), bucket)).toEqual({ count: 2, exceeded: false })
-    expect(await tryKeyedRateLimit(rateLimitKey('spray', '0'), bucket)).toEqual({ count: 1, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('spray', 'overflow'), bucket)).toEqual({ count: 2, exceeded: false })
+    expect(registry.tryKeyed(rateLimitKey('spray', '0'), bucket)).toEqual({ count: 1, exceeded: false })
   })
 
   it('covers every public rate-limit entry point', async () => {
     const callables: Array<() => Promise<RateLimitResult>> = [
-      () => tryRateLimit('127.0.0.1'),
-      () => tryInviteRateLimit('127.0.0.1'),
-      () => tryInviteByEmailRateLimit(1, 'a@example.com'),
-      () => tryPasswordResetRateLimit('127.0.0.1'),
-      () => tryPasswordResetByEmailRateLimit('a@example.com'),
-      () => tryPasswordResetByTargetRateLimit(2),
-      () => tryCommentPostRateLimit('127.0.0.1'),
-      () => tryCommentPostRateLimitByEmail('a@example.com'),
-      () => tryLikeIncreaseRateLimit('127.0.0.1'),
-      () => tryResourceRateLimit('127.0.0.1'),
-      () => tryOtpSendRateLimit('127.0.0.1'),
-      () => tryOtpSendByEmailRateLimit('a@example.com'),
-      () => tryOtpVerifyRateLimit('127.0.0.1'),
-      () => tryOtpVerifyByEmailRateLimit('a@example.com'),
-      () => trySignInByEmailRateLimit('a@example.com'),
-      () => tryPasskeyAuthBeginRateLimit('127.0.0.1'),
-      () => tryPasskeyAuthFinishRateLimit('127.0.0.1'),
-      () => tryPasskeyRegisterBeginRateLimit('127.0.0.1'),
-      () => tryPasskeyRegisterFinishRateLimit('127.0.0.1'),
-      () => tryPasskeySetForceRateLimit('127.0.0.1'),
-      () => tryPasskeyDeleteRateLimit('127.0.0.1'),
+      () => registry.trySignIn('127.0.0.1'),
+      () => registry.tryInvite('127.0.0.1'),
+      () => registry.tryInviteByEmail(1, 'a@example.com'),
+      () => registry.tryPasswordReset('127.0.0.1'),
+      () => registry.tryPasswordResetByEmail('a@example.com'),
+      () => registry.tryPasswordResetByTarget(2),
+      () => registry.tryCommentPost('127.0.0.1'),
+      () => registry.tryCommentPostByEmail('a@example.com'),
+      () => registry.tryLikeIncrease('127.0.0.1'),
+      () => registry.tryResource('127.0.0.1'),
+      () => registry.tryOtpSend('127.0.0.1'),
+      () => registry.tryOtpSendByEmail('a@example.com'),
+      () => registry.tryOtpVerify('127.0.0.1'),
+      () => registry.tryOtpVerifyByEmail('a@example.com'),
+      () => registry.trySignInByEmail('a@example.com'),
+      () => registry.tryPasskeyAuthBegin('127.0.0.1'),
+      () => registry.tryPasskeyAuthFinish('127.0.0.1'),
+      () => registry.tryPasskeyRegisterBegin('127.0.0.1'),
+      () => registry.tryPasskeyRegisterFinish('127.0.0.1'),
+      () => registry.tryPasskeySetForce('127.0.0.1'),
+      () => registry.tryPasskeyDelete('127.0.0.1'),
     ]
 
     for (const callable of callables) {
@@ -173,7 +152,7 @@ describe('rate-limit — rateLimitIpKey (IPv6 /64 grouping)', () => {
   })
 
   it('shares one counter across a whole /64 (the grouped key trips, not the address)', async () => {
-    expect(await tryResourceRateLimit('2001:db8:dead:beef::1')).toEqual(expect.objectContaining({ count: 1 }))
-    expect(await tryResourceRateLimit('2001:db8:dead:beef::2')).toEqual(expect.objectContaining({ count: 2 }))
+    expect(await registry.tryResource('2001:db8:dead:beef::1')).toEqual(expect.objectContaining({ count: 1 }))
+    expect(await registry.tryResource('2001:db8:dead:beef::2')).toEqual(expect.objectContaining({ count: 2 }))
   })
 })

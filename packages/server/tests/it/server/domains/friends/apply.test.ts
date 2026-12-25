@@ -4,7 +4,6 @@ import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { listPublicFriends } from '@kobato/server/domains/friends/service'
 import { adminFriendsRouter } from '@kobato/server/http/controllers/admin/friends.controller'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
@@ -37,7 +36,6 @@ function enableMail() {
       },
     },
   })
-  invalidateMailTransportCache()
   mockFetch.enqueue('https://api.mailgun.net/v3/mail.test/messages', new Response(null, { status: 200 }))
 }
 

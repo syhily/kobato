@@ -11,7 +11,6 @@ import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendSignInLink } from '@kobato/server/infra/email/sender'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { tryOtpSendByEmailRateLimit, tryOtpSendRateLimit, tryRateLimit } from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('auth.magic-link')
 
@@ -21,7 +20,12 @@ export async function sendMagicLink(
   redirectTo: string,
 ): Promise<{ descriptor: ErrorMessageDescriptor } | null> {
   const { db, clientAddress, request } = ctx
-  if (await anyAuthRateLimitExceeded([tryOtpSendRateLimit(clientAddress), tryOtpSendByEmailRateLimit(dbUser.email)])) {
+  if (
+    await anyAuthRateLimitExceeded([
+      ctx.rateLimits.tryOtpSend(clientAddress),
+      ctx.rateLimits.tryOtpSendByEmail(dbUser.email),
+    ])
+  ) {
     return { descriptor: descriptorFor('auth.magicLink.error.sendTooFrequent') }
   }
 
@@ -30,7 +34,7 @@ export async function sendMagicLink(
   const link = `${origin}/admin/signin?action=magiclink&token=${encodeURIComponent(token)}&redirect_to=${encodeURIComponent(redirectTo)}`
 
   try {
-    const result = await sendSignInLink(requireEmailEnv(ctx.settings), dbUser, link)
+    const result = await sendSignInLink(requireEmailEnv(ctx.settings, ctx.mail.resolveTransport), dbUser, link)
     if (!result.ok) {
       return { descriptor: descriptorFor('auth.magicLink.error.sendFailed') }
     }
@@ -62,7 +66,7 @@ export async function handleMagicLinkConsume(
     return authFlowError('auth.magicLink.error.invalidLink')
   }
 
-  const limit = await tryRateLimit(clientAddress)
+  const limit = await ctx.rateLimits.trySignIn(clientAddress)
   if (limit.exceeded) {
     return authFlowError('auth.signin.error.tooFrequent')
   }

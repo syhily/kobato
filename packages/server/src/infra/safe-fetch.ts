@@ -15,14 +15,15 @@ export function isBlockedFetchHost(hostname: string): boolean {
 const SAFE_FETCH_DEFAULT_TIMEOUT_MS = 10_000
 const SAFE_FETCH_DEFAULT_MAX_REDIRECTS = 5
 
-type TestDnsLookup = (host: string) => Promise<LookupAddress[]>
+export type DnsLookupFn = (host: string) => Promise<LookupAddress[]>
 
-let dnsLookupOverride: TestDnsLookup | null = null
+const defaultDnsLookup: DnsLookupFn = (host) => lookup(host, { all: true })
 
-export function setDnsLookupOverride(fn: TestDnsLookup | null): void {
+let dnsLookupOverride: DnsLookupFn | null = null
+
+export function setDnsLookupOverride(fn: DnsLookupFn | null): void {
   dnsLookupOverride = fn
 }
-
 export interface SafeFetchOptions {
   timeoutMs?: number
   maxBytes?: number
@@ -35,6 +36,7 @@ export interface SafeFetchOptions {
   allowNonStandardPort?: boolean
   trustedOrigin?: string
   operation?: SafeFetchOperation
+  dnsLookup?: DnsLookupFn
 }
 
 type SafeFetchFailureReason =
@@ -115,9 +117,9 @@ async function resolveForDial(
   family: number,
   hints: number,
   validate: boolean,
+  dnsLookup: DnsLookupFn,
 ): Promise<LookupAddress[]> {
-  const addresses =
-    dnsLookupOverride !== null ? await dnsLookupOverride(host) : await lookup(host, { all: true, family, hints })
+  const addresses = await dnsLookup(host)
   if (addresses.length === 0) {
     throw noAddressError(host)
   }
@@ -131,7 +133,10 @@ async function resolveForDial(
   return addresses
 }
 
-export function createDialLookup(allowPrivateHostnames?: ReadonlySet<string>): LookupFunction {
+export function createDialLookup(
+  allowPrivateHostnames?: ReadonlySet<string>,
+  dnsLookup: DnsLookupFn = defaultDnsLookup,
+): LookupFunction {
   return (hostname, options, callback) => {
     const bare = bareHostname(hostname)
     const trusted = allowPrivateHostnames?.has(bare.toLowerCase()) === true
@@ -151,7 +156,13 @@ export function createDialLookup(allowPrivateHostnames?: ReadonlySet<string>): L
     }
     void (async () => {
       try {
-        const addresses = await resolveForDial(bare, familyNumber(options.family), options.hints ?? 0, !trusted)
+        const addresses = await resolveForDial(
+          bare,
+          familyNumber(options.family),
+          options.hints ?? 0,
+          !trusted,
+          dnsLookup,
+        )
         if (options.all === true) {
           callback(null, addresses)
         } else if (addresses[0] !== undefined) {
@@ -169,6 +180,7 @@ async function guardTarget(
   url: string,
   allowNonStandardPort: boolean,
   trustedOrigin: string | undefined,
+  dnsLookup: DnsLookupFn,
 ): Promise<SafeFetchFailure | null> {
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     return failure('bad-protocol', url)
@@ -188,7 +200,7 @@ async function guardTarget(
   }
   let addresses: { address: string; family: number }[]
   try {
-    addresses = dnsLookupOverride !== null ? await dnsLookupOverride(bare) : await lookup(bare, { all: true })
+    addresses = await dnsLookup(bare)
   } catch (error) {
     return failure('dns-failure', url, null, error)
   }
@@ -298,13 +310,14 @@ async function performSafeFetch(
     body,
     allowNonStandardPort = false,
     trustedOrigin,
+    dnsLookup = dnsLookupOverride ?? defaultDnsLookup,
   } = options
 
   const initial = tryParseUrl(url)
   if (initial === null) {
     return failure('invalid-url', url)
   }
-  const initialRejection = await guardTarget(initial, url, allowNonStandardPort, trustedOrigin)
+  const initialRejection = await guardTarget(initial, url, allowNonStandardPort, trustedOrigin, dnsLookup)
   if (initialRejection !== null) {
     return initialRejection
   }
@@ -312,7 +325,7 @@ async function performSafeFetch(
   const trustedHostname =
     trustedOrigin === undefined ? undefined : new Set([bareHostname(new URL(trustedOrigin).hostname).toLowerCase()])
 
-  const agent = new Agent({ connect: { lookup: createDialLookup(trustedHostname) } })
+  const agent = new Agent({ connect: { lookup: createDialLookup(trustedHostname, dnsLookup) } })
   let agentOwnedByStream = false
 
   try {
@@ -351,7 +364,13 @@ async function performSafeFetch(
       } catch {
         return failure('invalid-url', location)
       }
-      const hopRejection = await guardTarget(nextUrl, nextUrl.toString(), allowNonStandardPort, trustedOrigin)
+      const hopRejection = await guardTarget(
+        nextUrl,
+        nextUrl.toString(),
+        allowNonStandardPort,
+        trustedOrigin,
+        dnsLookup,
+      )
       if (hopRejection !== null) {
         return hopRejection
       }

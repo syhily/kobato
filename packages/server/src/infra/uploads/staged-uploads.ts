@@ -1,3 +1,4 @@
+import type { JobDefinition } from '@kobato/server/infra/job-scheduler'
 import type { FileHandle } from 'node:fs/promises'
 
 import { setupUploadCreateInput } from '@kobato/api/contracts/account/setup'
@@ -14,7 +15,6 @@ import {
 } from '@kobato/api/contracts/primitives'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { uploadsDir } from '@kobato/server/infra/data-paths'
-import { registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createTaskQueue } from '@kobato/server/infra/task-queue'
 import { randomUUID } from 'node:crypto'
@@ -721,10 +721,10 @@ export async function sweepStagedUploads(now: Date = new Date()): Promise<number
   return removed
 }
 
-registerJob({
+export const stagedUploadsSweepJob: JobDefinition = {
   name: 'uploads.staged-sweep',
   nextDelayMs: () => 60 * 60_000,
   run: async () => {
     await sweepStagedUploads(new Date())
   },
-})
+}

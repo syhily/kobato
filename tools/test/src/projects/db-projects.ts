@@ -1,4 +1,3 @@
-import { isoProject, isoTestGlob } from '@kobato/test/projects/iso-project'
 import { testProject } from '@kobato/test/projects/test-project'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import path from 'node:path'
@@ -11,10 +10,9 @@ export const dbProjects = [
   testProject({
     name: 'db-unit',
     include: [`${UNIT_TREE}/**/*.test.{ts,tsx}`],
-    exclude: [`${UNIT_TREE}/**/*.duckdb.test.{ts,tsx}`, isoTestGlob(UNIT_TREE)],
+    exclude: [`${UNIT_TREE}/**/*.duckdb.test.{ts,tsx}`],
     setupFiles: [SETUP],
   }),
-  isoProject({ name: 'db-iso-unit', tree: UNIT_TREE, setupFiles: [SETUP] }),
   testProject({
     name: 'db-it',
     include: [`${IT_TREE}/**/*.test.{ts,tsx}`],

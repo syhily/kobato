@@ -18,7 +18,7 @@ const impl = implementForAccess(adminFontsContract, 'admin')
 const list = impl.list.handler(async ({ context }) => ({ fonts: await listFonts(context.db) }))
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  const font = await deleteFont(context.db, input.fontId)
+  const font = await deleteFont(context.db, input.fontId, context.runtime)
   return { font: toAdminFontDto(font) }
 })
 
@@ -33,11 +33,15 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
     { id: input.uploadId, scope: 'admin', kind: 'font', ownerKey: context.viewer.id, signal },
     async (claimed) => {
       const source = await readFile(claimed.path)
-      const font = await uploadFont(context.db, {
-        buffer: source,
-        sourceName: claimed.fileName || 'font.ttf',
-        familyName: claimed.payload.familyName,
-      })
+      const font = await uploadFont(
+        context.db,
+        {
+          buffer: source,
+          sourceName: claimed.fileName || 'font.ttf',
+          familyName: claimed.payload.familyName,
+        },
+        context.runtime,
+      )
       return { buffer: source, font }
     },
   )

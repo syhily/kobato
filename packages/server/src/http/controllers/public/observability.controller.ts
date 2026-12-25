@@ -4,7 +4,6 @@ import { publicObservabilityContract } from '@kobato/api/rpc/public/observabilit
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { getLogger } from '@kobato/server/infra/logger'
 import { OBSERVABILITY_ORGANIZATION_PATTERN } from '@kobato/server/infra/observability'
-import { tryRumIntakeRateLimit } from '@kobato/server/infra/rate-limit'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { verifiedFrontendBootstrap, verifiedFrontendRelay } from '@kobato/server/infra/trace/frontend-gate'
 import { recordRumRelayOutcome } from '@kobato/server/infra/trace/metrics'
@@ -63,7 +62,7 @@ const rumIntake = implementForAccess(publicObservabilityContract, 'public').rumI
       return intakeError(413, 'Batch too large')
     }
 
-    const limited = await tryRumIntakeRateLimit(context.clientAddress)
+    const limited = await context.rateLimits.tryRumIntake(context.clientAddress)
     if (limited.exceeded) {
       recordRumRelayOutcome('rate_limited')
       return intakeError(429, 'Too many requests', RATE_LIMIT_RETRY_AFTER_SECONDS)

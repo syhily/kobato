@@ -322,7 +322,7 @@ const postPolicy: EntityMetaPolicy<'post'> = {
       warnings.push(warning)
     }
     try {
-      await enqueuePostWebmentionOutbox(db, meta.slug, body, meta.publishedAt, settings)
+      await enqueuePostWebmentionOutbox(db, meta.slug, body, meta.publishedAt, settings, undefined)
     } catch (err) {
       log.warn('post publish hook failed', { postId: meta.id, error: err })
       warnings.push(POST_PUBLISH_HOOK_WARNING)

@@ -1,7 +1,7 @@
 import type { StorageDriver } from '@kobato/api/floor/settings/types'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import { DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
-import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
 
 function fontPrefix(hash: string, algorithmVersion: string): string {
   return `fonts/${hash}/${algorithmVersion}/`
@@ -25,8 +25,9 @@ export async function putFont(
   hash: string,
   algorithmVersion: string,
   files: FontPackageFile[],
+  runtime: AppRuntime,
 ): Promise<PutFontResult> {
-  const { backend, driver } = activeBackend()
+  const { backend, driver } = runtime.storage.activeBackend()
   await Promise.all(
     files.map((file) =>
       backend.put({
@@ -41,13 +42,18 @@ export async function putFont(
   return { driver }
 }
 
-export async function deleteFontPackage(hash: string, driver: StorageDriver): Promise<void> {
-  const backend = backendFor(driver)
+export async function deleteFontPackage(hash: string, driver: StorageDriver, runtime: AppRuntime): Promise<void> {
+  const backend = runtime.storage.backendFor(driver)
   await backend.deletePrefix(`fonts/${hash}/`)
 }
 
-export async function deleteStaleFontPackage(hash: string, driver: StorageDriver, keepVersion: string): Promise<void> {
-  const backend = backendFor(driver)
+export async function deleteStaleFontPackage(
+  hash: string,
+  driver: StorageDriver,
+  keepVersion: string,
+  runtime: AppRuntime,
+): Promise<void> {
+  const backend = runtime.storage.backendFor(driver)
   const keep = fontPrefix(hash, keepVersion)
   const objects = await backend.list(`fonts/${hash}/`)
   const stale = objects.filter((obj) => !obj.key.startsWith(keep)).map((o) => o.key)

@@ -32,7 +32,6 @@ import {
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
 
 const impl = implementForAccess(commentsContract, 'public')
 
@@ -42,7 +41,7 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
   const { requestFacts, clientAddress, session, responseHeaders } = context
   const isAdmin = context.viewer?.role === 'admin'
   if (!isAdmin) {
-    const byEmail = await tryCommentPostRateLimitByEmail(input.email)
+    const byEmail = await context.rateLimits.tryCommentPostByEmail(input.email)
     if (byEmail.exceeded) {
       throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('error.api.rateLimited'))
     }
@@ -112,7 +111,7 @@ const edit = impl
       context.db,
       idFromString(input.rid),
       input.body,
-      requireEmailEnv(context.settings),
+      requireEmailEnv(context.settings, context.runtime.mail.resolveTransport),
     )
     recordAuditEventFromContext(context, {
       action: 'comment_own_updated',

@@ -4,7 +4,6 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { newsletterSubscriber } from '@kobato/db/sqlite/schema/newsletter'
 import { signUnsubscribeId } from '@kobato/server/domains/newsletter/signing'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -36,7 +35,6 @@ function enableNewsletter() {
       },
     },
   })
-  invalidateMailTransportCache()
   mockFetch.enqueue('https://api.mailgun.net/v3/mail.test/messages', new Response(null, { status: 200 }))
 }
 

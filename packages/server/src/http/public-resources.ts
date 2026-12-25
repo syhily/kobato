@@ -30,13 +30,7 @@ import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
 import { DomainError, descriptorFor, isKnownError, toWireError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import {
-  BucketRateLimiter,
-  rateLimitIpKey,
-  rateLimitKey,
-  readBucket,
-  tryKeyedRateLimit,
-} from '@kobato/server/infra/rate-limit'
+import { rateLimitIpKey, rateLimitKey } from '@kobato/server/infra/rate-limit'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
@@ -265,7 +259,7 @@ async function serveStorageObject(
     return notFoundResponse()
   }
 
-  const redirect = s3RedirectOrThrow(s3StorageRedirect(key, search, context.settings))
+  const redirect = s3RedirectOrThrow(s3StorageRedirect(key, search, context.settings, context.runtime))
   if (redirect !== null) {
     return redirect
   }
@@ -321,7 +315,7 @@ async function serveEmbeddedFont(
     return badRequestResponse()
   }
   const storageKey = parsed.key
-  const redirect = s3RedirectOrThrow(s3StorageRedirect(storageKey, search, context.settings))
+  const redirect = s3RedirectOrThrow(s3StorageRedirect(storageKey, search, context.settings, context.runtime))
   if (redirect !== null) {
     return redirect
   }
@@ -396,7 +390,9 @@ async function serveBranding(context: HandlerContext, path: string, url: URL, if
   if (!isBrandingAssetPath(path)) {
     return notFoundResponse()
   }
-  const resolved = await resolveSiteAsset(path, context.settings, { original: url.searchParams.has('original') })
+  const resolved = await resolveSiteAsset(path, context.settings, context.runtime, {
+    original: url.searchParams.has('original'),
+  })
   if (!resolved) {
     return notFoundResponse()
   }
@@ -526,7 +522,7 @@ async function serveAvatarImage(
   ifNoneMatch?: string,
 ): Promise<Response> {
   const hash = rawHash.toLowerCase()
-  const { exceeded } = await tryKeyedRateLimit(rateLimitKey('avatar', hash), AVATAR_HASH_RATE_BUCKET)
+  const { exceeded } = context.rateLimits.tryKeyed(rateLimitKey('avatar', hash), AVATAR_HASH_RATE_BUCKET)
   if (exceeded) {
     const wire = toWireError(
       new DomainError('TOO_MANY_REQUESTS', descriptorFor('error.api.rateLimited')),
@@ -580,9 +576,12 @@ async function serveMusicProxy(context: HandlerContext, kind: 'cover' | 'audio',
 }
 
 function rateLimitIp(scope: string, bucket: keyof RateLimitSettings | RateLimitBucket): MiddlewareHandler<Env> {
-  const limiter = new BucketRateLimiter(scope, () => (typeof bucket === 'string' ? readBucket(bucket) : bucket))
   return async (c, next) => {
-    const result = await limiter.limit(rateLimitIpKey(c.var.requestContext.clientAddress))
+    const registry = c.var.requestContext.rateLimits
+    const resolved = typeof bucket === 'string' ? registry.readBucket(bucket) : bucket
+    const result = await registry
+      .bucketLimiter(scope, () => resolved)
+      .limit(rateLimitIpKey(c.var.requestContext.clientAddress))
     if (!result.success) {
       const retryAfter =
         result.reset === undefined ? '1' : String(Math.max(1, Math.ceil((result.reset - Date.now()) / 1000)))

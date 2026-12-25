@@ -24,7 +24,6 @@ import {
 import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
 import { listenHono } from '@kobato/server/infra/http/listener'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
-import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
 import {
   configureRestart,
   installProcessLifecycleListeners,
@@ -33,6 +32,7 @@ import {
   type RestartReplayStep,
 } from '@kobato/server/infra/lifecycle'
 import { getLogger, root } from '@kobato/server/infra/logger'
+import { requireProductionRuntime } from '@kobato/server/infra/runtime'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import '@kobato/server/bootstrap/schedulers/geoip-update-scheduler'
 import '@kobato/server/bootstrap/schedulers/audit-scheduler'
@@ -106,7 +106,7 @@ export const BOOT_STEPS: readonly BootStep[] = [
   },
   {
     name: 'job-registry',
-    run: () => startAllRegisteredJobs(),
+    run: () => requireProductionRuntime().jobs.startAll(),
   },
   {
     name: 'setup-token',

@@ -38,8 +38,6 @@ import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-uploa
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { nodeStreamToWeb } from '@kobato/server/infra/node-streams'
-import { tryBackupRestorePasswordRateLimit } from '@kobato/server/infra/rate-limit'
-import { activeBackend } from '@kobato/server/infra/storage/registry'
 import { rmSync } from 'node:fs'
 
 const log = getLogger('backup.controller')
@@ -89,22 +87,22 @@ function recordRestoredAudit(context: AuditContext): StagedRestoreAfterReopen {
   }
 }
 
-const status = impl.status.handler(async () => {
-  return { primaryDriver: activeBackend().driver }
+const status = impl.status.handler(async ({ context }) => {
+  return { primaryDriver: context.storage.activeBackend().driver }
 })
 
 const list = impl.list.handler(async ({ input, context }) => {
-  return listBackups(context.db, input?.limit, input?.continuationToken)
+  return listBackups(context.db, context.runtime, input?.limit, input?.continuationToken)
 })
 
 const create = impl.create.handler(async ({ input, context }) => {
-  const result = await createManualBackup(context.db, { passwordOverride: input?.password })
+  const result = await createManualBackup(context.db, context.runtime, { passwordOverride: input?.password })
   return result
 })
 
 const delete_ = impl.delete.handler(async ({ input, context }) => {
   assertValidBackupKey(input.key)
-  await deleteBackup(context.db, input.key)
+  await deleteBackup(context.db, input.key, context.runtime)
   return { success: true }
 })
 
@@ -112,19 +110,19 @@ const restore = impl.restore.handler(async ({ input, context }) => {
   assertValidBackupKey(input.key)
   const encrypted = await isBackupEncrypted(context.db, input.key)
   const explicitPassword = input.password?.trim() || null
-  const password = explicitPassword ?? (encrypted ? resolveStoredEncryptionPassword() : null)
+  const password = explicitPassword ?? (encrypted ? resolveStoredEncryptionPassword(context.settings) : null)
   if (encrypted && password === null) {
     return { passwordRequired: true }
   }
   if (encrypted && explicitPassword !== null) {
-    const passwordLimit = await tryBackupRestorePasswordRateLimit(context.viewer.id, input.key)
+    const passwordLimit = await context.rateLimits.tryBackupRestorePassword(context.viewer.id, input.key)
     if (passwordLimit.exceeded) {
       throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('backup.error.passwordAttempts'))
     }
   }
 
   const outcome = await withRestoreClaim(async () => {
-    const { stream } = await getBackupStream(context.db, input.key)
+    const { stream } = await getBackupStream(context.db, input.key, context.runtime)
     const progressOwned = beginStagingProgress()
     let staged
     try {
@@ -216,7 +214,7 @@ const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context, 
 
 const download = impl.download.handler(async ({ input, context }) => {
   assertValidBackupKey(input.key)
-  const { stream, byteSize, encrypted, fileName } = await getBackupStream(context.db, input.key)
+  const { stream, byteSize, encrypted, fileName } = await getBackupStream(context.db, input.key, context.runtime)
   const safeFileName = fileName.replace(/[^A-Za-z0-9._-]/g, '_')
   context.responseHeaders.set('Content-Type', encrypted ? 'application/octet-stream' : 'application/gzip')
   context.responseHeaders.set('Content-Disposition', `attachment; filename="${safeFileName}"`)

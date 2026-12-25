@@ -1,6 +1,7 @@
 import type { BrandingObjectRef, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BinarySlot, SvgSlot } from '@kobato/server/assets/defaults'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import { BRANDING_SLOTS, brandingObjectRef, type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
@@ -12,7 +13,6 @@ import { refreshBlogSettings } from '@kobato/server/domains/settings/service'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
-import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
 import { createHash } from 'node:crypto'
 
 const log = getLogger('branding.storage')
@@ -173,11 +173,15 @@ function legacyKeyForSlot(slot: BrandingSlot): string {
   return `branding/${slotToKebabLegacy(slot)}`
 }
 
-export async function putBrandingObject(slot: BrandingSlot, buffer: Buffer): Promise<BrandingObjectRef> {
+export async function putBrandingObject(
+  slot: BrandingSlot,
+  buffer: Buffer,
+  runtime: AppRuntime,
+): Promise<BrandingObjectRef> {
   ensureMatchesSlot(slot, buffer)
   const contentType = SLOT_CONTENT_TYPE[slot]
   const key = s3KeyForSlot(slot)
-  const { backend, driver } = activeBackend()
+  const { backend, driver } = runtime.storage.activeBackend()
   await backend.put({ key, body: buffer, contentType, visibility: 'private' })
   const etag = createHash('sha256').update(buffer).digest('hex')
   const ref: BrandingObjectRef = {
@@ -198,8 +202,12 @@ export async function putBrandingObject(slot: BrandingSlot, buffer: Buffer): Pro
   return ref
 }
 
-export async function deleteBrandingObject(slot: BrandingSlot, driver: StorageDriver = 's3'): Promise<void> {
-  const backend = backendFor(driver)
+export async function deleteBrandingObject(
+  slot: BrandingSlot,
+  driver: StorageDriver = 's3',
+  runtime: AppRuntime,
+): Promise<void> {
+  const backend = runtime.storage.backendFor(driver)
   const key = s3KeyForSlot(slot)
   const legacyKey = legacyKeyForSlot(slot)
 
@@ -230,13 +238,17 @@ function cacheGet(slot: BrandingSlot, etag: string): Buffer | undefined {
   return bufferCache.get(`${slot}:${etag}`)
 }
 
-export async function fetchBrandingObject(slot: BrandingSlot, ref: BrandingObjectRef): Promise<Buffer | null> {
+export async function fetchBrandingObject(
+  slot: BrandingSlot,
+  ref: BrandingObjectRef,
+  runtime: AppRuntime,
+): Promise<Buffer | null> {
   const cached = cacheGet(slot, ref.etag)
   if (cached !== undefined) {
     return cached
   }
   const driver = ref.driver
-  const backend = backendFor(driver)
+  const backend = runtime.storage.backendFor(driver)
   const key = s3KeyForSlot(slot)
 
   try {

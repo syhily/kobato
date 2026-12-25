@@ -13,7 +13,6 @@ import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { runtimeSettings } from '@kobato/server/infra/runtime'
 import { ASSETS_STORAGE_TARGET_KEYS } from '@kobato/server/infra/storage/assets-storage-config'
 import { MAX_OBJECT_BUFFER_SIZE, StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'
@@ -64,8 +63,6 @@ interface CachedClient {
   client: S3ClientInstance
 }
 
-let s3CachedClient: CachedClient | undefined
-
 export function fingerprintFor(storage: S3StorageConfig): string {
   return JSON.stringify({
     ...Object.fromEntries(ASSETS_STORAGE_TARGET_KEYS.map((key): [string, unknown] => [key, storage[key]])),
@@ -73,33 +70,35 @@ export function fingerprintFor(storage: S3StorageConfig): string {
   })
 }
 
-async function resolveS3Context(options?: { requireEnabled?: boolean }): Promise<S3StorageContext> {
-  const storage = runtimeSettings().section('assets').storage
-  if (options?.requireEnabled !== false && !storage.enabled) {
-    throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.disabled'))
-  }
-  if ((storage.secretAccessKey ?? '') === '') {
-    throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.credentialsMissing'))
-  }
-
-  const fingerprint = fingerprintFor(storage)
-  const cached = s3CachedClient
-  if (cached?.fingerprint === fingerprint) {
-    return { client: cached.client, bucket: storage.bucket }
-  }
-
-  if (cached !== undefined) {
-    try {
-      cached.client.destroy()
-    } catch (error) {
-      log.warn('Failed to destroy stale S3 client', { error })
+function createS3ContextResolver(getStorage: () => S3StorageConfig | undefined) {
+  let cachedClient: CachedClient | undefined
+  return async (options?: { requireEnabled?: boolean }): Promise<S3StorageContext> => {
+    const storage = getStorage()
+    if (!storage) {
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.disabled'))
     }
+    if (options?.requireEnabled !== false && !storage.enabled) {
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.disabled'))
+    }
+    if ((storage.secretAccessKey ?? '') === '') {
+      throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.credentialsMissing'))
+    }
+    const fingerprint = fingerprintFor(storage)
+    if (cachedClient?.fingerprint === fingerprint) {
+      return { client: cachedClient.client, bucket: storage.bucket }
+    }
+    if (cachedClient !== undefined) {
+      try {
+        cachedClient.client.destroy()
+      } catch (error) {
+        log.warn('Failed to destroy stale S3 client', { error })
+      }
+    }
+    const sdk = await getAwsSdk()
+    const client = await newS3Client(sdk, storage)
+    cachedClient = { fingerprint, client }
+    return { client, bucket: storage.bucket }
   }
-
-  const sdk = await getAwsSdk()
-  const client = await newS3Client(sdk, storage)
-  s3CachedClient = { fingerprint, client }
-  return { client, bucket: storage.bucket }
 }
 
 function installDeleteObjectsMd5Fallback(_sdk: AwsSdk, client: S3ClientInstance): void {
@@ -333,14 +332,14 @@ function isS3ConfigComplete(storage: S3StorageConfig): boolean {
 
 function makeS3Backend(
   resolveContext: (options?: { requireEnabled?: boolean }) => Promise<S3StorageContext>,
-  readStorageSettings: () => S3StorageConfig,
+  readStorageSettings: () => S3StorageConfig | undefined,
 ): StorageBackend {
   return {
     driver: 's3',
 
     isAvailable(): boolean {
       const s = readStorageSettings()
-      return s.enabled && isS3ConfigComplete(s)
+      return s !== undefined && s.enabled && isS3ConfigComplete(s)
     },
 
     async put(input: PutObjectInput): Promise<StoredObjectMeta> {
@@ -417,11 +416,10 @@ function makeS3Backend(
   }
 }
 
-export const s3Backend: StorageBackend = {
-  ...makeS3Backend(
-    (options) => resolveS3Context(options),
-    () => runtimeSettings().section('assets').storage,
-  ),
+export function createS3Backend(getStorage: () => S3StorageConfig | undefined): StorageBackend {
+  const resolveContext = createS3ContextResolver(getStorage)
+  const backend = makeS3Backend((options) => resolveContext(options), getStorage)
+  return backend
 }
 
 export function createS3BackendFromConfig(storage: S3StorageConfig): StorageBackend {
@@ -496,3 +494,7 @@ function classifyS3ValidationError(error: unknown): ErrorMessageDescriptor {
   log.warn('S3 connectivity probe failed', { error })
   return descriptorFor('storage.error.connectivityFailed')
 }
+
+import { getSettingsReader } from '@kobato/server/infra/settings-holder'
+
+export const s3Backend: StorageBackend = createS3Backend(() => getSettingsReader().bundle()?.assets?.storage)

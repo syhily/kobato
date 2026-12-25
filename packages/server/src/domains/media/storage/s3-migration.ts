@@ -1,5 +1,6 @@
 import type { BlogSettingsBundle, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
 import {
@@ -29,6 +30,7 @@ import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/se
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireProductionRuntime } from '@kobato/server/infra/runtime'
 import { isSameAssetsStorageTarget } from '@kobato/server/infra/storage/assets-storage-config'
 import {
   createS3BackendFromConfig,
@@ -36,7 +38,6 @@ import {
   type S3ValidationResult,
 } from '@kobato/server/infra/storage/backends/s3'
 import { contentTypeForKey, visibilityForKey } from '@kobato/server/infra/storage/key-policy'
-import { backendFor } from '@kobato/server/infra/storage/registry'
 import {
   s3MigrationRuntime,
   type S3MigrationHooks,
@@ -336,8 +337,17 @@ function launch(
   handle: S3MigrationRunningHandle,
   settings: BlogSettingsBundle | null,
 ): void {
-  handle.runId = startJobRun('storage-migration', 'manual')
-  handle.promise = runMigration(db, direction, sourceConfig, targetConfig, cursor, handle, settings)
+  handle.runId = startJobRun(db, 'storage-migration', 'manual')
+  handle.promise = runMigration(
+    db,
+    direction,
+    sourceConfig,
+    targetConfig,
+    cursor,
+    handle,
+    settings,
+    requireProductionRuntime(),
+  )
     .catch((error) => {
       log.error('Storage migration crashed', { error: String(error) })
     })
@@ -374,14 +384,15 @@ function resolveEndpoints(
   direction: StorageMigrationDirection,
   sourceConfig: S3TargetConfig | null,
   targetConfig: S3TargetConfig | null,
+  runtime: AppRuntime,
 ): ResolvedEndpoints {
   const source =
     direction === 'local-to-s3'
-      ? backendFor('local')
+      ? runtime.storage.backendFor('local')
       : migrationState.sourceS3BackendFactory(requireSnapshot(sourceConfig, 'source'))
   const target =
     direction === 's3-to-local'
-      ? backendFor('local')
+      ? runtime.storage.backendFor('local')
       : migrationState.targetS3BackendFactory(requireSnapshot(targetConfig, 'target'))
   return direction === 's3-to-local'
     ? { direction, source, target }
@@ -396,6 +407,7 @@ async function runMigration(
   resumeCursor: string | null,
   handle: S3MigrationRunningHandle,
   settings: BlogSettingsBundle | null,
+  runtime: AppRuntime,
 ): Promise<void> {
   const counters = { copiedObjects: 0, copiedBytes: 0, skippedObjects: 0 }
   const progress = { cursor: resumeCursor }
@@ -410,7 +422,7 @@ async function runMigration(
       }
     }
 
-    const endpoints = resolveEndpoints(direction, sourceConfig, targetConfig)
+    const endpoints = resolveEndpoints(direction, sourceConfig, targetConfig, runtime)
 
     await copyAll(db, endpoints.source, endpoints.target, progress, counters, handle)
     throwIfCancelled(handle)
@@ -438,11 +450,11 @@ async function runMigration(
     } catch (error) {
       log.warn('Post-migration asset URL backfill failed', { error: String(error) })
     }
-    finishJobRun(handle.runId ?? null, 'success')
+    finishJobRun(db, handle.runId ?? null, 'success')
   } catch (error) {
     const cancelled = error instanceof MigrationCancelled
     const message = error instanceof Error ? error.message : String(error)
-    finishJobRun(handle.runId ?? null, cancelled ? 'cancelled' : 'failed', cancelled ? undefined : message)
+    finishJobRun(db, handle.runId ?? null, cancelled ? 'cancelled' : 'failed', cancelled ? undefined : message)
     await persistCounters(db, counters, progress.cursor)
     await failStorageMigrationRow(db, cancelled ? 'cancelled' : 'failed', cancelled ? null : message)
     log.warn('Storage migration ended', { direction, phase: cancelled ? 'cancelled' : 'failed', error: message })

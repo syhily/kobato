@@ -1,18 +1,14 @@
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
-import { SpanStatusCode } from '@opentelemetry/api'
-import { ExportResultCode } from '@opentelemetry/core'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const recorder = await import('@kobato/server/infra/db/job-run-recorder')
-const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => 42)
-const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => undefined)
-
-import { registerJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { openDatabase, type DatabaseHandle } from '@kobato/db/sqlite/database'
+import { createAppRuntime } from '@kobato/server/infra/runtime'
 import { resetTraceFacade, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
+import { SpanStatusCode } from '@opentelemetry/api'
+import { ExportResultCode } from '@opentelemetry/core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const CONFIG: ServerTraceRuntimeConfig = {
   endpoint: 'http://127.0.0.1:5080',
@@ -25,12 +21,29 @@ const CONFIG: ServerTraceRuntimeConfig = {
   logs: null,
 }
 
+function makeScheduler() {
+  const rt = createAppRuntime({
+    handle: dbHandle,
+    jobHistory: { start: () => 42, finish: () => undefined },
+    jobDefinitions: [],
+  })
+  rtScheduler = rt.jobs
+  return {
+    registerJob(def: Parameters<typeof rt.jobs.register>[0]) {
+      const handle = rt.jobs.register(def)
+      return handle
+    },
+  }
+}
+
 function resolution(): TraceConfigResolution {
   return { status: 'active', server: CONFIG, frontend: null, frontendRelay: null, diagnostics: [] }
 }
 
 let spans: ReadableSpan[]
 let handle: Awaited<ReturnType<typeof startTraceRuntime>>
+let dbHandle: DatabaseHandle
+let rtScheduler: import('@kobato/server/infra/runtime').AppRuntime['jobs'] | null = null
 
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
@@ -50,11 +63,15 @@ beforeEach(async () => {
     spanExporter: harnessed,
     metricReader: new TestMetricReader(),
   })
+  dbHandle = openDatabase(':memory:')
   vi.useFakeTimers()
 })
 
 afterEach(async () => {
-  stopAllScheduledJobs()
+  rtScheduler?.stopAll()
+  if (dbHandle && !dbHandle.closed) {
+    dbHandle.client.close()
+  }
   vi.useRealTimers()
   await stopTraceRuntime()
   resetTraceFacade()
@@ -63,14 +80,16 @@ afterEach(async () => {
 
 describe('trace jobs — scheduler perimeter', () => {
   it('records job.run with the registered name and catalog task key, never payloads', async () => {
-    registerJob({
-      name: 'webmention-outbox',
-      task: { key: 'webmention-outbox' },
-      nextDelayMs: () => 10,
-      run: async () => {
-        await withSpanAsync('job.child', async () => 'ok')
-      },
-    }).reschedule()
+    makeScheduler()
+      .registerJob({
+        name: 'webmention-outbox',
+        task: { key: 'webmention-outbox' },
+        nextDelayMs: () => 10,
+        run: async () => {
+          await withSpanAsync('job.child', async () => 'ok')
+        },
+      })
+      .reschedule()
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 
@@ -87,11 +106,13 @@ describe('trace jobs — scheduler perimeter', () => {
   })
 
   it('records an unbound job with only the registered name', async () => {
-    registerJob({
-      name: 'adhoc-sweep',
-      nextDelayMs: () => 10,
-      run: () => undefined,
-    }).reschedule()
+    makeScheduler()
+      .registerJob({
+        name: 'adhoc-sweep',
+        nextDelayMs: () => 10,
+        run: () => undefined,
+      })
+      .reschedule()
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 
@@ -100,14 +121,16 @@ describe('trace jobs — scheduler perimeter', () => {
   })
 
   it('marks a throwing run as an error without exporting its message', async () => {
-    registerJob({
-      name: 'backup',
-      task: { key: 'backup', recordHistory: true },
-      nextDelayMs: () => 10,
-      run: async () => {
-        throw new Error('secret backup failure')
-      },
-    }).reschedule()
+    makeScheduler()
+      .registerJob({
+        name: 'backup',
+        task: { key: 'backup', recordHistory: true },
+        nextDelayMs: () => 10,
+        run: async () => {
+          throw new Error('secret backup failure')
+        },
+      })
+      .reschedule()
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 
@@ -117,9 +140,4 @@ describe('trace jobs — scheduler perimeter', () => {
     expect(job!.attributes['error.category']).toBe('unknown')
     expect(JSON.stringify(job!.attributes)).not.toContain('secret backup failure')
   })
-})
-
-afterAll(() => {
-  startJobRun.mockRestore()
-  finishJobRun.mockRestore()
 })

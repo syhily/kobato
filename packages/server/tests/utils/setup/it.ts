@@ -22,9 +22,7 @@ afterAll(async () => {
 
 afterAll(async () => {
   try {
-    const { invalidateMailTransportCache } = await import('@kobato/server/infra/email/sender')
     const { stopScheduledJobsForTests } = await import('@kobato/server/tests/utils/stop-scheduled-jobs')
     await stopScheduledJobsForTests()
-    invalidateMailTransportCache()
   } catch {}
 })

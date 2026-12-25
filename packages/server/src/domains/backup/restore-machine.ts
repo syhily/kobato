@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { getLogger } from '@kobato/server/infra/logger'
-import { getActiveRuntime, type DatabaseLifecycle } from '@kobato/server/infra/runtime'
+import { getProductionRuntime, type DatabaseLifecycle } from '@kobato/server/infra/runtime'
 
 export type RestorePhase = 'idle' | 'draining' | 'restoring' | 'completed' | 'failed'
 
@@ -43,7 +43,7 @@ class RestoreMachine {
     if (this.deps !== null) {
       return this.deps
     }
-    const runtimeLifecycle = getActiveRuntime()?.database
+    const runtimeLifecycle = getProductionRuntime()?.database ?? undefined
     if (runtimeLifecycle !== undefined) {
       return runtimeLifecycle
     }

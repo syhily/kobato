@@ -6,6 +6,7 @@ import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -430,7 +431,7 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
       'jane@example.com',
       'https://blog.example.com',
       'Admin',
-      requireEmailEnv(requireBlogSettingsBundle()),
+      requireEmailEnv(requireBlogSettingsBundle(), getTestRuntime().mail.resolveTransport),
     )
     expect(result.success).toBe(true)
     const awaited1 = await mail.nextMessage()
@@ -450,7 +451,7 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
         'dup@example.com',
         'https://blog.example.com',
         'Admin',
-        requireEmailEnv(requireBlogSettingsBundle()),
+        requireEmailEnv(requireBlogSettingsBundle(), getTestRuntime().mail.resolveTransport),
       ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.emailTaken' } })
   })
@@ -465,7 +466,7 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
         'jane@example.com',
         'https://blog.example.com',
         'Admin',
-        requireEmailEnv(requireBlogSettingsBundle()),
+        requireEmailEnv(requireBlogSettingsBundle(), getTestRuntime().mail.resolveTransport),
       ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.mailFailedRolledBack' } })
 
@@ -482,7 +483,8 @@ describe('users/services/admin — sendPasswordResetToUser', () => {
         db,
         'nobody@example.com',
         'https://blog.example.com',
-        requireEmailEnv(requireBlogSettingsBundle()),
+        requireEmailEnv(requireBlogSettingsBundle(), getTestRuntime().mail.resolveTransport),
+        getTestRuntime().rateLimits,
       ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.notFound' } })
   })
@@ -494,7 +496,8 @@ describe('users/services/admin — sendPasswordResetToUser', () => {
         db,
         'del@example.com',
         'https://blog.example.com',
-        requireEmailEnv(requireBlogSettingsBundle()),
+        requireEmailEnv(requireBlogSettingsBundle(), getTestRuntime().mail.resolveTransport),
+        getTestRuntime().rateLimits,
       ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.notFound' } })
   })
@@ -506,7 +509,8 @@ describe('users/services/admin — sendPasswordResetToUser', () => {
       db,
       'reset@example.com',
       'https://blog.example.com',
-      requireEmailEnv(requireBlogSettingsBundle()),
+      requireEmailEnv(requireBlogSettingsBundle(), getTestRuntime().mail.resolveTransport),
+      getTestRuntime().rateLimits,
     )
     expect(result.userId).toBeDefined()
     const awaited2 = await mail.nextMessage()

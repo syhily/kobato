@@ -13,6 +13,7 @@ import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/st
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -52,10 +53,10 @@ describe('createBackup — single-flight guard', () => {
     }
     setStorageBackend('s3', gated)
 
-    const first = createBackup(db)
+    const first = createBackup(db, getTestRuntime())
     await putStreamEntered
 
-    const conflict = await createBackup(db).then(
+    const conflict = await createBackup(db, getTestRuntime()).then(
       () => {
         throw new Error('second backup unexpectedly succeeded')
       },
@@ -79,7 +80,7 @@ describe('createBackup — single-flight guard', () => {
       stalePaths.push(stalePath)
     }
     try {
-      const result = await createBackup(db)
+      const result = await createBackup(db, getTestRuntime())
       expect(result.size).toBeGreaterThan(0)
       expect(mem.store.has(`backup/${result.fileName}`)).toBe(true)
     } finally {
@@ -111,7 +112,7 @@ describe('backup service — storage_path validation (a restored DB can forge it
     await insertBackup(db, { timestamp: TIMESTAMP, storagePath: ASSET_KEY, storageDriver: 's3', byteSize: 11 })
     const getStreamSpy = vi.spyOn(mem.backend, 'getStream')
 
-    await expect(getBackupStream(db, TIMESTAMP)).rejects.toMatchObject({ status: 400 })
+    await expect(getBackupStream(db, TIMESTAMP, getTestRuntime())).rejects.toMatchObject({ status: 400 })
     expect(getStreamSpy).not.toHaveBeenCalled()
   })
 
@@ -119,7 +120,7 @@ describe('backup service — storage_path validation (a restored DB can forge it
     await mem.backend.put({ key: ASSET_KEY, body: Buffer.from('asset-bytes'), contentType: 'image/jpeg' })
     await insertBackup(db, { timestamp: TIMESTAMP, storagePath: ASSET_KEY, storageDriver: 's3', byteSize: 11 })
 
-    await deleteBackup(db, TIMESTAMP)
+    await deleteBackup(db, TIMESTAMP, getTestRuntime())
 
     expect(mem.deletedKeys).not.toContain(ASSET_KEY)
     expect(mem.store.has(ASSET_KEY)).toBe(true)
@@ -136,7 +137,7 @@ describe('backup service — storage_path validation (a restored DB can forge it
       createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
     })
 
-    await cleanupOldBackups(db, 1)
+    await cleanupOldBackups(db, 1, getTestRuntime())
 
     expect(mem.deletedKeys).not.toContain(ASSET_KEY)
     expect(mem.store.has(ASSET_KEY)).toBe(true)
@@ -147,7 +148,7 @@ describe('backup service — storage_path validation (a restored DB can forge it
     await mem.backend.put({ key: VALID_KEY, body: Buffer.from('archive'), contentType: 'application/gzip' })
     await insertBackup(db, { timestamp: TIMESTAMP, storagePath: VALID_KEY, storageDriver: 's3', byteSize: 7 })
 
-    await deleteBackup(db, TIMESTAMP)
+    await deleteBackup(db, TIMESTAMP, getTestRuntime())
 
     expect(mem.deletedKeys).toContain(VALID_KEY)
     expect(mem.store.has(VALID_KEY)).toBe(false)

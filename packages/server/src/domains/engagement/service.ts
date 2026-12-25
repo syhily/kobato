@@ -1,13 +1,13 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { JobScheduler } from '@kobato/server/infra/job-scheduler'
 
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { extractExternalLinks } from '@kobato/server/domains/engagement/webmentions/enqueue'
 import { entityCommentUrl } from '@kobato/server/domains/publishing/model'
-import { rescheduleJobByName } from '@kobato/server/infra/job-registry'
 
 export async function enqueuePostWebmentionOutbox(
   db: Database,
@@ -15,6 +15,7 @@ export async function enqueuePostWebmentionOutbox(
   body: LexicalEditorState,
   publishedAt: Date | null | undefined,
   settings: BlogSettingsBundle | null,
+  scheduler?: Pick<JobScheduler, 'reschedule'>,
 ): Promise<number> {
   const siteHost = tryParseUrl(requireBlogSettingsSection('siteIdentity', settings).website)?.host
   if (siteHost === undefined) {
@@ -30,6 +31,6 @@ export async function enqueuePostWebmentionOutbox(
   for (const targetUrl of links) {
     await upsertWebmentionOutbox(db, { sourceUrl, targetUrl, nextRetryAt: delayUntil })
   }
-  rescheduleJobByName('webmentions.outbox')
+  scheduler?.reschedule('webmentions.outbox')
   return links.length
 }

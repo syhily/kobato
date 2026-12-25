@@ -30,7 +30,6 @@ import { resolveSiteOrigin } from '@kobato/server/domains/settings/service'
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendPasswordReset } from '@kobato/server/infra/email/sender'
 import { getLogger } from '@kobato/server/infra/logger'
-import { tryPasswordResetByEmailRateLimit, tryPasswordResetRateLimit } from '@kobato/server/infra/rate-limit'
 import bcrypt from 'bcryptjs'
 
 interface PasswordResetFlowDeps {
@@ -41,7 +40,7 @@ async function issueTokenAndEmail(ctx: AuthFlowContext, user: User, actorRole: R
   const { token } = issueResetToken(ctx.db, user.id)
   const origin = resolveSiteOrigin(ctx.request, ctx.settings)
   const link = `${origin}/admin/signin?action=resetpassword&token=${encodeURIComponent(token)}`
-  await sendPasswordReset(requireEmailEnv(ctx.settings), user, link)
+  await sendPasswordReset(requireEmailEnv(ctx.settings, ctx.mail.resolveTransport), user, link)
   recordAuditEvent({
     action: 'password_reset_requested',
     resourceType: 'user',
@@ -62,8 +61,8 @@ export async function requestPasswordReset(
   const emailStr = email.trim()
   if (
     await anyAuthRateLimitExceeded([
-      tryPasswordResetRateLimit(ctx.clientAddress),
-      emailStr ? tryPasswordResetByEmailRateLimit(emailStr) : Promise.resolve({ exceeded: false }),
+      ctx.rateLimits.tryPasswordReset(ctx.clientAddress),
+      emailStr ? ctx.rateLimits.tryPasswordResetByEmail(emailStr) : Promise.resolve({ exceeded: false }),
     ])
   ) {
     return authFlowSuccess('auth.passwordReset.sent')

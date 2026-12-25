@@ -40,6 +40,7 @@ import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -530,6 +531,8 @@ describe('auth/otp-flow — handleOtpCancel', () => {
         db,
         session,
         clientAddress: '127.0.0.1',
+        rateLimits: getTestRuntime().rateLimits,
+        mail: getTestRuntime().mail,
         request: new Request('http://localhost/'),
         settings: getBlogSettingsBundleSync(),
       },
@@ -555,6 +558,8 @@ describe('auth/otp-flow — handleCredentialLogin', () => {
         db,
         session,
         clientAddress: '127.0.0.1',
+        rateLimits: getTestRuntime().rateLimits,
+        mail: getTestRuntime().mail,
         request: new Request('http://localhost/'),
         settings: getBlogSettingsBundleSync(),
       },
@@ -574,6 +579,8 @@ describe('auth/otp-flow — handleCredentialLogin', () => {
         db,
         session,
         clientAddress: '127.0.0.1',
+        rateLimits: getTestRuntime().rateLimits,
+        mail: getTestRuntime().mail,
         request: new Request('http://localhost/'),
         settings: getBlogSettingsBundleSync(),
       },

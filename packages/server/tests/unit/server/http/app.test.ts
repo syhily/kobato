@@ -7,6 +7,7 @@ import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { createLazyAppSnapshot } from '@kobato/server/infra/settings-holder'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -127,6 +128,8 @@ describe('createApiApp', () => {
   it('passes the shared request context instance straight to the oRPC handler', async () => {
     const snapshot = createLazyAppSnapshot()
     const requestContext: HandlerContext = {
+      rateLimits: getTestRuntime().rateLimits,
+      mail: getTestRuntime().mail,
       request: new Request('http://localhost/rpc/test', { method: 'POST' }),
       responseHeaders: new Headers(),
       session: testFixture<BlogSession>({ id: 'session-1' }),
@@ -134,6 +137,8 @@ describe('createApiApp', () => {
       clientAddress: '127.0.0.1',
       url: new URL('http://localhost/rpc/test'),
       requestFacts: extractRequestFacts(new Request('http://localhost/rpc/test', { method: 'POST' })),
+      runtime: getTestRuntime(),
+      storage: getTestRuntime().storage,
       db: drizzle.mock(),
       cspNonce: 'test-csp-nonce',
       settings: snapshot().settings,

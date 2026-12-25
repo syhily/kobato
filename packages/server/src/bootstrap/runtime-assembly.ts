@@ -1,43 +1,25 @@
-import type { Database } from '@kobato/db/sqlite/database'
+import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/account/notifications'
-import {
-  BackupEncryptionMisconfiguredError,
-  wireBackupEncryption,
-  wireBackupSnapshots,
-} from '@kobato/server/domains/backup/backup'
 import { flipBrandingDrivers } from '@kobato/server/domains/media/branding/storage'
-import { wireS3Migration } from '@kobato/server/domains/media/storage/s3-migration'
 import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { backfillStorageAssetUrls } from '@kobato/server/domains/publishing/asset-url-backfill'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/service'
-import { serverConfig } from '@kobato/server/infra/config'
-import { wireJobFailureNotifier, wireJobRunRecorder } from '@kobato/server/infra/db/job-run-recorder'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
-import { setActiveRuntime, type AppRuntime, type DatabaseLifecycle } from '@kobato/server/infra/runtime'
-import { getSettingsReader, type SettingsReader } from '@kobato/server/infra/settings-holder'
+import { BUILTIN_JOBS } from '@kobato/server/infra/jobs-catalog'
+import {
+  createAppRuntime,
+  setProductionRuntime,
+  type AppRuntime,
+  type DatabaseLifecycle,
+} from '@kobato/server/infra/runtime'
+import { getSettingsReader, type SettingsStore, getProcessSettingsStore } from '@kobato/server/infra/settings-holder'
 
-interface RuntimeAssemblyInput {
-  db: Database
+export interface RuntimeAssemblyInput {
+  handle: DatabaseHandle
   getDb: () => Database
   snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean>
   databaseLifecycle: DatabaseLifecycle
-}
-
-function createAppRuntime(input: {
-  db: Database
-  settings: SettingsReader
-  databaseLifecycle: DatabaseLifecycle
-}): AppRuntime {
-  return {
-    db: input.db,
-    settings: input.settings,
-    secrets: {
-      sessionSecret: serverConfig.security.sessionSecret,
-      encryptionKey: serverConfig.security.encryptionKey,
-    },
-    database: input.databaseLifecycle,
-  }
+  settingsStore?: SettingsStore
 }
 
 export function notifyCacheWipeFailed(getDb: () => Database): void {
@@ -52,59 +34,66 @@ export function notifyCacheWipeFailed(getDb: () => Database): void {
 }
 
 export function assembleRuntime(input: RuntimeAssemblyInput): AppRuntime {
+  const settingsStore = input.settingsStore ?? getProcessSettingsStore()
+  const getDb = input.getDb
   const runtime = createAppRuntime({
-    db: input.db,
-    settings: getSettingsReader(),
+    handle: input.handle,
+    jobDefinitions: BUILTIN_JOBS,
+    settingsStore,
+    paths: undefined,
     databaseLifecycle: input.databaseLifecycle,
-  })
-  setActiveRuntime(runtime)
-  wireDomainIntegrations(input.getDb, input.snapshotAnalyticsTo)
-  return runtime
-}
-
-function wireDomainIntegrations(
-  getDb: () => Database,
-  snapshotAnalyticsTo: RuntimeAssemblyInput['snapshotAnalyticsTo'],
-): void {
-  wireJobRunRecorder({ getDb })
-  wireJobFailureNotifier(({ taskKey, error }) => {
-    notifyAdmins(
-      getDb(),
-      {
-        titleKey: 'notification.job.failed.title',
-        titleParams: { taskKey },
-        bodyKey: 'notification.job.failed.body',
-        bodyParams: { taskKey, hasError: error !== null ? 'yes' : 'no', error: error ?? '' },
-        source: JOB_RUN_NOTIFICATION_SOURCE,
-        actionUrl: '/admin/tasks',
+    integrations: {
+      backup: {
+        snapshotAnalyticsTo: input.snapshotAnalyticsTo,
+        resolveEncryptionPassword: () => {
+          const encryption = settingsStore.bundle()?.backup?.encryption
+          if (encryption?.enabled !== true) {
+            return null
+          }
+          const password = encryption.password?.trim()
+          if (password === undefined || password === '') {
+            return null
+          }
+          return password
+        },
       },
-      getSettingsReader().bundle(),
-    )
-  })
-  wireBackupSnapshots({ snapshotAnalyticsTo })
-  wireBackupEncryption({
-    resolveEncryptionPassword: () => {
-      const encryption = getSettingsReader().bundle()?.backup?.encryption
-      if (encryption?.enabled !== true) {
-        return null
-      }
-      const password = encryption.password?.trim()
-      if (password === undefined || password === '') {
-        throw new BackupEncryptionMisconfiguredError(descriptorFor('backup.error.encryptionMisconfigured'))
-      }
-      return password
+      migration: {
+        persistFlippedStorage: async (db, storage) => {
+          const settings = settingsStore.bundle()
+          const current = settingsStore.section('assets')
+          await updateBlogSettingsSection(
+            db,
+            'assets',
+            { asset: current.asset, upload: current.upload, storage },
+            null,
+            {
+              allowStorageConfigOverride: true,
+              currentBundle: settings,
+              settingsStore,
+            },
+          )
+        },
+        flipBrandingDrivers,
+        postSwitchBackfill: async (db) => {
+          await backfillStorageAssetUrls(db, settingsStore.bundle())
+        },
+      },
+      jobFailureNotice: ({ taskKey, error }) => {
+        notifyAdmins(
+          getDb(),
+          {
+            titleKey: 'notification.job.failed.title',
+            titleParams: { taskKey },
+            bodyKey: 'notification.job.failed.body',
+            bodyParams: { taskKey, hasError: error !== null ? 'yes' : 'no', error: error ?? '' },
+            source: JOB_RUN_NOTIFICATION_SOURCE,
+            actionUrl: '/admin/tasks',
+          },
+          settingsStore.bundle(),
+        )
+      },
     },
   })
-  wireS3Migration({
-    persistFlippedStorage: async (db, storage) => {
-      const settings = getSettingsReader().bundle()
-      const current = getSettingsReader().section('assets')
-      await updateBlogSettingsSection(db, 'assets', { asset: current.asset, upload: current.upload, storage }, null, {
-        allowStorageConfigOverride: true,
-        currentBundle: settings,
-      })
-    },
-    flipBrandingDrivers,
-    postSwitchBackfill: async (db) => backfillStorageAssetUrls(db, getSettingsReader().bundle()),
-  })
+  setProductionRuntime(runtime)
+  return runtime
 }

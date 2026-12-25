@@ -1,237 +1,150 @@
-import type { Database, SqliteEngine } from '@kobato/db/sqlite/database'
+import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { drizzle } from 'drizzle-orm/node-sqlite'
-import { DatabaseSync } from 'node:sqlite'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { openDatabase } from '@kobato/db/sqlite/database'
+import { JobScheduler, type JobDefinition } from '@kobato/server/infra/job-scheduler'
+import { RateLimiterRegistry } from '@kobato/server/infra/rate-limit'
+import { createAppRuntime, type AppRuntime } from '@kobato/server/infra/runtime'
+import { createSettingsStore } from '@kobato/server/infra/settings-holder'
+import { StorageRegistry } from '@kobato/server/infra/storage/registry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const {
-  clearJobHandleGetter,
-  clearJobRegistrations,
-  jobDb,
-  jobHandle,
-  registerJob,
-  setJobHandleGetter,
-  startAllRegisteredJobs,
-  stopAllScheduledJobs,
-} = await import('@kobato/server/infra/job-registry')
-const { enableDevHostState, disableDevHostState } = await import('@kobato/server/infra/dev-host-state')
+let handle: DatabaseHandle
+let runtime: AppRuntime
+let scheduler: JobScheduler
 
-const fakeClient = new DatabaseSync(':memory:')
-function fakeHandle(db: Database): SqliteEngine {
-  return { db, client: fakeClient, path: ':memory:', inMemory: true, closed: false }
+function makeDef(name: string, nextDelayMs: number | (() => number | null), run: JobDefinition['run']): JobDefinition {
+  return {
+    name,
+    nextDelayMs: typeof nextDelayMs === 'function' ? nextDelayMs : () => nextDelayMs,
+    run,
+  }
 }
 
-describe('job registry', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    vi.clearAllMocks()
-    stopAllScheduledJobs()
-    clearJobRegistrations()
-    clearJobHandleGetter()
+beforeEach(() => {
+  vi.useFakeTimers()
+  handle = openDatabase(':memory:')
+  const _settings = createSettingsStore(TEST_BLOG_SETTINGS_BUNDLE)
+  runtime = createAppRuntime({ handle, initialSettings: TEST_BLOG_SETTINGS_BUNDLE, jobDefinitions: [] })
+  scheduler = runtime.jobs
+})
+
+afterEach(() => {
+  scheduler.stopAll()
+  if (!handle.closed) {
+    handle.client.close()
+  }
+  vi.useRealTimers()
+})
+
+describe('JobScheduler (instance-scoped)', () => {
+  it('keeps two scheduler instances completely isolated from one another', () => {
+    const other = new JobScheduler({
+      getHandle: () => handle,
+      settings: createSettingsStore(TEST_BLOG_SETTINGS_BUNDLE),
+      storage: schedulerDepsStorage(),
+      rateLimits: new RateLimiterRegistry(() => null),
+    })
+    const runA = vi.fn()
+    const runB = vi.fn()
+    scheduler.register(makeDef('isolated.a', 1_000, runA))
+    other.register(makeDef('isolated.a', 1_000, runB))
+
+    scheduler.startAll()
+    expect(vi.getTimerCount()).toBe(1)
+    expect(other.list()).toHaveLength(1)
+    other.stopAll()
   })
 
-  afterEach(() => {
-    stopAllScheduledJobs()
-    clearJobRegistrations()
-    disableDevHostState()
-    vi.resetModules()
-    vi.useRealTimers()
-  })
-
-  it('throws when a job evaluates before the handle getter is wired', () => {
-    expect(() => jobHandle()).toThrow('background job evaluated before the database handle was wired')
-    expect(() => jobDb()).toThrow('background job evaluated before the database handle was wired')
-  })
-
-  it('exposes the wired db lazily', () => {
-    const client = new DatabaseSync(':memory:')
-    const dbA: Database = drizzle({ client })
-    const dbB: Database = drizzle({ client })
-    const baseHandle = { client, path: ':memory:', inMemory: true, closed: false }
-    let current = { ...baseHandle, db: dbA }
-    setJobHandleGetter({ getDatabaseHandle: () => current })
-
-    expect(jobDb()).toBe(dbA)
-    current = { ...baseHandle, db: dbB }
-    expect(jobDb()).toBe(dbB)
-  })
-
-  it('arms every registered job exactly once per start', () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
+  it('arms every registered job exactly once per start', async () => {
     const run = vi.fn()
-    registerJob({ name: 'test.job-a', nextDelayMs: () => 1_000, run })
-    registerJob({ name: 'test.job-b', nextDelayMs: () => 2_000, run })
+    scheduler.register(makeDef('job-a', 1_000, run))
+    scheduler.register(makeDef('job-b', 2_000, run))
 
-    startAllRegisteredJobs()
+    scheduler.startAll()
     expect(vi.getTimerCount()).toBe(2)
 
-    startAllRegisteredJobs()
+    scheduler.startAll()
     expect(vi.getTimerCount()).toBe(2)
 
-    vi.advanceTimersByTime(1_000)
+    await vi.advanceTimersByTimeAsync(1_000)
     expect(run).toHaveBeenCalledTimes(1)
   })
 
-  it('a registration handle arms a registered-but-unarmed job', () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
+  it('arms a registered-but-unstarted job via reschedule', async () => {
     const run = vi.fn()
-    const job = registerJob({ name: 'test.arm-later', nextDelayMs: () => 1_000, run })
+    scheduler.register(makeDef('arm-later', 1_000, run))
 
     expect(vi.getTimerCount()).toBe(0)
-    job.reschedule()
+    scheduler.reschedule('arm-later')
     expect(vi.getTimerCount()).toBe(1)
 
-    vi.advanceTimersByTime(1_000)
+    await vi.advanceTimersByTimeAsync(1_000)
     expect(run).toHaveBeenCalledTimes(1)
   })
 
-  it('a handle re-times an armed job', async () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
+  it('re-times an armed job from a fresh delay evaluation on reschedule', async () => {
     const run = vi.fn()
     const nextDelayMs = vi.fn().mockReturnValueOnce(5_000).mockReturnValue(1_000)
-    const job = registerJob({ name: 'test.single', nextDelayMs, run })
+    scheduler.register({ name: 'single', nextDelayMs, run })
 
-    job.reschedule()
-    vi.advanceTimersByTime(4_999)
+    scheduler.reschedule('single')
+    await vi.advanceTimersByTimeAsync(4_999)
     expect(run).not.toHaveBeenCalled()
 
-    job.reschedule()
+    scheduler.reschedule('single')
     expect(vi.getTimerCount()).toBe(1)
     await vi.advanceTimersByTimeAsync(1_000)
     expect(run).toHaveBeenCalledTimes(1)
   })
 
-  it('startAllRegisteredJobs re-times an armed job from a fresh delay evaluation', async () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
-    const run = vi.fn()
-    const nextDelayMs = vi.fn().mockReturnValueOnce(5_000).mockReturnValue(1_000)
-    registerJob({ name: 'test.retimed', nextDelayMs, run })
-
-    startAllRegisteredJobs()
-    vi.advanceTimersByTime(4_999)
-    expect(run).not.toHaveBeenCalled()
-
-    startAllRegisteredJobs()
-    expect(nextDelayMs).toHaveBeenCalledTimes(2)
-    expect(vi.getTimerCount()).toBe(1)
-    await vi.advanceTimersByTimeAsync(1_000)
-    expect(run).toHaveBeenCalledTimes(1)
-  })
-
-  it('a run that settles after the handle stopped does not resurrect the stopped instance', async () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
+  it('a run that settles after stop does not reschedule the stopped job', async () => {
     let release!: () => void
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
     const run = vi.fn(() => gate)
-    const job = registerJob({ name: 'test.stopped-mid-run', nextDelayMs: () => 1_000, run })
-    job.reschedule()
+    scheduler.register(makeDef('stopped-mid-run', 1_000, run))
+    scheduler.reschedule('stopped-mid-run')
 
     await vi.advanceTimersByTimeAsync(1_000)
     expect(run).toHaveBeenCalledTimes(1)
 
-    job.stop()
-
+    scheduler.stop('stopped-mid-run')
     release()
-    await vi.advanceTimersByTimeAsync(0)
+    await vi.advanceTimersByTimeAsync(10)
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('stop disarms the job but keeps the registration so a later reschedule re-arms it', () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
-    const run = vi.fn()
-    const job = registerJob({ name: 'test.stopped', nextDelayMs: () => 1_000, run })
-    job.reschedule()
-    expect(vi.getTimerCount()).toBe(1)
-
-    job.stop()
-    expect(vi.getTimerCount()).toBe(0)
-
-    job.reschedule()
-    expect(vi.getTimerCount()).toBe(1)
-    vi.advanceTimersByTime(1_000)
-    expect(run).toHaveBeenCalledTimes(1)
-  })
-
-  it('startAllRegisteredJobs arms every registered job, including one that was stopped', () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
-    const runA = vi.fn()
-    const runB = vi.fn()
-    const jobA = registerJob({ name: 'test.all-a', nextDelayMs: () => 1_000, run: runA })
-    registerJob({ name: 'test.all-b', nextDelayMs: () => 2_000, run: runB })
-
-    startAllRegisteredJobs()
-    expect(vi.getTimerCount()).toBe(2)
-
-    jobA.stop()
-    expect(vi.getTimerCount()).toBe(1)
-
-    startAllRegisteredJobs()
-    expect(vi.getTimerCount()).toBe(2)
-    vi.advanceTimersByTime(1_000)
-    expect(runA).toHaveBeenCalledTimes(1)
-    expect(runB).not.toHaveBeenCalled()
-    vi.advanceTimersByTime(1_000)
-    expect(runB).toHaveBeenCalledTimes(1)
-  })
-
-  it('re-registering a name replaces the entry and keeps an armed job armed exactly once', () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
+  it('re-registering an armed name replaces the timer with the new definition', async () => {
     const runV1 = vi.fn()
     const runV2 = vi.fn()
-    registerJob({ name: 'test.replaced', nextDelayMs: () => 10_000, run: runV1 })
-
-    startAllRegisteredJobs()
-    expect(vi.getTimerCount()).toBe(1)
-    registerJob({ name: 'test.replaced', nextDelayMs: () => 1_000, run: runV2 })
+    scheduler.register(makeDef('replaced', 10_000, runV1))
+    scheduler.startAll()
     expect(vi.getTimerCount()).toBe(1)
 
-    startAllRegisteredJobs()
+    scheduler.register(makeDef('replaced', 1_000, runV2))
     expect(vi.getTimerCount()).toBe(1)
-    vi.advanceTimersByTime(1_000)
+    await vi.advanceTimersByTimeAsync(1_000)
     expect(runV1).not.toHaveBeenCalled()
     expect(runV2).toHaveBeenCalledTimes(1)
   })
 
-  it('re-registering an unarmed name leaves the entry unarmed', () => {
-    const db: Database = drizzle.mock()
-    setJobHandleGetter({ getDatabaseHandle: () => fakeHandle(db) })
-    registerJob({ name: 'test.unarmed', nextDelayMs: () => 1_000, run: vi.fn() })
-
-    registerJob({ name: 'test.unarmed', nextDelayMs: () => 1_000, run: vi.fn() })
+  it('re-registering while unstarted leaves the new definition unarmed', () => {
+    scheduler.register(makeDef('unarmed', 1_000, vi.fn()))
+    scheduler.register(makeDef('unarmed', 1_000, vi.fn()))
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('carries the registered entries, armed instances included, to a re-evaluated registry under the dev host', async () => {
-    const db: Database = drizzle.mock()
+  it('runNow executes a registered job immediately without timers', async () => {
     const run = vi.fn()
-    const handle = { getDatabaseHandle: () => fakeHandle(db) }
-    enableDevHostState()
-    vi.resetModules()
-    const first = await import('@kobato/server/infra/job-registry')
-    first.setJobHandleGetter(handle)
-    first.registerJob({ name: 'test.carried', nextDelayMs: () => 10_000, run })
-    first.startAllRegisteredJobs()
-    expect(vi.getTimerCount()).toBe(1)
-
-    vi.resetModules()
-    const next = await import('@kobato/server/infra/job-registry')
-    next.setJobHandleGetter(handle)
-    next.registerJob({ name: 'test.carried', nextDelayMs: () => 10_000, run })
-    next.startAllRegisteredJobs()
-    expect(vi.getTimerCount()).toBe(1)
-
-    vi.advanceTimersByTime(10_000)
+    scheduler.register(makeDef('manual-run', 60_000, run))
+    await scheduler.runNow('manual-run')
     expect(run).toHaveBeenCalledTimes(1)
-    clearJobRegistrations()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
+
+function schedulerDepsStorage() {
+  return new StorageRegistry({ getStorageDir: () => '/tmp/kobato-test-storage', getS3Config: () => undefined })
+}

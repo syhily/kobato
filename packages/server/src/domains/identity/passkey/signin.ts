@@ -7,7 +7,6 @@ import { verifyAuthenticationResponse } from '@kobato/server/domains/identity/pa
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
 import { authFlowError, authFlowDescriptorError } from '@kobato/server/domains/identity/shared'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { tryPasskeyAuthFinishRateLimit } from '@kobato/server/infra/rate-limit'
 
 export async function signInWithPasskey(
   ctx: AuthFlowContext,
@@ -26,7 +25,7 @@ export async function signInWithPasskey(
   if (response === null) {
     return authFlowError('auth.passkey.error.responseInvalid')
   }
-  const limit = await tryPasskeyAuthFinishRateLimit(clientAddress)
+  const limit = await ctx.rateLimits.tryPasskeyAuthFinish(clientAddress)
   if (limit.exceeded) {
     return authFlowError('auth.signin.error.tooFrequent')
   }

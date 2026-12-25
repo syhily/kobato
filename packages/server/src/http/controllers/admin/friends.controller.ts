@@ -31,6 +31,7 @@ const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) 
       visible: input.visible,
     },
     context.settings,
+    context.runtime,
   )
   return { friend }
 })

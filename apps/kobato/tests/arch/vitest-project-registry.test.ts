@@ -10,9 +10,8 @@ import {
 } from '@kobato/test/projects/registry'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { vitestTestBase } from '@kobato/test/vitest.base'
-import { expectLivePaths, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations } from '@tests/arch/repo-imports'
-import { existsSync, readdirSync, statSync } from 'node:fs'
+import { expectLivePaths, pathExists, walkFiles } from '@tests/arch/repo-files'
+import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -47,26 +46,20 @@ type ConfigPathProject = {
 
 const PINNED_INLINE_PROJECT_NAMES = [
   'db-unit',
-  'db-iso-unit',
   'db-it',
   'db-duckdb',
   'server-unit',
-  'server-iso-unit',
   'server-it',
-  'server-iso-it',
   'server-duckdb',
   'server-memory-it',
   'api-unit',
-  'api-iso-unit',
   'api-snaps',
   'sdk-unit',
-  'sdk-iso-unit',
   'sdk-web-unit',
   'app-arch',
   'app-unit',
   'app-it',
   'app-duckdb',
-  'app-tz-unit',
   'app-snaps',
   'sayaka-unit',
   'sayaka-it',
@@ -77,32 +70,6 @@ const PINNED_INLINE_PROJECT_NAMES = [
 
 const PINNED_CONFIG_PATH_ENTRIES = [documentUnitConfigPath, inklingUnitConfigPath, demoUnitConfigPath] as const
 
-const VM_THREAD_PROJECTS = [
-  'sdk-web-unit',
-  'server-unit',
-  'server-it',
-  'app-unit',
-  'app-snaps',
-  'sayaka-unit',
-  'sayaka-snaps',
-] as const
-
-const ISOLATED_PROJECTS = [
-  'db-iso-unit',
-  'server-iso-unit',
-  'server-iso-it',
-  'api-iso-unit',
-  'sdk-iso-unit',
-  'app-it',
-  'app-duckdb',
-] as const
-
-const FORK_ISOLATED_PROJECTS = ['server-memory-it'] as const
-
-const ISOLATE_CONSTRAINT =
-  'isolate: false is the default: rename the file to *.iso.test.ts instead of flipping the default'
-const ISO_OVERRIDE = /\bisolate\s*:/
-
 const OUT_OF_DEFAULT_TEST_TREES = [
   'apps/kobato/tests/e2e',
   'apps/kobato/tests/browser',
@@ -112,20 +79,6 @@ const OUT_OF_DEFAULT_TEST_TREES = [
 
 const SKIPPED_TREE_DIRS = new Set(['e2e', 'browser'])
 const WORKSPACE_BASES = ['apps', 'packages', 'tools'] as const
-
-const MOCK_REGISTERING_HELPERS = ['dialog-content-mock', 'mock-react-query'] as const
-
-function hasMockRegistration(source: string): boolean {
-  return importDeclarations(source).some((occurrence) => occurrence.kind === 'mock')
-}
-
-function registersMocks(source: string): boolean {
-  const occurrences = importDeclarations(source)
-  return (
-    occurrences.some((occurrence) => occurrence.kind === 'mock') ||
-    MOCK_REGISTERING_HELPERS.some((name) => occurrences.some((occurrence) => occurrence.specifier.endsWith(`/${name}`)))
-  )
-}
 
 function inlineProjects(): InlineProject[] {
   return testFixture<InlineProject[]>(allTestProjects.filter((entry) => typeof entry !== 'string'))
@@ -185,34 +138,6 @@ function projectsMatching(file: string): string[] {
   return names
 }
 
-function sharedThreadProjects(): string[] {
-  return inlineProjects()
-    .filter((project) => {
-      const test = project.test
-      if (test?.isolate || test?.pool === 'vmThreads' || test?.pool === 'forks') {
-        return false
-      }
-      return (test?.pool ?? 'threads') === 'threads'
-    })
-    .map((project) => project.test?.name ?? '(unnamed)')
-}
-
-function workspacePackageDirs(): string[] {
-  const dirs: string[] = []
-  for (const base of WORKSPACE_BASES) {
-    const baseDir = join(REPO_ROOT, base)
-    if (!existsSync(baseDir)) {
-      continue
-    }
-    for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
-      if (entry.isDirectory() && entry.name !== 'node_modules') {
-        dirs.push(join(baseDir, entry.name))
-      }
-    }
-  }
-  return dirs
-}
-
 function liveTree(file: string): boolean {
   const segments = file.split('/')
   return segments.some((segment, index) => SKIPPED_TREE_DIRS.has(segment) && segments[index - 1] === 'tests')
@@ -248,28 +173,6 @@ function allDiskTestFiles(): string[] {
   return files.filter((file) => /\.test\.(ts|tsx|js|jsx)$/.test(file)).sort()
 }
 
-function mockRegisteringHelperNames(): string[] {
-  const files: string[] = []
-  const utilsDirs = workspacePackageDirs().map((dir) => join(dir, 'tests/utils'))
-  for (const dir of [join(REPO_ROOT, 'tools/test/src'), ...utilsDirs]) {
-    if (existsSync(dir) && statSync(dir).isDirectory()) {
-      files.push(
-        ...walkFiles(dir, { extensions: SOURCE_EXTENSIONS }).filter((file) => !/(^|\/)setup(\.tsx?$|\/)/.test(file)),
-      )
-    }
-  }
-  return files
-    .filter((file) => hasMockRegistration(readSource(file)))
-    .map(
-      (file) =>
-        file
-          .split('/')
-          .pop()
-          ?.replace(/\.tsx?$/, '') ?? file,
-    )
-    .sort()
-}
-
 describe('vitest project registry', () => {
   it('registers exactly the pinned project set, explicitly', () => {
     expect(inlineProjects().map((project) => project.test?.name)).toEqual([...PINNED_INLINE_PROJECT_NAMES])
@@ -277,64 +180,6 @@ describe('vitest project registry', () => {
     for (const path of configPathEntries()) {
       expect(pathExists(path), path).toBe(true)
     }
-  })
-
-  it('the shared-worker base is the default and pins four workers', () => {
-    expect(vitestTestBase.maxWorkers).toBe(4)
-    expect(vitestTestBase.isolate, ISOLATE_CONSTRAINT).toBe(false)
-    for (const project of [...inlineProjects(), ...configPathFactories()]) {
-      expect(project.test?.maxWorkers, `${project.test?.name} maxWorkers`).toBe(4)
-    }
-    const sourceChecks: Array<[string, string]> = [
-      [documentUnitConfigPath, 'documentUnitProject('],
-      [inklingUnitConfigPath, 'inklingUnitProject('],
-      [demoUnitConfigPath, 'demoUnitProject('],
-    ]
-    for (const [path, marker] of sourceChecks) {
-      expect(readRaw(path), path).toContain(marker)
-    }
-    for (const path of [
-      ...configPathEntries(),
-      'vitest.config.ts',
-      'tools/test/src/projects/document-unit.ts',
-      'tools/test/src/projects/inkling-unit.ts',
-      'tools/test/src/projects/sdk-projects.ts',
-      'tools/test/src/projects/demo-unit.ts',
-      'tools/test/src/projects/pack-unit.ts',
-      'tools/test/src/projects/warmup-unit.ts',
-    ]) {
-      expect(readRaw(path), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)
-    }
-  })
-
-  it('isolate stays false everywhere except the pinned isolated projects', () => {
-    for (const project of inlineProjects()) {
-      const name = project.test?.name ?? '(unnamed)'
-      if (testFixture<readonly string[]>(ISOLATED_PROJECTS).includes(name)) {
-        expect(project.test?.pool ?? 'threads', `${name} pool`).toBe('threads')
-        expect(project.test?.isolate, `${name} isolate`).toBe(true)
-        continue
-      }
-      if (testFixture<readonly string[]>(FORK_ISOLATED_PROJECTS).includes(name)) {
-        expect(project.test?.pool, `${name} pool`).toBe('forks')
-        expect(project.test?.isolate, `${name} isolate`).toBe(true)
-        continue
-      }
-      expect(project.test?.isolate, `${name}: ${ISOLATE_CONSTRAINT}`).toBe(false)
-      if (testFixture<readonly string[]>(VM_THREAD_PROJECTS).includes(name)) {
-        expect(project.test?.pool, `${name} pool`).toBe('vmThreads')
-      } else if (name === 'app-tz-unit') {
-        expect(project.test?.pool, `${name} pool`).toBe('forks')
-      } else {
-        expect(project.test?.pool, `${name} pool`).toBe('threads')
-      }
-    }
-    const isolated = inlineProjects().filter((project) => project.test?.isolate)
-    expect(isolated.map((project) => project.test?.name ?? '(unnamed)').sort()).toEqual(
-      [...ISOLATED_PROJECTS, ...FORK_ISOLATED_PROJECTS].sort(),
-    )
-    const vm = inlineProjects().filter((project) => project.test?.pool === 'vmThreads')
-    expect(vm.map((project) => project.test?.name ?? '(unnamed)').sort()).toEqual([...VM_THREAD_PROJECTS].sort())
   })
 
   it('discovers every workspace test file exactly once', () => {
@@ -363,33 +208,11 @@ describe('vitest project registry', () => {
     }
   })
 
-  it('every helper that registers module mocks is known', () => {
-    expect(mockRegisteringHelperNames()).toEqual([...MOCK_REGISTERING_HELPERS])
-  })
-
-  it('a shared threads pool never carries a mock-registering file and *.iso.test.ts runs only isolated', () => {
-    const shared = new Set<string>([
-      ...sharedThreadProjects(),
-      ...configPathProjects()
-        .filter((project) => project.pool === 'threads')
-        .map((project) => project.name),
-    ])
-    const isolated = new Set<string>(ISOLATED_PROJECTS)
-    const offenders: string[] = []
-    for (const file of allDiskTestFiles()) {
-      const projects = projectsMatching(file)
-      if (/\.iso\.test\.(ts|tsx|js|jsx)$/.test(file)) {
-        if (projects.length === 0 || projects.some((name) => !isolated.has(name))) {
-          offenders.push(`${file}: *.iso.test.ts must run only in an isolated project`)
-        }
-        continue
-      }
-      const registers = registersMocks(readSource(file))
-      if (registers && projects.some((name) => shared.has(name))) {
-        offenders.push(`${file}: registers mocks on a shared threads pool but is not named *.iso.test.ts`)
-      }
+  it('runs every project with isolate: true and no legacy *.iso.test.ts split', () => {
+    expect(vitestTestBase.isolate).toBe(true)
+    for (const project of inlineProjects()) {
+      expect(project.test?.isolate ?? true, project.test?.name).toBe(true)
     }
-    expect(offenders).toEqual([])
   })
 
   it('the e2e and browser trees are registered nowhere', () => {

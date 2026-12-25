@@ -7,7 +7,7 @@ import { ORPCError } from '@orpc/server'
 const impl = implementForAccess(adminMailContract, 'admin')
 
 const sendTest = impl.sendTest.handler(async ({ input, context }) => {
-  const result = await sendTestMail(requireEmailEnv(context.settings), input.to)
+  const result = await sendTestMail(requireEmailEnv(context.settings, context.runtime.mail.resolveTransport), input.to)
   if (!result.ok) {
     if (result.reason === 'unconfigured') {
       throw new ORPCError('BAD_REQUEST', { message: result.message })

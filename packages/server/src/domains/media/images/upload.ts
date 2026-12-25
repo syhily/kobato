@@ -4,6 +4,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import {
@@ -16,11 +17,11 @@ import { type ImageKindSpec, buildObjectKey } from '@kobato/server/domains/media
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
-import { activeBackend } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('images.service')
 
-type ActiveBackend = ReturnType<typeof activeBackend>['backend']
+import type { StorageBackend } from '@kobato/server/infra/storage/backend'
+type ActiveBackend = StorageBackend
 
 async function deleteObjectUnlessClaimed(db: Database, backend: ActiveBackend, objectKey: string): Promise<void> {
   const claimed: ImageRow[] = await findImagesByStoragePaths(db, [objectKey]).catch(() => [])
@@ -118,6 +119,8 @@ export async function uploadImage(
   db: Database,
   input: UploadImageInputs,
   settings: BlogSettingsBundle | null = null,
+
+  runtime: AppRuntime,
 ): Promise<AdminImageDto> {
   if (input.buffer.byteLength > input.maxBytes) {
     throw new DomainError(
@@ -152,7 +155,7 @@ export async function uploadImage(
   const keySpec = toKeySpec(input.kind)
   const objectKey = buildObjectKey(keySpec)
 
-  const { backend, driver } = activeBackend()
+  const { backend, driver } = runtime.storage.activeBackend()
   await backend.put({ key: objectKey, body: processed.buffer, contentType: 'image/jpeg', visibility: 'public' })
 
   const trimmedNote = input.note?.trim() ?? ''

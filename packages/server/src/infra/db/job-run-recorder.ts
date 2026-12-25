@@ -19,56 +19,9 @@ const JOB_RUN_RETENTION_DAYS = 30
 export const JOB_RUN_KEEP_PER_TASK = 200
 export const JOB_FAILURE_NOTIFY_DEDUPE_MS = 24 * 60 * 60 * 1000
 
-interface JobFailureNotice {
+export interface JobFailureNotice {
   taskKey: string
   error: string | null
-}
-
-let resolveJobRunDb: (() => Database) | null = null
-let notifyFailureFn: ((info: JobFailureNotice) => void) | null = null
-const lastFailureNoticeAt = new Map<string, number>()
-
-export function wireJobFailureNotifier(cb: (info: JobFailureNotice) => void): void {
-  notifyFailureFn = cb
-}
-
-export function resetJobFailureNotifier(): void {
-  notifyFailureFn = null
-  lastFailureNoticeAt.clear()
-}
-
-export function resetJobRunRecorder(): void {
-  resolveJobRunDb = null
-  resetJobFailureNotifier()
-}
-
-function requireJobRunDb(): () => Database {
-  if (resolveJobRunDb === null) {
-    throw new Error('job run recorder used before wireJobRunRecorder')
-  }
-  return resolveJobRunDb
-}
-
-function maybeNotifyFailure(taskKey: string, error: string | null): void {
-  if (notifyFailureFn === null) {
-    throw new Error('job failure notices ran before wireJobFailureNotifier')
-  }
-  const notifyFailure = notifyFailureFn
-  const now = Date.now()
-  const last = lastFailureNoticeAt.get(taskKey)
-  if (last !== undefined && now - last < JOB_FAILURE_NOTIFY_DEDUPE_MS) {
-    return
-  }
-  lastFailureNoticeAt.set(taskKey, now)
-  try {
-    notifyFailure({ taskKey, error })
-  } catch (cause) {
-    log.warn('job failure notifier threw', { taskKey, err: cause instanceof Error ? cause.message : String(cause) })
-  }
-}
-
-export function wireJobRunRecorder(deps: { getDb: () => Database }): void {
-  resolveJobRunDb = deps.getDb
 }
 
 export function sweepOrphanedJobRuns(db: Database): void {
@@ -79,45 +32,87 @@ export function sweepOrphanedJobRuns(db: Database): void {
   }
 }
 
-export function startJobRun(taskKey: string, trigger: JobRunTrigger): number | null {
-  const resolveDb = requireJobRunDb()
+export function startJobRun(db: Database, taskKey: string, trigger: JobRunTrigger): number | null {
   try {
-    return startJobRunOp(resolveDb(), taskKey, trigger)
+    return startJobRunOp(db, taskKey, trigger)
   } catch (error) {
     log.warn('startJobRun failed', { taskKey, err: error instanceof Error ? error.message : String(error) })
     return null
   }
 }
 
-export function finishJobRun(runId: number | null, status: 'success' | 'failed' | 'cancelled', error?: string): void {
-  const resolveDb = requireJobRunDb()
-  if (runId === null) {
-    return
+export class JobRunRecorder {
+  private readonly lastFailureNoticeAt = new Map<string, number>()
+
+  constructor(
+    private readonly getDb: () => Database,
+    private readonly onFailure: (info: JobFailureNotice) => void,
+    private readonly now: () => number = () => Date.now(),
+  ) {}
+
+  start(taskKey: string, trigger: JobRunTrigger): number | null {
+    return startJobRun(this.getDb(), taskKey, trigger)
   }
-  const truncatedError = error === undefined ? null : error.slice(0, ERROR_MAX_CHARS)
-  let taskKey: string | null
+
+  finish(runId: number | null, status: 'success' | 'failed' | 'cancelled', error?: string): void {
+    if (runId === null) {
+      return
+    }
+    const db = this.getDb()
+    const truncatedError = error === undefined ? null : error.slice(0, ERROR_MAX_CHARS)
+    let taskKey: string | null
+    try {
+      taskKey = finishJobRunOp(db, runId, status, truncatedError)
+    } catch (cause) {
+      log.warn('finishJobRun failed', { runId, err: cause instanceof Error ? cause.message : String(cause) })
+      return
+    }
+    if (status === 'failed' && taskKey !== null) {
+      this.maybeNotifyFailure(taskKey, truncatedError)
+    }
+  }
+
+  private maybeNotifyFailure(taskKey: string, error: string | null): void {
+    const now = this.now()
+    const last = this.lastFailureNoticeAt.get(taskKey)
+    if (last !== undefined && now - last < JOB_FAILURE_NOTIFY_DEDUPE_MS) {
+      return
+    }
+    this.lastFailureNoticeAt.set(taskKey, now)
+    try {
+      this.onFailure({ taskKey, error })
+    } catch (cause) {
+      log.warn('job failure notifier threw', { taskKey, err: cause instanceof Error ? cause.message : String(cause) })
+    }
+  }
+}
+
+export function finishJobRun(
+  db: Database,
+  runId: number | null,
+  status: 'success' | 'failed' | 'cancelled',
+  error?: string,
+): string | null {
+  if (runId === null) {
+    return null
+  }
   try {
-    taskKey = finishJobRunOp(resolveDb(), runId, status, truncatedError)
+    return finishJobRunOp(db, runId, status, error === undefined ? null : error.slice(0, ERROR_MAX_CHARS))
   } catch (cause) {
     log.warn('finishJobRun failed', { runId, err: cause instanceof Error ? cause.message : String(cause) })
-    return
-  }
-  if (status === 'failed' && taskKey !== null) {
-    maybeNotifyFailure(taskKey, truncatedError)
+    return null
   }
 }
 
-export function listJobRuns(filter: { taskKey: string; offset: number; limit: number }): {
-  items: JobRunRow[]
-  total: number
-} {
-  const resolveDb = requireJobRunDb()
-  return listJobRunsOp(resolveDb(), filter)
+export function listJobRuns(
+  db: Database,
+  filter: { taskKey: string; offset: number; limit: number },
+): { items: JobRunRow[]; total: number } {
+  return listJobRunsOp(db, filter)
 }
 
-export function latestJobRunsByTask(): Map<string, JobRunRow> {
-  const resolveDb = requireJobRunDb()
-  return latestJobRunsByTaskOp(resolveDb())
+export function latestJobRunsByTask(db: Database): Map<string, JobRunRow> {
+  return latestJobRunsByTaskOp(db)
 }
 
 export function pruneJobRuns(db: Database, now: Date = new Date()): number {

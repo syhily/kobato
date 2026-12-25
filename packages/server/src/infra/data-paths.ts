@@ -1,76 +1,74 @@
 import { serverConfig } from '@kobato/server/infra/config'
+import { resolveRuntimePaths, type RuntimePaths } from '@kobato/server/infra/runtime-paths'
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-const { data: DATA_PATH, defaultFont: DEFAULT_FONT_PATH } = serverConfig.storage
+const DEFAULT_PATHS = resolveRuntimePaths({
+  dataDir: serverConfig.storage.data,
+  database: serverConfig.storage.database || undefined,
+  analyticsDatabase: serverConfig.storage.analyticsDatabase || undefined,
+  defaultFont: serverConfig.storage.defaultFont || undefined,
+})
 
-export const FONT_DIR = path.resolve(DATA_PATH, 'fonts')
-export const ANALYTICS_DEAD_LETTER_PATH = path.resolve(DATA_PATH, 'analytics', 'dead-letter.jsonl')
-export const ANALYTICS_ENV_DEAD_LETTER_PATH = path.resolve(DATA_PATH, 'analytics', 'env-dead-letter.jsonl')
-export const AUDIT_DEAD_LETTER_PATH = path.resolve(DATA_PATH, 'audit', 'dead-letter.jsonl')
-export const MAXMIND_DB_PATH = path.resolve(DATA_PATH, 'maxmind', 'GeoLite2-City.mmdb')
-export const MAXMIND_META_PATH = path.resolve(DATA_PATH, 'maxmind', 'GeoLite2-City.meta.json')
-export const STORAGE_DIR = path.resolve(DATA_PATH, 'storage')
-export const UPLOADS_DIR = path.resolve(DATA_PATH, 'uploads')
+for (const dir of [
+  DEFAULT_PATHS.fonts,
+  DEFAULT_PATHS.storage,
+  path.dirname(DEFAULT_PATHS.auditDeadLetter),
+  path.dirname(DEFAULT_PATHS.maxmind),
+]) {
+  mkdirSync(dir, { recursive: true })
+}
+mkdirSync(DEFAULT_PATHS.uploads, { recursive: true, mode: 0o700 })
+for (const name of ['og.ttf', 'calendar.ttf']) {
+  const dest = path.join(DEFAULT_PATHS.fonts, name)
+  if (serverConfig.storage.defaultFont && existsSync(serverConfig.storage.defaultFont) && !existsSync(dest)) {
+    try {
+      copyFileSync(serverConfig.storage.defaultFont, dest)
+    } catch {}
+  }
+}
+
+export function getDefaultRuntimePaths(): RuntimePaths {
+  return DEFAULT_PATHS
+}
+
+export const FONT_DIR = DEFAULT_PATHS.fonts
+export const ANALYTICS_DEAD_LETTER_PATH = DEFAULT_PATHS.analyticsDeadLetter
+export const ANALYTICS_ENV_DEAD_LETTER_PATH = DEFAULT_PATHS.analyticsEnvDeadLetter
+export const AUDIT_DEAD_LETTER_PATH = DEFAULT_PATHS.auditDeadLetter
+export const MAXMIND_DB_PATH = DEFAULT_PATHS.maxmind
+export const MAXMIND_META_PATH = DEFAULT_PATHS.maxmindMeta
+export const STORAGE_DIR = DEFAULT_PATHS.storage
+export const UPLOADS_DIR = DEFAULT_PATHS.uploads
 
 let storageDirOverride: string | null = null
+let uploadsDirOverride: string | null = null
 
 export function setStorageDirOverride(dir: string | null): void {
   storageDirOverride = dir
 }
 
-export function storageDir(): string {
-  return storageDirOverride ?? STORAGE_DIR
-}
-
-let uploadsDirOverride: string | null = null
-
 export function setUploadsDirOverride(dir: string | null): void {
   uploadsDirOverride = dir
 }
 
+export function storageDir(): string {
+  return storageDirOverride ?? DEFAULT_PATHS.storage
+}
+
 export function uploadsDir(): string {
-  return uploadsDirOverride ?? UPLOADS_DIR
+  return uploadsDirOverride ?? DEFAULT_PATHS.uploads
+}
+
+export function resolveStorageDir(root: RuntimePaths | string): string {
+  return typeof root === 'string' ? root : root.storage
+}
+
+export function resolveUploadsDir(root: RuntimePaths | string): string {
+  return typeof root === 'string' ? root : root.uploads
 }
 
 export function isPathInside(target: string, root: string): boolean {
   const relative = path.relative(root, target)
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative)
 }
-
-for (const dir of [
-  FONT_DIR,
-  STORAGE_DIR,
-  path.dirname(ANALYTICS_DEAD_LETTER_PATH),
-  path.dirname(AUDIT_DEAD_LETTER_PATH),
-  path.dirname(MAXMIND_DB_PATH),
-]) {
-  mkdirSync(dir, { recursive: true })
-}
-
-mkdirSync(UPLOADS_DIR, { recursive: true, mode: 0o700 })
-
-function seedDefaultFonts(): void {
-  if (!DEFAULT_FONT_PATH) {
-    return
-  }
-  if (!existsSync(DEFAULT_FONT_PATH)) {
-    return
-  }
-
-  const og = path.resolve(FONT_DIR, 'og.ttf')
-  const calendar = path.resolve(FONT_DIR, 'calendar.ttf')
-
-  if (!existsSync(og)) {
-    try {
-      copyFileSync(DEFAULT_FONT_PATH, og)
-    } catch {}
-  }
-  if (!existsSync(calendar)) {
-    try {
-      copyFileSync(DEFAULT_FONT_PATH, calendar)
-    } catch {}
-  }
-}
-
-seedDefaultFonts()

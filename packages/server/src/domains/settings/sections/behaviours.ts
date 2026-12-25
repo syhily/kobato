@@ -24,6 +24,7 @@ import { validateS3Config } from '@kobato/server/infra/storage/backends/s3'
 import z from 'zod'
 
 export interface SectionUpdateOptions {
+  settingsStore?: import('@kobato/server/infra/settings-holder').SettingsStore
   currentBundle?: BlogSettingsBundle | null
   allowStorageConfigOverride?: boolean
   isStorageMigrationActive?: () => Promise<boolean>

@@ -15,7 +15,7 @@ const submit = impl.submit.handler(async ({ input, context }) => {
       poster: input.poster,
       rssUrl: input.rssUrl,
     },
-    requireEmailEnv(context.settings),
+    requireEmailEnv(context.settings, context.runtime.mail.resolveTransport),
   )
   return { ok: true as const }
 })

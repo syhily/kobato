@@ -1,4 +1,5 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import {
   BINARY_SLOTS,
@@ -62,6 +63,7 @@ interface ResolvedAsset {
 export async function resolveSiteAsset(
   path: string,
   settings: BlogSettingsBundle | null,
+  runtime: AppRuntime,
   options?: { original?: boolean },
 ): Promise<ResolvedAsset | null> {
   const route = ASSET_ROUTES[path]
@@ -69,20 +71,21 @@ export async function resolveSiteAsset(
     return null
   }
   if (route.kind === 'svg') {
-    return resolveSvg(route.slot, settings, options?.original)
+    return resolveSvg(route.slot, settings, options?.original, runtime)
   }
-  return resolveBinary(route.slot, settings)
+  return resolveBinary(route.slot, settings, runtime)
 }
 
 async function resolveSvg(
   slot: SvgSlot,
   settings: BlogSettingsBundle | null,
-  original?: boolean,
+  original: boolean | undefined,
+  runtime: AppRuntime,
 ): Promise<ResolvedAsset> {
   if (!original) {
     const ref = settings?.assets?.branding?.[slot]
     if (ref) {
-      const buffer = await fetchBrandingObject(slot, ref)
+      const buffer = await fetchBrandingObject(slot, ref, runtime)
       if (buffer !== null) {
         return { content: buffer, contentType: ref.contentType, etag: ref.etag }
       }
@@ -95,10 +98,14 @@ async function resolveSvg(
   }
 }
 
-async function resolveBinary(slot: BinarySlot, settings: BlogSettingsBundle | null): Promise<ResolvedAsset> {
+async function resolveBinary(
+  slot: BinarySlot,
+  settings: BlogSettingsBundle | null,
+  runtime: AppRuntime,
+): Promise<ResolvedAsset> {
   const ref = settings?.assets?.branding?.[slot]
   if (ref) {
-    const buffer = await fetchBrandingObject(slot, ref)
+    const buffer = await fetchBrandingObject(slot, ref, runtime)
     if (buffer !== null) {
       return { content: buffer, contentType: ref.contentType, etag: ref.etag }
     }

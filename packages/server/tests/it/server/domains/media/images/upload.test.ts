@@ -3,6 +3,7 @@ import { buildObjectKey } from '@kobato/server/domains/media/images/key'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -84,42 +85,57 @@ describe('images/services/upload — pure validation + mime detection', () => {
     it('throws when the buffer is shorter than 12 bytes', async () => {
       const buf = Buffer.from([1, 2, 3])
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'generic' },
-          buffer: buf,
-          maxBytes: 1000,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: buf,
+            maxBytes: 1000,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
     })
 
     it('throws when the magic bytes match no known format', async () => {
       const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'generic' },
-          buffer: buf,
-          maxBytes: 1000,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: buf,
+            maxBytes: 1000,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
     })
 
     it('throws when the AVIF ftyp brand is neither avif nor avis', async () => {
       const buf = avif('mif1')
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'generic' },
-          buffer: buf,
-          maxBytes: 1000,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: buf,
+            maxBytes: 1000,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
     })
 
@@ -127,28 +143,38 @@ describe('images/services/upload — pure validation + mime detection', () => {
       const buf = Buffer.alloc(12)
       buf.write('ftyp', 8, 'ascii')
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'generic' },
-          buffer: buf,
-          maxBytes: 1000,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: buf,
+            maxBytes: 1000,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
     })
   })
 
   describe('accepts each supported format', () => {
     async function run(buf: Buffer) {
-      return uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: buf,
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      return uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: buf,
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
     }
 
     it('accepts JPEG', async () => {
@@ -166,14 +192,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
     it('throws BAD_REQUEST when the input buffer exceeds maxBytes', async () => {
       const buf = png()
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'generic' },
-          buffer: buf,
-          maxBytes: buf.length - 1,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: buf,
+            maxBytes: buf.length - 1,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.tooLarge' } })
       expect(processImageBufferMock).not.toHaveBeenCalled()
     })
@@ -188,14 +219,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
         thumbhash: Buffer.from([0]),
       })
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'generic' },
-          buffer: original,
-          maxBytes: original.length + 10,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: original,
+            maxBytes: original.length + 10,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.reencodedTooLarge' } })
       expect(mem.store.size).toBe(0)
       expect(await allImageRows()).toHaveLength(0)
@@ -204,14 +240,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
 
   describe('kind routing — generic insert vs state-key upsert', () => {
     it('inserts a new row for the generic kind', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: jpeg(),
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: jpeg(),
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
       const rows = await allImageRows()
       expect(rows).toHaveLength(1)
       expect(rows[0].storagePath).toMatch(/^images\/\d{4}\/\d{2}\/\d{16}-[0-9a-f]{8}\.jpg$/)
@@ -235,14 +276,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
           byteSize: 1,
         })
         await expect(
-          uploadImage(db, {
-            kind: { kind: 'generic' },
-            buffer: jpeg(),
-            maxBytes: 1000,
-            jpegQuality: 80,
-            locale: 'zh-CN',
-            uploader: null,
-          }),
+          uploadImage(
+            db,
+            {
+              kind: { kind: 'generic' },
+              buffer: jpeg(),
+              maxBytes: 1000,
+              jpegQuality: 80,
+              locale: 'zh-CN',
+              uploader: null,
+            },
+            undefined,
+            getTestRuntime(),
+          ),
         ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
         expect(await allImageRows()).toHaveLength(1)
         expect(mem.putKeys).toContain(key)
@@ -257,14 +303,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
     it('deletes the orphaned object when the failed insert left no claiming row', async () => {
       insertImageMock.mockRejectedValueOnce(new Error('db gone'))
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'generic' },
-          buffer: jpeg(),
-          maxBytes: 1000,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'generic' },
+            buffer: jpeg(),
+            maxBytes: 1000,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
       expect(await allImageRows()).toHaveLength(0)
       expect(mem.putKeys).toHaveLength(1)
@@ -275,14 +326,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
     it('rolls back the uploaded object when the state-key upsert fails', async () => {
       upsertImageByStoragePathMock.mockRejectedValueOnce(new Error('db gone'))
       await expect(
-        uploadImage(db, {
-          kind: { kind: 'category', slug: 'rollback' },
-          buffer: jpeg(),
-          maxBytes: 1000,
-          jpegQuality: 80,
-          locale: 'zh-CN',
-          uploader: null,
-        }),
+        uploadImage(
+          db,
+          {
+            kind: { kind: 'category', slug: 'rollback' },
+            buffer: jpeg(),
+            maxBytes: 1000,
+            jpegQuality: 80,
+            locale: 'zh-CN',
+            uploader: null,
+          },
+          undefined,
+          getTestRuntime(),
+        ),
       ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.metadataWriteFailed' } })
       const key = 'images/categories/rollback.jpg'
       expect(mem.putKeys).toContain(key)
@@ -292,14 +348,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
     })
 
     it('upserts on the state key for a category kind', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'category', slug: 'my-slug' },
-        buffer: jpeg(),
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'category', slug: 'my-slug' },
+          buffer: jpeg(),
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
       expect(dto.storagePath).toBe('images/categories/my-slug.jpg')
       const rows = await allImageRows()
       expect(rows).toHaveLength(1)
@@ -307,38 +368,53 @@ describe('images/services/upload — pure validation + mime detection', () => {
     })
 
     it('re-uploading the same category slug overwrites instead of duplicating', async () => {
-      await uploadImage(db, {
-        kind: { kind: 'category', slug: 'my-slug' },
-        buffer: jpeg(),
-        note: 'first',
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
-      await uploadImage(db, {
-        kind: { kind: 'category', slug: 'my-slug' },
-        buffer: jpeg(),
-        note: 'second',
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      await uploadImage(
+        db,
+        {
+          kind: { kind: 'category', slug: 'my-slug' },
+          buffer: jpeg(),
+          note: 'first',
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
+      await uploadImage(
+        db,
+        {
+          kind: { kind: 'category', slug: 'my-slug' },
+          buffer: jpeg(),
+          note: 'second',
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
       const rows = await allImageRows()
       expect(rows).toHaveLength(1)
       expect(rows[0].note).toBe('second')
     })
 
     it('upserts on the state key for a friend kind', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'friend', host: 'example.com' },
-        buffer: jpeg(),
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'friend', host: 'example.com' },
+          buffer: jpeg(),
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
       expect(dto.storagePath).toBe('images/links/example.com.jpg')
       const rows = await allImageRows()
       expect(rows).toHaveLength(1)
@@ -348,56 +424,76 @@ describe('images/services/upload — pure validation + mime detection', () => {
 
   describe('note normalisation', () => {
     it('trims a note and stores it when non-empty', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: jpeg(),
-        note: '   hello   ',
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: jpeg(),
+          note: '   hello   ',
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
       expect(dto.note).toBe('hello')
       const rows = await db.select().from(image).where(eq(image.storagePath, dto.storagePath))
       expect(rows[0].note).toBe('hello')
     })
 
     it('stores null for a whitespace-only note', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: jpeg(),
-        note: '   ',
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: jpeg(),
+          note: '   ',
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
       expect(dto.note).toBeNull()
     })
 
     it('stores null when no note is supplied', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: jpeg(),
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: jpeg(),
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      )
       expect(dto.note).toBeNull()
     })
   })
 
   describe('uploader plumbing', () => {
     it('persists uploader.id on the row and uploader.name on the DTO', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: jpeg(),
-        uploader: { id: 42, name: 'alice' },
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: jpeg(),
+          uploader: { id: 42, name: 'alice' },
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+        },
+        undefined,
+        getTestRuntime(),
+      )
       expect(dto.uploaderId).toBe('42')
       expect(dto.uploaderName).toBe('alice')
       const rows = await db.select().from(image).where(eq(image.storagePath, dto.storagePath))
@@ -405,14 +501,19 @@ describe('images/services/upload — pure validation + mime detection', () => {
     })
 
     it('persists null uploaderId/name when uploader is absent', async () => {
-      const dto = await uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: jpeg(),
-        uploader: null,
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-      })
+      const dto = await uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: jpeg(),
+          uploader: null,
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+        },
+        undefined,
+        getTestRuntime(),
+      )
       expect(dto.uploaderId).toBeNull()
       expect(dto.uploaderName).toBeNull()
     })

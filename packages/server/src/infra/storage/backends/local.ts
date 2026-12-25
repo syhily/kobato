@@ -33,11 +33,10 @@ function metaFromStat(key: string, st: { size: number; mtimeMs: number; mtime: D
   return { key, size: st.size, etag: `${st.size}-${Math.floor(st.mtimeMs)}`, lastModified: st.mtime }
 }
 
-export function resolveLocalPath(key: string): string {
+export function resolveLocalPathIn(root: string, key: string): string {
   if (key === '' || key.startsWith('/') || UNSAFE_KEY_CHARS.test(key)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('storage.error.invalidPath', { key }))
   }
-  const root = storageDir()
   const abs = path.resolve(root, key)
   if (!isPathInside(abs, root)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('storage.error.invalidPath', { key }))
@@ -90,107 +89,116 @@ async function walk(dir: string, base: string): Promise<StoredObjectMeta[]> {
   return out
 }
 
-export const localBackend: StorageBackend = {
-  driver: 'local',
+export function createLocalBackend(getRoot: () => string): StorageBackend {
+  const self: StorageBackend = {
+    driver: 'local',
 
-  isAvailable(): boolean {
-    return true
-  },
-
-  async put(input: PutObjectInput): Promise<StoredObjectMeta> {
-    const abs = resolveLocalPath(input.key)
-    await atomicWrite(abs, input.visibility, (tmp, mode) => writeFile(tmp, input.body, { mode }))
-    return metaFromStat(input.key, await stat(abs))
-  },
-
-  async putStream(input: PutStreamInput): Promise<StoredObjectMeta> {
-    const abs = resolveLocalPath(input.key)
-    await atomicWrite(abs, input.visibility, (tmp, mode) => pipeline(input.body, createWriteStream(tmp, { mode })))
-    return metaFromStat(input.key, await stat(abs))
-  },
-
-  async get(key: string): Promise<Buffer> {
-    const abs = resolveLocalPath(key)
-    let st
-    try {
-      st = await stat(abs)
-    } catch (error) {
-      throw errnoCode(error) === 'ENOENT' ? new StorageObjectNotFound(key) : error
-    }
-    if (!st.isFile()) {
-      throw new StorageObjectNotFound(key)
-    }
-    if (st.size > MAX_OBJECT_BUFFER_SIZE) {
-      throw new DomainError(
-        'PAYLOAD_TOO_LARGE',
-        descriptorFor('storage.error.localFileTooLarge', { size: st.size, max: MAX_OBJECT_BUFFER_SIZE }),
-      )
-    }
-    return readFile(abs)
-  },
-
-  async getStream(key: string): Promise<Readable> {
-    const abs = resolveLocalPath(key)
-    let st
-    try {
-      st = await stat(abs)
-    } catch (error) {
-      throw errnoCode(error) === 'ENOENT' ? new StorageObjectNotFound(key) : error
-    }
-    if (!st.isFile()) {
-      throw new StorageObjectNotFound(key)
-    }
-    return createReadStream(abs)
-  },
-
-  async exists(key: string): Promise<boolean> {
-    try {
-      await access(resolveLocalPath(key))
+    isAvailable(): boolean {
       return true
-    } catch {
-      return false
-    }
-  },
+    },
 
-  async delete(key: string): Promise<void> {
-    try {
-      await unlink(resolveLocalPath(key))
-    } catch (error) {
-      if (errnoCode(error) !== 'ENOENT') {
-        log.warn('Failed to delete local object', { key, error })
+    async put(input: PutObjectInput): Promise<StoredObjectMeta> {
+      const abs = resolveLocalPathIn(getRoot(), input.key)
+      await atomicWrite(abs, input.visibility, (tmp, mode) => writeFile(tmp, input.body, { mode }))
+      return metaFromStat(input.key, await stat(abs))
+    },
+
+    async putStream(input: PutStreamInput): Promise<StoredObjectMeta> {
+      const abs = resolveLocalPathIn(getRoot(), input.key)
+      await atomicWrite(abs, input.visibility, (tmp, mode) => pipeline(input.body, createWriteStream(tmp, { mode })))
+      return metaFromStat(input.key, await stat(abs))
+    },
+
+    async get(key: string): Promise<Buffer> {
+      const abs = resolveLocalPathIn(getRoot(), key)
+      let st
+      try {
+        st = await stat(abs)
+      } catch (error) {
+        throw errnoCode(error) === 'ENOENT' ? new StorageObjectNotFound(key) : error
       }
-    }
-  },
-
-  async deleteMany(keys: string[]): Promise<void> {
-    await Promise.all(keys.map((key) => localBackend.delete(key)))
-  },
-
-  async deletePrefix(prefix: string): Promise<void> {
-    try {
-      const root = storageDir()
-      const dir = path.resolve(root, prefix)
-      if (!isPathInside(dir, root)) {
-        return
+      if (!st.isFile()) {
+        throw new StorageObjectNotFound(key)
       }
-      await rm(dir, { recursive: true, force: true })
-    } catch (error) {
-      log.warn('Failed to delete local prefix', { prefix, error })
-    }
-  },
+      if (st.size > MAX_OBJECT_BUFFER_SIZE) {
+        throw new DomainError(
+          'PAYLOAD_TOO_LARGE',
+          descriptorFor('storage.error.localFileTooLarge', { size: st.size, max: MAX_OBJECT_BUFFER_SIZE }),
+        )
+      }
+      return readFile(abs)
+    },
 
-  async list(prefix: string, opts?: { maxKeys?: number; startAfter?: string }): Promise<StoredObjectMeta[]> {
-    const root = storageDir()
-    const base = path.resolve(root, prefix)
-    if (!isPathInside(base, root)) {
-      return []
-    }
-    const walked = await walk(base, root)
-    let items = walked.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-    if (opts?.startAfter !== undefined) {
-      const startAfter = opts.startAfter
-      items = items.filter((item) => item.key > startAfter)
-    }
-    return opts?.maxKeys !== undefined ? items.slice(0, opts.maxKeys) : items
-  },
+    async getStream(key: string): Promise<Readable> {
+      const abs = resolveLocalPathIn(getRoot(), key)
+      let st
+      try {
+        st = await stat(abs)
+      } catch (error) {
+        throw errnoCode(error) === 'ENOENT' ? new StorageObjectNotFound(key) : error
+      }
+      if (!st.isFile()) {
+        throw new StorageObjectNotFound(key)
+      }
+      return createReadStream(abs)
+    },
+
+    async exists(key: string): Promise<boolean> {
+      try {
+        await access(resolveLocalPath(key))
+        return true
+      } catch {
+        return false
+      }
+    },
+
+    async delete(key: string): Promise<void> {
+      try {
+        await unlink(resolveLocalPath(key))
+      } catch (error) {
+        if (errnoCode(error) !== 'ENOENT') {
+          log.warn('Failed to delete local object', { key, error })
+        }
+      }
+    },
+
+    async deleteMany(keys: string[]): Promise<void> {
+      await Promise.all(keys.map((key) => self.delete(key)))
+    },
+
+    async deletePrefix(prefix: string): Promise<void> {
+      try {
+        const root = getRoot()
+        const dir = path.resolve(root, prefix)
+        if (!isPathInside(dir, root)) {
+          return
+        }
+        await rm(dir, { recursive: true, force: true })
+      } catch (error) {
+        log.warn('Failed to delete local prefix', { prefix, error })
+      }
+    },
+
+    async list(prefix: string, opts?: { maxKeys?: number; startAfter?: string }): Promise<StoredObjectMeta[]> {
+      const root = getRoot()
+      const base = path.resolve(root, prefix)
+      if (!isPathInside(base, root)) {
+        return []
+      }
+      const walked = await walk(base, root)
+      let items = walked.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+      if (opts?.startAfter !== undefined) {
+        const startAfter = opts.startAfter
+        items = items.filter((item) => item.key > startAfter)
+      }
+      return opts?.maxKeys !== undefined ? items.slice(0, opts.maxKeys) : items
+    },
+  }
+  return self
 }
+
+export function resolveLocalPath(key: string): string {
+  return resolveLocalPathIn(storageDir(), key)
+}
+
+export const localBackend: StorageBackend = createLocalBackend(storageDir)

@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { HandlerContext } from '@kobato/server/http/request-context'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 
 import { createSession } from '@kobato/server/domains/identity/session-storage'
@@ -18,6 +19,7 @@ export interface MockCtxOptions {
   db?: Database
   localization?: LocalizationOverride
   settings?: BlogSettingsBundle | null
+  runtime?: AppRuntime
 }
 
 function contextInput(opts: MockCtxOptions) {
@@ -29,6 +31,7 @@ function contextInput(opts: MockCtxOptions) {
     ...(opts.db === undefined ? {} : { db: opts.db }),
     localization: opts.localization,
     settings: opts.settings,
+    runtime: opts.runtime,
   }
 }
 

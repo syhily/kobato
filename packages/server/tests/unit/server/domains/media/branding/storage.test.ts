@@ -10,6 +10,7 @@ import {
 } from '@kobato/server/domains/media/branding/storage'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mem = makeMemoryBackend()
@@ -77,7 +78,7 @@ describe('assets storage', () => {
   })
 
   it('uploads a branding object', async () => {
-    const ref = await putBrandingObject('icon192', pngHeader)
+    const ref = await putBrandingObject('icon192', pngHeader, getTestRuntime())
     expect(ref.contentType).toBe('image/png')
     expect(ref.driver).toBe('s3')
     expect(mem.putKeys).toEqual(['branding/icon-192.png'])
@@ -88,30 +89,34 @@ describe('assets storage', () => {
 
   it('deletes a branding object and swallows backend errors', async () => {
     vi.spyOn(mem.backend, 'delete').mockRejectedValue(new Error('not found'))
-    await expect(deleteBrandingObject('icon192')).resolves.toBeUndefined()
+    await expect(deleteBrandingObject('icon192', 's3', getTestRuntime())).resolves.toBeUndefined()
   })
 
   it('fetches a branding object from cache or the backend', async () => {
     mem.store.set('branding/icon-192.png', { body: pngHeader, contentType: 'image/png' })
     const ref = { etag: 'a', contentType: 'image/png', size: 8, updatedAt: '', driver: 's3' as const }
 
-    const buffer = await fetchBrandingObject('icon192', ref)
+    const buffer = await fetchBrandingObject('icon192', ref, getTestRuntime())
     expect(buffer).toBe(pngHeader)
 
     mem.store.delete('branding/icon-192.png')
-    const cached = await fetchBrandingObject('icon192', ref)
+    const cached = await fetchBrandingObject('icon192', ref, getTestRuntime())
     expect(cached).toBe(pngHeader)
   })
 
   it('returns null when the backend fetch fails', async () => {
     const getSpy = vi.spyOn(mem.backend, 'get').mockRejectedValueOnce(new Error('down'))
-    const buffer = await fetchBrandingObject('icon192', {
-      etag: 'b',
-      contentType: 'image/png',
-      size: 8,
-      updatedAt: '',
-      driver: 's3',
-    })
+    const buffer = await fetchBrandingObject(
+      'icon192',
+      {
+        etag: 'b',
+        contentType: 'image/png',
+        size: 8,
+        updatedAt: '',
+        driver: 's3',
+      },
+      getTestRuntime(),
+    )
     expect(buffer).toBeNull()
     expect(getSpy).toHaveBeenCalledTimes(1)
   })
@@ -119,13 +124,17 @@ describe('assets storage', () => {
   it('auto-migrates from legacy extensionless key when new key is not found', async () => {
     mem.store.set('branding/icon-192', { body: pngHeader, contentType: 'image/png' })
 
-    const buffer = await fetchBrandingObject('icon192', {
-      etag: 'c',
-      contentType: 'image/png',
-      size: 8,
-      updatedAt: '',
-      driver: 's3',
-    })
+    const buffer = await fetchBrandingObject(
+      'icon192',
+      {
+        etag: 'c',
+        contentType: 'image/png',
+        size: 8,
+        updatedAt: '',
+        driver: 's3',
+      },
+      getTestRuntime(),
+    )
 
     expect(buffer).toBe(pngHeader)
     expect(mem.putKeys).toEqual(['branding/icon-192.png'])
@@ -135,13 +144,17 @@ describe('assets storage', () => {
   })
 
   it('auto-migrates and still returns null when both keys are missing', async () => {
-    const buffer = await fetchBrandingObject('icon192', {
-      etag: 'd',
-      contentType: 'image/png',
-      size: 8,
-      updatedAt: '',
-      driver: 's3',
-    })
+    const buffer = await fetchBrandingObject(
+      'icon192',
+      {
+        etag: 'd',
+        contentType: 'image/png',
+        size: 8,
+        updatedAt: '',
+        driver: 's3',
+      },
+      getTestRuntime(),
+    )
 
     expect(buffer).toBeNull()
     expect(mem.putKeys).toHaveLength(0)

@@ -24,7 +24,7 @@ import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-uploa
 import { sha256 } from '@kobato/server/infra/crypto/tokens'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { ipRateLimitKey, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
+import { ipRateLimitKey } from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('setup.controller')
 
@@ -56,7 +56,7 @@ const status = implementForAccess(accountSetupContract, 'public').status.handler
 
 const verifyToken = implementForAccess(accountSetupContract, 'public').verifyToken.handler(
   async ({ input, context }): Promise<SetupVerifyTokenOutput> => {
-    const { exceeded } = await tryKeyedRateLimit(
+    const { exceeded } = context.rateLimits.tryKeyed(
       ipRateLimitKey('setup-verify', context.clientAddress),
       SETUP_VERIFY_BUCKET,
     )

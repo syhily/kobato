@@ -7,7 +7,6 @@ const NODE_SETUP = path.resolve(REPO_ROOT, 'tools/test/src/setup/node.ts')
 const UNIT_SETUP = path.resolve(REPO_ROOT, 'apps/kobato/tests/utils/setup/unit.ts')
 const IT_SETUP = path.resolve(REPO_ROOT, 'apps/kobato/tests/utils/setup/it.ts')
 const SNAPS_SETUP = path.resolve(REPO_ROOT, 'apps/kobato/tests/utils/setup/snaps.ts')
-const TZ_TEST = 'apps/kobato/tests/unit/ui/analytics/time-labels.test.ts'
 
 export const kobatoAppProjects = [
   testProject({
@@ -20,7 +19,7 @@ export const kobatoAppProjects = [
     plugins: [svgr()],
     pool: 'vmThreads',
     include: ['apps/kobato/tests/unit/**/*.test.{ts,tsx}'],
-    exclude: ['apps/kobato/tests/unit/**/*.duckdb.test.{ts,tsx}', TZ_TEST],
+    exclude: ['apps/kobato/tests/unit/**/*.duckdb.test.{ts,tsx}'],
     setupFiles: [UNIT_SETUP],
   }),
   testProject({
@@ -39,13 +38,6 @@ export const kobatoAppProjects = [
     setupFiles: [IT_SETUP],
     testTimeout: 30_000,
     hookTimeout: 120_000,
-  }),
-  testProject({
-    name: 'app-tz-unit',
-    pool: 'forks',
-    environment: 'happy-dom',
-    setupFiles: [UNIT_SETUP],
-    include: [TZ_TEST],
   }),
   testProject({
     name: 'app-snaps',

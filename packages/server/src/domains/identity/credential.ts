@@ -14,7 +14,6 @@ import {
   isMailLoginReady,
   signinPageRedirectUrl,
 } from '@kobato/server/domains/identity/shared'
-import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 
 export async function handleCredentialLogin(
   ctx: AuthFlowContext,
@@ -28,7 +27,12 @@ export async function handleCredentialLogin(
   }
   const input = { email: parsed.data.email, password: rawInput.password }
 
-  if (await anyAuthRateLimitExceeded([tryRateLimit(clientAddress), trySignInByEmailRateLimit(input.email)])) {
+  if (
+    await anyAuthRateLimitExceeded([
+      ctx.rateLimits.trySignIn(clientAddress),
+      ctx.rateLimits.trySignInByEmail(input.email),
+    ])
+  ) {
     return authFlowError('auth.signin.error.tooManyAttempts')
   }
 

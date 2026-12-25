@@ -18,6 +18,7 @@ import {
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import {
   createUploadTicket,
   seedAdminSession,
@@ -152,7 +153,7 @@ describe('branding upload memory', () => {
     const domainBaseline = await settledBaseline()
     const domain = await peakMemoryWhile(async () => {
       const buffer = await readFile(file)
-      await uploadBrandingAsset(db, 'openGraph', buffer)
+      await uploadBrandingAsset(db, 'openGraph', buffer, getTestRuntime())
     })
     const extraLiveDomain = domain.peakLive - domainBaseline.liveBytes
     writeLine(

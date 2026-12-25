@@ -8,12 +8,11 @@ import { increaseLikes } from '@kobato/server/domains/engagement/likes'
 import { findEntityTargetByKey, resolveEntityTargetByKey } from '@kobato/server/domains/publishing/query'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'
 
 const impl = implementForAccess(likesContract, 'public')
 
 const increaseLike = impl.increase.handler(async ({ input, context }) => {
-  const limit = await tryLikeIncreaseRateLimit(context.clientAddress)
+  const limit = await context.rateLimits.tryLikeIncrease(context.clientAddress)
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('likes.error.rateLimited'))
   }

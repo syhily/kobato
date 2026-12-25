@@ -46,7 +46,6 @@ vi.mock('@kobato/server/infra/email/templates/SignInLink', () => ({
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
   checkMailReady,
-  invalidateMailTransportCache,
   sendAuthorInvite,
   sendEmail,
   sendPasswordReset,
@@ -86,7 +85,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  invalidateMailTransportCache()
 })
 
 describe('infra/email/sender — checkMailReady readiness matrix', () => {
@@ -307,7 +305,6 @@ describe('infra/email/sender — sendEmail', () => {
 
   it('rebuilds the transport after the cache is invalidated', async () => {
     await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'a@x.com', 'subj 1', '<p>one</p>')
-    invalidateMailTransportCache()
     await sendEmail(requireEmailEnv(requireBlogSettingsBundle()), 'b@x.com', 'subj 2', '<p>two</p>')
     expect(transportSendMock).toHaveBeenCalledTimes(2)
     expect(SmtpCtorMock).toHaveBeenCalledTimes(2)

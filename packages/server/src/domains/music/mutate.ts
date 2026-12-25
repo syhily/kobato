@@ -20,8 +20,8 @@ import { type ProviderTrack } from '@kobato/server/domains/music/providers/types
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireProductionRuntime, type AppRuntime } from '@kobato/server/infra/runtime'
 import { type SafeFetchFailure, safeFetch } from '@kobato/server/infra/safe-fetch'
-import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
 import { randomBytes } from 'node:crypto'
 const log = getLogger('music.mutate')
 
@@ -145,6 +145,7 @@ export async function addMusic(
   db: Database,
   input: AddMusicInputs,
   settings: BlogSettingsBundle | null = null,
+  runtime: AppRuntime = requireProductionRuntime(),
 ): Promise<AdminMusicDto> {
   const existing = await findMusicBySourceAndId(db, input.source, input.sourceId)
   if (existing?.deletedAt === null) {
@@ -194,8 +195,8 @@ export async function addMusic(
   const coverProcessed = processed.buffer
 
   const { backend, driver } = restoring
-    ? { backend: backendFor(restoring.storageDriver), driver: restoring.storageDriver }
-    : activeBackend()
+    ? { backend: runtime.storage.backendFor(restoring.storageDriver), driver: restoring.storageDriver }
+    : runtime.storage.activeBackend()
   await Promise.all([
     backend.put({ key: audioStoragePath, body: audioBuffer, contentType: 'audio/mpeg', visibility: 'public' }),
     backend.put({ key: coverStoragePath, body: coverProcessed, contentType: 'image/jpeg', visibility: 'public' }),
@@ -240,21 +241,24 @@ export async function addMusic(
       error,
     })
     await (restoring
-      ? deleteRestoredObjectsUnlessClaimed(db, restoring.id, driver, audioStoragePath, coverStoragePath)
-      : Promise.allSettled([backendFor(driver).delete(audioStoragePath), backendFor(driver).delete(coverStoragePath)]))
+      ? deleteRestoredObjectsUnlessClaimed(db, restoring.id, driver, audioStoragePath, coverStoragePath, runtime)
+      : Promise.allSettled([
+          runtime.storage.backendFor(driver).delete(audioStoragePath),
+          runtime.storage.backendFor(driver).delete(coverStoragePath),
+        ]))
     throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('music.error.metadataWriteFailed'))
   }
 
   return toAdminMusicDto(row, settings, input.uploader?.name ?? null)
 }
 
-export async function deleteMusic(db: Database, id: number, actor: Actor): Promise<void> {
+export async function deleteMusic(db: Database, id: number, actor: Actor, runtime: AppRuntime): Promise<void> {
   const existing = await findMusicById(db, id)
   assertMusicEditableByActor(existing, actor)
 
   await Promise.allSettled([
-    backendFor(existing.storageDriver).delete(existing.audioStoragePath),
-    backendFor(existing.storageDriver).delete(existing.coverStoragePath),
+    runtime.storage.backendFor(existing.storageDriver).delete(existing.audioStoragePath),
+    runtime.storage.backendFor(existing.storageDriver).delete(existing.coverStoragePath),
   ])
 
   const deleted = await softDeleteMusic(db, id)
@@ -291,12 +295,16 @@ async function deleteRestoredObjectsUnlessClaimed(
   driver: StorageDriver,
   audioStoragePath: string,
   coverStoragePath: string,
+  runtime: AppRuntime,
 ): Promise<void> {
   const claimant = await findMusicById(db, rowId).catch(() => null)
   if (claimant?.audioStoragePath === audioStoragePath && claimant.coverStoragePath === coverStoragePath) {
     return
   }
-  await Promise.allSettled([backendFor(driver).delete(audioStoragePath), backendFor(driver).delete(coverStoragePath)])
+  await Promise.allSettled([
+    runtime.storage.backendFor(driver).delete(audioStoragePath),
+    runtime.storage.backendFor(driver).delete(coverStoragePath),
+  ])
 }
 
 function mergeMetadata(

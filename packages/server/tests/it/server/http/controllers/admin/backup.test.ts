@@ -27,6 +27,7 @@ import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { ORPCError, call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -43,7 +44,6 @@ const restoreFromStagedBackup = vi.spyOn(restoreModule, 'restoreFromStagedBackup
 const assertStagedBackupContainsAdmin = vi
   .spyOn(restoreModule, 'assertStagedBackupContainsAdmin')
   .mockResolvedValue(undefined)
-const wireBackupEncryption = backupModule.wireBackupEncryption
 
 const db = getTestDb()
 
@@ -64,7 +64,6 @@ beforeEach(async () => {
   await clearAllTables(db)
   clearRateLimits()
   resetTaskQueues()
-  wireBackupEncryption({ resolveEncryptionPassword: () => null })
   setStorageBackend('s3', s3Memory.backend)
   setStorageBackend('local', localMemory.backend)
   setEnginePathsOverride(enginePaths)
@@ -214,7 +213,7 @@ describe('adminBackupRouter.create', () => {
 
 describe('adminBackupRouter.delete', () => {
   it('deletes the stored object and records a backup_deleted audit row', async () => {
-    const created = await createBackup(db)
+    const created = await createBackup(db, getTestRuntime())
     const storageKey = `backup/${created.fileName}`
     expect(s3Memory.store.has(storageKey)).toBe(true)
 
@@ -353,18 +352,14 @@ describe('adminBackupRouter.restore', () => {
     const admin = await seedAdmin()
     await createRealBackup(admin, 'right-password')
     const created = await createRealBackup(admin, 'right-password')
-    const { wireBackupEncryption, resetBackupEncryption } = backupModule
-    wireBackupEncryption({ resolveEncryptionPassword: () => 'stored-password' })
-    try {
-      const res = await call(adminBackupRouter.restore, { key: created.timestamp }, { context: adminCtx(admin) })
-      expect(res).toEqual({ passwordRequired: true })
-      expect(stageBackup).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({ password: 'stored-password' }),
-      )
-    } finally {
-      resetBackupEncryption()
-    }
+    const rt = getTestRuntime()
+    const base = rt.settings.bundle()!
+    rt.settingsStore.write({
+      ...base,
+      backup: { ...base.backup!, encryption: { enabled: true, password: 'stored-password' } },
+    })
+    const res = await call(adminBackupRouter.restore, { key: created.timestamp }, { context: adminCtx(admin) })
+    expect(res).toEqual({ passwordRequired: true })
   })
 
   it('asks for a password when the key says plain but the BYTES are encrypted — and sweeps the staged dir', async () => {

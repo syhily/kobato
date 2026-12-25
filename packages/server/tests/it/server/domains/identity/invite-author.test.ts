@@ -2,7 +2,6 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -57,13 +56,11 @@ afterAll(async () => {
 
 beforeEach(async () => {
   setBlogSettingsBundleForTests(bundleWithSmtp(capturePort))
-  invalidateMailTransportCache()
   await clearAllTables(db)
 })
 
 afterEach(() => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  invalidateMailTransportCache()
 })
 
 async function findUserRow(email: string) {
@@ -112,7 +109,6 @@ describe('integration / inviteAuthorWithRollback', () => {
 
   it('soft-deletes the author when email send fails', async () => {
     setBlogSettingsBundleForTests(bundleWithSmtp(deadPort))
-    invalidateMailTransportCache()
 
     await expect(
       inviteAuthorWithRollback(

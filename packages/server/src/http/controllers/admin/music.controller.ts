@@ -67,7 +67,7 @@ const get = impl.get.handler(async ({ input, context }) => {
 })
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  await deleteMusic(context.db, idFromString(input.id), actorOf(context.viewer))
+  await deleteMusic(context.db, idFromString(input.id), actorOf(context.viewer), context.runtime)
 })
 
 export const adminMusicRouter = impl.router({

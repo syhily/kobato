@@ -33,15 +33,7 @@ import {
 } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { getLogger } from '@kobato/server/infra/logger'
-import {
-  BucketRateLimiter,
-  commentPostRateLimiter,
-  rateLimitIpKey,
-  notificationReplyRateLimiter,
-  passThroughRateLimiter,
-  readBucket,
-  resourceRateLimiter,
-} from '@kobato/server/infra/rate-limit'
+import { passThroughRateLimiter, rateLimitIpKey } from '@kobato/server/infra/rate-limit'
 import { ratelimit } from '@orpc/ratelimit'
 import { ORPCError, os, TimeoutError, type AnyMiddleware } from '@orpc/server'
 import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
@@ -178,27 +170,29 @@ function rateLimitMiddleware(messageKey: UiMessageId, options: RateLimitMiddlewa
 }
 
 export const resourceRateLimit = rateLimitMiddleware('error.api.rateLimited', {
-  limiter: resourceRateLimiter,
+  limiter: ({ context }) => context.rateLimits.resourceLimiter(),
   key: ({ context }) => rateLimitIpKey(context.clientAddress),
 })
 
 export function rateLimitByIp(key: string, bucketOrName: RateLimitBucket | keyof RateLimitSettings) {
-  const limiter = new BucketRateLimiter(key, () =>
-    typeof bucketOrName === 'string' ? readBucket(bucketOrName) : bucketOrName,
-  )
   return rateLimitMiddleware('error.api.rateLimited', {
-    limiter,
+    limiter: ({ context }) =>
+      context.rateLimits.bucketLimiter(key, () =>
+        typeof bucketOrName === 'string' ? context.rateLimits.readBucket(bucketOrName) : bucketOrName,
+      ),
     key: ({ context }) => rateLimitIpKey(context.clientAddress),
   })
 }
 
 export const commentPostRateLimit = rateLimitMiddleware('error.api.rateLimited', {
-  limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : commentPostRateLimiter),
+  limiter: ({ context }) =>
+    context.viewer?.role === 'admin' ? passThroughRateLimiter : context.rateLimits.commentPostLimiter(),
   key: ({ context }) => rateLimitIpKey(context.clientAddress),
 })
 
 export const notificationReplyRateLimit = rateLimitMiddleware('error.api.replyRateLimited', {
-  limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : notificationReplyRateLimiter),
+  limiter: ({ context }) =>
+    context.viewer?.role === 'admin' ? passThroughRateLimiter : context.rateLimits.notificationReplyLimiter(),
   key: ({ context }) => context.viewer!.id,
 })
 

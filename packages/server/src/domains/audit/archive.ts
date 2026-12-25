@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ArchiveResult, CleanupResult } from '@kobato/server/domains/audit/types'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import {
   deleteAuditLogsByIds,
@@ -11,7 +12,6 @@ import {
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { toJsonSafe } from '@kobato/server/infra/json'
 import { getLogger } from '@kobato/server/infra/logger'
-import { backendFor } from '@kobato/server/infra/storage/registry'
 import { createGzip } from 'node:zlib'
 
 const log = getLogger('audit.archive')
@@ -19,9 +19,9 @@ const log = getLogger('audit.archive')
 const S3_ARCHIVE_PREFIX = 'audit-log/archive/'
 const ARCHIVE_PAGE_SIZE = 5000
 
-function s3ArchiveAvailable(): boolean {
+function s3ArchiveAvailable(runtime: AppRuntime): boolean {
   try {
-    return backendFor('s3').isAvailable()
+    return runtime.storage.backendFor('s3').isAvailable()
   } catch {
     return false
   }
@@ -30,6 +30,7 @@ function s3ArchiveAvailable(): boolean {
 export async function archiveExpiredAuditLogs(
   db: Database,
   settings: BlogSettingsBundle | null,
+  runtime: AppRuntime,
 ): Promise<ArchiveResult> {
   const dbRetentionDays = settings?.limits?.auditLogDbRetentionDays ?? 30
 
@@ -40,7 +41,7 @@ export async function archiveExpiredAuditLogs(
 
   log.info('Starting audit log archive', { cutoff: cutoff.toISOString(), dbRetentionDays })
 
-  if (!s3ArchiveAvailable()) {
+  if (!s3ArchiveAvailable(runtime)) {
     log.warn('S3 storage unavailable; purging expired audit logs without archiving')
 
     const deleted = await purgeAuditLogsBefore(db, cutoff)
@@ -65,7 +66,7 @@ export async function archiveExpiredAuditLogs(
     dayEnd.setDate(dayEnd.getDate() + 1)
 
     try {
-      const archived = await archiveDay(db, day, dayStart, dayEnd)
+      const archived = await archiveDay(db, day, dayStart, dayEnd, runtime)
       archivedDays++
       archivedRows += archived
       deletedRows += archived
@@ -83,7 +84,13 @@ export async function archiveExpiredAuditLogs(
   return { archivedDays, archivedRows, deletedRows }
 }
 
-async function archiveDay(db: Database, day: string, dayStart: Date, dayEnd: Date): Promise<number> {
+async function archiveDay(
+  db: Database,
+  day: string,
+  dayStart: Date,
+  dayEnd: Date,
+  runtime: AppRuntime,
+): Promise<number> {
   const key = `${S3_ARCHIVE_PREFIX}${day}.jsonl.gz`
 
   const gzip = createGzip()
@@ -151,15 +158,20 @@ async function archiveDay(db: Database, day: string, dayStart: Date, dayEnd: Dat
     return 0
   }
 
-  await backendFor('s3').put({ key, body: buffer, contentType: 'application/gzip', visibility: 'private' })
+  await runtime.storage
+    .backendFor('s3')
+    .put({ key, body: buffer, contentType: 'application/gzip', visibility: 'private' })
 
   return deleteAuditLogsByIds(db, archivedIds)
 }
 
-export async function cleanupExpiredArchives(settings: BlogSettingsBundle | null): Promise<CleanupResult> {
+export async function cleanupExpiredArchives(
+  settings: BlogSettingsBundle | null,
+  runtime: AppRuntime,
+): Promise<CleanupResult> {
   const archiveRetentionDays = settings?.limits?.auditLogArchiveRetentionDays ?? 180
 
-  if (!s3ArchiveAvailable()) {
+  if (!s3ArchiveAvailable(runtime)) {
     log.info('S3 storage unavailable; skipping expired archive cleanup')
     return { deletedFiles: 0 }
   }
@@ -169,7 +181,7 @@ export async function cleanupExpiredArchives(settings: BlogSettingsBundle | null
 
   log.info('Starting S3 archive cleanup', { cutoff: cutoff.toISOString(), archiveRetentionDays })
 
-  const backend = backendFor('s3')
+  const backend = runtime.storage.backendFor('s3')
   const objects = await backend.list(S3_ARCHIVE_PREFIX)
   const toDelete = objects.filter((o) => o.lastModified !== undefined && o.lastModified < cutoff).map((o) => o.key)
 
@@ -184,10 +196,14 @@ export async function cleanupExpiredArchives(settings: BlogSettingsBundle | null
   return { deletedFiles: toDelete.length }
 }
 
-export async function runArchiveJob(db: Database, settings: BlogSettingsBundle | null): Promise<void> {
+export async function runArchiveJob(
+  db: Database,
+  settings: BlogSettingsBundle | null,
+  runtime: AppRuntime,
+): Promise<void> {
   try {
-    const archiveResult = await archiveExpiredAuditLogs(db, settings)
-    const cleanupResult = await cleanupExpiredArchives(settings)
+    const archiveResult = await archiveExpiredAuditLogs(db, settings, runtime)
+    const cleanupResult = await cleanupExpiredArchives(settings, runtime)
 
     recordAuditEvent({
       action: 'audit_archive_run',

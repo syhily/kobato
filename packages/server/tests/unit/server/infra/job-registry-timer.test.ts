@@ -1,170 +1,144 @@
-import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import {
-  MAX_TIMER_DELAY_MS,
-  clearSchedulerTaskStates,
-  getSchedulerTaskState,
-  registerJob,
-  stopAllScheduledJobs,
-} from '@kobato/server/infra/job-registry'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { openDatabase, type DatabaseHandle } from '@kobato/db/sqlite/database'
+import { MAX_TIMER_DELAY_MS } from '@kobato/server/infra/job-scheduler'
+import { createAppRuntime } from '@kobato/server/infra/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/server/infra/db/job-run-recorder', () => ({
-  startJobRun: vi.fn(() => 42),
-  finishJobRun: vi.fn(),
-}))
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
 
-describe('infra/job-registry — long-delay chunking', () => {
-  const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
+let handle: DatabaseHandle
 
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
+beforeEach(() => {
+  vi.useFakeTimers()
+  handle = openDatabase(':memory:')
+})
 
-  afterEach(() => {
-    stopAllScheduledJobs()
-    vi.useRealTimers()
-  })
+afterEach(() => {
+  if (!handle.closed) {
+    handle.client.close()
+  }
+  vi.useRealTimers()
+})
 
+function makeScheduler(history?: {
+  start: () => number | null
+  finish: (runId: number | null, status: 'success' | 'failed', error?: string) => void
+}) {
+  return createAppRuntime({
+    handle,
+    initialSettings: TEST_BLOG_SETTINGS_BUNDLE,
+    jobHistory: history,
+    jobDefinitions: [],
+  }).jobs
+}
+
+describe('JobScheduler — long-delay chunking', () => {
   it('arms a capped re-evaluation timer instead of the raw delay', () => {
-    const run = vi.fn()
-    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout')
-    registerJob({ name: 'test-long-delay', nextDelayMs: () => THIRTY_DAYS_MS, run }).reschedule()
-
-    const rawDelays = setTimeoutSpy.mock.calls.map((call) => call[1])
-    expect(rawDelays).not.toContain(THIRTY_DAYS_MS)
-    expect(rawDelays).toContain(MAX_TIMER_DELAY_MS)
-    setTimeoutSpy.mockRestore()
-  })
-
-  it('never runs the job while the delay still exceeds the cap', () => {
-    const run = vi.fn()
-    registerJob({ name: 'test-no-early-run', nextDelayMs: () => THIRTY_DAYS_MS, run }).reschedule()
-
+    const scheduler = makeScheduler()
+    scheduler.register({ name: 'long-delay', nextDelayMs: () => THIRTY_DAYS_MS, run: vi.fn() })
+    scheduler.reschedule('long-delay')
+    expect(vi.getTimerCount()).toBe(1)
     vi.advanceTimersByTime(3 * MAX_TIMER_DELAY_MS)
-    expect(run).not.toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(1)
+    scheduler.stopAll()
   })
 
-  it('runs once the recomputed delay fits under the cap', () => {
+  it('converges to a run once the recomputed delay fits under the cap', async () => {
+    const scheduler = makeScheduler()
     const run = vi.fn()
     const nextDelayMs = vi.fn().mockReturnValueOnce(THIRTY_DAYS_MS).mockReturnValue(60_000)
-    registerJob({ name: 'test-chunked-converge', nextDelayMs, run }).reschedule()
+    scheduler.register({ name: 'chunked', nextDelayMs, run })
+    scheduler.reschedule('chunked')
 
-    vi.advanceTimersByTime(MAX_TIMER_DELAY_MS)
+    await vi.advanceTimersByTimeAsync(MAX_TIMER_DELAY_MS)
     expect(run).not.toHaveBeenCalled()
-
-    vi.advanceTimersByTime(60_000)
+    await vi.advanceTimersByTimeAsync(60_000)
     expect(run).toHaveBeenCalledTimes(1)
+    scheduler.stopAll()
   })
 })
 
-describe('infra/job-registry — task live state & history', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    vi.mocked(startJobRun).mockClear()
-    vi.mocked(finishJobRun).mockClear()
+describe('JobScheduler — task live state & history', () => {
+  it('exposes armed, suspended, and running states through instance taskState', async () => {
+    const scheduler = makeScheduler()
+    scheduler.register({
+      name: 'state-job',
+      task: { key: 'backup' },
+      nextDelayMs: () => 60_000,
+      run: vi.fn(),
+    })
+    scheduler.reschedule('state-job')
+    const armed = scheduler.taskState('backup')
+    expect(armed?.suspended).toBe(false)
+    expect(armed?.running).toBe(false)
+    expect(armed?.nextRunAt).toBeInstanceOf(Date)
+    scheduler.stopAll()
   })
 
-  afterEach(() => {
-    stopAllScheduledJobs()
-    clearSchedulerTaskStates()
-    vi.useRealTimers()
-  })
-
-  it('exposes an armed job’s nextRunAt estimate', () => {
-    registerJob({ name: 'test-state', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: vi.fn() }).reschedule()
-    const state = getSchedulerTaskState('backup')
-    expect(state).not.toBeNull()
-    expect(state!.suspended).toBe(false)
-    expect(state!.running).toBe(false)
-    expect(state!.nextRunAt).toBeInstanceOf(Date)
-    expect(Math.abs(state!.nextRunAt!.getTime() - (Date.now() + 60_000))).toBeLessThan(1_000)
-  })
-
-  it('marks the task suspended when nextDelayMs returns null', () => {
-    registerJob({ name: 'test-suspended', task: { key: 'backup' }, nextDelayMs: () => null, run: vi.fn() }).reschedule()
-    const state = getSchedulerTaskState('backup')
-    expect(state).toEqual({ suspended: true, nextRunAt: null, running: false })
+  it('marks task suspended when nextDelayMs returns null', () => {
+    const scheduler = makeScheduler()
+    scheduler.register({ name: 'suspended-job', task: { key: 'backup' }, nextDelayMs: () => null, run: vi.fn() })
+    scheduler.reschedule('suspended-job')
+    expect(scheduler.taskState('backup')).toEqual({ suspended: true, nextRunAt: null, running: false })
+    scheduler.stopAll()
   })
 
   it('flips running during execution and back when the run settles', async () => {
+    const scheduler = makeScheduler()
     let release!: () => void
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    registerJob({
-      name: 'test-running',
-      task: { key: 'backup' },
-      nextDelayMs: () => 60_000,
-      run: () => gate,
-    }).reschedule()
+    scheduler.register({ name: 'running-job', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: () => gate })
+    scheduler.reschedule('running-job')
 
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(getSchedulerTaskState('backup')!.running).toBe(true)
-
+    const advance = vi.advanceTimersByTimeAsync(60_000)
+    expect(scheduler.taskState('backup')?.running).toBe(true)
     release()
-    await vi.advanceTimersByTimeAsync(0)
-    const state = getSchedulerTaskState('backup')!
-    expect(state.running).toBe(false)
+    await advance
+    expect(scheduler.taskState('backup')?.running).toBe(false)
+    scheduler.stopAll()
   })
 
-  it('records success history when recordHistory is set', async () => {
-    registerJob({
-      name: 'test-history-ok',
+  it('records success and failure history via the injected history sink', async () => {
+    const start = vi.fn(() => 42)
+    const finish = vi.fn()
+    const scheduler = makeScheduler({ start, finish })
+
+    scheduler.register({
+      name: 'history-ok',
       task: { key: 'backup', recordHistory: true },
       nextDelayMs: () => 60_000,
       run: vi.fn(),
-    }).reschedule()
+    })
+    scheduler.reschedule('history-ok')
     await vi.advanceTimersByTimeAsync(60_000)
-    expect(startJobRun).toHaveBeenCalledWith('backup', 'scheduled')
-    expect(finishJobRun).toHaveBeenCalledWith(42, 'success')
-  })
+    expect(start).toHaveBeenCalledWith('backup', 'scheduled')
+    expect(finish).toHaveBeenCalledWith(42, 'success')
 
-  it('records failed history with the error message', async () => {
-    registerJob({
-      name: 'test-history-fail',
+    scheduler.register({
+      name: 'history-fail',
       task: { key: 'backup', recordHistory: true },
       nextDelayMs: () => 60_000,
       run: () => {
         throw new Error('boom')
       },
-    }).reschedule()
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(finishJobRun).toHaveBeenCalledWith(42, 'failed', 'boom')
-  })
-
-  it('does not record history without recordHistory even when a task is bound', async () => {
-    registerJob({
-      name: 'test-no-history',
-      task: { key: 'webmention-outbox' },
-      nextDelayMs: () => 60_000,
-      run: vi.fn(),
-    }).reschedule()
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(startJobRun).not.toHaveBeenCalled()
-    expect(finishJobRun).not.toHaveBeenCalled()
-  })
-
-  it('leaves zero side effects without a task', async () => {
-    registerJob({ name: 'test-untracked', nextDelayMs: () => 60_000, run: vi.fn() }).reschedule()
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(getSchedulerTaskState('test-untracked')).toBeNull()
-    expect(startJobRun).not.toHaveBeenCalled()
-  })
-
-  it('keeps the live state untouched across chunked re-arms (>24h)', async () => {
-    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
-    const nextDelayMs = vi.fn().mockReturnValueOnce(THIRTY_DAYS_MS).mockReturnValue(60_000)
-    registerJob({ name: 'test-chunked-state', task: { key: 'backup' }, nextDelayMs, run: vi.fn() }).reschedule()
-
-    expect(getSchedulerTaskState('backup')).toEqual({
-      suspended: false,
-      nextRunAt: null,
-      running: false,
     })
+    scheduler.reschedule('history-fail')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(finish).toHaveBeenCalledWith(42, 'failed', 'boom')
+    scheduler.stopAll()
+  })
 
+  it('keeps live state untouched across chunked re-arms (>24h)', async () => {
+    const scheduler = makeScheduler()
+    const nextDelayMs = vi.fn().mockReturnValueOnce(THIRTY_DAYS_MS).mockReturnValue(60_000)
+    scheduler.register({ name: 'chunked-state', task: { key: 'backup' }, nextDelayMs, run: vi.fn() })
+    scheduler.reschedule('chunked-state')
+
+    expect(scheduler.taskState('backup')).toEqual({ suspended: false, nextRunAt: null, running: false })
     await vi.advanceTimersByTimeAsync(MAX_TIMER_DELAY_MS)
-    const state = getSchedulerTaskState('backup')!
-    expect(state.suspended).toBe(false)
-    expect(state.nextRunAt).toBeInstanceOf(Date)
+    expect(scheduler.taskState('backup')?.nextRunAt).toBeInstanceOf(Date)
+    scheduler.stopAll()
   })
 })

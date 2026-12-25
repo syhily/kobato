@@ -1,16 +1,16 @@
+import type { JobDefinition } from '@kobato/server/infra/job-scheduler'
+
 import { runArchiveJob } from '@kobato/server/domains/audit/archive'
-import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
 import { computeNextRun } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 
 const log = getLogger('audit.scheduler')
 
-const auditArchiveJob = registerJob({
+export const auditArchiveJobDefinition: JobDefinition = {
   name: 'audit.scheduler',
   task: { key: 'audit-archive', recordHistory: true },
-  nextDelayMs: () => {
-    const bundle = getBlogSettingsBundleSync()
+  nextDelayMs: ({ settings }) => {
+    const bundle = settings.bundle()
     if (!bundle) {
       log.warn('Settings not hydrated; audit archive suspended')
       return null
@@ -21,12 +21,7 @@ const auditArchiveJob = registerJob({
     log.info('Next audit archive scheduled', { delayMs })
     return delayMs
   },
-  run: async () => {
-    await runArchiveJob(jobDb(), getBlogSettingsBundleSync())
+  run: async ({ db, settings, runtime }) => {
+    await runArchiveJob(db, settings.bundle(), runtime)
   },
-})
-
-export async function rescheduleArchive(): Promise<void> {
-  log.info('Rescheduling audit archive due to settings change')
-  auditArchiveJob.reschedule()
 }

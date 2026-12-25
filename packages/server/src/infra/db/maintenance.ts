@@ -1,9 +1,9 @@
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
+import type { JobDefinition } from '@kobato/server/infra/job-scheduler'
 
 import { pruneNotifications } from '@kobato/db/sqlite/operations/engagement/notification'
 import { runSqlitePragmaMaintenance } from '@kobato/db/sqlite/operations/system/maintenance'
 import { pruneJobRuns } from '@kobato/server/infra/db/job-run-recorder'
-import { jobHandle, registerJob } from '@kobato/server/infra/job-registry'
 import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -29,11 +29,11 @@ export function runDbMaintenance(handle: DatabaseHandle): void {
   }
 }
 
-registerJob({
+export const dbMaintenanceJob: JobDefinition = {
   name: 'db.maintenance',
   task: { key: 'db-maintenance', recordHistory: true },
-  nextDelayMs: nextDailyMaintenanceDelayMs,
-  run: () => {
-    runDbMaintenance(jobHandle())
+  nextDelayMs: ({ settings }) => nextDailyMaintenanceDelayMs(settings.bundle()?.siteIdentity?.timeZone ?? 'UTC'),
+  run: ({ handle }) => {
+    runDbMaintenance(handle)
   },
-})
+}

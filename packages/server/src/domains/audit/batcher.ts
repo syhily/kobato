@@ -11,8 +11,9 @@ import {
   writeDeadLetter,
 } from '@kobato/server/infra/batch-queue'
 import { AUDIT_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'
-import { jobDb, registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/job-registry'
+import { registerTaskQueue, requireTaskQueue } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireProductionRuntime } from '@kobato/server/infra/runtime'
 import z from 'zod'
 
 const log = getLogger('audit.batcher')
@@ -77,7 +78,7 @@ async function insertAuditPerRowFallback(events: AuditEventRecord[]): Promise<Fl
 
   for (const e of events) {
     try {
-      insertAuditLogRows(jobDb(), [toRow(e)])
+      insertAuditLogRows(requireProductionRuntime().db, [toRow(e)])
       successCount++
     } catch (rowErr) {
       failedEvents.push(e)
@@ -105,7 +106,7 @@ const auditLogQueueToken = registerTaskQueue(
     new BatchQueue<AuditEventRecord, Database>(
       { flushIntervalMs: 500, flushThreshold: 50 },
       'audit.batcher',
-      jobDb,
+      () => requireProductionRuntime().db,
       (db, events) => {
         insertAuditLogRows(db, events.map(toRow))
       },

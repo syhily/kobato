@@ -8,7 +8,6 @@ import {
 } from '@kobato/db/sqlite/operations/system/audit-log'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { rescheduleArchive } from '@kobato/server/bootstrap/schedulers/audit-scheduler'
 import { archiveExpiredAuditLogs, cleanupExpiredArchives, runArchiveJob } from '@kobato/server/domains/audit/archive'
 import { drainAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/batcher'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
@@ -16,6 +15,7 @@ import { disposeAllTaskQueues, resetTaskQueues, stopAllScheduledJobs } from '@ko
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
@@ -197,7 +197,7 @@ describe('audit/services/archive — purge-only mode (no S3)', () => {
     })
     await seedAuditRow({ createdAt: new Date('2020-01-01T00:00:00Z') })
     await seedAuditRow({ createdAt: new Date() })
-    const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
+    const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync(), getTestRuntime())
     expect(result.archivedDays).toBe(0)
     expect(result.deletedRows).toBeGreaterThanOrEqual(1)
   })
@@ -211,7 +211,7 @@ describe('audit/services/archive — purge-only mode (no S3)', () => {
       },
     })
     await seedAuditRow({ createdAt: new Date() })
-    const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync())
+    const result = await archiveExpiredAuditLogs(db, getBlogSettingsBundleSync(), getTestRuntime())
     expect(result).toEqual({ archivedDays: 0, archivedRows: 0, deletedRows: 0 })
   })
 })
@@ -225,7 +225,7 @@ describe('audit/services/archive — cleanupExpiredArchives', () => {
         storage: { ...TEST_BLOG_SETTINGS_BUNDLE.assets!.storage, enabled: false, secretAccessKey: '' },
       },
     })
-    const result = await cleanupExpiredArchives(getBlogSettingsBundleSync())
+    const result = await cleanupExpiredArchives(getBlogSettingsBundleSync(), getTestRuntime())
     expect(result).toEqual({ deletedFiles: 0 })
   })
 })
@@ -240,7 +240,7 @@ describe('audit/services/archive — runArchiveJob', () => {
         storage: { ...TEST_BLOG_SETTINGS_BUNDLE.assets!.storage, enabled: false, secretAccessKey: '' },
       },
     })
-    await expect(runArchiveJob(db, getBlogSettingsBundleSync())).resolves.toBeUndefined()
+    await expect(runArchiveJob(db, getBlogSettingsBundleSync(), getTestRuntime())).resolves.toBeUndefined()
   })
 })
 
@@ -248,21 +248,21 @@ describe('audit/services/scheduler — the registered archive job', () => {
   it('retries every 30s when settings are not hydrated', async () => {
     vi.useFakeTimers()
     setBlogSettingsBundleForTests(null)
-    await rescheduleArchive()
+    getTestRuntime().jobs.reschedule('audit.scheduler')
     expect(vi.getTimerCount()).toBeGreaterThan(0)
   })
 
   it('schedules the next run when settings are hydrated', async () => {
     vi.useFakeTimers()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-    await rescheduleArchive()
+    getTestRuntime().jobs.reschedule('audit.scheduler')
     expect(vi.getTimerCount()).toBeGreaterThan(0)
   })
 
   it('stopAllScheduledJobs clears the pending timer', async () => {
     vi.useFakeTimers()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-    await rescheduleArchive()
+    getTestRuntime().jobs.reschedule('audit.scheduler')
     stopAllScheduledJobs()
     expect(vi.getTimerCount()).toBe(0)
   })

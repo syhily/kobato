@@ -9,6 +9,7 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -735,6 +736,8 @@ describe('passkey — passkey login method blocks password login', () => {
     const { handleCredentialLogin } = await import('@kobato/server/domains/identity/credential')
     const result = await handleCredentialLogin(
       {
+        rateLimits: getTestRuntime().rateLimits,
+        mail: getTestRuntime().mail,
         db,
         session: testFixture<BlogSession>({
           id: 'sess-1',

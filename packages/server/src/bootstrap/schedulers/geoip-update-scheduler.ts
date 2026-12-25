@@ -1,16 +1,16 @@
+import type { JobDefinition } from '@kobato/server/infra/job-scheduler'
+
 import { runScheduledGeoipUpdate } from '@kobato/server/domains/analytics/geoip/update'
-import { registerJob } from '@kobato/server/infra/job-registry'
 import { computeNextRun } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 
 const log = getLogger('analytics.geoip-scheduler')
 
-const geoipJob = registerJob({
+export const geoipUpdateJobDefinition: JobDefinition = {
   name: 'analytics.geoip-scheduler',
   task: { key: 'geoip-update', recordHistory: true },
-  nextDelayMs: () => {
-    const bundle = getBlogSettingsBundleSync()
+  nextDelayMs: ({ settings }) => {
+    const bundle = settings.bundle()
     if (!bundle) {
       log.warn('Settings not hydrated; GeoIP auto-update suspended')
       return null
@@ -24,10 +24,5 @@ const geoipJob = registerJob({
     log.info('Next GeoIP update check scheduled', { delayMs })
     return delayMs
   },
-  run: runScheduledGeoipUpdate,
-})
-
-export async function rescheduleGeoipUpdate(): Promise<void> {
-  log.info('Rescheduling GeoIP auto-update due to settings change')
-  geoipJob.reschedule()
+  run: () => runScheduledGeoipUpdate(),
 }

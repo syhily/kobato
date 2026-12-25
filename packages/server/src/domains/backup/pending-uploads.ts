@@ -1,5 +1,6 @@
+import type { JobDefinition } from '@kobato/server/infra/job-scheduler'
+
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { randomBytes } from 'node:crypto'
 import { rmSync } from 'node:fs'
@@ -121,10 +122,10 @@ export function resetPendingEncryptedUploads(): void {
   }
 }
 
-registerJob({
+export const pendingUploadSweepJob: JobDefinition = {
   name: 'backup.pending-upload-sweep',
   nextDelayMs: () => 60 * 1000,
-  run: async () => {
+  run: () => {
     sweepExpired()
   },
-})
+}

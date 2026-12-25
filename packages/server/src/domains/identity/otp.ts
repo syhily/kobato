@@ -20,12 +20,6 @@ import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendSignInOtp } from '@kobato/server/infra/email/sender'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import {
-  tryOtpSendByEmailRateLimit,
-  tryOtpSendRateLimit,
-  tryOtpVerifyByEmailRateLimit,
-  tryOtpVerifyRateLimit,
-} from '@kobato/server/infra/rate-limit'
 
 const log = getLogger('auth.signin')
 
@@ -79,12 +73,17 @@ async function issueAndSendOtp(
   { resend }: { resend: boolean },
 ): Promise<AuthFlowOutput | null> {
   const { db, session, clientAddress } = ctx
-  if (await anyAuthRateLimitExceeded([tryOtpSendRateLimit(clientAddress), tryOtpSendByEmailRateLimit(dbUser.email)])) {
+  if (
+    await anyAuthRateLimitExceeded([
+      ctx.rateLimits.tryOtpSend(clientAddress),
+      ctx.rateLimits.tryOtpSendByEmail(dbUser.email),
+    ])
+  ) {
     return authFlowError('auth.otp.error.sendTooFrequent')
   }
 
   const { otpCode, expiresAt } = await issueOtpToken(db, dbUser.id)
-  const sendError = await sendOtpSafely(requireEmailEnv(ctx.settings), dbUser, otpCode)
+  const sendError = await sendOtpSafely(requireEmailEnv(ctx.settings, ctx.mail.resolveTransport), dbUser, otpCode)
   if (sendError !== null) {
     return sendError
   }
@@ -136,8 +135,8 @@ export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redire
 
   if (
     await anyAuthRateLimitExceeded([
-      tryOtpVerifyRateLimit(clientAddress),
-      tryOtpVerifyByEmailRateLimit(pendingOtpUser.email),
+      ctx.rateLimits.tryOtpVerify(clientAddress),
+      ctx.rateLimits.tryOtpVerifyByEmail(pendingOtpUser.email),
     ])
   ) {
     return authFlowError('auth.otp.error.verifyTooFrequent')

@@ -3,6 +3,7 @@ import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { adminActor } from '@kobato/server/tests/utils/session'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -180,14 +181,14 @@ describe('images/services/admin-mutate — updateImageNote', () => {
 
 describe('images/services/admin-mutate — deleteImage', () => {
   it('throws NOT_FOUND for unknown id', async () => {
-    await expect(adminMutate.deleteImage(db, 9999, ADMIN_ACTOR)).rejects.toMatchObject({
+    await expect(adminMutate.deleteImage(db, 9999, ADMIN_ACTOR, getTestRuntime())).rejects.toMatchObject({
       descriptor: { messageKey: 'images.error.notFound' },
     })
   })
 
   it('soft-deletes the image', async () => {
     const img = await seedImage({ storagePath: 'images/delete.jpg', storageDriver: 'local' })
-    await adminMutate.deleteImage(db, img.id, ADMIN_ACTOR)
+    await adminMutate.deleteImage(db, img.id, ADMIN_ACTOR, getTestRuntime())
     const rows = await db.select().from(image).where(eq(image.id, img.id))
     expect(rows[0].deletedAt).not.toBeNull()
   })
@@ -197,28 +198,38 @@ describe('images/services/upload — uploadImage', () => {
   it('throws BAD_REQUEST when the buffer is too large', async () => {
     const buf = Buffer.alloc(10)
     await expect(
-      upload.uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: buf,
-        maxBytes: 1,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      }),
+      upload.uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: buf,
+          maxBytes: 1,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.tooLarge' } })
   })
 
   it('throws BAD_REQUEST when mime type is unsupported', async () => {
     const buf = Buffer.alloc(20)
     await expect(
-      upload.uploadImage(db, {
-        kind: { kind: 'generic' },
-        buffer: buf,
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      }),
+      upload.uploadImage(
+        db,
+        {
+          kind: { kind: 'generic' },
+          buffer: buf,
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.unsupportedFormat' } })
   })
 })
@@ -312,14 +323,19 @@ describe('images/services/upload — UploadKind toKeySpec', () => {
   it('rejects an unknown kind', async () => {
     const buf = Buffer.alloc(20)
     await expect(
-      upload.uploadImage(db, {
-        kind: testFixture<never>({ kind: 'unknown' }),
-        buffer: buf,
-        maxBytes: 1000,
-        jpegQuality: 80,
-        locale: 'zh-CN',
-        uploader: null,
-      }),
+      upload.uploadImage(
+        db,
+        {
+          kind: testFixture<never>({ kind: 'unknown' }),
+          buffer: buf,
+          maxBytes: 1000,
+          jpegQuality: 80,
+          locale: 'zh-CN',
+          uploader: null,
+        },
+        undefined,
+        getTestRuntime(),
+      ),
     ).rejects.toThrow()
   })
 })

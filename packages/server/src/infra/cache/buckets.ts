@@ -11,7 +11,7 @@ import { clearMemoryBucket } from '@kobato/server/infra/cache/memory-store'
 import { bumpCounter, isCounterBucket, resolveCacheSlot } from '@kobato/server/infra/cache/registry'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { rateLimitEntryCount } from '@kobato/server/infra/rate-limit'
-import { runtimeSettings } from '@kobato/server/infra/runtime'
+import { requireProductionRuntime, runtimeSettings } from '@kobato/server/infra/runtime'
 
 export function getCacheBuckets(): CacheBucket[] {
   const t = createServerTranslator(runtimeSettings().locale())
@@ -66,7 +66,7 @@ async function countReservedBucket(db: Database, id: ReservedCacheBucketId): Pro
   if (id === 'session') {
     return countLiveSessions(db)
   }
-  return rateLimitEntryCount()
+  return rateLimitEntryCount(requireProductionRuntime().rateLimits)
 }
 
 export async function snapshotReservedBuckets(db: Database): Promise<ReservedCacheBucketStats[]> {

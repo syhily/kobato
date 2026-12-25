@@ -26,3 +26,19 @@ export interface MailTransport {
   readonly name: string
   send(message: EmailMessage, options?: SendOptions): Promise<SendResult>
 }
+
+export interface MailConfig {
+  enabled: boolean
+  notificationEmails: boolean
+  sender: string
+  transport: 'smtp' | 'mailgun'
+  smtpHost: string
+  smtpPort: number
+  smtpUser: string
+  smtpPass?: string | undefined
+  smtpSecure: boolean
+  smtpRequireTls: boolean
+  smtpRejectUnauthorized: boolean
+  mailgunDomain: string
+  mailgunApiKey?: string | undefined
+}

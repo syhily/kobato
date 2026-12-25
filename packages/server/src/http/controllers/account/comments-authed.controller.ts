@@ -53,7 +53,7 @@ const updateOwn = impl.updateOwn.handler(async ({ input, context }) => {
     idFromString(input.commentId),
     input.body,
     actorOf(context.viewer),
-    requireEmailEnv(context.settings),
+    requireEmailEnv(context.settings, context.runtime.mail.resolveTransport),
   )
   recordAuditEventFromContext(context, {
     action: 'comment_own_updated',

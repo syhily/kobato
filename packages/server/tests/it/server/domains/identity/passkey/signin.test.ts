@@ -18,6 +18,7 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { drainRuntimeTasks } from '@kobato/server/tests/utils/drain-tasks'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -87,7 +88,15 @@ async function beginAuthentication(challenge: string, email?: string): Promise<v
 }
 
 function ctx(session: BlogSession): AuthFlowContext {
-  return { db, session, clientAddress: CLIENT, request: request(), settings: getBlogSettingsBundleSync() }
+  return {
+    rateLimits: getTestRuntime().rateLimits,
+    mail: getTestRuntime().mail,
+    db,
+    session,
+    clientAddress: CLIENT,
+    request: request(),
+    settings: getBlogSettingsBundleSync(),
+  }
 }
 
 function request(): Request {

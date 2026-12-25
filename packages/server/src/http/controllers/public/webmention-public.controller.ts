@@ -35,7 +35,7 @@ const receive = implementForAccess(webmentionsContract, 'public')
     if (!parsed.success) {
       return { kind: 'invalid', message: INVALID_WEBMENTION_MESSAGE }
     }
-    await enqueueWebmention(context.db, parsed.data, context.settings.siteIdentity?.website ?? '')
+    await enqueueWebmention(context.db, parsed.data, context.settings.siteIdentity?.website ?? '', context.runtime.jobs)
     return { kind: 'accepted' }
   })
 

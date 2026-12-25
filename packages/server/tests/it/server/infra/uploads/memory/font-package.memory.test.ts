@@ -21,6 +21,7 @@ import {
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { MIB, armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import {
   createUploadTicket,
   seedAdminSession,
@@ -238,7 +239,7 @@ describe('font package upload memory', () => {
     const domain = await peakMemoryWhile(async () => {
       const buffer = await readFile(file)
       buffer[buffer.length - 1] ^= 0xff
-      await uploadFont(db, { buffer, sourceName: 'font.ttf', familyName: FONT_FAMILY })
+      await uploadFont(db, { buffer, sourceName: 'font.ttf', familyName: FONT_FAMILY }, getTestRuntime())
     })
     const extraLiveDomain = domain.peakLive - domainBaseline.liveBytes
     writeLine(

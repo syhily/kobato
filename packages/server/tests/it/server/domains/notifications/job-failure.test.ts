@@ -30,9 +30,9 @@ describe('notifications / job-failure wiring', () => {
     const secondAdminId = await seedUser('admin', 'admin2')
     const authorId = await seedUser('author', 'author')
 
-    const runId = startJobRun('backup', 'scheduled')
+    const runId = startJobRun(db, 'backup', 'scheduled')
     expect(runId).not.toBeNull()
-    finishJobRun(runId, 'failed', '磁盘已满')
+    finishJobRun(db, runId, 'failed', '磁盘已满')
 
     expect(unreadCount(db, adminId)).toBe(1)
     expect(unreadCount(db, secondAdminId)).toBe(1)
@@ -54,7 +54,7 @@ describe('notifications / job-failure wiring', () => {
   it('words a message-less failure without a dangling colon', async () => {
     const adminId = await seedUser('admin', 'admin')
 
-    finishJobRun(startJobRun('geoip', 'scheduled'), 'failed')
+    finishJobRun(db, startJobRun(db, 'geoip', 'scheduled'), 'failed', undefined)
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10 })
     expect(inbox.items).toHaveLength(1)
@@ -64,7 +64,7 @@ describe('notifications / job-failure wiring', () => {
   it('keeps an error message containing "Unexpected token \'<\'" instead of dropping the notice', async () => {
     const adminId = await seedUser('admin', 'admin')
 
-    finishJobRun(startJobRun('audit-archive', 'scheduled'), 'failed', "Unexpected token '<'")
+    finishJobRun(db, startJobRun(db, 'audit-archive', 'scheduled'), 'failed', "Unexpected token '<'")
 
     expect(unreadCount(db, adminId)).toBe(1)
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10 })

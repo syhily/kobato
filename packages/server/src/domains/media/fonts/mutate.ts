@@ -2,6 +2,7 @@ import type { FontSlot } from '@kobato/api/contracts/admin/fonts'
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { deleteFontRowById, findFontById, findFontRowsByIds } from '@kobato/db/sqlite/operations/system/font'
@@ -37,7 +38,7 @@ export async function setFontSlot(
   await updateBlogSettingsSection(db, 'fonts', next, updatedBy, { currentBundle: settings })
 }
 
-export async function deleteFont(db: Database, fontId: string): Promise<FontRow> {
+export async function deleteFont(db: Database, fontId: string, runtime: AppRuntime): Promise<FontRow> {
   const target = await findFontById(db, fontId)
   if (!target) {
     throw new DomainError('NOT_FOUND', descriptorFor('fonts.error.notFound'))
@@ -56,18 +57,18 @@ export async function deleteFont(db: Database, fontId: string): Promise<FontRow>
   if (using.length > 0) {
     throw new DomainError('CONFLICT', descriptorFor('fonts.error.inUse', { slots: using.join(', ') }))
   }
-  await gcFonts(db, [fontId])
+  await gcFonts(db, [fontId], runtime)
   return target
 }
 
-async function gcFonts(db: Database, fontIds: readonly string[]): Promise<void> {
+async function gcFonts(db: Database, fontIds: readonly string[], runtime: AppRuntime): Promise<void> {
   if (fontIds.length === 0) {
     return
   }
   const rows = await findFontRowsByIds(db, fontIds)
   for (const row of rows.values()) {
     try {
-      await deleteFontPackage(row.hash, row.storageDriver)
+      await deleteFontPackage(row.hash, row.storageDriver, runtime)
     } catch {}
     await deleteFontRowById(db, row.id)
   }

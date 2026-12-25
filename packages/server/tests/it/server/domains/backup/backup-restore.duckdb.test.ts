@@ -1,5 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   adoptAnalyticsHandle,
   resetAnalyticsEngine,
@@ -19,10 +21,11 @@ import { findBackupByTimestamp } from '@kobato/db/sqlite/operations/system/backu
 import { notification } from '@kobato/db/sqlite/schema/notification'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
-import { createBackup, getBackupBuffer, wireBackupSnapshots } from '@kobato/server/domains/backup/backup'
+import { createBackup, getBackupBuffer } from '@kobato/server/domains/backup/backup'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { extractBackupFile, unpackBackupPayload } from '@kobato/server/tests/utils/backup-buffer'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 
 const mem = makeMemoryBackend()
 
@@ -33,7 +36,6 @@ beforeEach(async () => {
   analyticsHandle = await createTestAnalyticsDb()
   resetAnalyticsEngine()
   adoptAnalyticsHandle(analyticsHandle)
-  wireBackupSnapshots({ snapshotAnalyticsTo })
   await clearAllTables(db)
 })
 
@@ -80,7 +82,7 @@ describe('backup and restore integration', () => {
       [],
     )
 
-    const { fileName, size, timestamp } = await createBackup(db)
+    const { fileName, size, timestamp } = await createBackup(db, getTestRuntime(), null, { snapshotAnalyticsTo })
 
     expect(fileName).toMatch(/^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-[0-9a-f]{16}\.db\.tar\.gz$/)
     expect(size).toBeGreaterThan(0)
@@ -95,7 +97,7 @@ describe('backup and restore integration', () => {
     expect(payload.analytics).not.toBeNull()
     expect(payload.analytics!.subarray(8, 12).toString('latin1')).toBe('DUCK')
 
-    const downloaded = await getBackupBuffer(db, timestamp)
+    const downloaded = await getBackupBuffer(db, timestamp, getTestRuntime())
     expect(downloaded.equals(buffer!)).toBe(true)
 
     const { mkdtempSync, writeFileSync } = await import('node:fs')
@@ -167,12 +169,12 @@ describe('backup and restore integration', () => {
       },
     })
 
-    const { size, timestamp } = await createBackup(db)
+    const { size, timestamp } = await createBackup(db, getTestRuntime(), null, { snapshotAnalyticsTo })
 
     const row = await findBackupByTimestamp(db, timestamp)
     expect(row).not.toBeNull()
 
-    const stored = await getBackupBuffer(db, timestamp)
+    const stored = await getBackupBuffer(db, timestamp, getTestRuntime())
     expect(stored.subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]))
     expect(row!.byteSize).toBe(stored.length)
     expect(size).toBe(stored.length)
@@ -205,7 +207,10 @@ describe('encrypted backups', () => {
     const { EncryptedBackupPasswordRequired, stageBackup } = await import('@kobato/server/domains/backup/restore')
     const { readFileSync, rmSync } = await import('node:fs')
 
-    const { fileName, timestamp } = await createBackup(db, null, { passwordOverride: 'correct horse battery staple' })
+    const { fileName, timestamp } = await createBackup(db, getTestRuntime(), null, {
+      passwordOverride: 'correct horse battery staple',
+      snapshotAnalyticsTo,
+    })
 
     expect(fileName).toMatch(/\.db\.tar\.gz\.enc$/)
     const buffer = mem.store.get(`backup/${fileName}`)?.body
@@ -213,7 +218,7 @@ describe('encrypted backups', () => {
     expect(isEncryptedBackup(buffer!.subarray(0, 8))).toBe(true)
 
     expect(await isBackupEncrypted(db, timestamp)).toBe(true)
-    const { files } = await listBackups(db)
+    const { files } = await listBackups(db, getTestRuntime())
     expect(files.find((file) => file.key === timestamp)?.encrypted).toBe(true)
 
     const noPassword: unknown = await stageBackup(buffer!).catch((caught: unknown) => caught)
@@ -236,41 +241,42 @@ describe('encrypted backups', () => {
     }
   })
 
-  it('encrypts with the wired settings password when no per-run override is given', async () => {
-    const { wireBackupEncryption, resetBackupEncryption } = await import('@kobato/server/domains/backup/backup')
+  it('encrypts with the settings password when no per-run override is given', async () => {
     const { stageBackup } = await import('@kobato/server/domains/backup/restore')
     const { rmSync } = await import('node:fs')
+    const settings = testFixture<import('@kobato/api/floor/settings/types').BlogSettingsBundle>({
+      ...TEST_BLOG_SETTINGS_BUNDLE,
+      backup: {
+        ...TEST_BLOG_SETTINGS_BUNDLE.backup!,
+        encryption: { enabled: true, password: 'settings-password' },
+      },
+    })
 
-    wireBackupEncryption({ resolveEncryptionPassword: () => 'settings-password' })
-    try {
-      const { fileName } = await createBackup(db)
-      expect(fileName).toMatch(/\.enc$/)
-      const buffer = mem.store.get(`backup/${fileName}`)?.body
-      expect(buffer).toBeDefined()
-      const staged = await stageBackup(buffer!, { password: 'settings-password' })
-      rmSync(staged.dir, { recursive: true, force: true })
-      expect(staged.content).not.toBeNull()
-    } finally {
-      resetBackupEncryption()
-    }
+    const { fileName } = await createBackup(db, getTestRuntime(), null, {
+      settings,
+      snapshotAnalyticsTo,
+    })
+    expect(fileName).toMatch(/\.enc$/)
+    const buffer = mem.store.get(`backup/${fileName}`)?.body
+    expect(buffer).toBeDefined()
+    const staged = await stageBackup(buffer!, { password: 'settings-password' })
+    rmSync(staged.dir, { recursive: true, force: true })
+    expect(staged.content).not.toBeNull()
   })
 
-  it('a per-run override wins over the wired settings password', async () => {
-    const { wireBackupEncryption, resetBackupEncryption } = await import('@kobato/server/domains/backup/backup')
+  it('a per-run override wins over the settings password', async () => {
     const { stageBackup } = await import('@kobato/server/domains/backup/restore')
     const { rmSync } = await import('node:fs')
 
-    wireBackupEncryption({ resolveEncryptionPassword: () => 'settings-password' })
-    try {
-      const { fileName } = await createBackup(db, null, { passwordOverride: 'one-off-password' })
-      const buffer = mem.store.get(`backup/${fileName}`)?.body
-      expect(buffer).toBeDefined()
-      await expect(stageBackup(buffer!, { password: 'settings-password' })).rejects.toThrow(DomainError)
-      const staged = await stageBackup(buffer!, { password: 'one-off-password' })
-      rmSync(staged.dir, { recursive: true, force: true })
-      expect(staged.content).not.toBeNull()
-    } finally {
-      resetBackupEncryption()
-    }
+    const { fileName } = await createBackup(db, getTestRuntime(), null, {
+      passwordOverride: 'one-off-password',
+      snapshotAnalyticsTo,
+    })
+    const buffer = mem.store.get(`backup/${fileName}`)?.body
+    expect(buffer).toBeDefined()
+    await expect(stageBackup(buffer!, { password: 'settings-password' })).rejects.toThrow(DomainError)
+    const staged = await stageBackup(buffer!, { password: 'one-off-password' })
+    rmSync(staged.dir, { recursive: true, force: true })
+    expect(staged.content).not.toBeNull()
   })
 })

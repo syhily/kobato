@@ -1,6 +1,7 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import {
   findAdminImageRowById,
@@ -14,7 +15,6 @@ import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
-import { backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('images.service')
 
@@ -29,11 +29,11 @@ async function requireEditableAdminImage(db: Database, id: number, actor: Actor)
   return existing
 }
 
-export async function deleteImage(db: Database, id: number, actor: Actor): Promise<void> {
+export async function deleteImage(db: Database, id: number, actor: Actor, runtime: AppRuntime): Promise<void> {
   const existing = await requireEditableAdminImage(db, id, actor)
 
   try {
-    await backendFor(existing.storageDriver).delete(existing.storagePath)
+    await runtime.storage.backendFor(existing.storageDriver).delete(existing.storagePath)
   } catch (error) {
     log.warn('Storage delete failed; proceeding with DB soft-delete anyway', {
       id: String(id),
@@ -69,12 +69,13 @@ export async function recalculateImageThumbhash(
   id: number,
   actor: Actor,
   settings: BlogSettingsBundle | null = null,
+  runtime: AppRuntime,
 ): Promise<AdminImageDto> {
   const existing = await requireEditableAdminImage(db, id, actor)
 
   let buffer: Buffer
   try {
-    buffer = await backendFor(existing.storageDriver).get(existing.storagePath)
+    buffer = await runtime.storage.backendFor(existing.storageDriver).get(existing.storagePath)
   } catch (error) {
     if (error instanceof StorageObjectNotFound) {
       throw new DomainError('NOT_FOUND', descriptorFor('images.error.objectMissing'))

@@ -44,7 +44,7 @@ const list = impl.list.handler(({ input, context }) =>
 )
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  await deleteImage(context.db, idFromString(input.id), actorOf(context.viewer))
+  await deleteImage(context.db, idFromString(input.id), actorOf(context.viewer), context.runtime)
 })
 
 const updateNote = impl.updateNote.handler(async ({ input, context }) => {
@@ -64,6 +64,7 @@ const recalculateThumbhash = impl.recalculateThumbhash.handler(async ({ input, c
     idFromString(input.id),
     actorOf(context.viewer),
     context.settings,
+    context.runtime,
   )
   return { image }
 })
@@ -97,6 +98,7 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
           locale: context.localization.locale,
         },
         context.settings,
+        context.runtime,
       )
       recordAuditEventFromContext(context, {
         action: 'image_uploaded',

@@ -7,7 +7,6 @@ import { sendMagicLink } from '@kobato/server/domains/identity/magic-link'
 import { isPasskeySigninUser } from '@kobato/server/domains/identity/passkey/gate'
 import { isMailLoginReady } from '@kobato/server/domains/identity/shared'
 import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
-import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 import z from 'zod'
 
 const emailSchema = z.email()
@@ -34,8 +33,8 @@ export async function handleIdentify(
   }
 
   const [loginLimit, signInEmailLimit] = await Promise.all([
-    tryRateLimit(clientAddress),
-    trySignInByEmailRateLimit(email),
+    ctx.rateLimits.trySignIn(clientAddress),
+    ctx.rateLimits.trySignInByEmail(email),
   ])
   if (loginLimit.exceeded || signInEmailLimit.exceeded) {
     return identifyError('auth.signin.error.tooManyAttempts')

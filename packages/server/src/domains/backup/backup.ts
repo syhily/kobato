@@ -1,6 +1,8 @@
 import type { BackupFileDto } from '@kobato/api/contracts/admin/backup'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 import type { Readable } from 'node:stream'
 
 import {
@@ -19,7 +21,6 @@ import { CONFIG_FILE_NAME, resolveConfigFilePath } from '@kobato/server/infra/co
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { activeBackend, allBackends, backendFor } from '@kobato/server/infra/storage/registry'
 import { randomBytes } from 'node:crypto'
 import { chmodSync, statSync } from 'node:fs'
 import { copyFile, unlink } from 'node:fs/promises'
@@ -66,10 +67,10 @@ function restrictStagingFile(filePath: string): void {
   }
 }
 
-async function reconcileBackups(db: Database): Promise<void> {
+async function reconcileBackups(db: Database, runtime: AppRuntime): Promise<void> {
   const known = new Set(await listBackupStoragePaths(db))
   const candidates: { key: string; size: number; driver: 's3' | 'local' }[] = []
-  for (const { backend, driver } of allBackends()) {
+  for (const { backend, driver } of runtime.storage.allBackends()) {
     try {
       for (const obj of await backend.list('backup/')) {
         candidates.push({ key: obj.key, size: obj.size, driver })
@@ -97,20 +98,20 @@ async function reconcileBackups(db: Database): Promise<void> {
   }
 }
 
-let snapshotAnalyticsFn: ((stagingPath: string) => Promise<boolean>) | null = null
-
-export function wireBackupSnapshots(deps: { snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean> }): void {
-  snapshotAnalyticsFn = deps.snapshotAnalyticsTo
+export function resolveBackupEncryptionPassword(settings: BlogSettingsBundle | null): string | null {
+  const encryption = settings?.backup?.encryption
+  if (encryption?.enabled !== true) {
+    return null
+  }
+  const password = encryption.password?.trim()
+  if (password === undefined || password === '') {
+    throw new BackupEncryptionMisconfiguredError(descriptorFor('backup.error.encryptionMisconfigured'))
+  }
+  return password
 }
 
-let resolveBackupEncryptionPassword: (() => string | null) | null = null
-
-export function wireBackupEncryption(deps: { resolveEncryptionPassword: () => string | null }): void {
-  resolveBackupEncryptionPassword = deps.resolveEncryptionPassword
-}
-
-export function resetBackupEncryption(): void {
-  resolveBackupEncryptionPassword = null
+export function resolveStoredEncryptionPassword(settings: BlogSettingsBundle | null): string | null {
+  return resolveBackupEncryptionPassword(settings)
 }
 
 export class BackupEncryptionMisconfiguredError extends Error {
@@ -123,26 +124,10 @@ export class BackupEncryptionMisconfiguredError extends Error {
   }
 }
 
-function requireEncryptionPasswordResolver(): () => string | null {
-  if (resolveBackupEncryptionPassword === null) {
-    throw new Error('backup encryption resolved before wireBackupEncryption')
-  }
-  return resolveBackupEncryptionPassword
-}
-
-export function resolveStoredEncryptionPassword(): string | null {
-  try {
-    return requireEncryptionPasswordResolver()()
-  } catch (error) {
-    if (error instanceof BackupEncryptionMisconfiguredError) {
-      return null
-    }
-    throw error
-  }
-}
-
 interface CreateBackupOptions {
   passwordOverride?: string
+  settings?: BlogSettingsBundle | null
+  snapshotAnalyticsTo?: (stagingPath: string) => Promise<boolean>
 }
 
 let backupRunning = false
@@ -157,6 +142,7 @@ function tryBeginBackup(): boolean {
 
 export async function createBackup(
   db: Database,
+  runtime: AppRuntime,
   createdBy: number | null = null,
   options: CreateBackupOptions = {},
 ): Promise<{ fileName: string; size: number; timestamp: string }> {
@@ -164,20 +150,20 @@ export async function createBackup(
     throw new DomainError('CONFLICT', descriptorFor('backup.error.taskRunning'))
   }
   try {
-    return await createBackupUnchecked(db, createdBy, options)
+    return await createBackupUnchecked(db, createdBy, options, runtime)
   } finally {
     backupRunning = false
   }
 }
 
-export async function createManualBackup(db: Database, options: CreateBackupOptions = {}) {
-  const runId = startJobRun('backup', 'manual')
+export async function createManualBackup(db: Database, runtime: AppRuntime, options: CreateBackupOptions = {}) {
+  const runId = startJobRun(db, 'backup', 'manual')
   try {
-    const result = await createBackup(db, null, options)
-    finishJobRun(runId, 'success')
+    const result = await createBackup(db, runtime, null, options)
+    finishJobRun(db, runId, 'success')
     return result
   } catch (error) {
-    finishJobRun(runId, 'failed', error instanceof Error ? error.message : String(error))
+    finishJobRun(db, runId, 'failed', error instanceof Error ? error.message : String(error))
     throw error
   }
 }
@@ -186,11 +172,15 @@ async function createBackupUnchecked(
   db: Database,
   createdBy: number | null,
   options: CreateBackupOptions,
+  runtime: AppRuntime,
 ): Promise<{ fileName: string; size: number; timestamp: string }> {
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
   const backupId = `${timestamp}-${randomBytes(8).toString('hex')}`
   const override = options.passwordOverride?.trim()
-  const password = override !== undefined && override !== '' ? override : requireEncryptionPasswordResolver()()
+  const password =
+    override !== undefined && override !== ''
+      ? override
+      : resolveBackupEncryptionPassword(options.settings ?? runtime.settings.bundle())
   const key = buildBackupS3Key(backupId, password !== null)
   const attemptId = randomBytes(6).toString('hex')
   const stagingPath = path.join(tmpdir(), `kobato-backup-${backupId}-${attemptId}.db`)
@@ -202,14 +192,12 @@ async function createBackupUnchecked(
   vacuumDatabaseInto(db, stagingPath)
   restrictStagingFile(stagingPath)
 
-  if (snapshotAnalyticsFn === null) {
-    throw new Error('createBackup ran before wireBackupSnapshots')
-  }
-
   try {
     const entries: { name: string; path: string; size: number }[] = []
     try {
-      if (await snapshotAnalyticsFn(analyticsStagingPath)) {
+      if (
+        await (options.snapshotAnalyticsTo ?? runtime.integrations.backup.snapshotAnalyticsTo)(analyticsStagingPath)
+      ) {
         restrictStagingFile(analyticsStagingPath)
         entries.push({ name: 'analytics.duckdb', path: analyticsStagingPath, size: 0 })
       }
@@ -241,7 +229,7 @@ async function createBackupUnchecked(
     }
     const gzip = createGzip()
     const archive = createTarReadStream(entries).pipe(gzip)
-    const { backend, driver } = activeBackend()
+    const { backend, driver } = runtime.storage.activeBackend()
     const stored = await backend.putStream({
       key,
       body: password !== null ? archive.pipe(createBackupCipher(password)) : archive,
@@ -276,11 +264,12 @@ async function createBackupUnchecked(
 
 export async function listBackups(
   db: Database,
+  runtime: AppRuntime,
   limit?: number,
   continuationToken?: string,
 ): Promise<{ files: BackupFileDto[]; nextContinuationToken?: string }> {
   const offset = parseOffset(continuationToken)
-  await reconcileBackups(db)
+  await reconcileBackups(db, runtime)
   const rows = await listBackupRows(db, limit, offset ?? undefined)
   const files: BackupFileDto[] = rows.map((row) => ({
     key: row.timestamp,
@@ -301,7 +290,7 @@ function parseOffset(token: string | undefined): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null
 }
 
-export async function getBackupBuffer(db: Database, timestamp: string): Promise<Buffer> {
+export async function getBackupBuffer(db: Database, timestamp: string, runtime: AppRuntime): Promise<Buffer> {
   const row = await findBackupByTimestamp(db, timestamp)
   if (row === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('backup.error.notFound'))
@@ -309,12 +298,13 @@ export async function getBackupBuffer(db: Database, timestamp: string): Promise<
   if (!isValidBackupStoragePath(row.storagePath)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.storagePathRead'))
   }
-  return backendFor(row.storageDriver).get(row.storagePath)
+  return runtime.storage.backendFor(row.storageDriver).get(row.storagePath)
 }
 
 export async function getBackupStream(
   db: Database,
   timestamp: string,
+  runtime: AppRuntime,
 ): Promise<{ stream: Readable; byteSize: number; encrypted: boolean; fileName: string }> {
   const row = await findBackupByTimestamp(db, timestamp)
   if (row === null) {
@@ -323,7 +313,7 @@ export async function getBackupStream(
   if (!isValidBackupStoragePath(row.storagePath)) {
     throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.storagePathDownload'))
   }
-  const stream = await backendFor(row.storageDriver).getStream(row.storagePath)
+  const stream = await runtime.storage.backendFor(row.storageDriver).getStream(row.storagePath)
   return {
     stream,
     byteSize: row.byteSize,
@@ -340,7 +330,7 @@ export async function isBackupEncrypted(db: Database, timestamp: string): Promis
   return isEncryptedBackupKey(row.storagePath)
 }
 
-export async function deleteBackup(db: Database, timestamp: string): Promise<void> {
+export async function deleteBackup(db: Database, timestamp: string, runtime: AppRuntime): Promise<void> {
   const row = await findBackupByTimestamp(db, timestamp)
   if (row === null) {
     log.warn('Backup delete: row not found; nothing to delete', { timestamp })
@@ -355,7 +345,7 @@ export async function deleteBackup(db: Database, timestamp: string): Promise<voi
     return
   }
   try {
-    await backendFor(row.storageDriver).delete(row.storagePath)
+    await runtime.storage.backendFor(row.storageDriver).delete(row.storagePath)
   } catch (error) {
     log.warn('Backup file delete failed; removing row anyway', {
       timestamp,
@@ -367,7 +357,7 @@ export async function deleteBackup(db: Database, timestamp: string): Promise<voi
   log.info('Backup deleted', { timestamp, driver: row.storageDriver })
 }
 
-export async function cleanupOldBackups(db: Database, days: number): Promise<void> {
+export async function cleanupOldBackups(db: Database, days: number, runtime: AppRuntime): Promise<void> {
   const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
   const rows = await findOldBackupRows(db, cutoff)
   if (rows.length === 0) {
@@ -384,7 +374,7 @@ export async function cleanupOldBackups(db: Database, days: number): Promise<voi
       continue
     }
     try {
-      await backendFor(row.storageDriver).delete(row.storagePath)
+      await runtime.storage.backendFor(row.storageDriver).delete(row.storagePath)
     } catch (error) {
       log.warn('Old backup file delete failed; removing row anyway', { timestamp: row.timestamp, error: String(error) })
     }

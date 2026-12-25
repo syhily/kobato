@@ -4,6 +4,7 @@ import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -175,6 +176,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
         visible: true,
       },
       requireBlogSettingsBundle(),
+      getTestRuntime(),
     )
     expect(dto.id).toBeTruthy()
     expect(dto.website).toBe('New')
@@ -192,6 +194,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
           visible: true,
         },
         requireBlogSettingsBundle(),
+        getTestRuntime(),
       ),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
   })
@@ -207,6 +210,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
         visible: true,
       },
       requireBlogSettingsBundle(),
+      getTestRuntime(),
     )
     expect(dto.description).toBeNull()
   })
@@ -215,13 +219,23 @@ describe('friends/service — upsertAdminFriend (create)', () => {
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     const base = { website: 'X', homepage: 'https://x.com', visible: true }
     await expect(
-      upsertAdminFriend(db, { ...base, poster: 'https://x.com/custom.jpg' }, requireBlogSettingsBundle()),
+      upsertAdminFriend(
+        db,
+        { ...base, poster: 'https://x.com/custom.jpg' },
+        requireBlogSettingsBundle(),
+        getTestRuntime(),
+      ),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'friends.error.posterUploadRequired' },
     })
     await expect(
-      upsertAdminFriend(db, { ...base, poster: '/storage/images/links/other.com.jpg' }, requireBlogSettingsBundle()),
+      upsertAdminFriend(
+        db,
+        { ...base, poster: '/storage/images/links/other.com.jpg' },
+        requireBlogSettingsBundle(),
+        getTestRuntime(),
+      ),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
   })
 
@@ -237,6 +251,7 @@ describe('friends/service — upsertAdminFriend (create)', () => {
           visible: true,
         },
         requireBlogSettingsBundle(),
+        getTestRuntime(),
       ),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
   })
@@ -256,6 +271,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
         visible: true,
       },
       requireBlogSettingsBundle(),
+      getTestRuntime(),
     )
     expect(dto.website).toBe('Updated')
   })
@@ -272,6 +288,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
           visible: true,
         },
         requireBlogSettingsBundle(),
+        getTestRuntime(),
       ),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
@@ -290,6 +307,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
           visible: true,
         },
         requireBlogSettingsBundle(),
+        getTestRuntime(),
       ),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
   })
@@ -306,6 +324,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
         visible: true,
       },
       requireBlogSettingsBundle(),
+      getTestRuntime(),
     )
     expect(dto.website).toBe('Renamed')
   })
@@ -330,6 +349,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
         visible: true,
       },
       requireBlogSettingsBundle(),
+      getTestRuntime(),
     )
 
     expect(dto.poster).toBe('/storage/images/links/new.example.com.jpg?v=123')
@@ -358,6 +378,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
         visible: true,
       },
       requireBlogSettingsBundle(),
+      getTestRuntime(),
     )
 
     expect(dto.poster).toBe('/storage/images/links/new.example.com.jpg?v=456')
@@ -381,6 +402,7 @@ describe('friends/service — upsertAdminFriend (update)', () => {
           visible: true,
         },
         requireBlogSettingsBundle(),
+        getTestRuntime(),
       ),
     ).rejects.toMatchObject({ code: 'NOT_FOUND', descriptor: { messageKey: 'images.error.objectMissing' } })
     const [unchanged] = await db.select().from(friend).where(eq(friend.id, id))

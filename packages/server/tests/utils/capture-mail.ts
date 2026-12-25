@@ -1,6 +1,5 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { SmtpCapture, type CapturedMail } from '@kobato/server/tests/utils/smtp-capture'
@@ -115,7 +114,6 @@ export async function createCaptureMailFixture(): Promise<CaptureMailFixture> {
     deadPort,
     useCapture() {
       setBlogSettingsBundleForTests(bundleWithSmtp(port))
-      invalidateMailTransportCache()
     },
     applyCaptureMail() {
       const current = BLOG_SETTINGS_SNAPSHOT_SLOT.read()
@@ -123,15 +121,12 @@ export async function createCaptureMailFixture(): Promise<CaptureMailFixture> {
         throw new Error('capture-mail: no settings bundle installed to apply the mail section onto')
       }
       setBlogSettingsBundleForTests({ ...current, mail: bundleWithSmtp(port).mail })
-      invalidateMailTransportCache()
     },
     useDeadTransport() {
       setBlogSettingsBundleForTests(bundleWithSmtp(deadPort))
-      invalidateMailTransportCache()
     },
     restore() {
       setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-      invalidateMailTransportCache()
     },
     async drain() {
       for (;;) {

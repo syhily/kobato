@@ -7,6 +7,7 @@ import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/st
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mem = makeMemoryBackend()
@@ -71,7 +72,7 @@ afterEach(() => {
 
 describe('uploadBrandingAsset', () => {
   it('uploads a single binary slot and writes an ObjectRef to the settings row', async () => {
-    const ref = await uploadBrandingAsset(db, 'appleTouchIcon', PNG_BYTES)
+    const ref = await uploadBrandingAsset(db, 'appleTouchIcon', PNG_BYTES, getTestRuntime())
 
     expect(ref.contentType).toBe('image/png')
     expect(ref.etag).toMatch(/^[a-f0-9]{64}$/)
@@ -87,7 +88,7 @@ describe('uploadBrandingAsset', () => {
   })
 
   it('regenerates and uploads the full favicon pack on faviconSvg upload', async () => {
-    await uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES)
+    await uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES, getTestRuntime())
 
     expect(generateFaviconPackMock).toHaveBeenCalledTimes(1)
     expect([...mem.store.keys()].sort()).toEqual(
@@ -110,7 +111,7 @@ describe('uploadBrandingAsset', () => {
   it('rolls back backend puts and skips the settings write when the pack regen fails', async () => {
     generateFaviconPackMock.mockRejectedValue(new Error('sharp failed'))
 
-    await expect(uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES)).rejects.toThrow('sharp failed')
+    await expect(uploadBrandingAsset(db, 'faviconSvg', SVG_BYTES, getTestRuntime())).rejects.toThrow('sharp failed')
 
     expect(mem.deletedKeys).toContain('branding/favicon.svg')
     expect(mem.store.has('branding/favicon.svg')).toBe(false)
@@ -118,13 +119,13 @@ describe('uploadBrandingAsset', () => {
   })
 
   it('rejects mismatched content for a binary slot', async () => {
-    await expect(uploadBrandingAsset(db, 'faviconIco', PNG_BYTES)).rejects.toThrow(/image\/x-icon/)
+    await expect(uploadBrandingAsset(db, 'faviconIco', PNG_BYTES, getTestRuntime())).rejects.toThrow(/image\/x-icon/)
     expect(mem.store.size).toBe(0)
   })
 
   it('rejects an SVG that contains a script tag', async () => {
     const hostile = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', 'utf8')
-    await expect(uploadBrandingAsset(db, 'logoSvg', hostile)).rejects.toMatchObject({
+    await expect(uploadBrandingAsset(db, 'logoSvg', hostile, getTestRuntime())).rejects.toMatchObject({
       descriptor: { messageKey: 'assets.error.svgScript' },
     })
     expect(mem.store.size).toBe(0)
@@ -136,7 +137,7 @@ describe('clearBrandingAsset', () => {
     seedAssetsRow({ appleTouchIcon: { etag: 'x', contentType: 'image/png', size: 1, updatedAt: '', driver: 's3' } })
     mem.reset()
 
-    await clearBrandingAsset(db, 'appleTouchIcon')
+    await clearBrandingAsset(db, 'appleTouchIcon', getTestRuntime())
 
     expect(mem.deletedKeys).toHaveLength(2)
     expect(mem.deletedKeys).toContain('branding/apple-touch-icon.png')
@@ -146,7 +147,7 @@ describe('clearBrandingAsset', () => {
   })
 
   it('clears favicon pack when faviconSvg is cleared', async () => {
-    await clearBrandingAsset(db, 'faviconSvg')
+    await clearBrandingAsset(db, 'faviconSvg', getTestRuntime())
 
     expect(mem.deletedKeys).toHaveLength(10)
     expect(mem.deletedKeys).toEqual(

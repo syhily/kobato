@@ -3,6 +3,7 @@ import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/st
 import { extractBackupFile, unpackTar } from '@kobato/server/tests/utils/backup-buffer'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
+import { getTestRuntime } from '@kobato/server/tests/utils/test-runtime'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -40,7 +41,7 @@ describe('createBackup — config file in the archive', () => {
   it('packs the resolved config file as kobato.config.json next to the database', async () => {
     setStorageBackend('s3', mem.backend)
 
-    const result = await createBackup(db)
+    const result = await createBackup(db, getTestRuntime())
 
     const stored = mem.store.get(`backup/${result.fileName}`)
     expect(stored).toBeDefined()
@@ -54,7 +55,7 @@ describe('createBackup — config file in the archive', () => {
     vi.stubEnv('KOBATO_CONFIG_FILE', join(configDir, 'missing.json'))
     setStorageBackend('s3', mem.backend)
 
-    const result = await createBackup(db)
+    const result = await createBackup(db, getTestRuntime())
 
     const stored = mem.store.get(`backup/${result.fileName}`)
     expect(stored).toBeDefined()

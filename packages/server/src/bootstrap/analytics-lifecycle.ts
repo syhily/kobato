@@ -1,5 +1,6 @@
 import type { AnalyticsHandle, AnalyticsReader } from '@kobato/db/duckdb/connection'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { JobDefinition } from '@kobato/server/infra/job-scheduler'
 
 import { runAnalyticsBlobMigrationAtBoot } from '@kobato/db/duckdb/blob-migration'
 import { checkpointAnalyticsDatabase, closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
@@ -9,9 +10,10 @@ import { wireAnalyticsQueryTelemetry } from '@kobato/server/domains/analytics/an
 import { accessLogQueueToken, wireAccessLogBatcher } from '@kobato/server/domains/analytics/batcher'
 import { deviceEnvQueueToken, wireDeviceEnvBeaconBatcher } from '@kobato/server/domains/analytics/env-beacon'
 import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
-import { pauseTaskQueues, registerJob, resumeTaskQueues } from '@kobato/server/infra/job-registry'
 import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
+import { requireProductionRuntime } from '@kobato/server/infra/runtime'
+import { pauseTaskQueues, resumeTaskQueues } from '@kobato/server/infra/task-queue-registry'
 import { copyFile } from 'node:fs/promises'
 
 const engine = new ManagedEngine<AnalyticsHandle>(
@@ -56,12 +58,12 @@ export async function runAnalyticsMaintenance(): Promise<void> {
   await withAnalyticsMutationLock(() => runAccessLogRetention(handle, getLogger('analytics.maintenance')))
 }
 
-const analyticsMaintenanceJob = registerJob({
+export const analyticsMaintenanceJobDefinition: JobDefinition = {
   name: 'analytics.maintenance',
   task: { key: 'analytics-retention', recordHistory: true },
-  nextDelayMs: nextDailyMaintenanceDelayMs,
+  nextDelayMs: ({ settings }) => nextDailyMaintenanceDelayMs(settings.bundle()?.siteIdentity?.timeZone ?? 'UTC'),
   run: runAnalyticsMaintenance,
-})
+}
 
 export async function initAnalyticsDatabase(db: Database): Promise<void> {
   wireAnalyticsQueryTelemetry()
@@ -69,7 +71,6 @@ export async function initAnalyticsDatabase(db: Database): Promise<void> {
   await withAnalyticsMutationLock(() =>
     runAnalyticsBlobMigrationAtBoot(db, engine.get(), getLogger('analytics.blob-migration')),
   )
-  analyticsMaintenanceJob.reschedule()
 }
 
 function getAnalyticsHandle(): AnalyticsHandle {
@@ -107,7 +108,7 @@ export async function snapshotAnalyticsTo(stagingPath: string): Promise<boolean>
 }
 
 export async function closeAnalyticsForRestore(): Promise<void> {
-  analyticsMaintenanceJob.stop()
+  requireProductionRuntime().jobs.stop('analytics.maintenance')
   await engine.closeForSwap()
 }
 

@@ -13,7 +13,6 @@ import { queueTaskStats } from '@kobato/server/domains/engagement/webmentions/qu
 import { getStorageMigrationStatus } from '@kobato/server/domains/media/storage/s3-migration'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
 import { latestJobRunsByTask, listJobRuns } from '@kobato/server/infra/db/job-run-recorder'
-import { getSchedulerTaskState } from '@kobato/server/infra/job-registry'
 
 const impl = implementForAccess(adminJobsContract, 'admin')
 
@@ -31,10 +30,10 @@ function toJobRunDto(row: JobRunRow): JobRunDto {
 }
 
 const list = impl.list.handler(async ({ context }): Promise<JobsListDto> => {
-  const latestRuns = latestJobRunsByTask()
+  const latestRuns = latestJobRunsByTask(context.db)
   const tasks: JobSummaryDto[] = []
   for (const task of TASK_CATALOG) {
-    const live = getSchedulerTaskState(task.key)
+    const live = context.runtime.jobs.taskState(task.key)
     const lastRun = latestRuns.get(task.key)
     tasks.push({
       taskKey: task.key,
@@ -54,8 +53,8 @@ const list = impl.list.handler(async ({ context }): Promise<JobsListDto> => {
   return { tasks, storageMigration: await getStorageMigrationStatus(context.db) }
 })
 
-const history = impl.history.handler(async ({ input }): Promise<JobHistoryOutput> => {
-  const { items, total } = listJobRuns({ taskKey: input.taskKey, offset: input.offset, limit: input.limit })
+const history = impl.history.handler(async ({ input, context }): Promise<JobHistoryOutput> => {
+  const { items, total } = listJobRuns(context.db, { taskKey: input.taskKey, offset: input.offset, limit: input.limit })
   return { items: items.map(toJobRunDto), total, hasMore: hasMoreAfterOffset(input.offset, items.length, total) }
 })
 

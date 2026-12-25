@@ -1,4 +1,3 @@
-import { isoProject, isoTestGlob } from '@kobato/test/projects/iso-project'
 import { testProject } from '@kobato/test/projects/test-project'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import path from 'node:path'
@@ -12,10 +11,8 @@ export const sdkProjects = [
   testProject({
     name: 'sdk-unit',
     include: [`${UNIT_TREE}/**/*.test.{ts,tsx}`],
-    exclude: [isoTestGlob(UNIT_TREE)],
     setupFiles: [UNIT_SETUP],
   }),
-  isoProject({ name: 'sdk-iso-unit', tree: UNIT_TREE, setupFiles: [UNIT_SETUP] }),
   testProject({
     name: 'sdk-web-unit',
     pool: 'vmThreads',

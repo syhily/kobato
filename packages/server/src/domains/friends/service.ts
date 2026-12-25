@@ -4,6 +4,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FriendRow } from '@kobato/db/sqlite/types'
 import type { EmailEnv } from '@kobato/server/infra/email/env'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import { isOnSiteOrigin } from '@kobato/api/floor/assets/asset-url'
 import {
@@ -29,7 +30,6 @@ import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notificati
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { siteWebsiteUrl } from '@kobato/server/infra/storage/public-url'
-import { backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('friends.service')
 
@@ -106,6 +106,7 @@ export async function upsertAdminFriend(
   db: Database,
   input: UpsertFriendInputs,
   settings: BlogSettingsBundle | null,
+  runtime: AppRuntime,
 ): Promise<AdminFriendDto> {
   const description = normaliseNullable(input.description)
   const rssUrl = normaliseNullable(input.rssUrl)
@@ -131,7 +132,14 @@ export async function upsertAdminFriend(
   if (existing.homepage !== input.homepage) {
     await assertHomepageAvailable(db, input.homepage, input.id)
   }
-  const nextPoster = await relocatePosterForHomepage(db, existing.homepage, existing.poster, input.homepage, poster)
+  const nextPoster = await relocatePosterForHomepage(
+    db,
+    existing.homepage,
+    existing.poster,
+    input.homepage,
+    poster,
+    runtime,
+  )
   const updated = await updateFriend(db, input.id, {
     website: input.website,
     description,
@@ -172,6 +180,7 @@ async function relocatePosterForHomepage(
   previousPoster: string,
   homepage: string,
   poster: string,
+  runtime: AppRuntime,
 ): Promise<string> {
   if (extractFriendHostSafe(previousHomepage) === extractFriendHostSafe(homepage)) {
     return poster
@@ -189,7 +198,7 @@ async function relocatePosterForHomepage(
   if (source === undefined) {
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.objectMissing'))
   }
-  const backend = backendFor(source.storageDriver)
+  const backend = runtime.storage.backendFor(source.storageDriver)
   try {
     const body = await backend.get(previousPath)
     await backend.put({ key: targetPath, body, contentType: source.mimeType, visibility: 'public' })

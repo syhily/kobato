@@ -32,7 +32,6 @@ import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { tryInviteByEmailRateLimit, tryInviteRateLimit } from '@kobato/server/infra/rate-limit'
 
 const impl = implementForAccess(adminUsersContract, 'admin')
 
@@ -110,8 +109,8 @@ const updateRole = impl.updateRole.handler(async ({ input, context }) => {
 
 const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
   const [ipLimit, emailLimit] = await Promise.all([
-    tryInviteRateLimit(context.clientAddress),
-    tryInviteByEmailRateLimit(actorOf(context.viewer).id, input.email),
+    context.rateLimits.tryInvite(context.clientAddress),
+    context.rateLimits.tryInviteByEmail(actorOf(context.viewer).id, input.email),
   ])
   if (ipLimit.exceeded || emailLimit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('users.error.inviteTooFrequent'))
@@ -163,7 +162,8 @@ const sendPasswordReset = impl.sendPasswordReset.handler(async ({ input, context
     context.db,
     input.email,
     resolveSiteOrigin(context.request, context.settings),
-    requireEmailEnv(context.settings),
+    requireEmailEnv(context.settings, context.runtime.mail.resolveTransport),
+    context.rateLimits,
   )
 
   recordAuditEventFromContext(context, {

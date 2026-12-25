@@ -1,21 +1,6 @@
-import process from 'node:process'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { formatTimeLabel } from '@/ui/analytics/time-labels'
-
-const ORIGINAL_TZ = process.env.TZ
-
-beforeAll(() => {
-  process.env.TZ = 'UTC'
-})
-
-afterAll(() => {
-  if (ORIGINAL_TZ === undefined) {
-    delete process.env.TZ
-  } else {
-    process.env.TZ = ORIGINAL_TZ
-  }
-})
 
 describe('ui/admin/analytics/time-labels — browser-zone labels', () => {
   it('formats the hour bucket with each locale/time zone literal', () => {

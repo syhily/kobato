@@ -18,13 +18,6 @@ import { actorOf } from '@kobato/server/domains/identity/types'
 import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import {
-  tryPasskeyDeleteRateLimit,
-  tryPasskeyRegisterBeginRateLimit,
-  tryPasskeyRegisterFinishRateLimit,
-  tryPasskeySetForceRateLimit,
-  tryRateLimit,
-} from '@kobato/server/infra/rate-limit'
 
 const impl = implementForAccess(accountSelfContract, 'authenticated')
 
@@ -70,7 +63,7 @@ const updateProfile = impl.updateProfile.handler(async ({ input, context }) => {
 const updatePassword = impl.updatePassword.handler(async ({ input, context }) => {
   const { viewer, session, db, clientAddress } = context
 
-  const limit = await tryRateLimit(clientAddress)
+  const limit = await context.rateLimits.trySignIn(clientAddress)
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
@@ -114,7 +107,7 @@ const passkeyList = impl.passkeyList.use(passkeyGuard).handler(async ({ context 
 
 const passkeyRegisterBegin = impl.passkeyRegisterBegin.use(passkeyGuard).handler(async ({ input, context }) => {
   const { db, viewer, clientAddress } = context
-  const limit = await tryPasskeyRegisterBeginRateLimit(clientAddress)
+  const limit = await context.rateLimits.tryPasskeyRegisterBegin(clientAddress)
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
@@ -128,7 +121,7 @@ const passkeyRegisterBegin = impl.passkeyRegisterBegin.use(passkeyGuard).handler
 
 const passkeyRegisterFinish = impl.passkeyRegisterFinish.use(passkeyGuard).handler(async ({ input, context }) => {
   const { db, viewer, clientAddress } = context
-  const limit = await tryPasskeyRegisterFinishRateLimit(clientAddress)
+  const limit = await context.rateLimits.tryPasskeyRegisterFinish(clientAddress)
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
@@ -156,7 +149,7 @@ const passkeyRegisterFinish = impl.passkeyRegisterFinish.use(passkeyGuard).handl
 
 const passkeyDelete = impl.passkeyDelete.use(passkeyGuard).handler(async ({ input, context }) => {
   const { db, viewer, clientAddress } = context
-  const limit = await tryPasskeyDeleteRateLimit(clientAddress)
+  const limit = await context.rateLimits.tryPasskeyDelete(clientAddress)
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }
@@ -174,7 +167,7 @@ const passkeyDelete = impl.passkeyDelete.use(passkeyGuard).handler(async ({ inpu
 
 const setLoginMethodProc = impl.setLoginMethod.handler(async ({ input, context }) => {
   const { db, viewer, clientAddress } = context
-  const limit = await tryPasskeySetForceRateLimit(clientAddress)
+  const limit = await context.rateLimits.tryPasskeySetForce(clientAddress)
   if (limit.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.signin.error.tooFrequent'))
   }

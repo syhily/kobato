@@ -1,5 +1,5 @@
+import { getProductionRuntime } from '@kobato/server/infra/runtime'
+
 export async function stopScheduledJobsForTests(): Promise<void> {
-  const { clearSchedulerTaskStates, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
-  stopAllScheduledJobs()
-  clearSchedulerTaskStates()
+  getProductionRuntime()?.jobs.stopAll()
 }

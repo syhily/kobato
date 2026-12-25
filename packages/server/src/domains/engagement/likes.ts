@@ -1,9 +1,9 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
+import type { JobDefinition } from '@kobato/server/infra/job-scheduler'
 
 import { makeToken } from '@kobato/api/floor/auth/security'
 import { purgeOldLikeTokens, recordLikeAndCount } from '@kobato/db/sqlite/operations/engagement/like'
-import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
 import { startOfDay, subDays } from 'date-fns'
 
 export async function increaseLikes(db: Database, target: EntityTarget): Promise<{ likes: number; token: string }> {
@@ -19,10 +19,10 @@ export async function purgeStaleLikeTokens(db: Database): Promise<void> {
 
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000
 
-registerJob({
+export const likeTokenSweepJob: JobDefinition = {
   name: 'engagement.like-token-sweep',
   nextDelayMs: () => SWEEP_INTERVAL_MS,
-  run: async () => {
-    await purgeStaleLikeTokens(jobDb())
+  run: async ({ db }) => {
+    await purgeStaleLikeTokens(db)
   },
-})
+}

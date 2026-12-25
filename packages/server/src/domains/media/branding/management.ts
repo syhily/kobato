@@ -1,5 +1,6 @@
 import type { BrandingObjectRef, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AppRuntime } from '@kobato/server/infra/runtime'
 
 import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
@@ -15,7 +16,6 @@ import {
 import { refreshBlogSettings } from '@kobato/server/domains/settings/service'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { activeBackend } from '@kobato/server/infra/storage/registry'
 import z from 'zod'
 
 const log = getLogger('branding.management')
@@ -31,19 +31,20 @@ export async function uploadBrandingAsset(
   db: Database,
   slot: BrandingSlot,
   buffer: Buffer,
+  runtime: AppRuntime,
 ): Promise<BrandingObjectRef> {
   ensureMatchesSlot(slot, buffer)
-  const { driver } = activeBackend()
+  const { driver } = runtime.storage.activeBackend()
   const uploaded: BrandingSlot[] = []
   try {
-    const primaryRef = await putBrandingObject(slot, buffer)
+    const primaryRef = await putBrandingObject(slot, buffer, runtime)
     uploaded.push(slot)
 
     if (slot === 'faviconSvg') {
       const pack = await generateFaviconPack(buffer.toString('utf8'))
       const refs: Partial<Record<BinarySlot, BrandingObjectRef>> = {}
       for (const derived of FAVICON_DERIVED_SLOTS) {
-        refs[derived] = await putBrandingObject(derived, pack[derived])
+        refs[derived] = await putBrandingObject(derived, pack[derived], runtime)
         uploaded.push(derived)
       }
       await persistBranding(db, { ...refs, [slot]: primaryRef })
@@ -54,12 +55,12 @@ export async function uploadBrandingAsset(
     return primaryRef
   } catch (error) {
     log.warn('Branding upload failed; rolling back uploaded objects', { slot, driver, uploaded, error: String(error) })
-    await Promise.allSettled(uploaded.map((s) => deleteBrandingObject(s, driver)))
+    await Promise.allSettled(uploaded.map((s) => deleteBrandingObject(s, driver, runtime)))
     throw error
   }
 }
 
-export async function clearBrandingAsset(db: Database, slot: BrandingSlot): Promise<void> {
+export async function clearBrandingAsset(db: Database, slot: BrandingSlot, runtime: AppRuntime): Promise<void> {
   const slotsToClear: BrandingSlot[] = slot === 'faviconSvg' ? [slot, ...FAVICON_DERIVED_SLOTS] : [slot]
   const row = await readAssetsRow(db)
   const branding = isRecord(row.branding) ? row.branding : {}
@@ -67,7 +68,7 @@ export async function clearBrandingAsset(db: Database, slot: BrandingSlot): Prom
     slotsToClear.map((s) => {
       const ref: unknown = Reflect.get(branding, s)
       const driver: StorageDriver = isRecord(ref) ? storageDriverSchema.parse(ref.driver) : 's3'
-      return deleteBrandingObject(s, driver)
+      return deleteBrandingObject(s, driver, runtime)
     }),
   )
   await persistBrandingDelete(db, slotsToClear)

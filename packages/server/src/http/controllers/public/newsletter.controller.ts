@@ -3,12 +3,11 @@ import { newsletterContract } from '@kobato/api/rpc/public/newsletter'
 import { confirm, subscribe, unsubscribe } from '@kobato/server/domains/newsletter/service'
 import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { tryNewsletterSubscribeByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 
 const impl = implementForAccess(newsletterContract, 'public').use(resourceRateLimit)
 
 const subscribeProc = impl.subscribe.handler(async ({ input, context }) => {
-  const byEmail = await tryNewsletterSubscribeByEmailRateLimit(input.email)
+  const byEmail = await context.rateLimits.tryNewsletterSubscribeByEmail(input.email)
   if (byEmail.exceeded) {
     throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('newsletter.error.rateLimited'))
   }

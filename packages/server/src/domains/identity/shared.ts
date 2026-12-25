@@ -19,6 +19,8 @@ export interface AuthFlowContext {
   session: BlogSession
   clientAddress: string
   request: Request
+  rateLimits: import('@kobato/server/infra/rate-limit').RateLimiterRegistry
+  mail: import('@kobato/server/infra/runtime').AppRuntime['mail']
 }
 
 export function authFlowError(messageKey: UiMessageId, params?: ErrorMessageParams): AuthFlowError {

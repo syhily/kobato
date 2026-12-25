@@ -7,10 +7,9 @@ import {
   latestJobRunsByTask,
   listJobRuns,
   pruneJobRuns,
-  resetJobFailureNotifier,
   startJobRun,
   sweepOrphanedJobRuns,
-  wireJobFailureNotifier,
+  JobRunRecorder,
 } from '@kobato/server/infra/db/job-run-recorder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
@@ -37,10 +36,10 @@ function insertRow(values: { taskKey: string; startedAt?: Date; status?: 'runnin
 
 describe('job-run-recorder — start/finish', () => {
   it('round-trips a success row with duration and no error', () => {
-    const id = startJobRun('backup', 'manual')
+    const id = startJobRun(db, 'backup', 'manual')
     expect(id).not.toBeNull()
 
-    finishJobRun(id, 'success')
+    finishJobRun(db, id, 'success', undefined)
 
     const row = db.select().from(jobRun).where(eq(jobRun.id, id!)).get()!
     expect(row.status).toBe('success')
@@ -51,8 +50,8 @@ describe('job-run-recorder — start/finish', () => {
   })
 
   it('records failures with the error message truncated to 500 chars', () => {
-    const id = startJobRun('backup', 'scheduled')!
-    finishJobRun(id, 'failed', 'x'.repeat(1000))
+    const id = startJobRun(db, 'backup', 'scheduled')!
+    finishJobRun(db, id, 'failed', 'x'.repeat(1000))
 
     const row = db.select().from(jobRun).where(eq(jobRun.id, id)).get()!
     expect(row.status).toBe('failed')
@@ -60,69 +59,65 @@ describe('job-run-recorder — start/finish', () => {
   })
 
   it('finishJobRun on an unknown id is a no-op', () => {
-    expect(() => finishJobRun(999_999, 'success')).not.toThrow()
+    expect(() => finishJobRun(db, 999_999, 'success', undefined)).not.toThrow()
   })
 })
 
 describe('job-run-recorder — failure notifier', () => {
-  beforeEach(() => {
-    resetJobFailureNotifier()
-  })
-
   afterEach(() => {
-    resetJobFailureNotifier()
     vi.useRealTimers()
   })
 
   it('invokes the notifier on a failed finish only', () => {
     const notify = vi.fn()
-    wireJobFailureNotifier(notify)
-
-    const failed = startJobRun('backup', 'scheduled')!
-    finishJobRun(failed, 'failed', 'boom')
+    const recorder = new JobRunRecorder(() => db, notify)
+    const failed = recorder.start('backup', 'scheduled')!
+    recorder.finish(failed, 'failed', 'boom')
     expect(notify).toHaveBeenCalledTimes(1)
     expect(notify).toHaveBeenCalledWith({ taskKey: 'backup', error: 'boom' })
 
-    const succeeded = startJobRun('backup', 'scheduled')!
-    finishJobRun(succeeded, 'success')
-    const cancelled = startJobRun('backup', 'scheduled')!
-    finishJobRun(cancelled, 'cancelled')
+    recorder.finish(recorder.start('backup', 'scheduled'), 'success')
+    recorder.finish(recorder.start('backup', 'scheduled'), 'cancelled')
     expect(notify).toHaveBeenCalledTimes(1)
   })
 
   it('passes a null error when the failure carries no message', () => {
     const notify = vi.fn()
-    wireJobFailureNotifier(notify)
-
-    finishJobRun(startJobRun('backup', 'scheduled'), 'failed')
+    const recorder = new JobRunRecorder(() => db, notify)
+    recorder.finish(recorder.start('backup', 'scheduled'), 'failed', undefined)
     expect(notify).toHaveBeenCalledWith({ taskKey: 'backup', error: null })
   })
 
   it('dedupes per task key inside the window and re-notifies after it', () => {
     vi.useFakeTimers()
     const notify = vi.fn()
-    wireJobFailureNotifier(notify)
-
-    finishJobRun(startJobRun('backup', 'scheduled'), 'failed', 'one')
-    finishJobRun(startJobRun('backup', 'scheduled'), 'failed', 'two')
+    const recorder = new JobRunRecorder(
+      () => db,
+      notify,
+      () => Date.now(),
+    )
+    recorder.finish(recorder.start('backup', 'scheduled'), 'failed', 'one')
+    recorder.finish(recorder.start('backup', 'scheduled'), 'failed', 'two')
     expect(notify).toHaveBeenCalledTimes(1)
 
-    finishJobRun(startJobRun('geoip', 'scheduled'), 'failed', 'three')
+    recorder.finish(recorder.start('geoip', 'scheduled'), 'failed', 'three')
     expect(notify).toHaveBeenCalledTimes(2)
 
     vi.setSystemTime(Date.now() + JOB_FAILURE_NOTIFY_DEDUPE_MS + 1)
-    finishJobRun(startJobRun('backup', 'scheduled'), 'failed', 'four')
+    recorder.finish(recorder.start('backup', 'scheduled'), 'failed', 'four')
     expect(notify).toHaveBeenCalledTimes(3)
     expect(notify).toHaveBeenLastCalledWith({ taskKey: 'backup', error: 'four' })
   })
 
   it('never lets a throwing notifier break the finish', () => {
-    wireJobFailureNotifier(() => {
-      throw new Error('notifier bug')
-    })
-
-    const id = startJobRun('backup', 'scheduled')!
-    expect(() => finishJobRun(id, 'failed', 'boom')).not.toThrow()
+    const recorder = new JobRunRecorder(
+      () => db,
+      () => {
+        throw new Error('notifier bug')
+      },
+    )
+    const id = recorder.start('backup', 'scheduled')!
+    expect(() => recorder.finish(id, 'failed', 'boom')).not.toThrow()
     const row = db.select().from(jobRun).where(eq(jobRun.id, id)).get()!
     expect(row.status).toBe('failed')
     expect(row.error).toBe('boom')
@@ -130,9 +125,9 @@ describe('job-run-recorder — failure notifier', () => {
 
   it('stays silent for an unknown run id', () => {
     const notify = vi.fn()
-    wireJobFailureNotifier(notify)
+    const recorder = new JobRunRecorder(() => db, notify)
 
-    finishJobRun(999_999, 'failed', 'boom')
+    recorder.finish(999_999, 'failed', 'boom')
     expect(notify).not.toHaveBeenCalled()
   })
 })
@@ -156,7 +151,7 @@ describe('job-run-recorder — queries', () => {
     const newest = insertRow({ taskKey: 'backup', startedAt: new Date('2026-01-02T00:00:00Z') })
     const other = insertRow({ taskKey: 'kv-sweep' })
 
-    const latest = latestJobRunsByTask()
+    const latest = latestJobRunsByTask(db)
     expect(latest.size).toBe(2)
     expect(latest.get('backup')!.id).toBe(newest)
     expect(latest.get('kv-sweep')!.id).toBe(other)
@@ -168,12 +163,12 @@ describe('job-run-recorder — queries', () => {
     }
     insertRow({ taskKey: 'kv-sweep' })
 
-    const page1 = listJobRuns({ taskKey: 'backup', offset: 0, limit: 2 })
+    const page1 = listJobRuns(db, { taskKey: 'backup', offset: 0, limit: 2 })
     expect(page1.total).toBe(5)
     expect(page1.items).toHaveLength(2)
     expect(page1.items[0].startedAt.getTime()).toBeGreaterThan(page1.items[1].startedAt.getTime())
 
-    const page3 = listJobRuns({ taskKey: 'backup', offset: 4, limit: 2 })
+    const page3 = listJobRuns(db, { taskKey: 'backup', offset: 4, limit: 2 })
     expect(page3.total).toBe(5)
     expect(page3.items).toHaveLength(1)
   })
@@ -193,8 +188,8 @@ describe('job-run-recorder — pruneJobRuns', () => {
     const deleted = pruneJobRuns(db, now)
 
     expect(deleted).toBe(2 + 5)
-    expect(listJobRuns({ taskKey: 'backup', offset: 0, limit: 100 }).total).toBe(1)
-    const swept = listJobRuns({ taskKey: 'kv-sweep', offset: 0, limit: 300 })
+    expect(listJobRuns(db, { taskKey: 'backup', offset: 0, limit: 100 }).total).toBe(1)
+    const swept = listJobRuns(db, { taskKey: 'kv-sweep', offset: 0, limit: 300 })
     expect(swept.total).toBe(JOB_RUN_KEEP_PER_TASK)
     expect(
       swept.items.every((row) => row.startedAt.getTime() >= now.getTime() - (JOB_RUN_KEEP_PER_TASK - 1) * 1000),

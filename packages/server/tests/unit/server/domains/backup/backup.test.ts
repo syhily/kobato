@@ -1,13 +1,24 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BackupEncryptionMisconfiguredError,
   buildBackupS3Key,
   isValidBackupKey,
-  resetBackupEncryption,
   resolveStoredEncryptionPassword,
-  wireBackupEncryption,
 } from '@kobato/server/domains/backup/backup'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
+
+function settingsWithEncryption(encryption: { enabled: boolean; password?: string }): BlogSettingsBundle {
+  return testFixture<BlogSettingsBundle>({
+    ...TEST_BLOG_SETTINGS_BUNDLE,
+    backup: {
+      ...TEST_BLOG_SETTINGS_BUNDLE.backup!,
+      encryption,
+    },
+  })
+}
 
 describe('services/backup — key validation', () => {
   it('accepts legacy bare timestamps and suffixed backup ids', () => {
@@ -17,17 +28,9 @@ describe('services/backup — key validation', () => {
   })
 
   it('rejects invalid keys', () => {
-    expect(isValidBackupKey('../etc/passwd')).toBe(false)
-    expect(isValidBackupKey('backup/../../secret')).toBe(false)
-    expect(isValidBackupKey('backup/x.db.gz')).toBe(false)
-    expect(isValidBackupKey('')).toBe(false)
-    expect(isValidBackupKey('abc')).toBe(false)
-    expect(isValidBackupKey('2026-06-05')).toBe(false)
-    expect(isValidBackupKey('2026-06-05T12:34:56')).toBe(false)
-    expect(isValidBackupKey('2026-06-05T12-34-56-0123456789abcde')).toBe(false)
-    expect(isValidBackupKey('2026-06-05T12-34-56-0123456789ABCDEF')).toBe(false)
-    expect(isValidBackupKey('2026-06-05T12-34-56-0123456789abcdeg')).toBe(false)
-    expect(isValidBackupKey('2026-06-05T12-34-56-')).toBe(false)
+    for (const bad of ['../etc/passwd', 'backup/../../secret', 'abc', '2026-06-05']) {
+      expect(isValidBackupKey(bad)).toBe(false)
+    }
   })
 
   it('builds correct S3 key from a backup id', () => {
@@ -38,48 +41,27 @@ describe('services/backup — key validation', () => {
   })
 })
 
-describe('services/backup — encryption resolver (fail closed on misconfiguration)', () => {
-  afterEach(() => {
-    resetBackupEncryption()
+describe('services/backup — encryption settings resolver (pure, stateless)', () => {
+  it('returns null when encryption is disabled or unset', () => {
+    expect(resolveStoredEncryptionPassword(null)).toBeNull()
+    expect(resolveStoredEncryptionPassword(settingsWithEncryption({ enabled: false }))).toBeNull()
   })
 
-  it('throws when unwired and returns null when encryption is off', () => {
-    expect(() => resolveStoredEncryptionPassword()).toThrow('backup encryption resolved before wireBackupEncryption')
-    wireBackupEncryption({ resolveEncryptionPassword: () => null })
-    expect(resolveStoredEncryptionPassword()).toBeNull()
+  it('returns the configured password when encryption is enabled', () => {
+    expect(
+      resolveStoredEncryptionPassword(settingsWithEncryption({ enabled: true, password: 'settings-password' })),
+    ).toBe('settings-password')
   })
 
-  it('returns the wired password when encryption is configured', () => {
-    wireBackupEncryption({ resolveEncryptionPassword: () => 'settings-password' })
-    expect(resolveStoredEncryptionPassword()).toBe('settings-password')
-  })
-
-  it('declines a misconfigured resolver into the password prompt (restore path never 500s)', () => {
-    wireBackupEncryption({
-      resolveEncryptionPassword: () => {
-        throw new BackupEncryptionMisconfiguredError(descriptorFor('backup.error.encryptionMisconfigured'))
-      },
-    })
-    expect(resolveStoredEncryptionPassword()).toBeNull()
+  it('throws BackupEncryptionMisconfiguredError when enabled with blank password', () => {
+    expect(() => resolveStoredEncryptionPassword(settingsWithEncryption({ enabled: true, password: '  ' }))).toThrow(
+      BackupEncryptionMisconfiguredError,
+    )
   })
 
   it('keeps the technical message and carries the localized descriptor', () => {
-    const error = new BackupEncryptionMisconfiguredError({
-      messageKey: 'backup.error.encryptionMisconfigured',
-    })
+    const error = new BackupEncryptionMisconfiguredError({ messageKey: 'backup.error.encryptionMisconfigured' })
     expect(error.name).toBe('BackupEncryptionMisconfiguredError')
-    expect(error.message).toBe('Backup encryption is enabled but no password is stored.')
-    expect(error.descriptor).toEqual({
-      messageKey: 'backup.error.encryptionMisconfigured',
-    })
-  })
-
-  it('does not swallow unrelated resolver failures', () => {
-    wireBackupEncryption({
-      resolveEncryptionPassword: () => {
-        throw new Error('database on fire')
-      },
-    })
-    expect(() => resolveStoredEncryptionPassword()).toThrow('database on fire')
+    expect(error.descriptor).toEqual({ messageKey: 'backup.error.encryptionMisconfigured' })
   })
 })

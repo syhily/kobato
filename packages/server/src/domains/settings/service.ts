@@ -29,7 +29,7 @@ import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { DomainError, descriptorFor, zodIssuesToWire, zodIssueText } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/infra/settings-holder'
+import { getProcessSettingsStore, type SettingsStore } from '@kobato/server/infra/settings-holder'
 
 const log = getLogger('settings.snapshot')
 
@@ -148,8 +148,11 @@ function backfillMissingSectionDefaults(bundle: BlogSettingsBundle, db: Database
   }
 }
 
-export async function hydrateBlogSettings(db: Database): Promise<BlogSettingsBundle | null> {
-  const pending = BLOG_SETTINGS_SNAPSHOT_SLOT.readHydration()
+export async function hydrateBlogSettings(
+  db: Database,
+  store: SettingsStore = getProcessSettingsStore(),
+): Promise<BlogSettingsBundle | null> {
+  const pending = store.readHydration()
   if (pending) {
     return pending
   }
@@ -162,20 +165,23 @@ export async function hydrateBlogSettings(db: Database): Promise<BlogSettingsBun
         log.error('Failed to normalize legacy siteIdentity.locale', { error })
       }
       const value = loadSettingsFromDb(db)
-      BLOG_SETTINGS_SNAPSHOT_SLOT.write(value)
+      store.write(value)
       return value
     } catch (error) {
-      BLOG_SETTINGS_SNAPSHOT_SLOT.writeHydration(undefined)
+      store.writeHydration(undefined)
       throw error
     }
   })()
-  BLOG_SETTINGS_SNAPSHOT_SLOT.writeHydration(newPending)
+  store.writeHydration(newPending)
   return newPending
 }
 
-export async function refreshBlogSettings(db: Database): Promise<BlogSettingsBundle | null> {
-  BLOG_SETTINGS_SNAPSHOT_SLOT.writeHydration(undefined)
-  return hydrateBlogSettings(db)
+export async function refreshBlogSettings(
+  db: Database,
+  store: SettingsStore = getProcessSettingsStore(),
+): Promise<BlogSettingsBundle | null> {
+  store.writeHydration(undefined)
+  return hydrateBlogSettings(db, store)
 }
 
 export async function backfillSettingsSections(db: Database, bundle: BlogSettingsBundle): Promise<BlogSettingsBundle> {
@@ -240,7 +246,7 @@ export async function updateBlogSettingsSection(
     const encryptedRow = encryptSecretsInRow(section, mergedRow)
     return { data: encryptedRow, updatedBy }
   })
-  const bundle = await refreshBlogSettings(db)
+  const bundle = await refreshBlogSettings(db, options?.settingsStore ?? getProcessSettingsStore())
 
   const warnings: ErrorMessageDescriptor[] = []
   const handler = sectionChangeHandler(section)

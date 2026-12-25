@@ -13,7 +13,7 @@ const impl = implementForAccess(adminBrandingContract, 'admin')
 
 const clear = impl.clear.handler(async ({ input, context }) => {
   const slot = assertBrandingSlot(input.slot)
-  await clearBrandingAsset(context.db, slot)
+  await clearBrandingAsset(context.db, slot, context.runtime)
   log.info('Branding cleared', { slot })
   return { slot, success: true }
 })
@@ -25,7 +25,7 @@ const upload = impl.upload.handler(async ({ input, context, signal }) => {
     async (claimed) => {
       const slot = assertBrandingSlot(claimed.payload.slot)
       const buffer = await readFile(claimed.path)
-      const ref = await uploadBrandingAsset(context.db, slot, buffer)
+      const ref = await uploadBrandingAsset(context.db, slot, buffer, context.runtime)
       return { slot, ref, size: buffer.length }
     },
   )

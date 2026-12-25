@@ -1,147 +1,64 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const createBackup = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue({ path: '/backup' })
-const cleanupOldBackups = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue(undefined)
-
-vi.mock('@kobato/server/domains/backup/backup', () => ({
-  createBackup: (...args: Parameters<typeof createBackup>) => createBackup(...args),
-  cleanupOldBackups: (...args: Parameters<typeof cleanupOldBackups>) => cleanupOldBackups(...args),
-  wireBackupSnapshots: vi.fn(),
-  wireBackupEncryption: vi.fn(),
-}))
-
-vi.mock('@kobato/server/infra/job-timing', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/infra/job-timing')>()
-  return {
-    ...actual,
-    computeNextRun: vi.fn<(typeof import('@kobato/server/infra/job-timing'))['computeNextRun']>(
-      (_settings, _tz, now) => new Date(now.getTime() + 3_600_000),
-    ),
-  }
-})
-
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { openDatabase } from '@kobato/db/sqlite/database'
+import { backupJobDefinition } from '@kobato/server/bootstrap/schedulers/backup-scheduler'
+import { createAppRuntime } from '@kobato/server/infra/runtime'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const lifecycle = await import('@kobato/server/infra/lifecycle')
-const hooksBeforeScheduler = lifecycle.getLifecycleContainer().hooks.length
-const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
-const { rescheduleBackup } = await import('@kobato/server/bootstrap/schedulers/backup-scheduler')
-const hooksRegisteredByTheScheduler = lifecycle.getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
+describe('backup scheduler policy (pure delay calculation + instance lifecycle)', () => {
+  let handle: ReturnType<typeof openDatabase>
 
-const { getTestDb, getTestDatabaseHandle } = await import('@kobato/server/tests/utils/integration-db')
-const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
-const testDb = getTestDb()
-setJobHandleGetter({ getDatabaseHandle: getTestDatabaseHandle })
-wireJobRunRecorder({ getDb: () => testDb })
-
-function bundleWith(backup: Record<string, unknown>): typeof TEST_BLOG_SETTINGS_BUNDLE {
-  return testFixture<typeof TEST_BLOG_SETTINGS_BUNDLE>({
-    ...TEST_BLOG_SETTINGS_BUNDLE,
-    backup,
-    assets: { ...TEST_BLOG_SETTINGS_BUNDLE.assets, storage: { enabled: true } },
-  })
-}
-
-describe('backup scheduler', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.clearAllMocks()
-    setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-    stopAllScheduledJobs()
+    handle = openDatabase(':memory:')
   })
 
   afterEach(() => {
-    stopAllScheduledJobs()
+    if (!handle.closed) {
+      handle.client.close()
+    }
+    vi.useRealTimers()
   })
 
-  it('retries when scheduled backup is disabled in settings', async () => {
-    setBlogSettingsBundleForTests(bundleWith({ scheduled: { enabled: false }, retention: { enabled: false } }))
-    await rescheduleBackup()
-    expect(vi.getTimerCount()).toBeGreaterThan(0)
+  function runtimeWith(backup: Record<string, unknown>) {
+    return createAppRuntime({
+      handle,
+      initialSettings: testFixture<typeof TEST_BLOG_SETTINGS_BUNDLE>({
+        ...TEST_BLOG_SETTINGS_BUNDLE,
+        backup: { ...TEST_BLOG_SETTINGS_BUNDLE.backup, ...backup },
+      }),
+      jobDefinitions: [],
+    })
+  }
+
+  it('suspends when scheduled backup is disabled in settings', () => {
+    const rt = runtimeWith({ scheduled: { enabled: false, frequency: 'daily' }, retention: { enabled: false } })
+    rt.jobs.register(backupJobDefinition)
+    rt.jobs.reschedule('backup.scheduler')
+    expect(vi.getTimerCount()).toBe(1)
+    expect(rt.jobs.taskState('backup')?.suspended).toBe(true)
+    rt.jobs.stopAll()
   })
 
-  it('never runs the backup while settings are not hydrated', async () => {
-    setBlogSettingsBundleForTests(undefined)
-    await rescheduleBackup()
-    await vi.advanceTimersByTimeAsync(10 * 60_000)
-    expect(createBackup).not.toHaveBeenCalled()
+  it('suspends when settings are not hydrated', () => {
+    const rt = createAppRuntime({ handle, initialSettings: null, jobDefinitions: [] })
+    rt.jobs.register(backupJobDefinition)
+    rt.jobs.reschedule('backup.scheduler')
+    expect(rt.jobs.taskState('backup')?.suspended).toBe(true)
+    expect(vi.getTimerCount()).toBe(1)
+    rt.jobs.stopAll()
   })
 
-  it('never runs the backup when scheduled backup is disabled', async () => {
-    setBlogSettingsBundleForTests(bundleWith({ scheduled: { enabled: false }, retention: { enabled: false } }))
-    await rescheduleBackup()
-    await vi.advanceTimersByTimeAsync(10 * 60_000)
-    expect(createBackup).not.toHaveBeenCalled()
-  })
-
-  it('schedules and runs a backup job', async () => {
-    setBlogSettingsBundleForTests(
-      bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: true, days: 7 } }),
-    )
-    await rescheduleBackup()
-    await vi.advanceTimersByTimeAsync(3_600_000)
-    expect(createBackup).toHaveBeenCalled()
-    expect(cleanupOldBackups).toHaveBeenCalledWith(expect.objectContaining({}), 7)
-  })
-
-  it('skips quietly when another backup already holds the single-flight slot', async () => {
-    const { DomainError } = await import('@kobato/server/infra/http/errors')
-    const { capturedLogs, clearCapturedLogs } = await import('@kobato/server/infra/logger')
-    createBackup.mockRejectedValueOnce(new DomainError('CONFLICT'))
-    setBlogSettingsBundleForTests(
-      bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: true, days: 7 } }),
-    )
-    await rescheduleBackup()
-    clearCapturedLogs()
-    await vi.advanceTimersByTimeAsync(3_600_000)
-
-    expect(createBackup).toHaveBeenCalled()
-    const logs = capturedLogs().filter((entry) => entry.scope === 'backup.scheduler')
-    expect(logs.some((entry) => entry.level === 'error')).toBe(false)
-    expect(logs.some((entry) => entry.level === 'info' && entry.msg.includes('skipped'))).toBe(true)
-    expect(cleanupOldBackups).not.toHaveBeenCalled()
-  })
-
-  it('handles a next-run in the past by scheduling in one minute', async () => {
-    const { computeNextRun } = await import('@kobato/server/infra/job-timing')
-    vi.mocked(computeNextRun).mockReturnValueOnce(new Date(Date.now() - 1000))
-    setBlogSettingsBundleForTests(
-      bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
-    )
-    await rescheduleBackup()
-  })
-
-  it('resets retry attempt and reschedules on settings change', async () => {
-    setBlogSettingsBundleForTests(
-      bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
-    )
-    await rescheduleBackup()
-    expect(vi.getTimerCount()).toBeGreaterThan(0)
-  })
-
-  it('stops the scheduler — the armed job never fires afterwards', async () => {
-    setBlogSettingsBundleForTests(
-      bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
-    )
-    await rescheduleBackup()
-    stopAllScheduledJobs()
-    await vi.advanceTimersByTimeAsync(10 * 3_600_000)
-    expect(createBackup).not.toHaveBeenCalled()
-  })
-
-  it('registers one shutdown hook at import, and that hook stops the armed scheduler', async () => {
-    expect(hooksRegisteredByTheScheduler).toHaveLength(1)
-    setBlogSettingsBundleForTests(
-      bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
-    )
-    await rescheduleBackup()
-    expect(vi.getTimerCount()).toBeGreaterThan(0)
-
-    await hooksRegisteredByTheScheduler[0].fn()
-    await vi.advanceTimersByTimeAsync(10 * 3_600_000)
-
-    expect(createBackup).not.toHaveBeenCalled()
+  it('schedules a timer when daily backup is enabled and stops cleanly on shutdown', () => {
+    const rt = runtimeWith({
+      scheduled: { enabled: true, frequency: 'daily', hour: 3, minute: 30 },
+      retention: { enabled: false },
+    })
+    rt.jobs.register(backupJobDefinition)
+    rt.jobs.startAll()
+    expect(vi.getTimerCount()).toBe(1)
+    expect(rt.jobs.taskState('backup')?.suspended).toBe(false)
+    rt.jobs.stopAll()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })

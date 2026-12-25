@@ -22,7 +22,11 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 const impl = implementForAccess(adminCommentsContract, 'admin')
 
 const approve = impl.approve.handler(async ({ input, context }) => {
-  await approveComment(context.db, idFromString(input.commentId), requireEmailEnv(context.settings))
+  await approveComment(
+    context.db,
+    idFromString(input.commentId),
+    requireEmailEnv(context.settings, context.runtime.mail.resolveTransport),
+  )
 })
 
 const deleteOne = impl.delete.handler(async ({ input, context }) => {
