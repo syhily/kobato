@@ -30,29 +30,28 @@ import { backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('friends.service')
 
-export interface PublicFriend {
-  website: string
-  description?: string
-  homepage: string
-  poster: string
-}
+export type PublicFriend = Omit<Friend, 'posterThumbhash'>
 
-export function toPublicFriend(row: FriendRow): PublicFriend {
+function baseFriendFields(row: FriendRow): Omit<PublicFriend, 'description'> {
   return {
     website: row.website,
-    description: row.description ?? undefined,
     homepage: row.homepage,
     poster: row.poster,
   }
 }
 
+export function toPublicFriend(row: FriendRow): PublicFriend {
+  return {
+    ...baseFriendFields(row),
+    description: row.description ?? undefined,
+  }
+}
+
 export function toAdminFriendDto(row: FriendRow): AdminFriendDto {
   return {
+    ...baseFriendFields(row),
     id: String(row.id),
-    website: row.website,
     description: row.description,
-    homepage: row.homepage,
-    poster: row.poster,
     rssUrl: row.rssUrl,
     visible: row.visible,
     createdAt: row.createdAt.toISOString(),

@@ -62,10 +62,24 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- 当前无进行中子批次（T6 已全绿收口并提交 `35057c69e`）。下一个子批次：**[Aggressive T7]**（E 数据模型与序列化冗余：删
-  `webmentions/projection.ts` 3 个纯 `.map` 数组壳；合并 `asPublicWebmentionWire` 与 `asAdminWebmentionWire` 公共投影、
-  `toPublicFriend` 与 `toAdminFriendDto` 公共字段；核查 `Category`/`Tag`/`CanvasFontUploadResult` 与契约 wire 的手写 1:1
-  interface 改由契约 `z.output` 推导或 `.strict()` 键集合锁定；加防数组壳回流架构护栏与 `.strict()` wire 测试）。
+- [Aggressive T8]（B 状态所有权与缓存双源）`globalSlot`/`Symbol.for` 全局槽收敛到 `dev-host-state.ts`：
+  - 证据：散落 6 处 `globalSlot(Symbol.for('kobato...'))`（`rate-limit.ts` windows、`geoip/lookup.ts` readerCache、
+    `geoip/paths.ts` pathState 与 readerCache 双槽靠手动调 `resetGeoReader` 同步、`s3-migration.ts` migrationState 藏 domain
+    顶层、`infra/trace/sqlite.ts`、`infra/db/query-diagnostics.ts`），与 `dev-host-state.ts` 机制并存；另有 `lifecycle.ts`
+    `LIFECYCLE_LISTENER_OWNER_SLOT`。
+  - 计划：在 `dev-host-state.ts` 提供统一 `runtimeSingleton(key, create, guard)`（内部唯一固定 Symbol 键控注册表 Map，
+    跨 HMR 与生产一致存活）；删除 `global-slot.ts` 的 `globalSlot` 函数及 6 处散落槽；`lifecycle.ts` 的 listener owner 也
+    迁移到 `runtimeSingleton`；`geoip` 把 `pathState` 与 `readerCache` 合并为一个连贯 `geoipRuntimeState` 对象，路径变更时
+    `setGeoipDbPathOverride` 内部自动失效 reader 缓存（去掉手动配对 `resetGeoReader` 的隐式契约，文件内容覆盖场景的
+    `resetGeoReader` 显式保留）；`s3-migration` 的 `MigrationState`/`S3MigrationHooks` 与 `migrationState` 移到
+    `infra/storage/s3-migration-runtime.ts`（类型仅依赖 api/db/infra 的 `StorageBackend`、`S3ValidationResult` 等，不反向引 domain），
+    `S3TargetConfig` 改在 `infra/storage` 定义（若需保留原导出签名用直接 import 非 re-export 或调用方改 import）。
+  - 白名单（进架构测试精确 pin）：`dev-host-state.ts`（唯一注册表 Symbol 槽）、原生 addon 绑定
+    `infra/distribution/native-require.ts`（必须跨模块加载器共享原生 hook）、跨脚本浏览器 RUM 契约
+    `apps/sayaka/src/rum/openobserve-rum.ts`（外部 `tools/pack/src/trace/smoke.ts` 以同一 Symbol 读取 `window` 状态）、Vite dev
+    server 宿主互操作 `apps/kobato/src/server/dev-server-ref.ts`、`apps/sayaka/src/server/hono/dev-server-ref.ts`、
+    `tools/pack/src/vite/hono-dev-host.ts`（与 Vite 插件共享同一 `kobato.vite-dev-server` 句柄，非业务状态槽）。除此外
+    `Symbol.for('kobato` 清零。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -85,21 +99,49 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
+### [Aggressive T7] Row→DTO 投影去重与 `.map()` 数组壳削减 — 完成于 2026-12-25
+- 证据起点：`webmentions/projection.ts` 维护 3 个纯 `.map(fn)` 数组包装导出和一份与 `asAdminWebmentionWire` 重复 7 个字段的
+  `asPublicWebmentionWire`；`friends/service.ts` 本地手写 4 字段 `PublicFriend` interface 与 `model.ts` 的 `Friend` 字段重叠，
+  `toPublicFriend`/`toAdminFriendDto` 重复 3 个基础字段；`fonts/canvas-upload.ts` 的 `CanvasFontUploadResult` 手抄契约 `slot`/`size`。
+- 改了什么：删 3 个数组壳导出，调用方改 `rows.map(asAdminWebmentionWire)` 等，导出单行 `asAdminWebmentionOutboxWire`；
+  提取 `baseWebmentionFields(row): PublicWebmentionWire` 供 admin 与 public mapper 复用；`friends/service.ts` 的 `PublicFriend`
+  改为 `Omit<Friend, 'posterThumbhash'>` 类型推导并提取 `baseFriendFields`；`CanvasFontUploadResult` 改为
+  `AdminCanvasFontUploadOutput & { contentType, destination }`。
+- 量化变化：`git diff --shortstat`（不含新增测试）：5 files changed, 68 insertions(+), 62 deletions(-)；删除数组包装导出函数 **3 个**，删除手抄 interface **1 个**，
+  消除公共字段重复投影 **2 组**（webmention 7 字段、friend 3 字段）。
+- 外部兼容确认：所有 wire 字段名、字段键集合、`id` number→string、Date→ISO、`description` public `?? undefined` vs admin
+  `null` 行为逐字段不变（由 `dto-wire-strict.test.ts` 用契约 `.strict()` Zod 校验 + 精确键集合断言锁定）。
+- 全量验证：
+  - 第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts`：`Found 0 warnings and 0 errors.`（3777 files, 426 rules）。
+  - 第 1 次全量 `/tmp/aggressive-t7-r1.log`：`Test Files  1560 passed (1560)`、`Tests  14903 passed (14903)`、
+    `Found 0 warnings and 0 errors.`、`EXIT=0`（一次通过）。
+- 防复发护栏：新增 `apps/kobato/tests/arch/t7-dto-projection-surface.test.ts`（4 tests 含正例 probe：禁 3 个已删壳函数名在
+  `server` src/tests 回流，禁 `domains/**` 出现单行 `return rows.map(fn)` 导出包装壳）+ `dto-wire-strict.test.ts`（3 tests）。
+  维度轮换计数：E +1（E=2，F=2，B=2，A=1，C=1，D=2）。
+- Commits：提交主题 `refactor(dto): deduplicate row projections and remove array wrapper shells`
+
+
+
 ### [Aggressive T6] localStorage/sessionStorage JSON 边界统一顶层 Zod schema 桥接 — 完成于 2026-12-25
+
 - 证据起点：6 处生产代码消费 `localStorage`/`sessionStorage` 各自手写 `JSON.parse` + `try/catch` + 手抄属性检查，另有
   `filter-bar/text-filter.ts`/`date-filter.ts` 和 Playwright `page.evaluate` 内嵌 `JSON.parse` 裸解析。
-- 改了什么：新增 `packages/api/src/floor/utils/storage-json.ts`（`parseStorageJson`/`readStorageJson`/`writeStorageJson` +
-  `jsonValueSchema`/`jsonArraySchema`，内部统一 try/catch + `schema.safeParse` 返回 `z.output<S> | null`）；放在 `api/floor/utils`
-  是因为 `packages/sdk` 与 `apps/inkling-demo` 的 manifest 刻意不直接依赖 `zod`。收敛：
+- 改了什么：新增
+  `packages/api/src/floor/utils/storage-json.ts`（`parseStorageJson`/`readStorageJson`/`writeStorageJson` +
+  `jsonValueSchema`/`jsonArraySchema`，内部统一 try/catch + `schema.safeParse` 返回 `z.output<S> | null`）；放在
+  `api/floor/utils` 是因为 `packages/sdk` 与 `apps/inkling-demo` 的 manifest 刻意不直接依赖 `zod`。收敛：
   `AdminMusicPlayerFloat`（`z.object` 坐标 `{x, y}`）、`draft-store`（`legacyDraftRecordSchema`）、
   `ThemeProvider`（`presentation.ts` 新增 `themePreferenceSchema` 枚举校验 `'dark'|'light'|'system'` 非 JSON 字符串）、
   `LikeActions`（`likeTokensSchema` 替代 `isRecordOfStrings`）、`use-comment-guest`（`commentGuestProfileSchema` 替代
   `isCommentGuestProfile`，用 `verbatimStringSchema` 保原值不 trim）、`openobserve-rum`（`rumBudgetSnapshotSchema` 替代
-  `isBudgetSnapshot`）、`resumable-upload-store`（JSON 桥接后复用 `validateStoredRecord`）、`use-snippets`（demo 片段桥接）、
-  `text-filter.ts`/`date-filter.ts`（URL JSON 参数改模块顶层 schema 解析）。`tools/pack` 的 `expireOgRecord` 改为页面只提取
-  原始字符串、Node 侧 `parseStorageJson` 解析后回写，消除 Playwright 闭包内嵌解析逻辑。`use-focus-mode.ts` 纯 `'1'/'0'` 布尔
+  `isBudgetSnapshot`）、`resumable-upload-store`（JSON 桥接后复用 `validateStoredRecord`）、`use-snippets`（demo
+  片段桥接）、 `text-filter.ts`/`date-filter.ts`（URL JSON 参数改模块顶层 schema 解析）。`tools/pack` 的
+  `expireOgRecord` 改为页面只提取
+  原始字符串、Node 侧 `parseStorageJson` 解析后回写，消除 Playwright 闭包内嵌解析逻辑。`use-focus-mode.ts` 纯 `'1'/'0'`
+  布尔
   标记保持字符串比较。
-- 量化变化：T6 源码提交 `15 files changed, 360 insertions(+), 288 deletions(-)`；生产含 `localStorage`/`sessionStorage` 文件中
+- 量化变化：T6 源码提交 `15 files changed, 360 insertions(+), 288 deletions(-)`；生产含 `localStorage`/`sessionStorage`
+  文件中
   的裸 `JSON.parse(` **= 0 处**（统一 `storage-json.ts` 内唯一 1 处），手写运行时结构守卫函数净删 3 个
   （`isRecordOfStrings`、`isCommentGuestProfile`、`isBudgetSnapshot`）。
 - 外部兼容确认：storage key 名与已存数据格式不变；损坏 JSON 回退默认值/null/空对象/空数组不变；不 trim 已存字符串值；
@@ -109,11 +151,10 @@
   - 第 1 次全量 `/tmp/aggressive-t6-r1.log`：`Test Files  1558 passed (1558)`、`Tests  14896 passed (14896)`、
     `Found 0 warnings and 0 errors.`、`EXIT=0`（一次通过）。
 - 防复发护栏：新增 `apps/kobato/tests/arch/t6-storage-json-schema.test.ts`（5 tests，**0 白名单**：全生产源码中含
-  `localStorage`/`sessionStorage` 的文件禁裸 `JSON.parse(`，统一 helper 除外；pin 6 个目标 schema 存在；pin 不 trim 持久化
+  `localStorage`/`sessionStorage` 的文件禁裸 `JSON.parse(`，统一 helper 除外；pin 6 个目标 schema 存在；pin 不 trim
+  持久化
   值与非 JSON 布尔标记；含正例 probe）。维度轮换计数：F +1（F=2，E=1，B=2，A=1，C=1，D=2）。
 - Commits：`35057c69e`（`refactor(storage): bridge browser storage json through top-level zod schemas`）
-
-
 
 ### [Aggressive T5] 5 个 `filter-fields` URL 编解码与原语去重 — 完成于 2026-12-25
 

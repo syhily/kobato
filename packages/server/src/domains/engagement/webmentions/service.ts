@@ -25,9 +25,9 @@ import {
   listWebmentionOutboxForAdmin,
 } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import {
-  asAdminWebmentionOutboxListWire,
-  asAdminWebmentionsWire,
-  asPublicWebmentionsWire,
+  asAdminWebmentionOutboxWire,
+  asAdminWebmentionWire,
+  asPublicWebmentionWire,
 } from '@kobato/server/domains/engagement/webmentions/projection'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
@@ -56,7 +56,7 @@ export async function listAdminWebmentions(
     countWebmentionsByStatus(db),
   ])
   return {
-    mentions: asAdminWebmentionsWire(rows),
+    mentions: rows.map(asAdminWebmentionWire),
     total,
     hasMore: input.offset + rows.length < total,
     statusCounts,
@@ -74,7 +74,7 @@ export async function listAdminWebmentionOutbox(
   ])
   const total = status === undefined ? statusCounts.all : statusCounts[status]
   return {
-    rows: asAdminWebmentionOutboxListWire(rows),
+    rows: rows.map(asAdminWebmentionOutboxWire),
     total,
     hasMore: input.offset + rows.length < total,
     statusCounts,
@@ -92,7 +92,8 @@ export async function loadPublicWebmentionsForTarget(
   if (!(await isEntityWebmentionsEnabled(db, target))) {
     return []
   }
-  return asPublicWebmentionsWire(await listApprovedWebmentionsForTarget(db, target))
+  const rows = await listApprovedWebmentionsForTarget(db, target)
+  return rows.map(asPublicWebmentionWire)
 }
 
 async function moderate(db: Database, id: string, status: WebmentionStatus): Promise<void> {

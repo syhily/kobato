@@ -1,11 +1,11 @@
+import type { AdminCanvasFontUploadOutput } from '@kobato/api/contracts/admin/fonts'
+
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { copyFile, mkdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 
-export interface CanvasFontUploadResult {
-  slot: 'og' | 'calendar'
-  size: number
+export type CanvasFontUploadResult = AdminCanvasFontUploadOutput & {
   contentType: 'font/ttf' | 'font/otf'
   destination: string
 }
