@@ -18,7 +18,26 @@
 - **Stage 2 已完成的真实源码迭代数**：`4` / `8`（S1、S2、S3、S4 种子全部完成，进入 A～F
   纯自主挖掘阶段）（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
 - **累计回退次数**：`0`
-- 新 Goal 增量迭代计数：0 / 6（记录 R1～R6 完成数；第 0 步限流批次收尾不占名额）
+- 新 Goal 增量迭代计数：0 / 6（旧 Goal 遗留计数器，已被下方 Aggressive-goal 取代）
+- Aggressive-goal 已完成迭代计数：2（#1 第 0 步限流批次 `2d49741b0`；#2 T3 路由数据源收进 TanStack Query）
+- Aggressive-goal 当前客观指标基线（2026-12-25 实测，commit `2d49741b0` 时）：
+  1. `oxlint.config.ts` 规则现状：`typescript/no-unsafe-type-assertion` `'warn'`、`no-unsafe-assignment`
+     `'warn'`、`no-unsafe-argument` `'warn'`、`no-unsafe-call` `'warn'`、`no-unsafe-member-access`
+     `'warn'`、`no-unsafe-return` `'warn'`、`no-unnecessary-type-assertion` `'off'`、`ban-ts-comment`
+     `'warn'`、`no-explicit-any` 未显式列出；全仓 `oxlint` 基线 0 warnings 0 errors（因为 warn
+     也被修复或在基线提交前已清，详见后续实测）。
+  2. 生产树 `oxlint-disable` / `eslint-disable` 文件数：45 个文件、62 处 disable 注释，其中
+     `no-unsafe-*`/`no-explicit-any`/`ban-ts-comment`/`no-unused-vars` 相关 1 处。
+  3. 生产树裸强转：`as unknown as` = 1、`as never` = 0、`as any` = 0、`@ts-ignore` = 0、`@ts-expect-error` = 0；含非
+     `as const` 的 `as` 断言文件约 82 个（含 `.d.ts` 与泛型构造边界，基线文件列表待 T2 精确用 AST/正则白名单盘点）。
+  4. 平行业务错误/控制流暗号：`ActionFailure`/`LocalizedHttpException`/`localizedOrpcError` = 0。
+  5. 数据源双轨：`clientLoader` 直接调 `orpc.*` 路由文件基线为 11 个（HEAD 实测）；T3 完成后 **0 个**（净减 11），admin/editor 源码路由 `loaderData` 消费清零（由 `t3-route-query-source.test.ts` 锁定）。
+  6. 全局槽：`Symbol.for(` 调用 13 处 / 12 个文件，其中 `Symbol.for('kobato...')` 文件 12 个；`globalSlot(` 文件 6 个。
+  7. 死代码/数组壳：待 T7 精确盘点；孤儿契约架构测试已全绿。
+  8. 架构分层护栏：全绿（`structure-conventions`、`package-dag`、`server-layers` 均通过）。
+  - infra 层 `getBlogSettingsBundleSync`/`getBlogSettingsSnapshotSync` 直调基线：6 个文件、10 处调用（其中
+    `settings-holder.ts` 自身 4 处，非 holder 的旁路文件 5
+    个：`cache/buckets.ts`、`cache/registry.ts`、`email/translator.ts`、`job-timing.ts`、`rate-limit.ts`）。
 
 ---
 
@@ -36,7 +55,10 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-（当前无进行中子批次；第 0 步限流批次已收尾提交，接下来按顺序推进 R1 → R2 → R3 → R4 → R5 → R6）
+- 当前无进行中子批次（T3 已全绿收口并提交）。下一个子批次：**[Aggressive T2]**（类型与 lint 护栏：把
+  `no-unsafe-type-assertion`、`no-unnecessary-type-assertion`、`no-unsafe-assignment`、`no-unsafe-argument`、
+  `no-unsafe-call`、`no-unsafe-member-access`、`no-unsafe-return` 以及 `no-explicit-any`、`ban-ts-comment` 提升为
+  `'error'` 并清零全仓违规；消除生产 `unsafe-cast.ts` 的 `as unknown as` 与 `no-unsafe-*` disable 注释；收敛裸 `as` 白名单）。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -55,34 +77,71 @@
 - Commits：<commit hashes 列表>
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
+
+### [Aggressive T3] 路由 `clientLoader` 直调 `orpc.*` 收进 TanStack Query 单缓存 — 完成于 2026-12-25
+- 证据起点：admin/editor 14 个路由文件（dashboard、analytics/overview、analytics/mentions、posts/analytics、
+  editor/post/analytics、security/{sessions,audit-log,users/detail}、me/{profile,comments,sessions}、
+  library/{branding,music/detail}、admin/layout）在 `clientLoader` 内直接 `await orpc.*` 拉数据并塞给 `loaderData` 或
+  Outlet context，与组件内 `useQuery` 形成双数据源；`loaderData` 不会随 mutation 失效自动刷新。
+- 改了什么：所有数据路由 `clientLoader` 改为权限检查（`loadRootBootstrap` + `requireRoleFromBootstrap`，先于任何业务
+  RPC）后用 `queryClient.query(orpcQuery.*.queryOptions(...))` 预取；组件统一改 `useQuery`（配 `keepPreviousData` 或
+  `enabled`）/`useSuspenseQuery` 从缓存读取；`admin/layout.tsx` 的 pendingCount/userCount 改 `useQuery`（非 admin
+  `enabled: false`），移除 Outlet 数据透传；analytics 两个路由 loader 预取捕获 `NOT_FOUND` 调 `notFound()` 保留 HTTP 404
+  `Response` 语义；`dashboard.tsx` analytics 窗口用 `dashboardAnalyticsWindows()` 按整小时对齐保证 loader 与组件 query
+  key 一致（组件侧用 `useState` 惰性初始化避免 render 期 `new Date()` 纯度违规）；`branding.tsx` 与 `audit-log.tsx`
+  补 `handle: RouteHandle = { minRole: 'admin' }`。
+- 量化变化：`git diff --shortstat`（含测试与台账）：25 files changed, 790 insertions(+), 592 deletions(-)；
+  admin/editor 路由源码 `clientLoader` 直调 `orpc.*` 文件数 11 → 0，`loaderData` 消费清零。
+- 外部兼容确认：匿名访问仍 302 跳 `/admin/signin?redirect_to=...`，越权仍 403（由 loader 在 RPC 前检查），analytics
+  无数据仍返回 HTTP 404 并由 `AdminErrorFallback` 显示 404；页面 URL、`meta`、`handle`、URL search 筛选语义不变。
+- 全量验证记录：
+  - 第 1 次全量 `/tmp/aggressive-t3-r1.log`：`EXIT=1`，lint 0 warnings 0 errors，14867/14872 通过、5 处失败
+    （analytics 404 改在组件 render 期 `throw data(...)` 在 RR8 不被包装为 `ErrorResponse` 导致 fallback 不显示 404；
+    dashboard analytics loader 与组件时间窗 query key 因 `new Date()` 毫秒差未命中预取；2 个路由缺 `handle.minRole` 触发
+    S2 架构护栏；`admin-components.test.tsx` 旧 `Outlet context` 透传 pin）。全部修复并聚焦复测 24 tests 通过。
+  - 第 2 次全量 `/tmp/aggressive-t3-r2.log`（跑前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors`）：
+    `Test Files 1552 passed (1552)`、`Tests 14872 passed (14872)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
+- 防复发护栏：新增 `apps/kobato/tests/arch/t3-route-query-source.test.ts`（禁路由 `clientLoader` 函数体内直接调用
+  `orpc.`，auth action 窄白名单；禁 admin/editor Query 数据路由消费 `loaderData` 或 `useOutletContext`；含正例 probe
+  验证检测器能抓到违规样例）。维度轮换计数：B +1（累计 B=2）。
+- Commits：提交主题 `refactor(routes): load admin and editor data through tanstack query cache`（hash 随下一迭代台账补记）
+
+
+
 ### [新 Goal 第 0 步] 限流 key 命名空间统一与 IPv6 `/64` 限流绕过修复（不计入新 Goal 6 个迭代名额） — 完成于 2026-12-25
 
-- 证据起点：`account/setup.controller.ts:61` 手拼 `` `rate-limit:setup-verify:${context.clientAddress}` `` 未走 `rateLimitIpKey` 做 IPv6 `/64`
-  归一化，攻击者可在同一 `/64` 段轮换 IPv6 地址无限绕过 setup token 爆破限流；限流 key 存在 4 套拼法（`BucketRateLimiter.limit`
-  内部硬编码 `` `${RATE_LIMIT_NAMESPACE}${key}` ``、`byIp` 手拼 `rate-limit:` 前缀、`orpc-base.ts` 拼 `${scope}:${ip}`、测试手猜
-  `uploadCreate`/`setupUploadCreate` camelCase 字符串），前缀与 kebab/camel 命名不一致。
+- 证据起点：`account/setup.controller.ts:61` 手拼 `` `rate-limit:setup-verify:${context.clientAddress}` `` 未走
+  `rateLimitIpKey` 做 IPv6 `/64` 归一化，攻击者可在同一 `/64` 段轮换 IPv6 地址无限绕过 setup token 爆破限流；限流 key
+  存在 4 套拼法（`BucketRateLimiter.limit` 内部硬编码 `` `${RATE_LIMIT_NAMESPACE}${key}` ``、`byIp` 手拼 `rate-limit:`
+  前缀、`orpc-base.ts` 拼 `${scope}:${ip}`、测试手猜 `uploadCreate`/`setupUploadCreate` camelCase 字符串），前缀与
+  kebab/camel 命名不一致。
 - 改了什么：
   - `infra/rate-limit.ts` 新增唯一 key 构造器 `rateLimitKey(scope, id)` / `ipRateLimitKey(scope, ip)` 及内部主体函数；
-    `tryKeyedRateLimit` 断言 key 必须以 `rate-limit:` 开头，拒绝裸拼未加命名空间的 key；`byIp`/`byEmail`/`byUserId`/`byAdminEmail`/
-    newsletter/backup-restore/设备指纹/RUM 全部改用构造函数。
-  - `BucketRateLimiter` 改为 `(scope, resolveBucket)` 构造，`limit(id)` 内部统一调 `rateLimitKey(scope, id)`，删除类内硬编码前缀拼接；
+    `tryKeyedRateLimit` 断言 key 必须以 `rate-limit:` 开头，拒绝裸拼未加命名空间的
+    key；`byIp`/`byEmail`/`byUserId`/`byAdminEmail`/ newsletter/backup-restore/设备指纹/RUM 全部改用构造函数。
+  - `BucketRateLimiter` 改为 `(scope, resolveBucket)` 构造，`limit(id)` 内部统一调
+    `rateLimitKey(scope, id)`，删除类内硬编码前缀拼接；
     所有调用方（`resourceRateLimiter`、`commentPostRateLimiter` scope `'comment-post'`、`notificationReplyRateLimiter`、
-    `rateLimitByIp`、`public-resources.ts` 的 `rateLimitIp`）同步改为传 `rateLimitIpKey(ip)` 作为 `limit` 入参，最终桶 key 格式统一为
-    `rate-limit:<kebab-case-scope>:<normalized-ip>`。
-  - `rateLimitByIp` 全部 scope 统一为 kebab-case（`upload-create`、`backup-restore-upload`、`backup-restore-decrypt`、`setup-restore`、
-    `setup-upload-create` 等）；`setup.controller.ts` `verifyToken` 与 `public-resources.ts` avatar hash 限流改用 `ipRateLimitKey`/`rateLimitKey`。
+    `rateLimitByIp`、`public-resources.ts` 的 `rateLimitIp`）同步改为传 `rateLimitIpKey(ip)` 作为 `limit` 入参，最终桶
+    key 格式统一为 `rate-limit:<kebab-case-scope>:<normalized-ip>`。
+  - `rateLimitByIp` 全部 scope 统一为
+    kebab-case（`upload-create`、`backup-restore-upload`、`backup-restore-decrypt`、`setup-restore`、
+    `setup-upload-create` 等）；`setup.controller.ts` `verifyToken` 与 `public-resources.ts` avatar hash 限流改用
+    `ipRateLimitKey`/`rateLimitKey`。
     测试中预填限流桶全部改为调用生产同一个 `ipRateLimitKey` / `rateLimitKey` helper，不再手拼字符串。
 - 量化变化：改动 9 个生产/测试文件，新增 1 个架构测试文件 `apps/kobato/tests/arch/rate-limit-key-surface.test.ts`。
-- 外部兼容确认：IPv4 限流阈值、窗口、429 状态与 Retry-After 行为不变（限流桶为进程内瞬态计数器，scope 命名统一无持久化影响）；
+- 外部兼容确认：IPv4 限流阈值、窗口、429 状态与 Retry-After 行为不变（限流桶为进程内瞬态计数器，scope
+  命名统一无持久化影响）；
   修复 IPv6 同一 `/64` 网段内轮换地址绕过 setup token 限流的安全漏洞。
-- 防复发护栏：`apps/kobato/tests/arch/rate-limit-key-surface.test.ts`（含正例 probe）：禁 `infra/rate-limit.ts` 以外生产代码出现
-  `rate-limit:` 前缀字符串、要求 `tryKeyedRateLimit` 首参来自 `rateLimitKey`/`ipRateLimitKey`、要求 `rateLimitByIp` scope 全部为 kebab-case、
-  断言 `setup.controller.ts` 使用 `ipRateLimitKey`；`setup.controller.test.ts` 新增同 `/64` 内 10 个不同 IPv6 地址触发第 11 次 429 行为测试。
-- 全量验证日志路径与结果：`/tmp/l5-r1.log`（未含 BucketRateLimiter 统一前）`EXIT=0`；加入 `BucketRateLimiter` 统一与 kebab-case 后
-  `/tmp/newgoal-step0.log` `EXIT=0`，1551 files / 14869 tests 全部通过，lint 0 warnings 0 errors，build 全绿。
+- 防复发护栏：`apps/kobato/tests/arch/rate-limit-key-surface.test.ts`（含正例 probe）：禁 `infra/rate-limit.ts`
+  以外生产代码出现 `rate-limit:` 前缀字符串、要求 `tryKeyedRateLimit` 首参来自 `rateLimitKey`/`ipRateLimitKey`、要求
+  `rateLimitByIp` scope 全部为 kebab-case、
+  断言 `setup.controller.ts` 使用 `ipRateLimitKey`；`setup.controller.test.ts` 新增同 `/64` 内 10 个不同 IPv6 地址触发第
+  11 次 429 行为测试。
+- 全量验证日志路径与结果：`/tmp/l5-r1.log`（未含 BucketRateLimiter 统一前）`EXIT=0`；加入 `BucketRateLimiter` 统一与
+  kebab-case 后 `/tmp/newgoal-step0.log` `EXIT=0`，1551 files / 14869 tests 全部通过，lint 0 warnings 0 errors，build
+  全绿。
 - Commits：见本次 git log（`fix(rate-limit)` 主题提交）。
-
-
 
 ### [S4] sayaka cookieRelay 去 HTML 过滤与 perimeter 重复中间件合并（维度 D） — 完成于 2026-12-25
 

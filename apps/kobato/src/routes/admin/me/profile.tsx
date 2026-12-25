@@ -1,7 +1,8 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
-import { orpc } from '@kobato/sdk/browser/client'
-import { data } from 'react-router'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 
+import { queryClient } from '@/lib/query-client'
 import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { MyProfileView } from '@/ui/account/MyProfileView'
 
@@ -12,22 +13,21 @@ export const meta = titleMeta('meta.title.admin.profile')
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'visitor', { pathname: new URL(request.url).pathname })
-  const [profile, myCounts] = await Promise.all([orpc.account.profile(), orpc.account.comments.myCounts()])
-  return data({
-    user: profile.user,
-    counts: myCounts,
-    passkeyEnabled: profile.passkeyEnabled,
-    mailReady: profile.mailReady,
-  })
+  await Promise.all([
+    queryClient.query(orpcQuery.account.profile.queryOptions()),
+    queryClient.query(orpcQuery.account.comments.myCounts.queryOptions()),
+  ])
 }
 
-export default function WpAdminMyProfileRoute({ loaderData }: Route.ComponentProps) {
+export default function WpAdminMyProfileRoute() {
+  const { data: profile } = useSuspenseQuery(orpcQuery.account.profile.queryOptions())
+  const { data: counts } = useSuspenseQuery(orpcQuery.account.comments.myCounts.queryOptions())
   return (
     <MyProfileView
-      user={loaderData.user}
-      counts={loaderData.counts}
-      passkeyEnabled={loaderData.passkeyEnabled}
-      mailReady={loaderData.mailReady}
+      user={profile.user}
+      counts={counts}
+      passkeyEnabled={profile.passkeyEnabled}
+      mailReady={profile.mailReady}
     />
   )
 }

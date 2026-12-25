@@ -1,24 +1,19 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { projectAssetsForAdmin } from '@kobato/api/floor/settings/projection'
+import { useQuery } from '@tanstack/react-query'
 
-import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import type { RouteHandle } from '@/root'
+
+import { rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { BrandingView } from '@/ui/branding/BrandingView'
 
-import type { Route } from './+types/branding'
-
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await loadRootBootstrap()
-  requireRoleFromBootstrap(boot, 'admin', { pathname: new URL(request.url).pathname })
-  const bundle = boot.blogSettings
-  if (!bundle?.assets) {
-    return { branding: null }
-  }
-  const projected = projectAssetsForAdmin(bundle.assets)
-  return { branding: projected.branding }
-}
+export const handle: RouteHandle = { minRole: 'admin' }
 
 export const meta = titleMeta('meta.title.admin.branding')
 
-export default function WpAdminBrandingRoute({ loaderData }: Route.ComponentProps) {
-  return <BrandingView branding={loaderData.branding} />
+export default function WpAdminBrandingRoute() {
+  const { data: boot } = useQuery(rootBootstrapQueryOptions)
+  const bundle = boot?.blogSettings
+  const branding = bundle?.assets ? (projectAssetsForAdmin(bundle.assets).branding ?? null) : null
+  return <BrandingView branding={branding} />
 }

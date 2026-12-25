@@ -5,6 +5,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { adoptAnalyticsHandle, resetAnalyticsEngine } from '@kobato/server/bootstrap/analytics-lifecycle'
 import {
   clearAccessEvents,
@@ -14,9 +15,10 @@ import {
 } from '@kobato/server/tests/utils/analytics-db'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { authorSession } from '@kobato/server/tests/utils/session'
-import { unwrapLoaderData } from '@tests/utils/context'
 import { stubRouteRequestContext } from '@tests/utils/orpc-client-mock'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { queryClient } from '@/lib/query-client'
 
 vi.mock('@kobato/sdk/browser/client', async () => {
   const { createOrpcClientMockModule } = await import('@tests/utils/orpc-client-mock')
@@ -47,6 +49,7 @@ function parityArgs<TArgs>(route: (args: TArgs) => unknown, params: Record<strin
 }
 
 beforeEach(async () => {
+  queryClient.clear()
   await clearAllTables(db)
   await clearAccessEvents(analytics.handle)
 })
@@ -125,11 +128,15 @@ describe('post analytics route parity (real db + real analytics)', () => {
     await seedPostTag(postId, 'typescript')
     await seedViews(postId)
 
-    const adminData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await adminRoute.clientLoader(parityArgs(adminRoute.clientLoader, { postId: String(postId) })),
+    const input = { postId, search: new URL(request.url).searchParams.toString() }
+    await adminRoute.clientLoader(parityArgs(adminRoute.clientLoader, { postId: String(postId) }))
+    const adminData = queryClient.getQueryData<AdminPostAnalyticsData>(
+      orpcQuery.admin.posts.analytics.queryOptions({ input }).queryKey,
     )
-    const editorData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await editorRoute.clientLoader(parityArgs(editorRoute.clientLoader, { id: String(postId) })),
+    queryClient.clear()
+    await editorRoute.clientLoader(parityArgs(editorRoute.clientLoader, { id: String(postId) }))
+    const editorData = queryClient.getQueryData<AdminPostAnalyticsData>(
+      orpcQuery.admin.posts.analytics.queryOptions({ input }).queryKey,
     )
 
     expect(editorData).toEqual(adminData)
@@ -140,14 +147,21 @@ describe('post analytics route parity (real db + real analytics)', () => {
     await seedPostTag(postId, 'typescript')
     await seedViews(postId)
 
-    const adminData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await adminRoute.clientLoader(parityArgs(adminRoute.clientLoader, { postId: String(postId) })),
+    const input = { postId, search: new URL(request.url).searchParams.toString() }
+    await adminRoute.clientLoader(parityArgs(adminRoute.clientLoader, { postId: String(postId) }))
+    const adminData = queryClient.getQueryData<AdminPostAnalyticsData>(
+      orpcQuery.admin.posts.analytics.queryOptions({ input }).queryKey,
     )
-    const editorData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await editorRoute.clientLoader(parityArgs(editorRoute.clientLoader, { id: String(postId) })),
+    queryClient.clear()
+    await editorRoute.clientLoader(parityArgs(editorRoute.clientLoader, { id: String(postId) }))
+    const editorData = queryClient.getQueryData<AdminPostAnalyticsData>(
+      orpcQuery.admin.posts.analytics.queryOptions({ input }).queryKey,
     )
 
     for (const data of [adminData, editorData]) {
+      if (data === undefined) {
+        throw new Error('expected analytics data to be prefetched into query cache')
+      }
       expect(Object.keys(data).sort()).toEqual(['counters', 'initialMetrics', 'post'])
       expect(Object.keys(data.initialMetrics).sort()).toEqual(METRIC_GROUPS.map((g) => METRIC_GROUP_TABS[g][0]!).sort())
       expect(data.post.id).toBe(String(postId))

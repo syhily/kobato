@@ -123,8 +123,22 @@ describe('admin routes — Component SSR renders', () => {
   beforeEach(() => {
     testQueryClient.setQueryData(rootBootstrapQueryOptions.queryKey, {
       ...TEST_ROOT_BOOTSTRAP_STUB,
-      currentUser: { id: '1', name: 'Alice', email: 'alice@example.com', role: 'admin' },
+      currentUser: { ...CURRENT_USER, role: 'admin' },
     })
+    seedQueryData(orpcQuery.admin.comments.pendingCount.queryOptions().queryKey, { all: 0 })
+    seedQueryData(orpcQuery.admin.webmentions.pendingCount.queryOptions().queryKey, 0)
+    seedQueryData(orpcQuery.admin.users.count.queryOptions().queryKey, 1)
+    seedQueryData(orpcQuery.admin.analytics.overview.queryOptions({ input: { search: '' } }).queryKey, {
+      counters: { visits: 0, visitors: 0, referers: 0 },
+      initialMetrics: {},
+    })
+    seedQueryData(orpcQuery.admin.posts.analytics.queryOptions({ input: { postId: 7, search: '' } }).queryKey, {
+      post: { id: '7', title: 'Hello Post', slug: 'hello-post' },
+      counters: { visits: 0, visitors: 0, referers: 0 },
+      initialMetrics: {},
+    })
+    seedQueryData(orpcQuery.account.comments.searchMineEntities.queryOptions({ input: {} }).queryKey, { entities: [] })
+    seedQueryData(orpcQuery.admin.users.passkeyFlag.queryOptions().queryKey, false)
   })
 
   describe('analytics', () => {
@@ -137,17 +151,7 @@ describe('admin routes — Component SSR renders', () => {
     })
 
     it('analytics/overview renders the counters and chart tabs chrome', () => {
-      const html = stableHtml(
-        renderInRouter(
-          <AnalyticsOverviewRoute
-            loaderData={{
-              counters: unsafeCast<Record<string, unknown>>({}),
-              initialMetrics: {},
-            }}
-          />,
-          '/admin/analytics',
-        ),
-      )
+      const html = stableHtml(renderInRouter(<AnalyticsOverviewRoute />, '/admin/analytics'))
       expect(html).toContain('趋势')
       expect(html).toContain('每周趋势')
     })
@@ -171,16 +175,7 @@ describe('admin routes — Component SSR renders', () => {
 
     it('posts/analytics renders the post title and chart tabs', () => {
       const html = stableHtml(
-        renderInRouter(
-          <PostsAnalyticsRoute
-            loaderData={{
-              post: { id: '7', title: 'Hello Post', slug: 'hello-post' },
-              counters: unsafeCast<Record<string, unknown>>({}),
-              initialMetrics: {},
-            }}
-          />,
-          '/admin/posts/7/analytics',
-        ),
+        renderInRouter(<PostsAnalyticsRoute params={{ postId: '7' }} />, '/admin/posts/7/analytics'),
       )
       expect(html).toContain('文章分析')
       expect(html).toContain('Hello Post')
@@ -190,11 +185,7 @@ describe('admin routes — Component SSR renders', () => {
 
   describe('me', () => {
     it('me/comments renders the MyCommentsView chrome', () => {
-      const html = stableHtml(
-        renderInRouterWithOutlet(<MyCommentsRoute loaderData={{ entityOptions: [] }} />, '/admin/me/comments', {
-          currentUser: CURRENT_USER,
-        }),
-      )
+      const html = stableHtml(renderInRouter(<MyCommentsRoute />, '/admin/me/comments'))
       expect(html).toContain('我的评论')
       expect(html).toContain('条评论')
     })
@@ -202,9 +193,7 @@ describe('admin routes — Component SSR renders', () => {
 
   describe('library', () => {
     it('library/branding renders the BrandingView chrome', () => {
-      const html = stableHtml(
-        renderInRouter(<BrandingRoute loaderData={{ branding: null }} />, '/admin/library/branding'),
-      )
+      const html = stableHtml(renderInRouter(<BrandingRoute />, '/admin/library/branding'))
       expect(html).toContain('品牌素材')
       expect(html).toContain('Favicon 套件')
     })
@@ -324,11 +313,9 @@ describe('admin routes — Component SSR renders', () => {
         { comments: [] },
       )
       const html = stableHtml(
-        renderInRouterWithOutlet(
-          <UsersDetailRoute loaderData={{ passkeyEnabled: false }} params={{ id: '42' }} />,
-          '/admin/security/users/42',
-          { currentUser: CURRENT_USER },
-        ),
+        renderInRouterWithOutlet(<UsersDetailRoute params={{ id: '42' }} />, '/admin/security/users/42', {
+          currentUser: CURRENT_USER,
+        }),
       )
       expect(html).toContain('用户详情')
       expect(html).toContain('Bob')
@@ -339,19 +326,15 @@ describe('admin routes — Component SSR renders', () => {
 
   describe('admin layout', () => {
     it('layout renders the AdminShell with the current user name and site title', () => {
-      const html = stableHtml(
-        renderInRouter(
-          <AdminLayoutRoute
-            loaderData={{
-              currentUser: CURRENT_USER,
-              siteTitle: '测试站点',
-              pendingCommentCount: 0,
-              userCount: 1,
-            }}
-          />,
-          '/admin',
-        ),
-      )
+      testQueryClient.setQueryData(rootBootstrapQueryOptions.queryKey, {
+        ...TEST_ROOT_BOOTSTRAP_STUB,
+        currentUser: { ...CURRENT_USER, role: 'admin' },
+        blogSettings: {
+          ...TEST_BLOG_SETTINGS_BUNDLE,
+          siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, title: '测试站点' },
+        },
+      })
+      const html = stableHtml(renderInRouter(<AdminLayoutRoute />, '/admin'))
       expect(html).toContain('Alice')
       expect(html).toContain('测试站点')
     })

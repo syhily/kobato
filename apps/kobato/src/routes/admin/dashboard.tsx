@@ -1,12 +1,14 @@
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { computeDateRange } from '@kobato/api/floor/utils/date-range'
-import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
+import { useQuery } from '@tanstack/react-query'
 import { Suspense, use, useState } from 'react'
 import { browser } from 'react-dom'
 
-import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import { queryClient } from '@/lib/query-client'
+import { loadRootBootstrap, requireRoleFromBootstrap, rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { BodyProjectionCard } from '@/ui/dashboard/BodyProjectionCard'
 import { pickEmptyStateLineId } from '@/ui/dashboard/empty-state-lines'
 import { PendingModerationPanel } from '@/ui/dashboard/PendingModerationPanel'
@@ -23,46 +25,51 @@ export const meta = titleMeta('meta.title.admin.dashboard')
 
 const PENDING_PAGE_SIZE = 3
 
+function dashboardAnalyticsWindows() {
+  const now = new Date()
+  const hourStartMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()).getTime()
+  const hourEndMs = hourStartMs + 60 * 60 * 1000
+  return {
+    dayRange: {
+      startAt: String(Math.floor(hourStartMs / 1000) - 24 * 60 * 60),
+      endAt: String(Math.floor(hourEndMs / 1000)),
+    },
+    weekRange: computeDateRange('last-7d', new Date(hourEndMs)),
+  }
+}
+
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'author', { pathname: new URL(request.url).pathname })
-  const user = boot.currentUser
-  const admin = user?.role === 'admin'
+  const admin = boot.currentUser?.role === 'admin'
 
-  const now = new Date()
-  const nowSec = Math.floor(now.getTime() / 1000)
-  const dayRange = { startAt: nowSec - 24 * 60 * 60, endAt: nowSec }
-  const weekRange = computeDateRange('last-7d', now)
-  const [pendingModeration, visitSummary, weeklyTrend, mySummary, myCommentCounts] = await Promise.all([
+  const { dayRange, weekRange } = dashboardAnalyticsWindows()
+
+  await Promise.all([
     admin
-      ? orpc.admin.comments.listPendingDashboard({ kind: 'all', offset: 0, limit: PENDING_PAGE_SIZE })
-      : Promise.resolve(null),
+      ? queryClient.query(
+          orpcQuery.admin.comments.listPendingDashboard.queryOptions({
+            input: { kind: 'all', offset: 0, limit: PENDING_PAGE_SIZE },
+          }),
+        )
+      : Promise.resolve(),
     admin
-      ? orpc.admin.analytics.counters({ startAt: String(dayRange.startAt), endAt: String(dayRange.endAt) })
-      : Promise.resolve(null),
+      ? queryClient.query(
+          orpcQuery.admin.analytics.counters.queryOptions({
+            input: { startAt: dayRange.startAt, endAt: dayRange.endAt },
+          }),
+        )
+      : Promise.resolve(),
     admin
-      ? orpc.admin.analytics.views({ startAt: String(weekRange.startAt), endAt: String(weekRange.endAt) })
-      : Promise.resolve(null),
-    orpc.admin.posts.mySummary(),
-    orpc.account.comments.myCounts(),
+      ? queryClient.query(
+          orpcQuery.admin.analytics.views.queryOptions({
+            input: { startAt: String(weekRange.startAt), endAt: String(weekRange.endAt) },
+          }),
+        )
+      : Promise.resolve(),
+    queryClient.query(orpcQuery.admin.posts.mySummary.queryOptions()),
+    queryClient.query(orpcQuery.account.comments.myCounts.queryOptions()),
   ])
-
-  return {
-    name: user?.name ?? '',
-    role: user?.role ?? 'visitor',
-    pendingModeration,
-    visitSummary,
-    weeklyTrend,
-    emptyStateLineId: pickEmptyStateLineId(),
-    stats: {
-      draftCount: mySummary.draftCount,
-      publishedCount: mySummary.publishedCount,
-      myCommentsTotal: myCommentCounts.total,
-      myCommentsPending: myCommentCounts.pending,
-    },
-    recentDrafts: mySummary.recentDrafts,
-    recentPublished: mySummary.recentPublished,
-  }
 }
 
 function greetingForHour(hour: number, t: I18nValue['t']): string {
@@ -88,20 +95,44 @@ function Greeting({ name }: { name: string }) {
   return <>{t('admin.dashboard.greeting.line', { greeting: greetingForHour(hour, t), name })}</>
 }
 
-export default function DashboardRoute({ loaderData }: Route.ComponentProps) {
+export default function DashboardRoute() {
   const { t } = useI18n()
-  const {
-    name,
-    role,
-    pendingModeration,
-    visitSummary,
-    weeklyTrend,
-    emptyStateLineId,
-    stats,
-    recentDrafts,
-    recentPublished,
-  } = loaderData
+  const { data: boot } = useQuery(rootBootstrapQueryOptions)
+  const name = boot?.currentUser?.name ?? ''
+  const role = boot?.currentUser?.role ?? 'visitor'
   const isAdmin = role === 'admin'
+  const [{ dayRange, weekRange }] = useState(dashboardAnalyticsWindows)
+
+  const { data: pendingModeration = null } = useQuery({
+    ...orpcQuery.admin.comments.listPendingDashboard.queryOptions({
+      input: { kind: 'all', offset: 0, limit: PENDING_PAGE_SIZE },
+    }),
+    enabled: isAdmin,
+  })
+  const { data: visitSummary = null } = useQuery({
+    ...orpcQuery.admin.analytics.counters.queryOptions({
+      input: { startAt: dayRange.startAt, endAt: dayRange.endAt },
+    }),
+    enabled: isAdmin,
+  })
+  const { data: weeklyTrend = null } = useQuery({
+    ...orpcQuery.admin.analytics.views.queryOptions({
+      input: { startAt: String(weekRange.startAt), endAt: String(weekRange.endAt) },
+    }),
+    enabled: isAdmin,
+  })
+  const { data: mySummary } = useQuery(orpcQuery.admin.posts.mySummary.queryOptions())
+  const { data: myCommentCounts } = useQuery(orpcQuery.account.comments.myCounts.queryOptions())
+
+  const emptyStateLineId = pickEmptyStateLineId()
+  const stats = {
+    draftCount: mySummary?.draftCount ?? 0,
+    publishedCount: mySummary?.publishedCount ?? 0,
+    myCommentsTotal: myCommentCounts?.total ?? 0,
+    myCommentsPending: myCommentCounts?.pending ?? 0,
+  }
+  const recentDrafts = mySummary?.recentDrafts ?? []
+  const recentPublished = mySummary?.recentPublished ?? []
 
   return (
     <div className="flex flex-col gap-6">

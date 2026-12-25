@@ -1,57 +1,62 @@
-import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { orpc } from '@kobato/sdk/browser/client'
-import { data, Outlet } from 'react-router'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useQuery } from '@tanstack/react-query'
+import { Outlet } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
-import { loadRootBootstrap } from '@/lib/root-bootstrap'
+import { queryClient } from '@/lib/query-client'
+import { loadRootBootstrap, rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
 import { AdminShell } from '@/ui/shell/AdminShell'
 import { RouteRoleBoundary } from '@/ui/shell/RouteRoleBoundary'
-
-import type { Route } from './+types/layout'
-
 import '@/styles/admin.css'
 
 export const handle: RouteHandle = { postFonts: true, minRole: 'visitor' }
 
 export async function clientLoader() {
   const boot = await loadRootBootstrap()
-  const user = boot.currentUser ?? undefined
-  const role = user?.role ?? null
-
-  const [pendingComments, pendingWebmentions, userCount] = hasAtLeast(role, 'admin')
-    ? await Promise.all([
-        orpc.admin.comments.pendingCount(),
-        orpc.admin.webmentions.pendingCount(),
-        orpc.admin.users.count(),
-      ])
-    : ([{ all: 0 }, 0, 0] as const)
-  return data({
-    currentUser: {
-      id: user?.id ?? '',
-      name: user?.name ?? '',
-      email: user?.email ?? '',
-      role: user?.role ?? null,
-    },
-    siteTitle: boot.blogSettings?.siteIdentity?.title ?? '',
-    pendingCommentCount: pendingComments.all,
-    pendingWebmentionCount: pendingWebmentions,
-    userCount,
-  })
+  const isAdmin = boot.currentUser?.role === 'admin'
+  if (isAdmin) {
+    await Promise.all([
+      queryClient.query(orpcQuery.admin.comments.pendingCount.queryOptions()),
+      queryClient.query(orpcQuery.admin.webmentions.pendingCount.queryOptions()),
+      queryClient.query(orpcQuery.admin.users.count.queryOptions()),
+    ])
+  }
 }
 
 export { AdminErrorFallback as ErrorBoundary }
 
-export default function WpAdminLayoutRoute({ loaderData }: Route.ComponentProps) {
+export default function WpAdminLayoutRoute() {
+  const { data: boot } = useQuery(rootBootstrapQueryOptions)
+  const currentUser = boot?.currentUser ?? null
+  const isAdmin = currentUser?.role === 'admin'
+  const user = {
+    id: currentUser?.id ?? '',
+    name: currentUser?.name ?? '',
+    email: currentUser?.email ?? '',
+    role: currentUser?.role ?? null,
+  }
+  const { data: pendingComments } = useQuery({
+    ...orpcQuery.admin.comments.pendingCount.queryOptions(),
+    enabled: isAdmin,
+  })
+  const { data: pendingWebmentionCount } = useQuery({
+    ...orpcQuery.admin.webmentions.pendingCount.queryOptions(),
+    enabled: isAdmin,
+  })
+  const { data: userCount } = useQuery({
+    ...orpcQuery.admin.users.count.queryOptions(),
+    enabled: isAdmin,
+  })
   return (
     <>
       <AdminShell
-        currentUser={loaderData.currentUser}
-        siteTitle={loaderData.siteTitle}
-        pendingCommentCount={loaderData.pendingCommentCount}
-        pendingWebmentionCount={loaderData.pendingWebmentionCount}
-        userCount={loaderData.userCount}
+        currentUser={user}
+        siteTitle={boot?.blogSettings?.siteIdentity?.title ?? ''}
+        pendingCommentCount={pendingComments?.all ?? 0}
+        pendingWebmentionCount={pendingWebmentionCount ?? 0}
+        userCount={userCount ?? 0}
       >
         <RouteRoleBoundary fallbackMinRole="visitor">
           <Outlet />

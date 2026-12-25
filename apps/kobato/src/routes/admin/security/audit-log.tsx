@@ -1,21 +1,17 @@
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
+import { useQuery } from '@tanstack/react-query'
 
-import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
+import type { RouteHandle } from '@/root'
+
+import { rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 
-import type { Route } from './+types/audit-log'
-
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const boot = await loadRootBootstrap()
-  requireRoleFromBootstrap(boot, 'admin', { pathname: new URL(request.url).pathname })
-  const bundle = boot.blogSettings
-  return {
-    retentionDays: bundle?.limits?.auditLogDbRetentionDays ?? 30,
-  }
-}
+export const handle: RouteHandle = { minRole: 'admin' }
 
 export const meta = titleMeta('meta.title.admin.auditLog')
 
-export default function AuditLogPage({ loaderData }: Route.ComponentProps) {
-  return <AuditLogView retentionDays={loaderData.retentionDays} />
+export default function AuditLogPage() {
+  const { data: boot } = useQuery(rootBootstrapQueryOptions)
+  const retentionDays = boot?.blogSettings?.limits?.auditLogDbRetentionDays ?? 30
+  return <AuditLogView retentionDays={retentionDays} />
 }

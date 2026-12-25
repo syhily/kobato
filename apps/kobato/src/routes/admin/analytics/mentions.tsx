@@ -1,8 +1,11 @@
 import { formatNumber } from '@kobato/api/floor/settings/format'
-import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Card, CardContent } from '@kobato/sdk/document/ui/card'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 
+import { queryClient } from '@/lib/query-client'
 import { loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { DateRangePicker } from '@/ui/analytics/DateRangePicker'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
@@ -13,12 +16,19 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'admin', { pathname: new URL(request.url).pathname })
   const url = new URL(request.url)
-  return orpc.admin.analytics.mentions({ search: url.searchParams.toString() })
+  await queryClient.query(
+    orpcQuery.admin.analytics.mentions.queryOptions({ input: { search: url.searchParams.toString() } }),
+  )
 }
 
-export default function MentionsPage({ loaderData }: Route.ComponentProps) {
+export default function MentionsPage() {
   const { locale, t } = useI18n()
-  const { referers } = loaderData
+  const [searchParams] = useSearchParams()
+  const { data } = useQuery({
+    ...orpcQuery.admin.analytics.mentions.queryOptions({ input: { search: searchParams.toString() } }),
+    placeholderData: keepPreviousData,
+  })
+  const referers = data?.referers ?? []
   const state = useAnalyticsState()
 
   return (

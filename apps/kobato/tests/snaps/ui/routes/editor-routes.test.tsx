@@ -1,9 +1,10 @@
+import { adminPostDto } from '@kobato/api/contracts/admin/posts'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderInRouter, stableHtml } from '@tests/utils/render'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { renderInRouter, stableHtml, testQueryClient } from '@tests/utils/render'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -24,10 +25,6 @@ const PostEditRoute = asRoute(PostEditRouteRaw)
 const PostNewRoute = asRoute(PostNewRouteRaw)
 
 const CURRENT_USER = { id: '1', name: 'Alice', email: 'alice@example.com' }
-
-const testQueryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
-})
 
 describe('editor routes — Component SSR renders', () => {
   it('editor/layout renders its outlet children through RouteRoleBoundary for an author in query cache', () => {
@@ -61,19 +58,46 @@ describe('editor routes — Component SSR renders', () => {
     expect(html).toContain('editor-child')
   })
 
-  it('editor/post/analytics renders the post analytics chrome with title and back link', () => {
-    const html = stableHtml(
-      renderInRouter(
-        <PostAnalyticsRoute
-          loaderData={{
-            post: { id: '7', title: 'Editor Post', slug: 'editor-post' },
-            counters: unsafeCast<Record<string, unknown>>({}),
-            initialMetrics: {},
-          }}
-        />,
-        '/editor/post/7/analytics',
-      ),
+  it('editor/post/analytics renders the post analytics chrome with title and back link from query cache', () => {
+    testQueryClient.clear()
+    testQueryClient.setQueryData(
+      orpcQuery.admin.posts.analytics.queryOptions({ input: { postId: 7, search: '' } }).queryKey,
+      {
+        post: adminPostDto.parse({
+          id: '7',
+          slug: 'editor-post',
+          title: 'Editor Post',
+          summary: '',
+          cover: '',
+          og: null,
+          published: true,
+          commentsEnabled: true,
+          webmentionsEnabled: true,
+          contentLanguage: null,
+          categoryId: null,
+          showToc: true,
+          showUpdated: false,
+          visible: true,
+          publishedAt: '2024-01-01T00:00:00.000Z',
+          publishedRevisionId: '1',
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-02T00:00:00.000Z',
+          deletedAt: null,
+          category: 'general',
+          tags: [],
+          alias: [],
+          authorId: null,
+          authorName: null,
+          pinnedAt: null,
+          firstPublishedAt: null,
+          commentCount: 0,
+          commentPublicId: '',
+        }),
+        counters: { visits: 0, visitors: 0, referers: 0 },
+        initialMetrics: {},
+      },
     )
+    const html = stableHtml(renderInRouter(<PostAnalyticsRoute params={{ id: '7' }} />, '/editor/post/7/analytics'))
     expect(html).toContain('文章分析')
     expect(html).toContain('Editor Post')
     expect(html).toContain('返回编辑器')

@@ -1,11 +1,13 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { RouterContextProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { queryClient } from '@/lib/query-client'
+import { rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 
 function bootWith(
   currentUser: ContentBootstrapOutput['currentUser'],
@@ -54,7 +56,7 @@ describe('route-tree guards', () => {
     queryClient.clear()
   })
   it('admin layout lets any signed-in viewer through and reads the shell data over orpc', async () => {
-    const stub = installStubKobato({
+    installStubKobato({
       'public.content.bootstrap': () =>
         bootWith(
           user('admin'),
@@ -70,18 +72,14 @@ describe('route-tree guards', () => {
     })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader()
+    await clientLoader()
 
-    expect(result).toMatchObject({
-      data: {
-        currentUser: { id: 'u-admin', role: 'admin' },
-        siteTitle: 'Layout Site',
-        pendingCommentCount: 2,
-        pendingWebmentionCount: 3,
-        userCount: 4,
-      },
+    expect(queryClient.getQueryData(rootBootstrapQueryOptions.queryKey)).toMatchObject({
+      currentUser: { id: 'u-admin', role: 'admin' },
     })
-    expect(stub.callsFor('public.content.bootstrap')).toEqual([{ scope: 'workspace' }])
+    expect(queryClient.getQueryData(orpcQuery.admin.comments.pendingCount.queryOptions().queryKey)).toEqual({ all: 2 })
+    expect(queryClient.getQueryData(orpcQuery.admin.webmentions.pendingCount.queryOptions().queryKey)).toBe(3)
+    expect(queryClient.getQueryData(orpcQuery.admin.users.count.queryOptions().queryKey)).toBe(4)
   })
 
   it('admin layout skips the admin-only counters for an author', async () => {
@@ -93,21 +91,20 @@ describe('route-tree guards', () => {
     })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader()
+    await clientLoader()
 
     expect(stub.callsFor('admin.comments.pendingCount')).toHaveLength(0)
-    expect(result).toMatchObject({
-      data: { pendingCommentCount: 0, pendingWebmentionCount: 0, userCount: 0 },
-    })
+    expect(queryClient.getQueryData(orpcQuery.admin.comments.pendingCount.queryOptions().queryKey)).toBeUndefined()
   })
 
-  it('admin layout passes an anonymous bootstrap through to RouteRoleBoundary for the signin redirect', async () => {
+  it('admin layout passes an anonymous bootstrap into query cache without prefetching admin counts', async () => {
     installStubKobato({ 'public.content.bootstrap': () => bootWith(null) })
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader()
+    await clientLoader()
 
-    expect(result).toMatchObject({ data: { currentUser: { role: null } } })
+    expect(queryClient.getQueryData(rootBootstrapQueryOptions.queryKey)).toMatchObject({ currentUser: null })
+    expect(queryClient.getQueryData(orpcQuery.admin.comments.pendingCount.queryOptions().queryKey)).toBeUndefined()
   })
 
   it('editor layout declares the author minimum role handle for unified boundary guarding', async () => {

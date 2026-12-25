@@ -6,10 +6,9 @@ import { MusicDetailView } from '@/ui/music/MusicDetailView'
 
 import type { Route } from './+types/detail'
 
-export async function clientLoader({ request, params }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const boot = await loadRootBootstrap()
   requireRoleFromBootstrap(boot, 'author', { pathname: new URL(request.url).pathname })
-  return { id: params.id }
 }
 
 export const meta = titleMeta('meta.title.admin.musicDetail')
