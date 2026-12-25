@@ -9,8 +9,9 @@ import type { SerializedHtmlNode } from '@kobato/document/nodes/HtmlNode'
 import type { SerializedImageNode } from '@kobato/document/nodes/ImageNode'
 import type { SerializedToggleNode } from '@kobato/document/nodes/ToggleNode'
 import type { SerializedVideoNode } from '@kobato/document/nodes/VideoNode'
-import type { LexicalNode, SerializedEditorState } from 'lexical'
+import type { SerializedEditorState } from 'lexical'
 
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/document/markdown/round-trip'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
@@ -19,6 +20,9 @@ import { getHostCardNodes } from '@kobato/inkling/nodes/cards/host-card-nodes'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot } from 'lexical'
 import { describe, expect, it } from 'vitest'
+import z from 'zod'
+
+const hostFenceSchema = z.object({ src: verbatimStringSchema })
 
 function inklingCard(card: string, data: Record<string, unknown>) {
   return '```inkling:' + card + '\n' + JSON.stringify(data) + '\n```'
@@ -224,8 +228,8 @@ describe('Markdown round-trip for host cards', function () {
     toolbarLabel: 'music-player',
     render: () => null,
     markdownFence: {
+      schema: hostFenceSchema,
       getData: (node) => ({ src: testFixture<{ src: string }>(node).src }),
-      createNode: (data): LexicalNode => new musicPlayer.node({ src: data.src }),
     },
   })
 
@@ -300,7 +304,9 @@ describe('Malformed card fence payloads', function () {
   it('throws a descriptive TypeError naming the card and field when the fence body is an array', function () {
     const markdown = '```inkling:html\n[]\n```'
     expect(() => markdownToLexicalState(markdown)).toThrow(TypeError)
-    expect(() => markdownToLexicalState(markdown)).toThrow("card markdown transformer: expected 'html.html'")
+    expect(() => markdownToLexicalState(markdown)).toThrow(
+      "card markdown transformer: expected 'html' fence body to be a JSON object, got an array",
+    )
   })
 
   it('still imports a valid JSON object fence body', function () {

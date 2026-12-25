@@ -1,5 +1,13 @@
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { BaseFileNode, fileTransientProps } from '@kobato/document/nodes/base/nodes/file/FileNode'
 import { checkedCardDeclaration, type CardDeclaration } from '@kobato/document/nodes/cards/card-declaration'
+import z from 'zod'
+
+const fileFenceDataSchema = z.object({
+  src: verbatimStringSchema,
+  fileName: verbatimStringSchema,
+  fileCaption: verbatimStringSchema,
+})
 
 export const fileDeclaration = checkedCardDeclaration({
   nodeType: 'file',
@@ -23,5 +31,11 @@ export const fileDeclaration = checkedCardDeclaration({
   insert: {},
   uploadType: 'file',
   toolbarLabel: 'file-upload',
-  markdown: { kind: 'fence' },
+  markdown: {
+    kind: 'fence',
+    schema: fileFenceDataSchema,
+    getData(node: InstanceType<typeof BaseFileNode>) {
+      return { src: node.src, fileName: node.fileName, fileCaption: node.fileCaption }
+    },
+  },
 } satisfies CardDeclaration<'file', typeof BaseFileNode, typeof fileTransientProps, readonly []>)

@@ -1,10 +1,10 @@
 import type {
   CardDeclaration,
+  CardFenceMarkdownSpec,
   CardIconId,
   CardMenuCommand,
   CardMenuEntrySpec,
 } from '@kobato/document/nodes/cards/card-declaration'
-import type { CardFencePayload } from '@kobato/document/nodes/cards/card-markdown-transformers'
 import type { AnyLexicalCommand, LexicalEditor, LexicalNode, NodeKey } from 'lexical'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 
@@ -40,7 +40,7 @@ export interface HostCardSpec<NodeType extends string = string, TNode extends Le
   IndicatorIcon?: ComponentType<SVGProps<SVGSVGElement>>
   menu?: readonly HostCardMenuEntrySpec[]
   dragIcon?: CardIconId | ComponentType<SVGProps<SVGSVGElement>>
-  markdownFence?: CardFencePayload
+  markdownFence?: Omit<CardFenceMarkdownSpec, 'kind'>
 }
 export interface HostCardRecord {
   nodeType: string

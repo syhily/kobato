@@ -159,4 +159,30 @@ describe('card markdown transformer field vocabulary', function () {
       })
     })
   })
+
+  it('enforces each fence declaration Zod schema on import instead of trusting raw JSON keys', function () {
+    for (const card of cardsWithTransformers) {
+      const markdown = 'markdown' in card ? card.markdown : undefined
+      if (markdown?.kind !== 'fence') {
+        continue
+      }
+      const transformer = testFixture<MultilineElementTransformer>(card.markdownTransformer)
+      const { editor } = createEditorWithNode(testFixture<WrapperClass>(testFixture<WrapperClass>(card.node)))
+      expect(() => {
+        editor.update(
+          () => {
+            transformer.replace(
+              $getRoot(),
+              [],
+              testFixture<RegExpMatchArray>([]),
+              testFixture<RegExpMatchArray>([]),
+              ['{"unexpected": true}'],
+              false,
+            )
+          },
+          { discrete: true },
+        )
+      }).toThrow(TypeError)
+    }
+  })
 })

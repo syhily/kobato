@@ -8,6 +8,7 @@ import type { CardImportSpec } from '@kobato/document/nodes/base/import-spec'
 import type { CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 import type { Klass, LexicalNode } from 'lexical'
+import type z from 'zod'
 
 export type CardBaseNodeClass = Klass<LexicalNode> & {
   getPropertyDefaults(): Record<string, unknown>
@@ -107,7 +108,13 @@ export interface CardMenuEntrySpec<Dataset extends Record<string, unknown> = Rec
 
 export type CardUploadType = keyof NonNullable<FileUploader['fileTypes']>
 
-type CardMarkdownSpec = { kind: 'fence' } | { kind: 'exempt' }
+export interface CardFenceMarkdownSpec<TNode = LexicalNode> {
+  kind: 'fence'
+  schema: z.ZodType<Record<string, unknown>>
+  getData(node: TNode): Record<string, unknown>
+}
+
+type CardMarkdownSpec<TNode = LexicalNode> = CardFenceMarkdownSpec<TNode> | { kind: 'exempt' }
 
 export interface CardDeclaration<
   NodeType extends string = string,
@@ -130,7 +137,7 @@ export interface CardDeclaration<
   uploadType?: CardUploadType
 
   toolbarLabel: string
-  markdown?: CardMarkdownSpec
+  markdown?: CardMarkdownSpec<InstanceType<Base>>
 }
 
 export type AnyCardDeclaration = Omit<CardDeclaration, 'menu'> & {
@@ -201,6 +208,7 @@ type CardDeclarationMenuCheck<D> = D extends { menu?: infer Menu }
     ? { menu?: CardMenuEntryCheck<Menu, CardDeclarationMenuDataset<D>> }
     : unknown
   : unknown
+
 export function checkedCardDeclaration<const D extends { baseNode: CardBaseNodeClass }>(
   declaration: D & CardDeclarationMenuCheck<D>,
 ): D {
