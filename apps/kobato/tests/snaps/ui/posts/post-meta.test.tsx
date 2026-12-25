@@ -308,6 +308,23 @@ describe('snapshot: EditorMetaPanel (aside)', () => {
     expect(html).not.toContain('历史版本')
     expect(html).not.toContain('删除文章')
   })
+
+  it('keeps the delete and restore panels wired to group-hover/delete interactions', () => {
+    for (const deletedAt of [null, '2024-03-01T00:00:00.000Z']) {
+      const post = makeAdminPost({ deletedAt })
+      const html = renderMetaPanel({
+        id: post.id,
+        slug: post.slug,
+        title: post.title,
+        deletedAt: post.deletedAt,
+      })
+      const panelTag = /<div[^>]*group\/delete[^>]*>/.exec(html)?.[0] ?? ''
+      expect(panelTag).not.toBe('')
+      expect(panelTag).toContain('hover:bg-destructive')
+      const buttonTag = /<button[^>]*group-hover\/delete:text-white[^>]*>/.exec(html)?.[0] ?? ''
+      expect(buttonTag).not.toBe('')
+    }
+  })
 })
 
 describe('snapshot: EditorMetaPanel (sheet)', () => {

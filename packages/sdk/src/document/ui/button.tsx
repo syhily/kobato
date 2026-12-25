@@ -19,6 +19,7 @@ const buttonVariants = cva(
         destructive: 'bg-destructive text-white hover:bg-destructive/90',
         'destructive-soft': 'bg-destructive/10 text-destructive hover:bg-destructive hover:text-white',
         'destructive-ghost': 'text-muted-foreground hover:bg-destructive/10 hover:text-destructive',
+        'destructive-row': 'text-destructive group-hover/delete:text-white hover:bg-transparent hover:text-white',
       },
       size: {
         xs: 'h-7 gap-1.5 rounded-md px-2.5 text-xs',

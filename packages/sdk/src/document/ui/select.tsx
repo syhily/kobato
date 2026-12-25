@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { cn } from '@kobato/sdk/document/cn'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 
 function Select<Value>(props: ComponentProps<typeof BaseSelect.Root<Value>>) {
@@ -16,22 +17,38 @@ function SelectValue({ ...props }: ComponentProps<typeof BaseSelect.Value>) {
   return <BaseSelect.Value data-slot="select-value" {...props} />
 }
 
-interface SelectTriggerProps extends ComponentProps<typeof BaseSelect.Trigger> {
+const selectTriggerVariants = cva(
+  'flex w-fit items-center justify-between gap-2 rounded-md border border-input px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-interactive outline-none focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-ring data-popup-open:shadow-focus *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 *:data-[slot=select-value]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
+  {
+    variants: {
+      size: {
+        sm: 'h-9',
+        default: 'h-10',
+        lg: 'h-11',
+      },
+      variant: {
+        default: 'bg-transparent',
+        outline: 'bg-background font-medium hover:bg-accent hover:text-accent-foreground',
+      },
+    },
+    defaultVariants: {
+      size: 'default',
+      variant: 'default',
+    },
+  },
+)
+
+interface SelectTriggerProps
+  extends Omit<ComponentProps<typeof BaseSelect.Trigger>, 'size'>, VariantProps<typeof selectTriggerVariants> {
   size?: 'sm' | 'default' | 'lg'
 }
 
-function SelectTrigger({ className, size = 'default', children, ...props }: SelectTriggerProps) {
+function SelectTrigger({ className, size = 'default', variant, children, ...props }: SelectTriggerProps) {
   return (
     <BaseSelect.Trigger
       data-slot="select-trigger"
       data-size={size}
-      className={cn(
-        'flex w-fit items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-interactive outline-none focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-ring data-popup-open:shadow-focus *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 *:data-[slot=select-value]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
-        size === 'sm' && 'h-9',
-        size === 'default' && 'h-10',
-        size === 'lg' && 'h-11',
-        className,
-      )}
+      className={cn(selectTriggerVariants({ size, variant }), className)}
       {...props}
     >
       {children ?? <SelectValue />}

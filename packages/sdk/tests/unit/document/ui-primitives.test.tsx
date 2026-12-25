@@ -1,5 +1,6 @@
 import { Button } from '@kobato/sdk/document/ui/button'
 import { Input } from '@kobato/sdk/document/ui/input'
+import { Select, SelectTrigger } from '@kobato/sdk/document/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@kobato/sdk/document/ui/tabs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -64,5 +65,31 @@ describe('document ui primitives contract', () => {
     const defaultClasses = renderTabClasses(undefined)
     expect(defaultClasses).toContain('text-sm')
     expect(defaultClasses).not.toContain('text-xs')
+  })
+
+  it('keeps Button destructive-row variant styling text transparent until its group parent is hovered', () => {
+    const html = renderToStaticMarkup(<Button variant="destructive-row">delete</Button>)
+    const classes = (/class="([^"]*)"/.exec(html)?.[1] ?? '').split(/\s+/)
+    expect(classes).toContain('text-destructive')
+    expect(classes).toContain('group-hover/delete:text-white')
+    expect(classes).not.toContain('bg-destructive/10')
+  })
+
+  it('merges SelectTrigger outline variant with sm size without losing height or background fill', () => {
+    const html = renderToStaticMarkup(
+      <Select items={[{ value: 'a', label: 'A' }]} value="a">
+        <SelectTrigger size="sm" variant="outline">
+          <span>A</span>
+        </SelectTrigger>
+      </Select>,
+    )
+    const classes = (/class="([^"]*)"/.exec(html)?.[1] ?? '').split(/\s+/)
+    expect(classes).toContain('h-9')
+    expect(classes).toContain('bg-background')
+    expect(classes).toContain('font-medium')
+    expect(classes).toContain('hover:bg-accent')
+    expect(classes).not.toContain('bg-transparent')
+    expect(classes).not.toContain('h-10')
+    expect(html).toContain('data-size="sm"')
   })
 })

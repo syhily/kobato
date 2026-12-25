@@ -46,6 +46,18 @@ describe('snapshot: PostsView', () => {
     expect(html).toContain('最新发布')
   })
 
+  it('renders the sort select trigger with the filled outline button appearance matching size=sm buttons', () => {
+    const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
+    const triggerTag = /<button[^>]*data-slot="select-trigger"[^>]*>/.exec(html)?.[0] ?? ''
+    expect(triggerTag).not.toBe('')
+    const classes = (/\bclass="([^"]*)"/.exec(triggerTag)?.[1] ?? '').split(/\s+/)
+    expect(triggerTag).toContain('data-size="sm"')
+    expect(classes).toContain('h-9')
+    expect(classes).toContain('bg-background')
+    expect(classes).toContain('font-medium')
+    expect(classes).not.toContain('bg-transparent')
+  })
+
   it('seeds a status pill from the URL search params', () => {
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts?status=draft'))
     expect(html).toContain('状态')

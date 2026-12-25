@@ -84,11 +84,11 @@ export function EditorMetaPanel<TMeta>({
             onAdoptRevision={(revision) => sidebar.adoptRevisionFromHistory(revision)}
           />
         </div>
-        <div className="rounded-xl border border-destructive/30 p-2">
+        <div className="group/delete rounded-xl border border-destructive/30 p-2 transition-colors hover:bg-destructive">
           {entity.deletedAt !== null ? (
             <Button
               className="w-full justify-start"
-              variant="destructive-soft"
+              variant="destructive-row"
               size="sm"
               type="button"
               onClick={handleRestore}
@@ -98,7 +98,7 @@ export function EditorMetaPanel<TMeta>({
           ) : (
             <Button
               className="w-full justify-start"
-              variant="destructive-soft"
+              variant="destructive-row"
               size="sm"
               type="button"
               onClick={handleDelete}

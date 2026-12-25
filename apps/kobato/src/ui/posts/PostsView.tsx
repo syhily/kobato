@@ -84,7 +84,7 @@ export function PostsView() {
               }
             }}
           >
-            <SelectTrigger size="sm">
+            <SelectTrigger size="sm" variant="outline">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
