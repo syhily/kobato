@@ -353,7 +353,6 @@ describe('posts/descriptor — restorePostMeta', () => {
     expect(result.warningDescriptors).toEqual([
       {
         messageKey: 'content.warning.searchIndexFailed',
-        fallbackMessage: 'The search index update failed; this post may not appear in search results.',
       },
     ])
   })
@@ -375,7 +374,6 @@ describe('posts/descriptor — restorePostMeta', () => {
     expect(result.warningDescriptors).toEqual([
       {
         messageKey: 'content.warning.searchIndexFailed',
-        fallbackMessage: 'The search index update failed; this post may not appear in search results.',
       },
     ])
     expect(await indexRows()).toHaveLength(0)

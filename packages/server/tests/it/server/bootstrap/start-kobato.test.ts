@@ -12,6 +12,7 @@ import { warmContentRenderCaches } from '@kobato/server/domains/publishing/rende
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/service'
 import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { enableDevHostState, disableDevHostState } from '@kobato/server/infra/dev-host-state'
+import { englishTextFor } from '@kobato/server/infra/http/errors'
 import { getSchedulerTaskState } from '@kobato/server/infra/job-registry'
 import { getLifecycleContainer, getServerPhase } from '@kobato/server/infra/lifecycle'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
@@ -37,7 +38,7 @@ beforeAll(async () => {
     hostname: 'localhost',
   })
   if (!built.ok) {
-    throw new Error(`expected install seed rows, got: ${built.descriptor.fallbackMessage}`)
+    throw new Error(`expected install seed rows, got: ${englishTextFor(built.descriptor)}`)
   }
   getTestDb().transaction(() => {
     seedInstallSections(getTestDb(), built.rows, null)

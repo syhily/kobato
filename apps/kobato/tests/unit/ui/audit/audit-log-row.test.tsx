@@ -2,7 +2,7 @@
 
 import type { AuditAction, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -11,6 +11,8 @@ import { describe, expect, it } from 'vitest'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
 import { AUDIT_ACTION_LABELS } from '@/ui/audit/filter-fields'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 function makeRow(overrides: Partial<AuditLogItemDto> = {}): AuditLogItemDto {
   return {

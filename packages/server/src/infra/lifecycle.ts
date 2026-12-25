@@ -2,8 +2,12 @@ import type { ServerType } from '@hono/node-server'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { AddressInfo } from 'node:net'
 
-import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
-import { deleteGlobalSlot, getGlobalSlot, setGlobalSlot } from '@kobato/server/infra/global-slot'
+import {
+  deleteRuntimeValue,
+  onDevHostDispose,
+  readRuntimeValue,
+  writeRuntimeValue,
+} from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'
 import { Server as NodeHttpServer } from 'node:http'
 
@@ -38,7 +42,7 @@ export interface LifecycleContainer {
   restartPromise: Promise<void> | null
 }
 
-const LIFECYCLE_LISTENER_OWNER_SLOT = Symbol.for('kobato.server.lifecycle-listener-owner')
+const LIFECYCLE_LISTENER_OWNER_KEY = 'infra.lifecycle.process-listener-owner'
 
 const container: LifecycleContainer = {
   serverPhase: 'booting',
@@ -57,14 +61,14 @@ function isProcessListenerOwner(value: unknown): value is ProcessListenerOwner {
 }
 
 function processListenerOwner(): ProcessListenerOwner | undefined {
-  const candidate: unknown = getGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT)
+  const candidate: unknown = readRuntimeValue(LIFECYCLE_LISTENER_OWNER_KEY)
   return isProcessListenerOwner(candidate) ? candidate : undefined
 }
 
 export function detachLifecycleProcessListeners(): void {
   processListenerOwner()?.detach()
   if (processListenerOwner() === undefined) {
-    deleteGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT)
+    deleteRuntimeValue(LIFECYCLE_LISTENER_OWNER_KEY, processListenerOwner())
   }
 }
 
@@ -172,12 +176,12 @@ export function installProcessLifecycleListeners(): void {
   const owner: ProcessListenerOwner = {
     detach: () => {
       if (processListenerOwner() === owner) {
-        deleteGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT)
+        deleteRuntimeValue(LIFECYCLE_LISTENER_OWNER_KEY, processListenerOwner())
       }
       detach()
     },
   }
-  setGlobalSlot(LIFECYCLE_LISTENER_OWNER_SLOT, owner)
+  writeRuntimeValue(LIFECYCLE_LISTENER_OWNER_KEY, owner)
 }
 
 onDevHostDispose('infra/lifecycle', detachLifecycleProcessListeners)

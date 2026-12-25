@@ -1,7 +1,6 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { isVitest } from '@kobato/server/infra/config'
-import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
-import { globalSlot } from '@kobato/server/infra/global-slot'
+import { onDevHostDispose, runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 import { getLogger, root } from '@kobato/server/infra/logger'
 import diagnostics_channel from 'node:diagnostics_channel'
 
@@ -82,14 +81,12 @@ interface QueryDiagnosticsSubscription {
   onQuery?: (message: unknown) => void
 }
 
-const SUBSCRIPTION_SLOT = Symbol.for('kobato.server.query-diagnostics-subscription')
-
 function isSubscriptionSlot(value: unknown): value is QueryDiagnosticsSubscription {
   return isRecord(value) && typeof value.subscribed === 'boolean'
 }
 
-const slot = globalSlot(
-  SUBSCRIPTION_SLOT,
+const slot = runtimeSingleton(
+  'infra.db.query-diagnostics-subscription',
   (): QueryDiagnosticsSubscription => ({ subscribed: false }),
   isSubscriptionSlot,
 )

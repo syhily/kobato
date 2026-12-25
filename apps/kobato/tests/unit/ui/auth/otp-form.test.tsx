@@ -38,7 +38,6 @@ function resendSent(sentence: string): LoginActionData {
     message: sentence,
     messageDescriptor: {
       messageKey: 'auth.otp.success.resent',
-      fallbackMessage: 'A new verification code has been sent.',
     },
   }
 }
@@ -66,7 +65,6 @@ describe('OtpForm resend cooldown', () => {
       message: 'The verification code is invalid or has expired.',
       messageDescriptor: {
         messageKey: 'auth.otp.error.invalid',
-        fallbackMessage: 'The verification code is invalid or has expired.',
       },
     })
     expect(container.textContent).not.toContain('60 秒后重新发送')

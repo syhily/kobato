@@ -6,16 +6,15 @@ import { CACHE_BUCKET_IDS, RESERVED_CACHE_BUCKETS } from '@kobato/api/floor/sett
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
 import { fromKeyValues } from '@kobato/api/floor/utils/type-guards'
 import { countLiveSessions } from '@kobato/db/sqlite/operations/identity/session'
-import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { clearBucketDir, clearBucketEntries, statBucket } from '@kobato/server/infra/cache/file-store'
 import { clearMemoryBucket } from '@kobato/server/infra/cache/memory-store'
 import { bumpCounter, isCounterBucket, resolveCacheSlot } from '@kobato/server/infra/cache/registry'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { rateLimitEntryCount } from '@kobato/server/infra/rate-limit'
-import { getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
+import { getSettingsReader } from '@kobato/server/infra/settings-holder'
 
 export function getCacheBuckets(): CacheBucket[] {
-  const t = createServerTranslator(resolveAppLocalization(getBlogSettingsSnapshotSync()).locale)
+  const t = createServerTranslator(getSettingsReader().locale())
   return CACHE_DECLARATIONS.map((declaration) => {
     const slot = resolveCacheSlot(declaration.id)
     return {
@@ -71,7 +70,7 @@ async function countReservedBucket(db: Database, id: ReservedCacheBucketId): Pro
 }
 
 export async function snapshotReservedBuckets(db: Database): Promise<ReservedCacheBucketStats[]> {
-  const t = createServerTranslator(resolveAppLocalization(getBlogSettingsSnapshotSync()).locale)
+  const t = createServerTranslator(getSettingsReader().locale())
   return Promise.all(
     RESERVED_CACHE_BUCKETS.map(async (bucket) => ({
       id: bucket.id,

@@ -1,9 +1,11 @@
 import { replyNotificationInput } from '@kobato/api/contracts/account/notifications'
 import { adminSendBroadcastInput, adminSendDirectInput } from '@kobato/api/contracts/admin/notifications'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 

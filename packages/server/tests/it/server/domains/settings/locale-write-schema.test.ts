@@ -6,7 +6,7 @@ import {
   seedInstallSections,
   updateBlogSettingsSection,
 } from '@kobato/server/domains/settings/service'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, englishTextFor } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -20,7 +20,7 @@ const INPUT = { title: 'Test Blog', name: 'Admin', email: 'admin@example.com', h
 function installPayload(): Record<string, unknown> {
   const built = buildInstallSectionRows(INPUT)
   if (!built.ok) {
-    throw new Error(`expected ok rows, got: ${built.descriptor.fallbackMessage}`)
+    throw new Error(`expected ok rows, got: ${englishTextFor(built.descriptor)}`)
   }
   return built.rows[0]?.payload ?? {}
 }
@@ -28,7 +28,7 @@ function installPayload(): Record<string, unknown> {
 function seedInstalledSite(): void {
   const built = buildInstallSectionRows(INPUT)
   if (!built.ok) {
-    throw new Error(`expected ok rows, got: ${built.descriptor.fallbackMessage}`)
+    throw new Error(`expected ok rows, got: ${englishTextFor(built.descriptor)}`)
   }
   db.transaction(() => {
     seedInstallSections(db, built.rows, null)
@@ -54,7 +54,6 @@ describe('general section — locale write/read schema split', () => {
     expect(assertInstance(error, DomainError).issues).toEqual([
       {
         messageKey: 'admin.settings.general.localeInvalid',
-        fallbackMessage: 'Choose a supported site language',
         message: 'Choose a supported site language',
         code: 'invalid_value',
         path: ['locale'],

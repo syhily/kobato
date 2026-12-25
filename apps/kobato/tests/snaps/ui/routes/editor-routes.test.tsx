@@ -1,5 +1,5 @@
 import { adminPostDto } from '@kobato/api/contracts/admin/posts'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { asRoute } from '@kobato/test/route-test-utils'
@@ -16,6 +16,8 @@ import PageNewRouteRaw from '@/routes/editor/page/new'
 import PostAnalyticsRouteRaw from '@/routes/editor/post/analytics'
 import PostEditRouteRaw from '@/routes/editor/post/edit'
 import PostNewRouteRaw from '@/routes/editor/post/new'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const EditorLayoutRoute = asRoute(EditorLayoutRouteRaw)
 const PageEditRoute = asRoute(PageEditRouteRaw)

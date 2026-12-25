@@ -24,7 +24,7 @@ const loadMine = impl.loadMine.handler(async ({ input, context }) => {
     q: input.q,
     entity: entity ?? undefined,
   }
-  return loadMineCommentsPage(context.db, userId, input.offset, Math.min(input.limit, 100), filters)
+  return loadMineCommentsPage(context.db, userId, input.offset, input.limit, filters)
 })
 
 const searchMineEntities = impl.searchMineEntities.handler(async ({ input, context }) => {

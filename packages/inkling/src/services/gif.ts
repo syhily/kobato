@@ -37,11 +37,6 @@ export function getGifProviderConfig(cardConfig: GifSettings | null | undefined)
   return null
 }
 
-export interface GifErrorResponse {
-  error?: { message?: string } | string
-  errors?: { message?: string[] | string }
-}
-
 export function extractErrorMessage(json: unknown): string {
   if (typeof json !== 'object' || json === null) {
     return 'Unknown error'

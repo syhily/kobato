@@ -79,7 +79,7 @@ describe('document/useLogout', () => {
     const stub = installStubKobatoFetch({
       'account.auth.logout': () => {
         throw new ORPCError('FORBIDDEN', {
-          data: { descriptor: { messageKey: 'error.api.csrfFailed', fallbackMessage: 'CSRF check failed' } },
+          data: { descriptor: { messageKey: 'error.api.csrfFailed' } },
         })
       },
     })

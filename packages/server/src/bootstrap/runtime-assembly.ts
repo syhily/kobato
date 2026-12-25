@@ -14,14 +14,8 @@ import { updateBlogSettingsSection } from '@kobato/server/domains/settings/servi
 import { serverConfig } from '@kobato/server/infra/config'
 import { wireJobFailureNotifier, wireJobRunRecorder } from '@kobato/server/infra/db/job-run-recorder'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
-import {
-  createSettingsReader,
-  setActiveRuntime,
-  type AppRuntime,
-  type DatabaseLifecycle,
-  type SettingsReader,
-} from '@kobato/server/infra/runtime'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/infra/settings-holder'
+import { setActiveRuntime, type AppRuntime, type DatabaseLifecycle } from '@kobato/server/infra/runtime'
+import { getSettingsReader, type SettingsReader } from '@kobato/server/infra/settings-holder'
 
 export interface RuntimeAssemblyInput {
   db: Database
@@ -53,14 +47,14 @@ export function notifyCacheWipeFailed(getDb: () => Database): void {
       titleKey: 'notification.backup.cacheWipeFailed.title',
       bodyKey: 'notification.backup.cacheWipeFailed.body',
     },
-    getBlogSettingsBundleSync(),
+    getSettingsReader().bundle(),
   )
 }
 
 export function assembleRuntime(input: RuntimeAssemblyInput): AppRuntime {
   const runtime = createAppRuntime({
     db: input.db,
-    settings: createSettingsReader(() => getBlogSettingsBundleSync()),
+    settings: getSettingsReader(),
     databaseLifecycle: input.databaseLifecycle,
   })
   setActiveRuntime(runtime)
@@ -84,13 +78,13 @@ function wireDomainIntegrations(
         source: JOB_RUN_NOTIFICATION_SOURCE,
         actionUrl: '/admin/tasks',
       },
-      getBlogSettingsBundleSync(),
+      getSettingsReader().bundle(),
     )
   })
   wireBackupSnapshots({ snapshotAnalyticsTo })
   wireBackupEncryption({
     resolveEncryptionPassword: () => {
-      const encryption = getBlogSettingsBundleSync()?.backup?.encryption
+      const encryption = getSettingsReader().bundle()?.backup?.encryption
       if (encryption?.enabled !== true) {
         return null
       }
@@ -103,8 +97,8 @@ function wireDomainIntegrations(
   })
   wireS3Migration({
     persistFlippedStorage: async (db, storage) => {
-      const settings = getBlogSettingsBundleSync()
-      const current = requireSettingsSection('assets')
+      const settings = getSettingsReader().bundle()
+      const current = getSettingsReader().section('assets')
       await updateBlogSettingsSection(db, 'assets', { asset: current.asset, upload: current.upload, storage }, null, {
         allowStorageConfigOverride: true,
         currentBundle: settings,

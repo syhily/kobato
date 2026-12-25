@@ -23,6 +23,7 @@ import {
   buildInstallSectionRows,
   seedInstallSections,
 } from '@kobato/server/domains/settings/service'
+import { englishTextFor } from '@kobato/server/infra/http/errors'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -134,7 +135,7 @@ function mockO2(options: { rumTokenCreateFails?: boolean } = {}): void {
 async function seedSettings(overrides: Partial<ObservabilitySettingsSlice> = {}): Promise<void> {
   const built = buildInstallSectionRows({ title: 'T', name: 'N', email: 'a@b.co', hostname: 'localhost' })
   if (!built.ok) {
-    throw new Error(`expected install rows, got: ${built.descriptor.fallbackMessage}`)
+    throw new Error(`expected install rows, got: ${englishTextFor(built.descriptor)}`)
   }
   const site = { ...SITE, ...overrides }
   for (const row of built.rows) {

@@ -82,7 +82,6 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
       expect(domainError.issues).toContainEqual({
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus' },
-        fallbackMessage: 'Unrecognized keys: bogus',
         code: 'unrecognized_keys',
         path: ['bogus'],
       })
@@ -108,7 +107,6 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
       expect(domainError.issues).toContainEqual({
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus' },
-        fallbackMessage: 'Unrecognized keys: bogus',
         code: 'unrecognized_keys',
         path: [nestedKey, 'bogus'],
       })
@@ -125,7 +123,6 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).issues).toContainEqual({
       messageKey: 'admin.settings.errors.expectedObject',
-      fallbackMessage: 'The settings patch must be an object.',
       code: 'invalid_type',
       path: [],
     })
@@ -148,7 +145,6 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
       expect(issue).toMatchObject({
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus, other' },
-        fallbackMessage: 'Unrecognized keys: bogus, other',
         code: 'unrecognized_keys',
       })
     }

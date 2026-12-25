@@ -1,8 +1,7 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { isVitest } from '@kobato/server/infra/config'
 import { redactBoundValues } from '@kobato/server/infra/db/query-diagnostics'
-import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
-import { globalSlot } from '@kobato/server/infra/global-slot'
+import { onDevHostDispose, runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 import { activeTraceIds, isTraceActive, startSpan } from '@kobato/server/infra/trace/facade'
 import { recordDbOperation } from '@kobato/server/infra/trace/metrics'
 import diagnostics_channel from 'node:diagnostics_channel'
@@ -51,14 +50,12 @@ interface SubscriptionSlot {
   onQuery?: (message: unknown) => void
 }
 
-const SUBSCRIPTION_SLOT = Symbol.for('kobato.server.sqlite-query-trace-subscription')
-
 function isSubscriptionSlot(value: unknown): value is SubscriptionSlot {
   return isRecord(value) && typeof value.subscribed === 'boolean'
 }
 
-const slot = globalSlot(
-  SUBSCRIPTION_SLOT,
+const slot = runtimeSingleton(
+  'infra.trace.sqlite-subscription',
   (): SubscriptionSlot => ({ subscribed: false, state: null }),
   isSubscriptionSlot,
 )

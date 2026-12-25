@@ -30,7 +30,6 @@ const toastMock = vi.mocked(toast)
 
 const clearDescriptor: ErrorMessageDescriptor = {
   messageKey: 'error.api.badRequest',
-  fallbackMessage: 'Unknown brand-asset slot',
 }
 
 function clearSeam() {

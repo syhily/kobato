@@ -1,4 +1,4 @@
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, englishTextFor } from '@kobato/server/infra/http/errors'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const gateMocks = vi.hoisted(() => ({ evaluateSelfUpdateGate: vi.fn() }))
@@ -57,11 +57,10 @@ describe('update/service', () => {
   it('passes the gate refusal descriptors through to the check result', async () => {
     const descriptor = {
       messageKey: 'update.gate.containerized',
-      fallbackMessage: 'Docker deployments must pull a new image to upgrade.',
-    }
+    } as const
     gateMocks.evaluateSelfUpdateGate.mockReturnValue({
       canSelfUpdate: false,
-      reasons: [descriptor.fallbackMessage],
+      reasons: [englishTextFor(descriptor)],
       reasonDescriptors: [descriptor],
     })
     const result = await checkForUpdate()
@@ -88,17 +87,15 @@ describe('update/service', () => {
     const descriptors = [
       {
         messageKey: 'update.gate.containerized',
-        fallbackMessage: 'Docker deployments must pull a new image to upgrade.',
       },
       {
         messageKey: 'update.gate.unwritable',
-        fallbackMessage: 'The release directory is not writable, so the new release cannot be activated.',
       },
-    ]
+    ] as const
     gateMocks.evaluateSelfUpdateGate.mockReturnValue({
       canSelfUpdate: false,
-      reasons: descriptors.map((descriptor) => descriptor.fallbackMessage),
-      reasonDescriptors: descriptors,
+      reasons: descriptors.map((descriptor) => englishTextFor(descriptor)),
+      reasonDescriptors: [...descriptors],
     })
     await expect(applyUpdate()).rejects.toMatchObject({
       code: 'FORBIDDEN',

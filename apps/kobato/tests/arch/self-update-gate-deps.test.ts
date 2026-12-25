@@ -1,9 +1,11 @@
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { SELF_UPDATE_GATE_REASON_KEYS } from '@kobato/server/infra/distribution/self-update-gate'
 import { expectLivePaths } from '@tests/arch/repo-files'
 import { importsOf } from '@tests/arch/repo-imports'
 import { importClosure } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 const ENTRY = 'packages/server/src/infra/distribution/self-update-gate.ts'
 const BANNED = [

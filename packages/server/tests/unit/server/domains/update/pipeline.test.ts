@@ -277,7 +277,6 @@ describe('update/pipeline', () => {
       expect.objectContaining({
         messageKey: 'update.error.downloadFailed',
         params: { status: 404 },
-        fallbackMessage: 'Downloading the update package failed (HTTP 404)',
       }),
     )
     expect(assertInstance(error, DomainError).message).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)

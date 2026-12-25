@@ -2,6 +2,7 @@ import {
   evaluateSelfUpdateGate,
   type SelfUpdateGateEnvironment,
 } from '@kobato/server/infra/distribution/self-update-gate'
+import { englishTextFor } from '@kobato/server/infra/http/errors'
 import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -71,9 +72,7 @@ describe('update/gate evaluateSelfUpdateGate', () => {
     expect(gate.canSelfUpdate).toBe(false)
     expect(gate.reasons.join()).toContain('Linux')
     expect(gate.reasonDescriptors.map((reason) => reason.messageKey)).toEqual(['update.gate.platform'])
-    expect(gate.reasonDescriptors[0].fallbackMessage).toBe(
-      'Self-update is only available for Linux (x64/arm64) release installations.',
-    )
+    expect(gate.reasons.join()).toContain('Self-update is only available for Linux (x64/arm64) release installations.')
   })
 
   it('refuses unsupported linux arches', () => {
@@ -138,7 +137,7 @@ describe('update/gate evaluateSelfUpdateGate', () => {
       'update.gate.devBuild',
     ])
     for (const reason of gate.reasonDescriptors) {
-      expect(reason.fallbackMessage).toMatch(/[A-Za-z]/)
+      expect(englishTextFor(reason)).toMatch(/[A-Za-z]/)
     }
   })
 })

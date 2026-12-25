@@ -1,10 +1,7 @@
-import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { SettingsReader } from '@kobato/server/infra/settings-holder'
 
-export interface SettingsReader {
-  bundle(): BlogSettingsBundle | null
-  section<K extends keyof BlogSettingsBundle>(key: K): NonNullable<BlogSettingsBundle[K]>
-}
+import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 
 export interface RuntimeSecrets {
   sessionSecret: readonly string[]
@@ -25,32 +22,20 @@ export interface AppRuntime {
   database: DatabaseLifecycle
 }
 
-let activeRuntime: AppRuntime | null = null
+interface ActiveRuntimeSlot {
+  current: AppRuntime | null
+}
+
+const activeRuntimeSlot = runtimeSingleton<ActiveRuntimeSlot>(
+  'infra.runtime.active',
+  (): ActiveRuntimeSlot => ({ current: null }),
+  (value): value is ActiveRuntimeSlot => typeof value === 'object' && value !== null && 'current' in value,
+)
 
 export function setActiveRuntime(runtime: AppRuntime): void {
-  activeRuntime = runtime
+  activeRuntimeSlot.current = runtime
 }
 
 export function getActiveRuntime(): AppRuntime | null {
-  return activeRuntime
-}
-
-export function getAppRuntime(): AppRuntime {
-  if (activeRuntime === null) {
-    throw new Error('AppRuntime has not been assembled — call bootDatabase() first')
-  }
-  return activeRuntime
-}
-
-export function createSettingsReader(readBundle: () => BlogSettingsBundle | null): SettingsReader {
-  return {
-    bundle: readBundle,
-    section(key) {
-      const value = readBundle()?.[key]
-      if (value === null || value === undefined) {
-        throw new Error(`Settings section '${key}' is not hydrated`)
-      }
-      return value
-    },
-  }
+  return activeRuntimeSlot.current
 }

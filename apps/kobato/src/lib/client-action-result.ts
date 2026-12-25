@@ -59,7 +59,6 @@ export function clientAuthFlowError(
     message: messageKey,
     descriptor: {
       messageKey,
-      fallbackMessage: messageKey,
       ...(params === undefined ? {} : { params }),
     },
   }

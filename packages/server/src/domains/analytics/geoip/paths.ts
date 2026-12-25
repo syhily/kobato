@@ -1,12 +1,11 @@
+import {
+  geoipRuntime,
+  setGeoipDbPathOverride as applyGeoipPathOverride,
+} from '@kobato/server/domains/analytics/geoip/runtime'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
-import { globalSlot } from '@kobato/server/infra/global-slot'
 import path from 'node:path'
 
-const pathState = globalSlot(
-  Symbol.for('kobato.server.geoip.path-state'),
-  (): { override: string | null } => ({ override: null }),
-  (value): value is { override: string | null } => value !== null && typeof value === 'object' && 'override' in value,
-)
+const pathState = geoipRuntime()
 
 export function geoipDbPath(): string {
   return pathState.override ?? MAXMIND_DB_PATH
@@ -21,7 +20,5 @@ export function geoipMetaPath(): string {
 }
 
 export function setGeoipDbPathOverride(dbPath: string | null): boolean {
-  const changed = pathState.override !== dbPath
-  pathState.override = dbPath
-  return changed
+  return applyGeoipPathOverride(dbPath)
 }

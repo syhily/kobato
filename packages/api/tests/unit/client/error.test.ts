@@ -30,7 +30,7 @@ describe('extractApiErrorMessage', () => {
     )
     expect(
       extractApiErrorMessage({
-        error: { message: 'bad', issues: [{ messageKey: 'error.api.rawMessage', fallbackMessage: 'bad' }] },
+        error: { message: 'bad', issues: [{ messageKey: 'error.api.rawMessage' }] },
       }),
     ).toBe('bad')
   })
@@ -41,12 +41,11 @@ describe('extractApiErrorMessage', () => {
         error: {
           code: 'BAD_REQUEST',
           message: 'The settings data is invalid: signIn.windowSeconds: The time window must be at least 60 seconds',
-          descriptor: { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
+          descriptor: { messageKey: 'admin.settings.errors.invalid' },
           issues: [
             {
               messageKey: 'admin.settings.rateLimit.error.windowMin',
               params: { min: 60 },
-              fallbackMessage: 'The time window must be at least 60 seconds',
               message: 'The time window must be at least 60 seconds',
               path: ['signIn', 'windowSeconds'],
             },
@@ -85,7 +84,6 @@ describe('apiErrorDescriptorKey', () => {
       data: {
         descriptor: {
           messageKey: 'backup.error.passwordWrong',
-          fallbackMessage: 'The backup password is incorrect or the file is corrupted.',
         },
       },
     })

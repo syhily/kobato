@@ -1,6 +1,7 @@
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
+const uiMessagesEnUS = uiMessagesFor('en-US')
 import type { DoctorProbes, DoctorReport } from '@kobato/server/infra/distribution/doctor-report'
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import {
   checkIntl,
   collectDoctorReport,

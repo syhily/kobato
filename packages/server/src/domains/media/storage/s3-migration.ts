@@ -1,4 +1,4 @@
-import type { AssetsSettings, BlogSettingsBundle, StorageDriver } from '@kobato/api/floor/settings/types'
+import type { BlogSettingsBundle, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
@@ -27,7 +27,6 @@ import {
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { globalSlot } from '@kobato/server/infra/global-slot'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { isSameAssetsStorageTarget } from '@kobato/server/infra/storage/assets-storage-config'
@@ -38,6 +37,12 @@ import {
 } from '@kobato/server/infra/storage/backends/s3'
 import { contentTypeForKey, visibilityForKey } from '@kobato/server/infra/storage/key-policy'
 import { backendFor } from '@kobato/server/infra/storage/registry'
+import {
+  s3MigrationRuntime,
+  type S3MigrationHooks,
+  type S3MigrationRunningHandle,
+  type S3TargetConfig,
+} from '@kobato/server/infra/storage/s3-migration-runtime'
 
 const log = getLogger('storage.migration.task')
 
@@ -46,8 +51,6 @@ const COPY_CONCURRENCY = 4
 const COPY_ATTEMPTS = 3
 const PROGRESS_FLUSH_MS = 2_000
 const CATCH_UP_ROUNDS = 3
-
-export type S3TargetConfig = AssetsSettings['storage']
 
 export type StartMigrationInput = { target: 'local' } | { target: 's3'; config: S3TargetConfig }
 
@@ -72,35 +75,7 @@ class MigrationCancelled extends Error {
   }
 }
 
-interface RunningHandle {
-  cancelRequested: boolean
-  promise: Promise<void>
-  runId?: number | null
-}
-
-interface MigrationState {
-  running: RunningHandle | null
-  targetS3BackendFactory: (storage: S3TargetConfig) => StorageBackend
-  sourceS3BackendFactory: (storage: S3TargetConfig) => StorageBackend
-  targetValidator: (storage: S3TargetConfig) => Promise<S3ValidationResult>
-  hooks: S3MigrationHooks | null
-}
-
-function defaultMigrationState(): MigrationState {
-  return {
-    running: null,
-    targetS3BackendFactory: createS3BackendFromConfig,
-    sourceS3BackendFactory: createS3BackendFromConfig,
-    targetValidator: validateS3Config,
-    hooks: null,
-  }
-}
-
-const migrationState = globalSlot(
-  Symbol.for('kobato.server.s3-migration.state'),
-  defaultMigrationState,
-  (value): value is MigrationState => value !== null && typeof value === 'object' && 'targetS3BackendFactory' in value,
-)
+const migrationState = s3MigrationRuntime()
 
 export function setS3MigrationTargetFactory(
   factory: (storage: S3TargetConfig) => StorageBackend,
@@ -124,12 +99,6 @@ export function resetS3Migration(): void {
 
 export async function awaitStorageMigration(): Promise<void> {
   await migrationState.running?.promise
-}
-
-export interface S3MigrationHooks {
-  readonly persistFlippedStorage: (db: Database, storage: AssetsSettings['storage']) => Promise<void>
-  readonly flipBrandingDrivers: (db: Database, from: StorageDriver, to: StorageDriver) => Promise<void>
-  readonly postSwitchBackfill: (db: Database) => Promise<unknown>
 }
 
 export function wireS3Migration(wired: S3MigrationHooks): void {
@@ -241,7 +210,7 @@ export async function startStorageMigration(
   if (migrationState.running !== null) {
     throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationRunning'))
   }
-  const handle: RunningHandle = { cancelRequested: false, promise: Promise.resolve() }
+  const handle: S3MigrationRunningHandle = { cancelRequested: false, promise: Promise.resolve() }
   migrationState.running = handle
 
   let direction: StorageMigrationDirection
@@ -327,7 +296,7 @@ export async function resumeStorageMigration(
   if (migrationState.running !== null) {
     throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationRunning'))
   }
-  const handle: RunningHandle = { cancelRequested: false, promise: Promise.resolve() }
+  const handle: S3MigrationRunningHandle = { cancelRequested: false, promise: Promise.resolve() }
   migrationState.running = handle
 
   let row: MigrationRow
@@ -364,7 +333,7 @@ function launch(
   sourceConfig: S3TargetConfig | null,
   targetConfig: S3TargetConfig | null,
   cursor: string | null,
-  handle: RunningHandle,
+  handle: S3MigrationRunningHandle,
   settings: BlogSettingsBundle | null,
 ): void {
   handle.runId = startJobRun('storage-migration', 'manual')
@@ -425,7 +394,7 @@ async function runMigration(
   sourceConfig: S3TargetConfig | null,
   targetConfig: S3TargetConfig | null,
   resumeCursor: string | null,
-  handle: RunningHandle,
+  handle: S3MigrationRunningHandle,
   settings: BlogSettingsBundle | null,
 ): Promise<void> {
   const counters = { copiedObjects: 0, copiedBytes: 0, skippedObjects: 0 }
@@ -512,7 +481,7 @@ async function copyAll(
   target: StorageBackend,
   progress: { cursor: string | null },
   counters: { copiedObjects: number; copiedBytes: number; skippedObjects: number },
-  handle: RunningHandle,
+  handle: S3MigrationRunningHandle,
 ): Promise<void> {
   let lastFlush = Date.now()
   const onProgress = async (): Promise<void> => {
@@ -539,7 +508,7 @@ async function copyBatch(
   target: StorageBackend,
   batch: { key: string; size: number }[],
   counters: { copiedObjects: number; copiedBytes: number; skippedObjects: number },
-  handle: RunningHandle,
+  handle: S3MigrationRunningHandle,
   onProgress: () => Promise<void>,
   countSkips: boolean,
 ): Promise<void> {
@@ -621,7 +590,7 @@ async function catchUp(
   source: StorageBackend,
   target: StorageBackend,
   counters: { copiedObjects: number; copiedBytes: number; skippedObjects: number },
-  handle: RunningHandle,
+  handle: S3MigrationRunningHandle,
 ): Promise<void> {
   for (let round = 0; round < CATCH_UP_ROUNDS; round += 1) {
     throwIfCancelled(handle)
@@ -672,7 +641,7 @@ async function flipDriverColumns(
   await flipStorageDriverColumns(db, from, to)
 }
 
-function throwIfCancelled(handle: RunningHandle): void {
+function throwIfCancelled(handle: S3MigrationRunningHandle): void {
   if (handle.cancelRequested) {
     throw new MigrationCancelled()
   }

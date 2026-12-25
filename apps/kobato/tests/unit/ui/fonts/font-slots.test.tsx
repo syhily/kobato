@@ -190,7 +190,7 @@ describe('useFontSlotsController', () => {
 
   it('releases the guard and reseeds after a failed mutation', async () => {
     let rejectSetSlot!: (err: unknown) => void
-    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal', fallbackMessage: 'boom' }
+    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal' }
     const stub = installStubKobato({
       'admin.fonts.setSlot': () =>
         new Promise((_, reject) => {
@@ -257,7 +257,7 @@ describe('useFontSlotsController', () => {
 
   it('a failed persist does not strand the queue — the next drag still goes out', async () => {
     const rejecters: Array<(err: unknown) => void> = []
-    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal', fallbackMessage: 'boom' }
+    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal' }
     const stub = installStubKobato({
       'admin.fonts.setSlot': () =>
         new Promise((_, reject) => {

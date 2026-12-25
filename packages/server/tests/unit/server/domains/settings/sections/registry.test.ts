@@ -46,7 +46,6 @@ describe('server/domains/settings/sections/registry', () => {
       expect(fromBuilder.descriptor).toEqual({
         messageKey: 'admin.settings.errors.defaultsInvalid',
         params: { scope: 'blog.limits', path: 'maxRequestBodySize', message: CORRUPT_LIMITS_MESSAGE },
-        fallbackMessage: `The built-in defaults for blog.limits failed validation (maxRequestBodySize): ${CORRUPT_LIMITS_MESSAGE}`,
       })
     } finally {
       mutableRegistry.limits = original

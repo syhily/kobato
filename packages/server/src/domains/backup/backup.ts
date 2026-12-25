@@ -117,7 +117,7 @@ export class BackupEncryptionMisconfiguredError extends Error {
   readonly descriptor: ErrorMessageDescriptor
 
   constructor(descriptor: ErrorMessageDescriptor) {
-    super(descriptor.fallbackMessage)
+    super('Backup encryption is enabled but no password is stored.')
     this.descriptor = descriptor
     this.name = 'BackupEncryptionMisconfiguredError'
   }

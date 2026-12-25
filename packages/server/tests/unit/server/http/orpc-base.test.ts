@@ -205,21 +205,16 @@ const failingRouter = failingImpl.router({
     throw new DomainError('BAD_REQUEST', rawMessageDescriptor('bad patch'), [{ message: 'unknown key', path: ['seo'] }])
   }),
   descriptorDomainError: failingImpl.descriptorDomainError.handler(() => {
-    throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
+    throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound' })
   }),
   descriptorIssueDomainError: failingImpl.descriptorIssueDomainError.handler(() => {
-    throw new DomainError(
-      'BAD_REQUEST',
-      { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
-      [
-        {
-          messageKey: 'admin.settings.rateLimit.error.windowMin',
-          params: { min: 60 },
-          fallbackMessage: 'The time window must be at least 60 seconds',
-          path: ['signIn', 'windowSeconds'],
-        },
-      ],
-    )
+    throw new DomainError('BAD_REQUEST', { messageKey: 'admin.settings.errors.invalid' }, [
+      {
+        messageKey: 'admin.settings.rateLimit.error.windowMin',
+        params: { min: 60 },
+        path: ['signIn', 'windowSeconds'],
+      },
+    ])
   }),
 })
 
@@ -245,13 +240,11 @@ describe('domainErrorGuard translation', () => {
         descriptor: {
           messageKey: 'error.api.rawMessage',
           params: { message: 'slow down' },
-          fallbackMessage: 'slow down',
         },
         issues: [
           {
             messageKey: 'error.api.rawMessage',
             params: { message: 'dup' },
-            fallbackMessage: 'dup',
             message: 'dup',
           },
         ],
@@ -266,10 +259,8 @@ describe('domainErrorGuard translation', () => {
       code: 'BAD_REQUEST',
       message: 'bad patch：seo：unknown key',
       data: {
-        descriptor: { messageKey: 'error.api.rawMessage', fallbackMessage: 'bad patch' },
-        issues: [
-          { messageKey: 'error.api.rawMessage', fallbackMessage: 'unknown key', message: 'unknown key', path: ['seo'] },
-        ],
+        descriptor: { messageKey: 'error.api.rawMessage' },
+        issues: [{ messageKey: 'error.api.rawMessage', message: 'unknown key', path: ['seo'] }],
       },
     })
   })
@@ -302,7 +293,6 @@ describe('domainErrorGuard translation', () => {
           {
             messageKey: 'admin.settings.rateLimit.error.windowMin',
             params: { min: 60 },
-            fallbackMessage: 'The time window must be at least 60 seconds',
             message: '时间窗口不能小于 60 秒',
             path: ['signIn', 'windowSeconds'],
           },
@@ -335,7 +325,6 @@ describe('domainErrorBoundaryInterceptor', () => {
     expect(body.json.data.issues[0]).toEqual({
       messageKey: 'validation.zod.tooSmall',
       params: { origin: 'string', bound: 'inclusive', minimum: 1, minimumDigits: '1', min: 1 },
-      fallbackMessage: 'A string must have at least 1 character',
       message: '字符串长度至少 1 个字符',
       code: 'too_small',
       path: ['msg'],

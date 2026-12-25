@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react'
 
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 // @vitest-environment jsdom
@@ -18,6 +16,10 @@ import { createMemoryRouter, Outlet, type RouteObject, RouterProvider } from 're
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ErrorBoundary, Layout } from '@/root'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
+const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
 vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()

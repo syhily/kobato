@@ -194,7 +194,6 @@ describe('useMetingMusicSearch', () => {
   it('rejected fetch surfaces its message on error', async () => {
     const descriptor: ErrorMessageDescriptor = {
       messageKey: 'error.api.serviceUnavailable',
-      fallbackMessage: 'upstream exploded',
     }
     installStubKobato({
       'admin.music.search': () => {

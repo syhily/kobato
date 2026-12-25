@@ -37,9 +37,11 @@ beforeEach(() => {
   writeFileSync(holder.configPath, '{ "live": true }')
   setEnginePathsOverride({ database: holder.dbPath, analytics: holder.analyticsPath })
   vi.stubEnv('KOBATO_CONFIG_FILE', holder.configPath)
+  vi.stubEnv('VITEST', 'true')
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   setEnginePathsOverride(null)
   rmSync(holder.dir!, { recursive: true, force: true })
   holder.dir = null
@@ -78,7 +80,8 @@ describe('restoreFromStagedBackup — sqlite → duckdb → config', () => {
   it('skips the config in env-only mode (no config file) and reports configApplied: false', async () => {
     const { restoreFromStagedBackup } = await import('@kobato/server/domains/backup/restore')
     holder.configPath = null
-    vi.unstubAllEnvs()
+    vi.stubEnv('KOBATO_CONFIG_FILE', undefined)
+    vi.stubEnv('VITEST', 'true')
     const staged = await stageFullArchive()
 
     const result = await restoreFromStagedBackup(staged, 'backup-test.db.tar.gz')

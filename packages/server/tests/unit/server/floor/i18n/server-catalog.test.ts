@@ -1,5 +1,4 @@
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import {
   assertCatalogsValid,
   collectCatalogIssues,
@@ -7,6 +6,8 @@ import {
   serverMessagesFor,
 } from '@kobato/server/floor/i18n/server-catalog'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 describe('i18n/server-catalog', () => {
   it('ships four locales with no ICU or key violations', () => {

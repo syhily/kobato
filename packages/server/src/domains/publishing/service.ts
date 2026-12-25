@@ -41,7 +41,6 @@ const log = getLogger('posts.publish-hooks')
 
 const POST_PUBLISH_HOOK_WARNING = {
   messageKey: 'content.warning.publishHookFailed',
-  fallbackMessage: 'Post-publish processing (e.g. queueing Webmentions) failed; the post itself is unaffected.',
 } as const satisfies ErrorMessageDescriptor
 
 export type PostPublishHook = (

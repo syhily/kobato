@@ -145,11 +145,10 @@ describe('api/client/create-client — transport rejection passthrough', () => {
     const message = '设置数据无效：signIn.windowSeconds：时间窗口不能小于 60 秒'
     const err = Object.assign(new Error(message), {
       data: {
-        descriptor: { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
+        descriptor: { messageKey: 'admin.settings.errors.invalid' },
         issues: [
           {
             messageKey: 'admin.settings.rateLimit.error.windowMin',
-            fallbackMessage: 'The time window must be at least 60 seconds',
             path: ['signIn', 'windowSeconds'],
           },
         ],

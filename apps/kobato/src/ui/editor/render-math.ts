@@ -15,8 +15,7 @@ export type MathErrorLocalizer = (
 ) => string
 
 export function resolveMathError(descriptor: ErrorMessageDescriptor, localizeMessage: MathErrorLocalizer): string {
-  const localized = localizeMessage(descriptor.messageKey, descriptor.params)
-  return localized === descriptor.messageKey ? descriptor.fallbackMessage : localized
+  return localizeMessage(descriptor.messageKey, descriptor.params)
 }
 
 interface PendingMathRender {

@@ -2,13 +2,15 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { MetaDescriptor } from 'react-router'
 
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
+const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
 type MetaEntry = MetaDescriptor & Record<string, unknown>
 

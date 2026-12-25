@@ -1,5 +1,4 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { SectionAdminOutput } from '@kobato/api/floor/settings/types'
 import type { Assert } from '@kobato/api/floor/utils/type-equals'
 
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
@@ -159,9 +158,6 @@ export const sectionAdminOutputSchemas = {
   security: securitySection.schema,
   observability: observabilitySection.schema,
 } satisfies { [Section in SettingsSection]: z.ZodType }
-
-export const typedSectionAdminSchemas: { [Section in SettingsSection]: z.ZodType<SectionAdminOutput<Section>> } =
-  sectionAdminOutputSchemas
 
 export const adminSettingsBundleShape = {
   siteIdentity: sectionAdminOutputSchemas.general,

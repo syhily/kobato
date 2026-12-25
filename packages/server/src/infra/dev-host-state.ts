@@ -3,6 +3,7 @@ import { deleteGlobalSlot, getGlobalSlot, setGlobalSlot } from '@kobato/server/i
 
 const DEV_HOST_MARKER = Symbol.for('kobato.server.dev-host')
 const DEV_HOST_STATE_SLOT = Symbol.for('kobato.server.dev-host-state')
+const RUNTIME_REGISTRY_SLOT = Symbol.for('kobato.server.runtime-registry')
 
 export interface DevHostState {
   readonly flags: Map<string, boolean>
@@ -70,4 +71,52 @@ export function enableDevHostState(): DevHostState {
 export function disableDevHostState(): void {
   deleteGlobalSlot(DEV_HOST_MARKER)
   deleteGlobalSlot(DEV_HOST_STATE_SLOT)
+}
+
+interface RuntimeRegistry {
+  entries: Map<string, unknown>
+}
+
+function isRuntimeRegistry(value: unknown): value is RuntimeRegistry {
+  return isRecord(value) && value.entries instanceof Map
+}
+
+function registry(): RuntimeRegistry {
+  const existing = getGlobalSlot(RUNTIME_REGISTRY_SLOT)
+  if (isRuntimeRegistry(existing)) {
+    return existing
+  }
+  const created: RuntimeRegistry = { entries: new Map() }
+  setGlobalSlot(RUNTIME_REGISTRY_SLOT, created)
+  return created
+}
+
+export function runtimeSingleton<T extends object>(
+  key: string,
+  create: () => T,
+  guard: (value: unknown) => value is T,
+): T {
+  const store = registry().entries
+  const existing: unknown = store.get(key)
+  if (guard(existing)) {
+    return existing
+  }
+  const created = create()
+  store.set(key, created)
+  return created
+}
+
+export function readRuntimeValue(key: string): unknown {
+  return registry().entries.get(key)
+}
+
+export function writeRuntimeValue(key: string, value: unknown): void {
+  registry().entries.set(key, value)
+}
+
+export function deleteRuntimeValue(key: string, expected?: unknown): void {
+  const store = registry().entries
+  if (expected === undefined || store.get(key) === expected) {
+    store.delete(key)
+  }
 }

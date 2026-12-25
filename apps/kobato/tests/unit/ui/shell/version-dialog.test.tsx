@@ -27,11 +27,9 @@ const { VersionDialog } = await import('@/ui/shell/VersionDialog')
 const noop = () => undefined
 const CHECK_FAILED: ErrorMessageDescriptor = {
   messageKey: 'error.api.internal',
-  fallbackMessage: 'network down',
 }
 const START_CONFLICT: ErrorMessageDescriptor = {
   messageKey: 'error.api.conflict',
-  fallbackMessage: 'an update job is already running',
 }
 
 let seam: StubbedKobato
@@ -121,7 +119,6 @@ describe('ui/admin/shell/VersionDialog', () => {
         reasons: [
           {
             messageKey: 'update.gate.containerized',
-            fallbackMessage: 'Docker deployments must pull a new image to upgrade.',
           },
         ],
       })

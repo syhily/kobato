@@ -15,11 +15,9 @@ export type TaxonomyEntityKind = 'category' | 'tag'
 
 const NAME_TAKEN_ISSUE = {
   messageKey: 'taxonomy.error.nameTakenIssue',
-  fallbackMessage: 'Name is already taken',
 } as const satisfies ErrorMessageDescriptor
 const SLUG_TAKEN_ISSUE = {
   messageKey: 'taxonomy.error.slugTakenIssue',
-  fallbackMessage: 'Slug is already taken',
 } as const satisfies ErrorMessageDescriptor
 
 export function previewTitles(titles: readonly string[]): string {

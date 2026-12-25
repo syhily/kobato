@@ -1,8 +1,7 @@
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { AUDIT_ACTIONS, type AuditAction } from '@kobato/api/contracts/admin/audit'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import {
   callArgumentsOf,
   identifierNameOf,
@@ -21,6 +20,9 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { AUDIT_ACTION_LABELS } from '@/ui/audit/filter-fields'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const RECORD_MODULE_PATH = 'packages/server/src/domains/audit/service.ts'
 const RULE = 'audit-action-not-declared'

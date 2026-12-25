@@ -66,13 +66,11 @@ describe('services/backup — encryption resolver (fail closed on misconfigurati
   it('keeps the technical message and carries the localized descriptor', () => {
     const error = new BackupEncryptionMisconfiguredError({
       messageKey: 'backup.error.encryptionMisconfigured',
-      fallbackMessage: 'Backup encryption is enabled but no password is stored.',
     })
     expect(error.name).toBe('BackupEncryptionMisconfiguredError')
     expect(error.message).toBe('Backup encryption is enabled but no password is stored.')
     expect(error.descriptor).toEqual({
       messageKey: 'backup.error.encryptionMisconfigured',
-      fallbackMessage: 'Backup encryption is enabled but no password is stored.',
     })
   })
 

@@ -75,7 +75,6 @@ export interface PostMetaWriteInput extends ContentMetaWriteFields {
 
 const INDEX_FAILURE_WARNING: ErrorMessageDescriptor = {
   messageKey: 'content.warning.searchIndexFailed',
-  fallbackMessage: 'The search index update failed; this post may not appear in search results.',
 }
 
 const POST_AUDIT_SCOPE = 'audit.cms.posts'

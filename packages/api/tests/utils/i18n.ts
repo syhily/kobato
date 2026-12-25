@@ -7,11 +7,13 @@ type TestTranslator = (
   values?: Record<string, string | number | Date | null | undefined | ReactNode | ((chunks: ReactNode[]) => ReactNode)>,
 ) => string
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { createIntl, createIntlCache } from 'react-intl'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
+const uiMessagesZhHK = uiMessagesFor('zh-HK')
+const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
 const MESSAGES = {
   'en-US': uiMessagesEnUS,

@@ -158,17 +158,30 @@ export function isPrivateIp(hostname: string): boolean {
   return v4 !== null && isPrivateIpv4Number(v4)
 }
 
+export function isLoopbackHost(hostname: string): boolean {
+  const bare = hostname.startsWith('[') && hostname.endsWith(']') ? hostname.slice(1, -1) : hostname
+  const h = bare.toLowerCase().replace(/\.$/, '')
+  return (
+    h === 'localhost' ||
+    h.endsWith('.localhost') ||
+    h === '0.0.0.0' ||
+    h === '::' ||
+    h === '::1' ||
+    /^127(?:\.\d{1,3}){3}$/.test(h)
+  )
+}
+
+export function isLocalOrPrivateHost(hostname: string): boolean {
+  return isLoopbackHost(hostname) || isPrivateIp(hostname)
+}
+
 export function isValidPasskeyDomain(website: string): boolean {
   try {
     const url = new URL(website)
     if (url.protocol !== 'https:') {
       return false
     }
-    const hostname = url.hostname
-    if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '[::1]') {
-      return false
-    }
-    return !isPrivateIp(hostname)
+    return !isLoopbackHost(url.hostname) && !isPrivateIp(url.hostname)
   } catch {
     return false
   }

@@ -13,7 +13,7 @@ import {
 } from '@kobato/server/domains/identity/shared'
 import { issueOtpToken, verifyOtpToken } from '@kobato/server/domains/identity/verification-tokens'
 import { sendSignInOtp } from '@kobato/server/infra/email/sender'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   tryOtpSendByEmailRateLimit,
@@ -85,7 +85,7 @@ async function issueAndSendOtp(
   const { otpCode, expiresAt } = await issueOtpToken(db, dbUser.id)
   const sendResult = await sendOtpSafely(dbUser, otpCode)
   if (!sendResult.ok) {
-    return { type: 'error', message: sendResult.error.fallbackMessage, descriptor: sendResult.error }
+    return { type: 'error', message: englishTextFor(sendResult.error), descriptor: sendResult.error }
   }
 
   session.set('pendingOtpUser', {

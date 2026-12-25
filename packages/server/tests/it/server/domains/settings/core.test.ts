@@ -187,7 +187,8 @@ describe('server/domains/settings/services/core — assets write-path URL rules'
     expect(error.code).toBe('BAD_REQUEST')
     const issue = error.issues?.find((candidate) => candidate.path?.join('.') === 'storage.endpoint')
     expect(issue).toBeDefined()
-    expect(assertString(assertRecord(issue).fallbackMessage)).toContain('HTTPS')
+    const issueRecord = assertRecord(issue)
+    expect(assertString(Reflect.get(issueRecord, 'message'))).toContain('HTTPS')
   })
 
   it('rejects a CDN template that is not an https URL carrying {src}', async () => {

@@ -1,10 +1,10 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { PRE_INSTALL_TIME_ZONE, resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
+import { englishTextFor } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -12,6 +12,9 @@ import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
+const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
 const db = getTestDb()
 const CSRF = 'cold-boot-csrf-token'
@@ -28,7 +31,7 @@ function seedInstalledSite(overrides: { locale: 'zh-TW'; timeZone: string; maxRe
     hostname: 'localhost',
   })
   if (!built.ok) {
-    throw new Error(`expected ok rows, got: ${built.descriptor.fallbackMessage}`)
+    throw new Error(`expected ok rows, got: ${englishTextFor(built.descriptor)}`)
   }
   const { maxRequestBodySize, ...generalOverrides } = overrides
   const rows = built.rows.map((row) => {

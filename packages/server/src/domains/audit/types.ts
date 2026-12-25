@@ -21,11 +21,6 @@ export interface AuditEventInput {
 
 export type AuditEventRecord = Omit<AuditEventInput, 'action'> & { action: string }
 
-export interface BatcherOptions {
-  flushIntervalMs: number
-  flushThreshold: number
-}
-
 export interface ArchiveResult {
   archivedDays: number
   archivedRows: number

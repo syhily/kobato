@@ -1,7 +1,7 @@
 import { assetsValidationMessages, assetsWriteSchema } from '@kobato/api/floor/settings/sections/assets'
 import { securitySchema, securityValidationMessages } from '@kobato/api/floor/settings/sections/security'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
-import { zodIssuesToWire } from '@kobato/server/infra/http/errors'
+import { zodIssuesToWire, englishTextFor } from '@kobato/server/infra/http/errors'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
@@ -41,8 +41,8 @@ describe('settings/assets — typed validation messages', () => {
       code: 'custom',
       path: ['storage', 'endpoint'],
     })
-    expect(wire.fallbackMessage).toContain('HTTPS')
-    expect(wire.fallbackMessage).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
+    expect(englishTextFor(wire)).toContain('HTTPS')
+    expect(englishTextFor(wire)).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
   })
 
   it('maps the URL-template rule, keeping the literal {src} placeholder', () => {
@@ -53,7 +53,7 @@ describe('settings/assets — typed validation messages', () => {
 
     expect(wire.messageKey).toBe(assetsValidationMessages.urlTemplate)
     expect(wire.path).toEqual(['storage', 'urlTemplate'])
-    expect(wire.fallbackMessage).toContain('{src}')
+    expect(englishTextFor(wire)).toContain('{src}')
   })
 
   it('lists the offending S3 field as a param in the required-field rule', () => {
@@ -93,7 +93,7 @@ describe('settings/security — typed validation messages', () => {
       code: 'custom',
       path: ['csrf', 'exemptPaths'],
     })
-    expect(wire.fallbackMessage).toContain('/rpc/')
-    expect(wire.fallbackMessage).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
+    expect(englishTextFor(wire)).toContain('/rpc/')
+    expect(englishTextFor(wire)).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
   })
 })

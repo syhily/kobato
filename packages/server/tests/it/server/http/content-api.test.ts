@@ -5,11 +5,10 @@ import {
   contentCommentsByKeyOutputSchema,
   contentHomeOutputSchema,
 } from '@kobato/api/contracts/public/content'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { observabilityDefaults } from '@kobato/api/floor/settings/sections/observability'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -31,6 +30,9 @@ import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import z from 'zod'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const rpcResultSchema2 = z.looseObject({ installState: verbatimStringSchema })
 const rpcResultSchema5 = z.looseObject({ theme: z.union([verbatimStringSchema, z.null()]) })

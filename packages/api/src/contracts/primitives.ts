@@ -97,13 +97,11 @@ export type ErrorMessageParams = Record<string, string | number | boolean | null
 export interface ErrorMessageDescriptor {
   messageKey: UiMessageId
   params?: ErrorMessageParams
-  fallbackMessage: string
 }
 
 export const errorMessageDescriptorSchema: z.ZodType<ErrorMessageDescriptor> = z.object({
   messageKey: uiMessageIdSchema,
   params: z.record(z.string(), z.union([verbatimStringSchema, z.number(), z.boolean(), z.null()])).optional(),
-  fallbackMessage: verbatimStringSchema,
 })
 export const optionalErrorMessageDescriptorSchema = errorMessageDescriptorSchema.optional()
 export const nullableErrorMessageDescriptorSchema = errorMessageDescriptorSchema.nullable()

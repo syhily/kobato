@@ -39,7 +39,7 @@ describe('oRPC transport serialization helpers', () => {
       error: {
         code: 'PAYLOAD_TOO_LARGE',
         message: '上传文件过大',
-        descriptor: { messageKey: 'common.error.uploadTooLarge', fallbackMessage: 'too large' },
+        descriptor: { messageKey: 'common.error.uploadTooLarge' },
       },
     }
     expect(() => decodeKobatoRpcResponse(payload, 413)).toThrow(

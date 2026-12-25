@@ -1,4 +1,4 @@
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
 import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
@@ -13,6 +13,8 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UsersTable } from '@/ui/users/UsersTable'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const config = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
 

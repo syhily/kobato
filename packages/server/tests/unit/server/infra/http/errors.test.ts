@@ -3,8 +3,8 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
@@ -22,12 +22,15 @@ import {
   type DomainErrorWire,
   zodIssueText,
   zodIssuesToWire,
+  englishTextFor,
 } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
 import { describe, expect, it } from 'vitest'
 import z from 'zod'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 const RAW_MESSAGE_KEY = 'error.api.rawMessage'
 
@@ -134,16 +137,16 @@ describe('server/infra/http/errors — default descriptors', () => {
     for (const [code] of DOMAIN_CODES) {
       const err = new DomainError(code)
       expect(isUiMessageId(err.descriptor.messageKey)).toBe(true)
-      expect(err.descriptor.fallbackMessage).toBe(uiMessagesEnUS[err.descriptor.messageKey])
-      expect(err.descriptor.fallbackMessage).not.toBe('')
-      expect(err.message).toBe(err.descriptor.fallbackMessage)
+      expect(englishTextFor(err.descriptor)).toBe(uiMessagesEnUS[err.descriptor.messageKey])
+      expect(englishTextFor(err.descriptor)).not.toBe('')
+      expect(err.message).toBe(englishTextFor(err.descriptor))
     }
   })
 
   it('uses the English default descriptor when none is provided', () => {
     const err = new DomainError('NOT_FOUND')
     expect(err.message).toBe('Resource not found.')
-    expect(err.descriptor).toEqual({ messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
+    expect(err.descriptor).toEqual({ messageKey: 'error.api.notFound' })
   })
 })
 
@@ -151,7 +154,6 @@ describe('server/infra/http/errors — DomainError', () => {
   it('takes a descriptor as the message, keeping the English fallback for logs', () => {
     const descriptor: ErrorMessageDescriptor = {
       messageKey: 'admin.settings.errors.invalid',
-      fallbackMessage: 'The settings data is invalid',
     }
     const err = new DomainError('BAD_REQUEST', descriptor)
     expect(err.message).toBe('The settings data is invalid')
@@ -164,7 +166,6 @@ describe('server/infra/http/errors — DomainError', () => {
       {
         messageKey: RAW_MESSAGE_KEY,
         params: { message: 'structured' },
-        fallbackMessage: 'structured',
         path: ['b'],
       },
     ]
@@ -196,12 +197,11 @@ describe('server/infra/http/errors — DomainErrorWire', () => {
   it('rehydrates a structured-cloned descriptor error (worker boundary)', () => {
     const source = new DomainError(
       'BAD_REQUEST',
-      { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
+      { messageKey: 'admin.settings.errors.invalid' },
       [
         {
           messageKey: 'admin.settings.rateLimit.error.windowMin',
           params: { min: 60 },
-          fallbackMessage: 'The time window must be at least 60 seconds',
           code: 'too_small',
           path: ['signIn', 'windowSeconds'],
         },
@@ -229,7 +229,6 @@ describe('server/infra/http/errors — DomainErrorWire', () => {
     expect(revived?.descriptor).toEqual({
       messageKey: RAW_MESSAGE_KEY,
       params: { message: '资源不存在。' },
-      fallbackMessage: '资源不存在。',
     })
 
     expect(domainErrorFromWire({ name: 'TypeError', message: 'boom' })).toBeNull()
@@ -273,7 +272,6 @@ describe('server/infra/http/errors — message ids', () => {
     expect(rawMessageDescriptor('设置数据无效')).toEqual({
       messageKey: RAW_MESSAGE_KEY,
       params: { message: '设置数据无效' },
-      fallbackMessage: '设置数据无效',
     })
   })
 
@@ -281,9 +279,8 @@ describe('server/infra/http/errors — message ids', () => {
     expect(descriptorFor('admin.settings.rateLimit.error.windowMin', { min: 60 })).toEqual({
       messageKey: 'admin.settings.rateLimit.error.windowMin',
       params: { min: 60 },
-      fallbackMessage: 'The time window must be at least 60 seconds',
     })
-    expect(descriptorFor('error.api.notFound').fallbackMessage).toBe(uiMessagesEnUS['error.api.notFound'])
+    expect(englishTextFor(descriptorFor('error.api.notFound'))).toBe(uiMessagesEnUS['error.api.notFound'])
   })
 
   it('distinguishes catalog ids from prose in an untyped message', () => {
@@ -299,7 +296,6 @@ describe('server/infra/http/errors — Zod issues', () => {
     expect(zodIssuesToWire([windowMinZodIssue()])[0]).toEqual({
       messageKey: 'admin.settings.rateLimit.error.windowMin',
       params: { min: 60 },
-      fallbackMessage: 'The time window must be at least 60 seconds',
       message: 'The time window must be at least 60 seconds',
       code: 'too_small',
       path: ['signIn', 'windowSeconds'],
@@ -317,7 +313,7 @@ describe('server/infra/http/errors — Zod issues', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const wire = zodIssuesToWire([windowMinZodIssue()], translator(locale))[0]
       expect(wire.message).toBe(expected[locale])
-      expect(wire.fallbackMessage).toBe(expected['en-US'])
+      expect(englishTextFor(wire)).toBe(expected['en-US'])
       expect(wire.messageKey).toBe('admin.settings.rateLimit.error.windowMin')
       expect(wire.message).not.toBe(wire.messageKey)
       expect(wire.message).not.toContain('admin.settings.')
@@ -335,7 +331,6 @@ describe('server/infra/http/errors — Zod issues', () => {
     expect(zodIssuesToWire([zodIssueOf(nameSchema, { name: 1 })])[0]).toEqual({
       messageKey: 'validation.zod.invalidType',
       params: { expected: 'string', expectedName: 'string', received: 'number', receivedName: 'number' },
-      fallbackMessage: 'Invalid input: expected a string, received a number',
       message: 'Invalid input: expected a string, received a number',
       code: 'invalid_type',
       path: ['name'],
@@ -347,7 +342,6 @@ describe('server/infra/http/errors — Zod issues', () => {
     expect(wire).toMatchObject({
       messageKey: RAW_MESSAGE_KEY,
       params: { message: 'numeric id required' },
-      fallbackMessage: 'numeric id required',
       message: 'numeric id required',
     })
   })
@@ -369,7 +363,7 @@ describe('server/infra/http/errors — Zod issues', () => {
 
     const wire = zodIssuesToWire([issue])[0]
     expect(wire.params).toEqual({ min: 5, label: 'Bucket', enabled: true, nullable: null })
-    expect(wire.fallbackMessage).toContain('Bucket')
+    expect(englishTextFor(wire)).toContain('Bucket')
   })
 
   it('maps every issue of a multi-issue failure and omits a root path', () => {
@@ -404,7 +398,6 @@ describe('server/infra/http/errors — descriptorWireError', () => {
       message: '请求超时，请稍后再试。',
       descriptor: {
         messageKey: 'error.api.timeout',
-        fallbackMessage: 'The request timed out. Please try again.',
       },
     })
     expect(Object.keys(wire).sort()).toEqual(['code', 'descriptor', 'message', 'status'])
@@ -424,7 +417,7 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
       expect(wire.status).toBe(404)
       expect(wire.code).toBe('NOT_FOUND')
       expect(wire.message).toBe(message)
-      expect(wire.descriptor).toEqual({ messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
+      expect(wire.descriptor).toEqual({ messageKey: 'error.api.notFound' })
       expect(wire.issues).toBeUndefined()
       expect(wire.headers).toBeUndefined()
     }
@@ -436,7 +429,7 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
       status: 400,
       code: 'BAD_REQUEST',
       message: 'bad patch',
-      descriptor: { messageKey: RAW_MESSAGE_KEY, params: { message: 'bad patch' }, fallbackMessage: 'bad patch' },
+      descriptor: { messageKey: RAW_MESSAGE_KEY, params: { message: 'bad patch' } },
     })
     expect(Object.keys(wire).sort()).toEqual(['code', 'descriptor', 'message', 'status'])
   })
@@ -451,25 +444,19 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
   })
 
   it('summarizes localized issues with the locale separator and paths', () => {
-    const error = new DomainError(
-      'BAD_REQUEST',
-      { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
-      [
-        {
-          messageKey: 'admin.settings.rateLimit.error.windowMin',
-          params: { min: 60 },
-          fallbackMessage: 'The time window must be at least 60 seconds',
-          path: ['signIn', 'windowSeconds'],
-        },
-        {
-          messageKey: 'admin.settings.rateLimit.error.attemptsMax',
-          params: { max: 1000 },
-          fallbackMessage: 'The maximum attempts must not exceed 1000',
-          path: ['signIn', 'maxAttempts'],
-        },
-        { messageKey: RAW_MESSAGE_KEY, params: { message: 'orphan' }, fallbackMessage: 'orphan' },
-      ],
-    )
+    const error = new DomainError('BAD_REQUEST', { messageKey: 'admin.settings.errors.invalid' }, [
+      {
+        messageKey: 'admin.settings.rateLimit.error.windowMin',
+        params: { min: 60 },
+        path: ['signIn', 'windowSeconds'],
+      },
+      {
+        messageKey: 'admin.settings.rateLimit.error.attemptsMax',
+        params: { max: 1000 },
+        path: ['signIn', 'maxAttempts'],
+      },
+      { messageKey: RAW_MESSAGE_KEY, params: { message: 'orphan' } },
+    ])
 
     const en = toWireError(error, translator('en-US'))
     expect(en.message).toBe(
@@ -493,7 +480,6 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
     const issue: DomainErrorIssue = {
       messageKey: 'admin.settings.rateLimit.error.attemptsMax',
       params: { max: 1000 },
-      fallbackMessage: 'The maximum attempts must not exceed 1000',
       code: 'too_big',
       path: ['like', 'maxAttempts'],
     }
@@ -505,7 +491,6 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
     expect(en.issues?.[0]).toEqual({
       messageKey: 'admin.settings.rateLimit.error.attemptsMax',
       params: { max: 1000 },
-      fallbackMessage: 'The maximum attempts must not exceed 1000',
       message: 'The maximum attempts must not exceed 1000',
       code: 'too_big',
       path: ['like', 'maxAttempts'],
@@ -520,31 +505,28 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
       expect(wireIssue.message).toBe(message)
       expect(wireIssue.messageKey).toBe('admin.settings.rateLimit.error.attemptsMax')
       expect(wireIssue.params).toEqual({ max: 1000 })
-      expect(wireIssue.fallbackMessage).toBe(expected['en-US'])
+      expect(englishTextFor(wireIssue)).toBe(expected['en-US'])
     }
   })
 
-  it('falls back to the issue fallback message for a retired catalog key', () => {
-    const retired = testFixture<DomainErrorIssue>({
-      messageKey: 'retired.catalog.key',
-      fallbackMessage: 'Retired English copy.',
+  it('formats issues through the request locale and includes path context in summary', () => {
+    const issue = {
+      messageKey: 'admin.settings.rateLimit.error.windowMin' as const,
+      params: { min: 60 },
       path: ['field'],
-    })
+    }
     const wire = toWireError(
-      new DomainError('BAD_REQUEST', descriptorFor('error.api.invalidInput'), [retired]),
+      new DomainError('BAD_REQUEST', descriptorFor('error.api.invalidInput'), [issue]),
       translator('zh-CN'),
     )
-    expect(wire.issues?.[0]).toMatchObject({
-      messageKey: 'retired.catalog.key',
-      fallbackMessage: 'Retired English copy.',
-      message: 'Retired English copy.',
-      path: ['field'],
-    })
+    expect(wire.issues?.[0]?.messageKey).toBe('admin.settings.rateLimit.error.windowMin')
+    expect(wire.issues?.[0]?.path).toEqual(['field'])
+    expect(wire.issues?.[0]?.message).not.toContain('fallbackMessage')
   })
 
   it('carries only the descriptor data when no issues exist', () => {
     const wire = toWireError(new DomainError('INTERNAL_SERVER_ERROR'), translator('en-US'))
-    expect(wire.descriptor).toEqual({ messageKey: 'error.api.internal', fallbackMessage: 'Internal server error' })
+    expect(wire.descriptor).toEqual({ messageKey: 'error.api.internal' })
     expect(wire.issues).toBeUndefined()
   })
 })
@@ -564,13 +546,12 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
     expect(wire.status).toBe(429)
     expect(wire.code).toBe('TOO_MANY_REQUESTS')
     expect(wire.message).toBe('Invalid input data: dup')
-    expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput', fallbackMessage: 'Invalid input data' })
+    expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput' })
     expect(wire.headers).toBe(headers)
     expect(wire.issues).toEqual([
       {
         messageKey: RAW_MESSAGE_KEY,
         params: { message: 'dup' },
-        fallbackMessage: 'dup',
         message: 'dup',
         code: 'custom',
       },
@@ -588,9 +569,8 @@ describe('server/infra/http/errors — toWireError: DomainError', () => {
     expect(wire.descriptor).toEqual({
       messageKey: RAW_MESSAGE_KEY,
       params: { message: 'slow down' },
-      fallbackMessage: 'slow down',
     })
-    expect(wire.issues?.[0]).toMatchObject({ messageKey: RAW_MESSAGE_KEY, fallbackMessage: 'dup', message: 'dup' })
+    expect(wire.issues?.[0]).toMatchObject({ messageKey: RAW_MESSAGE_KEY, message: 'dup' })
   })
 
   it('leaves issues and headers undefined for a bare failure', () => {
@@ -613,7 +593,7 @@ describe('server/infra/http/errors — toWireError: HTTPException', () => {
       status: 401,
       code: 'UNAUTHORIZED',
       message: 'nope',
-      descriptor: { messageKey: RAW_MESSAGE_KEY, params: { message: 'nope' }, fallbackMessage: 'nope' },
+      descriptor: { messageKey: RAW_MESSAGE_KEY, params: { message: 'nope' } },
     })
   })
 
@@ -627,7 +607,6 @@ describe('server/infra/http/errors — toWireError: HTTPException', () => {
     expect(wire.message).toBe('请求超时，请稍后再试。')
     expect(wire.descriptor).toEqual({
       messageKey: 'error.api.timeout',
-      fallbackMessage: 'The request timed out. Please try again.',
     })
     expect(wire.issues).toBeUndefined()
   })
@@ -643,7 +622,6 @@ describe('server/infra/http/errors — toWireError: HTTPException', () => {
     expect(wire.issues?.[0]).toMatchObject({
       messageKey: RAW_MESSAGE_KEY,
       params: { message: 'invalid' },
-      fallbackMessage: 'invalid',
       message: 'invalid',
     })
     expect(wire.message).toBe('bad：invalid')
@@ -658,10 +636,9 @@ describe('server/infra/http/errors — toWireError: ZodError', () => {
     expect(wire.status).toBe(400)
     expect(wire.code).toBe('BAD_REQUEST')
     expect(wire.message).toBe('输入数据无效：name：请填写此项。')
-    expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput', fallbackMessage: 'Invalid input data' })
+    expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput' })
     expect(wire.issues?.[0]).toMatchObject({
       messageKey: 'validation.form.required',
-      fallbackMessage: 'This field is required.',
       message: '请填写此项。',
       code: 'invalid_type',
       path: ['name'],
@@ -679,7 +656,6 @@ describe('server/infra/http/errors — toWireError: ZodError', () => {
     const domainIssue: DomainErrorIssue = {
       messageKey: 'admin.settings.rateLimit.error.windowMin',
       params: { min: 60 },
-      fallbackMessage: 'The time window must be at least 60 seconds',
       code: issue.code,
       path: issue.path.map(String),
     }
@@ -705,7 +681,7 @@ describe('server/infra/http/errors — toWireError: oRPC validation errors', () 
     expect(wire.status).toBe(400)
     expect(wire.code).toBe('BAD_REQUEST')
     expect(wire.message).toBe('输入数据无效：signIn.windowSeconds：时间窗口不能小于 60 秒')
-    expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput', fallbackMessage: 'Invalid input data' })
+    expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput' })
     expect(wire.issues?.[0]).toMatchObject({
       messageKey: 'admin.settings.rateLimit.error.windowMin',
       message: '时间窗口不能小于 60 秒',
@@ -730,7 +706,6 @@ describe('server/infra/http/errors — toWireError: oRPC validation errors', () 
     expect(wire.issues?.[0]).toMatchObject({
       messageKey: 'validation.zod.invalidOption',
       params: { values: '"workspace"|"public"' },
-      fallbackMessage: 'Invalid option: expected one of "workspace"|"public"',
       message: '选项无效：应为 "workspace"|"public" 之一',
       code: 'invalid_value',
       path: ['scope'],
@@ -752,7 +727,7 @@ describe('server/infra/http/errors — toWireError: unknown errors', () => {
         status: 500,
         code: 'INTERNAL_SERVER_ERROR',
         message: expected[locale],
-        descriptor: { messageKey: 'error.api.internal', fallbackMessage: 'Internal server error' },
+        descriptor: { messageKey: 'error.api.internal' },
       })
     }
   })

@@ -5,14 +5,15 @@ import type { ServerMessages } from '@kobato/server/floor/i18n/messages/server/e
 
 import { CatalogValidationError, collectMessageCatalogIssues, uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
 import { serverMessagesZhCN } from '@kobato/server/floor/i18n/messages/server/zh-CN'
 import { serverMessagesZhHK } from '@kobato/server/floor/i18n/messages/server/zh-HK'
 import { serverMessagesZhTW } from '@kobato/server/floor/i18n/messages/server/zh-TW'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
+const uiMessagesZhHK = uiMessagesFor('zh-HK')
+const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
 export interface MessageCatalogs {
   locale: AppLocale

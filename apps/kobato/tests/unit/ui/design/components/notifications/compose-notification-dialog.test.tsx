@@ -55,7 +55,6 @@ function openDialog() {
       if (userSearchFailure !== null) {
         const descriptor: ErrorMessageDescriptor = {
           messageKey: 'error.api.serviceUnavailable',
-          fallbackMessage: userSearchFailure,
         }
         throw new ORPCError('SERVICE_UNAVAILABLE', { message: userSearchFailure, data: { descriptor } })
       }

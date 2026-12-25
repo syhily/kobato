@@ -902,7 +902,6 @@ describe('services/settings — section patch merge', () => {
       {
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus' },
-        fallbackMessage: 'Unrecognized keys: bogus',
         code: 'unrecognized_keys',
         path: ['mail', 'bogus'],
       },
@@ -921,7 +920,6 @@ describe('services/settings — section patch merge', () => {
       {
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus' },
-        fallbackMessage: 'Unrecognized keys: bogus',
         code: 'unrecognized_keys',
         path: ['bogus'],
       },

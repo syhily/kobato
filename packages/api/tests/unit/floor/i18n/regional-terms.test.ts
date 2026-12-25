@@ -1,12 +1,14 @@
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { kobatoInklingLabelsEnUS } from '@kobato/api/floor/i18n/inkling-labels/en-US'
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { kobatoInklingLabelsZhHK } from '@kobato/api/floor/i18n/inkling-labels/zh-HK'
 import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
+const uiMessagesZhHK = uiMessagesFor('zh-HK')
+const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
 const UI: Record<string, Record<string, string>> = {
   'en-US': uiMessagesEnUS,

@@ -15,6 +15,7 @@ import {
   buildInstallSectionRows,
   seedInstallSections,
 } from '@kobato/server/domains/settings/service'
+import { englishTextFor } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -60,7 +61,7 @@ const VERIFIED: ObservabilitySettingsSlice = {
 function seedSettings(site: ObservabilitySettingsSlice): void {
   const result = buildInstallSectionRows({ title: 'T', name: 'N', email: 'a@b.co', hostname: 'localhost' })
   if (!result.ok) {
-    throw new Error(`expected install rows, got: ${result.descriptor.fallbackMessage}`)
+    throw new Error(`expected install rows, got: ${englishTextFor(result.descriptor)}`)
   }
   for (const row of result.rows) {
     if (row.scope === 'blog.observability') {

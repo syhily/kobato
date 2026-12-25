@@ -387,7 +387,7 @@ describe('account contracts schema sanity (spot checks)', () => {
       authFlowOutputSchema.safeParse({
         type: 'error',
         message: 'nope',
-        descriptor: { messageKey: 'error.api.rawMessage', fallbackMessage: 'nope' },
+        descriptor: { messageKey: 'error.api.rawMessage' },
       }).success,
     ).toBe(true)
     expect(authFlowOutputSchema.parse({ type: 'redirect', to: '/admin', setCookie: '__session=x' })).toEqual({
@@ -422,7 +422,7 @@ describe('account contracts schema sanity (spot checks)', () => {
       setupVerifyTokenOutputSchema.safeParse({
         kind: 'error',
         message: 'slow down',
-        descriptor: { messageKey: 'auth.setup.error.rateLimited', fallbackMessage: 'slow down' },
+        descriptor: { messageKey: 'auth.setup.error.rateLimited' },
         status: 429,
       }).success,
     ).toBe(true)

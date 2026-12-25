@@ -7,7 +7,7 @@ import type z from 'zod'
 
 import { isZodMessageId, zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { checkMailReady } from '@kobato/server/infra/email/sender'
-import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, isUiMessageId, messageDescriptor, englishTextFor } from '@kobato/server/infra/http/errors'
 
 export type AuthFlowResult =
   | { type: 'redirect'; to: string; setCookie?: string }
@@ -27,7 +27,7 @@ export interface AuthFlowContext {
 
 export function authFlowError(messageKey: UiMessageId, params?: ErrorMessageParams): AuthFlowError {
   const descriptor = descriptorFor(messageKey, params)
-  return { type: 'error', message: descriptor.fallbackMessage, descriptor }
+  return { type: 'error', message: englishTextFor(descriptor), descriptor }
 }
 
 export function authFlowValidationError(fallbackKey: UiMessageId, issues: readonly z.core.$ZodIssue[]): AuthFlowError {
@@ -36,12 +36,12 @@ export function authFlowValidationError(fallbackKey: UiMessageId, issues: readon
     return authFlowError(fallbackKey)
   }
   const descriptor = messageDescriptor(typed.message, zodIssueParams(typed))
-  return { type: 'error', message: descriptor.fallbackMessage, descriptor }
+  return { type: 'error', message: englishTextFor(descriptor), descriptor }
 }
 
 export function authFlowSuccess(messageKey: UiMessageId, params?: ErrorMessageParams): AuthFlowSuccess {
   const descriptor = descriptorFor(messageKey, params)
-  return { type: 'success', message: descriptor.fallbackMessage, descriptor }
+  return { type: 'success', message: englishTextFor(descriptor), descriptor }
 }
 
 export function isMailLoginReady(settings: BlogSettingsBundle | null | undefined): boolean {

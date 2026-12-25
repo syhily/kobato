@@ -12,7 +12,7 @@ const CATALOG: ClientI18nCatalog = { locale: 'en-US', messages: { 'error.api.csr
 
 function csrfWireError() {
   return new ORPCError('FORBIDDEN', {
-    data: { descriptor: { messageKey: 'error.api.csrfFailed', fallbackMessage: 'CSRF check failed' } },
+    data: { descriptor: { messageKey: 'error.api.csrfFailed' } },
   })
 }
 
@@ -25,7 +25,7 @@ describe('isCsrfFailure', () => {
     expect(
       isCsrfFailure(
         new ORPCError('FORBIDDEN', {
-          data: { descriptor: { messageKey: 'admin.error.forbidden', fallbackMessage: 'no' } },
+          data: { descriptor: { messageKey: 'admin.error.forbidden' } },
         }),
       ),
     ).toBe(false)

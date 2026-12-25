@@ -91,7 +91,6 @@ describe('comment/CommentMarkdownEditor', () => {
   it('toasts and falls back to the write tab when the preview fails', async () => {
     const descriptor: ErrorMessageDescriptor = {
       messageKey: 'error.api.rateLimited',
-      fallbackMessage: 'rate limited',
     }
     installStubKobato({
       'public.comments.preview': () => {

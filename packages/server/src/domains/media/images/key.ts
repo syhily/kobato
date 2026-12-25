@@ -16,7 +16,6 @@ function assertSafePathSegment(value: string, segment: SafeSegmentKind): string 
       {
         messageKey: 'images.error.illegalSegmentValue',
         params: { segment, value },
-        fallbackMessage: `Invalid ${segment}: "${value}"`,
         path: [segment],
       },
     ])

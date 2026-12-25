@@ -19,7 +19,6 @@ interface ErrorBody {
       message: string
       messageKey: string
       params?: Record<string, unknown>
-      fallbackMessage: string
       code?: string
       path?: string[]
     }[]
@@ -89,7 +88,6 @@ describe('server/http/errors — onErrorHandler', () => {
     expect(res.body.error.descriptor).toMatchObject({
       messageKey: 'error.api.rawMessage',
       params: { message: 'nope' },
-      fallbackMessage: 'nope',
     })
     expect(res.body.error.issues).toBeUndefined()
     expect(res.requestIdHeader).toBe('req-1')
@@ -103,7 +101,6 @@ describe('server/http/errors — onErrorHandler', () => {
     expect(res.body.error.issues?.[0]).toMatchObject({
       messageKey: 'error.api.rawMessage',
       params: { message: 'invalid' },
-      fallbackMessage: 'invalid',
       message: 'invalid',
     })
     expect(res.body.error.message).toBe('bad：invalid')
@@ -119,7 +116,6 @@ describe('server/http/errors — onErrorHandler', () => {
     expect(res.body.error.descriptor.messageKey).toBe('error.api.invalidInput')
     expect(res.body.error.issues?.[0]).toMatchObject({
       messageKey: 'error.api.rawMessage',
-      fallbackMessage: 'dup',
       message: 'dup',
       path: ['a'],
     })
@@ -145,7 +141,7 @@ describe('server/http/errors — onErrorHandler', () => {
 
     const en = await run(new DomainError('NOT_FOUND'), { locale: 'en-US' })
     expect(en.body.error.message).toBe('Resource not found.')
-    expect(en.body.error.descriptor.fallbackMessage).toBe('Resource not found.')
+    expect(en.body.error.message).toBe('Resource not found.')
   })
 
   it('localizes descriptor issues with their params, keeping path and fallback', async () => {
@@ -154,7 +150,6 @@ describe('server/http/errors — onErrorHandler', () => {
         {
           messageKey: 'admin.settings.rateLimit.error.windowMin',
           params: { min: 60 },
-          fallbackMessage: 'The time window must be at least 60 seconds',
           code: 'too_small',
           path: ['signIn', 'windowSeconds'],
         },
@@ -165,7 +160,6 @@ describe('server/http/errors — onErrorHandler', () => {
     expect(res.body.error.issues?.[0]).toEqual({
       messageKey: 'admin.settings.rateLimit.error.windowMin',
       params: { min: 60 },
-      fallbackMessage: 'The time window must be at least 60 seconds',
       message: '时间窗口不能小于 60 秒',
       code: 'too_small',
       path: ['signIn', 'windowSeconds'],
@@ -193,7 +187,6 @@ describe('server/http/errors — onErrorHandler', () => {
     expect(res.body.error.descriptor.messageKey).toBe('error.api.invalidInput')
     expect(res.body.error.issues?.[0]).toMatchObject({
       messageKey: 'validation.form.required',
-      fallbackMessage: 'This field is required.',
       message: '请填写此项。',
       code: 'invalid_type',
       path: ['name'],
@@ -212,7 +205,7 @@ describe('server/http/errors — onErrorHandler', () => {
       const issue = res.body.error.issues?.[0]
       expect(issue?.message).toBe(message)
       expect(issue?.messageKey).toBe('admin.settings.rateLimit.error.windowMin')
-      expect(issue?.fallbackMessage).toBe(expected['en-US'])
+      expect(issue?.message).toBe(message)
     }
   })
 

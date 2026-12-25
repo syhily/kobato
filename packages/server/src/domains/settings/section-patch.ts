@@ -8,7 +8,6 @@ import z from 'zod'
 
 export const INVALID_SETTINGS_DESCRIPTOR = {
   messageKey: 'admin.settings.errors.invalid',
-  fallbackMessage: 'The settings data is invalid',
 } as const satisfies ErrorMessageDescriptor
 
 function objectShape(schema: z.core.$ZodType): Record<string, z.core.$ZodType> | null {
@@ -65,7 +64,6 @@ export function assertSectionPatchKeys(
     throw new DomainError('BAD_REQUEST', INVALID_SETTINGS_DESCRIPTOR, [
       {
         messageKey: 'admin.settings.errors.expectedObject',
-        fallbackMessage: 'The settings patch must be an object.',
         code: 'invalid_type',
         path: [],
       },
@@ -79,14 +77,12 @@ export function assertSectionPatchKeys(
   }
 
   const keyList = [...new Set(unknown.map((entry) => entry.key))].sort().join(', ')
-  const fallbackMessage = `Unrecognized keys: ${keyList}`
   throw new DomainError(
     'BAD_REQUEST',
     INVALID_SETTINGS_DESCRIPTOR,
     unknown.map((entry) => ({
       messageKey: 'admin.settings.errors.unrecognizedKeys',
       params: { keys: keyList },
-      fallbackMessage,
       code: 'unrecognized_keys',
       path: entry.path,
     })),

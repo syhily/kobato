@@ -6,6 +6,7 @@ import {
   buildInstallSectionRows,
   seedInstallSections,
 } from '@kobato/server/domains/settings/service'
+import { englishTextFor } from '@kobato/server/infra/http/errors'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -19,7 +20,7 @@ const INPUT = { title: 'Test Blog', name: 'Admin', email: 'admin@example.com', h
 function seedInstalledSite(overrides: Record<string, unknown> = {}): void {
   const built = buildInstallSectionRows(INPUT)
   if (!built.ok) {
-    throw new Error(`expected ok rows, got: ${built.descriptor.fallbackMessage}`)
+    throw new Error(`expected ok rows, got: ${englishTextFor(built.descriptor)}`)
   }
   db.transaction(() => {
     seedInstallSections(db, built.rows, null)

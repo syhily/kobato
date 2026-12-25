@@ -37,7 +37,7 @@ export interface SettingsUpdateStubOptions {
 export function settingsUpdateFailure(message = '设置保存失败'): never {
   throw new ORPCError('BAD_REQUEST', {
     message,
-    data: { descriptor: { messageKey: 'error.api.badRequest', fallbackMessage: message } },
+    data: { descriptor: { messageKey: 'error.api.badRequest' } },
   })
 }
 

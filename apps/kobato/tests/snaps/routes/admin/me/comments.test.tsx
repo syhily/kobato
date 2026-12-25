@@ -1,4 +1,3 @@
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
@@ -35,6 +34,10 @@ function renderRoute(node: ReactNode) {
   )
 }
 import type { ReactNode } from 'react'
+
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 describe('snapshot: routes/admin/me/comments', () => {
   beforeEach(() => {

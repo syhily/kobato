@@ -1,26 +1,19 @@
 import type { City, ReaderModel } from '@maxmind/geoip2-node'
 
-import { geoipDbPath, setGeoipDbPathOverride } from '@kobato/server/domains/analytics/geoip/paths'
+import { geoipDbPath } from '@kobato/server/domains/analytics/geoip/paths'
+import { geoipRuntime, resetGeoipReader, setGeoipDbPathOverride } from '@kobato/server/domains/analytics/geoip/runtime'
 import { serverConfig } from '@kobato/server/infra/config'
 import { isPathInside } from '@kobato/server/infra/data-paths'
-import { globalSlot } from '@kobato/server/infra/global-slot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { Reader } from '@maxmind/geoip2-node'
 import { existsSync } from 'node:fs'
 
 const log = getLogger('analytics.geoip')
 
-type ReaderCacheState = { readerPromise?: Promise<ReaderModel | null> }
-const readerCache = globalSlot(
-  Symbol.for('kobato.server.geoip.reader-cache'),
-  (): ReaderCacheState => ({}),
-  (value): value is ReaderCacheState => value !== null && typeof value === 'object',
-)
+const readerCache = geoipRuntime()
 
 export function setMaxmindDbPathOverride(path: string | null): void {
-  if (setGeoipDbPathOverride(path)) {
-    resetGeoReader()
-  }
+  setGeoipDbPathOverride(path)
 }
 
 function activeDbPath(): string {
@@ -69,7 +62,7 @@ export function getGeoReader(): Promise<ReaderModel | null> {
 }
 
 export function resetGeoReader(): void {
-  readerCache.readerPromise = undefined
+  resetGeoipReader()
 }
 
 export async function lookupCity(ip: string): Promise<City | null> {

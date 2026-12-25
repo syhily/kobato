@@ -120,7 +120,6 @@ describe('adminSettingsRouter.update', () => {
           {
             messageKey: 'admin.settings.errors.unrecognizedKeys',
             params: { keys: 'bogus' },
-            fallbackMessage: 'Unrecognized keys: bogus',
             code: 'unrecognized_keys',
             path: ['mail', 'bogus'],
           },
@@ -143,12 +142,11 @@ describe('adminSettingsRouter.update', () => {
       code: 'BAD_REQUEST',
       message: '设置数据无效：signIn.windowSeconds：时间窗口不能小于 60 秒',
       data: {
-        descriptor: { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
+        descriptor: { messageKey: 'admin.settings.errors.invalid' },
         issues: [
           {
             messageKey: 'admin.settings.rateLimit.error.windowMin',
             params: { min: 60 },
-            fallbackMessage: 'The time window must be at least 60 seconds',
             code: 'too_small',
             path: ['signIn', 'windowSeconds'],
           },
@@ -185,7 +183,6 @@ describe('adminSettingsRouter.update', () => {
         issues: [
           {
             messageKey: 'admin.settings.general.localeInvalid',
-            fallbackMessage: 'Choose a supported site language',
             path: ['locale'],
           },
         ],

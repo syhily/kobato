@@ -81,7 +81,7 @@ describe('adminRendersRouter.math', () => {
     expect(res.mathml).toBe('')
     expect(res.error?.messageKey).toBe('admin.editor.math.renderFailedDetail')
     expect(res.error?.params?.message).toContain('KaTeX')
-    expect(res.error?.fallbackMessage).toBe(`Could not render the formula: ${res.error?.params?.message}`)
+    expect(res.error?.messageKey).toBe('admin.editor.math.renderFailedDetail')
   })
 
   it('uses the typed render-failed descriptor for a non-Error throw', async () => {
@@ -93,7 +93,6 @@ describe('adminRendersRouter.math', () => {
     const res = await call(adminRendersRouter.math, { tex: 'x^2' }, { context: ctx })
     expect(res.error).toEqual({
       messageKey: 'admin.editor.math.renderFailed',
-      fallbackMessage: 'Could not render the formula',
     })
   })
 })

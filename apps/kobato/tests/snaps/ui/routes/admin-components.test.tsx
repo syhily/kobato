@@ -1,4 +1,4 @@
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { asRoute } from '@kobato/test/route-test-utils'
@@ -12,6 +12,8 @@ import MyProfileRouteRaw from '@/routes/admin/me/profile'
 import MySessionsRouteRaw from '@/routes/admin/me/sessions'
 import AuditLogRouteRaw from '@/routes/admin/security/audit-log'
 import SessionsRouteRaw from '@/routes/admin/security/sessions'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const MentionsRoute = asRoute(MentionsRouteRaw)
 const DashboardRoute = asRoute(DashboardRouteRaw)

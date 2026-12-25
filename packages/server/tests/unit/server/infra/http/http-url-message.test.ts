@@ -3,7 +3,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import { applyFriendSchema } from '@kobato/api/contracts/public/friends'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { HTTP_URL_MESSAGE, optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
-import { zodIssuesToWire } from '@kobato/server/infra/http/errors'
+import { zodIssuesToWire, englishTextFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
 
@@ -31,9 +31,9 @@ describe('shared http(s)-URL message', () => {
 
     const wire = zodIssuesToWire([issue])[0]
     expect(wire.messageKey).toBe('common.error.httpUrlRequired')
-    expect(wire.fallbackMessage).toBe(EXPECTED['en-US'])
-    expect(wire.fallbackMessage).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
-    expect(wire.fallbackMessage).not.toContain('common.error.')
+    expect(englishTextFor(wire)).toBe(EXPECTED['en-US'])
+    expect(englishTextFor(wire)).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
+    expect(englishTextFor(wire)).not.toContain('common.error.')
 
     for (const locale of SUPPORTED_LOCALES) {
       const localized = createServerTranslator(locale).format(wire.messageKey, wire.params)
@@ -52,7 +52,6 @@ describe('shared http(s)-URL message', () => {
     const issue = result.error!.issues.find((entry) => entry.path[0] === 'homepage')!
     expect(zodIssuesToWire([issue])[0]).toMatchObject({
       messageKey: 'common.error.httpUrlRequired',
-      fallbackMessage: EXPECTED['en-US'],
       path: ['homepage'],
     })
   })

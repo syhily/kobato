@@ -1,5 +1,4 @@
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { useInklingI18n, useInklingTheme } from '@kobato/sdk/context/InklingHostContext'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { InklingHostBridge } from '@kobato/sdk/document/InklingHostBridge'
@@ -7,6 +6,9 @@ import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
 import { screen, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 function Probe() {
   const { locale, t } = useInklingI18n()

@@ -9,9 +9,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 const INVALID_BODY = '{"error":{"message":"Invalid webmention request: source and target must be valid http(s) URLs"}}'
 const DISABLED_BODY = '{"error":{"message":"This endpoint no longer accepts webmentions"}}'
 const NOT_FOUND_BODY =
-  '{"error":{"code":"NOT_FOUND","message":"target is not a resource on this site","descriptor":{"messageKey":"error.api.rawMessage","params":{"message":"target is not a resource on this site"},"fallbackMessage":"target is not a resource on this site"}}}'
+  '{"error":{"code":"NOT_FOUND","message":"target is not a resource on this site","descriptor":{"messageKey":"error.api.rawMessage","params":{"message":"target is not a resource on this site"}}}}'
 const RATE_LIMITED_BODY =
-  '{"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Please try again later.","descriptor":{"messageKey":"error.api.rateLimited","fallbackMessage":"Too many requests. Please try again later."}}}'
+  '{"error":{"code":"TOO_MANY_REQUESTS","message":"Too many requests. Please try again later.","descriptor":{"messageKey":"error.api.rateLimited"}}}'
 
 let stub: InstalledStubKobatoFetch | null = null
 
@@ -54,7 +54,6 @@ const NOT_FOUND_ERROR = () => {
       descriptor: {
         messageKey: 'error.api.rawMessage',
         params: { message: 'target is not a resource on this site' },
-        fallbackMessage: 'target is not a resource on this site',
       },
     },
   })
@@ -134,7 +133,6 @@ describe('Webmention receive Hono layer handler', () => {
         data: {
           descriptor: {
             messageKey: 'error.api.rateLimited',
-            fallbackMessage: 'Too many requests. Please try again later.',
           },
         },
       })
@@ -152,7 +150,7 @@ describe('Webmention receive Hono layer handler', () => {
       throw new ORPCError('TOO_MANY_REQUESTS', {
         message: 'webmention queue is full',
         data: {
-          descriptor: { messageKey: 'webmentions.error.queueFull', fallbackMessage: 'webmention queue is full' },
+          descriptor: { messageKey: 'webmentions.error.queueFull' },
         },
       })
     })

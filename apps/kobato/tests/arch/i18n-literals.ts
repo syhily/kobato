@@ -45,6 +45,7 @@ const COPY_TEXT =
 const HAN_TEXT = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 
 const COPY_STORE_PREFIXES = [
+  'packages/api/src/floor/i18n/baseline/en-US/',
   'packages/api/src/floor/i18n/messages/ui/',
   'packages/server/src/floor/i18n/messages/server/',
   'packages/api/src/floor/i18n/inkling-labels/',

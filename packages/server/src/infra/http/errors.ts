@@ -3,14 +3,16 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { isRecord, typedEntries } from '@kobato/api/floor/utils/type-guards'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
 import z from 'zod'
+
+const uiMessagesEnUS = uiMessagesFor(BASE_LOCALE)
 
 const CODE_MESSAGE_IDS: Partial<Record<DomainErrorCode, UiMessageId>> = {
   BAD_REQUEST: 'error.api.badRequest',
@@ -58,7 +60,7 @@ export class DomainError extends Error {
     options?: DomainErrorOptions,
   ) {
     const resolved = descriptor ?? defaultDescriptor(code)
-    super(resolved.fallbackMessage)
+    super(englishTextFor(resolved))
     this.code = code
     this.issues = issues
     this.retryable = options?.retryable
@@ -114,15 +116,18 @@ export function carriesErrorMessageDescriptor(value: unknown): value is { descri
 }
 
 export function rawMessageDescriptor(message: string): ErrorMessageDescriptor {
-  return { messageKey: RAW_MESSAGE_KEY, params: { message }, fallbackMessage: message }
+  return { messageKey: RAW_MESSAGE_KEY, params: { message } }
 }
 
 export function descriptorFor(messageKey: UiMessageId, params?: ErrorMessageParams): ErrorMessageDescriptor {
   return {
     messageKey,
     ...(params === undefined ? {} : { params }),
-    fallbackMessage: createServerTranslator(BASE_LOCALE).format(messageKey, params),
   }
+}
+
+export function englishTextFor(descriptor: ErrorMessageDescriptor): string {
+  return createServerTranslator(BASE_LOCALE).format(descriptor.messageKey, descriptor.params)
 }
 
 export function messageDescriptor(message: string, params?: ErrorMessageParams): ErrorMessageDescriptor {
@@ -131,7 +136,7 @@ export function messageDescriptor(message: string, params?: ErrorMessageParams):
 
 function descriptorMessage(descriptor: ErrorMessageDescriptor, translator?: ServerTranslator): string {
   if (translator === undefined || !Object.hasOwn(translator.messages, descriptor.messageKey)) {
-    return descriptor.fallbackMessage
+    return englishTextFor(descriptor)
   }
   return translator.format(descriptor.messageKey, descriptor.params)
 }
@@ -150,7 +155,6 @@ function zodIssueToWire(issue: z.core.$ZodIssue, translator?: ServerTranslator):
 const carriedIssueSchema = z.object({
   messageKey: z.string().trim(),
   params: z.record(z.string(), z.union([verbatimStringSchema, z.number(), z.boolean(), z.null()])).optional(),
-  fallbackMessage: verbatimStringSchema,
   message: verbatimStringSchema,
   code: z.string().trim().optional(),
   path: z.array(z.string().trim()).optional(),
@@ -185,7 +189,7 @@ export function zodIssuesToWire(issues: readonly z.core.$ZodIssue[], translator?
 }
 
 export function zodIssueText(issue: z.core.$ZodIssue): string {
-  return messageDescriptor(issue.message, zodIssueParams(issue)).fallbackMessage
+  return englishTextFor(messageDescriptor(issue.message, zodIssueParams(issue)))
 }
 
 export function formatWarningDescriptors(
@@ -252,7 +256,6 @@ function issueToWire(issue: DomainErrorIssue, translator?: ServerTranslator): Er
   return {
     messageKey: descriptor.messageKey,
     ...(descriptor.params === undefined ? {} : { params: descriptor.params }),
-    fallbackMessage: descriptor.fallbackMessage,
     message: descriptorMessage(descriptor, translator),
     ...(issue.code === undefined ? {} : { code: issue.code }),
     ...(issue.path === undefined ? {} : { path: issue.path }),

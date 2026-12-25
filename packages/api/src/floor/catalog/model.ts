@@ -87,12 +87,6 @@ export interface PostVisibilityOptions {
   includeScheduled: boolean
 }
 
-export interface LoadPostsWithMetadataOptions {
-  likes: boolean
-  views: boolean
-  comments: boolean
-}
-
 export interface ListingPostCard {
   id: string
   slug: string
@@ -152,13 +146,6 @@ export interface SidebarPostLink {
   slug: string
   title: string
   permalink: string
-}
-
-export interface SidebarTagLink {
-  name: string
-  slug: string
-  permalink: string
-  counts: number
 }
 
 export interface CommentFormUser {

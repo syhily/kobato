@@ -1,10 +1,12 @@
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { PAGE_META_TOGGLE_FIELDS } from '@/ui/pages/page-meta'
 import { POST_META_TOGGLE_FIELDS } from '@/ui/posts/post-meta'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 

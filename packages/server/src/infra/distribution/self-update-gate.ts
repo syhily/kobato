@@ -76,7 +76,7 @@ export function evaluateSelfUpdateGate(environment: Partial<SelfUpdateGateEnviro
   const env: SelfUpdateGateEnvironment = { ...defaultEnvironment(), ...environment }
   const reasonDescriptors: ErrorMessageDescriptor[] = []
   const add = (messageKey: SelfUpdateGateReasonKey): void => {
-    reasonDescriptors.push({ messageKey, fallbackMessage: uiMessagesEnUS[messageKey] })
+    reasonDescriptors.push({ messageKey })
   }
 
   if (env.releaseDir === null) {
@@ -103,7 +103,7 @@ export function evaluateSelfUpdateGate(environment: Partial<SelfUpdateGateEnviro
 
   return {
     canSelfUpdate: reasonDescriptors.length === 0,
-    reasons: reasonDescriptors.map((reason) => reason.fallbackMessage),
+    reasons: reasonDescriptors.map((reason) => uiMessagesEnUS[reason.messageKey]),
     reasonDescriptors,
   }
 }

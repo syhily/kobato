@@ -1,14 +1,115 @@
 import type { CatalogScope } from '@kobato/api/floor/i18n/catalog-scope'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { TYPE, parse, type MessageFormatElement } from '@formatjs/icu-messageformat-parser'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { BASE_LOCALE, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+import { uiMessagesEnUS, type UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { account as zhCNAccount } from '@kobato/api/floor/i18n/messages/ui/zh-CN/account'
+import { adminShell as zhCNAdminShell } from '@kobato/api/floor/i18n/messages/ui/zh-CN/admin-shell'
+import { audit as zhCNAudit } from '@kobato/api/floor/i18n/messages/ui/zh-CN/audit'
+import { auth as zhCNAuth } from '@kobato/api/floor/i18n/messages/ui/zh-CN/auth'
+import { comments as zhCNComments } from '@kobato/api/floor/i18n/messages/ui/zh-CN/comments'
+import { common as zhCNCommon } from '@kobato/api/floor/i18n/messages/ui/zh-CN/common'
+import { content as zhCNContent } from '@kobato/api/floor/i18n/messages/ui/zh-CN/content'
+import { editor as zhCNEditor } from '@kobato/api/floor/i18n/messages/ui/zh-CN/editor'
+import { engagement as zhCNEngagement } from '@kobato/api/floor/i18n/messages/ui/zh-CN/engagement'
+import { errorsValidation as zhCNErrorsValidation } from '@kobato/api/floor/i18n/messages/ui/zh-CN/errors-validation'
+import { media as zhCNMedia } from '@kobato/api/floor/i18n/messages/ui/zh-CN/media'
+import { notifications as zhCNNotifications } from '@kobato/api/floor/i18n/messages/ui/zh-CN/notifications'
+import { publicSite as zhCNPublicSite } from '@kobato/api/floor/i18n/messages/ui/zh-CN/public'
+import { generalSettings as zhCNGeneralSettings } from '@kobato/api/floor/i18n/messages/ui/zh-CN/settings-general'
+import { securitySettings as zhCNSecuritySettings } from '@kobato/api/floor/i18n/messages/ui/zh-CN/settings-security'
+import { storage as zhCNStorage } from '@kobato/api/floor/i18n/messages/ui/zh-CN/storage'
+import { account as zhHKAccount } from '@kobato/api/floor/i18n/messages/ui/zh-HK/account'
+import { adminShell as zhHKAdminShell } from '@kobato/api/floor/i18n/messages/ui/zh-HK/admin-shell'
+import { audit as zhHKAudit } from '@kobato/api/floor/i18n/messages/ui/zh-HK/audit'
+import { auth as zhHKAuth } from '@kobato/api/floor/i18n/messages/ui/zh-HK/auth'
+import { comments as zhHKComments } from '@kobato/api/floor/i18n/messages/ui/zh-HK/comments'
+import { common as zhHKCommon } from '@kobato/api/floor/i18n/messages/ui/zh-HK/common'
+import { content as zhHKContent } from '@kobato/api/floor/i18n/messages/ui/zh-HK/content'
+import { editor as zhHKEditor } from '@kobato/api/floor/i18n/messages/ui/zh-HK/editor'
+import { engagement as zhHKEngagement } from '@kobato/api/floor/i18n/messages/ui/zh-HK/engagement'
+import { errorsValidation as zhHKErrorsValidation } from '@kobato/api/floor/i18n/messages/ui/zh-HK/errors-validation'
+import { media as zhHKMedia } from '@kobato/api/floor/i18n/messages/ui/zh-HK/media'
+import { notifications as zhHKNotifications } from '@kobato/api/floor/i18n/messages/ui/zh-HK/notifications'
+import { publicSite as zhHKPublicSite } from '@kobato/api/floor/i18n/messages/ui/zh-HK/public'
+import { generalSettings as zhHKGeneralSettings } from '@kobato/api/floor/i18n/messages/ui/zh-HK/settings-general'
+import { securitySettings as zhHKSecuritySettings } from '@kobato/api/floor/i18n/messages/ui/zh-HK/settings-security'
+import { storage as zhHKStorage } from '@kobato/api/floor/i18n/messages/ui/zh-HK/storage'
+import { account as zhTWAccount } from '@kobato/api/floor/i18n/messages/ui/zh-TW/account'
+import { adminShell as zhTWAdminShell } from '@kobato/api/floor/i18n/messages/ui/zh-TW/admin-shell'
+import { audit as zhTWAudit } from '@kobato/api/floor/i18n/messages/ui/zh-TW/audit'
+import { auth as zhTWAuth } from '@kobato/api/floor/i18n/messages/ui/zh-TW/auth'
+import { comments as zhTWComments } from '@kobato/api/floor/i18n/messages/ui/zh-TW/comments'
+import { common as zhTWCommon } from '@kobato/api/floor/i18n/messages/ui/zh-TW/common'
+import { content as zhTWContent } from '@kobato/api/floor/i18n/messages/ui/zh-TW/content'
+import { editor as zhTWEditor } from '@kobato/api/floor/i18n/messages/ui/zh-TW/editor'
+import { engagement as zhTWEngagement } from '@kobato/api/floor/i18n/messages/ui/zh-TW/engagement'
+import { errorsValidation as zhTWErrorsValidation } from '@kobato/api/floor/i18n/messages/ui/zh-TW/errors-validation'
+import { media as zhTWMedia } from '@kobato/api/floor/i18n/messages/ui/zh-TW/media'
+import { notifications as zhTWNotifications } from '@kobato/api/floor/i18n/messages/ui/zh-TW/notifications'
+import { publicSite as zhTWPublicSite } from '@kobato/api/floor/i18n/messages/ui/zh-TW/public'
+import { generalSettings as zhTWGeneralSettings } from '@kobato/api/floor/i18n/messages/ui/zh-TW/settings-general'
+import { securitySettings as zhTWSecuritySettings } from '@kobato/api/floor/i18n/messages/ui/zh-TW/settings-security'
+import { storage as zhTWStorage } from '@kobato/api/floor/i18n/messages/ui/zh-TW/storage'
+
+const uiMessagesZhHK = {
+  ...zhHKCommon,
+  ...zhHKAuth,
+  ...zhHKAccount,
+  ...zhHKComments,
+  ...zhHKContent,
+  ...zhHKMedia,
+  ...zhHKEngagement,
+  ...zhHKStorage,
+  ...zhHKSecuritySettings,
+  ...zhHKGeneralSettings,
+  ...zhHKEditor,
+  ...zhHKAudit,
+  ...zhHKAdminShell,
+  ...zhHKPublicSite,
+  ...zhHKErrorsValidation,
+  ...zhHKNotifications,
+} as const satisfies UiMessages
+
+const uiMessagesZhTW = {
+  ...zhTWCommon,
+  ...zhTWAuth,
+  ...zhTWAccount,
+  ...zhTWComments,
+  ...zhTWContent,
+  ...zhTWMedia,
+  ...zhTWEngagement,
+  ...zhTWStorage,
+  ...zhTWSecuritySettings,
+  ...zhTWGeneralSettings,
+  ...zhTWEditor,
+  ...zhTWAudit,
+  ...zhTWAdminShell,
+  ...zhTWPublicSite,
+  ...zhTWErrorsValidation,
+  ...zhTWNotifications,
+} as const satisfies UiMessages
+
+const uiMessagesZhCN = {
+  ...zhCNCommon,
+  ...zhCNAuth,
+  ...zhCNAccount,
+  ...zhCNComments,
+  ...zhCNContent,
+  ...zhCNMedia,
+  ...zhCNEngagement,
+  ...zhCNStorage,
+  ...zhCNSecuritySettings,
+  ...zhCNGeneralSettings,
+  ...zhCNEditor,
+  ...zhCNAudit,
+  ...zhCNAdminShell,
+  ...zhCNPublicSite,
+  ...zhCNErrorsValidation,
+  ...zhCNNotifications,
+} as const satisfies UiMessages
 
 export type CatalogNamespace = 'ui' | 'server'
 

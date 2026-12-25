@@ -133,11 +133,10 @@ describe('toastApiError', () => {
     const err = new ORPCError('BAD_REQUEST', {
       message: '设置数据无效：resource.maxAttempts：最大尝试次数不能超过 1000',
       data: {
-        descriptor: { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
+        descriptor: { messageKey: 'admin.settings.errors.invalid' },
         issues: [
           {
             messageKey: 'admin.settings.rateLimit.error.maxAttempts',
-            fallbackMessage: 'The maximum attempts must not exceed 1000',
             path: ['resource', 'maxAttempts'],
           },
         ],

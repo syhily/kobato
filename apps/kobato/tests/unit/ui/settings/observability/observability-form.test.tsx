@@ -199,7 +199,6 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
         status: 'failed',
         descriptor: {
           messageKey: 'admin.settings.observability.error.provisionFailed',
-          fallbackMessage: 'The connection is verified, but the assets could not be synced',
         },
       },
     })

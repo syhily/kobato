@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { TEST_BLOG_SETTINGS_BUNDLE, testAdminBootstrapOutput } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
@@ -38,6 +38,8 @@ import CategoriesRouteRaw from '@/routes/admin/taxonomy/categories'
 import FriendsRouteRaw from '@/routes/admin/taxonomy/friends'
 import TagsRouteRaw from '@/routes/admin/taxonomy/tags'
 import { settingsBootstrapQueryOptions } from '@/ui/settings/shell/settings-cache'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const AnalyticsLayoutRoute = asRoute(AnalyticsLayoutRouteRaw)
 const AnalyticsOverviewRoute = asRoute(AnalyticsOverviewRouteRaw)

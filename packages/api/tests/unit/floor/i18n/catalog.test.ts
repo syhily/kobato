@@ -7,10 +7,11 @@ import {
 } from '@kobato/api/floor/i18n/catalog'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 type Overrides = Partial<Record<AppLocale, Record<string, string | null>>>
 

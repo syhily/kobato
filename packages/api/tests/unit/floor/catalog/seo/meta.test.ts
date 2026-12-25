@@ -10,11 +10,13 @@ import {
   seoForPage,
   seoForPost,
 } from '@kobato/api/floor/catalog/seo/meta'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
+const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
 const fixture: BlogSettingsBundle = {
   siteIdentity: {

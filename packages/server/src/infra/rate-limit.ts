@@ -2,9 +2,9 @@ import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/setti
 import type { RateLimiter, RateLimitResult as RateLimitDecision } from '@orpc/ratelimit'
 
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
-import { globalSlot } from '@kobato/server/infra/global-slot'
+import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { getSettingsReader } from '@kobato/server/infra/settings-holder'
 import { createHash } from 'node:crypto'
 import { isIPv6 } from 'node:net'
 
@@ -92,8 +92,8 @@ export class RateLimitWindowStore {
   }
 }
 
-const windows = globalSlot(
-  Symbol.for('kobato.server.rate-limit.windows'),
+const windows = runtimeSingleton(
+  'infra.rate-limit.windows',
   () => new RateLimitWindowStore(),
   (v): v is RateLimitWindowStore => v instanceof RateLimitWindowStore,
 )
@@ -142,7 +142,7 @@ export function ipRateLimitKey(scope: string, ip: string): string {
 const FALLBACK_RATE_LIMITS: RateLimitSettings = rateLimitDefaults
 
 export function readBucket(name: keyof RateLimitSettings): RateLimitBucket {
-  const bundle = getBlogSettingsBundleSync()
+  const bundle = getSettingsReader().bundle()
   const live = bundle?.rateLimit?.[name]
   if (live !== undefined) {
     return live

@@ -3,7 +3,6 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { ReactElement, ReactNode } from 'react'
 
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
@@ -15,6 +14,8 @@ import { Buffer } from 'node:buffer'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { prerenderToNodeStream } from 'react-dom/static'
 import { createMemoryRouter, Outlet, type RouteObject, RouterProvider } from 'react-router'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 export const testQueryClient = new QueryClient({
   defaultOptions: {

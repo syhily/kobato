@@ -19,7 +19,6 @@ const tooShort: AuthFlowOutput = {
   descriptor: {
     messageKey: 'auth.passwordReset.error.passwordTooShort',
     params: { min: 8 },
-    fallbackMessage: 'The password must be at least 8 characters.',
   },
 }
 
@@ -29,7 +28,6 @@ const tooLong: AuthFlowOutput = {
   descriptor: {
     messageKey: 'auth.passwordReset.error.passwordTooLong',
     params: { max: 72 },
-    fallbackMessage: 'The password is too long (at most 72 bytes).',
   },
 }
 
@@ -38,7 +36,6 @@ const invalidToken: AuthFlowOutput = {
   message: 'The link is invalid or has expired.',
   descriptor: {
     messageKey: 'auth.signin.error.invalidToken',
-    fallbackMessage: 'The link is invalid or has expired.',
   },
 }
 

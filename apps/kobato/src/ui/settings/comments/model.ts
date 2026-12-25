@@ -11,9 +11,3 @@ export const AVATAR_SOURCE_LABEL_IDS = {
   github: 'admin.settings.comments.avatar.source.github',
   gravatar: 'admin.settings.comments.avatar.source.gravatar',
 } as const satisfies Record<AvatarSource, UiMessageId>
-
-export interface AvatarCardState {
-  sources: AvatarSource[]
-  avatarMirror: string
-  githubToken: string
-}

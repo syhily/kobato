@@ -2,8 +2,7 @@
 
 import type { LocaleSyncFlushHost } from '@kobato/sdk/document/LocaleSyncProvider'
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { I18nProvider, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { publishLocaleChange, subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
@@ -16,6 +15,9 @@ import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const reload = vi.fn()
 

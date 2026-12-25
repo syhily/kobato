@@ -8,7 +8,6 @@ const { makeRenderMath, resolveMathError } = await import('@/ui/editor/render-ma
 
 const RENDER_FAILED: ErrorMessageDescriptor = {
   messageKey: 'admin.editor.math.renderFailed',
-  fallbackMessage: 'Could not render the formula',
 }
 
 describe('ui/admin/editor/render-math — descriptor resolution', () => {
@@ -33,7 +32,7 @@ describe('ui/admin/editor/render-math — descriptor resolution', () => {
   })
 
   it('surfaces a rejected render as its error message', async () => {
-    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal', fallbackMessage: '内部错误' }
+    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal' }
     installStubKobato({
       'admin.renders.math': () => {
         throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'boom', data: { descriptor } })
@@ -53,8 +52,15 @@ describe('ui/admin/editor/render-math — resolveMathError', () => {
     expect(resolveMathError(RENDER_FAILED, () => 'Could not render the formula')).toBe('Could not render the formula')
   })
 
-  it('uses fallbackMessage when the localizer does not know the key', () => {
-    const localizeMessage = (value: string) => value
-    expect(resolveMathError(RENDER_FAILED, localizeMessage)).toBe('Could not render the formula')
+  it('delegates messageKey and params to the localizer without wire fallback text', () => {
+    const calls: [string, unknown][] = []
+    const localizeMessage = (value: string, params?: unknown) => {
+      calls.push([value, params])
+      return '本地化消息'
+    }
+    expect(
+      resolveMathError({ messageKey: 'error.api.rawMessage', params: { message: 'raw detail' } }, localizeMessage),
+    ).toBe('本地化消息')
+    expect(calls).toEqual([['error.api.rawMessage', { message: 'raw detail' }]])
   })
 })

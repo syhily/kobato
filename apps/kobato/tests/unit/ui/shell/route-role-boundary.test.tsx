@@ -3,7 +3,7 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 import type { Role } from '@kobato/api/floor/auth/roles'
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -13,6 +13,8 @@ import { describe, expect, it } from 'vitest'
 
 import { rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
 import { RouteRoleBoundary, requiredMinRoleOf } from '@/ui/shell/RouteRoleBoundary'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 function bootWith(role: Role | null): ContentBootstrapOutput {
   return testFixture<ContentBootstrapOutput>({

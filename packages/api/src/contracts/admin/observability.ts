@@ -9,7 +9,6 @@ const errorMessageParamsSchema = z.record(z.string(), z.union([z.string().trim()
 const observabilityErrorDescriptorSchema = z.strictObject({
   messageKey: z.string().trim(),
   params: errorMessageParamsSchema.optional(),
-  fallbackMessage: z.string().trim(),
 })
 
 const observabilityProvisionSummarySchema = z.strictObject({

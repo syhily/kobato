@@ -1,14 +1,6 @@
-import { isPrivateIp } from '@kobato/api/floor/auth/network'
+import { isLoopbackHost, isPrivateIp } from '@kobato/api/floor/auth/network'
 
 export const OBSERVABILITY_ORGANIZATION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
-
-function isObservabilityLoopbackHost(hostname: string): boolean {
-  const host = hostname.toLowerCase()
-  if (host === 'localhost' || host === '[::1]' || host === '::1') {
-    return true
-  }
-  return /^127(?:\.\d{1,3}){3}$/.test(host)
-}
 
 export function normalizeObservabilityOrigin(raw: string): string | null {
   if (raw.length === 0 || raw !== raw.trim()) {
@@ -41,5 +33,5 @@ export function isSecureObservabilityOrigin(raw: string): boolean {
     return false
   }
   const url = new URL(origin)
-  return url.protocol === 'https:' || isObservabilityLoopbackHost(url.hostname) || isPrivateIp(url.hostname)
+  return url.protocol === 'https:' || isLoopbackHost(url.hostname) || isPrivateIp(url.hostname)
 }

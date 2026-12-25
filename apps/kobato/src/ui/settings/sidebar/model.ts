@@ -1,5 +1,5 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { CustomQuote, DailyQuoteSource, SidebarWidgetType } from '@kobato/api/floor/settings/types'
+import type { DailyQuoteSource, SidebarWidgetType } from '@kobato/api/floor/settings/types'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
@@ -29,11 +29,6 @@ export const SOURCE_OPTIONS = [
 
 export const MIN_CUSTOM_QUOTES = 10
 export const MAX_CUSTOM_QUOTES = 500
-
-export interface DailyQuoteState {
-  source: DailyQuoteSource
-  customQuotes: CustomQuote[]
-}
 
 export function isQuoteRow(value: unknown): value is { content: string; author?: unknown } {
   return isRecord(value) && typeof value.content === 'string' && value.content.trim().length > 0

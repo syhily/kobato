@@ -46,7 +46,7 @@ function registerQueueJob(row: QueueJobRow): JobHandle {
   return jobHandle
 }
 
-const inboxJob = registerQueueJob({
+registerQueueJob({
   name: 'webmentions.inbox',
   task: { key: 'webmention-inbox' },
   findNextDueAt: findNextWebmentionInboxDueAt,
@@ -66,10 +66,6 @@ const reverifyJob = registerQueueJob({
   findNextDueAt: findNextWebmentionReverifyDueAt,
   runBatch: (db) => runWebmentionReverifyBatch(db, getBlogSettingsBundleSync()?.siteIdentity?.website ?? ''),
 })
-
-export function rescheduleWebmentionInbox(): void {
-  inboxJob.reschedule()
-}
 
 export function rescheduleWebmentionOutbox(): void {
   outboxJob.reschedule()

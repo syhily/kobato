@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router'
 
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
@@ -14,6 +14,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import PublicLayoutRoute, { ErrorBoundary } from '@/routes/layout'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const testQueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },

@@ -9,7 +9,7 @@ import { establishLoginSession } from '@kobato/server/domains/identity/primitive
 import { invalidateSetupToken } from '@kobato/server/domains/identity/setup-token'
 import { type AuthFlowResult, authFlowError } from '@kobato/server/domains/identity/shared'
 import { refreshBlogSettings, buildInstallSectionRows } from '@kobato/server/domains/settings/service'
-import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 
 export interface SignUpAdminSeed {
   title: string
@@ -43,7 +43,7 @@ export async function signUpInitialAdminWithSession(
   const seedRows = buildInstallSectionRows({ title, name, email, locale, hostname: new URL(request.url).hostname })
   if (!seedRows.ok) {
     const descriptor = seedRows.descriptor
-    return { type: 'error', message: descriptor.fallbackMessage, descriptor }
+    return { type: 'error', message: englishTextFor(descriptor), descriptor }
   }
 
   const hashedPassword = await hashAdminPassword(password)

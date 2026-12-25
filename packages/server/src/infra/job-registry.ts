@@ -398,18 +398,6 @@ export async function drainAllTaskQueues(): Promise<void> {
   }
 }
 
-export async function pauseAllTaskQueues(): Promise<void> {
-  for (const queue of taskQueues) {
-    await queue.pause()
-  }
-}
-
-export function resumeAllTaskQueues(): void {
-  for (const queue of taskQueues) {
-    queue.resume()
-  }
-}
-
 export async function pauseTaskQueues(tokens: readonly TaskQueueToken[]): Promise<void> {
   for (const token of tokens) {
     await token.current?.pause()

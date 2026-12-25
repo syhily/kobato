@@ -1,9 +1,10 @@
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { createIntl, createIntlCache } from 'react-intl'
 import { describe, expect, it } from 'vitest'
 
 import { formatUiMessage } from '@/lib/format-message'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const cache = createIntlCache()
 

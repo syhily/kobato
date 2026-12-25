@@ -20,7 +20,6 @@ function wireFromWorkerError(error: WorkerDomainError): DomainErrorWire {
 const TOO_LARGE = new WorkerDomainError('BAD_REQUEST', 'The image is too large (limit 50 megapixels)', undefined, {
   messageKey: 'images.error.worker.tooLarge',
   params: { megapixels: 50 },
-  fallbackMessage: 'The image is too large (limit 50 megapixels)',
 })
 
 describe('worker domain errors — descriptor survives the clone', () => {

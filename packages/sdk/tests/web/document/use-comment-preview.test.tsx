@@ -75,7 +75,6 @@ describe('comment/use-comment-preview', () => {
   it('surfaces the rejection as the error state', async () => {
     const descriptor: ErrorMessageDescriptor = {
       messageKey: 'error.api.rateLimited',
-      fallbackMessage: 'rate limited',
     }
     installStubKobato({
       'public.comments.preview': () => {

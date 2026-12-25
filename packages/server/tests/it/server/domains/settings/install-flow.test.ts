@@ -3,7 +3,7 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/service'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, englishTextFor } from '@kobato/server/infra/http/errors'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { asc } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -19,7 +19,7 @@ const INPUT = { title: 'My Blog', name: 'Admin', email: 'admin@example.com', hos
 function builtRows() {
   const result = buildInstallSectionRows(INPUT)
   if (!result.ok) {
-    throw new Error(`expected ok rows, got: ${result.descriptor.fallbackMessage}`)
+    throw new Error(`expected ok rows, got: ${englishTextFor(result.descriptor)}`)
   }
   return result.rows
 }
@@ -73,7 +73,7 @@ describe('server/domains/settings/services/install-flow', () => {
         return
       }
       expect(result.descriptor.messageKey).toBe('auth.setup.error.seedInvalid')
-      expect(result.descriptor.fallbackMessage).toContain('blog.general failed validation (title)')
+      expect(englishTextFor(result.descriptor)).toContain('blog.general failed validation (title)')
     })
 
     it('rethrows the shared DomainError when a registry default drifted from its schema', () => {

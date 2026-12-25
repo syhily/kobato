@@ -1,7 +1,9 @@
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { FALLBACK_MESSAGE_IDS, fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 describe('i18n/fallback-messages', () => {
   it('only names ids that exist in the English baseline', () => {

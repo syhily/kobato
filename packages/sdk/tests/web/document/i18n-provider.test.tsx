@@ -1,11 +1,13 @@
 import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Logger } from '@kobato/sdk/document/logger'
 
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { I18nProvider, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 const logWarn = vi.hoisted(() => vi.fn())
 

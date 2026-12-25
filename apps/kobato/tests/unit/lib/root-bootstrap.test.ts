@@ -2,8 +2,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 import type { Role } from '@kobato/api/floor/auth/roles'
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { ORPCError } from '@orpc/server'
 import { installStubKobato } from '@tests/utils/stub-kobato'
@@ -11,6 +10,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { queryClient } from '@/lib/query-client'
 import { loadRootBootstrap, requireRoleFromBootstrap, rootBootstrapQueryOptions } from '@/lib/root-bootstrap'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
+const uiMessagesZhCN = uiMessagesFor('zh-CN')
 
 function makeBoot(
   role: Role | null,
@@ -92,7 +94,6 @@ describe('loadRootBootstrap', () => {
     let failures = 0
     const descriptor: ErrorMessageDescriptor = {
       messageKey: 'error.api.serviceUnavailable',
-      fallbackMessage: 'bootstrap unavailable',
     }
     const stub = installStubKobato({
       'public.content.bootstrap': () => {

@@ -50,9 +50,6 @@ export interface MenuBuildConfig {
 
   imageLibrary?: LibrarySettings['imageLibrary']
 }
-export interface BuildCardMenuConfig {
-  config?: MenuBuildConfig
-}
 
 export type ResolveMenuLabel = (key: string, fallback: string) => string
 

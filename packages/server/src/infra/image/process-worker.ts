@@ -1,4 +1,5 @@
 import '@kobato/server/infra/distribution/native-require'
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { DomainErrorWire } from '@kobato/server/infra/http/errors'
 import type { Metadata, Sharp } from 'sharp'
 
@@ -90,23 +91,19 @@ export class WorkerDomainError extends Error {
   }
 }
 
-const UNREADABLE = {
-  messageKey: 'images.error.worker.unreadable',
-  fallbackMessage: 'Could not parse the image data',
-} as const
+const UNREADABLE_TEXT = 'Could not parse the image data'
+const UNREADABLE = { messageKey: 'images.error.worker.unreadable' } as const satisfies ErrorMessageDescriptor
+const INVALID_DIMENSIONS_TEXT = 'The image dimensions are invalid'
 const INVALID_DIMENSIONS = {
   messageKey: 'images.error.worker.invalidDimensions',
-  fallbackMessage: 'The image dimensions are invalid',
-} as const
+} as const satisfies ErrorMessageDescriptor
+const TOO_LARGE_TEXT = `The image is too large (limit ${MAX_INPUT_PIXELS / 1_000_000} megapixels)`
 const TOO_LARGE = {
   messageKey: 'images.error.worker.tooLarge',
-  fallbackMessage: `The image is too large (limit ${MAX_INPUT_PIXELS / 1_000_000} megapixels)`,
   params: { megapixels: MAX_INPUT_PIXELS / 1_000_000 },
-} as const
-const REENCODE_FAILED = {
-  messageKey: 'images.error.worker.reencodeFailed',
-  fallbackMessage: 'Re-encoding the image failed',
-} as const
+} as const satisfies ErrorMessageDescriptor
+const REENCODE_FAILED_TEXT = 'Re-encoding the image failed'
+const REENCODE_FAILED = { messageKey: 'images.error.worker.reencodeFailed' } as const satisfies ErrorMessageDescriptor
 
 export const TRANSFORM_CONTENT_TYPE: Record<TransformImageFormat, string> = {
   jpeg: 'image/jpeg',
@@ -118,7 +115,7 @@ export const TRANSFORM_CONTENT_TYPE: Record<TransformImageFormat, string> = {
 function unreadableError(error: unknown): WorkerDomainError {
   return new WorkerDomainError(
     'BAD_REQUEST',
-    UNREADABLE.fallbackMessage,
+    UNREADABLE_TEXT,
     [{ message: error instanceof Error ? error.message : String(error) }],
     UNREADABLE,
   )
@@ -127,7 +124,7 @@ function unreadableError(error: unknown): WorkerDomainError {
 function reencodeFailedError(error: unknown): WorkerDomainError {
   return new WorkerDomainError(
     'BAD_REQUEST',
-    REENCODE_FAILED.fallbackMessage,
+    REENCODE_FAILED_TEXT,
     [{ message: error instanceof Error ? error.message : String(error) }],
     REENCODE_FAILED,
   )
@@ -143,10 +140,10 @@ async function decodeImage(buffer: Buffer): Promise<{ pipeline: Sharp; pages: nu
   const inputWidth = inputMeta.width ?? 0
   const inputHeight = inputMeta.height ?? 0
   if (!Number.isFinite(inputWidth) || inputWidth <= 0 || !Number.isFinite(inputHeight) || inputHeight <= 0) {
-    throw new WorkerDomainError('BAD_REQUEST', INVALID_DIMENSIONS.fallbackMessage, undefined, INVALID_DIMENSIONS)
+    throw new WorkerDomainError('BAD_REQUEST', INVALID_DIMENSIONS_TEXT, undefined, INVALID_DIMENSIONS)
   }
   if (inputWidth * inputHeight > MAX_INPUT_PIXELS) {
-    throw new WorkerDomainError('BAD_REQUEST', TOO_LARGE.fallbackMessage, undefined, TOO_LARGE)
+    throw new WorkerDomainError('BAD_REQUEST', TOO_LARGE_TEXT, undefined, TOO_LARGE)
   }
 
   try {
@@ -186,7 +183,7 @@ export async function processImageInWorker(input: ProcessImageInput): Promise<Pr
   const width = normalisedMeta.width
   const height = normalisedMeta.height
   if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
-    throw new WorkerDomainError('BAD_REQUEST', INVALID_DIMENSIONS.fallbackMessage, undefined, INVALID_DIMENSIONS)
+    throw new WorkerDomainError('BAD_REQUEST', INVALID_DIMENSIONS_TEXT, undefined, INVALID_DIMENSIONS)
   }
 
   const thumbhash = await computeThumbhash(normalisedBuffer, width, height)

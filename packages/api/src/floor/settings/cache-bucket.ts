@@ -94,7 +94,3 @@ export interface CacheBucket {
 }
 
 export type ClearCacheTarget = CacheBucketId | 'all'
-
-export interface ClearCacheInput {
-  target: ClearCacheTarget
-}

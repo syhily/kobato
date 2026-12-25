@@ -1,13 +1,15 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { GRAVATAR_MIRROR_PRESETS } from '@/ui/settings/gravatar-mirror-presets'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 const PREFIX = 'admin.settings.comments.avatar.mirrorPreset.'
 

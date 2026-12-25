@@ -25,11 +25,9 @@ const toastMock = vi.mocked(toast)
 
 const EXPIRED: ErrorMessageDescriptor = {
   messageKey: 'admin.settings.backup.restore.expired',
-  fallbackMessage: 'The backup expired; upload it again',
 }
 const WRONG_PASSWORD: ErrorMessageDescriptor = {
   messageKey: 'error.api.badRequest',
-  fallbackMessage: 'Invalid request parameters.',
 }
 
 const TICKET_ID = '00000000-0000-4000-8000-000000000001'

@@ -5,7 +5,7 @@ import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { RESTORE_TEMP_PREFIX } from '@kobato/server/domains/backup/restore'
 import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
 import { createTarReadStream, tarPaddingSize } from '@kobato/server/domains/backup/tar'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
@@ -254,7 +254,7 @@ describe('backup upload memory', () => {
     await waitRestoreSettled()
     const report = peekRestoreJobPhase()
     expect(report.phase).toBe('failed')
-    expect(report.error).toBe(descriptorFor('backup.error.memoryDb').fallbackMessage)
+    expect(report.error).toBe(englishTextFor(descriptorFor('backup.error.memoryDb')))
     writeLine(`memory spec kind=backup restore phase=${report.phase} err=${report.error} pid=${process.pid}`)
     expect(await readStagedUpload(ticket.id)).toBeNull()
     const leftoverRestoreDirNames = [...(await existingRestoreDirNames())].filter(

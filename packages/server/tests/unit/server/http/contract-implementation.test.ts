@@ -131,11 +131,11 @@ describe('declared procedure errors over the RPC handler', () => {
     increase: impl.increase.handler(() => {
       throw new ORPCError('TOO_MANY_REQUESTS', {
         message: 'bare throw',
-        data: { descriptor: { messageKey: 'error.api.rateLimited', fallbackMessage: 'Too many requests.' } },
+        data: { descriptor: { messageKey: 'error.api.rateLimited' } },
       })
     }),
     decrease: impl.decrease.handler(() => {
-      throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
+      throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound' })
     }),
     validate: impl.validate.handler(({ input }) => ({ key: input.key, valid: true })),
   })

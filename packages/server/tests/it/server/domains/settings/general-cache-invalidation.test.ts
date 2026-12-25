@@ -9,6 +9,7 @@ import {
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'
 import { get, set, through } from '@kobato/server/infra/cache/registry'
+import { englishTextFor } from '@kobato/server/infra/http/errors'
 import { captureAppSnapshot, getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { Buffer } from 'node:buffer'
@@ -50,7 +51,7 @@ const INSTALL_INPUT = { title: 'Test Blog', name: 'Admin', email: 'admin@example
 function seedInstalledSite(): void {
   const built = buildInstallSectionRows(INSTALL_INPUT)
   if (!built.ok) {
-    throw new Error(built.descriptor.fallbackMessage)
+    throw new Error(englishTextFor(built.descriptor))
   }
   db.transaction(() => {
     seedInstallSections(db, built.rows, null)

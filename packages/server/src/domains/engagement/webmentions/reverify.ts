@@ -16,7 +16,7 @@ import {
 import { runDueRows } from '@kobato/server/domains/engagement/webmentions/queue-run'
 import { verifyWebmentionSource } from '@kobato/server/domains/engagement/webmentions/receive'
 import { resolveWebmentionTarget } from '@kobato/server/domains/engagement/webmentions/target'
-import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError, englishTextFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('webmentions.reverify')
@@ -31,7 +31,7 @@ async function checkRow(db: Database, row: WebmentionRow, website: string): Prom
   const target = await resolveWebmentionTarget(db, row.targetUrl, website)
   if (target === null) {
     const descriptor = descriptorFor('webmentions.error.targetNotFound')
-    return { ok: false, error: descriptor.fallbackMessage, descriptor }
+    return { ok: false, error: englishTextFor(descriptor), descriptor }
   }
   try {
     const { meta, type } = await verifyWebmentionSource(row.sourceUrl, target.canonicalUrl)

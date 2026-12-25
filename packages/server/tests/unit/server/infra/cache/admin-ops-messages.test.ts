@@ -1,7 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
 
@@ -20,7 +20,7 @@ describe('admin cache error message — four locales', () => {
   })
 
   it('keeps an English fallback with no Han characters', () => {
-    expect(descriptorFor('admin.cache.error.unknownGroup', { target: 'nope' }).fallbackMessage).not.toMatch(
+    expect(englishTextFor(descriptorFor('admin.cache.error.unknownGroup', { target: 'nope' }))).not.toMatch(
       /[\u3400-\u4DBF\u4E00-\u9FFF]/,
     )
   })

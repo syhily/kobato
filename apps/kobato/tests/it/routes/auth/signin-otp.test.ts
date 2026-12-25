@@ -412,7 +412,6 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(wrong.data?.error).toBe('验证码无效或已过期。')
     expect(wrong.data?.errorDescriptor).toMatchObject({
       messageKey: 'auth.otp.error.invalid',
-      fallbackMessage: 'The verification code is invalid or has expired.',
     })
 
     const wrongEn = await callAction('verifyotp', otpFormData('000000'), '/admin', '127.0.0.1', 'en-US')
@@ -422,7 +421,6 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(resent.data?.message).toBe('验证码已重新发送。')
     expect(resent.data?.messageDescriptor).toMatchObject({
       messageKey: 'auth.otp.success.resent',
-      fallbackMessage: 'A new verification code has been sent.',
     })
 
     const resentEn = await callAction('resendotp', withCsrf(), '/admin', '127.0.0.1', 'en-US')

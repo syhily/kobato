@@ -1,10 +1,11 @@
-import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
+import { uiMessagesForScope, uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { PUBLIC_MESSAGE_PREFIXES, isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { importClosure, resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
+
+const uiMessagesEnUS = uiMessagesFor('en-US')
 
 const APP_ENTRY = 'apps/sayaka/src/root.tsx'
 

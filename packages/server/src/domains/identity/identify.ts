@@ -6,7 +6,7 @@ import { findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
 import { sendMagicLink } from '@kobato/server/domains/identity/magic-link'
 import { isPasskeySigninUser } from '@kobato/server/domains/identity/passkey/gate'
 import { isMailLoginReady } from '@kobato/server/domains/identity/shared'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 import z from 'zod'
 
@@ -14,12 +14,12 @@ const emailSchema = z.email()
 
 function identifyError(messageKey: UiMessageId): Extract<AuthIdentifyOutput, { kind: 'error' }> {
   const descriptor = descriptorFor(messageKey)
-  return { kind: 'error', message: descriptor.fallbackMessage, descriptor }
+  return { kind: 'error', message: englishTextFor(descriptor), descriptor }
 }
 
 function magicLinkSentResult(): Extract<AuthIdentifyOutput, { kind: 'magic-link-sent' }> {
   const descriptor = descriptorFor('auth.signin.magicLinkSent')
-  return { kind: 'magic-link-sent', message: descriptor.fallbackMessage, descriptor }
+  return { kind: 'magic-link-sent', message: englishTextFor(descriptor), descriptor }
 }
 
 export async function handleIdentify(
@@ -51,7 +51,7 @@ export async function handleIdentify(
   if (isMagicLinkUser && isMailLoginReady(ctx.settings)) {
     const failure = await sendMagicLink(ctx, existingUser, redirectTo)
     if (failure) {
-      return { kind: 'error', message: failure.descriptor.fallbackMessage, descriptor: failure.descriptor }
+      return { kind: 'error', message: englishTextFor(failure.descriptor), descriptor: failure.descriptor }
     }
     return magicLinkSentResult()
   }

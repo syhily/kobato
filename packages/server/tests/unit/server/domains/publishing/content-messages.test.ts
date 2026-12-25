@@ -3,7 +3,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { descriptorFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
 
@@ -136,7 +136,7 @@ describe('content + taxonomy messages — entity select and plural, four locales
 
   it.each(CASES)('$key keeps an English fallback with no Han characters', ({ key, params }) => {
     const descriptor = descriptorFor(key, params)
-    expect(descriptor.fallbackMessage).toBe(createServerTranslator('en-US').format(key, params))
-    expect(descriptor.fallbackMessage).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
+    expect(englishTextFor(descriptor)).toBe(createServerTranslator('en-US').format(key, params))
+    expect(englishTextFor(descriptor)).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
   })
 })

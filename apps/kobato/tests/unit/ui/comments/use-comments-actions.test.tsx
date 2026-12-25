@@ -185,7 +185,7 @@ describe('useCommentsController comment actions — confirm choreography', () =>
   it('surfaces the 处理删除申请失败 toast when the deletion resolution fails', async () => {
     const comment = makeAdminComment({ deleteRequestedAt: '2024-01-02T00:00:00.000Z' })
     const { result } = await setupController([comment], { all: 1, pending: 0, approved: 0, deleteRequested: 1 })
-    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal', fallbackMessage: 'boom' }
+    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal' }
 
     act(() => result.current.actions.rejectDeletion(comment))
     resolveDeletionAnswer = () => {
