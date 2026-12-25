@@ -1,7 +1,7 @@
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { generateAuthenticationOptions } from '@kobato/server/domains/identity/passkey/service'
 import { signInWithPasskey } from '@kobato/server/domains/identity/passkey/signin'
-import { safeActionRedirect, authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
+import { safeActionRedirect } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryPasskeyAuthBeginRateLimit } from '@kobato/server/infra/rate-limit'
@@ -23,7 +23,7 @@ const authFinish = implementForAccess(passkeyContract, 'public').authFinish.hand
     { response: input.response, challenge: input.challenge },
     safeActionRedirect(input.redirectTo, context),
   )
-  return authFlowOutputOf(result, context)
+  return result
 })
 
 export const passkeyRouter = implementForAccess(passkeyContract, 'public').router({

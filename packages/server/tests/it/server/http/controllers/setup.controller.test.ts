@@ -115,29 +115,31 @@ describe('account setup controller — status', () => {
 })
 
 describe('account setup controller — verifyToken', () => {
-  it('verifies a valid token, stores the flag with the token fingerprint, and marks the session dirty', async () => {
+  it('verifies a valid token, stores the flag with the token fingerprint, and persists the session cookie', async () => {
     const token = await getSetupToken(db)
     const session = makeSession({ csrfToken: 'setup-csrf' })
-    const result = await call(setupRouter.verifyToken, { token }, { context: ctxWithSession(session) })
+    const context = ctxWithSession(session)
+    const result = await call(setupRouter.verifyToken, { token }, { context })
 
     expect(result).toEqual({ kind: 'verified' })
     expect(session.data.setupTokenVerified).toBe(true)
     expect(session.data.setupTokenVerifiedFor).toBe(setupTokenFingerprint(token))
     expect(session.data).not.toHaveProperty('setupToken')
-    expect(session.isDirty()).toBe(true)
+    expect(context.responseHeaders.get('Set-Cookie')).toMatch(/^__session=/)
   })
 
   it('rejects a bogus token without touching the session', async () => {
     await getSetupToken(db)
     const session = makeSession({})
-    const result = await call(setupRouter.verifyToken, { token: 'bogus-token' }, { context: ctxWithSession(session) })
+    const context = ctxWithSession(session)
+    const result = await call(setupRouter.verifyToken, { token: 'bogus-token' }, { context })
 
     expect(result).toMatchObject({
       kind: 'error',
       descriptor: { messageKey: 'auth.setup.error.tokenInvalid' },
     })
     expect(session.data.setupTokenVerified).toBeUndefined()
-    expect(session.isDirty()).toBe(false)
+    expect(context.responseHeaders.get('Set-Cookie')).toBeNull()
   })
 
   it('requires a non-empty token before touching the database', async () => {
@@ -236,8 +238,9 @@ describe('account setup controller — install', () => {
     })
 
     const session = verifiedSessionFor('expired-token')
+    const context = ctxWithSession(session)
     const result = await call(setupRouter.install, INSTALL_INPUT, {
-      context: ctxWithSession(session),
+      context,
     })
 
     expect(result).toMatchObject({
@@ -246,7 +249,7 @@ describe('account setup controller — install', () => {
     })
     expect(session.data.setupTokenVerified).toBeUndefined()
     expect(session.data.setupTokenVerifiedFor).toBeUndefined()
-    expect(session.isDirty()).toBe(true)
+    expect(context.responseHeaders.get('Set-Cookie')).toMatch(/^__session=/)
     expect(await adminRows()).toHaveLength(0)
   })
 

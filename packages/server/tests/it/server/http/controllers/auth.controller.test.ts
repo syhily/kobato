@@ -180,14 +180,12 @@ describe('account auth controller — status', () => {
       sentAt: Date.now() - 10 * 60 * 1000,
     })
 
-    const result = await call(
-      authRouter.status,
-      { ...STATUS_INPUT, redirectTo: '/admin/posts' },
-      { context: ctxWithSession(session) },
-    )
+    const context = ctxWithSession(session)
+    const result = await call(authRouter.status, { ...STATUS_INPUT, redirectTo: '/admin/posts' }, { context })
 
     expect(result).toEqual({ kind: 'redirect', to: '/admin/signin?redirect_to=%2Fadmin%2Fposts' })
-    expect(session.isDirty()).toBe(true)
+    expect(context.responseHeaders.get('Set-Cookie')).toMatch(/^__session=/)
+    expect(session.get('pendingOtpUser')).toBeUndefined()
     expect(session.get('pendingOtpUser')).toBeUndefined()
     expect(session.get('otpFailCount')).toBeUndefined()
   })
@@ -262,30 +260,23 @@ describe('account auth controller — csrf guard semantics', () => {
   })
 })
 
-describe('account auth controller — multiple flow cookies stay separate', () => {
-  it('accumulates two Set-Cookie entries on one context and a response keeps them un-merged', async () => {
+describe('account auth controller — session cookies on merged response headers', () => {
+  it('keeps one un-merged session cookie on the context after login and one expired cookie after logout', async () => {
     await seedLoginUser()
-    const session = makeSession({})
-    const ctx = ctxWithSession(session)
-
+    const loginCtx = ctxWithSession(makeSession({}))
     await call(
       authRouter.login,
       { email: 'admin@example.com', password: TEST_PASSWORD, redirectTo: null },
-      { context: ctx },
+      { context: loginCtx },
     )
-    await call(authRouter.logout, { redirectTo: null }, { context: ctx })
+    const loginCookies = loginCtx.responseHeaders.getSetCookie()
+    expect(loginCookies).toHaveLength(1)
+    expect(loginCookies[0]).toMatch(/^__session=/)
 
-    const cookies = ctx.responseHeaders.getSetCookie()
-    expect(cookies).toHaveLength(2)
-    expect(new Set(cookies).size).toBe(2)
-    expect(cookies.every((cookie) => cookie.startsWith('__session='))).toBe(true)
-
-    const headers = new Headers()
-    for (const cookie of cookies) {
-      headers.append('Set-Cookie', cookie)
-    }
-    const response = new Response(null, { status: 302, headers })
-    expect(response.headers.getSetCookie()).toEqual(cookies)
-    expect(response.headers.getSetCookie()).toHaveLength(2)
+    const logoutCtx = ctxWithSession(makeSession({ user: adminUser() }))
+    await call(authRouter.logout, { redirectTo: null }, { context: logoutCtx })
+    const logoutCookies = logoutCtx.responseHeaders.getSetCookie()
+    expect(logoutCookies).toHaveLength(1)
+    expect(logoutCookies[0]).toMatch(/^__session=;/)
   })
 })

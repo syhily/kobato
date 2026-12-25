@@ -1,4 +1,4 @@
-import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
 import type { Role } from '@kobato/api/floor/auth/roles'
 import type { BlogSession, PendingOtpUser } from '@kobato/server/domains/identity/types'
 import type { EmailEnv } from '@kobato/server/infra/email/env'
@@ -8,15 +8,17 @@ import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
 import {
+  anyAuthRateLimitExceeded,
   authFlowError,
+  authFlowDescriptorError,
   authFlowSuccess,
-  type AuthFlowResult,
   type AuthFlowContext,
+  signinPageRedirectUrl,
 } from '@kobato/server/domains/identity/shared'
 import { issueOtpToken, verifyOtpToken } from '@kobato/server/domains/identity/verification-tokens'
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendSignInOtp } from '@kobato/server/infra/email/sender'
-import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   tryOtpSendByEmailRateLimit,
@@ -58,38 +60,33 @@ async function sendOtpSafely(
   env: EmailEnv,
   user: { name: string; email: string },
   otpCode: string,
-): Promise<{ ok: true } | { ok: false; error: ErrorMessageDescriptor }> {
+): Promise<ReturnType<typeof authFlowDescriptorError> | null> {
   try {
     const result = await sendSignInOtp(env, user, otpCode)
     if (!result.ok) {
-      return { ok: false, error: descriptorFor('auth.otp.error.sendFailed') }
+      return authFlowDescriptorError(descriptorFor('auth.otp.error.sendFailed'))
     }
-    return { ok: true }
+    return null
   } catch (error) {
     log.error('OTP send failed unexpectedly', { email: user.email, error })
-    return { ok: false, error: descriptorFor('auth.otp.error.sendFailed') }
+    return authFlowDescriptorError(descriptorFor('auth.otp.error.sendFailed'))
   }
 }
 
 async function issueAndSendOtp(
   ctx: AuthFlowContext,
-  request: Request,
   dbUser: { id: number; name: string; email: string; role: Role | null },
   { resend }: { resend: boolean },
-): Promise<AuthFlowResult | null> {
+): Promise<AuthFlowOutput | null> {
   const { db, session, clientAddress } = ctx
-  const [ipLimit, emailLimit] = await Promise.all([
-    tryOtpSendRateLimit(clientAddress),
-    tryOtpSendByEmailRateLimit(dbUser.email),
-  ])
-  if (ipLimit.exceeded || emailLimit.exceeded) {
+  if (await anyAuthRateLimitExceeded([tryOtpSendRateLimit(clientAddress), tryOtpSendByEmailRateLimit(dbUser.email)])) {
     return authFlowError('auth.otp.error.sendTooFrequent')
   }
 
   const { otpCode, expiresAt } = await issueOtpToken(db, dbUser.id)
-  const sendResult = await sendOtpSafely(requireEmailEnv(ctx.settings), dbUser, otpCode)
-  if (!sendResult.ok) {
-    return { type: 'error', message: englishTextFor(sendResult.error), descriptor: sendResult.error }
+  const sendError = await sendOtpSafely(requireEmailEnv(ctx.settings), dbUser, otpCode)
+  if (sendError !== null) {
+    return sendError
   }
 
   session.set('pendingOtpUser', {
@@ -107,7 +104,7 @@ async function issueAndSendOtp(
     actorId: dbUser.id,
     actorRole: dbUser.role ?? null,
     ipAddress: clientAddress,
-    userAgent: request.headers.get('User-Agent'),
+    userAgent: ctx.request.headers.get('User-Agent'),
     details: resend ? { email: dbUser.email, resend: true } : { email: dbUser.email },
   })
   return null
@@ -117,37 +114,32 @@ export async function sendOtpAndStageSession(
   ctx: AuthFlowContext,
   dbUser: { id: number; name: string; email: string; role: Role | null },
   redirectTo: string,
-): Promise<AuthFlowResult> {
-  const failure = await issueAndSendOtp(ctx, ctx.request, dbUser, { resend: false })
+): Promise<AuthFlowOutput> {
+  const failure = await issueAndSendOtp(ctx, dbUser, { resend: false })
   if (failure) {
     return failure
   }
-  return {
-    type: 'redirect',
-    to: `/admin/signin?action=verifyotp&redirect_to=${encodeURIComponent(redirectTo)}`,
-  }
+  return { type: 'redirect', to: signinPageRedirectUrl(redirectTo, { action: 'verifyotp' }) }
 }
 
-export async function handleOtpCancel(ctx: AuthFlowContext, redirectTo: string): Promise<AuthFlowResult> {
+export async function handleOtpCancel(ctx: AuthFlowContext, redirectTo: string): Promise<AuthFlowOutput> {
   clearPendingOtp(ctx)
-  return {
-    type: 'redirect',
-    to: `/admin/signin?redirect_to=${encodeURIComponent(redirectTo)}`,
-  }
+  return { type: 'redirect', to: signinPageRedirectUrl(redirectTo) }
 }
 
-export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redirectTo: string): Promise<AuthFlowResult> {
-  const { db, session, clientAddress, request } = ctx
+export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redirectTo: string): Promise<AuthFlowOutput> {
+  const { db, session, clientAddress } = ctx
   const pendingOtpUser = session.get('pendingOtpUser')
   if (!pendingOtpUser) {
     return authFlowError('auth.otp.error.notStarted')
   }
 
-  const [ipLimit, emailLimit] = await Promise.all([
-    tryOtpVerifyRateLimit(clientAddress),
-    tryOtpVerifyByEmailRateLimit(pendingOtpUser.email),
-  ])
-  if (ipLimit.exceeded || emailLimit.exceeded) {
+  if (
+    await anyAuthRateLimitExceeded([
+      tryOtpVerifyRateLimit(clientAddress),
+      tryOtpVerifyByEmailRateLimit(pendingOtpUser.email),
+    ])
+  ) {
     return authFlowError('auth.otp.error.verifyTooFrequent')
   }
 
@@ -170,7 +162,7 @@ export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redire
         resourceId: pendingOtpUser.userId,
         actorId: userId,
         ipAddress: clientAddress,
-        userAgent: request.headers.get('User-Agent'),
+        userAgent: ctx.request.headers.get('User-Agent'),
         details: { email: pendingOtpUser.email, failCount, lockedOut: true },
       })
       return authFlowError('auth.otp.error.lockedOut')
@@ -181,7 +173,7 @@ export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redire
       resourceId: pendingOtpUser.userId,
       actorId: userId,
       ipAddress: clientAddress,
-      userAgent: request.headers.get('User-Agent'),
+      userAgent: ctx.request.headers.get('User-Agent'),
       details: { email: pendingOtpUser.email, failCount },
     })
     return authFlowError('auth.otp.error.invalid')
@@ -194,14 +186,14 @@ export async function handleOtpVerify(ctx: AuthFlowContext, code: string, redire
     return authFlowError('auth.otp.error.accountCannotSignIn')
   }
 
-  const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
+  await establishLoginSession(db, session, dbUser, ctx.request, clientAddress, {
     settings: ctx.settings,
     authMethod: 'otp',
   })
-  return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
+  return { type: 'redirect', to: redirectTo }
 }
 
-export async function handleOtpResend(ctx: AuthFlowContext): Promise<AuthFlowResult> {
+export async function handleOtpResend(ctx: AuthFlowContext): Promise<AuthFlowOutput> {
   const { db, session } = ctx
   const pendingOtpUser = session.get('pendingOtpUser')
   if (!pendingOtpUser) {
@@ -218,7 +210,7 @@ export async function handleOtpResend(ctx: AuthFlowContext): Promise<AuthFlowRes
     return authFlowError('auth.otp.error.accountInvalid')
   }
 
-  const failure = await issueAndSendOtp(ctx, ctx.request, dbUser, { resend: true })
+  const failure = await issueAndSendOtp(ctx, dbUser, { resend: true })
   if (failure) {
     return failure
   }

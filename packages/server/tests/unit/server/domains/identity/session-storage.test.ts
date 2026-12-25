@@ -5,6 +5,7 @@ import {
   createSession,
   commitSession,
   destroySession,
+  resolveSessionCookie,
   getSession,
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE,
@@ -209,7 +210,9 @@ describe('commitSession', () => {
 describe('destroySession', () => {
   it('deletes the row and returns an already-expired cookie', async () => {
     rows.set('sid-gone', { data: {}, expires: new Date(Date.now() + 60_000) })
-    const setCookie = await destroySession(mockDb, createSession('sid-gone', {}))
+    const session = createSession('sid-gone', {})
+    destroySession(session)
+    const setCookie = await resolveSessionCookie(mockDb, session)
     expect(rows.has('sid-gone')).toBe(false)
     expect(setCookie).toMatch(new RegExp(`^${SESSION_COOKIE_NAME}=;`))
     expect(setCookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT')
@@ -217,7 +220,9 @@ describe('destroySession', () => {
   })
 
   it('skips the delete for an id-less session', async () => {
-    const setCookie = await destroySession(mockDb, createSession('', {}))
+    const session = createSession('', {})
+    destroySession(session)
+    const setCookie = await resolveSessionCookie(mockDb, session)
     expect(setCookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT')
   })
 })
@@ -250,7 +255,9 @@ describe('react-router session storage wire compatibility', () => {
     const oracleSetCookie = await oracle.destroySession(oracleSession)
 
     rows.set('sid-gone', { data: {}, expires: new Date(Date.now() + 60_000) })
-    const mineSetCookie = await destroySession(mockDb, createSession('sid-gone', {}))
+    const mineSession = createSession('sid-gone', {})
+    destroySession(mineSession)
+    const mineSetCookie = await resolveSessionCookie(mockDb, mineSession)
     expect(mineSetCookie).toBe(oracleSetCookie)
     expect(rows.has('sid-gone')).toBe(false)
   })

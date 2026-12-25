@@ -1,19 +1,26 @@
-import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/identity/shared'
+import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
+import type { AuthFlowContext } from '@kobato/server/domains/identity/shared'
 
+import { INVALID_CREDENTIALS_URL_ERROR } from '@kobato/api/contracts/account/auth'
 import { findUserByEmail, verifyUserPassword } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { sendOtpAndStageSession } from '@kobato/server/domains/identity/otp'
 import { isPasskeySigninUser } from '@kobato/server/domains/identity/passkey/gate'
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
 import { signInSchema } from '@kobato/server/domains/identity/schema'
-import { authFlowError, isMailLoginReady } from '@kobato/server/domains/identity/shared'
+import {
+  anyAuthRateLimitExceeded,
+  authFlowError,
+  isMailLoginReady,
+  signinPageRedirectUrl,
+} from '@kobato/server/domains/identity/shared'
 import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
 
 export async function handleCredentialLogin(
   ctx: AuthFlowContext,
   rawInput: { email: string; password: string },
   redirectTo: string,
-): Promise<AuthFlowResult> {
+): Promise<AuthFlowOutput> {
   const { db, session, clientAddress, request } = ctx
   const parsed = signInSchema.safeParse({ email: rawInput.email, password: rawInput.password })
   if (!parsed.success) {
@@ -21,11 +28,7 @@ export async function handleCredentialLogin(
   }
   const input = { email: parsed.data.email, password: rawInput.password }
 
-  const [loginLimit, signInEmailLimit] = await Promise.all([
-    tryRateLimit(clientAddress),
-    trySignInByEmailRateLimit(input.email),
-  ])
-  if (loginLimit.exceeded || signInEmailLimit.exceeded) {
+  if (await anyAuthRateLimitExceeded([tryRateLimit(clientAddress), trySignInByEmailRateLimit(input.email)])) {
     return authFlowError('auth.signin.error.tooManyAttempts')
   }
 
@@ -47,7 +50,7 @@ export async function handleCredentialLogin(
     if (isMailLoginReady(ctx.settings)) {
       return {
         type: 'redirect',
-        to: `/admin/signin?error=invalid_credentials&redirect_to=${encodeURIComponent(redirectTo)}`,
+        to: signinPageRedirectUrl(redirectTo, { error: INVALID_CREDENTIALS_URL_ERROR }),
       }
     }
     return authFlowError('auth.signin.error.invalidCredentials')
@@ -57,8 +60,8 @@ export async function handleCredentialLogin(
     return sendOtpAndStageSession(ctx, dbUser, redirectTo)
   }
 
-  const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
+  await establishLoginSession(db, session, dbUser, request, clientAddress, {
     settings: ctx.settings,
   })
-  return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
+  return { type: 'redirect', to: redirectTo }
 }

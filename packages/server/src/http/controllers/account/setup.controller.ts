@@ -13,7 +13,6 @@ import { signUpInitialAdminWithSession } from '@kobato/server/domains/identity/s
 import { getSetupToken, liveSetupToken, verifySetupToken } from '@kobato/server/domains/identity/setup-token'
 import { authFlowError, authFlowValidationError } from '@kobato/server/domains/identity/shared'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/service'
-import { authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { setupGuard, verifiedForLiveToken } from '@kobato/server/http/controllers/account/setup-shared'
 import {
   admitStagedUpload,
@@ -79,10 +78,10 @@ const verifyToken = implementForAccess(accountSetupContract, 'public').verifyTok
 
 const install = implementForAccess(accountSetupContract, 'public').install.handler(async ({ input, context }) => {
   if (context.session.get('setupTokenVerified') !== true) {
-    return authFlowOutputOf(authFlowError('auth.setup.error.tokenNotVerified'), context)
+    return authFlowError('auth.setup.error.tokenNotVerified')
   }
   if (!(await verifiedForLiveToken(context))) {
-    return authFlowOutputOf(authFlowError('auth.setup.error.tokenExpired'), context)
+    return authFlowError('auth.setup.error.tokenExpired')
   }
   const parsed = signUpAdminSchema.safeParse({
     title: input.title,
@@ -92,7 +91,7 @@ const install = implementForAccess(accountSetupContract, 'public').install.handl
     locale: input.locale,
   })
   if (!parsed.success) {
-    return authFlowOutputOf(authFlowValidationError('auth.setup.error.formIncomplete', parsed.error.issues), context)
+    return authFlowValidationError('auth.setup.error.formIncomplete', parsed.error.issues)
   }
   const result = await signUpInitialAdminWithSession(context.db, {
     ...parsed.data,
@@ -100,7 +99,7 @@ const install = implementForAccess(accountSetupContract, 'public').install.handl
     request: context.request,
     clientAddress: context.clientAddress,
   })
-  return authFlowOutputOf(result, context)
+  return result
 })
 
 const restoreImpl = implementForAccess({ restore: accountSetupContract.restore }, 'public')

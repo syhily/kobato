@@ -1,6 +1,7 @@
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { commitSession } from '@kobato/server/domains/identity/session-storage'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/identity/setup'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
@@ -41,9 +42,10 @@ async function settingRows() {
 
 describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1, real db)', () => {
   it('creates the admin row, seeds all settings, establishes the session, and redirects to /admin', async () => {
+    const session = emptySession()
     const result = await signUpInitialAdminWithSession(db, {
       ...baseSeed,
-      session: emptySession(),
+      session,
       request: buildRequest(),
       clientAddress: '127.0.0.1',
     })
@@ -53,7 +55,7 @@ describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1,
       throw new Error('expected redirect')
     }
     expect(result.to).toBe('/admin')
-    expect(result.setCookie).toMatch(/^__session=/)
+    expect(await commitSession(db, session)).toMatch(/^__session=/)
 
     const users = await db.select().from(userTable)
     expect(users).toHaveLength(1)
@@ -112,9 +114,10 @@ describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1,
       role: 'admin',
     })
 
+    const session = emptySession()
     const result = await signUpInitialAdminWithSession(db, {
       ...baseSeed,
-      session: emptySession(),
+      session,
       request: buildRequest(),
       clientAddress: '127.0.0.1',
     })

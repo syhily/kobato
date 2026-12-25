@@ -46,6 +46,8 @@ export interface BlogSession {
   markClean(): void
   rotateIdentity(user: SessionUser, absoluteExpiry: number): void
   clear(): void
+  isCleared(): boolean
+  consumeIdentityRotation(): boolean
 }
 
 export interface Actor {

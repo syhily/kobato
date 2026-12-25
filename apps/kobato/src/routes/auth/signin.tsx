@@ -1,7 +1,6 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
-import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { AUTH_ACTION_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
+import { AUTH_ACTION_REDIRECT_FALLBACK, authErrorMessageIdFromUrl } from '@kobato/api/contracts/account/auth'
 import { titleMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
@@ -158,16 +157,12 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
 export const meta = titleMeta('meta.title.auth.signin')
 
-const AUTH_ERROR_MESSAGE_IDS: Record<string, UiMessageId> = {
-  invalid_credentials: 'auth.signin.error.invalidCredentials',
-}
-
 function authErrorText(error: string | null, t: I18nValue['t']): string | null {
   if (error === null) {
     return null
   }
-  const messageId = AUTH_ERROR_MESSAGE_IDS[error]
-  return messageId === undefined ? error : t(messageId)
+  const messageId = authErrorMessageIdFromUrl(error)
+  return messageId === null ? error : t(messageId)
 }
 
 function isPendingOtpPayload(value: unknown): value is { pendingOtpEmail: string; pendingOtpSentAt: number } {

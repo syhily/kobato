@@ -8,6 +8,7 @@ import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
 import { requestPasswordReset, resetPasswordWithToken } from '@kobato/server/domains/identity/password-reset'
+import { commitSession } from '@kobato/server/domains/identity/session-storage'
 import {
   issueOtpToken,
   issueResetToken,
@@ -315,8 +316,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     const userId = await seedUser()
     const { token } = issueResetToken(db, userId)
 
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: token, password: 'Sh0rt', purpose: 'password-reset' },
       '/admin',
     )
@@ -335,8 +337,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     const userId = await seedUser()
     const { token } = issueResetToken(db, userId)
 
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: token, password: 'alllowercase1', purpose: 'password-reset' },
       '/admin',
     )
@@ -349,8 +352,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
   })
 
   it('returns 链接无效或已过期 when the token does not consume', async () => {
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: 'bogus-token', password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
     )
@@ -363,8 +367,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     const userId = await seedUser()
     const { token } = issueSetupToken(db, userId)
 
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: token, password: 'LongEnough1', purpose: 'author-invite' },
       '/admin',
     )
@@ -410,8 +415,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     }
     const { token } = issueResetToken(db, userId)
 
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: token, password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
     )
@@ -421,7 +427,7 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
       throw new Error('expected redirect')
     }
     expect(result.to).toBe('/admin')
-    expect(result.setCookie).toMatch(/^__session=/)
+    expect(await commitSession(db, session)).toMatch(/^__session=/)
 
     const row = await userRow(userId)
     expect(await bcrypt.compare('LongEnough1', row.password)).toBe(true)
@@ -454,8 +460,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     await issueOtpToken(db, userId)
     const { token } = issueResetToken(db, userId)
 
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: token, password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
     )
@@ -474,8 +481,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     const userId = await seedUser()
     const { token } = issueResetToken(db, userId)
 
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: token, password: `${'Aa1'.repeat(24)}x`, purpose: 'password-reset' },
       '/admin',
     )
@@ -521,8 +529,9 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
     const { token } = issueResetToken(db, userId)
     await db.delete(userTable).where(eq(userTable.id, userId))
 
+    const session = makeSession({})
     const result = await resetPasswordWithToken(
-      flowCtx(makeSession({})),
+      flowCtx(session),
       { token: token, password: 'LongEnough1', purpose: 'password-reset' },
       '/admin',
     )

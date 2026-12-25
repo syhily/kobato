@@ -13,18 +13,18 @@ import {
   mintCsrfCookieValue,
 } from '@kobato/server/domains/identity/csrf'
 import { resolveSessionContext } from '@kobato/server/domains/identity/primitives'
-import { commitSessionWithMaxAge, SESSION_COOKIE_NAME } from '@kobato/server/domains/identity/session-storage'
+import { resolveSessionCookie, SESSION_COOKIE_NAME } from '@kobato/server/domains/identity/session-storage'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { serverConfig } from '@kobato/server/infra/config'
 import { parseCookieValue } from '@kobato/server/infra/http/cookie'
+import { getLogger } from '@kobato/server/infra/logger'
 import { createLazyAppSnapshot } from '@kobato/server/infra/settings-holder'
 import { defineMiddleware } from 'hono/handler'
 import { randomBytes } from 'node:crypto'
 
 interface DerivedRequest {
   requestContext: HandlerContext
-  isSessionDirty(): boolean
 }
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -39,6 +39,9 @@ async function deriveRequestContext(input: {
   const rawUrl = new URL(request.url)
   const appSnapshot = createLazyAppSnapshot()
   const sessionCtx = await resolveSessionContext(db, request, appSnapshot().settings)
+  if (sessionCtx.dirty) {
+    sessionCtx.session.touch()
+  }
   const requestContext: HandlerContext = {
     request,
     responseHeaders: new Headers(),
@@ -56,7 +59,7 @@ async function deriveRequestContext(input: {
       return appSnapshot().localization
     },
   }
-  return { requestContext, isSessionDirty: () => sessionCtx.dirty || requestContext.session.isDirty() }
+  return { requestContext }
 }
 
 interface RequestContextMiddlewareOptions {
@@ -105,16 +108,14 @@ export function createRequestContextMiddleware(options: RequestContextMiddleware
       c.header('Set-Cookie', csrfCookieToSet, { append: true })
     }
 
-    if (derived.isSessionDirty()) {
+    try {
+      const setCookie = await resolveSessionCookie(requestContext.db, requestContext.session, requestContext.settings)
       const routeTookOver = c.res.headers.getSetCookie().some((v) => v.startsWith(`${SESSION_COOKIE_NAME}=`))
-      if (!routeTookOver) {
-        const setCookie = await commitSessionWithMaxAge(
-          requestContext.db,
-          requestContext.session,
-          requestContext.settings,
-        )
+      if (setCookie !== null && !routeTookOver) {
         c.header('Set-Cookie', setCookie, { append: true })
       }
+    } catch (cookieError) {
+      getLogger('http.session').warn('Failed to commit session cookie', { error: cookieError })
     }
   })
 }

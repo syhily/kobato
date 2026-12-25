@@ -1,3 +1,4 @@
+import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/identity/types'
 
@@ -7,7 +8,7 @@ import { installInitialAdminWithSections } from '@kobato/db/sqlite/operations/id
 import { analyzeDatabase } from '@kobato/db/sqlite/operations/system/maintenance'
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
 import { invalidateSetupToken } from '@kobato/server/domains/identity/setup-token'
-import { type AuthFlowResult, authFlowError } from '@kobato/server/domains/identity/shared'
+import { authFlowError } from '@kobato/server/domains/identity/shared'
 import { refreshBlogSettings, buildInstallSectionRows } from '@kobato/server/domains/settings/service'
 import { DomainError, descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 
@@ -35,7 +36,7 @@ export async function signUpInitialAdminWithSession(
     request: Request
     clientAddress: string
   },
-): Promise<AuthFlowResult> {
+): Promise<AuthFlowOutput> {
   if (await hasAdmin(db)) {
     return authFlowError('auth.setup.error.adminExists')
   }
@@ -58,16 +59,12 @@ export async function signUpInitialAdminWithSession(
     throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('auth.setup.error.createAdminFailed'))
   }
 
-  const established = await establishLoginSession(db, session, admin, request, clientAddress)
+  await establishLoginSession(db, session, admin, request, clientAddress)
 
   await refreshBlogSettings(db)
   await invalidateSetupToken(db)
 
   analyzeDatabase(db)
 
-  return {
-    type: 'redirect',
-    to: '/admin',
-    setCookie: established.setCookie,
-  }
+  return { type: 'redirect', to: '/admin' }
 }

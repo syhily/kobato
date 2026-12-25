@@ -755,7 +755,7 @@ describe('passkey — passkey login method blocks password login', () => {
     if (result.type === 'error') {
       expect(result.descriptor).toMatchObject({ messageKey: 'auth.signin.error.passkeyRequired' })
     }
-    expect(result.setCookie).toBeUndefined()
+    expect('setCookie' in result).toBe(false)
   })
 })
 

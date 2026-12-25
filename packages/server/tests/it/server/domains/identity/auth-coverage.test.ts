@@ -10,7 +10,7 @@ import { handleCredentialLogin } from '@kobato/server/domains/identity/credentia
 import { handleOtpCancel } from '@kobato/server/domains/identity/otp'
 import { establishLoginSession, logout } from '@kobato/server/domains/identity/primitives'
 import { revokeSessionWithGuard } from '@kobato/server/domains/identity/session-guard'
-import { getRequestSession } from '@kobato/server/domains/identity/session-storage'
+import { getRequestSession, commitSession } from '@kobato/server/domains/identity/session-storage'
 import {
   recordSessionLogin,
   findSessionMeta,
@@ -463,17 +463,17 @@ describe('auth/primitives — establishLoginSession & logout', () => {
 
     const result = await establishLoginSession(db, session, testFixture<SafeUser>(u), request, '127.0.0.1')
     expect(result.sid).toMatch(/^[0-9a-f-]+$/)
-    expect(result.setCookie).toContain('__session=')
 
     const rows = await db.select().from(sessionTable).where(eq(sessionTable.id, result.sid))
     expect(rows).toHaveLength(1)
     expect(rows[0].userId).toBe(u.id)
 
+    const setCookie = await commitSession(db, session)
     const session2 = await getRequestSession(
       db,
-      new Request('http://localhost/', { headers: { Cookie: result.setCookie.split(';')[0] } }),
+      new Request('http://localhost/', { headers: { Cookie: setCookie.split(';')[0] } }),
     )
-    await logout(session2)
+    logout(session2)
     expect(session2.get('user')).toBeUndefined()
   })
 

@@ -15,6 +15,8 @@ export function createSession(sid = '', initialData: BlogSessionData = {}): Blog
   let current: BlogSessionData = { ...initialData }
   let currentId = sid
   let dirty = false
+  let cleared = false
+  let rotated = false
   const resetData = (next: BlogSessionData): void => {
     const csrfToken = current.csrfToken
     current = csrfToken === undefined ? next : { ...next, csrfToken }
@@ -33,10 +35,12 @@ export function createSession(sid = '', initialData: BlogSessionData = {}): Blog
     set<Key extends keyof BlogSessionData>(name: Key, value: BlogSessionData[Key]): void {
       current[name] = value
       dirty = true
+      cleared = false
     },
     unset(name: keyof BlogSessionData): void {
       delete current[name]
       dirty = true
+      cleared = false
     },
     cacheCsrfToken(token: string) {
       current.csrfToken = token
@@ -53,9 +57,19 @@ export function createSession(sid = '', initialData: BlogSessionData = {}): Blog
     rotateIdentity(user: SessionUser, absoluteExpiry: number): void {
       resetData({ user, absoluteExpiry })
       currentId = crypto.randomUUID()
+      rotated = true
     },
     clear() {
       resetData({})
+      cleared = true
+    },
+    isCleared() {
+      return cleared
+    },
+    consumeIdentityRotation() {
+      const value = rotated
+      rotated = false
+      return value
     },
   }
 }
@@ -101,26 +115,21 @@ export async function getSession(db: Database, cookieHeader: string | null): Pro
   return createSession(sid, parsed.data)
 }
 
+export function destroySession(session: BlogSession): void {
+  session.clear()
+}
+
 export async function commitSession(
   db: Database,
   session: BlogSession,
   options?: { maxAge?: number },
 ): Promise<string> {
   const maxAge = options?.maxAge ?? SESSION_MAX_AGE
-  const expires = new Date(Date.now() + maxAge * 1000)
   const id = session.id || crypto.randomUUID()
+  const expires = new Date(Date.now() + maxAge * 1000)
   await writeSession(db, id, session.data, expires)
   session.markClean()
   return sessionCookie.serializeValue(id, maxAge)
-}
-
-export async function destroySession(db: Database, session: BlogSession): Promise<string> {
-  if (session.id) {
-    await deleteSessionById(db, session.id)
-  }
-  session.clear()
-  session.markClean()
-  return sessionCookie.serializeExpired()
 }
 
 export async function commitSessionWithMaxAge(
@@ -128,7 +137,30 @@ export async function commitSessionWithMaxAge(
   session: BlogSession,
   settings?: BlogSettingsBundle | null,
 ): Promise<string> {
-  return commitSession(db, session, { maxAge: resolveSessionMaxAge(settings) })
+  const maxAge = resolveSessionMaxAge(settings)
+  await writeSession(db, session.id, session.data, new Date(Date.now() + maxAge * 1000))
+  session.markClean()
+  return sessionCookie.serializeValue(session.id, maxAge)
+}
+
+export async function resolveSessionCookie(
+  db: Database,
+  session: BlogSession,
+  settings?: BlogSettingsBundle | null,
+): Promise<string | null> {
+  const rotated = session.consumeIdentityRotation()
+  if (session.isCleared()) {
+    if (session.id) {
+      await deleteSessionById(db, session.id)
+    }
+    const cookie = sessionCookie.serializeExpired()
+    session.markClean()
+    return cookie
+  }
+  if (session.isDirty() || rotated) {
+    return commitSessionWithMaxAge(db, session, settings)
+  }
+  return null
 }
 
 export async function getRequestSession(db: Database, request: Request): Promise<BlogSession> {

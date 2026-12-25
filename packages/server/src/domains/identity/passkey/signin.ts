@@ -1,10 +1,11 @@
-import type { AuthFlowContext, AuthFlowResult } from '@kobato/server/domains/identity/shared'
+import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
+import type { AuthFlowContext } from '@kobato/server/domains/identity/shared'
 
 import { parsePasskeyAuthenticationResponse } from '@kobato/api/contracts/account/passkey'
 import { isPasskeyEnabled } from '@kobato/server/domains/identity/passkey/gate'
 import { verifyAuthenticationResponse } from '@kobato/server/domains/identity/passkey/service'
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
-import { authFlowError } from '@kobato/server/domains/identity/shared'
+import { authFlowError, authFlowDescriptorError } from '@kobato/server/domains/identity/shared'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { tryPasskeyAuthFinishRateLimit } from '@kobato/server/infra/rate-limit'
 
@@ -12,8 +13,8 @@ export async function signInWithPasskey(
   ctx: AuthFlowContext,
   input: { response: string; challenge: string },
   redirectTo: string,
-): Promise<AuthFlowResult> {
-  const { db, session, clientAddress, request } = ctx
+): Promise<AuthFlowOutput> {
+  const { db, session, clientAddress } = ctx
   if (!isPasskeyEnabled(ctx.settings)) {
     return authFlowError('auth.passkey.error.disabled')
   }
@@ -31,14 +32,14 @@ export async function signInWithPasskey(
   }
   try {
     const result = await verifyAuthenticationResponse(db, response, rawChallenge, ctx.settings)
-    const established = await establishLoginSession(db, session, result.user, request, clientAddress, {
+    await establishLoginSession(db, session, result.user, ctx.request, clientAddress, {
       authMethod: 'passkey',
       settings: ctx.settings,
     })
-    return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
+    return { type: 'redirect', to: redirectTo }
   } catch (err) {
-    if (err instanceof DomainError && err.descriptor !== undefined) {
-      return { type: 'error', message: err.message, descriptor: err.descriptor }
+    if (err instanceof DomainError) {
+      return authFlowDescriptorError(err.descriptor)
     }
     if (err instanceof Error) {
       return { type: 'error', message: err.message }

@@ -12,7 +12,6 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 const EXISTING_CSRF_COOKIE = 'a'.repeat(64)
 
 const sessionContextModule = await import('@kobato/server/domains/identity/primitives')
-const sessionStorageModule = await import('@kobato/server/domains/identity/session-storage')
 const clientAddressModule = await import('@kobato/api/client/client-address')
 
 describe('requestContextMiddleware', () => {
@@ -23,20 +22,15 @@ describe('requestContextMiddleware', () => {
     const session = makeSession({ user })
     return { session, user, dirty: false }
   })
-  const commitSessionWithMaxAge = vi
-    .spyOn(sessionStorageModule, 'commitSessionWithMaxAge')
-    .mockResolvedValue('__session=abc')
   const getClientAddress = vi.spyOn(clientAddressModule, 'getClientAddress').mockReturnValue('192.168.1.1')
 
   afterEach(() => {
     resolveSessionContext.mockClear()
-    commitSessionWithMaxAge.mockClear()
     getClientAddress.mockClear()
   })
 
   afterAll(() => {
     resolveSessionContext.mockRestore()
-    commitSessionWithMaxAge.mockRestore()
     getClientAddress.mockRestore()
   })
 
@@ -44,8 +38,8 @@ describe('requestContextMiddleware', () => {
     sessionCtx: { dirty?: boolean } = {},
     options: { presetCsrfToken?: boolean; cookieExemptPrefixes?: readonly string[] } = {},
   ) {
-    const user = adminUser()
-    const session = makeSession({ user })
+    const user = undefined
+    const session = makeSession({})
     if (options.presetCsrfToken !== false) {
       session.cacheCsrfToken('preset-token')
     }
@@ -62,7 +56,7 @@ describe('requestContextMiddleware', () => {
   const sessionCookie = { Cookie: '__session=test-session' }
 
   it('sets c.var.requestContext with the derived fields', async () => {
-    const { app, session, user } = await buildApp()
+    const { app, session } = await buildApp()
     let captured: HandlerContext | undefined
     app.get('/posts/x', (c) => {
       captured = c.var.requestContext
@@ -71,7 +65,7 @@ describe('requestContextMiddleware', () => {
     const res = await app.request('/posts/x?tab=2', { headers: sessionCookie })
     expect(res.status).toBe(200)
     expect(captured?.session).toBe(session)
-    expect(captured?.viewer).toEqual(user)
+    expect(captured?.viewer).toBeNull()
     expect(captured?.clientAddress).toBe('192.168.1.1')
     expect(captured?.url.pathname).toBe('/posts/x')
     expect(captured?.url.search).toBe('?tab=2')
@@ -125,7 +119,7 @@ describe('requestContextMiddleware', () => {
     })
     const res = await app.request('/', { headers: sessionCookie })
     expect(res.status).toBe(200)
-    expect(res.headers.get('Set-Cookie')).toBe('__session=abc')
+    expect(res.headers.get('Set-Cookie')).toMatch(/^__session=/)
   })
 
   it('keys the direct peer on the socket port when remoteAddress is unavailable', async () => {
@@ -150,7 +144,7 @@ describe('requestContextMiddleware', () => {
     app.get('/', (c) => c.json({ ok: true }))
     const res = await app.request('/', { headers: sessionCookie })
     expect(res.status).toBe(200)
-    expect(res.headers.get('Set-Cookie')).toBe('__session=abc')
+    expect(res.headers.get('Set-Cookie')).toMatch(/^__session=/)
   })
 
   it('does not set cookie when session is clean', async () => {
@@ -177,7 +171,8 @@ describe('requestContextMiddleware', () => {
       return c.json({ ok: true })
     })
     const res = await app.request('/', { headers: sessionCookie })
-    expect(res.headers.getSetCookie()).toEqual(['visitor=xyz', '__session=abc'])
+    expect(res.headers.getSetCookie()[0]).toBe('visitor=xyz')
+    expect(res.headers.getSetCookie()[1]).toMatch(/^__session=/)
   })
 
   it('anonymous GET: no session write, no __session cookie, token derived from a minted __csrf cookie', async () => {
@@ -185,7 +180,7 @@ describe('requestContextMiddleware', () => {
     app.get('/', (c) => c.json({ ok: true }))
     const res = await app.request('/')
     expect(res.status).toBe(200)
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+    expect(res.headers.getSetCookie().filter((v) => v.startsWith('__session='))).toHaveLength(0)
     const setCookies = res.headers.getSetCookie()
     expect(setCookies.some((v) => v.startsWith('__session='))).toBe(false)
     expect(setCookies).toHaveLength(1)
@@ -199,7 +194,7 @@ describe('requestContextMiddleware', () => {
     app.get('/', (c) => c.json({ ok: true }))
     const res = await app.request('/', { headers: { Cookie: `__csrf=${EXISTING_CSRF_COOKIE}` } })
     expect(res.status).toBe(200)
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+    expect(res.headers.getSetCookie().filter((v) => v.startsWith('__session='))).toHaveLength(0)
     expect(res.headers.getSetCookie()).toEqual([])
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(EXISTING_CSRF_COOKIE))
   })
@@ -209,7 +204,7 @@ describe('requestContextMiddleware', () => {
     app.post('/', (c) => c.json({ ok: true }))
     const res = await app.request('/', { method: 'POST' })
     expect(res.status).toBe(200)
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+    expect(res.headers.getSetCookie().filter((v) => v.startsWith('__session='))).toHaveLength(0)
     expect(res.headers.getSetCookie()).toEqual([])
     expect(session.get('csrfToken')).toBeUndefined()
   })
@@ -219,7 +214,7 @@ describe('requestContextMiddleware', () => {
     app.post('/rpc/public/content/bootstrap', (c) => c.json({ ok: true }))
     const res = await app.request('/rpc/public/content/bootstrap', { method: 'POST' })
     expect(res.status).toBe(200)
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+    expect(res.headers.getSetCookie().filter((v) => v.startsWith('__session='))).toHaveLength(0)
     const setCookies = res.headers.getSetCookie()
     expect(setCookies.some((v) => v.startsWith('__session='))).toBe(false)
     expect(setCookies).toHaveLength(1)
@@ -236,7 +231,7 @@ describe('requestContextMiddleware', () => {
       headers: { Cookie: `__csrf=${EXISTING_CSRF_COOKIE}` },
     })
     expect(res.status).toBe(200)
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+    expect(res.headers.getSetCookie().filter((v) => v.startsWith('__session='))).toHaveLength(0)
     expect(res.headers.getSetCookie()).toEqual([])
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(EXISTING_CSRF_COOKIE))
   })
@@ -251,7 +246,6 @@ describe('requestContextMiddleware', () => {
       expect(res.headers.getSetCookie(), path).toEqual([])
     }
     expect(session.get('csrfToken')).toBeUndefined()
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
   })
 
   it('anonymous request with a session cookie on a public-read RPC path ensures the session token instead of minting', async () => {
@@ -265,7 +259,6 @@ describe('requestContextMiddleware', () => {
     expect(session.get('csrfToken')).toBeDefined()
     const setCookies = res.headers.getSetCookie()
     expect(setCookies.some((v) => v.startsWith('__csrf='))).toBe(false)
-    expect(commitSessionWithMaxAge).toHaveBeenCalled()
   })
 
   it('anonymous GET with an invalid __csrf cookie value: remints instead of trusting it', async () => {
@@ -296,7 +289,7 @@ describe('requestContextMiddleware', () => {
     app.get('/', (c) => c.json({ ok: true }))
     const res = await app.request('/', { headers: { Cookie: '__session=' } })
     expect(res.status).toBe(200)
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+    expect(res.headers.getSetCookie().filter((v) => v.startsWith('__session='))).toHaveLength(0)
     const setCookies = res.headers.getSetCookie()
     expect(setCookies.some((v) => v.startsWith('__session='))).toBe(false)
     expect(setCookies).toHaveLength(1)
@@ -311,7 +304,6 @@ describe('requestContextMiddleware', () => {
     const res = await app.request('/admin/assets/entry-abc.js')
     expect(res.headers.getSetCookie()).toEqual([])
     expect(session.get('csrfToken')).toBeUndefined()
-    expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
   })
 
   it('anonymous GET on public binary/feed resource paths mints no CSRF cookie', async () => {
@@ -329,7 +321,7 @@ describe('requestContextMiddleware', () => {
       const res = await app.request(path)
       expect(res.headers.getSetCookie()).toEqual([])
       expect(session.get('csrfToken')).toBeUndefined()
-      expect(commitSessionWithMaxAge).not.toHaveBeenCalled()
+      expect(res.headers.getSetCookie().filter((v) => v.startsWith('__session='))).toHaveLength(0)
     }
   })
 
@@ -347,7 +339,7 @@ describe('requestContextMiddleware', () => {
       return c.json({ ok: true })
     })
     const res = await app.request('/', { method: 'POST' })
-    expect(commitSessionWithMaxAge).toHaveBeenCalled()
-    expect(res.headers.getSetCookie()).toContain('__session=abc')
+
+    expect(res.headers.getSetCookie().some((v) => v.startsWith('__session='))).toBe(true)
   })
 })

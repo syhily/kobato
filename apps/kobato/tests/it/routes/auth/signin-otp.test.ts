@@ -226,12 +226,9 @@ describe('integration: OTP login flow (real DB)', () => {
   it('full happy path: login → OTP → verify → session established', async () => {
     const admin = await seedAdminUser()
 
-    const loginResult = await callAction(null, loginFormData())
+    await callAction(null, loginFormData())
     const otpCode = await extractOtpFromMail()
-    expect(testSession.isDirty()).toBe(true)
-    expect(loginResult.headers.get('Set-Cookie')).toBeNull()
-    testSession.markClean()
-
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
     const row = await getOtpRow(admin.id)
     expect(row).not.toBeNull()
     expect(row.purpose).toBe('signin-otp')
@@ -289,8 +286,7 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(result.data?.error).toBe('验证码无效或已过期。')
 
     expect(testSession.get('otpFailCount')).toBe(1)
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
 
     const row = await getOtpRow(admin.id)
     expect(row).not.toBeNull()
@@ -307,7 +303,7 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
     expect(testSession.get('otpFailCount')).toBeUndefined()
 
-    expect(testSession.isDirty()).toBe(true)
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
 
     const failures = await auditRowsFor('otp_failed')
     const lockout = failures.find((row) => testFixture<Record<string, unknown> | null>(row.details)?.lockedOut === true)
@@ -324,7 +320,7 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(result.headers.get('Location')).toContain('error=invalid_credentials')
 
     expect(testSession.isDirty()).toBe(false)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies()).toEqual([])
 
     const fails = await auditRowsFor('credential_login_failed')
     expect(fails).toHaveLength(1)
@@ -345,8 +341,7 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const resendResult = await callAction('resendotp', withCsrf())
     expect(resendResult.data?.message).toBe('验证码已重新发送。')
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
 
     const newOtp = await extractOtpFromMail()
     expect(newOtp).not.toBe(oldOtp)
@@ -374,8 +369,7 @@ describe('integration: OTP login flow (real DB)', () => {
 
     const result = await callAction('verifyotp', otpFormData(otpCode))
     expect(result.data?.error).toBe('验证码无效或已过期。')
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
 
     const row = await getOtpRow(admin.id)
     expect(row).toBeNull()
@@ -401,7 +395,7 @@ describe('integration: OTP login flow (real DB)', () => {
     const result = await callAction(null, loginFormData(), '/admin', uniqueIp)
     expect(result.data?.error).toBe('发送过于频繁，请稍后再试。')
     expect(testSession.isDirty()).toBe(false)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies()).toEqual([])
   })
 
   it('serves OTP errors and the resend acknowledgment as translated descriptors', async () => {
@@ -437,8 +431,7 @@ describe('integration: OTP login flow (real DB)', () => {
     const result = await callAction('cancelotp', withCsrf())
     expect(result.status).toBe(302)
     expect(result.headers.get('Location')).toContain('/admin/signin')
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
     expect(testSession.get('otpFailCount')).toBeUndefined()

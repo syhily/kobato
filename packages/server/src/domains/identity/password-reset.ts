@@ -1,5 +1,5 @@
+import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
 import type { Role } from '@kobato/api/floor/auth/roles'
-import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
 
@@ -20,9 +20,9 @@ import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { deleteAllCredentials } from '@kobato/server/domains/identity/passkey/service'
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
 import {
+  anyAuthRateLimitExceeded,
   authFlowError,
   authFlowSuccess,
-  type AuthFlowResult,
   type AuthFlowContext,
 } from '@kobato/server/domains/identity/shared'
 import { consumeToken, issueResetToken } from '@kobato/server/domains/identity/verification-tokens'
@@ -37,26 +37,19 @@ interface PasswordResetFlowDeps {
   hasApprovedComments(db: Database, userId: number): Promise<boolean>
 }
 
-async function issueTokenAndEmail(
-  db: Database,
-  user: User,
-  actorRole: Role,
-  clientAddress: string,
-  request: Request,
-  settings: BlogSettingsBundle | null,
-): Promise<void> {
-  const { token } = issueResetToken(db, user.id)
-  const origin = resolveSiteOrigin(request, settings)
+async function issueTokenAndEmail(ctx: AuthFlowContext, user: User, actorRole: Role): Promise<void> {
+  const { token } = issueResetToken(ctx.db, user.id)
+  const origin = resolveSiteOrigin(ctx.request, ctx.settings)
   const link = `${origin}/admin/signin?action=resetpassword&token=${encodeURIComponent(token)}`
-  await sendPasswordReset(requireEmailEnv(settings), user, link)
+  await sendPasswordReset(requireEmailEnv(ctx.settings), user, link)
   recordAuditEvent({
     action: 'password_reset_requested',
     resourceType: 'user',
     resourceId: String(user.id),
     actorId: user.id,
     actorRole,
-    ipAddress: clientAddress,
-    userAgent: request.headers.get('User-Agent'),
+    ipAddress: ctx.clientAddress,
+    userAgent: ctx.request.headers.get('User-Agent'),
   })
 }
 
@@ -64,24 +57,25 @@ export async function requestPasswordReset(
   ctx: AuthFlowContext,
   email: string,
   deps: PasswordResetFlowDeps,
-): Promise<AuthFlowResult> {
-  const { db, clientAddress, request } = ctx
+): Promise<AuthFlowOutput> {
+  const { db } = ctx
   const emailStr = email.trim()
-  const [ipLimit, emailLimit] = await Promise.all([
-    tryPasswordResetRateLimit(clientAddress),
-    emailStr ? tryPasswordResetByEmailRateLimit(emailStr) : Promise.resolve(null),
-  ])
-  if (ipLimit.exceeded || emailLimit?.exceeded) {
+  if (
+    await anyAuthRateLimitExceeded([
+      tryPasswordResetRateLimit(ctx.clientAddress),
+      emailStr ? tryPasswordResetByEmailRateLimit(emailStr) : Promise.resolve({ exceeded: false }),
+    ])
+  ) {
     return authFlowSuccess('auth.passwordReset.sent')
   }
   if (emailStr) {
     const u = await findUserByEmail(db, emailStr)
     if (u?.role && !u.deletedAt) {
-      await issueTokenAndEmail(db, u, u.role, clientAddress, request, ctx.settings)
+      await issueTokenAndEmail(ctx, u, u.role)
     } else if (u && !u.role && u.password === '' && !u.deletedAt) {
       if (await deps.hasApprovedComments(db, u.id)) {
         await updateUserById(db, u.id, { role: 'visitor' })
-        await issueTokenAndEmail(db, u, 'visitor', clientAddress, request, ctx.settings)
+        await issueTokenAndEmail(ctx, u, 'visitor')
       }
     }
   }
@@ -92,7 +86,7 @@ export async function resetPasswordWithToken(
   ctx: AuthFlowContext,
   input: { token: string; password: string; purpose: 'password-reset' | 'author-invite' },
   redirectTo: string,
-): Promise<AuthFlowResult> {
+): Promise<AuthFlowOutput> {
   const { db, session, clientAddress, request } = ctx
   const rawTokenStr = input.token.trim()
   const newPasswordStr = input.password
@@ -134,7 +128,7 @@ export async function resetPasswordWithToken(
   if (!dbUser?.role || dbUser.deletedAt) {
     return authFlowError('auth.signin.error.accountCannotSignIn')
   }
-  const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
+  await establishLoginSession(db, session, dbUser, request, clientAddress, {
     revokeOtherSessions: true,
     settings: ctx.settings,
   })
@@ -147,5 +141,5 @@ export async function resetPasswordWithToken(
     ipAddress: clientAddress,
     userAgent: request.headers.get('User-Agent'),
   })
-  return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
+  return { type: 'redirect', to: redirectTo }
 }

@@ -10,6 +10,7 @@ import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { generateAuthenticationOptions } from '@kobato/server/domains/identity/passkey/service'
 import { signInWithPasskey } from '@kobato/server/domains/identity/passkey/signin'
+import { commitSession } from '@kobato/server/domains/identity/session-storage'
 import { resetTaskQueues } from '@kobato/server/infra/job-registry'
 import { clearRateLimits } from '@kobato/server/infra/rate-limit'
 import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
@@ -223,7 +224,7 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
       throw new Error('expected redirect')
     }
     expect(result.to).toBe('/admin')
-    expect(result.setCookie).toMatch(/^__session=/)
+    expect(await commitSession(db, session)).toMatch(/^__session=/)
 
     const sessions = await db.select().from(sessionTable)
     expect(sessions).toHaveLength(1)

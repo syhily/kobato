@@ -12,7 +12,7 @@ import {
   resolveSessionMaxAge,
 } from '@kobato/server/domains/identity/session-storage'
 import { recordSessionActivity, recordSessionLogin } from '@kobato/server/domains/identity/sessions'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 interface SessionContext {
@@ -25,11 +25,6 @@ interface EstablishLoginOptions {
   revokeOtherSessions?: boolean
   authMethod?: string
   settings?: BlogSettingsBundle | null
-}
-
-interface EstablishedLoginSession {
-  sid: string
-  setCookie: string
 }
 
 function sessionUserFromRow(user: Pick<SafeUser, 'id' | 'name' | 'email' | 'link' | 'role'>): SessionUser | null {
@@ -52,14 +47,14 @@ export async function establishLoginSession(
   request: Request,
   clientAddress: string,
   options: EstablishLoginOptions = {},
-): Promise<EstablishedLoginSession> {
+): Promise<{ sid: string }> {
   const userData = sessionUserFromRow(dbUser)
   if (!userData) {
     getLogger('auth').error('establishLoginSession called for user without role', {
       userId: String(dbUser.id),
       email: dbUser.email,
     })
-    throw new DomainError('INTERNAL_SERVER_ERROR')
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('error.api.internal'))
   }
   if (options.revokeOtherSessions) {
     await deleteSessionsOfUser(db, dbUser.id)
@@ -70,7 +65,7 @@ export async function establishLoginSession(
     await deleteSessionById(db, previousSid)
   }
   const sid = session.id
-  const setCookie = await commitSessionWithMaxAge(db, session, options.settings)
+  await commitSessionWithMaxAge(db, session, options.settings)
   const userAgent = request.headers.get('User-Agent')
   const platformHint = request.headers.get('Sec-CH-UA-Platform')
   await updateLastLogin(db, dbUser.id, clientAddress, userAgent)
@@ -99,11 +94,11 @@ export async function establishLoginSession(
     },
   })
 
-  return { sid, setCookie }
+  return { sid }
 }
 
-export async function logout(session: BlogSession): Promise<void> {
-  session.unset('user')
+export function logout(session: BlogSession): void {
+  session.clear()
 }
 
 export async function resolveSessionContext(

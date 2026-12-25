@@ -328,7 +328,7 @@ describe('routes/signin', () => {
     expect(response.status).toBe(302)
     expect(response.headers.get('location')).toBe('/admin/signin?redirect_to=%2F')
 
-    expect(testSession.isDirty()).toBe(true)
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
     expect(response.headers.get('Set-Cookie')).toBeNull()
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
     expect(testSession.get('otpFailCount')).toBeUndefined()
@@ -367,14 +367,13 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     await callAction(null, loginFormData())
 
     const otpCode = await extractOtpFromMail()
-    expect(testSession.isDirty()).toBe(true)
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
     expect(testSession.get('pendingOtpUser')).toEqual(
       expect.objectContaining({ userId: String(admin.id), email: 'admin@example.com' }),
     )
     expect(testSession.get('otpFailCount')).toBe(0)
 
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
 
     const row = await getOtpRow(admin.id)
     expect(row).not.toBeNull()
@@ -411,7 +410,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     expect(extractData(result).error).toBe('发送过于频繁，请稍后再试。')
     expect(await mail.noMessage()).toBe(true)
     expect(testSession.isDirty()).toBe(false)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies()).toEqual([])
   })
 
   it('verifies OTP successfully and establishes session', async () => {
@@ -443,8 +442,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     await callAction('verifyotp', otpFormData(wrongOtp(otpCode)))
 
     expect(testSession.get('otpFailCount')).toBe(1)
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
     expect(await getOtpRow(admin.id)).not.toBeNull()
   })
 
@@ -457,7 +455,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     }
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
-    expect(testSession.isDirty()).toBe(true)
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
 
     const failures = await auditRowsFor('otp_failed')
     const lockout = failures.find((row) => testFixture<Record<string, unknown> | null>(row.details)?.lockedOut === true)
@@ -476,8 +474,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     const newCode = await extractOtpFromMail()
     expect(newCode).not.toBe(oldCode)
     expect(testSession.get('otpFailCount')).toBe(0)
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
   })
 
   it('cancels OTP flow and clears pending state', async () => {
@@ -488,8 +485,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     expect(testSession.get('pendingOtpUser')).toBeUndefined()
     expect(testSession.get('otpFailCount')).toBeUndefined()
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
   })
 
   it('blocks OTP verify when rate limit is exceeded', async () => {
@@ -572,9 +568,9 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     expect(extractData(result).error).toBe('账户状态异常，无法登录。')
 
-    expect(testSession.isDirty()).toBe(true)
-    expect(getSetCookie()).toBeNull()
-    expect(await db.select().from(sessionTable)).toHaveLength(0)
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
+    const storedSessions = await db.select().from(sessionTable)
+    expect(storedSessions.every((row) => row.userId === null)).toBe(true)
   })
 
   it('cleans up otpFailCount on successful verification', async () => {
@@ -620,7 +616,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     const updated = testFixture<{ expiresAt: number; sentAt: number }>(testSession.get('pendingOtpUser'))
     expect(updated.expiresAt).toBeGreaterThan(oldExpires)
     expect(updated.sentAt).toBeGreaterThan(oldSent)
-    expect(testSession.isDirty()).toBe(true)
+    expect(orpcStubCookies().some((c) => c.startsWith('__session='))).toBe(true)
   })
 
   it('blocks resend when rate limit exceeded', async () => {

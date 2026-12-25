@@ -1,8 +1,15 @@
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+
 import { errorMessageDescriptorSchema, optionalErrorMessageDescriptorSchema } from '@kobato/api/contracts/primitives'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
 export const AUTH_ACTION_REDIRECT_FALLBACK = '/admin'
+export const INVALID_CREDENTIALS_URL_ERROR = 'invalid_credentials'
+
+export function authErrorMessageIdFromUrl(code: string): UiMessageId | null {
+  return code === INVALID_CREDENTIALS_URL_ERROR ? 'auth.signin.error.invalidCredentials' : null
+}
 export const AUTH_STATUS_REDIRECT_FALLBACK = '/'
 
 const redirectTarget = z.string().trim().nullish()

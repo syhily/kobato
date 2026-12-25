@@ -22,6 +22,7 @@ import {
   validateCsrfToken,
 } from '@kobato/server/domains/identity/csrf'
 import { isPasskeyEnabled } from '@kobato/server/domains/identity/passkey/gate'
+import { resolveSessionCookie } from '@kobato/server/domains/identity/session-storage'
 import { composeGuardedImplementer } from '@kobato/server/http/contract-implementation'
 import {
   descriptorFor,
@@ -31,6 +32,7 @@ import {
   toWireError,
 } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { getLogger } from '@kobato/server/infra/logger'
 import {
   BucketRateLimiter,
   commentPostRateLimiter,
@@ -105,6 +107,15 @@ const domainErrorGuard = root.middleware(async ({ context, next }) => {
     return await next({})
   } catch (error) {
     throw toLocalizedOrpcError(error, context)
+  } finally {
+    try {
+      const cookie = await resolveSessionCookie(context.db, context.session, context.settings)
+      if (cookie !== null) {
+        context.responseHeaders.append('Set-Cookie', cookie)
+      }
+    } catch (cookieError) {
+      getLogger('auth.session').warn('Failed to persist session cookie on RPC response', { error: cookieError })
+    }
   }
 })
 

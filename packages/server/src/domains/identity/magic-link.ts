@@ -1,9 +1,10 @@
+import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/service'
 import { establishLoginSession } from '@kobato/server/domains/identity/primitives'
-import { type AuthFlowContext, authFlowError, type AuthFlowResult } from '@kobato/server/domains/identity/shared'
+import { anyAuthRateLimitExceeded, type AuthFlowContext, authFlowError } from '@kobato/server/domains/identity/shared'
 import { consumeToken, issueSignInLinkToken } from '@kobato/server/domains/identity/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/service'
 import { requireEmailEnv } from '@kobato/server/infra/email/env'
@@ -20,11 +21,7 @@ export async function sendMagicLink(
   redirectTo: string,
 ): Promise<{ descriptor: ErrorMessageDescriptor } | null> {
   const { db, clientAddress, request } = ctx
-  const [ipLimit, emailLimit] = await Promise.all([
-    tryOtpSendRateLimit(clientAddress),
-    tryOtpSendByEmailRateLimit(dbUser.email),
-  ])
-  if (ipLimit.exceeded || emailLimit.exceeded) {
+  if (await anyAuthRateLimitExceeded([tryOtpSendRateLimit(clientAddress), tryOtpSendByEmailRateLimit(dbUser.email)])) {
     return { descriptor: descriptorFor('auth.magicLink.error.sendTooFrequent') }
   }
 
@@ -58,8 +55,8 @@ export async function handleMagicLinkConsume(
   ctx: AuthFlowContext,
   rawToken: string,
   redirectTo: string,
-): Promise<AuthFlowResult> {
-  const { db, session, clientAddress, request } = ctx
+): Promise<AuthFlowOutput> {
+  const { db, session, clientAddress } = ctx
   const token = rawToken.trim()
   if (!token) {
     return authFlowError('auth.magicLink.error.invalidLink')
@@ -80,9 +77,9 @@ export async function handleMagicLinkConsume(
     return authFlowError('auth.signin.error.accountCannotSignIn')
   }
 
-  const established = await establishLoginSession(db, session, dbUser, request, clientAddress, {
+  await establishLoginSession(db, session, dbUser, ctx.request, clientAddress, {
     authMethod: 'magic-link',
     settings: ctx.settings,
   })
-  return { type: 'redirect', to: redirectTo, setCookie: established.setCookie }
+  return { type: 'redirect', to: redirectTo }
 }
