@@ -1,5 +1,6 @@
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
+import { adminMusicListInput } from '@kobato/api/contracts/admin/music'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -112,10 +113,15 @@ describe('music/services/read — listMusicForAdmin', () => {
     expect(r.musics).toHaveLength(1)
   })
 
-  it('clamps offset and limit', async () => {
-    await seedMusic()
-    const r = await read.listMusicForAdmin(db, { offset: -5, limit: 1000 })
+  it('rejects out-of-range pagination at the contract boundary and pages valid offsets', async () => {
+    await seedMusic({ name: 'A' })
+    await seedMusic({ name: 'B' })
+    expect(adminMusicListInput.safeParse({ offset: -5, limit: 1000 }).success).toBe(false)
+    expect(adminMusicListInput.safeParse({ offset: 0.5 }).success).toBe(false)
+    const r = await read.listMusicForAdmin(db, adminMusicListInput.parse({ offset: 1, limit: 1 }))
     expect(r.musics).toHaveLength(1)
+    expect(r.total).toBe(2)
+    expect(r.hasMore).toBe(false)
   })
 })
 

@@ -1,3 +1,4 @@
+import { adminImagesListInput } from '@kobato/api/contracts/admin/images'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -136,9 +137,13 @@ describe('images/services/admin-read — listImagesForAdmin', () => {
     expect(r.images).toHaveLength(1)
   })
 
-  it('clamps offset and limit defaults', async () => {
+  it('rejects non-positive limit at the contract boundary and allows up to 200 per page', async () => {
     await seedImage()
-    const r = await adminRead.listImagesForAdmin(db, { offset: -1, limit: 0 })
+    expect(adminImagesListInput.safeParse({ offset: -1, limit: 0 }).success).toBe(false)
+    expect(adminImagesListInput.safeParse({ limit: 1.5 }).success).toBe(false)
+    expect(adminImagesListInput.safeParse({ limit: 201 }).success).toBe(false)
+    expect(adminImagesListInput.safeParse({ limit: 150 }).success).toBe(true)
+    const r = await adminRead.listImagesForAdmin(db, adminImagesListInput.parse({}))
     expect(r.images.length).toBeGreaterThan(0)
   })
 })

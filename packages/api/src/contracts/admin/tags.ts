@@ -1,4 +1,4 @@
-import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
+import { idString, isoDateTime, limitInputSchema, offsetInputSchema } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 const adminTagDto = z.object({
@@ -14,8 +14,8 @@ export type AdminTagDto = z.output<typeof adminTagDto>
 
 export const adminTagsListInput = z.object({
   q: z.string().trim().optional(),
-  offset: z.coerce.number().optional(),
-  limit: z.coerce.number().optional(),
+  offset: offsetInputSchema,
+  limit: limitInputSchema,
 })
 export type AdminTagsListInput = z.output<typeof adminTagsListInput>
 

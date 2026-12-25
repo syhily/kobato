@@ -3,7 +3,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
 import { classifyImageKind } from '@kobato/api/floor/assets/images'
-import { clampOffset } from '@kobato/api/floor/catalog/listing'
 import {
   type AdminImagesListFilters,
   countAdminImages,
@@ -12,8 +11,8 @@ import {
 import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 
 export async function listImagesForAdmin(db: Database, input: AdminImagesListInput = {}): Promise<ListImagesOutput> {
-  const offset = clampOffset(input.offset)
-  const limit = clampLimit(input.limit)
+  const offset = input.offset ?? 0
+  const limit = input.limit ?? 20
 
   const filters: AdminImagesListFilters = {
     q: input.q,
@@ -55,14 +54,4 @@ export function toAdminImageDto(row: ImageRow, uploaderName: string | null): Adm
 
 function resolvePublicUrl(row: ImageRow): string {
   return safeResolveAssetUrl(row.storagePath, row.updatedAt.getTime()) ?? row.storagePath
-}
-
-function clampLimit(value: number | undefined): number {
-  if (value === undefined || !Number.isFinite(value) || value <= 0) {
-    return 20
-  }
-  if (value > 200) {
-    return 200
-  }
-  return Math.floor(value)
 }

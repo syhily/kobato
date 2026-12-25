@@ -1,4 +1,4 @@
-import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
+import { limitInputSchema, offsetInputSchema, idString, isoDateTime } from '@kobato/api/contracts/primitives'
 import { friendPosterStoragePath, friendPosterStoragePathFromUrl } from '@kobato/api/floor/assets/images'
 import z from 'zod'
 
@@ -26,8 +26,8 @@ export const listFriendsSchema = z.object({
   q: z.string().trim().max(100).optional(),
   includeHidden: z.union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')]).default(false),
   visible: z.boolean().optional(),
-  offset: z.coerce.number().int().min(0).optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: offsetInputSchema,
+  limit: limitInputSchema,
 })
 export type ListFriendsInput = z.output<typeof listFriendsSchema>
 

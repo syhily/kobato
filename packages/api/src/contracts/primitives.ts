@@ -130,3 +130,15 @@ export function splitMergePatch<T extends { id: string }>(input: T): { id: strin
   }
   return { id, patch }
 }
+
+export const offsetInputSchema = z.coerce.number().int().min(0).optional()
+export const limitInputSchema = z.coerce.number().int().min(1).max(100).optional()
+export const imageLimitInputSchema = z.coerce.number().int().min(1).max(200).optional()
+export const searchLimitInputSchema = z.coerce.number().int().min(1).max(100).optional()
+export const autocompleteLimitInputSchema = z.coerce.number().int().min(1).max(50).default(20)
+export const requiredOffsetInputSchema = z.coerce.number().int().min(0)
+export const requiredLimitInputSchema = z.coerce.number().int().min(1).max(100)
+export const defaultOffsetInputSchema = z.coerce.number().int().min(0).default(0)
+export const defaultLimitInputSchema = z.coerce.number().int().min(1).max(100).default(20)
+export const optionalSortOrderSchema = z.enum(['asc', 'desc']).optional()
+export const defaultSortOrderSchema = z.enum(['asc', 'desc']).default('desc')

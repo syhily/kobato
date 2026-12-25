@@ -1,6 +1,6 @@
 import { adminMetaBaseDto, upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
 import { adminRevisionDto } from '@kobato/api/contracts/admin/revision'
-import { optionalSafeBoolean } from '@kobato/api/contracts/primitives'
+import { limitInputSchema, offsetInputSchema, optionalSafeBoolean } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 export const adminPageIdInput = z.object({ id: z.string().trim().min(1) })
@@ -11,8 +11,8 @@ export const listPagesSchema = z.object({
   deletedStatus: z.enum(['all', 'deleted', 'normal']).default('normal'),
   published: optionalSafeBoolean,
   authorId: z.coerce.number().int().optional(),
-  offset: z.coerce.number().int().min(0).optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: offsetInputSchema,
+  limit: limitInputSchema,
 })
 export type ListPagesInput = z.output<typeof listPagesSchema>
 

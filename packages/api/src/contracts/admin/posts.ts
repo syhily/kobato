@@ -1,6 +1,13 @@
 import { adminMetaBaseDto, upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
 import { adminRevisionDto } from '@kobato/api/contracts/admin/revision'
-import { nullableIdString, nullableIsoDateTime, optionalSafeBoolean } from '@kobato/api/contracts/primitives'
+import {
+  defaultSortOrderSchema,
+  limitInputSchema,
+  nullableIdString,
+  nullableIsoDateTime,
+  offsetInputSchema,
+  optionalSafeBoolean,
+} from '@kobato/api/contracts/primitives'
 import { slugShapeSchema } from '@kobato/api/floor/utils/slug'
 import z from 'zod'
 
@@ -10,14 +17,14 @@ export type AdminPostIdInput = z.output<typeof adminPostIdInput>
 export const listPostsSchema = z.object({
   q: z.string().trim().max(100).optional(),
   deletedStatus: z.enum(['all', 'deleted', 'normal']).default('normal'),
-  offset: z.coerce.number().int().min(0).optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: offsetInputSchema,
+  limit: limitInputSchema,
   categoryId: z.coerce.number().int().optional(),
   tag: z.string().trim().max(20).optional(),
   published: optionalSafeBoolean,
   visible: optionalSafeBoolean,
   sortBy: z.enum(['publishedAt', 'updatedAt']).default('publishedAt'),
-  sortOrder: z.enum(['asc', 'desc']).default('desc'),
+  sortOrder: defaultSortOrderSchema,
   authorId: z.coerce.number().int().optional(),
 })
 export type ListPostsInput = z.output<typeof listPostsSchema>

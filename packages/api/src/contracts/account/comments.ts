@@ -1,3 +1,4 @@
+import { defaultLimitInputSchema, defaultOffsetInputSchema } from '@kobato/api/contracts/primitives'
 import { commentBodySchema } from '@kobato/api/contracts/public/comments'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
@@ -16,8 +17,8 @@ const myCommentItemDto = z.object({
 export type MyCommentItem = z.output<typeof myCommentItemDto>
 
 export const commentLoadMineInputSchema = z.object({
-  offset: z.coerce.number().min(0).default(0),
-  limit: z.coerce.number().min(1).max(100).default(20),
+  offset: defaultOffsetInputSchema,
+  limit: defaultLimitInputSchema,
   status: z.enum(['all', 'pending', 'deleteRequested', 'deleted']).optional(),
   q: z.string().trim().max(200).optional(),
   entity: z.string().trim().max(2048).optional(),

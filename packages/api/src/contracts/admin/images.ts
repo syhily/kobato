@@ -1,4 +1,10 @@
-import { idString, isoDateTime, nullableIdString } from '@kobato/api/contracts/primitives'
+import {
+  imageLimitInputSchema,
+  offsetInputSchema,
+  idString,
+  isoDateTime,
+  nullableIdString,
+} from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 const optionalNote = z
@@ -32,8 +38,8 @@ export type UploadKind = WithoutUploadNote<UploadImageMetadata>
 export const adminImagesListInput = z.object({
   q: z.string().trim().optional(),
   kind: z.enum(['generic', 'category', 'friend', 'all']).optional(),
-  offset: z.number().optional(),
-  limit: z.number().optional(),
+  offset: offsetInputSchema,
+  limit: imageLimitInputSchema,
 })
 export type AdminImagesListInput = z.output<typeof adminImagesListInput>
 

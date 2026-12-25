@@ -22,10 +22,3 @@ export interface ListingExtraArgs<TPost = ListingPostCardWithMetadata> {
   pageNum: number
   totalPage: number
 }
-
-export function clampOffset(value: number | undefined): number {
-  if (value === undefined || !Number.isFinite(value) || value < 0) {
-    return 0
-  }
-  return Math.floor(value)
-}

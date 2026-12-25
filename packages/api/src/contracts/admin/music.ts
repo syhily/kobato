@@ -1,4 +1,12 @@
-import { idString, isoDateTime, nullableIdString } from '@kobato/api/contracts/primitives'
+import {
+  idString,
+  isoDateTime,
+  limitInputSchema,
+  nullableIdString,
+  offsetInputSchema,
+  optionalSortOrderSchema,
+  searchLimitInputSchema,
+} from '@kobato/api/contracts/primitives'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -66,18 +74,18 @@ export const getMusicOutputDto = z.object({
 
 export const adminMusicListInput = z.object({
   q: z.string().trim().optional(),
-  offset: z.coerce.number().optional(),
-  limit: z.coerce.number().optional(),
+  offset: offsetInputSchema,
+  limit: limitInputSchema,
   sortBy: z.enum(['createdAt', 'updatedAt', 'name', 'artist', 'album']).optional(),
-  sortOrder: z.enum(['asc', 'desc']).optional(),
+  sortOrder: optionalSortOrderSchema,
 })
 export type AdminMusicListInput = z.output<typeof adminMusicListInput>
 
 export const adminMusicSearchInput = z.object({
   source: metingSource.optional(),
   keyword: z.string().trim(),
-  limit: z.coerce.number().optional(),
-  offset: z.coerce.number().int().nonnegative().optional(),
+  limit: searchLimitInputSchema,
+  offset: offsetInputSchema,
 })
 export type AdminMusicSearchInput = z.output<typeof adminMusicSearchInput>
 

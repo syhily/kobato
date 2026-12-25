@@ -1,4 +1,13 @@
-import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import {
+  autocompleteLimitInputSchema,
+  limitInputSchema,
+  offsetInputSchema,
+  requiredLimitInputSchema,
+  requiredOffsetInputSchema,
+  idString,
+  isoDateTime,
+  nullableIsoDateTime,
+} from '@kobato/api/contracts/primitives'
 import { commentBaseDto, commentBodySchema } from '@kobato/api/contracts/public/comments'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
@@ -58,8 +67,8 @@ export const COMMENT_TEXT_MATCHES = ['contains', 'does-not-contain'] as const
 export type CommentTextMatch = (typeof COMMENT_TEXT_MATCHES)[number]
 
 export const adminCommentsLoadAllInput = z.object({
-  offset: z.number().min(0),
-  limit: z.number().min(1).max(100),
+  offset: requiredOffsetInputSchema,
+  limit: requiredLimitInputSchema,
   pageKey: z.string().trim().optional(),
   userId: z.string().trim().optional(),
   status: z.enum(ADMIN_COMMENT_STATUSES).optional(),
@@ -85,7 +94,7 @@ export type AdminCommentsLoadAllOutput = z.output<typeof adminCommentsLoadAllOut
 
 export const adminCommentFilterAutocompleteInput = z.object({
   q: z.string().trim().max(100).optional(),
-  limit: z.coerce.number().min(1).max(50).default(20),
+  limit: autocompleteLimitInputSchema,
   ids: z.string().trim().max(400).optional(),
   key: z.string().trim().max(2048).optional(),
 })
@@ -109,8 +118,8 @@ export type AdminCommentApproveDeletionOutput = z.output<typeof adminCommentAppr
 
 export const adminCommentsPendingDashboardInput = z.object({
   kind: z.enum(['all', 'approval', 'deletion']).default('all'),
-  offset: z.number().optional(),
-  limit: z.number().optional(),
+  offset: offsetInputSchema,
+  limit: limitInputSchema,
 })
 export type AdminCommentsPendingDashboardInput = z.output<typeof adminCommentsPendingDashboardInput>
 

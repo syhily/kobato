@@ -5,7 +5,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
 import { musicProxyHttpUrl } from '@kobato/api/floor/assets/resource-routes'
-import { clampOffset } from '@kobato/api/floor/catalog/listing'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import {
   type AdminMusicListFilters,
@@ -30,8 +29,8 @@ export interface ListMusicInput {
 }
 
 export async function listMusicForAdmin(db: Database, input: ListMusicInput = {}): Promise<ListMusicOutput> {
-  const offset = clampOffset(input.offset)
-  const limit = clampLimit(input.limit)
+  const offset = input.offset ?? 0
+  const limit = input.limit ?? 20
 
   const filters: AdminMusicListFilters = {
     q: input.q,
@@ -103,14 +102,6 @@ export async function getPublicMusicMetasByIds(
     }
   }
   return metas
-}
-
-function clampLimit(value: number | undefined): number {
-  const fallback = 20
-  if (value === undefined || !Number.isFinite(value)) {
-    return fallback
-  }
-  return Math.max(1, Math.min(100, Math.floor(value)))
 }
 
 export async function searchMusic(
