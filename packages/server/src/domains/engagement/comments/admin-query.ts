@@ -3,6 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { AdminCommentListFilters, AdminPendingKind } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import type { AdminCommentsResult } from '@kobato/server/domains/engagement/comments/types'
 
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import {
   countAdminComments,
   listAdminComments,
@@ -59,7 +60,7 @@ export async function loadAdminPendingDashboard(
   return {
     items,
     total,
-    hasMore: offset + items.length < total,
+    hasMore: hasMoreAfterOffset(offset, items.length, total),
     counts,
   }
 }
@@ -134,7 +135,7 @@ export async function loadAllComments(db: Database, options: LoadAllCommentsOpti
       }),
     ),
     total,
-    hasMore: offset + limit < total,
+    hasMore: hasMoreAfterOffset(offset, limit, total),
     statusCounts,
   }
 }

@@ -6,6 +6,7 @@ import {
   offsetInputSchema,
   optionalSortOrderSchema,
   searchLimitInputSchema,
+  pagedListTotalShape,
 } from '@kobato/api/contracts/primitives'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
@@ -47,8 +48,7 @@ export type MetingSearchHit = z.output<typeof metingSearchHitDto>
 
 export const listMusicOutputDto = z.object({
   musics: z.array(adminMusicDto),
-  total: z.int().nonnegative(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 export type ListMusicOutput = z.output<typeof listMusicOutputDto>
 

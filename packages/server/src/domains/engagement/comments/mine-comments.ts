@@ -4,6 +4,7 @@ import type { MyCommentsFilters } from '@kobato/db/sqlite/operations/engagement/
 import type { EntityType } from '@kobato/db/sqlite/target'
 
 import { serializeCommentEntity } from '@kobato/api/contracts/public/comments'
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { resolveEntitiesForComments } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { findParentCommentsByIds } from '@kobato/db/sqlite/operations/engagement/comment'
 import {
@@ -106,7 +107,7 @@ export async function loadMineCommentsPage(
   return {
     items,
     total: counts.total,
-    hasMore: offset + rows.length < counts.total,
+    hasMore: hasMoreAfterOffset(offset, rows.length, counts.total),
   }
 }
 

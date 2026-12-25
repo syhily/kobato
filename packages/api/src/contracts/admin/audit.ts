@@ -1,3 +1,4 @@
+import { pagedListTotalShape } from '@kobato/api/contracts/primitives'
 import { nullableVerbatimStringSchema, verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -149,8 +150,7 @@ export type AuditLogExportInput = z.output<typeof auditLogExportInput>
 
 export const auditLogListOutput = z.object({
   items: z.array(auditLogItemDto),
-  total: z.int(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 export type AuditLogListOutput = z.output<typeof auditLogListOutput>
 

@@ -1,4 +1,10 @@
-import { idString, isoDateTime, limitInputSchema, offsetInputSchema } from '@kobato/api/contracts/primitives'
+import {
+  idString,
+  isoDateTime,
+  limitInputSchema,
+  offsetInputSchema,
+  pagedListTotalShape,
+} from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 const adminTagDto = z.object({
@@ -20,8 +26,7 @@ export const adminTagsListInput = z.object({
 
 export const adminTagsListOutputDto = z.object({
   tags: z.array(adminTagDto),
-  total: z.number(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 export type AdminTagsListOutput = z.output<typeof adminTagsListOutputDto>
 

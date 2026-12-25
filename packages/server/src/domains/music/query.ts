@@ -5,6 +5,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
 import { musicProxyHttpUrl } from '@kobato/api/floor/assets/resource-routes'
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import {
   type AdminMusicListFilters,
@@ -45,7 +46,7 @@ export async function listMusicForAdmin(db: Database, input: ListMusicInput = {}
   return {
     musics: rows.map((row) => toAdminMusicDto(row, row.uploaderName)),
     total,
-    hasMore: offset + rows.length < total,
+    hasMore: hasMoreAfterOffset(offset, rows.length, total),
   }
 }
 

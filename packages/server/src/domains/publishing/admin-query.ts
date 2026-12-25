@@ -4,6 +4,7 @@ import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Actor } from '@kobato/server/domains/identity/service'
 
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import {
   countPageMetas,
   countPostMetas,
@@ -81,7 +82,7 @@ export async function listPostsForAdmin(
       categoryName: (row.categoryId !== null ? categoryMap.get(row.categoryId) : undefined) ?? '',
     }),
   )
-  return { posts, total, hasMore: offset + rows.length < total }
+  return { posts, total, hasMore: hasMoreAfterOffset(offset, rows.length, total) }
 }
 
 export async function getPostDetailForAdmin(db: Database, id: number, actor: Actor): Promise<AdminPostDetailDto> {
@@ -169,7 +170,7 @@ export async function listPagesForAdmin(
     rows.map((row) => row.id),
   )
   const pages = rows.map((row) => toAdminPageDto(row, engagement.get(row.id)))
-  return { pages, total, hasMore: offset + rows.length < total }
+  return { pages, total, hasMore: hasMoreAfterOffset(offset, rows.length, total) }
 }
 
 export async function getPageDetailForAdmin(db: Database, id: number): Promise<AdminPageDetailDto> {

@@ -7,6 +7,7 @@ import {
   type JobSummaryDto,
   type JobsListDto,
 } from '@kobato/api/contracts/admin/jobs'
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { adminJobsContract } from '@kobato/api/rpc/admin/jobs'
 import { queueTaskStats } from '@kobato/server/domains/engagement/webmentions/queue-stats'
 import { getStorageMigrationStatus } from '@kobato/server/domains/media/storage/s3-migration'
@@ -55,7 +56,7 @@ const list = impl.list.handler(async ({ context }): Promise<JobsListDto> => {
 
 const history = impl.history.handler(async ({ input }): Promise<JobHistoryOutput> => {
   const { items, total } = listJobRuns({ taskKey: input.taskKey, offset: input.offset, limit: input.limit })
-  return { items: items.map(toJobRunDto), total, hasMore: input.offset + items.length < total }
+  return { items: items.map(toJobRunDto), total, hasMore: hasMoreAfterOffset(input.offset, items.length, total) }
 })
 
 export const adminJobsRouter = impl.router({ list, history })

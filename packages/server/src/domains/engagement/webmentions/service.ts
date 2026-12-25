@@ -10,6 +10,7 @@ import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmenti
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   countWebmentions,
@@ -58,7 +59,7 @@ export async function listAdminWebmentions(
   return {
     mentions: rows.map(asAdminWebmentionWire),
     total,
-    hasMore: input.offset + rows.length < total,
+    hasMore: hasMoreAfterOffset(input.offset, rows.length, total),
     statusCounts,
   }
 }
@@ -76,7 +77,7 @@ export async function listAdminWebmentionOutbox(
   return {
     rows: rows.map(asAdminWebmentionOutboxWire),
     total,
-    hasMore: input.offset + rows.length < total,
+    hasMore: hasMoreAfterOffset(input.offset, rows.length, total),
     statusCounts,
   }
 }

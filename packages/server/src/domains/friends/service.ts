@@ -9,6 +9,7 @@ import {
   friendPosterStoragePath,
   friendPosterStoragePathFromUrl,
 } from '@kobato/api/floor/assets/images'
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { findImagesByStoragePaths, updateImageStoragePath } from '@kobato/db/sqlite/operations/content/image'
 import {
   type AdminFriendsListFilters,
@@ -76,7 +77,7 @@ export async function listFriendsForAdmin(
   return {
     friends: rows.map(toAdminFriendDto),
     total,
-    hasMore: offset + rows.length < total,
+    hasMore: hasMoreAfterOffset(offset, rows.length, total),
   }
 }
 

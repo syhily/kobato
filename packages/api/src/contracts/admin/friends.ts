@@ -1,4 +1,10 @@
-import { limitInputSchema, offsetInputSchema, idString, isoDateTime } from '@kobato/api/contracts/primitives'
+import {
+  limitInputSchema,
+  offsetInputSchema,
+  idString,
+  isoDateTime,
+  pagedListTotalShape,
+} from '@kobato/api/contracts/primitives'
 import { friendPosterStoragePath, friendPosterStoragePathFromUrl } from '@kobato/api/floor/assets/images'
 import z from 'zod'
 
@@ -61,8 +67,7 @@ export type UpsertFriendInput = z.output<typeof upsertFriendSchema>
 
 export const adminFriendsListOutputDto = z.object({
   friends: z.array(adminFriendDto),
-  total: z.number(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 export type AdminFriendsListOutput = z.output<typeof adminFriendsListOutputDto>
 

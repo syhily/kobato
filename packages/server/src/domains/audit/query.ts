@@ -6,6 +6,7 @@ import type {
 } from '@kobato/api/contracts/admin/audit'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   countAuditLogs,
@@ -105,7 +106,7 @@ export async function listAuditLogPage(
   return {
     items,
     total,
-    hasMore: input.offset + items.length < total,
+    hasMore: hasMoreAfterOffset(input.offset, items.length, total),
   }
 }
 

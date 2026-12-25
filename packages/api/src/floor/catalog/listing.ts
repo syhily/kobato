@@ -22,3 +22,7 @@ export interface ListingExtraArgs<TPost = ListingPostCardWithMetadata> {
   pageNum: number
   totalPage: number
 }
+
+export function hasMoreAfterOffset(offset: number, returnedCount: number, total: number): boolean {
+  return offset + returnedCount < total
+}

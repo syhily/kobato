@@ -4,6 +4,7 @@ import {
   idString,
   isoDateTime,
   nullableIdString,
+  pagedListTotalShape,
 } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
@@ -69,8 +70,7 @@ export type AdminImageDto = z.output<typeof adminImageDto>
 
 export const listImagesOutputDto = z.object({
   images: z.array(adminImageDto),
-  total: z.int().nonnegative(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 export type ListImagesOutput = z.output<typeof listImagesOutputDto>
 

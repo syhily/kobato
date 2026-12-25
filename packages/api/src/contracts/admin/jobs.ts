@@ -2,7 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { storageMigrationStatusDto } from '@kobato/api/contracts/admin/storage'
-import { isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import { isoDateTime, nullableIsoDateTime, pagedListTotalShape } from '@kobato/api/contracts/primitives'
 import { uiMessageIdSchema } from '@kobato/api/floor/i18n/ui-message-id'
 import z from 'zod'
 
@@ -198,7 +198,6 @@ export type JobHistoryInput = z.output<typeof jobHistoryInput>
 
 export const jobHistoryOutput = z.object({
   items: z.array(jobRunDto),
-  total: z.int(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 export type JobHistoryOutput = z.output<typeof jobHistoryOutput>

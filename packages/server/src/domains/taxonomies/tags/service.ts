@@ -3,6 +3,7 @@ import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { TagRow } from '@kobato/db/sqlite/types'
 
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { countPostsByTaxonomy } from '@kobato/db/sqlite/operations/content/post-taxonomy'
 import {
   type AdminTagsListFilters,
@@ -45,7 +46,7 @@ export async function listTagsForAdmin(db: Database, filters: AdminTagsListFilte
   return {
     tags: rows.map((row) => toAdminTagDto(row, counts.get(row.name) ?? 0)),
     total,
-    hasMore: offset + rows.length < total,
+    hasMore: hasMoreAfterOffset(offset, rows.length, total),
   }
 }
 

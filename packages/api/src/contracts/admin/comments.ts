@@ -7,6 +7,7 @@ import {
   idString,
   isoDateTime,
   nullableIsoDateTime,
+  pagedListTotalShape,
 } from '@kobato/api/contracts/primitives'
 import { commentBaseDto, commentBodySchema } from '@kobato/api/contracts/public/comments'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
@@ -27,8 +28,7 @@ export type AdminPendingItemDto = z.output<typeof adminPendingItemDto>
 
 export const adminPendingDashboardDto = z.object({
   items: z.array(adminPendingItemDto),
-  total: z.int().nonnegative(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
   counts: z.object({
     all: z.int().nonnegative(),
     approval: z.int().nonnegative(),
@@ -78,8 +78,7 @@ export const adminCommentsLoadAllInput = z.object({
 
 export const adminCommentsLoadAllOutputDto = z.object({
   comments: z.array(adminCommentDto),
-  total: z.int(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
   statusCounts: z.object({
     all: z.int(),
     pending: z.int(),

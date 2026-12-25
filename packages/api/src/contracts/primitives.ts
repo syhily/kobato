@@ -133,3 +133,5 @@ export const defaultOffsetInputSchema = z.coerce.number().int().min(0).default(0
 export const defaultLimitInputSchema = z.coerce.number().int().min(1).max(100).default(20)
 export const optionalSortOrderSchema = z.enum(['asc', 'desc']).optional()
 export const defaultSortOrderSchema = z.enum(['asc', 'desc']).default('desc')
+
+export const pagedListTotalShape = { total: z.int().nonnegative(), hasMore: z.boolean() }

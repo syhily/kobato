@@ -1,4 +1,8 @@
-import { defaultLimitInputSchema, defaultOffsetInputSchema } from '@kobato/api/contracts/primitives'
+import {
+  defaultLimitInputSchema,
+  defaultOffsetInputSchema,
+  pagedListTotalShape,
+} from '@kobato/api/contracts/primitives'
 import { commentBodySchema } from '@kobato/api/contracts/public/comments'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
@@ -26,8 +30,7 @@ export const commentLoadMineInputSchema = z.object({
 
 export const commentLoadMineOutputSchema = z.object({
   items: z.array(myCommentItemDto),
-  total: z.int(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 
 export const commentSearchMineEntitiesInputSchema = z.object({ q: z.string().trim().max(100).optional() })

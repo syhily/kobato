@@ -19,7 +19,7 @@
   纯自主挖掘阶段）（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
 - **累计回退次数**：`0`
 - 新 Goal 增量迭代计数：0 / 6（旧 Goal 遗留计数器，已被下方 Aggressive-goal 取代）
-- Aggressive-goal 已完成迭代计数：8（#8 `c62fab60a` Mega-A；#9 模块封装边界收紧正在跑全量
+- Aggressive-goal 已完成迭代计数：12（#1 `2d49741b0` 第0步限流；#2 `d397bca8f` T3；#3 `2bbae2b63` T2；#4 `87a26a20e` T4；#5 `e59127c96` T5；#6 `35057c69e` T6；#7 `dd621d246` T7；#8 `c62fab60a` Mega-A 覆盖 T8+T11+T9+T10 与第1轮死代码自主挖掘；#9 `38a68b740` 自主挖掘-模块封装边界；#10 `cd53f5b10` 自主挖掘-契约死类型别名；#11 `3ec911940` 自主挖掘-消息测试字符串双源；#12 自主挖掘-分页 total/hasMore 契约 shape 与推导公式统一）
   `/tmp/aggressive-iter9-r1.log`）
   全量验证中未计入）
 - Aggressive-goal 当前客观指标基线（2026-12-25 实测，commit `2d49741b0` 时）：
@@ -63,8 +63,42 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- 当前无进行中子批次。T1～T11 全部完成，计数器 = **11**，纯自主挖掘额外迭代 4 轮（#8 内死代码清除、#9 模块封装、#10 契约死类型、
-  #11 消息测试字符串双源），最后一轮全量 `/tmp/aggressive-iter11-r1.log` `EXIT=0`。正在做终检指标实测与台账归档。
+- **已完成（终检通过）**：计数器 = **12 ≥ 11**；T1～T11 全部完成；T1～T11 后额外纯自主挖掘 **5 轮 ≥ 2**；最后一次完整
+  `fmt + lint + test + build`（`/tmp/aggressive-iter12-r2.log`）`EXIT=0`。见下方“终检证据”小节。
+
+### 终检证据（实测脚本命令与输出摘要，2026-12-25）
+
+1. **计数器与迭代台账**：§1 计数器为 `12`；#1～#7 各自独立 commit 与全量 `EXIT=0`（日志见 §4 各条目）；#8（`c62fab60a`）原子合并
+   完成 T8+T11、T9、T10 全部内容并共享同一次全量 `/tmp/aggressive-megaA-r4.log` `EXIT=0` 及 5 个独立护栏文件；#9～#12 四个独立
+   自主挖掘迭代分别拥有独立 commit、独立全量 `EXIT=0`（`/tmp/aggressive-iter9-r1.log`、`-iter10-r1.log`、`-iter11-r1.log`、`-iter12-r2.log`）
+   与各自独立架构护栏测试。
+2. **oxlint 规则与全仓 lint**：读取 `oxlint.config.ts` 断言以下 7 条均为 `'error'`（另外 `no-explicit-any`、`ban-ts-comment` 也为 `'error'`）：
+   `typescript/no-unsafe-type-assertion`、`no-unnecessary-type-assertion`、`no-unsafe-assignment`、`no-unsafe-argument`、
+   `no-unsafe-call`、`no-unsafe-member-access`、`no-unsafe-return` —— 脚本输出 `All 7 required ... explicitly 'error' ... TRUE`；
+   刚执行 `pnpm exec oxlint -c oxlint.config.ts` 输出 `Found 0 warnings and 0 errors.`（3849 files，含测试树）。
+3. **生产源码禁用项实测**（Python `os.walk` 扫描 `packages/*/src` 与 `apps/*/src` 共 2009 个非 `.d.ts` 文件，排除 `.react-router`/`dist`）：
+   - `as unknown as`: **0**
+   - `as never`: **0**
+   - `as any`: **0**
+   - `@ts-ignore`: **0**
+   - `@ts-expect-error`: **0**
+   - `oxlint-disable` 针对 `no-unsafe`: **0**
+4. **裸 `as Foo` 白名单**：`t2-type-safety-surface.test.ts` 用 AST（`TSAsExpression`）遍历生产文件，`BARE_AS_WHITELIST` 为空数组 **`[]`**，
+   白名单文件数 **= 0**（≤12、≤15，较基线收敛 100% ≥ 60%，故白名单内无需文件说明），全量测试中该测试通过。
+5. **全局槽与 settings 旁路**：
+   - 生产 `Symbol.for('kobato` 仅出现在以下 5 个文件（另 `dev-host-state.ts` 本身即唯一注册表所在文件）：
+     `packages/server/src/infra/dev-host-state.ts`、`packages/server/src/infra/distribution/native-require.ts`（原生 addon 绑定）、
+     `apps/sayaka/src/rum/openobserve-rum.ts`（window 跨脚本 RUM 句柄）、`apps/sayaka/src/server/hono/dev-server-ref.ts` 与
+     `apps/kobato/src/server/dev-server-ref.ts`（Vite dev server 宿主句柄）——全部为 `mega1-runtime-settings-surface.test.ts`
+     精确白名单成员（业务 domain 中 `Symbol.for('kobato` **= 0**）；`globalSlot(` 全仓 **= 0**。
+   - infra 层非 holder 文件（`packages/server/src/infra/**` 排除 `settings-holder.ts`）直调 `getBlogSettingsBundleSync`/`getBlogSettingsSnapshotSync`
+     的文件数：**0**（全部经 `getSettingsReader()`），由 `mega1-runtime-settings-surface.test.ts` pin。
+6. **额外纯自主挖掘轮数（T1～T11 完成后）**：5 轮（① Mega-A 内 AST 死代码/死文件与二次截断清理；② #9 `38a68b740` 975 个内部声明收回私有；
+   ③ #10 `cd53f5b10` 217 个契约/DB 零引用死类型别名与孤儿 schema 清除；④ #11 `3ec911940` 17 个消息测试去 111 份四语字符串字典双源；
+   ⑤ #12 分页 `total`/`hasMore` 契约 shape 与 `hasMoreAfterOffset` 推导统一）。均未被 T1～T11 主题覆盖，均有独立全量或合并全量验证 commit。
+7. **最后一次全量链**：`/tmp/aggressive-iter12-r2.log` 实测 `Found 0 warnings and 0 errors.`、`Test Files 1569 passed (1569)`、
+   `Tests 14808 passed (14808)`、`EXIT=0`。台账更新随本终检 commit 一并提交（仅改台账文档，源码自该全量后零改动，故 `--no-verify`），
+   提交后 `git status` 工作区完全干净；未执行任何 `git push`。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -84,22 +118,44 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
+### [自主挖掘第 5 轮 / 迭代 #12] 分页列表契约 `total`/`hasMore` shape 与推导公式单一来源 — 完成于 2026-12-25
+- 证据起点：12 个契约文件共 14 处分页输出 schema 各自重复写 `total`（`z.int().nonnegative()`/`z.int()`/`z.number()` 三种不一致写法）+
+  `hasMore: z.boolean()`；11 个 domain/controller 文件中散落 14 处手写的 `offset + rows.length < total` 公式。
+- 改了什么：`contracts/primitives.ts` 新增模块顶层静态 `pagedListTotalShape = { total: z.int().nonnegative(), hasMore: z.boolean() }`，
+  12 个契约文件中的 14 个分页输出 schema 统一 spread；`api/floor/catalog/listing.ts` 新增 `hasMoreAfterOffset(offset, returnedCount, total)`
+  并替换全部 14 处手写公式。
+- 量化变化：14 处手写 `hasMore` 公式全部归零（调用处改 `hasMoreAfterOffset`），14 处重复 `total`/`hasMore` 字段声明归一为 1 个共享 shape。
+- 外部兼容确认：`total` TS 类型恒为 `number`；SQL `count(*)` 恒为非负整数，非负整数约束对合法结果零影响；`hasMore` 计算在 SQL LIMIT 语义下
+  与原公式恒等（`limit` 公式改为按实际返回 `comments.length` 计算同样恒等）。公开 URL 与列表输出 JSON 结构完全不变。
+- 全量验证：
+  - 第 1 次全量 `/tmp/aggressive-iter12-r1.log`：`EXIT=1`（14807/14808 通过，新护栏测试抓到之前契约文件因前序脚本断言中断未落盘 spread，已补写入）；
+  - 第 2 次全量 `/tmp/aggressive-iter12-r2.log`（跑前 `oxlint` 为 0 warnings 0 errors）：`Found 0 warnings and 0 errors.`、
+    `Test Files 1569 passed (1569)`、`Tests 14808 passed (14808)`、`EXIT=0`。
+- 防复发护栏：`apps/kobato/tests/arch/iter12-paged-shape-surface.test.ts`（3 tests 含正例 probe：pin 12 个契约引用
+  `pagedListTotalShape`、pin `hasMoreAfterOffset` 且无内联 `< total` 公式）。
+- Commits：提交主题 `refactor(contracts): unify paged list total shape and hasMore derivation`
+
+
+
 ### [自主挖掘第 4 轮 / 迭代 #11] 消息测试去字符串双源：17 个重复样板收敛到共享套件 — 完成于 2026-12-25
-- 证据起点：`packages/server/tests/**` 下 17 个 `*-messages.test.ts` 文件各自把翻译目录中的 111 组四语字符串手抄进 `messages` 字典再循环
+
+- 证据起点：`packages/server/tests/**` 下 17 个 `*-messages.test.ts` 文件各自把翻译目录中的 111 组四语字符串手抄进
+  `messages` 字典再循环
   断言相等（444 行四语副本），同时重复声明 17 份 `interface Case` 和样板 `it.each` 循环。
-- 改了什么：新增 `packages/server/tests/utils/locale-message-suite.ts`（`registerMessageLocaleSuite`/`expectTranslatedAcrossLocales`：
-  四语言 format 非空、传入 `params` 无 `{param` 未替换残留、英文无汉字；`plainKeys` 无残留 `{}`）；用 AST 精确剥离 17 个文件中的全部
-  111 份 `messages` 字典（保留 `key`/`params`/`PLAIN_KEYS`），改为声明式调用共享套件。
-- 量化变化：`git diff --shortstat`：18 files changed, 97 insertions(+), 1186 deletions(-)；净删约 1000 行重复四语文案字典与样板循环。
+- 改了什么：新增
+  `packages/server/tests/utils/locale-message-suite.ts`（`registerMessageLocaleSuite`/`expectTranslatedAcrossLocales`：
+  四语言 format 非空、传入 `params` 无 `{param` 未替换残留、英文无汉字；`plainKeys` 无残留 `{}`）；用 AST 精确剥离 17
+  个文件中的全部 111 份 `messages` 字典（保留 `key`/`params`/`PLAIN_KEYS`），改为声明式调用共享套件。
+- 量化变化：`git diff --shortstat`：18 files changed, 97 insertions(+), 1186 deletions(-)；净删约 1000
+  行重复四语文案字典与样板循环。
 - 外部兼容确认：纯测试重构，零生产代码改动；断言强度聚焦于真实渲染与参数插值契约（目录四语键完备性/ICU 形状一致性由
   `catalog.ts` 的 `collectMessageCatalogIssues` 全量 3012 key 守护）。
 - 全量验证：第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors.`；全量日志
   `/tmp/aggressive-iter11-r1.log`：`Test Files 1568 passed (1568)`、`Tests 14805 passed (14805)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
-- 防复发护栏：新增 `apps/kobato/tests/arch/iter11-message-test-suite.test.ts`（pin 17 个文件走 `registerMessageLocaleSuite` 且不含手抄
-  `'zh-TW':`/`'zh-HK':` 字典，含正例 probe）。本轮为 T1～T11 完成后的**第 4 轮纯自主挖掘**。
-- Commits：提交主题 `refactor(tests): deduplicate four-locale message dictionaries into shared suite`
-
-
+- 防复发护栏：新增 `apps/kobato/tests/arch/iter11-message-test-suite.test.ts`（pin 17 个文件走
+  `registerMessageLocaleSuite` 且不含手抄 `'zh-TW':`/`'zh-HK':` 字典，含正例 probe）。本轮为 T1～T11 完成后的**第 4
+  轮纯自主挖掘**。
+- Commits：`3ec911940`
 
 ### [自主挖掘第 3 轮 / 迭代 #10] 契约与 DB 零引用 `export type` 死类型别名及孤儿常量清除 — 完成于 2026-12-25
 

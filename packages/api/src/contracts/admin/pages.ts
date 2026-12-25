@@ -1,6 +1,11 @@
 import { adminMetaBaseDto, upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
 import { adminRevisionDto } from '@kobato/api/contracts/admin/revision'
-import { limitInputSchema, offsetInputSchema, optionalSafeBoolean } from '@kobato/api/contracts/primitives'
+import {
+  limitInputSchema,
+  offsetInputSchema,
+  optionalSafeBoolean,
+  pagedListTotalShape,
+} from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 export const adminPageIdInput = z.object({ id: z.string().trim().min(1) })
@@ -40,8 +45,7 @@ export type AdminPageDetailDto = z.output<typeof adminPageDetailDto>
 
 export const listPagesOutputDto = z.object({
   pages: z.array(adminPageDto),
-  total: z.int().nonnegative(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 
 export const listPageRevisionsOutputDto = z.object({

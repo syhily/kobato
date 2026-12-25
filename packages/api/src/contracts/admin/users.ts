@@ -1,5 +1,11 @@
 import { accountSessionDto, loginMethodSchema } from '@kobato/api/contracts/account/self'
-import { idString, isoDateTime, nullableIsoDateTime, roleSchema } from '@kobato/api/contracts/primitives'
+import {
+  idString,
+  isoDateTime,
+  nullableIsoDateTime,
+  roleSchema,
+  pagedListTotalShape,
+} from '@kobato/api/contracts/primitives'
 import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
 import z from 'zod'
 
@@ -39,8 +45,7 @@ export const adminUsersListInput = z.object({
 
 export const adminUsersListOutputDto = z.object({
   users: z.array(adminUserDto),
-  total: z.number(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 
 export const adminUserMuteInput = z.object({ id: z.string().trim().min(1), muted: z.boolean() })

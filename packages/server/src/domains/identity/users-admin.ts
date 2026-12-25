@@ -2,6 +2,7 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
 
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
 import {
   findUserByEmail,
@@ -103,7 +104,7 @@ export async function listUsersForAdmin(
     countAdminUsers(db, filters),
     listAdminUsers(db, offset, limit, filters, sortBy),
   ])
-  return { users, total, hasMore: offset + users.length < total }
+  return { users, total, hasMore: hasMoreAfterOffset(offset, users.length, total) }
 }
 
 interface RoleUpdateResult {

@@ -3,6 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
 import { classifyImageKind } from '@kobato/api/floor/assets/images'
+import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import {
   type AdminImagesListFilters,
   countAdminImages,
@@ -29,7 +30,7 @@ export async function listImagesForAdmin(db: Database, input: AdminImagesListInp
   return {
     images: rows.map((row) => toAdminImageDto(row, row.uploaderName)),
     total,
-    hasMore: offset + rows.length < total,
+    hasMore: hasMoreAfterOffset(offset, rows.length, total),
   }
 }
 

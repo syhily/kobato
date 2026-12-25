@@ -1,6 +1,6 @@
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
-import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import { idString, isoDateTime, nullableIsoDateTime, pagedListTotalShape } from '@kobato/api/contracts/primitives'
 import { WEBMENTION_TYPES } from '@kobato/api/contracts/public/webmentions'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
@@ -87,16 +87,14 @@ export const adminWebmentionIdInput = z.object({ id: z.string().trim() })
 
 export const adminWebmentionsLoadAllOutputDto = z.object({
   mentions: z.array(adminWebmentionDto),
-  total: z.int(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
   statusCounts: webmentionStatusCountsSchema,
 })
 export type AdminWebmentionsLoadAllOutput = z.output<typeof adminWebmentionsLoadAllOutputDto>
 
 export const adminWebmentionOutboxOutputDto = z.object({
   rows: z.array(adminWebmentionOutboxDto),
-  total: z.int(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
   statusCounts: webmentionOutboxStatusCountsSchema,
 })
 

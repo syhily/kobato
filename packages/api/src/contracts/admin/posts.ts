@@ -7,6 +7,7 @@ import {
   nullableIsoDateTime,
   offsetInputSchema,
   optionalSafeBoolean,
+  pagedListTotalShape,
 } from '@kobato/api/contracts/primitives'
 import { slugShapeSchema } from '@kobato/api/floor/utils/slug'
 import z from 'zod'
@@ -63,8 +64,7 @@ export type AdminPostDetailDto = z.output<typeof adminPostDetailDto>
 
 export const listPostsOutputDto = z.object({
   posts: z.array(adminPostDto),
-  total: z.int().nonnegative(),
-  hasMore: z.boolean(),
+  ...pagedListTotalShape,
 })
 
 export const listPostRevisionsOutputDto = z.object({
