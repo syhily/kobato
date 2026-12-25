@@ -62,22 +62,10 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [Aggressive T6]（F 前端契约与类型现代化）正在跑全量 `/tmp/aggressive-t6-r1.log`。
-  - 已改：新增 `packages/api/src/floor/utils/storage-json.ts`（`parseStorageJson`/`readStorageJson`/`writeStorageJson` +
-    `jsonValueSchema`/`jsonArraySchema`），放在 `api/floor/utils` 因为 `packages/sdk` 和 `apps/inkling-demo` 的
-    `package.json` 有意不直接声明 `zod` 依赖（避免新增依赖），`api` 同时是二者都已依赖的底层包。
-  - 收敛目标（全部不再含裸 `JSON.parse`）：`AdminMusicPlayerFloat`（`playerPositionSchema` 坐标）、`draft-store`
-    （`legacyDraftRecordSchema`）、`ThemeProvider`（`presentation.ts` 新增 `themePreferenceSchema` 枚举校验非 JSON
-    字符串）、 `LikeActions`（`likeTokensSchema` 替代
-    `isRecordOfStrings`）、`use-comment-guest`（`commentGuestProfileSchema` 替代 `isCommentGuestProfile` 手写守卫，用
-    verbatim string 保持原值）、`openobserve-rum`（`rumBudgetSnapshotSchema` 替代
-    `isBudgetSnapshot`）、`resumable-upload-store`（索引数组 + 记录 JSON 桥接后复用
-    `validateStoredRecord`）、`use-snippets` （demo 片段 JSON 桥接）、`filter-bar/text-filter.ts`/`date-filter.ts`（URL
-    JSON 参数解析改模块顶层 schema）。 `tools/pack` 的 `expireOgRecord` 从 Playwright `page.evaluate` 内嵌 `JSON.parse`
-    改为页面只取原始字符串、Node 侧用 `parseStorageJson` 解析再回写，同时解除 Playwright
-    闭包与外部模块的耦合。`use-focus-mode.ts` 纯 `'1'/'0'` 标记按规则不动。
-  - 护栏：新增 `apps/kobato/tests/arch/t6-storage-json-schema.test.ts`（5 tests 含正例 probe，**0 白名单**：全生产源码中
-    含 `localStorage`/`sessionStorage` 的文件禁出现裸 `JSON.parse(`，统一 helper `storage-json.ts` 除外）。
+- 当前无进行中子批次（T6 已全绿收口并提交 `35057c69e`）。下一个子批次：**[Aggressive T7]**（E 数据模型与序列化冗余：删
+  `webmentions/projection.ts` 3 个纯 `.map` 数组壳；合并 `asPublicWebmentionWire` 与 `asAdminWebmentionWire` 公共投影、
+  `toPublicFriend` 与 `toAdminFriendDto` 公共字段；核查 `Category`/`Tag`/`CanvasFontUploadResult` 与契约 wire 的手写 1:1
+  interface 改由契约 `z.output` 推导或 `.strict()` 键集合锁定；加防数组壳回流架构护栏与 `.strict()` wire 测试）。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -96,6 +84,36 @@
 - Commits：<commit hashes 列表>
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
+
+### [Aggressive T6] localStorage/sessionStorage JSON 边界统一顶层 Zod schema 桥接 — 完成于 2026-12-25
+- 证据起点：6 处生产代码消费 `localStorage`/`sessionStorage` 各自手写 `JSON.parse` + `try/catch` + 手抄属性检查，另有
+  `filter-bar/text-filter.ts`/`date-filter.ts` 和 Playwright `page.evaluate` 内嵌 `JSON.parse` 裸解析。
+- 改了什么：新增 `packages/api/src/floor/utils/storage-json.ts`（`parseStorageJson`/`readStorageJson`/`writeStorageJson` +
+  `jsonValueSchema`/`jsonArraySchema`，内部统一 try/catch + `schema.safeParse` 返回 `z.output<S> | null`）；放在 `api/floor/utils`
+  是因为 `packages/sdk` 与 `apps/inkling-demo` 的 manifest 刻意不直接依赖 `zod`。收敛：
+  `AdminMusicPlayerFloat`（`z.object` 坐标 `{x, y}`）、`draft-store`（`legacyDraftRecordSchema`）、
+  `ThemeProvider`（`presentation.ts` 新增 `themePreferenceSchema` 枚举校验 `'dark'|'light'|'system'` 非 JSON 字符串）、
+  `LikeActions`（`likeTokensSchema` 替代 `isRecordOfStrings`）、`use-comment-guest`（`commentGuestProfileSchema` 替代
+  `isCommentGuestProfile`，用 `verbatimStringSchema` 保原值不 trim）、`openobserve-rum`（`rumBudgetSnapshotSchema` 替代
+  `isBudgetSnapshot`）、`resumable-upload-store`（JSON 桥接后复用 `validateStoredRecord`）、`use-snippets`（demo 片段桥接）、
+  `text-filter.ts`/`date-filter.ts`（URL JSON 参数改模块顶层 schema 解析）。`tools/pack` 的 `expireOgRecord` 改为页面只提取
+  原始字符串、Node 侧 `parseStorageJson` 解析后回写，消除 Playwright 闭包内嵌解析逻辑。`use-focus-mode.ts` 纯 `'1'/'0'` 布尔
+  标记保持字符串比较。
+- 量化变化：T6 源码提交 `15 files changed, 360 insertions(+), 288 deletions(-)`；生产含 `localStorage`/`sessionStorage` 文件中
+  的裸 `JSON.parse(` **= 0 处**（统一 `storage-json.ts` 内唯一 1 处），手写运行时结构守卫函数净删 3 个
+  （`isRecordOfStrings`、`isCommentGuestProfile`、`isBudgetSnapshot`）。
+- 外部兼容确认：storage key 名与已存数据格式不变；损坏 JSON 回退默认值/null/空对象/空数组不变；不 trim 已存字符串值；
+  `playerPosition` 坐标持久化、`ThemeProvider` 回退 `'system'`、点赞 token、访客资料、RUM 预算快照测试全部通过。
+- 全量验证：
+  - 第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts`：`Found 0 warnings and 0 errors.`（3775 files, 426 rules）。
+  - 第 1 次全量 `/tmp/aggressive-t6-r1.log`：`Test Files  1558 passed (1558)`、`Tests  14896 passed (14896)`、
+    `Found 0 warnings and 0 errors.`、`EXIT=0`（一次通过）。
+- 防复发护栏：新增 `apps/kobato/tests/arch/t6-storage-json-schema.test.ts`（5 tests，**0 白名单**：全生产源码中含
+  `localStorage`/`sessionStorage` 的文件禁裸 `JSON.parse(`，统一 helper 除外；pin 6 个目标 schema 存在；pin 不 trim 持久化
+  值与非 JSON 布尔标记；含正例 probe）。维度轮换计数：F +1（F=2，E=1，B=2，A=1，C=1，D=2）。
+- Commits：`35057c69e`（`refactor(storage): bridge browser storage json through top-level zod schemas`）
+
+
 
 ### [Aggressive T5] 5 个 `filter-fields` URL 编解码与原语去重 — 完成于 2026-12-25
 
