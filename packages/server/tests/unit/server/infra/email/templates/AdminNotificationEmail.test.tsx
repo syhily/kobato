@@ -1,13 +1,17 @@
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { render } from '@kobato/server/infra/email/render'
 import AdminNotificationEmail from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 
+const SITE = requireBlogSettingsSection('siteIdentity', TEST_BLOG_SETTINGS_BUNDLE)
 function renderTemplate(props: Partial<Parameters<typeof AdminNotificationEmail>[0]> = {}): string {
   return render(
     createElement(AdminNotificationEmail, {
       t: createServerTranslator('zh-CN'),
+      site: SITE,
       preview: '在《目标文章》中有一条新留言',
       title: '新留言',
       contextLine: {

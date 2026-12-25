@@ -1,6 +1,6 @@
 import { TZDate } from '@date-fns/tz'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { getSettingsReader } from '@kobato/server/infra/settings-holder'
+import { runtimeSettings } from '@kobato/server/infra/runtime'
 import { addDays, addMonths, isAfter } from 'date-fns'
 
 export function computeNextRun(
@@ -77,6 +77,6 @@ export function computeNextRun(
 }
 
 export function nextDailyMaintenanceDelayMs(): number {
-  const timeZone = getSettingsReader().bundle()?.siteIdentity?.timeZone ?? 'UTC'
+  const timeZone = runtimeSettings().bundle()?.siteIdentity?.timeZone ?? 'UTC'
   return computeNextRun({ frequency: 'daily', hour: 4, minute: 30 }, timeZone, new Date()).getTime() - Date.now()
 }

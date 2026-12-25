@@ -13,7 +13,7 @@ import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
+import { runtimeSettings } from '@kobato/server/infra/runtime'
 import { ASSETS_STORAGE_TARGET_KEYS } from '@kobato/server/infra/storage/assets-storage-config'
 import { MAX_OBJECT_BUFFER_SIZE, StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'
@@ -74,8 +74,7 @@ export function fingerprintFor(storage: S3StorageConfig): string {
 }
 
 async function resolveS3Context(options?: { requireEnabled?: boolean }): Promise<S3StorageContext> {
-  const settings = requireSettingsSection('assets')
-  const storage = settings.storage
+  const storage = runtimeSettings().section('assets').storage
   if (options?.requireEnabled !== false && !storage.enabled) {
     throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.disabled'))
   }
@@ -334,12 +333,13 @@ function isS3ConfigComplete(storage: S3StorageConfig): boolean {
 
 function makeS3Backend(
   resolveContext: (options?: { requireEnabled?: boolean }) => Promise<S3StorageContext>,
+  readStorageSettings: () => S3StorageConfig,
 ): StorageBackend {
   return {
     driver: 's3',
 
     isAvailable(): boolean {
-      const s = storageSettings()
+      const s = readStorageSettings()
       return s.enabled && isS3ConfigComplete(s)
     },
 
@@ -417,12 +417,11 @@ function makeS3Backend(
   }
 }
 
-function storageSettings() {
-  return requireSettingsSection('assets').storage
-}
-
 export const s3Backend: StorageBackend = {
-  ...makeS3Backend((options) => resolveS3Context(options)),
+  ...makeS3Backend(
+    (options) => resolveS3Context(options),
+    () => runtimeSettings().section('assets').storage,
+  ),
 }
 
 export function createS3BackendFromConfig(storage: S3StorageConfig): StorageBackend {
@@ -434,7 +433,7 @@ export function createS3BackendFromConfig(storage: S3StorageConfig): StorageBack
     })()
     return ctxPromise
   }
-  const backend = makeS3Backend(resolveContext)
+  const backend = makeS3Backend(resolveContext, () => storage)
   return {
     ...backend,
     isAvailable(): boolean {

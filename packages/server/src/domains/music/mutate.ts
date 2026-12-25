@@ -1,12 +1,7 @@
-import type { AdminMusicDto, MetingSource } from '@kobato/api/contracts/admin/music'
-import type { StorageDriver } from '@kobato/api/floor/settings/types'
-import type { Database } from '@kobato/db/sqlite/database'
-import type { MusicRow, NewMusic } from '@kobato/db/sqlite/types'
-import type { Actor } from '@kobato/server/domains/identity/types'
-import type { ProviderTrack } from '@kobato/server/domains/music/providers/types'
-import type { SafeFetchFailure } from '@kobato/server/infra/safe-fetch'
-
+import { type AdminMusicDto, type MetingSource } from '@kobato/api/contracts/admin/music'
+import { type BlogSettingsBundle, type StorageDriver } from '@kobato/api/floor/settings/types'
 import { redactUrlForLog } from '@kobato/api/floor/utils/safe-url'
+import { type Database } from '@kobato/db/sqlite/database'
 import {
   findAdminMusicRowById,
   findMusicById,
@@ -17,15 +12,17 @@ import {
   softDeleteMusic,
   updateMusic,
 } from '@kobato/db/sqlite/operations/content/music'
+import { type MusicRow, type NewMusic } from '@kobato/db/sqlite/types'
+import { type Actor } from '@kobato/server/domains/identity/types'
 import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
 import { getProvider } from '@kobato/server/domains/music/providers/registry'
+import { type ProviderTrack } from '@kobato/server/domains/music/providers/types'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
-import { safeFetch } from '@kobato/server/infra/safe-fetch'
+import { type SafeFetchFailure, safeFetch } from '@kobato/server/infra/safe-fetch'
 import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
 import { randomBytes } from 'node:crypto'
-
 const log = getLogger('music.mutate')
 
 const PLAYER_ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
@@ -144,10 +141,18 @@ function assertMusicEditableByActor(row: MusicRow | null, actor: Actor): asserts
   }
 }
 
-export async function addMusic(db: Database, input: AddMusicInputs): Promise<AdminMusicDto> {
+export async function addMusic(
+  db: Database,
+  input: AddMusicInputs,
+  settings: BlogSettingsBundle | null = null,
+): Promise<AdminMusicDto> {
   const existing = await findMusicBySourceAndId(db, input.source, input.sourceId)
   if (existing?.deletedAt === null) {
-    return toAdminMusicDto({ ...existing, uploaderName: input.uploader?.name ?? null }, input.uploader?.name ?? null)
+    return toAdminMusicDto(
+      { ...existing, uploaderName: input.uploader?.name ?? null },
+      settings,
+      input.uploader?.name ?? null,
+    )
   }
 
   const restoring = existing
@@ -240,7 +245,7 @@ export async function addMusic(db: Database, input: AddMusicInputs): Promise<Adm
     throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('music.error.metadataWriteFailed'))
   }
 
-  return toAdminMusicDto(row, input.uploader?.name ?? null)
+  return toAdminMusicDto(row, settings, input.uploader?.name ?? null)
 }
 
 export async function deleteMusic(db: Database, id: number, actor: Actor): Promise<void> {
@@ -262,6 +267,7 @@ export async function updateMusicMetadata(
   db: Database,
   input: UpdateMusicMetadataInputs,
   actor: Actor,
+  settings: BlogSettingsBundle | null = null,
 ): Promise<AdminMusicDto> {
   const existing = await findAdminMusicRowById(db, input.id)
   assertMusicEditableByActor(existing, actor)
@@ -276,7 +282,7 @@ export async function updateMusicMetadata(
     throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFound'))
   }
 
-  return toAdminMusicDto({ ...updated, uploaderName: existing.uploaderName }, existing.uploaderName)
+  return toAdminMusicDto({ ...updated, uploaderName: existing.uploaderName }, settings, existing.uploaderName)
 }
 
 async function deleteRestoredObjectsUnlessClaimed(

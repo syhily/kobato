@@ -19,15 +19,19 @@ const list = impl.list.handler(({ input, context }) =>
 
 const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) => {
   const id = input.id !== undefined ? idFromString(input.id) : undefined
-  const friend = await upsertAdminFriend(context.db, {
-    id,
-    website: input.website,
-    description: input.description ?? null,
-    homepage: input.homepage,
-    poster: input.poster,
-    rssUrl: input.rssUrl ?? null,
-    visible: input.visible,
-  })
+  const friend = await upsertAdminFriend(
+    context.db,
+    {
+      id,
+      website: input.website,
+      description: input.description ?? null,
+      homepage: input.homepage,
+      poster: input.poster,
+      rssUrl: input.rssUrl ?? null,
+      visible: input.visible,
+    },
+    context.settings,
+  )
   return { friend }
 })
 

@@ -1,6 +1,6 @@
-import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Actor } from '@kobato/server/domains/identity/types'
+import type { EmailEnv } from '@kobato/server/infra/email/env'
 
 import { countApprovedRepliesOfComment, findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
 import { findCommentWithUserAndTarget } from '@kobato/db/sqlite/operations/engagement/comment-admin'
@@ -43,17 +43,13 @@ export async function resolveCommentDeleteRequest(db: Database, commentId: numbe
   }
 }
 
-export async function approveComment(
-  db: Database,
-  commentId: number,
-  siteIdentity: SiteIdentitySettings,
-): Promise<void> {
+export async function approveComment(db: Database, commentId: number, env: EmailEnv): Promise<void> {
   await approveCommentById(db, commentId)
   const c = await findCommentWithUserAndTarget(db, commentId)
   if (c) {
     const target = toEntityTarget(c.comment.type, c.comment.ownerId)
     if (target) {
-      void sendApprovedComment(db, c.comment, c.user, target, siteIdentity).catch((error) => {
+      void sendApprovedComment(db, c.comment, c.user, target, env).catch((error) => {
         adminLog.error('failed to send approved comment email', { error })
       })
     }
@@ -73,7 +69,7 @@ async function persistOwnCommentEdit(
   id: number,
   existing: NonNullable<Awaited<ReturnType<typeof findCommentWithUserById>>>,
   newBody: string,
-  siteIdentity: SiteIdentitySettings,
+  env: EmailEnv,
 ) {
   const { body, content } = await canonicalizeCommentBody(newBody)
   const decision = decideOwnEdit(existing, Date.now())
@@ -94,7 +90,7 @@ async function persistOwnCommentEdit(
   if (decision === 're-pend') {
     if (r.type !== null && r.ownerId !== null) {
       const target = { type: r.type, ownerId: r.ownerId }
-      fireAndForgetNotify(sendNewComment(db, r, target, siteIdentity), adminLog, 'new comment (own edit)')
+      fireAndForgetNotify(sendNewComment(db, r, target, env), adminLog, 'new comment (own edit)')
     } else {
       adminLog.warn('skipping new-comment email after own edit: missing target', { commentId: id })
     }
@@ -116,37 +112,26 @@ async function assertEditableComment(
   }
 }
 
-export async function applyOwnCommentEdit(
-  db: Database,
-  commentId: number,
-  newBody: string,
-  siteIdentity: SiteIdentitySettings,
-) {
+export async function applyOwnCommentEdit(db: Database, commentId: number, newBody: string, env: EmailEnv) {
   const existing = await findCommentWithUserById(db, commentId)
   if (existing === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.notFound'))
   }
   await assertEditableComment(db, existing)
-  const updated = await persistOwnCommentEdit(db, commentId, existing, newBody, siteIdentity)
+  const updated = await persistOwnCommentEdit(db, commentId, existing, newBody, env)
   if (updated === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.updateFailed'))
   }
   return updated
 }
 
-export async function editOwnComment(
-  db: Database,
-  commentId: number,
-  newBody: string,
-  actor: Actor,
-  siteIdentity: SiteIdentitySettings,
-) {
+export async function editOwnComment(db: Database, commentId: number, newBody: string, actor: Actor, env: EmailEnv) {
   const existing = await findCommentWithUserById(db, commentId)
   if (existing === null || !isCommentOwner(actor, existing)) {
     throw new DomainError('NOT_FOUND')
   }
   await assertEditableComment(db, existing)
-  const updated = await persistOwnCommentEdit(db, commentId, existing, newBody, siteIdentity)
+  const updated = await persistOwnCommentEdit(db, commentId, existing, newBody, env)
   if (updated === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('comments.error.updateFailed'))
   }

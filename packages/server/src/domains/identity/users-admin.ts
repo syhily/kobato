@@ -2,6 +2,7 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
 import type { Actor } from '@kobato/server/domains/identity/types'
+import type { EmailEnv } from '@kobato/server/infra/email/env'
 
 import { hasMoreAfterOffset } from '@kobato/api/floor/catalog/listing'
 import { deleteSessionsOfUser } from '@kobato/db/sqlite/operations/identity/session'
@@ -144,6 +145,7 @@ export async function inviteAuthorWithRollback(
   email: string,
   origin: string,
   inviterName: string,
+  env: EmailEnv,
   inviterEmail?: string,
 ): Promise<InviteAuthorResult> {
   const existing = await findUserByEmail(db, email)
@@ -159,7 +161,7 @@ export async function inviteAuthorWithRollback(
   const { user } = invited
 
   const link = `${origin}/admin/signin?action=accept-invite&token=${encodeURIComponent(verification.raw)}`
-  const sendResult = await sendAuthorInvite(user, link, inviterName, inviterEmail)
+  const sendResult = await sendAuthorInvite(env, user, link, inviterName, inviterEmail)
   if (!sendResult.ok) {
     try {
       softDeleteUserById(db, user.id)
@@ -194,6 +196,7 @@ export async function sendPasswordResetToUser(
   db: Database,
   email: string,
   origin: string,
+  env: EmailEnv,
 ): Promise<{ userId: number }> {
   const user = await findUserByEmail(db, email)
   if (!user || user.deletedAt) {
@@ -205,7 +208,7 @@ export async function sendPasswordResetToUser(
   }
   const { token } = issueResetToken(db, user.id)
   const link = `${origin}/admin/signin?action=resetpassword&token=${encodeURIComponent(token)}`
-  await sendPasswordReset(user, link)
+  await sendPasswordReset(env, user, link)
   return { userId: user.id }
 }
 

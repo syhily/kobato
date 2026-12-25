@@ -1,12 +1,14 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { RichTextTag, ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { TZDate } from '@date-fns/tz'
 import { Body, Container, Html, Link, Section, Text } from '@kobato/server/infra/email/render'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { getYear } from 'date-fns'
 import { type ReactNode, useState } from 'react'
+
 interface Props {
   t: ServerTranslator
+  site: SiteIdentitySettings
   receiver: string
   preview?: string
   children: ReactNode
@@ -29,9 +31,8 @@ function siteLinkRenderer(href: string): RichTextTag {
   return (chunks) => <FooterSiteLink href={href}>{chunks}</FooterSiteLink>
 }
 
-export function EmailLayout({ t, receiver, preview, children }: Props) {
-  const siteIdentity = requireSettingsSection('siteIdentity')
-  const [year] = useState(() => getYear(new TZDate(Date.now(), siteIdentity.timeZone)))
+export function EmailLayout({ t, site, receiver, preview, children }: Props) {
+  const [year] = useState(() => getYear(new TZDate(Date.now(), site.timeZone)))
 
   return (
     <Html lang={t.locale}>
@@ -40,8 +41,8 @@ export function EmailLayout({ t, receiver, preview, children }: Props) {
           {preview && <div data-email-rule="preview">{preview}</div>}
 
           <Section emailRule="header" dark="border">
-            <Link href={siteIdentity.website} target="_blank" rel="noreferrer" emailRule="site-link" dark="cta-text">
-              {siteIdentity.title}
+            <Link href={site.website} target="_blank" rel="noreferrer" emailRule="site-link" dark="cta-text">
+              {site.title}
             </Link>
           </Section>
 
@@ -59,9 +60,9 @@ export function EmailLayout({ t, receiver, preview, children }: Props) {
             </Text>
             <Text emailRule="copyright" dark="text-muted">
               {t.formatRich('email.common.copyright', {
-                siteTitle: siteIdentity.title,
+                siteTitle: site.title,
                 year,
-                siteLink: siteLinkRenderer(siteIdentity.website),
+                siteLink: siteLinkRenderer(site.website),
               })}
             </Text>
           </Section>

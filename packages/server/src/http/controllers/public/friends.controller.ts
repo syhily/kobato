@@ -1,7 +1,7 @@
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { friendsContract } from '@kobato/api/rpc/public/friends'
 import { applyFriend } from '@kobato/server/domains/friends/service'
 import { implementForAccess, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 
 const impl = implementForAccess(friendsContract, 'public').use(resourceRateLimit)
 
@@ -15,7 +15,7 @@ const submit = impl.submit.handler(async ({ input, context }) => {
       poster: input.poster,
       rssUrl: input.rssUrl,
     },
-    requireBlogSettingsSection('siteIdentity', context.settings),
+    requireEmailEnv(context.settings),
   )
   return { ok: true as const }
 })

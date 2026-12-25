@@ -5,6 +5,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { ogImagePathForSlug } from '@kobato/api/floor/catalog/seo/og-image'
 import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { findCategoriesByNames } from '@kobato/db/sqlite/operations/taxonomy/category'
@@ -13,14 +14,13 @@ import { selectFeedPosts } from '@kobato/server/domains/publishing/feed'
 import { listAllCategories, resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/query'
 import { getTagsByNames, resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { Feed } from 'feed'
 
 interface FeedOptions {
   locale: AppLocale
   category?: string
   tag?: string
-  settings?: BlogSettingsBundle | null
+  settings: BlogSettingsBundle | null
 }
 
 export function sanitizeFeedHtml(html: string): string {
@@ -31,15 +31,15 @@ export function escapeCdataPayload(value: string): string {
   return value.replaceAll(']]>', ']]&gt;')
 }
 
-async function renderEntryContent(entry: Post | Page): Promise<string> {
-  const html = await resolveBodyHtmlFeed(entry)
+async function renderEntryContent(entry: Post | Page, settings: BlogSettingsBundle | null): Promise<string> {
+  const html = await resolveBodyHtmlFeed(entry, settings)
   return escapeCdataPayload(sanitizeFeedHtml(html))
 }
 
 export async function generateFeeds(db: Database, options: FeedOptions) {
-  const siteIdentity = requireSettingsSection('siteIdentity', options.settings)
-  const content = requireSettingsSection('content', options.settings)
-  const branding = (options.settings === undefined ? getBlogSettingsBundleSync() : options.settings)?.assets?.branding
+  const siteIdentity = requireBlogSettingsSection('siteIdentity', options.settings)
+  const content = requireBlogSettingsSection('content', options.settings)
+  const branding = options.settings?.assets?.branding
   const { category, tag, locale } = options
   if (category !== undefined && tag !== undefined) {
     throw new DomainError('BAD_REQUEST', descriptorFor('feeds.error.scopeConflict'))
@@ -77,7 +77,7 @@ export async function generateFeeds(db: Database, options: FeedOptions) {
   const [allTags, allCategories, contents] = await Promise.all([
     getTagsByNames(db, allTagNames),
     findCategoriesByNames(db, allCategoryNames),
-    Promise.all(feedPosts.map((post) => renderEntryContent(post))),
+    Promise.all(feedPosts.map((post) => renderEntryContent(post, options.settings))),
   ])
 
   const tagMap = new Map(allTags.map((t) => [t.name, t]))

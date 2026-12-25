@@ -2,6 +2,8 @@ import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
@@ -428,6 +430,7 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
       'jane@example.com',
       'https://blog.example.com',
       'Admin',
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
     expect(result.success).toBe(true)
     const awaited1 = await mail.nextMessage()
@@ -441,7 +444,14 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
   it('throws CONFLICT when email already registered', async () => {
     await seedUser({ name: 'Existing', email: 'dup@example.com' })
     await expect(
-      admin.inviteAuthorWithRollback(db, 'Jane', 'dup@example.com', 'https://blog.example.com', 'Admin'),
+      admin.inviteAuthorWithRollback(
+        db,
+        'Jane',
+        'dup@example.com',
+        'https://blog.example.com',
+        'Admin',
+        requireEmailEnv(requireBlogSettingsBundle()),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.emailTaken' } })
   })
 
@@ -449,7 +459,14 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
     mail.useDeadTransport()
 
     await expect(
-      admin.inviteAuthorWithRollback(db, 'Jane', 'jane@example.com', 'https://blog.example.com', 'Admin'),
+      admin.inviteAuthorWithRollback(
+        db,
+        'Jane',
+        'jane@example.com',
+        'https://blog.example.com',
+        'Admin',
+        requireEmailEnv(requireBlogSettingsBundle()),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.mailFailedRolledBack' } })
 
     const rows = await db.select().from(user).where(eq(user.email, 'jane@example.com'))
@@ -461,21 +478,36 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
 describe('users/services/admin — sendPasswordResetToUser', () => {
   it('throws NOT_FOUND when the user does not exist', async () => {
     await expect(
-      admin.sendPasswordResetToUser(db, 'nobody@example.com', 'https://blog.example.com'),
+      admin.sendPasswordResetToUser(
+        db,
+        'nobody@example.com',
+        'https://blog.example.com',
+        requireEmailEnv(requireBlogSettingsBundle()),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.notFound' } })
   })
 
   it('throws NOT_FOUND when the user is soft-deleted', async () => {
     await seedUser({ name: 'Del', email: 'del@example.com', deletedAt: new Date() })
     await expect(
-      admin.sendPasswordResetToUser(db, 'del@example.com', 'https://blog.example.com'),
+      admin.sendPasswordResetToUser(
+        db,
+        'del@example.com',
+        'https://blog.example.com',
+        requireEmailEnv(requireBlogSettingsBundle()),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.notFound' } })
   })
 
   it('issues a reset token and sends the email', async () => {
     await seedUser({ name: 'Reset', email: 'reset@example.com', password: 'hashed' })
 
-    const result = await admin.sendPasswordResetToUser(db, 'reset@example.com', 'https://blog.example.com')
+    const result = await admin.sendPasswordResetToUser(
+      db,
+      'reset@example.com',
+      'https://blog.example.com',
+      requireEmailEnv(requireBlogSettingsBundle()),
+    )
     expect(result.userId).toBeDefined()
     const awaited2 = await mail.nextMessage()
     expect(awaited2.to).toContain('reset@example.com')

@@ -1,6 +1,7 @@
 import type { AdminImageDto, UploadKind } from '@kobato/api/contracts/admin/images'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
@@ -113,7 +114,11 @@ function isValidImageBuffer(buffer: Buffer): boolean {
   return mime !== null && ALLOWED_IMAGE_MIME_TYPES.has(mime)
 }
 
-export async function uploadImage(db: Database, input: UploadImageInputs): Promise<AdminImageDto> {
+export async function uploadImage(
+  db: Database,
+  input: UploadImageInputs,
+  settings: BlogSettingsBundle | null = null,
+): Promise<AdminImageDto> {
   if (input.buffer.byteLength > input.maxBytes) {
     throw new DomainError(
       'BAD_REQUEST',
@@ -196,7 +201,7 @@ export async function uploadImage(db: Database, input: UploadImageInputs): Promi
     }
   }
 
-  return toAdminImageDto(row, input.uploader?.name ?? null)
+  return toAdminImageDto(row, input.uploader?.name ?? null, settings)
 }
 
 function toKeySpec(kind: UploadKind): ImageKindSpec {

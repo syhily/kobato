@@ -1,18 +1,16 @@
-import type { CommentAndUser } from '@kobato/server/domains/engagement/comments/types'
-
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { sendNewComment } from '@kobato/server/domains/engagement/comments/email'
+import { type CommentAndUser } from '@kobato/server/domains/engagement/comments/types'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendTestMail } from '@kobato/server/infra/email/sender'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { assertFormData, assertString, assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const db = getTestDb()
 
 interface MailFixture {
@@ -85,7 +83,7 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
       db,
       commentInfo,
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(result.ok).toBe(false)
@@ -103,7 +101,7 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
       db,
       commentInfo,
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(result.ok).toBe(false)
@@ -122,7 +120,7 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
       db,
       commentInfo,
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(result.ok).toBe(true)
@@ -145,7 +143,7 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
       db,
       commentInfo,
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(result.ok).toBe(false)
@@ -167,7 +165,7 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
       db,
       commentInfo,
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(result.ok).toBe(false)
@@ -202,12 +200,7 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
   it('sends the comment card to the author under the shared subject convention', async () => {
     const ownerId = await seedTargetPost()
 
-    await sendNewComment(
-      db,
-      commentInfo,
-      { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-    )
+    await sendNewComment(db, commentInfo, { type: 'post', ownerId }, requireEmailEnv(requireBlogSettingsBundle()))
 
     const body = sentBody()
     expect(body.get('to')).toBe(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.author.email)
@@ -229,7 +222,7 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
       db,
       { ...commentInfo, content: '<p>hi</p><script>alert(1)</script><a href="javascript:alert(2)">x</a>' },
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     const html = assertString(sentBody().get('html'))
@@ -246,12 +239,7 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
       content: null,
     })
 
-    await sendNewComment(
-      db,
-      noSnapshot,
-      { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-    )
+    await sendNewComment(db, noSnapshot, { type: 'post', ownerId }, requireEmailEnv(requireBlogSettingsBundle()))
 
     const html = assertString(sentBody().get('html'))
     expect(html).toContain('plain &lt;b&gt;raw&lt;/b&gt; text')
@@ -265,7 +253,7 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
       db,
       { ...commentInfo, isPending: true },
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(sentBody().get('html')).toContain('该留言需要审核')
@@ -277,7 +265,7 @@ describe('email/sender — sendTestMail', () => {
     setMail({ enabled: false })
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
 
-    const result = await sendTestMail('me@example.com')
+    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'me@example.com')
 
     expect(result.ok).toBe(true)
     expect(fetchMock).toHaveBeenCalledOnce()
@@ -290,7 +278,7 @@ describe('email/sender — sendTestMail', () => {
   it('still refuses to send when the configuration is incomplete', async () => {
     setMail({ mailgunApiKey: '' })
 
-    const result = await sendTestMail('me@example.com')
+    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'me@example.com')
 
     expect(result.ok).toBe(false)
     if (result.ok === false) {
@@ -303,7 +291,7 @@ describe('email/sender — sendTestMail', () => {
     setMail({})
     fetchMock.mockResolvedValueOnce(new Response('forbidden', { status: 403, statusText: 'Forbidden' }))
 
-    const result = await sendTestMail('me@example.com')
+    const result = await sendTestMail(requireEmailEnv(requireBlogSettingsBundle()), 'me@example.com')
 
     expect(result.ok).toBe(false)
     if (result.ok === false && result.reason === 'upstream') {
@@ -337,7 +325,7 @@ describe('comments email — site locale at send time', () => {
       db,
       commentInfo,
       { type: 'post', ownerId },
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(result.ok).toBe(true)

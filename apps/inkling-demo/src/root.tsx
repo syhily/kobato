@@ -1,5 +1,4 @@
 import '@kobato/inkling-demo/styles/demo.css'
-import '@kobato/inkling/styles/variants.css'
 import '@kobato/inkling/styles/index.css'
 import '@kobato/inkling-demo/styles/public.css'
 import type { InklingHostValue, InklingTranslate } from '@kobato/sdk/context/InklingHostContext'

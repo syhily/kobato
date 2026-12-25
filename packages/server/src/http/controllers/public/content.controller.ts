@@ -98,7 +98,9 @@ const bootstrap = impl.bootstrap.handler(async ({ input, context }) => {
   const rawBundle = context.settings
   const blogSettings = rawBundle ? projectSettingsForDocument(rawBundle) : null
 
-  const fonts = blogSettings?.fonts ? await resolveFontsForRender(context.db, blogSettings.fonts, true) : null
+  const fonts = blogSettings?.fonts
+    ? await resolveFontsForRender(context.db, blogSettings.fonts, true, blogSettings)
+    : null
 
   const theme = parseThemeCookie(context.requestFacts.cookie)
 
@@ -348,7 +350,7 @@ async function loadPostDetailEntry(
 
   const [visibleTags, bodyHtml, sidebarTags, sidebarPosts, critical] = await Promise.all([
     getTagsByNames(db, preview.post.tags),
-    resolveBodyHtml(preview.sourcePost),
+    resolveBodyHtml(preview.sourcePost, context.settings),
     listAllTags(db).then((tags) => selectSidebarTags(tags, sidebar)),
     selectSidebarPosts(db, sidebar),
     loadDetailCritical(context, target),
@@ -412,7 +414,7 @@ async function loadPageDetailEntry(
 
   const [friends, bodyHtml, critical] = await Promise.all([
     preview.showFriends ? listAllFriends(db) : [],
-    resolveBodyHtml(preview.sourcePage),
+    resolveBodyHtml(preview.sourcePage, context.settings),
     loadDetailCritical(context, target),
   ])
 

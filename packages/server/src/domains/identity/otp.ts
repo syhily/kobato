@@ -1,6 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Role } from '@kobato/api/floor/auth/roles'
 import type { BlogSession, PendingOtpUser } from '@kobato/server/domains/identity/types'
+import type { EmailEnv } from '@kobato/server/infra/email/env'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { findUserById } from '@kobato/db/sqlite/operations/identity/user'
@@ -13,6 +14,7 @@ import {
   type AuthFlowContext,
 } from '@kobato/server/domains/identity/shared'
 import { issueOtpToken, verifyOtpToken } from '@kobato/server/domains/identity/verification-tokens'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendSignInOtp } from '@kobato/server/infra/email/sender'
 import { descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -53,11 +55,12 @@ function parsePendingUserId(ctx: AuthFlowContext, pendingOtpUser: PendingOtpUser
 }
 
 async function sendOtpSafely(
+  env: EmailEnv,
   user: { name: string; email: string },
   otpCode: string,
 ): Promise<{ ok: true } | { ok: false; error: ErrorMessageDescriptor }> {
   try {
-    const result = await sendSignInOtp(user, otpCode)
+    const result = await sendSignInOtp(env, user, otpCode)
     if (!result.ok) {
       return { ok: false, error: descriptorFor('auth.otp.error.sendFailed') }
     }
@@ -84,7 +87,7 @@ async function issueAndSendOtp(
   }
 
   const { otpCode, expiresAt } = await issueOtpToken(db, dbUser.id)
-  const sendResult = await sendOtpSafely(dbUser, otpCode)
+  const sendResult = await sendOtpSafely(requireEmailEnv(ctx.settings), dbUser, otpCode)
   if (!sendResult.ok) {
     return { type: 'error', message: englishTextFor(sendResult.error), descriptor: sendResult.error }
   }

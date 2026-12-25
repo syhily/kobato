@@ -165,7 +165,7 @@ describe('settings/representation-scopes — dependency table', () => {
         continue
       }
       const source = readFileSync(file, 'utf8')
-      for (const match of source.matchAll(/requireSettingsSection\(\s*'([A-Za-z]+)'/g)) {
+      for (const match of source.matchAll(/(?:requireSettingsSection|requireBlogSettingsSection)\(\s*'([A-Za-z]+)'/g)) {
         found.add(match[1])
       }
       for (const match of source.matchAll(/getBlogSettingsBundleSync\(\)\?\.([A-Za-z]+)/g)) {

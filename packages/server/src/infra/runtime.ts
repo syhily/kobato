@@ -2,6 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { SettingsReader } from '@kobato/server/infra/settings-holder'
 
 import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
+import { getSettingsReader } from '@kobato/server/infra/settings-holder'
 
 interface RuntimeSecrets {
   sessionSecret: readonly string[]
@@ -38,4 +39,8 @@ export function setActiveRuntime(runtime: AppRuntime): void {
 
 export function getActiveRuntime(): AppRuntime | null {
   return activeRuntimeSlot.current
+}
+
+export function runtimeSettings(): SettingsReader {
+  return activeRuntimeSlot.current?.settings ?? getSettingsReader()
 }

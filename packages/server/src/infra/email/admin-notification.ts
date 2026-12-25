@@ -1,25 +1,26 @@
+import type { EmailEnv } from '@kobato/server/infra/email/env'
 import type { SendResult } from '@kobato/server/infra/email/types'
 import type { Logger } from '@kobato/server/infra/logger'
 import type { ReactElement } from 'react'
 
 import { render } from '@kobato/server/infra/email/render'
 import { sendEmail } from '@kobato/server/infra/email/sender'
-import { emailTranslator } from '@kobato/server/infra/email/translator'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 export async function sendAdminNotification({
+  env,
   subject,
   element,
 }: {
+  env: EmailEnv
   subject: string
   element: ReactElement
 }): Promise<SendResult> {
-  const siteIdentity = requireSettingsSection('siteIdentity')
+  const { site, t } = env
   const html = render(element)
-  const t = emailTranslator()
   return sendEmail(
-    siteIdentity.author.email,
-    t.format('email.adminNotification.subject', { siteTitle: siteIdentity.title, subject }),
+    env,
+    site.author.email,
+    t.format('email.adminNotification.subject', { siteTitle: site.title, subject }),
     html,
   )
 }

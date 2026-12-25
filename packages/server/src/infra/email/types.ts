@@ -10,9 +10,12 @@ export type SendResult =
   | { ok: false; reason: 'upstream'; status: number; message: string }
   | { ok: false; reason: 'network'; message: string }
 
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+
 export interface MailTransportConfig {
   enabled: boolean
   sender: string
+  locale?: AppLocale
 }
 
 export interface SendOptions {

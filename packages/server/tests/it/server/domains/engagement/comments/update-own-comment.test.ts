@@ -1,13 +1,12 @@
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const emailModule = await import('@kobato/server/domains/engagement/comments/email')
 vi.spyOn(emailModule, 'sendApprovedComment')
 vi.spyOn(emailModule, 'sendNewComment')
@@ -91,12 +90,7 @@ describe('applyOwnCommentEdit — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: tenMinutesAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await applyOwnCommentEdit(
-      db,
-      id,
-      NEW_BODY,
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-    )
+    const result = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
 
     const stored = await readRow(id)
     expect(stored?.content).toBe(expected.content)
@@ -114,12 +108,7 @@ describe('applyOwnCommentEdit — decision wiring', () => {
     const id = await seedComment({ userId: uid, ownerId: pid, createdAt: hourAgo, isPending: false })
     const expected = await canonicalizeCommentBody(NEW_BODY)
 
-    const result = await applyOwnCommentEdit(
-      db,
-      id,
-      NEW_BODY,
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-    )
+    const result = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
 
     const stored = await readRow(id)
     expect(stored?.content).toBe(expected.content)
@@ -142,8 +131,8 @@ describe('applyOwnCommentEdit — persistence edges', () => {
 
     const OTHER_BODY = makeCommentBody('edited concurrently')
     const results = await Promise.allSettled([
-      applyOwnCommentEdit(db, id, NEW_BODY, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync())),
-      applyOwnCommentEdit(db, id, OTHER_BODY, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync())),
+      applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle())),
+      applyOwnCommentEdit(db, id, OTHER_BODY, requireEmailEnv(requireBlogSettingsBundle())),
     ])
 
     const rejected = results.filter((r) => r.status === 'rejected')
@@ -162,7 +151,7 @@ describe('applyOwnCommentEdit — persistence edges', () => {
 
   it('throws NOT_FOUND and skips writes when the row vanished mid-edit', async () => {
     await expect(
-      applyOwnCommentEdit(db, 9999, NEW_BODY, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync())),
+      applyOwnCommentEdit(db, 9999, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle())),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     expect(emails.sendNewComment).not.toHaveBeenCalled()
     const rows = await db.select({ id: comment.id }).from(comment)

@@ -11,6 +11,7 @@ import {
   backfillStorageAssetUrls,
   runAssetUrlBackfillOnceAtBoot,
 } from '@kobato/server/domains/publishing/asset-url-backfill'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody, lexicalBodyWith, lexicalImage, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
@@ -84,7 +85,7 @@ describe('content/services/asset-url-backfill — backfillStorageAssetUrls', () 
     await db.insert(categoryTable).values({ name: 'Cat', slug: 'cat', cover: `${CDN}/images/cat.jpg` })
     await db.insert(categoryTable).values({ name: 'Og', slug: 'og', cover: '/images/og/cats/og.png' })
 
-    const result = await backfillStorageAssetUrls(db)
+    const result = await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
 
     expect(result).toEqual({ contentRows: 1, posts: 1, pages: 1, friends: 0, categories: 1, skippedContentRows: 0 })
     expect(await postCover(postId)).toBe('/storage/images/cover.jpg')
@@ -110,11 +111,11 @@ describe('content/services/asset-url-backfill — backfillStorageAssetUrls', () 
       body: lexicalBodyWith([lexicalImage({ src: `${CDN}/images/baked.jpg`, width: null, height: null })]),
     })
 
-    const first = await backfillStorageAssetUrls(db)
+    const first = await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
     expect(first.contentRows).toBe(1)
     expect(first.posts).toBe(1)
 
-    const second = await backfillStorageAssetUrls(db)
+    const second = await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
     expect(second).toEqual({ contentRows: 0, posts: 0, pages: 0, friends: 0, categories: 0, skippedContentRows: 0 })
   })
 })
@@ -133,7 +134,7 @@ describe('content/services/asset-url-backfill — Lexical bodies', () => {
       ]),
     })
 
-    const result = await backfillStorageAssetUrls(db)
+    const result = await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
 
     expect(result.contentRows).toBe(1)
     expect(result.skippedContentRows).toBe(0)
@@ -158,10 +159,10 @@ describe('content/services/asset-url-backfill — Lexical bodies', () => {
       ]),
     })
 
-    const first = await backfillStorageAssetUrls(db)
+    const first = await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
     expect(first.contentRows).toBe(1)
 
-    const second = await backfillStorageAssetUrls(db)
+    const second = await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
     expect(second).toEqual({ contentRows: 0, posts: 0, pages: 0, friends: 0, categories: 0, skippedContentRows: 0 })
   })
 
@@ -175,7 +176,7 @@ describe('content/services/asset-url-backfill — Lexical bodies', () => {
       ]),
     })
 
-    const result = await backfillStorageAssetUrls(db)
+    const result = await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
 
     expect(result.skippedContentRows).toBe(1)
     expect(result.contentRows).toBe(1)
@@ -199,7 +200,7 @@ describe('content/services/asset-url-backfill — boot flag', () => {
     await runAssetUrlBackfillOnceAtBoot(db)
     expect(await postCover(lateId)).toBe(`${CDN}/images/late.jpg`)
 
-    await backfillStorageAssetUrls(db)
+    await backfillStorageAssetUrls(db, requireBlogSettingsBundle())
     expect(await postCover(lateId)).toBe('/storage/images/late.jpg')
   })
 

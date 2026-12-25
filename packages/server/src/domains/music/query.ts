@@ -29,7 +29,11 @@ interface ListMusicInput {
   sortOrder?: 'asc' | 'desc'
 }
 
-export async function listMusicForAdmin(db: Database, input: ListMusicInput = {}): Promise<ListMusicOutput> {
+export async function listMusicForAdmin(
+  db: Database,
+  input: ListMusicInput = {},
+  settings: BlogSettingsBundle | null = null,
+): Promise<ListMusicOutput> {
   const offset = input.offset ?? 0
   const limit = input.limit ?? 20
 
@@ -44,18 +48,22 @@ export async function listMusicForAdmin(db: Database, input: ListMusicInput = {}
   const [rows, total] = await Promise.all([listAdminMusicRows(db, filters), countAdminMusic(db, { q: input.q })])
 
   return {
-    musics: rows.map((row) => toAdminMusicDto(row, row.uploaderName)),
+    musics: rows.map((row) => toAdminMusicDto(row, settings, row.uploaderName)),
     total,
     hasMore: hasMoreAfterOffset(offset, rows.length, total),
   }
 }
 
-export async function findMusicDtoById(db: Database, id: number): Promise<AdminMusicDto | null> {
+export async function findMusicDtoById(
+  db: Database,
+  id: number,
+  settings: BlogSettingsBundle | null = null,
+): Promise<AdminMusicDto | null> {
   const row = await findAdminMusicRowById(db, id)
   if (row === null) {
     return null
   }
-  return toAdminMusicDto(row, row.uploaderName)
+  return toAdminMusicDto(row, settings, row.uploaderName)
 }
 
 export const DEFAULT_MUSIC_COVER_URL = '/images/default-music-cover.png'
@@ -65,7 +73,7 @@ function defaultMusicCoverUrl(settings?: BlogSettingsBundle | null): string {
 }
 
 function toPublicMusicMeta(row: MusicRow, settings?: BlogSettingsBundle | null): PublicMusicMeta | null {
-  const audioUrl = safeResolveAssetUrl(row.audioStoragePath)
+  const audioUrl = safeResolveAssetUrl(settings, row.audioStoragePath)
   if (audioUrl === null) {
     return null
   }
@@ -75,7 +83,7 @@ function toPublicMusicMeta(row: MusicRow, settings?: BlogSettingsBundle | null):
     artist: row.artist,
     album: row.album,
     url: audioUrl,
-    pic: safeResolveAssetUrl(row.coverStoragePath) ?? defaultMusicCoverUrl(settings),
+    pic: safeResolveAssetUrl(settings, row.coverStoragePath) ?? defaultMusicCoverUrl(settings),
     lyric: row.lyric ?? '',
   }
 }

@@ -1,4 +1,5 @@
 import type { WebmentionType } from '@kobato/api/contracts/public/webmentions'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionUpsertOutcome } from '@kobato/db/sqlite/operations/engagement/webmention'
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
@@ -16,6 +17,7 @@ import {
   type SourceMetadata,
 } from '@kobato/server/domains/engagement/webmentions/verify'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
+import { emailEnvFromSettings } from '@kobato/server/infra/email/env'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -43,7 +45,9 @@ export async function receiveWebmention(
   db: Database,
   input: WebmentionReceiveInput,
   website: string,
+  settings: BlogSettingsBundle | null,
 ): Promise<ReceiveWebmentionResult> {
+  const env = emailEnvFromSettings(settings)
   const target = await resolveWebmentionTargetOrThrow(db, input.target, website)
 
   const { meta, type } = await verifyWebmentionSource(input.source, target.canonicalUrl)
@@ -65,7 +69,13 @@ export async function receiveWebmention(
   })
 
   if (outcome !== 'updated') {
-    fireAndForgetNotify(sendNewWebmention(row, target, { updated: outcome === 'demoted' }), log, 'new webmention')
+    if (env !== null) {
+      fireAndForgetNotify(
+        sendNewWebmention(row, target, env, { updated: outcome === 'demoted' }),
+        log,
+        'new webmention',
+      )
+    }
   }
   return { row, outcome }
 }

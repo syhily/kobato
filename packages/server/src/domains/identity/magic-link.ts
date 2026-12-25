@@ -6,6 +6,7 @@ import { establishLoginSession } from '@kobato/server/domains/identity/primitive
 import { type AuthFlowContext, authFlowError, type AuthFlowResult } from '@kobato/server/domains/identity/shared'
 import { consumeToken, issueSignInLinkToken } from '@kobato/server/domains/identity/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/service'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendSignInLink } from '@kobato/server/infra/email/sender'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -32,7 +33,7 @@ export async function sendMagicLink(
   const link = `${origin}/admin/signin?action=magiclink&token=${encodeURIComponent(token)}&redirect_to=${encodeURIComponent(redirectTo)}`
 
   try {
-    const result = await sendSignInLink(dbUser, link)
+    const result = await sendSignInLink(requireEmailEnv(ctx.settings), dbUser, link)
     if (!result.ok) {
       return { descriptor: descriptorFor('auth.magicLink.error.sendFailed') }
     }

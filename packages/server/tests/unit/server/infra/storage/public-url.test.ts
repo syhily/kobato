@@ -2,13 +2,13 @@ import { EMBEDDED_FONT_ROUTE_PREFIX, STORAGE_ROUTE_PREFIX } from '@kobato/api/fl
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import {
-  getPublicBaseUrl,
   parseAssetUrl,
+  publicBaseUrl,
   resolveAssetUrl,
   safeResolveAssetUrl,
+  type AssetUrlSettings,
 } from '@kobato/server/infra/storage/public-url'
 import { assertInstance, assertString } from '@kobato/server/tests/utils/assert'
-import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 function captureError(fn: () => void): unknown {
@@ -23,8 +23,10 @@ function captureError(fn: () => void): unknown {
 const SITE = 'https://site.example.com'
 const HASH = 'a'.repeat(64)
 
-function seedSettings(overrides: { assetHost?: string; storageEnabled?: boolean; website?: string | null } = {}) {
-  setBlogSettingsBundleForTests({
+function seedSettings(
+  overrides: { assetHost?: string; storageEnabled?: boolean; website?: string } = {},
+): AssetUrlSettings {
+  return {
     ...TEST_BLOG_SETTINGS_BUNDLE,
     siteIdentity: {
       ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!,
@@ -38,68 +40,76 @@ function seedSettings(overrides: { assetHost?: string; storageEnabled?: boolean;
         enabled: overrides.storageEnabled ?? true,
       },
     },
-  })
+  }
 }
 
+let settings: AssetUrlSettings
+
 beforeEach(() => {
-  seedSettings()
+  settings = seedSettings()
 })
 
-describe('getPublicBaseUrl', () => {
+describe('publicBaseUrl', () => {
   it('derives the base URL from the assets section host', () => {
-    expect(getPublicBaseUrl()).toBe('https://cdn.example.com')
+    expect(publicBaseUrl(settings)).toBe('https://cdn.example.com')
   })
 
   it('follows asset host updates immediately', () => {
-    seedSettings({ assetHost: 'assets2.example.com' })
-    expect(getPublicBaseUrl()).toBe('https://assets2.example.com')
+    settings = seedSettings({ assetHost: 'assets2.example.com' })
+    expect(publicBaseUrl(settings)).toBe('https://assets2.example.com')
   })
 
   it('keeps reporting the host-derived base when uploads are OFF (the 302 target survives the toggle)', () => {
-    seedSettings({ storageEnabled: false })
-    expect(getPublicBaseUrl()).toBe('https://cdn.example.com')
+    settings = seedSettings({ storageEnabled: false })
+    expect(publicBaseUrl(settings)).toBe('https://cdn.example.com')
   })
 
   it('returns null when the CDN host is empty', () => {
-    seedSettings({ assetHost: '' })
-    expect(getPublicBaseUrl()).toBeNull()
+    settings = seedSettings({ assetHost: '' })
+    expect(publicBaseUrl(settings)).toBeNull()
   })
 })
 
 describe('resolveAssetUrl — site-owned URLs', () => {
   it('joins the site origin + /storage for a local asset', () => {
-    expect(resolveAssetUrl('images/2026/05/x.jpg')).toBe('https://site.example.com/storage/images/2026/05/x.jpg')
+    expect(resolveAssetUrl(settings, 'images/2026/05/x.jpg')).toBe(
+      'https://site.example.com/storage/images/2026/05/x.jpg',
+    )
   })
 
   it('emits the same site-owned form for an s3 asset (never the CDN base)', () => {
-    expect(resolveAssetUrl('images/2026/05/x.jpg')).toBe('https://site.example.com/storage/images/2026/05/x.jpg')
-    seedSettings({ storageEnabled: false })
-    expect(resolveAssetUrl('images/2026/05/x.jpg')).toBe('https://site.example.com/storage/images/2026/05/x.jpg')
+    expect(resolveAssetUrl(settings, 'images/2026/05/x.jpg')).toBe(
+      'https://site.example.com/storage/images/2026/05/x.jpg',
+    )
+    settings = seedSettings({ storageEnabled: false })
+    expect(resolveAssetUrl(settings, 'images/2026/05/x.jpg')).toBe(
+      'https://site.example.com/storage/images/2026/05/x.jpg',
+    )
   })
 
   it('trims a leading slash on the storage path', () => {
-    expect(resolveAssetUrl('/musics/a.mp3')).toBe('https://site.example.com/storage/musics/a.mp3')
+    expect(resolveAssetUrl(settings, '/musics/a.mp3')).toBe('https://site.example.com/storage/musics/a.mp3')
   })
 
   it('appends ?v=<updatedAtMs> when provided', () => {
-    expect(resolveAssetUrl('images/a.jpg', 123)).toBe('https://site.example.com/storage/images/a.jpg?v=123')
+    expect(resolveAssetUrl(settings, 'images/a.jpg', 123)).toBe('https://site.example.com/storage/images/a.jpg?v=123')
   })
 })
 
 describe('resolveAssetUrl — missing-origin guard', () => {
   it('throws DomainError(503) when the site origin is empty (no relative URL)', () => {
-    seedSettings({ website: '' })
-    expect(() => resolveAssetUrl('images/a.jpg')).toThrow(DomainError)
-    const error = captureError(() => resolveAssetUrl('images/a.jpg'))
+    settings = seedSettings({ website: '' })
+    expect(() => resolveAssetUrl(settings, 'images/a.jpg')).toThrow(DomainError)
+    const error = captureError(() => resolveAssetUrl(settings, 'images/a.jpg'))
     expect(assertInstance(error, DomainError).descriptor).toMatchObject({
       messageKey: 'storage.error.siteUrlMissing',
     })
-    expect(safeResolveAssetUrl('images/a.jpg')).toBeNull()
+    expect(safeResolveAssetUrl(settings, 'images/a.jpg')).toBeNull()
   })
 
-  it('re-throws non-DomainError errors from safeResolveAssetUrl', () => {
-    setBlogSettingsBundleForTests(null)
-    expect(() => safeResolveAssetUrl('images/a.jpg')).toThrow('not been hydrated')
+  it('returns null from safeResolveAssetUrl and null from publicBaseUrl when settings are absent', () => {
+    expect(safeResolveAssetUrl(null, 'images/a.jpg')).toBeNull()
+    expect(publicBaseUrl(null)).toBeNull()
   })
 })
 
@@ -108,26 +118,26 @@ describe('resolveAssetUrl — route override (font options bag)', () => {
   const FONT_OPTIONS = { route: '/fonts/embedded/', stripPrefix: 'fonts/' }
 
   it('reproduces the embedded-font URL byte-for-byte', () => {
-    expect(resolveAssetUrl(CSS_KEY, undefined, FONT_OPTIONS)).toBe(
+    expect(resolveAssetUrl(settings, CSS_KEY, undefined, FONT_OPTIONS)).toBe(
       `https://site.example.com/fonts/embedded/${HASH}/result.css`,
     )
   })
 
   it('appends ?v=<updatedAtMs> under the route override', () => {
-    expect(resolveAssetUrl(CSS_KEY, 123, FONT_OPTIONS)).toBe(
+    expect(resolveAssetUrl(settings, CSS_KEY, 123, FONT_OPTIONS)).toBe(
       `https://site.example.com/fonts/embedded/${HASH}/result.css?v=123`,
     )
   })
 
   it('keeps the full key when stripPrefix does not match', () => {
-    expect(resolveAssetUrl('other/x.css', undefined, FONT_OPTIONS)).toBe(
+    expect(resolveAssetUrl(settings, 'other/x.css', undefined, FONT_OPTIONS)).toBe(
       'https://site.example.com/fonts/embedded/other/x.css',
     )
   })
 
   it('still throws DomainError(503) when the site origin is empty', () => {
-    seedSettings({ website: '' })
-    expect(() => resolveAssetUrl(CSS_KEY, undefined, FONT_OPTIONS)).toThrow(DomainError)
+    settings = seedSettings({ website: '' })
+    expect(() => resolveAssetUrl(settings, CSS_KEY, undefined, FONT_OPTIONS)).toThrow(DomainError)
   })
 })
 
@@ -203,7 +213,7 @@ describe('parseAssetUrl — absolute forms', () => {
 describe('parseAssetUrl — round-trip with resolveAssetUrl', () => {
   it('inverts the default /storage/ route, with and without ?v=', () => {
     const key = 'images/2026/05/x.jpg'
-    for (const url of [resolveAssetUrl(key), resolveAssetUrl(key, 123)]) {
+    for (const url of [resolveAssetUrl(settings, key), resolveAssetUrl(settings, key, 123)]) {
       expect(parseAssetUrl(url, { siteOrigin: SITE })).toEqual({ key, route: STORAGE_ROUTE_PREFIX })
     }
   })
@@ -211,7 +221,10 @@ describe('parseAssetUrl — round-trip with resolveAssetUrl', () => {
   it('inverts the embedded-font route override', () => {
     const key = `fonts/${HASH}/result.css`
     const options = { route: '/fonts/embedded/', stripPrefix: 'fonts/' }
-    for (const url of [resolveAssetUrl(key, undefined, options), resolveAssetUrl(key, 123, options)]) {
+    for (const url of [
+      resolveAssetUrl(settings, key, undefined, options),
+      resolveAssetUrl(settings, key, 123, options),
+    ]) {
       expect(parseAssetUrl(url, { siteOrigin: SITE })).toEqual({
         key,
         route: EMBEDDED_FONT_ROUTE_PREFIX,

@@ -1,3 +1,4 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { Link, Text } from '@kobato/server/infra/email/render'
@@ -5,15 +6,21 @@ import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLa
 
 interface Props {
   t: ServerTranslator
+  site: SiteIdentitySettings
   receiver: string
   fromName: string
   confirmLink: string
   expiresHours: number
 }
 
-export function ConfirmSubscription({ t, receiver, fromName, confirmLink, expiresHours }: Props) {
+export function ConfirmSubscription({ t, site, receiver, fromName, confirmLink, expiresHours }: Props) {
   return (
-    <EmailLayout t={t} receiver={receiver} preview={t.format('email.newsletterConfirm.preview', { fromName })}>
+    <EmailLayout
+      t={t}
+      site={site}
+      receiver={receiver}
+      preview={t.format('email.newsletterConfirm.preview', { fromName })}
+    >
       <Text emailRule="title" dark="text-primary">
         {t.format('email.newsletterConfirm.title')}
       </Text>

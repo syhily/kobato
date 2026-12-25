@@ -2,7 +2,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { parseTransformRequest } from '@kobato/server/domains/media/storage/transform-request'
-import { getPublicBaseUrl } from '@kobato/server/infra/storage/public-url'
+import { publicBaseUrl } from '@kobato/server/infra/storage/public-url'
 import { isS3Primary } from '@kobato/server/infra/storage/registry'
 
 const STORAGE_REDIRECT_CACHE_CONTROL = 'public, max-age=300'
@@ -55,7 +55,7 @@ export function s3StorageRedirect(
   if (!isS3Primary()) {
     return null
   }
-  const base = getPublicBaseUrl()
+  const base = publicBaseUrl(settings)
   if (base === null) {
     return 'unavailable'
   }

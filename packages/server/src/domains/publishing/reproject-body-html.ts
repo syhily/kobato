@@ -1,3 +1,4 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
@@ -26,6 +27,7 @@ interface ReprojectBodyHtmlBatchResult {
 
 export async function reprojectBodyHtmlBatch(
   db: Database,
+  settings: BlogSettingsBundle | null,
   input: ReprojectBodyHtmlBatchInput = {},
 ): Promise<ReprojectBodyHtmlBatchResult> {
   const useBatching = input.batchSize !== undefined || input.offset !== undefined
@@ -44,7 +46,7 @@ export async function reprojectBodyHtmlBatch(
       if (!parsed.success) {
         throw new Error('body is not a Lexical state')
       }
-      const projections = await computeBodyProjections(parsed.data)
+      const projections = await computeBodyProjections(parsed.data, settings)
       processed++
       if (
         projections.bodyHtml !== row.bodyHtml ||

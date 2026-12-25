@@ -1,15 +1,14 @@
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const emailModule = await import('@kobato/server/domains/engagement/comments/email')
 vi.spyOn(emailModule, 'sendApprovedComment')
 vi.spyOn(emailModule, 'sendNewComment')
@@ -73,7 +72,7 @@ describe('comments/services/moderate — approveComment', () => {
     const id = await seedComment({ userId: u1, isPending: true })
 
     const { approveComment } = await import('@kobato/server/domains/engagement/comments/moderate')
-    await approveComment(db, id, requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()))
+    await approveComment(db, id, requireEmailEnv(requireBlogSettingsBundle()))
 
     const rows = await db.select({ isPending: comment.isPending }).from(comment)
     expect(rows[0]?.isPending).toBe(false)
@@ -113,12 +112,7 @@ describe('comments/services/moderate — updateOwnComment', () => {
   it('throws NOT_FOUND when the comment does not exist', async () => {
     const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
     await expect(
-      applyOwnCommentEdit(
-        db,
-        9999,
-        makeCommentBody('x'),
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-      ),
+      applyOwnCommentEdit(db, 9999, makeCommentBody('x'), requireEmailEnv(requireBlogSettingsBundle())),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
   it('edits inside the grace window without re-pending', async () => {
@@ -126,12 +120,7 @@ describe('comments/services/moderate — updateOwnComment', () => {
     const now = new Date()
     const id = await seedComment({ userId: u1, updatedAt: now, createdAt: now })
     const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
-    const r = await applyOwnCommentEdit(
-      db,
-      id,
-      NEW_BODY,
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-    )
+    const r = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
     expect(r).not.toBeNull()
     const rows = await db.select({ isPending: comment.isPending }).from(comment)
     expect(rows[0]?.isPending).toBe(false)
@@ -141,12 +130,7 @@ describe('comments/services/moderate — updateOwnComment', () => {
     const old = new Date(Date.now() - 60 * 60 * 1000)
     const id = await seedComment({ userId: u1, createdAt: old, updatedAt: old })
     const { applyOwnCommentEdit } = await import('@kobato/server/domains/engagement/comments/moderate')
-    const r = await applyOwnCommentEdit(
-      db,
-      id,
-      NEW_BODY,
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-    )
+    const r = await applyOwnCommentEdit(db, id, NEW_BODY, requireEmailEnv(requireBlogSettingsBundle()))
     expect(r).not.toBeNull()
     const rows = await db.select({ isPending: comment.isPending }).from(comment)
     expect(rows[0]?.isPending).toBe(true)

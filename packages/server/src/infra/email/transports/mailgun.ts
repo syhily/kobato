@@ -6,7 +6,8 @@ import type {
   SendResult,
 } from '@kobato/server/infra/email/types'
 
-import { emailTranslator } from '@kobato/server/infra/email/translator'
+import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('email')
@@ -23,7 +24,7 @@ export class MailgunTransport implements MailTransport {
 
   async send(message: EmailMessage, options: SendOptions = {}): Promise<SendResult> {
     const { enabled, domain, apiKey, sender } = this.config
-    const t = emailTranslator()
+    const t = createServerTranslator(this.config.locale ?? DEFAULT_LOCALE)
 
     if (!enabled) {
       log.debug('Mailgun send skipped: disabled', { to: message.to, subject: message.subject })

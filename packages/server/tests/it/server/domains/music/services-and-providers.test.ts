@@ -21,10 +21,12 @@ const localMemory = makeMemoryBackend({ driver: 'local' })
 let s3Put: Mock<StorageBackend['put']>
 
 const publicUrlSpy = await import('@kobato/server/infra/storage/public-url')
-vi.spyOn(publicUrlSpy, 'resolveAssetUrl').mockImplementation((p: string) => `https://assets.example.com/${p}`)
+vi.spyOn(publicUrlSpy, 'resolveAssetUrl').mockImplementation(
+  (_s: unknown, p: string) => `https://assets.example.com/${p}`,
+)
 const safeResolveAssetUrl = vi
   .spyOn(publicUrlSpy, 'safeResolveAssetUrl')
-  .mockImplementation((p: string) => `https://assets.example.com/${p}`)
+  .mockImplementation((_s: unknown, p: string) => `https://assets.example.com/${p}`)
 
 const processImageBufferMock = vi.fn(async ({ buffer }: { buffer: Buffer }) => ({
   buffer,
@@ -173,7 +175,7 @@ describe('music/services/read — getPublicMusicMetasByIds', () => {
 
   it('keeps a coverless track playable with the default cover', async () => {
     await seedMusic({ playerId: 'nocover', coverStoragePath: 'musics/nocover.jpg' })
-    safeResolveAssetUrl.mockImplementationOnce((path: string) => `https://assets.example.com/${path}`)
+    safeResolveAssetUrl.mockImplementationOnce((_s: unknown, path: string) => `https://assets.example.com/${path}`)
     safeResolveAssetUrl.mockImplementationOnce(() => null)
     const metas = await read.getPublicMusicMetasByIds(db, ['nocover'])
     expect(metas.get('nocover')?.pic).toBe(read.DEFAULT_MUSIC_COVER_URL)

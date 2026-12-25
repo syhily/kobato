@@ -1,8 +1,8 @@
-import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { Comment, User } from '@kobato/db/sqlite/types'
 import type { CommentAndUser } from '@kobato/server/domains/engagement/comments/types'
+import type { EmailEnv } from '@kobato/server/infra/email/env'
 import type { SendResult } from '@kobato/server/infra/email/types'
 
 import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
@@ -16,7 +16,6 @@ import { sendEmail } from '@kobato/server/infra/email/sender'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import ApprovedComment from '@kobato/server/infra/email/templates/ApprovedComment'
 import NewReply from '@kobato/server/infra/email/templates/NewReply'
-import { emailTranslator } from '@kobato/server/infra/email/translator'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createElement } from 'react'
 
@@ -53,19 +52,21 @@ export async function sendNewComment(
   db: Database,
   commentInfo: CommentAndUser,
   target: EntityTarget,
-  siteIdentity: Pick<SiteIdentitySettings, 'title' | 'website'>,
+  env: EmailEnv,
 ): Promise<SendResult> {
-  const entity = await resolveEntity(db, target, siteIdentity.website)
+  const { site, t } = env
+  const entity = await resolveEntity(db, target, site.website)
   const commentHtml = await commentBodyEmailHtml(commentInfo)
-  const t = emailTranslator()
   if (entity === null) {
     log.warn('Skipping new-comment email: target entity not found', { target })
     return { ok: false, reason: 'unconfigured', message: t.format('email.error.targetMissing') }
   }
   return sendAdminNotification({
+    env,
     subject: t.format('email.newComment.subjectSuffix'),
     element: createElement(AdminNotificationEmail, {
       t,
+      site,
       preview: t.format('email.newComment.preview', { title: entity.title }),
       title: t.format('email.newComment.title'),
       contextLine: { label: t.format('email.newComment.contextLabel'), link: { text: entity.title, href: entity.url } },
@@ -82,12 +83,12 @@ export async function sendNewReply(
   source: Comment,
   reply: CommentAndUser,
   target: EntityTarget,
-  siteIdentity: Pick<SiteIdentitySettings, 'title' | 'website'>,
+  env: EmailEnv,
 ): Promise<SendResult> {
-  const entity = await resolveEntity(db, target, siteIdentity.website)
+  const { site, t } = env
+  const entity = await resolveEntity(db, target, site.website)
   const sourceHtml = await commentBodyEmailHtml(source)
   const replyHtml = await commentBodyEmailHtml(reply)
-  const t = emailTranslator()
   if (entity === null) {
     log.warn('Skipping reply email: target entity not found', { target })
     return { ok: false, reason: 'unconfigured', message: t.format('email.error.targetMissing') }
@@ -95,6 +96,7 @@ export async function sendNewReply(
   const html = render(
     createElement(NewReply, {
       t,
+      site,
       receiver: sourceUser.name,
       postTitle: entity.title,
       postLink: entity.url,
@@ -103,7 +105,7 @@ export async function sendNewReply(
       replyLink: `${entity.url}#user-comment-${reply.id}`,
     }),
   )
-  return sendEmail(sourceUser.email, t.format('email.newReply.subject', { siteTitle: siteIdentity.title }), html)
+  return sendEmail(env, sourceUser.email, t.format('email.newReply.subject', { siteTitle: site.title }), html)
 }
 
 export async function sendApprovedComment(
@@ -111,11 +113,11 @@ export async function sendApprovedComment(
   comment: Comment,
   user: User,
   target: EntityTarget,
-  siteIdentity: Pick<SiteIdentitySettings, 'title' | 'website'>,
+  env: EmailEnv,
 ): Promise<SendResult> {
-  const entity = await resolveEntity(db, target, siteIdentity.website)
+  const { site, t } = env
+  const entity = await resolveEntity(db, target, site.website)
   const commentHtml = await commentBodyEmailHtml(comment)
-  const t = emailTranslator()
   if (entity === null) {
     log.warn('Skipping approval email: target entity not found', { target })
     return { ok: false, reason: 'unconfigured', message: t.format('email.error.targetMissing') }
@@ -123,6 +125,7 @@ export async function sendApprovedComment(
   const html = render(
     createElement(ApprovedComment, {
       t,
+      site,
       receiver: user.name,
       postTitle: entity.title,
       postLink: entity.url,
@@ -130,5 +133,5 @@ export async function sendApprovedComment(
       commentLink: `${entity.url}#user-comment-${comment.id}`,
     }),
   )
-  return sendEmail(user.email, t.format('email.commentApproved.subject', { siteTitle: siteIdentity.title }), html)
+  return sendEmail(env, user.email, t.format('email.commentApproved.subject', { siteTitle: site.title }), html)
 }

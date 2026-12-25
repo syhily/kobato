@@ -1,4 +1,5 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
@@ -17,7 +18,7 @@ import { resolveSrcToStoragePath } from '@kobato/server/domains/media/query'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/service'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getPublicBaseUrl, parseAssetUrl } from '@kobato/server/infra/storage/public-url'
+import { parseAssetUrl, publicBaseUrl } from '@kobato/server/infra/storage/public-url'
 
 const log = getLogger('content.asset-url-backfill')
 
@@ -154,10 +155,15 @@ export function rewriteLexicalBodyAssetUrls(
   return { state, changed }
 }
 
-async function persistRewrittenLexicalRow(db: Database, id: number, state: LexicalEditorState): Promise<void> {
+async function persistRewrittenLexicalRow(
+  db: Database,
+  id: number,
+  state: LexicalEditorState,
+  settings: BlogSettingsBundle | null,
+): Promise<void> {
   let projections: { bodyHtml: string; bodyText: string; bodyHtmlFeed: string } | null = null
   try {
-    projections = await computeBodyProjections(state)
+    projections = settings === null ? null : await computeBodyProjections(state, settings)
   } catch (error) {
     log.warn('Projection re-derivation failed; writing the rewritten body only', { id, error: String(error) })
   }
@@ -176,17 +182,11 @@ export function rewriteAssetReference(url: string, publicBaseUrl: string | null)
   return url === next ? null : next
 }
 
-async function currentPublicBaseUrl(db: Database): Promise<string | null> {
-  try {
-    await hydrateBlogSettings(db)
-    return getPublicBaseUrl()
-  } catch {
-    return null
-  }
-}
-
-export async function backfillStorageAssetUrls(db: Database): Promise<AssetUrlBackfillResult> {
-  const publicBaseUrl = await currentPublicBaseUrl(db)
+export async function backfillStorageAssetUrls(
+  db: Database,
+  settings: BlogSettingsBundle | null,
+): Promise<AssetUrlBackfillResult> {
+  const baseUrl = publicBaseUrl(settings)
   const result: AssetUrlBackfillResult = {
     contentRows: 0,
     posts: 0,
@@ -201,9 +201,9 @@ export async function backfillStorageAssetUrls(db: Database): Promise<AssetUrlBa
     try {
       const parsedBody = lexicalEditorStateSchema.safeParse(row.body)
       if (parsedBody.success) {
-        const { state, changed } = rewriteLexicalBodyAssetUrls(parsedBody.data, publicBaseUrl)
+        const { state, changed } = rewriteLexicalBodyAssetUrls(parsedBody.data, baseUrl)
         if (changed) {
-          await persistRewrittenLexicalRow(db, row.id, state)
+          await persistRewrittenLexicalRow(db, row.id, state, settings)
           result.contentRows += 1
         }
         continue
@@ -216,10 +216,10 @@ export async function backfillStorageAssetUrls(db: Database): Promise<AssetUrlBa
     }
   }
 
-  result.posts = await rewriteCoversFor(db, 'post', publicBaseUrl)
-  result.pages = await rewriteCoversFor(db, 'page', publicBaseUrl)
-  result.friends = await rewriteCoversFor(db, 'friend', publicBaseUrl)
-  result.categories = await rewriteCoversFor(db, 'category', publicBaseUrl)
+  result.posts = await rewriteCoversFor(db, 'post', baseUrl)
+  result.pages = await rewriteCoversFor(db, 'page', baseUrl)
+  result.friends = await rewriteCoversFor(db, 'friend', baseUrl)
+  result.categories = await rewriteCoversFor(db, 'category', baseUrl)
   return result
 }
 
@@ -227,11 +227,11 @@ async function rewriteUrlRows(
   db: Database,
   entity: CoverOwnerEntity,
   rows: { id: number; url: string }[],
-  publicBaseUrl: string | null,
+  baseUrl: string | null,
 ): Promise<number> {
   let count = 0
   for (const row of rows) {
-    const next = rewriteAssetReference(row.url, publicBaseUrl)
+    const next = rewriteAssetReference(row.url, baseUrl)
     if (next !== null) {
       await updateEntityCover(db, entity, row.id, next)
       count += 1
@@ -240,8 +240,8 @@ async function rewriteUrlRows(
   return count
 }
 
-async function rewriteCoversFor(db: Database, entity: CoverOwnerEntity, publicBaseUrl: string | null): Promise<number> {
-  return rewriteUrlRows(db, entity, await listNonEmptyCoverRows(db, entity), publicBaseUrl)
+async function rewriteCoversFor(db: Database, entity: CoverOwnerEntity, baseUrl: string | null): Promise<number> {
+  return rewriteUrlRows(db, entity, await listNonEmptyCoverRows(db, entity), baseUrl)
 }
 
 export async function runAssetUrlBackfillOnceAtBoot(db: Database): Promise<void> {
@@ -249,7 +249,7 @@ export async function runAssetUrlBackfillOnceAtBoot(db: Database): Promise<void>
     if (findSettingByScope(db, BOOT_FLAG_SCOPE) !== null) {
       return
     }
-    const result = await backfillStorageAssetUrls(db)
+    const result = await backfillStorageAssetUrls(db, await hydrateBlogSettings(db))
     if (result.skippedContentRows > 0) {
       log.warn('Storage asset URL backfill skipped rows; flag withheld, retrying next boot', { ...result })
       return

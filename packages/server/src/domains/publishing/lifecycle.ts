@@ -147,7 +147,7 @@ export async function saveBody<TMeta extends { id: number; publishedRevisionId: 
   let projections: BodyProjections | null = null
   if (!(mode === 'draft' && isEquivalentPublishedContent(latestRevision ?? undefined, repoInput))) {
     try {
-      projections = await computeBodyProjections(body)
+      projections = await computeBodyProjections(body, input.settings)
     } catch (err: unknown) {
       log.warn('body projection computation failed; projection columns left untouched', {
         entityType: lifecycle.entityType,

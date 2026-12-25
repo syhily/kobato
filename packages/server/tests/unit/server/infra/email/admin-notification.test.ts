@@ -1,6 +1,8 @@
 import type { Logger } from '@kobato/server/infra/logger'
 
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { assertFormData } from '@kobato/server/tests/utils/assert'
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -48,6 +50,7 @@ describe('email/admin-notification — sendAdminNotification', () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }))
 
     const result = await sendAdminNotification({
+      env: requireEmailEnv(getBlogSettingsBundleSync()),
       subject: '有了新评论',
       element: createElement('p', null, 'stub notification body'),
     })

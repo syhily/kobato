@@ -1,10 +1,12 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
-import { resolveAssetUrl } from '@kobato/server/infra/storage/public-url'
+import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 
 export function toAdminMusicDto(
   row: MusicRow & { uploaderName?: string | null },
+  settings: BlogSettingsBundle | null,
   uploaderNameOverride?: string | null,
 ): AdminMusicDto {
   const uploaderName = uploaderNameOverride !== undefined ? uploaderNameOverride : (row.uploaderName ?? null)
@@ -20,9 +22,9 @@ export function toAdminMusicDto(
     artist: splitArtist(row.artist),
     album: row.album,
     audioStoragePath: row.audioStoragePath,
-    audioUrl: resolveAssetUrl(row.audioStoragePath),
+    audioUrl: safeResolveAssetUrl(settings, row.audioStoragePath) ?? row.audioStoragePath,
     coverStoragePath: row.coverStoragePath,
-    coverUrl: resolveAssetUrl(row.coverStoragePath),
+    coverUrl: safeResolveAssetUrl(settings, row.coverStoragePath) ?? row.coverStoragePath,
     lyric: row.lyric,
     uploaderId: row.uploaderId === null ? null : row.uploaderId.toString(),
     uploaderName,

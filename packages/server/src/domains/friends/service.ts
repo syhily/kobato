@@ -1,7 +1,9 @@
 import type { AdminFriendDto, AdminFriendsListOutput } from '@kobato/api/contracts/admin/friends'
 import type { Friend } from '@kobato/api/floor/catalog/model'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FriendRow } from '@kobato/db/sqlite/types'
+import type { EmailEnv } from '@kobato/server/infra/email/env'
 
 import { isOnSiteOrigin } from '@kobato/api/floor/assets/asset-url'
 import {
@@ -26,7 +28,7 @@ import { hydrateImageRefs } from '@kobato/server/domains/media/query'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getGeneralWebsite } from '@kobato/server/infra/storage/public-url'
+import { siteWebsiteUrl } from '@kobato/server/infra/storage/public-url'
 import { backendFor } from '@kobato/server/infra/storage/registry'
 
 const log = getLogger('friends.service')
@@ -100,10 +102,14 @@ async function assertHomepageAvailable(db: Database, homepage: string, excludeId
   }
 }
 
-export async function upsertAdminFriend(db: Database, input: UpsertFriendInputs): Promise<AdminFriendDto> {
+export async function upsertAdminFriend(
+  db: Database,
+  input: UpsertFriendInputs,
+  settings: BlogSettingsBundle | null,
+): Promise<AdminFriendDto> {
   const description = normaliseNullable(input.description)
   const rssUrl = normaliseNullable(input.rssUrl)
-  const poster = assertUploadedPoster(input.homepage, input.poster)
+  const poster = assertUploadedPoster(input.homepage, input.poster, settings)
 
   if (input.id === undefined) {
     await assertHomepageAvailable(db, input.homepage)
@@ -146,14 +152,14 @@ function invalidPosterError(): DomainError {
   ])
 }
 
-function assertUploadedPoster(homepage: string, poster: string): string {
+function assertUploadedPoster(homepage: string, poster: string, settings: BlogSettingsBundle | null): string {
   const trimmed = poster.trim()
   const expected = friendPosterStoragePath(homepage)
   if (expected === null || friendPosterStoragePathFromUrl(trimmed) !== expected) {
     throw invalidPosterError()
   }
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    if (!isOnSiteOrigin(new URL(trimmed), getGeneralWebsite())) {
+    if (!isOnSiteOrigin(new URL(trimmed), siteWebsiteUrl(settings))) {
       throw invalidPosterError()
     }
   }
@@ -215,11 +221,7 @@ interface ApplyFriendInputs {
   rssUrl?: string
 }
 
-export async function applyFriend(
-  db: Database,
-  input: ApplyFriendInputs,
-  siteIdentity: { website: string },
-): Promise<void> {
+export async function applyFriend(db: Database, input: ApplyFriendInputs, env: EmailEnv): Promise<void> {
   const dup = await findFriendByHomepage(db, input.homepage)
   if (dup !== null) {
     throw new DomainError('CONFLICT', descriptorFor('friends.error.alreadyApplied'), [
@@ -234,7 +236,7 @@ export async function applyFriend(
     rssUrl: normaliseNullable(input.rssUrl),
     visible: false,
   })
-  fireAndForgetNotify(sendNewFriendApplication(row, siteIdentity), log, 'friend application')
+  fireAndForgetNotify(sendNewFriendApplication(row, env), log, 'friend application')
 }
 
 function normaliseNullable(value: string | null | undefined): string | null {

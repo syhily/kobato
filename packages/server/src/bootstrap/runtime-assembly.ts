@@ -105,6 +105,6 @@ function wireDomainIntegrations(
       })
     },
     flipBrandingDrivers,
-    postSwitchBackfill: async (db) => backfillStorageAssetUrls(db),
+    postSwitchBackfill: async (db) => backfillStorageAssetUrls(db, getSettingsReader().bundle()),
   })
 }

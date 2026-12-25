@@ -1,4 +1,5 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { LexicalStateToHtmlOptions } from '@kobato/document/headless'
 
 import {
@@ -7,6 +8,7 @@ import {
   SOLUTION_NODE_TYPE,
   TWO_COLUMN_NODE_TYPE,
 } from '@kobato/api/floor/lexical/node-whitelist'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { resolveFootnotesSectionTitle } from '@kobato/api/floor/settings/presentation'
 import { generateDecoratorNode, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/document/headless'
 import { FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
@@ -32,7 +34,6 @@ import {
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'
 import katex from 'katex'
 
@@ -80,13 +81,13 @@ class KobatoImageProjectionNode extends generateDecoratorNode({
   }
 }
 
-function imageRenderEnv(): KobatoImageRenderEnv {
-  const assets = requireSettingsSection('assets')
+function imageRenderEnv(settings: BlogSettingsBundle): KobatoImageRenderEnv {
+  const assets = requireBlogSettingsSection('assets', settings)
   return {
     assetHost: assets.asset.host,
     urlTemplate: assets.storage.urlTemplate,
     localTransforms: !assets.storage.enabled,
-    siteOrigin: requireSettingsSection('siteIdentity').website,
+    siteOrigin: requireBlogSettingsSection('siteIdentity', settings).website,
   }
 }
 
@@ -102,7 +103,7 @@ function failFast(error: Error): never {
   throw error
 }
 
-function renderOptions(feed: boolean): LexicalStateToHtmlOptions {
+function renderOptions(feed: boolean, settings: BlogSettingsBundle): LexicalStateToHtmlOptions {
   return {
     nodes: PROJECTION_EXTRA_NODES,
     onError: failFast,
@@ -112,13 +113,13 @@ function renderOptions(feed: boolean): LexicalStateToHtmlOptions {
         return feed ? true : undefined
       }
       if (kind === IMAGE_RENDER_ENV_META_KIND) {
-        return imageRenderEnv()
+        return imageRenderEnv(settings)
       }
       return undefined
     },
     resolveExportPolicy: (key) => {
       if (key === 'footnotes-section-title') {
-        return resolveFootnotesSectionTitle(requireSettingsSection('content'))
+        return resolveFootnotesSectionTitle(requireBlogSettingsSection('content', settings))
       }
       return undefined
     },
@@ -130,13 +131,22 @@ export function computeBodyText(state: LexicalEditorState): string {
   return lexicalStateToPlainText(renderable, { nodes: PROJECTION_EXTRA_NODES, onError: failFast })
 }
 
-export async function computeBodyProjections(state: LexicalEditorState): Promise<BodyProjections> {
+export async function computeBodyProjections(
+  state: LexicalEditorState,
+  settings: BlogSettingsBundle | null,
+): Promise<BodyProjections> {
+  if (settings?.siteIdentity == null || settings.assets == null || settings.content == null) {
+    requireBlogSettingsSection('siteIdentity', settings)
+    requireBlogSettingsSection('assets', settings)
+    requireBlogSettingsSection('content', settings)
+    throw new Error('unreachable')
+  }
+
   const renderable = toProjectionState(state, { feed: false, renderableHostCardTypes: RENDERABLE_HOST_CARD_TYPES })
   const feedState = toProjectionState(state, { feed: true, renderableHostCardTypes: RENDERABLE_HOST_CARD_TYPES })
-
   const bodyText = lexicalStateToPlainText(renderable, { nodes: PROJECTION_EXTRA_NODES, onError: failFast })
-  const bodyHtml = await lexicalStateToHtml(renderable, renderOptions(false))
-  const bodyHtmlFeed = await lexicalStateToHtml(feedState, renderOptions(true))
+  const bodyHtml = await lexicalStateToHtml(renderable, renderOptions(false, settings))
+  const bodyHtmlFeed = await lexicalStateToHtml(feedState, renderOptions(true, settings))
 
   return { bodyHtml, bodyText, bodyHtmlFeed }
 }

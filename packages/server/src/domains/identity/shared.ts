@@ -46,5 +46,5 @@ export function authFlowSuccess(messageKey: UiMessageId, params?: ErrorMessagePa
 
 export function isMailLoginReady(settings: BlogSettingsBundle | null | undefined): boolean {
   const mail = settings?.mail?.mail
-  return mail !== undefined && checkMailReady(mail).ready
+  return mail !== undefined && checkMailReady(mail, { locale: settings?.siteIdentity?.locale }).ready
 }

@@ -2,6 +2,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { setDnsLookupOverride } from '@kobato/server/infra/safe-fetch'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'
@@ -26,11 +27,14 @@ async function makeCoverBuffer(): Promise<Buffer> {
 describe('services/images/og — drawOpenGraph', () => {
   it('returns a valid PNG buffer for a typical post', { timeout: 30_000 }, async () => {
     const cover = await makeCoverBuffer()
-    const output = await drawOpenGraph({
-      title: '测试文章',
-      summary: 'summary text',
-      cover: `data:image/png;base64,${cover.toString('base64')}`,
-    })
+    const output = await drawOpenGraph(
+      {
+        title: '测试文章',
+        summary: 'summary text',
+        cover: `data:image/png;base64,${cover.toString('base64')}`,
+      },
+      requireBlogSettingsBundle(),
+    )
 
     expect(Buffer.isBuffer(output)).toBe(true)
     expect(output[0]).toBe(0x89)
@@ -39,11 +43,14 @@ describe('services/images/og — drawOpenGraph', () => {
 
   it('encoded PNG decodes to the configured OG dimensions', { timeout: 30_000 }, async () => {
     const cover = await makeCoverBuffer()
-    const output = await drawOpenGraph({
-      title: 'T',
-      summary: 'S',
-      cover: `data:image/png;base64,${cover.toString('base64')}`,
-    })
+    const output = await drawOpenGraph(
+      {
+        title: 'T',
+        summary: 'S',
+        cover: `data:image/png;base64,${cover.toString('base64')}`,
+      },
+      requireBlogSettingsBundle(),
+    )
     const meta = await sharp(output).metadata()
     expect(meta.width).toBeGreaterThan(0)
     expect(meta.height).toBeGreaterThan(0)
@@ -61,11 +68,14 @@ describe('services/images/og — drawOpenGraph', () => {
       )
       vi.stubGlobal('fetch', fetchMock)
       try {
-        const output = await drawOpenGraph({
-          title: 'remote cover',
-          summary: 'summary',
-          cover: 'https://cdn.example.com/cover.png',
-        })
+        const output = await drawOpenGraph(
+          {
+            title: 'remote cover',
+            summary: 'summary',
+            cover: 'https://cdn.example.com/cover.png',
+          },
+          requireBlogSettingsBundle(),
+        )
         expect(Buffer.isBuffer(output)).toBe(true)
         expect(fetchMock).toHaveBeenCalledTimes(1)
         expect(fetchMock.mock.calls[0]?.[0]).toBe('https://cdn.example.com/cover.png')
@@ -76,9 +86,9 @@ describe('services/images/og — drawOpenGraph', () => {
   )
 
   it('refuses a cover that is neither a site-owned path nor http(s)', { timeout: 30_000 }, async () => {
-    await expect(drawOpenGraph({ title: 't', summary: 's', cover: 'file:///etc/passwd' })).rejects.toThrow(
-      /OG cover is not/,
-    )
+    await expect(
+      drawOpenGraph({ title: 't', summary: 's', cover: 'file:///etc/passwd' }, requireBlogSettingsBundle()),
+    ).rejects.toThrow(/OG cover is not/)
   })
 
   it('renders from the pinned settings snapshot (title + SEO dimensions)', { timeout: 30_000 }, async () => {
@@ -113,11 +123,14 @@ describe('services/images/og — drawOpenGraph', () => {
   it('trims summaries longer than 80 chars without crashing', { timeout: 30_000 }, async () => {
     const cover = await makeCoverBuffer()
     const longSummary = 'a'.repeat(500)
-    const output = await drawOpenGraph({
-      title: 'long',
-      summary: longSummary,
-      cover: `data:image/png;base64,${cover.toString('base64')}`,
-    })
+    const output = await drawOpenGraph(
+      {
+        title: 'long',
+        summary: longSummary,
+        cover: `data:image/png;base64,${cover.toString('base64')}`,
+      },
+      requireBlogSettingsBundle(),
+    )
     expect(output.byteLength).toBeGreaterThan(0)
   })
 })

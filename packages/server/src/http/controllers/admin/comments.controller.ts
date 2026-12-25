@@ -1,6 +1,3 @@
-import type { HandlerContext } from '@kobato/server/http/request-context'
-
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
 import {
@@ -19,12 +16,13 @@ import {
 import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/engagement/comments/projection'
 import { loadCommentMarkdown } from '@kobato/server/domains/engagement/comments/public-query'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 const impl = implementForAccess(adminCommentsContract, 'admin')
 
 const approve = impl.approve.handler(async ({ input, context }) => {
-  await approveComment(context.db, idFromString(input.commentId), siteIdentityOf(context))
+  await approveComment(context.db, idFromString(input.commentId), requireEmailEnv(context.settings))
 })
 
 const deleteOne = impl.delete.handler(async ({ input, context }) => {
@@ -119,7 +117,3 @@ export const adminCommentsRouter = impl.router({
   probeAvatarMirrors: probeAvatarMirrorsProc,
   getRaw,
 })
-
-function siteIdentityOf(context: HandlerContext) {
-  return requireBlogSettingsSection('siteIdentity', context.settings)
-}

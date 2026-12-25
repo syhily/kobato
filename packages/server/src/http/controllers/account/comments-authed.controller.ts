@@ -1,5 +1,4 @@
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { countMyComments, listMyCommentEntities } from '@kobato/db/sqlite/operations/engagement/comment-account'
@@ -13,6 +12,7 @@ import {
 import { asCommentItemWire } from '@kobato/server/domains/engagement/comments/projection'
 import { actorOf } from '@kobato/server/domains/identity/types'
 import { implementForAccess } from '@kobato/server/http/orpc-base'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 
 const impl = implementForAccess(commentsAuthedContract, 'authenticated')
 
@@ -48,13 +48,12 @@ const resolveEntity = impl.resolveEntity.handler(async ({ input, context }) => {
 })
 
 const updateOwn = impl.updateOwn.handler(async ({ input, context }) => {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity', context.settings)
   const updated = await editOwnComment(
     context.db,
     idFromString(input.commentId),
     input.body,
     actorOf(context.viewer),
-    siteIdentity,
+    requireEmailEnv(context.settings),
   )
   recordAuditEventFromContext(context, {
     action: 'comment_own_updated',

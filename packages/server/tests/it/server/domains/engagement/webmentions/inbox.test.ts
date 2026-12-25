@@ -1,4 +1,3 @@
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
@@ -15,7 +14,6 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const sendNewWebmention = vi
   .spyOn(await import('@kobato/server/domains/engagement/webmentions/email'), 'sendNewWebmention')
   .mockImplementation(async () => ({ ok: true }))
@@ -177,11 +175,7 @@ describe('integration / webmention inbox worker', () => {
     mockFetch.enqueue(SOURCE, () => {
       throw new Error('simulated timeout')
     })
-    await processWebmentionInboxRow(
-      db,
-      row,
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
-    )
+    await processWebmentionInboxRow(db, row, getBlogSettingsBundleSync())
     const awaited1 = await listWebmentionInbox(db)
     row = awaited1[0]
     expect(row.attempts).toBe(2)
@@ -189,11 +183,7 @@ describe('integration / webmention inbox worker', () => {
     mockFetch.enqueue(SOURCE, () => {
       throw new Error('simulated timeout')
     })
-    await processWebmentionInboxRow(
-      db,
-      row,
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
-    )
+    await processWebmentionInboxRow(db, row, getBlogSettingsBundleSync())
     expect(await listWebmentionInbox(db)).toHaveLength(0)
     const mentions = await db.select().from(webmention)
     expect(mentions).toHaveLength(1)

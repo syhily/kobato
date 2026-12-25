@@ -1,9 +1,9 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { listSitemapEntityRows } from '@kobato/db/sqlite/operations/content/entity-meta'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 function escapeXml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -12,7 +12,7 @@ function escapeXml(s: string): string {
 export async function buildSitemapXml(db: Database, settings: BlogSettingsBundle | null): Promise<string> {
   const [posts, pages] = await Promise.all([listSitemapEntityRows(db, 'post'), listSitemapEntityRows(db, 'page')])
 
-  const website = requireSettingsSection('siteIdentity', settings).website
+  const website = requireBlogSettingsSection('siteIdentity', settings).website
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

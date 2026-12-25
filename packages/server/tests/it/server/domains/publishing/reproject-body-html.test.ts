@@ -2,6 +2,7 @@ import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { reprojectBodyHtmlBatch } from '@kobato/server/domains/publishing/reproject-body-html'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
@@ -32,7 +33,7 @@ beforeEach(async () => {
 describe('content/services/reproject-body-html', () => {
   it('rewrites drifted projection columns and leaves current rows untouched', async () => {
     const staleId = await seedRevision({ bodyHtml: '<p>stale</p>' })
-    const projections = await computeBodyProjections(lexicalEditorStateSchema.parse(BODY))
+    const projections = await computeBodyProjections(lexicalEditorStateSchema.parse(BODY), requireBlogSettingsBundle())
     const currentId = await seedRevision({
       ownerId: 2,
       bodyHtml: projections.bodyHtml,
@@ -41,7 +42,7 @@ describe('content/services/reproject-body-html', () => {
     })
     const before = contentRow(currentId)
 
-    const result = await reprojectBodyHtmlBatch(db)
+    const result = await reprojectBodyHtmlBatch(db, requireBlogSettingsBundle())
 
     expect(result).toEqual({ processed: 2, failed: 0, rewritten: 1, total: 2, nextOffset: null })
     const stale = contentRow(staleId)
@@ -56,7 +57,7 @@ describe('content/services/reproject-body-html', () => {
   it('counts rows whose body is not a Lexical state as failed and leaves them untouched', async () => {
     const id = await seedRevision({ body: UNREADABLE_BODY })
 
-    const result = await reprojectBodyHtmlBatch(db)
+    const result = await reprojectBodyHtmlBatch(db, requireBlogSettingsBundle())
 
     expect(result).toEqual({ processed: 0, failed: 1, rewritten: 0, total: 1, nextOffset: null })
     expect(contentRow(id).body).toEqual(UNREADABLE_BODY)
@@ -68,13 +69,16 @@ describe('content/services/reproject-body-html', () => {
     await seedRevision({ ownerId: 2 })
     await seedRevision({ ownerId: 3 })
 
-    const first = await reprojectBodyHtmlBatch(db, { batchSize: 2 })
+    const first = await reprojectBodyHtmlBatch(db, requireBlogSettingsBundle(), { batchSize: 2 })
     expect(first).toEqual({ processed: 2, failed: 0, rewritten: 2, total: 3, nextOffset: 2 })
 
-    const second = await reprojectBodyHtmlBatch(db, { offset: first.nextOffset!, batchSize: 2 })
+    const second = await reprojectBodyHtmlBatch(db, requireBlogSettingsBundle(), {
+      offset: first.nextOffset!,
+      batchSize: 2,
+    })
     expect(second).toEqual({ processed: 1, failed: 0, rewritten: 1, total: 3, nextOffset: null })
 
-    const again = await reprojectBodyHtmlBatch(db)
+    const again = await reprojectBodyHtmlBatch(db, requireBlogSettingsBundle())
     expect(again).toEqual({ processed: 3, failed: 0, rewritten: 0, total: 3, nextOffset: null })
   })
 })

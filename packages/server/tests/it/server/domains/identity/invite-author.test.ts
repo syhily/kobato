@@ -1,7 +1,9 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { SmtpCapture } from '@kobato/server/tests/utils/smtp-capture'
@@ -90,6 +92,7 @@ describe('integration / inviteAuthorWithRollback', () => {
       'jane@example.com',
       'https://blog.example.com',
       'Admin',
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(result.success).toBe(true)
@@ -112,7 +115,14 @@ describe('integration / inviteAuthorWithRollback', () => {
     invalidateMailTransportCache()
 
     await expect(
-      inviteAuthorWithRollback(db, 'Jane Author', 'jane@example.com', 'https://blog.example.com', 'Admin'),
+      inviteAuthorWithRollback(
+        db,
+        'Jane Author',
+        'jane@example.com',
+        'https://blog.example.com',
+        'Admin',
+        requireEmailEnv(requireBlogSettingsBundle()),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.mailFailedRolledBack' } })
 
     const row = await findUserRow('jane@example.com')
@@ -122,7 +132,14 @@ describe('integration / inviteAuthorWithRollback', () => {
   })
 
   it('rolls back the token if the user insert hits a unique-constraint error', async () => {
-    await inviteAuthorWithRollback(db, 'First Author', 'dup@example.com', 'https://blog.example.com', 'Admin')
+    await inviteAuthorWithRollback(
+      db,
+      'First Author',
+      'dup@example.com',
+      'https://blog.example.com',
+      'Admin',
+      requireEmailEnv(requireBlogSettingsBundle()),
+    )
     await capture.nextMessage(5_000)
 
     const existing = await findUserRow('dup@example.com')
@@ -130,7 +147,14 @@ describe('integration / inviteAuthorWithRollback', () => {
     const tokensBefore = await countSetupTokensFor(existing.id)
 
     await expect(
-      inviteAuthorWithRollback(db, 'Second Author', 'dup@example.com', 'https://blog.example.com', 'Admin'),
+      inviteAuthorWithRollback(
+        db,
+        'Second Author',
+        'dup@example.com',
+        'https://blog.example.com',
+        'Admin',
+        requireEmailEnv(requireBlogSettingsBundle()),
+      ),
     ).rejects.toMatchObject({ descriptor: { messageKey: 'users.error.emailTaken' } })
 
     const row = await findUserRow('dup@example.com')
@@ -150,7 +174,14 @@ describe('integration / inviteAuthorWithRollback', () => {
 
     try {
       await expect(
-        inviteAuthorWithRollback(db, 'Ghost Author', 'ghost@example.com', 'https://blog.example.com', 'Admin'),
+        inviteAuthorWithRollback(
+          db,
+          'Ghost Author',
+          'ghost@example.com',
+          'https://blog.example.com',
+          'Admin',
+          requireEmailEnv(requireBlogSettingsBundle()),
+        ),
       ).rejects.toThrow()
 
       const row = await findUserRow('ghost@example.com')

@@ -29,6 +29,7 @@ import {
 } from '@kobato/server/domains/identity/users-admin'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/service'
 import { implementForAccess, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { tryInviteByEmailRateLimit, tryInviteRateLimit } from '@kobato/server/infra/rate-limit'
@@ -129,6 +130,7 @@ const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
       input.email,
       origin,
       inviterName,
+      requireEmailEnv(context.settings),
       context.viewer.email,
     )
   } catch (err) {
@@ -161,6 +163,7 @@ const sendPasswordReset = impl.sendPasswordReset.handler(async ({ input, context
     context.db,
     input.email,
     resolveSiteOrigin(context.request, context.settings),
+    requireEmailEnv(context.settings),
   )
 
   recordAuditEventFromContext(context, {

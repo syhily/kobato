@@ -1,6 +1,5 @@
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ImageUploadRejection } from '@kobato/server/domains/media/images/upload'
 import type { AuthedHandlerContext } from '@kobato/server/http/request-context'
@@ -11,6 +10,7 @@ import { CANVAS_FONT_MAX_BYTES, FONT_MAX_BYTES } from '@kobato/api/contracts/adm
 import { MAXMIND_MAX_BYTES } from '@kobato/api/contracts/admin/geoip'
 import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { formatBytes } from '@kobato/api/floor/settings/format'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import { assertBrandingSlot } from '@kobato/server/domains/media/branding/storage'
 import { checkImageUpload } from '@kobato/server/domains/media/images/upload'
@@ -22,7 +22,6 @@ import {
 import { implementForAccess, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { assertUploadRoleAllowed } from '@kobato/server/http/staged-upload-claim'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 const impl = implementForAccess(
   {
@@ -49,17 +48,17 @@ function overLimit(
   return { code: 'PAYLOAD_TOO_LARGE', descriptor: descriptorFor(messageKey, params) }
 }
 
-function createRejection(input: AdminUploadCreateInput, locale: AppLocale): ImageUploadRejection | null {
+function createRejection(input: AdminUploadCreateInput, context: AuthedHandlerContext): ImageUploadRejection | null {
   switch (input.kind) {
     case 'image':
       return checkImageUpload(
         { type: input.file.contentType, size: input.file.byteLength },
-        requireSettingsSection('assets').upload.maxBytes,
-        locale,
+        requireBlogSettingsSection('assets', context.settings).upload.maxBytes,
+        context.localization.locale,
       )
     case 'font':
       return overLimit(input.file.byteLength, FONT_MAX_BYTES, 'fonts.error.packageTooLarge', {
-        max: formatBytes(FONT_MAX_BYTES, { locale }),
+        max: formatBytes(FONT_MAX_BYTES, { locale: context.localization.locale }),
       })
     case 'canvasFont':
       return overLimit(input.file.byteLength, CANVAS_FONT_MAX_BYTES, 'common.error.uploadTooLarge')
@@ -77,7 +76,7 @@ const create = createImpl.create.handler(async ({ input, context }) => {
   if (input.kind === 'branding') {
     assertBrandingSlot(input.slot)
   }
-  const rejection = createRejection(input, context.localization.locale)
+  const rejection = createRejection(input, context)
   if (rejection !== null) {
     throw new DomainError(rejection.code, rejection.descriptor)
   }

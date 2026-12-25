@@ -3,6 +3,7 @@ import {
   computeBodyProjections,
   computeCommentContentProjection,
 } from '@kobato/server/infra/lexical/lexical-projection'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { lexicalBodyWith, lexicalHeading, lexicalImage, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
@@ -75,7 +76,7 @@ const FOOTNOTE_STATE = parse(
 
 describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
   it('renders headings with ids, math/code artifacts, and images', async () => {
-    const { bodyHtml } = await computeBodyProjections(RICH_STATE)
+    const { bodyHtml } = await computeBodyProjections(RICH_STATE, requireBlogSettingsBundle())
 
     expect(bodyHtml).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2>')
     expect(bodyHtml).toContain('<p>Hello &lt;world&gt; &amp; 你好</p>')
@@ -97,6 +98,7 @@ describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
           lexicalHeading('h3', 'Type-Safe APIs'),
         ]),
       ),
+      requireBlogSettingsBundle(),
     )
 
     expect(bodyHtml).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2><h2 id="ni-hao-shi-jie-1">你好 世界</h2>')
@@ -116,7 +118,7 @@ describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
         }),
       ]),
     )
-    const { bodyHtml, bodyHtmlFeed } = await computeBodyProjections(state)
+    const { bodyHtml, bodyHtmlFeed } = await computeBodyProjections(state, requireBlogSettingsBundle())
 
     expect(bodyHtml).toContain('<figure class="block max-w-full mr-auto ml-0 w-fit" data-layout="left">')
     expect(bodyHtml).toContain('data-thumbhash="th-abcd"')
@@ -129,7 +131,7 @@ describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
   })
 
   it('renders the R10 host cards as real HTML (no substitution)', async () => {
-    const { bodyHtml } = await computeBodyProjections(RICH_STATE)
+    const { bodyHtml } = await computeBodyProjections(RICH_STATE, requireBlogSettingsBundle())
 
     expect(bodyHtml).toContain('solution-begin')
     expect(bodyHtml).toContain('解：')
@@ -147,7 +149,7 @@ describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
   })
 
   it('renders the footnotes section with the settings-owned title and the Lexical anchor contract', async () => {
-    const { bodyHtml } = await computeBodyProjections(FOOTNOTE_STATE)
+    const { bodyHtml } = await computeBodyProjections(FOOTNOTE_STATE, requireBlogSettingsBundle())
     expect(bodyHtml).toContain('<h3 id="footnotes-section-heading">尾声礼记</h3>')
     expect(bodyHtml).toContain('href="#user-content-fn-1"')
     expect(bodyHtml).toContain('<li id="user-content-fn-1">')
@@ -157,7 +159,7 @@ describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
 
 describe('infra/lexical/lexical-projection — feed variant (rssMode parity)', () => {
   it('degrades math to escaped TeX and code to a plain pre/code', async () => {
-    const { bodyHtmlFeed } = await computeBodyProjections(RICH_STATE)
+    const { bodyHtmlFeed } = await computeBodyProjections(RICH_STATE, requireBlogSettingsBundle())
 
     expect(bodyHtmlFeed).toContain('<pre><code>E=mc^2</code></pre>')
     expect(bodyHtmlFeed).not.toContain('inkling-math-card')
@@ -169,7 +171,7 @@ describe('infra/lexical/lexical-projection — feed variant (rssMode parity)', (
   })
 
   it('renders the host-card feed shapes (solution unwrap, two-column flatten, music figure)', async () => {
-    const { bodyHtmlFeed } = await computeBodyProjections(RICH_STATE)
+    const { bodyHtmlFeed } = await computeBodyProjections(RICH_STATE, requireBlogSettingsBundle())
 
     expect(bodyHtmlFeed).toContain('<p>答案 <strong>42</strong></p>')
     expect(bodyHtmlFeed).not.toContain('solution-begin')
@@ -182,20 +184,20 @@ describe('infra/lexical/lexical-projection — feed variant (rssMode parity)', (
 
   it('renders the music-player placeholder paragraph when the meta snapshot is absent', async () => {
     const state = parse(lexicalBodyWith([{ type: 'music-player', version: 1, playerId: 'p1' }]))
-    const { bodyHtml, bodyHtmlFeed } = await computeBodyProjections(state)
+    const { bodyHtml, bodyHtmlFeed } = await computeBodyProjections(state, requireBlogSettingsBundle())
     expect(bodyHtmlFeed).toContain('<p>🎵 此文章包含音乐播放器，请访问原文收听。</p>')
     expect(bodyHtml).toContain('<div class="aplayer" data-id="p1"></div>')
   })
 
   it('keeps the footnotes section intact in the feed variant', async () => {
-    const { bodyHtmlFeed } = await computeBodyProjections(FOOTNOTE_STATE)
+    const { bodyHtmlFeed } = await computeBodyProjections(FOOTNOTE_STATE, requireBlogSettingsBundle())
     expect(bodyHtmlFeed).toContain('<h3 id="footnotes-section-heading">尾声礼记</h3>')
   })
 })
 
 describe('infra/lexical/lexical-projection — plain text', () => {
   it('extracts the search corpus without a DOM, host-card content included', async () => {
-    const { bodyText } = await computeBodyProjections(RICH_STATE)
+    const { bodyText } = await computeBodyProjections(RICH_STATE, requireBlogSettingsBundle())
     expect(bodyText).toBe(
       '你好 世界\n\nHello <world> & 你好\n\nE=mc^2\n\ninline \n\nconst a = 1 < 2\n\ncover\n\nSong\nArtist\n\n左栏\n右栏\n\n答案 42\n\nafter cards',
     )

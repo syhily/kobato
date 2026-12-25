@@ -90,7 +90,10 @@ function bundleWithStorage(storage: Partial<AssetsSection['storage']>): BlogSett
   }
 }
 
-function wireTestHooks(postSwitchBackfill: (hookDb: Database) => Promise<unknown> = backfillStorageAssetUrls): void {
+function wireTestHooks(
+  postSwitchBackfill: (hookDb: Database) => Promise<unknown> = (hookDb) =>
+    backfillStorageAssetUrls(hookDb, getBlogSettingsBundleSync()),
+): void {
   wireS3Migration({
     persistFlippedStorage: async (hookDb, storage) => {
       const current = getBlogSettingsBundleSync()?.assets

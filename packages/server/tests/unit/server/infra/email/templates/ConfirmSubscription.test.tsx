@@ -1,13 +1,17 @@
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { render } from '@kobato/server/infra/email/render'
 import ConfirmSubscription from '@kobato/server/infra/email/templates/ConfirmSubscription'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 
+const SITE = requireBlogSettingsSection('siteIdentity', TEST_BLOG_SETTINGS_BUNDLE)
 function renderTemplate(props: { fromName?: string; confirmLink?: string; expiresHours?: number } = {}): string {
   return render(
     createElement(ConfirmSubscription, {
       t: createServerTranslator('zh-CN'),
+      site: SITE,
       receiver: 'reader@example.com',
       fromName: props.fromName ?? '且听书吟',
       confirmLink: props.confirmLink ?? 'https://example.com/newsletter/confirm?token=abc123',

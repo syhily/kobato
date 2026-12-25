@@ -1,3 +1,4 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { Link, Text } from '@kobato/server/infra/email/render'
@@ -5,14 +6,20 @@ import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLa
 
 interface Props {
   t: ServerTranslator
+  site: SiteIdentitySettings
   receiver: string
   link: string
   expiresMinutes: number
 }
 
-export function SignInLink({ t, receiver, link, expiresMinutes }: Props) {
+export function SignInLink({ t, site, receiver, link, expiresMinutes }: Props) {
   return (
-    <EmailLayout t={t} receiver={receiver} preview={t.format('email.signInLink.preview', { expiresMinutes })}>
+    <EmailLayout
+      t={t}
+      site={site}
+      receiver={receiver}
+      preview={t.format('email.signInLink.preview', { expiresMinutes })}
+    >
       <Text emailRule="title" dark="text-primary">
         {t.format('email.signInLink.title')}
       </Text>

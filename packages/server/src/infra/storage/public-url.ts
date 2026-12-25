@@ -1,19 +1,9 @@
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+
 import { isOnSiteOrigin, parseAssetUrlPath, type ParsedAssetUrl } from '@kobato/api/floor/assets/asset-url'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
-export function getPublicBaseUrl(): string | null {
-  const assets = requireSettingsSection('assets')
-  const host = assets.asset.host.trim()
-  if (host === '') {
-    return null
-  }
-  return `${assets.asset.scheme}://${trimTrailingSlash(host)}`
-}
-
-export function getGeneralWebsite(): string {
-  return trimTrailingSlash(requireSettingsSection('siteIdentity').website)
-}
+export type AssetUrlSettings = Pick<BlogSettingsBundle, 'assets' | 'siteIdentity'>
 
 function trimTrailingSlash(value: string): string {
   return value.endsWith('/') ? value.slice(0, -1) : value
@@ -31,13 +21,40 @@ function appendVersion(url: string, version: number | undefined): string {
   return `${url}${sep}v=${version}`
 }
 
-interface ResolveAssetUrlOptions {
+export function publicBaseUrl(settings: AssetUrlSettings | null | undefined): string | null {
+  if (settings == null) {
+    return null
+  }
+  const assets = settings.assets
+  if (assets == null || settings.siteIdentity == null) {
+    return null
+  }
+  const host = assets.asset.host.trim()
+  if (host === '') {
+    return null
+  }
+  return `${assets.asset.scheme}://${trimTrailingSlash(host)}`
+}
+
+export function siteWebsiteUrl(settings: Pick<AssetUrlSettings, 'siteIdentity'> | null | undefined): string {
+  if (settings?.siteIdentity == null) {
+    return ''
+  }
+  return trimTrailingSlash(settings.siteIdentity.website)
+}
+
+export interface ResolveAssetUrlOptions {
   route?: string
   stripPrefix?: string
 }
 
-export function resolveAssetUrl(storagePath: string, updatedAtMs?: number, options?: ResolveAssetUrlOptions): string {
-  const website = getGeneralWebsite()
+export function resolveAssetUrl(
+  settings: AssetUrlSettings | null | undefined,
+  storagePath: string,
+  updatedAtMs?: number,
+  options?: ResolveAssetUrlOptions,
+): string {
+  const website = siteWebsiteUrl(settings)
   if (website === '') {
     throw new DomainError('SERVICE_UNAVAILABLE', descriptorFor('storage.error.siteUrlMissing'))
   }
@@ -49,9 +66,13 @@ export function resolveAssetUrl(storagePath: string, updatedAtMs?: number, optio
   return appendVersion(`${website}${route}${key}`, updatedAtMs)
 }
 
-export function safeResolveAssetUrl(storagePath: string, updatedAtMs?: number): string | null {
+export function safeResolveAssetUrl(
+  settings: AssetUrlSettings | null | undefined,
+  storagePath: string,
+  updatedAtMs?: number,
+): string | null {
   try {
-    return resolveAssetUrl(storagePath, updatedAtMs)
+    return resolveAssetUrl(settings, storagePath, updatedAtMs)
   } catch (error) {
     if (error instanceof DomainError) {
       return null

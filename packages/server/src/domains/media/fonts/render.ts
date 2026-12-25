@@ -1,5 +1,5 @@
 import type { ResolvedFont, ResolvedFonts } from '@kobato/api/floor/assets/fonts'
-import type { FontsSettings } from '@kobato/api/floor/settings/types'
+import type { BlogSettingsBundle, FontsSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { findFontRowsByIds } from '@kobato/db/sqlite/operations/system/font'
@@ -19,6 +19,7 @@ export async function resolveFontsForRender(
   db: Database,
   settings: FontsSettings,
   wantsPostFonts: boolean,
+  bundle: BlogSettingsBundle | null = null,
 ): Promise<ResolvedFonts> {
   const globalIds = settings.global
   const postIds = wantsPostFonts ? settings.post : []
@@ -37,7 +38,7 @@ export async function resolveFontsForRender(
     resolveSlotOrder(ids, byId).map((row) => {
       let href: string
       try {
-        href = resolveAssetUrl(row.cssKey, etagToTimestamp(row.etag), {
+        href = resolveAssetUrl(bundle, row.cssKey, etagToTimestamp(row.etag), {
           route: '/fonts/embedded/',
           stripPrefix: 'fonts/',
         })

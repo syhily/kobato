@@ -1,5 +1,6 @@
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { image } from '@kobato/db/sqlite/schema/media'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { resetStorageBackends, setStorageBackend } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -165,12 +166,16 @@ describe('friends/service — listFriendsForAdmin', () => {
 describe('friends/service — upsertAdminFriend (create)', () => {
   it('creates a new friend and returns the DTO', async () => {
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
-    const dto = await upsertAdminFriend(db, {
-      website: 'New',
-      homepage: 'https://new.com',
-      poster: posterFor('https://new.com'),
-      visible: true,
-    })
+    const dto = await upsertAdminFriend(
+      db,
+      {
+        website: 'New',
+        homepage: 'https://new.com',
+        poster: posterFor('https://new.com'),
+        visible: true,
+      },
+      requireBlogSettingsBundle(),
+    )
     expect(dto.id).toBeTruthy()
     expect(dto.website).toBe('New')
   })
@@ -178,47 +183,61 @@ describe('friends/service — upsertAdminFriend (create)', () => {
     await seedFriend({ homepage: 'https://dup.com' })
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
-      upsertAdminFriend(db, {
-        website: 'Dup',
-        homepage: 'https://dup.com',
-        poster: posterFor('https://dup.com'),
-        visible: true,
-      }),
+      upsertAdminFriend(
+        db,
+        {
+          website: 'Dup',
+          homepage: 'https://dup.com',
+          poster: posterFor('https://dup.com'),
+          visible: true,
+        },
+        requireBlogSettingsBundle(),
+      ),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
   })
   it('trims empty description to null', async () => {
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
-    const dto = await upsertAdminFriend(db, {
-      website: 'X',
-      description: '   ',
-      homepage: 'https://x.com',
-      poster: posterFor('https://x.com'),
-      visible: true,
-    })
+    const dto = await upsertAdminFriend(
+      db,
+      {
+        website: 'X',
+        description: '   ',
+        homepage: 'https://x.com',
+        poster: posterFor('https://x.com'),
+        visible: true,
+      },
+      requireBlogSettingsBundle(),
+    )
     expect(dto.description).toBeNull()
   })
 
   it('rejects custom remote posters and posters for another host', async () => {
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     const base = { website: 'X', homepage: 'https://x.com', visible: true }
-    await expect(upsertAdminFriend(db, { ...base, poster: 'https://x.com/custom.jpg' })).rejects.toMatchObject({
+    await expect(
+      upsertAdminFriend(db, { ...base, poster: 'https://x.com/custom.jpg' }, requireBlogSettingsBundle()),
+    ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       descriptor: { messageKey: 'friends.error.posterUploadRequired' },
     })
     await expect(
-      upsertAdminFriend(db, { ...base, poster: '/storage/images/links/other.com.jpg' }),
+      upsertAdminFriend(db, { ...base, poster: '/storage/images/links/other.com.jpg' }, requireBlogSettingsBundle()),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
   })
 
   it('rejects an off-site absolute URL even when its path matches', async () => {
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
-      upsertAdminFriend(db, {
-        website: 'X',
-        homepage: 'https://x.com',
-        poster: 'https://attacker.invalid/storage/images/links/x.com.jpg',
-        visible: true,
-      }),
+      upsertAdminFriend(
+        db,
+        {
+          website: 'X',
+          homepage: 'https://x.com',
+          poster: 'https://attacker.invalid/storage/images/links/x.com.jpg',
+          visible: true,
+        },
+        requireBlogSettingsBundle(),
+      ),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
   })
 })
@@ -227,25 +246,33 @@ describe('friends/service — upsertAdminFriend (update)', () => {
   it('updates an existing friend by id', async () => {
     const id = await seedFriend({ website: 'Old', homepage: 'https://updated.com' })
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
-    const dto = await upsertAdminFriend(db, {
-      id,
-      website: 'Updated',
-      homepage: 'https://updated.com',
-      poster: posterFor('https://updated.com'),
-      visible: true,
-    })
+    const dto = await upsertAdminFriend(
+      db,
+      {
+        id,
+        website: 'Updated',
+        homepage: 'https://updated.com',
+        poster: posterFor('https://updated.com'),
+        visible: true,
+      },
+      requireBlogSettingsBundle(),
+    )
     expect(dto.website).toBe('Updated')
   })
   it('throws NOT_FOUND when the id does not exist', async () => {
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
-      upsertAdminFriend(db, {
-        id: 9999,
-        website: 'X',
-        homepage: 'https://x.com',
-        poster: posterFor('https://x.com'),
-        visible: true,
-      }),
+      upsertAdminFriend(
+        db,
+        {
+          id: 9999,
+          website: 'X',
+          homepage: 'https://x.com',
+          poster: posterFor('https://x.com'),
+          visible: true,
+        },
+        requireBlogSettingsBundle(),
+      ),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
   it('rejects a homepage collision with a DIFFERENT row', async () => {
@@ -253,25 +280,33 @@ describe('friends/service — upsertAdminFriend (update)', () => {
     await seedFriend({ homepage: 'https://other.com' })
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
     await expect(
-      upsertAdminFriend(db, {
-        id,
-        website: 'X',
-        homepage: 'https://other.com',
-        poster: posterFor('https://other.com'),
-        visible: true,
-      }),
+      upsertAdminFriend(
+        db,
+        {
+          id,
+          website: 'X',
+          homepage: 'https://other.com',
+          poster: posterFor('https://other.com'),
+          visible: true,
+        },
+        requireBlogSettingsBundle(),
+      ),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
   })
   it('allows keeping the same homepage on the same row', async () => {
     const id = await seedFriend({ homepage: 'https://same.com' })
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
-    const dto = await upsertAdminFriend(db, {
-      id,
-      website: 'Renamed',
-      homepage: 'https://same.com',
-      poster: posterFor('https://same.com'),
-      visible: true,
-    })
+    const dto = await upsertAdminFriend(
+      db,
+      {
+        id,
+        website: 'Renamed',
+        homepage: 'https://same.com',
+        poster: posterFor('https://same.com'),
+        visible: true,
+      },
+      requireBlogSettingsBundle(),
+    )
     expect(dto.website).toBe('Renamed')
   })
 
@@ -285,13 +320,17 @@ describe('friends/service — upsertAdminFriend (update)', () => {
     })
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
 
-    const dto = await upsertAdminFriend(db, {
-      id,
-      website: 'Moved',
-      homepage,
-      poster: `${posterFor(homepage)}?v=123`,
-      visible: true,
-    })
+    const dto = await upsertAdminFriend(
+      db,
+      {
+        id,
+        website: 'Moved',
+        homepage,
+        poster: `${posterFor(homepage)}?v=123`,
+        visible: true,
+      },
+      requireBlogSettingsBundle(),
+    )
 
     expect(dto.poster).toBe('/storage/images/links/new.example.com.jpg?v=123')
     expect(mem.store.has('images/links/old.example.com.jpg')).toBe(false)
@@ -309,13 +348,17 @@ describe('friends/service — upsertAdminFriend (update)', () => {
     const id = await seedFriend({ homepage: previousHomepage, poster: posterFor(previousHomepage) })
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
 
-    const dto = await upsertAdminFriend(db, {
-      id,
-      website: 'Moved',
-      homepage,
-      poster: `${posterFor(homepage)}?v=456`,
-      visible: true,
-    })
+    const dto = await upsertAdminFriend(
+      db,
+      {
+        id,
+        website: 'Moved',
+        homepage,
+        poster: `${posterFor(homepage)}?v=456`,
+        visible: true,
+      },
+      requireBlogSettingsBundle(),
+    )
 
     expect(dto.poster).toBe('/storage/images/links/new.example.com.jpg?v=456')
     expect(mem.store.get('images/links/old.example.com.jpg')?.body.toString()).toBe('old')
@@ -328,13 +371,17 @@ describe('friends/service — upsertAdminFriend (update)', () => {
     const { upsertAdminFriend } = await import('@kobato/server/domains/friends/service')
 
     await expect(
-      upsertAdminFriend(db, {
-        id,
-        website: 'Moved',
-        homepage: 'https://new.example.com',
-        poster: posterFor('https://new.example.com'),
-        visible: true,
-      }),
+      upsertAdminFriend(
+        db,
+        {
+          id,
+          website: 'Moved',
+          homepage: 'https://new.example.com',
+          poster: posterFor('https://new.example.com'),
+          visible: true,
+        },
+        requireBlogSettingsBundle(),
+      ),
     ).rejects.toMatchObject({ code: 'NOT_FOUND', descriptor: { messageKey: 'images.error.objectMissing' } })
     const [unchanged] = await db.select().from(friend).where(eq(friend.id, id))
     expect(unchanged?.homepage).toBe(previousHomepage)

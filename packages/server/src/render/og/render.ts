@@ -1,10 +1,10 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Image, SKRSContext2D } from '@napi-rs/canvas'
 
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { isHttpUrl, redactUrlForLog } from '@kobato/api/floor/utils/safe-url'
 import { compressImage } from '@kobato/server/infra/image/compress'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { ensureCanvasFont, type FontSlot } from '@kobato/server/render/canvas-fonts'
 import { logoDark } from '@kobato/server/render/og/assets'
 import { layoutCanvasLines } from '@kobato/server/render/pretext-layout'
@@ -110,19 +110,30 @@ interface OpenGraphProps {
   cover: string
 }
 
+function requireBlogSettingsBundleOr(settings: BlogSettingsBundle | null): BlogSettingsBundle {
+  if (settings === null) {
+    requireBlogSettingsSection('siteIdentity', null)
+    throw new Error('unreachable')
+  }
+  return settings
+}
+
 function ensureFonts(settings?: BlogSettingsBundle | null): Promise<FontSlot | null> {
   return ensureCanvasFont('og', settings)
 }
 
 export async function drawOpenGraph(
   { title, summary, cover }: OpenGraphProps,
-  settings?: BlogSettingsBundle | null,
+  settings: BlogSettingsBundle | null,
 ): Promise<Buffer> {
   const ogFontSlot = await ensureFonts(settings)
-  const siteIdentity = requireSettingsSection('siteIdentity', settings)
-  const seo = requireSettingsSection('seo', settings)
+  const siteIdentity = requireBlogSettingsSection('siteIdentity', settings)
+  const seo = requireBlogSettingsSection('seo', settings)
 
-  const [coverImage, logoBuffer] = await Promise.all([loadCover(cover, siteIdentity.website), logoDark()])
+  const [coverImage, logoBuffer] = await Promise.all([
+    loadCover(cover, siteIdentity.website),
+    logoDark(requireBlogSettingsBundleOr(settings)),
+  ])
   const logoImage = await loadImage(logoBuffer)
 
   const description = summary.replace(/<[^>]+>/g, '').trim()

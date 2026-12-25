@@ -1,15 +1,16 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { EmailRuleName } from '@kobato/server/infra/email/render'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { Hr, Link, Text } from '@kobato/server/infra/email/render'
 import { RawEmailHtml } from '@kobato/server/infra/email/safe-html'
 import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 export type AdminNotificationRow = { label?: string; value: string } | { html: string }
 
 interface Props {
   t: ServerTranslator
+  site: SiteIdentitySettings
   receiver?: string
   preview: string
   title: string
@@ -34,6 +35,7 @@ function rowRule(index: number, total: number): EmailRuleName {
 
 export function AdminNotificationEmail({
   t,
+  site,
   receiver,
   preview,
   title,
@@ -43,9 +45,8 @@ export function AdminNotificationEmail({
   cta,
   footerNote,
 }: Props) {
-  const siteIdentity = requireSettingsSection('siteIdentity')
   return (
-    <EmailLayout t={t} receiver={receiver ?? siteIdentity.author.name} preview={preview}>
+    <EmailLayout t={t} site={site} receiver={receiver ?? site.author.name} preview={preview}>
       <Text emailRule="title" dark="text-primary">
         {title}
       </Text>

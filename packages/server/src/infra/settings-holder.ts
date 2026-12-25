@@ -2,7 +2,6 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { buildAppSnapshot, type AppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 
@@ -128,13 +127,6 @@ export function requireBlogSettingsBundle(): BlogSettingsBundle {
     throw new Error(NOT_HYDRATED_MESSAGE)
   }
   return bundle
-}
-
-export function requireSettingsSection<K extends keyof BlogSettingsBundle>(
-  section: K,
-  bundle?: BlogSettingsBundle | null,
-): NonNullable<BlogSettingsBundle[K]> {
-  return requireBlogSettingsSection(section, bundle === undefined ? requireBlogSettingsBundle() : bundle)
 }
 
 export function captureAppSnapshot(): AppSnapshot {

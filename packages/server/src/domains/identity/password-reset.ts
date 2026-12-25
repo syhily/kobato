@@ -27,6 +27,7 @@ import {
 } from '@kobato/server/domains/identity/shared'
 import { consumeToken, issueResetToken } from '@kobato/server/domains/identity/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/service'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { sendPasswordReset } from '@kobato/server/infra/email/sender'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryPasswordResetByEmailRateLimit, tryPasswordResetRateLimit } from '@kobato/server/infra/rate-limit'
@@ -47,7 +48,7 @@ async function issueTokenAndEmail(
   const { token } = issueResetToken(db, user.id)
   const origin = resolveSiteOrigin(request, settings)
   const link = `${origin}/admin/signin?action=resetpassword&token=${encodeURIComponent(token)}`
-  await sendPasswordReset(user, link)
+  await sendPasswordReset(requireEmailEnv(settings), user, link)
   recordAuditEvent({
     action: 'password_reset_requested',
     resourceType: 'user',

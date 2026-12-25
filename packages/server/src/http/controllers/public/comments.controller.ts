@@ -29,6 +29,7 @@ import {
   rateLimitByIp,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
@@ -111,7 +112,7 @@ const edit = impl
       context.db,
       idFromString(input.rid),
       input.body,
-      requireBlogSettingsSection('siteIdentity', context.settings),
+      requireEmailEnv(context.settings),
     )
     recordAuditEventFromContext(context, {
       action: 'comment_own_updated',

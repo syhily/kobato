@@ -1,4 +1,3 @@
-import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -10,12 +9,12 @@ import {
   resolveCommentDeleteRequest,
 } from '@kobato/server/domains/engagement/comments/moderate'
 import { actorOf } from '@kobato/server/domains/identity/types'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
 const db = getTestDb()
 
 beforeEach(async () => {
@@ -95,7 +94,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
       cid,
       EDITED_BODY,
       actorOf(ctx.viewer!),
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
 
     expect(updated.id).toBe(cid)
@@ -110,13 +109,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
 
     const ctx = ctxFor(stranger)
     await expect(
-      editOwnComment(
-        db,
-        cid,
-        EDITED_BODY,
-        actorOf(ctx.viewer!),
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-      ),
+      editOwnComment(db, cid, EDITED_BODY, actorOf(ctx.viewer!), requireEmailEnv(requireBlogSettingsBundle())),
     ).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'error.api.notFound' },
@@ -136,13 +129,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
 
     const ctx = ctxFor(u)
     await expect(
-      editOwnComment(
-        db,
-        cid,
-        EDITED_BODY,
-        actorOf(ctx.viewer!),
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-      ),
+      editOwnComment(db, cid, EDITED_BODY, actorOf(ctx.viewer!), requireEmailEnv(requireBlogSettingsBundle())),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'comments.error.deleteRequested' },
@@ -157,13 +144,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
 
     const ctx = ctxFor(u)
     await expect(
-      editOwnComment(
-        db,
-        cid,
-        EDITED_BODY,
-        actorOf(ctx.viewer!),
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
-      ),
+      editOwnComment(db, cid, EDITED_BODY, actorOf(ctx.viewer!), requireEmailEnv(requireBlogSettingsBundle())),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'comments.error.hasReplies' },
@@ -194,7 +175,7 @@ describe('editOwnComment — update-own flow with the reply edit lock', () => {
       cid,
       EDITED_BODY,
       actorOf(ctx.viewer!),
-      requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
+      requireEmailEnv(requireBlogSettingsBundle()),
     )
     expect(JSON.stringify(updated.body)).toContain('edited body')
   })

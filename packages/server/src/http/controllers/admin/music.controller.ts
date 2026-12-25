@@ -9,13 +9,17 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 const impl = implementForAccess(adminMusicContract, 'author')
 
 const list = impl.list.handler(({ input, context }) =>
-  listMusicForAdmin(context.db, {
-    q: input.q,
-    offset: input.offset,
-    limit: input.limit,
-    sortBy: input.sortBy,
-    sortOrder: input.sortOrder,
-  }),
+  listMusicForAdmin(
+    context.db,
+    {
+      q: input.q,
+      offset: input.offset,
+      limit: input.limit,
+      sortBy: input.sortBy,
+      sortOrder: input.sortOrder,
+    },
+    context.settings,
+  ),
 )
 
 const search = impl.search.handler(({ input }) =>
@@ -23,14 +27,18 @@ const search = impl.search.handler(({ input }) =>
 )
 
 const add = impl.add.handler(async ({ input, context }) => {
-  const music = await addMusic(context.db, {
-    source: input.source,
-    sourceId: input.sourceId,
-    uploader: {
-      id: idFromString(context.viewer.id),
-      name: context.viewer.name,
+  const music = await addMusic(
+    context.db,
+    {
+      source: input.source,
+      sourceId: input.sourceId,
+      uploader: {
+        id: idFromString(context.viewer.id),
+        name: context.viewer.name,
+      },
     },
-  })
+    context.settings,
+  )
   return { music }
 })
 
@@ -45,12 +53,13 @@ const update = impl.update.handler(async ({ input, context }) => {
       lyric: input.lyric ?? null,
     },
     actorOf(context.viewer),
+    context.settings,
   )
   return { music }
 })
 
 const get = impl.get.handler(async ({ input, context }) => {
-  const music = await findMusicDtoById(context.db, idFromString(input.id))
+  const music = await findMusicDtoById(context.db, idFromString(input.id), context.settings)
   if (music === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFoundOrDeleted'))
   }

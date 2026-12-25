@@ -25,9 +25,14 @@ const log = getLogger('webmentions.inbox')
 const INBOX_BATCH_SIZE = 5
 const INBOX_MAX_ATTEMPTS = 3
 
-export async function processWebmentionInboxRow(db: Database, row: WebmentionInboxRow, website: string): Promise<void> {
+export async function processWebmentionInboxRow(
+  db: Database,
+  row: WebmentionInboxRow,
+  settings: BlogSettingsBundle | null,
+): Promise<void> {
+  const website = settings?.siteIdentity?.website ?? ''
   try {
-    await receiveWebmention(db, { source: row.sourceUrl, target: row.targetUrl }, website)
+    await receiveWebmention(db, { source: row.sourceUrl, target: row.targetUrl }, website, settings)
     await deleteWebmentionInbox(db, row.id)
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error)
@@ -74,7 +79,7 @@ export async function runWebmentionInboxBatch(db: Database, settings: BlogSettin
   }
   return runDueRows({
     pick: () => pickDueWebmentionInbox(db, new Date(), INBOX_BATCH_SIZE),
-    handleRow: (row) => processWebmentionInboxRow(db, row, settings?.siteIdentity?.website ?? ''),
+    handleRow: (row) => processWebmentionInboxRow(db, row, settings),
     log,
     rowThrewMessage: 'Webmention inbox row processing threw',
   })

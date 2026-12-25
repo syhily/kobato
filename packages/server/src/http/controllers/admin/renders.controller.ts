@@ -39,7 +39,7 @@ const reindexSearch = impl.reindexSearch.handler(async ({ input, context }) => {
 })
 
 const reprojectBodies = impl.reprojectBodies.handler(async ({ input, context }) => {
-  const result = await reprojectBodyHtmlBatch(context.db, input)
+  const result = await reprojectBodyHtmlBatch(context.db, context.settings, input)
   return result
 })
 

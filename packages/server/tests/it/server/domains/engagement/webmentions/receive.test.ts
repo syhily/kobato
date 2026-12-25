@@ -10,7 +10,6 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
 setDnsLookupOverride(dnsSeam)
 
@@ -43,6 +42,7 @@ async function receive(source: string) {
     db,
     { source, target: TARGET },
     requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()).website,
+    getBlogSettingsBundleSync(),
   )
 }
 

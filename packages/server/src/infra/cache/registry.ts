@@ -24,7 +24,7 @@ import {
 } from '@kobato/server/infra/cache/memory-store'
 import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getSettingsReader } from '@kobato/server/infra/settings-holder'
+import { runtimeSettings } from '@kobato/server/infra/runtime'
 import { withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'
 import { Buffer } from 'node:buffer'
@@ -178,7 +178,7 @@ export function resolveCacheSlot(id: CacheBucketId): ResolvedSlot {
   if (!isTunableCacheBucket(id)) {
     return fallback
   }
-  const slot = getSettingsReader().bundle()?.cache?.cache[id]
+  const slot = runtimeSettings().bundle()?.cache?.cache[id]
   return {
     prefix: typeof slot?.prefix === 'string' ? slot.prefix : fallback.prefix,
     ttlSeconds: typeof slot?.ttlSeconds === 'number' ? slot.ttlSeconds : fallback.ttlSeconds,

@@ -1,3 +1,4 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { Link, Text } from '@kobato/server/infra/email/render'
@@ -5,13 +6,14 @@ import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLa
 
 interface Props {
   t: ServerTranslator
+  site: SiteIdentitySettings
   receiver: string
   link: string
 }
 
-export function PasswordReset({ t, receiver, link }: Props) {
+export function PasswordReset({ t, site, receiver, link }: Props) {
   return (
-    <EmailLayout t={t} receiver={receiver} preview={t.format('email.passwordReset.preview')}>
+    <EmailLayout t={t} site={site} receiver={receiver} preview={t.format('email.passwordReset.preview')}>
       <Text emailRule="title" dark="text-primary">
         {t.format('email.passwordReset.title')}
       </Text>

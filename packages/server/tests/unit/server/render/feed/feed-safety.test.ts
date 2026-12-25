@@ -1,5 +1,6 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { escapeCdataPayload, sanitizeFeedHtml } from '@kobato/server/render/feed/generator'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
@@ -136,7 +137,7 @@ describe('feed-safety', () => {
           },
         ]),
       )
-      const { bodyHtmlFeed } = await computeBodyProjections(state)
+      const { bodyHtmlFeed } = await computeBodyProjections(state, requireBlogSettingsBundle())
 
       const out = sanitizeFeedHtml(bodyHtmlFeed)
       expect(out).toContain('const answer = 42;')
@@ -159,7 +160,7 @@ describe('feed-safety', () => {
           lexicalParagraph('plain'),
         ]),
       )
-      const { bodyHtmlFeed } = await computeBodyProjections(state)
+      const { bodyHtmlFeed } = await computeBodyProjections(state, requireBlogSettingsBundle())
 
       const out = sanitizeFeedHtml(bodyHtmlFeed)
       expect(out).toContain('<pre><code>\\int_0^1 x dx</code></pre>')

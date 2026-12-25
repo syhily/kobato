@@ -29,6 +29,7 @@ import {
 } from '@kobato/server/domains/engagement/comments/policy'
 import { findEntityTargetByKey } from '@kobato/server/domains/publishing/query'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createHash } from 'node:crypto'
@@ -159,12 +160,12 @@ async function notifyCommentCreated(
   settings: BlogSettingsBundle | null,
 ): Promise<void> {
   if (info.email !== requireBlogSettingsSection('siteIdentity', settings).author.email) {
-    fireAndForgetNotify(sendNewComment(db, info, target, siteIdentityOf(settings)), log, 'new comment')
+    fireAndForgetNotify(sendNewComment(db, info, target, requireEmailEnv(settings)), log, 'new comment')
   }
   if (info.rid !== 0) {
     const source = await findCommentWithSourceUser(db, idFromString(info.rid))
     if (source) {
-      void sendNewReply(db, source.user, source.comment, info, target, siteIdentityOf(settings)).catch((error) => {
+      void sendNewReply(db, source.user, source.comment, info, target, requireEmailEnv(settings)).catch((error) => {
         log.error('failed to send new reply email', { error })
       })
     }
@@ -183,8 +184,4 @@ export async function createComment(
   const info = await persistComment(db, commentReq, sub, facts.userAgent, clientAddress)
   await notifyCommentCreated(db, info, sub.target, settings)
   return info
-}
-
-function siteIdentityOf(settings: BlogSettingsBundle | null) {
-  return requireBlogSettingsSection('siteIdentity', settings)
 }

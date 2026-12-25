@@ -7,6 +7,7 @@ import { METING_SOURCES } from '@kobato/api/contracts/admin/music'
 import { EMBEDDED_FONT_ROUTE_PREFIX, parseAssetUrlPath, STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 import { BRANDING_ASSET_PATHS, isBrandingAssetPath } from '@kobato/api/floor/assets/resource-routes'
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { PUBLIC_REVALIDATED_CACHE_CONTROL, contentEtag, etagHeaderMatches } from '@kobato/api/floor/utils/etag'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
@@ -36,7 +37,6 @@ import {
   readBucket,
   tryKeyedRateLimit,
 } from '@kobato/server/infra/rate-limit'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
@@ -451,14 +451,14 @@ async function serveOg(
   if (!entity || !candidate) {
     const suffix = brandingVersionSuffix(settings?.assets?.branding?.openGraph)
     return redirectResponse(
-      joinUrl(requireSettingsSection('siteIdentity', settings).website, `/images/open-graph.png${suffix}`),
+      joinUrl(requireBlogSettingsSection('siteIdentity', settings).website, `/images/open-graph.png${suffix}`),
       null,
       { 'X-Content-Type-Options': 'nosniff' },
     )
   }
   const summary =
     entity.summary ||
-    (candidate.useSiteSummaryFallback ? requireSettingsSection('siteIdentity', settings).description : '')
+    (candidate.useSiteSummaryFallback ? requireBlogSettingsSection('siteIdentity', settings).description : '')
   const buffer = await through(
     'og',
     {

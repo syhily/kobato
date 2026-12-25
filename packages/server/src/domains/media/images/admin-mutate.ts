@@ -1,4 +1,5 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import {
@@ -53,16 +54,22 @@ export async function updateImageNote(
   id: number,
   note: string | null,
   actor: Actor,
+  settings: BlogSettingsBundle | null = null,
 ): Promise<AdminImageDto> {
   await requireEditableAdminImage(db, id, actor)
   const updated = await updateImageNoteWithUploader(db, id, note)
   if (updated === null) {
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
   }
-  return toAdminImageDto(updated, updated.uploaderName)
+  return toAdminImageDto(updated, updated.uploaderName, settings)
 }
 
-export async function recalculateImageThumbhash(db: Database, id: number, actor: Actor): Promise<AdminImageDto> {
+export async function recalculateImageThumbhash(
+  db: Database,
+  id: number,
+  actor: Actor,
+  settings: BlogSettingsBundle | null = null,
+): Promise<AdminImageDto> {
   const existing = await requireEditableAdminImage(db, id, actor)
 
   let buffer: Buffer
@@ -96,5 +103,5 @@ export async function recalculateImageThumbhash(db: Database, id: number, actor:
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
   }
 
-  return toAdminImageDto(updated, updated.uploaderName)
+  return toAdminImageDto(updated, updated.uploaderName, settings)
 }

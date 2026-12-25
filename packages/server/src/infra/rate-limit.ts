@@ -4,7 +4,7 @@ import type { RateLimiter, RateLimitResult as RateLimitDecision } from '@orpc/ra
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getSettingsReader } from '@kobato/server/infra/settings-holder'
+import { runtimeSettings } from '@kobato/server/infra/runtime'
 import { createHash } from 'node:crypto'
 import { isIPv6 } from 'node:net'
 
@@ -142,7 +142,7 @@ export function ipRateLimitKey(scope: string, ip: string): string {
 const FALLBACK_RATE_LIMITS: RateLimitSettings = rateLimitDefaults
 
 export function readBucket(name: keyof RateLimitSettings): RateLimitBucket {
-  const bundle = getSettingsReader().bundle()
+  const bundle = runtimeSettings().bundle()
   const live = bundle?.rateLimit?.[name]
   if (live !== undefined) {
     return live

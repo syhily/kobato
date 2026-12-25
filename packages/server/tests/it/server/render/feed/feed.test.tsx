@@ -5,6 +5,7 @@ import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { toWireError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -60,7 +61,7 @@ function itemCount(rss: string): number {
 
 describe('services/feed — generateFeeds (channel envelope)', () => {
   it('produces both rss + atom strings even when there are zero posts', async () => {
-    const feeds = await generateFeeds(db, { locale: 'zh-CN' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN' })
 
     expect(feeds.rss).toContain('<?xml version=')
     expect(feeds.atom).toContain('<?xml version=')
@@ -69,7 +70,7 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
   })
 
   it('declares zh-CN language on both feeds', async () => {
-    const feeds = await generateFeeds(db, { locale: 'zh-CN' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN' })
     expect(feeds.rss).toContain('<language>zh-CN</language>')
     expect(feeds.atom).toContain('xml:lang="zh-CN"')
   })
@@ -77,7 +78,7 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
   it.each(['en-US', 'zh-CN', 'zh-TW', 'zh-HK'] as const)(
     'uses the EXPLICIT %s locale, not the settings snapshot',
     async (locale) => {
-      const feeds = await generateFeeds(db, { locale })
+      const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale })
       expect(feeds.rss).toContain(`<language>${locale}</language>`)
       expect(feeds.atom).toContain(`xml:lang="${locale}"`)
       if (locale !== 'zh-CN') {
@@ -87,7 +88,7 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
   )
 
   it('does not set a custom generator string (uses the feed library default)', async () => {
-    const feeds = await generateFeeds(db, { locale: 'zh-CN' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN' })
     expect(feeds.rss).not.toContain('<generator>WordPress 3.2.1</generator>')
   })
 
@@ -99,7 +100,7 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
     await seedPost({ slug: 'first', title: 'First' })
     await seedPost({ slug: 'second', title: 'Second' })
 
-    const feeds = await generateFeeds(db, { locale: 'zh-CN' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN' })
     expect(itemCount(feeds.rss)).toBe(1)
   })
 
@@ -110,11 +111,15 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
     const tagged = await seedPost({ slug: 'tagged-react', title: 'Tagged React' })
     await linkTag(tagged, tagId)
 
-    const byCategory = await generateFeeds(db, { locale: 'zh-CN', category: 'tech' })
+    const byCategory = await generateFeeds(db, {
+      settings: getBlogSettingsBundleSync(),
+      locale: 'zh-CN',
+      category: 'tech',
+    })
     expect(itemCount(byCategory.rss)).toBe(1)
     expect(byCategory.rss).toContain('In Tech')
 
-    const byTag = await generateFeeds(db, { locale: 'zh-CN', tag: 'react' })
+    const byTag = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN', tag: 'react' })
     expect(itemCount(byTag.rss)).toBe(1)
     expect(byTag.rss).toContain('Tagged React')
     expect(byTag.rss).not.toContain('In Tech')
@@ -127,17 +132,21 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
     const tagged = await seedPost({ slug: 'tagged-react', title: 'Tagged React' })
     await linkTag(tagged, tagId)
 
-    const byCategoryName = await generateFeeds(db, { locale: 'zh-CN', category: '技术' })
+    const byCategoryName = await generateFeeds(db, {
+      settings: getBlogSettingsBundleSync(),
+      locale: 'zh-CN',
+      category: '技术',
+    })
     expect(itemCount(byCategoryName.rss)).toBe(1)
     expect(byCategoryName.rss).toContain('In Tech')
 
-    const byTagName = await generateFeeds(db, { locale: 'zh-CN', tag: 'React' })
+    const byTagName = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN', tag: 'React' })
     expect(itemCount(byTagName.rss)).toBe(1)
     expect(byTagName.rss).toContain('Tagged React')
   })
 
   it('does not emit `xml-stylesheet` (client XSLT is deprecated in browsers)', async () => {
-    const feeds = await generateFeeds(db, { locale: 'zh-CN' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN' })
     expect(feeds.rss).not.toMatch(/xml-stylesheet/i)
     expect(feeds.atom).not.toMatch(/xml-stylesheet/i)
   })
@@ -146,23 +155,28 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
     await seedCategory('技术', 'tech')
     await seedCategory('杂谈', 'misc')
 
-    const feeds = await generateFeeds(db, { locale: 'zh-CN' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN' })
     expect(feeds.rss).toContain('<category>技术</category>')
     expect(feeds.rss).toContain('<category>杂谈</category>')
   })
 
   it('uses /cats/<slug>/feed and /cats/<slug>/feed/atom URLs when scoped to a category', async () => {
-    const feeds = await generateFeeds(db, { locale: 'zh-CN', category: 'tech' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN', category: 'tech' })
     expect(feeds.atom).toContain('/cats/tech/feed')
   })
 
   it('uses /tags/<slug>/feed and /tags/<slug>/feed/atom URLs when scoped to a tag', async () => {
-    const feeds = await generateFeeds(db, { locale: 'zh-CN', tag: 'react' })
+    const feeds = await generateFeeds(db, { settings: getBlogSettingsBundleSync(), locale: 'zh-CN', tag: 'react' })
     expect(feeds.atom).toContain('/tags/react/feed')
   })
 
   it('rejects calls that pass both category and tag through the typed scope-conflict descriptor', async () => {
-    const conflict = generateFeeds(db, { locale: 'zh-CN', category: 'tech', tag: 'react' })
+    const conflict = generateFeeds(db, {
+      settings: getBlogSettingsBundleSync(),
+      locale: 'zh-CN',
+      category: 'tech',
+      tag: 'react',
+    })
 
     await expect(conflict).rejects.toMatchObject({
       code: 'BAD_REQUEST',

@@ -1,12 +1,13 @@
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { Hr, Link, Text } from '@kobato/server/infra/email/render'
 import { RawEmailHtml } from '@kobato/server/infra/email/safe-html'
 import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
-import { requireSettingsSection } from '@kobato/server/infra/settings-holder'
 
 interface Props {
   t: ServerTranslator
+  site: SiteIdentitySettings
   receiver: string
   postTitle: string
   postLink: string
@@ -15,11 +16,11 @@ interface Props {
   replyLink: string
 }
 
-export function NewReply({ t, receiver, postTitle, postLink, sourceContent, replyContent, replyLink }: Props) {
-  const resetPasswordLink = `${requireSettingsSection('siteIdentity').website}/admin/signin?action=lostpassword`
+export function NewReply({ t, site, receiver, postTitle, postLink, sourceContent, replyContent, replyLink }: Props) {
+  const resetPasswordLink = `${site.website}/admin/signin?action=lostpassword`
 
   return (
-    <EmailLayout t={t} receiver={receiver} preview={t.format('email.newReply.preview', { postTitle })}>
+    <EmailLayout t={t} site={site} receiver={receiver} preview={t.format('email.newReply.preview', { postTitle })}>
       <Text emailRule="title" dark="text-primary">
         {t.format('email.newReply.title')}
       </Text>

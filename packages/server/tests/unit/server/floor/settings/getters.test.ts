@@ -1,18 +1,14 @@
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { testFixture } from '@kobato/api/tests/utils/type-fixture'
 import {
   BLOG_SETTINGS_SNAPSHOT_SLOT,
   getBlogSettingsBundleSync,
   getBlogSettingsSnapshotSync,
   requireBlogSettingsBundle,
-  requireSettingsSection,
 } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterEach, describe, expect, it } from 'vitest'
 
 setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-
-const SECTION_KEYS = testFixture<Array<keyof typeof TEST_BLOG_SETTINGS_BUNDLE>>(Object.keys(TEST_BLOG_SETTINGS_BUNDLE))
 
 describe('settings/getters — getBlogSettingsBundleSync', () => {
   afterEach(() => {
@@ -77,22 +73,5 @@ describe('settings/getters — snapshot revision', () => {
     expect(Object.keys(snapshot).sort()).toEqual(['bundle', 'revision'])
     expect(snapshot.bundle).toBe(TEST_BLOG_SETTINGS_BUNDLE)
     expect(typeof snapshot.revision).toBe('string')
-  })
-})
-
-describe('settings/getters — requireSettingsSection', () => {
-  it('returns every populated section of the test bundle', () => {
-    for (const key of SECTION_KEYS) {
-      const value = TEST_BLOG_SETTINGS_BUNDLE[key]
-      if (value === null) {
-        continue
-      }
-      expect(requireSettingsSection(key)).toStrictEqual(value)
-    }
-  })
-
-  it('throws when the section value is null', () => {
-    BLOG_SETTINGS_SNAPSHOT_SLOT.write({ ...TEST_BLOG_SETTINGS_BUNDLE, mail: null })
-    expect(() => requireSettingsSection('mail')).toThrow(/missing from the snapshot/)
   })
 })

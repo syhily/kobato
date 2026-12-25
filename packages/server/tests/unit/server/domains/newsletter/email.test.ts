@@ -1,10 +1,10 @@
 import { requireBlogSettingsSection } from '@kobato/api/floor/settings/getters'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
+import { requireBlogSettingsBundle, getBlogSettingsBundleSync } from '@kobato/server/infra/settings-holder'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture, parseMail } from '@kobato/server/tests/utils/capture-mail'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-
 const { sendConfirmSubscription } = await import('@kobato/server/domains/newsletter/email')
 
 const CONFIRM_LINK = 'https://example.com/newsletter/confirm?token=abc123'
@@ -35,10 +35,10 @@ describe('newsletter/email — sendConfirmSubscription', () => {
     setSiteLocale('zh-CN')
     try {
       await sendConfirmSubscription(
+        requireEmailEnv(requireBlogSettingsBundle()),
         'reader@example.com',
         CONFIRM_LINK,
         24,
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
         requireBlogSettingsSection('newsletter', getBlogSettingsBundleSync()),
       )
 
@@ -60,10 +60,10 @@ describe('newsletter/email — sendConfirmSubscription', () => {
     setSiteLocale('en-US')
     try {
       await sendConfirmSubscription(
+        requireEmailEnv(requireBlogSettingsBundle()),
         'reader@example.com',
         CONFIRM_LINK,
         24,
-        requireBlogSettingsSection('siteIdentity', getBlogSettingsBundleSync()),
         requireBlogSettingsSection('newsletter', getBlogSettingsBundleSync()),
       )
 

@@ -6,6 +6,7 @@ import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
+import { requireBlogSettingsBundle } from '@kobato/server/infra/settings-holder'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -38,7 +39,7 @@ async function seedPost(opts: {
   body?: LexicalEditorState
 }): Promise<number> {
   const body = opts.body ?? lexicalBodyWith([lexicalParagraph('')])
-  const projections = await computeBodyProjections(body)
+  const projections = await computeBodyProjections(body, requireBlogSettingsBundle())
   const rows = await db
     .insert(postTable)
     .values({
@@ -79,7 +80,7 @@ function itemCount(rss: string): number {
 
 describe('render/feed/generator — generateFeeds', () => {
   it('generates a feed with no posts', async () => {
-    const result = await generateFeeds(db, { locale: 'zh-CN' })
+    const result = await generateFeeds(db, { settings: requireBlogSettingsBundle(), locale: 'zh-CN' })
     expect(result.rss).toContain('<?xml')
     expect(result.atom).toContain('xml:lang="zh-CN"')
     expect(itemCount(result.rss)).toBe(0)
@@ -97,7 +98,7 @@ describe('render/feed/generator — generateFeeds', () => {
     })
     await linkTag(postId, tagId)
 
-    const result = await generateFeeds(db, { locale: 'zh-CN' })
+    const result = await generateFeeds(db, { settings: requireBlogSettingsBundle(), locale: 'zh-CN' })
     expect(result.rss).toContain('Hello')
     expect(result.rss).toContain('body text')
     expect(itemCount(result.rss)).toBe(1)
@@ -119,7 +120,7 @@ describe('render/feed/generator — generateFeeds', () => {
       ]),
     })
 
-    const result = await generateFeeds(db, { locale: 'zh-CN' })
+    const result = await generateFeeds(db, { settings: requireBlogSettingsBundle(), locale: 'zh-CN' })
     expect(itemCount(result.rss)).toBe(1)
     expect(result.rss).toContain('const answer = 42;')
     expect(result.atom).toContain('const answer = 42;')
@@ -146,7 +147,7 @@ describe('render/feed/generator — generateFeeds', () => {
       ]),
     })
 
-    const result = await generateFeeds(db, { locale: 'zh-CN' })
+    const result = await generateFeeds(db, { settings: requireBlogSettingsBundle(), locale: 'zh-CN' })
     expect(itemCount(result.rss)).toBe(1)
     expect(result.rss).toContain('E=mc^2')
     expect(result.rss).not.toContain('<math>')
@@ -158,7 +159,9 @@ describe('render/feed/generator — generateFeeds', () => {
   })
 
   it('throws DomainError when both category and tag are provided', async () => {
-    await expect(generateFeeds(db, { locale: 'zh-CN', category: 'c', tag: 't' })).rejects.toMatchObject({
+    await expect(
+      generateFeeds(db, { settings: requireBlogSettingsBundle(), locale: 'zh-CN', category: 'c', tag: 't' }),
+    ).rejects.toMatchObject({
       name: 'DomainError',
     })
   })
@@ -175,7 +178,7 @@ describe('render/feed/generator — generateFeeds', () => {
     }
     await seedPost({ slug: 'misc-0', title: 'Misc 0', categoryId: miscId })
 
-    const result = await generateFeeds(db, { locale: 'zh-CN', category: 'tech' })
+    const result = await generateFeeds(db, { settings: requireBlogSettingsBundle(), locale: 'zh-CN', category: 'tech' })
     expect(itemCount(result.rss)).toBe(2)
     expect(result.rss).toContain('Tech')
     expect(result.rss).not.toContain('Misc 0')
@@ -187,7 +190,7 @@ describe('render/feed/generator — generateFeeds', () => {
     await linkTag(tagged, tagId)
     await seedPost({ slug: 'untagged', title: 'Untagged Post' })
 
-    const result = await generateFeeds(db, { locale: 'zh-CN', tag: 'react' })
+    const result = await generateFeeds(db, { settings: requireBlogSettingsBundle(), locale: 'zh-CN', tag: 'react' })
     expect(itemCount(result.rss)).toBe(1)
     expect(result.rss).toContain('Tagged Post')
     expect(result.rss).not.toContain('Untagged Post')
@@ -196,7 +199,11 @@ describe('render/feed/generator — generateFeeds', () => {
   it('renders an empty feed when the scope resolves to nothing', async () => {
     await seedPost({ slug: 'hello', title: 'Hello' })
 
-    const result = await generateFeeds(db, { locale: 'zh-CN', category: 'missing' })
+    const result = await generateFeeds(db, {
+      settings: requireBlogSettingsBundle(),
+      locale: 'zh-CN',
+      category: 'missing',
+    })
     expect(result.rss).toContain('<?xml')
     expect(itemCount(result.rss)).toBe(0)
     expect(result.rss).not.toContain('Hello')

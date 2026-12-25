@@ -13,6 +13,7 @@ import {
 import { sendConfirmSubscription } from '@kobato/server/domains/newsletter/email'
 import { verifyUnsubscribeSignature } from '@kobato/server/domains/newsletter/signing'
 import { generateToken, sha256, TOKEN_LEN_RE } from '@kobato/server/infra/crypto/tokens'
+import { requireEmailEnv } from '@kobato/server/infra/email/env'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -72,10 +73,10 @@ export async function subscribe(db: Database, rawEmail: string, settings: BlogSe
   }
 
   const sent = await sendConfirmSubscription(
+    requireEmailEnv(settings),
     email,
     buildConfirmUrl(token, requireBlogSettingsSection('siteIdentity', settings).website),
     CONFIRM_TTL_HOURS,
-    requireBlogSettingsSection('siteIdentity', settings),
     requireBlogSettingsSection('newsletter', settings),
   )
   if (!sent.ok) {
