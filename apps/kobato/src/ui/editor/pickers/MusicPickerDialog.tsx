@@ -53,7 +53,7 @@ export function MusicPickerDialog({ trigger, onPick, open: openProp, onOpenChang
             }
           />
         ) : null}
-        <DialogContent className="max-h-[90vh] max-w-2xl">
+        <DialogContent size="2xl" className="max-h-[90vh]">
           <DialogHeader>
             <DialogTitle>{t('admin.editor.musicPicker.title')}</DialogTitle>
           </DialogHeader>

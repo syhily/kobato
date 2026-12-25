@@ -10,10 +10,11 @@
 @layer inkling {
   .inkling-lexical,
   [data-inkling-portal] {
-    --color-editor-accent: var(--ik-color-editor-accent);
     --font-sans: var(--ik-font-sans);
     --font-mono: var(--ik-font-mono);
     --leading-body: 1.6em;
+    --color-transparent: transparent;
+    --color-header-button-ink: #000000;
     --inkling-breakout-adjustment-with-fallback: var(--inkling-breakout-adjustment, 0px);
   }
 
@@ -30,11 +31,11 @@
 }
 
 @utility stroke-hairline {
-  stroke-width: 0.15rem;
+  stroke-width: 0.09375rem;
 }
 
 @utility stroke-bold {
-  stroke-width: 0.3rem;
+  stroke-width: 0.1875rem;
 }
 
 @utility stroke-thin {
@@ -46,7 +47,7 @@
 }
 
 @utility min-w-menu-section-label {
-  min-width: calc(100% - 3.2rem);
+  min-width: calc(100% - 2rem);
 }
 
 @utility conic-ring {

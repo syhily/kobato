@@ -6,11 +6,10 @@
 @import '@kobato/sdk/styles/document.css';
 @import '@kobato/inkling/styles/index.css';
 @import '@kobato/inkling/styles/cards.css';
+@import '../ui/styles/inkling-editor.css';
 
 @source '../root.tsx';
-@source '../routes/admin';
-@source '../routes/auth';
-@source '../routes/editor';
+@source '../routes';
 @source '../ui';
 
 @theme {

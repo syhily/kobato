@@ -9,7 +9,7 @@ const publicButtonVariants = cva('', {
       surface:
         'border-surface-soft bg-surface-soft text-muted-foreground hover:bg-surface-soft hover:text-foreground dark:border-border dark:bg-border-strong dark:hover:bg-border-strong dark:hover:text-primary',
       floating:
-        'bg-canvas shadow-tooltip hover:bg-canvas hover:text-foreground dark:bg-surface-dim dark:hover:bg-surface-dim',
+        'border-0 bg-canvas shadow-tooltip hover:bg-canvas hover:text-foreground dark:bg-surface-dim dark:hover:bg-surface-dim',
     },
   },
   defaultVariants: {

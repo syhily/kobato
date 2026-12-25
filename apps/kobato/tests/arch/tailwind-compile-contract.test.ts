@@ -21,6 +21,7 @@ const SOURCE_ROOTS = [
   'apps/inkling-demo/src',
   'packages/inkling/src',
   'packages/sdk/src',
+  'packages/document/src',
 ] as const
 
 const BRIDGE_SHEETS = {
@@ -29,8 +30,18 @@ const BRIDGE_SHEETS = {
   demo: [],
 } as const
 
-const RUNTIME_INJECTED = new Set(['--anchor-width', '--available-height', '--transform-origin'])
-const RUNTIME_INJECTED_PREFIXES = ['--shiki-']
+const RUNTIME_INJECTED = new Set([
+  '--anchor-width',
+  '--available-height',
+  '--transform-origin',
+  '--scrub-value',
+  '--player-accent',
+  '--wave-progress',
+  '--progress',
+  '--cell-bg',
+  '--veil',
+])
+const RUNTIME_INJECTED_PREFIXES = ['--shiki-', '--header-']
 
 async function compileEntry(entryRel: string, sourceOverride?: string) {
   const entry = resolve(REPO_ROOT, entryRel)
@@ -161,5 +172,93 @@ describe('Tailwind compile contract', () => {
     const publicSet = selectors(publicSheet.css)
     const missing = [...selectors(referenceSheet.css)].filter((selector) => !publicSet.has(selector))
     expect(missing, 'a class the server persists into body_html has no rule in the public sheet').toEqual([])
+
+    const legacyPersistedClasses = [
+      'p-[1.2rem]',
+      'text-[1.2rem]',
+      'text-brand',
+      'text-ink-1',
+      'text-ink-3',
+      'text-ink-4',
+      'border-line-muted',
+      'mb-[1.375rem]',
+      'max-w-[21.875rem]',
+      'transition-[filter]',
+      'dark:[filter:brightness(0.72)_contrast(0.95)_saturate(0.9)]',
+    ]
+    const legacyReference = await compileEntry(
+      ENTRIES.sayaka,
+      `${readRaw(ENTRIES.sayaka)}\n@source inline("${legacyPersistedClasses.join(' ')}");\n`,
+    )
+    const missingLegacy = [...selectors(legacyReference.css)].filter((selector) => !publicSet.has(selector))
+    expect(missingLegacy, 'already-persisted body_html class names must keep their rules in public.css').toEqual([])
+  })
+
+  it('never wraps non-color values such as box-shadow lists inside light-dark()', async () => {
+    for (const rel of ['packages/sdk/src/styles/theme.css', 'packages/inkling/src/styles/tokens.css']) {
+      const source = readRaw(rel)
+      for (const match of source.matchAll(/light-dark\(([^;{}]+)\)/g)) {
+        expect(match[1], `${rel}: light-dark() may only receive colors`).not.toMatch(/\dpx/)
+      }
+    }
+    const sheet = await compileEntry(ENTRIES.sayaka)
+    for (const shadowToken of [
+      'shadow-card',
+      'shadow-tooltip',
+      'shadow-popover',
+      'shadow-modal',
+      'shadow-toc-toggle',
+    ]) {
+      const rule = new RegExp(`\\.${shadowToken}\\s*\\{([^}]+)\\}`).exec(sheet.css)
+      expect(rule, `${shadowToken} rule missing`).not.toBeNull()
+      expect(rule![1]).toContain('box-shadow:')
+    }
+    expect(sheet.css).toContain(':shadow-like-active')
+    expect(sheet.css).toContain('box-shadow: var(--tw-inset-shadow)')
+  })
+
+  it('scans shared sdk sources and top-level route files so lazily imported components keep their utilities', async () => {
+    const sharedSources = ['packages/sdk/src/browser', 'packages/sdk/src/document', 'packages/sdk/src/context'] as const
+    const allSourceCandidates = new Scanner({
+      sources: sharedSources.map((base) => ({ base: resolve(REPO_ROOT, base), pattern: '**/*', negated: false })),
+    }).scan()
+
+    for (const [name, entry] of Object.entries(ENTRIES)) {
+      const sheet = await compileEntry(entry)
+      const referenceSheet = await compileEntry(
+        entry,
+        readRaw(entry) + `\n@source inline("${allSourceCandidates.join(' ').replace(/"/g, '%22')}");\n`,
+      )
+      const selectors = (css: string) =>
+        new Set((css.match(/\.((?:[^\s\\{},:.>~+]|\\.)+)/g) ?? []).map((selector) => selector.slice(1)))
+      const sheetSet = selectors(sheet.css)
+      const missing = [...selectors(referenceSheet.css)].filter((selector) => !sheetSet.has(selector))
+      expect(missing, `${name}: shared sdk utilities are missing from the entry's @source coverage`).toEqual([])
+    }
+  })
+
+  it('resolves every bare var(--token) reference written inside TS/TSX inline styles and helpers', async () => {
+    const sheets = await Promise.all(Object.values(ENTRIES).map((entry) => compileEntry(entry)))
+    const defs = new Set(inlineStyleProperties())
+    for (const sheet of sheets) {
+      for (const prop of customPropertyDefinitions(sheet.css)) {
+        defs.add(prop)
+      }
+    }
+    const missing = new Map<string, string>()
+    for (const root of SOURCE_ROOTS) {
+      for (const file of walkFiles(root, { extensions: SCANNED_EXTENSIONS })) {
+        const source = readRaw(file)
+        for (const ref of varReferences(source)) {
+          if (defs.has(ref) || RUNTIME_INJECTED.has(ref) || RUNTIME_INJECTED_PREFIXES.some((p) => ref.startsWith(p))) {
+            continue
+          }
+          if (!missing.has(ref)) {
+            missing.set(ref, file)
+          }
+        }
+      }
+    }
+    expect([...missing.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))).toEqual([])
   })
 })

@@ -181,7 +181,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
           </Label>
           <div className="relative w-full">
             <AuthInput
-              className="pr-8"
+              className="pr-32"
               id="loginForm-password"
               ref={passwordRef}
               name="password"

@@ -117,6 +117,18 @@ describe('DateRangePicker preset copy', () => {
     }
   })
 
+  it('marks only the selected preset and custom range as pressed and visually active', () => {
+    renderPicker(
+      <DateRangePicker preset="last-7d" range={RANGE} onSelect={() => undefined} onSelectRange={() => undefined} />,
+    )
+    expect(screen.getByRole('button', { name: '最近 7 天' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: '最近 7 天' }).className).toContain('bg-primary')
+    expect(screen.getByRole('button', { name: '今天' }).getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByRole('button', { name: '今天' }).className).toContain('border-input')
+    expect(screen.getByRole('button', { name: '自定义' }).getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByRole('button', { name: '自定义' }).className).toContain('border-input')
+  })
+
   it('renders the en-US preset chips and the range aria label', () => {
     render(
       wrapWithI18n(

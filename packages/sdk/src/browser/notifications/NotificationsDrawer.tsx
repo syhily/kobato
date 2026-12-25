@@ -94,8 +94,7 @@ export function NotificationsDrawer({
                   onClick={() => setComposeOpen(true)}
                   aria-label={t('notifications.compose.title')}
                   variant="ghost"
-                  size="icon"
-                  className="size-8"
+                  size="icon-sm"
                 >
                   <SquarePenIcon className="size-4" />
                 </Button>
@@ -105,8 +104,7 @@ export function NotificationsDrawer({
                 disabled={unreadCount === 0 || markAllRead.isPending}
                 aria-label={t('notifications.markAllRead')}
                 variant="ghost"
-                size="icon"
-                className="size-8"
+                size="icon-sm"
               >
                 <CheckCheckIcon className="size-4" />
               </Button>

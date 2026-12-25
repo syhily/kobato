@@ -194,5 +194,5 @@
 
 .inkling-header-accent,
 .inkling-callout-accent {
-  --ik-color-accent: #fff;
+  --inkling-accent-color: #fff;
 }

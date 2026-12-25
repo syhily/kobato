@@ -1,4 +1,7 @@
 @source '../document';
+@source '../browser';
+@source '../context';
+
 @utility transition-like {
   transition-property: transform, box-shadow, background-color, border-color;
   transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));

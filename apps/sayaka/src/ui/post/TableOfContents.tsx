@@ -117,7 +117,7 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
       >
         <div className="absolute inset-y-0 -right-12 left-0 overflow-x-hidden overflow-y-auto overscroll-contain">
           <div className="mr-12 pt-11.5">
-            <h2 className="w-full px-10 text-left text-2xl leading-14 font-bold text-foreground">
+            <h2 className="w-full px-10 text-left text-2xl leading-[3.6rem] font-bold text-foreground">
               {t('public.posts.tocLabel')}
             </h2>
             <div className="pt-8">

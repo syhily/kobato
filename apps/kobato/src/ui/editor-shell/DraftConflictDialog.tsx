@@ -33,7 +33,7 @@ export function DraftConflictDialog({
 
   return (
     <Dialog open={open}>
-      <DialogContent className="max-h-[90vh] max-w-5xl">
+      <DialogContent size="5xl" className="max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>
             <span className="flex items-center gap-2">

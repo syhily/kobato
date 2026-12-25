@@ -83,6 +83,26 @@ describe('cn() — Tailwind utility merging', () => {
       expect(html).toContain('text-nano')
       expect(html).toContain('font-bold')
     })
+
+    it('never lets a text-* size utility swallow an explicit leading-* override', () => {
+      expect(cn('leading-none', 'text-caption')).toBe('leading-none text-caption')
+      expect(cn('leading-badge', 'text-nano')).toBe('leading-badge text-nano')
+      expect(cn('leading-none', 'text-sm')).toBe('leading-none text-sm')
+      expect(cn('text-caption', 'leading-none')).toBe('text-caption leading-none')
+    })
+
+    it('merges custom leading, tracking, ease, and z-index tokens against each other and the stock scale', () => {
+      expect(cn('leading-none', 'leading-tooltip')).toBe('leading-tooltip')
+      expect(cn('leading-tooltip', 'leading-none')).toBe('leading-none')
+      expect(cn('tracking-otp', 'tracking-wide')).toBe('tracking-wide')
+      expect(cn('tracking-wide', 'tracking-otp')).toBe('tracking-otp')
+      expect(cn('ease-pop', 'ease-in-out')).toBe('ease-in-out')
+      expect(cn('ease-in-out', 'ease-pop')).toBe('ease-pop')
+      expect(cn('z-modal', 'z-tooltip')).toBe('z-tooltip')
+      expect(cn('z-modal', 'z-50')).toBe('z-50')
+      expect(cn('z-10', 'z-modal')).toBe('z-modal')
+      expect(cn('z-modal', 'z-[1050]')).toBe('z-[1050]')
+    })
   })
 
   it('does NOT dedupe non-conflicting Tailwind utilities', () => {

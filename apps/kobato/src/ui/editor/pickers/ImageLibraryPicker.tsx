@@ -55,7 +55,7 @@ export function ImageLibraryPicker({ trigger, onPick, open: openProp, onOpenChan
             }
           />
         ) : null}
-        <DialogContent className="max-h-[90vh] max-w-3xl">
+        <DialogContent size="3xl" className="max-h-[90vh]">
           <DialogHeader>
             <DialogTitle>{t('admin.editor.imagePicker.title')}</DialogTitle>
           </DialogHeader>

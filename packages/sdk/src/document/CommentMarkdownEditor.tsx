@@ -143,8 +143,7 @@ export function CommentMarkdownEditor({
               return (
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="size-8"
+                  size="icon-sm"
                   key={action}
                   aria-label={t(item.labelId)}
                   disabled={disabled === true || tab === 'preview'}

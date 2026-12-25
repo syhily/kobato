@@ -18,6 +18,11 @@
   transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
+@utility content-hash {
+  --tw-content: '#';
+  content: var(--tw-content);
+}
+
 @utility text-shadow-brand-glow {
   text-shadow: var(--primary) 1px 0 4px;
 }

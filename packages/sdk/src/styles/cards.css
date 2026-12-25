@@ -1,3 +1,23 @@
 @source '../cards';
 
-@source inline("max-w-87.5 max-xl:mx-auto max-md:mx-0 max-md:mb-5 max-md:max-w-full md:grid-cols-2 md:gap-8 my-6 flow-root overflow-y-hidden pr-9 pb-9 [-webkit-overflow-scrolling:touch] text-[1.2rem] font-extrabold right-3 bottom-3 h-3.5 w-3.5 mr-0 mr-auto mb-5.5 ml-0");
+@utility text-ink-1 {
+  color: var(--foreground);
+}
+
+@utility text-ink-3 {
+  color: var(--subtle-foreground);
+}
+
+@utility text-ink-4 {
+  color: var(--muted-foreground);
+}
+
+@utility text-brand {
+  color: var(--primary);
+}
+
+@utility border-line-muted {
+  border-color: var(--border-strong);
+}
+
+@source inline("[-webkit-overflow-scrolling:touch] bg-canvas bg-surface-dim block border border-line-muted bottom-3 dark:image-dim duration-300 flex flex-1 flow-root font-extrabold font-medium gap-2 gap-3 gap-6 grid grid-cols-1 h-1 h-3.5 inline-flex items-center justify-center max-md:max-w-full max-md:mb-5 max-md:mx-0 max-w-87.5 max-w-[21.875rem] max-w-full max-xl:mx-auto mb-2 mb-5.5 mb-[1.375rem] md:gap-8 md:grid-cols-2 min-w-0 ml-0 ml-auto mr-0 mr-auto mt-5 mx-auto my-6 not-typeset object-cover overflow-hidden overflow-x-auto overflow-y-hidden p-3 p-[1.2rem] pb-1 pb-9 pointer-events-none pr-9 px-3 py-1.5 relative right-3 rounded-full rounded-md shrink-0 size-12 size-full tabular-nums text-[1.2rem] text-brand text-ink-1 text-ink-3 text-ink-4 text-lg text-right text-sm text-xs transition-filter transition-[filter] dark:[filter:brightness(0.72)_contrast(0.95)_saturate(0.9)] truncate w-3.5 w-9 w-fit w-full whitespace-nowrap");

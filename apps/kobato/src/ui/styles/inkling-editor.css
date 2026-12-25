@@ -1,41 +1,45 @@
-.kobato-page-editor [data-kobato-editor-scroll] > .inkling-lexical {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 740px;
-  padding: 2.5rem 1.5rem 60vh;
+@layer components {
+  .kobato-page-editor [data-kobato-editor-scroll] > .inkling-lexical {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 740px;
+    padding: 2.5rem 1.5rem 60vh;
+  }
+
+  .kobato-page-editor .inkling-lexical {
+    --inkling-accent-color: var(--primary);
+    --font-sans: var(--font-body);
+    --font-serif: inherit;
+  }
+
+  .kobato-page-editor .typeset-post {
+    --typeset-size: 1.125rem;
+    --typeset-mobile-scale: 1;
+  }
+
+  .kobato-page-editor [data-inkling-card] :where(figure, figcaption) {
+    margin-block-start: 0;
+  }
+
+  .kobato-page-editor .inkling-lexical > * {
+    font-family: var(--font-body);
+    letter-spacing: normal;
+  }
+
+  .kobato-page-editor .inkling-focus-mode > * {
+    transition: opacity 150ms ease;
+  }
+  .kobato-page-editor .inkling-focus-mode:has(> [data-inkling-focus-active]) > *:not([data-inkling-focus-active]) {
+    opacity: 0.35;
+  }
 }
 
-.kobato-page-editor .inkling-lexical {
-  --inkling-accent-color: var(--primary);
-  --font-sans: var(--font-body);
-  --font-serif: inherit;
-}
-
-.kobato-page-editor .typeset-post {
-  --typeset-size: 1.125rem;
-  --typeset-mobile-scale: 1;
-}
-
-.kobato-page-editor [data-inkling-card] :where(figure, figcaption) {
-  margin-block-start: 0;
-}
-
-.kobato-page-editor .inkling-lexical > * {
-  font-family: var(--font-body);
-  letter-spacing: normal;
-}
-
-.kobato-page-editor [data-slot='editor-placeholder'] {
-  top: 2.5rem;
-  left: 1.5rem;
-  font-family: var(--font-serif);
-  font-size: 1.125rem;
-  line-height: 1.7778;
-}
-
-.kobato-page-editor .inkling-focus-mode > * {
-  transition: opacity 150ms ease;
-}
-.kobato-page-editor .inkling-focus-mode:has(> [data-inkling-focus-active]) > *:not([data-inkling-focus-active]) {
-  opacity: 0.35;
+@layer utilities {
+  .kobato-page-editor .inkling-lexical [data-slot='editor-placeholder'] {
+    top: 2.5rem;
+    left: 1.5rem;
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.7778;
+  }
 }

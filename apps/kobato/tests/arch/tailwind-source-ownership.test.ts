@@ -63,4 +63,80 @@ describe('Tailwind source ownership', () => {
       expect(readRaw(entry), entry).toContain('@kobato/sdk/styles/theme.css')
     }
   })
+
+  it('wraps every rule in unlayered-imported partials inside an explicit cascade layer', () => {
+    const productEntries = new Set([
+      'apps/kobato/src/styles/admin.css',
+      'apps/sayaka/src/styles/public.css',
+      'apps/inkling-demo/src/styles/public.css',
+    ])
+    const allCss = SOURCE_ROOTS.flatMap((sourceRoot) => walkFiles(sourceRoot, { extensions: CSS_EXTENSION }))
+    const wrappedByImportLayer = new Set<string>()
+    for (const file of allCss) {
+      for (const match of readRaw(file).matchAll(/@import\s+['"]([^'"]+)['"]\s+layer\([^)]*\)/g)) {
+        wrappedByImportLayer.add(resolve(REPO_ROOT, file, '..', match[1]))
+      }
+    }
+    expect(wrappedByImportLayer.size).toBeGreaterThan(0)
+    for (const sourceRoot of SOURCE_ROOTS) {
+      for (const file of walkFiles(sourceRoot, { extensions: CSS_EXTENSION })) {
+        const absFile = resolve(REPO_ROOT, file)
+        if (productEntries.has(file) || wrappedByImportLayer.has(absFile)) {
+          continue
+        }
+        const source = readRaw(file).replace(/\/\*[\s\S]*?\*\//g, '')
+        const stack: boolean[] = []
+        let prelude = ''
+        for (let index = 0; index < source.length; index += 1) {
+          const ch = source[index]
+          if (ch === "'" || ch === '"') {
+            const quote = ch
+            prelude += ch
+            index += 1
+            while (index < source.length && source[index] !== quote) {
+              if (source[index] === '\\') {
+                prelude += source[index]
+                index += 1
+              }
+              prelude += source[index]
+              index += 1
+            }
+            prelude += source[index]
+            continue
+          }
+          if (ch === '{') {
+            const header = prelude.trim().replace(/\s+/g, ' ')
+            const parentLayered = stack.some(Boolean)
+            const selfLayered =
+              header.startsWith('@layer') ||
+              header.startsWith('@utility') ||
+              header.startsWith('@theme') ||
+              header.startsWith('@custom-variant')
+            stack.push(parentLayered || selfLayered)
+            if (!parentLayered && !selfLayered) {
+              expect(
+                header.startsWith('@media') ||
+                  header.startsWith('@supports') ||
+                  header.startsWith('@scope') ||
+                  header.startsWith('@container'),
+                `${file}: "${header}" must live inside an explicit @layer so it cannot outrank utilities`,
+              ).toBe(true)
+            }
+            prelude = ''
+            continue
+          }
+          if (ch === '}') {
+            stack.pop()
+            prelude = ''
+            continue
+          }
+          if (ch === ';' && stack.length === 0) {
+            prelude = ''
+            continue
+          }
+          prelude += ch
+        }
+      }
+    }
+  })
 })

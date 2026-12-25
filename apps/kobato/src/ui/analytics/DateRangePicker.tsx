@@ -66,7 +66,15 @@ export function DateRangePicker({ preset, range, onSelect, onSelectRange, classN
       {PRESET_KEYS.map((p) => {
         const active = preset === p
         return (
-          <Button size="sm" className="h-8" key={p} type="button" aria-pressed={active} onClick={() => onSelect(p)}>
+          <Button
+            variant={active ? 'default' : 'outline'}
+            size="sm"
+            className="h-8"
+            key={p}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onSelect(p)}
+          >
             {t(PRESET_LABEL_IDS[p])}
           </Button>
         )
@@ -74,7 +82,13 @@ export function DateRangePicker({ preset, range, onSelect, onSelectRange, classN
       <Popover open={customOpen} onOpenChange={handleOpenChange}>
         <PopoverTrigger
           render={
-            <Button size="sm" className="h-8" type="button" aria-pressed={customActive}>
+            <Button
+              variant={customActive ? 'default' : 'outline'}
+              size="sm"
+              className="h-8"
+              type="button"
+              aria-pressed={customActive}
+            >
               {customActive
                 ? `${shortDate(range.startAt, { locale, timeZone })} – ${shortDate(range.endAt, { locale, timeZone })}`
                 : t('admin.analytics.preset.custom')}

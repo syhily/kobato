@@ -99,8 +99,7 @@ export function NotificationDetailPane({
           onClick={onBack}
           aria-label={t('notifications.detail.back')}
           variant="ghost"
-          size="icon"
-          className="size-8"
+          size="icon-sm"
         >
           <ArrowLeftIcon className="size-4" />
         </Button>

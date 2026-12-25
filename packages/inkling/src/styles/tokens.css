@@ -1,5 +1,5 @@
 :root {
-  --ik-color-editor-accent: var(--inkling-accent-color, #ff0095);
+  --ik-color-header-button-ink: #000000;
   --ik-font-sans:
     Inter, -apple-system, BlinkMacSystemFont, avenir next, avenir, helvetica neue, helvetica, ubuntu, roboto, noto,
     segoe ui, arial, sans-serif;

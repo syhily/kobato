@@ -89,6 +89,7 @@
       text-decoration-color: color-mix(in oklab, var(--primary) 40%, transparent);
       text-underline-offset: 2px;
     }
+
     a:hover {
       text-decoration-color: currentcolor;
     }
@@ -361,14 +362,13 @@
     }
 
     svg {
-      display: block;
       max-width: 100%;
       height: auto;
     }
 
-    :where(> :first-child),
-    :where(> :first-child > :first-child),
-    :where(li, blockquote, td, th, figure) > :first-child {
+    :scope > :first-child,
+    :scope > :first-child > :first-child,
+    :is(li, blockquote, td, th, figure) > :first-child {
       margin-block-start: 0;
     }
 
@@ -403,233 +403,233 @@
     --typeset-font-heading: var(--font-serif);
     color: var(--body-foreground);
   }
-}
 
-@scope (.typeset-post) to (.not-typeset, .not-inkling-prose, .inkling-blockquote-alt) {
-  :is(h1, h2, h3, h4, h5, h6)[id] {
-    scroll-margin-top: 5rem;
-  }
-  h1 {
-    margin-block-start: 0;
-    font-size: 1.5556em;
-    line-height: 1.3;
-    font-weight: 800;
-  }
-  h1 + * {
-    margin-block-start: 0.8333em;
-  }
+  @scope (.typeset-post) to (.not-typeset, .not-inkling-prose, .inkling-blockquote-alt) {
+    :is(h1, h2, h3, h4, h5, h6)[id] {
+      scroll-margin-top: 5rem;
+    }
+    h1 {
+      margin-block-start: 0;
+      font-size: 1.5556em;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+    h1 + * {
+      margin-block-start: 0.8333em;
+    }
 
-  h2 {
-    position: relative;
-    margin-block-start: 1.8667em;
-    padding-left: 1em;
-    font-size: 1.3333em;
-    line-height: 1.32;
-    font-weight: 700;
-  }
-  h2::before {
-    position: absolute;
-    top: calc(0.5lh - 0.4583em);
-    left: 0;
-    width: 0.25em;
-    height: 0.9167em;
-    background-color: var(--primary);
-    content: '';
-  }
-  h2 + * {
-    margin-block-start: 1.0667em;
-  }
+    h2 {
+      position: relative;
+      margin-block-start: 1.8667em;
+      padding-left: 1em;
+      font-size: 1.3333em;
+      line-height: 1.32;
+      font-weight: 700;
+    }
+    h2::before {
+      position: absolute;
+      top: calc(0.5lh - 0.4583em);
+      left: 0;
+      width: 0.25em;
+      height: 0.9167em;
+      background-color: var(--primary);
+      content: '';
+    }
+    h2 + * {
+      margin-block-start: 1.0667em;
+    }
 
-  h3 {
-    position: relative;
-    margin-block-start: 1.6667em;
-    padding-left: 1.2em;
-    font-size: 1.1111em;
-    line-height: 1.38;
-  }
-  h3::before {
-    position: absolute;
-    top: calc(0.5lh - 0.4em);
-    left: 0;
-    width: 0.25em;
-    height: 0.8em;
-    background-color: var(--primary);
-    content: '';
-  }
-  h3 + * {
-    margin-block-start: 0.6667em;
-  }
+    h3 {
+      position: relative;
+      margin-block-start: 1.6667em;
+      padding-left: 1.2em;
+      font-size: 1.1111em;
+      line-height: 1.38;
+    }
+    h3::before {
+      position: absolute;
+      top: calc(0.5lh - 0.4em);
+      left: 0;
+      width: 0.25em;
+      height: 0.8em;
+      background-color: var(--primary);
+      content: '';
+    }
+    h3 + * {
+      margin-block-start: 0.6667em;
+    }
 
-  h4 {
-    position: relative;
-    margin-block-start: 1.7778em;
-    padding-left: 1.3333em;
-    font-size: 1em;
-    line-height: 1.42;
-  }
-  h4::before {
-    position: absolute;
-    top: calc(0.5lh - 0.1389em);
-    left: 0;
-    width: 0.2778em;
-    height: 0.2778em;
-    background-color: var(--primary);
-    content: '';
-  }
-  h4 + * {
-    margin-block-start: 0.4444em;
-  }
+    h4 {
+      position: relative;
+      margin-block-start: 1.7778em;
+      padding-left: 1.3333em;
+      font-size: 1em;
+      line-height: 1.42;
+    }
+    h4::before {
+      position: absolute;
+      top: calc(0.5lh - 0.1389em);
+      left: 0;
+      width: 0.2778em;
+      height: 0.2778em;
+      background-color: var(--primary);
+      content: '';
+    }
+    h4 + * {
+      margin-block-start: 0.4444em;
+    }
 
-  h5 {
-    margin-block-start: 1.6em;
-    font-size: 0.8889em;
-    line-height: 1.45;
-    font-weight: 600;
-  }
+    h5 {
+      margin-block-start: 1.6em;
+      font-size: 0.8889em;
+      line-height: 1.45;
+      font-weight: 600;
+    }
 
-  blockquote {
-    margin-block-start: 1.6667em;
-    padding-block: 0.8889em;
-    padding-inline: 1.1111em;
-    border-inline-start: 0.2222em solid color-mix(in oklab, var(--primary) 55%, transparent);
-  }
+    blockquote {
+      margin-block-start: 1.6667em;
+      padding-block: 0.8889em;
+      padding-inline: 1.1111em;
+      border-inline-start: 0.2222em solid color-mix(in oklab, var(--primary) 55%, transparent);
+    }
 
-  ul,
-  ol {
-    padding-inline-start: 1.5556em;
-  }
-  li {
-    margin-block-start: 0.6667em;
-  }
-  li > :is(p, ul, ol) {
-    margin-block-start: 0.8889em;
-  }
+    ul,
+    ol {
+      padding-inline-start: 1.5556em;
+    }
+    li {
+      margin-block-start: 0.6667em;
+    }
+    li > :is(p, ul, ol) {
+      margin-block-start: 0.8889em;
+    }
 
-  hr {
-    margin-block: 3.1111em;
-  }
-  hr + * {
-    margin-block-start: 0;
-  }
+    hr {
+      margin-block: 3.1111em;
+    }
+    hr + * {
+      margin-block-start: 0;
+    }
 
-  figure {
-    margin-block-start: 1.7778em;
-  }
-  :is(img, video):not(:where(p img, figure img)) {
-    margin-block-start: 1.7778em;
-  }
-  figcaption {
-    margin-block-start: 1em;
-    font-size: 0.8889em;
-    line-height: 1.5;
-  }
+    figure {
+      margin-block-start: 1.7778em;
+    }
+    :is(img, video):not(:where(p img, figure img)) {
+      margin-block-start: 1.7778em;
+    }
+    figcaption {
+      margin-block-start: 1em;
+      font-size: 0.8889em;
+      line-height: 1.5;
+    }
 
-  pre {
-    margin: 0 0 1rem;
-    padding: 1rem 1.25rem;
-    border-radius: var(--radius-md);
-    background-color: var(--code-bg);
-    color: inherit;
-    font-size: 0.8889em;
-    line-height: 1.6;
-  }
+    pre {
+      margin: 0 0 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background-color: var(--code-bg);
+      color: inherit;
+      font-size: 0.8889em;
+      line-height: 1.6;
+    }
 
-  table {
-    border-collapse: collapse;
-    border: 1px solid var(--typeset-table-border, var(--border-strong));
-    font-size: 0.8889em;
-  }
-  :is(thead, tfoot, tbody tr) {
-    border: 0;
-  }
-  :is(th, td) {
-    padding-block: 0.75em;
-    padding-inline: 0.875em;
-    border: 1px solid var(--typeset-table-border, var(--border-strong));
-  }
-  thead th,
-  tbody tr:first-child th {
-    background-color: var(--typeset-table-header-bg);
-  }
-  tbody tr:nth-child(even) td {
-    background-color: var(--typeset-table-stripe);
-  }
-}
-
-@scope (.typeset-comment) to (.not-typeset, .not-inkling-prose, .inkling-blockquote-alt) {
-  h1 {
-    margin-block-start: 0;
-    font-size: 2.1429em;
-    line-height: 1.2;
-    font-weight: 800;
-  }
-  h1 + * {
-    margin-block-start: 0.8em;
-  }
-  h2 {
-    margin-block-start: 1.6em;
-    font-size: 1.4286em;
-    line-height: 1.4;
-    font-weight: 700;
-  }
-  h2 + * {
-    margin-block-start: 0.8em;
-  }
-  h3 {
-    margin-block-start: 1.5556em;
-    font-size: 1.2857em;
-    line-height: 1.5556;
-  }
-  h3 + * {
-    margin-block-start: 0.4444em;
-  }
-  h4 {
-    margin-block-start: 1.4286em;
-    font-size: 1em;
-    line-height: 1.4286;
-  }
-  h4 + * {
-    margin-block-start: 0.5714em;
-  }
-  h5 {
-    margin-block-start: 1.6em;
-    font-size: 1em;
-    font-weight: 600;
+    table {
+      border-collapse: collapse;
+      border: 1px solid var(--typeset-table-border, var(--border-strong));
+      font-size: 0.8889em;
+    }
+    :is(thead, tfoot, tbody tr) {
+      border: 0;
+    }
+    :is(th, td) {
+      padding-block: 0.75em;
+      padding-inline: 0.875em;
+      border: 1px solid var(--typeset-table-border, var(--border-strong));
+    }
+    thead th,
+    tbody tr:first-child th {
+      background-color: var(--typeset-table-header-bg);
+    }
+    tbody tr:nth-child(even) td {
+      background-color: var(--typeset-table-stripe);
+    }
   }
 
-  blockquote {
-    margin-block-start: 1.3333em;
-    padding-block: 1.1429em;
-    padding-inline: 1.4286em;
-    border-inline-start: 0.2857em solid color-mix(in oklab, var(--primary) 55%, transparent);
-  }
+  @scope (.typeset-comment) to (.not-typeset, .not-inkling-prose, .inkling-blockquote-alt) {
+    h1 {
+      margin-block-start: 0;
+      font-size: 2.1429em;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+    h1 + * {
+      margin-block-start: 0.8em;
+    }
+    h2 {
+      margin-block-start: 1.6em;
+      font-size: 1.4286em;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+    h2 + * {
+      margin-block-start: 0.8em;
+    }
+    h3 {
+      margin-block-start: 1.5556em;
+      font-size: 1.2857em;
+      line-height: 1.5556;
+    }
+    h3 + * {
+      margin-block-start: 0.4444em;
+    }
+    h4 {
+      margin-block-start: 1.4286em;
+      font-size: 1em;
+      line-height: 1.4286;
+    }
+    h4 + * {
+      margin-block-start: 0.5714em;
+    }
+    h5 {
+      margin-block-start: 1.6em;
+      font-size: 1em;
+      font-weight: 600;
+    }
 
-  ul,
-  ol {
-    padding-inline-start: 1.5714em;
-  }
-  li {
-    margin-block-start: 0.2857em;
-  }
-  li > :is(p, ul, ol) {
-    margin-block-start: 0.5714em;
-  }
+    blockquote {
+      margin-block-start: 1.3333em;
+      padding-block: 1.1429em;
+      padding-inline: 1.4286em;
+      border-inline-start: 0.2857em solid color-mix(in oklab, var(--primary) 55%, transparent);
+    }
 
-  hr {
-    margin-block: 2.8571em;
-  }
-  hr + * {
-    margin-block-start: 0;
-  }
+    ul,
+    ol {
+      padding-inline-start: 1.5714em;
+    }
+    li {
+      margin-block-start: 0.2857em;
+    }
+    li > :is(p, ul, ol) {
+      margin-block-start: 0.5714em;
+    }
 
-  pre {
-    margin: 0.75rem 0;
-    padding: 0.875rem 1rem;
-    border-radius: var(--radius-sm);
-    background-color: var(--code-bg);
-    font-size: 0.875rem;
-    line-height: 1.7;
-    color: inherit;
-    -webkit-overflow-scrolling: touch;
+    hr {
+      margin-block: 2.8571em;
+    }
+    hr + * {
+      margin-block-start: 0;
+    }
+
+    pre {
+      margin: 0.75rem 0;
+      padding: 0.875rem 1rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--code-bg);
+      font-size: 0.875rem;
+      line-height: 1.7;
+      color: inherit;
+      -webkit-overflow-scrolling: touch;
+    }
   }
 }

@@ -33,7 +33,7 @@ const tagcloudLinkClass = cn(
   'mr-1.5 mb-1.5 px-4 py-2',
   'rounded-xs border border-border',
   'hover:text-primary',
-  'before:mr-1 before:inline-block before:text-primary before:before:content-["#"]',
+  'before:mr-1 before:inline-block before:text-primary before:content-hash',
 )
 
 export interface SidebarData {
