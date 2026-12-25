@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-export interface ProgressBarProps {
+interface ProgressBarProps {
   progress?: number
   style?: CSSProperties
   bgStyle?: 'transparent' | 'default'

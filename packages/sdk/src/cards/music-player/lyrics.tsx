@@ -2,7 +2,7 @@ import { parseLrc } from '@kobato/sdk/cards/music-player/lrc'
 import { cn } from 'cn'
 import { useEffect, useMemo, useRef } from 'react'
 
-export type LyricsPanelProps = {
+type LyricsPanelProps = {
   lrc: string
   currentTime: number
   onSeek: (second: number) => void

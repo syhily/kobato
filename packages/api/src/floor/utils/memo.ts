@@ -1,4 +1,4 @@
-export interface BoundedMap<K, V> {
+interface BoundedMap<K, V> {
   readonly size: number
   get: (key: K) => V | undefined
   has: (key: K) => boolean

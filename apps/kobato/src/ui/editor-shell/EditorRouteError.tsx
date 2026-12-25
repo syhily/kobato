@@ -5,7 +5,7 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowLeftIcon, AlertTriangleIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-export interface EditorRouteErrorProps {
+interface EditorRouteErrorProps {
   message: string
   entityLabelId: UiMessageId
   listPath: string

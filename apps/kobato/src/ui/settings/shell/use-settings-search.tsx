@@ -37,7 +37,7 @@ function isReactNodeArray(value: unknown): value is ReactNode[] {
   return Array.isArray(value)
 }
 
-export type SearchComponentId = string
+type SearchComponentId = string
 
 interface FilterState {
   filter: string

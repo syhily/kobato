@@ -108,7 +108,7 @@ export function listingRepresentation(localization: AppLocalization): Representa
 
 const LISTING_VOLATILE_KEYS: ReadonlySet<string> = new Set(['listingNowIso'])
 
-export interface ListingEtagInput {
+interface ListingEtagInput {
   representation: RepresentationFingerprint
   payload: unknown
   calendarDay: string

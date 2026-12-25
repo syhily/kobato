@@ -9,7 +9,7 @@ export type AutosaveStatus =
 
 export type AutosaveFlushOutcome = 'saved' | 'conflict'
 
-export interface UseAutosaveOptions<TBody> {
+interface UseAutosaveOptions<TBody> {
   body: TBody
   enabled: boolean
   flush: (body: TBody) => Promise<AutosaveFlushOutcome | undefined>

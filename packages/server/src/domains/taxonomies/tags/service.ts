@@ -23,7 +23,7 @@ import {
 } from '@kobato/server/domains/taxonomies/shared'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
-export function toAdminTagDto(row: TagRow, postCount: number): AdminTagDto {
+function toAdminTagDto(row: TagRow, postCount: number): AdminTagDto {
   return {
     id: String(row.id),
     name: row.name,
@@ -49,7 +49,7 @@ export async function listTagsForAdmin(db: Database, filters: AdminTagsListFilte
   }
 }
 
-export interface UpsertTagInputs {
+interface UpsertTagInputs {
   id?: number
   name: string
   slug?: string

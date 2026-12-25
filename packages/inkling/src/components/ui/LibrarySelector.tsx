@@ -7,7 +7,7 @@ import { Loader } from '@kobato/inkling/components/ui/file-selectors/Gif/Loader'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { type ChangeEvent, useEffect, useRef, useSyncExternalStore } from 'react'
-export interface LibrarySelectorProps {
+interface LibrarySelectorProps {
   browser: LibraryBrowser<LibraryImageItem>
   onPick: (item: LibraryImageItem) => void
   onClickOutside: () => void

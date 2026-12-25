@@ -72,7 +72,7 @@ export function createTarReadStream(entries: { name: string; path: string; size:
   )
 }
 
-export interface TarEntryMeta {
+interface TarEntryMeta {
   name: string
   offset: number
   size: number

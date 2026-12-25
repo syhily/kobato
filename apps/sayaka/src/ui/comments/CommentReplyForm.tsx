@@ -18,7 +18,7 @@ import { type FocusEvent, type SyntheticEvent, useRef, useState } from 'react'
 
 import { readFormString } from '@/lib/form-data'
 import { useCommentGuest } from '@/ui/comments/use-comment-guest'
-export interface CommentReplyFormProps {
+interface CommentReplyFormProps {
   commentKey: string
   user?: CommentFormUser
   replyToId: number

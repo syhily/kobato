@@ -5,7 +5,7 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { copyFile, mkdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 
-export type CanvasFontUploadResult = AdminCanvasFontUploadOutput & {
+type CanvasFontUploadResult = AdminCanvasFontUploadOutput & {
   contentType: 'font/ttf' | 'font/otf'
   destination: string
 }

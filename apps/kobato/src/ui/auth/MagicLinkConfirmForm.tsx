@@ -3,7 +3,7 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { ArrowRightIcon } from 'lucide-react'
 import { Form } from 'react-router'
 
-export interface MagicLinkConfirmFormProps {
+interface MagicLinkConfirmFormProps {
   action?: string
   token: string
   isSubmitting: boolean

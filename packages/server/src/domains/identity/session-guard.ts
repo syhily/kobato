@@ -6,7 +6,7 @@ import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { findSessionMeta } from '@kobato/server/domains/identity/sessions'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-export interface SessionRevocation {
+interface SessionRevocation {
   targetUserId: number | null
 }
 

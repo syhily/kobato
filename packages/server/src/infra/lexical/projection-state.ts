@@ -4,7 +4,7 @@ import { KOBATO_HOST_CARD_NODE_TYPES } from '@kobato/api/floor/lexical/node-whit
 import { isMemberOf } from '@kobato/api/floor/utils/type-guards'
 import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/document/headless/cards/music-player'
 
-export interface ProjectionStateOptions {
+interface ProjectionStateOptions {
   feed: boolean
   renderableHostCardTypes?: ReadonlySet<string>
 }

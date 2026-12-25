@@ -1,7 +1,7 @@
 import type { MetricType } from '@kobato/api/contracts/admin/analytics'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-export type HeatmapMetricKey = 'visits' | 'visitors'
+type HeatmapMetricKey = 'visits' | 'visitors'
 
 export const METRIC_TYPE_LABEL_IDS: Record<MetricType, UiMessageId> = {
   country: 'admin.analytics.metric.country',
@@ -29,7 +29,7 @@ export const HEATMAP_METRIC_LABEL_IDS: Record<HeatmapMetricKey, UiMessageId> = {
   visitors: 'admin.analytics.metric.visitors',
 }
 
-export const METRIC_VALUE_LABEL_IDS: Partial<Record<MetricType, Record<string, UiMessageId>>> = {
+const METRIC_VALUE_LABEL_IDS: Partial<Record<MetricType, Record<string, UiMessageId>>> = {
   dpr: { other: 'admin.analytics.metrics.value.other' },
   touch: {
     none: 'admin.analytics.metrics.value.touchNone',

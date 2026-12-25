@@ -1,6 +1,6 @@
 import type { DroppablePosition } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
-export type ReorderDirection = 'vertical' | 'horizontal'
+type ReorderDirection = 'vertical' | 'horizontal'
 
 export interface ReorderGeometry {
   getDroppables(): HTMLElement[]
@@ -30,7 +30,7 @@ export function isReorderAllowed(draggableIndex: number, insertIndex: number): b
   return insertIndex !== draggableIndex && insertIndex !== draggableIndex + 1
 }
 
-export interface ReorderResolution {
+interface ReorderResolution {
   draggableIndex: number
   insertIndex: number
 }

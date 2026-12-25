@@ -1,6 +1,6 @@
 import { Checkbox } from '@kobato/sdk/document/ui/checkbox'
 
-export interface LabelledCheckboxProps {
+interface LabelledCheckboxProps {
   id: string
   label: string
   checked: boolean

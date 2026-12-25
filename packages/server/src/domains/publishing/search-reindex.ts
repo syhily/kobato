@@ -8,12 +8,12 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('search.reindex')
 
-export interface ReindexBatchInput {
+interface ReindexBatchInput {
   offset?: number
   batchSize?: number
 }
 
-export interface ReindexBatchResult {
+interface ReindexBatchResult {
   processed: number
   failed: number
   total: number

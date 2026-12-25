@@ -1,13 +1,13 @@
 export type SnapshotListener<TSnapshot> = (snapshot: TSnapshot) => void
 
-export interface SnapshotStore<TSnapshot> {
+interface SnapshotStore<TSnapshot> {
   getSnapshot: () => TSnapshot
   subscribe: (listener: SnapshotListener<TSnapshot>) => () => void
   emit: (partial: Partial<TSnapshot>) => void
   dispose: () => void
 }
 
-export interface SnapshotStoreOptions<TSnapshot> {
+interface SnapshotStoreOptions<TSnapshot> {
   changeGuard?: (previous: TSnapshot, next: TSnapshot) => boolean
 }
 

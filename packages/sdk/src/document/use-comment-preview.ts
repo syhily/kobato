@@ -1,7 +1,7 @@
 import { orpc } from '@kobato/sdk/browser/client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export interface CommentPreviewState {
+interface CommentPreviewState {
   content: string | null
   isPending: boolean
   error: unknown

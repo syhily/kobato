@@ -1,8 +1,8 @@
 import { type ChangeEvent, type InputHTMLAttributes, useCallback, useEffect, useRef, useState } from 'react'
-export const INPUT_CLASSES =
+const INPUT_CLASSES =
   'h-9 rounded-lg border border-grey-100 bg-grey-100 dark:bg-grey-900 dark:border-transparent dark:focus:border-green dark:hover:bg-grey-925 dark:focus:bg-grey-925 transition-colors px-3 py-1.5 font-sans text-sm font-normal text-grey-900 focus:border-green focus:bg-white focus:shadow-focus-ring focus-visible:outline-none dark:text-white dark:selection:bg-grey-800 placeholder:text-grey-500 md:h-9.5 md:py-2 dark:placeholder:text-grey-700'
 
-export const SEARCH_INPUT_CLASSES =
+const SEARCH_INPUT_CLASSES =
   'w-full rounded-md border border-grey-300 p-2 font-sans text-sm font-normal leading-snug text-grey-900 placeholder:text-sm placeholder:font-medium placeholder:leading-snug placeholder:text-grey-500 focus-visible:outline-none dark:border-grey-800 dark:bg-grey-950 dark:text-grey-100 dark:placeholder:text-grey-800'
 
 export function Input({

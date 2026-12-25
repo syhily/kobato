@@ -25,7 +25,7 @@ export interface CardPickerRenderProps {
   fromInsert?: boolean
 }
 
-export interface HostCardPickerSpec {
+interface HostCardPickerSpec {
   render: (props: CardPickerRenderProps) => ReactNode
 
   autoOpenOnInsert?: boolean

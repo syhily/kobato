@@ -25,7 +25,7 @@ const WEEKDAY_LABEL_IDS: readonly UiMessageId[] = [
 const WEEKDAY_COUNT = 7
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
 
-export interface HeatmapProps {
+interface HeatmapProps {
   metric: HeatmapMetric
   className?: string
   scope?: AnalyticsScope

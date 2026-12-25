@@ -14,7 +14,7 @@ import {
 } from '@/ui/design/components/filter-bar/date-filter'
 import { parseTextFilter, textFilterLabel, isTextFilterOperator } from '@/ui/design/components/filter-bar/text-filter'
 
-export type UrlFilterFieldDescriptor<K extends string> =
+type UrlFilterFieldDescriptor<K extends string> =
   | {
       kind: 'status'
       field: K
@@ -47,14 +47,14 @@ export type UrlFilterFieldDescriptor<K extends string> =
       opParam: string
     }
 
-export interface FilterUrlCodecSpec<K extends string> {
+interface FilterUrlCodecSpec<K extends string> {
   descriptors: readonly UrlFilterFieldDescriptor<K>[]
   preserveUnrelated: boolean
   writeOrder: 'spec' | 'filters'
   equality: 'params-list' | 'serialized'
 }
 
-export interface FilterUrlCodec<K extends string> {
+interface FilterUrlCodec<K extends string> {
   fromSearch: (search: string, t: I18nValue['t']) => ActiveFilter<K>[]
   fromSearchParams: (params: URLSearchParams, t: I18nValue['t']) => ActiveFilter<K>[]
   toSearch: (filters: ActiveFilter<K>[], currentSearch: string) => string | null

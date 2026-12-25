@@ -14,7 +14,7 @@ import { useAnalyticsQueryData } from '@/ui/analytics/use-analytics-query'
 import { buildAnalyticsInput, type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 
-export interface MetricListProps {
+interface MetricListProps {
   type: MetricType
   title: string
   initial?: MetricRow[]

@@ -17,7 +17,7 @@ export interface FontPackageFile {
   contentType: string
 }
 
-export interface PutFontResult {
+interface PutFontResult {
   driver: StorageDriver
 }
 

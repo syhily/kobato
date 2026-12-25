@@ -40,7 +40,7 @@ const LocaleSyncContext = createContext<LocaleSyncContextValue>({
   registerFlushHost: () => () => undefined,
 })
 
-export interface LocaleSyncProviderProps {
+interface LocaleSyncProviderProps {
   locale: AppLocale
   revision?: string
   children: ReactNode

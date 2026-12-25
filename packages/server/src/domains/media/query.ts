@@ -10,7 +10,7 @@ import { getPublicBaseUrl, parseAssetUrl, safeResolveAssetUrl } from '@kobato/se
 
 const log = getLogger('images.render-enhance')
 
-export interface CachedImageMetaPresent {
+interface CachedImageMetaPresent {
   found: true
   storagePath: string
   driver: StorageDriver
@@ -20,11 +20,11 @@ export interface CachedImageMetaPresent {
   updatedAtMs: number
 }
 
-export interface CachedImageMetaMissing {
+interface CachedImageMetaMissing {
   found: false
 }
 
-export type CachedImageMeta = CachedImageMetaPresent | CachedImageMetaMissing
+type CachedImageMeta = CachedImageMetaPresent | CachedImageMetaMissing
 
 function rowToMeta(row: ImageRow): CachedImageMetaPresent {
   return {
@@ -96,7 +96,7 @@ function normalizeStoragePath(storagePath: string): string {
   return withoutTransform
 }
 
-export interface ResolvedImageRef {
+interface ResolvedImageRef {
   width: number
   height: number
   thumbhash?: string

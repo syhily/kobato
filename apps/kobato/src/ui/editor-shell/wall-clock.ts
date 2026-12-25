@@ -4,9 +4,9 @@ import { formatDate, formatDateTime } from '@kobato/api/floor/settings/format'
 
 import { calendarWallClockDate } from '@/ui/design/components/calendar'
 
-export const WALL_CLOCK_ZONE = 'Etc/UTC'
+const WALL_CLOCK_ZONE = 'Etc/UTC'
 
-export function wallClockInstant(date: Date): Date {
+function wallClockInstant(date: Date): Date {
   return new Date(
     Date.UTC(
       date.getFullYear(),

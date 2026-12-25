@@ -8,18 +8,18 @@ import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 
-export interface FileUploadToast {
+interface FileUploadToast {
   title: string
   description?: string
 }
 
-export interface FileUploadMessages {
+interface FileUploadMessages {
   invalidType?: FileUploadToast
   tooLarge?: (file: File) => FileUploadToast
   success?: string
 }
 
-export interface FileUploadActions {
+interface FileUploadActions {
   pause?: () => void
   resume?: () => void
   cancel?: () => void
@@ -49,7 +49,7 @@ export interface UseFileUploadOptions<TOutput = unknown> {
   onError?: (message: string) => void
 }
 
-export interface UseFileUploadResult {
+interface UseFileUploadResult {
   upload: (input: File | FormData) => Promise<boolean>
   pending: boolean
   state: UploadState | null

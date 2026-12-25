@@ -6,7 +6,7 @@ import { type FeedLinkOptions, routeMeta } from '@kobato/api/floor/catalog/seo/m
 import { pagePath } from '@kobato/server/domains/publishing/model'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
-export interface ListingSeoProps {
+interface ListingSeoProps {
   title?: string
   description?: string
   pageNum: number

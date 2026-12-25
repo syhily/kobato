@@ -11,12 +11,12 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('content.reproject-body-html')
 
-export interface ReprojectBodyHtmlBatchInput {
+interface ReprojectBodyHtmlBatchInput {
   offset?: number
   batchSize?: number
 }
 
-export interface ReprojectBodyHtmlBatchResult {
+interface ReprojectBodyHtmlBatchResult {
   processed: number
   failed: number
   rewritten: number

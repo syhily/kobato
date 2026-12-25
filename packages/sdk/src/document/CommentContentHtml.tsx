@@ -11,7 +11,7 @@ const VARIANT_CLASSES: Record<StyledVariant, string> = {
   editor: 'comment-content typeset typeset-comment min-h-24 px-3 py-2',
 }
 
-export interface CommentContentHtmlProps {
+interface CommentContentHtmlProps {
   content: string | null
   variant?: StyledVariant | 'plain'
   className?: string

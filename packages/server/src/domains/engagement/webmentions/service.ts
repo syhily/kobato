@@ -31,14 +31,14 @@ import {
 } from '@kobato/server/domains/engagement/webmentions/projection'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-export interface AdminWebmentionList {
+interface AdminWebmentionList {
   mentions: AdminWebmentionWire[]
   total: number
   hasMore: boolean
   statusCounts: WebmentionStatusCounts
 }
 
-export interface AdminWebmentionOutboxList {
+interface AdminWebmentionOutboxList {
   rows: AdminWebmentionOutboxWire[]
   total: number
   hasMore: boolean

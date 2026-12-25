@@ -19,7 +19,7 @@ import { PAGE_EDITOR_NODES } from '@/ui/editor/page-editor-nodes'
 import { pageEditorFileUploader } from '@/ui/editor/page-editor-upload'
 import { useFocusModePreference } from '@/ui/editor/use-focus-mode'
 import { useKobatoInklingLabels } from '@/ui/shared/use-inkling-labels'
-export interface PageBodyEditorProps {
+interface PageBodyEditorProps {
   initialBody: LexicalEditorState
   bodyKey: string
   onBodyChange: (body: LexicalEditorState) => void

@@ -18,7 +18,7 @@ import { useMutation } from '@tanstack/react-query'
 import { CheckCheckIcon, SquarePenIcon } from 'lucide-react'
 import { useState } from 'react'
 
-export interface NotificationsDrawerProps {
+interface NotificationsDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   isAdmin: boolean

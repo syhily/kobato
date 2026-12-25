@@ -18,7 +18,7 @@ const latestReleaseSchema = z.object({
   assetsBaseUrl: z.string().trim().min(1),
 })
 
-export interface LatestRelease {
+interface LatestRelease {
   tagName: string
   htmlUrl: string
   name: string

@@ -47,7 +47,7 @@ function toBoundParameters(parameters: readonly unknown[]): DuckDBValue[] {
 const ANALYTICS_OPERATIONS = ['views', 'heatmap', 'counters', 'metric', 'metric_env', 'realtime', 'export'] as const
 export type AnalyticsOperation = (typeof ANALYTICS_OPERATIONS)[number]
 
-export type AnalyticsQueryExecutor = (
+type AnalyticsQueryExecutor = (
   reader: AnalyticsReader,
   query: AnalyticsQuery,
   operation: AnalyticsOperation,

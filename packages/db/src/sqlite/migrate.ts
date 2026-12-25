@@ -6,12 +6,12 @@ import { dirname, join } from 'node:path'
 
 export const MIGRATIONS_TABLE = '__drizzle_migrations'
 
-export interface MigrationLogger {
+interface MigrationLogger {
   info(message: string, context?: Record<string, unknown>): void
   error(message: string, context?: Record<string, unknown>): void
 }
 
-export interface MigrateDatabaseOptions {
+interface MigrateDatabaseOptions {
   migrationsFolder?: string
   embedded?: boolean
   logger?: MigrationLogger

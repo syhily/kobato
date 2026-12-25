@@ -124,7 +124,7 @@ export function recordRumRelayOutcome(outcome: RumRelayOutcome): void {
   })
 }
 
-export type SsrOutcome = 'ok' | 'error' | 'completed' | 'aborted'
+type SsrOutcome = 'ok' | 'error' | 'completed' | 'aborted'
 
 export function recordSsrPhase(phase: 'shell' | 'stream', outcome: SsrOutcome, durationMs: number): void {
   const name = phase === 'shell' ? METRIC.ssrShellDuration : METRIC.ssrStreamDuration

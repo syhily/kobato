@@ -63,7 +63,7 @@ const imageProperties = [
   { name: 'href', default: '', urlType: 'url' },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export const imageImportSpec = {
+const imageImportSpec = {
   conversions: [
     {
       tag: 'img',

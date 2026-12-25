@@ -6,7 +6,7 @@ import { CommentRow } from '@/ui/comments/comment-item/CommentRow'
 import { asKey, childrenListClass } from '@/ui/comments/comment-item/presentation'
 import { useCommentsReplySlot } from '@/ui/comments/comments-context'
 
-export interface CommentItemProps {
+interface CommentItemProps {
   depth: number
   comment: CommentItemWire
   pending?: boolean

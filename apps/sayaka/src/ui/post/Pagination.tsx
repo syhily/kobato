@@ -6,7 +6,7 @@ import { Link } from 'react-router'
 
 import { chipActive, chipBase, chipResting } from '@/ui/design/components/Pagination'
 
-export interface PaginationProps {
+interface PaginationProps {
   current: number
   total: number
   rootPath: string

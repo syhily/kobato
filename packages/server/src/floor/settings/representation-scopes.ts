@@ -7,7 +7,7 @@ import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 
 export const REPRESENTATION_SCOPES = ['detail', 'listing', 'feed', 'calendar', 'og', 'manifest', 'sitemap'] as const
 
-export type RepresentationScope = (typeof REPRESENTATION_SCOPES)[number]
+type RepresentationScope = (typeof REPRESENTATION_SCOPES)[number]
 
 export type RepresentationRevisions = Record<RepresentationScope, string>
 

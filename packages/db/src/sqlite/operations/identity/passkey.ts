@@ -6,7 +6,7 @@ import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { and, eq } from 'drizzle-orm'
 
-export interface PasskeyCredentialIdRow {
+interface PasskeyCredentialIdRow {
   credentialId: string
   transports: string[] | null
 }
@@ -42,7 +42,7 @@ export async function updatePasskeyCounter(db: Database, id: number, counter: nu
   await db.update(passkeyCredential).set({ counter, updatedAt: new Date() }).where(eq(passkeyCredential.id, id))
 }
 
-export interface PasskeyCredentialMetaRow {
+interface PasskeyCredentialMetaRow {
   credentialId: string
   deviceName: string | null
   createdAt: Date

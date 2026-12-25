@@ -34,8 +34,8 @@ import { GridSkeleton } from '@/ui/music/GridSkeleton'
 import { MusicLibraryHero } from '@/ui/music/MusicLibraryHero'
 import { useMusicPlayerActions } from '@/ui/music/player/music-player-context'
 
-export type MusicSortBy = 'createdAt' | 'updatedAt' | 'name' | 'artist' | 'album'
-export type MusicSortOrder = 'asc' | 'desc'
+type MusicSortBy = 'createdAt' | 'updatedAt' | 'name' | 'artist' | 'album'
+type MusicSortOrder = 'asc' | 'desc'
 
 const PAGE_SIZE = 24
 

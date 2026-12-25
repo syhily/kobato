@@ -8,7 +8,7 @@ import { XIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
-export interface AliasFieldProps {
+interface AliasFieldProps {
   values: string[]
   onChange: (values: string[]) => void
   disabled?: boolean

@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { useTrackChange } from '@/ui/design/lib/use-dialog-target'
 
-export interface EditDialogTarget<TSaved> {
+interface EditDialogTarget<TSaved> {
   open: boolean
   isEditing: boolean
   errorMessage: string | null

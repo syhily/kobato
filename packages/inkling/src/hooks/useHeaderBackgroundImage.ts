@@ -4,14 +4,14 @@ import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useContext, useEffect, useEffectEvent, useState } from 'react'
 
-export interface UseHeaderBackgroundImageOptions {
+interface UseHeaderBackgroundImageOptions {
   layout: string
   backgroundImageSrc: string
   write: HeaderNodeWriter
   openFileDialog: () => void
 }
 
-export interface UseHeaderBackgroundImageResult {
+interface UseHeaderBackgroundImageResult {
   showBackgroundImage: boolean
   showImage: () => void
   hideImage: () => void

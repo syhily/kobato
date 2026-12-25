@@ -29,7 +29,7 @@ interface EmptyImageCardProps {
   errors?: Error[] | { message?: string }[]
 }
 
-export interface ImageCardProps {
+interface ImageCardProps {
   isSelected?: boolean
   src?: string
   onFileChange: (files: File[]) => void

@@ -18,7 +18,7 @@ import { buildPostUpsertPayload } from '@/ui/posts/build-post-upsert-payload'
 import { EMPTY_POST_META_DRAFT, postMetaDraftsEqual, type PostMetaDraft } from '@/ui/posts/post-meta'
 import { metaDraftFromPost, PostMetaSidebar } from '@/ui/posts/PostMetaSidebar'
 
-export interface PostEditorShellProps {
+interface PostEditorShellProps {
   mode: 'create' | 'edit'
   detail?: AdminPostDetailDto
   navigate: NavigateFunction

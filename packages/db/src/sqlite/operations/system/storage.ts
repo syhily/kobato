@@ -8,7 +8,7 @@ import { image, music } from '@kobato/db/sqlite/schema/media'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { and, eq, isNull } from 'drizzle-orm'
 
-export interface LocalStorageObjectCounts {
+interface LocalStorageObjectCounts {
   images: number
   music: number
   backups: number

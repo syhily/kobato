@@ -49,7 +49,7 @@ export function ConicRing() {
   return <div className="absolute inset-0 rounded-full bg-clip-content conic-ring p-0.75" />
 }
 
-export function ConicDisc() {
+function ConicDisc() {
   return <div className="absolute inset-0 rounded-full conic-disc" />
 }
 

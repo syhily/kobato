@@ -113,7 +113,7 @@ export async function waitForRestartAndReport(signal: AbortSignal, t: ToastTrans
   return true
 }
 
-export interface UploadRestoreState {
+interface UploadRestoreState {
   active: boolean
   step: RestoreStep
   percent: number | null

@@ -15,7 +15,7 @@ export function bustImageCache(image: string, baseUrl?: string, now: number = Da
   return url.href
 }
 
-export interface PinturaAssetSnapshot {
+interface PinturaAssetSnapshot {
   scriptLoaded: boolean
   cssLoaded: boolean
   error: Error | null
@@ -29,7 +29,7 @@ export interface PinturaAssetPorts {
   baseUrl?: string
 }
 
-export interface PinturaAssetLoader {
+interface PinturaAssetLoader {
   getSnapshot: () => PinturaAssetSnapshot
   subscribe: (listener: () => void) => () => void
 
@@ -93,7 +93,7 @@ export function createPinturaAssetLoader(
   }
 }
 
-export interface PinturaCloseGate {
+interface PinturaCloseGate {
   willClose: () => boolean
 
   reset: () => void
@@ -120,7 +120,7 @@ export function createPinturaCloseGate(): PinturaCloseGate {
   }
 }
 
-export interface PinturaOptionsLabels {
+interface PinturaOptionsLabels {
   exportButton: string
   cropPresetCustom: string
   cropPresetSquare: string

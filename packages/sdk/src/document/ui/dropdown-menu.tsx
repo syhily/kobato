@@ -39,7 +39,7 @@ const dropdownMenuContentVariants = cva(
   },
 )
 
-export interface DropdownMenuContentProps
+interface DropdownMenuContentProps
   extends ComponentProps<typeof BaseMenu.Popup>, VariantProps<typeof dropdownMenuContentVariants> {
   sideOffset?: number
   align?: 'start' | 'center' | 'end'
@@ -93,7 +93,7 @@ const dropdownMenuItemVariants = cva(
   },
 )
 
-export interface DropdownMenuItemProps
+interface DropdownMenuItemProps
   extends ComponentProps<typeof BaseMenu.Item>, VariantProps<typeof dropdownMenuItemVariants> {
   inset?: boolean
   variant?: 'default' | 'destructive'
@@ -168,7 +168,7 @@ const dropdownMenuLabelVariants = cva('px-2 py-1.5 text-sm font-medium data-inse
   },
 })
 
-export interface DropdownMenuLabelProps
+interface DropdownMenuLabelProps
   extends ComponentProps<typeof BaseMenu.GroupLabel>, VariantProps<typeof dropdownMenuLabelVariants> {
   inset?: boolean
 }
@@ -196,7 +196,7 @@ const dropdownMenuSeparatorVariants = cva('-mx-1 my-1 h-px bg-border', {
   },
 })
 
-export interface DropdownMenuSeparatorProps
+interface DropdownMenuSeparatorProps
   extends ComponentProps<typeof BaseMenu.Separator>, VariantProps<typeof dropdownMenuSeparatorVariants> {}
 
 function DropdownMenuSeparator({ className, spacing, ...props }: DropdownMenuSeparatorProps) {

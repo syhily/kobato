@@ -5,7 +5,7 @@ import type { DocumentFacts } from '@kobato/sdk/document/document-facts-context'
 import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 
-export interface DocumentFactsSource {
+interface DocumentFactsSource {
   i18n?: ContentBootstrapI18n | null
   theme?: DocumentFacts['theme']
   fonts?: DocumentFacts['fonts']

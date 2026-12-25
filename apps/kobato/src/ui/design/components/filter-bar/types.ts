@@ -4,7 +4,7 @@ import type { DateFilterValue, SingleDateFilterValue } from '@/ui/design/compone
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { TextFilterOperatorOption, TextFilterValue } from '@/ui/design/components/filter-bar/text-filter'
 
-export type FilterFieldIcon = ComponentType<SVGProps<SVGSVGElement>>
+type FilterFieldIcon = ComponentType<SVGProps<SVGSVGElement>>
 
 export interface FilterOptionItem {
   value: string
@@ -31,7 +31,7 @@ export interface OptionsFilterField<K extends string> extends FilterFieldBase<K>
   toQuery: (value: string) => FilterQueryPatch
 }
 
-export interface FilterQueryOptions {
+interface FilterQueryOptions {
   queryKey: readonly unknown[]
   enabled?: boolean
   queryFn?(context: { queryKey: readonly unknown[] }): unknown
@@ -58,18 +58,18 @@ export interface TextFilterField<K extends string> extends FilterFieldBase<K> {
   toQuery: (value: TextFilterValue) => FilterQueryPatch
 }
 
-export interface FreetextFilterField<K extends string> extends FilterFieldBase<K> {
+interface FreetextFilterField<K extends string> extends FilterFieldBase<K> {
   kind: 'freetext'
   placeholder: string
   toQuery: (value: string) => FilterQueryPatch
 }
 
-export interface DateSingleFilterField<K extends string> extends FilterFieldBase<K> {
+interface DateSingleFilterField<K extends string> extends FilterFieldBase<K> {
   kind: 'date-single'
   toQuery: (value: SingleDateFilterValue) => FilterQueryPatch
 }
 
-export interface DateRangeFilterField<K extends string> extends FilterFieldBase<K> {
+interface DateRangeFilterField<K extends string> extends FilterFieldBase<K> {
   kind: 'date-range'
   toQuery: (value: DateFilterValue) => FilterQueryPatch
 }

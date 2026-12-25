@@ -38,21 +38,21 @@ export interface ServerTraceRuntimeConfig {
   logs: TraceLogsRuntimeConfig | null
 }
 
-export interface OtlpUrls {
+interface OtlpUrls {
   traces: string
   metrics: string
   logs: string
 }
 
-export type TraceDiagnosticCode = 'trace-invalid-config' | 'trace-frontend-invalid-config' | 'trace-logs-require-trace'
+type TraceDiagnosticCode = 'trace-invalid-config' | 'trace-frontend-invalid-config' | 'trace-logs-require-trace'
 
-export interface TraceConfigDiagnostic {
+interface TraceConfigDiagnostic {
   code: TraceDiagnosticCode
   level: 'warn' | 'error'
   fields: readonly string[]
 }
 
-export type TraceConfigStatus = 'disabled' | 'active' | 'invalid'
+type TraceConfigStatus = 'disabled' | 'active' | 'invalid'
 
 export interface TraceConfigResolution {
   status: TraceConfigStatus
@@ -62,7 +62,7 @@ export interface TraceConfigResolution {
   diagnostics: readonly TraceConfigDiagnostic[]
 }
 
-export interface TraceFrontendSettings {
+interface TraceFrontendSettings {
   enabled: boolean
   applicationId: string
   clientToken: string
@@ -81,11 +81,11 @@ export interface TraceRuntimeSettings {
   frontend: TraceFrontendSettings
 }
 
-export interface ResolveTraceConfigOptions {
+interface ResolveTraceConfigOptions {
   environment: TraceEnvironment
 }
 
-export type TraceEnvironment = 'development' | 'production'
+type TraceEnvironment = 'development' | 'production'
 
 const DIAGNOSTIC_MESSAGES: Record<TraceDiagnosticCode, string> = {
   'trace-invalid-config': 'OpenObserve tracing is disabled because the configuration is invalid or incomplete',

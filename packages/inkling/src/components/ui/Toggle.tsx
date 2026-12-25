@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react'
-export interface ToggleProps {
+interface ToggleProps {
   isChecked?: boolean
   onChange?: (checked: boolean) => void
   dataTestId?: string

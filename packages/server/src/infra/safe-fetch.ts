@@ -12,8 +12,8 @@ export function isBlockedFetchHost(hostname: string): boolean {
   return isLocalOrPrivateHost(hostname)
 }
 
-export const SAFE_FETCH_DEFAULT_TIMEOUT_MS = 10_000
-export const SAFE_FETCH_DEFAULT_MAX_REDIRECTS = 5
+const SAFE_FETCH_DEFAULT_TIMEOUT_MS = 10_000
+const SAFE_FETCH_DEFAULT_MAX_REDIRECTS = 5
 
 type TestDnsLookup = (host: string) => Promise<LookupAddress[]>
 
@@ -37,7 +37,7 @@ export interface SafeFetchOptions {
   operation?: SafeFetchOperation
 }
 
-export type SafeFetchFailureReason =
+type SafeFetchFailureReason =
   | 'invalid-url'
   | 'bad-protocol'
   | 'bad-port'
@@ -59,21 +59,21 @@ export interface SafeFetchFailure {
   error: unknown
 }
 
-export interface SafeFetchSuccess {
+interface SafeFetchSuccess {
   ok: true
   url: string
   response: Response
   body: ArrayBuffer
 }
 
-export interface SafeFetchStreamSuccess {
+interface SafeFetchStreamSuccess {
   ok: true
   url: string
   response: Response
 }
 
 export type SafeFetchResult = SafeFetchSuccess | SafeFetchFailure
-export type SafeFetchStreamResult = SafeFetchStreamSuccess | SafeFetchFailure
+type SafeFetchStreamResult = SafeFetchStreamSuccess | SafeFetchFailure
 
 function failure(
   reason: SafeFetchFailureReason,

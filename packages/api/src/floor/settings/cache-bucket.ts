@@ -55,7 +55,7 @@ export const CACHE_BUCKET_FALLBACKS: Record<TunableCacheBucketId, CacheBucketSlo
 
 export type ReservedCacheBucketId = 'session' | 'rateLimit'
 
-export interface ReservedCacheBucket {
+interface ReservedCacheBucket {
   id: ReservedCacheBucketId
   prefix: string
   labelId: UiMessageId

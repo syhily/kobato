@@ -4,13 +4,13 @@ import { toJsonSafe } from '@kobato/server/infra/json'
 import { getLogger, type Logger } from '@kobato/server/infra/logger'
 import { appendFile, readFile, rename, writeFile } from 'node:fs/promises'
 
-export interface BatchQueueOptions {
+interface BatchQueueOptions {
   flushIntervalMs: number
   flushThreshold: number
   maxBufferSize?: number
 }
 
-export const DEFAULT_MAX_BUFFER_SIZE = 10_000
+const DEFAULT_MAX_BUFFER_SIZE = 10_000
 
 export interface FlushResult {
   committed: number

@@ -1,4 +1,4 @@
-export interface AnalyticsQuerySlice<T> {
+interface AnalyticsQuerySlice<T> {
   data: T | null
   hasLoaded: boolean
   isError: boolean

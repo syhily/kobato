@@ -1,7 +1,7 @@
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { LoaderIcon } from 'lucide-react'
 
-export interface AdminInfiniteListFooterState {
+interface AdminInfiniteListFooterState {
   hasNextPage: boolean
   isFetchingNextPage: boolean
 }

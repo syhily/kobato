@@ -11,12 +11,12 @@ import { sanitizeResourceUrl } from '@/rum/rum-url-policy'
 type JsonRecord = Record<string, unknown>
 type Projected = JsonRecord
 
-export interface RumEventScope {
+interface RumEventScope {
   origin: string
   route: RumRouteContext
 }
 
-export interface RumEventPolicyOptions {
+interface RumEventPolicyOptions {
   getScope: () => RumEventScope | null
   maxResourcesPerSession?: number
   maxErrorsPerSession?: number

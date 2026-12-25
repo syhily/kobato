@@ -36,7 +36,7 @@ export class BaseTwoColumnNode extends generateDecoratorNode({
   declare __rightEditorInitialState: EditorState | undefined
 }
 
-export type TwoColumnCardNode = InstanceType<typeof BaseTwoColumnNode>
+type TwoColumnCardNode = InstanceType<typeof BaseTwoColumnNode>
 
 export function TwoColumnPaneView({ side, children }: { side: 'left' | 'right'; children?: ReactNode }) {
   return (

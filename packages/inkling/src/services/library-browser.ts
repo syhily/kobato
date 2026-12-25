@@ -3,13 +3,13 @@ import { runTrackedRequest, type ServiceMachine } from '@kobato/inkling/services
 import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 export const LIBRARY_SEARCH_DEBOUNCE_MS = 300
 
-export interface LibraryBrowserSnapshot<TItem> {
+interface LibraryBrowserSnapshot<TItem> {
   items: TItem[]
   isLoading: boolean
   error: string | null
 }
 
-export type LibraryBrowserIntent = { type: 'search'; term: string }
+type LibraryBrowserIntent = { type: 'search'; term: string }
 
 export type LibraryScheduler = RequestScheduler
 

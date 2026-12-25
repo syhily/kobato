@@ -92,18 +92,18 @@ const TRACE_CONTEXT_GETTER: TextMapGetter<Record<string, string>> = {
   get: (carrier, key) => carrier[key],
 }
 
-export interface TraceRuntimeHandle {
+interface TraceRuntimeHandle {
   readonly started: boolean
   shutdown(): Promise<void>
   forceFlush(): Promise<void>
 }
 
-export interface MetricObserverHooks {
+interface MetricObserverHooks {
   createMonitor?: () => ELDHistogram
   createGauge?: (meter: Meter) => ObservableGauge
 }
 
-export interface TraceLifecycleHooks {
+interface TraceLifecycleHooks {
   startOrpcInstrumentation?: (provider: TracerProvider) => () => void
   startSqliteQueryTrace?: (options: { includeRedactedSql: boolean }) => void
   registerShutdownHook?: (hook: () => Promise<void>, priority: number) => void
@@ -113,7 +113,7 @@ export interface TraceLifecycleHooks {
   disableMonitor?: (monitor: ELDHistogram | null) => void
 }
 
-export interface TraceRuntimeStartOptions {
+interface TraceRuntimeStartOptions {
   resolution: TraceConfigResolution
   spanExporter?: SpanExporter
   metricReader?: MetricReader

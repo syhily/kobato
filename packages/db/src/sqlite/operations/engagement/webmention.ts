@@ -14,7 +14,7 @@ export type WebmentionStatusCounts = { all: number } & { [S in WebmentionStatus]
 
 export type WebmentionUpsertOutcome = 'inserted' | 'updated' | 'demoted'
 
-export interface WebmentionUpsertResult {
+interface WebmentionUpsertResult {
   row: WebmentionRow
   outcome: WebmentionUpsertOutcome
 }

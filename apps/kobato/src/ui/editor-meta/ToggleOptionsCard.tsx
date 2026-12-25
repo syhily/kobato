@@ -5,14 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@kobato/sdk/document/u
 
 import { ToggleRow } from '@/ui/editor-meta/ToggleRow'
 
-export interface ToggleField {
+interface ToggleField {
   key: string
   id: string
   labelId: UiMessageId
   descriptionId: UiMessageId
 }
 
-export interface ToggleOptionsCardProps<TField extends ToggleField> {
+interface ToggleOptionsCardProps<TField extends ToggleField> {
   fields: ReadonlyArray<TField>
   fieldVisible?: (field: TField) => boolean
   value: (key: TField['key']) => boolean

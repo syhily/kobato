@@ -1,7 +1,4 @@
-export type ReadyOutcome =
-  | { readonly outcome: 'ready' }
-  | { readonly outcome: 'timeout' }
-  | { readonly outcome: 'aborted' }
+type ReadyOutcome = { readonly outcome: 'ready' } | { readonly outcome: 'timeout' } | { readonly outcome: 'aborted' }
 
 const INTERVAL_MS = 2000
 const MAX_ATTEMPTS = 150

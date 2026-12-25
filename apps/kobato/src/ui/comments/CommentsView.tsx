@@ -18,7 +18,7 @@ import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { useListPage } from '@/ui/design/lib/use-list-page'
 
-export interface CommentsViewProps {
+interface CommentsViewProps {
   currentUserName: string
   currentUserEmail: string
 }

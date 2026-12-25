@@ -15,7 +15,7 @@ export interface AdminImagesListFilters {
   includeDeleted?: boolean
 }
 
-export interface AdminImageRowWithUploader extends ImageRow {
+interface AdminImageRowWithUploader extends ImageRow {
   uploaderName: string | null
 }
 

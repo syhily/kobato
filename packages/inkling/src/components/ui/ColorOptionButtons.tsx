@@ -91,7 +91,7 @@ interface ColorButtonProps {
   selectedName?: string
 }
 
-export function ColorButton({ onClick, label, name, color, selectedName }: ColorButtonProps) {
+function ColorButton({ onClick, label, name, color, selectedName }: ColorButtonProps) {
   const isActive = name === selectedName
 
   const { handleMousedown, handleClick } = usePreviousFocus(() => onClick(name), name)

@@ -27,7 +27,7 @@ import {
 import { isGif } from '@kobato/inkling/utils/is-gif'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
-export interface ImageNodeComponentProps {
+interface ImageNodeComponentProps {
   nodeKey: NodeKey
   initialFile?: File
   src: string

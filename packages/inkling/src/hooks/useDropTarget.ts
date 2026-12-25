@@ -29,7 +29,7 @@ export interface UseDropTargetOptions {
   adjustEnableOnDragStart?: (draggableInfo: DraggableInfo) => boolean | undefined
 }
 
-export interface UseDropTargetResult {
+interface UseDropTargetResult {
   setRef: Dispatch<SetStateAction<HTMLElement | null>>
   containerElement: HTMLElement | null
   isDraggedOver: boolean

@@ -23,7 +23,7 @@ import { useState } from 'react'
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
-export interface EditTagDialogProps {
+interface EditTagDialogProps {
   tag: AdminTagDto | null | undefined
   onClose: () => void
   onSaved: (tag: AdminTagDto) => void

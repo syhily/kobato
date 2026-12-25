@@ -111,7 +111,7 @@ const uiMessagesZhCN = {
   ...zhCNNotifications,
 } as const satisfies UiMessages
 
-export type CatalogNamespace = 'ui' | 'server'
+type CatalogNamespace = 'ui' | 'server'
 
 const UI_CATALOGS = {
   'en-US': uiMessagesEnUS,
@@ -120,7 +120,7 @@ const UI_CATALOGS = {
   'zh-CN': uiMessagesZhCN,
 } as const satisfies Record<AppLocale, UiMessages>
 
-export type ScopedUiMessages = Readonly<Record<string, string>>
+type ScopedUiMessages = Readonly<Record<string, string>>
 
 const SCOPE_CACHED_UI_CATALOGS = new Map<string, ScopedUiMessages>()
 

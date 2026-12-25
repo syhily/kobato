@@ -8,9 +8,9 @@ export const FALLBACK_MESSAGE_IDS = [
   'meta.section.page',
 ] as const satisfies readonly UiMessageId[]
 
-export type FallbackMessageId = (typeof FALLBACK_MESSAGE_IDS)[number]
+type FallbackMessageId = (typeof FALLBACK_MESSAGE_IDS)[number]
 
-export type FallbackMessages = Record<FallbackMessageId, string>
+type FallbackMessages = Record<FallbackMessageId, string>
 
 export const fallbackMessages: FallbackMessages = {
   'common.action.reload': '刷新',

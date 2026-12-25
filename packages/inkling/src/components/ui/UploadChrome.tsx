@@ -5,7 +5,7 @@ import { MediaPlaceholder } from '@kobato/inkling/components/ui/MediaPlaceholder
 import { ProgressBar } from '@kobato/inkling/components/ui/ProgressBar'
 import { cx } from '@kobato/inkling/utils/cx'
 import { type Ref, useCallback, useRef } from 'react'
-export interface UploadFileInputProps {
+interface UploadFileInputProps {
   name: string
   fileInputRef?: Ref<HTMLInputElement>
   mimeTypes?: string[]
@@ -48,7 +48,7 @@ export function UploadFileInput({
   )
 }
 
-export interface FileInputRefTunnel {
+interface FileInputRefTunnel {
   fileInputRef: FileInputRef
 
   onFileInputRef: Ref<HTMLInputElement>
@@ -85,7 +85,7 @@ export function UploadingPanel({ progress }: { progress?: number }) {
   )
 }
 
-export interface UploadingOverlayProps {
+interface UploadingOverlayProps {
   progress?: number
   dataTestId?: string
 
@@ -117,7 +117,7 @@ export function UploadingOverlay({
   )
 }
 
-export interface UploadPlaceholderProps {
+interface UploadPlaceholderProps {
   icon: PlaceholderIconName
   desc: string
   size: MediaPlaceholderSize

@@ -5,7 +5,7 @@ import { getActiveRuntime, type DatabaseLifecycle } from '@kobato/server/infra/r
 
 export type RestorePhase = 'idle' | 'draining' | 'restoring' | 'completed' | 'failed'
 
-export interface RestoreJobStatus {
+interface RestoreJobStatus {
   phase: RestorePhase
   startedAt: string
   error?: string
@@ -14,7 +14,7 @@ export interface RestoreJobStatus {
 
 export type RestoreMachineDeps = DatabaseLifecycle
 
-export interface RestoreJobInput {
+interface RestoreJobInput {
   restoreFn: () => Promise<RestoreChainResult>
   afterReopenFn?: (db: Database) => Promise<void>
   onFailureFn?: () => Promise<void> | void
@@ -24,7 +24,7 @@ export type RestoreChainResult = { configApplied?: boolean } | undefined
 
 const log = getLogger('backup.restore-machine')
 
-export class RestoreMachine {
+class RestoreMachine {
   private deps: RestoreMachineDeps | null = null
   private current: RestoreJobStatus | null = null
   private last: RestoreJobStatus | null = null

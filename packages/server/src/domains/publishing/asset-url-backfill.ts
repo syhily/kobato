@@ -23,7 +23,7 @@ const log = getLogger('content.asset-url-backfill')
 
 const BOOT_FLAG_SCOPE = 'system.asset-url-backfill'
 
-export interface AssetUrlBackfillResult {
+interface AssetUrlBackfillResult {
   contentRows: number
   posts: number
   pages: number

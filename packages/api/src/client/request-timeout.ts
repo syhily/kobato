@@ -34,7 +34,7 @@ export function requestTimeoutMsForProcedure(path: readonly string[], defaultMs:
   return requestTimeoutMsForUrl(`/rpc/${path.join('/')}`, defaultMs)
 }
 
-export interface BoundedUpstreamSignal {
+interface BoundedUpstreamSignal {
   readonly signal: AbortSignal
   readonly timedOut: boolean
   release: () => void

@@ -27,7 +27,7 @@ const PUBLIC_RESOURCE_PREFIXES = [
   '/storage/',
 ] as const
 
-export const MUSIC_PROXY_PATHS = {
+const MUSIC_PROXY_PATHS = {
   cover: '/admin/music/proxy/cover',
   audio: '/admin/music/proxy/audio',
 } as const

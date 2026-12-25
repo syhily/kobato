@@ -15,7 +15,7 @@ export const RESERVED_SLUGS = new Set<string>([
   'robots.txt',
 ])
 
-export type SlugEntity = 'post' | 'page' | 'taxonomy'
+type SlugEntity = 'post' | 'page' | 'taxonomy'
 
 export function resolveSlug(
   explicit: string | undefined,

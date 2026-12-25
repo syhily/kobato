@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs'
 import { open, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 
-export type OpenAnalyticsDatabaseOptions = MigrateAnalyticsDatabaseOptions
+type OpenAnalyticsDatabaseOptions = MigrateAnalyticsDatabaseOptions
 
 const STORAGE_VERSION_OFFSET = 12
 const DUCKDB2_STORAGE_VERSION = 999n

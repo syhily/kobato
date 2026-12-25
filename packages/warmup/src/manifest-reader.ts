@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { matchRoutes, type RouteObject } from 'react-router'
 
-export interface WarmupManifestReader {
+interface WarmupManifestReader {
   getWarmupManifest(): WarmupManifest | null
   getCriticalChunksForPathname(pathname: string): string[] | null
 }

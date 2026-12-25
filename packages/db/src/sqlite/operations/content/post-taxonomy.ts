@@ -25,7 +25,7 @@ export async function listPostTitlesByCategoryId(db: Database, id: number): Prom
   return rows.map((row) => row.title)
 }
 
-export interface CountPostsByTaxonomyOptions {
+interface CountPostsByTaxonomyOptions {
   kind: 'category' | 'tag'
   gate: 'admin' | 'public'
   name?: string

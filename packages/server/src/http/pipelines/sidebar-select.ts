@@ -7,7 +7,7 @@ import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { sampleSize } from '@kobato/api/floor/utils/sampling'
 
-export interface SidebarSeedInput {
+interface SidebarSeedInput {
   scope: string
   date: string
   revision: string

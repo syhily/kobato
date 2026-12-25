@@ -17,14 +17,14 @@ import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { setActiveRuntime, type AppRuntime, type DatabaseLifecycle } from '@kobato/server/infra/runtime'
 import { getSettingsReader, type SettingsReader } from '@kobato/server/infra/settings-holder'
 
-export interface RuntimeAssemblyInput {
+interface RuntimeAssemblyInput {
   db: Database
   getDb: () => Database
   snapshotAnalyticsTo: (stagingPath: string) => Promise<boolean>
   databaseLifecycle: DatabaseLifecycle
 }
 
-export function createAppRuntime(input: {
+function createAppRuntime(input: {
   db: Database
   settings: SettingsReader
   databaseLifecycle: DatabaseLifecycle

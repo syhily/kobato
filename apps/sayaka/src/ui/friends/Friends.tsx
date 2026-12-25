@@ -5,7 +5,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Image } from '@kobato/sdk/document/ui/image'
 import { useMemo } from 'react'
 
-export interface FriendsProps {
+interface FriendsProps {
   friends: Friend[]
 }
 

@@ -13,7 +13,7 @@ export interface DragStartSessionListeners {
   nativeDrag: () => void
 }
 
-export interface DragStartSessionPorts {
+interface DragStartSessionPorts {
   listen: (listeners: DragStartSessionListeners) => () => void
   onStart: () => void
   onCancel?: () => void

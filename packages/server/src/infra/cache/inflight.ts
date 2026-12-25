@@ -1,6 +1,6 @@
 import type z from 'zod'
 
-export interface Inflight {
+interface Inflight {
   run<T>(key: string, run: () => Promise<T>, schema: z.ZodType<T>): Promise<T>
   size(): number
   has(key: string): boolean

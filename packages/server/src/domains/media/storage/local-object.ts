@@ -10,7 +10,7 @@ export interface StoredLocalObject {
   etag: string
 }
 
-export type StoredLocalObjectLookup = StoredLocalObject | 'invalid-path' | 'missing'
+type StoredLocalObjectLookup = StoredLocalObject | 'invalid-path' | 'missing'
 
 export async function lookupStoredLocalObject(
   key: string,

@@ -43,14 +43,10 @@ export type CardNodeClass<TNode extends LexicalNode, D = unknown> = {
   readonly urlTransformMap: Record<string, string | Record<string, string>>
 }
 
-export type CardAssemblyDeclaration = Pick<
-  CardDeclaration,
-  'nodeType' | 'baseNode' | 'nestedEditors' | 'transientProps'
->
-export function assembleCardNode<
-  TNode extends LexicalNode,
-  D extends CardAssemblyDeclaration = CardAssemblyDeclaration,
->(declaration: D & { baseNode: new (...args: never[]) => TNode }): CardNodeClass<TNode, D> {
+type CardAssemblyDeclaration = Pick<CardDeclaration, 'nodeType' | 'baseNode' | 'nestedEditors' | 'transientProps'>
+function assembleCardNode<TNode extends LexicalNode, D extends CardAssemblyDeclaration = CardAssemblyDeclaration>(
+  declaration: D & { baseNode: new (...args: never[]) => TNode },
+): CardNodeClass<TNode, D> {
   const baseNode: new (...args: never[]) => LexicalNode = declaration.baseNode
   class AssembledCardNode extends baseNode {
     static nestedEditors = declaration.nestedEditors

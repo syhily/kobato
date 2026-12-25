@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-export interface TooltipProps {
+interface TooltipProps {
   label?: string
   shortcutKeys?: string | string[]
   children?: ReactNode

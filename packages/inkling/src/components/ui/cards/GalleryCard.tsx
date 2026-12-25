@@ -175,7 +175,7 @@ function FileDragOverlay() {
   )
 }
 
-export interface GalleryCardProps {
+interface GalleryCardProps {
   captionEditor: LexicalEditor | null
   captionEditorInitialState: EditorState | undefined
   clearErrorMessage: () => void

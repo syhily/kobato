@@ -12,7 +12,7 @@ import { getClientPostsWithMetadata } from '@kobato/server/domains/publishing/pu
 import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
 
-export interface ListingMetadataFlags {
+interface ListingMetadataFlags {
   likes?: boolean
   views?: boolean
   comments?: boolean
@@ -24,7 +24,7 @@ const DEFAULT_LISTING_METADATA: Required<ListingMetadataFlags> = {
   comments: false,
 }
 
-export type ListingSeoMode = 'always' | 'skip-on-first-page'
+type ListingSeoMode = 'always' | 'skip-on-first-page'
 
 interface ListingPageRequest {
   pageNum: number

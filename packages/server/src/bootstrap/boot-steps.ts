@@ -2,7 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 
-export interface BootStepContext {
+interface BootStepContext {
   db: Database
 }
 

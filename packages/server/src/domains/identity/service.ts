@@ -7,7 +7,7 @@ export interface Actor {
   readonly role: Role
 }
 
-export interface ActorSource {
+interface ActorSource {
   readonly id: string | number
   readonly role: Role
 }

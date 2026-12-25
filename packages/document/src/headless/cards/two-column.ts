@@ -25,7 +25,7 @@ export const TWO_COLUMN_CARD_CLASSES = {
   pane: 'min-w-0',
 } as const
 
-export interface TwoColumnCardDataset {
+interface TwoColumnCardDataset {
   left: string
   right: string
 }

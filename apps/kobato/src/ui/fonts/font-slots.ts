@@ -15,7 +15,7 @@ export const MAX_SLOT_FONTS = 8
 
 export type SlotState = Record<FontSlot, string[]>
 
-export type SlotsAction =
+type SlotsAction =
   | { type: 'seeded'; slots: SlotState }
   | { type: 'setSlot'; slot: FontSlot; ids: string[] }
   | { type: 'reorder'; slot: FontSlot; from: number; to: number }

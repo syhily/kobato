@@ -14,7 +14,7 @@ export interface RumBudgetStore {
   save: (snapshot: RumBudgetSnapshot) => void
 }
 
-export interface RumSessionBudgetOptions {
+interface RumSessionBudgetOptions {
   maxResourcesPerSession?: number
   maxErrorsPerSession?: number
   budgetStore?: RumBudgetStore

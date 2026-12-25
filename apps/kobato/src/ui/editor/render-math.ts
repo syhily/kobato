@@ -7,9 +7,9 @@ const MATH_RENDER_DEBOUNCE_MS = 200
 
 type MathRenderResult = { mathml?: string; error?: string }
 
-export type MathErrorResolver = (descriptor: ErrorMessageDescriptor) => string
+type MathErrorResolver = (descriptor: ErrorMessageDescriptor) => string
 
-export type MathErrorLocalizer = (
+type MathErrorLocalizer = (
   value: string,
   params?: Record<string, string | number | boolean | null | undefined>,
 ) => string

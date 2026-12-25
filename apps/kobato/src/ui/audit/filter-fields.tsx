@@ -12,7 +12,7 @@ import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type AuditLogFilterFieldKey = 'action' | 'resourceType' | 'actor' | 'ip' | 'date'
 
-export const auditFilterQuerySchema = z.object({
+const auditFilterQuerySchema = z.object({
   action: z.string().trim().optional(),
   resourceType: z.string().trim().optional(),
   actorId: z.string().trim().optional(),
@@ -20,7 +20,7 @@ export const auditFilterQuerySchema = z.object({
   dateFrom: z.string().trim().optional(),
   dateTo: z.string().trim().optional(),
 })
-export type AuditFilterQuery = z.output<typeof auditFilterQuerySchema>
+type AuditFilterQuery = z.output<typeof auditFilterQuerySchema>
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, UiMessageId> = {
   login: 'admin.audit.action.login',
@@ -126,9 +126,9 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, UiMessageId> = {
   font_slot_updated: 'admin.audit.action.font_slot_updated',
 }
 
-export const ACTION_OPTIONS: readonly { value: string; labelId: UiMessageId }[] = Object.entries(
-  AUDIT_ACTION_LABELS,
-).map(([value, labelId]) => ({ value, labelId }))
+const ACTION_OPTIONS: readonly { value: string; labelId: UiMessageId }[] = Object.entries(AUDIT_ACTION_LABELS).map(
+  ([value, labelId]) => ({ value, labelId }),
+)
 
 export const RESOURCE_TYPE_OPTIONS: readonly { value: string; labelId: UiMessageId }[] = [
   { value: 'user', labelId: 'admin.audit.resource.user' },

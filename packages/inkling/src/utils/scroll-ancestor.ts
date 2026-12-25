@@ -1,6 +1,6 @@
 import { getParentScrollableElement } from '@kobato/inkling/utils/draggable/draggable-utils'
 
-export type ScrollAncestorPolicy = 'floating' | 'drag-scroll'
+type ScrollAncestorPolicy = 'floating' | 'drag-scroll'
 
 export function getScrollAncestor(node: HTMLElement | null, policy: ScrollAncestorPolicy = 'floating'): HTMLElement {
   if (policy === 'drag-scroll') {

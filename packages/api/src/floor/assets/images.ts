@@ -93,7 +93,7 @@ export function retargetFriendPosterUrl(poster: string, homepage: string): strin
   return url.toString()
 }
 
-export interface ImageUrlOptions {
+interface ImageUrlOptions {
   src: string
   width: number
   height: number
@@ -206,7 +206,7 @@ export function getImageUrl({
   return `${url}${sep}${search.slice(1)}`
 }
 
-export interface ImageSrcsetOptions extends ImageUrlOptions {
+interface ImageSrcsetOptions extends ImageUrlOptions {
   breakpoints?: number[]
 }
 

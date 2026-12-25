@@ -1,6 +1,6 @@
 import type { AdminMusicDto, AdminMusicUpdateInput } from '@kobato/api/contracts/admin/music'
 
-export interface MusicEditDraft {
+interface MusicEditDraft {
   name: string
   artist: string
   album: string

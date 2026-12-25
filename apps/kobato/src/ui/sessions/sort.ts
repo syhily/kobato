@@ -1,7 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-export type SessionSortField = 'lastActive' | 'loginTime' | 'userName'
-export type MySessionSortField = 'lastActive' | 'loginTime'
+type SessionSortField = 'lastActive' | 'loginTime' | 'userName'
+type MySessionSortField = 'lastActive' | 'loginTime'
 export type SessionSortDirection = 'asc' | 'desc'
 
 export interface SessionSortOption<T extends string = SessionSortField> {

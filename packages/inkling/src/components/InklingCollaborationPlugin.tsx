@@ -3,7 +3,7 @@ import type { InitialEditorStateType } from 'lexical'
 
 import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
 
-export interface InklingCollaborationPluginProps {
+interface InklingCollaborationPluginProps {
   initialEditorState?: InitialEditorStateType
   providerFactory: LexicalProviderFactory
   username?: string
@@ -25,7 +25,7 @@ export default function InklingCollaborationPlugin({
   )
 }
 
-export interface NestedInklingCollaborationPluginProps {
+interface NestedInklingCollaborationPluginProps {
   id: string
   initialEditorState?: InitialEditorStateType
   providerFactory: LexicalProviderFactory

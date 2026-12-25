@@ -9,7 +9,7 @@ import { useReselectOnEscape } from '@kobato/inkling/hooks/useReselectOnEscape'
 import { $isMathNode } from '@kobato/inkling/nodes/MathNode'
 import { type NodeKey } from 'lexical'
 
-export interface MathNodeComponentProps {
+interface MathNodeComponentProps {
   nodeKey: NodeKey
   tex?: string
   mathml?: string

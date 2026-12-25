@@ -23,7 +23,7 @@ export async function sweepExpiredKvEntries(db: Database): Promise<void> {
   await sweepFileCache()
 }
 
-export async function sweepFileCache(now: number = Date.now()): Promise<void> {
+async function sweepFileCache(now: number = Date.now()): Promise<void> {
   for (const declaration of CACHE_DECLARATIONS) {
     try {
       await sweepBucket(declaration.id, now, SWEEP_BYTE_CAPS[declaration.id])

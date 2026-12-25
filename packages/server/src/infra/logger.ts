@@ -138,7 +138,7 @@ export interface Logger {
   withScope(scope: string): Logger
 }
 
-export interface LogCaptureEntry {
+interface LogCaptureEntry {
   scope: string
   level: 'debug' | 'info' | 'warn' | 'error' | 'fatal'
   msg: string

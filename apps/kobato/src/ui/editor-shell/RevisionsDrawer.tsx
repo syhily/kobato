@@ -17,7 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { diffBodies, DiffPanel } from '@/ui/editor/lexical-body-diff'
 
-export interface RevisionHistoryDrawerProps {
+interface RevisionHistoryDrawerProps {
   type: 'page' | 'post'
   ownerId: string
   currentToken: string | null

@@ -36,7 +36,7 @@ export interface LogPipeline {
   shutdown(): Promise<void>
 }
 
-export interface LogPipelineOptions {
+interface LogPipelineOptions {
   exporter?: LogRecordExporter
   healthToken?: object
 }

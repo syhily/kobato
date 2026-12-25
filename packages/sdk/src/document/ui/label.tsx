@@ -25,7 +25,7 @@ const labelVariants = cva(
   },
 )
 
-export interface LabelProps extends ComponentProps<'label'>, VariantProps<typeof labelVariants> {}
+interface LabelProps extends ComponentProps<'label'>, VariantProps<typeof labelVariants> {}
 
 function Label({ className, htmlFor, variant, weight, ...props }: LabelProps) {
   return (

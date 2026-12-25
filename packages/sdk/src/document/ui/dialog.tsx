@@ -92,7 +92,7 @@ const dialogContentVariants = cva(
   },
 )
 
-export interface DialogContentProps
+interface DialogContentProps
   extends ComponentProps<typeof BaseDialog.Popup>, VariantProps<typeof dialogContentVariants> {
   showCloseButton?: boolean
 }
@@ -154,7 +154,7 @@ const dialogHeaderVariants = cva('flex flex-col gap-2 text-center sm:text-left',
   },
 })
 
-export interface DialogHeaderProps extends ComponentProps<'div'>, VariantProps<typeof dialogHeaderVariants> {}
+interface DialogHeaderProps extends ComponentProps<'div'>, VariantProps<typeof dialogHeaderVariants> {}
 
 function DialogHeader({ className, separated, padding, pinned, ...props }: DialogHeaderProps) {
   return (
@@ -196,7 +196,7 @@ const dialogFooterVariants = cva('flex flex-col-reverse gap-2 sm:flex-row sm:jus
   },
 })
 
-export interface DialogFooterProps extends ComponentProps<'div'>, VariantProps<typeof dialogFooterVariants> {}
+interface DialogFooterProps extends ComponentProps<'div'>, VariantProps<typeof dialogFooterVariants> {}
 
 function DialogFooter({ className, span, separated, padding, align, pinned, full, ...props }: DialogFooterProps) {
   return (
@@ -226,8 +226,7 @@ const dialogTitleVariants = cva('leading-none font-semibold', {
   },
 })
 
-export interface DialogTitleProps
-  extends ComponentProps<typeof BaseDialog.Title>, VariantProps<typeof dialogTitleVariants> {}
+interface DialogTitleProps extends ComponentProps<typeof BaseDialog.Title>, VariantProps<typeof dialogTitleVariants> {}
 
 function DialogTitle({ className, size, truncate, visuallyHidden, ...props }: DialogTitleProps) {
   return (
@@ -254,7 +253,7 @@ const dialogDescriptionVariants = cva('text-muted-foreground', {
   },
 })
 
-export interface DialogDescriptionProps
+interface DialogDescriptionProps
   extends ComponentProps<typeof BaseDialog.Description>, VariantProps<typeof dialogDescriptionVariants> {}
 
 function DialogDescription({ className, size, truncate, ...props }: DialogDescriptionProps) {

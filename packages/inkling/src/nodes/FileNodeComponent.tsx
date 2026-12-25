@@ -10,7 +10,7 @@ import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
 import { fileUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { type NodeKey } from 'lexical'
 import { type ChangeEvent, useState } from 'react'
-export interface FileNodeComponentProps {
+interface FileNodeComponentProps {
   fileDesc: string
   fileDescPlaceholder?: string
   fileName: string

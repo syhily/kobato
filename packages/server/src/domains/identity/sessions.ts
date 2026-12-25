@@ -15,7 +15,7 @@ import { resolveSessionMaxAge } from '@kobato/server/domains/identity/session-st
 const USER_AGENT_MAX_LENGTH = 512
 const MAX_SESSIONS_LISTED = 10_000
 
-export interface SessionMeta {
+interface SessionMeta {
   sid: string
   userId: number
   userAgent: string
@@ -26,13 +26,13 @@ export interface SessionMeta {
   expiresAt: Date
 }
 
-export interface SessionWithUser extends SessionMeta {
+interface SessionWithUser extends SessionMeta {
   userName: string
   userEmail: string
   userRole: Role | null
 }
 
-export interface RecordLoginInput {
+interface RecordLoginInput {
   sid: string
   userId: number
   userAgent: string | null

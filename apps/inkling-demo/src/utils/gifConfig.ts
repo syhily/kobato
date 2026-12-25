@@ -1,10 +1,10 @@
 import { isTestEnv } from '@kobato/inkling-demo/utils/isTestEnv'
 
-export interface TenorConfig {
+interface TenorConfig {
   googleApiKey: string
 }
 
-export interface KlipyConfig {
+interface KlipyConfig {
   apiKey: string
 }
 

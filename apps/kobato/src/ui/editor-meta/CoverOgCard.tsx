@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@kobato/sdk/document/u
 
 import { GeneratedOgPreview, ImageField } from '@/ui/editor-meta/ImageField'
 
-export interface CoverOgCardProps {
+interface CoverOgCardProps {
   coverId: string
   ogId: string
   entityLabelId: UiMessageId

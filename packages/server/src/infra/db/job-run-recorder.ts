@@ -15,11 +15,11 @@ import { getLogger } from '@kobato/server/infra/logger'
 const log = getLogger('job-run-recorder')
 
 const ERROR_MAX_CHARS = 500
-export const JOB_RUN_RETENTION_DAYS = 30
+const JOB_RUN_RETENTION_DAYS = 30
 export const JOB_RUN_KEEP_PER_TASK = 200
 export const JOB_FAILURE_NOTIFY_DEDUPE_MS = 24 * 60 * 60 * 1000
 
-export interface JobFailureNotice {
+interface JobFailureNotice {
   taskKey: string
   error: string | null
 }

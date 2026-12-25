@@ -62,7 +62,7 @@ export async function countPublicPosts(
   return rows[0]?.count ?? 0
 }
 
-export interface PostWithRevision {
+interface PostWithRevision {
   meta: PostMetaRow
   revision: ContentRow | null
 }

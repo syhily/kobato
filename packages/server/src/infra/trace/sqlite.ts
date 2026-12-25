@@ -39,7 +39,7 @@ interface SubscriptionState {
   includeRedactedSql: boolean
 }
 
-export interface SqliteTraceOptions {
+interface SqliteTraceOptions {
   includeRedactedSql?: boolean
   enabledInTests?: boolean
 }

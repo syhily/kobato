@@ -43,13 +43,13 @@ export interface EditorSaveNotifications<TMeta> {
   markMetaPublished: () => void
 }
 
-export interface EditorSaveCoreArgs<TMeta extends EditorMetaShape, TEntity extends EntityLike> {
+interface EditorSaveCoreArgs<TMeta extends EditorMetaShape, TEntity extends EntityLike> {
   detail: EditorShellDetail<TEntity> | undefined
   metaDraftFromEntity: (entity: TEntity) => TMeta
   notifications: EditorSaveNotifications<TMeta>
 }
 
-export interface EditorSaveCore<TEntity extends EntityLike> {
+interface EditorSaveCore<TEntity extends EntityLike> {
   get state(): EditorSaveCoreState
   subscribe(listener: (state: EditorSaveCoreState) => void): () => void
   beginDraftSave(args: { pickerPublishedAt: string; body: LexicalEditorState; now: number }): {

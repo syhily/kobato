@@ -24,7 +24,7 @@ import { useMemo, useState } from 'react'
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
-export interface EditFriendDialogProps {
+interface EditFriendDialogProps {
   friend: AdminFriendDto | null | undefined
   onClose: () => void
   onSaved: (friend: AdminFriendDto) => void

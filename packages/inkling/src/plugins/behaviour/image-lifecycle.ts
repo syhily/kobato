@@ -7,7 +7,7 @@ import { dataSrcToFile } from '@kobato/inkling/utils/data-src-to-file'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { $getNodeByKey } from 'lexical'
 
-export interface ImageLifecyclePorts {
+interface ImageLifecyclePorts {
   runUpload: (file: File) => unknown
 
   write: (mutator: (node: BaseImageNode) => void) => void

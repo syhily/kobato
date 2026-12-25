@@ -16,7 +16,7 @@ import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/infra/settings-holder'
 import { Feed } from 'feed'
 
-export interface FeedOptions {
+interface FeedOptions {
   locale: AppLocale
   category?: string
   tag?: string

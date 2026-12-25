@@ -39,7 +39,7 @@ const selectTriggerVariants = cva(
   },
 )
 
-export interface SelectTriggerProps
+interface SelectTriggerProps
   extends ComponentProps<typeof BaseSelect.Trigger>, VariantProps<typeof selectTriggerVariants> {
   size?: 'sm' | 'default'
 }

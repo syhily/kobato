@@ -6,7 +6,7 @@ import { cn } from '@kobato/sdk/document/cn'
 import { useImageLoaded } from '@kobato/sdk/document/use-image-loaded'
 import { useThumbhashBackground } from '@kobato/sdk/document/use-thumbhash-bg'
 
-export interface RawImageProps extends Omit<
+interface RawImageProps extends Omit<
   ImgHTMLAttributes<HTMLImageElement>,
   'src' | 'width' | 'height' | 'ref' | 'style'
 > {

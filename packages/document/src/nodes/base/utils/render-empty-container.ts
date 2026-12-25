@@ -1,7 +1,7 @@
 import type { ExportDOMOutput } from '@kobato/document/nodes/base/export-dom'
 import type { RenderContext, SafeUrlKind } from '@kobato/document/nodes/base/render-context'
 
-export type EmptyContainerOutput = ExportDOMOutput<'inner'>
+type EmptyContainerOutput = ExportDOMOutput<'inner'>
 
 export function renderEmptyContainer(document: Document): EmptyContainerOutput {
   const emptyContainer = document.createElement('span')

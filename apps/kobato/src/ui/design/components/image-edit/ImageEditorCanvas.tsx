@@ -10,7 +10,7 @@ interface CropHandleVars extends CSSProperties {
   '--crop-handle-y': string
 }
 
-export interface CropRect {
+interface CropRect {
   x: number
   y: number
   width: number
@@ -22,7 +22,7 @@ export interface LockedAspect {
   height: number
 }
 
-export interface ImageEditorCanvasProps {
+interface ImageEditorCanvasProps {
   file: File
   rotation: 0 | 90 | 180 | 270
   jpegQuality: number

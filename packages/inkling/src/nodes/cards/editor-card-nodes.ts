@@ -6,7 +6,7 @@ import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
 import { cardFactsUploadType, resolveAllCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
 import { resolveCardMenuEntries } from '@kobato/inkling/nodes/cards/card-menus'
 
-export interface EditorCardNode extends CardMenuSource {
+interface EditorCardNode extends CardMenuSource {
   cardMenu: MenuItem[] | undefined
   uploadType?: CardUploadType
 }

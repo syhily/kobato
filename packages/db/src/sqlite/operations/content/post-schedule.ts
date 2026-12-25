@@ -31,7 +31,7 @@ export function findNextScheduledPublishAt(db: Database): Date | null {
   return new Date(Math.min(...times.map((at) => at.getTime())))
 }
 
-export interface LivePostReindexRow {
+interface LivePostReindexRow {
   id: number
   title: string
   summary: string

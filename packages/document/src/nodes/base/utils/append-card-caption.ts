@@ -1,6 +1,6 @@
 import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 
-export type CardCaptionPolicy = 'sanitize' | 'escape'
+type CardCaptionPolicy = 'sanitize' | 'escape'
 
 export const CARD_CAPTION_MARKER_CLASS = 'inkling-card-hascaption'
 

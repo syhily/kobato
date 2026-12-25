@@ -26,7 +26,7 @@ export const CALLOUT_COLORS: Record<CalloutColorName, string> = {
 const TEXT_BLACK = 'text-black dark:text-grey-300 caret-black dark:caret-grey-300'
 const TEXT_WHITE = 'text-white caret-white'
 
-export const CALLOUT_TEXT_COLORS: Record<CalloutColorName, string> = {
+const CALLOUT_TEXT_COLORS: Record<CalloutColorName, string> = {
   white: TEXT_BLACK,
   grey: TEXT_BLACK,
   blue: TEXT_BLACK,
@@ -38,7 +38,7 @@ export const CALLOUT_TEXT_COLORS: Record<CalloutColorName, string> = {
   accent: TEXT_WHITE + ' inkling-callout-accent',
 }
 
-export const calloutColorPicker = [
+const calloutColorPicker = [
   {
     label: 'White',
     name: 'white',

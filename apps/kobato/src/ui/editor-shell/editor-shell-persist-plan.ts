@@ -18,7 +18,7 @@ export function verdictBodySave(payload: SaveBodyOutput): SaveBodyVerdict {
   return { kind: 'saved', revision: payload.revision, warning: payload.warning }
 }
 
-export type BodySavePlan =
+type BodySavePlan =
   | { kind: 'conflict'; expectedToken: string }
   | {
       kind: 'saved'
@@ -44,7 +44,7 @@ export function planBodySave(
   }
 }
 
-export interface DraftSavePlan {
+interface DraftSavePlan {
   publishedAt: string | null | undefined
   bodyDiverged: boolean
   bannerLegs: 1 | 2
@@ -69,7 +69,7 @@ export function planCreatePublishedAt(pickerPublishedAt: string): string | undef
   return localInputValueToIso(pickerPublishedAt) ?? undefined
 }
 
-export interface PublishPlan {
+interface PublishPlan {
   publishedAtField: string | undefined
   optimisticServerPublishedAtIso: string
 }

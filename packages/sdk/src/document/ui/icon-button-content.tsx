@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@kobato/sdk/document/cn'
 
-export interface IconButtonContentProps {
+interface IconButtonContentProps {
   children: ReactNode
   className?: string
 }

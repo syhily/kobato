@@ -7,7 +7,7 @@ interface HtmlNodeData {
   html: string
 }
 
-export type HtmlExportDOMOutput = ExportDOMOutput<'inner' | 'value' | 'outer'>
+type HtmlExportDOMOutput = ExportDOMOutput<'inner' | 'value' | 'outer'>
 
 export function renderHtmlNode(node: HtmlNodeData, context: RenderContext): HtmlExportDOMOutput {
   const document = context.createDocument()

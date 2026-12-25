@@ -6,7 +6,7 @@ import {
 } from '@kobato/server/infra/dev-host-state'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 
-export interface EngineAdapter<THandle> {
+interface EngineAdapter<THandle> {
   open(): THandle | Promise<THandle>
   close(handle: THandle): void | Promise<void>
   isHandle(value: unknown): value is THandle

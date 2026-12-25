@@ -21,7 +21,7 @@ import SnippetIcon from '@kobato/inkling/assets/icons/inkling-snippet.svg?react'
 import TrashIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
 import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
 
-export const TOOLBAR_ICONS = {
+const TOOLBAR_ICONS = {
   bold: BoldIcon,
   italic: ItalicIcon,
   headingTwo: HeadingTwoIcon,
@@ -45,7 +45,7 @@ export const TOOLBAR_ICONS = {
 
 export type ToolbarIconName = keyof typeof TOOLBAR_ICONS
 
-export interface ToolbarMenuProps extends HTMLAttributes<HTMLUListElement> {
+interface ToolbarMenuProps extends HTMLAttributes<HTMLUListElement> {
   children?: ReactNode
   hide?: boolean
 }
@@ -65,7 +65,7 @@ export function ToolbarMenu({ children, hide, ...props }: ToolbarMenuProps) {
   )
 }
 
-export interface ToolbarMenuItemProps extends HTMLAttributes<HTMLLIElement> {
+interface ToolbarMenuItemProps extends HTMLAttributes<HTMLLIElement> {
   label: string
   isActive: boolean
   onClick?: (event: MouseEvent) => void
@@ -112,7 +112,7 @@ export function ToolbarMenuItem({
   )
 }
 
-export interface ToolbarMenuSeparatorProps {
+interface ToolbarMenuSeparatorProps {
   hide?: boolean
 }
 

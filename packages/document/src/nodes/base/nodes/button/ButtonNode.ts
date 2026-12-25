@@ -15,7 +15,7 @@ const buttonProperties = [
   { name: 'buttonUrl', default: '', urlType: 'url' },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export const buttonImportSpec = {
+const buttonImportSpec = {
   conversions: [
     {
       tag: 'div',

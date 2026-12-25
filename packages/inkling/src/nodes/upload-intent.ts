@@ -16,14 +16,14 @@ import prettifyFileName from '@kobato/inkling/utils/prettify-file-name'
 import { createPreviewLease, type PreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { $getNodeByKey, type LexicalEditor, type LexicalNode, type NodeKey } from 'lexical'
 
-export interface UploadResultItem {
+interface UploadResultItem {
   url?: string
   fileName?: string
 }
 
 export type UploadFn = (files: FileList | File[], options?: UploadOptions) => Promise<UploadResultItem[] | undefined>
 
-export interface UploadOptions {
+interface UploadOptions {
   formData?: Record<string, string>
   resumeKey?: string
 }
@@ -36,18 +36,18 @@ export interface ExtractMetadataContext {
   resultUrl: string | undefined
 }
 
-export interface PatchContext<TMeta> {
+interface PatchContext<TMeta> {
   meta: TMeta | undefined
   resultUrl: string | undefined
   result: UploadResultItem[] | undefined
   file: File
 }
 
-export interface UploadPreviewPolicy<TNode> {
+interface UploadPreviewPolicy<TNode> {
   publish?: (node: TNode, url: string) => void
 }
 
-export type UploadMetadataPolicy<TMeta> =
+type UploadMetadataPolicy<TMeta> =
   | { kind: 'preExtracted'; meta: TMeta }
   | {
       kind: 'extract'
@@ -55,9 +55,9 @@ export type UploadMetadataPolicy<TMeta> =
       extract: (context: ExtractMetadataContext) => Promise<TMeta>
     }
 
-export type UploadEmptyResultPredicate = (result: UploadResultItem[] | undefined) => boolean
+type UploadEmptyResultPredicate = (result: UploadResultItem[] | undefined) => boolean
 
-export type UploadEmptyResultPolicy =
+type UploadEmptyResultPolicy =
   | { kind: 'patch' }
   | { kind: 'bail'; isEmptyResult?: UploadEmptyResultPredicate; onBail?: () => void }
 
@@ -176,7 +176,7 @@ function requireUploadValue<T>(value: T | null | undefined, description: string)
   return value
 }
 
-export interface CardUploadIntentDeps {
+interface CardUploadIntentDeps {
   editor: LexicalEditor
   nodeKey: NodeKey
   upload: UploadFn
@@ -308,7 +308,7 @@ export function audioThumbnailUploadIntent({
   })
 }
 
-export interface VideoUploadMetadata {
+interface VideoUploadMetadata {
   duration: number
   width: number
   height: number
@@ -374,7 +374,7 @@ export interface VideoFlowMetadata extends VideoUploadMetadata {
   thumbnailBlob?: Blob | null
 }
 
-export interface VideoFlowUploadIntentDeps {
+interface VideoFlowUploadIntentDeps {
   editor: LexicalEditor
   nodeKey: NodeKey
   videoUpload: UploadFn
@@ -479,7 +479,7 @@ export function headerBackgroundUploadIntent({
   })
 }
 
-export interface GalleryUploadIntentDeps {
+interface GalleryUploadIntentDeps {
   nodeKey: NodeKey
   upload: UploadFn
   files: FileList | File[]

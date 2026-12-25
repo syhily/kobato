@@ -131,7 +131,7 @@ export interface EditorSidebarState<TMeta> {
   adoptRevisionFromHistory: (revision: { body: LexicalEditorState; revisionNo: number }) => void
 }
 
-export interface EditorDialogState {
+interface EditorDialogState {
   conflict: EditorShellLocalConflict | null
   serverBody: LexicalEditorState
   baselineUpdatedAtMs: number | null

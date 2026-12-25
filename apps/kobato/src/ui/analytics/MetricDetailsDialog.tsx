@@ -7,7 +7,7 @@ import { Maximize2Icon } from 'lucide-react'
 
 import { MetricRows } from '@/ui/analytics/MetricRows'
 
-export interface MetricDetailsDialogProps {
+interface MetricDetailsDialogProps {
   title: string
   rows: MetricRow[]
   total: number

@@ -8,7 +8,7 @@ import { Suspense, lazy, useCallback, useState } from 'react'
 
 import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 
-export interface QRDialogProps extends VariantProps<typeof buttonVariants> {
+interface QRDialogProps extends VariantProps<typeof buttonVariants> {
   url: string
   name: string
   title: string

@@ -28,7 +28,7 @@ async function deleteObjectUnlessClaimed(db: Database, backend: ActiveBackend, o
   }
 }
 
-export interface UploadImageInputs {
+interface UploadImageInputs {
   kind: UploadKind
   buffer: Buffer
   note?: string | null

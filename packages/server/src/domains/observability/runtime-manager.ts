@@ -17,9 +17,9 @@ import { lastExportFailure } from '@kobato/server/infra/trace/export-health'
 
 const log = getLogger('observability')
 
-export type ObservabilityRuntimePhase = 'disabled' | 'unverified' | 'invalid' | 'running' | 'failed'
+type ObservabilityRuntimePhase = 'disabled' | 'unverified' | 'invalid' | 'running' | 'failed'
 
-export interface ObservabilityRuntimeStatus {
+interface ObservabilityRuntimeStatus {
   phase: ObservabilityRuntimePhase
   fingerprint: string | null
   lastError: string | null

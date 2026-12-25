@@ -45,7 +45,7 @@ const alertDialogContentVariants = cva(
   },
 )
 
-export interface AlertDialogContentProps
+interface AlertDialogContentProps
   extends ComponentProps<typeof BaseAlertDialog.Popup>, VariantProps<typeof alertDialogContentVariants> {}
 
 function AlertDialogContent({ className, children, size, ...props }: AlertDialogContentProps) {
@@ -85,7 +85,7 @@ const alertDialogFooterVariants = cva('flex flex-col-reverse gap-2 sm:flex-row s
   },
 })
 
-export interface AlertDialogFooterProps extends ComponentProps<'div'>, VariantProps<typeof alertDialogFooterVariants> {}
+interface AlertDialogFooterProps extends ComponentProps<'div'>, VariantProps<typeof alertDialogFooterVariants> {}
 
 function AlertDialogFooter({ className, spacing, ...props }: AlertDialogFooterProps) {
   return (

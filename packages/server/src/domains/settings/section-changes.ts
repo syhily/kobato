@@ -1,6 +1,6 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
-export type SectionChangeHandler = () => void | Promise<void>
+type SectionChangeHandler = () => void | Promise<void>
 
 const handlers = new Map<SettingsSection, SectionChangeHandler>()
 

@@ -22,11 +22,11 @@ export interface ObservabilitySettingsPatch {
   provisionedFingerprint?: string
 }
 
-export type ObservabilitySettingsWriter = (patch: ObservabilitySettingsPatch) => Promise<void>
+type ObservabilitySettingsWriter = (patch: ObservabilitySettingsPatch) => Promise<void>
 
-export type ProvisionStepStatus = 'created' | 'exists'
+type ProvisionStepStatus = 'created' | 'exists'
 
-export interface ProvisionResult {
+interface ProvisionResult {
   organization: ProvisionStepStatus
   rumToken: ProvisionStepStatus
   pipeline: 'installed'
@@ -34,7 +34,7 @@ export interface ProvisionResult {
   provisionedFingerprint: string
 }
 
-export interface ProvisionDeps {
+interface ProvisionDeps {
   client: O2Client
   organization: string
   currentRumToken: string
@@ -157,7 +157,7 @@ export function runObservabilityProvisioning(deps: ProvisionDeps): Promise<Provi
   return provisionQueue.enqueue(() => provisionInternal(deps))
 }
 
-export interface BootProvisionOptions {
+interface BootProvisionOptions {
   site: ObservabilitySettingsSlice | null
   writeSettings: ObservabilitySettingsWriter
 }

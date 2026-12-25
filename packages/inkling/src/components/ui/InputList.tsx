@@ -14,18 +14,18 @@ import {
   useRef,
   useState,
 } from 'react'
-export interface InputListItemData {
+interface InputListItemData {
   value: string | null
   label: string
   type?: string
 }
 
-export interface InputListGroupData<T extends InputListItemData = InputListItemData> {
+interface InputListGroupData<T extends InputListItemData = InputListItemData> {
   label: string
   items: T[]
 }
 
-export const LIST_ITEM_CLASSES = {
+const LIST_ITEM_CLASSES = {
   search:
     'my-0.5 flex cursor-pointer items-center justify-between gap-3 rounded-md px-4 py-2 text-left text-black dark:text-white',
   settings: 'm-0 cursor-pointer px-3 py-chrome-icon text-left hover:bg-grey-100 dark:hover:bg-grey-925',
@@ -36,7 +36,7 @@ const LIST_ITEM_SELECTED_CLASSES = {
   settings: 'bg-grey-100 dark:bg-grey-925',
 } as const
 
-export type InputListItemVariant = keyof typeof LIST_ITEM_CLASSES
+type InputListItemVariant = keyof typeof LIST_ITEM_CLASSES
 
 function isGroupList<T extends InputListItemData>(
   listOptions: T[] | InputListGroupData<T>[] | undefined,

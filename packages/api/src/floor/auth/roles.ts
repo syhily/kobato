@@ -6,7 +6,7 @@ export const ROLE_LEVELS = { visitor: 1, author: 2, admin: 3 } as const
 
 export type Role = keyof typeof ROLE_LEVELS
 
-export type RoleOrNull = Role | null
+type RoleOrNull = Role | null
 
 export function isRole(value: unknown): value is Role {
   return isMemberOf(Object.keys(ROLE_LEVELS), value)

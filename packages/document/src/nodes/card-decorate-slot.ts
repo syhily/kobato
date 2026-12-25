@@ -1,7 +1,7 @@
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
-export type CardDecorateImpl = (node: LexicalNode) => ReactNode
+type CardDecorateImpl = (node: LexicalNode) => ReactNode
 
 let cardDecorateImpl: CardDecorateImpl | undefined
 

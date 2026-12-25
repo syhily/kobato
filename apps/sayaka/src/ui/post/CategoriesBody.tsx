@@ -7,7 +7,7 @@ import { Link } from 'react-router'
 
 import { postTitleClass } from '@/ui/post/postChrome'
 
-export interface CategoriesBodyProps {
+interface CategoriesBodyProps {
   title: string
   categories: Category[]
 }

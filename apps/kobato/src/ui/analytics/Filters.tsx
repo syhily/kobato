@@ -7,7 +7,7 @@ import { XIcon } from 'lucide-react'
 
 import { METRIC_TYPE_LABEL_IDS, metricValueLabelId } from '@/ui/analytics/metric-labels'
 
-export interface FiltersBarProps {
+interface FiltersBarProps {
   filters: Filters
   onClear: (type: MetricType) => void
   onClearAll: () => void

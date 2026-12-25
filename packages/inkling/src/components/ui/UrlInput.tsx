@@ -13,7 +13,7 @@ import { useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
 import { type ChangeEvent, type KeyboardEvent, useContext, useEffect, useRef } from 'react'
-export interface UrlInputProps {
+interface UrlInputProps {
   dataTestId?: string
   handleClose?: () => void
   handlePasteAsLink?: (href: string) => void

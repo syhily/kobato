@@ -6,7 +6,7 @@ import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import trackEvent from '@kobato/inkling/utils/analytics'
 import { Fragment, type MouseEvent, type ComponentType, type SVGProps, type ReactNode, useEffect, useRef } from 'react'
 export type CardMenuItemData = ResolvedMenuItem
-export type CardMenuSectionData = MenuSection
+type CardMenuSectionData = MenuSection
 
 function useCardMenuItemChrome<T extends HTMLElement>({
   index,
@@ -53,7 +53,7 @@ function CardMenuItemIcon({ Icon }: { Icon: ComponentType<SVGProps<SVGSVGElement
   )
 }
 
-export interface CardMenuItemProps {
+interface CardMenuItemProps {
   label?: string
   desc?: string
   Icon?: ComponentType<SVGProps<SVGSVGElement>>
@@ -138,7 +138,7 @@ export const CardMenuItem = ({
   )
 }
 
-export interface CardMenuSectionProps {
+interface CardMenuSectionProps {
   label: string
   children?: ReactNode
 }
@@ -159,11 +159,11 @@ export const CardMenuSection = ({ label, children }: CardMenuSectionProps) => {
   )
 }
 
-export function CardMenuSectionDivider() {
+function CardMenuSectionDivider() {
   return <hr className="border-t border-grey-200 dark:border-grey-900" />
 }
 
-export interface CardSnippetItemProps {
+interface CardSnippetItemProps {
   label?: string
   Icon?: ComponentType<SVGProps<SVGSVGElement>>
   dataTestId?: string
@@ -229,7 +229,7 @@ export const CardSnippetItem = ({
   )
 }
 
-export interface CardMenuProps {
+interface CardMenuProps {
   sections?: CardMenuSectionData[]
   insert?: (insertCommand?: AnyLexicalCommand, params?: CardMenuInsertParams) => void
   selectedItemIndex?: number

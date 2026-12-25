@@ -31,15 +31,9 @@ export function postMetaDraftsEqual(a: PostMetaDraft, b: PostMetaDraft): boolean
   })
 }
 
-export type PostMetaToggleKey =
-  | 'commentsEnabled'
-  | 'webmentionsEnabled'
-  | 'showToc'
-  | 'showUpdated'
-  | 'visible'
-  | 'pinned'
+type PostMetaToggleKey = 'commentsEnabled' | 'webmentionsEnabled' | 'showToc' | 'showUpdated' | 'visible' | 'pinned'
 
-export interface PostMetaToggleField {
+interface PostMetaToggleField {
   key: PostMetaToggleKey
   id: string
   labelId: UiMessageId

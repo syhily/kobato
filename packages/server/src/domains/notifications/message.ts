@@ -9,9 +9,9 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('notifications.message')
 
-export const NOTIFICATION_KEY_PREFIX = 'notification.'
+const NOTIFICATION_KEY_PREFIX = 'notification.'
 
-export type NotificationParamValue =
+type NotificationParamValue =
   | string
   | number
   | boolean
@@ -19,9 +19,9 @@ export type NotificationParamValue =
   | NotificationParamValue[]
   | { [key: string]: NotificationParamValue }
 
-export type NotificationParams = Record<string, NotificationParamValue>
+type NotificationParams = Record<string, NotificationParamValue>
 
-export interface NotificationDescriptor {
+interface NotificationDescriptor {
   titleKey: ServerMessageId
   titleParams?: NotificationParams
   bodyKey: ServerMessageId
@@ -33,7 +33,7 @@ export interface SystemNotificationMessage extends NotificationDescriptor {
   actionUrl?: string | null
 }
 
-export interface EncodedNotificationDescriptor {
+interface EncodedNotificationDescriptor {
   title: string
   body: string
   titleKey: ServerMessageId

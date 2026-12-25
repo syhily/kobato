@@ -1,7 +1,7 @@
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import React from 'react'
 
-export interface LinkToolbarProps {
+interface LinkToolbarProps {
   href?: string
   onEdit?: () => void
   onRemove?: () => void

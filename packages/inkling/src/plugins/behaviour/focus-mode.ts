@@ -3,7 +3,7 @@ import type { LexicalEditor } from 'lexical'
 export const FOCUS_MODE_CLASS = 'inkling-focus-mode'
 export const FOCUS_ACTIVE_ATTRIBUTE = 'data-inkling-focus-active'
 
-export function getFocusedBlockElement(rootElement: HTMLElement): HTMLElement | null {
+function getFocusedBlockElement(rootElement: HTMLElement): HTMLElement | null {
   const nativeSelection = window.getSelection()
   if (!nativeSelection || nativeSelection.rangeCount === 0) {
     return null

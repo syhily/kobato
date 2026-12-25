@@ -133,7 +133,7 @@ const MIRROR_PROBE_TIMEOUT_MS = 5_000
 
 const MIRROR_PROBE_HASH = 'd41d8cd98f00b204e9800998ecf8427e'
 
-export interface AvatarMirrorProbe {
+interface AvatarMirrorProbe {
   url: string
   reachable: boolean
   latencyMs: number
@@ -295,7 +295,7 @@ function isNumericUserId(value: string): boolean {
   return NUMERIC_USER_ID_RE.test(value)
 }
 
-export async function resolveAvatarInfo(
+async function resolveAvatarInfo(
   db: Database,
   rawHash: string,
 ): Promise<{ email: string | null; hash: string | null }> {
@@ -309,7 +309,7 @@ export async function resolveAvatarInfo(
   return { email: null, hash: rawHash }
 }
 
-export type ServedAvatar = { kind: 'png'; buffer: Buffer } | { kind: 'redirect' }
+type ServedAvatar = { kind: 'png'; buffer: Buffer } | { kind: 'redirect' }
 
 const EMAIL_HASH_RE = /^([a-f0-9]{32}|[a-f0-9]{64})$/i
 

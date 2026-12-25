@@ -9,7 +9,7 @@ import { useQueries, useQuery } from '@tanstack/react-query'
 import { XIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export interface TagsFieldProps {
+interface TagsFieldProps {
   values: string[]
   onChange: (values: string[]) => void
   disabled?: boolean

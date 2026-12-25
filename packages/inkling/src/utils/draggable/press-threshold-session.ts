@@ -3,7 +3,7 @@ export interface PressThresholdPoint {
   y: number
 }
 
-export interface PressThresholdSessionPorts {
+interface PressThresholdSessionPorts {
   threshold: number
   onBegin: () => void
   onCancel?: () => void

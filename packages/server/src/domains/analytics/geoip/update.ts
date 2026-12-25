@@ -34,7 +34,7 @@ export function withGeoipWriteLock<T>(fn: () => Promise<T>): Promise<T> {
   return writeGate.queue.enqueue(fn)
 }
 
-export interface GeoipDbMeta {
+interface GeoipDbMeta {
   version: string | null
   source: 'upload' | 'remote'
   updatedAt: string
@@ -55,7 +55,7 @@ export async function readGeoipMeta(): Promise<GeoipDbMeta | null> {
   }
 }
 
-export async function writeGeoipMeta(meta: GeoipDbMeta): Promise<void> {
+async function writeGeoipMeta(meta: GeoipDbMeta): Promise<void> {
   await mkdir(path.dirname(geoipMetaPath()), { recursive: true })
   await writeFile(geoipMetaPath(), JSON.stringify(meta))
 }
@@ -70,7 +70,7 @@ export async function writeGeoipMetaBestEffort(meta: GeoipDbMeta): Promise<void>
   }
 }
 
-export interface GeoipDbStatus {
+interface GeoipDbStatus {
   installed: boolean
   version: string | null
   source: 'upload' | 'remote' | null
@@ -172,7 +172,7 @@ async function installRemoteDb(version: string): Promise<void> {
   await writeGeoipMetaBestEffort({ version, source: 'remote', updatedAt: new Date().toISOString() })
 }
 
-export interface GeoipUpdateResult {
+interface GeoipUpdateResult {
   status: 'updated' | 'up-to-date'
   version: string
   previousVersion: string | null

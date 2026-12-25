@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 // Adapted from lexical-react/src/LexicalTypeaheadMenuPlugin
 
-export interface TypeaheadTriggerMatchResult {
+interface TypeaheadTriggerMatchResult {
   leadOffset: number
   matchingString: string
   replaceableString: string

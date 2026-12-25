@@ -7,13 +7,13 @@ import { createRenderContext, MATH_HTML_CONFIG } from '@kobato/document/nodes/ba
 import DOMPurify from 'dompurify'
 import { DecoratorNode } from 'lexical'
 
-export interface MathInlineDataset {
+interface MathInlineDataset {
   tex?: string
   mathml?: string
   svg?: string
 }
 
-export interface SerializedMathInlineNode extends SerializedLexicalNode {
+interface SerializedMathInlineNode extends SerializedLexicalNode {
   tex: string
   mathml: string
   svg: string

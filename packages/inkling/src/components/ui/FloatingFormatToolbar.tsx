@@ -9,7 +9,7 @@ import { SnippetActionToolbar } from '@kobato/inkling/components/ui/SnippetActio
 import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
 import { $applyLinkToSelection } from '@kobato/inkling/plugins/behaviour/link-editing'
-export const toolbarItemTypes = {
+const toolbarItemTypes = {
   snippet: 'snippet',
   link: 'link',
   text: 'text',

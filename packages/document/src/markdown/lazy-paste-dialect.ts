@@ -4,7 +4,7 @@ export interface PasteDialectChunk {
   pasteDialect: typeof pasteDialect
 }
 
-export type LoadPasteDialect = () => Promise<PasteDialectChunk>
+type LoadPasteDialect = () => Promise<PasteDialectChunk>
 
 let loadedChunk: PasteDialectChunk | null = null
 let pendingChunk: Promise<PasteDialectChunk> | null = null

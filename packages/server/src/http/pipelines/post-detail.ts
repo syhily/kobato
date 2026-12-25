@@ -9,7 +9,7 @@ import { findPostBySlug } from '@kobato/server/domains/publishing/public-query'
 import { toClientPost, toDetailPostShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 
-export interface PostPreviewResult {
+interface PostPreviewResult {
   sourcePost: Post
   post: DetailPostShell
   draftMarker: DraftMarker

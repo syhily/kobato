@@ -11,7 +11,7 @@ import {
   mergeRegister,
 } from 'lexical'
 
-export interface MenuKeyboardPorts {
+interface MenuKeyboardPorts {
   isOpen: () => boolean
   moveUp: () => void
   moveDown: () => void

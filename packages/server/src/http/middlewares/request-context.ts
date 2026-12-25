@@ -22,14 +22,14 @@ import { createLazyAppSnapshot } from '@kobato/server/infra/settings-holder'
 import { defineMiddleware } from 'hono/handler'
 import { randomBytes } from 'node:crypto'
 
-export interface DerivedRequest {
+interface DerivedRequest {
   requestContext: HandlerContext
   isSessionDirty(): boolean
 }
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
-export async function deriveRequestContext(input: {
+async function deriveRequestContext(input: {
   request: Request
   directRemoteAddress: string | undefined
 }): Promise<DerivedRequest> {
@@ -59,7 +59,7 @@ export async function deriveRequestContext(input: {
   return { requestContext, isSessionDirty: () => sessionCtx.dirty || requestContext.session.isDirty() }
 }
 
-export interface RequestContextMiddlewareOptions {
+interface RequestContextMiddlewareOptions {
   cookieExemptPrefixes?: readonly string[]
 }
 

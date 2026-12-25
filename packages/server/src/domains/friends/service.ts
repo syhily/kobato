@@ -80,7 +80,7 @@ export async function listFriendsForAdmin(
   }
 }
 
-export interface UpsertFriendInputs {
+interface UpsertFriendInputs {
   id?: number
   website: string
   description?: string | null
@@ -206,7 +206,7 @@ async function relocatePosterForHomepage(
   return poster
 }
 
-export interface ApplyFriendInputs {
+interface ApplyFriendInputs {
   website: string
   homepage: string
   description?: string

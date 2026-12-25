@@ -15,7 +15,7 @@ import { useFootnotePreviews } from '@/ui/post/use-footnote-previews'
 import { useMediumZoom } from '@/ui/post/use-medium-zoom'
 import { useThumbhashHydration } from '@/ui/post/use-thumbhash-hydration'
 
-export interface PageDetailBodyProps {
+interface PageDetailBodyProps {
   page: DetailPageShell
   headings: MarkdownHeading[]
   bodyHtml: string

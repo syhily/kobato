@@ -22,7 +22,7 @@ import { compress } from 'hono/compress'
 import { requestId } from 'hono/request-id'
 import { secureHeaders } from 'hono/secure-headers'
 
-export interface KobatoPipelineOptions {
+interface KobatoPipelineOptions {
   installGate?: InstallGatePolicy
   cookieExemptPrefixes?: readonly string[]
 }

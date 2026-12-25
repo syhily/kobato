@@ -10,7 +10,7 @@ import {
   createContext,
   use,
 } from 'react'
-export type TooltipPlacement = 'top' | 'left'
+type TooltipPlacement = 'top' | 'left'
 
 const PUBLIC_BASE_CLASS =
   'pointer-events-none relative w-max max-w-tooltip rounded-xs bg-canvas px-2.5 py-1.5 text-admin-sm leading-tooltip text-ink-1 shadow-tooltip'
@@ -36,7 +36,7 @@ function TooltipProvider({ delay = 150, ...props }: ComponentProps<typeof BaseTo
   return <BaseTooltip.Provider data-slot="tooltip-provider" delay={delay} {...props} />
 }
 
-export interface TooltipRootProps {
+interface TooltipRootProps {
   children: ReactNode
   placement?: TooltipPlacement
 }
@@ -62,7 +62,7 @@ const tooltipTriggerVariants = cva('', {
   },
 })
 
-export interface TooltipTriggerProps extends ButtonHTMLAttributes<HTMLElement> {
+interface TooltipTriggerProps extends ButtonHTMLAttributes<HTMLElement> {
   as?: keyof JSX.IntrinsicElements
   children: ReactNode
   closeOnClick?: boolean
@@ -94,7 +94,7 @@ function TooltipTrigger({
   )
 }
 
-export interface TooltipContentProps {
+interface TooltipContentProps {
   children: ReactNode
 }
 

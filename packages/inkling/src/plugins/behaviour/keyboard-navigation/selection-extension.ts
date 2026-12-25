@@ -4,7 +4,7 @@ import { $selectCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { getEventProvenance } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import { $isDecoratorNode, $isRootNode } from 'lexical'
 
-export type SelectionExtensionDirection = 'up' | 'down'
+type SelectionExtensionDirection = 'up' | 'down'
 
 export function $extendSelectionAcrossCardBoundary(
   direction: SelectionExtensionDirection,

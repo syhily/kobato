@@ -10,7 +10,7 @@ export interface ButtonGroupButton {
   ariaLabel?: string
 }
 
-export interface ButtonGroupProps {
+interface ButtonGroupProps {
   buttons?: ButtonGroupButton[]
   selectedName?: string
   onClick?: (name: string) => void
@@ -53,7 +53,7 @@ interface ButtonGroupIconButtonProps {
   ariaLabel?: string
 }
 
-export function ButtonGroupIconButton({
+function ButtonGroupIconButton({
   label,
   name,
   selectedName,

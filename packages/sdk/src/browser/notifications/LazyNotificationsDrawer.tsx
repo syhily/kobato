@@ -2,7 +2,7 @@ import type { NotificationDetailPaneProps } from '@kobato/sdk/browser/notificati
 
 import { Suspense, lazy, useState } from 'react'
 
-export interface LazyNotificationsDrawerProps {
+interface LazyNotificationsDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   isAdmin: boolean

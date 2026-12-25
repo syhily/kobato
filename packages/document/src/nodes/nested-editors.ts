@@ -12,7 +12,7 @@ import {
 
 const BLANK_EDITOR_STATE = JSON.stringify(MINIMAL_DOCUMENT_LEGACY_PAYLOAD)
 
-export interface SetupNestedEditorOptions {
+interface SetupNestedEditorOptions {
   editor?: LexicalEditor
   initialEditorState?: string
   nodes?: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement>

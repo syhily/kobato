@@ -19,8 +19,7 @@ const tabsVariants = cva('flex flex-col', {
   },
 })
 
-export interface TabsProps
-  extends Omit<ComponentProps<typeof BaseTabs.Root>, 'value'>, VariantProps<typeof tabsVariants> {
+interface TabsProps extends Omit<ComponentProps<typeof BaseTabs.Root>, 'value'>, VariantProps<typeof tabsVariants> {
   value?: string
 }
 
@@ -52,7 +51,7 @@ const tabsListVariants = cva(
   },
 )
 
-export interface TabsListProps extends ComponentProps<typeof BaseTabs.List>, VariantProps<typeof tabsListVariants> {}
+interface TabsListProps extends ComponentProps<typeof BaseTabs.List>, VariantProps<typeof tabsListVariants> {}
 
 function TabsList({ className, size, full, fitContent, ...props }: TabsListProps) {
   return (
@@ -80,7 +79,7 @@ const tabsTriggerVariants = cva(
   },
 )
 
-export interface TabsTriggerProps
+interface TabsTriggerProps
   extends Omit<ComponentProps<typeof BaseTabs.Tab>, 'value'>, VariantProps<typeof tabsTriggerVariants> {
   value?: string
 }
@@ -113,7 +112,7 @@ const tabsContentVariants = cva('flex-1 outline-none', {
   },
 })
 
-export interface TabsContentProps
+interface TabsContentProps
   extends Omit<ComponentProps<typeof BaseTabs.Panel>, 'value'>, VariantProps<typeof tabsContentVariants> {
   value?: string
 }

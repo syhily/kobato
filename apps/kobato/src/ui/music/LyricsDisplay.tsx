@@ -3,7 +3,7 @@ import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMemo, useRef, useEffect } from 'react'
 
-export interface LyricsDisplayProps {
+interface LyricsDisplayProps {
   lrcText?: string | null
   currentTime: number
 }

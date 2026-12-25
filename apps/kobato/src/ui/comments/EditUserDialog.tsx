@@ -25,7 +25,7 @@ import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 
 const DEFAULT_BADGE_TEXT_COLOR = '#ffffff'
 
-export interface EditUserDialogProps {
+interface EditUserDialogProps {
   comment: AdminCommentWire | null
   onClose: () => void
   onSaved: () => void

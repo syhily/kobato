@@ -62,7 +62,7 @@ function setStorage(partial: Partial<Storage>): void {
   holder.current = Object.freeze({ ...holder.current, ...partial })
 }
 
-export interface BlogSettingsSnapshotSlot {
+interface BlogSettingsSnapshotSlot {
   read: () => BlogSettingsBundle | null
   readSnapshot: () => BlogSettingsSnapshot
   write: (value: BlogSettingsBundle | null | undefined) => void

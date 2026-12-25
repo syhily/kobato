@@ -3,9 +3,9 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 export const SOCIAL_NETWORKS = ['github', 'x', 'wechat', 'weibo', 'qq'] as const
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number]
 
-export type SocialDisplayType = 'link' | 'qrcode'
+type SocialDisplayType = 'link' | 'qrcode'
 
-export interface SocialNetworkMeta {
+interface SocialNetworkMeta {
   network: SocialNetwork
   labelId: UiMessageId
   brandName: string

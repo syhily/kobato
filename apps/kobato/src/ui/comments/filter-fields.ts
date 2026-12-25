@@ -16,13 +16,13 @@ import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type CommentFilterFieldKey = 'status' | 'page' | 'author' | 'text' | 'date'
 
-export const STATUS_OPTIONS = [
+const STATUS_OPTIONS = [
   { value: 'pending', labelId: 'admin.comments.filter.status.pending' },
   { value: 'approved', labelId: 'admin.comments.filter.status.approved' },
   { value: 'deleteRequested', labelId: 'admin.comments.filter.status.deleteRequested' },
 ] as const satisfies readonly { value: Exclude<AdminCommentStatus, 'all'>; labelId: UiMessageId }[]
 
-export const commentsFilterQuerySchema = z.object({
+const commentsFilterQuerySchema = z.object({
   pageKey: z.string().trim().optional(),
   userId: z.string().trim().optional(),
   status: z.enum(['pending', 'approved', 'deleteRequested']).optional(),

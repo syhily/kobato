@@ -18,7 +18,7 @@ export interface InklingHostIntegrationContextValue {
   dragScrollContainerSelector?: string
 }
 
-export interface InklingHostEssentials {
+interface InklingHostEssentials {
   fileUploader: FileUploader
   onError: (error: unknown, info: ErrorInfo) => void
 }

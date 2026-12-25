@@ -7,7 +7,7 @@ export interface CardImportSpec {
   conversions: readonly ImportConversionSpec[]
 }
 
-export interface ImportConversionSpec {
+interface ImportConversionSpec {
   tag: string
   priority: 0 | 1 | 2 | 3 | 4
   guardClass?: string
@@ -15,7 +15,7 @@ export interface ImportConversionSpec {
   reads: readonly ImportReadSpec[]
 }
 
-export interface ImportClassMapEntry {
+interface ImportClassMapEntry {
   pattern: RegExp
   map?: Record<string, string>
 }
@@ -30,7 +30,7 @@ interface ImportReadSpecBase {
   required?: boolean
 }
 
-export type ImportReadSpec =
+type ImportReadSpec =
   | (ImportReadSpecBase & {
       kind: 'attribute'
       attribute: string

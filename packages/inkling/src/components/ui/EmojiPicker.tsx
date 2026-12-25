@@ -5,7 +5,7 @@ import EmojiPickerReact, {
   type EmojiDataLoader,
 } from 'emoji-picker-react'
 import { useCallback } from 'react'
-export interface EmojiPickerProps {
+interface EmojiPickerProps {
   colorScheme?: 'light' | 'dark' | 'auto'
   height: number
   width: number

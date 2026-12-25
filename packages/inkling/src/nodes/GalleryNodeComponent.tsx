@@ -13,7 +13,7 @@ import { galleryUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { createPreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { type MouseEvent, useEffect, useState } from 'react'
-export interface GalleryNodeComponentProps {
+interface GalleryNodeComponentProps {
   nodeKey: NodeKey
   captionEditor: LexicalEditor | null
   captionEditorInitialState: EditorState | undefined

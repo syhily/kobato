@@ -16,7 +16,7 @@ import { Link } from 'react-router'
 
 import type { EditorToolbarState } from '@/ui/editor-shell/editor-shell-types'
 
-export interface EditorToolbarProps {
+interface EditorToolbarProps {
   mode: 'create' | 'edit'
   entityLabelId: UiMessageId
   listPath: string

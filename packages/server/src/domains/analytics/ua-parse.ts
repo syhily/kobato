@@ -13,7 +13,7 @@ export interface UaClientHints {
   formFactors?: string | null
 }
 
-export interface ParsedUaFields {
+interface ParsedUaFields {
   os: string | null
   browser: string | null
   browserType: string | null

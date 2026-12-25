@@ -1,8 +1,8 @@
 import { createDragSession, type DragSessionPorts, type PanelPosition } from '@kobato/inkling/utils/floating-panel'
 
-export type PanelGrabVerdict = 'panel' | 'interactive' | 'outside'
+type PanelGrabVerdict = 'panel' | 'interactive' | 'outside'
 
-export interface PanelGrabVerdictPorts {
+interface PanelGrabVerdictPorts {
   isPanel: (element: unknown) => boolean
 
   isInteractive: (element: unknown) => boolean
@@ -28,14 +28,14 @@ export interface PanelDragActiveListeners {
   end: () => void
 }
 
-export interface PanelDragSessionPorts extends DragSessionPorts {
+interface PanelDragSessionPorts extends DragSessionPorts {
   listenActive: (listeners: PanelDragActiveListeners) => () => void
 
   isPanel: (element: unknown) => boolean
   isInteractive: (element: unknown) => boolean
 }
 
-export interface PanelDragSession {
+interface PanelDragSession {
   grab: (point: PanelPosition, path: readonly unknown[]) => void
 
   release: () => void

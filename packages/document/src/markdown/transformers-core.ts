@@ -7,12 +7,12 @@ import {
   type Transformer,
 } from '@lexical/markdown'
 
-export const SUBSCRIPT = {
+const SUBSCRIPT = {
   format: ['subscript'] as const,
   tag: inlineDelimiterTag('subscript'),
   type: 'text-format' as const,
 }
-export const SUPERSCRIPT = {
+const SUPERSCRIPT = {
   format: ['superscript'] as const,
   tag: inlineDelimiterTag('superscript'),
   type: 'text-format' as const,

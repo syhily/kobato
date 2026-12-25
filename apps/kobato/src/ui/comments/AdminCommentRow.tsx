@@ -23,7 +23,7 @@ export function renderReplyAuthor(chunks: ReactNode[]): ReactNode {
 }
 const REPLY_SNIPPET_MAX = 60
 
-export interface AdminCommentRowProps {
+interface AdminCommentRowProps {
   comment: AdminCommentWire
   parentLookup: Map<string, AdminCommentWire>
   actions: CommentActions

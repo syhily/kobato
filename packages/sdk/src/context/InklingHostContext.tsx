@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { createContext, use } from 'react'
 
-export type InklingTranslateParams = Record<string, string | number | null | undefined>
+type InklingTranslateParams = Record<string, string | number | null | undefined>
 export type InklingTranslate = (id: UiMessageId, params?: InklingTranslateParams) => string
 export type InklingResolvedTheme = 'dark' | 'light'
 
@@ -14,7 +14,7 @@ export interface InklingHostValue {
   resolvedTheme: InklingResolvedTheme
 }
 
-export interface InklingHostProviderProps {
+interface InklingHostProviderProps {
   value: InklingHostValue
   children: ReactNode
 }

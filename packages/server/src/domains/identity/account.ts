@@ -8,7 +8,7 @@ import { deleteAllCredentials } from '@kobato/server/domains/identity/passkey/se
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import bcrypt from 'bcryptjs'
 
-export interface AccountProfileInput {
+interface AccountProfileInput {
   name?: string
   link?: string | null
   badgeName?: string | null

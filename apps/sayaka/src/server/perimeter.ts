@@ -23,7 +23,7 @@ const log = getLogger('perimeter')
 
 const perimeter = createKobatoHono<Env>(kobatoHonoOptions)
 
-export function onSayakaError(error: unknown, c: Context<Env>): Response {
+function onSayakaError(error: unknown, c: Context<Env>): Response {
   log.error('Unhandled perimeter error', {
     error: error instanceof Error ? error.message : String(error),
     path: c.req.path,

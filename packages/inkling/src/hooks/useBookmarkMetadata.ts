@@ -10,7 +10,7 @@ interface UseBookmarkMetadataOptions {
   fetchEmbed: LinkingSettings['fetchEmbed'] | undefined
 }
 
-export interface UseBookmarkMetadataResult {
+interface UseBookmarkMetadataResult {
   loading: boolean
   urlError: boolean
   clearUrlError: () => void

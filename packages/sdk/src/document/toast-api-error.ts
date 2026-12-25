@@ -3,7 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { extractApiErrorMessage } from '@kobato/api/client/error'
 import { toast } from 'sonner'
 
-export type ToastMessageParams = Record<string, string | number | Date | null | undefined>
+type ToastMessageParams = Record<string, string | number | Date | null | undefined>
 
 export type ToastTranslator = (id: UiMessageId, params?: ToastMessageParams) => string
 

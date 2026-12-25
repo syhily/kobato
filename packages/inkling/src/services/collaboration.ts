@@ -60,7 +60,7 @@ export function adaptWebsocketProvider(provider: WebsocketProvider): ReturnType<
   }
 }
 
-export interface WebsocketProviderFactoryConfig {
+interface WebsocketProviderFactoryConfig {
   endpoint?: string
   docId?: string
   debug?: boolean

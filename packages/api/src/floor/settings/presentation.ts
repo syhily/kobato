@@ -56,7 +56,7 @@ export const THEME_COOKIE = 'kobato-blog-theme'
 export const themePreferenceSchema = z.enum(['dark', 'light', 'system'])
 export type ThemePreference = z.output<typeof themePreferenceSchema>
 
-export type ResolvedTheme = 'dark' | 'light'
+type ResolvedTheme = 'dark' | 'light'
 
 export function parseThemeCookie(cookie: string | null | undefined): ResolvedTheme | null {
   if (cookie === null || cookie === undefined) {

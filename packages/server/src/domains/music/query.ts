@@ -20,7 +20,7 @@ import { DomainError, codeForStatus, descriptorFor } from '@kobato/server/infra/
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 
-export interface ListMusicInput {
+interface ListMusicInput {
   q?: string
   offset?: number
   limit?: number
@@ -59,7 +59,7 @@ export async function findMusicDtoById(db: Database, id: number): Promise<AdminM
 
 export const DEFAULT_MUSIC_COVER_URL = '/images/default-music-cover.png'
 
-export function defaultMusicCoverUrl(settings?: BlogSettingsBundle | null): string {
+function defaultMusicCoverUrl(settings?: BlogSettingsBundle | null): string {
   return `${DEFAULT_MUSIC_COVER_URL}${brandingVersionSuffix(settings?.assets?.branding?.defaultMusicCover)}`
 }
 
@@ -134,7 +134,7 @@ const SOURCE_REFERERS: Record<MetingSource, string> = {
 
 const MAX_PROXY_BYTES = 50 * 1024 * 1024
 
-export interface MusicProxyResult {
+interface MusicProxyResult {
   body: ReadableStream<Uint8Array>
   contentType: string
   attachment: boolean

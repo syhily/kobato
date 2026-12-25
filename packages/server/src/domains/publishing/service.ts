@@ -9,11 +9,7 @@ import { warmContentRenderCaches } from '@kobato/server/domains/publishing/rende
 import { bumpCounter, clear } from '@kobato/server/infra/cache/registry'
 import { getLogger } from '@kobato/server/infra/logger'
 
-export type ContentInvalidationEvent =
-  | { entity: 'post' }
-  | { entity: 'page' }
-  | { entity: 'category' }
-  | { entity: 'tag' }
+type ContentInvalidationEvent = { entity: 'post' } | { entity: 'page' } | { entity: 'category' } | { entity: 'tag' }
 
 export function invalidateContent(event: ContentInvalidationEvent, og?: OgWarmTarget | null): void {
   switch (event.entity) {
@@ -43,7 +39,7 @@ const POST_PUBLISH_HOOK_WARNING = {
   messageKey: 'content.warning.publishHookFailed',
 } as const satisfies ErrorMessageDescriptor
 
-export type PostPublishHook = (
+type PostPublishHook = (
   db: Database,
   meta: PostMetaRow,
   body: LexicalEditorState,

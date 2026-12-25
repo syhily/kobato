@@ -10,7 +10,7 @@ import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { count, eq, inArray, ne } from 'drizzle-orm'
 
-export interface EntitySlugTitle {
+interface EntitySlugTitle {
   type: EntityType
   slug: string
   title: string
@@ -64,7 +64,7 @@ export async function resolveEntitiesForComments(
   return out
 }
 
-export interface ContentBodyRow {
+interface ContentBodyRow {
   id: number
   body: unknown
 }
@@ -95,7 +95,7 @@ export async function updateContentBody(
 
 export type CoverOwnerEntity = 'post' | 'page' | 'friend' | 'category'
 
-export interface EntityCoverRow {
+interface EntityCoverRow {
   id: number
   url: string
 }
@@ -144,7 +144,7 @@ export async function updateEntityCover(
   await db.update(post).set({ cover }).where(eq(post.id, id))
 }
 
-export interface ContentProjectionRow {
+interface ContentProjectionRow {
   id: number
   type: string
   ownerId: number

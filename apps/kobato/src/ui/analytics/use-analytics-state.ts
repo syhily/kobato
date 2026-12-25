@@ -7,7 +7,7 @@ import { PRESET_KEYS, computeDateRange, pickTimeUnit } from '@kobato/api/floor/u
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 
-export type AnalyticsViewMode = 'trend' | 'heatmap'
+type AnalyticsViewMode = 'trend' | 'heatmap'
 export type HeatmapMetric = 'visits' | 'visitors'
 
 export interface AnalyticsScope {

@@ -72,7 +72,7 @@ export interface EditorScreenAdapter<
   renderMetaSidebar: (props: MetaSidebarSlotProps<TMeta>) => ReactNode
 }
 
-export interface EditorScreenProps<
+interface EditorScreenProps<
   TMeta extends EditorMetaShape,
   TEntity extends EditorScreenEntity,
   TDetail,

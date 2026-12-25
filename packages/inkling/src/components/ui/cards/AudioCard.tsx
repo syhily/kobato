@@ -38,7 +38,7 @@ interface PopulatedAudioCardProps {
   thumbnailDragHandler?: DragHandlerLike
 }
 
-export interface AudioCardProps {
+interface AudioCardProps {
   src?: string
   thumbnailSrc?: string
   title?: string

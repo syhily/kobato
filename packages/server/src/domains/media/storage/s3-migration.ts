@@ -52,7 +52,7 @@ const COPY_ATTEMPTS = 3
 const PROGRESS_FLUSH_MS = 2_000
 const CATCH_UP_ROUNDS = 3
 
-export type StartMigrationInput = { target: 'local' } | { target: 's3'; config: S3TargetConfig }
+type StartMigrationInput = { target: 'local' } | { target: 's3'; config: S3TargetConfig }
 
 const IDLE_STATUS: StorageMigrationStatus = {
   phase: 'idle',

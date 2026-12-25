@@ -21,7 +21,7 @@ const CARDS: { key: keyof CountersDto; labelId: UiMessageId; icon: typeof MouseP
   { key: 'referers', labelId: 'admin.analytics.metric.referers', icon: FlameIcon },
 ]
 
-export interface CountersProps {
+interface CountersProps {
   initial?: CountersDto | null
   className?: string
   scope?: AnalyticsScope

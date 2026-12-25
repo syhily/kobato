@@ -31,12 +31,12 @@ function renderCommentCount(chunks: ReactNode[]): ReactNode {
 }
 const PAGE_SIZE = 20
 
-export interface MyCommentEntityOption {
+interface MyCommentEntityOption {
   value: string
   label: string
 }
 
-export interface MyCommentsViewProps {
+interface MyCommentsViewProps {
   entityOptions: MyCommentEntityOption[]
   currentUser: { id: string; name: string; email: string }
 }

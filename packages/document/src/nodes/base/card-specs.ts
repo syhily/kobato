@@ -59,15 +59,13 @@ export function getTransientPropPrivateName(spec: TransientPropSpec): string {
   return spec.privateName ?? `__${spec.name}`
 }
 
-export type TransientPropFieldName<Spec extends TransientPropSpec> = Spec extends {
+type TransientPropFieldName<Spec extends TransientPropSpec> = Spec extends {
   privateName: infer Name extends string
 }
   ? Name
   : `__${Spec['name']}`
 
-export type NestedEditorFieldNames<Spec extends NestedEditorSpec> =
-  | `__${Spec['name']}`
-  | `__${Spec['name']}InitialState`
+type NestedEditorFieldNames<Spec extends NestedEditorSpec> = `__${Spec['name']}` | `__${Spec['name']}InitialState`
 
 export type CardSpecFieldNames<D> =
   | (D extends { transientProps?: infer Specs }
@@ -81,25 +79,25 @@ export type CardSpecFieldNames<D> =
         : never
       : never)
 
-export type TransientPropValue<Spec> = Spec extends {
+type TransientPropValue<Spec> = Spec extends {
   initial: (dataset: Record<string, unknown>) => infer Value
 }
   ? Value
   : unknown
 
-export type NestedEditorValue<Spec> = Spec extends { nullable: true } ? LexicalEditor | null : LexicalEditor
+type NestedEditorValue<Spec> = Spec extends { nullable: true } ? LexicalEditor | null : LexicalEditor
 
-export type TransientPropFieldMap<Specs extends readonly TransientPropSpec[]> = {
+type TransientPropFieldMap<Specs extends readonly TransientPropSpec[]> = {
   [Spec in Specs[number] as TransientPropFieldName<Spec>]: TransientPropValue<Spec>
 }
 
-export type NestedEditorFieldMap<Specs extends readonly NestedEditorSpec[]> = {
+type NestedEditorFieldMap<Specs extends readonly NestedEditorSpec[]> = {
   [Spec in Specs[number] as `__${Spec['name']}`]: NestedEditorValue<Spec>
 } & {
   [Spec in Specs[number] as `__${Spec['name']}InitialState`]: EditorState | undefined
 }
 
-export type TransientPropAccessorMap<Specs extends readonly TransientPropSpec[]> = {
+type TransientPropAccessorMap<Specs extends readonly TransientPropSpec[]> = {
   [Spec in Specs[number] as Spec extends { accessor: true } ? Spec['name'] : never]: TransientPropValue<Spec>
 }
 

@@ -15,7 +15,7 @@ export type AuthFlowResult =
   | { type: 'success'; message: string; descriptor?: ErrorMessageDescriptor; setCookie?: string }
 
 export type AuthFlowError = Extract<AuthFlowResult, { type: 'error' }>
-export type AuthFlowSuccess = Extract<AuthFlowResult, { type: 'success' }>
+type AuthFlowSuccess = Extract<AuthFlowResult, { type: 'success' }>
 
 export interface AuthFlowContext {
   db: Database

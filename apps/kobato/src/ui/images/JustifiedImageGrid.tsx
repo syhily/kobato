@@ -14,7 +14,7 @@ import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { useDevicePixelRatio } from '@/ui/design/lib/use-device-pixel-ratio'
 import { useElementWidth } from '@/ui/design/lib/use-element-width'
 
-export interface JustifiedImageGridProps {
+interface JustifiedImageGridProps {
   images: AdminImageDto[]
   assetHost: string
   urlTemplate?: string

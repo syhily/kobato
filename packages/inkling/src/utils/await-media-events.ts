@@ -1,6 +1,6 @@
 export const MEDIA_LOAD_TIMEOUT_MS = 15_000
 
-export interface AwaitMediaEventsOptions {
+interface AwaitMediaEventsOptions {
   events: string[]
   errorMessage: string
   start?: () => void

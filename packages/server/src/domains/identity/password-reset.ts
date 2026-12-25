@@ -30,7 +30,7 @@ import { getLogger } from '@kobato/server/infra/logger'
 import { tryPasswordResetByEmailRateLimit, tryPasswordResetRateLimit } from '@kobato/server/infra/rate-limit'
 import bcrypt from 'bcryptjs'
 
-export interface PasswordResetFlowDeps {
+interface PasswordResetFlowDeps {
   hasApprovedComments(db: Database, userId: number): Promise<boolean>
 }
 

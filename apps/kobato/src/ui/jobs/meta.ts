@@ -93,7 +93,7 @@ export const GROUP_META: Record<TaskGroup, { labelId: UiMessageId; descriptionId
 }
 export const GROUP_ORDER: readonly TaskGroup[] = ['system', 'content', 'maintenance']
 
-export interface TaskCapabilities {
+interface TaskCapabilities {
   action?: 'backup' | 'migration'
   link?: { to: string; labelId: UiMessageId }
   usesMigrationStatus?: boolean

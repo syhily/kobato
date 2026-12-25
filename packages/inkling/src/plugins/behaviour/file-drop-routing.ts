@@ -5,7 +5,7 @@ import type { LexicalEditor } from 'lexical'
 import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
 import { cardFactsUploadType, resolveAllCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
 
-export interface ClaimedFile {
+interface ClaimedFile {
   type: string | undefined
   file: File
 }

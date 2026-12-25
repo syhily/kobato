@@ -16,7 +16,7 @@ import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pip
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
 
-export interface SearchPipelineOptions {
+interface SearchPipelineOptions {
   keyword: string | undefined
   num: string | undefined
   locale: AppLocale

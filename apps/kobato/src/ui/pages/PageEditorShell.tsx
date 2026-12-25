@@ -17,7 +17,7 @@ import { buildPageUpsertPayload } from '@/ui/pages/build-page-upsert-payload'
 import { metaDraftFromPage, MetaSidebar } from '@/ui/pages/MetaSidebar'
 import { EMPTY_PAGE_META_DRAFT, pageMetaDraftsEqual, type PageMetaDraft } from '@/ui/pages/page-meta'
 
-export interface PageEditorShellProps {
+interface PageEditorShellProps {
   mode: 'create' | 'edit'
   detail?: AdminPageDetailDto
   navigate: NavigateFunction

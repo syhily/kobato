@@ -4,7 +4,7 @@ interface LogContext {
   [key: string]: unknown
 }
 
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
+type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 
 export interface Logger {
   debug(message: string, context?: LogContext): void

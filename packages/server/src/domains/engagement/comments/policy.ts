@@ -1,7 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { DomainErrorCode } from '@kobato/server/infra/http/errors'
 
-export interface GateFailure {
+interface GateFailure {
   code: DomainErrorCode
   descriptor: ErrorMessageDescriptor
 }
@@ -12,7 +12,7 @@ function failure(code: DomainErrorCode, descriptor: ErrorMessageDescriptor): Gat
 
 export const OWN_EDIT_GRACE_MS = 30 * 60 * 1000
 
-export type OwnEditDecision = 'silent-edit' | 're-pend'
+type OwnEditDecision = 'silent-edit' | 're-pend'
 
 export function decideInitialPending(approvedCommentCount: number): boolean {
   return approvedCommentCount === 0

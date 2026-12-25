@@ -19,7 +19,7 @@ const commentGuestProfileSchema = z.looseObject({
   avatar: optionalVerbatimStringSchema,
 })
 
-export function parseGuestProfile(raw: string | null): CommentGuestProfile | null {
+function parseGuestProfile(raw: string | null): CommentGuestProfile | null {
   return parseStorageJson(raw, commentGuestProfileSchema)
 }
 

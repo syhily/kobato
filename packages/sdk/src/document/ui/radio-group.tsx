@@ -20,8 +20,7 @@ const radioGroupVariants = cva('grid w-full', {
   },
 })
 
-export interface RadioGroupProps
-  extends ComponentProps<typeof BaseRadioGroup>, VariantProps<typeof radioGroupVariants> {}
+interface RadioGroupProps extends ComponentProps<typeof BaseRadioGroup>, VariantProps<typeof radioGroupVariants> {}
 
 function RadioGroup({ className, columns, gap, ...props }: RadioGroupProps) {
   return (

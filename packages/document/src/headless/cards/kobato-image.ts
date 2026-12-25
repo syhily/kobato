@@ -12,7 +12,7 @@ import {
   isFeedVariantRender,
 } from '@kobato/document/headless/cards/card-html'
 
-export const KOBATO_IMAGE_LAYOUTS = ['left', 'center', 'right'] as const
+const KOBATO_IMAGE_LAYOUTS = ['left', 'center', 'right'] as const
 export type KobatoImageLayout = (typeof KOBATO_IMAGE_LAYOUTS)[number]
 
 export function normalizeKobatoImageLayout(value: unknown): KobatoImageLayout {
@@ -34,7 +34,7 @@ export const KOBATO_IMAGE_PROPERTIES = [
   { name: 'layout', default: 'center' },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export const KOBATO_IMAGE_FIGURE_CLASSES = {
+const KOBATO_IMAGE_FIGURE_CLASSES = {
   base: 'block max-w-full',
   left: 'mr-auto ml-0 w-fit',
   center: 'mx-auto w-fit',
@@ -43,7 +43,7 @@ export const KOBATO_IMAGE_FIGURE_CLASSES = {
 
 export const KOBATO_IMAGE_IMG_CLASS = 'transition-filter duration-300 dark:image-dim'
 
-export const KOBATO_IMAGE_SRCSET_BREAKPOINTS = [256, 512, 768, 1024] as const
+const KOBATO_IMAGE_SRCSET_BREAKPOINTS = [256, 512, 768, 1024] as const
 
 export const IMAGE_RENDER_ENV_META_KIND = 'kobato:image-render-env'
 
@@ -67,7 +67,7 @@ export function resolveKobatoImageRenderEnv(context: CardRenderContext): KobatoI
   }
 }
 
-export interface KobatoImageDataset {
+interface KobatoImageDataset {
   src: string
   caption: string
   title: string
@@ -165,7 +165,7 @@ function propString(element: object, key: string): string {
   return typeof value === 'string' ? value : ''
 }
 
-export function readKobatoImageAttributes(element: Element): Record<string, string | number> {
+function readKobatoImageAttributes(element: Element): Record<string, string | number> {
   const attrs: Record<string, string | number> = {}
   if (element.tagName !== 'IMG') {
     return attrs

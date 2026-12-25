@@ -15,7 +15,7 @@ interface DetailRevisions {
   publishedRevision: AdminRevisionDto | null
 }
 
-export interface EditorEntityApi<TUpsertMetaInput, TWrappedEntity> {
+interface EditorEntityApi<TUpsertMetaInput, TWrappedEntity> {
   upsertMeta: (input: TUpsertMetaInput) => Promise<TWrappedEntity>
   saveDraft: (input: SaveBodyInput) => Promise<SaveBodyOutput>
   publishLatest: (input: SaveBodyInput) => Promise<SaveBodyOutput>
@@ -53,7 +53,7 @@ export interface EditorAdapterConfig<
   listQueryKey: () => QueryKey
 }
 
-export interface EditorAdapterRuntime<TMeta extends EditorMetaShape> {
+interface EditorAdapterRuntime<TMeta extends EditorMetaShape> {
   queryClient: QueryClient
   renderMetaSidebar: (props: MetaSidebarSlotProps<TMeta>) => ReactNode
 }

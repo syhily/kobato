@@ -3,7 +3,7 @@ import { APP_VERSION } from '@kobato/server/infra/app-identity'
 const SERVICE_NAME = 'kobato'
 const DEPLOYMENT_ENVIRONMENT = 'development'
 
-export type TraceResourceAttributes = {
+type TraceResourceAttributes = {
   'service.name': string
   'service.version': string
   'deployment.environment': string

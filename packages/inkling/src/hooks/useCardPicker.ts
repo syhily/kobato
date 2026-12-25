@@ -5,7 +5,7 @@ import { useCardPickerStore } from '@kobato/inkling/context/composer-handles'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey } from 'lexical'
 
-export interface CardPickerHandle {
+interface CardPickerHandle {
   open: (nodeKey: NodeKey) => void
   close: () => void
 }

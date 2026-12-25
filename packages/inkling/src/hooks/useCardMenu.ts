@@ -19,13 +19,13 @@ import { TABLE_MENU_SOURCE } from '@kobato/inkling/nodes/table/table-menu'
 import { $swapTriggerParagraph } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { TableNode } from '@lexical/table'
 import { useCallback, useContext, useMemo } from 'react'
-export type CardMenuInsert = (insertCommand: AnyLexicalCommand, params?: CardMenuInsertParams) => void
+type CardMenuInsert = (insertCommand: AnyLexicalCommand, params?: CardMenuInsertParams) => void
 
-export interface UseCardMenuOptions {
+interface UseCardMenuOptions {
   commandParams?: string[]
   replaceTriggerParagraph?: boolean
 }
-export interface UseCardMenu {
+interface UseCardMenu {
   cardMenu: BuildCardMenuResult
   insert: CardMenuInsert
 }

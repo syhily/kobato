@@ -1,5 +1,5 @@
 import { type Ref, type SyntheticEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-export interface ImageLoadedHook {
+interface ImageLoadedHook {
   ref: (node: HTMLImageElement | null) => void
   loaded: boolean
   handleLoad: (event: SyntheticEvent<HTMLImageElement>) => void

@@ -16,7 +16,7 @@ export interface AdminMusicListFilters {
   includeDeleted?: boolean
 }
 
-export interface AdminMusicRowWithUploader extends MusicRow {
+interface AdminMusicRowWithUploader extends MusicRow {
   uploaderName: string | null
 }
 

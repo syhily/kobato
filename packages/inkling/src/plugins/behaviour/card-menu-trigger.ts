@@ -60,7 +60,7 @@ export type SlashMenuVerdict =
   | { type: 'query'; query: string; commandParams: string[]; cursorRange: Range | null }
   | { type: 'close' }
 
-export interface SlashCardMenuTriggerHandlers {
+interface SlashCardMenuTriggerHandlers {
   onVerdict: (verdict: SlashMenuVerdict) => void
 }
 
@@ -109,7 +109,7 @@ export function registerSlashCardMenuTrigger(
 
 export type PlusButtonVerdict = { type: 'show'; paragraph: Element } | { type: 'hide' }
 
-export interface PlusCardMenuTriggerHandlers {
+interface PlusCardMenuTriggerHandlers {
   onVerdict: (verdict: PlusButtonVerdict) => void
 }
 

@@ -79,7 +79,7 @@ function scheduleSelfRestart(respawn: readonly string[]): void {
   })()
 }
 
-export interface StartUpdateJobOptions {
+interface StartUpdateJobOptions {
   restart?: (respawn: readonly string[]) => void
   assetsBaseUrl?: string
 }

@@ -1,6 +1,6 @@
 import type { Logger } from '@kobato/server/infra/logger'
 
-export interface RunDueRowsOptions<Row> {
+interface RunDueRowsOptions<Row> {
   pick: () => Promise<Row[]>
   handleRow: (row: Row) => Promise<void>
   log: Logger

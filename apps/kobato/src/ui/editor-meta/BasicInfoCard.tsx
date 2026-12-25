@@ -13,7 +13,7 @@ import type {
 
 import { PublishStatusRow } from '@/ui/editor-meta/PublishStatusRow'
 
-export interface BasicInfoCardProps {
+interface BasicInfoCardProps {
   summaryId: string
   summary: string
   onSummaryChange: (value: string) => void

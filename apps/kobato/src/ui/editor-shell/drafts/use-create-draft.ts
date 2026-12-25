@@ -42,12 +42,12 @@ function hasMeta<TBody, TMeta>(record: DraftRecord): record is DraftRecord<TBody
   return record.meta !== undefined
 }
 
-export interface UseCreateDraftOptions<TBody, TMeta> {
+interface UseCreateDraftOptions<TBody, TMeta> {
   body: TBody
   meta: TMeta
 }
 
-export interface UseCreateDraftResult<TBody, TMeta> {
+interface UseCreateDraftResult<TBody, TMeta> {
   sessionId: string
   loadedDraft: { body: TBody; meta: TMeta; savedAt: number } | null
   migrateToEditKey: (entityId: string, clientRevisionToken: string, body: TBody) => void

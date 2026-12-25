@@ -5,7 +5,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { EditorRouteLoader } from '@/ui/editor-shell/EditorRouteLoader'
 import { PostEditorShell } from '@/ui/posts/PostEditorShell'
 
-export interface PostEditorRouteProps {
+interface PostEditorRouteProps {
   postId: string
   navigate: NavigateFunction
 }

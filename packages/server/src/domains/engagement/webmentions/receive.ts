@@ -21,12 +21,12 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('webmentions.receive')
 
-export interface ReceiveWebmentionResult {
+interface ReceiveWebmentionResult {
   row: WebmentionRow
   outcome: WebmentionUpsertOutcome
 }
 
-export interface VerifiedSource {
+interface VerifiedSource {
   meta: SourceMetadata
   type: WebmentionType
 }

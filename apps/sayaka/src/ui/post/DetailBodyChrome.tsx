@@ -30,7 +30,7 @@ const DRAFT_MARKER_LABEL_IDS = {
   },
 } as const satisfies Record<Exclude<DraftMarker, null>, { sr: UiMessageId; visible: UiMessageId }>
 
-export interface DetailBodyChromeProps {
+interface DetailBodyChromeProps {
   siteIdentity: SiteIdentitySettings
   title: string
   date: Date

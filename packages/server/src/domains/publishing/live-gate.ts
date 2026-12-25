@@ -5,7 +5,7 @@ export interface LiveMeta {
   publishedAt: Date
 }
 
-export interface LiveContentOptions {
+interface LiveContentOptions {
   asOf?: Date
   includeScheduled?: boolean
 }

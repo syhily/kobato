@@ -1,6 +1,6 @@
 import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 
-export interface MenuNavigatorSnapshot {
+interface MenuNavigatorSnapshot {
   selectedItemIndex: number
   scrollToSelectedItem: boolean
 }

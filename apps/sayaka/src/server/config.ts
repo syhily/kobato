@@ -17,7 +17,7 @@ const envSchema = z.object({
   SAYAKA_TRUSTED_PROXIES: z.string().trim().optional(),
 })
 
-export interface SayakaConfig {
+interface SayakaConfig {
   host: string
   port: number
   kobatoRpcUrl: string

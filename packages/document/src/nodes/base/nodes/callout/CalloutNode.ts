@@ -38,7 +38,7 @@ const calloutProperties = [
 
 export type SerializedCalloutNode = SerializedGeneratedDecoratorNode<DecoratorNodeValueMap<typeof calloutProperties>>
 
-export const calloutImportSpec = {
+const calloutImportSpec = {
   conversions: [
     {
       tag: 'div',

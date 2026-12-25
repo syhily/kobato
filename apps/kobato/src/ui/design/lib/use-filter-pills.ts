@@ -23,7 +23,7 @@ import { parseTextFilterValue } from '@/ui/design/components/filter-bar/text-fil
 
 const SEARCH_DEBOUNCE_MS = 250
 
-export interface UseFilterPillsOptions<K extends string> {
+interface UseFilterPillsOptions<K extends string> {
   fields: readonly FilterFieldSpec<K>[]
   initial?: ActiveFilter<K>[]
   value?: ActiveFilter<K>[]

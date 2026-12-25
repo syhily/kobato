@@ -13,7 +13,7 @@ const AVIF_QUALITY_SCALE = 0.75
 const AVIF_EFFORT = 2
 const WEBP_EFFORT = 4
 
-export interface ProcessImageResize {
+interface ProcessImageResize {
   width: number
   height: number
   fit?: 'cover' | 'contain' | 'inside' | 'outside' | 'fill'
@@ -51,7 +51,7 @@ export type WorkerJob =
 
 export type WorkerRequest = WorkerJob & { id: number }
 
-export interface WorkerOkResponse {
+interface WorkerOkResponse {
   type: 'process:result'
   id: number
   ok: true

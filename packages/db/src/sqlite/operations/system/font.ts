@@ -36,7 +36,7 @@ export async function deleteFontRowById(db: Database, id: string): Promise<void>
   await db.delete(font).where(eq(font.id, id))
 }
 
-export interface FontPackageUpdate {
+interface FontPackageUpdate {
   familyName: string
   cssKey: string
   storageDriver: StorageDriver

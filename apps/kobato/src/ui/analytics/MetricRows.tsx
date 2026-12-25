@@ -6,7 +6,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 import { MetricName } from '@/ui/analytics/MetricName'
 
-export interface MetricRowsProps {
+interface MetricRowsProps {
   rows: MetricRow[]
   total: number
   type: MetricType

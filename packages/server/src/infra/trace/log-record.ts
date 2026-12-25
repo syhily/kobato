@@ -7,7 +7,7 @@ export const LOG_BODY_MAX_LENGTH = 200
 
 export type LogSeverityText = 'INFO' | 'WARN' | 'ERROR' | 'FATAL'
 
-export interface ProjectedLogAttributes {
+interface ProjectedLogAttributes {
   'log.scope'?: string
   'http.request.method'?: string
   'http.response.status_code'?: number
@@ -15,7 +15,7 @@ export interface ProjectedLogAttributes {
   'error.category'?: string
 }
 
-export interface ProjectedLogRecord {
+interface ProjectedLogRecord {
   timestampMs: number
   severityNumber: number
   severityText: LogSeverityText
@@ -23,9 +23,9 @@ export interface ProjectedLogRecord {
   attributes: ProjectedLogAttributes
 }
 
-export type LogLineDropReason = 'oversize' | 'malformed' | 'severity' | 'marker' | 'shape' | 'internal' | 'telemetry'
+type LogLineDropReason = 'oversize' | 'malformed' | 'severity' | 'marker' | 'shape' | 'internal' | 'telemetry'
 
-export type LogLineProjection = { kind: 'ok'; record: ProjectedLogRecord } | { kind: 'drop'; reason: LogLineDropReason }
+type LogLineProjection = { kind: 'ok'; record: ProjectedLogRecord } | { kind: 'drop'; reason: LogLineDropReason }
 
 interface Severity {
   text: LogSeverityText

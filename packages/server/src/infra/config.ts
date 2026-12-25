@@ -9,7 +9,7 @@ import z from 'zod'
 
 export const CONFIG_FILE_NAME = 'kobato.config.json'
 
-export interface ConfigEntry {
+interface ConfigEntry {
   path: readonly string[]
   schema: z.ZodType
   fileDefault: unknown
@@ -92,7 +92,7 @@ function argvConfigPath(argv: string[]): string | null {
   return resolve(explicit)
 }
 
-export interface ConfigCandidateEnv {
+interface ConfigCandidateEnv {
   cwd: string
   home: string
   configFile?: string
@@ -307,7 +307,7 @@ export function migrateLegacyKeys(data: Record<string, unknown>): { migrated: bo
   return { migrated: notes.length > 0, notes }
 }
 
-export type ConfigFileErrorKind = 'json' | 'shape' | 'schema'
+type ConfigFileErrorKind = 'json' | 'shape' | 'schema'
 
 export class ConfigFileError extends Error {
   constructor(
@@ -319,7 +319,7 @@ export class ConfigFileError extends Error {
   }
 }
 
-export interface ParsedConfigFile {
+interface ParsedConfigFile {
   data: Record<string, unknown>
   migrated: boolean
   notes: string[]

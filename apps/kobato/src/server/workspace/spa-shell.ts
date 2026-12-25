@@ -11,9 +11,9 @@ export interface SpaShellEnv {
   }
 }
 
-export type SpaShellHandler = (c: Context<SpaShellEnv>) => Response
+type SpaShellHandler = (c: Context<SpaShellEnv>) => Response
 
-export interface SpaShellHandlerOptions {
+interface SpaShellHandlerOptions {
   loadHtml: () => string
   buildCsp: (nonce: string) => string
   isHttps: () => boolean

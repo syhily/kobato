@@ -10,7 +10,7 @@ import { useState } from 'react'
 import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
 import { useErroredSrc } from '@/ui/design/lib/use-errored-src'
 
-export interface CoverInputRowProps {
+interface CoverInputRowProps {
   label: string
   htmlFor: string
   description?: string

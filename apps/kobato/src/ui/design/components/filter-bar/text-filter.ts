@@ -15,8 +15,8 @@ export interface TextFilterValue<T extends string = string> {
   value: string
 }
 
-export type CommentTextFilterOperator = CommentTextMatch
-export type TextFilterOperator = CommentTextFilterOperator
+type CommentTextFilterOperator = CommentTextMatch
+type TextFilterOperator = CommentTextFilterOperator
 
 export const TEXT_FILTER_OPERATORS = [
   { value: 'contains', labelId: 'admin.comments.filter.contains' },

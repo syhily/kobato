@@ -46,7 +46,7 @@ const HEAD_BYTES = 600
 
 export const RESTORE_TEMP_PREFIX = 'kobato-restore-'
 
-export function hasSqliteMagic(buffer: Buffer): boolean {
+function hasSqliteMagic(buffer: Buffer): boolean {
   return buffer.length >= SQLITE_MAGIC.length && buffer.subarray(0, SQLITE_MAGIC.length).equals(SQLITE_MAGIC)
 }
 
@@ -139,7 +139,7 @@ async function assertConfigBackup(configPath: string): Promise<void> {
   }
 }
 
-export interface StageBackupOptions {
+interface StageBackupOptions {
   password?: string
   maxBytes?: number
   onProgress?: (stage: 'decrypting' | 'extracting', doneBytes: number, totalBytes: number | null) => void
@@ -438,7 +438,7 @@ export interface RestoreOptions {
   withAnalytics?: boolean
 }
 
-export interface RestoreResult {
+interface RestoreResult {
   configApplied: boolean
 }
 

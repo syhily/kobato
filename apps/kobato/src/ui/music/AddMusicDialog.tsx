@@ -32,7 +32,7 @@ import { useMetingMusicSearch } from '@/ui/music/use-meting-music-search'
 
 const RESULT_LIMIT_VALUES = [5, 10, 15, 20, 30] as const
 
-export interface AddMusicDialogProps {
+interface AddMusicDialogProps {
   open: boolean
   onClose: () => void
   onAdded: (music: AdminMusicDto) => void

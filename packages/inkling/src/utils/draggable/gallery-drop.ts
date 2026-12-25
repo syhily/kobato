@@ -3,7 +3,7 @@ import type { GalleryImage } from '@kobato/document/types/gallery'
 import { datasetToGalleryImage } from '@kobato/inkling/nodes/base/utils/gallery-image-fill'
 import { adjustInsertIndexForRemoval } from '@kobato/inkling/utils/draggable/reorder-rules'
 
-export interface GalleryDragFacts {
+interface GalleryDragFacts {
   type?: string
   cardName?: string
   dataset: {
@@ -16,11 +16,11 @@ export interface GalleryDragFacts {
   }
 }
 
-export interface GalleryDropProbe {
+interface GalleryDropProbe {
   naturalSize: { width?: number; height?: number } | null
 }
 
-export const NULL_GALLERY_PROBE: GalleryDropProbe = { naturalSize: null }
+const NULL_GALLERY_PROBE: GalleryDropProbe = { naturalSize: null }
 
 export function isGalleryImageDrag(facts: { type?: string; cardName?: string }): boolean {
   return facts.type === 'image' || facts.cardName === 'image'

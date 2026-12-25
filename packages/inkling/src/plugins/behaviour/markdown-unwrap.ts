@@ -1,12 +1,12 @@
 import type { RangeSelection, TextNode } from 'lexical'
 
-export const SPECIAL_MARKUPS = {
+const SPECIAL_MARKUPS = {
   code: '`',
   superscript: '^',
   subscript: '~',
   strikethrough: '~~',
 }
-export type SpecialMarkupFormat = keyof typeof SPECIAL_MARKUPS
+type SpecialMarkupFormat = keyof typeof SPECIAL_MARKUPS
 
 function isSpecialMarkupFormat(format: string): format is SpecialMarkupFormat {
   return format in SPECIAL_MARKUPS

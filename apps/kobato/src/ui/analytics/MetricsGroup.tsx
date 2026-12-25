@@ -9,7 +9,7 @@ import { METRIC_TYPE_LABEL_IDS } from '@/ui/analytics/metric-labels'
 import { MetricList } from '@/ui/analytics/MetricList'
 import { type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
 
-export interface MetricsGroupProps {
+interface MetricsGroupProps {
   group: MetricGroup
   initial?: Partial<Record<MetricType, MetricRow[]>>
   scope?: AnalyticsScope

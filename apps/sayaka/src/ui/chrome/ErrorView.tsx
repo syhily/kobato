@@ -5,7 +5,7 @@ import { NotWordPressView } from '@/ui/chrome/NotWordPressView'
 
 const NOT_WORDPRESS_STATUS_TEXT = 'Not WordPress'
 
-export interface ErrorViewProps {
+interface ErrorViewProps {
   error: unknown
   isDev?: boolean
 }

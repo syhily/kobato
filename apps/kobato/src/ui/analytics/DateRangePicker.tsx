@@ -39,7 +39,7 @@ function startOfNextDaySec(date: Date): number {
   return Math.floor(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime() / 1000)
 }
 
-export interface DateRangePickerProps {
+interface DateRangePickerProps {
   preset: PresetKey | null
   range: DateRange
   onSelect: (preset: PresetKey) => void

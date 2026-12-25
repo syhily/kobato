@@ -14,7 +14,7 @@ import { Pagination } from '@/ui/post/Pagination'
 import { postTitleClass } from '@/ui/post/postChrome'
 import { Sidebar, type SidebarData } from '@/ui/Sidebar'
 
-export interface HomeLayoutBodyProps {
+interface HomeLayoutBodyProps {
   resolvedPosts: ListingPostCardWithMetadata[]
   pageNum: number
   totalPage: number
@@ -93,7 +93,7 @@ function EmptyHomeState({ currentUser, hasSidebar }: { currentUser?: { role: str
   )
 }
 
-export interface PostListingBodyProps {
+interface PostListingBodyProps {
   title: string
   description?: string
   resolvedPosts: ListingPostCardWithMetadata[]
@@ -221,7 +221,7 @@ function FeaturePost({ post, first = false }: { post: ListingPostCard; first?: b
   )
 }
 
-export interface PostCardsProps {
+interface PostCardsProps {
   posts: ListingPostCardWithMetadata[]
   pageNum: number
   totalPage: number
@@ -230,7 +230,7 @@ export interface PostCardsProps {
   layout?: 'with-sidebar' | 'full'
 }
 
-export function PostCards({
+function PostCards({
   pageNum,
   posts,
   totalPage,
@@ -338,7 +338,7 @@ function Metric({ children, value, className }: { children: ReactNode; value: nu
   )
 }
 
-export interface PostSquareProps {
+interface PostSquareProps {
   post: ListingPostCardWithMetadata
   first: boolean
   listingNowIso: string

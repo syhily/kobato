@@ -94,7 +94,7 @@ async function consumeChallenge<TSchema extends z.ZodType>(
   }
 }
 
-export interface RegistrationBeginResult {
+interface RegistrationBeginResult {
   options: PublicKeyCredentialCreationOptionsJSON
 }
 
@@ -131,7 +131,7 @@ export async function generateRegistrationOptions(
   return { options }
 }
 
-export interface RegistrationFinishInput {
+interface RegistrationFinishInput {
   response: RegistrationResponseJSON
   deviceName?: string
   challenge: string
@@ -190,7 +190,7 @@ export async function verifyRegistrationResponse(
   }
 }
 
-export interface AuthenticationBeginResult {
+interface AuthenticationBeginResult {
   options: PublicKeyCredentialRequestOptionsJSON
 }
 
@@ -226,7 +226,7 @@ export async function generateAuthenticationOptions(
   return { options }
 }
 
-export interface AuthenticationFinishResult {
+interface AuthenticationFinishResult {
   user: SafeUser
   authMethod: string
 }
@@ -279,7 +279,7 @@ export async function verifyAuthenticationResponse(
   return { user: dbUser, authMethod: 'passkey' }
 }
 
-export interface CredentialMeta {
+interface CredentialMeta {
   id: string
   deviceName: string | null
   createdAt: Date

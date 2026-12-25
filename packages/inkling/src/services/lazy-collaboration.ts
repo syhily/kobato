@@ -10,9 +10,9 @@ export interface CollaborationChunk {
   }) => LexicalProviderFactory
 }
 
-export type LoadCollaborationChunk = () => Promise<CollaborationChunk>
+type LoadCollaborationChunk = () => Promise<CollaborationChunk>
 
-export interface LazyProviderFactorySession {
+interface LazyProviderFactorySession {
   start: (apply: (createFactory: CollaborationChunk['createWebsocketProviderFactory']) => void) => void
   cancel: () => void
 }

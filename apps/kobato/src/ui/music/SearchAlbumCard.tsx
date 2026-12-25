@@ -8,7 +8,7 @@ import { Loader2, Pause, Play, Plus } from 'lucide-react'
 
 import { Equalizer } from '@/ui/music/Equalizer'
 
-export interface SearchAlbumCardProps {
+interface SearchAlbumCardProps {
   hit: MetingSearchHit
   adding: boolean
   added: boolean

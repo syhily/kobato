@@ -32,7 +32,7 @@ interface BucketStore {
   bytes: number
 }
 
-export interface MemoryEntryMeta {
+interface MemoryEntryMeta {
   expiresAtMs: number
   bytes?: number
 }

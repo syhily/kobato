@@ -71,7 +71,7 @@ export function useMusicPlayerTime(): number {
   return ctx?.currentTime ?? 0
 }
 
-export interface MusicPlayerProviderProps {
+interface MusicPlayerProviderProps {
   children: ReactNode
 }
 

@@ -11,7 +11,7 @@ import { ViewsChart } from '@/ui/analytics/ViewsChart'
 
 const METRIC_OPTIONS: readonly HeatmapMetric[] = ['visits', 'visitors']
 
-export interface TrendTabsProps {
+interface TrendTabsProps {
   scope?: AnalyticsScope
 }
 

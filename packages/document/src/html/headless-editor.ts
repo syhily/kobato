@@ -7,7 +7,7 @@ import { createHeadlessEditor } from '@lexical/headless'
 
 export const defaultOnError = (_error: Error): void => undefined
 
-export type HeadlessEditorSpec =
+type HeadlessEditorSpec =
   | { merge: 'additive'; nodes?: LexicalNodeConfig[]; onError?: (error: Error) => void }
   | { merge: 'wholesale'; editorConfig?: CreateEditorArgs }
 

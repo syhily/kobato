@@ -13,7 +13,7 @@ import {
   createCommand,
 } from 'lexical'
 
-export interface InsertTableDataset {
+interface InsertTableDataset {
   rows?: number
   columns?: number
   includeHeaderRow?: boolean
@@ -56,7 +56,7 @@ export function $insertTable(dataset: unknown): boolean {
   return true
 }
 
-export function registerTableInsert(editor: LexicalEditor): () => void {
+function registerTableInsert(editor: LexicalEditor): () => void {
   return editor.registerCommand(INSERT_TABLE_COMMAND, (dataset) => $insertTable(dataset), COMMAND_PRIORITY_LOW)
 }
 

@@ -1,5 +1,3 @@
-export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
-
 export function toJsonSafe(value: unknown): unknown {
   if (value instanceof Date) {
     return value.getTime()

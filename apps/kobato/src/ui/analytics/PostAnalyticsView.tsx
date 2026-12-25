@@ -23,7 +23,7 @@ export function PostAnalyticsHeader({ post }: { post: AdminPostDto }) {
   )
 }
 
-export interface PostAnalyticsViewProps extends AnalyticsDashboardData {
+interface PostAnalyticsViewProps extends AnalyticsDashboardData {
   post: AdminPostDto
   state: AnalyticsState
 }

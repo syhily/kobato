@@ -27,11 +27,11 @@ import { Worker } from 'node:worker_threads'
 
 const log = getLogger('image:process-pool')
 
-export const POOL_SIZE = Math.min(4, Math.max(1, availableParallelism()))
+const POOL_SIZE = Math.min(4, Math.max(1, availableParallelism()))
 
-export const JOB_TIMEOUT_MS = 60_000
+const JOB_TIMEOUT_MS = 60_000
 
-export interface ProcessPoolStats {
+interface ProcessPoolStats {
   size: number
   idle: number
   queued: number

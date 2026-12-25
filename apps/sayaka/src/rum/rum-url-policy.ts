@@ -95,7 +95,7 @@ function parseSameOriginRumUrl(rawUrl: string, origin: string): URL | null {
   return url
 }
 
-export function isTelemetryExcludedRumUrl(rawUrl: string, origin: string): boolean {
+function isTelemetryExcludedRumUrl(rawUrl: string, origin: string): boolean {
   const url = parseSameOriginRumUrl(rawUrl, origin)
   if (url === null) {
     return false

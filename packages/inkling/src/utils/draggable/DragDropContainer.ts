@@ -9,7 +9,7 @@ import {
 } from '@kobato/inkling/utils/draggable/draggable-constants'
 import { isGalleryImageDrag } from '@kobato/inkling/utils/draggable/gallery-drop'
 
-export interface ContainerDraggableConfig {
+interface ContainerDraggableConfig {
   draggableSelector: string
   getDraggableInfo: (draggableElement: HTMLElement | null) => DraggableInfo | false
   createDragPreviewElement?: (draggableInfo: DraggableInfo) => DragPreview | undefined
@@ -21,7 +21,7 @@ export interface DragPreview {
   dispose?: () => void
 }
 
-export interface ContainerDroppableConfig {
+interface ContainerDroppableConfig {
   droppableSelector: string
   getIndicatorPosition: (
     draggableInfo: DraggableInfo,
@@ -38,7 +38,7 @@ export interface ContainerDroppableConfig {
 
 export type DropResult = boolean | { success: boolean; sourceHandled?: boolean }
 
-export interface ContainerLifecycleHandlers {
+interface ContainerLifecycleHandlers {
   onDragStart?: (draggableInfo: DraggableInfo) => void
   onDragEnd?: () => void
   onDropEnd?: (draggableInfo: DraggableInfo, success: boolean, sourceHandled: boolean) => void
@@ -50,7 +50,7 @@ export interface ContainerDragHandlers {
   lifecycle?: ContainerLifecycleHandlers
 }
 
-export interface DraggableInfoBase {
+interface DraggableInfoBase {
   element: HTMLElement | null
   target: HTMLElement | null
   mousePosition: { x: number; y: number }

@@ -17,7 +17,7 @@ import { useMediumZoom } from '@/ui/post/use-medium-zoom'
 import { useThumbhashHydration } from '@/ui/post/use-thumbhash-hydration'
 import { Sidebar, type SidebarData } from '@/ui/Sidebar'
 
-export interface PostDetailBodyProps {
+interface PostDetailBodyProps {
   post: DetailPostShell
   headings: MarkdownHeading[]
   bodyHtml: string

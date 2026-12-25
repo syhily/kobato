@@ -22,7 +22,7 @@ const DEFAULT_TOC_CONFIG = {
   minHeadingLevel: 2,
 } satisfies TocOpts
 
-export interface TableOfContentsProps {
+interface TableOfContentsProps {
   headings: MarkdownHeading[]
   toc?: 'enabled' | 'disabled'
 }

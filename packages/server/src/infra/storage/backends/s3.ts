@@ -469,7 +469,7 @@ export async function validateS3Config(storage: S3StorageConfig): Promise<S3Vali
   }
 }
 
-export function classifyS3ValidationError(error: unknown): ErrorMessageDescriptor {
+function classifyS3ValidationError(error: unknown): ErrorMessageDescriptor {
   const { name, statusCode, causeCode } = s3ErrorMetadata(error)
   if (statusCode === 404 || name === 'NotFound' || name === 'NoSuchBucket') {
     return descriptorFor('storage.error.bucketMissing')

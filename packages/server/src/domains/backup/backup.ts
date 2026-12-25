@@ -39,7 +39,7 @@ export function buildBackupS3Key(backupId: string, encrypted = false): string {
   return `backup/backup-${backupId}.db.tar.gz${encrypted ? '.enc' : ''}`
 }
 
-export function isEncryptedBackupKey(key: string): boolean {
+function isEncryptedBackupKey(key: string): boolean {
   return key.endsWith('.enc')
 }
 
@@ -141,13 +141,13 @@ export function resolveStoredEncryptionPassword(): string | null {
   }
 }
 
-export interface CreateBackupOptions {
+interface CreateBackupOptions {
   passwordOverride?: string
 }
 
 let backupRunning = false
 
-export function tryBeginBackup(): boolean {
+function tryBeginBackup(): boolean {
   if (backupRunning) {
     return false
   }

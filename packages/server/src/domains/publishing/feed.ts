@@ -25,13 +25,13 @@ export async function listPublicPostsWithContent(
   return listFeedPosts(db, metas)
 }
 
-export interface FeedPostSelection {
+interface FeedPostSelection {
   category?: string
   tag?: string
   limit?: number
 }
 
-export interface FeedTaxonomyResolvers {
+interface FeedTaxonomyResolvers {
   resolveCategory: (db: Database, value: string) => Promise<{ id: number } | null>
   resolveTag: (db: Database, value: string) => Promise<{ name: string } | null>
 }

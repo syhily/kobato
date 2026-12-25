@@ -41,7 +41,7 @@ function defaultDescriptor(code: DomainErrorCode): ErrorMessageDescriptor {
   return descriptorFor(key)
 }
 
-export interface DomainErrorOptions {
+interface DomainErrorOptions {
   retryable?: boolean
   headers?: HeadersInit
 }

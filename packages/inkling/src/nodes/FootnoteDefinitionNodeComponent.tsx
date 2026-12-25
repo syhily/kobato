@@ -8,7 +8,7 @@ import { $removeFootnote } from '@kobato/inkling/plugins/behaviour/footnotes'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type MouseEvent, useCallback, useEffect } from 'react'
-export interface FootnoteDefinitionNodeComponentProps {
+interface FootnoteDefinitionNodeComponentProps {
   nodeKey: NodeKey
   targetKey: string
   contentEditor: LexicalEditor

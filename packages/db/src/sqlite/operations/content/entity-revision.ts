@@ -19,13 +19,13 @@ export class MissingContentOwnerError extends Error {
   }
 }
 
-export interface RevisionBodyProjections {
+interface RevisionBodyProjections {
   bodyHtml: string
   bodyText: string
   bodyHtmlFeed: string
 }
 
-export interface SaveRevisionInput {
+interface SaveRevisionInput {
   ownerId: number
   body: unknown
   imageSources: string[]
@@ -36,7 +36,7 @@ export interface SaveRevisionInput {
   force?: boolean
 }
 
-export interface PublishRevisionInput extends SaveRevisionInput {
+interface PublishRevisionInput extends SaveRevisionInput {
   publishedAt?: Date
 }
 

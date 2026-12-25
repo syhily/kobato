@@ -3,7 +3,7 @@ import type { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlu
 import { type ComponentProps, createContext } from 'react'
 export type LexicalProviderFactory = ComponentProps<typeof CollaborationPlugin>['providerFactory']
 
-export interface InklingCollaborationContextValue {
+interface InklingCollaborationContextValue {
   createWebsocketProvider: LexicalProviderFactory
 }
 

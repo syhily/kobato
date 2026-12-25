@@ -1,6 +1,6 @@
 import type { OgWarmTarget } from '@kobato/server/domains/publishing/types'
 
-export type ContentRenderWarmup = (og: OgWarmTarget) => void
+type ContentRenderWarmup = (og: OgWarmTarget) => void
 
 let renderWarmup: ContentRenderWarmup | null = null
 

@@ -25,7 +25,7 @@ const commentTokenPayloadSchema = z.object({
   createdAt: z.number(),
 })
 
-export type CommentTokenPayload = z.output<typeof commentTokenPayloadSchema>
+type CommentTokenPayload = z.output<typeof commentTokenPayloadSchema>
 
 export async function issueCommentToken(
   db: Database,

@@ -1,6 +1,6 @@
 import React from 'react'
 
-export interface SpinnerProps {
+interface SpinnerProps {
   size?: 'mini' | 'small' | 'medium'
 }
 

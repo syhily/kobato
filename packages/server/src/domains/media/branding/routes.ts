@@ -22,7 +22,7 @@ interface BinaryRoute {
   slot: BinarySlot
 }
 
-export type AssetRoute = SvgRoute | BinaryRoute
+type AssetRoute = SvgRoute | BinaryRoute
 
 export const ASSET_ROUTES: Readonly<Record<string, AssetRoute>> = {
   '/favicon.svg': { kind: 'svg', slot: 'faviconSvg' },
@@ -53,7 +53,7 @@ if (NODE_ENV !== 'production') {
   }
 }
 
-export interface ResolvedAsset {
+interface ResolvedAsset {
   content: Buffer
   contentType: string
   etag: string

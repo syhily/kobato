@@ -4,7 +4,7 @@ import { type ReactNode, useId } from 'react'
 
 import { SettingsHintTooltip } from '@/ui/settings/SettingsHintTooltip'
 
-export interface SettingsControlProps {
+interface SettingsControlProps {
   'aria-invalid'?: true
   'aria-describedby'?: string
 }

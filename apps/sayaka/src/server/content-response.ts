@@ -23,7 +23,7 @@ function stripContentSignal<T>(value: T): Exclude<T, ContentSignal> {
   throw new TypeError('unexpected content signal after signal handling')
 }
 
-export function isOrpcNotFound(error: unknown): boolean {
+function isOrpcNotFound(error: unknown): boolean {
   return error instanceof ORPCError && error.code === 'NOT_FOUND'
 }
 

@@ -1,6 +1,6 @@
 import type { AdminUserUpdateInput } from '@kobato/api/contracts/admin/users'
 
-export type AdminUserUpdatePayload = Omit<AdminUserUpdateInput, 'id'>
+type AdminUserUpdatePayload = Omit<AdminUserUpdateInput, 'id'>
 
 export interface UserEditFields {
   name: string

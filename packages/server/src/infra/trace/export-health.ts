@@ -1,4 +1,4 @@
-export type ExportSignal = 'traces' | 'metrics' | 'logs'
+type ExportSignal = 'traces' | 'metrics' | 'logs'
 
 export interface ExportFailure {
   signal: ExportSignal

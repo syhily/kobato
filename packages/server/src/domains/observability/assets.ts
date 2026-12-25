@@ -16,13 +16,13 @@ const ASSET_FINGERPRINT_VERSION = 1
 
 const OBSERVABILITY_DASHBOARD_FILES = ['browser.json', 'correlation.json', 'overview.json', 'server.json'] as const
 
-export interface ObservabilityDashboardAsset {
+interface ObservabilityDashboardAsset {
   file: string
   raw: string
   body: Record<string, unknown>
 }
 
-export interface ObservabilityAssets {
+interface ObservabilityAssets {
   vrl: string
   dashboards: ObservabilityDashboardAsset[]
   fingerprint: string

@@ -6,7 +6,7 @@ import { $isListItemNode, $isListNode, ListItemNode } from '@lexical/list'
 import { $createParagraphNode, $getRoot, $isLineBreakNode, $isRootNode, $isTextNode } from 'lexical'
 /* c8 ignore stop */
 
-export type CreateNodeFn<T extends LexicalNode> = (originalNode: T) => T
+type CreateNodeFn<T extends LexicalNode> = (originalNode: T) => T
 
 function $isInvalidListNode(node: LexicalNode) {
   if (!$isListNode(node)) {
@@ -44,7 +44,7 @@ function $isInvalidChildNode(node: LexicalNode) {
   )
 }
 
-export function denestTransform<T extends ElementNode>(node: T, createNode: CreateNodeFn<T>) {
+function denestTransform<T extends ElementNode>(node: T, createNode: CreateNodeFn<T>) {
   const children = node.getChildren()
 
   const hasInvalidChild = children.some($isInvalidChildNode)

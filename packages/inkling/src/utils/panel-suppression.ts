@@ -1,4 +1,4 @@
-export interface PanelSuppressionPorts {
+interface PanelSuppressionPorts {
   getElement: () => HTMLElement | null
 
   stylesheetId: string

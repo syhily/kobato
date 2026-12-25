@@ -198,7 +198,7 @@ export const passkeyGuard = root.middleware(({ context, next }) => {
   return next({})
 })
 
-export interface CommentTokenCookieJar {
+interface CommentTokenCookieJar {
   cookie: CommentTokenCookie
   refreshed?: CommentTokenCookie
 }

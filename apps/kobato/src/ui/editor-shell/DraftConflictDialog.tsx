@@ -9,7 +9,7 @@ import { ArrowRightLeftIcon, MonitorIcon, ServerIcon } from 'lucide-react'
 import { formatWallClockDateTime } from '@/ui/editor-shell/wall-clock'
 import { diffBodies, DiffPanel } from '@/ui/editor/lexical-body-diff'
 
-export interface DraftConflictDialogProps {
+interface DraftConflictDialogProps {
   open: boolean
   localBody: LexicalEditorState
   serverBody: LexicalEditorState

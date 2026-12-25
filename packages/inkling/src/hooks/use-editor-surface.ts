@@ -4,14 +4,14 @@ import type { LexicalEditor, SerializedEditorState } from 'lexical'
 import { useEditorBodyReset } from '@kobato/inkling/hooks/use-editor-body-reset'
 import { useCallback, useState } from 'react'
 
-export interface UseEditorSurfaceArgs<TBody extends SerializedEditorState> {
+interface UseEditorSurfaceArgs<TBody extends SerializedEditorState> {
   initialBody: TBody
   bodyKey: string
   onBodyChange: (body: TBody) => void
   prepareSeed?: (body: TBody) => TBody
 }
 
-export interface EditorSurfaceHandle<TBody extends SerializedEditorState> {
+interface EditorSurfaceHandle<TBody extends SerializedEditorState> {
   editorInstance: LexicalEditor | null
   registerAPI: (api: ExternalControlAPI | null) => void
   mountedInitialState: TBody

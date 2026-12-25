@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 
-export type ScrubBarProps = {
+type ScrubBarProps = {
   value: number
   onScrub?: (value: number) => void
   onSeek: (value: number) => void

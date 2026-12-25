@@ -18,7 +18,7 @@ import { type ClassValue, clsx } from 'cn'
 
 export type ClassPropKey = 'class' | 'className'
 
-export type ClassProp =
+type ClassProp =
   | {
       class: ClassValue
       className?: never
@@ -26,8 +26,8 @@ export type ClassProp =
   | { class?: never; className: ClassValue }
   | { class?: never; className?: never }
 
-export type OmitUndefined<T> = T extends undefined ? never : T
-export type StringToBoolean<T> = T extends 'true' | 'false' ? boolean : T
+type OmitUndefined<T> = T extends undefined ? never : T
+type StringToBoolean<T> = T extends 'true' | 'false' ? boolean : T
 
 export type VariantProps<Component extends (...args: never) => unknown> = Omit<
   OmitUndefined<Parameters<Component>[0]>,

@@ -28,12 +28,12 @@ const log = getLogger('backup.upload-restore')
 
 export type StagedRestoreAfterReopen = (db: Database, fileName: string) => Promise<void> | void
 
-export interface StagedRestoreOptions {
+interface StagedRestoreOptions {
   withAnalytics?: boolean
   afterReopen?: StagedRestoreAfterReopen
 }
 
-export interface StageUploadedBackupOptions {
+interface StageUploadedBackupOptions {
   allowAnalyticsOnly: boolean
   password?: string
   parkEncrypted?: boolean

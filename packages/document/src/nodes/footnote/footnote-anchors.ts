@@ -1,5 +1,5 @@
-export const FOOTNOTE_ID_PREFIX = 'user-content-fn-'
-export const FOOTNOTE_REF_ID_PREFIX = 'user-content-fnref-'
+const FOOTNOTE_ID_PREFIX = 'user-content-fn-'
+const FOOTNOTE_REF_ID_PREFIX = 'user-content-fnref-'
 
 export const FOOTNOTE_BACKREF_ATTRIBUTE = 'data-footnote-backref'
 

@@ -1,4 +1,4 @@
-export type LrcLine = [time: number, text: string]
+type LrcLine = [time: number, text: string]
 
 export function parseLrc(lrcInput?: string | null): LrcLine[] {
   if (!lrcInput) {

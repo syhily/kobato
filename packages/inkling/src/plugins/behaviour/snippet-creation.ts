@@ -3,7 +3,7 @@ import type { SnippetSettings } from '@kobato/document/types/host-integration-co
 import { $generateJSONFromSelectedNodes } from '@lexical/clipboard'
 import { $getNodeByKey, $getSelection, type LexicalEditor, type NodeKey } from 'lexical'
 
-export type SnippetSource = { kind: 'card'; nodeKey: NodeKey } | { kind: 'selection' }
+type SnippetSource = { kind: 'card'; nodeKey: NodeKey } | { kind: 'selection' }
 export function $deriveSnippetValue(editor: LexicalEditor, source: SnippetSource): string | undefined {
   if (source.kind === 'card') {
     const node = $getNodeByKey(source.nodeKey)

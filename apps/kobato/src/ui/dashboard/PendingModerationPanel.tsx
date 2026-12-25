@@ -18,7 +18,7 @@ import { toast } from 'sonner'
 const PAGE_SIZE = 3
 const ROW_DATE_FORMAT = 'LL-dd HH:mm'
 
-export interface PendingModerationPanelProps {
+interface PendingModerationPanelProps {
   initial: AdminPendingDashboardDto
   emptyStateLineId: UiMessageId
 }

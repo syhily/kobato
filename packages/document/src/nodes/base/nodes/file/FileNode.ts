@@ -24,7 +24,7 @@ const fileProperties = [
   { name: 'fileSize', default: 0 },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export const fileImportSpec = {
+const fileImportSpec = {
   conversions: [
     {
       tag: 'div',

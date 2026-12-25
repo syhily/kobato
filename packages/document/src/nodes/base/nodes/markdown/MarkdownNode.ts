@@ -12,7 +12,7 @@ const markdownProperties = [
   { name: 'markdown', default: '', urlType: 'markdown', wordCount: true },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export type MarkdownData = DecoratorNodeData<typeof markdownProperties>
+type MarkdownData = DecoratorNodeData<typeof markdownProperties>
 
 export type SerializedMarkdownNode = SerializedGeneratedDecoratorNode<DecoratorNodeValueMap<typeof markdownProperties>>
 

@@ -34,7 +34,7 @@ export interface RestartInputs {
   replaySteps: readonly RestartReplayStep[]
 }
 
-export interface LifecycleContainer {
+interface LifecycleContainer {
   serverPhase: ServerPhase
   httpServer: ServerType | null
   hooks: ShutdownHook[]

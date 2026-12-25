@@ -63,7 +63,7 @@ export function $removeLink(editor: LexicalEditor, linkNode: LinkNode): void {
   editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
 }
 
-export type ToolbarSessionType = 'hidden' | 'text' | 'link' | 'snippet'
+type ToolbarSessionType = 'hidden' | 'text' | 'link' | 'snippet'
 
 export interface HoveredLink {
   linkNode: LinkNode
@@ -72,14 +72,14 @@ export interface HoveredLink {
   targetElem: HTMLElement
 }
 
-export interface ToolbarSessionState {
+interface ToolbarSessionState {
   type: ToolbarSessionType
   href: string
 
   hoveredLink: HoveredLink | null
 }
 
-export interface ToolbarSelectionSnapshot {
+interface ToolbarSelectionSnapshot {
   textSelected: boolean
   href: string
 }
@@ -181,11 +181,11 @@ export function registerToolbarSelectionSync(editor: LexicalEditor, session: Too
 
 export const LINK_HOVER_DEBOUNCE_MS = 50
 
-export interface LinkHoverFeedPorts {
+interface LinkHoverFeedPorts {
   getToolbarElement: () => HTMLElement | null
 }
 
-export interface LinkHoverFeed {
+interface LinkHoverFeed {
   hover: (target: EventTarget | null) => void
 }
 
@@ -216,18 +216,18 @@ export function createLinkHoverFeed(
   }
 }
 
-export const REVEAL_MOVE_THRESHOLD = 5
+const REVEAL_MOVE_THRESHOLD = 5
 
-export interface RevealPoint {
+interface RevealPoint {
   x: number
   y: number
 }
 
-export interface ToolbarRevealFeedPorts {
+interface ToolbarRevealFeedPorts {
   reveal: () => void
 }
 
-export interface ToolbarRevealFeed {
+interface ToolbarRevealFeed {
   move: (point: RevealPoint, buttons: number) => void
 
   release: (target: EventTarget | null) => void

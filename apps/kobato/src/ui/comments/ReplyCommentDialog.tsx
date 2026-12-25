@@ -22,7 +22,7 @@ import { toast } from 'sonner'
 
 import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
-export interface ReplyCommentDialogProps {
+interface ReplyCommentDialogProps {
   comment: AdminCommentWire | null
   authorName: string
   authorEmail: string

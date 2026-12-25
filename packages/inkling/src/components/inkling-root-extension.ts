@@ -12,7 +12,7 @@ import {
   type LexicalEditor,
 } from 'lexical'
 
-export interface InklingRootExtensionInput {
+interface InklingRootExtensionInput {
   nodes: CreateEditorArgs['nodes']
   onError: (error: Error) => void
   initialEditorState: InitialEditorStateType | undefined

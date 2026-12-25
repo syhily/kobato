@@ -22,7 +22,7 @@ function isResizeObserverSize(value: unknown): value is ResizeObserverSize {
   return typeof value === 'object' && value !== null && 'inlineSize' in value && typeof value.inlineSize === 'number'
 }
 
-export interface GifSelectorProps {
+interface GifSelectorProps {
   browser: GifBrowser
   onGifInsert: (image: { src: string; width: number; height: number }) => void
   onClickOutside: () => void

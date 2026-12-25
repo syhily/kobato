@@ -9,21 +9,21 @@ export function deriveStatusQueryFields(status: string, statusMap: Record<string
   return { deletedStatus: 'normal', ...statusMap[status] }
 }
 
-export interface StatusOptionSpec {
+interface StatusOptionSpec {
   value: string
   labelId: UiMessageId
 }
 
-export const PUBLISHED_STATUS_OPTION: StatusOptionSpec = {
+const PUBLISHED_STATUS_OPTION: StatusOptionSpec = {
   value: 'published',
   labelId: 'admin.content.status.published',
 }
-export const DRAFT_STATUS_OPTION: StatusOptionSpec = { value: 'draft', labelId: 'admin.content.status.draft' }
-export const UNLISTED_STATUS_OPTION: StatusOptionSpec = {
+const DRAFT_STATUS_OPTION: StatusOptionSpec = { value: 'draft', labelId: 'admin.content.status.draft' }
+const UNLISTED_STATUS_OPTION: StatusOptionSpec = {
   value: 'unlisted',
   labelId: 'admin.content.status.unlisted',
 }
-export const DELETED_STATUS_OPTION: StatusOptionSpec = { value: 'deleted', labelId: 'admin.content.status.deleted' }
+const DELETED_STATUS_OPTION: StatusOptionSpec = { value: 'deleted', labelId: 'admin.content.status.deleted' }
 
 export const POST_STATUS_OPTIONS: readonly StatusOptionSpec[] = [
   PUBLISHED_STATUS_OPTION,

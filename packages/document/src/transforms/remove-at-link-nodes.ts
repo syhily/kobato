@@ -6,7 +6,7 @@ import { registerNodeTransformIfPresent } from '@kobato/document/transforms/regi
 import { $isTextNode } from 'lexical'
 /* c8 ignore stop */
 
-export function removeAtLinkNodesTransform(node: AtLinkNode) {
+function removeAtLinkNodesTransform(node: AtLinkNode) {
   const prevSibling = node.getPreviousSibling()
   const nextSibling = node.getNextSibling()
 

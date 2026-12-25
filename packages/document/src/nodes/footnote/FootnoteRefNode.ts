@@ -6,7 +6,7 @@ import { footnoteAnchorHref, footnoteRefId } from '@kobato/document/nodes/footno
 import { resolveImportedFootnoteTargetKey } from '@kobato/document/nodes/footnote/footnote-keys'
 import { $applyNodeReplacement, TextNode } from 'lexical'
 
-export type SerializedFootnoteRefNode = SerializedTextNode & {
+type SerializedFootnoteRefNode = SerializedTextNode & {
   targetKey: string
 }
 

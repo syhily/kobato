@@ -56,7 +56,7 @@ export const SECTION_REGISTRY = {
 
 export const SETTINGS_SCOPE_PREFIX = 'blog.'
 
-export type BundleKey = (typeof SECTION_REGISTRY)[SettingsSection]['key']
+type BundleKey = (typeof SECTION_REGISTRY)[SettingsSection]['key']
 
 type SectionBundleKeys = { [Section in SettingsSection]: (typeof SECTION_REGISTRY)[Section]['key'] }
 

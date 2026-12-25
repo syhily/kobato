@@ -64,7 +64,7 @@ export async function loadAdminPendingDashboard(
   }
 }
 
-export interface LoadAllCommentsOptions {
+interface LoadAllCommentsOptions {
   offset: number
   limit: number
   filterPublicId?: string

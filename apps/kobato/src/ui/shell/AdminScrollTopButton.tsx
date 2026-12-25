@@ -6,7 +6,7 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { useShowOnScroll } from '@kobato/sdk/document/use-show-on-scroll'
 import { ArrowUpIcon } from 'lucide-react'
 
-export interface AdminScrollTopButtonProps {
+interface AdminScrollTopButtonProps {
   scrollRootRef?: RefObject<HTMLElement | null>
   lifted?: boolean
 }

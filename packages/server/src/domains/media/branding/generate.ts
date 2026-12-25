@@ -1,7 +1,7 @@
 import { encodeIco } from '@kobato/server/domains/media/branding/ico'
 import sharp from 'sharp'
 
-export interface FaviconPack {
+interface FaviconPack {
   faviconIco: Buffer
   appleTouchIcon: Buffer
   icon192: Buffer

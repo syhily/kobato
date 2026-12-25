@@ -86,7 +86,7 @@ export async function restoreUser(db: Database, id: number): Promise<void> {
   }
 }
 
-export interface ListAdminUsersResult {
+interface ListAdminUsersResult {
   users: AdminUserRow[]
   total: number
   hasMore: boolean
@@ -106,7 +106,7 @@ export async function listUsersForAdmin(
   return { users, total, hasMore: offset + users.length < total }
 }
 
-export interface RoleUpdateResult {
+interface RoleUpdateResult {
   user: User
   previousRole: User['role']
 }

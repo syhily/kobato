@@ -3,12 +3,12 @@ import { getLogger } from '@kobato/server/infra/logger'
 const log = getLogger('trace')
 
 export type SpanKind = 'internal' | 'server' | 'client' | 'producer' | 'consumer'
-export type SpanStatus = 'ok' | 'error'
+type SpanStatus = 'ok' | 'error'
 export type SpanAttributeValue = string | number | boolean | null | undefined
 export type SpanAttributes = Readonly<Record<string, SpanAttributeValue>>
 export type MetricAttributes = Readonly<Record<string, string | number | boolean>>
 
-export interface TraceContextCarrier {
+interface TraceContextCarrier {
   traceparent?: string
   tracestate?: string
 }

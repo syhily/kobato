@@ -5,7 +5,7 @@ import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode
 import { EDIT_CARD_COMMAND, SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $getNodeByKey, CLICK_COMMAND, COMMAND_PRIORITY_LOW } from 'lexical'
 
-export interface CardInteractionPorts {
+interface CardInteractionPorts {
   store: CardSelectionStore
   getContainer: () => HTMLElement | null
 }

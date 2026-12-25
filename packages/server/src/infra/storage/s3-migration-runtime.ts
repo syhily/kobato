@@ -23,7 +23,7 @@ export interface S3MigrationRunningHandle {
   runId?: number | null
 }
 
-export interface S3MigrationRuntimeState {
+interface S3MigrationRuntimeState {
   running: S3MigrationRunningHandle | null
   targetS3BackendFactory: (storage: S3TargetConfig) => StorageBackend
   sourceS3BackendFactory: (storage: S3TargetConfig) => StorageBackend

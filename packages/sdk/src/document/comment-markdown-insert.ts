@@ -12,7 +12,7 @@ export const MARKDOWN_ACTIONS = [
 
 export type MarkdownAction = (typeof MARKDOWN_ACTIONS)[number]
 
-export interface MarkdownTextModel {
+interface MarkdownTextModel {
   value: string
   selectionStart: number
   selectionEnd: number

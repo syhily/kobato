@@ -40,7 +40,7 @@ const TOOLBAR_ITEMS: Record<MarkdownAction, { icon: LucideIcon; labelId: UiMessa
   codeBlock: { icon: SquareCodeIcon, labelId: 'public.comments.toolbarCodeBlock' },
 }
 
-export interface CommentMarkdownEditorProps {
+interface CommentMarkdownEditorProps {
   value: string
   onChange: (body: string) => void
   disabled?: boolean

@@ -7,7 +7,7 @@ import { planDocumentHead } from '@kobato/sdk/document/document-head'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { preconnect, prefetchDNS } from 'react-dom'
 
-export interface DocumentShellProps {
+interface DocumentShellProps {
   facts: DocumentFacts
   postFonts?: boolean
   head?: ReactNode

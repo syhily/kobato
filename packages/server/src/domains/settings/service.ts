@@ -202,7 +202,7 @@ export async function backfillSettingsSections(db: Database, bundle: BlogSetting
 
 const sectionLog = getLogger('settings.service')
 
-export interface SectionUpdateResult {
+interface SectionUpdateResult {
   bundle: BlogSettingsBundle | null
   warnings: ErrorMessageDescriptor[]
 }
@@ -270,7 +270,7 @@ function resolveMergeBase(meta: SectionMeta, storedRow: Setting | null): Record<
   return {}
 }
 
-export interface InstallSeedInput {
+interface InstallSeedInput {
   title: string
   name: string
   email: string
@@ -278,12 +278,12 @@ export interface InstallSeedInput {
   locale?: AppLocale
 }
 
-export interface InstallSectionRow {
+interface InstallSectionRow {
   scope: string
   payload: Record<string, unknown>
 }
 
-export type InstallSectionRowsResult =
+type InstallSectionRowsResult =
   | { ok: true; rows: InstallSectionRow[] }
   | { ok: false; descriptor: ErrorMessageDescriptor }
 

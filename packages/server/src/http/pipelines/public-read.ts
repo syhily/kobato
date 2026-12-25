@@ -6,7 +6,7 @@ import { isContentRedirectSignal } from '@kobato/api/floor/catalog/content-signa
 import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
 import { trackPageView } from '@kobato/server/domains/analytics/track'
 
-export interface PublicReadPayload<T> {
+interface PublicReadPayload<T> {
   readonly etag: string | null
   readonly target: EntityTarget | null
   readonly payload: T

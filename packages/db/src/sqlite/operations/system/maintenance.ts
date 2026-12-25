@@ -10,12 +10,12 @@ export function analyzeDatabase(db: Database): void {
   db.run(sql`ANALYZE`)
 }
 
-export interface SqlitePageStats {
+interface SqlitePageStats {
   pageCount: number
   freelistCount: number
 }
 
-export interface SqliteMaintenanceStats {
+interface SqliteMaintenanceStats {
   before: SqlitePageStats
   after: SqlitePageStats
 }

@@ -1,11 +1,11 @@
 import type { DroppablePosition } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
-export interface HoverPoint {
+interface HoverPoint {
   x: number
   y: number
 }
 
-export interface HoverRect {
+interface HoverRect {
   x: number
   y: number
   width: number
@@ -27,7 +27,7 @@ export interface HoverState<C> {
   droppablePosition: DroppablePosition | null
 }
 
-export type HoverEffect =
+type HoverEffect =
   | { kind: 'leave-container' }
   | { kind: 'enter-container' }
   | { kind: 'leave-droppable'; droppable: HTMLElement }

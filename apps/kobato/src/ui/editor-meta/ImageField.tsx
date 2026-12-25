@@ -13,7 +13,7 @@ import { djb2Short } from '@/lib/hash'
 import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
 import { useErroredSrc } from '@/ui/design/lib/use-errored-src'
 import { ImageLibraryPicker } from '@/ui/editor/pickers/ImageLibraryPicker'
-export interface ImageFieldProps {
+interface ImageFieldProps {
   id: string
   label: string
   value: string
@@ -202,7 +202,7 @@ export function ImageField({
   )
 }
 
-export interface GeneratedOgPreviewProps {
+interface GeneratedOgPreviewProps {
   slug: string
   cover: string
   title: string

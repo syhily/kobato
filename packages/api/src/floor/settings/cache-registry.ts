@@ -1,6 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-export interface CacheDeclaration {
+interface CacheDeclaration {
   readonly id: string
   readonly labelId: UiMessageId
   readonly descriptionId: UiMessageId

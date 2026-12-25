@@ -26,13 +26,13 @@ export interface PanelViewport {
   height: number
 }
 
-export const CARD_SPACING = 20
+const CARD_SPACING = 20
 
 export const MIN_PANEL_SPACING: PanelSpacing = { top: 66, bottom: 20, right: 20, left: 20 }
 
-export const DRAG_BOUNDARY_SPACING = 10
+const DRAG_BOUNDARY_SPACING = 10
 
-export const DRAG_MOVE_THRESHOLD = 3
+const DRAG_MOVE_THRESHOLD = 3
 
 export function isMobileViewport(viewport: PanelViewport): boolean {
   return viewport.width < 768 && viewport.height > viewport.width
@@ -46,7 +46,7 @@ export function resolveCardOrigin(cardElement: HTMLElement | null): PanelPositio
   return { x: rect.left, y: rect.top }
 }
 
-export interface ClampInput {
+interface ClampInput {
   x: number
   y: number
 
@@ -114,7 +114,7 @@ export function clampOnResize(input: ClampRest & { lastSpacing?: PanelSpacing | 
 
   return clampOnDrag({ ...rest, x: settled.x, y: settled.y })
 }
-export interface InitialPanelPositionInput {
+interface InitialPanelPositionInput {
   cardRect: { top: number; bottom: number; right: number }
   panelSize: PanelSize
   viewport: PanelViewport
@@ -143,7 +143,7 @@ export function resolveInitialPanelPosition({
 
 export const WIDE_CARD_ORIGIN_OFFSET: PanelPosition = { x: 2, y: 1 }
 
-export interface CardWidthTransitionInput {
+interface CardWidthTransitionInput {
   position: PanelPosition
 
   previousOrigin: PanelPosition
@@ -156,7 +156,7 @@ export interface CardWidthTransitionInput {
   to: string
 }
 
-export interface CardWidthTransition {
+interface CardWidthTransition {
   position: PanelPosition
 
   cardOrigin: PanelPosition
@@ -245,7 +245,7 @@ export interface DragSessionPorts {
   deactivateEffects: () => void
 }
 
-export interface DragSession {
+interface DragSession {
   start: (point: PanelPosition) => void
 
   move: (point: PanelPosition) => void

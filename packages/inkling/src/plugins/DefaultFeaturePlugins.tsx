@@ -13,7 +13,7 @@ import { InklingTablePlugin } from '@kobato/inkling/plugins/InklingTablePlugin'
 import MathInlinePlugin from '@kobato/inkling/plugins/MathInlinePlugin'
 import TypographyPlugin from '@kobato/inkling/plugins/TypographyPlugin'
 import { ListPlugin } from '@lexical/react/LexicalListPlugin'
-export interface FeaturePluginEntry {
+interface FeaturePluginEntry {
   key: string
   Component: ComponentType
 }

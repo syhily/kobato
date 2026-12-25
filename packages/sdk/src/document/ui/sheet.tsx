@@ -72,8 +72,7 @@ const sheetContentVariants = cva('', {
   },
 })
 
-export interface SheetContentProps
-  extends ComponentProps<typeof BaseDialog.Popup>, VariantProps<typeof sheetContentVariants> {
+interface SheetContentProps extends ComponentProps<typeof BaseDialog.Popup>, VariantProps<typeof sheetContentVariants> {
   side?: keyof typeof sideClasses
 }
 
@@ -134,7 +133,7 @@ const sheetHeaderVariants = cva('flex flex-col gap-1.5 p-4', {
   },
 })
 
-export interface SheetHeaderProps extends ComponentProps<'div'>, VariantProps<typeof sheetHeaderVariants> {}
+interface SheetHeaderProps extends ComponentProps<'div'>, VariantProps<typeof sheetHeaderVariants> {}
 
 function SheetHeader({ className, variant, separated, pinned, ...props }: SheetHeaderProps) {
   return (
@@ -162,8 +161,7 @@ const sheetTitleVariants = cva('font-semibold text-foreground', {
   },
 })
 
-export interface SheetTitleProps
-  extends ComponentProps<typeof BaseDialog.Title>, VariantProps<typeof sheetTitleVariants> {}
+interface SheetTitleProps extends ComponentProps<typeof BaseDialog.Title>, VariantProps<typeof sheetTitleVariants> {}
 
 function SheetTitle({ className, size, ...props }: SheetTitleProps) {
   return <BaseDialog.Title data-slot="sheet-title" className={cn(sheetTitleVariants({ size }), className)} {...props} />

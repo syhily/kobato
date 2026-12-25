@@ -28,7 +28,7 @@ const SHARD_DIR_PATTERN = /^[0-9a-f]{2}$/
 const SWEEP_AGE_MS = 60 * 60 * 1000
 const TRASH_INFIX = '.trash-'
 
-export interface FileStoreSetOptions {
+interface FileStoreSetOptions {
   ttlSeconds?: number
   expiresAtMs?: number
 }
@@ -146,7 +146,7 @@ async function writePayload(bucket: string, fullKey: string, payload: Buffer, op
   }
 }
 
-export interface StoredEntry<T> {
+interface StoredEntry<T> {
   value: T
   expiresAtMs: number
 }
@@ -356,7 +356,7 @@ function isExpiredHeader(header: Buffer, now: number): boolean {
   return expiresAtMs !== 0 && expiresAtMs <= now
 }
 
-export interface CacheBucketUsage {
+interface CacheBucketUsage {
   keyCount: number
   byteSize: number
 }

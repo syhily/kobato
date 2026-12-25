@@ -19,9 +19,9 @@ export function pageMetaDraftsEqual(a: PageMetaDraft, b: PageMetaDraft): boolean
   return PAGE_META_DRAFT_KEYS.every((key) => a[key] === b[key])
 }
 
-export type PageMetaToggleKey = 'commentsEnabled' | 'webmentionsEnabled' | 'showToc' | 'showUpdated' | 'showFriends'
+type PageMetaToggleKey = 'commentsEnabled' | 'webmentionsEnabled' | 'showToc' | 'showUpdated' | 'showFriends'
 
-export interface PageMetaToggleField {
+interface PageMetaToggleField {
   key: PageMetaToggleKey
   id: string
   labelId: UiMessageId

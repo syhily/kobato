@@ -107,7 +107,7 @@ export interface CardMenuEntrySpec<Dataset extends Record<string, unknown> = Rec
 
 export type CardUploadType = keyof NonNullable<FileUploader['fileTypes']>
 
-export type CardMarkdownSpec = { kind: 'fence' } | { kind: 'exempt' }
+type CardMarkdownSpec = { kind: 'fence' } | { kind: 'exempt' }
 
 export interface CardDeclaration<
   NodeType extends string = string,
@@ -180,7 +180,7 @@ type DeclarationNestedEditors<D> = D extends { nestedEditors?: infer N }
 export type CardDeclarationMenuDataset<D> = D extends { baseNode: infer B extends CardBaseNodeClass }
   ? CardMenuDataset<B, DeclarationTransientProps<D>, DeclarationNestedEditors<D>>
   : never
-export type CardMenuEntryLabelKeys<Entry> = Entry extends { labelKey: infer LabelKey extends string }
+type CardMenuEntryLabelKeys<Entry> = Entry extends { labelKey: infer LabelKey extends string }
   ? Entry extends { desc: string }
     ? `menu.${LabelKey}.label` | `menu.${LabelKey}.desc`
     : `menu.${LabelKey}.label`

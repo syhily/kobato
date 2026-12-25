@@ -9,7 +9,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { postTitleClass } from '@/ui/post/postChrome'
 import { PostSquare } from '@/ui/post/PostListViews'
 
-export interface ArchivesBodyProps {
+interface ArchivesBodyProps {
   resolvedPosts: ListingPostCardWithMetadata[]
   listingNowIso: string
 }

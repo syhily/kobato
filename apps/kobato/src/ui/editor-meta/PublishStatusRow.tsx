@@ -17,7 +17,7 @@ import { LabelledRadioCard } from '@/ui/design/components/form/LabelledRadio'
 import { DateTimePicker } from '@/ui/editor-meta/DateTimePicker'
 import { dateToLocalInputValue } from '@/ui/editor-shell/editor-datetime'
 
-export interface PublishStatusRowProps {
+interface PublishStatusRowProps {
   status: SidebarPublishStatus
   revisionSummary: SidebarRevisionSummary | null
   saveStatus: SidebarSaveStatus

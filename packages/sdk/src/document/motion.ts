@@ -1,7 +1,7 @@
 type CubicBezier = [number, number, number, number]
 
 const geistEasing: CubicBezier = [0.175, 0.885, 0.32, 1.1]
-export const geistEase: CubicBezier = geistEasing
+const geistEase: CubicBezier = geistEasing
 
 export const defaultTransition = { duration: 0.15, ease: geistEase }
 

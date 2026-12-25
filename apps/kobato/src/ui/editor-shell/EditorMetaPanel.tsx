@@ -29,7 +29,7 @@ export interface MetaSidebarSlotProps<TMeta> {
   extras: ReactNode
 }
 
-export interface EditorMetaPanelDeleteRestore {
+interface EditorMetaPanelDeleteRestore {
   listPath: string
   deleteFn: (id: string) => Promise<unknown>
   restoreFn: (id: string) => Promise<unknown>
@@ -37,7 +37,7 @@ export interface EditorMetaPanelDeleteRestore {
   navigate: NavigateFunction
 }
 
-export interface EditorMetaPanelProps<TMeta> {
+interface EditorMetaPanelProps<TMeta> {
   entityKind: 'post' | 'page'
   entityLabelId: UiMessageId
   entity: { id: string; slug: string; title: string; deletedAt: string | null } | undefined

@@ -9,7 +9,7 @@ export interface CommentIdentity {
   myComments: ReadonlyMap<string, MyCommentOwnership>
 }
 
-export interface CommentFlags {
+interface CommentFlags {
   isMine: boolean
   isOwnedByCurrentUser: boolean
   hasPendingDelete: boolean

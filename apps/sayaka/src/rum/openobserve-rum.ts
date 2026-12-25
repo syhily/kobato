@@ -34,7 +34,7 @@ interface RumRuntimeState {
 
 const RUM_RUNTIME_KEY = Symbol.for('kobato.rum.runtime')
 const BUDGET_STORAGE_KEY = 'kobato.rum.budget'
-export const RUM_STATUS_POLL_INTERVAL_MS = 10_000
+const RUM_STATUS_POLL_INTERVAL_MS = 10_000
 
 const rumBudgetSnapshotSchema = z.object({
   sessionId: verbatimStringSchema,

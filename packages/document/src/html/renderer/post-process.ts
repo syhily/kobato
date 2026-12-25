@@ -2,7 +2,7 @@ import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 import type { LexicalNode } from 'lexical'
 
 import { footnotesSectionPostProcessor } from '@kobato/document/nodes/footnote/footnote-html-export'
-export interface HtmlPostProcessInput {
+interface HtmlPostProcessInput {
   children: LexicalNode[]
   output: string[]
   outputIndexByChild: number[]

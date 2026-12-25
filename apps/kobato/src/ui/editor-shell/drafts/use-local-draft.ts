@@ -21,14 +21,14 @@ export interface StoredDraft<TBody> {
   savedAt: number
 }
 
-export interface UseLocalDraftOptions<TBody> {
+interface UseLocalDraftOptions<TBody> {
   entityId: string | null
   clientRevisionToken: string | null
   body: TBody
   disabled?: boolean
 }
 
-export interface UseLocalDraftResult<TBody> {
+interface UseLocalDraftResult<TBody> {
   loadedDraft: StoredDraft<TBody> | null
   clearDraft: () => void
 }

@@ -28,7 +28,7 @@ const DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 
 type UsersListPage = { users: AdminUserDto[]; total: number; hasMore: boolean }
 
-export interface UserDetailViewProps {
+interface UserDetailViewProps {
   userId: string
   currentUserId: string
   navigate: NavigateFunction

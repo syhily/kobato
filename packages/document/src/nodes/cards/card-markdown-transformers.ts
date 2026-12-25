@@ -16,7 +16,7 @@ import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/node
 import { $createToggleNode, type ToggleNodeInstance } from '@kobato/document/nodes/ToggleNode'
 import { $createVideoNode, type VideoNodeInstance } from '@kobato/document/nodes/VideoNode'
 
-export const IMAGE_CARD_TRANSFORMER: ElementTransformer = {
+const IMAGE_CARD_TRANSFORMER: ElementTransformer = {
   dependencies: [ImageNode],
   export: (node) => {
     if (!$isImageNode(node)) {

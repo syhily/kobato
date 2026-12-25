@@ -8,12 +8,12 @@ import { IntlContext, IntlProvider } from 'react-intl'
 
 const log = getLogger('i18n')
 
-export type I18nMessageParams = Record<
+type I18nMessageParams = Record<
   string,
   string | number | Date | null | undefined | ReactNode | ((chunks: ReactNode[]) => ReactNode)
 >
 
-export type I18nPlainMessageParams = Record<string, string | number | boolean | null | undefined>
+type I18nPlainMessageParams = Record<string, string | number | boolean | null | undefined>
 
 const LOCALIZE_FALLBACK_ID: UiMessageId = 'error.api.badRequest'
 const LOCALIZE_FALLBACK_TEXT = 'Invalid input'
@@ -40,7 +40,7 @@ const LocaleContext = createContext<AppLocale | null>(null)
 
 export type I18nMessages = Record<string, string>
 
-export interface I18nProviderProps {
+interface I18nProviderProps {
   locale: AppLocale
   messages: I18nMessages
   children: ReactNode

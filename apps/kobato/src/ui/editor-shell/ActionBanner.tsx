@@ -3,7 +3,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ExternalLinkIcon, XIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-export interface ActionBannerProps {
+interface ActionBannerProps {
   kind: 'draft' | 'published'
   slug: string
   basePath: string

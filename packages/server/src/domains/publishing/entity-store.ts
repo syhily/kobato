@@ -23,14 +23,14 @@ import {
 } from '@kobato/db/sqlite/operations/content/slug-registry'
 import { ensureTagRows } from '@kobato/db/sqlite/operations/taxonomy/tag'
 
-export interface CreateEntityWithSlugInput {
+interface CreateEntityWithSlugInput {
   entityType: EntityType
   slug: string
   values: NewPostMeta | NewPageMeta
   tagSeeds?: { name: string; slug: string }[]
 }
 
-export interface UpdateEntityWithSlugInput {
+interface UpdateEntityWithSlugInput {
   entityType: EntityType
   id: number
   slug: string

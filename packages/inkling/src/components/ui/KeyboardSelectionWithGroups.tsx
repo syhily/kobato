@@ -2,7 +2,7 @@ import type { ListOptionItem } from '@kobato/document/types/host-integration-con
 
 import { useKeyboardListSelection } from '@kobato/inkling/hooks/useKeyboardListSelection'
 import { type ReactElement, Fragment } from 'react'
-export interface KeyboardSelectionWithGroupsProps<T extends { value: string | null } = ListOptionItem> {
+interface KeyboardSelectionWithGroupsProps<T extends { value: string | null } = ListOptionItem> {
   groups: Array<{ label: string; items: T[] }>
   getItem: (item: T, selected: boolean, onMouseOver: () => void, scrollIntoView: boolean) => ReactElement
   getGroup: (group: { label: string; items: T[] }, options?: { showSpinner?: boolean }) => ReactElement

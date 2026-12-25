@@ -45,7 +45,7 @@ import {
   useEffectEvent,
   useState,
 } from 'react'
-export interface HeaderCardViewModel {
+interface HeaderCardViewModel {
   alignment?: string
   backgroundColor?: string
   backgroundImageSrc?: string
@@ -62,7 +62,7 @@ export interface HeaderCardViewModel {
   textColor?: string
 }
 
-export interface HeaderCardHandlers {
+interface HeaderCardHandlers {
   handleAlignment: (alignment: string) => void
   handleBackgroundColor: (color: string, matchingTextColor: string) => void
   handleBackgroundSize: (size: string) => void
@@ -80,7 +80,7 @@ export interface HeaderCardHandlers {
   handleTextColor: (color: string) => void
 }
 
-export interface HeaderCardUpload {
+interface HeaderCardUpload {
   fileUploader?: FileUploaderLike
   imageDragHandler: DragHandlerLike
   isPinturaEnabled?: boolean
@@ -89,7 +89,7 @@ export interface HeaderCardUpload {
   onFileChange: (files: File[]) => void
 }
 
-export interface HeaderCardEditors {
+interface HeaderCardEditors {
   headerTextEditor: LexicalEditor
   headerTextEditorInitialState?: InitialEditorStateType
   subheaderTextEditor: LexicalEditor

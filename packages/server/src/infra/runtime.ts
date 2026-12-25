@@ -3,7 +3,7 @@ import type { SettingsReader } from '@kobato/server/infra/settings-holder'
 
 import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 
-export interface RuntimeSecrets {
+interface RuntimeSecrets {
   sessionSecret: readonly string[]
   encryptionKey: string
 }

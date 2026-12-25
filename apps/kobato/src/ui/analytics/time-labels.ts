@@ -15,7 +15,7 @@ export function parseTimeLabel(unit: TimeUnit, label: string): number {
   return new Date(`${date}T${normalized}:00`).getTime()
 }
 
-export interface TimeLabelOptions {
+interface TimeLabelOptions {
   locale: AppLocale
   timeZone: string
 }

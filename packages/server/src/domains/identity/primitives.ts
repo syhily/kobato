@@ -15,26 +15,24 @@ import { recordSessionActivity, recordSessionLogin } from '@kobato/server/domain
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
-export interface SessionContext {
+interface SessionContext {
   session: BlogSession
   user: SessionUser | undefined
   dirty: boolean
 }
 
-export interface EstablishLoginOptions {
+interface EstablishLoginOptions {
   revokeOtherSessions?: boolean
   authMethod?: string
   settings?: BlogSettingsBundle | null
 }
 
-export interface EstablishedLoginSession {
+interface EstablishedLoginSession {
   sid: string
   setCookie: string
 }
 
-export function sessionUserFromRow(
-  user: Pick<SafeUser, 'id' | 'name' | 'email' | 'link' | 'role'>,
-): SessionUser | null {
+function sessionUserFromRow(user: Pick<SafeUser, 'id' | 'name' | 'email' | 'link' | 'role'>): SessionUser | null {
   if (!user.role) {
     return null
   }

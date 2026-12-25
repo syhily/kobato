@@ -1,7 +1,7 @@
 import type { Filters } from '@kobato/api/contracts/admin/analytics'
 import type { DateRange, PresetKey, TimeUnit } from '@kobato/api/floor/utils/date-range'
 
-export type AnalyticsDimensionFilters = Filters
+type AnalyticsDimensionFilters = Filters
 export interface AnalyticsRangeInput {
   preset?: PresetKey
   startAt?: number

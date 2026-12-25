@@ -18,7 +18,7 @@ export type PostFilterFieldKey = 'status' | 'category' | 'tag' | 'author'
 
 export type PostStatusFilter = 'all' | 'published' | 'draft' | 'unlisted' | 'deleted'
 
-export const postsFilterQuerySchema = z.object({
+const postsFilterQuerySchema = z.object({
   deletedStatus: z.enum(['all', 'deleted', 'normal']).optional(),
   published: z.boolean().optional(),
   visible: z.boolean().optional(),
@@ -28,7 +28,7 @@ export const postsFilterQuerySchema = z.object({
 })
 export type PostsFilterQuery = z.output<typeof postsFilterQuerySchema>
 
-export interface PostFilterFieldSources {
+interface PostFilterFieldSources {
   categories: readonly { id: string; name: string }[]
   tags: readonly string[]
   authors: readonly { id: string; name: string }[]

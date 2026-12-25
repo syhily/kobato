@@ -7,28 +7,28 @@ export interface FitRect {
   height: number
 }
 
-export interface FitSize {
+interface FitSize {
   width: number
   height: number
 }
 
-export interface FitBounds {
+interface FitBounds {
   top: number
   left: number
   right: number
   bottom: number
 }
 
-export interface FitRectEdges {
+interface FitRectEdges {
   top: number
   right: number
   bottom: number
   left: number
 }
 
-export type FitRectGap = number | Partial<FitRectEdges> | { below?: number; above?: number }
-export type FitRectPolicy = 'clamp' | 'flip-below-above' | 'clamp-above'
-export interface FitRectWithinInput {
+type FitRectGap = number | Partial<FitRectEdges> | { below?: number; above?: number }
+type FitRectPolicy = 'clamp' | 'flip-below-above' | 'clamp-above'
+interface FitRectWithinInput {
   bounds: FitBounds
 
   rect: FitRect
@@ -39,7 +39,7 @@ export interface FitRectWithinInput {
   requireFitAbove?: boolean
 }
 
-export interface FittedRectPosition {
+interface FittedRectPosition {
   top: number
   left: number
   flipped: boolean

@@ -5,7 +5,7 @@ export interface TriggerFileDialogCardNode extends LexicalNode {
   set triggerFileDialog(shouldTrigger: boolean)
 }
 
-export interface UseTriggerFileDialogOptions<TNode extends TriggerFileDialogCardNode> {
+interface UseTriggerFileDialogOptions<TNode extends TriggerFileDialogCardNode> {
   editor: LexicalEditor
   nodeKey: NodeKey
   guard: (node: unknown) => node is TNode

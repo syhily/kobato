@@ -6,7 +6,7 @@ import {
 
 export const ASSETS_STORAGE_KEYS: readonly AssetsStorageKey[] = assetsStorageSchema.keyof().options
 
-export type ResolvedAssetsStorageSettings = {
+type ResolvedAssetsStorageSettings = {
   [Key in AssetsStorageKey]-?: Exclude<AssetsStorageSettings[Key], undefined>
 }
 

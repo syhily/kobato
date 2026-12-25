@@ -30,7 +30,7 @@ const HEADERS = [
   'createdAt',
 ]
 
-export interface AuditLogCsvOptions {
+interface AuditLogCsvOptions {
   includeFullIp?: boolean
 }
 

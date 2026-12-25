@@ -2,7 +2,7 @@ import type { Buffer } from 'node:buffer'
 
 import sharp from 'sharp'
 
-export interface CompressImageOptions {
+interface CompressImageOptions {
   preserveAlpha?: boolean
 }
 

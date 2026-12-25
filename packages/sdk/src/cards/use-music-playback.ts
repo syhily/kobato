@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type UseMusicPlaybackOptions = {
+type UseMusicPlaybackOptions = {
   src: string
   initialVolume?: number
   onError?: () => void
@@ -8,7 +8,7 @@ export type UseMusicPlaybackOptions = {
 
 let cachedVolumeSupport: boolean | null = null
 
-export function isProgrammaticVolumeSupported(): boolean {
+function isProgrammaticVolumeSupported(): boolean {
   if (typeof document === 'undefined') {
     return true
   }

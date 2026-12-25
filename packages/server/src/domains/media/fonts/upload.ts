@@ -64,7 +64,7 @@ function sha256Hex(buffer: Uint8Array): string {
 
 const uploadInflight = createInflight()
 
-export interface UploadFontInput {
+interface UploadFontInput {
   buffer: Uint8Array
   sourceName: string
   familyName: string

@@ -7,7 +7,7 @@ import { footnoteDefinitionDeclaration } from '@kobato/document/nodes/cards/foot
 export { $isFootnoteDefinitionNode } from '@kobato/document/nodes/base/nodes/footnotedefinition/FootnoteDefinitionNode'
 export type { FootnoteDefinitionData } from '@kobato/document/nodes/base/nodes/footnotedefinition/FootnoteDefinitionNode'
 
-export type FootnoteDefinitionNodeDataset = FootnoteDefinitionData & {
+type FootnoteDefinitionNodeDataset = FootnoteDefinitionData & {
   contentEditor?: LexicalEditor
   contentEditorInitialState?: EditorState
 }

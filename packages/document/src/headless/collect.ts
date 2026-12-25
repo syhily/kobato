@@ -5,7 +5,7 @@ import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lex
 import { toSlug } from '@kobato/api/floor/utils/slug'
 import { createHeadingIdTracker as createHeadingSlugTracker } from '@kobato/document/utils/heading-id-tracker'
 
-export interface CollectHeadingsOptions {
+interface CollectHeadingsOptions {
   toSlug?: (text: string) => string
 }
 

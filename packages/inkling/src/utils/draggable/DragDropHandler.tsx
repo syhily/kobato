@@ -30,7 +30,7 @@ export interface DraggableContainerHandle {
   destroy: () => void
 }
 
-export interface DragDropHandlerOptions {
+interface DragDropHandlerOptions {
   editorContainerElement?: HTMLElement
   scrollHandlerOptions?: ScrollHandlerOptions
   onDraggingChange?: (isDragging: boolean) => void

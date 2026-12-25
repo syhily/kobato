@@ -9,7 +9,7 @@ export const DRAGGABLE_SELECTOR = `[data-${kebabCase(DRAGGABLE_DATA_ATTR)}]`
 export const DROPPABLE_DATA_ATTR = 'inklingDndDroppable'
 export const DROPPABLE_SELECTOR = `[data-${kebabCase(DROPPABLE_DATA_ATTR)}]`
 
-export const DRAG_DISABLED_DATA_ATTR = 'inklingDndDisabled'
+const DRAG_DISABLED_DATA_ATTR = 'inklingDndDisabled'
 export const DRAG_DISABLED_SELECTOR = `[data-${kebabCase(DRAG_DISABLED_DATA_ATTR)}]`
 
 export const DROP_INDICATOR_DATA_ATTR = 'inklingDragDropIndicator'

@@ -92,7 +92,7 @@ export interface CommentAuthor {
   name: string
 }
 
-export interface ParentCommentRow {
+interface ParentCommentRow {
   id: number
   userId: number
   name: string
@@ -295,7 +295,7 @@ export async function findCommentRootId(db: Database, id: number): Promise<numbe
   return rows[0]?.rootId ?? null
 }
 
-export interface CommentBodyPageRow {
+interface CommentBodyPageRow {
   id: number
   body: string
 }

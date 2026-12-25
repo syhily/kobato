@@ -17,7 +17,7 @@ import {
   $setSelection,
 } from 'lexical'
 
-export const RANGE_TO_ELEMENT_BOUNDARY_THRESHOLD_PX = 10
+const RANGE_TO_ELEMENT_BOUNDARY_THRESHOLD_PX = 10
 
 export interface CardAdjacencyGeometry {
   hasNativeSelection(): boolean
@@ -174,7 +174,7 @@ export function $removeLogicallyAdjacentCard(direction: 'previous' | 'next'): bo
   return true
 }
 
-export type EmptyBlockCheck = 'paragraph-is-empty' | 'from-mode-blank'
+type EmptyBlockCheck = 'paragraph-is-empty' | 'from-mode-blank'
 
 export function $removeEmptyBlockAndSelectCard(direction: 'previous' | 'next', check: EmptyBlockCheck): boolean {
   const selection = $getSelection()
@@ -231,7 +231,7 @@ export function focusEditorRoot(editor: LexicalEditor): void {
   editor.getRootElement()?.focus({ preventScroll: true })
 }
 
-export type CardSelectionFocus = 'if-blurred' | 'always' | 'never'
+type CardSelectionFocus = 'if-blurred' | 'always' | 'never'
 
 export function $selectCard(
   editor: LexicalEditor,
@@ -254,7 +254,7 @@ export function $deselectCard(editor: LexicalEditor, nodeKey: string) {
   }
 }
 
-export type CardRemovalFocus = 'decorator-next' | 'root-first'
+type CardRemovalFocus = 'decorator-next' | 'root-first'
 
 export function $removeOrReplaceNodeWithParagraph(
   editor: LexicalEditor,

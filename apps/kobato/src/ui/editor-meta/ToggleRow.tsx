@@ -1,6 +1,6 @@
 import { LabelledCheckbox } from '@/ui/design/components/form/LabelledCheckbox'
 
-export interface ToggleRowProps {
+interface ToggleRowProps {
   id: string
   label: string
   description: string

@@ -14,7 +14,7 @@ import {
   type NodeKey,
 } from 'lexical'
 
-export type NestedEditorProvenance = 'nested-editor' | 'caption-editor'
+type NestedEditorProvenance = 'nested-editor' | 'caption-editor'
 
 const PROVENANCE_KEYS = {
   'nested-editor': '_fromNested',

@@ -5,7 +5,7 @@ const DEV_HOST_MARKER = Symbol.for('kobato.server.dev-host')
 const DEV_HOST_STATE_SLOT = Symbol.for('kobato.server.dev-host-state')
 const RUNTIME_REGISTRY_SLOT = Symbol.for('kobato.server.runtime-registry')
 
-export interface DevHostState {
+interface DevHostState {
   readonly flags: Map<string, boolean>
   readonly values: Map<string, unknown>
   readonly disposers: Map<string, () => void>

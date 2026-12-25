@@ -33,14 +33,14 @@ const DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000
 const STAGED_ARCHIVE_NAME = 'release.tar.gz'
 const STAGED_RELEASE_DIR = 'release'
 
-export interface RunSelfUpdateOptions {
+interface RunSelfUpdateOptions {
   tagName: string
   assetsBaseUrl?: string
   install?: ManagedInstall | null
   onState?: (state: UpdateJobState) => void
 }
 
-export interface SelfUpdateResult {
+interface SelfUpdateResult {
   name: string
   version: string
   releaseDir: string

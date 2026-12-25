@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 
 import { buildAnalyticsInput, type AnalyticsScope, type AnalyticsState } from '@/ui/analytics/use-analytics-state'
 
-export interface ExportButtonProps {
+interface ExportButtonProps {
   state: AnalyticsState
   className?: string
   scope?: AnalyticsScope

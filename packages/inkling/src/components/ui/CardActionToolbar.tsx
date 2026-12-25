@@ -29,7 +29,7 @@ export type CardToolbarItem =
       dataTestId?: string
     }
 
-export interface CardActionToolbarProps {
+interface CardActionToolbarProps {
   nodeKey: NodeKey
   visibleWhen?: boolean
 

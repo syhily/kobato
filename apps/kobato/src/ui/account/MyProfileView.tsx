@@ -47,7 +47,7 @@ export interface MyProfileCounts {
   deleteRequested: number
 }
 
-export interface MyProfileViewProps {
+interface MyProfileViewProps {
   user: MyProfileUser
   counts: MyProfileCounts
   passkeyEnabled: boolean

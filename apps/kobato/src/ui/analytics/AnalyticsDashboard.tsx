@@ -20,7 +20,7 @@ export interface AnalyticsDashboardData {
   initialMetrics: Partial<Record<MetricType, MetricRow[]>>
 }
 
-export interface AnalyticsDashboardProps {
+interface AnalyticsDashboardProps {
   data: AnalyticsDashboardData
   state: AnalyticsState
   scope?: AnalyticsScope

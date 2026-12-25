@@ -10,7 +10,7 @@ import {
 import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
-export interface UseResumableUploadOptions<TOutput> {
+interface UseResumableUploadOptions<TOutput> {
   scope: UploadScope
   kind: string
   resumeKey: string

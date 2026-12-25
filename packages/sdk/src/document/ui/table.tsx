@@ -41,7 +41,7 @@ const tableFooterVariants = cva('', {
   },
 })
 
-export interface TableFooterProps extends ComponentProps<'tfoot'>, VariantProps<typeof tableFooterVariants> {}
+interface TableFooterProps extends ComponentProps<'tfoot'>, VariantProps<typeof tableFooterVariants> {}
 
 function TableFooter({ className, variant, ...props }: TableFooterProps) {
   return <tfoot data-slot="table-footer" className={cn(tableFooterVariants({ variant, className }))} {...props} />
@@ -55,7 +55,7 @@ const tableRowVariants = cva('border-b transition-colors hover:bg-muted/50 data-
   },
 })
 
-export interface TableRowProps extends ComponentProps<'tr'>, VariantProps<typeof tableRowVariants> {}
+interface TableRowProps extends ComponentProps<'tr'>, VariantProps<typeof tableRowVariants> {}
 
 function TableRow({ className, interactive, ...props }: TableRowProps) {
   return <tr data-slot="table-row" className={cn(tableRowVariants({ interactive }), className)} {...props} />
@@ -81,7 +81,7 @@ const tableHeadVariants = cva(
   },
 )
 
-export interface TableHeadProps extends Omit<ComponentProps<'th'>, 'align'>, VariantProps<typeof tableHeadVariants> {}
+interface TableHeadProps extends Omit<ComponentProps<'th'>, 'align'>, VariantProps<typeof tableHeadVariants> {}
 
 function TableHead({ className, variant, align, ...props }: TableHeadProps) {
   return <th data-slot="table-head" className={cn(tableHeadVariants({ variant, align }), className)} {...props} />
@@ -110,7 +110,7 @@ const tableCellVariants = cva(
   },
 )
 
-export interface TableCellProps extends Omit<ComponentProps<'td'>, 'align'>, VariantProps<typeof tableCellVariants> {}
+interface TableCellProps extends Omit<ComponentProps<'td'>, 'align'>, VariantProps<typeof tableCellVariants> {}
 
 function TableCell({ className, padding, align, ...props }: TableCellProps) {
   return <td data-slot="table-cell" className={cn(tableCellVariants({ padding, align }), className)} {...props} />

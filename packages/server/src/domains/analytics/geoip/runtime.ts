@@ -2,7 +2,7 @@ import type { ReaderModel } from '@maxmind/geoip2-node'
 
 import { runtimeSingleton } from '@kobato/server/infra/dev-host-state'
 
-export interface GeoipRuntimeState {
+interface GeoipRuntimeState {
   override: string | null
   readerPromise: Promise<ReaderModel | null> | undefined
 }

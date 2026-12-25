@@ -19,7 +19,7 @@ import { $isTableCellNode } from '@lexical/table'
 import { mergeRegister } from '@lexical/utils'
 import { $getRoot, $getSelection, $isElementNode, $isRangeSelection, $isTextNode, RootNode } from 'lexical'
 
-export const FOOTNOTE_INSERT_TRIGGER_REGEX = /(\s|^)\^ $/
+const FOOTNOTE_INSERT_TRIGGER_REGEX = /(\s|^)\^ $/
 export function $canInsertFootnoteRef(editor: LexicalEditor): boolean {
   if (!editor.isEditable()) {
     return false

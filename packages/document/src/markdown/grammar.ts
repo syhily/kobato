@@ -1,4 +1,4 @@
-export interface InlineDelimiter {
+interface InlineDelimiter {
   format: 'highlight' | 'subscript' | 'superscript'
   tag: string
 }

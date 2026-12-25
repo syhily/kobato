@@ -68,7 +68,7 @@ export const AVATAR_STATUS = {
   NO_AVATAR: 1,
 } as const
 
-export type AvatarStatus = (typeof AVATAR_STATUS)[keyof typeof AVATAR_STATUS]
+type AvatarStatus = (typeof AVATAR_STATUS)[keyof typeof AVATAR_STATUS]
 
 export interface AvatarEntry {
   status: AvatarStatus

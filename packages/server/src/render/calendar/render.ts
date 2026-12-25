@@ -52,7 +52,7 @@ function auspiciousTextFor(locale: AppLocale, date: Date): string | null {
   return auspiciousLabel(copy, auspicious[Math.floor(getDate(date) % auspicious.length)] ?? '')
 }
 
-export type CalendarTheme = 'light' | 'dark'
+type CalendarTheme = 'light' | 'dark'
 
 export async function renderCalendar(
   date: Date,

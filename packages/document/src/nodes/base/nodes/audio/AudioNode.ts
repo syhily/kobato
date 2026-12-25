@@ -23,7 +23,7 @@ const audioProperties = [
   { name: 'thumbnailSrc', default: '' },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export const audioImportSpec = {
+const audioImportSpec = {
   conversions: [
     {
       tag: 'div',

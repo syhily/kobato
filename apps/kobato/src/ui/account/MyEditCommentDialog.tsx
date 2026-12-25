@@ -20,7 +20,7 @@ import { toast } from 'sonner'
 
 import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
-export interface MyEditCommentDialogProps {
+interface MyEditCommentDialogProps {
   target: { id: string; body: string } | null
   onClose: () => void
   onSaved: () => void

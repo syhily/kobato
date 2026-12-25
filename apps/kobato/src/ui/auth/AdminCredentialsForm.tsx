@@ -20,7 +20,7 @@ export interface LoginActionData {
   errorDescriptor?: ErrorMessageDescriptor
 }
 
-export interface LoginFormProps {
+interface LoginFormProps {
   redirectTo?: string
   isSubmitting: boolean
   csrfToken?: string

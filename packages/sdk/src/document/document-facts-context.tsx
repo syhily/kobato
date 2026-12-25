@@ -31,7 +31,7 @@ export interface DocumentFacts {
   labels?: DocumentLabels
 }
 
-export interface DocumentFactsProviderProps {
+interface DocumentFactsProviderProps {
   value: DocumentFacts
   children: ReactNode
 }

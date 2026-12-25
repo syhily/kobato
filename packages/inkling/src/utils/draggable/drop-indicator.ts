@@ -10,7 +10,7 @@ export interface DropIndicatorGeometry {
   getParentPosition(parent: HTMLElement): { top: number; left: number }
 }
 
-export function createDropIndicatorGeometry(): DropIndicatorGeometry {
+function createDropIndicatorGeometry(): DropIndicatorGeometry {
   return {
     getDroppableBox(droppable) {
       return {
@@ -27,7 +27,7 @@ export function createDropIndicatorGeometry(): DropIndicatorGeometry {
   }
 }
 
-export interface DropIndicatorOptions {
+interface DropIndicatorOptions {
   editorContainerElement: HTMLElement | null
   geometry?: DropIndicatorGeometry
 }

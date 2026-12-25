@@ -8,7 +8,7 @@ interface TitleTextBoxProps {
   editorAPI: ExternalControlAPI | null
 }
 
-export interface TitleTextBoxRef {
+interface TitleTextBoxRef {
   focus: () => void
 }
 

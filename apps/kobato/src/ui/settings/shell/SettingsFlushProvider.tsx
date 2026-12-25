@@ -4,7 +4,7 @@ import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, us
 
 const log = getLogger('settings.flush')
 
-export type SettingsFlushFn = () => boolean | Promise<boolean> | undefined
+type SettingsFlushFn = () => boolean | Promise<boolean> | undefined
 
 interface SettingsFlushContextValue {
   registerFlush: (sectionId: string, fn: SettingsFlushFn) => () => void

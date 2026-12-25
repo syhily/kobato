@@ -11,7 +11,7 @@ import { type AuthFlowResult, authFlowError } from '@kobato/server/domains/ident
 import { refreshBlogSettings, buildInstallSectionRows } from '@kobato/server/domains/settings/service'
 import { DomainError, descriptorFor, englishTextFor } from '@kobato/server/infra/http/errors'
 
-export interface SignUpAdminSeed {
+interface SignUpAdminSeed {
   title: string
   name: string
   email: string

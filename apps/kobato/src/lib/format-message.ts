@@ -5,7 +5,7 @@ import { createIntl, createIntlCache, type IntlShape } from '@formatjs/intl'
 
 export type UiMessageTable = Readonly<Record<string, string>>
 
-export type UiMessageValues = Record<string, string | number | boolean | null>
+type UiMessageValues = Record<string, string | number | boolean | null>
 
 const cache = createIntlCache()
 const resolved = new Map<AppLocale, { messages: UiMessageTable; intl: IntlShape }>()

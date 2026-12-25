@@ -15,7 +15,7 @@ export type SeoMetaDescriptor =
   | { property: string; content: string }
   | { tagName: 'link'; rel: string; href: string; type?: string; title?: string; sizes?: string }
 
-export interface SeoI18n {
+interface SeoI18n {
   locale: AppLocale
   messages: Readonly<Record<string, string>>
 }
@@ -240,7 +240,7 @@ function toIsoString(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString()
 }
 
-export interface PostMetaShape {
+interface PostMetaShape {
   title: string
   slug: string
   summary: string
@@ -272,7 +272,7 @@ export function seoForPost(post: PostMetaShape): RouteSeoOptions {
   }
 }
 
-export interface PageMetaShape {
+interface PageMetaShape {
   title: string
   slug: string
   summary: string

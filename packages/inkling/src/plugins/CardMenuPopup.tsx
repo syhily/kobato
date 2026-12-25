@@ -38,7 +38,7 @@ export interface CardMenuPopupHandle {
   applyHoverButtonVerdict: (verdict: PlusButtonVerdict) => void
   hideButtonOnOutsideSelection: () => void
 }
-export interface CardMenuPopupProps {
+interface CardMenuPopupProps {
   editor: LexicalEditor
   trigger: 'slash' | 'button'
   anchor: 'selection' | 'button'

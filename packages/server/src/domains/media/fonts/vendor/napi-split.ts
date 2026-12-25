@@ -5,7 +5,7 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('fonts.napi-split')
 
-export interface FontSplitCssProps {
+interface FontSplitCssProps {
   fontFamily?: string
   fontWeight?: string | number
   fontStyle?: string
@@ -13,7 +13,7 @@ export interface FontSplitCssProps {
   commentBase?: boolean
 }
 
-export interface FontSplitProps {
+interface FontSplitProps {
   input: Uint8Array | ArrayBuffer
   css?: FontSplitCssProps
 }

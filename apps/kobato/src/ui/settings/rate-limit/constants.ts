@@ -3,7 +3,7 @@ import type { RateLimitSettings } from '@kobato/api/floor/settings/types'
 
 export type BucketKey = keyof RateLimitSettings
 
-export interface QuickOption {
+interface QuickOption {
   labelId: UiMessageId
   seconds: number
 }

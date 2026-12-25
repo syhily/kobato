@@ -24,7 +24,7 @@ export type CommentTreeAction =
   | { type: 'mergeMyComments'; comments: CommentItemWire[]; expiresAt: Record<string, number> }
   | { type: 'dismissMyComment'; id: string }
 
-export interface CommentsTreeContextValue {
+interface CommentsTreeContextValue {
   commentKey: string
   totalCount: number
   state: CommentTreeState

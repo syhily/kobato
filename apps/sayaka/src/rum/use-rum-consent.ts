@@ -4,7 +4,7 @@ import type { RumConsent } from '@/rum/rum-consent'
 
 import { readRumConsent, subscribeRumConsent, writeRumConsent } from '@/rum/rum-consent'
 
-export interface RumConsentState {
+interface RumConsentState {
   ready: boolean
   decision: RumConsent | null
   accept: () => void

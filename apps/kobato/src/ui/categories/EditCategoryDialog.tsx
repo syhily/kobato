@@ -24,7 +24,7 @@ import { djb2Short } from '@/lib/hash'
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
-export interface EditCategoryDialogProps {
+interface EditCategoryDialogProps {
   category: AdminCategoryDto | null | undefined
   onClose: () => void
   onSaved: (category: AdminCategoryDto) => void

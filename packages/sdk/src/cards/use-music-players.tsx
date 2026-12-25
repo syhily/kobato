@@ -5,9 +5,9 @@ import { InklingHostProvider, useInklingHost } from '@kobato/sdk/context/Inkling
 import { type ComponentType, type RefObject, useEffect, useEffectEvent } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
-export type MusicPlayerCardLoader = () => Promise<ComponentType<MusicPlayerCardProps>>
+type MusicPlayerCardLoader = () => Promise<ComponentType<MusicPlayerCardProps>>
 
-export interface UseMusicPlayersOptions {
+interface UseMusicPlayersOptions {
   loadCard?: MusicPlayerCardLoader
 }
 

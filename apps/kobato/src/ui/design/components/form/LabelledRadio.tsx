@@ -2,7 +2,7 @@ import { cn } from '@kobato/sdk/document/cn'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { RadioGroupItem } from '@kobato/sdk/document/ui/radio-group'
 
-export interface LabelledRadioProps {
+interface LabelledRadioProps {
   id: string
   value: string
   label: string
@@ -26,7 +26,7 @@ export function LabelledRadio({ id, value, label, description, disabled }: Label
   )
 }
 
-export interface LabelledRadioCardProps {
+interface LabelledRadioCardProps {
   id: string
   value: string
   label: string

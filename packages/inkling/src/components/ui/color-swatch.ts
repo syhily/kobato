@@ -2,7 +2,7 @@ import type { ColorSwatchData } from '@kobato/inkling/components/ui/ColorPicker'
 
 import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 
-export type ColorKeyword = 'accent' | 'transparent' | 'image'
+type ColorKeyword = 'accent' | 'transparent' | 'image'
 const KEYWORDS: ReadonlySet<string> = new Set<ColorKeyword>(['accent', 'transparent', 'image'])
 export function isColorKeyword(value: string): value is ColorKeyword {
   return KEYWORDS.has(value)

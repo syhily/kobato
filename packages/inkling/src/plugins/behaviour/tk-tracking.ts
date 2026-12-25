@@ -28,7 +28,7 @@ export function registerTkNodeTracking(
   })
 }
 
-export interface TkHighlightClasses {
+interface TkHighlightClasses {
   tkClasses: string[]
 
   tkHighlightClasses: string[]

@@ -40,7 +40,7 @@ export const doublesMap = {
   double2: 'longitude',
 } as const
 
-export type BlobsKey = keyof typeof blobsMap
+type BlobsKey = keyof typeof blobsMap
 export type BlobName = (typeof blobsMap)[BlobsKey]
 
 const BLOB_KEYS = typedKeys(blobsMap).sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)))

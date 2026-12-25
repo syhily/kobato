@@ -9,7 +9,7 @@ const log = getLogger('backup.pending-uploads')
 const TTL_MS = 10 * 60 * 1000
 const MAX_PENDING = 4
 
-export interface PendingEncryptedUpload {
+interface PendingEncryptedUpload {
   token: string
   dir: string
   uploadPath: string
@@ -84,7 +84,7 @@ export function peekEncryptedUpload(token: string): PendingEncryptedUpload | nul
   return entry
 }
 
-export type DecryptClaim =
+type DecryptClaim =
   | { ok: true; entry: PendingEncryptedUpload }
   | { ok: false; reason: 'missing' | 'expired' | 'in-flight' }
 

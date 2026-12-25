@@ -18,7 +18,7 @@ interface PopulatedFileCardProps {
   handleFileDesc: (e: ChangeEvent<HTMLInputElement>) => void
 }
 
-export interface FileCardProps {
+interface FileCardProps {
   isPopulated?: boolean
   fileTitle?: string
   fileTitlePlaceholder?: string

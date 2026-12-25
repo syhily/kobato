@@ -19,7 +19,7 @@ import z from 'zod'
 
 import { QRDialog } from '@/ui/widgets/QRDialog'
 
-export interface LikeButtonProps {
+interface LikeButtonProps {
   permalink: string
   commentKey: string
   likes: number
@@ -54,7 +54,7 @@ function writeLikeToken(permalink: string, token: string | null): void {
   }
 }
 
-export interface LikeButtonState {
+interface LikeButtonState {
   commentKey: string
   likes: number
   liked: boolean
@@ -232,7 +232,7 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
   )
 }
 
-export interface LikeShareProps {
+interface LikeShareProps {
   post: {
     title: string
     summary: string

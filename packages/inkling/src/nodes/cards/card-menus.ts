@@ -62,7 +62,7 @@ export function resolveCardMenuEntries(facts: CardFacts): MenuItem[] | undefined
   return menu === undefined ? undefined : projectMenuEntries(facts.nodeType, menu)
 }
 
-export function resolveCardDragIcon(facts: CardFacts): MenuItem['Icon'] {
+function resolveCardDragIcon(facts: CardFacts): MenuItem['Icon'] {
   const raw =
     facts.source === 'builtin'
       ? (('dragIcon' in facts.declaration ? facts.declaration.dragIcon : undefined) ??

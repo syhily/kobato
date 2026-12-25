@@ -5,7 +5,7 @@ import { Label } from '@kobato/sdk/document/ui/label'
 import { SendIcon } from 'lucide-react'
 import { Form, Link } from 'react-router'
 
-export interface LostPasswordFormProps {
+interface LostPasswordFormProps {
   action?: string
   isSubmitting: boolean
   csrfToken?: string

@@ -4,7 +4,7 @@ import type { EntityType } from '@kobato/db/sqlite/target'
 import { commentCountsByOwnerIds, metricsByOwnerIds } from '@kobato/db/sqlite/operations/engagement/like'
 import { ensureMetricsBatch } from '@kobato/db/sqlite/operations/system/metric'
 
-export interface AdminListEngagement {
+interface AdminListEngagement {
   commentCount: number
   commentPublicId: string
 }

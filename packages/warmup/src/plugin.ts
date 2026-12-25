@@ -17,7 +17,7 @@ export const DEFAULT_IDLE_SIZE_LIMIT = 100 * 1024
 
 export const ROUTE_WARMUP_VIRTUAL_ID = 'virtual:kobato-route-warmup'
 
-export interface RouteWarmupTiering {
+interface RouteWarmupTiering {
   tier1Routes: readonly string[]
   tier2Prefixes: readonly string[]
 }

@@ -32,7 +32,7 @@ export async function recordLikeAndCount(db: Database, token: string, target: En
   })
 }
 
-export function consumeActiveLikeTokenTx(tx: DbExecutor, target: EntityTarget, token: string): boolean {
+function consumeActiveLikeTokenTx(tx: DbExecutor, target: EntityTarget, token: string): boolean {
   const now = new Date()
   const rows = tx
     .update(like)
@@ -52,7 +52,7 @@ export async function countEntityLikes(db: Database, target: EntityTarget): Prom
   return rows[0]?.like ?? 0
 }
 
-export interface MetricsRow {
+interface MetricsRow {
   type: EntityType
   ownerId: number
   publicId: string
@@ -77,7 +77,7 @@ export async function metricsByOwnerIds(db: Database, type: EntityType, ownerIds
   return rows
 }
 
-export interface TargetCommentCountRow {
+interface TargetCommentCountRow {
   ownerId: number
   count: number
 }

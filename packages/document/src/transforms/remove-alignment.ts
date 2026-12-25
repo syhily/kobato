@@ -3,7 +3,7 @@ import type { ElementNode, Klass, LexicalEditor } from 'lexical'
 
 import { registerNodeTransformIfPresent } from '@kobato/document/transforms/register-node-transform'
 
-export function removeAlignmentTransform(node: ElementNode) {
+function removeAlignmentTransform(node: ElementNode) {
   if (node.getFormatType() !== '') {
     node.setFormat('')
   }

@@ -1,7 +1,7 @@
 export const STORAGE_ROUTE_PREFIX = '/storage/'
 export const EMBEDDED_FONT_ROUTE_PREFIX = '/fonts/embedded/'
 
-export type AssetUrlRoute = typeof STORAGE_ROUTE_PREFIX | typeof EMBEDDED_FONT_ROUTE_PREFIX
+type AssetUrlRoute = typeof STORAGE_ROUTE_PREFIX | typeof EMBEDDED_FONT_ROUTE_PREFIX
 
 export interface ParsedAssetUrl {
   key: string

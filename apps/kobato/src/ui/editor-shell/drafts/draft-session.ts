@@ -32,7 +32,7 @@ export interface UseDraftSessionArgs<TBody, TLoaded> {
   mapLoaded: (record: DraftRecord, parsedBody: TBody) => TLoaded | null
 }
 
-export interface UseDraftSessionResult<TLoaded> {
+interface UseDraftSessionResult<TLoaded> {
   loadedDraft: TLoaded | null
   clearDraft: () => void
 }

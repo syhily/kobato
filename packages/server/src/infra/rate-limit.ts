@@ -30,7 +30,7 @@ export interface RateLimitResult {
   exceeded: boolean
 }
 
-export class RateLimitWindowStore {
+class RateLimitWindowStore {
   private readonly entries = new Map<string, WindowEntry>()
 
   consume(key: string, bucket: RateLimitBucket): WindowResult {
@@ -123,7 +123,7 @@ export function rateLimitIpKey(ip: string): string {
     .join(':')}::/64`
 }
 
-export function rateLimitSubject(scope: string, id: string): string {
+function rateLimitSubject(scope: string, id: string): string {
   return `${scope}:${id}`
 }
 
@@ -131,7 +131,7 @@ export function rateLimitKey(scope: string, id: string): string {
   return `${RATE_LIMIT_NAMESPACE}${rateLimitSubject(scope, id)}`
 }
 
-export function ipRateLimitSubject(scope: string, ip: string): string {
+function ipRateLimitSubject(scope: string, ip: string): string {
   return rateLimitSubject(scope, rateLimitIpKey(ip))
 }
 

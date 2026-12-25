@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from 'react'
-export interface UseInitialFileUploadOptions {
+interface UseInitialFileUploadOptions {
   initialFile: File | null | undefined
   isReady: boolean
   run: (file: File) => unknown

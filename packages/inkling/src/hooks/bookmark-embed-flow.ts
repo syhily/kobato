@@ -39,7 +39,7 @@ export function isEmbedResponse(value: unknown): value is BookmarkEmbedResponse 
   )
 }
 
-export interface BookmarkEmbedFlowSnapshot {
+interface BookmarkEmbedFlowSnapshot {
   loading: boolean
   urlError: boolean
 }

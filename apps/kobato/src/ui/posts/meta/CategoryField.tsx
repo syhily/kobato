@@ -4,7 +4,7 @@ import { Label } from '@kobato/sdk/document/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/sdk/document/ui/select'
 import { useQuery } from '@tanstack/react-query'
 
-export interface CategoryFieldProps {
+interface CategoryFieldProps {
   value: string
   onChange: (value: string) => void
   disabled?: boolean

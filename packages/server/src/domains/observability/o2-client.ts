@@ -5,8 +5,8 @@ import { basicAuthorizationHeader } from '@kobato/server/domains/observability/c
 import { normalizeObservabilityOrigin, OBSERVABILITY_ORGANIZATION_PATTERN } from '@kobato/server/infra/observability'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 
-export const O2_REQUEST_TIMEOUT_MS = 8_000
-export const O2_HEALTH_TIMEOUT_MS = 5_000
+const O2_REQUEST_TIMEOUT_MS = 8_000
+const O2_HEALTH_TIMEOUT_MS = 5_000
 const O2_MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
 const O2_GET_RETRY_BACKOFF_MS = 250
@@ -17,7 +17,7 @@ function sleep(ms: number): Promise<void> {
   })
 }
 
-export type O2Operation =
+type O2Operation =
   | 'health'
   | 'organizations'
   | 'ensure-organization'
@@ -28,7 +28,7 @@ export type O2Operation =
   | 'dashboards'
   | 'streams'
 
-export type O2ErrorKind =
+type O2ErrorKind =
   | 'config'
   | 'network'
   | 'timeout'
@@ -60,18 +60,18 @@ export interface O2ClientConfig {
   timeoutMs?: number
 }
 
-export interface O2Organization {
+interface O2Organization {
   identifier: string
   name: string
 }
 
-export interface O2FunctionRecord {
+interface O2FunctionRecord {
   name: string
   function: string
   transType?: number
 }
 
-export interface O2PipelineRecord {
+interface O2PipelineRecord {
   name: string
   description: string
   enabled: boolean
@@ -80,7 +80,7 @@ export interface O2PipelineRecord {
   edges: unknown[]
 }
 
-export interface O2DashboardSummary {
+interface O2DashboardSummary {
   dashboardId: string
   title: string
   hash?: string
@@ -88,7 +88,7 @@ export interface O2DashboardSummary {
 
 export type O2StreamType = 'logs' | 'traces' | 'metrics'
 
-export interface O2StreamInfo {
+interface O2StreamInfo {
   name: string
   retentionDays: number | null
 }

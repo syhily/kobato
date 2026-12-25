@@ -27,13 +27,13 @@ import {
 } from '@kobato/server/domains/publishing/projection'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-export interface AdminPostsListResult {
+interface AdminPostsListResult {
   posts: AdminPostDto[]
   total: number
   hasMore: boolean
 }
 
-export interface AdminPostsSummary {
+interface AdminPostsSummary {
   draftCount: number
   publishedCount: number
   recentDrafts: { id: string; title: string; updatedAtIso: string }[]
@@ -142,7 +142,7 @@ export async function getPostsSummaryForAdmin(db: Database, authorId: number): P
   }
 }
 
-export interface AdminPagesListResult {
+interface AdminPagesListResult {
   pages: AdminPageDto[]
   total: number
   hasMore: boolean

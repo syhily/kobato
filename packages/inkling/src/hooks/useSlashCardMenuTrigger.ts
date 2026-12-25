@@ -3,7 +3,7 @@ import type { LexicalEditor } from 'lexical'
 
 import { registerSlashCardMenuTrigger } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { useEffect, useState } from 'react'
-export interface SlashCardMenuTriggerState {
+interface SlashCardMenuTriggerState {
   query: string
   commandParams: string[]
 }

@@ -24,7 +24,7 @@ function renderCountBadge(chunks: ReactNode[]): ReactNode {
   return <Badge variant="secondary">{chunks}</Badge>
 }
 
-export interface SessionsViewProps {
+interface SessionsViewProps {
   items: AdminSessionItem[]
 }
 

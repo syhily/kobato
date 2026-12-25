@@ -4,7 +4,7 @@ import { focusEditorRoot } from '@kobato/inkling/plugins/behaviour/card-adjacenc
 import { createSnippetFromSource } from '@kobato/inkling/plugins/behaviour/snippet-creation'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useCallback, useState } from 'react'
-export interface SnippetActionToolbarProps {
+interface SnippetActionToolbarProps {
   onClose?: () => void
 }
 

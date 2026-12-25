@@ -149,7 +149,7 @@ export function $setBlocksAlignment(editor: LexicalEditor, alignment: BlockAlign
     }
   })
 }
-export interface FormatToolbarVisibility {
+interface FormatToolbarVisibility {
   hideHeading: boolean
   hideQuotes: boolean
   hideSnippets: boolean

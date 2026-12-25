@@ -13,7 +13,7 @@ import {
   type WeekNumberProps,
 } from 'react-day-picker'
 
-export type CalendarProps = ComponentProps<typeof DayPicker> & {
+type CalendarProps = ComponentProps<typeof DayPicker> & {
   buttonVariant?: ComponentProps<typeof Button>['variant']
 }
 
@@ -164,7 +164,7 @@ export function Calendar({
   )
 }
 
-export function CalendarDayButton({ className, day, modifiers, ...props }: ComponentProps<typeof DayButton>) {
+function CalendarDayButton({ className, day, modifiers, ...props }: ComponentProps<typeof DayButton>) {
   const defaultClassNames = getDefaultClassNames()
 
   const ref = useRef<HTMLButtonElement>(null)

@@ -6,7 +6,7 @@ import { and, eq, lt } from 'drizzle-orm'
 
 export type VerificationPurpose = 'password-reset' | 'author-invite' | 'signin-otp' | 'signin-link'
 
-export interface VerificationTokenRow {
+interface VerificationTokenRow {
   purpose: string
   userId: number
   expiresAt: Date
@@ -62,7 +62,7 @@ export async function purgeExpiredVerifications(db: Database, olderThan: Date): 
   return Number(result.changes)
 }
 
-export interface OtpConsumption {
+interface OtpConsumption {
   userId: number
 }
 

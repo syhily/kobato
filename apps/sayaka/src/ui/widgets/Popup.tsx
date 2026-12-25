@@ -8,7 +8,7 @@ import { XIcon } from 'lucide-react'
 import { use, useEffect, useRef, useState } from 'react'
 import { browser, createPortal } from 'react-dom'
 
-export type PopupSize = 'sm' | 'md' | 'lg'
+type PopupSize = 'sm' | 'md' | 'lg'
 
 export interface PopupProps {
   open: boolean

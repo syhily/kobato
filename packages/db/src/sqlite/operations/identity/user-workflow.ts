@@ -7,7 +7,7 @@ import { setting } from '@kobato/db/sqlite/schema/config'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { and, count, eq, isNull } from 'drizzle-orm'
 
-export type UserRoleUpdateOutcome =
+type UserRoleUpdateOutcome =
   | { outcome: 'not-found' }
   | { outcome: 'sole-admin' }
   | { outcome: 'updated'; user: User; previousRole: User['role'] }
@@ -41,7 +41,7 @@ export function changeUserRoleGuarded(
   })
 }
 
-export type UserDeletionOutcome =
+type UserDeletionOutcome =
   | { outcome: 'not-found' }
   | { outcome: 'sole-admin' }
   | { outcome: 'deleted'; previousRole: 'admin' | 'author' | 'visitor' | null }

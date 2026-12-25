@@ -8,7 +8,7 @@ import { useCardIsEditing } from '@kobato/inkling/context/composer-handles'
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { type NodeKey } from 'lexical'
-export interface ButtonNodeComponentProps {
+interface ButtonNodeComponentProps {
   alignment?: string
   buttonText?: string
   buttonPlaceholder?: string

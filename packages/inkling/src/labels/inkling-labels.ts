@@ -4,7 +4,7 @@ import { TABLE_MENU_COPY } from '@kobato/inkling/nodes/table/table-menu-copy'
 
 type InklingCardMenuLabelKey = CardMenuLabelKey | 'menu.table.label' | 'menu.table.desc'
 
-export type InklingCardMenuLabels = { [Key in InklingCardMenuLabelKey]: string }
+type InklingCardMenuLabels = { [Key in InklingCardMenuLabelKey]: string }
 export interface InklingLabels extends InklingCardMenuLabels {
   'placeholder.editor': string
   'url.paste.placeholder': string
@@ -344,7 +344,7 @@ export function lookupLabel(labels: InklingLabels, key: string, fallback: string
   return typeof value === 'string' ? value : fallback
 }
 
-export type InklingLabelToken = 'max' | 'cardType' | 'name' | 'progress'
+type InklingLabelToken = 'max' | 'cardType' | 'name' | 'progress'
 export function interpolateLabel(text: string, vars: Partial<Record<InklingLabelToken, string>>): string {
   let result = text
   for (const [token, value] of Object.entries(vars)) {

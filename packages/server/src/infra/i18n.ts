@@ -23,7 +23,7 @@ export type MessageParams = Record<string, string | number | boolean | Date | nu
 
 export type RichTextTag = (chunks: ReactNode[]) => ReactNode
 
-export type RichMessageParams = Record<string, string | number | boolean | Date | null | undefined | RichTextTag>
+type RichMessageParams = Record<string, string | number | boolean | Date | null | undefined | RichTextTag>
 
 type MergedMessages = UiMessages & ServerMessages
 

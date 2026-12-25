@@ -92,7 +92,7 @@ function toDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value)
 }
 
-export interface DateFormatOptions extends Omit<Intl.DateTimeFormatOptions, 'timeZone'> {
+interface DateFormatOptions extends Omit<Intl.DateTimeFormatOptions, 'timeZone'> {
   locale: AppLocale
   timeZone: string
 }
@@ -139,7 +139,7 @@ export function formatIsoDateTimeSafe(iso: string, options: DateFormatOptions): 
   return formatDateTime(date, options)
 }
 
-export interface RelativeTimeOptions {
+interface RelativeTimeOptions {
   locale: AppLocale
   timeZone: string
   now?: Date | string
@@ -205,7 +205,7 @@ function displayMonthsBetween(from: SiteDateParts, to: SiteDateParts): number {
   return Math.sign(calendarMonths) * Math.max(1, Math.abs(monthsBetween(from, to)))
 }
 
-export interface RelativeValueOptions {
+interface RelativeValueOptions {
   numeric?: 'auto' | 'always'
 }
 
@@ -255,7 +255,7 @@ export function formatRelativeTime(value: Date | string, options: RelativeTimeOp
 
 const RECENT_WINDOW_DAYS = 210
 
-export interface RecentDateOptions {
+interface RecentDateOptions {
   locale: AppLocale
   timeZone: string
   now?: Date | string
@@ -337,7 +337,7 @@ function forcedUnitValue(target: Date, reference: Date, unit: Intl.RelativeTimeF
   }
 }
 
-export interface NumberFormatOptions extends Intl.NumberFormatOptions {
+interface NumberFormatOptions extends Intl.NumberFormatOptions {
   locale: AppLocale
 }
 
@@ -405,7 +405,7 @@ export function formatDuration(ms: number, options: { locale: AppLocale }): stri
   return listFormatter(locale, { style: 'narrow', type: 'unit' }).format(parts)
 }
 
-export interface DisplayNameOptions {
+interface DisplayNameOptions {
   locale: AppLocale
   fallback?: 'code' | 'none'
 }

@@ -3,24 +3,24 @@ import type { DocumentFacts, DocumentFontFace } from '@kobato/sdk/document/docum
 
 import { defaultFontStackFor } from '@kobato/sdk/document/font-stacks'
 
-export interface DocumentFontSets {
+interface DocumentFontSets {
   global: readonly DocumentFontFace[]
   post: readonly DocumentFontFace[]
   code: readonly DocumentFontFace[]
 }
 
-export interface DocumentPreconnect {
+interface DocumentPreconnect {
   origin: string
   crossOrigin?: 'anonymous'
 }
 
-export interface DocumentFontVars {
+interface DocumentFontVars {
   fontBody?: string
   fontSerif?: string
   fontCode?: string
 }
 
-export interface DocumentHeadPlan {
+interface DocumentHeadPlan {
   lang: AppLocale
   themeClass: 'dark' | 'light' | undefined
   colorScheme: string

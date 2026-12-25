@@ -8,11 +8,11 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('fonts.slice')
 
-export interface SliceOptions {
+interface SliceOptions {
   fontFamily?: string
 }
 
-export interface SliceResult {
+interface SliceResult {
   css: Uint8Array
   chunks: FontSplitOutputFile[]
   chunkCount: number

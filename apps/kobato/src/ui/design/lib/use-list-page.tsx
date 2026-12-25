@@ -14,7 +14,7 @@ import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
 
-export interface ListFilterUrlCodec<K extends string> {
+interface ListFilterUrlCodec<K extends string> {
   fromSearch(search: string, t: I18nValue['t']): ActiveFilter<K>[]
   toSearch(filters: ActiveFilter<K>[], currentSearch: string): string | null
 }

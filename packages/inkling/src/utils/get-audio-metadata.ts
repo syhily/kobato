@@ -1,6 +1,6 @@
 import { awaitMediaEvents } from '@kobato/inkling/utils/await-media-events'
 
-export interface AudioMetadata {
+interface AudioMetadata {
   duration: number
 }
 

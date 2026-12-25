@@ -85,7 +85,7 @@ const inputGroupButtonVariants = cva('flex items-center gap-2 text-sm shadow-non
   },
 })
 
-export interface InputGroupButtonProps
+interface InputGroupButtonProps
   extends
     Omit<ComponentProps<'button'>, 'size'>,
     Pick<ButtonProps, 'variant'>,

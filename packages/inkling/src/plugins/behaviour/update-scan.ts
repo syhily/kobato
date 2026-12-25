@@ -6,7 +6,7 @@ import {
   type UpdateListenerPayload,
 } from 'lexical'
 
-export type UpdateScanDirtyMode = 'leaves' | 'leaves-or-elements'
+type UpdateScanDirtyMode = 'leaves' | 'leaves-or-elements'
 
 export interface UpdateScanOptions {
   dirty: UpdateScanDirtyMode

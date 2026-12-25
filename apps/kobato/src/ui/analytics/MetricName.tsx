@@ -40,11 +40,11 @@ export function regionDisplayName(code: string, locale: AppLocale): string {
   return display === upper ? code : display
 }
 
-export function languageDisplayName(code: string, locale: AppLocale): string {
+function languageDisplayName(code: string, locale: AppLocale): string {
   return formatDisplayName('language', code, { locale, fallback: 'none' })
 }
 
-export interface MetricNameProps {
+interface MetricNameProps {
   name: string
   type: MetricType
 }

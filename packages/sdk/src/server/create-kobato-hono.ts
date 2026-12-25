@@ -10,7 +10,7 @@ import { createTrailingSlashNormaliser } from '@kobato/sdk/server/trailing-slash
 import { createWebmentionReceive } from '@kobato/sdk/server/webmention-receive'
 import { wpDecoyMiddleware } from '@kobato/sdk/server/wp-decoy'
 
-export interface KobatoHono<E extends BlankEnv = BlankEnv> {
+interface KobatoHono<E extends BlankEnv = BlankEnv> {
   schemeFix: MiddlewareHandler<E>
   forwardKobatoFamilies: MiddlewareHandler<E>
   rumIntakeRelay: MiddlewareHandler<E>

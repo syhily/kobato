@@ -30,8 +30,8 @@ const APPEND_IDLE_TIMEOUT_MS = 60_000
 const SIDECAR_SUFFIX = '.json'
 
 export type UploadScope = keyof typeof TUS_BASE_PATHS
-export type StagedUploadAdmissionReason = 'owner_cap' | 'staging_full'
-export type StagedUploadAppendFailure = 'idle_timeout' | 'over_length'
+type StagedUploadAdmissionReason = 'owner_cap' | 'staging_full'
+type StagedUploadAppendFailure = 'idle_timeout' | 'over_length'
 
 const isoDateSchema = z.iso.datetime()
 const uploadScopeSchema = z.enum(['admin', 'account-setup'])
@@ -63,7 +63,7 @@ export interface StagedUploadRecord {
   size: number
 }
 
-export interface StagedUploadTurn {
+interface StagedUploadTurn {
   signal?: AbortSignal
   waitMs?: number
 }

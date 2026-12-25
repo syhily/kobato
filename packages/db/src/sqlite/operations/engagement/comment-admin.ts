@@ -9,9 +9,9 @@ import { metric } from '@kobato/db/sqlite/schema/metric'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, not, or, sql } from 'drizzle-orm'
 
-export type AdminCommentStatusCriteria = 'all' | 'pending' | 'approved' | 'deleteRequested'
+type AdminCommentStatusCriteria = 'all' | 'pending' | 'approved' | 'deleteRequested'
 
-export type CommentTextMatchCriteria = 'contains' | 'does-not-contain'
+type CommentTextMatchCriteria = 'contains' | 'does-not-contain'
 
 export interface AdminCommentListFilters {
   target?: { type: EntityType; ownerId: number }
@@ -189,7 +189,7 @@ export async function listAdminComments(db: Database, offset: number, limit: num
     .offset(offset)
 }
 
-export interface AdminPendingRow {
+interface AdminPendingRow {
   id: number
   createdAt: Date
   deleteRequestedAt: Date | null

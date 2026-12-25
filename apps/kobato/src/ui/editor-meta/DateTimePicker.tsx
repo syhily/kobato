@@ -10,7 +10,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { Calendar } from '@/ui/design/components/calendar'
 import { dateToLocalInputValue, parseLocalDateTimeInput } from '@/ui/editor-shell/editor-datetime'
 import { formatWallClockDateTime, formatWallClockMonth } from '@/ui/editor-shell/wall-clock'
-export interface DateTimePickerProps {
+interface DateTimePickerProps {
   value: string
   onChange: (next: string) => void
   disabled?: boolean

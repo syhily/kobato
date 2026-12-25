@@ -9,7 +9,7 @@ import { Form } from 'react-router'
 
 import { PasswordToggle } from '@/ui/auth/PasswordToggle'
 
-export interface ResetPasswordFormProps {
+interface ResetPasswordFormProps {
   action?: string
   token: string
   isSubmitting: boolean

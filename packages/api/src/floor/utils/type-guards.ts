@@ -31,7 +31,7 @@ export function typedEntries<T extends object>(object: T): Array<[keyof T, T[key
   return out
 }
 
-export type KeyValueMap<Entries extends readonly (readonly [string, unknown])[]> = {
+type KeyValueMap<Entries extends readonly (readonly [string, unknown])[]> = {
   [Entry in Entries[number] as Entry[0]]: Entry[1]
 }
 

@@ -10,7 +10,7 @@ import { useInitialFileUpload } from '@kobato/inkling/hooks/useInitialFileUpload
 import { useTriggerFileDialog } from '@kobato/inkling/hooks/useTriggerFileDialog'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type RefObject, useCallback, useRef } from 'react'
-export type MediaUploadKind = 'image' | 'video' | 'audio' | 'file' | 'mediaThumbnail'
+type MediaUploadKind = 'image' | 'video' | 'audio' | 'file' | 'mediaThumbnail'
 export type MediaUploader = ReturnType<FileUploader['useFileUpload']>
 export function useMediaUploader(kind: MediaUploadKind): MediaUploader {
   const { fileUploader } = useInklingHostEssentials()
@@ -18,7 +18,7 @@ export function useMediaUploader(kind: MediaUploadKind): MediaUploader {
   return fileUploader.useFileUpload(kind)
 }
 
-export type MediaUploadSource = 'input' | 'drop' | 'initial'
+type MediaUploadSource = 'input' | 'drop' | 'initial'
 
 export interface UseMediaCardUploadOptions<TNode> {
   kind: MediaUploadKind
@@ -34,7 +34,7 @@ export interface UseMediaCardUploadOptions<TNode> {
   dragDisabled?: boolean
 }
 
-export interface UseMediaCardUploadResult {
+interface UseMediaCardUploadResult {
   uploader: MediaUploader
   fileInputRef: RefObject<HTMLInputElement | null>
   dragHandler: UseFileDragAndDropResult

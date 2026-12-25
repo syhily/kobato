@@ -8,7 +8,7 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { and, count, desc, eq, gte, isNotNull, isNull, or, sql } from 'drizzle-orm'
 
-export type MyCommentsStatusCriteria = 'all' | 'pending' | 'deleteRequested' | 'deleted'
+type MyCommentsStatusCriteria = 'all' | 'pending' | 'deleteRequested' | 'deleted'
 
 export const MY_COMMENTS_SOFT_DELETE_GRACE_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -45,7 +45,7 @@ function mineWhere(userId: number, filters: MyCommentsFilters, cutoff: Date) {
   return and(...clauses)
 }
 
-export interface MyCommentEntity {
+interface MyCommentEntity {
   type: EntityType
   ownerId: number
   slug: string

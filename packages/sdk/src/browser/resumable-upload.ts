@@ -28,13 +28,13 @@ export type UploadPhase = PublisherPhase
 export type UploadScope = ModelScope
 export type UploadState = PublisherState
 
-export interface ResumeIdentity {
+interface ResumeIdentity {
   key: string
   intent: unknown
   ownerKey?: string
 }
 
-export interface ResumableUploadOptions<TOutput> {
+interface ResumableUploadOptions<TOutput> {
   scope: UploadScope
   kind: string
   resume: ResumeIdentity

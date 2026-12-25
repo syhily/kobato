@@ -11,7 +11,7 @@ import { os } from '@orpc/server'
 
 export const CONTENT_CACHE_TAG = 'content'
 
-export interface RpcCacheContextExtra {
+interface RpcCacheContextExtra {
   'cache/store': CacheStore
   'cache/waitUntil': (promise: Promise<unknown>) => void
 }
@@ -29,7 +29,7 @@ const rpcCacheContext = base.middleware(({ next }) =>
 
 export const contentWrite = rpcCacheContext.use(revalidate({ tags: [CONTENT_CACHE_TAG] }))
 
-export interface RpcReadCachePolicy {
+interface RpcReadCachePolicy {
   tags: readonly [string, ...string[]]
   ttlMs: number
   swrMs?: number

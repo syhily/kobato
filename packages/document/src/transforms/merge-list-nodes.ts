@@ -5,7 +5,7 @@ import { registerNodeTransformIfPresent } from '@kobato/document/transforms/regi
 import { $isListNode, ListNode } from '@lexical/list'
 /* c8 ignore stop */
 
-export function mergeListNodesTransform(node: ListNode) {
+function mergeListNodesTransform(node: ListNode) {
   const nextSibling = node.getNextSibling()
 
   if ($isListNode(nextSibling) && nextSibling.getListType() === node.getListType()) {

@@ -18,7 +18,7 @@ import {
 import { createPanelDragSession, type PanelDragActiveListeners } from '@kobato/inkling/utils/panel-drag-session'
 import { getScrollAncestor } from '@kobato/inkling/utils/scroll-ancestor'
 
-export interface PanelReclampInput {
+interface PanelReclampInput {
   position: PanelPosition
   lastSpacing: PanelSpacing | null
   panelSize: PanelSize
@@ -26,7 +26,7 @@ export interface PanelReclampInput {
   origin: PanelPosition
 }
 
-export interface PanelReclamp {
+interface PanelReclamp {
   position: PanelPosition
   offsetDelta: PanelPosition
 }
@@ -45,7 +45,7 @@ export function resolvePanelReclamp({
   return { position: clamped, offsetDelta: { x: clamped.x - position.x, y: clamped.y - position.y } }
 }
 
-export interface PanelViewportShiftInput {
+interface PanelViewportShiftInput {
   position: PanelPosition
 
   initial: PanelPosition | undefined

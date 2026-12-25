@@ -24,7 +24,7 @@ export function useSortableSensors() {
   )
 }
 
-export interface SortableMove {
+interface SortableMove {
   from: number
   to: number
 }
@@ -46,12 +46,12 @@ export function resolveSortableMove<T>(
   return { from, to }
 }
 
-export interface SortableDragHandleProps {
+interface SortableDragHandleProps {
   attributes: Omit<DraggableAttributes, 'aria-describedby'>
   listeners: DraggableSyntheticListeners
 }
 
-export interface SortableRowChrome {
+interface SortableRowChrome {
   setNodeRef: (element: HTMLElement | null) => void
   motion: { transform: string | undefined; transition: string | undefined }
   motionProps: { 'data-sortable-motion'?: '' }

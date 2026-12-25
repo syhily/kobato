@@ -6,7 +6,7 @@ import type {
   DropResolution,
 } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
-export interface ActiveDragListeners {
+interface ActiveDragListeners {
   onMouseMove: (event: MouseEvent) => void
   onMouseUp: (event: MouseEvent) => void
   onKeyDown: (event: KeyboardEvent) => void

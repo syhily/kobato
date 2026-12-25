@@ -11,7 +11,7 @@ function eventKey(event: RealtimeEvent): string {
   )
 }
 
-export interface UseEventStreamOptions {
+interface UseEventStreamOptions {
   bufferSize?: number
   enabled?: boolean
 }

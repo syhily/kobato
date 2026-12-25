@@ -56,14 +56,14 @@ const CARD_DECORATE_TARGETS_BY_TYPE = new Map(
   CARD_DECORATE_TARGETS.map((target): [string, (typeof CARD_DECORATE_TARGETS)[number]] => [target.nodeType, target]),
 )
 
-export interface CardDecorateTarget {
+interface CardDecorateTarget {
   nodeType: string
   decorateTarget: DecorateTargetSpec | undefined
   render(node: LexicalNode): ReactNode
   IndicatorIcon?: ComponentType<SVGProps<SVGSVGElement>>
 }
 
-export function resolveCardDecorateTarget(facts: CardFacts): CardDecorateTarget | undefined {
+function resolveCardDecorateTarget(facts: CardFacts): CardDecorateTarget | undefined {
   if (facts.source === 'builtin') {
     return CARD_DECORATE_TARGETS_BY_TYPE.get(facts.nodeType)
   }

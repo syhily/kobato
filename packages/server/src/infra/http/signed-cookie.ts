@@ -1,6 +1,6 @@
 import { parseCookieValue, serializeCookie } from '@kobato/server/infra/http/cookie'
 
-export interface SignedCookieOptions {
+interface SignedCookieOptions {
   name: string
   secrets: string[]
   maxAge: number

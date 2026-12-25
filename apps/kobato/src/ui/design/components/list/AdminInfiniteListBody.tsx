@@ -29,7 +29,7 @@ export interface AdminInfiniteListBodyList<Row> {
   reset: () => void
 }
 
-export interface AdminInfiniteListBodyEmpty {
+interface AdminInfiniteListBodyEmpty {
   icon?: ReactNode
   title: ReactNode
   description?: ReactNode
@@ -76,7 +76,7 @@ interface AdminInfiniteListBodyOwnRows<Row> extends AdminInfiniteListBodyBase<Ro
   children?: never
 }
 
-export type AdminInfiniteListBodyProps<Row> =
+type AdminInfiniteListBodyProps<Row> =
   | AdminInfiniteListBodyDivide<Row>
   | AdminInfiniteListBodyTable<Row>
   | AdminInfiniteListBodyWrappedRows<Row>

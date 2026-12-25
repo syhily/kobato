@@ -110,7 +110,7 @@ export interface GifData {
   [key: string]: unknown
 }
 
-export interface GifResponse {
+interface GifResponse {
   results: GifData[]
   next?: string
 }

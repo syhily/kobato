@@ -2,7 +2,7 @@ import type { TocItem } from '@kobato/api/floor/lexical/toc'
 
 import { memo } from 'react'
 
-export interface TocItemsProps {
+interface TocItemsProps {
   items: TocItem[]
   depth?: number
   tabIndex?: number

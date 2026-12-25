@@ -6,7 +6,7 @@ import { dateFnsLocaleFor, formatRecentDate, siteDateParts } from '@kobato/api/f
 import { createBoundedMap } from '@kobato/api/floor/utils/memo'
 import { format as formatZonedDate } from 'date-fns'
 
-export type FormatterLocale =
+type FormatterLocale =
   | { locale: string; timeZone: string; timeFormat: string | null }
   | { settings: { locale: string; timeZone: string; timeFormat: string | null } }
 

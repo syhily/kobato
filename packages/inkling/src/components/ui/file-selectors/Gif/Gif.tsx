@@ -2,7 +2,7 @@ import type { GifData } from '@kobato/inkling/services/gif'
 
 import React, { useEffect, useRef } from 'react'
 
-export interface GifProps {
+interface GifProps {
   data: GifData
   isHighlighted?: boolean
   onClick?: () => void

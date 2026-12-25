@@ -56,7 +56,7 @@ export function $fireFenceKeyboardShortcut(event: KeyboardEvent): boolean {
 
 export const DIVIDER_REGEXP = /^(---|\*\*\*|___)\s?$/
 
-export type MarkdownTriggerPhase = 'import' | 'typing'
+type MarkdownTriggerPhase = 'import' | 'typing'
 
 export function $insertHorizontalRuleForMarkdownTrigger(parentNode: ElementNode, phase: MarkdownTriggerPhase): void {
   const HorizontalRuleNodeClass = $registeredCardClass('horizontalrule')

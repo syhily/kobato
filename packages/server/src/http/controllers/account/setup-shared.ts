@@ -10,7 +10,7 @@ import { os } from '@orpc/server'
 
 const setupContext = os.$context<HandlerContext>()
 
-export interface SetupTokenContext {
+interface SetupTokenContext {
   db: Database
   session: BlogSession
 }

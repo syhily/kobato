@@ -18,7 +18,7 @@ const LazyViewsChartInner = lazy(() =>
   import('@/ui/analytics/ViewsChartInner').then((module) => ({ default: module.ViewsChartInner })),
 )
 
-export interface ViewsChartProps {
+interface ViewsChartProps {
   className?: string
   scope?: AnalyticsScope
 }

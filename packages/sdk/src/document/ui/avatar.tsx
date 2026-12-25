@@ -20,7 +20,7 @@ const avatarVariants = cva('relative flex shrink-0 overflow-hidden rounded-full'
   },
 })
 
-export interface AvatarProps extends ComponentProps<typeof BaseAvatar.Root>, VariantProps<typeof avatarVariants> {}
+interface AvatarProps extends ComponentProps<typeof BaseAvatar.Root>, VariantProps<typeof avatarVariants> {}
 
 function Avatar({ className, size, ...props }: AvatarProps) {
   return <BaseAvatar.Root data-slot="avatar" className={cn(avatarVariants({ size }), className)} {...props} />
@@ -80,7 +80,7 @@ const avatarFallbackVariants = cva('flex size-full items-center justify-center r
   },
 })
 
-export interface AvatarFallbackProps
+interface AvatarFallbackProps
   extends ComponentProps<typeof BaseAvatar.Fallback>, VariantProps<typeof avatarFallbackVariants> {}
 
 function AvatarFallback({ className, variant, size, weight, 'aria-label': ariaLabel, ...props }: AvatarFallbackProps) {

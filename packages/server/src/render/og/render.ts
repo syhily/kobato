@@ -104,7 +104,7 @@ function drawImageProp(
   ctx.drawImage(img, cx, cy, cw, ch, x, y, w, h)
 }
 
-export interface OpenGraphProps {
+interface OpenGraphProps {
   title: string
   summary: string
   cover: string

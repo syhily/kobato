@@ -17,7 +17,7 @@ const PLACEMENT_BOTTOM_CLASSES = {
   search: 'mt-1.5 rounded-md',
 } as const
 
-export type DropdownContainerVariant = keyof typeof CONTAINER_CLASSES
+type DropdownContainerVariant = keyof typeof CONTAINER_CLASSES
 
 interface DropdownContainerProps {
   dataTestId?: string

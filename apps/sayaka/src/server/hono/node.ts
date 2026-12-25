@@ -40,7 +40,7 @@ interface HonoNodeServerOptions<E extends Env = BlankEnv> extends HonoServerOpti
   }
 }
 
-export type HonoServerOptions<E extends Env = BlankEnv> = HonoNodeServerOptions<E>
+type HonoServerOptions<E extends Env = BlankEnv> = HonoNodeServerOptions<E>
 
 export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoServerOptions<E>) {
   const startTime = Date.now()

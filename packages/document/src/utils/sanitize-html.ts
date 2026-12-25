@@ -2,7 +2,7 @@ import type { ExportDOMDom } from '@kobato/document/nodes/base/export-dom'
 
 import DOMPurify, { type WindowLike } from 'dompurify'
 
-export interface SanitizeHtmlOptions {
+interface SanitizeHtmlOptions {
   replaceJS?: boolean
 }
 

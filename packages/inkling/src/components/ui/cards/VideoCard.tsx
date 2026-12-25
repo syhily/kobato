@@ -139,7 +139,7 @@ function PopulatedVideoCard({
   )
 }
 
-export interface VideoCardProps {
+interface VideoCardProps {
   captionEditor: LexicalEditor | null
   captionEditorInitialState: EditorState | undefined
   isSelected?: boolean

@@ -5,7 +5,7 @@ import { isMemberOf, isRecord } from '@kobato/api/floor/utils/type-guards'
 export type LibraryDragData = { type: 'library'; fontId: string }
 export type SlotItemDragData = { type: 'slotItem'; slot: FontSlot; fontId: string }
 export type SlotDropData = { type: 'slot'; slot: FontSlot }
-export type DragData = LibraryDragData | SlotItemDragData
+type DragData = LibraryDragData | SlotItemDragData
 
 const FONT_SLOTS = ['global', 'post', 'code'] as const
 

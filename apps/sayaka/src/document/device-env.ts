@@ -2,7 +2,7 @@ import type { DeviceEnvBeacon } from '@kobato/api/contracts/public/analytics'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
-export type DeviceEnvStaticFields = Pick<
+type DeviceEnvStaticFields = Pick<
   DeviceEnvBeacon,
   | 'screenW'
   | 'screenH'
@@ -18,7 +18,7 @@ export type DeviceEnvStaticFields = Pick<
   | 'deviceMemory'
 >
 
-export type DeviceEnvDynamicFields = Pick<
+type DeviceEnvDynamicFields = Pick<
   DeviceEnvBeacon,
   | 'viewportW'
   | 'viewportH'

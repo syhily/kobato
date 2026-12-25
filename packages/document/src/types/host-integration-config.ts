@@ -123,7 +123,7 @@ export interface MathSettings {
   renderMath?: (args: { tex: string; display: boolean }) => Promise<{ mathml?: string; svg?: string; error?: string }>
 }
 
-export interface TelemetrySettings {
+interface TelemetrySettings {
   telemetry?: TelemetryHandler
 }
 

@@ -20,7 +20,7 @@ const LazyLocationsMapInner = lazy(() =>
   })),
 )
 
-export interface LocationsMapProps {
+interface LocationsMapProps {
   initial?: MetricRow[]
   scope?: AnalyticsScope
 }

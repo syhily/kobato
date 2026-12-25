@@ -7,7 +7,7 @@ export interface DragDropHandleState {
   handler: DragDropHandler | null
   isDragging: boolean
 }
-export type DragDropHandle = ComposerHandle<DragDropHandleState>
+type DragDropHandle = ComposerHandle<DragDropHandleState>
 export function createDragDropHandle(): DragDropHandle {
   return createComposerHandle<DragDropHandleState>({ containerElement: null, handler: null, isDragging: false })
 }

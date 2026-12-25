@@ -6,7 +6,7 @@ import { type NotificationDto, JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/c
 import { formatRelativeTime } from '@kobato/api/floor/settings/format'
 import { MegaphoneIcon, MessageSquareIcon, ShieldAlertIcon, WrenchIcon } from 'lucide-react'
 
-export interface NotificationMeta {
+interface NotificationMeta {
   icon: LucideIcon
   kindLabelId: UiMessageId
 }
@@ -25,7 +25,7 @@ export function notificationMeta(item: Pick<NotificationDto, 'kind' | 'source'>)
   }
 }
 
-export interface NotificationTimeOptions {
+interface NotificationTimeOptions {
   locale: AppLocale
   timeZone: string
   now: number | Date

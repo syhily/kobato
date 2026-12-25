@@ -20,7 +20,7 @@ import { useSessionSort } from '@/ui/sessions/use-session-sort'
 
 const DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 
-export interface MySessionsViewProps {
+interface MySessionsViewProps {
   items: MySessionItem[]
 }
 

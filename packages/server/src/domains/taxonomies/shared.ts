@@ -11,7 +11,7 @@ import {
 import { deleteTag, findTagById, findTagByName, findTagBySlug } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-export type TaxonomyEntityKind = 'category' | 'tag'
+type TaxonomyEntityKind = 'category' | 'tag'
 
 const NAME_TAKEN_ISSUE = {
   messageKey: 'taxonomy.error.nameTakenIssue',
@@ -20,7 +20,7 @@ const SLUG_TAKEN_ISSUE = {
   messageKey: 'taxonomy.error.slugTakenIssue',
 } as const satisfies ErrorMessageDescriptor
 
-export function previewTitles(titles: readonly string[]): string {
+function previewTitles(titles: readonly string[]): string {
   const preview = titles.slice(0, 5).join(', ')
   return titles.length > 5 ? `${preview}…` : preview
 }

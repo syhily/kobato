@@ -74,7 +74,7 @@ interface ByteRange {
   end: number
 }
 
-export function parseByteRange(header: string | null, size: number): ByteRange | 'unsatisfiable' | null {
+function parseByteRange(header: string | null, size: number): ByteRange | 'unsatisfiable' | null {
   if (!header?.startsWith('bytes=')) {
     return null
   }

@@ -40,9 +40,7 @@ export function deleteSlugRegistryRow(db: DbExecutor, entityType: EntityType, en
     .run()
 }
 
-export type SlugClaimOutcome =
-  | { claimed: true }
-  | { claimed: false; reason: 'occupied' | 'stolen'; occupantType?: EntityType }
+type SlugClaimOutcome = { claimed: true } | { claimed: false; reason: 'occupied' | 'stolen'; occupantType?: EntityType }
 
 export function claimSlugForRestore(
   db: DbExecutor,

@@ -59,19 +59,19 @@ const createEditorTheme = ({
     },
   })
 
-export const lightCSS = createEditorTheme({
+const lightCSS = createEditorTheme({
   gutterColor: '#CED4D9',
   lineColor: '#394047',
   cursorColor: 'black',
 })
 
-export const darkCSS = createEditorTheme({
+const darkCSS = createEditorTheme({
   gutterColor: 'rgb(108, 118, 127);',
   lineColor: 'rgb(210, 215, 218)',
   cursorColor: 'white',
 })
 
-export const lightHighlightStyle = HighlightStyle.define([
+const lightHighlightStyle = HighlightStyle.define([
   { tag: t.keyword, color: '#5A5CAD' },
   { tag: t.atom, color: '#6C8CD5' },
   { tag: t.number, color: '#116644' },
@@ -85,7 +85,7 @@ export const lightHighlightStyle = HighlightStyle.define([
   { tag: t.attributeName, color: '#795da3' },
 ])
 
-export const darkHighlightStyle = HighlightStyle.define([
+const darkHighlightStyle = HighlightStyle.define([
   { tag: t.keyword, color: '#795da3' },
   { tag: t.atom, color: '#6C8CD5' },
   { tag: t.number, color: '#63a35c' },

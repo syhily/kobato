@@ -10,7 +10,7 @@ import { findPageBySlug } from '@kobato/server/domains/publishing/public-query'
 import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 
-export interface PagePreviewResult {
+interface PagePreviewResult {
   page: DetailPageShell
   sourcePage: Page
   showFriends: boolean

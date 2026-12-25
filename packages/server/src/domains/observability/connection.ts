@@ -11,7 +11,7 @@ import {
   OBSERVABILITY_ORGANIZATION_PATTERN,
 } from '@kobato/server/infra/observability'
 
-export interface ConnectionProbeResult {
+interface ConnectionProbeResult {
   organization: 'created' | 'exists'
   version: string | null
 }

@@ -68,7 +68,7 @@ export async function fetchAuditLogActorMap(db: Database, rows: readonly AuditLo
   return new Map(users.map((u) => [String(u.id), u.name]))
 }
 
-export interface AuditActorRow {
+interface AuditActorRow {
   id: number
   name: string
   email: string
@@ -92,7 +92,7 @@ export async function fetchAuditLogActors(db: Database): Promise<AuditActorRow[]
     .orderBy(user.name)
 }
 
-export interface AuditArchiveDay {
+interface AuditArchiveDay {
   day: string
   count: number
 }

@@ -15,7 +15,7 @@ const uiMessagesZhCN = uiMessagesFor('zh-CN')
 const uiMessagesZhHK = uiMessagesFor('zh-HK')
 const uiMessagesZhTW = uiMessagesFor('zh-TW')
 
-export interface MessageCatalogs {
+interface MessageCatalogs {
   locale: AppLocale
   ui: UiMessages
   server: ServerMessages

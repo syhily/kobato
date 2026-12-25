@@ -51,7 +51,7 @@ import { WebmentionsForm } from '@/ui/settings/WebmentionsForm'
 
 export type SectionIcon = ComponentType<{ className?: string }>
 
-export interface SectionScreen {
+interface SectionScreen {
   labelId: UiMessageId
   descriptionId: UiMessageId
   group: SettingsNavGroup

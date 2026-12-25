@@ -2,7 +2,7 @@ import { $getSelectionRangeRect } from '@kobato/inkling/utils/$getSelectionRange
 import { ANCHOR_POPUP_GAP, fitRectWithin } from '@kobato/inkling/utils/fit-rect'
 import { $getSelection, type LexicalEditor } from 'lexical'
 
-export const POPUP_VERTICAL_GAP = ANCHOR_POPUP_GAP
+const POPUP_VERTICAL_GAP = ANCHOR_POPUP_GAP
 export const POPUP_LIST_MAX_HEIGHT_VH = 30
 
 export const POPUP_TOOLBAR_HEIGHT_PX = 54
@@ -19,7 +19,7 @@ export interface PopupRectLike {
   height: number
 }
 
-export interface AnchoredPopupLayoutInput {
+interface AnchoredPopupLayoutInput {
   anchorRect: PopupRectLike
 
   containerRect: PopupRectLike
@@ -39,7 +39,7 @@ export interface AnchoredPopupLayoutInput {
   absoluteEdge?: 'below' | 'at-anchor'
   absoluteFlip?: 'measured' | 'never'
 }
-export interface AnchoredPopupPlacement {
+interface AnchoredPopupPlacement {
   top?: number
 
   bottom?: number

@@ -5,7 +5,7 @@ import { findLiveEntityBySlug } from '@kobato/db/sqlite/operations/content/entit
 import { entityPermalink } from '@kobato/server/domains/publishing/model'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
-export interface WebmentionTarget {
+interface WebmentionTarget {
   type: 'post' | 'page'
   ownerId: number
   slug: string

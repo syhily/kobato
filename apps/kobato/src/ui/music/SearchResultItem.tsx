@@ -6,7 +6,7 @@ import { Button } from '@kobato/sdk/document/ui/button'
 import { Image } from '@kobato/sdk/document/ui/image'
 import { Loader2Icon, Pause, Play, PlusIcon } from 'lucide-react'
 
-export interface SearchResultItemProps {
+interface SearchResultItemProps {
   hit: MetingSearchHit
   previewActive: boolean
   adding: boolean

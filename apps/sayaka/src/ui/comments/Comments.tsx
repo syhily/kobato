@@ -28,7 +28,7 @@ import {
   useCommentsTree,
 } from '@/ui/comments/comments-context'
 
-export interface CommentsProps {
+interface CommentsProps {
   commentKey: string
   comments: CommentsData | null
   items: CommentItemWire[]

@@ -26,7 +26,7 @@ const SOURCE_FORMAT_BY_EXTENSION: ReadonlyMap<string, TransformImageFormat> = ne
   ['.avif', 'avif'],
 ])
 
-export type ImageVariantResolution =
+type ImageVariantResolution =
   | { kind: 'variant'; buffer: Buffer; contentType: string }
   | { kind: 'passthrough' }
   | { kind: 'failed' }

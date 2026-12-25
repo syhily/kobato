@@ -59,7 +59,7 @@ export const generalFormSchema = z.object({
   icpNo: z.string().trim().max(60, MSG.max60).optional(),
   moeIcpNo: z.string().trim().max(60, MSG.max60).optional(),
 })
-export type GeneralFormValues = z.output<typeof generalFormSchema>
+type GeneralFormValues = z.output<typeof generalFormSchema>
 
 export function toFormValues(source: SiteIdentitySettings): GeneralFormValues {
   return {

@@ -1,7 +1,7 @@
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
-export interface UploadProgressProps {
+interface UploadProgressProps {
   percent: number | null
   sentBytes: number
   totalBytes: number

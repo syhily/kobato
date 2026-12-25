@@ -14,7 +14,7 @@ export interface ScheduledJobTask {
   recordHistory?: boolean
 }
 
-export interface JobRegistration {
+interface JobRegistration {
   name: string
   nextDelayMs: () => number | null
   run: () => Promise<void> | void
@@ -26,7 +26,7 @@ export interface JobHandle {
   stop(): void
 }
 
-export interface RegisteredJobSnapshot {
+interface RegisteredJobSnapshot {
   name: string
   taskKey: TaskKey | undefined
 }
@@ -35,7 +35,7 @@ interface JobEntry extends JobRegistration {
   instance: JobHandle | undefined
 }
 
-export interface TaskLiveState {
+interface TaskLiveState {
   suspended: boolean
   nextRunAt: Date | null
   running: boolean
@@ -329,7 +329,7 @@ const queueTokens = new Map<string, { current: ManagedTaskQueue | undefined }>()
 const taskQueues = new Set<ManagedTaskQueue>()
 let queuesActive = true
 
-export interface TaskQueueRegistrationOptions {
+interface TaskQueueRegistrationOptions {
   replayDeadLetter?: () => Promise<unknown>
 }
 
@@ -410,7 +410,7 @@ export function resumeTaskQueues(tokens: readonly TaskQueueToken[]): void {
   }
 }
 
-export function stopTaskQueueTimers(): void {
+function stopTaskQueueTimers(): void {
   queuesActive = false
   for (const queue of taskQueues) {
     queue.stopTimer()
@@ -422,7 +422,7 @@ export function resetTaskQueues(): void {
   initTaskQueues()
 }
 
-export async function settleTaskQueues(): Promise<void> {
+async function settleTaskQueues(): Promise<void> {
   const pending: Promise<unknown>[] = []
   for (const queue of taskQueues) {
     pending.push(Promise.resolve(queue.settle()).catch(() => undefined))

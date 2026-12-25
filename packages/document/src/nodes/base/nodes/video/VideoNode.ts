@@ -44,7 +44,7 @@ const videoProperties = [
   { name: 'loop', default: false },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export const videoImportSpec = {
+const videoImportSpec = {
   conversions: [
     {
       tag: 'figure',

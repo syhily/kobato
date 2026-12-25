@@ -7,7 +7,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Badge } from '@kobato/sdk/document/ui/badge'
 import { diff_match_patch } from 'diff-match-patch'
 
-export interface DiffEntry {
+interface DiffEntry {
   key: string
   status: 'unchanged' | 'changed' | 'leftOnly' | 'rightOnly'
   leftNode: LexicalNodeJson | null
@@ -21,7 +21,7 @@ interface InlineDiffPart {
   text: string
 }
 
-export function inlineCharDiff(left: string, right: string): InlineDiffPart[] {
+function inlineCharDiff(left: string, right: string): InlineDiffPart[] {
   const result = dmp.diff_main(left, right)
   dmp.diff_cleanupSemantic(result)
   return result.map(([op, text]) => ({ op: op === -1 ? -1 : op === 1 ? 1 : 0, text }))
@@ -157,7 +157,7 @@ function lcsMatches(left: readonly string[], right: readonly string[]): Array<[n
   return matches
 }
 
-export interface DiffPanelProps {
+interface DiffPanelProps {
   diff: DiffEntry[]
   side: 'left' | 'right'
 }

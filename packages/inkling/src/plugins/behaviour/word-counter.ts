@@ -15,8 +15,8 @@ import {
   type LexicalNode,
 } from 'lexical'
 
-export const WORD_COUNT_THROTTLE_MS = 200
-export interface WordCounterThrottled {
+const WORD_COUNT_THROTTLE_MS = 200
+interface WordCounterThrottled {
   (): void
   cancel: () => void
 }

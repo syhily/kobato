@@ -4,7 +4,7 @@ import { cn } from '@kobato/sdk/document/cn'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Button } from '@kobato/sdk/document/ui/button'
 
-export interface AnalyticsQueryStateProps {
+interface AnalyticsQueryStateProps {
   isError: boolean
   onRetry: () => void
   isLoading: boolean

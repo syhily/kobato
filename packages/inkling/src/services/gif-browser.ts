@@ -11,7 +11,7 @@ import { runTrackedRequest, type ServiceMachine } from '@kobato/inkling/services
 import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 
 const API_VERSION = 'v2'
-export const GIF_SEARCH_DEBOUNCE_MS = 600
+const GIF_SEARCH_DEBOUNCE_MS = 600
 const DEFAULT_COLUMN_COUNT = 4
 const HORIZONTAL_PROBE_STEP_PX = 5
 const HORIZONTAL_PROBE_RETRIES = 10
@@ -34,7 +34,7 @@ export interface GifGeometry {
   tileRect: (index: number) => GifTileRect | null
   gifIndexAtPoint: (x: number, y: number) => number | null
 }
-export interface GifBrowserSnapshot {
+interface GifBrowserSnapshot {
   gifs: GifData[]
   columns: GifData[][]
   highlightedId: string | null
@@ -51,7 +51,7 @@ export interface GifKeyEventData {
   target: GifKeyTarget
 }
 
-export type GifBrowserIntent =
+type GifBrowserIntent =
   | { type: 'search'; term: string }
   | { type: 'load-more' }
   | { type: 'set-column-count'; count: number }
@@ -69,7 +69,7 @@ export interface GifNavState {
   columns: GifData[][]
   highlightedId: string | null
 }
-export interface GifKeyTransition {
+interface GifKeyTransition {
   state: GifNavState
   effects: GifBrowserEffect[]
 }

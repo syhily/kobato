@@ -9,7 +9,7 @@ import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useReselectOnEscape } from '@kobato/inkling/hooks/useReselectOnEscape'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { useContext } from 'react'
-export interface CodeBlockNodeComponentProps {
+interface CodeBlockNodeComponentProps {
   nodeKey: NodeKey
   code?: string
   language?: string

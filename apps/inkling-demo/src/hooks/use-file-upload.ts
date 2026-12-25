@@ -1,12 +1,12 @@
 import { isTestEnv } from '@kobato/inkling-demo/utils/isTestEnv'
 import { useState } from 'react'
 
-export interface FileTypeConfig {
+interface FileTypeConfig {
   mimeTypes: string[]
   extensions: string[]
 }
 
-export interface FileTypes {
+interface FileTypes {
   image: FileTypeConfig
   video: FileTypeConfig
   audio: FileTypeConfig
@@ -18,7 +18,7 @@ export interface UseFileUploadOptions {
   isMultiplayer?: boolean
 }
 
-export interface FileUploadState {
+interface FileUploadState {
   progress: number
   isLoading: boolean
   upload: (

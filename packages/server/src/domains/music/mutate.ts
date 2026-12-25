@@ -33,8 +33,8 @@ export const PLAYER_ID_RETRY_LIMIT = 5
 
 export const MAX_AUDIO_BYTES = 25 * 1024 * 1024
 export const MAX_COVER_BYTES = 5 * 1024 * 1024
-export const COVER_SIZE = 300
-export const COVER_JPEG_QUALITY = 85
+const COVER_SIZE = 300
+const COVER_JPEG_QUALITY = 85
 
 const MUSIC_DOWNLOAD_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36'
@@ -111,14 +111,14 @@ export async function downloadBinary(url: string, maxBytes: number, what: 'audio
   return Buffer.from(result.body)
 }
 
-export interface AddMusicInputs {
+interface AddMusicInputs {
   source: MetingSource
   sourceId: string
   uploader: { id: number; name: string } | null
   prefill?: AddMusicPrefill
 }
 
-export interface AddMusicPrefill {
+interface AddMusicPrefill {
   name?: string
   artist?: string[]
   album?: string
@@ -127,7 +127,7 @@ export interface AddMusicPrefill {
   lyric?: string | null
 }
 
-export interface UpdateMusicMetadataInputs {
+interface UpdateMusicMetadataInputs {
   id: number
   name: string
   artist: string[]

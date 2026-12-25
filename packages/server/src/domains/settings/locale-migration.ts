@@ -9,7 +9,7 @@ import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('settings.locale-migration')
 
-export interface LocaleMigrationResult {
+interface LocaleMigrationResult {
   changed: boolean
   previous: string | null
   locale: AppLocale

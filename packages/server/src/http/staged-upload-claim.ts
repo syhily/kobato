@@ -21,7 +21,7 @@ const log = getLogger('uploads.claim')
 
 type UploadCreateInput = AdminUploadCreateInput | SetupUploadCreateInput
 
-export interface ClaimedStagedUploadAccess<K extends UploadCreateInput['kind']> {
+interface ClaimedStagedUploadAccess<K extends UploadCreateInput['kind']> {
   id: string
   scope: UploadScope
   kind: K
@@ -29,7 +29,7 @@ export interface ClaimedStagedUploadAccess<K extends UploadCreateInput['kind']> 
   signal?: AbortSignal
 }
 
-export interface ClaimedStagedUpload<K extends UploadCreateInput['kind']> {
+interface ClaimedStagedUpload<K extends UploadCreateInput['kind']> {
   path: string
   fileName: string
   contentType: string
@@ -42,7 +42,7 @@ function orpcErrorStatus(error: { code: string }): number {
   return typeof status === 'number' ? status : 500
 }
 
-export function uploadRequiresAdmin(payload: UploadCreateInput): boolean {
+function uploadRequiresAdmin(payload: UploadCreateInput): boolean {
   return payload.kind !== 'setupBackup' && (payload.kind !== 'image' || payload.metadata.kind !== 'generic')
 }
 

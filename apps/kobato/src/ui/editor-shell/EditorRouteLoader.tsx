@@ -14,7 +14,7 @@ type EditorShellComponent<TDetail> = ComponentType<{
   navigate: NavigateFunction
 }>
 
-export interface EditorRouteLoaderProps<TDetail, TError extends Error = Error> {
+interface EditorRouteLoaderProps<TDetail, TError extends Error = Error> {
   entityLabelId: UiMessageId
   listPath: string
   queryOptions: QueryOptionsOut<TDetail, TError, TDetail, undefined>

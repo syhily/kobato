@@ -34,7 +34,7 @@ export class BaseSolutionNode extends generateDecoratorNode({
   declare __contentEditorInitialState: EditorState | undefined
 }
 
-export type SolutionCardNode = InstanceType<typeof BaseSolutionNode>
+type SolutionCardNode = InstanceType<typeof BaseSolutionNode>
 
 export function SolutionCardView({ children }: { children?: ReactNode }) {
   return (

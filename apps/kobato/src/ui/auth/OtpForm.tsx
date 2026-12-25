@@ -8,7 +8,7 @@ import { Form } from 'react-router'
 
 import type { LoginActionData } from '@/ui/auth/AdminCredentialsForm'
 
-export interface OtpFormProps {
+interface OtpFormProps {
   email: string
   sentAt: number
   isSubmitting: boolean

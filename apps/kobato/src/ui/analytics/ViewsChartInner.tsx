@@ -21,7 +21,7 @@ interface ChartDatum {
 const COLOR_VISITS = 'var(--chart-1)'
 const COLOR_VISITORS = 'var(--chart-2)'
 
-export interface ViewsChartInnerProps {
+interface ViewsChartInnerProps {
   points: ViewsPoint[]
   unit: TimeUnit
   className?: string

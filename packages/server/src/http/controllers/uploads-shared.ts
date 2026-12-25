@@ -23,7 +23,7 @@ import { HTTPException } from 'hono/http-exception'
 
 const log = getLogger('uploads.shared')
 
-export interface StagedUploadAccess {
+interface StagedUploadAccess {
   id: string
   scope: UploadScope
   ownerKey: string
@@ -134,7 +134,7 @@ export function stagedUploadTicket(
   }
 }
 
-export interface StagedUploadProcedureOwner<C extends HandlerContext> {
+interface StagedUploadProcedureOwner<C extends HandlerContext> {
   scope: UploadScope
   ownerKey: (context: C) => string
 }

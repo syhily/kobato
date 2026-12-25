@@ -14,7 +14,7 @@ export class InklingDecoratorNode extends DecoratorNode<unknown> {
   }
 }
 
-export type InklingCard = InklingDecoratorNode & {
+type InklingCard = InklingDecoratorNode & {
   isInklingCard(): true
   exportDOM(editor: LexicalEditor, options?: ExportDOMOptions): ExportDOMOutput
   hasEditMode(): boolean

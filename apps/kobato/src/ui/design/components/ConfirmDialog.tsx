@@ -21,7 +21,7 @@ export interface ConfirmState {
   onConfirm: () => void
 }
 
-export interface ConfirmDialogProps {
+interface ConfirmDialogProps {
   state: ConfirmState | null
   onClose: () => void
 }

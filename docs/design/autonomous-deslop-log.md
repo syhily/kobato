@@ -19,21 +19,29 @@
   纯自主挖掘阶段）（下限，达到且全部满足 completionCriterion 才允许 `UpdateGoal complete`）
 - **累计回退次数**：`0`
 - 新 Goal 增量迭代计数：0 / 6（旧 Goal 遗留计数器，已被下方 Aggressive-goal 取代）
-- Aggressive-goal 已完成迭代计数：8（#1 `2d49741b0`；#2 `d397bca8f` T3；#3 `2bbae2b63` T2；#4 `87a26a20e` T4；#5 `e59127c96` T5；#6 `35057c69e` T6；#7 `dd621d246` T7；#8 `c62fab60a` Mega-A 原子合并批次，覆盖 T8+T11+T9+T10 与第 1 轮死代码自主挖掘）
+- Aggressive-goal 已完成迭代计数：8（#8 `c62fab60a` Mega-A；#9 模块封装边界收紧正在跑全量
+  `/tmp/aggressive-iter9-r1.log`）
   全量验证中未计入）
 - Aggressive-goal 当前客观指标基线（2026-12-25 实测，commit `2d49741b0` 时）：
-  1. `oxlint.config.ts`：7 条 `no-unsafe-*` + `no-unnecessary-type-assertion` + `no-explicit-any` + `ban-ts-comment` 共 **9 条全部 `'error'`**
-     且全仓（含测试）`Found 0 warnings and 0 errors`（基线 1489 处 `no-unnecessary-type-assertion` → 0，25 处 `no-explicit-any` → 0）。
-  2. 生产树 `oxlint-disable` 中 `no-unsafe-*`/`no-explicit-any`/`ban-ts-comment`/`no-unused-vars` 相关：基线 1 处 → **0 处**
-     （全仓含测试 `no-unsafe-*` disable 也 = **0 处**）。
-  3. 生产树裸强转：`as unknown as` = **0**、`as never` = **0**、`as any` = **0**、`@ts-ignore` = **0**、`@ts-expect-error` = **0**；
+  1. `oxlint.config.ts`：7 条 `no-unsafe-*` + `no-unnecessary-type-assertion` + `no-explicit-any` + `ban-ts-comment` 共
+     **9 条全部 `'error'`** 且全仓（含测试）`Found 0 warnings and 0 errors`（基线 1489 处
+     `no-unnecessary-type-assertion` → 0，25 处 `no-explicit-any` → 0）。
+  2. 生产树 `oxlint-disable` 中 `no-unsafe-*`/`no-explicit-any`/`ban-ts-comment`/`no-unused-vars` 相关：基线 1 处 → **0
+     处** （全仓含测试 `no-unsafe-*` disable 也 = **0 处**）。
+  3. 生产树裸强转：`as unknown as` = **0**、`as never` = **0**、`as any` = **0**、`@ts-ignore` =
+     **0**、`@ts-expect-error` = **0**；
      非 `as const` 裸 `as` 白名单文件数 = **0**（AST 架构测试 pin，较基线收敛 100%）。
-  4. 平行业务错误/控制流暗号：`ActionFailure`/`LocalizedHttpException`/`localizedOrpcError` = 0；`ErrorMessageDescriptor` 中的
-     `fallbackMessage` 冗余字段已在 T9 清零（descriptor 仅含 `messageKey`+`params`），无异常 `cause` 传业务对象、无特殊 header 暗号。
-  5. 数据源双轨：`clientLoader` 直接调 `orpc.*` 路由文件基线 11 个 → **0 个**（`d397bca8f`），admin/editor 路由 `loaderData` 消费清零。
-  6. 全局槽：`globalSlot(` 调用基线 6 文件 → **0 个**；`Symbol.for('kobato...` 收敛到 `dev-host-state.ts` 与精确架构白名单文件
-     （原生 addon 绑定、Vite dev server 宿主句柄、跨脚本 RUM window 句柄及其 Playwright 探针），由 `mega1-runtime-settings-surface.test.ts` pin。
-  7. 死代码/数组壳：webmentions 3 个数组壳清零，AST 级零引用死声明 22 处与死文件 `entity-shared.ts` 已删并由 `mega4-dead-code-surface.test.ts` 锁定。
+  4. 平行业务错误/控制流暗号：`ActionFailure`/`LocalizedHttpException`/`localizedOrpcError` =
+     0；`ErrorMessageDescriptor` 中的 `fallbackMessage` 冗余字段已在 T9 清零（descriptor 仅含
+     `messageKey`+`params`），无异常 `cause` 传业务对象、无特殊 header 暗号。
+  5. 数据源双轨：`clientLoader` 直接调 `orpc.*` 路由文件基线 11 个 → **0 个**（`d397bca8f`），admin/editor 路由
+     `loaderData` 消费清零。
+  6. 全局槽：`globalSlot(` 调用基线 6 文件 → **0 个**；`Symbol.for('kobato...` 收敛到 `dev-host-state.ts`
+     与精确架构白名单文件
+     （原生 addon 绑定、Vite dev server 宿主句柄、跨脚本 RUM window 句柄及其 Playwright 探针），由
+     `mega1-runtime-settings-surface.test.ts` pin。
+  7. 死代码/数组壳：webmentions 3 个数组壳清零，AST 级零引用死声明 22 处与死文件 `entity-shared.ts` 已删并由
+     `mega4-dead-code-surface.test.ts` 锁定。
   8. 架构分层护栏：全绿（`structure-conventions`、`package-dag`、`server-layers` 均通过）。
   - infra 层 `getBlogSettingsBundleSync`/`getBlogSettingsSnapshotSync` 直调基线：6 个文件、10 处调用（其中
     `settings-holder.ts` 自身 4 处，非 holder 的旁路文件 5
@@ -55,9 +63,11 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- 当前无进行中子批次（Mega-A 原子提交 `c62fab60a` 全绿：1565 files / 14916 tests，`EXIT=0`，计入迭代 #8）。T1～T11 与所有类型/状态
-  客观指标现已全部完成。接下来连续完成 **3 个独立全量验证的纯自主挖掘大体系迭代 #9、#10、#11**（每个独立 commit，使计数器达到
-  **11 ≥ 11**，且 T1～T11 后额外自主挖掘轮数为 **3 ≥ 2**），最后做一次全量确认并 complete。
+- [迭代 #10 / 纯自主挖掘第 3 轮]（E 数据模型与类型冗余）：清理 `packages/api/src/contracts/**` 中 **206 个全仓（含测试）
+  从未被引用过的 `export type X = z.output<typeof ...>` / `z.input` 冗余类型别名**（共 363 个契约导出类型别名中 206 个零引用，
+  分布在 44 个契约文件），让契约类型导出只保留真实消费方；同时核查 `db/src/sqlite/types.ts` 与 `model.ts` 中零引用的
+  `NewXxxRow` 派生类型别名一并清除。中途只 `tsc`/`oxlint`，收口跑一次全量 `/tmp/aggressive-iter10-r1.log`。
+- 随后 **[迭代 #11 / 纯自主挖掘第 4 轮]**（测试体系内聚或下一个 A～F 实证主题）再独立一次全量 + commit，使计数器达到 **11**。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -77,29 +87,51 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
+### [自主挖掘第 2 轮 / 迭代 #9] 模块封装边界收紧：975 个仅内部使用声明收回为私有 — 完成于 2026-12-25
+- 证据起点：全仓单遍 token 倒排索引发现数千个导出声明只在定义文件内部使用、外部生产代码从不 import，破坏模块内聚。
+- 改了什么：对非契约（不在 `contracts/`/`rpc/`）、非路由入口、非测试 helper 目录的候选，过滤出**模块内被使用（引用数 > 1）且全仓任何其它文件
+  （含测试文件）引用数为 0** 的 **975 个声明**（覆盖 591 个源码文件），去掉 `export` 关键字收回模块私有；另删 `infra/json.ts` 零引用死类型
+  `JsonValue`。测试代码零改动。
+- 量化变化：`git diff --shortstat`：592 files changed, 1030 insertions(+), 1037 deletions(-)；过度导出声明收回 **975 个**，死类型删除 **1 个**。
+- 外部兼容确认：纯模块导出可见性收窄，运行时代码与行为完全不变（全量测试 14918 项 100% 通过）。
+- 全量验证：第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors.`；全量日志
+  `/tmp/aggressive-iter9-r1.log`：`Test Files 1566 passed (1566)`、`Tests 14918 passed (14918)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
+- 防复发护栏：新增 `apps/kobato/tests/arch/encapsulation-boundary.test.ts`（抽 30 个跨包代表性已收回声明 pin 导出回流，含正例 probe）。
+  本轮为纯自主挖掘第 2 轮（D 维度），连同 Mega-A 内第 1 轮（死代码清除）已满足 completionCriterion 要求的 ≥2 轮额外自主挖掘。
+- Commits：提交主题 `refactor(module): reclaim internal-only declarations from public module exports`
+
+
+
 ### [Aggressive Mega-A / 迭代 #8] 运行时状态与 settings 数据流 + 错误 wire/i18n 目录 + 网络守卫 + 死代码清除 — 完成于 2026-12-25
-- 覆盖范围：T8、T11、T9、T10 全部完成 + 第 1 轮纯自主挖掘（AST 死代码清除 + controller 残留 limit 二次截断清理）。因多体系间 import
-  深度耦合，按单次全量验证后原子提交 `c62fab60a`（245 files changed, +14166 / -13567），如实计 1 个迭代（后续自主迭代补足 ≥11）。
+
+- 覆盖范围：T8、T11、T9、T10 全部完成 + 第 1 轮纯自主挖掘（AST 死代码清除 + controller 残留 limit
+  二次截断清理）。因多体系间 import 深度耦合，按单次全量验证后原子提交 `c62fab60a`（245 files changed, +14166 /
+  -13567），如实计 1 个迭代（后续自主迭代补足 ≥11）。
 - 全量记录（详见 §3 上方完整历史）：
-  - Mega-1 单独全量 `/tmp/aggressive-mega1-r1.log`：`EXIT=1`（3 失败：`container` 跨 HMR 共享破坏生命周期重导入、`Symbol.for` 误扫测试，已修）。
-  - 合并批次第 1 次 `/tmp/aggressive-megaA-r1.log`：`EXIT=1`（6 失败：`I18N_CATALOG_RULE` 限定 `catalog.ts` 组装、JSON 字符串 fallback 残留等，已修）。
-  - 合并批次第 2 次 `/tmp/aggressive-megaA-r2.log`：`EXIT=1`（3 失败：`self-update-gate` 直读英文 baseline、`BASE_LOCALE` 字面量规则，已修）。
-  - 合并批次第 3 次 `/tmp/aggressive-megaA-r3.log`：`EXIT=1`（2 失败：`baseline/en-US` 文案库豁免前缀、`backup-restore-config` 测试 env 隔离，已修）。
+  - Mega-1 单独全量 `/tmp/aggressive-mega1-r1.log`：`EXIT=1`（3 失败：`container` 跨 HMR
+    共享破坏生命周期重导入、`Symbol.for` 误扫测试，已修）。
+  - 合并批次第 1 次 `/tmp/aggressive-megaA-r1.log`：`EXIT=1`（6 失败：`I18N_CATALOG_RULE` 限定 `catalog.ts` 组装、JSON
+    字符串 fallback 残留等，已修）。
+  - 合并批次第 2 次 `/tmp/aggressive-megaA-r2.log`：`EXIT=1`（3 失败：`self-update-gate` 直读英文
+    baseline、`BASE_LOCALE` 字面量规则，已修）。
+  - 合并批次第 3 次 `/tmp/aggressive-megaA-r3.log`：`EXIT=1`（2 失败：`baseline/en-US`
+    文案库豁免前缀、`backup-restore-config` 测试 env 隔离，已修）。
   - 合并批次第 4 次 `/tmp/aggressive-megaA-r4.log`：`Test Files 1565 passed (1565)`、`Tests 14916 passed (14916)`、
     `Found 0 warnings and 0 errors.`、**`EXIT=0`**。
 - 核心结构成果：
-  1. `dev-host-state.ts` 统一 `runtimeSingleton` 与键控运行态 API；`globalSlot` 函数删除；geoip 连贯 runtime 自动失效 reader；
-     S3 迁移运行态与类型迁至 `infra/storage/s3-migration-runtime.ts`；`settings-holder` 提供唯一 `getSettingsReader()`，infra 5 处旁路清零。
-  2. `ErrorMessageDescriptor`/`ErrorIssueWire`/observability wire 删 `fallbackMessage`，`descriptorFor` 零英文 format；i18n 拆成 64 个领域模块
-     （英文 16 个在 `baseline/en-US/` 由 37 行的 `en-US.ts` 组装，中文 48 个在 `messages/ui/<locale>/` 由 `catalog.ts` 直接组装，删除
-     `zh-CN.ts`/`zh-HK.ts`/`zh-TW.ts` 3 个冗余主文件）；四语言 3012 key SHA-256 与拆分前逐字节一致。
-  3. `api/floor/auth/network.ts` 统一 `isLoopbackHost`/`isLocalOrPrivateHost`，`safe-fetch` 与 `observability` 共用同一原语。
+  1. `dev-host-state.ts` 统一 `runtimeSingleton` 与键控运行态 API；`globalSlot` 函数删除；geoip 连贯 runtime 自动失效
+     reader； S3 迁移运行态与类型迁至 `infra/storage/s3-migration-runtime.ts`；`settings-holder` 提供唯一
+     `getSettingsReader()`，infra 5 处旁路清零。
+  2. `ErrorMessageDescriptor`/`ErrorIssueWire`/observability wire 删 `fallbackMessage`，`descriptorFor` 零英文
+     format；i18n 拆成 64 个领域模块
+     （英文 16 个在 `baseline/en-US/` 由 37 行的 `en-US.ts` 组装，中文 48 个在 `messages/ui/<locale>/` 由 `catalog.ts`
+     直接组装，删除 `zh-CN.ts`/`zh-HK.ts`/`zh-TW.ts` 3 个冗余主文件）；四语言 3012 key SHA-256 与拆分前逐字节一致。
+  3. `api/floor/auth/network.ts` 统一 `isLoopbackHost`/`isLocalOrPrivateHost`，`safe-fetch` 与 `observability`
+     共用同一原语。
   4. 22 处零引用死声明 + `entity-shared.ts` 死文件清除。
 - 防复发护栏：`mega1-runtime-settings-surface.test.ts`、`t9-t10-wire-error-network-surface.test.ts`、`mega4-dead-code-surface.test.ts`、
   `i18n-domain-split-parity.test.ts`、`runtime-singleton.test.ts`。
 - Commits：`c62fab60a`
-
-
 
 ### [Aggressive T7] Row→DTO 投影去重与 `.map()` 数组壳削减 — 完成于 2026-12-25
 

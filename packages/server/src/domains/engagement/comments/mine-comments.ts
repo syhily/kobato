@@ -14,7 +14,7 @@ import {
 import { toCommentMarkdown } from '@kobato/server/domains/engagement/comments/comment-body'
 import { entityPermalink } from '@kobato/server/domains/publishing/model'
 
-export interface MineCommentItem {
+interface MineCommentItem {
   id: string
   body: string
   content: string | null
@@ -26,7 +26,7 @@ export interface MineCommentItem {
   parent: { name: string; excerpt: string; isDeleted: boolean } | null
 }
 
-export interface LoadMineCommentsResult {
+interface LoadMineCommentsResult {
   items: MineCommentItem[]
   total: number
   hasMore: boolean

@@ -37,7 +37,7 @@ const ImageEditorCanvas = lazy(() =>
   })),
 )
 
-export interface UploadImageDialogProps {
+interface UploadImageDialogProps {
   open: boolean
   kind: UploadKind
   onClose: () => void

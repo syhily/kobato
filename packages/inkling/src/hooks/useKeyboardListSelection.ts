@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-export interface UseKeyboardListSelectionOptions<T> {
+interface UseKeyboardListSelectionOptions<T> {
   items: T[]
   onSelect: (item: T) => void
   defaultSelected?: T
   onEnterWithoutSelection?: () => void
 }
 
-export interface KeyboardListSelection {
+interface KeyboardListSelection {
   selectedIndex: number
   scrollSelectedIntoView: boolean
 

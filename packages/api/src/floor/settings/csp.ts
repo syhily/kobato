@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-export interface CspInput {
+interface CspInput {
   bundle: BlogSettingsBundle | null
   nonce: string
   isDev: boolean

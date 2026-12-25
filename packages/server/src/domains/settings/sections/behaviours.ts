@@ -33,7 +33,7 @@ type SectionSlice<Section extends SettingsSection> = NonNullable<
   BlogSettingsBundle[(typeof SECTION_REGISTRY)[Section]['key']]
 >
 
-export interface SectionBehaviour<Section extends SettingsSection> {
+interface SectionBehaviour<Section extends SettingsSection> {
   projectForAdmin?: (section: SectionSlice<Section>, masks: SecretMasks) => unknown
   beforeWrite?: (db: Database, payload: unknown, options: SectionUpdateOptions) => Promise<void>
   afterValidate?: (validated: unknown, options: SectionUpdateOptions) => void

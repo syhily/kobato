@@ -7,7 +7,7 @@ import { type MouseEvent, Suspense, lazy, useState } from 'react'
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 const UserMenu = lazy(() => import('@/ui/chrome/UserMenu').then((module) => ({ default: module.UserMenu })))
 
-export const warmUserMenuChunk = () => void import('@/ui/chrome/UserMenu')
+const warmUserMenuChunk = () => void import('@/ui/chrome/UserMenu')
 
 interface LazyUserMenuProps {
   currentUser: HeaderCurrentUser

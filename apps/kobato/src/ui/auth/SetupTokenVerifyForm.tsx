@@ -4,7 +4,7 @@ import { Input } from '@kobato/sdk/document/ui/input'
 import { Label } from '@kobato/sdk/document/ui/label'
 import { Form } from 'react-router'
 
-export interface SetupTokenVerifyFormProps {
+interface SetupTokenVerifyFormProps {
   isSubmitting: boolean
   csrfToken?: string
   actionData?: { error?: string; setupTokenVerified?: boolean } | null

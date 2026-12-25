@@ -16,7 +16,7 @@ import { LazyUserMenu } from '@/ui/chrome/LazyUserMenu'
 import { ScrollTopButton } from '@/ui/chrome/ScrollTopButton'
 import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
 
-export interface BaseLayoutProps {
+interface BaseLayoutProps {
   navigation?: NavigationItem[]
   footer?: boolean
   currentUser: HeaderCurrentUser | null

@@ -12,7 +12,7 @@ export const HTTP_SERVER_OPTIONS = Object.freeze({
   connectionsCheckingInterval: 10_000,
 })
 
-export interface ListenHonoOptions<E extends BlankEnv> {
+interface ListenHonoOptions<E extends BlankEnv> {
   app: Hono<E>
   onListening: (info: AddressInfo) => void
 }

@@ -5,7 +5,7 @@ import { drizzle, migrate } from '@duckdbfan/drizzle-duckdb'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
-export const ANALYTICS_MIGRATIONS_TABLE = '__drizzle_migrations'
+const ANALYTICS_MIGRATIONS_TABLE = '__drizzle_migrations'
 
 export interface MigrateAnalyticsDatabaseOptions {
   migrationsFolder?: string

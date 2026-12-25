@@ -46,9 +46,9 @@ import '@kobato/server/infra/uploads/staged-uploads'
 
 installZodMessageIds()
 
-export type KobatoListener = { mode: 'bind' } | { mode: 'host'; server: ServerType | null }
+type KobatoListener = { mode: 'bind' } | { mode: 'host'; server: ServerType | null }
 
-export interface StartKobatoOptions {
+interface StartKobatoOptions {
   listener: KobatoListener
   onListening?: (server: ServerType) => void
   mount?: KobatoAppOptions['mount']

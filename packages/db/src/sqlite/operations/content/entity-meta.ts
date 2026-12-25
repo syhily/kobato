@@ -26,7 +26,7 @@ export class SlugOccupiedError extends Error {
   }
 }
 
-export interface LiveGateOptions {
+interface LiveGateOptions {
   asOf?: Date
   includeScheduled?: boolean
 }
@@ -108,7 +108,7 @@ export function updateEntityMetaById<T extends EntityType>(
   return rows[0] ?? null
 }
 
-export interface EntitySitemapRow {
+interface EntitySitemapRow {
   slug: string
   firstPublishedAt: Date | null
   publishedAt: Date

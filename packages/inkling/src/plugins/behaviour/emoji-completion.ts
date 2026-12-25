@@ -23,11 +23,11 @@ export interface EmojiCommitResult {
   emoji: string
 }
 
-export interface EmojiSearchIndexChunk {
+interface EmojiSearchIndexChunk {
   searchEmojiDataset: (query: string, locale?: EmojiLocale) => Promise<readonly EmojiSearchResult[]>
 }
 
-export type LoadEmojiSearchIndex = () => Promise<EmojiSearchIndexChunk>
+type LoadEmojiSearchIndex = () => Promise<EmojiSearchIndexChunk>
 
 let indexChunkPromise: Promise<EmojiSearchIndexChunk> | null = null
 
@@ -117,7 +117,7 @@ function $caretHasCodeFormat(): boolean {
   return $isTextNode(node) && node.hasFormat('code')
 }
 
-export interface RegisterEmojiExactMatchCompletionOptions {
+interface RegisterEmojiExactMatchCompletionOptions {
   getQuery: () => string | null
   onCommit?: (result: EmojiCommitResult) => void
   locale?: EmojiLocale

@@ -16,7 +16,7 @@ import {
   FORMAT_TEXT_COMMAND,
 } from 'lexical'
 
-export interface KeyboardShortcut {
+interface KeyboardShortcut {
   matches: (event: KeyboardEvent) => boolean
   run: (editor: LexicalEditor, event: KeyboardEvent) => boolean
 }

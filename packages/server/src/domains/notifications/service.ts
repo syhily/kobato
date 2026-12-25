@@ -138,7 +138,7 @@ export function sendBroadcast(
   )
 }
 
-export interface RecalledMessage {
+interface RecalledMessage {
   id: number
   kind: NotificationKind
   recalledAt: Date
@@ -165,7 +165,7 @@ export function recallMessage(db: Database, id: number): RecalledMessage {
   }
 }
 
-export interface InboxPage {
+interface InboxPage {
   items: NotificationDto[]
   nextCursor: string | null
 }
@@ -230,7 +230,7 @@ function canReplyInThread(root: NotificationRow, viewer: SessionUser): boolean {
   return root.kind === 'broadcast' && root.replyable && root.senderId !== null && viewer.role !== 'admin'
 }
 
-export interface ThreadView {
+interface ThreadView {
   messages: ThreadMessageDto[]
   canReply: boolean
 }

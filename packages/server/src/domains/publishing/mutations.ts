@@ -65,7 +65,7 @@ import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 const log = getLogger('posts.mutations')
 
-export interface PostMetaWriteInput extends ContentMetaWriteFields {
+interface PostMetaWriteInput extends ContentMetaWriteFields {
   visible?: boolean
   pinnedAt?: Date | null
   categoryId?: number | null
@@ -378,7 +378,7 @@ export function loadPostDraftPreview(
   return loadDraftPreviewBySlug(db, postRevisionLifecycle, slug, actor)
 }
 
-export interface PageMetaWriteInput extends ContentMetaWriteFields {
+interface PageMetaWriteInput extends ContentMetaWriteFields {
   showFriends?: boolean
 }
 

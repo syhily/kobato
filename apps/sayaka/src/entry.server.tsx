@@ -15,7 +15,7 @@ import { ServerRouter, isRouteErrorResponse } from 'react-router'
 import { getLogger } from '@/server/logger'
 import { sayakaRequestContext } from '@/server/request-context'
 
-export const streamTimeout = 5_000
+const streamTimeout = 5_000
 
 const log = getLogger('entry.server')
 

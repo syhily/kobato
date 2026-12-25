@@ -17,7 +17,7 @@ export type PageFilterFieldKey = 'status' | 'author'
 
 export type PageStatusFilter = 'all' | 'published' | 'draft' | 'deleted'
 
-export const pagesFilterQuerySchema = z.object({
+const pagesFilterQuerySchema = z.object({
   deletedStatus: z.enum(['all', 'deleted', 'normal']).optional(),
   published: z.boolean().optional(),
   authorId: z.string().trim().optional(),

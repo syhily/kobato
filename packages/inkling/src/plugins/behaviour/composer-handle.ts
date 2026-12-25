@@ -1,7 +1,7 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { createSnapshotStore, type SnapshotListener } from '@kobato/inkling/services/snapshot-store'
 import { type Context, createContext, useContext, useSyncExternalStore } from 'react'
-export type ComposerHandleListener<T> = SnapshotListener<T>
+type ComposerHandleListener<T> = SnapshotListener<T>
 
 export interface ComposerHandle<T> {
   getState: () => T
@@ -9,7 +9,7 @@ export interface ComposerHandle<T> {
   subscribe: (listener: ComposerHandleListener<T>) => () => void
 }
 
-export interface ComposerHandleOptions<T> {
+interface ComposerHandleOptions<T> {
   recordKeys?: readonly (keyof T)[]
 }
 

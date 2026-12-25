@@ -18,7 +18,7 @@ interface AreaDatum {
 const COLOR_AREA = 'var(--chart-1)'
 const MAP_AREA_IDS = new Set(WorldMapTopoJSON.objects.countries.geometries.map((feature) => feature.id))
 
-export interface LocationsMapInnerProps {
+interface LocationsMapInnerProps {
   rows: MetricRow[]
 }
 

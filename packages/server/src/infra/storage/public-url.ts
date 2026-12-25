@@ -31,7 +31,7 @@ function appendVersion(url: string, version: number | undefined): string {
   return `${url}${sep}v=${version}`
 }
 
-export interface ResolveAssetUrlOptions {
+interface ResolveAssetUrlOptions {
   route?: string
   stripPrefix?: string
 }
@@ -60,7 +60,7 @@ export function safeResolveAssetUrl(storagePath: string, updatedAtMs?: number): 
   }
 }
 
-export interface ParseAssetUrlOptions {
+interface ParseAssetUrlOptions {
   siteOrigin?: string
   anyOrigin?: boolean
 }

@@ -3,7 +3,7 @@ import { isStringArray } from '@kobato/warmup/warmup-manifest'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export interface RouteManifestEntry {
+interface RouteManifestEntry {
   module: string
   imports: string[]
 }

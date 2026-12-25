@@ -157,7 +157,7 @@ export function InputSetting({
   )
 }
 
-export interface ListOption {
+interface ListOption {
   value: string
   label: string
 }

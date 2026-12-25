@@ -6,7 +6,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useTheme } from '@kobato/sdk/document/ThemeProvider'
 import { useMemo } from 'react'
 
-export interface InklingHostBridgeProps {
+interface InklingHostBridgeProps {
   children: ReactNode
 }
 

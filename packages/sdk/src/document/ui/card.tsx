@@ -60,7 +60,7 @@ const cardHeaderVariants = cva('@container/card-header grid auto-rows-min items-
   },
 })
 
-export interface CardHeaderProps extends ComponentProps<'div'>, VariantProps<typeof cardHeaderVariants> {}
+interface CardHeaderProps extends ComponentProps<'div'>, VariantProps<typeof cardHeaderVariants> {}
 
 function CardHeader({ className, layout, padding, ...props }: CardHeaderProps) {
   return <div data-slot="card-header" className={cn(cardHeaderVariants({ layout, padding }), className)} {...props} />
@@ -84,7 +84,7 @@ const cardTitleVariants = cva('leading-none font-semibold', {
   },
 })
 
-export interface CardTitleProps extends ComponentProps<'div'>, VariantProps<typeof cardTitleVariants> {}
+interface CardTitleProps extends ComponentProps<'div'>, VariantProps<typeof cardTitleVariants> {}
 
 function CardTitle({ className, size, weight, ...props }: CardTitleProps) {
   return <div data-slot="card-title" className={cn(cardTitleVariants({ size, weight }), className)} {...props} />
@@ -139,7 +139,7 @@ const cardContentVariants = cva('', {
   },
 })
 
-export interface CardContentProps extends ComponentProps<'div'>, VariantProps<typeof cardContentVariants> {}
+interface CardContentProps extends ComponentProps<'div'>, VariantProps<typeof cardContentVariants> {}
 
 function CardContent({ className, layout, align, padding, text, tone, ...props }: CardContentProps) {
   return (
@@ -159,7 +159,7 @@ const cardFooterVariants = cva('flex items-center px-6 [.border-t]:pt-6', {
   },
 })
 
-export interface CardFooterProps extends ComponentProps<'div'>, VariantProps<typeof cardFooterVariants> {}
+interface CardFooterProps extends ComponentProps<'div'>, VariantProps<typeof cardFooterVariants> {}
 
 function CardFooter({ className, wrap, ...props }: CardFooterProps) {
   return <div data-slot="card-footer" className={cn(cardFooterVariants({ wrap }), className)} {...props} />

@@ -1,6 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-export interface LocaleFontStacks {
+interface LocaleFontStacks {
   body: string
   serif: string
   code: string

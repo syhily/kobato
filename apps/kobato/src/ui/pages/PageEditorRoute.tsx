@@ -5,7 +5,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { EditorRouteLoader } from '@/ui/editor-shell/EditorRouteLoader'
 import { PageEditorShell } from '@/ui/pages/PageEditorShell'
 
-export interface PageEditorRouteProps {
+interface PageEditorRouteProps {
   pageId: string
   navigate: NavigateFunction
 }

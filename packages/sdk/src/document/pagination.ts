@@ -1,8 +1,8 @@
 export const DENSE_THRESHOLD = 6
 
-export type PageWindowItem = number | 'ellipsis'
+type PageWindowItem = number | 'ellipsis'
 
-export interface PageWindowOptions {
+interface PageWindowOptions {
   current: number
   total: number
 }

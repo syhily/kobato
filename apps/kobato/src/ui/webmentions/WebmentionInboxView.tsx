@@ -43,7 +43,7 @@ function isStatusFilter(value: unknown): value is StatusFilter {
 }
 
 export type AdminWebmentionsPage = AdminWebmentionsLoadAllOutput
-export type AdminWebmentionsData = InfiniteData<AdminWebmentionsPage, number>
+type AdminWebmentionsData = InfiniteData<AdminWebmentionsPage, number>
 
 export function moderateMentionInPages(
   data: AdminWebmentionsData,

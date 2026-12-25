@@ -7,7 +7,7 @@ import { createAnalyticsQuery, runAnalyticsQuery } from '@kobato/db/duckdb/query
 import { accessEvents } from '@kobato/db/duckdb/schema'
 import { desc, sql } from 'drizzle-orm'
 
-export interface AnalyticsExportRow {
+interface AnalyticsExportRow {
   path: string
   views: number
   visitors: number

@@ -69,12 +69,12 @@ export function createNotificationWithRecipients(
   })
 }
 
-export interface NotificationInboxRow {
+interface NotificationInboxRow {
   message: NotificationRow
   recipient: NotificationRecipientRow
 }
 
-export interface InboxFilters {
+interface InboxFilters {
   kinds?: readonly NotificationKind[]
   unreadOnly?: boolean
   cursorId?: number
@@ -161,7 +161,7 @@ export function findNotificationById(db: Database, id: number): NotificationRow 
   return db.select().from(notification).where(eq(notification.id, id)).limit(1).all()[0] ?? null
 }
 
-export interface RecallNotificationResult {
+interface RecallNotificationResult {
   recalled: boolean
   row: NotificationRow
 }
@@ -179,7 +179,7 @@ export function recallNotification(db: Database, id: number): RecallNotification
 
 export const NOTIFICATION_RETENTION_DAYS = 180
 
-export interface NotificationPruneCounts {
+interface NotificationPruneCounts {
   recipientsPruned: number
   notificationsPruned: number
 }

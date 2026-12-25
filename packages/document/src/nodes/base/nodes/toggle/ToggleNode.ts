@@ -35,7 +35,7 @@ const toggleProperties = [
   { name: 'content', default: '', urlType: 'html', wordCount: true },
 ] as const satisfies readonly DecoratorNodeProperty[]
 
-export const toggleImportSpec = {
+const toggleImportSpec = {
   conversions: [
     {
       tag: 'div',

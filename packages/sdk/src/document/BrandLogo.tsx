@@ -4,7 +4,7 @@ import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
 import { cn } from 'cn'
 
-export interface BrandLogoProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
+interface BrandLogoProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   className?: string
   alt: string
   fill?: boolean

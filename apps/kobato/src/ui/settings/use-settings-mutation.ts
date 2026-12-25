@@ -12,11 +12,11 @@ import { toast } from 'sonner'
 
 import { settingsBootstrapQueryOptions } from '@/ui/settings/shell/settings-cache'
 
-export type SettingsCommitResult<Section extends SettingsSection> =
+type SettingsCommitResult<Section extends SettingsSection> =
   | { ok: true; value: SectionAdminOutput<Section> }
   | { ok: false }
 
-export interface UseSettingsMutationResult {
+interface UseSettingsMutationResult {
   commit: <Section extends SettingsSection>(
     section: Section,
     payload: SettingsSectionPatch<Section>,

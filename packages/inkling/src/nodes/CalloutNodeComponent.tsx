@@ -18,7 +18,7 @@ function getNativeEmoji(emoji: unknown): string | undefined {
   return undefined
 }
 
-export interface CalloutNodeComponentProps {
+interface CalloutNodeComponentProps {
   nodeKey: NodeKey
   calloutEmoji?: string
   backgroundColor?: string

@@ -78,7 +78,7 @@ function convertSearchResultsToListOptions(
   })
 }
 
-export interface SearchCoordinatorSnapshot {
+interface SearchCoordinatorSnapshot {
   isSearching: boolean
   listOptions: ListOptionSection[]
   defaultListOptions: ListOptionSection[]

@@ -6,18 +6,18 @@ import { blobColumns } from '@kobato/db/duckdb/access-events'
 import { analyticsIdentifier } from '@kobato/db/duckdb/query'
 import { sql } from 'drizzle-orm'
 
-export interface EventsDimension {
+interface EventsDimension {
   source: 'events'
   column: string
 }
 
-export interface EnvDimension {
+interface EnvDimension {
   source: 'env'
   select: SQL
   require?: SQL<boolean>
 }
 
-export type MetricDimension = EventsDimension | EnvDimension
+type MetricDimension = EventsDimension | EnvDimension
 
 const env = (column: string) => analyticsIdentifier(`device_env_client.${column}`)
 

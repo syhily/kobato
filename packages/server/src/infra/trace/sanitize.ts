@@ -111,7 +111,7 @@ const SAFE_ERROR_TYPES: ReadonlySet<string> = new Set([
 
 const STABLE_CODE_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,63}$/
 
-export type SanitizedAttribute = readonly [key: string, value: string | number | boolean]
+type SanitizedAttribute = readonly [key: string, value: string | number | boolean]
 
 function sanitizeString(value: string): string {
   let sanitized = ''
@@ -191,7 +191,7 @@ export function sanitizeSpanAttributes(
   return projected
 }
 
-export interface ErrorProjection {
+interface ErrorProjection {
   type: string
   category: string
 }

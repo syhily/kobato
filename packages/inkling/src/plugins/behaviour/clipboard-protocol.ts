@@ -9,7 +9,7 @@ export const PASTE_MARKDOWN_COMMAND = createCommand<{ text: string; allowBr: boo
 
 export const INSERT_MEDIA_COMMAND: LexicalCommand<{ type: string | undefined; file: File }> = createCommand()
 
-export interface ModifierState {
+interface ModifierState {
   current: boolean
 }
 

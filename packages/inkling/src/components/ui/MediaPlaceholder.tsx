@@ -7,7 +7,7 @@ import VideoPlaceholderIcon from '@kobato/inkling/assets/icons/inkling-video-pla
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { cx } from '@kobato/inkling/utils/cx'
 
-export const PLACEHOLDER_ICONS = {
+const PLACEHOLDER_ICONS = {
   image: ImgPlaceholderIcon,
   gallery: GalleryPlaceholderIcon,
   video: VideoPlaceholderIcon,

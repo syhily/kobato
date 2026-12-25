@@ -8,7 +8,7 @@ import { useState } from 'react'
 
 import { type ConfirmState } from '@/ui/design/components/ConfirmDialog'
 
-export interface UseEditorDeleteRestoreArgs {
+interface UseEditorDeleteRestoreArgs {
   entity: { id: string; title: string } | undefined
   entityLabelId: UiMessageId
   listPath: string

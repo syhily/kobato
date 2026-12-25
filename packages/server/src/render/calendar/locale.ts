@@ -1,6 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-export interface LunarCopy {
+interface LunarCopy {
   months: readonly string[]
   days: readonly string[]
   leapPrefix: string
@@ -8,12 +8,12 @@ export interface LunarCopy {
   monthSuffix: string
 }
 
-export interface AuspiciousCopy {
+interface AuspiciousCopy {
   prefix: string
   terms: Readonly<Record<string, string>> | null
 }
 
-export interface CalendarCopy {
+interface CalendarCopy {
   months: readonly string[]
   weekdays: readonly string[]
   lunar: LunarCopy | null
@@ -227,7 +227,7 @@ export function calendarCopyFor(locale: AppLocale): CalendarCopy {
   return COPY_BY_LOCALE[locale]
 }
 
-export interface LunarParts {
+interface LunarParts {
   yearGanZhi: string
   month: number
   day: number

@@ -17,7 +17,7 @@ const log = getLogger('verification-tokens')
 const RESET_TTL_MS = 15 * 60 * 1000
 const SETUP_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
-export interface TokenResult {
+interface TokenResult {
   token: string
   expiresAt: Date
 }
@@ -130,7 +130,7 @@ export async function purgeExpired(db: Database): Promise<number> {
   return purgeExpiredVerifications(db, new Date(Date.now() - 86_400_000))
 }
 
-export const OTP_TTL_MS = 5 * 60 * 1000
+const OTP_TTL_MS = 5 * 60 * 1000
 export const OTP_TTL_MINUTES = OTP_TTL_MS / (60 * 1000)
 
 function generateOtpCode(): string {
@@ -147,7 +147,7 @@ function hashOtp(otpCode: string, salt: string): string {
     .digest('hex')
 }
 
-export interface OtpTokenResult {
+interface OtpTokenResult {
   otpCode: string
   expiresAt: Date
 }

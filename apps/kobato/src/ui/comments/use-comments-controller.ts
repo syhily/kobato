@@ -21,7 +21,7 @@ export interface StatusCounts {
 export type AdminCommentsPage = AdminCommentsLoadAllOutput
 export type AdminCommentsData = InfiniteData<AdminCommentsPage, number>
 
-export interface CommentList {
+interface CommentList {
   rows: AdminCommentWire[]
   total: number
   firstPage: AdminCommentsPage | undefined
@@ -159,7 +159,7 @@ export interface CommentActions extends CommentIntents {
   isResolvingDeletion(comment: AdminCommentWire): boolean
 }
 
-export interface UseCommentsControllerOptions {
+interface UseCommentsControllerOptions {
   list: CommentList
   dispatch: Dispatch<FilterPillsAction<CommentFilterFieldKey>>
   intents: CommentIntents

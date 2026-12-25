@@ -2,7 +2,7 @@ import type { NodeKey } from 'lexical'
 
 import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
 
-export interface CardPickRequest {
+interface CardPickRequest {
   nodeKey: NodeKey
   nodeType: string
   fromInsert?: boolean

@@ -1,4 +1,4 @@
-export interface CookieAttributes {
+interface CookieAttributes {
   maxAge?: number
   expires?: Date
   path?: string

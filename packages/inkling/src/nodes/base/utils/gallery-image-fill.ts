@@ -2,7 +2,7 @@ import type { GalleryImage } from '@kobato/document/types/gallery'
 
 import { getImageFilenameFromSrc } from '@kobato/document/nodes/base/utils/content-image-url'
 
-export interface GalleryImageFillOptions {
+interface GalleryImageFillOptions {
   naturalSize?: { width?: number; height?: number } | null
 }
 

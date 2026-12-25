@@ -16,14 +16,14 @@ import { sanitizeHtml, sanitizeHtmlWithConfig } from '@kobato/document/utils/san
 
 export type SafeUrlKind = 'navigation' | 'media'
 
-export interface UnwrapAllowlistConfig {
+interface UnwrapAllowlistConfig {
   readonly implementation: 'unwrap-allowlist'
   readonly allowedTags: string[]
 }
 
-export type SanitizeToStringConfig = Omit<DOMPurifyConfig, 'RETURN_DOM' | 'RETURN_DOM_FRAGMENT' | 'RETURN_TRUSTED_TYPE'>
+type SanitizeToStringConfig = Omit<DOMPurifyConfig, 'RETURN_DOM' | 'RETURN_DOM_FRAGMENT' | 'RETURN_TRUSTED_TYPE'>
 
-export type CardHtmlConfig = SanitizeToStringConfig | UnwrapAllowlistConfig
+type CardHtmlConfig = SanitizeToStringConfig | UnwrapAllowlistConfig
 
 export const CALLOUT_HTML_CONFIG: UnwrapAllowlistConfig = {
   implementation: 'unwrap-allowlist',

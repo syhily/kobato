@@ -9,7 +9,7 @@ import { Play, Pause } from 'lucide-react'
 import { Equalizer } from '@/ui/music/Equalizer'
 import { useMusicPlayerActions, useMusicPlayerState } from '@/ui/music/player/music-player-context'
 
-export interface AlbumCardProps {
+interface AlbumCardProps {
   music: AdminMusicDto
 }
 

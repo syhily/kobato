@@ -3,7 +3,7 @@ import type { DraggableContainerHandle } from '@kobato/inkling/utils/draggable/D
 
 import { useDragDropHandleState } from '@kobato/inkling/context/composer-handles'
 import { useEffect, useRef, useState } from 'react'
-export interface UseDragDropContainerOptions extends ContainerDragHandlers {
+interface UseDragDropContainerOptions extends ContainerDragHandlers {
   element: HTMLElement | null
   enabled?: boolean
   reRegisterKey?: unknown

@@ -33,7 +33,7 @@ function applyTheme(resolved: Resolved) {
   }
 }
 
-export interface ThemeProviderProps {
+interface ThemeProviderProps {
   children: ReactNode
   initialResolved?: Resolved
 }

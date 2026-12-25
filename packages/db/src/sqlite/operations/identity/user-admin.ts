@@ -8,7 +8,7 @@ import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { and, count, desc, eq, inArray, isNull, max, or, sql } from 'drizzle-orm'
 
-export type AdminUserRoleFilter = 'all' | 'admin' | 'author' | 'visitor' | 'normal'
+type AdminUserRoleFilter = 'all' | 'admin' | 'author' | 'visitor' | 'normal'
 
 export interface AdminUsersListFilters {
   q?: string

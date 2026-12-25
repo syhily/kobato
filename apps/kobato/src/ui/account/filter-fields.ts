@@ -13,22 +13,22 @@ import { DEFAULT_TEXT_OPERATOR } from '@/ui/design/components/filter-bar/text-fi
 import { createFilterUrlCodec } from '@/ui/design/components/filter-bar/url-codec'
 import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
-export type MyCommentFilterFieldKey = 'status' | 'page' | 'text'
+type MyCommentFilterFieldKey = 'status' | 'page' | 'text'
 
-export const myCommentsFilterQuerySchema = z.object({
+const myCommentsFilterQuerySchema = z.object({
   status: z.enum(['pending', 'deleteRequested', 'deleted']).optional(),
   q: z.string().trim().optional(),
   entity: z.string().trim().optional(),
 })
-export type MyCommentsFilterQuery = z.output<typeof myCommentsFilterQuerySchema>
+type MyCommentsFilterQuery = z.output<typeof myCommentsFilterQuerySchema>
 
-export const MY_STATUS_OPTIONS: readonly { value: Exclude<MyCommentsStatus, 'all'>; labelId: UiMessageId }[] = [
+const MY_STATUS_OPTIONS: readonly { value: Exclude<MyCommentsStatus, 'all'>; labelId: UiMessageId }[] = [
   { value: 'pending', labelId: 'admin.my.filter.status.pending' },
   { value: 'deleteRequested', labelId: 'admin.my.filter.status.deleteRequested' },
   { value: 'deleted', labelId: 'admin.my.filter.status.deleted' },
 ]
 
-export const MY_TEXT_FILTER_OPERATORS: readonly { value: string; labelId: UiMessageId }[] = [
+const MY_TEXT_FILTER_OPERATORS: readonly { value: string; labelId: UiMessageId }[] = [
   { value: 'contains', labelId: 'admin.my.filter.contains' },
 ] as const
 

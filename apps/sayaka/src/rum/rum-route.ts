@@ -1,4 +1,4 @@
-export interface RumRouteMatch {
+interface RumRouteMatch {
   id?: string
   pathname: string
   params?: Readonly<Record<string, string | undefined>>

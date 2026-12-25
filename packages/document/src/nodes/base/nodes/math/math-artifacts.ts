@@ -1,10 +1,10 @@
-export interface MathArtifactData {
+interface MathArtifactData {
   tex: string
   mathml: string
   svg: string
 }
 
-export interface MathArtifact {
+interface MathArtifact {
   kind: 'svg' | 'mathml'
   html: string
 }

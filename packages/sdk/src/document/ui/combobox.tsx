@@ -32,7 +32,7 @@ const comboboxTriggerVariants = cva(
   },
 )
 
-export interface ComboboxTriggerProps
+interface ComboboxTriggerProps
   extends ComponentProps<typeof BaseCombobox.Trigger>, VariantProps<typeof comboboxTriggerVariants> {
   size?: 'sm' | 'default'
 }

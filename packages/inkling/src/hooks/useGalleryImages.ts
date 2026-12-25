@@ -6,7 +6,7 @@ import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-export interface GalleryImagesBinding {
+interface GalleryImagesBinding {
   images: GalleryImage[]
   setImages: GalleryImagesMirror['setImages']
   setPreviewImages: GalleryImagesMirror['setPreviewImages']

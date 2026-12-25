@@ -50,7 +50,7 @@ const popoverContentVariants = cva(
   },
 )
 
-export interface PopoverContentProps
+interface PopoverContentProps
   extends ComponentProps<typeof BasePopover.Popup>, VariantProps<typeof popoverContentVariants> {
   align?: 'start' | 'center' | 'end'
   side?: 'top' | 'right' | 'bottom' | 'left'
