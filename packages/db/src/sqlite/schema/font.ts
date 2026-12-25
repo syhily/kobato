@@ -25,4 +25,3 @@ export const font = sqliteTable(
 )
 
 export type FontRow = typeof font.$inferSelect
-export type NewFontRow = typeof font.$inferInsert

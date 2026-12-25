@@ -4,10 +4,8 @@ import z from 'zod'
 export const RUM_INTAKE_PATH = '/api/rum/intake'
 
 export const publicRumStatusInputSchema = z.strictObject({})
-export type PublicRumStatusInput = z.output<typeof publicRumStatusInputSchema>
 
 export const publicRumStatusOutputSchema = z.strictObject({ enabled: z.boolean() })
-export type PublicRumStatusOutput = z.output<typeof publicRumStatusOutputSchema>
 
 export const rumIntakeInputSchema = z.object({
   track: z.string().trim(),
@@ -15,7 +13,6 @@ export const rumIntakeInputSchema = z.object({
   body: z.string().trim(),
   contentType: z.string().trim().nullable(),
 })
-export type RumIntakeInput = z.output<typeof rumIntakeInputSchema>
 
 const rumIntakeAcceptedSchema = z.object({ kind: z.literal('accepted') })
 

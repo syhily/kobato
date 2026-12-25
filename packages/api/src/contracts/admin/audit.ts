@@ -164,4 +164,3 @@ export type AuditLogActorDto = z.output<typeof auditLogActorDto>
 export const auditLogActorsOutput = z.array(auditLogActorDto)
 
 export const auditLogExportOutput = verbatimStringSchema
-export type AuditLogExportOutput = z.output<typeof auditLogExportOutput>

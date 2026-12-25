@@ -41,7 +41,6 @@ export const contentBootstrapInputSchema = z
     scope: z.enum(['public', 'workspace']).default('public'),
   })
   .default({ scope: 'public' })
-export type ContentBootstrapInput = z.input<typeof contentBootstrapInputSchema>
 
 const uiMessageCatalogSchema: z.ZodType<Readonly<Record<string, string>>> = z.record(z.string(), verbatimStringSchema)
 
@@ -145,7 +144,6 @@ export const contentHomeOutputSchema = z.union([
   contentNotModifiedSignalSchema,
   homeListingPageLoaderDataSchema,
 ])
-export type ContentHomeOutput = z.output<typeof contentHomeOutputSchema>
 
 export const contentPostsListInputSchema = z.object({
   scope: z.object({ type: z.enum(['tag', 'category']), slug: z.string().trim() }),
@@ -158,7 +156,6 @@ export const contentPostsListOutputSchema = z.union([
   contentNotModifiedSignalSchema,
   listingPageLoaderDataSchema,
 ])
-export type ContentPostsListOutput = z.output<typeof contentPostsListOutputSchema>
 
 export interface DetailCriticalPayload {
   commentKey: string
@@ -262,7 +259,6 @@ export const contentSearchOutputSchema = z.union([
   contentNotModifiedSignalSchema,
   listingPageLoaderDataSchema,
 ])
-export type ContentSearchOutput = z.output<typeof contentSearchOutputSchema>
 
 export const contentCategoriesListInputSchema = z.object({
   ifNoneMatch: z.string().trim().optional(),
@@ -276,11 +272,9 @@ export const archivesPayloadSchema = z.object({
 })
 
 export const contentCategoriesListOutputSchema = z.union([contentNotModifiedSignalSchema, categoriesListPayloadSchema])
-export type ContentCategoriesListOutput = z.output<typeof contentCategoriesListOutputSchema>
 
 export const contentArchivesInputSchema = z.object({
   ifNoneMatch: z.string().trim().optional(),
 })
 
 export const contentArchivesOutputSchema = z.union([contentNotModifiedSignalSchema, archivesPayloadSchema])
-export type ContentArchivesOutput = z.output<typeof contentArchivesOutputSchema>

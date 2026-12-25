@@ -61,12 +61,10 @@ export type SearchMusicOutput = z.output<typeof searchMusicOutputDto>
 export const addMusicOutputDto = z.object({
   music: adminMusicDto,
 })
-export type AddMusicOutput = z.output<typeof addMusicOutputDto>
 
 export const updateMusicOutputDto = z.object({
   music: adminMusicDto,
 })
-export type UpdateMusicOutput = z.output<typeof updateMusicOutputDto>
 
 export const getMusicOutputDto = z.object({
   music: adminMusicDto,
@@ -79,7 +77,6 @@ export const adminMusicListInput = z.object({
   sortBy: z.enum(['createdAt', 'updatedAt', 'name', 'artist', 'album']).optional(),
   sortOrder: optionalSortOrderSchema,
 })
-export type AdminMusicListInput = z.output<typeof adminMusicListInput>
 
 export const adminMusicSearchInput = z.object({
   source: metingSource.optional(),
@@ -87,13 +84,11 @@ export const adminMusicSearchInput = z.object({
   limit: searchLimitInputSchema,
   offset: offsetInputSchema,
 })
-export type AdminMusicSearchInput = z.output<typeof adminMusicSearchInput>
 
 export const adminMusicAddInput = z.object({
   source: metingSource,
   sourceId: z.string().trim().min(1).max(64),
 })
-export type AdminMusicAddInput = z.output<typeof adminMusicAddInput>
 
 export const adminMusicUpdateInput = z.object({
   id: z.string().trim().min(1),
@@ -105,4 +100,3 @@ export const adminMusicUpdateInput = z.object({
 export type AdminMusicUpdateInput = z.output<typeof adminMusicUpdateInput>
 
 export const adminMusicIdInput = z.object({ id: z.string().trim().min(1) })
-export type AdminMusicIdInput = z.output<typeof adminMusicIdInput>

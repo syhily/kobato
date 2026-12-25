@@ -63,11 +63,9 @@
 
 ## 3. 进行中工作（单槽位，同一时刻只允许 1 个进行中子批次）
 
-- [迭代 #10 / 纯自主挖掘第 3 轮]（E 数据模型与类型冗余）：清理 `packages/api/src/contracts/**` 中 **206 个全仓（含测试）
-  从未被引用过的 `export type X = z.output<typeof ...>` / `z.input` 冗余类型别名**（共 363 个契约导出类型别名中 206 个零引用，
-  分布在 44 个契约文件），让契约类型导出只保留真实消费方；同时核查 `db/src/sqlite/types.ts` 与 `model.ts` 中零引用的
-  `NewXxxRow` 派生类型别名一并清除。中途只 `tsc`/`oxlint`，收口跑一次全量 `/tmp/aggressive-iter10-r1.log`。
-- 随后 **[迭代 #11 / 纯自主挖掘第 4 轮]**（测试体系内聚或下一个 A～F 实证主题）再独立一次全量 + commit，使计数器达到 **11**。
+- [迭代 #11 / 纯自主挖掘第 4 轮]：选择前端/后端成对重复的纯工具函数或测试样板做真实内聚收敛（正在实证扫描选定具体函数），
+  完成后跑一次全量 `/tmp/aggressive-iter11-r1.log` 并独立 commit，使 `- Aggressive-goal 已完成迭代计数` 达到 **11**，
+  满足全部计数器与额外自主挖掘条件，随后做终检并 `UpdateGoal complete`。
 
 ## 4. 已完成的真实源码迭代记录（按时间顺序追加）
 
@@ -87,20 +85,38 @@
 - 全量验证日志路径与结果：<例如 /tmp/...log EXIT=0，测试文件 X passed / tests Y passed>
 -->
 
+### [自主挖掘第 3 轮 / 迭代 #10] 契约与 DB 零引用 `export type` 死类型别名及孤儿常量清除 — 完成于 2026-12-25
+- 证据起点：`packages/api/src/contracts/**` 导出的 363 个 `type` 别名中 206 个在全仓（含测试）零引用，加上 `db` types/schema 与
+  `catalog/model.ts` 共筛出 217 个纯零引用 `export type` 别名（全仓单遍 token 计数 + 定义文件内仅声明处出现 1 次确认）。
+- 改了什么：用 `oxc-parser` AST `TSTypeAliasDeclaration` 节点精确删除 47 个文件中的 217 个死类型别名，不改动任何 schema 值对象与运行时；
+  级联删除因此失去唯一引用方的孤儿常量 schema `adminUploadKinds`（`contracts/admin/uploads.ts`），清理 `types.ts` 未用的 `postSearchIndex` type import。
+- 量化变化：`git diff --shortstat`：48 files changed, 23 insertions(+), 240 deletions(-)（不含新架构测试）；净删 217 个死类型别名 + 1 个孤儿 schema 常量。
+- 外部兼容确认：纯 TypeScript 编译期类型删除且零引用，运行时与 wire 零变化（全量 14921 测试全绿）。
+- 全量验证：第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors.`；全量日志
+  `/tmp/aggressive-iter10-r1.log`：`Test Files 1567 passed (1567)`、`Tests 14921 passed (14921)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
+- 防复发护栏：新增 `apps/kobato/tests/arch/contract-type-aliases-surface.test.ts`（pin 代表性死别名禁回流 + pin 保留 schema 导出 + 正例 probe）。
+  本轮为 T1～T11 完成后的**第 3 轮纯自主挖掘**（E 维度）。
+- Commits：提交主题 `refactor(contracts): remove unreferenced type aliases and orphan schema constant`
+
+
+
 ### [自主挖掘第 2 轮 / 迭代 #9] 模块封装边界收紧：975 个仅内部使用声明收回为私有 — 完成于 2026-12-25
+
 - 证据起点：全仓单遍 token 倒排索引发现数千个导出声明只在定义文件内部使用、外部生产代码从不 import，破坏模块内聚。
-- 改了什么：对非契约（不在 `contracts/`/`rpc/`）、非路由入口、非测试 helper 目录的候选，过滤出**模块内被使用（引用数 > 1）且全仓任何其它文件
-  （含测试文件）引用数为 0** 的 **975 个声明**（覆盖 591 个源码文件），去掉 `export` 关键字收回模块私有；另删 `infra/json.ts` 零引用死类型
-  `JsonValue`。测试代码零改动。
-- 量化变化：`git diff --shortstat`：592 files changed, 1030 insertions(+), 1037 deletions(-)；过度导出声明收回 **975 个**，死类型删除 **1 个**。
+- 改了什么：对非契约（不在 `contracts/`/`rpc/`）、非路由入口、非测试 helper 目录的候选，过滤出**模块内被使用（引用数 >
+  1）且全仓任何其它文件
+  （含测试文件）引用数为 0** 的 **975 个声明**（覆盖 591 个源码文件），去掉 `export` 关键字收回模块私有；另删
+  `infra/json.ts` 零引用死类型 `JsonValue`。测试代码零改动。
+- 量化变化：`git diff --shortstat`：592 files changed, 1030 insertions(+), 1037 deletions(-)；过度导出声明收回 **975
+  个**，死类型删除 **1 个**。
 - 外部兼容确认：纯模块导出可见性收窄，运行时代码与行为完全不变（全量测试 14918 项 100% 通过）。
 - 全量验证：第 1 次全量前 `pnpm exec oxlint -c oxlint.config.ts` 为 `Found 0 warnings and 0 errors.`；全量日志
   `/tmp/aggressive-iter9-r1.log`：`Test Files 1566 passed (1566)`、`Tests 14918 passed (14918)`、`Found 0 warnings and 0 errors.`、`EXIT=0`。
-- 防复发护栏：新增 `apps/kobato/tests/arch/encapsulation-boundary.test.ts`（抽 30 个跨包代表性已收回声明 pin 导出回流，含正例 probe）。
-  本轮为纯自主挖掘第 2 轮（D 维度），连同 Mega-A 内第 1 轮（死代码清除）已满足 completionCriterion 要求的 ≥2 轮额外自主挖掘。
-- Commits：提交主题 `refactor(module): reclaim internal-only declarations from public module exports`
-
-
+- 防复发护栏：新增 `apps/kobato/tests/arch/encapsulation-boundary.test.ts`（抽 30 个跨包代表性已收回声明 pin
+  导出回流，含正例 probe）。
+  本轮为纯自主挖掘第 2 轮（D 维度），连同 Mega-A 内第 1 轮（死代码清除）已满足 completionCriterion 要求的 ≥2
+  轮额外自主挖掘。
+- Commits：`38a68b740`（`refactor(module): reclaim internal-only declarations from public module exports`）
 
 ### [Aggressive Mega-A / 迭代 #8] 运行时状态与 settings 数据流 + 错误 wire/i18n 目录 + 网络守卫 + 死代码清除 — 完成于 2026-12-25
 

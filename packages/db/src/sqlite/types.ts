@@ -1,7 +1,7 @@
 import type { backup } from '@kobato/db/sqlite/schema/backup'
 import type { comment } from '@kobato/db/sqlite/schema/comment'
 import type { auditLog, setting, slugRegistry } from '@kobato/db/sqlite/schema/config'
-import type { content, postSearchIndex } from '@kobato/db/sqlite/schema/content'
+import type { content } from '@kobato/db/sqlite/schema/content'
 import type { font } from '@kobato/db/sqlite/schema/font'
 import type { friend } from '@kobato/db/sqlite/schema/friend'
 import type { image, music } from '@kobato/db/sqlite/schema/media'
@@ -21,10 +21,8 @@ import type { webmention, webmentionInbox, webmentionOutbox } from '@kobato/db/s
 export type NewPasskeyCredential = typeof passkeyCredential.$inferInsert
 export type NewMetric = typeof metric.$inferInsert
 export type NewUser = typeof user.$inferInsert
-export type NewLike = typeof like.$inferInsert
 export type NewComment = typeof comment.$inferInsert
 export type NewVerification = typeof verification.$inferInsert
-export type NewSetting = typeof setting.$inferInsert
 export type NewFriend = typeof friend.$inferInsert
 export type NewCategory = typeof category.$inferInsert
 export type NewTag = typeof tag.$inferInsert
@@ -32,15 +30,10 @@ export type NewImage = typeof image.$inferInsert
 export type NewMusic = typeof music.$inferInsert
 export type NewPageMeta = typeof page.$inferInsert
 export type NewPostMeta = typeof post.$inferInsert
-export type NewContent = typeof content.$inferInsert
 export type NewBackup = typeof backup.$inferInsert
 export type NewNewsletterSubscriber = typeof newsletterSubscriber.$inferInsert
-export type NewNotification = typeof notification.$inferInsert
 export type NewNotificationRecipient = typeof notificationRecipient.$inferInsert
 export type NewWebmention = typeof webmention.$inferInsert
-export type NewWebmentionOutbox = typeof webmentionOutbox.$inferInsert
-export type NewWebmentionInbox = typeof webmentionInbox.$inferInsert
-export type NewSession = typeof session.$inferInsert
 export type NewOneTimeToken = typeof oneTimeToken.$inferInsert
 export type NewAuditLog = typeof auditLog.$inferInsert
 export type NewFont = typeof font.$inferInsert
@@ -68,9 +61,7 @@ export type WebmentionRow = typeof webmention.$inferSelect
 export type WebmentionOutboxRow = typeof webmentionOutbox.$inferSelect
 export type WebmentionInboxRow = typeof webmentionInbox.$inferSelect
 export type SessionRow = typeof session.$inferSelect
-export type OneTimeTokenRow = typeof oneTimeToken.$inferSelect
 export type AuditLogRow = typeof auditLog.$inferSelect
 export type FontRow = typeof font.$inferSelect
 export type SlugRegistryRow = typeof slugRegistry.$inferSelect
-export type PostSearchIndexRow = typeof postSearchIndex.$inferSelect
 export type StorageMigrationRow = typeof storageMigration.$inferSelect

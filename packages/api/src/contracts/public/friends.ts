@@ -30,6 +30,5 @@ export const applyFriendSchema = z
       ctx.addIssue({ code: 'custom', message: HONEYPOT_INVALID_MESSAGE, path: ['contact'] })
     }
   })
-export type ApplyFriendInput = z.input<typeof applyFriendSchema>
 
 export const friendsApplyOutputSchema = okDto

@@ -61,7 +61,6 @@ export const adminStorageStatsOutputDto = z.object({
   branding: z.number(),
   backups: z.number(),
 })
-export type AdminStorageStatsOutput = z.output<typeof adminStorageStatsOutputDto>
 
 const adminStorageS3TargetConfigInput = z
   .object({
@@ -81,10 +80,8 @@ const adminStorageS3TargetConfigInput = z
       ctx.addIssue({ code: 'custom', path: ['urlTemplate'], message: STORAGE_URL_TEMPLATE_MESSAGE })
     }
   })
-export type AdminStorageS3TargetConfigInput = z.output<typeof adminStorageS3TargetConfigInput>
 
 export const adminStorageStartMigrationInput = z.discriminatedUnion('target', [
   z.object({ target: z.literal('local') }),
   z.object({ target: z.literal('s3'), config: adminStorageS3TargetConfigInput }),
 ])
-export type AdminStorageStartMigrationInput = z.output<typeof adminStorageStartMigrationInput>

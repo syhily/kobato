@@ -59,7 +59,6 @@ export const slugRegistry = sqliteTable(
 )
 
 export type SlugRegistryRow = typeof slugRegistry.$inferSelect
-export type NewSlugRegistry = typeof slugRegistry.$inferInsert
 
 export type AuditLogRow = typeof auditLog.$inferSelect
 export type NewAuditLog = typeof auditLog.$inferInsert

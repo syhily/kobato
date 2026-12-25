@@ -24,34 +24,25 @@ export type AdminFontDto = z.output<typeof adminFontDto>
 export const listFontsOutputDto = z.object({
   fonts: z.array(adminFontDto),
 })
-export type ListFontsOutput = z.output<typeof listFontsOutputDto>
 
 export const setFontSlotInputDto = z.object({
   slot: fontSlot,
   fontIds: z.array(z.uuid()).max(8),
 })
-export type SetFontSlotInput = z.output<typeof setFontSlotInputDto>
 
 export const adminFontsListInput = z.object({}).optional()
-export type AdminFontsListInput = z.output<typeof adminFontsListInput>
 
 export const adminFontDeleteInput = z.object({ fontId: z.uuid() })
-export type AdminFontDeleteInput = z.output<typeof adminFontDeleteInput>
 
 export const adminFontDeleteOutputDto = z.object({ font: adminFontDto })
-export type AdminFontDeleteOutput = z.output<typeof adminFontDeleteOutputDto>
 
 export const adminFontSetSlotOutputDto = z.object({}).optional()
-export type AdminFontSetSlotOutput = z.output<typeof adminFontSetSlotOutputDto>
 
 export const adminFontUploadInput = z.object({ uploadId: z.uuid() })
-export type AdminFontUploadInput = z.output<typeof adminFontUploadInput>
 
 export const adminFontUploadOutputDto = z.object({ font: adminFontDto })
-export type AdminFontUploadOutput = z.output<typeof adminFontUploadOutputDto>
 
 export const adminCanvasFontUploadInput = z.object({ uploadId: z.uuid() })
-export type AdminCanvasFontUploadInput = z.output<typeof adminCanvasFontUploadInput>
 
 export const adminCanvasFontUploadOutputDto = z.object({
   slot: z.enum(['og', 'calendar']),

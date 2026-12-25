@@ -55,10 +55,8 @@ export type AdminCommentWire = z.output<typeof adminCommentDto>
 export type AdminPendingKind = 'all' | 'approval' | 'deletion'
 
 export const adminCommentIdInput = z.object({ commentId: z.string().trim() })
-export type AdminCommentIdInput = z.output<typeof adminCommentIdInput>
 
 export const adminCommentEditInput = z.object({ commentId: z.string().trim(), body: commentBodySchema })
-export type AdminCommentEditInput = z.output<typeof adminCommentEditInput>
 
 export const ADMIN_COMMENT_STATUSES = ['all', 'pending', 'approved', 'deleteRequested'] as const
 export type AdminCommentStatus = (typeof ADMIN_COMMENT_STATUSES)[number]
@@ -77,7 +75,6 @@ export const adminCommentsLoadAllInput = z.object({
   createdAfter: z.iso.datetime().optional(),
   createdBefore: z.iso.datetime().optional(),
 })
-export type AdminCommentsLoadAllInput = z.output<typeof adminCommentsLoadAllInput>
 
 export const adminCommentsLoadAllOutputDto = z.object({
   comments: z.array(adminCommentDto),
@@ -98,35 +95,28 @@ export const adminCommentFilterAutocompleteInput = z.object({
   ids: z.string().trim().max(400).optional(),
   key: z.string().trim().max(2048).optional(),
 })
-export type AdminCommentFilterAutocompleteInput = z.output<typeof adminCommentFilterAutocompleteInput>
 
 export const adminCommentSearchPagesOutputDto = z.object({
   pages: z.array(z.object({ key: z.string().trim(), title: z.string().trim().nullable() })),
 })
-export type AdminCommentSearchPagesOutput = z.output<typeof adminCommentSearchPagesOutputDto>
 
 export const adminCommentSearchAuthorsOutputDto = z.object({
   authors: z.array(z.object({ id: z.string().trim(), name: z.string().trim() })),
 })
-export type AdminCommentSearchAuthorsOutput = z.output<typeof adminCommentSearchAuthorsOutputDto>
 
 export const adminCommentApproveDeletionInput = z.object({ commentId: z.string().trim(), approve: z.boolean() })
-export type AdminCommentApproveDeletionInput = z.output<typeof adminCommentApproveDeletionInput>
 
 export const adminCommentApproveDeletionOutputDto = z.object({ success: z.boolean() })
-export type AdminCommentApproveDeletionOutput = z.output<typeof adminCommentApproveDeletionOutputDto>
 
 export const adminCommentsPendingDashboardInput = z.object({
   kind: z.enum(['all', 'approval', 'deletion']).default('all'),
   offset: offsetInputSchema,
   limit: limitInputSchema,
 })
-export type AdminCommentsPendingDashboardInput = z.output<typeof adminCommentsPendingDashboardInput>
 
 export const adminAvatarMirrorProbeOutputDto = z.object({
   results: z.array(z.object({ url: z.string().trim(), reachable: z.boolean(), latencyMs: z.number() })),
 })
-export type AdminAvatarMirrorProbeOutput = z.output<typeof adminAvatarMirrorProbeOutputDto>
 
 export const adminCommentsPendingCountOutputSchema = z.object({
   all: z.int().nonnegative(),

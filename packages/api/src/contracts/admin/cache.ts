@@ -47,7 +47,5 @@ export const clearCacheResultDto = z.object({
 export type ClearCacheResultDto = z.output<typeof clearCacheResultDto>
 
 export const adminCacheGetStatsInput = z.object({})
-export type AdminCacheGetStatsInput = z.output<typeof adminCacheGetStatsInput>
 
 export const adminCacheClearInput = z.object({ target: z.union([z.enum(CACHE_BUCKET_IDS), z.literal('all')]) })
-export type AdminCacheClearInput = z.output<typeof adminCacheClearInput>

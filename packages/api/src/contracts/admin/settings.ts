@@ -33,7 +33,6 @@ export const adminSettingsUpdateInput = z.object({
   section: z.enum(SETTINGS_SECTIONS),
   payload: settingsSectionPayloadSchema,
 })
-export type AdminSettingsUpdateInput = z.output<typeof adminSettingsUpdateInput>
 
 const sectionWarningsSchema = z.array(z.string().trim())
 

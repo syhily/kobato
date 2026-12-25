@@ -52,12 +52,9 @@ const commentItemDto = commentBaseDto.extend({
 export type CommentItemWire = z.output<typeof commentItemDto>
 
 export const ownCommentMutationDto = z.object({ comment: commentItemDto })
-export type OwnCommentMutationOutput = z.output<typeof ownCommentMutationDto>
 
 export const commentUpdateOwnInputSchema = z.object({ commentId: z.string().trim(), body: commentBodySchema })
-export type CommentUpdateOwnInput = z.input<typeof commentUpdateOwnInputSchema>
 export const commentIdInputSchema = z.object({ commentId: z.string().trim() })
-export type CommentIdInput = z.output<typeof commentIdInputSchema>
 
 export const commentReplySchema = z
   .object({
@@ -90,9 +87,7 @@ export const replyCommentOutputSchema = z.object({ comment: commentItemDto })
 export const commentGetRawOutputSchema = z.object({ body: commentBodySchema })
 
 export const commentPreviewInputSchema = z.object({ body: commentBodySchema })
-export type CommentPreviewInput = z.input<typeof commentPreviewInputSchema>
 export const commentPreviewOutputSchema = z.object({ content: z.string().trim() })
-export type CommentPreviewOutput = z.output<typeof commentPreviewOutputSchema>
 
 export const commentRevokeTokenInputSchema = z.object({ rid: z.string().trim() })
 export const commentRevokeTokenOutputSchema = successDto
@@ -171,18 +166,10 @@ export interface CommentReq {
 
 export type CommentReplyInput = z.input<typeof commentReplySchema>
 
-export type CommentRidInput = z.output<typeof commentRidSchema>
-
-export type CommentEditInput = z.output<typeof commentEditInputSchema>
-
 export type LoadCommentsInput = z.input<typeof commentListInputSchema>
 
 export type ReplyCommentOutput = z.output<typeof replyCommentOutputSchema>
 
 export type LoadCommentsOutput = z.output<typeof commentListOutputSchema>
 
-export type CommentRawOutput = z.output<typeof commentGetRawOutputSchema>
-
 export type MyCommentsOutput = z.output<typeof myCommentsOutputSchema>
-
-export type RevokeCommentTokenOutput = z.output<typeof commentRevokeTokenOutputSchema>

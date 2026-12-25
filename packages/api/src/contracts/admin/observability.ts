@@ -60,5 +60,4 @@ export const observabilityStatusOutputSchema = z.strictObject({
 export type ObservabilityProvisionSummary = z.output<typeof observabilityProvisionSummarySchema>
 export type ObservabilityProvisionOutcome = z.output<typeof observabilityProvisionOutcomeSchema>
 export type ObservabilityTestConnectionOutput = z.output<typeof observabilityTestConnectionOutputSchema>
-export type ObservabilityProvisionOutput = z.output<typeof observabilityProvisionOutputSchema>
 export type ObservabilityStatusOutput = z.output<typeof observabilityStatusOutputSchema>

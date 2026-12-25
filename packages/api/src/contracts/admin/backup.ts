@@ -1,8 +1,6 @@
 import { binaryOutput } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
-export type UploadRestoreResponse = { accepted: true } | { encrypted: true; token: string }
-
 const restoreProgressStageDto = z.enum([
   'decrypting',
   'extracting',
@@ -12,7 +10,6 @@ const restoreProgressStageDto = z.enum([
   'failed',
   'idle',
 ])
-export type RestoreProgressStage = z.output<typeof restoreProgressStageDto>
 
 export const restoreProgressDto = z.object({
   stage: restoreProgressStageDto,
@@ -27,7 +24,6 @@ export const restoreJobStatusDto = z.object({
   error: z.string().trim().optional(),
   configApplied: z.boolean().optional(),
 })
-export type RestoreJobStatusDto = z.output<typeof restoreJobStatusDto>
 
 const backupFileDto = z.object({
   key: z.string().trim(),
@@ -39,18 +35,15 @@ const backupFileDto = z.object({
 export type BackupFileDto = z.output<typeof backupFileDto>
 
 export const adminBackupStatusOutputDto = z.object({ primaryDriver: z.enum(['s3', 'local']) })
-export type AdminBackupStatusOutput = z.output<typeof adminBackupStatusOutputDto>
 
 export const adminBackupListInput = z
   .object({ limit: z.number().optional(), continuationToken: z.string().trim().optional() })
   .optional()
-export type AdminBackupListInput = z.output<typeof adminBackupListInput>
 
 export const adminBackupListOutputDto = z.object({
   files: z.array(backupFileDto),
   nextContinuationToken: z.string().trim().optional(),
 })
-export type AdminBackupListOutput = z.output<typeof adminBackupListOutputDto>
 
 export const adminBackupCreateInput = z
   .object({
@@ -58,40 +51,32 @@ export const adminBackupCreateInput = z
     password: z.string().min(8, 'admin.settings.backup.error.encryptionPasswordTooShort').max(512).optional(),
   })
   .optional()
-export type AdminBackupCreateInput = z.output<typeof adminBackupCreateInput>
 
 export const adminBackupCreateOutputDto = z.object({
   fileName: z.string().trim(),
   size: z.number(),
   timestamp: z.string().trim(),
 })
-export type AdminBackupCreateOutput = z.output<typeof adminBackupCreateOutputDto>
 
 export const adminBackupDeleteInput = z.object({ key: z.string().trim() })
-export type AdminBackupDeleteInput = z.output<typeof adminBackupDeleteInput>
 
 export const adminBackupRestoreInput = z.object({
   key: z.string().trim(),
   // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a passphrase keeps its exact bytes
   password: z.string().max(512).optional(),
 })
-export type AdminBackupRestoreInput = z.output<typeof adminBackupRestoreInput>
 
 export const adminBackupRestoreOutputDto = z.union([
   z.object({ accepted: z.boolean() }),
   z.object({ passwordRequired: z.boolean() }),
 ])
-export type AdminBackupRestoreOutput = z.output<typeof adminBackupRestoreOutputDto>
 
 // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a passphrase keeps its exact bytes
 export const adminBackupUploadRestoreDecryptInput = z.object({ token: z.string().trim(), password: z.string() })
-export type AdminBackupUploadRestoreDecryptInput = z.output<typeof adminBackupUploadRestoreDecryptInput>
 
 export const adminBackupUploadRestoreDecryptOutputDto = z.object({ accepted: z.boolean() })
-export type AdminBackupUploadRestoreDecryptOutput = z.output<typeof adminBackupUploadRestoreDecryptOutputDto>
 
 export const adminBackupUploadRestoreInput = z.object({ uploadId: z.uuid() })
-export type AdminBackupUploadRestoreInput = z.output<typeof adminBackupUploadRestoreInput>
 
 export const adminBackupUploadRestoreOutputDto = z.union([
   z.strictObject({ accepted: z.literal(true) }),
@@ -100,7 +85,5 @@ export const adminBackupUploadRestoreOutputDto = z.union([
 export type AdminBackupUploadRestoreOutput = z.output<typeof adminBackupUploadRestoreOutputDto>
 
 export const adminBackupDownloadInput = z.object({ key: z.string().trim() })
-export type AdminBackupDownloadInput = z.output<typeof adminBackupDownloadInput>
 
 export const adminBackupDownloadOutput = binaryOutput
-export type AdminBackupDownloadOutput = z.output<typeof adminBackupDownloadOutput>

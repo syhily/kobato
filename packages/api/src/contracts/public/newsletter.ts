@@ -18,17 +18,14 @@ export const newsletterSubscribeSchema = z
       ctx.addIssue({ code: 'custom', message: HONEYPOT_INVALID_MESSAGE, path: ['subtitle'] })
     }
   })
-export type NewsletterSubscribeInput = z.input<typeof newsletterSubscribeSchema>
 
 export const newsletterConfirmSchema = z.object({
   token: z.string().trim().min(1).max(128),
 })
-export type NewsletterConfirmInput = z.output<typeof newsletterConfirmSchema>
 
 export const newsletterUnsubscribeSchema = z.object({
   id: z.string().trim().regex(/^\d+$/, { error: newsletterValidationMessages.invalidId }),
   sig: z.string().trim().min(1).max(128),
 })
-export type NewsletterUnsubscribeInput = z.output<typeof newsletterUnsubscribeSchema>
 
 export const newsletterOkOutputSchema = okDto

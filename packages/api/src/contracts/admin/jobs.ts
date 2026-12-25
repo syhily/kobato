@@ -162,7 +162,6 @@ const taskLiveStateDto = z.object({
   nextRunAt: nullableIsoDateTime,
   running: z.boolean(),
 })
-export type TaskLiveStateDto = z.output<typeof taskLiveStateDto>
 
 const queueTaskStatsDto = z.object({
   depth: z.int(),

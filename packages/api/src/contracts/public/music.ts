@@ -18,7 +18,5 @@ export const musicGetInputSchema = z.object({
     .trim()
     .regex(/^[a-z0-9]{16}$/, 'music.error.invalidPlayerId'),
 })
-export type MusicGetInput = z.input<typeof musicGetInputSchema>
 
 export const musicGetOutputSchema = z.object({ music: publicMusicMetaDto })
-export type MusicGetOutput = z.output<typeof musicGetOutputSchema>

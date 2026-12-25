@@ -9,7 +9,6 @@ export const WEBMENTION_STATUSES = ['pending', 'approved', 'rejected', 'hidden']
 export type WebmentionStatus = (typeof WEBMENTION_STATUSES)[number]
 
 export const WEBMENTION_VERIFY_STATUSES = ['verified', 'failed'] as const
-export type WebmentionVerifyStatus = (typeof WEBMENTION_VERIFY_STATUSES)[number]
 
 export const WEBMENTION_OUTBOX_STATUSES = ['pending', 'sent', 'no-endpoint', 'failed'] as const
 export type WebmentionOutboxStatus = (typeof WEBMENTION_OUTBOX_STATUSES)[number]
@@ -77,17 +76,14 @@ export const adminWebmentionListSchema = z.object({
   limit: z.number().min(1).max(100),
   status: z.enum(['all', ...WEBMENTION_STATUSES]).optional(),
 })
-export type AdminWebmentionListInput = z.output<typeof adminWebmentionListSchema>
 
 export const adminWebmentionOutboxListSchema = z.object({
   offset: z.number().min(0),
   limit: z.number().min(1).max(100),
   status: z.enum(['all', ...WEBMENTION_OUTBOX_STATUSES]).optional(),
 })
-export type AdminWebmentionOutboxListInput = z.output<typeof adminWebmentionOutboxListSchema>
 
 export const adminWebmentionIdInput = z.object({ id: z.string().trim() })
-export type AdminWebmentionIdInput = z.output<typeof adminWebmentionIdInput>
 
 export const adminWebmentionsLoadAllOutputDto = z.object({
   mentions: z.array(adminWebmentionDto),
@@ -103,6 +99,5 @@ export const adminWebmentionOutboxOutputDto = z.object({
   hasMore: z.boolean(),
   statusCounts: webmentionOutboxStatusCountsSchema,
 })
-export type AdminWebmentionOutboxOutput = z.output<typeof adminWebmentionOutboxOutputDto>
 
 export const adminWebmentionsPendingCountOutputSchema = z.int().nonnegative()

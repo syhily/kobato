@@ -44,13 +44,10 @@ export const adminImagesListInput = z.object({
 export type AdminImagesListInput = z.output<typeof adminImagesListInput>
 
 export const adminImageIdInput = z.object({ id: z.string().trim().min(1) })
-export type AdminImageIdInput = z.output<typeof adminImageIdInput>
 
 export const adminImageNoteInput = z.object({ id: z.string().trim().min(1), note: z.string().trim().nullish() })
-export type AdminImageNoteInput = z.output<typeof adminImageNoteInput>
 
 export const adminImageUploadInput = z.object({ uploadId: z.uuid() })
-export type AdminImageUploadInput = z.output<typeof adminImageUploadInput>
 
 const adminImageDto = z.object({
   id: idString,
@@ -78,4 +75,3 @@ export const listImagesOutputDto = z.object({
 export type ListImagesOutput = z.output<typeof listImagesOutputDto>
 
 export const adminImageMutationOutputDto = z.object({ image: adminImageDto })
-export type AdminImageMutationOutput = z.output<typeof adminImageMutationOutputDto>

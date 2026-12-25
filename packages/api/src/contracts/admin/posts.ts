@@ -12,7 +12,6 @@ import { slugShapeSchema } from '@kobato/api/floor/utils/slug'
 import z from 'zod'
 
 export const adminPostIdInput = z.object({ id: z.string().trim().min(1) })
-export type AdminPostIdInput = z.output<typeof adminPostIdInput>
 
 export const listPostsSchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -27,7 +26,6 @@ export const listPostsSchema = z.object({
   sortOrder: defaultSortOrderSchema,
   authorId: z.coerce.number().int().optional(),
 })
-export type ListPostsInput = z.output<typeof listPostsSchema>
 
 export const upsertPostMetaSchema = z.object({
   ...upsertMetaBaseSchema.shape,
@@ -52,7 +50,6 @@ export const adminPostDto = z.object({
 export type AdminPostDto = z.output<typeof adminPostDto>
 
 export const adminPostUnpublishOutputDto = z.object({ post: adminPostDto })
-export type AdminPostUnpublishOutput = z.output<typeof adminPostUnpublishOutputDto>
 
 export const adminPostUpsertMetaOutputDto = z.object({ post: adminPostDto })
 export type AdminPostUpsertMetaOutput = z.output<typeof adminPostUpsertMetaOutputDto>
@@ -69,12 +66,10 @@ export const listPostsOutputDto = z.object({
   total: z.int().nonnegative(),
   hasMore: z.boolean(),
 })
-export type ListPostsOutput = z.output<typeof listPostsOutputDto>
 
 export const listPostRevisionsOutputDto = z.object({
   revisions: z.array(adminRevisionDto),
 })
-export type ListPostRevisionsOutput = z.output<typeof listPostRevisionsOutputDto>
 
 const draftSummaryDto = z.object({
   id: z.string().trim(),
@@ -89,4 +84,3 @@ export const adminPostsMySummaryOutputSchema = z.object({
   recentDrafts: z.array(draftSummaryDto),
   recentPublished: z.array(draftSummaryDto),
 })
-export type AdminPostsMySummaryOutput = z.output<typeof adminPostsMySummaryOutputSchema>

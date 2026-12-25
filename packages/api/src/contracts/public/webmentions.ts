@@ -19,7 +19,6 @@ export type PublicWebmentionWire = z.output<typeof publicWebmentionDto>
 export const webmentionPublicListSchema = z.object({ page_key: z.string().trim() })
 
 export const webmentionPublicListOutputSchema = z.object({ webmentions: z.array(publicWebmentionDto) })
-export type WebmentionPublicListOutput = z.output<typeof webmentionPublicListOutputSchema>
 
 export const webmentionReceiveInputSchema = z.object({
   source: z.string().trim(),

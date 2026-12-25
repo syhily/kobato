@@ -4,7 +4,6 @@ import { limitInputSchema, offsetInputSchema, optionalSafeBoolean } from '@kobat
 import z from 'zod'
 
 export const adminPageIdInput = z.object({ id: z.string().trim().min(1) })
-export type AdminPageIdInput = z.output<typeof adminPageIdInput>
 
 export const listPagesSchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -14,7 +13,6 @@ export const listPagesSchema = z.object({
   offset: offsetInputSchema,
   limit: limitInputSchema,
 })
-export type ListPagesInput = z.output<typeof listPagesSchema>
 
 export const upsertPageMetaSchema = z.object({
   ...upsertMetaBaseSchema.shape,
@@ -29,7 +27,6 @@ export const adminPageDto = z.object({
 export type AdminPageDto = z.output<typeof adminPageDto>
 
 export const adminPageUnpublishOutputDto = z.object({ page: adminPageDto })
-export type AdminPageUnpublishOutput = z.output<typeof adminPageUnpublishOutputDto>
 
 export const adminPageUpsertMetaOutputDto = z.object({ page: adminPageDto })
 export type AdminPageUpsertMetaOutput = z.output<typeof adminPageUpsertMetaOutputDto>
@@ -46,9 +43,7 @@ export const listPagesOutputDto = z.object({
   total: z.int().nonnegative(),
   hasMore: z.boolean(),
 })
-export type ListPagesOutput = z.output<typeof listPagesOutputDto>
 
 export const listPageRevisionsOutputDto = z.object({
   revisions: z.array(adminRevisionDto),
 })
-export type ListPageRevisionsOutput = z.output<typeof listPageRevisionsOutputDto>

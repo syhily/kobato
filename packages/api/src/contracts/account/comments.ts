@@ -23,7 +23,6 @@ export const commentLoadMineInputSchema = z.object({
   q: z.string().trim().max(200).optional(),
   entity: z.string().trim().max(2048).optional(),
 })
-export type CommentLoadMineInput = z.input<typeof commentLoadMineInputSchema>
 
 export const commentLoadMineOutputSchema = z.object({
   items: z.array(myCommentItemDto),
@@ -44,7 +43,6 @@ export const commentsMyCountsOutputSchema = z.object({
   deleteRequested: z.int().nonnegative(),
   deleted: z.int().nonnegative(),
 })
-export type CommentsMyCountsOutput = z.output<typeof commentsMyCountsOutputSchema>
 
 export const commentsResolveEntityInputSchema = z.object({
   entity: z.string().trim().min(1).max(2048),
@@ -52,4 +50,3 @@ export const commentsResolveEntityInputSchema = z.object({
 export const commentsResolveEntityOutputSchema = z
   .object({ value: z.string().trim(), label: z.string().trim() })
   .nullable()
-export type CommentsResolveEntityOutput = z.output<typeof commentsResolveEntityOutputSchema>

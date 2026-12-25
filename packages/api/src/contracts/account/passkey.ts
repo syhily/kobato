@@ -4,7 +4,6 @@ import z from 'zod'
 export const passkeyAuthBeginInputSchema = z.object({
   email: z.email().optional(),
 })
-export type PasskeyAuthBeginInput = z.input<typeof passkeyAuthBeginInputSchema>
 
 const userVerificationSchema = z.enum(['discouraged', 'preferred', 'required'])
 const authenticatorAttachmentSchema = z.enum(['cross-platform', 'platform'])
@@ -58,16 +57,12 @@ export const accountPasskeyListOutputSchema = z.object({
     }),
   ),
 })
-export type AccountPasskeyListOutput = z.output<typeof accountPasskeyListOutputSchema>
 
 export const accountPasskeyRegisterBeginInput = z.object({ deviceName: z.string().trim().max(100).optional() })
-export type AccountPasskeyRegisterBeginInput = z.output<typeof accountPasskeyRegisterBeginInput>
 
 export const accountPasskeyRegisterBeginOutputSchema = z.object({ options: passkeyCreationOptionsSchema })
-export type AccountPasskeyRegisterBeginOutput = z.output<typeof accountPasskeyRegisterBeginOutputSchema>
 
 export const passkeyAuthBeginOutputSchema = z.object({ options: passkeyRequestOptionsSchema })
-export type PasskeyAuthBeginOutput = z.output<typeof passkeyAuthBeginOutputSchema>
 
 const clientExtensionResultsSchema = z.object({
   appid: z.boolean().optional(),
@@ -90,7 +85,6 @@ const passkeyRegistrationResponseSchema = z.object({
     publicKeyAlgorithm: z.number().optional(),
   }),
 })
-export type PasskeyRegistrationResponse = z.output<typeof passkeyRegistrationResponseSchema>
 
 const passkeyAuthenticationResponseSchema = z.object({
   id: verbatimStringSchema,
@@ -124,4 +118,3 @@ export const accountPasskeyRegisterFinishInput = z.object({
 export type AccountPasskeyRegisterFinishInput = z.output<typeof accountPasskeyRegisterFinishInput>
 
 export const accountPasskeyDeleteInput = z.object({ credentialId: z.string().trim().min(1) })
-export type AccountPasskeyDeleteInput = z.output<typeof accountPasskeyDeleteInput>

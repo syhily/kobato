@@ -54,7 +54,6 @@ export const uploadTicketOutputSchema = z.object({
 export type UploadTicketOutput = z.output<typeof uploadTicketOutputSchema>
 
 export const uploadIdInputSchema = z.object({ id: z.uuid() })
-export type UploadIdInput = z.output<typeof uploadIdInputSchema>
 
 export const uploadStatusInputSchema = uploadIdInputSchema
 
@@ -63,13 +62,10 @@ export const uploadStatusOutputSchema = z.object({
   length: z.int().nonnegative(),
   chunkSize: z.int().positive(),
 })
-export type UploadStatusOutput = z.output<typeof uploadStatusOutputSchema>
 
 export const uploadAppendInputSchema = z.object({ id: z.uuid(), offset: z.int().nonnegative() })
-export type UploadAppendInput = z.output<typeof uploadAppendInputSchema>
 
 export const uploadAppendOutputSchema = z.object({ offset: z.int().nonnegative() })
-export type UploadAppendOutput = z.output<typeof uploadAppendOutputSchema>
 
 export const uploadTerminateInputSchema = uploadIdInputSchema
 
@@ -79,10 +75,8 @@ const safeBoolean = z
 export const optionalSafeBoolean = safeBoolean.optional()
 
 export const successDto = z.object({ success: z.boolean() })
-export type SuccessOutput = z.output<typeof successDto>
 
 export const okDto = z.object({ ok: z.literal(true) })
-export type OkOutput = z.output<typeof okDto>
 
 export const voidOutput = z.void()
 
@@ -90,7 +84,6 @@ export const binaryOutput = z.custom<ReadableStream<Uint8Array> | Blob>(
   (value) => value instanceof ReadableStream || value instanceof Blob,
   'expected a readable stream or blob',
 )
-export type BinaryOutput = z.output<typeof binaryOutput>
 
 export type ErrorMessageParams = Record<string, string | number | boolean | null>
 

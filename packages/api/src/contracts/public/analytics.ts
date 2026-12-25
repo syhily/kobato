@@ -39,4 +39,3 @@ export const deviceEnvBeaconSchema = z.object({
 export type DeviceEnvBeacon = z.output<typeof deviceEnvBeaconSchema>
 
 export const deviceEnvBeaconOutputSchema = z.strictObject({ accepted: z.literal(true) })
-export type DeviceEnvBeaconOutput = z.output<typeof deviceEnvBeaconOutputSchema>

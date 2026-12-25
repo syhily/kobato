@@ -17,7 +17,6 @@ export const adminTagsListInput = z.object({
   offset: offsetInputSchema,
   limit: limitInputSchema,
 })
-export type AdminTagsListInput = z.output<typeof adminTagsListInput>
 
 export const adminTagsListOutputDto = z.object({
   tags: z.array(adminTagDto),
@@ -32,10 +31,7 @@ export const adminTagUpsertInput = z.object({
   slug: z.string().trim().optional(),
   ogImage: z.string().trim().optional(),
 })
-export type AdminTagUpsertInput = z.output<typeof adminTagUpsertInput>
 
 export const adminTagUpsertOutputDto = z.object({ tag: adminTagDto })
-export type AdminTagUpsertOutput = z.output<typeof adminTagUpsertOutputDto>
 
 export const adminTagIdInput = z.object({ id: z.string().trim().min(1) })
-export type AdminTagIdInput = z.output<typeof adminTagIdInput>

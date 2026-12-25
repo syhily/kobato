@@ -11,7 +11,6 @@ export const AUTH_SIGNIN_VIEW_ACTIONS = ['magiclink', 'lostpassword', 'resetpass
 export type AuthSigninViewAction = (typeof AUTH_SIGNIN_VIEW_ACTIONS)[number]
 const AUTH_SIGNIN_ACTIONS = ['login', 'verifyotp', ...AUTH_SIGNIN_VIEW_ACTIONS] as const
 const authSigninActionSchema = z.enum(AUTH_SIGNIN_ACTIONS)
-export type AuthSigninAction = z.output<typeof authSigninActionSchema>
 
 export const authStatusInput = z.object({
   redirectTo: redirectTarget,
@@ -19,7 +18,6 @@ export const authStatusInput = z.object({
   token: z.string().trim().nullish(),
   error: z.string().trim().nullish(),
 })
-export type AuthStatusInput = z.input<typeof authStatusInput>
 
 const authFlowRedirectDto = z.object({ type: z.literal('redirect'), to: z.string().trim() })
 const authFlowErrorDto = z.object({
@@ -54,10 +52,8 @@ const authStatusViewDto = z.object({
 })
 export const authStatusOutputSchema = z.discriminatedUnion('kind', [authStatusRedirectDto, authStatusViewDto])
 export type AuthStatusOutput = z.output<typeof authStatusOutputSchema>
-export type AuthStatusView = Extract<AuthStatusOutput, { kind: 'view' }>
 
 export const authIdentifyInput = z.object({ email: z.string().trim(), redirectTo: redirectTarget })
-export type AuthIdentifyInput = z.input<typeof authIdentifyInput>
 
 export const authIdentifyOutputSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('passkey') }),
@@ -81,25 +77,18 @@ export const authLoginInput = z.object({
   password: z.string(),
   redirectTo: redirectTarget,
 })
-export type AuthLoginInput = z.input<typeof authLoginInput>
 
 export const authLogoutInput = z.object({ redirectTo: redirectTarget })
-export type AuthLogoutInput = z.input<typeof authLogoutInput>
 
 export const authMagicLinkInput = z.object({ token: z.string().trim(), redirectTo: redirectTarget })
-export type AuthMagicLinkInput = z.input<typeof authMagicLinkInput>
 
 export const authOtpVerifyInput = z.object({ code: z.string().trim(), redirectTo: redirectTarget })
-export type AuthOtpVerifyInput = z.input<typeof authOtpVerifyInput>
 
 export const authOtpResendInput = z.object({})
-export type AuthOtpResendInput = z.input<typeof authOtpResendInput>
 
 export const authOtpCancelInput = z.object({ redirectTo: redirectTarget })
-export type AuthOtpCancelInput = z.input<typeof authOtpCancelInput>
 
 export const authPasswordResetRequestInput = z.object({ email: z.string().trim() })
-export type AuthPasswordResetRequestInput = z.input<typeof authPasswordResetRequestInput>
 
 export const authPasswordResetInput = z.object({
   token: z.string().trim(),
@@ -108,11 +97,9 @@ export const authPasswordResetInput = z.object({
   purpose: z.enum(['password-reset', 'author-invite']).default('password-reset'),
   redirectTo: redirectTarget,
 })
-export type AuthPasswordResetInput = z.input<typeof authPasswordResetInput>
 
 export const passkeyAuthFinishInput = z.object({
   response: z.string().trim(),
   challenge: z.string().trim(),
   redirectTo: redirectTarget,
 })
-export type PasskeyAuthFinishInput = z.input<typeof passkeyAuthFinishInput>

@@ -23,13 +23,9 @@ export const updateJobStatusDto = z.object({
 export type UpdateJobStatus = z.output<typeof updateJobStatusDto>
 
 export const adminUpdateApplyInput = z.object({})
-export type AdminUpdateApplyInput = z.output<typeof adminUpdateApplyInput>
 
 export const adminUpdateApplyOutputDto = z.object({ fromVersion: z.string().trim(), toVersion: z.string().trim() })
-export type AdminUpdateApplyOutput = z.output<typeof adminUpdateApplyOutputDto>
 
 export const adminUpdateCheckInput = z.object({})
-export type AdminUpdateCheckInput = z.output<typeof adminUpdateCheckInput>
 
 export const adminUpdateStatusInput = z.object({})
-export type AdminUpdateStatusInput = z.output<typeof adminUpdateStatusInput>

@@ -57,7 +57,6 @@ export const accountProfileOutputSchema = z.object({
   passkeyEnabled: z.boolean(),
   mailReady: z.boolean(),
 })
-export type AccountProfileOutput = z.output<typeof accountProfileOutputSchema>
 
 export const accountUpdateProfileInput = z.object({
   name: z.string().trim().min(1).max(50).optional(),
@@ -79,10 +78,8 @@ export const accountSessionDto = z.object({
   expiresAt: z.date(),
   isCurrent: z.boolean(),
 })
-export type AccountSessionDto = z.output<typeof accountSessionDto>
 
 export const accountSessionsOutputSchema = z.array(accountSessionDto)
-export type AccountSessionsOutput = z.output<typeof accountSessionsOutputSchema>
 
 const accountUserDto = z.object({
   id: z.string().trim(),
@@ -95,17 +92,14 @@ const accountUserDto = z.object({
   role: z.nullable(roleSchema),
   emailVerified: z.boolean(),
 })
-export type AccountUserDto = z.output<typeof accountUserDto>
 
 export const accountUpdateProfileOutputSchema = z.object({ user: accountUserDto })
-export type AccountUpdateProfileOutput = z.output<typeof accountUpdateProfileOutputSchema>
 
 export const accountUpdatePasswordInput = z.object({
   // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a password keeps the exact bytes its owner typed
   oldPassword: z.string().min(1),
   newPassword: newPasswordSchema,
 })
-export type AccountUpdatePasswordInput = z.output<typeof accountUpdatePasswordInput>
 
 export const accountRevokeSessionInput = z.object({ id: z.string().trim().min(1) })
 
@@ -113,10 +107,8 @@ export const accountRevokeSessionOutputSchema = z.object({
   success: z.boolean(),
   currentSession: z.boolean(),
 })
-export type AccountRevokeSessionOutput = z.output<typeof accountRevokeSessionOutputSchema>
 
 export const accountSetLoginMethodInput = z.object({ method: loginMethodSchema })
-export type AccountSetLoginMethodInput = z.output<typeof accountSetLoginMethodInput>
 
 export interface MySessionItem {
   sid: string

@@ -29,12 +29,10 @@ export const listFriendsSchema = z.object({
   offset: offsetInputSchema,
   limit: limitInputSchema,
 })
-export type ListFriendsInput = z.output<typeof listFriendsSchema>
 
 export const friendIdSchema = z.object({
   id: z.string().trim().min(1),
 })
-export type FriendIdInput = z.output<typeof friendIdSchema>
 
 export const upsertFriendSchema = z
   .object({
@@ -69,4 +67,3 @@ export const adminFriendsListOutputDto = z.object({
 export type AdminFriendsListOutput = z.output<typeof adminFriendsListOutputDto>
 
 export const adminFriendUpsertOutputDto = z.object({ friend: adminFriendDto })
-export type AdminFriendUpsertOutput = z.output<typeof adminFriendUpsertOutputDto>

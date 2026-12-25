@@ -146,7 +146,6 @@ export const analyticsMetricsInputSchema = analyticsQuerySchema.extend({
   type: z.enum(METRIC_TYPES),
   limit: z.coerce.number().int().min(1).max(500).default(20),
 })
-export type AnalyticsMetricsInput = z.output<typeof analyticsMetricsInputSchema>
 
 export const analyticsMetricsOutputSchema = z.array(metricRowDto)
 export const analyticsHeatmapOutputSchema = z.array(heatmapCellDto)
@@ -166,12 +165,10 @@ export const realtimeEventDto = z.object({
 export type RealtimeEvent = z.output<typeof realtimeEventDto>
 
 export const adminAnalyticsEventsInputSchema = z.strictObject({ since: z.string().trim().optional() })
-export type AdminAnalyticsEventsInput = z.output<typeof adminAnalyticsEventsInputSchema>
 
 export const adminAnalyticsSearchInputSchema = z.object({
   search: z.string().trim().max(16_384),
 })
-export type AdminAnalyticsSearchInput = z.output<typeof adminAnalyticsSearchInputSchema>
 
 export const adminAnalyticsOverviewOutputSchema = z.object({
   counters: countersDto,
@@ -187,7 +184,6 @@ export const adminPostAnalyticsInputSchema = z.object({
   postId: z.int().positive(),
   search: z.string().trim().max(16_384),
 })
-export type AdminPostAnalyticsInput = z.output<typeof adminPostAnalyticsInputSchema>
 
 export const adminPostAnalyticsOutputSchema = z.object({
   counters: countersDto,
@@ -195,4 +191,3 @@ export const adminPostAnalyticsOutputSchema = z.object({
   post: adminPostDto,
 })
 export type AdminPostAnalyticsData = z.output<typeof adminPostAnalyticsOutputSchema>
-export type AdminPostAnalyticsOutput = z.output<typeof adminPostAnalyticsOutputSchema>
